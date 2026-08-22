@@ -55,12 +55,13 @@ describe("platform-admin Clerk session bridge", () => {
     expect(platformClerkExchange).not.toHaveBeenCalled();
   });
 
-  it("mfaPending → strict challenge cookie + /login/mfa, no session write", async () => {
+  it("mfaPending → strict challenge cookie + sealed Clerk-binding cookie + /login/mfa, no session write", async () => {
     vi.mocked(platformClerkExchange).mockResolvedValue({
       ok: true,
       mfaPending: true,
       challengeToken: "mfa_tok_1",
       method: "totp",
+      clerk: { issuer: "https://clerk.platform.test", subject: "user_2op", sessionId: "sess_2op" },
     });
     const res = await POST(request("clerk_tok"));
     expect(res.status).toBe(200);
@@ -70,6 +71,25 @@ describe("platform-admin Clerk session bridge", () => {
       "mfa_tok_1",
       expect.objectContaining({ httpOnly: true, secure: true, sameSite: "strict", maxAge: 300 }),
     );
+    // P1-3: the verified Clerk identity rides its own sealed strict cookie,
+    // tied to this exact challenge, so /api/auth/mfa can anchor the session.
+    expect(cookieSet).toHaveBeenCalledWith(
+      "aivo_platform_clerk_binding",
+      expect.any(String),
+      expect.objectContaining({ httpOnly: true, secure: true, sameSite: "strict", maxAge: 300 }),
+    );
+  });
+
+  it("mfaPending WITHOUT the verified Clerk identity fails SAFE — 502, no cookies", async () => {
+    vi.mocked(platformClerkExchange).mockResolvedValue({
+      ok: true,
+      mfaPending: true,
+      challengeToken: "mfa_tok_1",
+      method: "totp",
+    });
+    const res = await POST(request("clerk_tok"));
+    expect(res.status).toBe(502);
+    expect(cookieSet).not.toHaveBeenCalled();
   });
 
   it("LINK_REQUIRED → 403 provisioning copy; INVALID_CREDENTIALS → 401", async () => {

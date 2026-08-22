@@ -181,7 +181,16 @@ export async function registerPlatformClerkExchangeRoutes(app: FastifyInstance) 
             name: user.name,
             mfaMethod: user.mfaMethod,
           });
-          return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
+          return {
+            mfaPending: true,
+            mfaToken: challenge.mfaToken,
+            mfaMethod: challenge.mfaMethod,
+            // The VERIFIED control-plane Clerk identity, returned so the BFF
+            // can carry it across the MFA hop and anchor the eventual
+            // aivo_platform_session to it (red-team P1-3). Server-to-server
+            // response only — never rendered to a browser.
+            clerk: { issuer: cfg.issuer, subject: sub, sessionId: sid },
+          };
         } catch (err) {
           req.log.error({ err }, "platform-clerk-exchange: failed to start MFA challenge");
           return reply

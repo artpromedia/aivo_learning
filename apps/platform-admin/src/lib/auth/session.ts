@@ -27,7 +27,18 @@ export interface PlatformUser {
 
 const claimPolicy = { audience: SESSION.audience, issuer: SESSION.issuer };
 
-export async function writePlatformSession(data: PlatformSession): Promise<void> {
+export async function writePlatformSession(
+  data: PlatformSession,
+  opts?: {
+    /**
+     * Cap the cookie lifetime below the default. The Clerk rail passes the
+     * identity-svc access-token TTL here (red-team P1-3): with service-token
+     * re-minting refused for Clerk-origin sessions, nothing about the
+     * session then outlives the token that was validated at exchange time.
+     */
+    maxAgeSeconds?: number;
+  },
+): Promise<void> {
   const store = await cookies();
   // Signed (HS256 JWS via cookie-crypto) so the platform cookie is tamper-evident:
   // readPlatformSession rejects any forged/tampered value BEFORE validatePlatformClaims
@@ -39,7 +50,7 @@ export async function writePlatformSession(data: PlatformSession): Promise<void>
     secure: true,
     sameSite: "strict", // tighter than the customer app's "lax": no cross-site sends at all
     path: "/",
-    maxAge: SESSION.maxAgeSeconds,
+    maxAge: Math.min(opts?.maxAgeSeconds ?? SESSION.maxAgeSeconds, SESSION.maxAgeSeconds),
     // NOTE: deliberately NO `domain` attribute → host-only cookie.
   });
 }

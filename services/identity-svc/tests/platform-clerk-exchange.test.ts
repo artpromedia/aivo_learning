@@ -289,6 +289,12 @@ test("linked PLATFORM_ADMIN: MFA is forced — mfaPending, never a token; TOTP n
     assert.ok(typeof body.mfaToken === "string" && body.mfaToken.length > 0);
     assert.ok(!("accessToken" in body), "never a token before the MFA step");
     assert.ok(!("user" in body), "never a profile before the MFA step");
+    // P1-3: the VERIFIED Clerk identity rides the challenge response so the
+    // BFF can anchor the eventual session to it.
+    const clerk = body.clerk as Record<string, unknown>;
+    assert.equal(clerk?.issuer, PLATFORM_ISSUER);
+    assert.equal(clerk?.subject, subject);
+    assert.match(String(clerk?.sessionId), /^sess_/);
   } finally {
     await cleanup(db, { userIds: [user.id], tenantIds: [tenant.id] });
     await teardown(app, db);

@@ -14,7 +14,15 @@ export interface IdentityLoginInput {
 
 export type IdentityLoginResult =
   | { ok: true; mfaPending: false; userId: string; role: string; tenantId?: string | null; accessToken: string; permissions?: string[]; name?: string }
-  | { ok: true; mfaPending: true; challengeToken: string; method: string }
+  | {
+      ok: true;
+      mfaPending: true;
+      challengeToken: string;
+      method: string;
+      /** Clerk rail only: the verified control-plane Clerk identity the
+       *  eventual session must be anchored to (red-team P1-3). */
+      clerk?: { issuer: string; subject: string; sessionId: string };
+    }
   | { ok: false; status: number; error: string };
 
 function baseUrl(): string | null {
@@ -144,11 +152,20 @@ export async function platformClerkExchange(clerkToken: string): Promise<Identit
 
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (data.mfaPending === true && typeof data.mfaToken === "string") {
+    const clerkRaw = (data.clerk ?? null) as Record<string, unknown> | null;
+    const clerk =
+      clerkRaw &&
+      typeof clerkRaw.issuer === "string" &&
+      typeof clerkRaw.subject === "string" &&
+      typeof clerkRaw.sessionId === "string"
+        ? { issuer: clerkRaw.issuer, subject: clerkRaw.subject, sessionId: clerkRaw.sessionId }
+        : undefined;
     return {
       ok: true,
       mfaPending: true,
       challengeToken: data.mfaToken,
       method: typeof data.mfaMethod === "string" ? data.mfaMethod : "email",
+      ...(clerk ? { clerk } : {}),
     };
   }
   const accessToken = typeof data.accessToken === "string" ? data.accessToken : "";

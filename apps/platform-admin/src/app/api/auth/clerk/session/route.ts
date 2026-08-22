@@ -1,6 +1,9 @@
+import { createHash } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { platformClerkExchange } from "@/lib/auth/identity";
+import { sealPlatformSession } from "@/lib/auth/cookie-crypto";
+import { CLERK_BINDING_COOKIE } from "@/lib/auth/clerk-binding";
 
 /**
  * Control-plane Clerk session bridge (red-team WS-R2).
@@ -47,6 +50,12 @@ export async function POST(req: NextRequest) {
   }
 
   if (result.mfaPending) {
+    // The exchange must have named the verified Clerk identity (P1-3): the
+    // eventual session is anchored to it, so a challenge without it is
+    // refused rather than minting an unanchored Clerk-origin session.
+    if (!result.clerk) {
+      return NextResponse.json({ error: "Sign-in is temporarily unavailable." }, { status: 502 });
+    }
     const store = await cookies();
     store.set(MFA_CHALLENGE_COOKIE, result.challengeToken, {
       httpOnly: true,
@@ -55,6 +64,18 @@ export async function POST(req: NextRequest) {
       path: "/",
       maxAge: 300,
     });
+    // The verified Clerk binding rides its own SEALED cookie, tied to this
+    // exact challenge by hash — /api/auth/mfa writes it into the session
+    // only when the redeemed challenge matches (red-team P1-3).
+    store.set(
+      CLERK_BINDING_COOKIE,
+      await sealPlatformSession({
+        clerk: result.clerk,
+        challengeHash: createHash("sha256").update(result.challengeToken).digest("hex"),
+        at: Date.now(),
+      }),
+      { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 300 },
+    );
     return NextResponse.json({ next: "/login/mfa" });
   }
 
