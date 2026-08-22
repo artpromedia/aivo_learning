@@ -1,0 +1,415 @@
+# Red-team remediation plan — Clerk exchange & platform-admin surface
+
+Baseline: `main` = `9a6c1ba3a6ced69af063cdb07891926215c8baee` (2026-08-22).
+Every red-team claim below was re-verified against this SHA in-repo before
+planning; verdicts and corrections are recorded in §1. Line numbers refer to
+this SHA.
+
+Decision (unchanged, red-team concurs): **keep Clerk, keep identity-svc, keep
+the isolated platform-admin plane.** The failures are boundary defects, not
+architecture defects. Nothing in this plan rebuilds credential flows inside
+identity-svc.
+
+Status vocabulary: **operator** (needs live credentials/cluster — cannot be
+closed from the repo) · **build** (code change in this repo) · **decision**
+(explicit sign-off needed before the build lands) · **done at HEAD** (already
+in `9a6c1ba`).
+
+---
+
+## 1. Findings triage — what we verified at `9a6c1ba`
+
+| # | Red-team finding | Verdict | Corrections that change the plan |
+|---|---|---|---|
+| F1 | Unbound native `fetch` → "Illegal invocation" before dispatch, swallowed as network error, retried | **Confirmed; fixed in source at HEAD** (`apps/web/src/lib/auth/clerk-exchange-client.ts:325` arrow-wraps the default; regression test `apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts:39–62`). Deployment unproven — see WS-R0.1 | Arithmetic: 1 initial attempt + 3 auto-retries = 4 total attempts (`maxAutoRetries` default 3, client:329). Four latent same-shape replicas remain in Node-only code — see WS-R4 |
+| F2 | `roleHome("platform_admin")` → `/admin`, which refuses platform roles → `/signin` loop | **Confirmed, open.** `roles.ts:31–35` maps all four admin roles to `/admin`; `app/admin/page.tsx:35` `if (!isCustomerAdminRole(session.role)) redirect("/signin")`; `signin/page.tsx:31–35` redirects a signed-in user back via `roleHome` → unbounded server redirect cycle (ERR_TOO_MANY_REDIRECTS). `/admin` subroutes render `RoleDenied` whose only CTA is `roleHome(user.role)` = `/admin` again | Two mint paths exist for the looping session: the Clerk exchange (identity-svc has **no platform-role gate**, `clerk-exchange.ts:379` returns the role verbatim for a pre-linked PLATFORM_ADMIN) and the legacy form (`actions.ts:52,67–71,205`). Loop entries besides `/signin`: marketing homepage `(marketing)/page.tsx:60`, `route-guard.ts:24`, ~30 `roleHome` call sites total |
+| F3 | Dead production `CLERK_SECRET_KEY` = leading identity-svc cause; boot check advisory; seed workflow check/seed | **Confirmed** (`docs/auth/clerk-exchange-outage-2026-08-21.md:57–59`; linked users bypass the Backend API call, `clerk-account-resolution.ts:336–367`; unlinked hit `fetchProfile` at :402; boot check never gates `/ready`, `index.ts:236–255` + `health.ts:53–77`; `seed-clerk-vault.yml` verifies key-set coherence in both modes) | The incident record marks the dead key "leading cause, unconfirmed from outside" — the `mode: check` run **is** the confirming step, not a formality. At HEAD a key *rejection* is already deterministic: 500 `{error:"exchange_failed", code:"clerk_key_invalid", deterministic:true}` — no 4-attempt loop (`clerk-exchange.ts:88–118,337–346`) |
+| F4 | `CLERK_MIGRATION_ENABLED=false` in prod; auto-adoption PARENT-only; unlinked platform admin → 409; CLI adoption with `--privileged-evidence` | **Confirmed** (`values-production.yaml:181`; `IDENTIFIER_MATCH_ROLES = {"PARENT"}` at `clerk-account-resolution.ts:72,567–571,590–602`; gate 6 → `REVIEW_409` :641–671; CLI flags `clerk-migrate-lib.ts:986–1103`; adoption rules :862–948) | In production even PARENT auto-adoption is off (flag gates paths 4/5 too); either posture yields the same 409 for an unlinked platform admin, so the bottom line holds. The identity_links direct-SQL ban is **runbook-only** (`clerk-migration-runbook.md:198–200`) — no code/CI guard exists (WS-R3.5) |
+| F5 | platform-admin app doesn't use Clerk; `/api/auth/admin-login` + forced MFA + host-only `aivo_platform_session` | **Confirmed** (zero Clerk code in `apps/platform-admin`; MFA forced for all platform roles, `auth.ts:566–592,1008`; host-only cookie, `session.ts:37–44`; audience/issuer/mfa claims checked every read, `claims.ts:70–89`) | Audience pinning lives in the **sealed BFF cookie**, not the identity-svc JWT (`mintAccessToken` sets no `aud`). Cookie separation is name + host-only + claim-shape + *secret value*; both apps share byte-identical cookie-crypto code, so distinct `COOKIE_SECRET` values are load-bearing (`externalsecrets.yaml:274–275` gives platform-admin its own Vault key). `CF_ACCESS_ENFORCE` is `"false"` — the Cloudflare Access terraform is written but unapplied (`web-platform-admin.yaml:45–53`) |
+| F6 | Staging Clerk journey matrix PENDING on `STAGING_FIXTURE_AUTH_TOKEN` + `STAGING_CLERK_TEST_MODE=1`; unit tests always mocked fetch | **Confirmed** (`deploy-staging.yml:544–560`: shell guard emits PENDING and `exit 0`; the matrix "has never executed against a deployed staging SHA", `clerk-exchange-contract-certification.md:50–53`) | Matrix is **19** journeys (closure doc's "18" is stale). Once the two prerequisites land the step turns certification-hard with zero skips — **partial provisioning fails loud**: J1 also needs `E2E_CLERK_MIGRATED_EMAIL/_PASSWORD`, J12 needs `STAGING_CLERK_SMS_JOURNEY→E2E_CLERK_SMS`. The default-fetch path *is* unit-tested at HEAD (added in `9a6c1ba`) |
+| F7 | Production promotion is manual, digest-exact, staging-certified; mobile waiver input; SHA via health endpoint | **Confirmed** (`deploy-production.yml:18–34` inputs `git_sha`, `require_mobile`, `mobile_waiver_reason`; digest-vs-`staging-certified-${SHA}` gate :111–149; waiver hard-fails without a reason :279–297) | SHA proof exists **only for apps/web** (`/api/health` and `/api/ready` return `sha` from `GIT_SHA`); identity-svc health endpoints expose no SHA/version — its deployed build is not observable (WS-R3.4) |
+| F8 | Flow + error taxonomy (all methods converge on the bridge; `clerk_key_invalid` 500, `identity_temporarily_unavailable` 502, `identity_review` 409, `session_write_failed` 500, `unauthorized` 401) | **Partially confirmed.** Convergence holds for the adult web surface: every method ends in `ExchangeRunner → POST /api/auth/clerk/session → identity-svc /api/auth/clerk/exchange` | `clerk_key_invalid` is the `code` inside 500 `exchange_failed`, not a top-level error. Convergence exceptions: mobile/Expo uses the cookieless passthrough `/api/auth/clerk/exchange` route; legacy mode and learner PIN bypass the bridge; `getSession`'s silent re-exchange calls identity-svc directly. Token freshness floor is 5 s (`MIN_REMAINING_SECONDS`, `verify.ts:58`) |
+
+The red-team's diagnostic table (§"classify the live failure in under two
+minutes") is endorsed as-is with one edit: read `clerk_key_invalid` from the
+`code` field of a 500 `exchange_failed` envelope (with `deterministic:true`),
+not from `error`.
+
+---
+
+## 2. WS-R0 — Operator recovery (run today, in this order)
+
+Nothing in this workstream is closable from the repo. Each step has a
+verification that does not trust the previous step.
+
+### R0.1 Promote `9a6c1ba` to production — **operator**
+
+A merge to `main` deploys nothing. Required chain (all gates verified in
+`deploy-production.yml` / `deploy-staging.yml`):
+
+1. A successful **Build & Publish Artifacts** run for `9a6c1ba` (release
+   manifest + agent-certification scorecard artifacts must exist).
+2. **Deploy — Staging** for `9a6c1ba` through its `certify` job, which mints
+   the `staging-certified-9a6c1ba…` marker tags at the same digests
+   (`deploy-staging.yml:593–614`).
+3. Dispatch **Deploy — Production** with `git_sha=9a6c1ba…`. For an emergency
+   web-only promotion with no bound mobile release: `require_mobile=false` +
+   a non-empty `mobile_waiver_reason` naming the incident — the workflow
+   hard-fails on an empty reason and records it in the job summary.
+4. Migration 0228 must already be applied (`verify-identity-schema` verifies,
+   never applies — dispatch `migrations.yml` first if needed).
+5. Production GitHub Environment reviewer approves.
+
+**Verify:** `GET https://<apex>/api/health` returns
+`"sha": "9a6c1ba3a6ced69af063cdb07891926215c8baee"`. Then one real login with
+DevTools open: `POST /api/auth/clerk/session` must appear in the Network tab
+(the pre-fix bundle dispatched nothing).
+
+### R0.2 Certify the production Clerk key — **operator**
+
+Actions → **Seed Clerk secrets to Vault** → `environment: production`,
+`mode: check`. The workflow proves publishable key, secret key, issuer, JWT
+public key, and webhook secret all describe one live instance
+(`clerk_verify_instance.py`, run in both modes before any write).
+
+- Check fails → rerun `mode: seed` with correct production secrets (or
+  `scripts/ops/reseed-clerk-key.ps1 -Environment production`), let External
+  Secrets refresh, roll identity-svc.
+- Do **not** accept `/ready` as proof: readiness gates only db + clerk
+  schema (`health.ts:53–77`). Proof is (a) the boot-check metric
+  `clerk_secret_key_check_total` outcome=ok on fresh pods, and (b) a fresh
+  **unlinked-path** sign-in succeeding (linked users mask a dead key).
+
+### R0.3 Adopt the platform administrator's Clerk identity — **operator**
+
+Flag flips will not link a privileged account (verified: `IDENTIFIER_MATCH_ROLES`
+is PARENT-only regardless of `CLERK_MIGRATION_ENABLED`). The sanctioned path,
+from the production identity-svc ops shell:
+
+```bash
+pnpm auth:migrate:clerk -- --user=<AIVO_USER_UUID> \
+  --adopt-clerk-user=<CLERK_USER_ID> --privileged-evidence=<TICKET>      # dry-run
+# review masked plan, then re-run with --apply
+```
+
+The CLI enforces verified-identifier match, cross-link conflict refusals,
+ledger + `CLERK_MIGRATION_ADOPTED` audit event, and refuses non-PARENT roles
+without `--privileged-evidence` (`clerk-migrate-lib.ts:862–948`). No SQL into
+`identity_links` — ever (runbook §7b).
+
+Note: until WS-R1 lands, a successfully adopted platform admin who signs in
+on the **customer** app will hit the F2 redirect loop. R0.3 unblocks the
+*control-plane* work only in combination with R0.4.
+
+### R0.4 Interim access path — **operator/comms**
+
+Platform administrators use `https://admin.aivolearning.com/login`
+(identity-svc `/api/auth/admin-login`, forced MFA, host-only
+`aivo_platform_session`). This is the supported path today and remains the
+only one until WS-R2 ships. Communicate explicitly that the customer sign-in
+cannot and will not establish a control-plane session.
+
+---
+
+## 3. WS-R1 — Emergency containment: `platform_surface_required` — **build** (+1 **decision**)
+
+Goal: a platform-plane identity can never be handed a customer session or a
+customer dashboard route. Close the confused-deputy boundary at the source
+(identity-svc), keep defense-in-depth at the BFF, and replace the redirect
+loop with a terminal "Continue to the AIVO control plane" state.
+
+**D1 — decision required first.** Middleware §4/§17
+(`apps/web/src/middleware.ts:210–214`) says the customer app never *reveals*
+the platform surface and never redirects **external** administrators to a
+platform login. WS-R1 shows a control-plane pointer only after identity-svc
+has verified a PLATFORM_ADMIN identity — disclosure to the staff member
+themselves, not to outsiders. Recommended resolution: amend §17 with this
+carve-out ("a verified platform-plane identity may be shown the control-plane
+handoff; nothing is disclosed on any unauthenticated or customer-role path").
+The alternative (generic terminal error, no pointer) is acceptable but
+strictly worse for the operator experience; either way the loop dies.
+
+### R1.1 identity-svc: refuse platform roles on the public exchange
+
+- `services/identity-svc/src/routes/clerk-exchange.ts` — insert the gate
+  after the deactivation check, before the tenant gate (:355–361), via the
+  existing `refuse()` helper (:161):
+  `403 { error: "platform_surface_required", next: <WEB_ADMIN_LOGIN_URL> }`,
+  deterministic, no token minted. Role test via `isPlatformRole`
+  (`packages/security/src/platform.ts`) so all nine platform-plane roles are
+  covered, not just PLATFORM_ADMIN. Same gate on the invite-accept exchange
+  path for symmetry.
+- Reuse the existing external-pointer precedent:
+  `WEB_ADMIN_LOGIN_URL || "https://admin.aivolearning.com/login"`
+  (`services/identity-svc/src/routes/staff.ts:41`) — hoist to shared config
+  rather than duplicating the literal.
+- `services/identity-svc/src/lib/clerk-observability.ts:55–70` — add
+  `"platform_surface_required"` to the `ExchangeFailureReason` union so
+  `recordExchangeFailure` can label it.
+- Tests (`services/identity-svc/tests/clerk-exchange.test.ts`): extend the
+  403-family table (:960–961) with a pre-linked PLATFORM_ADMIN case. No
+  existing test asserts a pre-linked PLATFORM_ADMIN exchange *succeeds*
+  (the only PLATFORM_ADMIN tests are hostile-body injections, :711, :1096),
+  so this refusal breaks nothing in the suite — add the success-refusal pair
+  deliberately: platform role → 403, customer roles unaffected.
+
+### R1.2 apps/web bridge: never write a platform session
+
+- `apps/web/src/app/api/auth/clerk/session/route.ts` relays non-ok
+  identity-svc envelopes verbatim (:192–202), so R1.1 needs **zero** bridge
+  change to propagate. Still add the belt-and-braces check between
+  `sessionFromClerkExchange` and `writeSession` (:205–209): if the resolved
+  role is platform-plane, return the same 403 envelope and do **not** set
+  `aivo_session`, do not expose the access token. This protects against any
+  future identity-svc regression and covers `getSession`'s silent
+  re-exchange path (`session.ts:141–168`), which bypasses the route.
+- Same guard in the legacy path: `apps/web/src/lib/auth/actions.ts` —
+  `VALID_ROLES` includes `platform_admin` (:52) and `signInWithRole` writes
+  the session then redirects to `roleHome` (:189, :205). Either drop
+  `platform_admin` from the customer surface entirely (preferred — the
+  admin-login surface belongs to `apps/platform-admin`) or route it to the
+  terminal handoff without writing a session. Also :277, :421, :561.
+
+### R1.3 apps/web client: typed terminal card, no retry loop
+
+- `apps/web/src/lib/auth/clerk-exchange-client.ts` — map the new 403 in the
+  body switch (:188–200; today an unknown 403 safely degrades to the
+  non-retrying `account_unavailable` card, so partial deploys fail safe).
+  Extend `ExchangeFailureKind`/`ExchangeFailureReason` (:76–104) with a
+  terminal `platform_surface_required` carrying the server-supplied `next`.
+- `apps/web/src/components/auth/clerk/ExchangeRunner.tsx` — new terminal
+  card in the render switch (:295–490): "Continue to the AIVO control
+  plane", CTA = the `next` URL. Note `safeSameSitePath`
+  (`signed-return.ts:42`, applied at client:400) strips external URLs from
+  `session.next` — the control-plane URL must ride on the *failure* payload,
+  which does not pass through `safeSameSitePath`; do not weaken the
+  same-site validation for success payloads.
+- i18n: new strings in all 10 locale files (`apps/web/messages/*.json`,
+  lifecycle block pattern at `en.json:549–583`).
+- Certified state matrix: add the row to
+  `ExchangeRunner.state-matrix.test.tsx` (403 family at :257–277) **and**
+  update the hard-coded test count in
+  `docs/auth/clerk-exchange-contract-certification.md:19`.
+- Mobile: `apps/mobile/src/clerkExchange.ts:266–278` — unknown 403 already
+  maps to a safe non-retrying `forbidden` terminal. Add
+  `platform_surface_required` to the known list only for tailored copy
+  (mobile must **never** deep-link the control plane; copy directs to
+  desktop).
+
+### R1.4 apps/web routing: kill every loop entry at the definition
+
+- `apps/web/src/lib/auth/roles.ts:31` — split `platform_admin` out of the
+  `/admin` group. Do **not** return an absolute control-plane URL from
+  `roleHome` (≈30 call sites feed it into `redirect()`/`router.replace`, and
+  `sanitizeNext`/`safeSameSitePath` consumers assume same-site paths).
+  Return a dedicated interstitial route instead, e.g. `/platform-handoff`:
+  a minimal page (noindex, no customer chrome) rendering the same "Continue
+  to the AIVO control plane" state, plus sign-out. Fixing the definition
+  fixes all loop entries at once — `/signin` (:31), the marketing homepage
+  (`(marketing)/page.tsx:60`), `route-guard.ts:24`, `signup`, `/context`,
+  `RoleDenied` CTA, LTI session route, `ContextChooser`.
+- Type the exhaustiveness: with the containment in R1.1/R1.2 a
+  `platform_admin` customer session should be impossible; the interstitial
+  is for stale cookies during rollout (see blast radius) and as a permanent
+  safety net.
+
+### Blast radius (verified)
+
+Existing `platform_admin` `aivo_session` cookies survive up to 15 minutes
+(access-token freshness window, `session.ts:145`), then the silent
+re-exchange refuses and `getSession` returns `null` → signed out cleanly.
+During those ≤15 min the interstitial from R1.4 is what they see instead of
+the loop. No customer role is touched: the gate keys on
+`isPlatformRole`, which excludes district/school/sped roles by construction
+(`CUSTOMER_ADMIN_ROLES` unchanged).
+
+### Rollout order within WS-R1
+
+R1.4 + R1.3 (web-only; kills the loop even before the server gate) → R1.1
+(identity-svc gate) → R1.2 (bridge + legacy hardening). Each step is
+independently shippable and independently safe; the client's unknown-403
+fallback means R1.1 may also land first without stranding users.
+
+---
+
+## 4. WS-R2 — Durable Clerk flow for platform administrators — **design → build**
+
+Not started (verified: zero Clerk code in `apps/platform-admin`). This is a
+deliberate follow-on, **not** a blocker for WS-R0/R1 — the admin-login path
+stays fully supported meanwhile. Changing `roleHome` alone can never be the
+fix: the control plane requires a separate host-only session with a
+different audience.
+
+Target flow, all inside `apps/platform-admin` (no shared customer cookie):
+
+```text
+Clerk session on the platform-admin host
+  → platform-admin BFF verifies the Clerk JWT (issuer + azp pinned to the
+    control-plane host)
+  → dedicated identity-svc exchange: POST /api/auth/platform/clerk-exchange
+  → enforce: platform role only; pre-existing privileged identity_links row
+    (never email/phone adoption — reuse the exchange's staff no-auto-link
+    rule); MFA/assurance policy (Clerk-side MFA claim or step-up via the
+    existing verify-mfa rail, target aal2 parity with admin-login)
+  → mint the platform-audience session exactly as /api/auth/admin-login does
+    today (same claims contract: audience aivo:platform-admin, issuer,
+    mfa:true, aal2)
+  → write host-only aivo_platform_session → /platform
+```
+
+Design constraints carried over from the verified current state:
+
+- Audience pinning is enforced in the sealed cookie + `validatePlatformClaims`,
+  not in the identity-svc JWT — keep that contract; if a platform-`aud` JWT
+  claim is added, add it *in addition*, not instead.
+- Separate Clerk instance (or at minimum separate JWT template + authorized
+  parties) for the control-plane host, so a customer-app Clerk token can
+  never pass the platform BFF's verification.
+- Keep the four independent cross-surface barriers intact: cookie name,
+  host-only scope, claim shape, distinct `COOKIE_SECRET` values (the last is
+  operational — add a deployment assertion that the two apps' cookie secrets
+  differ, since the sealing code is identical).
+- Cloudflare Access: apply `infra/cloudflare/platform-admin-access.tf` and
+  flip `CF_ACCESS_ENFORCE=true` (**operator**, own decision D3) — currently
+  written but unapplied, so today's enforced boundary is app-level only.
+- MFA: `MFA_FORCED_ROLES` already forces MFA for every platform role on
+  admin-login; the Clerk path must prove equivalent assurance before the
+  session is written, never after.
+
+Exit criteria: journey J21 (below) green; admin-login retained as the
+break-glass path; runbook `docs/runbooks/platform-admin-deployment.md`
+updated.
+
+---
+
+## 5. WS-R3 — Release-gate corrections — **operator + build**
+
+### R3.1 Light the staging Clerk journey lane — **operator**
+
+Provision the repo secret `STAGING_FIXTURE_AUTH_TOKEN` and repo variable
+`STAGING_CLERK_TEST_MODE=1`. The step then flips from PENDING to
+certification-hard (`E2E_REQUIRE_STAGING_CREDS=1`, `MIN_JOURNEYS=19`, zero
+skips). **Provision the whole set at once** or the step fails loud rather
+than skipping: J1 needs `E2E_CLERK_MIGRATED_EMAIL`/`_PASSWORD`, J12 needs
+`STAGING_CLERK_SMS_JOURNEY→E2E_CLERK_SMS=1` (or descope J12 explicitly
+before lighting the lane).
+
+### R3.2 New required journeys — **build**
+
+Extend `e2e/tests/staging/clerk-adult-journeys.spec.ts` and bump
+`MIN_JOURNEYS` (`deploy-staging.yml:560`):
+
+- **J20** — linked platform administrator signs in on the customer app:
+  assert no `aivo_session` cookie is set, the `platform_surface_required`
+  card renders with the control-plane CTA, and no customer dashboard route
+  is reachable. (Directly certifies WS-R1.)
+- **J21** (with WS-R2) — control-plane login → MFA → host-only
+  `aivo_platform_session` → `/platform`; customer cookie explicitly absent.
+- The red-team's other required journeys are already present: real-Chromium
+  default `fetch` with a server-side dispatch assertion (core lane +
+  `9a6c1ba` regression test), linked parent (J1/J17), unlinked legacy parent
+  review (J11), deterministic `clerk_key_invalid` (fault rows in
+  `exchange-contract-live.spec.ts`), linked-user-no-profile-fetch (J5/J15),
+  refresh/sign-out invalidation (J16/J17), exact-SHA promotion proof
+  (staging-certified marker + `/api/health` sha).
+
+### R3.3 Update stale certification records — **build**
+
+`docs/auth/clerk-adult-auth-closure.md` still says 18 journeys; the
+workflow, spec, and certification doc say 19. Reconcile (and again at 20/21).
+
+### R3.4 Make identity-svc's deployed build observable — **build**
+
+Add the build SHA to identity-svc health output (mirror the web pattern:
+Dockerfile `ARG GIT_COMMIT → ENV GIT_SHA`, expose via
+`composeHealth`/`/healthz`). Today "does production identity-svc serve the
+fix" is unanswerable from the outside — that gap is exactly why the F3
+incident needed guesswork.
+
+### R3.5 Guard the `identity_links` SQL ban — **build, small**
+
+The ban is prose-only. Add the cheapest durable guard: a CI grep that fails
+on `INSERT INTO identity_links` outside the migration/CLI allowlist, or a DB
+trigger raising unless a session flag set by the CLI is present. Scope to
+one afternoon; do not gold-plate.
+
+### R3.6 Wire the journey-manifest validator — **build, small**
+
+`scripts/ci/check-journey-manifest.mjs` is invoked by no workflow (the hard
+gates are `MIN_JOURNEYS` + the specs). Wire it into `e2e.yml` or the
+journey-evidence job so the manifest cannot silently drift from the specs.
+
+---
+
+## 6. WS-R4 — Retire the latent unbound-fetch replicas — **build, P2**
+
+The F1 shape (native `fetch` stored on an object, invoked method-style)
+survives in four Node-only sites — safe under undici today, a browser
+incident tomorrow:
+
+| Site | Priority |
+|---|---|
+| `packages/ops-alerts/src/client.ts:65,150` | **High** — shared package, could reach a browser bundle |
+| `services/problem-session-svc/src/services/problem-session-client.ts:49,60,77,93` | Low |
+| `services/audit-svc/src/services/audit-client.ts:55,73` | Low |
+| `services/integration-svc/src/pipeline/load.ts:36` | Low |
+
+Fix: the arrow-wrapper idiom already standard in
+`apps/web/src/server/services/integrations/remote.ts:39–42`. Then add an
+ESLint guard (e.g. `no-restricted-syntax` for `fetch` as a bare property
+value / class-property default) so the pattern cannot return. Bare
+local-variable defaults (`const f = opts.fetch ?? fetch; f(url)`) are *not*
+hazards (undefined receiver → global) and must not be churned.
+
+---
+
+## 7. Decisions required before/while building
+
+| # | Decision | Recommendation |
+|---|---|---|
+| D1 | §17 carve-out: may a *verified* platform-plane identity be shown the control-plane handoff on the customer surface? | **Yes** — disclosure is to authenticated staff only; unauthenticated and customer-role paths keep the non-disclosing 404. Without it, WS-R1 ships with a generic terminal card (loop still dies) |
+| D2 | Should the boot-time Clerk key check gate readiness? | **No** — keep advisory (an api.clerk.com blip must not evict pods; the design comment is right). Rely on `ClerkSecretKeyRejected` first-occurrence page + the deterministic `clerk_key_invalid` fault + R0.2's certification workflow |
+| D3 | Apply the Cloudflare Access terraform and flip `CF_ACCESS_ENFORCE=true`? | **Yes, sequenced with WS-R2** — do not couple it to WS-R1; app-level auth remains the enforced boundary meanwhile |
+| D4 | Force-revoke existing platform_admin customer sessions at WS-R1 deploy, or let them age out? | **Age out** — the window is ≤15 min and lands on the interstitial, not the loop. A revocation sweep is not worth the machinery |
+| D5 | Mobile copy for `platform_surface_required`? | **Yes, copy-only** — never deep-link the control plane from mobile |
+
+---
+
+## 8. Sequencing and acceptance
+
+```text
+Day 0 (operator):  R0.1 promote → R0.2 certify key → R0.3 adopt admin → R0.4 comms
+Day 0–2 (build):   WS-R1 (D1 decided; R1.4+R1.3 → R1.1 → R1.2)
+Day 2+ (operator): R3.1 light the journey lane (full secret set)
+Week 1 (build):    R3.2 J20, R3.3–R3.6, WS-R4
+Week 2+ :          WS-R2 design review → build → J21 → D3 (CF Access)
+```
+
+Acceptance, one line each:
+
+1. **R0** `GET /api/health` on production returns the promoted SHA; a fresh
+   unlinked-parent sign-in reaches the parent dashboard; the adopted platform
+   admin signs in at `admin.aivolearning.com` with MFA.
+2. **R1** A pre-linked PLATFORM_ADMIN completing Clerk sign-in on the
+   customer app receives 403 `platform_surface_required`, no `aivo_session`,
+   no access token, and sees the handoff card; district/school/sped logins
+   are byte-identical to before.
+3. **R3** `deploy-staging` journey-evidence runs 20+ journeys, zero skips,
+   as a hard gate for the staging-certified marker.
+4. **R2** A platform administrator authenticates with Clerk on the
+   control-plane host, satisfies MFA policy, and lands on `/platform` with a
+   host-only `aivo_platform_session`; the customer app plays no part.
+
+---
+
+## 9. What this plan deliberately does not do
+
+- No Clerk removal, no identity-svc removal, no re-implementation of
+  credential flows (red-team decision, endorsed).
+- No `roleHome("platform_admin")` → absolute-URL quick fix (breaks ~30
+  same-site call-site assumptions and still cannot mint the control-plane
+  session).
+- No readiness-gating on the Clerk key check (D2), no shared
+  `.aivolearning.com` cookie, no customer-session reuse on the control
+  plane, no email/phone auto-adoption for privileged roles — each re-checked
+  and reaffirmed against the source at `9a6c1ba`.
