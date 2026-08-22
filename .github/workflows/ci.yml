@@ -207,6 +207,14 @@ jobs:
       - name: Rendered web-pod environment gate
         run: node scripts/ci/verify-rendered-web-env.mjs
 
+      # Native fetch stored bare on a property/field throws "Illegal
+      # invocation" when invoked method-style in a browser (the 2026-08-21
+      # Clerk exchange outage class, fixed at 9a6c1ba). Node's undici
+      # tolerates it, so only this gate keeps the pattern from re-entering
+      # code that may one day reach a browser bundle.
+      - name: Unbound native fetch gate
+        run: node scripts/ci/check-unbound-fetch.mjs
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

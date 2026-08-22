@@ -32,7 +32,7 @@ function identity(): { serial: string; model?: string } {
 /** Redeem the provisioning QR's enrollment code, if one is waiting. */
 export async function autoEnroll(): Promise<AutoEnrollOutcome> {
   return autoEnrollFromProvisioning({
-    fetchFn: fetch,
+    fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
     defaultApiBase: apiUrl(""),
     identity: identity(),
     saveCredentials: saveDeviceCredentials,
@@ -45,7 +45,7 @@ export async function autoEnroll(): Promise<AutoEnrollOutcome> {
 /** Manual enrollment with a typed / deep-linked one-time code. */
 export async function enrollWithCode(code: string): Promise<EnrollOutcome> {
   return redeemEnrollmentCode(code, {
-    fetchFn: fetch,
+    fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
     apiBase: apiUrl(""),
     identity: identity(),
     saveCredentials: saveDeviceCredentials,

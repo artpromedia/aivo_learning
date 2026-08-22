@@ -62,7 +62,11 @@ export class OpsAlertClient {
       service: options.service,
       proxyUrl: options.proxyUrl.replace(/\/$/, ""),
       outbox: options.outbox,
-      fetchImpl: options.fetchImpl ?? fetch,
+      // Arrow-wrapped, never bare: this.opts.fetchImpl(...) is a method-style
+      // call, and a bare native fetch invoked with a foreign `this` throws
+      // "Illegal invocation" in browsers (the 2026-08-21 exchange outage
+      // class). Node's undici tolerates it — a browser bundle would not.
+      fetchImpl: options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args)),
       autoFlushIntervalMs: options.autoFlushIntervalMs ?? 30_000,
       attemptTimeoutMs: options.attemptTimeoutMs ?? 5_000,
       onAutoFlush: options.onAutoFlush,

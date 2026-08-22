@@ -199,7 +199,7 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
     const c = credsRef.current;
     if (!c) return;
     // Drain queued lock events first so the server's lockSession echo is fresh.
-    await outbox.flush({ fetchFn: fetch, apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` }).catch(() => {});
+    await outbox.flush({ fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args), apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` }).catch(() => {});
     const stored = await readJson<StoredPolicyState>(secureKeyValueStore, POLICY_STATE_KEY, { versions: {}, lessonLock: null, syncedAt: 0 });
     const res = await deviceFetch(c, "/api/devices/sync", { deviceId: c.deviceId, policyVersions: stored.versions });
     if (!res || res.status !== 200) return; // offline → keep cached policy (fail safe)

@@ -54,7 +54,7 @@ export async function flushAssessmentSubmits(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
     await assessmentSubmitOutbox.flush({
-      fetchFn: fetch,
+      fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
     });
@@ -69,7 +69,7 @@ export async function flushBrainCorrections(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
     await brainCorrectionOutbox.flush({
-      fetchFn: fetch,
+      fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
     });
@@ -84,7 +84,7 @@ export async function flushOutbox(): Promise<void> {
   try {
     const auth = authHeaders() as Record<string, string>;
     await outbox.flush({
-      fetchFn: fetch,
+      fetchFn: (...args: Parameters<typeof fetch>) => fetch(...args),
       // apiUrl("") yields the configured API origin (EXPO_PUBLIC_API_URL).
       apiBase: apiUrl(""),
       authHeader: auth.Authorization,
