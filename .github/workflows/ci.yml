@@ -237,6 +237,13 @@ jobs:
       - name: ExternalSecret delivery gate (required secretKeyRefs)
         run: node scripts/ci/check-eso-secret-delivery.mjs
 
+      # A staging run whose Clerk matrix was waived must never mint (or
+      # promote as) the ordinary staging-certified marker (red-team rounds
+      # 3–4, gap D). These invariants are asserted against the workflow
+      # SOURCES so a refactor cannot silently regress them.
+      - name: Certification-marker invariants gate
+        run: node scripts/ci/check-certification-marker-invariants.mjs
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 

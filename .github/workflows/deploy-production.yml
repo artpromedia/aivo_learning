@@ -7,8 +7,10 @@ name: Deploy — Production
 #      resolve to the same digest (i.e. staging actually deployed this build).
 #      A staging-certified-with-clerk-waiver-<commit> marker (the staging
 #      Clerk journey matrix did NOT run — red-team round 3) is accepted ONLY
-#      when dispatched with accept_clerk_waiver=true + clerk_waiver_ticket,
-#      both recorded in the job summary.
+#      when dispatched with accept_clerk_waiver=true + clerk_waiver_ticket +
+#      an unexpired clerk_waiver_expiry (UTC date), all recorded in the job
+#      summary; the deploy job's `production` Environment approval still
+#      applies on top.
 #   3. verify-certification: the sealed POST-IMAGE agent certification
 #      (agent-certification-scorecard from the build run) must exist, verify,
 #      bind to this exact commit + the exact ai-svc/tutor-svc digests in the
@@ -37,12 +39,17 @@ on:
         type: string
         default: ""
       accept_clerk_waiver:
-        description: "Accept a staging-certified-with-clerk-waiver-<sha> marker (the staging Clerk journey matrix did NOT run against this build). Default false: only the clean staging-certified-<sha> marker promotes. Requires clerk_waiver_ticket."
+        description: "Accept a staging-certified-with-clerk-waiver-<sha> marker (the staging Clerk journey matrix did NOT run against this build). Default false: only the clean staging-certified-<sha> marker promotes. Requires clerk_waiver_ticket AND an unexpired clerk_waiver_expiry."
         required: false
         type: boolean
         default: false
       clerk_waiver_ticket:
-        description: "Required when accept_clerk_waiver=true: the approval/ticket reference recording WHO approved promoting without Clerk-matrix evidence and UNTIL WHEN the waiver stands (recorded in the job summary)."
+        description: "Required when accept_clerk_waiver=true: the incident/approval reference recording WHO approved promoting without Clerk-matrix evidence (recorded in the job summary)."
+        required: false
+        type: string
+        default: ""
+      clerk_waiver_expiry:
+        description: "Required when accept_clerk_waiver=true: the UTC date (YYYY-MM-DD) the waiver approval expires. A dispatch after this date is refused — re-approval needs a fresh ticket and expiry."
         required: false
         type: string
         default: ""
@@ -128,11 +135,23 @@ jobs:
           SHA: ${{ steps.resolve-sha.outputs.sha }}
           ACCEPT_CLERK_WAIVER: ${{ inputs.accept_clerk_waiver }}
           CLERK_WAIVER_TICKET: ${{ inputs.clerk_waiver_ticket }}
+          CLERK_WAIVER_EXPIRY: ${{ inputs.clerk_waiver_expiry }}
         run: |
           set -euo pipefail
-          if [ "${ACCEPT_CLERK_WAIVER}" = "true" ] && [ -z "${CLERK_WAIVER_TICKET// /}" ]; then
-            echo "::error title=Waiver ticket required::accept_clerk_waiver=true needs clerk_waiver_ticket (who approved promoting without Clerk-matrix evidence, and until when). Refusing to promote." >&2
-            exit 1
+          if [ "${ACCEPT_CLERK_WAIVER}" = "true" ]; then
+            if [ -z "${CLERK_WAIVER_TICKET// /}" ]; then
+              echo "::error title=Waiver ticket required::accept_clerk_waiver=true needs clerk_waiver_ticket (the incident/approval reference for promoting without Clerk-matrix evidence). Refusing to promote." >&2
+              exit 1
+            fi
+            if ! [[ "${CLERK_WAIVER_EXPIRY}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || ! date -ud "${CLERK_WAIVER_EXPIRY}" >/dev/null 2>&1; then
+              echo "::error title=Waiver expiry required::accept_clerk_waiver=true needs clerk_waiver_expiry as a valid UTC date (YYYY-MM-DD). Refusing to promote." >&2
+              exit 1
+            fi
+            TODAY="$(date -u +%F)"
+            if [[ "${TODAY}" > "${CLERK_WAIVER_EXPIRY}" ]]; then
+              echo "::error title=Waiver expired::clerk_waiver_expiry=${CLERK_WAIVER_EXPIRY} is in the past (today is ${TODAY} UTC). The approval has lapsed — obtain a fresh ticket and expiry, or re-run staging with the Clerk matrix provisioned." >&2
+              exit 1
+            fi
           fi
           digest_of() {
             docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true
@@ -186,6 +205,7 @@ jobs:
               echo "### ⚠️ Promotion dispatched with accept_clerk_waiver=true"
               echo ""
               echo "Approval/ticket: ${CLERK_WAIVER_TICKET}"
+              echo "Waiver expires: ${CLERK_WAIVER_EXPIRY} (UTC)"
               echo ""
               for image in "${WEB_IMAGE}" "${HELP_IMAGE}" "${ADMIN_IMAGE}"; do
                 w="$(digest_of "${REGISTRY}/${image}:staging-certified-with-clerk-waiver-${SHA}")"
