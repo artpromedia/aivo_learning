@@ -5,7 +5,10 @@
  * live: dead/unavailable Clerk → null (fail closed); live Clerk + fresh token
  * → session returned; live Clerk + EXPIRED token → exactly ONE silent
  * re-exchange against identity-svc. Legacy cookies (no provider field) are
- * untouched, and AUTH_PROVIDER=legacy skips the check entirely (rollback).
+ * untouched. Under AUTH_PROVIDER=legacy a Clerk-backed cookie is INVALID
+ * (red-team round 3: rollback fail-closed — Clerk can no longer be consulted,
+ * so nothing anchored to it keeps serving; sign in again through the legacy
+ * door).
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
@@ -125,11 +128,19 @@ describe("clerk-backed sessions", () => {
     expect(await getSession()).toBeNull();
   });
 
-  it("skips the liveness check entirely under AUTH_PROVIDER=legacy (rollback posture)", async () => {
+  it("AUTH_PROVIDER=legacy invalidates a Clerk-backed cookie outright (rollback fail-closed)", async () => {
     process.env.AUTH_PROVIDER = "legacy";
     await writeSession(clerkSession);
+    expect(await getSession()).toBeNull();
+    // Clerk is never consulted under rollback — the cookie is simply dead.
+    expect(authMock).not.toHaveBeenCalled();
+  });
+
+  it("AUTH_PROVIDER=legacy leaves plain legacy cookies untouched (only Clerk-backed ones die)", async () => {
+    process.env.AUTH_PROVIDER = "legacy";
+    await writeSession({ userId: "u-legacy-2", role: "parent" });
     const session = await getSession();
-    expect(session?.userId).toBe("aivo-uuid-1");
+    expect(session?.userId).toBe("u-legacy-2");
     expect(authMock).not.toHaveBeenCalled();
   });
 

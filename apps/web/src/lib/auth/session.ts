@@ -136,11 +136,15 @@ export async function getSession(): Promise<SessionData | null> {
  *     gets B's AIVO session, never A's);
  *   - live Clerk session + EXPIRED access token → ONE silent re-exchange;
  *   - no Clerk session / Clerk unavailable → null (fail closed).
- * Under AUTH_PROVIDER=legacy the check is skipped entirely (emergency rollback:
- * existing Clerk cookies keep working as plain sessions until they expire).
+ * Under AUTH_PROVIDER=legacy every Clerk-backed cookie is INVALID (red-team
+ * round 3, per ADR 0022's rollback contract): rollback means Clerk can no
+ * longer be trusted or consulted, so a session anchored to it must not keep
+ * serving un-revocably until cookie expiry — the person signs in again
+ * through the legacy door. Plain legacy cookies (no provider field) are
+ * untouched by this function.
  */
 async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionData | null> {
-  if (authProviderMode() === "legacy") return parsed;
+  if (authProviderMode() === "legacy") return null;
 
   let clerkUserId: string | null = null;
   let clerkSessionId: string | null = null;
