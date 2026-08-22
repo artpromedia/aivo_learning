@@ -70,6 +70,10 @@ export async function signWebauthnChallenge(opts: {
   purpose: "register" | "login" | "step-up";
   /** Carried over from the MFA challenge that opened the ceremony (red-team round 3). */
   authSurface?: AuthSurface;
+  /** jti of the MFA/step-up challenge that opened this ceremony (round 7). */
+  parentChallengeJti?: string;
+  /** Step-up ceremonies only: the exact scope the ceremony belongs to (round 7). */
+  scope?: string;
 }): Promise<string> {
   const claims: WebauthnChallengeJWT = {
     sub: opts.userId,
@@ -78,6 +82,8 @@ export async function signWebauthnChallenge(opts: {
     challenge: opts.challenge,
     purpose: `webauthn-${opts.purpose}`,
     ...(opts.authSurface ? { authSurface: opts.authSurface } : {}),
+    ...(opts.parentChallengeJti ? { parentChallengeJti: opts.parentChallengeJti } : {}),
+    ...(opts.scope ? { scope: opts.scope } : {}),
     // One-time ceremony id (sixth red-team round): the login verify door
     // durably consumes it inside the mint transaction.
     jti: crypto.randomBytes(16).toString("base64url"),
@@ -88,7 +94,14 @@ export async function signWebauthnChallenge(opts: {
 export async function verifyWebauthnChallengeToken(
   token: string,
   expectedPurpose: "register" | "login" | "step-up",
-): Promise<{ userId: string; challenge: string; authSurface?: AuthSurface; jti?: string }> {
+): Promise<{
+  userId: string;
+  challenge: string;
+  authSurface?: AuthSurface;
+  jti?: string;
+  parentChallengeJti?: string;
+  scope?: string;
+}> {
   const payload = await verifyJWT<WebauthnChallengeJWT>(token);
   if (payload.purpose !== `webauthn-${expectedPurpose}`) {
     throw new Error("Invalid challenge purpose");
@@ -101,5 +114,9 @@ export async function verifyWebauthnChallengeToken(
     challenge: payload.challenge,
     ...(payload.authSurface ? { authSurface: payload.authSurface } : {}),
     ...(typeof payload.jti === "string" && payload.jti ? { jti: payload.jti } : {}),
+    ...(typeof payload.parentChallengeJti === "string" && payload.parentChallengeJti
+      ? { parentChallengeJti: payload.parentChallengeJti }
+      : {}),
+    ...(typeof payload.scope === "string" && payload.scope ? { scope: payload.scope } : {}),
   };
 }

@@ -29,7 +29,7 @@ import {
   webauthnCredentials,
   consumedStepUpJtis,
 } from "@aivo/db";
-import { verifyTotpCode } from "./mfa-totp.js";
+import { matchTotpCode } from "./mfa-totp.js";
 import { isMfaLocked, recordMfaFailure, clearMfaFailures } from "./mfa-lockout.js";
 
 export const STEP_UP_CHALLENGE_TTL = "5m";
@@ -88,8 +88,13 @@ export async function issueStepUpChallenge(
   user: StepUpUserCtx,
   scope: StepUpScope,
   factor: StepUpFactor,
-): Promise<{ challengeToken: string; nonce: string }> {
+): Promise<{ challengeToken: string; nonce: string; jti: string }> {
   const nonce = crypto.randomBytes(32).toString("base64url");
+  // One-time challenge id (round 7): consumed atomically on successful
+  // verification — one challenge yields at most one step-up token — and
+  // used to BIND the proof artifacts (WebAuthn ceremony token, email OTP
+  // row) to exactly this challenge and scope.
+  const jti = crypto.randomBytes(16).toString("base64url");
   const claims: StepUpChallengeJWT = {
     sub: user.sub,
     tenantId: user.tenantId,
@@ -99,9 +104,10 @@ export async function issueStepUpChallenge(
     factor,
     nonce,
     authSurface: stepUpSurfaceForRole(user.role),
+    jti,
   };
   const challengeToken = await signJWT<StepUpChallengeJWT>(claims, STEP_UP_CHALLENGE_TTL);
-  return { challengeToken, nonce };
+  return { challengeToken, nonce, jti };
 }
 
 export async function verifyStepUpChallengeToken(
@@ -124,17 +130,27 @@ export async function verifyStepUpChallengeToken(
 export async function issueStepUpToken(
   user: StepUpUserCtx,
   scope: StepUpScope,
-  factor: StepUpFactor,
+  factor: StepUpFactor | "recovery",
 ): Promise<string> {
   // jti enables single-use replay protection in `requireStepUp`. The token's
   // 5-minute TTL still bounds the worst case if the cache is wiped (process
   // restart) but in steady state every token is consumed at most once.
   const jti = crypto.randomBytes(16).toString("base64url");
-  // Completing a step-up challenge always involves a second factor on top of
-  // the existing session, so the resulting token asserts AAL2. The `amr`/
-  // `acr` claims let `requireRecentMfa` (and downstream consumers) reason
-  // about assurance without re-deriving it. Cast keeps these additive claims
-  // local to identity-svc without widening the shared StepUpJWT type.
+  // Honest assurance claims (seventh red-team round): this token attests
+  // ONLY what this exchange proved — the factor that ACTUALLY completed
+  // the challenge (callers pass the used factor, so a recovery-code
+  // fallback is stamped "recovery", never the challenge's nominal factor)
+  // plus the fact that a second factor was verified ("mfa"). We never
+  // claim "pwd": the base session may have come from Clerk social/OTP or
+  // enterprise SSO, and password authentication is not re-derived here.
+  // RFC 8176 method values: passkey → hwk (proof-of-possession hardware/
+  // platform key), TOTP/email OTP → otp; a recovery code has no standard
+  // method value, so it contributes only "mfa". The `amr`/`acr` claims let
+  // `requireRecentMfa` (and downstream consumers) reason about assurance
+  // without re-deriving it. Cast keeps these additive claims local to
+  // identity-svc without widening the shared StepUpJWT type.
+  const amr =
+    factor === "webauthn" ? ["hwk", "mfa"] : factor === "recovery" ? ["mfa"] : ["otp", "mfa"];
   const claims = {
     sub: user.sub,
     tenantId: user.tenantId,
@@ -143,7 +159,7 @@ export async function issueStepUpToken(
     scope,
     factor,
     jti,
-    amr: ["pwd", "mfa"],
+    amr,
     acr: "aal2",
   } as StepUpJWT;
   return signJWT<StepUpJWT>(claims, STEP_UP_TOKEN_TTL);
@@ -237,19 +253,31 @@ export async function checkAndConsumeJti(jti: string, userId?: string): Promise<
  * Returns false if the user has no enrolled secret.
  */
 export async function verifyTotpForUser(db: any, userId: string, code: string): Promise<boolean> {
+  return (await matchTotpForUser(db, userId, code)) !== null;
+}
+
+/**
+ * Like `verifyTotpForUser`, but returns the matched RFC-6238 timestep so
+ * the step-up verify door can enforce one-accept-per-timestep (round 7).
+ */
+export async function matchTotpForUser(
+  db: any,
+  userId: string,
+  code: string,
+): Promise<number | null> {
   const [u] = await db
     .select({ totpSecret: users.totpSecretEncrypted })
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);
-  if (!u?.totpSecret) return false;
+  if (!u?.totpSecret) return null;
   let plain: string;
   try {
     plain = decryptSecret(u.totpSecret);
   } catch {
-    return false;
+    return null;
   }
-  return verifyTotpCode(plain, String(code).trim());
+  return matchTotpCode(plain, String(code).trim());
 }
 
 /**

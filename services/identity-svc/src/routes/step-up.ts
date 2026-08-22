@@ -9,7 +9,7 @@
  * that perform destructive or sensitive operations.
  */
 import { FastifyInstance } from "fastify";
-import { eq, and } from "drizzle-orm";
+import { eq, and, or, like } from "drizzle-orm";
 import crypto from "crypto";
 import {
   signJWT,
@@ -34,6 +34,7 @@ import {
   verifyStepUpChallengeToken,
   issueStepUpToken,
   verifyTotpForUser,
+  matchTotpForUser,
   verifyEmailOtpForUser,
   verifyRecoveryCodeForUser,
   checkAndConsumeJti,
@@ -202,21 +203,37 @@ function maskEmail(e: string | undefined | null): string {
   return `${head}${"*".repeat(Math.max(1, local.length - head.length))}@${domain}`;
 }
 
+/**
+ * Purpose discriminator BOUND to one step-up challenge (round 7): the
+ * challenge jti's 96-bit prefix rides in the purpose column (varchar 20),
+ * so a code sent for one step-up request can never satisfy another — and
+ * step-up codes still never share rows with login codes.
+ */
+function stepUpOtpPurpose(challengeJti: string): string {
+  return `su:${challengeJti.slice(0, 16)}`;
+}
+
 async function sendStepUpEmailOtp(
   db: any,
   userId: string,
   email: string,
   name: string | null,
+  challengeJti: string,
 ): Promise<void> {
-  // Invalidate any prior step-up codes; step-up codes never share rows with login codes thanks to the `purpose` discriminator.
+  // Invalidate any prior step-up codes (bound or legacy-unbound rows).
   await db
     .delete(mfaCodes)
-    .where(and(eq(mfaCodes.userId, userId), eq(mfaCodes.purpose, "step-up")));
+    .where(
+      and(
+        eq(mfaCodes.userId, userId),
+        or(eq(mfaCodes.purpose, "step-up"), like(mfaCodes.purpose, "su:%")),
+      ),
+    );
   const code = crypto.randomInt(100000, 999999).toString();
   await db.insert(mfaCodes).values({
     userId,
     codeHash: hashOtpCode(code),
-    purpose: "step-up",
+    purpose: stepUpOtpPurpose(challengeJti),
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
   const r = await fetch(`${COMMS_URL}/api/comms/internal/mfa-code`, {
@@ -278,7 +295,11 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         factor = "totp";
       else if (requested === "email" && u.email) factor = "email";
 
-      const { challengeToken, nonce } = await issueStepUpChallenge(
+      const {
+        challengeToken,
+        nonce,
+        jti: challengeJti,
+      } = await issueStepUpChallenge(
         { sub: caller.sub, tenantId: caller.tenantId, role: caller.role, email: caller.email },
         scope,
         factor,
@@ -314,6 +335,12 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           userId: caller.sub,
           challenge: options.challenge,
           purpose: "step-up",
+          // Proof-to-scope binding (round 7): the ceremony names the exact
+          // challenge and scope it was initiated for; verify refuses any
+          // other pairing.
+          parentChallengeJti: challengeJti,
+          scope,
+          authSurface: stepUpSurfaceForRole(caller.role),
         });
         return { factor, challengeToken, webauthn: { options, webauthnChallengeToken } };
       }
@@ -322,9 +349,11 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         return { factor, challengeToken };
       }
 
-      // email factor
+      // email factor — the OTP row is BOUND to this exact challenge (round
+      // 7): its purpose embeds the challenge jti, so a code sent for one
+      // step-up request can never satisfy another.
       try {
-        await sendStepUpEmailOtp(db, caller.sub, u.email, u.name);
+        await sendStepUpEmailOtp(db, caller.sub, u.email, u.name, challengeJti);
       } catch {
         return reply.status(502).send({ error: "Failed to send step-up code" });
       }
@@ -386,8 +415,15 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "Challenge surface mismatch" });
       }
 
+      // One-time challenge (round 7): fail closed on a step-up challenge
+      // without a jti — only pre-rollout tokens lack one (5-minute TTL).
+      if (!challenge.jti) {
+        return reply.status(400).send({ error: "Challenge expired or invalid" });
+      }
+
       let ok = false;
       let usedFactor: "webauthn" | "totp" | "email" | "recovery" = challenge.factor;
+      let totpStep: number | null = null;
 
       if (challenge.factor === "webauthn") {
         const { webauthnResponse, webauthnChallengeToken } = body;
@@ -406,6 +442,22 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         // Fail closed on a ceremony token without a one-time id (round 6).
         if (!wac.jti) {
           return reply.status(400).send({ error: "WebAuthn challenge expired" });
+        }
+        // Proof-to-scope binding (round 7): the ceremony must belong to
+        // EXACTLY this step-up challenge — same assertion challenge as the
+        // step-up nonce, same parent challenge jti, same scope, same
+        // surface. A passkey gesture obtained for a lower-risk scope can
+        // never be paired with a destructive scope's challenge.
+        if (
+          !wac.parentChallengeJti ||
+          wac.parentChallengeJti !== challenge.jti ||
+          wac.challenge !== challenge.nonce ||
+          wac.scope !== challenge.scope ||
+          (challenge.authSurface && wac.authSurface !== challenge.authSurface)
+        ) {
+          return reply
+            .status(400)
+            .send({ error: "WebAuthn challenge does not belong to this step-up request" });
         }
         const responseId =
           webauthnResponse?.id ||
@@ -479,7 +531,11 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           ok = await verifyRecoveryCodeForUser(db, caller.sub, body.recoveryCode);
           if (ok) usedFactor = "recovery";
         } else {
-          ok = await verifyTotpForUser(db, caller.sub, code);
+          // The matched RFC-6238 timestep is consumed AFTER the challenge
+          // jti below — a challenge-replay refusal must not burn the
+          // timestep for a legitimate fresh challenge (round 7).
+          totpStep = await matchTotpForUser(db, caller.sub, code);
+          ok = totpStep !== null;
         }
       } else if (challenge.factor === "email") {
         const code = body.emailCode || body.recoveryCode;
@@ -487,7 +543,9 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           ok = await verifyRecoveryCodeForUser(db, caller.sub, body.recoveryCode);
           if (ok) usedFactor = "recovery";
         } else {
-          ok = await verifyEmailOtpForUser(db, caller.sub, code, "step-up");
+          // Bound purpose (round 7): only the OTP row issued for THIS
+          // challenge satisfies it.
+          ok = await verifyEmailOtpForUser(db, caller.sub, code, stepUpOtpPurpose(challenge.jti));
         }
       }
 
@@ -518,10 +576,32 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
       }
       await clearMfaFailures(db, caller.sub);
 
+      // One-time step-up challenge (round 7): exactly one successful proof
+      // per challenge — the durable consume is the concurrency arbiter for
+      // duplicate submissions across every factor, consumed only after all
+      // linkage checks and the factor itself passed.
+      if (await checkAndConsumeJti(`step-up-challenge:${challenge.jti}`, caller.sub)) {
+        return reply.status(400).send({ error: "Challenge expired or invalid" });
+      }
+
+      // One accept per RFC-6238 timestep (round 7): the durable ledger
+      // insert is the arbiter — the same TOTP code never yields two
+      // step-up tokens inside its ±1-step window, even via a fresh
+      // challenge. Ordered after the challenge consume so a replayed
+      // challenge never burns the timestep.
+      if (usedFactor === "totp" && totpStep !== null) {
+        if (await checkAndConsumeJti(`totp-step-up:${caller.sub}:${totpStep}`, caller.sub)) {
+          return reply.status(400).send({ error: "Verification failed" });
+        }
+      }
+
+      // Truthful assurance (round 7): the token carries the factor that
+      // ACTUALLY completed the challenge — "recovery" on the fallback path
+      // — never the challenge's nominal factor.
       const stepUpToken = await issueStepUpToken(
         { sub: caller.sub, tenantId: caller.tenantId, role: caller.role, email: caller.email },
         challenge.scope,
-        challenge.factor,
+        usedFactor,
       );
 
       await appendAudit(db, "audit_events", auditEvents, {

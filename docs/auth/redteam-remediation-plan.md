@@ -15,7 +15,7 @@ closed from the repo) · **build** (code change in this repo) · **decision**
 (explicit sign-off needed before the build lands) · **done at HEAD** (already
 in `9a6c1ba`).
 
-## Current state — definitive (after the sixth red-team round)
+## Current state — definitive (after the seventh red-team round)
 
 These statements describe THIS BRANCH's head and supersede anything below
 that reads differently (older sections are execution history):
@@ -66,6 +66,17 @@ that reads differently (older sections are execution history):
    itself. The identity test harness no longer force-exits (the leaked
    prune interval is unref'd), so the full suite actually executes —
    force-exit had been silently truncating runs.
+10. **Every authentication proof is one-time** (seventh round): MFA and
+    step-up challenges carry a consumed-once jti (one challenge, at most
+    one session or step-up token — across BOTH the code and passkey
+    rails via the ceremony's parent-challenge linkage); TOTP is accepted
+    once per RFC-6238 timestep per user (login and step-up ledgers);
+    the step-up WebAuthn proof is bound to its EXACT challenge (nonce,
+    parent jti, scope, surface — a gesture for one scope never yields a
+    token for another); step-up email OTP rows are bound to their
+    challenge's jti; and the StepUpJWT tells the truth (factor =
+    what actually completed, including "recovery"; amr never claims
+    "pwd", only the proven method + "mfa").
 
 ## Execution status (this branch, 2026-08-22)
 
@@ -142,6 +153,14 @@ final race fix and record corrections:
 | P1 — TOTP factor freshness: the boundary refuses when the LOCKED row's TOTP enrollment no longer matches the verified factor — method flipped away OR secret rotated — with the full zero-side-effect contract; restore-and-retry proven | **shipped here** | same commit |
 | Harness — the identity suite now actually runs in full: the un-unref'd hourly mfa-code prune interval in `registerAuthRoutes` was the leaked handle that forced `--test-force-exit`, and that flag silently TRUNCATED execution (measured: 30–49 of the planner file's 78 tests, exit 0, in both per-file and aggregate CI runs). The interval is `unref()`'d, the flag is removed from the test script (both CI call sites go through it), and the aggregate run exits cleanly with a deterministic full tally | **shipped here** | same commit |
 | Adversarial-review closures (13 + 10 independent reviewers over rounds 5–6): step-up WebAuthn ceremonies get their OWN token purpose (`webauthn-step-up`) — a step-up possession proof can no longer be redeemed at the public login door for a full session (and the step-up door refuses login-purpose ceremonies); the step-up door now consumes the ceremony jti after signature verification and applies the same credential CAS as the mint boundary (two concurrent duplicates of one gesture issue exactly one step-up token; a replay under a fresh step-up challenge refuses); TOTP freshness also refuses a generic `mfaEnabled=false` disable; the hourly prune also covers the consumed-jti ledger; the jti-release comment states the real commit/rollback semantics (a CAS refusal deliberately burns the doomed ceremony's jti; boundary refusals still precede the insert and consume nothing) | **shipped here** | `fix(auth): step-up ceremony isolation …` |
+
+### Seventh red-team round (delta at `578b1db`: one-time proofs + truthful claims)
+
+| Gap | State | Commit |
+|---|---|---|
+| P1 — TOTP/MFA-challenge replay closed: every newly issued MfaChallengeJWT and StepUpChallengeJWT carries a random jti (completion doors fail closed on missing ones AFTER the surface gates, so pre-rollout platform challenges keep the typed wrong-surface contract); the code door consumes `mfa-challenge:<jti>` inside the mint transaction, the WebAuthn rail consumes the SAME parent namespace via the ceremony's new `parentChallengeJti` (one challenge → at most one session across both rails); `matchTotpCode` returns the matched RFC-6238 timestep and the mint/verify paths insert `totp-login:`/`totp-step-up:<userId>:<timestep>` ledger keys — only the insert winner mints, ordered after the challenge consume so a replayed challenge never burns a fresh timestep. Concurrent tests: customer + platform login and TOTP step-up each yield exactly one session/token; sequential challenge replays refuse; a fresh challenge with a later timestep succeeds | **shipped here** | `fix(auth): every authentication proof is one-time …` |
+| P1 — step-up proof-to-scope binding: the ceremony token now names its exact parent (`parentChallengeJti` = the step-up challenge's jti), `scope`, and `authSurface`, and verify requires `wac.challenge === challenge.nonce` plus equality on all three — a passkey gesture obtained for scope A paired with scope B's challenge refuses with 400 and consumes NOTHING (regression test proves A's own completion still succeeds afterwards, counter untouched); step-up email OTP rows are bound to the challenge (`purpose = su:<jti-prefix>`), so one challenge's code never satisfies another; the parent challenge jti is consumed only after every linkage check and the factor itself passed | **shipped here** | same commit |
+| P2 — truthful assurance claims: StepUpJWT.factor vocabulary gains "recovery" and the token is issued with the factor that ACTUALLY completed (`usedFactor`), never the challenge's nominal factor; the hardcoded `amr: ["pwd","mfa"]` is gone — the token claims only what the exchange proved (passkey → `["hwk","mfa"]`, TOTP/email OTP → `["otp","mfa"]`, recovery → `["mfa"]`), never "pwd" (the base session may be Clerk social/OTP or SSO). JWT-decoding tests cover webauthn, totp, email and recovery completions | **shipped here** | same commit |
 
 Secret delivery (rounds 3–4): `INTERNAL_SERVICE_KEY` reaches
 `web-platform-admin-secrets` DECLARATIVELY — the staging and production
@@ -627,7 +646,7 @@ die immediately — gap E), with nothing deleted.
 
 ---
 
-## Validation record (sixth round — final branch head)
+## Validation record (seventh round — final branch head)
 
 Filled by the final validation pass; every total below was produced against
 the exact SHA named here, never copied from an earlier round.

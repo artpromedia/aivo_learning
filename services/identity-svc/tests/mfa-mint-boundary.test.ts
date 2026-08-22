@@ -96,7 +96,7 @@ async function seedTotpUser(db: any, role: string, tenantType = "B2B_DISTRICT") 
   return { tenant, user, base32Secret };
 }
 
-async function totpCode(base32Secret: string): Promise<string> {
+async function totpCode(base32Secret: string, timestamp?: number): Promise<string> {
   const { Secret, TOTP } = await import("otpauth");
   const totp = new TOTP({
     issuer: process.env.TOTP_ISSUER || "AIVO Learning",
@@ -105,7 +105,7 @@ async function totpCode(base32Secret: string): Promise<string> {
     period: 30,
     secret: Secret.fromBase32(base32Secret),
   });
-  return totp.generate();
+  return totp.generate(timestamp ? { timestamp } : undefined);
 }
 
 async function setRole(db: any, userId: string, role: string) {
@@ -359,6 +359,8 @@ test(
           purpose: "mfa",
           mfaMethod: "email",
           authSurface: "customer-public",
+          // Round 7: completion doors consume the challenge jti.
+          jti: crypto.randomUUID(),
         } as any,
         "15m",
       );
@@ -1187,6 +1189,121 @@ test(
       });
       assert.equal(retry.statusCode, 200, retry.body);
       assert.equal(await countSessions(db, user.id), 1);
+    } finally {
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+// ── Round 7: one challenge + one TOTP timestep mint exactly once ────────────
+
+test(
+  "customer TOTP door: two concurrent completions of one challenge mint exactly one session; the challenge and timestep never mint again",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user, base32Secret } = await seedTotpUser(db, "PARENT", "B2C_FAMILY");
+    try {
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: user.email, password: PASSWORD },
+      });
+      const { mfaToken } = login.json() as any;
+      const code = await totpCode(base32Secret);
+
+      const [a, b] = await Promise.all([
+        app.inject({ method: "POST", url: "/api/auth/verify-mfa", payload: { mfaToken, code } }),
+        app.inject({ method: "POST", url: "/api/auth/verify-mfa", payload: { mfaToken, code } }),
+      ]);
+      const statuses = [a.statusCode, b.statusCode].sort();
+      assert.equal(statuses[0], 200, `${a.body} | ${b.body}`);
+      assert.ok(statuses[1] >= 400, "exactly one winner");
+      assert.equal(await countSessions(db, user.id), 1, "exactly one session");
+
+      // Sequential replay of the SAME challenge refuses — even with a
+      // fresh code from the next timestep (the challenge jti is consumed).
+      const nextCode = await totpCode(base32Secret, Date.now() + 30_000);
+      const challengeReplay = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken, code: nextCode },
+      });
+      assert.equal(challengeReplay.statusCode, 401, challengeReplay.body);
+      assert.equal(await countSessions(db, user.id), 1, "still one session");
+
+      // A FRESH challenge with the SAME already-used code refuses too —
+      // one accept per RFC-6238 timestep.
+      const login2 = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: user.email, password: PASSWORD },
+      });
+      const { mfaToken: mfaToken2 } = login2.json() as any;
+      const timestepReplay = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken: mfaToken2, code },
+      });
+      assert.equal(timestepReplay.statusCode, 400, timestepReplay.body);
+      assert.equal(await countSessions(db, user.id), 1, "timestep replay minted nothing");
+
+      // A fresh challenge with a LATER timestep's code succeeds.
+      const login3 = await app.inject({
+        method: "POST",
+        url: "/api/auth/login",
+        payload: { email: user.email, password: PASSWORD },
+      });
+      const { mfaToken: mfaToken3 } = login3.json() as any;
+      const fresh = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken: mfaToken3, code: nextCode },
+      });
+      assert.equal(fresh.statusCode, 200, fresh.body);
+      assert.equal(await countSessions(db, user.id), 2, "fresh challenge + fresh timestep mints");
+    } finally {
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "platform TOTP door: two concurrent completions of one challenge mint exactly one session and one admin session",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user, base32Secret } = await seedTotpUser(db, "PLATFORM_ADMIN");
+    try {
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/admin-login",
+        payload: { email: user.email, password: PASSWORD },
+      });
+      const { mfaToken } = login.json() as any;
+      const code = await totpCode(base32Secret);
+
+      const [a, b] = await Promise.all([
+        app.inject({
+          method: "POST",
+          url: "/api/auth/admin/verify-mfa",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken, code },
+        }),
+        app.inject({
+          method: "POST",
+          url: "/api/auth/admin/verify-mfa",
+          headers: { "x-internal-key": INTERNAL_KEY },
+          payload: { mfaToken, code },
+        }),
+      ]);
+      const statuses = [a.statusCode, b.statusCode].sort();
+      assert.equal(statuses[0], 200, `${a.body} | ${b.body}`);
+      assert.ok(statuses[1] >= 400, "exactly one winner");
+      assert.equal(await countSessions(db, user.id), 1, "exactly one session");
+      assert.equal(await countAdminSessions(db, user.id), 1, "exactly one admin session");
     } finally {
       await cleanup(db, [user.id], [tenant.id]);
       await teardown(app, db);

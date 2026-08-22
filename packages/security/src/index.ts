@@ -61,6 +61,13 @@ export interface MfaChallengeJWT {
   mfaMethod: "email" | "totp" | "webauthn";
   /** Surface that issued this challenge; absent only on pre-rollout tokens. */
   authSurface?: AuthSurface;
+  /**
+   * One-time challenge id (seventh red-team round): the completion doors
+   * consume it atomically with the mint, so one challenge can never mint
+   * two sessions. Optional only for pre-rollout tokens, which die within
+   * the 15-minute TTL — completion fails closed on a missing jti.
+   */
+  jti?: string;
 }
 
 /** WebAuthn challenge token claims (registration or assertion). */
@@ -80,6 +87,20 @@ export interface WebauthnChallengeJWT {
    * replays from authenticators that always report counter 0.
    */
   jti?: string;
+  /**
+   * The jti of the challenge that OPENED this ceremony (seventh red-team
+   * round): an MfaChallengeJWT jti for login ceremonies, a
+   * StepUpChallengeJWT jti for step-up ceremonies. The verify doors
+   * require it and consume the parent atomically with the completion, so
+   * one parent challenge yields at most one ceremony completion.
+   */
+  parentChallengeJti?: string;
+  /**
+   * For step-up ceremonies only: the exact scope the ceremony was
+   * initiated for. The step-up verify door refuses a ceremony paired
+   * with a different scope's challenge (proof-to-scope binding).
+   */
+  scope?: string;
 }
 
 /**
@@ -157,6 +178,13 @@ export interface StepUpChallengeJWT {
   nonce: string;
   /** Surface of the caller when the challenge was issued (red-team round 3). */
   authSurface?: AuthSurface;
+  /**
+   * One-time challenge id (seventh red-team round): consumed atomically
+   * when the proof succeeds — one challenge yields at most one step-up
+   * token. Optional only for pre-rollout tokens (5-minute TTL);
+   * verification fails closed on a missing jti.
+   */
+  jti?: string;
 }
 
 /**
@@ -169,7 +197,10 @@ export interface StepUpJWT {
   role: string;
   purpose: "step-up";
   scope: StepUpScope;
-  factor: "webauthn" | "totp" | "email";
+  /** The factor that ACTUALLY completed the challenge — "recovery" when a
+   *  recovery code was used as the fallback (seventh red-team round: the
+   *  token must never claim a stronger factor than the one presented). */
+  factor: "webauthn" | "totp" | "email" | "recovery";
   /** Unique token id used by `requireStepUp` to enforce single-use replay protection. */
   jti?: string;
 }

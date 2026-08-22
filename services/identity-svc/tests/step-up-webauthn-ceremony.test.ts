@@ -280,6 +280,14 @@ test(
         assert.equal(winners.length, 1, `exactly one step-up token: ${a.body} | ${b.body}`);
         assert.equal(losers.length, 1, "exactly one refusal");
 
+        // Truthful claims (round 7): passkey completion says webauthn and
+        // never claims "pwd".
+        const { verifyJWT } = await import("@aivo/security");
+        const claims = (await verifyJWT(winners[0].json.stepUpToken)) as any;
+        assert.equal(claims.factor, "webauthn");
+        assert.deepEqual(claims.amr, ["hwk", "mfa"]);
+        assert.equal(claims.acr, "aal2");
+
         // Same signed assertion under a FRESH step-up challenge: the
         // ceremony jti is already consumed, so it refuses too.
         const init2 = await initiateStepUp(app, token);
@@ -297,6 +305,89 @@ test(
         assert.equal(replay.statusCode, 400, replay.body);
       });
     } finally {
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "scope substitution refuses: an assertion obtained for scope A never yields a token for scope B, and consumes nothing",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenant, user, authenticator } = await seedUserWithPasskey(db);
+    const { webauthnCredentials } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    try {
+      await withWebauthnEnv(async () => {
+        const token = await bearerFor(db, user);
+        // Two step-up requests: A (lower-risk) and B (destructive).
+        const initA = await app.inject({
+          method: "POST",
+          url: "/api/auth/step-up/initiate",
+          headers: { authorization: `Bearer ${token}` },
+          payload: { scope: "data:export", factor: "webauthn" },
+        });
+        assert.equal(initA.statusCode, 200, initA.body);
+        const A = initA.json() as any;
+        const initB = await app.inject({
+          method: "POST",
+          url: "/api/auth/step-up/initiate",
+          headers: { authorization: `Bearer ${token}` },
+          payload: { scope: "tenant:delete", factor: "webauthn" },
+        });
+        assert.equal(initB.statusCode, 200, initB.body);
+        const B = initB.json() as any;
+
+        // The user's gesture happens for A only.
+        const assertionA = authenticator.signAssertion(A.webauthn.options.challenge, 0);
+
+        // Attacker pairs A's ceremony/assertion with B's scope challenge.
+        const substituted = await app.inject({
+          method: "POST",
+          url: "/api/auth/step-up/verify",
+          headers: { authorization: `Bearer ${token}` },
+          payload: {
+            challengeToken: B.challengeToken,
+            webauthnResponse: assertionA,
+            webauthnChallengeToken: A.webauthn.webauthnChallengeToken,
+          },
+        });
+        assert.equal(substituted.statusCode, 400, substituted.body);
+        assert.match(
+          (substituted.json() as any).error,
+          /does not belong to this step-up request/,
+        );
+        assert.ok(!(substituted.json() as any).stepUpToken, "no step-up token for scope B");
+        const [cred] = await db
+          .select()
+          .from(webauthnCredentials)
+          .where(eq(webauthnCredentials.credentialId, authenticator.credentialId))
+          .limit(1);
+        assert.equal(Number(cred.counter), 0, "no counter update on the mismatch");
+
+        // Nothing was consumed before the mismatch was detected: A's own
+        // proper completion still succeeds for A's scope.
+        const proper = await app.inject({
+          method: "POST",
+          url: "/api/auth/step-up/verify",
+          headers: { authorization: `Bearer ${token}` },
+          payload: {
+            challengeToken: A.challengeToken,
+            webauthnResponse: assertionA,
+            webauthnChallengeToken: A.webauthn.webauthnChallengeToken,
+          },
+        });
+        assert.equal(proper.statusCode, 200, proper.body);
+        const { verifyJWT } = await import("@aivo/security");
+        const claims = (await verifyJWT((proper.json() as any).stepUpToken)) as any;
+        assert.equal(claims.scope, "data:export", "the token carries A's scope, never B's");
+      });
+    } finally {
+      await db
+        .delete(webauthnCredentials)
+        .where(eq(webauthnCredentials.credentialId, authenticator.credentialId));
       await cleanup(db, [user.id], [tenant.id]);
       await teardown(app, db);
     }

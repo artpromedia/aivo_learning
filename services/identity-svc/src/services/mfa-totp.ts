@@ -35,7 +35,18 @@ export function generateTotpSecret(accountLabel: string): TotpEnrollment {
  * which absorbs ~30s of clock skew across server / phone.
  */
 export function verifyTotpCode(base32Secret: string, code: string): boolean {
-  if (!base32Secret || !/^\d{6}$/.test(String(code))) return false;
+  return matchTotpCode(base32Secret, code) !== null;
+}
+
+/**
+ * Like `verifyTotpCode`, but returns the MATCHED RFC-6238 timestep
+ * (floor(now/period) + delta) instead of a boolean, so completion doors
+ * can enforce one-accept-per-timestep (seventh red-team round: a stateless
+ * boolean let one code mint multiple sessions inside its ±1-step window).
+ * Returns null when the code doesn't match.
+ */
+export function matchTotpCode(base32Secret: string, code: string): number | null {
+  if (!base32Secret || !/^\d{6}$/.test(String(code))) return null;
   const totp = new TOTP({
     issuer: TOTP_ISSUER,
     algorithm: TOTP_ALGORITHM,
@@ -44,7 +55,8 @@ export function verifyTotpCode(base32Secret: string, code: string): boolean {
     secret: Secret.fromBase32(base32Secret),
   });
   const delta = totp.validate({ token: code, window: 1 });
-  return delta !== null;
+  if (delta === null) return null;
+  return Math.floor(Date.now() / (TOTP_PERIOD * 1000)) + delta;
 }
 
 export function buildOtpauthUrl(accountLabel: string, base32Secret: string): string {

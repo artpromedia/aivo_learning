@@ -5,6 +5,7 @@
  *   2. TOTP authenticator app (when user.mfaMethod === 'totp')
  *   3. Email OTP (default fallback)
  */
+import crypto from "node:crypto";
 import { eq } from "drizzle-orm";
 import { webauthnCredentials } from "@aivo/db";
 import { ADMIN_ENTERPRISE, signJWT, type AuthSurface, type MfaChallengeJWT } from "@aivo/security";
@@ -33,6 +34,9 @@ async function signMfaToken(
     // it. The public completion doors refuse "platform" challenges and the
     // internal-key-gated platform door accepts only them.
     authSurface: surface,
+    // One-time challenge id (round 7): the completion doors consume it
+    // atomically with the mint — one challenge, at most one session.
+    jti: crypto.randomBytes(16).toString("base64url"),
   };
   return signJWT<MfaChallengeJWT>(claims, "15m");
 }

@@ -71,7 +71,12 @@ import {
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
 } from "@simplewebauthn/server";
-import { generateTotpSecret, verifyTotpCode, buildOtpauthUrl } from "../services/mfa-totp.js";
+import {
+  generateTotpSecret,
+  verifyTotpCode,
+  matchTotpCode,
+  buildOtpauthUrl,
+} from "../services/mfa-totp.js";
 import { initiateMfa, pickMfaMethod, type MfaMethod } from "../services/mfa-initiate.js";
 import {
   regenerateRecoveryCodes,
@@ -3912,6 +3917,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(403).send({ error: "wrong_surface" });
       }
 
+      // One-time challenge (round 7): fail closed on a challenge without a
+      // jti — only pre-rollout tokens lack one, and their TTL is 15
+      // minutes. Ordered AFTER the surface gates so a pre-rollout platform
+      // challenge still gets the typed wrong-surface contract; nothing can
+      // mint without a jti either way (this precedes factor verification).
+      if (!payload.jti) {
+        return reply.status(401).send({ error: "MFA session expired. Please login again." });
+      }
+
       const trimmed = String(code || "").trim();
       let success = false;
       let usedRecovery = false;
@@ -3932,11 +3946,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         usedRecovery = success;
         if (success) verifiedFactor = "recovery";
       }
-      // 2. TOTP if user has an enrolled authenticator app.
-      else if (userMayUseTotp(user) && /^\d{6}$/.test(trimmed)) {
+      // 2. TOTP if user has an enrolled authenticator app. The MATCHED
+      //    timestep is kept: the mint transaction accepts each user
+      //    timestep at most once (round 7).
+      let totpTimestep: number | null = null;
+      if (!success && !looksLikeRecoveryCode(trimmed) && userMayUseTotp(user) && /^\d{6}$/.test(trimmed)) {
         try {
           const secret = decryptSecret(user.totpSecretEncrypted);
-          success = verifyTotpCode(secret, trimmed);
+          totpTimestep = matchTotpCode(secret, trimmed);
+          success = totpTimestep !== null;
         } catch {
           success = false;
         }
@@ -4029,6 +4047,47 @@ export async function registerAuthRoutes(app: FastifyInstance) {
                 status: 401,
                 body: { error: "MFA factor changed. Please sign in again." },
               };
+            }
+          }
+          // One-time challenge (round 7): consume the challenge's jti
+          // atomically with the mint — the same challenge can never mint a
+          // second session, concurrent or sequential. Ordered AFTER the
+          // freshness recheck so a freshness refusal leaves the challenge
+          // retryable (the round-5/6 restore-and-retry contract), but
+          // BEFORE any factor consumption.
+          const consumedChallenge = await tx
+            .insert(consumedStepUpJtis)
+            .values({
+              jti: `mfa-challenge:${payload.jti}`,
+              userId: freshUser.id,
+              // Prune horizon comfortably past the 15-minute challenge TTL.
+              expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+            })
+            .onConflictDoNothing()
+            .returning({ jti: consumedStepUpJtis.jti });
+          if (consumedChallenge.length === 0) {
+            return {
+              status: 401,
+              body: { error: "MFA session expired. Please login again." },
+            };
+          }
+          if (verifiedFactor === "totp") {
+            // One accept per RFC-6238 timestep (round 7): the unique
+            // ledger insert is the arbiter — the same code can never mint
+            // twice inside its ±1-step window, even via a fresh challenge.
+            const consumedStep = await tx
+              .insert(consumedStepUpJtis)
+              .values({
+                jti: `totp-login:${freshUser.id}:${totpTimestep}`,
+                userId: freshUser.id,
+                // Prune horizon past the widest window the validator
+                // accepts (±1 step of 30s).
+                expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+              })
+              .onConflictDoNothing()
+              .returning({ jti: consumedStepUpJtis.jti });
+            if (consumedStep.length === 0) {
+              return { status: 400, body: { error: "Invalid code" } };
             }
           }
           if (consumableRecoveryCodeId) {
@@ -4978,6 +5037,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (!creds.length)
         return reply.status(400).send({ error: "No passkey enrolled for this account" });
 
+      // One-time challenge lineage (round 7): a ceremony can only open from
+      // a challenge that carries a jti — the verify door consumes that
+      // parent atomically with the mint, so one MFA challenge yields at
+      // most one session on this rail too.
+      if (!payload.jti) {
+        return reply.status(401).send({ error: "MFA session expired" });
+      }
+
       const options = await generateAuthenticationOptions({
         rpID: getRpId(req),
         userVerification: "preferred",
@@ -4991,6 +5058,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         challenge: options.challenge,
         purpose: "login",
         authSurface: payload.authSurface,
+        parentChallengeJti: payload.jti,
       });
       return { options, challengeToken };
   };
@@ -5007,19 +5075,13 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         challenge: string;
         authSurface?: AuthSurface;
         jti?: string;
+        parentChallengeJti?: string;
       };
       try {
         challenge = await verifyWebauthnChallengeToken(challengeToken, "login");
       } catch {
         return reply.status(400).send({ error: "Challenge expired or invalid" });
       }
-      // Fail closed on a ceremony token without a one-time id (round 6):
-      // only in-flight tokens minted before this revision lack one, and
-      // their TTL is 5 minutes.
-      if (!challenge.jti) {
-        return reply.status(400).send({ error: "Challenge expired or invalid" });
-      }
-
       if (await isMfaLocked(db, challenge.userId))
         return reply.status(429).send({ error: "Account temporarily locked" });
 
@@ -5043,6 +5105,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         !isPlatformRole(holder.role)
       ) {
         return reply.status(403).send({ error: "wrong_surface" });
+      }
+
+      // Fail closed on a ceremony token without a one-time id (round 6) or
+      // without its parent challenge's jti (round 7): only in-flight tokens
+      // minted before these revisions lack them, and their TTL is 5
+      // minutes. Ordered AFTER the surface gate so cross-plane ceremonies
+      // keep their typed refusals; nothing can mint without both ids
+      // (this precedes signature verification and every write).
+      if (!challenge.jti || !challenge.parentChallengeJti) {
+        return reply.status(400).send({ error: "Challenge expired or invalid" });
       }
 
       const responseId =
@@ -5122,6 +5194,24 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             .onConflictDoNothing()
             .returning({ jti: consumedStepUpJtis.jti });
           if (consumedJti.length === 0) {
+            return { status: 400, body: { error: "Challenge expired or invalid" } };
+          }
+
+          // One-time PARENT challenge (round 7): the MFA challenge that
+          // opened this ceremony is consumed in the same namespace as the
+          // code door, so one challenge yields at most one session across
+          // BOTH rails — a second ceremony opened from the same challenge
+          // conflicts here and refuses.
+          const consumedParent = await tx
+            .insert(consumedStepUpJtis)
+            .values({
+              jti: `mfa-challenge:${challenge.parentChallengeJti}`,
+              userId: freshUser.id,
+              expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+            })
+            .onConflictDoNothing()
+            .returning({ jti: consumedStepUpJtis.jti });
+          if (consumedParent.length === 0) {
             return { status: 400, body: { error: "Challenge expired or invalid" } };
           }
 
