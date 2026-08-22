@@ -79,6 +79,28 @@ async function setSession(userId: string, role: Role, extra?: { tenantId?: strin
 }
 
 /**
+ * Customer-session guard (red-team close-out): identity-svc refuses platform
+ * roles on every customer surface, and this is the belt-and-braces mirror —
+ * no legacy action may seal an aivo_session for a platform-plane identity,
+ * whatever identity-svc returned. Keyed on the RAW identity-svc role: the
+ * web ROLE_MAP falls scoped staff roles (SALES, SUPPORT, …) back to
+ * "parent", which is exactly the disguise this must see through. On a hit,
+ * seals the §17 hand-off notice (proof the credential was just verified)
+ * and redirects to the control-plane interstitial — never writing a session.
+ */
+async function redirectIfPlatformIdentity(rawRole: string | undefined): Promise<void> {
+  const { isPlatformRole } = await import("@aivo/security");
+  if (!isPlatformRole(rawRole ?? "")) return;
+  try {
+    const { writePlatformSurfaceNotice } = await import("./platform-notice");
+    await writePlatformSurfaceNotice();
+  } catch {
+    /* the handoff renders session/notice-less as /signin — still no session */
+  }
+  redirect("/platform-handoff");
+}
+
+/**
  * Validate a post-login `returnTo`: only same-site absolute paths are allowed,
  * so a crafted invite/deep link can't turn the login redirect into an
  * open-redirect to an external origin.
@@ -188,8 +210,21 @@ export async function signInWithRole(
       if (returnTo) qs.set("returnTo", returnTo);
       redirect(`/signin/legacy?${qs.toString()}`);
     }
+    if (result.status === 403 && result.error === "platform_surface_required") {
+      // identity-svc verified the credential and named the boundary: a
+      // platform-plane identity gets the control-plane hand-off, never a
+      // customer session (red-team close-out; district door included).
+      try {
+        const { writePlatformSurfaceNotice } = await import("./platform-notice");
+        await writePlatformSurfaceNotice();
+      } catch {
+        /* handoff renders session/notice-less as /signin — still no session */
+      }
+      redirect("/platform-handoff");
+    }
     redirect(failTo("login_failed"));
   }
+  await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,
     role: result.role,
@@ -265,6 +300,7 @@ export async function verifyMfaAction(
     return { ok: false, code: "unavailable" };
   }
 
+  await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,
     role: result.role,
@@ -409,6 +445,7 @@ export async function verifyWebauthnMfaAction(
     return { ok: false, code: "unavailable" };
   }
 
+  await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,
     role: result.role,
@@ -518,6 +555,7 @@ export async function acceptInviteWithPassword(
     return { error: policyText ?? result.error };
   }
 
+  await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,
     role: result.role,

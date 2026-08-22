@@ -1442,9 +1442,16 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         case "platform_prelink": {
           if (!wantEmail()) return;
           const subject = String(body.clerkUserId ?? "");
-          if (!subject.startsWith("user_")) {
+          // J21 (district-door containment) needs a password-holding platform
+          // operator and no Clerk identity at all; the ledger pre-link is
+          // only seeded when a clerkUserId is supplied (J20's shape).
+          if (subject && !subject.startsWith("user_")) {
             return reply.status(400).send({ error: "clerkUserId (user_…) required" });
           }
+          const passwordHash =
+            typeof body.password === "string" && body.password
+              ? await argon2.hash(body.password)
+              : null;
           const tenant = await ensureFixtureDistrictTenant(db);
           const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
           const user =
@@ -1459,19 +1466,25 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
                   tenantId: tenant.id,
                   emailVerified: true,
                   mfaEnabled: false,
+                  ...(passwordHash ? { passwordHash } : {}),
                 } as any)
                 .returning()
             )[0];
+          if (passwordHash && existing) {
+            await db.update(users).set({ passwordHash }).where(eq(users.id, user.id));
+          }
           await verifiedContact(db, user.id, "email", email);
-          await db
-            .insert(clerkMigrationLedger)
-            .values({
-              userId: user.id,
-              clerkUserId: subject,
-              status: "created",
-              migrationRunId: "e2e-fixture",
-            } as any)
-            .onConflictDoNothing();
+          if (subject) {
+            await db
+              .insert(clerkMigrationLedger)
+              .values({
+                userId: user.id,
+                clerkUserId: subject,
+                status: "created",
+                migrationRunId: "e2e-fixture",
+              } as any)
+              .onConflictDoNothing();
+          }
           return reply.send({ userId: user.id, tenantId: user.tenantId });
         }
         // Cohort 11 signals — each names the human who can undo it.

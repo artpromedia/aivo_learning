@@ -80,6 +80,19 @@ export async function POST(req: Request) {
     );
   }
   await clearSharedRateLimit(rlKey); // successful login clears accumulated failures
+  // Customer-session guard (red-team close-out): identity-svc's public login
+  // already bounces staff, and this mirrors it — a platform-plane identity
+  // never gets an aivo_session from this route either. Raw-role keyed: the
+  // web mapping would disguise scoped staff roles as "parent".
+  {
+    const { isPlatformRole } = await import("@aivo/security");
+    if (isPlatformRole(result.rawRole ?? "")) {
+      return NextResponse.json(
+        { status: "error", error: { code: "PLATFORM_SURFACE_REQUIRED", message: "Staff accounts sign in on the AIVO control plane.", ref: "AIVO-AUTH" } },
+        { status: 403 },
+      );
+    }
+  }
   await writeSession({
     userId: result.userId,
     role: result.role,

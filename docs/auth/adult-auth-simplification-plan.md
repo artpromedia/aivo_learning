@@ -176,7 +176,7 @@ values-production.yaml).
 ## WS8 — E2E acceptance
 
 Existing assets (verified): staging Clerk journey matrix
-(`e2e/tests/staging/clerk-adult-journeys` — 20 journeys, currently PENDING in
+(`e2e/tests/staging/clerk-adult-journeys` — 21 journeys, currently PENDING in
 deploy-staging until `STAGING_FIXTURE_AUTH_TOKEN` + `STAGING_CLERK_TEST_MODE`
 are provisioned — that provisioning is a WS8 prerequisite, owner e2e-platform),
 `exchange-contract-live.spec.ts`, mobile E2E rail, smoke-host-routing (apex

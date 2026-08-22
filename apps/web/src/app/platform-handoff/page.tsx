@@ -5,6 +5,7 @@ import { ShieldCheck } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { signOutAction } from "@/lib/auth/actions";
+import { readPlatformSurfaceNotice } from "@/lib/auth/platform-notice";
 
 /**
  * Control-plane handoff interstitial (red-team WS-R1).
@@ -30,8 +31,18 @@ const PLATFORM_LOGIN_URL =
 
 export default async function PlatformHandoffPage() {
   const session = await getSession();
-  if (!session) redirect("/signin");
-  if (session.role !== "platform_admin") redirect(roleHome(session.role));
+  if (!session) {
+    // Legacy refusals (district password form, MFA completion) arrive here
+    // WITHOUT a session — deliberately: no session was ever written. The
+    // sealed short-lived notice, set only by the server action that just saw
+    // identity-svc verify the credential and answer platform_surface_required,
+    // is the §17 proof that the door may be shown. Absent/expired notice →
+    // nothing is disclosed (§4).
+    const notice = await readPlatformSurfaceNotice();
+    if (!notice) redirect("/signin");
+  } else if (session.role !== "platform_admin") {
+    redirect(roleHome(session.role));
+  }
   const t = await getTranslations("auth.platformHandoff");
 
   return (

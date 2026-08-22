@@ -5,8 +5,12 @@
  * A tenant cut over to Clerk (tenants.auth_provider = 'clerk') refuses the
  * legacy password login for its adults — but ONLY while the global
  * AUTH_PROVIDER is not 'legacy' (a stray column value can never lock anyone
- * out), only AFTER the credential is verified (enumeration order preserved),
- * and never for platform staff (break-glass parity with org-SSO).
+ * out) and only AFTER the credential is verified (enumeration order
+ * preserved). Platform staff never reach the clerk wall at all any more:
+ * the district door refuses them with platform_surface_required before it
+ * (red-team close-out — the old break-glass exemption minted a customer
+ * session for a control-plane role; the real break-glass is admin-login on
+ * the isolated platform app).
  *
  * Only registerAuthRoutes is mounted: the gate lives entirely in the legacy
  * routes. No Clerk configuration is needed — the gate keys off
@@ -206,11 +210,15 @@ test(
 );
 
 test(
-  "platform staff are exempt (break-glass): the clerk-pinned tenant never blocks them",
+  "platform staff never mint a customer session here: district door answers platform_surface_required (red-team close-out)",
   { skip: SKIP },
   async () => {
     const { app, db } = await bootstrap();
-    // Same clerk-pinned district; PLATFORM_ADMIN with deterministic TOTP MFA.
+    // Same clerk-pinned district; PLATFORM_ADMIN with valid credentials and
+    // TOTP enrolled — the point is that MFA must never even START on this
+    // surface. The old "break-glass" allowance minted a CUSTOMER session for
+    // a control-plane role; the control plane's real break-glass is
+    // /api/auth/admin-login on the isolated platform app.
     const { tenant, user } = await seed(db, {
       tenantType: "B2B_DISTRICT",
       role: "PLATFORM_ADMIN",
@@ -218,18 +226,17 @@ test(
     });
     try {
       await withAuthProvider("dual", async () => {
-        // District surface accepts platform staff: the gate must not fire —
-        // login proceeds all the way into the MFA challenge.
         const res = await app.inject({
           method: "POST",
           url: "/api/auth/district-login",
           payload: { email: user.email, password: PASSWORD },
         });
-        assert.equal(res.statusCode, 200, res.body);
+        assert.equal(res.statusCode, 403, res.body);
         const body = res.json() as any;
-        assert.notEqual(body.error, "clerk_required");
-        assert.equal(body.mfaPending, true, "break-glass path reaches MFA, not the clerk wall");
-        assert.equal(body.mfaMethod, "totp");
+        assert.equal(body.error, "platform_surface_required");
+        assert.equal(body.next, "https://admin.aivolearning.com/login");
+        assert.ok(!("mfaPending" in body), "MFA never starts on the customer surface");
+        assert.ok(!("accessToken" in body) && !("user" in body), "nothing minted");
 
         // The consumer surface still bounces staff to the admin host — a
         // SURFACE refusal, never the clerk policy.
@@ -242,6 +249,20 @@ test(
         assert.equal((consumer.json() as any).wrongSurface, "admin");
         assert.notEqual((consumer.json() as any).error, "clerk_required");
       });
+
+      // The refusal is audited with its own reason.
+      const { auditEvents } = await import("@aivo/db");
+      const { eq, and } = await import("drizzle-orm");
+      const audits = await db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(eq(auditEvents.eventType, "ADMIN_LOGIN_FAILURE"), eq(auditEvents.resourceId, user.id)),
+        );
+      assert.ok(
+        audits.some((a: any) => (a.details as any).reason === "platform_surface"),
+        "refusal audited with the platform_surface reason",
+      );
     } finally {
       await cleanup(db, [user.id], [tenant.id]);
       await teardown(app, db);

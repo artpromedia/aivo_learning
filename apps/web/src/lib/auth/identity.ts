@@ -49,6 +49,8 @@ export interface IdentityLoginOk {
   ok: true;
   userId: string;
   role: Role;
+  /** Raw identity-svc role (UPPERCASE) before web mapping — see IdentityMfaVerifyOk.rawRole. */
+  rawRole?: string;
   tenantId: string;
   accessToken: string;
   /** From the login response's `user` object — carried into the session so the
@@ -195,6 +197,7 @@ export async function loginWithIdentity(
     ok: true,
     userId: body.user.id,
     role: mapIdentityRole(body.user.role),
+    rawRole: body.user.role,
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
     ...(body.user.name ? { name: body.user.name } : {}),
@@ -242,6 +245,13 @@ export interface IdentityMfaVerifyOk {
   ok: true;
   userId: string;
   role: Role;
+  /**
+   * The RAW identity-svc role (UPPERCASE wire dialect) before the web
+   * mapping. Surface guards key on this, never on the mapped `role`: the
+   * mapping falls unknown/scoped staff roles back to "parent", which is
+   * exactly the disguise a customer-session guard must see through.
+   */
+  rawRole?: string;
   tenantId: string;
   accessToken: string;
   /** From the verify-mfa response's `user` object (the login body itself doesn't carry these). */
@@ -343,6 +353,7 @@ function mapMfaVerifySuccess(body: {
     ok: true,
     userId: body.user.id,
     role: mapIdentityRole(body.user.role),
+    rawRole: body.user.role,
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
     ...(body.user.email ? { email: body.user.email } : {}),
@@ -569,6 +580,8 @@ export interface IdentityAcceptOk {
   ok: true;
   userId: string;
   role: Role;
+  /** Raw identity-svc role (UPPERCASE) before web mapping — see IdentityMfaVerifyOk.rawRole. */
+  rawRole?: string;
   tenantId: string;
   accessToken: string;
   email: string;
@@ -628,6 +641,7 @@ export async function acceptIdentityInvite(
     ok: true,
     userId: body.user.id,
     role: mapIdentityRole(body.user.role),
+    rawRole: body.user.role,
     tenantId: body.user.tenantId,
     accessToken: body.accessToken,
     email: body.user.email,

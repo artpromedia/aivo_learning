@@ -49,7 +49,7 @@ and audit-failure→409 semantics. Not a typecheck-only claim.
 ## Live staging certification — PROVISIONING-GATED (owner: e2e-platform)
 
 The Clerk journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`,
-now 20 journeys — J19 adds the live staff-no-auto-link refusal, J20 the platform-surface containment handoff) is wired into
+now 21 journeys — J19 adds the live staff-no-auto-link refusal, J20 the Clerk platform-surface handoff, J21 the legacy district-door containment) is wired into
 deploy-staging behind gates that are NOT yet provisioned, so it has never
 executed against a deployed staging SHA. Two further live lanes ship with
 this branch under the `staging-contract-chromium` project:
@@ -70,7 +70,7 @@ Required to light the matrix up:
 
 Until provisioned, the lane self-reports PENDING (deploy-staging.yml) and the
 closure doc `clerk-adult-auth-closure.md` gate 3 remains open. The workstream-8
-browser scenarios map to journeys J1–J20 (see the spec header); "missing
+browser scenarios map to journeys J1–J21 (see the spec header); "missing
 COOKIE_SECRET refusal" and "missing migration refusal" are deployment-refusal
 tests by nature and are certified by the gates table above, not by a staging
 browser run (staging holds real secrets/schema).

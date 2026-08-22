@@ -28,9 +28,11 @@ import {
   isInternalRoleForPolicy,
   PASSWORD_HISTORY_DEPTH,
   PLATFORM_ADMIN_ROLES,
+  isPlatformRole,
   internalServiceToken,
   internalServiceTokenCandidates,
 } from "@aivo/security";
+import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import {
   signJWT,
   verifyJWT,
@@ -1198,9 +1200,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
   // district.aivolearning.com is the shared district-tier surface: it admits
   // DISTRICT_ADMIN, SCHOOL_ADMIN, and SPED_LEAD (the three tenant-scoped
-  // admin roles that operate inside a school district). PLATFORM_ADMIN is
-  // also admitted so internal staff can sign in here when impersonating /
-  // supporting a district from a single tenant context.
+  // admin roles that operate inside a school district).
+  //
+  // PLATFORM_ADMIN is deliberately NOT admitted (red-team close-out): the old
+  // "support work" allowance minted a CUSTOMER session carrying a
+  // platform-capable token — a confused deputy no customer surface may hold.
+  // Support work enters customer consoles only via audited impersonation
+  // (which arrives holding a customer role), and the control plane's own
+  // break-glass is /api/auth/admin-login on the isolated platform app —
+  // password + forced MFA, no Clerk dependency, so removing this lane
+  // removes no continuity of access.
   //
   // Sponsor-org admins (NGO / nonprofit / foundation, §12) are tenant-scoped
   // admins of the same shape as a district admin — their sponsor tenant funds
@@ -1211,7 +1220,6 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     "DISTRICT_ADMIN",
     "SCHOOL_ADMIN",
     "SPED_LEAD",
-    "PLATFORM_ADMIN",
     "NONPROFIT_ADMIN",
     "FOUNDATION_ADMIN",
   ];
@@ -1289,6 +1297,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(401).send({ error: genericError });
       }
 
+      if (isPlatformRole(user.role)) {
+        // Typed, and disclosed only to a caller who just proved the
+        // credential (§17 carve-out): the one supported door for a
+        // platform-plane identity is the isolated control plane. Never a
+        // generic 401 — the operator must learn where to go, and never a
+        // customer session — that is the boundary this exists to hold.
+        await emitDistrictLoginFailure(user.id, user.tenantId || null, "platform_surface");
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
+      }
+
       if (!DISTRICT_ROLES.includes(user.role)) {
         await emitDistrictLoginFailure(user.id, user.tenantId || null, "not_district_role");
         return reply.status(401).send({ error: genericError });
@@ -1302,7 +1323,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // ADR 0022: district tenants cut over to Clerk refuse the legacy
       // password door (existing tenants default to legacy so nothing changes
       // until a tenant is explicitly migrated). Placed after credential
-      // verification for enumeration safety; platform staff exempt.
+      // verification for enumeration safety. Platform staff never reach this
+      // point — they were refused with platform_surface_required above.
       const clerkDoorDistrict = await tenantRequiresClerkLogin(db, user);
       if (clerkDoorDistrict) {
         await emitDistrictLoginFailure(user.id, user.tenantId || null, "clerk_required");

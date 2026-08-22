@@ -1008,4 +1008,46 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     });
     await expectStillSignedOut(page, journey);
   });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // J21 · legacy district-door containment (red-team close-out): the OTHER
+  // half of the platform-surface boundary. A platform operator with VALID
+  // password credentials submits the customer district form. identity-svc
+  // must refuse with 403 platform_surface_required BEFORE any MFA challenge
+  // starts (the old "break-glass" allowance minted a customer session and a
+  // platform-capable token here), the action must land on the
+  // /platform-handoff interstitial via the sealed §17 notice, and no
+  // aivo_session may exist. No Clerk involvement at all — which is the
+  // point: every legacy door holds the same boundary the Clerk exchange does.
+  // ───────────────────────────────────────────────────────────────────────────
+  test("J21 district password form never mints a customer session for a platform admin", async ({ page, context }) => {
+    requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
+    const journey = "J21 district-door platform containment";
+    const api = page.request;
+    const email = clerkTestEmail("j21-platform-district");
+    const password = "E2e-Platform-D00r!42";
+
+    await seedCohort(api, { kind: "platform_prelink", email, password });
+
+    await page.goto("/signin/district");
+    await page.locator("#district-email").fill(email);
+    await page.locator("#district-password").fill(password);
+    await page.locator('button[type="submit"]').first().click();
+
+    // The server action seals the §17 notice and redirects to the handoff —
+    // the card renders session-less; an MFA step must never have appeared.
+    await expect(
+      page.getByTestId("platform-handoff"),
+      `[${journey}] the control-plane handoff must render after the refusal`,
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page, `[${journey}] the browser must be on /platform-handoff`).toHaveURL(
+      /\/platform-handoff/,
+    );
+
+    const cookies = await context.cookies();
+    expect(
+      cookies.some((c) => c.name === "aivo_session" && c.value.length > 0),
+      `[${journey}] no aivo_session may exist for a platform identity`,
+    ).toBe(false);
+  });
 });
