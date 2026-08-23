@@ -218,7 +218,7 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       expectedRole: "PARENT",
       expectedTenant: seed.tenantId,
       resolutionOneOf: ["email", "linked"],
-      familyLearnerName: "E2E Learner",
+      familyLearnerName: "E2ELearner",
       email,
       expectedUsers: 1,
       expectedTenants: 1,
@@ -281,7 +281,7 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       expectedRole: "PARENT",
       expectedTenant: seed.tenantId,
       resolutionOneOf: ["email", "linked"],
-      familyLearnerName: "E2E Learner",
+      familyLearnerName: "E2ELearner",
       email,
       expectedUsers: 1,
       expectedTenants: 1,
@@ -340,7 +340,7 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       expectedRole: "PARENT",
       expectedTenant: seed.tenantId,
       resolutionOneOf: ["ledger", "linked"],
-      familyLearnerName: "E2E Learner",
+      familyLearnerName: "E2ELearner",
       email,
       expectedUsers: 1,
       expectedTenants: 1,
@@ -878,7 +878,7 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
       `[${journey}] a parent session must be refused the district surface (got ${res.status()})`,
     ).toContain(res.status());
     const text = await res.text();
-    expect(text, `[${journey}] the refusal must not leak family data`).not.toContain("E2E Learner");
+    expect(text, `[${journey}] the refusal must not leak family data`).not.toContain("E2ELearner");
     expect(text, `[${journey}] the refusal must not leak analytics payloads`).not.toContain('"engagement"');
   });
 

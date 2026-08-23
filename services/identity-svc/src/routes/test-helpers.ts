@@ -1313,7 +1313,14 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       .values({
         parentId: user.id,
         tenantId: tenant.id,
-        name: "E2E Learner",
+        // SINGLE token on purpose: the parent dashboard displays only the
+        // learner's FIRST name token (apps/web wire/family.ts splits on
+        // whitespace), so a two-word name like "E2E Learner" never appears
+        // verbatim on the signed-in surface and the journey matrix's
+        // family-visible assertion can only fail (Deploy — Staging run
+        // 32656891887, J2/J4/J5). One distinctive token both displays
+        // verbatim and cannot false-match the parent's own name.
+        name: "E2ELearner",
         pinHash: await argon2.hash("0000"),
       } as any)
       .onConflictDoNothing();
