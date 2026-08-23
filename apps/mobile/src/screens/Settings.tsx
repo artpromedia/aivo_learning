@@ -1,6 +1,7 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, Switch, StyleSheet } from "react-native";
+import { View, Text, Pressable, TextInput, Switch, Share, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
+import { collectBuildInfo, fetchBackendShas, diagnosticsText, type BackendShas } from "@mobile/buildInfo";
 import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
 import type { AccountLinkProvider, AccountDeletionRequestView } from "@/lib/api";
@@ -277,6 +278,8 @@ export function Settings({ tablet }: { tablet?: boolean }) {
 
           <RoleAccess role={role} setScreen={setScreen} />
 
+          <AboutAivoCard />
+
           {/* Store compliance (Apple 5.1.1(v) + Play): every ADULT account owner
               can initiate deletion of their own account in-app. Learner profiles
               belong to the parent account, so learner sessions get no entry. */}
@@ -304,6 +307,74 @@ export function Settings({ tablet }: { tablet?: boolean }) {
  * and a pending request can be cancelled; once processing, the cancel control
  * is replaced by an explanation (disabled controls carry reasons).
  */
+/**
+ * Settings → About AIVO (red-team AIVO P0 §D): the device's full build
+ * provenance — app version, native build, runtime version, OTA update id,
+ * mobile git SHA, release channel, API target — plus the LIVE deployed SHAs
+ * of the backends this exact build talks to (web/BFF, identity-svc,
+ * assessment-svc, from their health endpoints). This is what turns "is the
+ * iPad even running the school-affiliation fix?" from a guess into a read.
+ * Non-production builds get a share/copy action with a PII-free bundle.
+ */
+function AboutAivoCard() {
+  const t = useTranslations("mobile.pages.settings.about");
+  const info = React.useMemo(() => collectBuildInfo(), []);
+  const [backend, setBackend] = React.useState<BackendShas | null>(null);
+  React.useEffect(() => {
+    let alive = true;
+    void fetchBackendShas().then((shas) => {
+      if (alive) setBackend(shas);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const short = (sha: string | null) => (sha ? sha.slice(0, 12) : t("unknown"));
+  const rows: Array<[string, string]> = [
+    [t("appVersion"), info.appVersion],
+    [t("nativeBuild"), info.nativeBuildNumber],
+    [t("runtimeVersion"), info.runtimeVersion],
+    [t("otaUpdate"), info.otaUpdateId],
+    [t("mobileSha"), info.gitSha === "unknown" ? t("unknown") : info.gitSha.slice(0, 12)],
+    [t("releaseChannel"), info.releaseChannel],
+    [t("apiBase"), info.apiBaseUrl],
+    [t("webSha"), backend ? short(backend.webSha) : t("checking")],
+    [t("identitySha"), backend ? short(backend.identitySha) : t("checking")],
+    [t("assessmentSha"), backend ? short(backend.assessmentSha) : t("checking")],
+  ];
+  const shareDiagnostics = async () => {
+    try {
+      await Share.share({ title: t("shareTitle"), message: diagnosticsText(info, backend) });
+    } catch {
+      /* user dismissed the sheet */
+    }
+  };
+  return (
+    <Card style={{ marginTop: 14 }} testID="settings-about-aivo">
+      <Text style={s.cardTitle}>{t("title")}</Text>
+      <Text style={s.cardSub}>{t("sub")}</Text>
+      {rows.map(([label, value]) => (
+        <View key={label} style={s.aboutRow}>
+          <Text style={s.aboutKey}>{label}</Text>
+          <Text style={s.aboutVal} selectable numberOfLines={1}>
+            {value}
+          </Text>
+        </View>
+      ))}
+      {process.env.EXPO_PUBLIC_ENV !== "production" ? (
+        <Pressable
+          onPress={() => void shareDiagnostics()}
+          accessibilityRole="button"
+          style={s.outline}
+          testID="settings-about-copy-diagnostics"
+        >
+          <Text style={s.outlineText}>{t("copyDiagnostics")}</Text>
+        </Pressable>
+      ) : null}
+    </Card>
+  );
+}
+
 function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
   const t = useTranslations("mobile.pages.settings.deleteAccount");
   const deletion = useData<AccountDeletionRequestView | null>(() => api.getAccountDeletionRequest(), [], null);
@@ -472,6 +543,9 @@ const s = StyleSheet.create({
   dangerText: { color: C.dangerInk, fontSize: 12.5, fontWeight: "800" },
   outline: { marginTop: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
   outlineText: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
+  aboutRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingVertical: 6 },
+  aboutKey: { fontSize: 12.5, color: C.muted, fontWeight: "700" },
+  aboutVal: { flexShrink: 1, fontSize: 12.5, color: C.ink, fontWeight: "700", textAlign: "right" },
   dangerOutline: { marginTop: 12, borderWidth: 1, borderColor: C.dangerInk, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
   dangerFill: { marginTop: 12, backgroundColor: C.dangerInk, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
   dangerFillText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },

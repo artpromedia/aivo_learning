@@ -87,14 +87,49 @@ export function methodVerdicts(envDoc) {
   };
 }
 
+/**
+ * Attributes the passwordless email/phone-code account-creation wizard
+ * actually collects. Any OTHER attribute the instance marks `required` parks
+ * every enumeration-safe sign-up pivot at missing_requirements FOREVER —
+ * the code is accepted, no session is minted, the exchange never fires
+ * (staging run 32649371231: `missing: password`). Directory of that dead end:
+ * e2e/utils/clerk-journey.ts captureExchange names it on the wire; this gate
+ * names it BEFORE any browser test runs.
+ */
+const PASSWORDLESS_COLLECTED = new Set(["email_address", "phone_number"]);
+
+/** Required-but-never-collected attribute names (empty = creation flow works). */
+export function passwordlessCreationBlockers(envDoc) {
+  const attrs = envDoc?.user_settings?.attributes ?? {};
+  return Object.entries(attrs)
+    .filter(
+      ([name, attr]) =>
+        attr &&
+        typeof attr === "object" &&
+        attr.required === true &&
+        !PASSWORDLESS_COLLECTED.has(name),
+    )
+    .map(([name]) => name)
+    .sort();
+}
+
 /** Pure gate decision — returns a list of named failures (empty = pass). */
-export function gateFailures(flags, verdicts) {
+export function gateFailures(flags, verdicts, creationBlockers = []) {
   if (flags.authProvider === "legacy") return [];
   const failures = [];
   for (const required of ["email_code", "password"]) {
     if (verdicts[required] === "failed") {
       failures.push(`required method ${required} is not configured on the instance`);
     }
+  }
+  if (creationBlockers.length > 0) {
+    failures.push(
+      `clerk-instance-config: the instance REQUIRES ${creationBlockers.join(", ")} — field(s) the ` +
+        `passwordless email-code account-creation flow never collects, so every new-user sign-up ` +
+        `parks at missing_requirements and no session is ever minted. Fix in the Clerk Dashboard ` +
+        `→ Configure → Email, phone, username: set ${creationBlockers.join(", ")} to "Not required" ` +
+        `(the verification code stays the authentication factor).`,
+    );
   }
   if (flags.smsEnabled && verdicts.phone_code !== "ok") {
     failures.push(
@@ -208,7 +243,11 @@ async function main() {
   for (const [method, verdict] of Object.entries(verdicts)) {
     console.log(`  ${method}: ${verdict}`);
   }
-  const failures = gateFailures(flags, verdicts);
+  const creationBlockers = passwordlessCreationBlockers(envDoc);
+  if (creationBlockers.length > 0) {
+    console.log(`Passwordless-creation blockers: ${creationBlockers.join(", ")}`);
+  }
+  const failures = gateFailures(flags, verdicts, creationBlockers);
   for (const failure of failures) {
     console.error(`::error title=Clerk capability gate::${failure}`);
   }

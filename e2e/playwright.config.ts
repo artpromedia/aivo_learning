@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
+import { OTP_JOURNEY_TEST_TIMEOUT_MS } from "./utils/otp-budget";
 
 /**
  * Black-box E2E config — three projects (WS6/WS7):
@@ -124,6 +125,13 @@ export default defineConfig({
     {
       name: "staging-clerk-chromium",
       testMatch: /tests[\\/]staging[\\/]clerk-adult-journeys\.spec\.ts/,
+      // Per-PROJECT budget (red-team §A): the OTP drivers' bounded rate-limit
+      // recovery (utils/otp-budget.ts — worst case 190s of waits + the
+      // exchange) must fit inside the test timeout, and the global 60s stays
+      // untouched so genuine hangs in every other lane still fail fast. The
+      // drivers assert this fit at runtime; tests/otp-budget-contract.spec.ts
+      // pins it in CI.
+      timeout: OTP_JOURNEY_TEST_TIMEOUT_MS,
       use: {
         ...devices["Desktop Chrome"],
         extraHTTPHeaders: {},

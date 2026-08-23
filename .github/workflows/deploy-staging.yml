@@ -547,6 +547,12 @@ jobs:
           E2E_CLERK_TEST_MODE: ${{ vars.STAGING_CLERK_TEST_MODE }}
           E2E_CLERK_MIGRATED_EMAIL: ${{ secrets.E2E_CLERK_MIGRATED_EMAIL }}
           E2E_CLERK_MIGRATED_PASSWORD: ${{ secrets.E2E_CLERK_MIGRATED_PASSWORD }}
+          # History-scrub contract fixture (red-team §B): a DEDICATED
+          # password-backed identity so the navigation contract never competes
+          # with the 21-journey matrix for the same account. OPTIONAL — the
+          # spec falls back to the migrated credential above when unset.
+          E2E_HISTORY_SCRUB_EMAIL: ${{ secrets.E2E_HISTORY_SCRUB_EMAIL }}
+          E2E_HISTORY_SCRUB_PASSWORD: ${{ secrets.E2E_HISTORY_SCRUB_PASSWORD }}
           E2E_CLERK_SMS: ${{ vars.STAGING_CLERK_SMS_JOURNEY }}
           # Clerk Testing Token (bot-protection bypass — run 32615740477):
           # Clerk escalated an interactive Turnstile challenge for the runner

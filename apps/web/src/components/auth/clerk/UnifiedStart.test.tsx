@@ -39,7 +39,7 @@ let search = "";
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(search),
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, replace: vi.fn() }),
 }));
 vi.mock("next/link", () => ({
   // Spread every prop through — the capability tests assert data-testid.

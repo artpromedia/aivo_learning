@@ -102,7 +102,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
         return;
       }
       if (res.status === "needs_second_factor" || res.status === "needs_client_trust") {
-        router.push("/signin/verify");
+        router.replace("/signin/verify");
         return;
       }
       setPasskeyError(true);
@@ -238,6 +238,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
 
       <div className={visibleProviders.length > 0 ? "space-y-3" : "mt-5 space-y-3"}>
         <Link
+          replace
           href="/signin/email"
           onClick={methodLink("email")}
           data-testid="auth-clerk-email-method"
@@ -248,6 +249,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
         </Link>
         {phoneVisible && (
           <Link
+            replace
             href="/signin/phone"
             onClick={methodLink("phone")}
             data-testid="auth-clerk-phone-method"
@@ -272,6 +274,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
           </button>
         )}
         <Link
+          replace
           href="/signin/password"
           onClick={methodLink("password")}
           data-testid="auth-clerk-password-link"
@@ -281,6 +284,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
           {t("password")}
         </Link>
         <Link
+          replace
           href="/signin/sso"
           onClick={methodLink("sso")}
           data-testid="auth-clerk-sso-link"
@@ -290,6 +294,7 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
           {t("sso")}
         </Link>
         <Link
+          replace
           href={toggleHref}
           onClick={methodLink(signupIntent ? "have_account" : "create_account")}
           data-testid="auth-clerk-intent-toggle"

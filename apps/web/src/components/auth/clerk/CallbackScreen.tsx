@@ -115,9 +115,9 @@ export function CallbackScreen({ provider }: { provider: string }) {
     );
   }
 
-  const backToStart = () => router.push("/signin");
-  const emailInstead = () => router.push("/signin/email");
-  const retryProvider = () => router.push("/signin");
+  const backToStart = () => router.replace("/signin");
+  const emailInstead = () => router.replace("/signin/email");
+  const retryProvider = () => router.replace("/signin");
 
   // Canceled is NOT an error (spec/06): neutral tone, every method available.
   if (state === "canceled") {

@@ -135,6 +135,18 @@ export interface FinalizeBaselineResult {
   thetaPlacement: number;
   subjectThetas: Record<string, number> | null;
   itemsAdministered: number;
+  /**
+   * The committed canonical profile revision (red-team AIVO P0 §G). The
+   * server refuses to answer 200 without a positive adaptiveProfileVersion
+   * that survived an in-transaction read-after-write; a replayed
+   * already-finalized legacy session may still carry nulls here.
+   */
+  adaptiveProfileId?: string | null;
+  adaptiveProfileVersion?: number | null;
+  /** When the session's finalizedAt was set (ISO). */
+  finalizedAt?: string | null;
+  /** True when this response replayed an already-finalized session. */
+  alreadyFinalized?: boolean;
 }
 /** Learner exit ticket (self-report) + break telemetry — never scored. */
 export interface BaselineExitTicket {
@@ -155,6 +167,18 @@ export interface AccessPreferences {
 
 /** The 409 gate code assessment-svc returns when required baseline evidence is missing (ADR 0014). */
 export const BASELINE_PREREQUISITES_INCOMPLETE = "baseline_prerequisites_incomplete";
+
+/** 409: the frozen item-bank/session snapshot no longer verifies — support
+ *  escalation, never a silent restart (the answers are still saved). */
+export const BASELINE_BANK_INTEGRITY_ERROR = "bank_integrity_error";
+
+/** 500: the finalize transaction rolled back — the SAME session is safely
+ *  retryable (answers preserved; θ replays deterministically, no re-scoring). */
+export const BASELINE_FINALIZE_FAILED = "finalize_failed";
+
+/** 409: the learner's enrolled grade cannot anchor a canonical profile —
+ *  recoverable by setting the grade, then retrying the same session. */
+export const BASELINE_GRADE_UNRESOLVABLE = "baseline_grade_unresolvable";
 
 /**
  * The 503 refusal assessment-svc returns when the frozen bank cannot measure
@@ -335,11 +359,89 @@ export const skipAdaptiveBaselineItem = async (
     ),
   );
 
-export const finalizeAdaptiveBaseline = (learnerId: ID, sessionId: string, exitTicket?: BaselineExitTicket) =>
-  viaServiceWrite<FinalizeBaselineResult, FinalizeBaselineResult>(
+export const finalizeAdaptiveBaseline = async (
+  learnerId: ID,
+  sessionId: string,
+  exitTicket?: BaselineExitTicket,
+): Promise<Result<FinalizeBaselineResult>> => {
+  const res = await viaServiceWrite<FinalizeBaselineResult, FinalizeBaselineResult>(
     "assessment",
     `/api/baseline/${encodeURIComponent(learnerId)}/finalize`,
     { method: "POST", body: { sessionId, ...(exitTicket ? { exitTicket } : {}) } },
     (w) => w,
     () => unavailable<FinalizeBaselineResult>(),
   );
+  // Preserve the server's TYPED failure classes as first-class codes (same
+  // re-label pattern as start): the transport labels every non-2xx
+  // generically as SVC_<status> and buries the body in error.details, which
+  // is exactly how every finalize failure used to collapse into one
+  // "finalizeError" boolean. `details.error` is checked beside
+  // `details.code` so the relabel also works against an already-deployed
+  // assessment-svc that predates the body's `code` field.
+  if (res.status === "error" && res.error) {
+    const d = res.error.details;
+    const served = d?.code ?? d?.error;
+    if (
+      served === BASELINE_PREREQUISITES_INCOMPLETE ||
+      served === BASELINE_BANK_INTEGRITY_ERROR ||
+      served === BASELINE_GRADE_UNRESOLVABLE ||
+      served === BASELINE_FINALIZE_FAILED
+    ) {
+      return { status: "error", error: { ...res.error, code: served as string } };
+    }
+  }
+  return res;
+};
+
+/**
+ * Typed finalize-failure classification (red-team AIVO P0 §E) — the ONE
+ * mapping both runners use so no failure class ever collapses back into a
+ * generic retry card. `ref` is the sanitized support reference: the server's
+ * AIVO-BL-… when it sent one, else the transport's AIVO-SVC-<status>.
+ */
+export type FinalizeFailure =
+  | { kind: "prerequisites"; readiness: Record<string, unknown> | null; ref: string | null }
+  | { kind: "sessionExpired"; ref: string | null }
+  | { kind: "notAuthorized"; ref: string | null }
+  | { kind: "sessionMissing"; ref: string | null }
+  | { kind: "bankIntegrity"; ref: string | null }
+  | { kind: "gradeUnresolvable"; ref: string | null }
+  | { kind: "transaction"; retryable: true; ref: string | null }
+  | { kind: "unavailable"; ref: string | null };
+
+export function finalizeFailureFrom(
+  error: { code?: string; ref?: string; details?: Record<string, unknown> } | undefined | null,
+): FinalizeFailure {
+  const serverRef = typeof error?.details?.ref === "string" ? (error.details.ref as string) : null;
+  const ref = serverRef ?? error?.ref ?? null;
+  switch (error?.code) {
+    case BASELINE_PREREQUISITES_INCOMPLETE:
+      return {
+        kind: "prerequisites",
+        readiness: readinessFromBaselineError(error as { code: string; details?: Record<string, unknown> }),
+        ref,
+      };
+    case BASELINE_BANK_INTEGRITY_ERROR:
+      return { kind: "bankIntegrity", ref };
+    case BASELINE_GRADE_UNRESOLVABLE:
+      return { kind: "gradeUnresolvable", ref };
+    case "SVC_401":
+      return { kind: "sessionExpired", ref };
+    case "SVC_403":
+      return { kind: "notAuthorized", ref };
+    case "SVC_404":
+      return { kind: "sessionMissing", ref };
+    case "SVC_502":
+    case "SVC_503":
+    case "SERVICE_UNREACHABLE":
+    case "SERVICE_UNCONFIGURED":
+    case "ADAPTIVE_BASELINE_UNAVAILABLE":
+      return { kind: "unavailable", ref };
+    case BASELINE_FINALIZE_FAILED:
+    case "SVC_500":
+    default:
+      // A rolled-back transaction (and anything unclassified) is safely
+      // retryable against the SAME session — finalize is idempotent.
+      return { kind: "transaction", retryable: true, ref };
+  }
+}

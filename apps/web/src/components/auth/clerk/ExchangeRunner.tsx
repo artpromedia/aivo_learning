@@ -28,6 +28,7 @@
  */
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { documentNavigation } from "@/lib/auth/document-navigation";
 import { useClerk } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 // School (not Building2) for the tenant interstitials: Building2 is this
@@ -185,12 +186,14 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
       }
       // Workstream 7: the exchange response (HTTP 200 from the bridge) is the
       // proof aivo_session was sealed — the bridge answers session_write_failed
-      // otherwise. Navigate with REPLACE so back() never re-enters the
-      // verification route, and refresh so protected server components read
-      // the new cookie immediately.
+      // otherwise. Navigate with a FULL DOCUMENT replacement (red-team §D):
+      // window.location.replace gives three guarantees router.replace +
+      // router.refresh could not — the destination replaces the auth DOCUMENT
+      // in history, the fresh aivo_session is evaluated by a fresh server
+      // request, and no stale auth React tree can survive through the client
+      // router cache to be restored by Back.
       trackAuthEvent("auth_history_scrubbed", { destination_class: destinationClass(next) });
-      router.replace(next);
-      router.refresh();
+      documentNavigation.replace(next);
       return;
     }
     if (result.kind === "fault") {
@@ -268,7 +271,9 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
 
   const signOutToStart = () => {
     void clerk.signOut().finally(() => {
-      window.location.assign("/signin");
+      // Replacement, not assign: the abandoned exchange card must not remain
+      // a Back target once the user restarts sign-in.
+      documentNavigation.replace("/signin");
     });
   };
 
@@ -386,7 +391,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           icon={<School className="size-8" aria-hidden />}
           title={t("legacyOnlyTitle")}
           body={t("legacyOnlyBody")}
-          primary={{ label: t("legacyOnlyCta"), onPress: () => router.push("/signin/legacy") }}
+          primary={{ label: t("legacyOnlyCta"), onPress: () => router.replace("/signin/legacy") }}
         >
           <span data-testid="auth-legacy-door" hidden />
         </StatusCard>,

@@ -60,7 +60,7 @@ export function EmailEntry() {
           await setActive({ session: res.createdSessionId });
           setPhase("exchange");
         } else if (res.status === "needs_second_factor" || res.status === "needs_client_trust") {
-          router.push("/signin/verify");
+          router.replace("/signin/verify");
         }
       } catch {
         // Cancelled/aborted/unsupported — silent by design.
@@ -88,7 +88,7 @@ export function EmailEntry() {
       }
       await signIn.prepareFirstFactor({ strategy: "email_code", emailAddressId: factor.emailAddressId });
       trackAuthEvent("auth_otp_requested", { channel: "email", resend: false });
-      router.push("/signin/email/verify");
+      router.replace("/signin/email/verify");
     } catch (err) {
       if (isIdentifierNotFound(err)) {
         // Unknown address → the SAME next screen via sign-up (no account
@@ -97,7 +97,7 @@ export function EmailEntry() {
           await signUp.create({ emailAddress: address });
           await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
           trackAuthEvent("auth_otp_requested", { channel: "email", resend: false });
-          router.push("/signin/email/verify");
+          router.replace("/signin/email/verify");
           return;
         } catch (signUpErr) {
           setError(mapIdentifierError(signUpErr));

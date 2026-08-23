@@ -94,14 +94,14 @@ export function PhoneEntry() {
       }
       await signIn.prepareFirstFactor({ strategy: "phone_code", phoneNumberId: factor.phoneNumberId });
       trackAuthEvent("auth_otp_requested", { channel: "sms", resend: false });
-      router.push("/signin/phone/verify");
+      router.replace("/signin/phone/verify");
     } catch (err) {
       if (isIdentifierNotFound(err)) {
         try {
           await signUp.create({ phoneNumber: phone });
           await signUp.preparePhoneNumberVerification({ strategy: "phone_code" });
           trackAuthEvent("auth_otp_requested", { channel: "sms", resend: false });
-          router.push("/signin/phone/verify");
+          router.replace("/signin/phone/verify");
           return;
         } catch (signUpErr) {
           setError(mapPhoneEntryError(signUpErr, plausible));

@@ -141,6 +141,14 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // authoritative CLERK_IDENTITY_REVIEW_REQUESTED audit event (hash-chained,
   // keyed on the collision event) for every accepted intake.
   "/api/auth/clerk/review",
+  // Baseline finalize delegates to the ONE idempotent finalizer service
+  // (services/assessment-svc/src/services/baseline-finalizer.ts, red-team
+  // AIVO P0 §I) shared with the reconciliation worker. The finalizer emits
+  // BASELINE_ASSESSMENT_COMPLETED atomically INSIDE the finalize transaction
+  // (and BASELINE_FINALIZE_BLOCKED on the readiness refusal) — asserted
+  // DB-backed by test/baseline-finalize-e2e.test.ts. This scanner resolves
+  // only same-file delegation, so the emit is invisible at the route.
+  "/api/baseline/:learnerId/finalize",
   "/api/auth/send-verification-email",
   // Anonymous crash-report intake ("Diagnostics NOT linked to identity"):
   // there is deliberately no actor to attribute, the structured log line IS

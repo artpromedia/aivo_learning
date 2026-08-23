@@ -24,6 +24,10 @@ import { registerIepRoutes } from "./routes/iep.js";
 import { registerIepDocumentRoutes } from "./routes/iep-documents.js";
 import { registerAssessmentGovernanceRoutes } from "./routes/governance.js";
 import { runIepDocumentRetentionOnce } from "./jobs/iep-document-retention.js";
+import {
+  reconcileUnfinalizedBaselinesOnce,
+  unfinalizedBaselineBacklog,
+} from "./jobs/baseline-finalize-reconciliation.js";
 import { registerIepEvaluationRoutes } from "./routes/iep-evaluations.js";
 import { registerIepAuthoringRoutes } from "./routes/iep-authoring.js";
 import { registerIepCollabRoutes } from "./routes/iep-collab.js";
@@ -141,7 +145,11 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
     if (token && req.headers["x-service-token"] !== token) {
       return reply.status(401).send({ error: "service token required" });
     }
-    return adaptiveOutboxBacklog(db, "assessment-svc");
+    const [outbox, unfinalized] = await Promise.all([
+      adaptiveOutboxBacklog(db, "assessment-svc"),
+      unfinalizedBaselineBacklog(db),
+    ]);
+    return { ...outbox, unfinalizedBaselines: unfinalized };
   });
 
   return app;
@@ -196,6 +204,37 @@ async function start() {
       },
     });
     app.addHook("onClose", async () => outboxHandle.stop());
+  }
+
+  // Baseline finalize reconciliation (red-team AIVO P0 §I): every 5 minutes,
+  // fleet-safe via the shared advisory-lock scheduler, retry
+  // completed-but-unfinalized baseline sessions through the SAME idempotent
+  // finalizer the route uses. Readiness policy is re-checked per session;
+  // answers are never re-scored; duplicate revisions are impossible (an
+  // already-finalized session replays). Sessions younger than the grace
+  // window are left to the client's own retry.
+  if (process.env.NODE_ENV !== "test") {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const dbAny = db as any;
+    const reconcileHandle = startSafeCron({
+      jobName: "baseline-finalize-reconcile",
+      periodMs: 5 * 60 * 1000,
+      tickIntervalMs: 60 * 1000,
+      lock: createDrizzleAdvisoryLock(dbAny),
+      ledger: createDrizzleLedger(dbAny),
+      log: app.log as never,
+      run: async () => {
+        const stats = await reconcileUnfinalizedBaselinesOnce(db, app.log, {
+          estimator: configuredServingEstimator(),
+        });
+        return {
+          status: stats.failed > 0 ? ("partial" as const) : ("ok" as const),
+          sent: stats.finalized + stats.alreadyFinalized,
+          failed: stats.failed,
+        };
+      },
+    });
+    app.addHook("onClose", async () => reconcileHandle.stop());
   }
 
   // IEP source-document retention (WS7): hourly, fleet-safe via the shared

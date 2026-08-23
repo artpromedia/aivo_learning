@@ -1,13 +1,16 @@
 import { redirect } from "next/navigation";
+import { redirectForwardIfSignedIn } from "@/lib/auth/route-guard";
 import { clerkWebEnabled, serverAuthCapabilities } from "@/lib/auth/provider-mode";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { PhoneVerify } from "@/components/auth/clerk/PhoneVerify";
 
-/** C2 — SMS code verification. Same capability gate as the entry route. */
-export default function SigninPhoneVerifyPage() {
+/** C2 — SMS code verification. Same capability gate as the entry route, plus
+ *  the history-scrub session guard (a live session bounces forward). */
+export default async function SigninPhoneVerifyPage() {
   if (!clerkWebEnabled() || serverAuthCapabilities().methods.phone_code !== "available") {
     redirect("/signin");
   }
+  await redirectForwardIfSignedIn();
   return (
     <AuthScreenShell>
       <PhoneVerify />

@@ -33,7 +33,8 @@ vi.mock("next-intl", async () => {
 });
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace }) }));
 
 const handleRedirectCallback = vi.fn();
 vi.mock("@clerk/nextjs", () => ({
