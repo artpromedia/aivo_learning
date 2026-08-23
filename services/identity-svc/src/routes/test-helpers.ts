@@ -1285,13 +1285,34 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
 
   /** Seed one PARENT family (own B2C tenant + one learner) — the pre-Clerk
    *  adult every JIT/collision journey starts from. Idempotent by email. */
+  // SINGLE token on purpose: the parent dashboard displays only the learner's
+  // FIRST name token (apps/web wire/family.ts splits on whitespace), so a
+  // two-word name like "E2E Learner" never appears verbatim on the signed-in
+  // surface and the journey matrix's family-visible assertion can only fail
+  // (Deploy — Staging run 32656891887, J2/J4/J5). One distinctive token both
+  // displays verbatim and cannot false-match the parent's own name. Keep in
+  // sync with familyLearnerName in e2e/tests/staging/clerk-adult-journeys.spec.ts.
+  const SEED_LEARNER_NAME = "E2ELearner";
+
   async function seedParentFamily(
     db: any,
     input: { email: string; name?: string; passwordHash?: string | null },
   ) {
     const lcEmail = input.email.toLowerCase();
     const [existing] = await db.select().from(users).where(eq(users.email, lcEmail)).limit(1);
-    if (existing) return existing;
+    if (existing) {
+      // CONVERGE, don't just reuse: the journey emails are stable across
+      // runs, so on staging this early-return is the COMMON path — a learner
+      // row seeded before the single-token rename below would keep its old
+      // "E2E Learner" name forever and fail the family-visible assertion on
+      // every future run. Rename any learner of this fixture parent to the
+      // canonical seeded name.
+      await db
+        .update(learners)
+        .set({ name: SEED_LEARNER_NAME })
+        .where(and(eq(learners.parentId, existing.id), sql`${learners.name} <> ${SEED_LEARNER_NAME}`));
+      return existing;
+    }
     const [tenant] = await db
       .insert(tenants)
       .values({ name: `E2E Family ${lcEmail}`, type: "B2C_FAMILY" as any } as any)
@@ -1313,14 +1334,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       .values({
         parentId: user.id,
         tenantId: tenant.id,
-        // SINGLE token on purpose: the parent dashboard displays only the
-        // learner's FIRST name token (apps/web wire/family.ts splits on
-        // whitespace), so a two-word name like "E2E Learner" never appears
-        // verbatim on the signed-in surface and the journey matrix's
-        // family-visible assertion can only fail (Deploy — Staging run
-        // 32656891887, J2/J4/J5). One distinctive token both displays
-        // verbatim and cannot false-match the parent's own name.
-        name: "E2ELearner",
+        name: SEED_LEARNER_NAME,
         pinHash: await argon2.hash("0000"),
       } as any)
       .onConflictDoNothing();
