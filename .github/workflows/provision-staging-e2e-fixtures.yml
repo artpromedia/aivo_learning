@@ -27,22 +27,45 @@ on:
         type: boolean
         default: true
       verb:
-        description: Fixture-controller verb (converge/verify per e2e/fixtures/required-state.yaml)
+        description: Fixture-controller verb (per e2e/fixtures/required-state.yaml; converge = provision + reset + fresh leases, the mobile lane's verb)
         type: choice
-        default: provision
-        options: [provision, verify, reset, renew, cleanup]
+        default: converge
+        options: [converge, provision, verify, reset, renew, cleanup]
       platform:
         description: Lease platform for the fixture controller
         type: choice
         default: shared
         options: [shared, android, ios, web]
+      legacy_provision:
+        description: ALSO run the legacy provision script (creates its own derived foreign-family credentials — superseded by the controller; leave off unless bootstrapping the E2E_STAGING_* journey account)
+        type: boolean
+        default: false
+
+# The controller MUTATES the shared staging fixture seed. Concurrency groups
+# are repo-scoped, so this joins the SAME group as mobile-e2e.yml's non-PR
+# lanes (mobile E2E delta gap D): a manual provision/converge can never run
+# concurrently with a post-deploy or nightly convergence — it queues behind
+# it instead. Never cancel a mutation mid-flight.
+concurrency:
+  group: staging-fixtures-mutation
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  # LEGACY, opt-in only (mobile E2E delta gap D): this script predates the
+  # fixture controller and derives its own foreign-family credentials, so an
+  # unguarded run could race or drift the controller-converged canonical
+  # state. It remains only for BOOTSTRAPPING the E2E_STAGING_* journey
+  # account; the fixture-controller job below is the one canonical authority.
   provision:
-    name: Provision fixture families via the staging API
+    name: Provision fixture families via the staging API (legacy, opt-in)
+    # Serialized AFTER the controller (never concurrently with it), and runs
+    # even when the controller fails — its one remaining purpose is
+    # bootstrapping the journey account when staging is otherwise empty.
+    needs: [fixture-controller]
+    if: ${{ always() && inputs.legacy_provision }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -124,19 +147,30 @@ jobs:
           BASE_URL: ${{ inputs.base_url }}
           VERB: ${{ inputs.verb }}
           PLATFORM: ${{ inputs.platform }}
-          # Same E2E_STAGING_* secrets the provision job already receives —
+          # Same E2E_STAGING_* secrets the legacy provision job receives —
           # credentials reach the controller via env only (never argv).
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD }}
+          # The EXACT adult accounts the Maestro flows sign in with (mobile
+          # E2E delta gap E) — with these present the controller can never
+          # derive alternate caregiver/teacher/therapist accounts while the
+          # device jobs use the repository-secret ones. Same env names as
+          # mobile-e2e.yml's converge step.
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
+          MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
+          MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
+          MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
+          MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
           # Staging fixture-route shared secret (docs/ops/staging-fixture-routes.md);
           # absent = those aliases report honestly as fixture-auth failures.
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
-          # Optional (empty when unset): lets the controller converge/verify the
-          # learner PIN via the guardian PIN route + the config-read contract.
-          MAESTRO_LEARNER_PIN_D1: ${{ secrets.MAESTRO_LEARNER_PIN_D1 }}
-          MAESTRO_LEARNER_PIN_D2: ${{ secrets.MAESTRO_LEARNER_PIN_D2 }}
-          MAESTRO_LEARNER_PIN_D3: ${{ secrets.MAESTRO_LEARNER_PIN_D3 }}
-          MAESTRO_LEARNER_PIN_D4: ${{ secrets.MAESTRO_LEARNER_PIN_D4 }}
+          # ONE four-digit PIN secret (mobile E2E delta gap F) — the legacy
+          # one-character MAESTRO_LEARNER_PIN_D1..D4 secrets are no longer
+          # read anywhere; the controller core validates the shape itself.
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
         run: |
           set -euo pipefail
           if [ -z "${E2E_STAGING_PARENT_EMAIL}" ] || [ -z "${E2E_STAGING_PARENT_PASSWORD}" ]; then

@@ -461,8 +461,16 @@ function isRouteDark(err: unknown): err is FixtureRouteDarkError {
 // Controller options / result
 // ─────────────────────────────────────────────────────────────────────────────
 
-export type Verb = "provision" | "verify" | "reset" | "renew" | "cleanup";
-export const VERBS: readonly Verb[] = ["provision", "verify", "reset", "renew", "cleanup"];
+/**
+ * `converge` (mobile E2E red-team delta, gap C) is the full-convergence verb
+ * non-PR CI lanes run: provision semantics (create missing durable accounts/
+ * learners/PIN) + reset semantics (deterministically re-arm mutated content —
+ * quiz submissions cleared, homework replaced, fresh not-started lesson run)
+ * + fresh per-suite invite leases, with every alias verified in the SAME
+ * pass. `renew` stays invitation-lease-only and is never a provisioning verb.
+ */
+export type Verb = "provision" | "verify" | "reset" | "renew" | "cleanup" | "converge";
+export const VERBS: readonly Verb[] = ["provision", "verify", "reset", "renew", "cleanup", "converge"];
 
 export interface ControllerOptions {
   verb: Verb;
@@ -535,6 +543,9 @@ const BLOCKING_SCOPE: Record<Verb, "all" | readonly FixtureAlias[]> = {
   reset: ["quiz.assigned_unsubmitted", "homework.ready", "lesson_run.beta_not_started", "billing.pro_upgrade_subject"],
   renew: ["invite.identity_new_account", "invite.collaboration_existing_account"],
   cleanup: [],
+  // Full convergence: every selected alias must come out verified — a failed
+  // or unresolved selected alias blocks device execution (delta gap C).
+  converge: "all",
 };
 
 function verified(detail: string): FixtureVerification {
@@ -584,7 +595,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const env = opts.env;
   const api = deps.api;
   const verb = opts.verb;
-  const mutating = verb === "provision"; // account/learner creation only on provision
+  // Account/learner creation happens only on the provisioning verbs — renew
+  // is invitation-lease-only by contract and never creates durable state.
+  const mutating = verb === "provision" || verb === "converge";
 
   // --only: validate against the contract BEFORE any API call.
   if (opts.only) {
@@ -790,7 +803,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         put(
           "learner.pin",
           "reused",
-          failedV(pin ? "PIN not configured after convergence — guardian PIN route did not persist" : "PIN not configured and PIN secret not provided (MAESTRO_LEARNER_PIN_D1..D4)"),
+          failedV(pin ? "PIN not configured after convergence — guardian PIN route did not persist" : "PIN not configured and PIN secret not provided (MAESTRO_LEARNER_PIN, or legacy MAESTRO_LEARNER_PIN_D1..D4)"),
           { learnerId: alphaId },
           { pinConfigured: false },
         );
@@ -834,8 +847,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // The /api/__test__ routes are converge-to-state WRITES (no read companion),
   // so provision/reset call them and other verbs report honestly that they do
   // not converge content fixtures — never a silent pass, never a fake read.
-  const contentConvergeVerb = verb === "provision" || verb === "reset";
-  const contentAction: FixtureEntry["action"] = verb === "reset" ? "reset" : "created";
+  const contentConvergeVerb = verb === "provision" || verb === "reset" || verb === "converge";
+  // converge re-arms deterministically like reset (replace-existing semantics),
+  // so its content entries read honestly as "reset", not "created".
+  const contentAction: FixtureEntry["action"] =
+    verb === "reset" || verb === "converge" ? "reset" : "created";
 
   // quiz.assigned_unsubmitted — family-svc POST /api/__test__/quiz-fixture
   if (!api.fixtures) {
@@ -878,7 +894,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("homework.ready", "reused", failedV(`fixture route POST /api/__test__/homework-assignment is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
   } else {
     try {
-      const hw = await api.fixtures.homeworkAssignment({ learnerId: alphaId, ...(verb === "reset" ? { replaceExisting: true } : {}) });
+      const hw = await api.fixtures.homeworkAssignment({ learnerId: alphaId, ...(verb === "reset" || verb === "converge" ? { replaceExisting: true } : {}) });
       if (hw.status === "READY" && hw.problemCount >= 1) {
         put("homework.ready", contentAction, verified(`assignment READY with ${hw.problemCount} adapted problem(s)`), { assignmentId: hw.assignmentId }, { ready: true, problemCount: hw.problemCount });
       } else {
@@ -954,8 +970,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         action = "renewed";
       };
 
-      if (verb === "renew") {
-        // Renew ALWAYS re-leases: consumed/expired/held tokens are replaced.
+      if (verb === "renew" || verb === "converge") {
+        // Renew/converge ALWAYS re-lease: consumed/expired/held tokens are
+        // replaced with a fresh one (deterministic invitation reset).
         await rotate();
       } else if (!inviteRef && (verb === "provision")) {
         const fresh = await api.family.createCaregiverInvite(session, alphaId, collabEmail);
@@ -1008,7 +1025,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("invite.identity_new_account", "reused", failedV("blocked: parent email unavailable to derive a fresh recipient (E2E_STAGING_PARENT_EMAIL)"));
   } else {
     try {
-      if (verb === "provision" || verb === "renew") {
+      if (verb === "provision" || verb === "renew" || verb === "converge") {
         const minted = await api.fixtures.mintInvite(deriveEmail(parentEmail, `new-${now.getTime()}`), state.inviteTtlMinutes);
         leaseSecret("invite.identity_new_account", minted.token);
         const preview = await api.fixtures.previewInvite(minted.token);
@@ -1019,7 +1036,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             expectedState: { lifecycle: "unconsumed", withinTtl: true, kind: minted.kind, ttlMinutes: state.inviteTtlMinutes },
             fingerprints: { MAESTRO_INVITE_TOKEN: fingerprint(minted.token) },
             verification: verified(`fresh new-account identity invitation minted (ttl ${state.inviteTtlMinutes}m); preview answers the identity-invite contract`),
-            action: verb === "renew" ? "renewed" : "created",
+            action: verb === "renew" || verb === "converge" ? "renewed" : "created",
           };
           entries.set("invite.identity_new_account", entry);
         } else {
@@ -1130,7 +1147,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (!grant) {
         put("caregiver.restricted", "reused", failedV("no active caregiver grant on learner.alpha to restrict"));
       } else if (grant.permissions.includes(withheldSection)) {
-        if ((verb === "provision" || verb === "reset") && sel("caregiver.restricted")) {
+        if ((verb === "provision" || verb === "reset" || verb === "converge") && sel("caregiver.restricted")) {
           await api.grants.patchPermissions(session, grant.id, grant.permissions.filter((p) => p !== withheldSection));
           put("caregiver.restricted", "repaired", verified(`grant now WITHHOLDS section "${withheldSection}"`), { grantId: grant.id, withheldSection }, { sectionWithheld: true });
         } else {
@@ -1171,7 +1188,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         const preferred = env.MAESTRO_PRO_SUBJECT;
         let action: FixtureEntry["action"] = "reused";
         const eligibleUnselected = () => sub.selectable.filter((s) => !sub.selected.includes(s));
-        if (preferred && sub.selected.includes(preferred) && (verb === "provision" || verb === "reset") && sel("billing.pro_upgrade_subject")) {
+        if (preferred && sub.selected.includes(preferred) && (verb === "provision" || verb === "reset" || verb === "converge") && sel("billing.pro_upgrade_subject")) {
           await api.billing.putSubjects(session, alphaId, sub.selected.filter((s) => s !== preferred));
           sub = await api.billing.subjects(session, alphaId);
           action = "reset";
@@ -1264,7 +1281,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   const cleanupStatus: JourneyFixtureManifest["cleanup"] =
-    verb === "provision"
+    verb === "provision" || verb === "converge"
       ? { status: "pending", detail: "lease active — run cleanup after the consuming suite" }
       : verb === "verify"
         ? { status: "not-required", detail: "read-only verification" }

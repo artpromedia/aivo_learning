@@ -75,6 +75,31 @@ function fixtureRequestAllowed(req: FastifyRequest, reply: FastifyReply): boolea
 
 export function registerTestHelperRoutes(app: FastifyInstance, db: any): void {
   if (process.env.TUTOR_TEST_MODE !== "1" || process.env.NODE_ENV === "production") return;
+
+  // Fixture-route diagnostics (mobile E2E delta, gap G): registered whenever
+  // TUTOR_TEST_MODE is on — even with FIXTURE_AUTH_TOKEN unset — so CI can
+  // tell "test mode off" (404: route absent) from "token mismatch or
+  // unconfigured" (401 here) from "available" (200 + build SHA). Narrow,
+  // deliberate exception to the 404-indistinguishability rule: staging-only
+  // by the TEST_MODE + non-production gate, reveals only test-mode presence
+  // plus the build commit, and unlocks NO mutating route — everything below
+  // keeps the strict 404-on-mismatch guard.
+  app.get("/api/__test__/status", async (req, reply) => {
+    if (process.env.TUTOR_TEST_MODE !== "1" || process.env.NODE_ENV === "production") {
+      return reply.status(404).send({ error: "Not found" });
+    }
+    if (!fixtureAuthOk(req.headers[FIXTURE_AUTH_HEADER])) {
+      return reply.status(401).send({ error: "fixture-auth" });
+    }
+    return {
+      ok: true,
+      service: "tutor-svc",
+      testMode: true,
+      fixtureAuth: "ok",
+      sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null,
+    };
+  });
+
   if (!process.env.FIXTURE_AUTH_TOKEN) {
     // Misconfiguration: test mode requested but no shared secret to gate the
     // helpers behind. Register nothing. (Never log the token itself.)

@@ -15,6 +15,7 @@ for the web E2E compose stack):
 | family-svc   | `POST /api/__test__/quiz-fixture`  | teacher linkage + published quiz + cleared submissions (`quiz.assigned_unsubmitted`) |
 | tutor-svc    | `POST /api/__test__/homework-assignment` | READY assignment with deterministic problems, bypassing OCR (`homework.ready`) |
 | learning-svc | `POST /api/__test__/lesson-session`| one CONTENT_READY lesson session (`lesson_run.beta_not_started`) |
+| all four     | `GET /api/__test__/status`         | diagnostics only (mobile E2E delta gap G): mutates nothing, answers `200 {ok, service, testMode, fixtureAuth, sha}` on a valid `x-fixture-auth` header and `401 {"error":"fixture-auth"}` on a mismatch — a deliberate, NARROW exception to the 404 indistinguishability below so `scripts/e2e/fixture-route-diagnose.mjs` can tell "release not deployed" / "TEST_MODE off" / "token mismatch" / "available" apart BEFORE convergence. Registered only under `TEST_MODE` + non-production, same as every other route, so production still answers 404. |
 
 The staging fixture controller (`scripts/ops/staging-fixture-controller.mts`,
 see its runbook) is the only intended caller; it reaches them through the BFF
@@ -53,27 +54,40 @@ production hosts and namespaces outright (`rejectedEnvironments` in
    `FIXTURE_AUTH_TOKEN` with the same value (Settings → Secrets and
    variables → Actions). This is what `mobile-e2e.yml` hands the controller.
 
-## How CI uses it (`mobile-e2e.yml`)
+## How CI uses it (`mobile-e2e.yml`, mobile E2E delta)
 
-- **`seed-preflight`** runs the controller (`renew` + `--secrets-out`): fixture
-  aliases converge through the routes, the manifest (fingerprints and
-  non-secret resolved ids only — never tokens) is uploaded, leased invite
-  tokens are masked and adopted job-locally, and the semantic health gate then
-  validates exactly the state the flows will use. Resolved quiz/assignment ids
-  supersede the static `MAESTRO_*` repo variables.
-- **Device jobs** (`android-e2e` / `ios-e2e`) each mint their own invite
-  lease right before the flows run (the ~30-min invite TTL from
-  `required-state.yaml` must not be spent on the Gradle/Xcode build), via
-  `renew --only invite.identity_new_account,invite.collaboration_existing_account`.
-  Tokens are masked and never cross job boundaries.
-- **Bootstrap mode**: while the GitHub secret `FIXTURE_AUTH_TOKEN` is absent,
-  lease steps skip loudly and flows fall back to the static
-  `MAESTRO_INVITE_TOKEN` secret; the controller reports the fixture-route
-  aliases honestly as `fixture-auth:` failures instead of pretending. Once the
-  secret exists, the lease path is authoritative and a lease failure fails the
-  job with its real cause.
+- **`seed-preflight`** (non-PR lanes) first proves the deployed release
+  (`scripts/e2e/staging-release-verify.mjs` — strict SHA equality on the
+  post-deploy lane) and differentiates dark routes per service
+  (`scripts/e2e/fixture-route-diagnose.mjs` via `GET /api/__test__/status`),
+  then runs the controller's **`converge`** verb (provision + reset + fresh
+  leases) scoped with `--only` to the aliases the selected suite reads.
+  Every selected alias must come out `verified` — a failure FAILS the job
+  and blocks the device jobs (never advisory). The manifest (fingerprints
+  and non-secret resolved ids only — never tokens) is uploaded as the ONE
+  canonical fixture authority; the semantic health gate then validates
+  exactly the state the flows will use, from that resolved state only.
+- **Device jobs** (`android-e2e` / `ios-e2e`) download the manifest artifact
+  independently, re-verify every selected alias and adopt its safe
+  `resolvedEnv` locally (`scripts/e2e/adopt-fixture-manifest.mts`) — resolved
+  ids never travel as job outputs, and there is no static-ID fallback on
+  non-PR lanes. Each job then mints its own invite lease right before the
+  flows run (the ~30-min invite TTL from `required-state.yaml` must not be
+  spent on the Gradle/Xcode build), via `renew --only
+  invite.identity_new_account,invite.collaboration_existing_account` —
+  `renew` remains invitation-lease-ONLY. Tokens are masked and never cross
+  job boundaries.
+- **No bootstrap fallback on non-PR lanes**: a missing `FIXTURE_AUTH_TOKEN`
+  fails the diagnose gate and the lease steps with the honest cause — flows
+  never silently fall back to a rotting static invite token. The static
+  `MAESTRO_INVITE_TOKEN` secret exists for the PR lane only.
 - **PR runs** never mutate staging (no secrets on forks; the mutating steps
-  are gated off `pull_request`) — unchanged.
+  are gated off `pull_request`) and keep their repo-var identifiers — the PR
+  lane is a binary check against CURRENT staging, labelled as such.
+- **Serialization**: all non-PR mobile lanes and the manual
+  `provision-staging-e2e-fixtures.yml` workflow share the repo-scoped
+  `staging-fixtures-mutation` concurrency group, so two mutating convergences
+  can never interleave.
 
 ## Local / compose
 

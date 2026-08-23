@@ -79,6 +79,31 @@ function fixtureGuard(request: FastifyRequest, reply: FastifyReply): boolean {
 
 export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
   if (process.env.LEARNING_TEST_MODE !== "1" || process.env.NODE_ENV === "production") return;
+
+  // Fixture-route diagnostics (mobile E2E delta, gap G): registered whenever
+  // LEARNING_TEST_MODE is on — even with FIXTURE_AUTH_TOKEN unset — so CI can
+  // tell "test mode off" (404: route absent) from "token mismatch or
+  // unconfigured" (401 here) from "available" (200 + build SHA). Narrow,
+  // deliberate exception to the 404-indistinguishability rule: staging-only
+  // by the TEST_MODE + non-production gate, reveals only test-mode presence
+  // plus the build commit, and unlocks NO mutating route — everything below
+  // keeps the strict 404-on-mismatch guard.
+  app.get("/api/__test__/status", async (request, reply) => {
+    if (process.env.LEARNING_TEST_MODE !== "1" || process.env.NODE_ENV === "production") {
+      return reply.status(404).send({ error: "Not found" });
+    }
+    if (!fixtureAuthOk(request)) {
+      return reply.status(401).send({ error: "fixture-auth" });
+    }
+    return {
+      ok: true,
+      service: "learning-svc",
+      testMode: true,
+      fixtureAuth: "ok",
+      sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null,
+    };
+  });
+
   if (!process.env.FIXTURE_AUTH_TOKEN) {
     // ONE warning, nothing registered. Never log the token (there is none,
     // and no code path here ever prints it when there is one).

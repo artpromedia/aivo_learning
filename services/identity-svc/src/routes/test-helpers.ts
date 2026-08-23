@@ -1053,6 +1053,33 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
     },
   );
 
+  // Fixture-route diagnostics (mobile E2E delta, gap G): registered whenever
+  // TEST MODE is on — even when FIXTURE_AUTH_TOKEN is unset — so CI can
+  // DIFFERENTIATE the dark-route causes instead of reading one opaque 404:
+  //   404 → test mode off (this route absent) or the release predates it;
+  //   401 → test mode ON but the presented token mismatches (or the service
+  //         has no token configured);
+  //   200 → fixture surface available; the payload carries the build SHA so
+  //         the diagnose gate can also pin "expected release not deployed".
+  // This is a deliberate, NARROW exception to the 404-indistinguishability
+  // rule: it exists only on non-production TEST_MODE deployments, reveals
+  // only that test mode is on plus the build commit (already public on
+  // /health), and NEVER unlocks a mutating route — mint-invite/seed-account
+  // below keep the strict 404-on-mismatch guard unchanged.
+  app.get("/api/__test__/status", async (req, reply) => {
+    if (!testModeEnabled()) return reply.status(404).send({ error: "Not found" });
+    if (!fixtureAuthConfigured() || !fixtureAuthHeaderValid(req.headers[FIXTURE_AUTH_HEADER])) {
+      return reply.status(401).send({ error: "fixture-auth" });
+    }
+    return {
+      ok: true,
+      service: "identity-svc",
+      testMode: true,
+      fixtureAuth: "ok",
+      sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null,
+    };
+  });
+
   // -----------------------------------------------------------------------
   // Staging fixture-control surface: /api/__test__/mint-invite and
   // /api/__test__/seed-account.

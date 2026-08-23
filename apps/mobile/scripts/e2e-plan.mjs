@@ -33,10 +33,21 @@ const IOS_EXCLUDE_ARG = `--exclude-tags ${IOS_EXCLUDED_TAGS.join(",")}`;
 const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink"]);
 
 /**
- * The event matrix (directive Phase 7 + handoff §08.5):
- *   pull_request  → android, deeplink subset (blocking, cheap)
- *   push to main  → both platforms, auth + deeplink (post-merge proof that the
- *                   closed journeys stay closed — §08.5)
+ * The event matrix (directive Phase 7 + handoff §08.5 + mobile E2E delta
+ * gap A):
+ *   pull_request  → android, deeplink subset (blocking, cheap — the PR lane
+ *                   tests THIS PR's binary against CURRENT staging)
+ *   workflow_run  → both platforms, auth + deeplink. The post-merge lane no
+ *                   longer races the deploy: it fires only after a
+ *                   successful exact-SHA "Deploy — Staging" run, so the
+ *                   binary and the fixtures target the release actually
+ *                   serving (the old raw `push` trigger started seconds
+ *                   after merge, while staging still served the previous
+ *                   release — the run-32614559173 failure class).
+ *   push          → same plan as workflow_run (mapping retained so a
+ *                   deliberate future re-trigger cannot silently fall into
+ *                   the full-suite default; the workflow itself no longer
+ *                   subscribes to push).
  *   schedule      → both platforms, full suite
  *   dispatch      → operator's choice
  */
@@ -48,6 +59,7 @@ export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
       suite = "deeplink";
       platform = "android";
       break;
+    case "workflow_run":
     case "push":
       suite = "auth,deeplink";
       platform = "both";

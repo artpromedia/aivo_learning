@@ -151,6 +151,31 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
     }
   });
 
+  // Fixture-route diagnostics (mobile E2E delta, gap G): registered whenever
+  // FAMILY_TEST_MODE is on — even with FIXTURE_AUTH_TOKEN unset — so CI can
+  // tell "test mode off" (404: route absent) from "token mismatch or
+  // unconfigured" (401 here) from "available" (200 + build SHA). Narrow,
+  // deliberate exception to the 404-indistinguishability rule: staging-only
+  // by the TEST_MODE + non-production gate, reveals only test-mode presence
+  // plus the build commit, and unlocks NO mutating route — quiz-fixture
+  // below keeps the strict 404-on-mismatch guard.
+  app.get("/api/__test__/status", async (request, reply) => {
+    if (process.env.FAMILY_TEST_MODE !== "1" || process.env.NODE_ENV === "production") {
+      return reply.code(404).send({ error: "Not found" });
+    }
+    const statusToken = process.env.FIXTURE_AUTH_TOKEN;
+    if (!statusToken || !fixtureAuthOk(request.headers["x-fixture-auth"], statusToken)) {
+      return reply.code(401).send({ error: "fixture-auth" });
+    }
+    return {
+      ok: true,
+      service: "family-svc",
+      testMode: true,
+      fixtureAuth: "ok",
+      sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null,
+    };
+  });
+
   // ── Quiz fixture converge (extra guard: FIXTURE_AUTH_TOKEN) ─────────────
   // Unlike seed-team-fixture, this route also performs a destructive
   // "unsubmit" (deletes quiz submissions), so it carries a second gate: it is

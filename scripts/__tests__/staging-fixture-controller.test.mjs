@@ -415,6 +415,94 @@ test("reset re-arms quiz/homework via the fixture routes when the capability exi
   assert.equal(entryOf(result.manifest, "homework.ready").verification.status, "verified");
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// converge (mobile E2E delta, gap C): ONE verb with provision + reset + fresh
+// per-suite invite leases — the non-PR CI lane's full-convergence entrypoint.
+// The failed run's exact shape ("canonical E2E Alpha and E2E Beta do not
+// exist; renew cannot create them") must be impossible under converge.
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("converge on EMPTY staging provisions accounts/learners AND re-arms content in one pass", async () => {
+  const { api, calls } = makeFakeApi({
+    capabilities: { fixtures: true },
+    // Same caregiver-grant seed as the provision full-convergence test: the
+    // grant itself is created out-of-band (product flow), the controller only
+    // RESTRICTS it — without one, caregiver.restricted honestly fails.
+    seed: { grants: [{ id: "grant-1", relationship: "caregiver", permissions: ["messages"], status: "ACTIVE" }] },
+  });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const result = await runController(...opts("converge", api, { env }));
+
+  // Provision semantics: missing durable state is created (renew never could).
+  assert.equal(calls.createLearner.length, 3, "converge creates alpha + beta + foreign learners when absent");
+  assert.equal(entryOf(result.manifest, "learner.alpha").action, "created");
+  // Reset semantics: content is re-armed deterministically.
+  assert.equal(calls.homeworkAssignment.length, 1);
+  assert.equal(calls.homeworkAssignment[0].replaceExisting, true, "converge replaces any existing assignment (reset semantics)");
+  assert.equal(entryOf(result.manifest, "quiz.assigned_unsubmitted").action, "reset");
+  // Lease semantics: fresh per-suite invites are minted.
+  assert.equal(calls.mintInvite.length, 1, "converge leases a fresh identity invite");
+  assert.equal(calls.createCollab.length, 1, "converge leases a fresh collaboration invite");
+  // Every alias verified in the SAME pass — a selected failed/unresolved
+  // alias must block device execution, so nothing may be left unverified.
+  for (const entry of result.manifest.entries) {
+    assert.equal(entry.verification.status, "verified", `${entry.alias}: ${JSON.stringify(entry.verification)}`);
+  }
+  assert.deepEqual(result.blockingFailures, []);
+  assert.equal(result.audit.outcome, "converged");
+});
+
+test("converge is idempotent over durable state and ALWAYS rotates the invite leases", async () => {
+  const { api, calls } = makeFakeApi({
+    capabilities: { fixtures: true },
+    seed: { grants: [{ id: "grant-1", relationship: "caregiver", permissions: ["messages"], status: "ACTIVE" }] },
+  });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  await runController(...opts("converge", api, { env }));
+  const createsAfterFirst = calls.createLearner.length;
+  const pinsAfterFirst = calls.pinSet.length;
+  const collabAfterFirst = calls.createCollab.length;
+  const identityAfterFirst = calls.mintInvite.length;
+
+  const second = await runController(...opts("converge", api, { env }));
+  assert.equal(calls.createLearner.length, createsAfterFirst, "second converge creates NO new learners");
+  assert.equal(calls.pinSet.length, pinsAfterFirst, "second converge does not rewrite the PIN");
+  // Invitation reset behavior (acceptance #8): every converge re-leases.
+  assert.equal(calls.createCollab.length, collabAfterFirst + 1, "second converge rotates the collaboration invite");
+  assert.equal(calls.mintInvite.length, identityAfterFirst + 1, "second converge mints a fresh identity invite");
+  assert.equal(entryOf(second.manifest, "learner.alpha").action, "reused");
+  assert.equal(entryOf(second.manifest, "invite.collaboration_existing_account").action, "renewed");
+  assert.deepEqual(second.blockingFailures, []);
+});
+
+test("converge accepts the single MAESTRO_LEARNER_PIN secret (no per-digit secrets required)", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  delete env.MAESTRO_LEARNER_PIN_D1;
+  delete env.MAESTRO_LEARNER_PIN_D2;
+  delete env.MAESTRO_LEARNER_PIN_D3;
+  delete env.MAESTRO_LEARNER_PIN_D4;
+  const result = await runController(...opts("converge", api, { env }));
+  assert.equal(entryOf(result.manifest, "learner.pin").verification.status, "verified");
+});
+
+test("renew stays invitation-lease-only: it never creates missing learners", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  // Parent exists (so a session forms) but NO learners — the exact staging
+  // shape of failed run 32614559173.
+  await api.family.register(PARENT_EMAIL, PARENT_PW, "E2E Parent", "PARENT");
+  calls.createLearner.length = 0;
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const result = await runController(...opts("renew", api, { env }));
+  assert.equal(calls.createLearner.length, 0, "renew must not provision — it is a lease verb");
+  assert.equal(entryOf(result.manifest, "learner.alpha").verification.status, "failed");
+  assert.match(
+    entryOf(result.manifest, "learner.alpha").verification.detail ?? "",
+    /does not create/,
+    "renew reports honestly that it cannot create the missing learner",
+  );
+});
+
 test("reset without the fixtures capability yields the honest fixture-auth failure class", async () => {
   const { api } = makeFakeApi(); // no fixtures capability, no FIXTURE_AUTH_TOKEN in env
   await runController(...opts("provision", api));
