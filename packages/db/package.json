@@ -23,7 +23,8 @@
     "db:seed:quests": "tsx src/seed-quests.ts",
     "db:seed:nces": "node ../../scripts/seed-nces-districts.mjs",
     "db:studio": "drizzle-kit studio",
-    "check:schema-drift": "tsx scripts/check-schema-drift.ts"
+    "check:schema-drift": "tsx scripts/check-schema-drift.ts",
+    "verify:finalize-objects": "node scripts/verify-finalize-objects.mjs"
   },
   "dependencies": {
     "@aivo/security": "workspace:*",

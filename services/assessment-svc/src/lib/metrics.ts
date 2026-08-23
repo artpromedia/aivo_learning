@@ -82,3 +82,28 @@ export function recordCanonicalSubmissionLag(role: string, startedAtMs: number):
     canonicalSubmissionLagSeconds.record(lag, { role });
   }
 }
+
+/**
+ * Baseline finalization outcomes, by kind: finalized | already_finalized |
+ * blocked | bank_integrity | grade_unresolvable | failed. The denominator
+ * for the finalize-reliability SLO (red-team AIVO P0).
+ */
+export const baselineFinalizeOutcomeTotal = createCounter("baseline_finalize_outcome_total", [
+  "outcome",
+]);
+
+/**
+ * Finalization transaction failures by ACTIVE STAGE (readiness_recheck …
+ * audit) — turns "finalize 500s" into "which write fails", without a log dive.
+ */
+export const baselineFinalizeFailureTotal = createCounter("baseline_finalize_failure_total", [
+  "stage",
+]);
+
+/**
+ * Reconciliation-worker sweeps over completed-but-unfinalized sessions,
+ * by per-session outcome (same vocabulary as baseline_finalize_outcome_total).
+ */
+export const baselineFinalizeReconcileTotal = createCounter("baseline_finalize_reconcile_total", [
+  "outcome",
+]);

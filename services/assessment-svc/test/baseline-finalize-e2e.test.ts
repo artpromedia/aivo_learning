@@ -233,3 +233,121 @@ test("refuses a cross-tenant staff token (negative RBAC)", { skip: SKIP }, async
   });
   assert.equal(res.statusCode, 403);
 });
+
+test("§G: finalize response carries the committed profile revision + finalizedAt", { skip: SKIP }, async () => {
+  const sessionId = await driveToFinalizeReady();
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/baseline/${learnerId}/finalize`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { sessionId },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  const body = res.json() as {
+    adaptiveProfileId?: string | null;
+    adaptiveProfileVersion?: number | null;
+    finalizedAt?: string | null;
+    alreadyFinalized?: boolean;
+  };
+  // HARD SUCCESS INVARIANT: 200 ⇒ a committed, read-back-verified revision.
+  assert.ok(
+    Number.isInteger(body.adaptiveProfileVersion) && (body.adaptiveProfileVersion as number) > 0,
+    `positive adaptiveProfileVersion, got ${body.adaptiveProfileVersion}`,
+  );
+  assert.ok(typeof body.adaptiveProfileId === "string" && body.adaptiveProfileId.length > 0);
+  assert.ok(body.finalizedAt && !Number.isNaN(Date.parse(body.finalizedAt)));
+  assert.equal(body.alreadyFinalized, false);
+  const [sess] = (await db.execute(
+    sql`SELECT finalized_at FROM adaptive_baseline_sessions WHERE id = ${sessionId}`,
+  )) as Array<{ finalized_at: string | null }>;
+  assert.ok(sess.finalized_at != null, "finalized_at set");
+});
+
+test("§G: unresolvable enrolled grade → typed 409, NOT finalized; fixing the grade finalizes the SAME session", { skip: SKIP }, async () => {
+  const sessionId = await driveToFinalizeReady();
+  const [before] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+  await db.execute(sql`UPDATE learners SET grade_level = 'unknown' WHERE id = ${learnerId}`);
+  try {
+    const refused = await app.inject({
+      method: "POST",
+      url: `/api/baseline/${learnerId}/finalize`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { sessionId },
+    });
+    // The old behavior warned adaptive_profile_skipped_unresolvable_grade and
+    // COMMITTED a finalization with no canonical profile. Now: typed,
+    // recoverable refusal, transaction rolled back, answers preserved.
+    assert.equal(refused.statusCode, 409, refused.body);
+    const rbody = refused.json() as { error?: string; retryable?: boolean; ref?: string };
+    assert.equal(rbody.error, "baseline_grade_unresolvable");
+    assert.equal(rbody.retryable, true);
+    assert.ok(rbody.ref && /^AIVO-BL-/.test(rbody.ref), "sanitized support ref");
+    const [sess] = (await db.execute(
+      sql`SELECT finalized_at FROM adaptive_baseline_sessions WHERE id = ${sessionId}`,
+    )) as Array<{ finalized_at: string | null }>;
+    assert.equal(sess.finalized_at, null, "session NOT finalized");
+    const [mid] = (await db.execute(
+      sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+    )) as Array<{ c: number }>;
+    assert.equal(mid.c, before.c, "no partial profile revision");
+  } finally {
+    await db.execute(sql`UPDATE learners SET grade_level = '3' WHERE id = ${learnerId}`);
+  }
+  // Data repaired → the SAME session finalizes (no re-run of the discovery).
+  const retried = await app.inject({
+    method: "POST",
+    url: `/api/baseline/${learnerId}/finalize`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { sessionId },
+  });
+  assert.equal(retried.statusCode, 200, retried.body);
+  const retriedBody = retried.json() as { adaptiveProfileVersion?: number | null };
+  assert.ok((retriedBody.adaptiveProfileVersion ?? 0) > 0);
+  const [after] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+  assert.equal(after.c, before.c + 1, "exactly one new revision");
+});
+
+test("§I: reconciliation worker finalizes a completed-but-unfinalized session exactly once", { skip: SKIP }, async () => {
+  const { reconcileUnfinalizedBaselinesOnce } = await import(
+    "../src/jobs/baseline-finalize-reconciliation.js"
+  );
+  const { configuredServingEstimator } = await import("../src/routes/baseline-run.js");
+  const sessionId = await driveToFinalizeReady();
+  // Simulate the incident shape: run complete, finalize never committed, and
+  // the session has sat past the worker's grace window.
+  await db.execute(sql`
+    UPDATE adaptive_baseline_sessions
+       SET updated_at = now() - interval '30 minutes'
+     WHERE id = ${sessionId}
+  `);
+  const [before] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+
+  const stats = await reconcileUnfinalizedBaselinesOnce(db, console, {
+    estimator: configuredServingEstimator(),
+  });
+  assert.ok(stats.finalized >= 1, `worker finalized the parked session (${JSON.stringify(stats)})`);
+  const [sess] = (await db.execute(
+    sql`SELECT finalized_at FROM adaptive_baseline_sessions WHERE id = ${sessionId}`,
+  )) as Array<{ finalized_at: string | null }>;
+  assert.ok(sess.finalized_at != null, "worker set finalized_at");
+  const [after] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+  assert.equal(after.c, before.c + 1, "exactly one revision from the worker");
+
+  // A second sweep replays idempotently — no duplicate revision, no re-score.
+  const again = await reconcileUnfinalizedBaselinesOnce(db, console, {
+    estimator: configuredServingEstimator(),
+  });
+  assert.equal(again.finalized, 0);
+  const [final] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM learner_adaptive_profiles WHERE learner_id = ${learnerId}`,
+  )) as Array<{ c: number }>;
+  assert.equal(final.c, after.c);
+});
