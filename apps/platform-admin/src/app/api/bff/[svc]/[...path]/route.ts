@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { readPlatformSession, writePlatformSession } from "@/lib/auth/session";
+import { readPlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims } from "@/lib/auth/claims";
 import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { SESSION } from "@/lib/env";
@@ -100,22 +100,19 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
     bearer = minted;
   }
   headers.set("authorization", `Bearer ${bearer}`);
-  // Step-up token (high-risk ops, round 9). A client-presented token is
-  // forwarded VERBATIM — it is the exact identity-issued grant the step-up
-  // exchange returned. Otherwise, if the session still holds that grant
-  // (set once by /api/auth/step-up), forward it and CLEAR it from the
-  // session in the same request: identity-issued grants are single-use
-  // (jti-consumed downstream), so the session copy is good for exactly one
-  // forwarding attempt. There is NO local minting fallback — this BFF has
-  // no authority to manufacture step-up grants, and stepUpUntil is UI
-  // state, never a mint source.
+  // Step-up token (high-risk ops, round 10). ONLY a client-presented token
+  // is forwarded, VERBATIM — it is the exact identity-issued grant the
+  // step-up exchange returned, and the mutation that needs it presents it
+  // explicitly. There is deliberately NO session-grant fallback: a grant
+  // parked on the session was forwarded to whichever request arrived next
+  // (a polling GET, a concurrent background refresh) and, being single-use
+  // (jti-consumed downstream), was burned before the intended mutation ran.
+  // There is likewise NO local minting fallback — this BFF has no authority
+  // to manufacture step-up grants, and stepUpUntil is UI state, never a
+  // mint source.
   const stepUp = req.headers.get("x-step-up-token");
   if (stepUp) {
     headers.set("x-step-up-token", stepUp);
-  } else if (session.stepUpToken) {
-    headers.set("x-step-up-token", session.stepUpToken);
-    const { stepUpToken: _consumed, ...rest } = session;
-    await writePlatformSession(rest);
   }
 
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : await req.arrayBuffer();

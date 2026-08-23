@@ -15,7 +15,7 @@ closed from the repo) · **build** (code change in this repo) · **decision**
 (explicit sign-off needed before the build lands) · **done at HEAD** (already
 in `9a6c1ba`).
 
-## Current state — definitive (after the ninth red-team round)
+## Current state — definitive (after the tenth red-team round)
 
 These statements describe THIS BRANCH's head and supersede anything below
 that reads differently (older sections are execution history):
@@ -107,12 +107,53 @@ that reads differently (older sections are execution history):
     transaction over LOCKED user + acting-tenant + membership rows that
     consumes the proofs, clears MFA failures and SIGNS the grant — a
     signing failure rolls every consumption back. The platform-admin
-    BFF forwards the EXACT identity-issued grant (returned by
-    `/api/auth/step-up/verify`, held once on the session, cleared on its
-    first forwarding attempt) — its parallel local step-up minter is
-    deleted. Sessions persist provider/amr/acr/authenticated_at/mfa_at,
-    so refresh and every BFF re-mint preserve federated (SAML/OIDC)
-    assurance instead of silently downgrading it.
+    BFF forwards the EXACT identity-issued grant — its parallel local
+    step-up minter is deleted (the round-9 session-held forwarding
+    fallback was itself removed in the tenth round; see 13). Sessions
+    persist provider/amr/acr/authenticated_at/mfa_at, so refresh and
+    every BFF re-mint preserve federated (SAML/OIDC) assurance instead
+    of silently downgrading it.
+13. **The step-up grant travels EXPLICITLY, operations are a typed
+    registry, factors are honest, and the last two token/proof gaps are
+    closed** (tenth round): apps/web `verifyServiceToken` — the single
+    verification chokepoint behind `getActor`, `getServiceSession`, the
+    BFF passthrough and the iep-canonical proxy — refuses every token
+    carrying a `purpose` claim and every present `token_use` other than
+    `"access"` (rollout allowance = BOTH claims absent), so a pre-proof
+    step-up challenge (which carries a real top-level role/tenant) can
+    never act as a bearer or recover the role-default permission set.
+    `HIGH_RISK_OPERATIONS` is `as const satisfies` — the operation
+    parameter of `useStepUp`/`StepUpDialog` is the literal key union
+    (`operation: HighRiskOperationKey` + display-only `actionLabel`), the
+    previously dead call sites pass canonical keys (exports →
+    `data.export`, config apply/rollback → the new registered
+    `config.write`, generated-lesson rollback → `feature_flags.write`,
+    remote impersonation end → the new registered
+    `impersonation.remote_end`), and a CI gate
+    (`scripts/check-step-up-operations.mjs`) proves every console
+    operation literal is registered AND every registry scope matches the
+    scope its backend route verifies. False step-up wrappers whose
+    backends never demanded a grant (email resend, tenant
+    reactivate/rename) are REMOVED rather than left implying protection.
+    The grant handoff is explicit end to end: `StepUpDialog` parses
+    identity's exact `token`, `onElevated(token)` → the retried mutation
+    receives it as an argument and passes it to `bffMutate` — the
+    `PlatformSession.stepUpToken` field and the BFF's
+    "forward-the-session-grant-to-the-next-request" fallback are GONE
+    (a polling GET or concurrent background call could burn the
+    single-use grant before the intended mutation ran). Code step-up is
+    two-stage and honest: initiation returns the factor identity-svc
+    ACTUALLY issued plus the masked email destination, the dialog
+    renders per-factor UI (authenticator input, emailed-code input with
+    destination + resend, a real recovery-code text input), and
+    verification sends `totpCode`/`emailCode`/`recoveryCode` to match
+    what the operator actually typed. DSAR right-to-erasure fulfillment
+    verifies a fresh grant in the NEW `data:erase` scope through
+    identity `verify-internal` (sub + tenant + role + sid binding,
+    single-use jti) for EVERY operator — the platform-admin exemption
+    and the header-presence-only check are gone, and the registered
+    `dsar.erase` operation maps the scope for any console that drives
+    fulfillment.
 
 ## Execution status (this branch, 2026-08-22)
 
@@ -229,7 +270,18 @@ A 47-agent adversarial workflow (7 diverse lenses → 2 independent refuters per
 | The step-up finalization transaction omitted the in-tx `isMfaLocked` recheck the login mint boundary performs, so a lockout landing between the pre-consumption check and finalize would be erased by the in-tx `clearMfaFailures`. Now rechecks on the locked row and refuses (429) before any consumption | **P3** | **shipped here** | same commit |
 | Federated Google logins that then completed MFA were finalized with `provider "password"` / amr `["pwd",…]` — a session claiming a password it never verified. The MFA challenge now carries the PRIMARY provider (`MfaChallengeJWT.provider`, forwarded onto the WebAuthn login ceremony); the completion doors stamp `["oidc",…]` for a Google primary, `["pwd",…]` for a password primary | **P2** | **shipped here** | same commit |
 
-Two verification findings were REPORTED as accepted rather than fixed, being outside the round's named gaps: (1) the DSAR erasure fulfillment step-up (`data-governance dsar/index.ts`) is a header-PRESENCE-only check — a genuine gap, but a real fix needs a NEW `data:erase` step-up scope wired into the platform-admin high-risk catalog + client, which is feature work the delta's "do not redesign completed work" scope excludes; (2) the tutor-svc/assessment-svc step-up verifiers omit `sid`/`stepUpCtx` equality — but they DO bind the subject and consume the jti single-use, so cross-user replay and multi-use are already prevented; the residual (a single operator's own single-use grant not re-checking role/tenant/session drift between mint and its one use) is low-value P3.
+Two verification findings were REPORTED as accepted rather than fixed, being outside the round's named gaps: (1) the DSAR erasure fulfillment step-up (`data-governance dsar/index.ts`) is a header-PRESENCE-only check — a genuine gap, but a real fix needs a NEW `data:erase` step-up scope wired into the platform-admin high-risk catalog + client, which is feature work the delta's "do not redesign completed work" scope excludes — **since CLOSED by the tenth round (gap E below)**; (2) the tutor-svc/assessment-svc step-up verifiers omit `sid`/`stepUpCtx` equality — but they DO bind the subject and consume the jti single-use, so cross-user replay and multi-use are already prevented; the residual (a single operator's own single-use grant not re-checking role/tenant/session drift between mint and its one use) is low-value P3 and stays accepted.
+
+### Tenth red-team round (delta at `426ce57`: final integration — explicit grant handoff, honest factors, registry integrity)
+
+| Gap | State | Commit |
+|---|---|---|
+| A — apps/web token-family enforcement: `verifyServiceToken` (the ONE RS256 verification chokepoint behind `getActor`, `getServiceSession`, the BFF passthrough and the iep-canonical proxy) refuses every token carrying ANY `purpose` claim and every token whose `token_use` is present and not `"access"`; a rollout-era token verifies only when BOTH claims are absent. Regression tests drive the REAL `getActor()`/`authorize()` path with a StepUpChallengeJWT (real role/tenant, no permissions — the strongest role-default-recovery candidate), a WebAuthn step-up ceremony token, a StepUpJWT and an arbitrary signed foreign `token_use`, proving NO actor forms (401, never 403) and no role-default permission recovery; a same-identity control access token authorizes, isolating the family check as the only barrier. 9 of the 15 tests fail without the fix | **shipped here** | `fix(auth): round-10 …` |
+| B — typed operation registry + real call-site keys + CI gate: `HIGH_RISK_OPERATIONS` becomes `as const satisfies Record<string, HighRiskOperation>` so `HighRiskOperationKey` is the literal key union; `useStepUp.run(operation, actionLabel, fn)` and `StepUpDialog` separate the REGISTERED operation from the display label. Previously dead call sites now pass canonical keys: exports dialog → `data.export`, config apply/rollback → NEW registered `config.write` (SecurityWrite + config:update, matching admin-svc platform-config), generated-lesson rollback → `feature_flags.write`, remote impersonation end → NEW registered `impersonation.remote_end` (user:impersonate, matching identity's `/sessions/:id/end` verifier); tutor-ops' invented-key fallback (`?? \`tutor_agent.${action}\``) is gone (unregistered actions run un-wrapped, as their backends are role-gated only). `scripts/check-step-up-operations.mjs` (wired into CI verify) proves every console operation literal is a registered key AND pins every registry scope to the scope its backend route verifies. Email resend / tenant reactivate / tenant rename carried step-up wrappers their backends never enforced — the false wrappers are REMOVED (admin-svc gates them with requirePlatformAdmin/TenantWrite only, documented low-risk/reversible) | **shipped here** | same commit |
+| C — explicit grant handoff, no session parking: `StepUpDialog` parses the exchange's exact `token` (fail-closed if a 200 carries none) and calls `onElevated(token)`; `useStepUp` retries `fn(stepUpToken)`; every mutation helper threads it to `bffMutate`'s `x-step-up-token`. `PlatformSession.stepUpToken` is DELETED, `finaliseGrant` writes only UI chip state, and the BFF `[svc]` proxy forwards ONLY a client-presented header — the forward-once-and-clear session fallback is gone. Tests: a polling GET between elevation and mutation carries no step-up header (even with live chip state and a stale legacy-cookie grant), a concurrent background request inherits nothing, the intended mutation's grant is forwarded verbatim exactly once, an upstream network failure 502s with the session untouched (the client still holds its token for the retry), and chip state alone mints nothing | **shipped here** | same commit |
+| D — honest-factor step-up UX: the exchange's code flow is TWO-STAGE (`method:"code"` stage initiate/verify). Initiate returns the factor identity-svc ACTUALLY issued (identity may downgrade a TOTP request to the strongest enrolled factor — the old single-shot flow hid that and sent the code to the wrong verifier) plus the masked email destination (`email.sentTo`); the dialog renders the REAL factor's input: authenticator code, emailed code showing the masked destination with a working Resend (fresh challenge + code), and a real recovery-code TEXT input (recovery rides a totp challenge, falling back to an email challenge when the account's strongest factor is a passkey); verify forwards `totpCode`/`emailCode`/`recoveryCode` per what the operator typed. The legacy blind one-shot `{method:"totp", code}` contract is removed (400) | **shipped here** | same commit |
+| E — DSAR erasure real verification, no operator exemption: NEW `data:erase` step-up scope (`@aivo/security` StepUpScope + STEP_UP_SCOPES; identity-svc accepts it end-to-end) + NEW registered `dsar.erase` operation (ComplianceManage + data:erase). data-governance's dsar fulfill route replaces the header-PRESENCE check (which also EXEMPTED platform admins) with the shared `hasVerifiedStepUp(request, "data:erase")` — the same identity `verify-internal` delegation exports use (extracted to `lib/step-up-internal.ts`): signature + step_up family + exact scope + sub/tenant/role/sid binding + single-use jti consumption, fail-closed when identity-svc is unreachable, required for EVERY operator including platform admins on irreversible erasure. Tests: platform admin without a grant → 403 STEP_UP_REQUIRED; present-but-unverified token → 403; the verified grant fulfils | **shipped here** | same commit |
+| CI robustness (fold-in): the verify job's `next build` step sits at Node's default ~2 GB heap ceiling and OOM'd nondeterministically at `426ce57` (identical tree built green at `dcf59d0`); the Build step now runs with `NODE_OPTIONS=--max-old-space-size=4096` (2 slots × 4 GB fits the 16 GB runner) | **shipped here** | same commit |
 
 Secret delivery (rounds 3–4): `INTERNAL_SERVICE_KEY` reaches
 `web-platform-admin-secrets` DECLARATIVELY — the staging and production
@@ -715,7 +767,7 @@ die immediately — gap E), with nothing deleted.
 
 ---
 
-## Validation record (ninth round — final branch head)
+## Validation record (tenth round — final branch head)
 
 Filled by the final validation pass; every total below was produced against
 the exact SHA named here, never copied from an earlier round.

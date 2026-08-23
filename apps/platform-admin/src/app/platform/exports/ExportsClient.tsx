@@ -71,7 +71,9 @@ export function ExportsClient({
   const [jobs, setJobs] = useState<ExportJob[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
-  const [stepUpResolve, setStepUpResolve] = useState<((ok: boolean) => void) | null>(null);
+  // Resolves the wizard's onStepUp promise with the EXACT identity-issued
+  // grant (round 10), or null on cancel — the wizard threads it into submit.
+  const [stepUpResolve, setStepUpResolve] = useState<((token: string | null) => void) | null>(null);
 
   const datasets = useMemo(
     () =>
@@ -170,12 +172,12 @@ export function ExportsClient({
           }}
           requiresStepUp={(dataset) => EXPORT_POLICIES.find((p) => p.dataset === dataset)?.requiresStepUp ?? true}
           onStepUp={() =>
-            new Promise<boolean>((resolve) => {
+            new Promise<string | null>((resolve) => {
               setStepUpResolve(() => resolve);
             })
           }
-          onSubmit={async (submission) => {
-            const res = await bffMutate<{ id?: string }>("POST", EXPORTS_PATH, submission);
+          onSubmit={async (submission, stepUpToken) => {
+            const res = await bffMutate<{ id?: string }>("POST", EXPORTS_PATH, submission, stepUpToken);
             if (res.status !== "success" || !res.data?.id) throw new Error("submit_failed");
             void load();
             return res.data.id;
@@ -186,14 +188,15 @@ export function ExportsClient({
 
       {stepUpResolve ? (
         <StepUpDialog
-          action="Submit sensitive export"
+          operation="data.export"
+          actionLabel="Submit sensitive export"
           operator={operator}
           onClose={() => {
-            stepUpResolve(false);
+            stepUpResolve(null);
             setStepUpResolve(null);
           }}
-          onElevated={() => {
-            stepUpResolve(true);
+          onElevated={(token) => {
+            stepUpResolve(token);
             setStepUpResolve(null);
           }}
         />

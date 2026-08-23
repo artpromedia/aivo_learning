@@ -186,8 +186,8 @@ export function SeatsClient({
             setEditing(null);
             // The wrapped fn is also what useStepUp retries after elevation, so
             // the grid reloads on the success of either path.
-            await run("billing.mutate", async () => {
-              const res = await setTenantSeatLimit(t.tenantId, seatLimit);
+            await run("billing.mutate", `Adjust seat cap for ${t.tenantId}`, async (stepUpToken) => {
+              const res = await setTenantSeatLimit(t.tenantId, seatLimit, stepUpToken);
               if (res.status === "success") setReload((n) => n + 1);
               return res;
             });

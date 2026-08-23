@@ -172,6 +172,15 @@ jobs:
       - name: Platform Admin no-fixtures gate
         run: pnpm platform-admin:no-fixtures
 
+      # Step-up operation registry gate (round 10): every operation literal
+      # the console passes to useStepUp/StepUpDialog must be a registered
+      # HIGH_RISK_OPERATIONS key, and the registry's scope for each operation
+      # must match the scope the backend route actually verifies — an
+      # unregistered key 400s the exchange (dead console action), a scope
+      # mismatch mints grants the backend rejects.
+      - name: Step-up operation registry gate
+        run: node scripts/check-step-up-operations.mjs
+
       # One design system, one identity. Fails if a colour is hand-written into
       # globals.css or theme.ts instead of packages/design-tokens, if a static
       # persona table (ROLE_AVATAR) renders in place of the signed-in user, or
@@ -274,8 +283,15 @@ jobs:
       # slots keeps at most two heavy builds in flight; cache hits are
       # near-instant regardless, so warm runs are unaffected and the cold
       # build stays well inside the job's 55-minute cap.
+      # NODE_OPTIONS: the web Next.js build sits right at Node's default
+      # ~2 GB old-space ceiling and OOMs nondeterministically (observed: the
+      # identical tree built green one push and died with "Reached heap
+      # limit" the next, with only a workflow-timeout change between them).
+      # 4 GB per process × 2 slots fits the 16 GB runner with headroom.
       - name: Build (compiles all /api route handlers)
         run: pnpm turbo build --concurrency=2
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
       # OpenAPI coverage ratchet (mirrors the DB schema-drift guard): boots family-svc in-process,
       # reads the generated spec, and fails if any parent-flow route regresses below the committed

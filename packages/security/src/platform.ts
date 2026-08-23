@@ -72,8 +72,18 @@ export interface HighRiskOperation {
   readonly scope: StepUpScope;
 }
 
-export const HIGH_RISK_OPERATIONS: Record<string, HighRiskOperation> = {
+export const HIGH_RISK_OPERATIONS = {
   "impersonation.start": { permission: Permission.ImpersonationStart, scope: "user:impersonate" },
+  // Remote kill switch for a stuck-active impersonation session (F21 D-09):
+  // identity-svc POST /api/impersonation/sessions/:id/end verifies a fresh
+  // step-up grant in the SAME user:impersonate scope as /start (both are
+  // gated by impersonationStepUpVerifier). Registered so the console's "End
+  // session" can complete its step-up exchange — an unregistered key 400s
+  // at the exchange and the operator can never elevate.
+  "impersonation.remote_end": {
+    permission: Permission.ImpersonationStart,
+    scope: "user:impersonate",
+  },
   "tenant.suspend": { permission: Permission.TenantWrite, scope: "tenant:suspend" },
   "tenant.delete": { permission: Permission.TenantWrite, scope: "tenant:delete" },
   "tenant.create": { permission: Permission.TenantWrite, scope: "district:create" },
@@ -87,8 +97,21 @@ export const HIGH_RISK_OPERATIONS: Record<string, HighRiskOperation> = {
   "feature_flags.write": { permission: Permission.FeatureFlagsWrite, scope: "config:update" },
   "billing.mutate": { permission: Permission.BillingManage, scope: "config:update" },
   "security.policy.write": { permission: Permission.SecurityWrite, scope: "config:update" },
+  // Platform configuration domain apply/rollback (admin-svc
+  // /api/admin-svc/platform-config/:domain/{apply,rollback}). The backend
+  // gates both with Permission.SecurityWrite + a fresh `config:update`
+  // step-up. Registered as its own operation so the config console passes a
+  // CANONICAL key — it previously passed the human-readable dialog label,
+  // which the exchange rejected as unknown_operation.
+  "config.write": { permission: Permission.SecurityWrite, scope: "config:update" },
   "compliance.export": { permission: Permission.ComplianceManage, scope: "data:export" },
   "data.export": { permission: Permission.AuditRead, scope: "data:export" },
+  // DSAR right-to-erasure fulfillment (round 10): data-governance-svc
+  // verifies a fresh `data:erase` grant via identity verify-internal for
+  // EVERY operator — platform admins included — before the irreversible
+  // fan-out runs. Registered so any console driving fulfillment has a
+  // canonical exchange key.
+  "dsar.erase": { permission: Permission.ComplianceManage, scope: "data:erase" },
   "jobs.destructive": { permission: Permission.JobsManage, scope: "config:update" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the
@@ -108,13 +131,21 @@ export const HIGH_RISK_OPERATIONS: Record<string, HighRiskOperation> = {
   "tutor_agent.kill": { permission: Permission.SecurityWrite, scope: "config:update" },
   "tutor_agent.stage.write": { permission: Permission.SecurityWrite, scope: "config:update" },
   "tutor_agent.tool.kill": { permission: Permission.SecurityWrite, scope: "config:update" },
-} as const;
+  // `as const satisfies` (round 10) instead of a `Record<string, …>`
+  // annotation: the annotation collapsed HighRiskOperationKey to `string`,
+  // so any prose ("Submit sensitive export", a dialog label, a typo) type-
+  // checked as an operation key and died at runtime as unknown_operation.
+  // With the literal key union, useStepUp/StepUpDialog only accept
+  // registered operations at compile time, while `satisfies` still checks
+  // every value against the HighRiskOperation shape.
+} as const satisfies Record<string, HighRiskOperation>;
 
 export type HighRiskOperationKey = keyof typeof HIGH_RISK_OPERATIONS;
 
 /** Look up the step-up + permission requirement for a high-risk operation. */
 export function highRiskOperation(key: string): HighRiskOperation | null {
-  return Object.prototype.hasOwnProperty.call(HIGH_RISK_OPERATIONS, key)
-    ? HIGH_RISK_OPERATIONS[key]
-    : null;
+  // Widened view for the string-keyed lookup — the registry itself now has
+  // literal keys, and indexing it with an arbitrary string is a type error.
+  const registry: Record<string, HighRiskOperation> = HIGH_RISK_OPERATIONS;
+  return Object.prototype.hasOwnProperty.call(registry, key) ? registry[key] : null;
 }

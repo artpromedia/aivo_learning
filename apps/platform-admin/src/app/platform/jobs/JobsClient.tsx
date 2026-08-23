@@ -64,8 +64,8 @@ export function JobsClient({
           // reload bumps only once the mutation lands — including the step-up
           // retry path, where `run` re-invokes this fn after elevation.
           onConfirm: () =>
-            run("jobs.destructive", async () => {
-              const res = await runJob(r.id);
+            run("jobs.destructive", `Run job ${r.name} now`, async (stepUpToken) => {
+              const res = await runJob(r.id, undefined, stepUpToken);
               if (res.status === "success") setReload((n) => n + 1);
               return res;
             }),

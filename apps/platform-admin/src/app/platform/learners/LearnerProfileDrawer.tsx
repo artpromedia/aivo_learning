@@ -6,6 +6,7 @@ import { Drawer, DrawerHeader, DrawerSection } from "@/components/ui/Drawer";
 import type { ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { getLearnerProfile, startLearnerImpersonation } from "@/lib/platform-api";
 import type { Result, LearnerProfile } from "@/lib/platform-api/types";
+import type { StepUpRun } from "@/components/auth/useStepUp";
 
 /**
  * Download the already-loaded, already-authorized learner profile as JSON. The
@@ -51,7 +52,7 @@ export function LearnerProfileDrawer({
   canImpersonate: boolean;
   onClose: () => void;
   onConfirm: (c: ConfirmConfig) => void;
-  run: (action: string, fn: () => Promise<Result<unknown>>) => Promise<void>;
+  run: StepUpRun;
 }) {
   const [profile, setProfile] = useState<Result<LearnerProfile> | null>(null);
 
@@ -101,7 +102,7 @@ export function LearnerProfileDrawer({
                         body: `Opens the learner experience as ${p.name}. FERPA-logged; every action is recorded against you and requires a fresh step-up.`,
                         confirmLabel: "Log in to learner", tone: "danger", needReason: true,
                         reasonPlaceholder: "Reason + ticket (e.g. SUP-2240 — reproduce tutor issue)",
-                        onConfirm: (reason) => run("impersonation.start", () => startLearnerImpersonation(p.id, reason!)),
+                        onConfirm: (reason) => run("impersonation.start", `Log in to ${p.name}'s account`, (stepUpToken) => startLearnerImpersonation(p.id, reason!, stepUpToken)),
                       })
                     }
                     className="inline-flex h-[38px] items-center gap-2 rounded-xl bg-internal px-4 text-[13px] font-bold text-white shadow-purple disabled:bg-plane-300"

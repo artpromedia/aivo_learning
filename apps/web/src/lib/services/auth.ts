@@ -140,6 +140,18 @@ export async function verifyServiceToken(token: string): Promise<VerifiedToken |
   if (!key) return null;
   try {
     const { payload } = await jose.jwtVerify(token, key, { issuer: "aivo:identity-svc" });
+    // Token-family enforcement (round 10): only ACCESS-family tokens may act
+    // as a bearer here. identity-svc signs every intermediate artifact with
+    // this same keypair — MFA challenges, step-up challenges (which carry a
+    // REAL top-level role/tenant before any proof is presented), WebAuthn
+    // ceremony tokens, step-up grants — and each one carries a `purpose`
+    // claim, so any token with one is refused outright. A present
+    // `token_use` must be exactly "access", refusing foreign families even
+    // if they lack `purpose`. Only a rollout-era access token (which
+    // predates BOTH claims) is admitted bare: neither claim present.
+    if ("purpose" in payload) return null;
+    const tokenUse = (payload as { token_use?: unknown }).token_use;
+    if (tokenUse !== undefined && tokenUse !== "access") return null;
     if (typeof payload.sub !== "string" || typeof payload.role !== "string") return null;
     const rawPerms = (payload as { permissions?: unknown }).permissions;
     const permissions = Array.isArray(rawPerms)

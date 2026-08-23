@@ -168,7 +168,12 @@ export type StepUpScope =
   // AIVO Focus platform ops (Phase 19): cross-tenant remote release and
   // device quarantine act on a child's protected session from the control
   // plane — their own scope so no other grant can be replayed into them.
-  | "focus:release";
+  | "focus:release"
+  // DSAR right-to-erasure fulfillment (round 10): irreversibly destroys a
+  // subject's data across every service. Its own scope so a data:export
+  // grant (reversible, read-only) can never be replayed into an erasure —
+  // and vice versa.
+  | "data:erase";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -200,6 +205,7 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "org:sso",
   "org:scim",
   "focus:release",
+  "data:erase",
 ] as const;
 
 /**

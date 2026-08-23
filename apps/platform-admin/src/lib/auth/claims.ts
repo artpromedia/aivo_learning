@@ -37,15 +37,12 @@ export interface PlatformSession {
   stepUpUntil?: number;
   /** Scope the active step-up grant was issued for (single-purpose). */
   stepUpScope?: string;
-  /**
-   * The EXACT single-use step-up grant identity-svc returned from
-   * /api/auth/step-up/verify (round 9). Held so the BFF can forward it on
-   * ONE retried mutation when the client doesn't present it itself; the
-   * BFF clears it from the session on its first forwarding attempt. Never
-   * re-minted locally — identity-svc's token (jti/sid/factor-bound) is the
-   * only step-up grant that exists.
-   */
-  stepUpToken?: string;
+  // NOTE (round 10): the step-up grant itself is deliberately NOT a session
+  // field. It is returned once by /api/auth/step-up and travels only through
+  // the dialog's onElevated(token) → the retried mutation's explicit
+  // x-step-up-token header. A session-held grant was forwarded by the BFF to
+  // whichever request arrived next — a polling GET or background refresh
+  // could consume (and burn, jti-single-use) the grant the mutation needed.
   /** Snapshot of the acting admin while impersonating (audited cross-surface flow). */
   impersonator?: {
     userId: string;

@@ -36,6 +36,7 @@ import {
   type ExportPolicy,
 } from "@aivo/admin-contracts/export-policy";
 import { actorOf, isPlatformAdmin, isDistrictAdmin, type Actor } from "./context.js";
+import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
 import { putArtifact, readArtifact } from "../lib/export-storage.js";
 import { hashToken, mintDownloadToken, tokenMatches } from "../services/export-artifact-store.js";
 import { exportJobStore, type ExportJobRecord } from "../services/export-job-store.js";
@@ -412,59 +413,9 @@ function policyForRequest(
   return policy;
 }
 
-/**
- * Fail-closed step-up for `data:export`. Round 9 (verification fold-back):
- * delegate to identity-svc `/api/auth/step-up/verify-internal` — the
- * authoritative gate that CONSUMES the single-use jti in the durable
- * fleet-wide ledger AND enforces sub + sid + stepUpCtx against the
- * caller's verified bearer. A local signature+scope-only check (the prior
- * shape) accepted a valid token for its whole 5-minute TTL, replayable and
- * usable across a different operator's session.
- */
-// Resolved at CALL time so tests can point it at a stub verify-internal.
-function dgIdentityUrl(): string {
-  return (
-    process.env.IDENTITY_SVC_URL ||
-    (process.env.NODE_ENV === "production" ? "" : "http://localhost:3001")
-  );
-}
-function dgInternalKey(): string {
-  return (
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key")
-  );
-}
-
-async function hasVerifiedStepUp(request: FastifyRequest): Promise<boolean> {
-  const token = request.headers["x-step-up-token"];
-  if (typeof token !== "string" || token.length === 0) return false;
-  const a = actorOf(request);
-  let res: Response;
-  try {
-    res = await fetch(`${dgIdentityUrl()}/api/auth/step-up/verify-internal`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-internal-key": dgInternalKey() },
-      body: JSON.stringify({
-        token,
-        scope: "data:export",
-        callerSub: a.actorId,
-        callerTenantId: a.tenantId ?? null,
-        callerRole: a.actorRole,
-        callerSid: a.authSessionId,
-      }),
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {
-    return false; // verifier unreachable → fail closed
-  }
-  let body: any = null;
-  try {
-    body = await res.json();
-  } catch {
-    /* ignored */
-  }
-  return !!(res.ok && body?.valid);
-}
+// Fail-closed step-up for `data:export` — shared verify-internal delegation
+// (round 9; extracted to lib/step-up-internal in round 10 so DSAR erasure
+// rides the same jti-consuming, sub+sid+stepUpCtx-binding gate).
 
 /** Tenant display name for scope_summary; the pinned id when unresolvable. */
 async function tenantScopeSummary(db: any, tenantId: string): Promise<string> {
@@ -634,7 +585,7 @@ function registerSurface(
         .code(400)
         .send({ error: `a ${policy.requiresReference} reference is required for this dataset` });
     }
-    if (policy.requiresStepUp && !(await hasVerifiedStepUp(request))) {
+    if (policy.requiresStepUp && !(await hasVerifiedStepUp(request, "data:export"))) {
       return reply.code(401).send({ error: "step_up_required" });
     }
     const fields = Array.isArray(body.fields)
