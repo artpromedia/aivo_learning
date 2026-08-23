@@ -85,6 +85,21 @@ function withSecurityHeaders(res: NextResponse): NextResponse {
   return res;
 }
 
+/**
+ * Auth-wizard documents must never be satisfiable from any HTTP cache
+ * (red-team §E defense-in-depth): a cached /signin document rendered after a
+ * successful sign-in would bypass the server-side session guard. Note the
+ * browser's back-forward cache is NOT governed by these headers — the
+ * pageshow re-entry guard (AuthRouteReentryGuard in AuthScreenShell) owns
+ * that vector; this header pins the ordinary HTTP/proxy caches only.
+ */
+function withAuthNoStore(res: NextResponse, unprefixedPath: string): NextResponse {
+  if (unprefixedPath === "/signin" || unprefixedPath.startsWith("/signin/")) {
+    res.headers.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+  }
+  return res;
+}
+
 /** Org-admin surfaces are private — never index them (§16). */
 function withAdminNoindex(res: NextResponse, pathname: string): NextResponse {
   if (isAdminPath(pathname)) {
@@ -245,10 +260,10 @@ function coreMiddleware(req: NextRequest): NextResponse {
     url.pathname = rest;
     const res = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
     res.cookies.set(LOCALE_COOKIE, seg, { path: "/", maxAge: ONE_YEAR, sameSite: "lax" });
-    return withSecurityHeaders(res);
+    return withAuthNoStore(withSecurityHeaders(res), rest);
   }
 
-  return withAdminNoindex(withSecurityHeaders(NextResponse.next()), pathname);
+  return withAuthNoStore(withAdminNoindex(withSecurityHeaders(NextResponse.next()), pathname), pathname);
 }
 
 /**

@@ -39,7 +39,7 @@ vi.mock("next-intl", async () => {
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(""),
 }));
 vi.mock("next/link", () => ({

@@ -94,7 +94,7 @@ export function CodeVerifyScreen({
             setPhase("exchange");
           } else if (outcome.kind === "mfa") {
             trackAuthEvent("auth_otp_verified", { channel });
-            router.push("/signin/verify");
+            router.replace("/signin/verify");
           } else {
             trackAuthEvent("auth_otp_failed", {
               channel,
@@ -134,7 +134,7 @@ export function CodeVerifyScreen({
           body={tSms("abuse")}
           primary={{
             label: tSms("useEmail"),
-            onPress: () => router.push("/signin/email"),
+            onPress: () => router.replace("/signin/email"),
           }}
           secondary={{
             label: tCommon("contactSupport"),

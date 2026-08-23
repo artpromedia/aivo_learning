@@ -54,6 +54,13 @@ const replace = vi.fn();
 const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace, push, refresh }) }));
+// Full-document navigation seam (red-team §D): success leaves the auth flow
+// via window.location.replace (jsdom cannot stub window.location, so the
+// component routes it through documentNavigation).
+const docReplace = vi.fn();
+vi.mock("@/lib/auth/document-navigation", () => ({
+  documentNavigation: { replace: (url: string) => docReplace(url) },
+}));
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children: React.ReactNode }) =>
     React.createElement("a", { href }, children),
@@ -137,6 +144,7 @@ beforeEach(() => {
   replace.mockReset();
   push.mockReset();
   refresh.mockReset();
+  docReplace.mockReset();
   getToken.mockClear();
   signOut.mockClear();
   tracked.length = 0;
@@ -352,6 +360,7 @@ describe("never-stranded: every taxonomy row ends in navigation or an actionable
     expect(q("auth-exchange-loading")).toBeNull();
     // …and since no row here succeeds, no navigation happened; a typed card did.
     expect(replace).not.toHaveBeenCalled();
+    expect(docReplace).not.toHaveBeenCalled();
     const card = q(row.endTestId);
     expect(card).not.toBeNull();
 
@@ -440,12 +449,14 @@ describe("transient backoff (criterion 5)", () => {
     // Attempts land at t=0/1s/3s/7s — just before the last backoff elapses
     // nothing has succeeded yet.
     await advance(6_900);
-    expect(replace).not.toHaveBeenCalled();
+    expect(docReplace).not.toHaveBeenCalled();
     await advance(200);
     expect(fetchMock).toHaveBeenCalledTimes(4);
-    expect(replace).toHaveBeenCalledTimes(1);
-    expect(replace).toHaveBeenCalledWith("/parent/home");
-    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(docReplace).toHaveBeenCalledTimes(1);
+    expect(docReplace).toHaveBeenCalledWith("/parent/home");
+    // Full-document replacement: the fresh request re-renders the server
+    // tree, so no router.refresh — and never a push.
+    expect(refresh).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -473,18 +484,22 @@ describe("transient backoff (criterion 5)", () => {
     });
     // Exactly one more request (it succeeds, so the ladder never restarts).
     expect(fetchMock).toHaveBeenCalledTimes(5);
-    expect(replace).toHaveBeenCalledWith("/parent/home");
+    expect(docReplace).toHaveBeenCalledWith("/parent/home");
     expect(signOut).not.toHaveBeenCalled();
   });
 });
 
 describe("success handoff (criterion 1 navigation arm + history scrub)", () => {
-  it("200 → router.replace (never push) + refresh, history scrub tracked with destination_class only", async () => {
+  it("200 → FULL document replacement (never push, never a client-cache refresh), history scrub tracked with destination_class only", async () => {
     respondWith([{ status: 200, body: okBody() }]);
     await renderRunner();
-    expect(replace).toHaveBeenCalledTimes(1);
-    expect(replace).toHaveBeenCalledWith("/parent/home");
-    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(docReplace).toHaveBeenCalledTimes(1);
+    expect(docReplace).toHaveBeenCalledWith("/parent/home");
+    // window.location.replace makes a fresh document request: router.replace
+    // + router.refresh must NOT run (a stale auth tree must not survive the
+    // client router cache — red-team §D).
+    expect(replace).not.toHaveBeenCalled();
+    expect(refresh).not.toHaveBeenCalled();
     expect(push).not.toHaveBeenCalled();
     const scrubbed = tracked.filter((e) => e.event === "auth_history_scrubbed");
     expect(scrubbed).toHaveLength(1);
@@ -522,14 +537,14 @@ describe("offline auto-resume (contract 01)", () => {
     await renderRunner();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(q("auth-exchange-offline")).not.toBeNull();
-    expect(replace).not.toHaveBeenCalled();
+    expect(docReplace).not.toHaveBeenCalled();
 
     onLineSpy.mockReturnValue(true);
     await act(async () => {
       window.dispatchEvent(new Event("online"));
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(replace).toHaveBeenCalledWith("/parent/home");
+    expect(docReplace).toHaveBeenCalledWith("/parent/home");
   });
 });
 

@@ -53,7 +53,7 @@ export function PasswordScreen() {
       if (res.status === "needs_second_factor" || res.status === "needs_client_trust") {
         // needs_client_trust = Device Trust new-device challenge — resolved
         // by the same second-factor verify screen (email code included).
-        router.push("/signin/verify");
+        router.replace("/signin/verify");
         return;
       }
       setError("service");
