@@ -34,7 +34,7 @@ const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink"]);
 
 /**
  * The event matrix (directive Phase 7 + handoff §08.5 + mobile E2E delta
- * gap A):
+ * gap A + final delta gap D):
  *   pull_request  → android, deeplink subset (blocking, cheap — the PR lane
  *                   tests THIS PR's binary against CURRENT staging)
  *   workflow_run  → both platforms, auth + deeplink. The post-merge lane no
@@ -49,7 +49,12 @@ const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink"]);
  *                   the full-suite default; the workflow itself no longer
  *                   subscribes to push).
  *   schedule      → both platforms, full suite
- *   dispatch      → operator's choice
+ *   dispatch      → operator's choice; suite "post-deploy" is the
+ *                   exact-release lane Deploy — Staging dispatches after a
+ *                   MANUAL deployment (with the resolved SHA in the
+ *                   release_sha input) — it resolves to the SAME
+ *                   auth+deeplink/both scope as the workflow_run lane, so
+ *                   the two post-deploy paths can never drift apart.
  */
 export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
   let suite;
@@ -69,7 +74,7 @@ export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
       platform = "both";
       break;
     case "workflow_dispatch":
-      suite = inputSuite || "full";
+      suite = inputSuite === "post-deploy" ? "auth,deeplink" : inputSuite || "full";
       platform = inputPlatform || "both";
       break;
     default:

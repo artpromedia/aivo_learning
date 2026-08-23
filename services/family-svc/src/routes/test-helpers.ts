@@ -19,7 +19,7 @@
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, desc, inArray } from "drizzle-orm";
 import {
   createDb,
   tenants,
@@ -33,6 +33,7 @@ import {
   quizResponses,
 } from "@aivo/db";
 import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
+import { emitFamilyAudit } from "../lib/audit.js";
 
 // Stable fixture ids (must match e2e/utils/session.ts TEAM_FIXTURE).
 const DEFAULTS = {
@@ -340,6 +341,92 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
     } catch (err: any) {
       app.log.error({ err: err?.message }, "quiz-fixture failed");
       return reply.code(500).send({ error: err?.message ?? "quiz fixture failed" });
+    }
+  });
+
+  // ── Canonical Pro entitlement converge (mobile E2E final delta, gap C) ───
+  // Idempotently ensures the learner's CANONICAL `learner_plan_assignments`
+  // row is live on the requested consumer plan — the record billing-svc's
+  // subjects routes (loadLearnerEffectivePlan) and the collaboration seat
+  // policy (resolveLearnerPlanContext) both read. NON-CHARGEABLE by
+  // construction: no subscription, no gateway reference, sponsorship
+  // "consumer" — the exact shape seed-team-fixture already writes. The
+  // web-local twin lives in apps/web POST /api/__test__/pro-entitlement;
+  // the fixture controller converges both stores. Same strict gate as
+  // quiz-fixture: FIXTURE_AUTH_TOKEN registered + x-fixture-auth per request.
+  const LIVE_ASSIGNMENT_STATUSES = ["active", "trialing", "grace", "past_due"];
+  app.post("/api/__test__/pro-entitlement", async (request, reply) => {
+    if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
+      return reply.code(404).send({ error: "Not found" });
+    }
+    const body = (request.body ?? {}) as { learnerId?: string; planId?: string };
+    const learnerId = (body.learnerId ?? "").trim();
+    // Consumer self-serve tiers only — never an enterprise/contract plan.
+    const planId = body.planId === "premium" ? "premium" : "pro";
+    if (!UUID_RE.test(learnerId)) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_id_must_be_uuid" });
+    }
+    try {
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+      if (!learner) {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_not_found" });
+      }
+      const [latest] = await db
+        .select()
+        .from(learnerPlanAssignments)
+        .where(eq(learnerPlanAssignments.learnerId, learnerId))
+        .orderBy(desc(learnerPlanAssignments.createdAt))
+        .limit(1);
+      let created = false;
+      let repaired = false;
+      if (latest && LIVE_ASSIGNMENT_STATUSES.includes(latest.status)) {
+        if (latest.planId !== planId) {
+          await db
+            .update(learnerPlanAssignments)
+            .set({ planId, planVersion: PLAN_CATALOG_VERSION, status: "active", updatedAt: new Date() } as any)
+            .where(eq(learnerPlanAssignments.id, latest.id));
+          repaired = true;
+        }
+      } else {
+        await db.insert(learnerPlanAssignments).values({
+          learnerId,
+          tenantId: learner.tenantId,
+          accountOwnerId: learner.parentId,
+          planId,
+          planVersion: PLAN_CATALOG_VERSION,
+          status: "active",
+          sponsorshipType: "consumer",
+        } as any);
+        created = true;
+      }
+      // Audited like every other family mutation (hash-chained audit_events).
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "E2E_FIXTURE_PRO_ENTITLEMENT",
+        tenantId: learner.tenantId,
+        learnerId,
+        resourceId: learnerId,
+        actor: { userId: learner.parentId ?? null, role: "system" },
+        details: { planId, created, repaired, store: "canonical" },
+      });
+      // Re-read and report the live assignment — derived, never asserted.
+      const [after] = await db
+        .select()
+        .from(learnerPlanAssignments)
+        .where(eq(learnerPlanAssignments.learnerId, learnerId))
+        .orderBy(desc(learnerPlanAssignments.createdAt))
+        .limit(1);
+      return reply.code(200).send({
+        learnerId,
+        planId: after?.planId ?? null,
+        status: after?.status ?? null,
+        created,
+        repaired,
+      });
+    } catch (err: any) {
+      app.log.error({ err: err?.message }, "pro-entitlement fixture failed");
+      return reply.code(500).send({ error: err?.message ?? "pro entitlement fixture failed" });
     }
   });
 }

@@ -2,8 +2,9 @@
 /**
  * Pre-convergence fixture-route diagnostics (mobile E2E delta, gap G).
  *
- * Probes each fixture service's staging-only GET /api/__test__/status route
- * (identity, family, tutor, learning — via the public BFF passthrough) with
+ * Probes each fixture surface's staging-only GET /api/__test__/status route
+ * (identity, family, tutor, learning via the public BFF passthrough, plus the
+ * web app's own direct route — final delta gaps A/C) with
  * the run's FIXTURE_AUTH_TOKEN and DIFFERENTIATES the four states the old
  * one-opaque-404 collapsed together:
  *
@@ -24,7 +25,7 @@
  *
  * Env: BASE, FIXTURE_AUTH_TOKEN (required), EXPECTED_SHA (optional — enables
  * the release-vs-test-mode differentiation on 404s).
- * Exit 0 = all four services available. Exit 1 = anything else, with a
+ * Exit 0 = all five surfaces available. Exit 1 = anything else, with a
  * per-service diagnosis and the operator fix.
  */
 const BASE = (process.env.BASE || "https://staging.aivolearning.com").replace(/\/$/, "");
@@ -52,6 +53,10 @@ const SERVICES = [
   { name: "family-svc", flag: "FAMILY_TEST_MODE", seg: "family" },
   { name: "tutor-svc", flag: "TUTOR_TEST_MODE", seg: "tutor" },
   { name: "learning-svc", flag: "LEARNING_TEST_MODE", seg: "learning" },
+  // The web app itself (learner-readiness + web-local pro-entitlement,
+  // final delta gaps A/C). Direct routes — the web app IS the BFF — and the
+  // flag ships from the kustomize overlay, not the Helm chart.
+  { name: "web", flag: "WEB_TEST_MODE", seg: null, fix: "infra/k8s/web/overlays/staging (aivo-web-flags)" },
 ];
 
 async function get(url, headers = {}) {
@@ -66,8 +71,10 @@ async function get(url, headers = {}) {
 
 let failed = 0;
 for (const svc of SERVICES) {
-  const status = await get(`${BASE}/api/bff/${svc.seg}/api/__test__/status`, { "x-fixture-auth": TOKEN });
-  const health = await get(`${BASE}/api/bff/${svc.seg}/health`);
+  const statusUrl = svc.seg === null ? `${BASE}/api/__test__/status` : `${BASE}/api/bff/${svc.seg}/api/__test__/status`;
+  const healthUrl = svc.seg === null ? `${BASE}/api/health` : `${BASE}/api/bff/${svc.seg}/health`;
+  const status = await get(statusUrl, { "x-fixture-auth": TOKEN });
+  const health = await get(healthUrl);
   const deployedSha = typeof health.body?.sha === "string" ? health.body.sha.toLowerCase() : null;
   let verdict;
   if (status.status === 200 && status.body?.ok === true) {
@@ -85,9 +92,9 @@ for (const svc of SERVICES) {
     if (EXPECTED && deployedSha && deployedSha !== EXPECTED) {
       verdict = `✗ expected release not deployed — ${svc.name} serves ${deployedSha.slice(0, 12)}, expected ${EXPECTED.slice(0, 12)} (the deployed build predates or differs from the release carrying the fixture routes)`;
     } else if (deployedSha === null) {
-      verdict = `✗ ${svc.flag} disabled OR the deployed build predates fixture-route/sha reporting (health carries no sha) — enable ${svc.flag}=1 + FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml, or deploy the expected release`;
+      verdict = `✗ ${svc.flag} disabled OR the deployed build predates fixture-route/sha reporting (health carries no sha) — enable ${svc.flag}=1 + FIXTURE_AUTH_TOKEN in ${svc.fix ?? "infra/helm/aivo-service/values-staging.yaml"}, or deploy the expected release`;
     } else {
-      verdict = `✗ ${svc.flag} disabled — the deployed release matches but the fixture surface is dark; enable ${svc.flag}=1 (+ FIXTURE_AUTH_TOKEN) in infra/helm/aivo-service/values-staging.yaml`;
+      verdict = `✗ ${svc.flag} disabled — the deployed release matches but the fixture surface is dark; enable ${svc.flag}=1 (+ FIXTURE_AUTH_TOKEN) in ${svc.fix ?? "infra/helm/aivo-service/values-staging.yaml"}`;
     }
     failed++;
   } else {
@@ -98,7 +105,7 @@ for (const svc of SERVICES) {
 }
 
 if (failed > 0) {
-  console.error(`\n✗ ${failed} fixture service(s) are not converge-ready — convergence would fail with misleading per-alias symptoms, so this run stops here with the real causes above.`);
+  console.error(`\n✗ ${failed} fixture surface(s) are not converge-ready — convergence would fail with misleading per-alias symptoms, so this run stops here with the real causes above.`);
   process.exit(1);
 }
-console.log("\n✓ all four fixture services expose their staging fixture surface to this run's token.");
+console.log("\n✓ all five fixture surfaces (four services + web) expose their staging fixture routes to this run's token.");

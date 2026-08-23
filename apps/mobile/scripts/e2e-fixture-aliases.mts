@@ -31,13 +31,20 @@ import { manifest } from "./maestro-fixture-manifest.mjs";
 const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
   "learner.alpha": ["parent.primary"],
   "learner.beta": ["parent.primary", "lesson_run.beta_not_started"],
+  "learner.setup_incomplete": ["parent.primary"],
   "learner.pin": ["learner.alpha"],
   "learner.foreign": ["parent.primary"],
   "quiz.assigned_unsubmitted": ["learner.alpha", "teacher.primary"],
   "homework.ready": ["learner.alpha"],
   "lesson_run.beta_not_started": ["learner.beta"],
   "invite.collaboration_existing_account": ["learner.alpha"],
+  // The caregiver grant targets learner.alpha (final delta gap B).
+  "caregiver.primary": ["learner.alpha"],
   "caregiver.restricted": ["caregiver.primary", "learner.alpha"],
+  // The therapist caseload link targets learner.alpha AND is seat-gated by
+  // its plan — selecting the therapist pulls the Pro entitlement in so the
+  // controller converges the plan before the learner-team invitation.
+  "therapist.primary": ["learner.alpha", "billing.pro_upgrade_subject"],
   "billing.pro_upgrade_subject": ["learner.alpha"],
 };
 

@@ -117,6 +117,20 @@ data:
   # infra/k8s/base/enterprise/feature-flags-configmap.yaml ("false" =
   # engaged platform-wide); keep the two in lockstep.
   AIVO_FEATURE_GENERATED_LESSONS: "false"
+  # ── Staging fixture-control routes on the WEB surface (mobile E2E final
+  # delta, gaps A/C — docs/ops/staging-fixture-routes.md) ───────────────────
+  # Registers /api/__test__/{status,learner-readiness,pro-entitlement} in the
+  # web pod. Triple-gated in code (apps/web/src/server/core/fixture-gate.ts):
+  # WEB_TEST_MODE=1 AND AIVO_DEPLOY_ENV != "production" AND the x-fixture-auth
+  # shared secret (FIXTURE_AUTH_TOKEN reaches the pod via aivo-common-env).
+  # NOTE the anti-production axis is AIVO_DEPLOY_ENV, not NODE_ENV: the web
+  # Dockerfile pins NODE_ENV=production in every environment (the Next.js
+  # runtime requires it), so NODE_ENV cannot distinguish staging from
+  # production here the way it does for the Helm-deployed services.
+  # BASE DEFAULTS ARE FAIL-CLOSED: flag off, deploy env "production" — only
+  # the staging overlay flips them; the production overlay re-pins both.
+  WEB_TEST_MODE: "0"
+  AIVO_DEPLOY_ENV: "production"
   # ── District IEP replacement platform cutover (docs/iep-platform/
   # DATA_MIGRATION_PLAN.md §Pipeline step 7) ────────────────────────────────
   # This is the env-default LAYER ONLY (kill > per-tenant district_settings

@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-08-20.1
+revision: r2026-08-23.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -51,12 +51,15 @@ aliases:
     kind: learner
     parent: parent.primary
     converge:
-      - profile past incomplete Setup state (completed where the journey requires it)
+      - profile past incomplete Setup state — genuine setup-completion evidence
+        (submitted parent assessment + baseline row) established through the
+        triple-gated staging readiness fixture route, never a UI-status override
       - valid date-of-birth OR explicit unknown-age semantics (never age 0 as data)
       - canonical grade representation (one of preK|k2|g35|g68|g912 — no double prefix)
     verify:
       - learner id belongs to parent.primary
-      - onboarding state satisfies the profile journeys (no Setup chip)
+      - onboarding state satisfies the profile journeys (no Setup chip) —
+        RE-READ through the ordinary parent roster API after convergence
 
   learner.beta:
     kind: learner
@@ -67,6 +70,19 @@ aliases:
     verify:
       - learner id belongs to parent.primary
       - distinct from learner.alpha
+
+  learner.setup_incomplete:
+    kind: learner
+    parent: parent.primary
+    converge:
+      - a THIRD canonical learner that DELIBERATELY stays pre-Setup (no submitted
+        assessment, no baseline row) for setup/baseline-resume journeys — drift
+        toward completeness is repaired by removing the evidence rows, never by
+        overriding a status field
+      - never doubles as a ready learner (distinct from learner.alpha AND learner.beta)
+    verify:
+      - roster status reads setup_needed through the ordinary parent roster API
+      - distinct from learner.alpha and learner.beta
 
   learner.pin:
     kind: credential
@@ -150,16 +166,26 @@ aliases:
   caregiver.primary:
     kind: account
     role: CAREGIVER
-    converge: [authenticated caregiver exists with the granted scope]
-    verify: [sign-in succeeds, scope grant present]
+    converge:
+      - authenticated caregiver exists (identity seed-account fixture route)
+      - an ACCEPTED caregiver access grant on learner.alpha, converged through
+        the REAL product invitation + acceptance routes (mint as the parent,
+        accept as the caregiver — never a direct grant insert)
+    verify:
+      - sign-in succeeds
+      - the grants read for learner.alpha lists an ACCEPTED caregiver grant for
+        this account
 
   caregiver.restricted:
     kind: policy
     subject: caregiver.primary
     converge:
-      - the caregiver grant WITHHOLDS one named section
+      - the caregiver grant WITHHOLDS one named section — the section label maps
+        to its catalogue permission key (caregiver.<section>.view) and the key is
+        removed via the product permissions PATCH
     verify:
-      - the withheld section is denied for caregiver.primary (policy read)
+      - the withheld section's permission key is absent from the grant while the
+        grant stays ACCEPTED and still holds the dashboard scope (policy read)
 
   teacher.primary:
     kind: account
@@ -170,16 +196,29 @@ aliases:
   therapist.primary:
     kind: account
     role: THERAPIST
-    converge: [authenticated therapist exists with authorized learner access]
-    verify: [sign-in succeeds]
+    converge:
+      - authenticated therapist exists (identity seed-account fixture route)
+      - an ACCEPTED caseload relationship to learner.alpha, converged through the
+        REAL parent learner-team invitation route (auto-accepts for an existing
+        account; seat-gated by the learner's plan — billing.pro_upgrade_subject
+        converges the plan first)
+    verify:
+      - sign-in succeeds
+      - the therapist caseload read lists learner.alpha
 
   billing.pro_upgrade_subject:
     kind: entitlement
     subject: learner.alpha
     converge:
-      - an eligible, currently unselected Pro subject
+      - an ACTIVE non-chargeable Pro entitlement for learner.alpha, established
+        by the triple-gated staging billing fixture routes (canonical
+        learner-plan assignment + web-local mirror; no Stripe/Apple/Google side
+        effect)
+      - an eligible, currently unselected Pro subject (a selected preferred
+        subject is deselected through the ordinary subjects write API)
     verify:
-      - subject reads as eligible and unselected
+      - the ordinary billing subjects read reports planId=pro and at least one
+        eligible, currently unselected subject
 
   billing.catalog:
     kind: content

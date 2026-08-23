@@ -299,7 +299,27 @@ export interface GrantRecord {
   id: string;
   relationship: string;
   permissions: string[];
+  /** learner_access_grants.status — live vocabulary: ACCEPTED (never "ACTIVE"). */
   status?: string;
+  /** The authorized user (grant holder), when the wire carries it. */
+  userId?: string;
+}
+
+/** One subject option as the ordinary billing subjects API serves it. */
+export interface SubjectOption {
+  id: string;
+  name: string;
+}
+
+/**
+ * The ordinary billing subjects read, in the API's real shape: planId plus
+ * {id,name} option lists (the mobile flow taps subjects by display NAME;
+ * the write API takes ids — carrying both ends the name/id drift).
+ */
+export interface SubjectsRead {
+  planId: string;
+  selectable: SubjectOption[];
+  selected: SubjectOption[];
 }
 
 /**
@@ -338,6 +358,43 @@ export interface ControllerApi {
       learnerId: string,
       email: string,
     ): Promise<{ id: string; publicRef: string; token: string; expiresAt: string }>;
+    /**
+     * POST /api/auth/token (native transport) — like tokenSignIn, but returns
+     * a USABLE Bearer session so the controller can drive invitee-side
+     * PRODUCT routes (invitation acceptance, caseload reads) as the caregiver
+     * or therapist account itself.
+     */
+    tokenSession(email: string, password: string): Promise<Session>;
+    /**
+     * POST /api/bff/family/api/access/invitations/:id/accept — the REAL
+     * acceptance route, called AS THE INVITEE (caregiver session). Creates
+     * the ACCEPTED learner_access_grants row with the invitation's seeded
+     * permission set — the controller NEVER inserts a grant directly.
+     */
+    acceptAccessInvitation(
+      session: Session,
+      invitationId: string,
+      token: string,
+    ): Promise<{ grantId: string; status: string }>;
+    /**
+     * POST /api/bff/family/api/learners/:learnerId/team/therapists/invite —
+     * the REAL parent product route. Auto-accepts (status ACCEPTED) when the
+     * invitee account already exists; idempotent for an existing active link;
+     * SEAT-GATED by the learner's plan (Free has zero therapist seats — the
+     * canonical Pro entitlement must converge first).
+     */
+    inviteTherapistToTeam(
+      session: Session,
+      learnerId: string,
+      email: string,
+    ): Promise<{ id?: string; status: string; idempotent?: boolean }>;
+    /**
+     * GET /api/bff/family/api/family/therapist/caseload — the REAL caseload
+     * read the mobile therapist surfaces use, called AS THE THERAPIST. The
+     * relationship is verified through this ordinary read, never inferred
+     * from the invite response alone.
+     */
+    therapistCaseload(session: Session): Promise<Array<{ id: string }>>;
   };
   pin?: {
     /** POST /api/parent/learners/:id/pin — trusted guardian transaction (never a sign-in). */
@@ -363,10 +420,14 @@ export interface ControllerApi {
   billing?: {
     /** GET /api/billing/plans (billing-svc via BFF) — catalog plan ids. */
     planIds(session: Session): Promise<string[]>;
-    /** GET /api/billing/learners/:id/subjects. */
-    subjects(session: Session, learnerId: string): Promise<{ selectable: string[]; selected: string[] }>;
-    /** PUT /api/billing/learners/:id/subjects — deselect for reset re-arm. */
-    putSubjects(session: Session, learnerId: string, subjects: string[]): Promise<void>;
+    /**
+     * GET /api/billing/learners/:id/subjects — the ordinary read the app
+     * uses (billing-svc via the BFF, web-local fallback). Returns the REAL
+     * wire shape: planId + {id,name} eligible/selected lists.
+     */
+    subjects(session: Session, learnerId: string): Promise<SubjectsRead>;
+    /** PUT /api/billing/learners/:id/subjects — subject IDS; deselect for reset re-arm. */
+    putSubjects(session: Session, learnerId: string, subjectIds: string[]): Promise<void>;
   };
   resources?: {
     /** GET /api/parent/resources — canonical guide slugs present for this deploy. */
@@ -398,9 +459,30 @@ export interface ControllerApi {
     /** family-svc POST /api/__test__/quiz-fixture → published+linked quiz for the learner, submissions cleared. */
     quizFixture(input: { teacherEmail: string; learnerId: string; title?: string }): Promise<{ quizId: string; linked: boolean; published: boolean; questionCount: number; submissionsCleared: boolean }>;
     /** tutor-svc POST /api/__test__/homework-assignment → 201 READY assignment with adapted problems. */
-    homeworkAssignment(input: { learnerId: string; subject?: string; problems?: number; replaceExisting?: boolean }): Promise<{ assignmentId: string; status: "READY"; problemCount: number }>;
+    homeworkAssignment(input: { learnerId: string; subject?: string; problems?: string[]; replaceExisting?: boolean }): Promise<{ assignmentId: string; status: "READY"; problemCount: number }>;
     /** learning-svc POST /api/__test__/lesson-session → 201 CONTENT_READY (not-started) session for the learner. */
     lessonSession(input: { learnerId: string; subject?: string; tutorSku?: string; tenantId?: string }): Promise<{ sessionId: string; status: "CONTENT_READY" }>;
+    /**
+     * web POST /api/__test__/learner-readiness — establishes (direction
+     * "ready") or removes (direction "setup_needed") the GENUINE
+     * setup-completion evidence resolveSetupState() reads (submitted parent
+     * assessment + baseline row). The response's `status` is RE-DERIVED
+     * server-side; the controller additionally re-reads the ordinary roster
+     * before trusting it. Never a status override.
+     */
+    learnerReadiness(input: { learnerId: string; direction: "ready" | "setup_needed" }): Promise<{ status: string; assessed: boolean; baselined: boolean }>;
+    /**
+     * family-svc POST /api/__test__/pro-entitlement — CANONICAL live plan
+     * assignment (billing-svc subjects + collaboration seats read it).
+     * Non-chargeable by construction: no subscription/gateway reference.
+     */
+    proEntitlement(input: { learnerId: string; planId?: "pro" | "premium" }): Promise<{ planId: string | null; status: string | null }>;
+    /**
+     * web POST /api/__test__/pro-entitlement — the WEB-LOCAL twin of the
+     * canonical assignment (the web subjects fallback route's 409 gate reads
+     * it). The controller converges BOTH stores.
+     */
+    proEntitlementLocal(input: { learnerId: string; planId?: "pro" | "premium" }): Promise<{ planId: string; status: string | null }>;
   };
 }
 
@@ -418,12 +500,17 @@ export const FIXTURE_AUTH_MISSING_DETAIL =
   "fixture-auth: FIXTURE_AUTH_TOKEN not provided — staging fixture routes stay dark without it " +
   "(scripts/ops/staging-fixture-controller.md)";
 
-/** Services that expose /api/__test__ fixture routes, → their helm test-mode flag. */
+/** Surfaces that expose /api/__test__ fixture routes, → their test-mode flag. */
 export const FIXTURE_SERVICES = {
   "identity-svc": "IDENTITY_TEST_MODE",
   "family-svc": "FAMILY_TEST_MODE",
   "tutor-svc": "TUTOR_TEST_MODE",
   "learning-svc": "LEARNING_TEST_MODE",
+  // The web app itself (learner-readiness + the web-local pro-entitlement
+  // twin). Reached DIRECTLY at {base}/api/__test__/* — the web app IS the
+  // BFF, there is no proxy hop — and flag-gated by the kustomize overlay,
+  // not the Helm chart.
+  web: "WEB_TEST_MODE",
 } as const;
 export type FixtureService = keyof typeof FIXTURE_SERVICES;
 
@@ -433,9 +520,13 @@ export type FixtureService = keyof typeof FIXTURE_SERVICES;
  * Machine-readable prefix `staging-test-mode:`.
  */
 export function stagingTestModeDetail(svc: FixtureService): string {
+  const where =
+    svc === "web"
+      ? "infra/k8s/web/overlays/staging (aivo-web-flags: WEB_TEST_MODE=1 + AIVO_DEPLOY_ENV=staging)"
+      : "infra/helm/aivo-service/values-staging.yaml";
   return (
     `staging-test-mode: ${svc} is not exposing /api/__test__ fixture routes — ` +
-    `enable ${FIXTURE_SERVICES[svc]}=1 and FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml`
+    `enable ${FIXTURE_SERVICES[svc]}=1 and FIXTURE_AUTH_TOKEN in ${where}`
   );
 }
 
@@ -529,10 +620,26 @@ export interface ControllerResult {
 const ALIAS_NAMES = {
   alpha: "E2E Alpha",
   beta: "E2E Beta",
+  setup: "E2E Setup",
   foreign: "E2E Foreign Learner",
 } as const;
 
-const GRADE_BANDS = { alpha: "g35", beta: "k2" } as const;
+const GRADE_BANDS = { alpha: "g35", beta: "k2", setup: "k2" } as const;
+
+/**
+ * Section nav label → the catalogue permission key the mobile ScopeGate
+ * actually gates that section on (packages/security/src/learner-permissions.ts;
+ * apps/mobile screens pair each section with exactly one
+ * `caregiver.<section>.view` key). The controller previously compared the raw
+ * label against the permission array — which can never match catalogue keys,
+ * so a fully-granted grant read as "withheld" (a false pass).
+ */
+export function caregiverSectionPermissionKey(sectionLabel: string): string {
+  return `caregiver.${sectionLabel.trim().toLowerCase()}.view`;
+}
+
+/** The one grant scope the caregiver home cannot render without. */
+const CAREGIVER_BASELINE_PERMISSION = "caregiver.dashboard.view";
 const PLAN_IDS = ["free", "pro", "premium"] as const;
 const DEFAULT_RESOURCE_SLUG = "building-reading-stamina-at-home";
 
@@ -635,17 +742,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
 
   // Honest failure when the fixtures capability group is absent: the env token
   // is the reason live (the CLI wires the group whenever the token is set).
+  const fixturesAbsentDetail = env.FIXTURE_AUTH_TOKEN
+    ? "fixture-auth: FIXTURE_AUTH_TOKEN is set but this entrypoint did not wire ControllerApi.fixtures — " +
+      "the live CLI wires the staging fixture routes whenever the token is present (scripts/ops/staging-fixture-controller.md)"
+    : FIXTURE_AUTH_MISSING_DETAIL;
   const fixturesDark = (alias: FixtureAlias) => {
-    put(
-      alias,
-      "reused",
-      failedV(
-        env.FIXTURE_AUTH_TOKEN
-          ? "fixture-auth: FIXTURE_AUTH_TOKEN is set but this entrypoint did not wire ControllerApi.fixtures — " +
-              "the live CLI wires the staging fixture routes whenever the token is present (scripts/ops/staging-fixture-controller.md)"
-          : FIXTURE_AUTH_MISSING_DETAIL,
-      ),
-    );
+    put(alias, "reused", failedV(fixturesAbsentDetail));
   };
   /** A 404 from a /api/__test__ route surfaces verbatim as `staging-test-mode:`; anything else gets the fallback. */
   const darkOr = (err: unknown, fallback: string): string =>
@@ -685,19 +787,28 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  let setupIncompleteId = "";
   if (session) {
-    // learners alpha + beta: reuse canonical, create only when absent (provision).
+    // learners alpha + beta (+ the deliberately pre-Setup third learner):
+    // reuse canonical, create only when absent (provision/converge). READINESS
+    // is converged through the triple-gated staging fixture route and then
+    // RE-READ through the ordinary roster API — the controller never trusts a
+    // hardcoded boolean and never overrides a status field (final delta gap A).
     try {
-      const roster = await api.family.listLearners(session);
+      let roster = await api.family.listLearners(session);
       const canonical = await api.family.canonicalLearnerIds(session);
-      const findCanonical = (name: string): LearnerRecord | undefined =>
-        roster.find((l) => l.firstName === name && canonical.has(l.id));
+      const findCanonical = (list: LearnerRecord[], name: string): LearnerRecord | undefined =>
+        list.find((l) => l.firstName === name && canonical.has(l.id));
 
-      for (const which of ["alpha", "beta"] as const) {
-        const alias: FixtureAlias = which === "alpha" ? "learner.alpha" : "learner.beta";
+      for (const which of ["alpha", "beta", "setup"] as const) {
+        const alias: FixtureAlias =
+          which === "alpha" ? "learner.alpha" : which === "beta" ? "learner.beta" : "learner.setup_incomplete";
         const name = ALIAS_NAMES[which];
         const band = GRADE_BANDS[which];
-        let learner = findCanonical(name);
+        // Ready-state learners must be genuinely past Setup; the setup alias
+        // must stay genuinely pre-Setup — never the same learner as both.
+        const wantReady = which !== "setup";
+        let learner = findCanonical(roster, name);
         let action: FixtureEntry["action"] = "reused";
         if (!learner && mutating && sel(alias)) {
           learner = await api.family.createLearner(session, { firstName: name, gradeBand: band });
@@ -706,6 +817,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             put(alias, "created", failedV(`learner ${learner.id} created but NOT visible to family-svc (web-local fallback) — fix IDENTITY_SVC_URL on the web deployment`));
             continue;
           }
+          canonical.add(learner.id);
           action = "created";
           log(`[${alias}] created canonical learner ${learner.id} (${band})`);
         }
@@ -714,24 +826,87 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           continue;
         }
         if (which === "alpha") alphaId = learner.id;
-        else betaId = learner.id;
-        const setup = learner.setupComplete === true;
+        else if (which === "beta") betaId = learner.id;
+        else setupIncompleteId = learner.id;
+
+        // Current readiness ALWAYS comes from a roster RE-READ after any
+        // mutation — the live createLearner honestly reports a fresh learner
+        // as setup-incomplete, and the adapter derives setupComplete from the
+        // roster's status field, never from a fixture assertion.
+        let observed = action === "created" ? undefined : findCanonical(roster, name);
+        if (!observed) {
+          roster = await api.family.listLearners(session);
+          observed = roster.find((l) => l.id === learner.id);
+        }
+        let setup = observed?.setupComplete === true;
+
+        if (setup !== wantReady && mutating && sel(alias)) {
+          // Converge the evidence rows through the trusted fixture route,
+          // then re-read the ordinary roster and judge from THAT alone.
+          if (!api.fixtures?.learnerReadiness) {
+            put(
+              alias,
+              action,
+              failedV(
+                api.fixtures
+                  ? "learner readiness fixture op not wired (expected web POST /api/__test__/learner-readiness) — update the live CLI"
+                  : fixturesAbsentDetail,
+              ),
+              { learnerId: learner.id },
+            );
+            continue;
+          }
+          try {
+            const direction = wantReady ? ("ready" as const) : ("setup_needed" as const);
+            const converged = await api.fixtures.learnerReadiness({ learnerId: learner.id, direction });
+            roster = await api.family.listLearners(session);
+            const reread = roster.find((l) => l.id === learner.id);
+            setup = reread?.setupComplete === true;
+            if (action === "reused") action = "repaired";
+            log(`[${alias}] readiness converged (${direction}) — route derived status=${converged.status}; roster re-read setupComplete=${setup}`);
+          } catch (err) {
+            put(alias, action, failedV(darkOr(err, "learner-readiness convergence errored")), { learnerId: learner.id });
+            continue;
+          }
+        }
+
         const expected: Record<string, string | number | boolean> = {
           gradeBand: learner.gradeBand ?? band,
           setupComplete: setup,
           dobSemantics: "explicit-unknown-age", // POST /api/parent/learners carries no DOB; contract allows explicit unknown-age
         };
-        if (setup) {
-          put(alias, action, verified(`canonical learner under parent.primary; grade band ${expected.gradeBand}; setup complete`), { learnerId: learner.id }, expected);
+        if (setup === wantReady) {
+          put(
+            alias,
+            action,
+            verified(
+              wantReady
+                ? `canonical learner under parent.primary; grade band ${expected.gradeBand}; setup complete (roster re-read)`
+                : `canonical learner under parent.primary; DELIBERATELY pre-Setup (roster re-read reports setup_needed)`,
+            ),
+            { learnerId: learner.id },
+            expected,
+          );
+        } else if (wantReady) {
+          put(
+            alias,
+            action,
+            failedV(
+              mutating && sel(alias)
+                ? "learner readiness fixture ran but the ordinary roster still reports setup_needed — the evidence rows (learner_assessments/learner_baselines) did not converge; inspect the web deployment"
+                : `setup incomplete (submitted parent assessment + baseline evidence missing) and verb=${verb} does not converge readiness (run provision or converge)`,
+            ),
+            { learnerId: learner.id },
+            expected,
+          );
         } else {
           put(
             alias,
             action,
             failedV(
-              "unimplemented-api: profile completion (submitted parent assessment + completed baseline) has no trusted " +
-                "fixture route BY DESIGN — the baseline must stay journey-driven (finalizing it by hand breaks the " +
-                "resume journey) — complete Setup once through the product journey; the controller then reuses this " +
-                "learner as verified — learner exists+canonical but setupComplete=false",
+              mutating && sel(alias)
+                ? "setup-incomplete learner still reads setup complete after evidence removal — an active IEP or foreign evidence row keeps it active; inspect the web store"
+                : `learner drifted to setup-complete and verb=${verb} does not repair (run provision or converge)`,
             ),
             { learnerId: learner.id },
             expected,
@@ -740,6 +915,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
       if (alphaId && betaId && alphaId === betaId) {
         put("learner.beta", "reused", failedV("learner.beta resolved to the SAME id as learner.alpha — distinctness violated"));
+      }
+      if (setupIncompleteId && (setupIncompleteId === alphaId || setupIncompleteId === betaId)) {
+        put(
+          "learner.setup_incomplete",
+          "reused",
+          failedV("learner.setup_incomplete resolved to the SAME learner as a ready-state alias — a learner must never be both setup-incomplete and ready (final delta gap A)"),
+        );
       }
 
       // parent.primary verification (after learners so the roster check is
@@ -775,11 +957,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (!entries.has("parent.primary")) put("parent.primary", parentAction, failedV(detail));
       if (!entries.has("learner.alpha")) put("learner.alpha", "reused", failedV(detail));
       if (!entries.has("learner.beta")) put("learner.beta", "reused", failedV(detail));
+      if (!entries.has("learner.setup_incomplete")) put("learner.setup_incomplete", "reused", failedV(detail));
     }
   } else {
     const dep = "blocked: parent.primary session unavailable";
     if (!entries.has("learner.alpha")) put("learner.alpha", "reused", failedV(dep));
     if (!entries.has("learner.beta")) put("learner.beta", "reused", failedV(dep));
+    if (!entries.has("learner.setup_incomplete")) put("learner.setup_incomplete", "reused", failedV(dep));
   }
 
   // ── learner.pin — trusted transaction converge, config-read verify ─────────
@@ -916,7 +1100,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("lesson_run.beta_not_started", "reused", failedV(`fixture route POST /api/__test__/lesson-session is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
   } else {
     try {
-      const run = await api.fixtures.lessonSession({ learnerId: betaId });
+      // Pass the parent's tenant explicitly: a FRESHLY created learner.beta
+      // has no prior lesson session for learning-svc to infer a tenant from,
+      // and the route answers 422 "tenantId unresolvable" without it — the
+      // exact empty-staging shape converge exists to close.
+      const run = await api.fixtures.lessonSession({ learnerId: betaId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
       if (run.status === "CONTENT_READY") {
         put("lesson_run.beta_not_started", contentAction, verified("CONTENT_READY (not-started) lesson session addressed to learner.beta"), { sessionId: run.sessionId, learnerId: betaId }, { state: "not-started", status: "CONTENT_READY" });
       } else {
@@ -1069,9 +1257,134 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── caregiver.primary / therapist.primary (accounts) ───────────────────────
-  // Seeded via identity-svc POST /api/__test__/seed-account (self-serve
-  // registration excludes these roles); verified with a native token sign-in.
+  // ── billing.catalog / billing.pro_upgrade_subject ──────────────────────────
+  // Converged BEFORE the care-team relationships (final delta gaps B+C): the
+  // learner-team therapist invitation is SEAT-GATED by learner.alpha's
+  // canonical plan (Free ships zero therapist seats), so the non-chargeable
+  // Pro entitlement must be live first.
+  const subjectName = (o: SubjectOption): string => o.name || o.id;
+  if (!api.billing) {
+    put("billing.catalog", "reused", failedV("unimplemented-api: billing capability not wired (expected billing-svc GET /api/billing/plans via the BFF)"));
+    put("billing.pro_upgrade_subject", "reused", failedV("unimplemented-api: billing capability not wired (expected GET/PUT /api/billing/learners/:id/subjects)"));
+  } else if (!session) {
+    put("billing.catalog", "reused", failedV("blocked: parent.primary session unavailable"));
+    put("billing.pro_upgrade_subject", "reused", failedV("blocked: parent.primary session unavailable"));
+  } else {
+    try {
+      const ids = await api.billing.planIds(session);
+      const missing = PLAN_IDS.filter((p) => !ids.includes(p));
+      if (missing.length === 0) {
+        put("billing.catalog", "reused", verified("plan catalog returns free/pro/premium (identity by id, not copy)"), {}, { planIds: PLAN_IDS.join(",") });
+      } else {
+        put("billing.catalog", "reused", failedV(`plan catalog missing ids: ${missing.join(", ")}`), {}, { planIds: ids.join(",") });
+      }
+    } catch (err) {
+      put("billing.catalog", "reused", failedV(`plan catalog read errored: ${err instanceof Error ? err.message : String(err)}`));
+    }
+    if (!alphaId) {
+      put("billing.pro_upgrade_subject", "reused", failedV("blocked: learner.alpha unresolved"));
+    } else {
+      try {
+        let sub = await api.billing.subjects(session, alphaId);
+        let action: FixtureEntry["action"] = "reused";
+
+        // 1. ENTITLEMENT: the subjects surface only exists on an ACTIVE Pro
+        //    plan. When the ordinary read reports anything else, converge the
+        //    non-chargeable staging entitlement in BOTH stores (canonical
+        //    family/billing assignment + web-local mirror), then RE-READ the
+        //    ordinary API — never assume, never fake the read.
+        if (sub.planId !== "pro" && (verb === "provision" || verb === "reset" || verb === "converge") && sel("billing.pro_upgrade_subject")) {
+          if (!api.fixtures?.proEntitlement || !api.fixtures?.proEntitlementLocal) {
+            put(
+              "billing.pro_upgrade_subject",
+              "reused",
+              failedV(
+                api.fixtures
+                  ? "pro-entitlement fixture ops not wired (expected family-svc + web POST /api/__test__/pro-entitlement) — update the live CLI"
+                  : fixturesAbsentDetail,
+              ),
+              {},
+              { planId: sub.planId },
+            );
+            throw null; // handled — skip the shared catch's generic detail
+          }
+          await api.fixtures.proEntitlement({ learnerId: alphaId, planId: "pro" });
+          await api.fixtures.proEntitlementLocal({ learnerId: alphaId, planId: "pro" });
+          sub = await api.billing.subjects(session, alphaId);
+          action = "created";
+          log(`[billing.pro_upgrade_subject] entitlement converged — ordinary read now reports planId=${sub.planId}`);
+        }
+        if (sub.planId !== "pro") {
+          put(
+            "billing.pro_upgrade_subject",
+            action,
+            failedV(
+              (verb === "provision" || verb === "reset" || verb === "converge") && sel("billing.pro_upgrade_subject")
+                ? `entitlement converged but the ordinary subjects read still reports planId=${sub.planId} — the live plan assignment did not take effect`
+                : `learner.alpha is on planId=${sub.planId} (subject selection needs an ACTIVE Pro plan) and verb=${verb} does not converge the entitlement (run provision or converge)`,
+            ),
+            {},
+            { planId: sub.planId },
+          );
+        } else {
+          // 2. SUBJECT: the flow needs one eligible, currently UNSELECTED Pro
+          //    subject. MAESTRO_PRO_SUBJECT is a display NAME (the flow taps
+          //    it); the write API takes ids — match either, case-insensitive.
+          const preferred = (env.MAESTRO_PRO_SUBJECT ?? "").trim().toLowerCase();
+          const matches = (o: SubjectOption): boolean =>
+            preferred.length > 0 && (o.id.toLowerCase() === preferred || o.name.toLowerCase() === preferred);
+          const selectedPreferred = sub.selected.find(matches);
+          if (selectedPreferred && (verb === "provision" || verb === "reset" || verb === "converge") && sel("billing.pro_upgrade_subject")) {
+            await api.billing.putSubjects(
+              session,
+              alphaId,
+              sub.selected.filter((o) => !matches(o)).map((o) => o.id),
+            );
+            sub = await api.billing.subjects(session, alphaId);
+            if (action === "reused") action = "reset";
+          }
+          const selectedIds = new Set(sub.selected.map((o) => o.id));
+          const candidates = sub.selectable.filter((o) => !selectedIds.has(o.id));
+          const target = candidates.find(matches) ?? candidates[0];
+          if (target) {
+            put(
+              "billing.pro_upgrade_subject",
+              action,
+              verified(`subject "${subjectName(target)}" reads eligible and unselected on an ACTIVE Pro plan (ordinary subjects read)`),
+              { subject: subjectName(target), subjectId: target.id },
+              { eligible: true, selected: false, planId: "pro" },
+            );
+          } else {
+            put(
+              "billing.pro_upgrade_subject",
+              action,
+              failedV("no eligible unselected Pro subject remains (all selected or none selectable)"),
+              {},
+              { selectableCount: sub.selectable.length, selectedCount: sub.selected.length, planId: sub.planId },
+            );
+          }
+        }
+      } catch (err) {
+        if (err !== null) {
+          put("billing.pro_upgrade_subject", "reused", failedV(darkOr(err, "pro-subject convergence errored")));
+        }
+      }
+    }
+  }
+
+  // ── caregiver.primary / therapist.primary (accounts + relationships) ───────
+  // Accounts seed via identity-svc POST /api/__test__/seed-account (self-serve
+  // registration excludes these roles), verified with a native token sign-in.
+  // The RELATIONSHIPS to learner.alpha then converge through the REAL product
+  // routes (final delta gap B):
+  //   caregiver — access invitation minted AS THE PARENT + accepted AS THE
+  //               CAREGIVER → the ACCEPTED learner_access_grants row the
+  //               mobile caregiver scope reads; never a direct grant insert.
+  //   therapist — parent learner-team invitation (auto-accepts for an existing
+  //               account; seat-gated → the Pro entitlement above runs first),
+  //               verified through the therapist's OWN ordinary caseload read.
+  let caregiverUserId = "";
+  let caregiverGrant: GrantRecord | null = null;
   for (const which of [
     { alias: "caregiver.primary" as FixtureAlias, role: "CAREGIVER" as const, tag: "e2e-caregiver", name: "E2E Caregiver", emailEnv: "MAESTRO_CAREGIVER_EMAIL", passwordEnv: "MAESTRO_CAREGIVER_PASSWORD", suffix: "Cg5!" },
     { alias: "therapist.primary" as FixtureAlias, role: "THERAPIST" as const, tag: "e2e-therapist", name: "E2E Therapist", emailEnv: "MAESTRO_THERAPIST_EMAIL", passwordEnv: "MAESTRO_THERAPIST_PASSWORD", suffix: "Th5!" },
@@ -1092,13 +1405,116 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         ? await api.fixtures.seedAccount({ email, password, role: which.role, name: which.name })
         : { userId: "", created: false };
       const tok = await api.family.tokenSignIn(email, password);
-      if (tok.ok) {
-        put(which.alias, res.created ? "created" : "reused", verified(`${which.role.toLowerCase()} sign-in ok (${tok.detail})`), res.userId ? { userId: res.userId } : {}, { role: which.role });
-      } else {
+      if (!tok.ok) {
         put(which.alias, "reused", failedV(`${which.role.toLowerCase()} sign-in failed: ${tok.detail}`));
+        continue;
+      }
+      let action: FixtureEntry["action"] = res.created ? "created" : "reused";
+      if (!session || !alphaId) {
+        put(which.alias, action, failedV(`${which.role.toLowerCase()} account ok but learner.alpha unresolved — the ${which.role.toLowerCase()} relationship cannot converge`), res.userId ? { userId: res.userId } : {}, { role: which.role });
+        continue;
+      }
+
+      if (which.role === "CAREGIVER") {
+        // ACCEPTED caregiver access grant on learner.alpha, via the product
+        // invitation + acceptance routes. Idempotent: an existing ACCEPTED
+        // grant for THIS account is reused, never duplicated (the live table
+        // enforces one active grant per user/learner/relationship/source).
+        caregiverUserId = res.userId;
+        if (!api.grants) {
+          put(which.alias, action, failedV("unimplemented-api: grants capability not wired — cannot read or converge the caregiver grant"), res.userId ? { userId: res.userId } : {}, { role: which.role });
+          continue;
+        }
+        const findGrant = (list: GrantRecord[]): GrantRecord | undefined =>
+          list.find(
+            (g) =>
+              g.relationship === "caregiver" &&
+              (g.status ?? "") === "ACCEPTED" &&
+              (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
+          );
+        let grant = findGrant(await api.grants.list(session, alphaId));
+        if (!grant && mutating) {
+          const invite = await api.family.createCaregiverInvite(session, alphaId, email);
+          const caregiverSession = await api.family.tokenSession(email, password);
+          await api.family.acceptAccessInvitation(caregiverSession, invite.id, invite.token);
+          grant = findGrant(await api.grants.list(session, alphaId));
+          if (grant) action = res.created ? "created" : "repaired";
+        }
+        if (!grant) {
+          put(
+            which.alias,
+            action,
+            failedV(
+              mutating
+                ? "caregiver invitation was minted and accepted but the grants read still lists no ACCEPTED caregiver grant on learner.alpha"
+                : `no ACCEPTED caregiver grant on learner.alpha and verb=${verb} does not converge relationships (run provision or converge)`,
+            ),
+            res.userId ? { userId: res.userId } : {},
+            { role: which.role },
+          );
+          continue;
+        }
+        caregiverGrant = grant;
+        put(
+          which.alias,
+          action,
+          verified(`caregiver sign-in ok (${tok.detail}); ACCEPTED caregiver grant on learner.alpha (grants read)`),
+          { ...(res.userId ? { userId: res.userId } : {}), grantId: grant.id },
+          { role: which.role, grantOnAlpha: true },
+        );
+      } else {
+        // THERAPIST: ACCEPTED caseload link via the parent learner-team
+        // invitation (auto-accepts — the account exists), then verified
+        // through the therapist's OWN ordinary caseload read.
+        const therapistSession = await api.family.tokenSession(email, password);
+        const onCaseload = async (): Promise<boolean> =>
+          (await api.family.therapistCaseload(therapistSession)).some((c) => c.id === alphaId);
+        let listed = await onCaseload();
+        if (!listed && mutating) {
+          try {
+            const inv = await api.family.inviteTherapistToTeam(session, alphaId, email);
+            log(`[therapist.primary] learner-team invite → status=${inv.status}${inv.idempotent ? " (idempotent)" : ""}`);
+          } catch (err) {
+            put(
+              which.alias,
+              action,
+              failedV(
+                `therapist caseload convergence failed: ${err instanceof Error ? err.message : String(err)} — ` +
+                  "the learner-team invitation is seat-gated by learner.alpha's plan (Free has zero therapist seats); " +
+                  "billing.pro_upgrade_subject converges the Pro entitlement first — select it (or run without --only)",
+              ),
+              res.userId ? { userId: res.userId } : {},
+              { role: which.role },
+            );
+            continue;
+          }
+          listed = await onCaseload();
+          action = res.created ? "created" : "repaired";
+        }
+        if (listed) {
+          put(
+            which.alias,
+            action,
+            verified(`therapist sign-in ok (${tok.detail}); learner.alpha on the caseload (ordinary caseload read)`),
+            res.userId ? { userId: res.userId } : {},
+            { role: which.role, caseloadHasAlpha: true },
+          );
+        } else {
+          put(
+            which.alias,
+            action,
+            failedV(
+              mutating
+                ? "learner-team invitation completed but the therapist caseload read still does not list learner.alpha"
+                : `learner.alpha is not on this therapist's caseload and verb=${verb} does not converge relationships (run provision or converge)`,
+            ),
+            res.userId ? { userId: res.userId } : {},
+            { role: which.role },
+          );
+        }
       }
     } catch (err) {
-      put(which.alias, "reused", failedV(darkOr(err, `${which.role.toLowerCase()} seed-account convergence errored`)));
+      put(which.alias, "reused", failedV(darkOr(err, `${which.role.toLowerCase()} convergence errored`)));
     }
   }
 
@@ -1123,8 +1539,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── caregiver.restricted (policy — depends on a caregiver-role grant) ──────
+  // ── caregiver.restricted (policy — the grant withholds ONE section) ────────
+  // The grant is the one caregiver.primary just converged. The section label
+  // (a NAV destination, e.g. "Reports") maps to its catalogue permission key
+  // (caregiver.reports.view) — the raw label never appears in a permission
+  // array, so comparing it directly produced a FALSE "withheld" on a
+  // fully-granted grant (final delta gap B).
   const withheldSection = env.MAESTRO_CAREGIVER_UNGRANTED_SECTION ?? "reports";
+  const withheldKey = caregiverSectionPermissionKey(withheldSection);
   const caregiverEntry = entries.get("caregiver.primary");
   if (!api.grants) {
     put("caregiver.restricted", "reused", failedV("unimplemented-api: grants capability not wired (expected family-svc GET /api/access/learner/:learnerId/grants + PATCH /api/access/grants/:id/permissions via the BFF)"));
@@ -1142,67 +1564,33 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("caregiver.restricted", "reused", failedV("blocked: learner.alpha unresolved"));
   } else {
     try {
-      const grants = await api.grants.list(session, alphaId);
-      const grant = grants.find((g) => g.relationship === "caregiver" && (g.status ?? "ACTIVE") === "ACTIVE");
+      const grant =
+        caregiverGrant ??
+        (await api.grants.list(session, alphaId)).find(
+          (g) => g.relationship === "caregiver" && (g.status ?? "") === "ACCEPTED" && (!caregiverUserId || !g.userId || g.userId === caregiverUserId),
+        ) ??
+        null;
       if (!grant) {
-        put("caregiver.restricted", "reused", failedV("no active caregiver grant on learner.alpha to restrict"));
-      } else if (grant.permissions.includes(withheldSection)) {
+        put("caregiver.restricted", "reused", failedV("no ACCEPTED caregiver grant on learner.alpha to restrict (caregiver.primary converges it on provision/converge)"));
+      } else if (grant.permissions.includes(withheldKey)) {
         if ((verb === "provision" || verb === "reset" || verb === "converge") && sel("caregiver.restricted")) {
-          await api.grants.patchPermissions(session, grant.id, grant.permissions.filter((p) => p !== withheldSection));
-          put("caregiver.restricted", "repaired", verified(`grant now WITHHOLDS section "${withheldSection}"`), { grantId: grant.id, withheldSection }, { sectionWithheld: true });
+          await api.grants.patchPermissions(session, grant.id, grant.permissions.filter((p) => p !== withheldKey));
+          const after = (await api.grants.list(session, alphaId)).find((g) => g.id === grant.id);
+          if (after && !after.permissions.includes(withheldKey) && after.permissions.includes(CAREGIVER_BASELINE_PERMISSION)) {
+            put("caregiver.restricted", "repaired", verified(`grant now WITHHOLDS section "${withheldSection}" (${withheldKey} absent; dashboard scope retained — grants re-read)`), { grantId: grant.id, withheldSection, withheldKey }, { sectionWithheld: true });
+          } else {
+            put("caregiver.restricted", "repaired", failedV(`restriction PATCH did not converge: ${withheldKey} ${after?.permissions.includes(withheldKey) ? "still present" : "absent"} / ${CAREGIVER_BASELINE_PERMISSION} ${after?.permissions.includes(CAREGIVER_BASELINE_PERMISSION) ? "present" : "MISSING"} on re-read`), { grantId: grant.id });
+          }
         } else {
-          put("caregiver.restricted", "reused", failedV(`grant still includes section "${withheldSection}" and verb=${verb} does not repair`), { grantId: grant.id });
+          put("caregiver.restricted", "reused", failedV(`grant still includes ${withheldKey} (section "${withheldSection}") and verb=${verb} does not repair`), { grantId: grant.id });
         }
+      } else if (!grant.permissions.includes(CAREGIVER_BASELINE_PERMISSION)) {
+        put("caregiver.restricted", "reused", failedV(`grant withholds "${withheldSection}" but ALSO lacks ${CAREGIVER_BASELINE_PERMISSION} — the caregiver home cannot render, so the restricted-section journey never reaches its assertion`), { grantId: grant.id });
       } else {
-        put("caregiver.restricted", "reused", verified(`grant WITHHOLDS section "${withheldSection}" (policy read)`), { grantId: grant.id, withheldSection }, { sectionWithheld: true });
+        put("caregiver.restricted", "reused", verified(`grant WITHHOLDS section "${withheldSection}" (${withheldKey} absent; dashboard scope present — policy read)`), { grantId: grant.id, withheldSection, withheldKey }, { sectionWithheld: true });
       }
     } catch (err) {
       put("caregiver.restricted", "reused", failedV(`caregiver-restriction convergence errored: ${err instanceof Error ? err.message : String(err)}`));
-    }
-  }
-
-  // ── billing.catalog / billing.pro_upgrade_subject ──────────────────────────
-  if (!api.billing) {
-    put("billing.catalog", "reused", failedV("unimplemented-api: billing capability not wired (expected billing-svc GET /api/billing/plans via the BFF)"));
-    put("billing.pro_upgrade_subject", "reused", failedV("unimplemented-api: billing capability not wired (expected GET/PUT /api/billing/learners/:id/subjects)"));
-  } else if (!session) {
-    put("billing.catalog", "reused", failedV("blocked: parent.primary session unavailable"));
-    put("billing.pro_upgrade_subject", "reused", failedV("blocked: parent.primary session unavailable"));
-  } else {
-    try {
-      const ids = await api.billing.planIds(session);
-      const missing = PLAN_IDS.filter((p) => !ids.includes(p));
-      if (missing.length === 0) {
-        put("billing.catalog", "reused", verified("plan catalog returns free/pro/premium (identity by id, not copy)"), {}, { planIds: PLAN_IDS.join(",") });
-      } else {
-        put("billing.catalog", "reused", failedV(`plan catalog missing ids: ${missing.join(", ")}`), {}, { planIds: ids.join(",") });
-      }
-    } catch (err) {
-      put("billing.catalog", "reused", failedV(`plan catalog read errored: ${err instanceof Error ? err.message : String(err)}`));
-    }
-    if (!alphaId) {
-      put("billing.pro_upgrade_subject", "reused", failedV("blocked: learner.alpha unresolved"));
-    } else {
-      try {
-        let sub = await api.billing.subjects(session, alphaId);
-        const preferred = env.MAESTRO_PRO_SUBJECT;
-        let action: FixtureEntry["action"] = "reused";
-        const eligibleUnselected = () => sub.selectable.filter((s) => !sub.selected.includes(s));
-        if (preferred && sub.selected.includes(preferred) && (verb === "provision" || verb === "reset" || verb === "converge") && sel("billing.pro_upgrade_subject")) {
-          await api.billing.putSubjects(session, alphaId, sub.selected.filter((s) => s !== preferred));
-          sub = await api.billing.subjects(session, alphaId);
-          action = "reset";
-        }
-        const candidates = eligibleUnselected();
-        const target = preferred && candidates.includes(preferred) ? preferred : candidates[0];
-        if (target) {
-          put("billing.pro_upgrade_subject", action, verified(`subject "${target}" reads eligible and unselected`), { subject: target }, { eligible: true, selected: false });
-        } else {
-          put("billing.pro_upgrade_subject", action, failedV("no eligible unselected Pro subject remains (all selected or none selectable)"), {}, { selectableCount: sub.selectable.length, selectedCount: sub.selected.length });
-        }
-      } catch (err) {
-        put("billing.pro_upgrade_subject", "reused", failedV(`pro-subject convergence errored: ${err instanceof Error ? err.message : String(err)}`));
-      }
     }
   }
 
@@ -1261,6 +1649,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   putResolvedEnv("learner.beta", {
     MAESTRO_LEARNER2_ID: rid("learner.beta", "learnerId"),
     MAESTRO_LEARNER_B_NAME: ALIAS_NAMES.beta,
+  });
+  putResolvedEnv("learner.setup_incomplete", {
+    MAESTRO_SETUP_LEARNER_ID: rid("learner.setup_incomplete", "learnerId"),
+    MAESTRO_SETUP_LEARNER_NAME: ALIAS_NAMES.setup,
   });
   putResolvedEnv("learner.foreign", {
     MAESTRO_FOREIGN_LEARNER_ID: rid("learner.foreign", "learnerId"),

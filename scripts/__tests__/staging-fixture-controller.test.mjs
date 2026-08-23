@@ -96,12 +96,26 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   const state = {
     // email -> { userId, tenantId, password, role, learners: [] }
     accounts: new Map(),
-    invites: [], // { id, publicRef, status, relationship, recipientEmail, expiresAt }
-    grants: [], // { id, relationship, permissions, status }
+    invites: [], // { id, publicRef, status, relationship, recipientEmail, recipientUserId, rawToken, expiresAt }
+    grants: [], // { id, relationship, permissions, status: 'ACCEPTED'|..., userId } — PRODUCTION vocabulary
     quiz: seed.quiz ?? null, // { id, published, assigned, submitted }
     pinConfigured: new Set(),
     plans: ["free", "pro", "premium"],
-    subjects: { selectable: ["math", "reading"], selected: [] },
+    // PRODUCTION-LIKE billing: NO plan assignment exists until the staging
+    // entitlement fixture converges one; subject options carry {id,name}
+    // like the real subjects API, and nothing is selectable off-Pro.
+    planCanonical: null, // canonical learner_plan_assignments planId (null = free ladder)
+    planLocal: null, // web-local assignment planId
+    subjectCatalog: [
+      { id: "science", name: "Science" },
+      { id: "coding", name: "Coding" },
+    ],
+    selectedSubjectIds: [],
+    // PRODUCTION-LIKE readiness: a freshly created learner has NO submitted
+    // assessment and NO baseline row — only the readiness fixture op (or a
+    // seeded readiness entry) makes setupComplete read true on the roster.
+    readiness: new Map(), // learnerId -> true (assessed+baselined)
+    therapistLinks: [], // { learnerId, email, userId, status: 'ACCEPTED' } (learner_therapists)
     resourceSlugs: ["building-reading-stamina-at-home", "talking-about-feelings"],
     ...seed.state,
   };
@@ -113,6 +127,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     removeInvite: [],
     patchPermissions: [],
     putSubjects: [],
+    acceptInvite: [],
+    teamInvite: [],
     // fixtures capability group (staging /api/__test__ routes)
     mintInvite: [],
     previewInvite: [],
@@ -120,6 +136,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     quizFixture: [],
     homeworkAssignment: [],
     lessonSession: [],
+    learnerReadiness: [],
+    proEntitlement: [],
+    proEntitlementLocal: [],
   };
 
   const account = (email) => state.accounts.get(email);
@@ -143,6 +162,20 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   for (const inv of seed.invites ?? []) state.invites.push({ ...inv });
   for (const g of seed.grants ?? []) state.grants.push({ ...g });
   for (const p of seed.pinConfigured ?? []) state.pinConfigured.add(p);
+  for (const r of seed.readiness ?? []) state.readiness.set(r, true);
+
+  // The default catalogue grant a caregiver acceptance produces (subset —
+  // includes the dashboard baseline and the reports section key the
+  // restriction removes).
+  const DEFAULT_CAREGIVER_PERMISSIONS = [
+    "caregiver.dashboard.view",
+    "caregiver.progress.view",
+    "caregiver.assignments.view",
+    "caregiver.goals.view",
+    "caregiver.reports.view",
+  ];
+
+  const effectivePlan = () => state.planCanonical ?? "free";
 
   const api = {
     family: {
@@ -160,36 +193,92 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         if (!acc || acc.password !== password) return { ok: false, detail: "HTTP 401" };
         return { ok: true, role: acc.role, detail: `role=${acc.role}` };
       },
+      async tokenSession(email, password) {
+        const acc = account(email);
+        if (!acc || acc.password !== password) throw new Error("native token sign-in failed: HTTP 401");
+        return { userId: acc.userId, tenantId: acc.tenantId, accessToken: `tok-access-${acc.userId}` };
+      },
       async usersMe() {
         return { ok: true, detail: "HTTP 200" };
       },
       async listLearners(session) {
-        return bySession(session).learners.map((l) => ({ ...l }));
+        // PRODUCTION-LIKE: setupComplete derives from the evidence rows
+        // (readiness map), exactly like the roster derives it from
+        // resolveSetupState — never from a stored boolean on the learner.
+        return bySession(session).learners.map((l) => ({ ...l, setupComplete: state.readiness.get(l.id) === true }));
       },
       async canonicalLearnerIds(session) {
         return new Set(bySession(session).learners.filter((l) => l.canonical !== false).map((l) => l.id));
       },
       async createLearner(session, input) {
         calls.createLearner.push({ ...input });
-        const learner = { id: uuidish("l"), firstName: input.firstName, gradeBand: input.gradeBand, setupComplete: true, canonical: true };
+        // PRODUCTION-LIKE: a fresh learner has NO setup evidence — the live
+        // route creates status "setup_needed" and the live adapter reports
+        // setupComplete:false. Only the readiness fixture op changes that.
+        const learner = { id: uuidish("l"), firstName: input.firstName, gradeBand: input.gradeBand, canonical: true };
         bySession(session).learners.push(learner);
-        return { ...learner };
+        return { ...learner, setupComplete: false };
       },
       // REAL parent product route (family capability group) — the raw token
       // is returned only here, exactly like the live 201 response.
       async createCaregiverInvite(session, learnerId, email) {
+        const token = `tok-${id("secret")}`;
         const invite = {
           id: id("inv"),
           publicRef: id("ref"),
           status: "PENDING",
           relationship: "caregiver",
           recipientEmail: email,
+          recipientUserId: account(email)?.userId ?? null,
+          rawToken: token,
           expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
         };
         state.invites.push(invite);
-        const token = `tok-${id("secret")}`;
         calls.createCollab.push({ learnerId, email, token });
         return { id: invite.id, publicRef: invite.publicRef, token, expiresAt: invite.expiresAt };
+      },
+      // REAL acceptance route, called AS THE INVITEE — produces the ACCEPTED
+      // grant row exactly like acceptAccessInvitation does live.
+      async acceptAccessInvitation(session, invitationId, token) {
+        calls.acceptInvite.push({ invitationId, userId: session.userId });
+        const invite = state.invites.find((i) => i.id === invitationId);
+        if (!invite) throw new Error("HTTP 404 Invitation not found");
+        if (invite.status !== "PENDING") throw new Error(`HTTP 409 Invitation already ${invite.status.toLowerCase()}`);
+        if (invite.rawToken && token !== invite.rawToken) throw new Error("HTTP 400 Invalid invitation token");
+        if (invite.recipientUserId && invite.recipientUserId !== session.userId) {
+          throw new Error("HTTP 403 Invitation belongs to a different account");
+        }
+        invite.status = "ACCEPTED";
+        const grant = {
+          id: id("grant"),
+          relationship: invite.relationship,
+          permissions: [...DEFAULT_CAREGIVER_PERMISSIONS],
+          status: "ACCEPTED",
+          userId: session.userId,
+        };
+        state.grants.push(grant);
+        return { grantId: grant.id, status: grant.status };
+      },
+      // REAL parent learner-team therapist invite — auto-accepts for an
+      // existing account, idempotent, and SEAT-GATED like production (Free
+      // ships zero therapist seats; the canonical Pro entitlement must be
+      // live first).
+      async inviteTherapistToTeam(session, learnerId, email) {
+        calls.teamInvite.push({ learnerId, email });
+        const existing = state.therapistLinks.find((l) => l.learnerId === learnerId && l.email === email);
+        if (existing) return { id: existing.id ?? "link-existing", status: existing.status, idempotent: true };
+        if (effectivePlan() === "free") {
+          throw new Error("learner-team therapist invite failed: HTTP 402 relationship_therapist_limit_reached (plan has zero therapist seats)");
+        }
+        const acc = account(email);
+        const link = { id: id("link"), learnerId, email, userId: acc?.userId ?? null, status: acc ? "ACCEPTED" : "PENDING" };
+        state.therapistLinks.push(link);
+        return { id: link.id, status: link.status };
+      },
+      async therapistCaseload(session) {
+        return state.therapistLinks
+          .filter((l) => l.userId === session.userId && l.status === "ACCEPTED")
+          .map((l) => ({ id: l.learnerId }));
       },
     },
     pin: {
@@ -224,12 +313,27 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       async planIds() {
         return [...state.plans];
       },
+      // PRODUCTION-LIKE wire shape: planId + {id,name} option lists; the
+      // eligible catalogue is served regardless of plan (like billing-svc),
+      // but selections only exist on Pro.
       async subjects() {
-        return { selectable: [...state.subjects.selectable], selected: [...state.subjects.selected] };
+        const planId = effectivePlan();
+        return {
+          planId,
+          selectable: state.subjectCatalog.map((o) => ({ ...o })),
+          selected:
+            planId === "pro"
+              ? state.selectedSubjectIds.map((sid) => state.subjectCatalog.find((o) => o.id === sid) ?? { id: sid, name: sid })
+              : [],
+        };
       },
-      async putSubjects(session, learnerId, subjects) {
-        calls.putSubjects.push({ learnerId, subjects });
-        state.subjects.selected = subjects;
+      async putSubjects(session, learnerId, subjectIds) {
+        calls.putSubjects.push({ learnerId, subjects: subjectIds });
+        // PRODUCTION-LIKE 409: subject writes need an ACTIVE Pro plan.
+        if (effectivePlan() !== "pro") {
+          throw new Error("subjects write failed: HTTP 409 (409 = no active Pro plan)");
+        }
+        state.selectedSubjectIds = [...subjectIds];
       },
     },
     resources: {
@@ -272,7 +376,33 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
       async lessonSession(input) {
         calls.lessonSession.push({ ...input });
+        // PRODUCTION-LIKE: a fresh learner has no prior session for
+        // learning-svc to infer a tenant from — the live route 422s without
+        // an explicit tenantId (the empty-staging shape).
+        if (!input.tenantId) {
+          throw new Error("learning-svc /api/__test__/lesson-session failed: HTTP 422 tenantId unresolvable");
+        }
         return { sessionId: id("lesson"), status: "CONTENT_READY" };
+      },
+      // web learner-readiness — writes/removes the evidence rows and reports
+      // the DERIVED state, exactly like the real route re-derives via
+      // resolveSetupState.
+      async learnerReadiness(input) {
+        calls.learnerReadiness.push({ ...input });
+        if (input.direction === "ready") state.readiness.set(input.learnerId, true);
+        else state.readiness.delete(input.learnerId);
+        const ready = state.readiness.get(input.learnerId) === true;
+        return { status: ready ? "active" : "setup_needed", assessed: ready, baselined: ready };
+      },
+      async proEntitlement(input) {
+        calls.proEntitlement.push({ ...input });
+        state.planCanonical = input.planId ?? "pro";
+        return { planId: state.planCanonical, status: "active" };
+      },
+      async proEntitlementLocal(input) {
+        calls.proEntitlementLocal.push({ ...input });
+        state.planLocal = input.planId ?? "pro";
+        return { planId: state.planLocal, status: "active" };
       },
     };
   }
@@ -286,6 +416,9 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       quizFixture: async () => { throw new FixtureRouteDarkError("family-svc"); },
       homeworkAssignment: async () => { throw new FixtureRouteDarkError("tutor-svc"); },
       lessonSession: async () => { throw new FixtureRouteDarkError("learning-svc"); },
+      learnerReadiness: async () => { throw new FixtureRouteDarkError("web"); },
+      proEntitlement: async () => { throw new FixtureRouteDarkError("family-svc"); },
+      proEntitlementLocal: async () => { throw new FixtureRouteDarkError("web"); },
     };
   }
   if (capabilities.poisonInvites) {
@@ -315,39 +448,55 @@ const entryOf = (manifest, alias) => manifest.entries.find((e) => e.alias === al
 // ─────────────────────────────────────────────────────────────────────────────
 
 test("re-running provision against already-converged state creates no duplicates", async () => {
-  const { api, calls } = makeFakeApi();
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
 
-  const first = await runController(...opts("provision", api));
+  const first = await runController(...opts("provision", api, { env }));
   const createsAfterFirst = calls.createLearner.length;
   const invitesAfterFirst = calls.createCollab.length;
   const pinsAfterFirst = calls.pinSet.length;
-  assert.equal(createsAfterFirst, 3, "first run creates alpha + beta + foreign learners");
+  const readinessAfterFirst = calls.learnerReadiness.length;
+  assert.equal(createsAfterFirst, 4, "first run creates alpha + beta + setup-incomplete + foreign learners");
   assert.equal(entryOf(first.manifest, "learner.alpha").action, "created");
   assert.equal(entryOf(first.manifest, "learner.beta").action, "created");
+  assert.equal(entryOf(first.manifest, "learner.setup_incomplete").action, "created");
+  // Readiness converged ONLY for the two ready-state learners — the
+  // setup-incomplete learner stays genuinely pre-Setup, untouched.
+  assert.deepEqual(
+    calls.learnerReadiness.map((c) => c.direction),
+    ["ready", "ready"],
+    "first run establishes readiness evidence for alpha + beta only",
+  );
 
-  const second = await runController(...opts("provision", api));
+  const second = await runController(...opts("provision", api, { env }));
   assert.equal(calls.createLearner.length, createsAfterFirst, "re-run creates NO new learners");
-  assert.equal(calls.createCollab.length, invitesAfterFirst, "re-run mints NO new invite (pending lease inside TTL is reused)");
+  assert.equal(calls.createCollab.length, invitesAfterFirst, "re-run mints NO new invite (pending lease inside TTL is reused; the ACCEPTED caregiver grant is reused)");
   assert.equal(calls.pinSet.length, pinsAfterFirst, "re-run does not rewrite the PIN");
+  assert.equal(calls.learnerReadiness.length, readinessAfterFirst, "re-run does not re-write readiness evidence (roster already reads complete)");
   assert.equal(entryOf(second.manifest, "learner.alpha").action, "reused");
   assert.equal(entryOf(second.manifest, "learner.beta").action, "reused");
+  assert.equal(entryOf(second.manifest, "learner.setup_incomplete").action, "reused");
   assert.equal(entryOf(second.manifest, "parent.primary").verification.status, "verified");
   assert.equal(entryOf(second.manifest, "learner.alpha").verification.status, "verified");
   assert.equal(entryOf(second.manifest, "learner.beta").verification.status, "verified");
+  assert.equal(entryOf(second.manifest, "learner.setup_incomplete").verification.status, "verified");
   assert.equal(entryOf(second.manifest, "learner.pin").verification.status, "verified");
   assert.equal(entryOf(second.manifest, "learner.foreign").verification.status, "verified");
 });
 
 test("drift repair: missing learner.beta is created exactly once, alpha untouched", async () => {
-  const { api, calls } = makeFakeApi();
-  // Seed a staging that already has parent + alpha (canonical) but NO beta.
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  // Seed a staging that already has parent + alpha (canonical, ready) but NO beta.
   await api.family.register(PARENT_EMAIL, PARENT_PW, "E2E Parent", "PARENT");
   const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
-  await api.family.createLearner(session, { firstName: "E2E Alpha", gradeBand: "g35" });
+  const alpha = await api.family.createLearner(session, { firstName: "E2E Alpha", gradeBand: "g35" });
+  state.readiness.set(alpha.id, true); // alpha already past Setup (converged earlier)
   calls.createLearner.length = 0;
   calls.register.length = 0;
+  calls.learnerReadiness.length = 0;
 
-  const result = await runController(...opts("provision", api));
+  const result = await runController(...opts("provision", api, { env }));
   const betaCreates = calls.createLearner.filter((c) => c.firstName === "E2E Beta");
   assert.equal(betaCreates.length, 1, "exactly one create for learner.beta");
   assert.equal(betaCreates[0].gradeBand, "k2", "beta uses its canonical grade band");
@@ -355,6 +504,43 @@ test("drift repair: missing learner.beta is created exactly once, alpha untouche
   assert.equal(entryOf(result.manifest, "learner.alpha").action, "reused");
   assert.equal(entryOf(result.manifest, "learner.beta").action, "created");
   assert.equal(entryOf(result.manifest, "learner.beta").verification.status, "verified");
+  // Readiness repaired ONLY where evidence was missing (beta, not alpha).
+  assert.deepEqual(
+    calls.learnerReadiness.map((c) => c.learnerId !== alpha.id && c.direction === "ready"),
+    [true],
+    "exactly one readiness converge, for the newly created beta",
+  );
+});
+
+test("a ready-state learner drifted to setup-incomplete is REPAIRED via the readiness fixture (never a status override)", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  await runController(...opts("converge", api, { env }));
+  const alphaId = state.accounts.get(PARENT_EMAIL).learners.find((l) => l.firstName === "E2E Alpha").id;
+  // Drift: someone wiped the evidence rows (or the learner was re-created).
+  state.readiness.delete(alphaId);
+  calls.learnerReadiness.length = 0;
+
+  const result = await runController(...opts("converge", api, { env }));
+  assert.equal(entryOf(result.manifest, "learner.alpha").verification.status, "verified");
+  assert.equal(entryOf(result.manifest, "learner.alpha").action, "repaired");
+  assert.deepEqual(calls.learnerReadiness, [{ learnerId: alphaId, direction: "ready" }]);
+});
+
+test("a setup-incomplete learner drifted to READY is repaired by REMOVING the evidence rows", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  await runController(...opts("converge", api, { env }));
+  const setupId = state.accounts.get(PARENT_EMAIL).learners.find((l) => l.firstName === "E2E Setup").id;
+  // Drift: someone completed Setup on the deliberately-incomplete learner.
+  state.readiness.set(setupId, true);
+  calls.learnerReadiness.length = 0;
+
+  const result = await runController(...opts("converge", api, { env }));
+  assert.equal(entryOf(result.manifest, "learner.setup_incomplete").verification.status, "verified");
+  assert.equal(entryOf(result.manifest, "learner.setup_incomplete").action, "repaired");
+  assert.deepEqual(calls.learnerReadiness, [{ learnerId: setupId, direction: "setup_needed" }]);
+  assert.notEqual(state.readiness.get(setupId), true, "the evidence rows are genuinely removed");
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -422,27 +608,50 @@ test("reset re-arms quiz/homework via the fixture routes when the capability exi
 // exist; renew cannot create them") must be impossible under converge.
 // ─────────────────────────────────────────────────────────────────────────────
 
-test("converge on EMPTY staging provisions accounts/learners AND re-arms content in one pass", async () => {
-  const { api, calls } = makeFakeApi({
-    capabilities: { fixtures: true },
-    // Same caregiver-grant seed as the provision full-convergence test: the
-    // grant itself is created out-of-band (product flow), the controller only
-    // RESTRICTS it — without one, caregiver.restricted honestly fails.
-    seed: { grants: [{ id: "grant-1", relationship: "caregiver", permissions: ["messages"], status: "ACTIVE" }] },
-  });
+test("converge on EMPTY staging provisions accounts/learners/relationships/entitlement AND re-arms content in one pass", async () => {
+  // NOTHING is pre-seeded: no grants, no plan assignment, no readiness
+  // evidence, no therapist link. Production-shaped emptiness — converge must
+  // create/repair EVERYTHING through the trusted fixture ops and the real
+  // product routes, or fail honestly.
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
   const result = await runController(...opts("converge", api, { env }));
 
   // Provision semantics: missing durable state is created (renew never could).
-  assert.equal(calls.createLearner.length, 3, "converge creates alpha + beta + foreign learners when absent");
+  assert.equal(calls.createLearner.length, 4, "converge creates alpha + beta + setup-incomplete + foreign learners when absent");
   assert.equal(entryOf(result.manifest, "learner.alpha").action, "created");
+  // Readiness (gap A): the fake's createLearner returns setupComplete=false —
+  // exactly like production — so alpha/beta verify ONLY because the trusted
+  // readiness op ran and the roster re-read now reports setup complete.
+  assert.deepEqual(calls.learnerReadiness.map((c) => c.direction), ["ready", "ready"], "readiness evidence established for alpha + beta (and never for the setup-incomplete learner)");
+  assert.equal(entryOf(result.manifest, "learner.setup_incomplete").verification.status, "verified");
+  // Billing entitlement (gap C): the canonical + web-local Pro assignments
+  // are converged, then the ordinary subjects read reports planId=pro.
+  assert.equal(calls.proEntitlement.length, 1, "converge establishes the canonical Pro entitlement");
+  assert.equal(calls.proEntitlementLocal.length, 1, "converge mirrors the entitlement into the web-local store");
+  assert.equal(entryOf(result.manifest, "billing.pro_upgrade_subject").verification.status, "verified");
+  // Care team (gap B): the caregiver grant is created through the REAL
+  // invitation + acceptance routes; the therapist link through the REAL
+  // learner-team invite (seat-gated — possible only because the entitlement
+  // converged first) and verified through the therapist's own caseload read.
+  assert.equal(calls.acceptInvite.length, 1, "converge accepts the caregiver invitation AS the caregiver");
+  assert.ok(state.grants.some((g) => g.relationship === "caregiver" && g.status === "ACCEPTED"), "an ACCEPTED caregiver grant exists");
+  assert.equal(calls.teamInvite.length, 1, "converge creates the therapist caseload link via the learner-team invite");
+  const alphaId = entryOf(result.manifest, "learner.alpha").resolvedIds.learnerId;
+  assert.ok(state.therapistLinks.some((l) => l.learnerId === alphaId && l.status === "ACCEPTED"), "the therapist link targets learner.alpha and is ACCEPTED");
+  // Restriction (gap B): the withheld section's CATALOGUE KEY was removed
+  // from the grant while the dashboard baseline scope survives.
+  const grant = state.grants.find((g) => g.relationship === "caregiver");
+  assert.ok(!grant.permissions.includes("caregiver.reports.view"), "the reports section key is withheld");
+  assert.ok(grant.permissions.includes("caregiver.dashboard.view"), "the dashboard scope survives the restriction");
   // Reset semantics: content is re-armed deterministically.
   assert.equal(calls.homeworkAssignment.length, 1);
   assert.equal(calls.homeworkAssignment[0].replaceExisting, true, "converge replaces any existing assignment (reset semantics)");
   assert.equal(entryOf(result.manifest, "quiz.assigned_unsubmitted").action, "reset");
+  assert.equal(calls.lessonSession[0].tenantId, state.accounts.get(PARENT_EMAIL).tenantId, "the lesson-session op carries the parent tenant (a fresh learner has no session to infer one from)");
   // Lease semantics: fresh per-suite invites are minted.
   assert.equal(calls.mintInvite.length, 1, "converge leases a fresh identity invite");
-  assert.equal(calls.createCollab.length, 1, "converge leases a fresh collaboration invite");
+  assert.equal(calls.createCollab.filter((c) => c.email === COLLAB_EMAIL).length, 1, "converge leases a fresh collaboration invite");
   // Every alias verified in the SAME pass — a selected failed/unresolved
   // alias must block device execution, so nothing may be left unverified.
   for (const entry of result.manifest.entries) {
@@ -453,26 +662,52 @@ test("converge on EMPTY staging provisions accounts/learners AND re-arms content
 });
 
 test("converge is idempotent over durable state and ALWAYS rotates the invite leases", async () => {
-  const { api, calls } = makeFakeApi({
-    capabilities: { fixtures: true },
-    seed: { grants: [{ id: "grant-1", relationship: "caregiver", permissions: ["messages"], status: "ACTIVE" }] },
-  });
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
   await runController(...opts("converge", api, { env }));
   const createsAfterFirst = calls.createLearner.length;
   const pinsAfterFirst = calls.pinSet.length;
-  const collabAfterFirst = calls.createCollab.length;
+  const collabAfterFirst = calls.createCollab.filter((c) => c.email === COLLAB_EMAIL).length;
   const identityAfterFirst = calls.mintInvite.length;
+  const readinessAfterFirst = calls.learnerReadiness.length;
+  const entitlementAfterFirst = calls.proEntitlement.length;
+  const acceptAfterFirst = calls.acceptInvite.length;
+  const teamAfterFirst = calls.teamInvite.length;
 
   const second = await runController(...opts("converge", api, { env }));
   assert.equal(calls.createLearner.length, createsAfterFirst, "second converge creates NO new learners");
   assert.equal(calls.pinSet.length, pinsAfterFirst, "second converge does not rewrite the PIN");
+  // Durable relationship/entitlement/readiness state is REUSED, not re-written.
+  assert.equal(calls.learnerReadiness.length, readinessAfterFirst, "second converge re-reads (not re-writes) readiness");
+  assert.equal(calls.proEntitlement.length, entitlementAfterFirst, "second converge reuses the live Pro entitlement");
+  assert.equal(calls.acceptInvite.length, acceptAfterFirst, "second converge reuses the ACCEPTED caregiver grant");
+  assert.equal(calls.teamInvite.length, teamAfterFirst, "second converge reuses the therapist caseload link");
   // Invitation reset behavior (acceptance #8): every converge re-leases.
-  assert.equal(calls.createCollab.length, collabAfterFirst + 1, "second converge rotates the collaboration invite");
+  assert.equal(calls.createCollab.filter((c) => c.email === COLLAB_EMAIL).length, collabAfterFirst + 1, "second converge rotates the collaboration invite");
   assert.equal(calls.mintInvite.length, identityAfterFirst + 1, "second converge mints a fresh identity invite");
   assert.equal(entryOf(second.manifest, "learner.alpha").action, "reused");
   assert.equal(entryOf(second.manifest, "invite.collaboration_existing_account").action, "renewed");
   assert.deepEqual(second.blockingFailures, []);
+});
+
+test("converge from empty state FAILS honestly when the entitlement cannot converge (therapist seat cause named)", async () => {
+  // Same empty staging, but the pro-entitlement ops answer 404 (test mode
+  // off for those routes only): billing.pro_upgrade_subject must fail with
+  // the staging-test-mode class, and therapist.primary must fail naming the
+  // seat gate — never a silent pass, never a fabricated caseload.
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  api.fixtures.proEntitlement = async () => { throw new FixtureRouteDarkError("family-svc"); };
+  api.fixtures.proEntitlementLocal = async () => { throw new FixtureRouteDarkError("web"); };
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const result = await runController(...opts("converge", api, { env }));
+  const billing = entryOf(result.manifest, "billing.pro_upgrade_subject");
+  assert.equal(billing.verification.status, "failed");
+  assert.match(billing.verification.detail, /^staging-test-mode: family-svc/);
+  const therapist = entryOf(result.manifest, "therapist.primary");
+  assert.equal(therapist.verification.status, "failed");
+  assert.match(therapist.verification.detail, /seat|therapist seats/i, "the therapist failure names the seat gate");
+  assert.ok(result.blockingFailures.some((f) => f.alias === "billing.pro_upgrade_subject"));
+  assert.ok(result.blockingFailures.some((f) => f.alias === "therapist.primary"));
 });
 
 test("converge accepts the single MAESTRO_LEARNER_PIN secret (no per-digit secrets required)", async () => {
@@ -647,15 +882,20 @@ test("manifest JSON round-trips against journey-fixture.schema.json required fie
 // ─────────────────────────────────────────────────────────────────────────────
 
 const FIXTURE_ALIAS_LIST = [
+  // Readiness for the two ready-state learners is a fixture op too (gap A).
+  "learner.alpha",
+  "learner.beta",
   "quiz.assigned_unsubmitted",
   "homework.ready",
   "lesson_run.beta_not_started",
   "invite.identity_new_account",
   "caregiver.primary",
   "therapist.primary",
+  // The Pro entitlement is a fixture op as well (gap C).
+  "billing.pro_upgrade_subject",
 ];
 
-test("fixtures capability absent (no FIXTURE_AUTH_TOKEN) fails the six aliases with the fixture-auth class", async () => {
+test("fixtures capability absent (no FIXTURE_AUTH_TOKEN) fails the fixture-backed aliases with the fixture-auth class", async () => {
   const { api } = makeFakeApi(); // mirrors bootstrap-mode live: no fixtures group wired
   const result = await runController(...opts("provision", api)); // plantedEnv has no FIXTURE_AUTH_TOKEN
   for (const alias of FIXTURE_ALIAS_LIST) {
@@ -664,32 +904,35 @@ test("fixtures capability absent (no FIXTURE_AUTH_TOKEN) fails the six aliases w
     assert.equal(entry.verification.detail, FIXTURE_AUTH_MISSING_DETAIL, `${alias} carries the machine-readable fixture-auth class`);
     assert.ok(result.blockingFailures.some((f) => f.alias === alias), `${alias} blocks provision`);
   }
+  // The setup-incomplete learner needs NO fixture op on a fresh create (it is
+  // BORN pre-Setup) — it verifies even with the fixture routes dark.
+  assert.equal(entryOf(result.manifest, "learner.setup_incomplete").verification.status, "verified");
   // caregiver.restricted is blocked BY caregiver.primary and says so.
   const restricted = entryOf(result.manifest, "caregiver.restricted");
   assert.equal(restricted.verification.status, "failed");
   assert.match(restricted.verification.detail, /blocked by caregiver\.primary/);
 });
 
-test("a dark /api/__test__ route (404) fails with the staging-test-mode class naming the service flag", async () => {
+test("a dark /api/__test__ route (404) fails with the staging-test-mode class naming the surface flag", async () => {
   const { api } = makeFakeApi({ capabilities: { darkFixtures: true } });
   const result = await runController(...opts("provision", api, { env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN }) }));
   const expectations = [
+    ["learner.alpha", "web", "WEB_TEST_MODE"],
+    ["learner.beta", "web", "WEB_TEST_MODE"],
     ["quiz.assigned_unsubmitted", "family-svc", "FAMILY_TEST_MODE"],
     ["homework.ready", "tutor-svc", "TUTOR_TEST_MODE"],
     ["lesson_run.beta_not_started", "learning-svc", "LEARNING_TEST_MODE"],
     ["invite.identity_new_account", "identity-svc", "IDENTITY_TEST_MODE"],
     ["caregiver.primary", "identity-svc", "IDENTITY_TEST_MODE"],
     ["therapist.primary", "identity-svc", "IDENTITY_TEST_MODE"],
+    // The canonical entitlement op (family-svc) is attempted first.
+    ["billing.pro_upgrade_subject", "family-svc", "FAMILY_TEST_MODE"],
   ];
   for (const [alias, svc, flag] of expectations) {
     const entry = entryOf(result.manifest, alias);
     assert.equal(entry.verification.status, "failed", `${alias} must be failed`);
-    assert.equal(
-      entry.verification.detail,
-      `staging-test-mode: ${svc} is not exposing /api/__test__ fixture routes — enable ${flag}=1 and FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml`,
-      `${alias} names the exact service + helm flag`,
-    );
-    assert.equal(entry.verification.detail, stagingTestModeDetail(svc), "the exported detail builder matches verbatim");
+    assert.equal(entry.verification.detail, stagingTestModeDetail(svc), `${alias} carries the staging-test-mode class verbatim`);
+    assert.match(entry.verification.detail, new RegExp(`enable ${flag}=1 and FIXTURE_AUTH_TOKEN`), `${alias} names the exact flag`);
   }
 });
 
@@ -698,20 +941,24 @@ test("a dark /api/__test__ route (404) fails with the staging-test-mode class na
 // ─────────────────────────────────────────────────────────────────────────────
 
 test("provision with the fixtures capability converges every alias with the contract bodies", async () => {
-  const { api, calls } = makeFakeApi({
-    capabilities: { fixtures: true },
-    seed: { grants: [{ id: "grant-1", relationship: "caregiver", permissions: ["messages"], status: "ACTIVE" }] },
-  });
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
   const result = await runController(...opts("provision", api, { env }));
 
   const alphaId = entryOf(result.manifest, "learner.alpha").resolvedIds.learnerId;
   const betaId = entryOf(result.manifest, "learner.beta").resolvedIds.learnerId;
+  const parentTenant = state.accounts.get(PARENT_EMAIL).tenantId;
 
   // Exact op bodies per the fixed route contracts.
   assert.deepEqual(calls.quizFixture, [{ teacherEmail: TEACHER_EMAIL, learnerId: alphaId }]);
   assert.deepEqual(calls.homeworkAssignment, [{ learnerId: alphaId }]);
-  assert.deepEqual(calls.lessonSession, [{ learnerId: betaId }]);
+  assert.deepEqual(calls.lessonSession, [{ learnerId: betaId, tenantId: parentTenant }], "the lesson op carries the parent tenant (fresh learner ⇒ nothing to infer from)");
+  assert.deepEqual(calls.learnerReadiness, [
+    { learnerId: alphaId, direction: "ready" },
+    { learnerId: betaId, direction: "ready" },
+  ]);
+  assert.deepEqual(calls.proEntitlement, [{ learnerId: alphaId, planId: "pro" }]);
+  assert.deepEqual(calls.proEntitlementLocal, [{ learnerId: alphaId, planId: "pro" }]);
   assert.equal(calls.mintInvite.length, 1);
   assert.match(calls.mintInvite[0].email, /^e2e-parent\+new-\d+@example\.com$/, "fresh derived recipient per mint");
   assert.equal(calls.mintInvite[0].ttlMinutes, 30, "ttl comes from required-state.yaml leases.inviteTtlMinutes");
@@ -723,6 +970,11 @@ test("provision with the fixtures capability converges every alias with the cont
     ],
   );
   assert.equal(calls.previewInvite.length, 1, "the minted identity invite is verified via the real preview route");
+  // The caregiver GRANT converges through the real invite + accept routes,
+  // addressed to the caregiver account (distinct from the collab lease).
+  assert.equal(calls.createCollab.filter((c) => c.email === derive(PARENT_EMAIL, "e2e-caregiver")).length, 1);
+  assert.equal(calls.acceptInvite.length, 1);
+  assert.equal(calls.teamInvite.length, 1, "the therapist caseload link converges via the learner-team invite");
 
   // EVERY alias verified — including the previously dark six and the chained
   // caregiver.restricted — so provision converges with zero blocking failures.
@@ -753,12 +1005,14 @@ test("provision with the fixtures capability converges every alias with the cont
   assert.equal(renv.MAESTRO_LEARNER_NAME, "E2E Alpha");
   assert.equal(renv.MAESTRO_LEARNER_A_NAME, "E2E Alpha");
   assert.equal(renv.MAESTRO_LEARNER_B_NAME, "E2E Beta");
+  assert.equal(renv.MAESTRO_SETUP_LEARNER_ID, entryOf(result.manifest, "learner.setup_incomplete").resolvedIds.learnerId);
+  assert.equal(renv.MAESTRO_SETUP_LEARNER_NAME, "E2E Setup");
   assert.equal(renv.MAESTRO_FOREIGN_LEARNER_ID, entryOf(result.manifest, "learner.foreign").resolvedIds.learnerId);
   assert.equal(renv.MAESTRO_FOREIGN_LEARNER_NAME, "E2E Foreign Learner");
   assert.equal(renv.MAESTRO_QUIZ_ID, entryOf(result.manifest, "quiz.assigned_unsubmitted").resolvedIds.quizId);
   assert.equal(renv.MAESTRO_ASSIGNMENT_ID, entryOf(result.manifest, "homework.ready").resolvedIds.assignmentId);
   assert.ok(renv.MAESTRO_RESOURCE_SLUG, "resource slug resolved");
-  assert.ok(renv.MAESTRO_PRO_SUBJECT, "pro subject resolved");
+  assert.equal(renv.MAESTRO_PRO_SUBJECT, "Science", "the pro subject resolves to the DISPLAY NAME the flow taps");
   assert.ok(renv.MAESTRO_CAREGIVER_UNGRANTED_SECTION, "withheld section resolved");
   for (const key of Object.keys(renv)) {
     assert.ok(!isSecretEnvName(key), `resolvedEnv must never carry a secret-named var (${key})`);
@@ -773,7 +1027,10 @@ test("resolvedEnv carries only VERIFIED aliases — a dark run resolves nothing 
   const { api } = makeFakeApi(); // no fixtures capability, no FIXTURE_AUTH_TOKEN
   const result = await runController(...opts("provision", api));
   const renv = result.manifest.resolvedEnv ?? {};
-  for (const key of ["MAESTRO_QUIZ_ID", "MAESTRO_ASSIGNMENT_ID"]) {
+  // Readiness cannot converge on a dark run, so the ready-state learner ids
+  // must be absent too — a stale id for a setup-incomplete learner is worse
+  // than no id.
+  for (const key of ["MAESTRO_QUIZ_ID", "MAESTRO_ASSIGNMENT_ID", "MAESTRO_LEARNER_ID", "MAESTRO_LEARNER2_ID", "MAESTRO_PRO_SUBJECT"]) {
     assert.ok(!(key in renv), `${key} must be absent when its alias failed (got ${renv[key]})`);
   }
 });
@@ -794,6 +1051,11 @@ test("renew --only invite aliases leases both tokens and excludes everything els
     quizFixture: calls.quizFixture.length,
     homeworkAssignment: calls.homeworkAssignment.length,
     lessonSession: calls.lessonSession.length,
+    learnerReadiness: calls.learnerReadiness.length,
+    proEntitlement: calls.proEntitlement.length,
+    proEntitlementLocal: calls.proEntitlementLocal.length,
+    acceptInvite: calls.acceptInvite.length,
+    teamInvite: calls.teamInvite.length,
   };
 
   const only = ["invite.identity_new_account", "invite.collaboration_existing_account"];
@@ -807,6 +1069,11 @@ test("renew --only invite aliases leases both tokens and excludes everything els
   assert.equal(calls.quizFixture.length, baseline.quizFixture);
   assert.equal(calls.homeworkAssignment.length, baseline.homeworkAssignment);
   assert.equal(calls.lessonSession.length, baseline.lessonSession);
+  assert.equal(calls.learnerReadiness.length, baseline.learnerReadiness, "--only renew never touches readiness evidence");
+  assert.equal(calls.proEntitlement.length, baseline.proEntitlement, "--only renew never touches the entitlement");
+  assert.equal(calls.proEntitlementLocal.length, baseline.proEntitlementLocal);
+  assert.equal(calls.acceptInvite.length, baseline.acceptInvite, "--only renew never converges relationships");
+  assert.equal(calls.teamInvite.length, baseline.teamInvite);
 
   for (const alias of only) {
     const entry = entryOf(result.manifest, alias);
@@ -878,9 +1145,11 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
   const answers = {
     "mint-invite": { status: 201, body: { token: "tok-live-1", publicRef: "ref-1", expiresAt: "2026-08-20T12:00:00Z", kind: "identity" } },
     "seed-account": { status: 201, body: { userId: "u-1", created: true } },
-    "quiz-fixture": { status: 200, body: { quizId: "q-1", linked: true, published: true, questionCount: 4, submissionsCleared: true } },
+    "quiz-fixture": { status: 200, body: { quizId: "q-1", linked: true, published: true, questionCount: 4, submissionsCleared: 1 } },
     "homework-assignment": { status: 201, body: { assignmentId: "hw-1", status: "READY", problemCount: 2 } },
     "lesson-session": { status: 201, body: { sessionId: "ls-1", status: "CONTENT_READY" } },
+    "learner-readiness": { status: 200, body: { status: "active", assessed: true, baselined: true } },
+    "pro-entitlement": { status: 200, body: { planId: "pro", status: "active" } },
   };
   const fakeFetch = async (url, init = {}) => {
     seen.push({ url: String(url), method: init.method ?? "GET", headers: init.headers ?? {}, body: init.body ? JSON.parse(init.body) : null });
@@ -894,9 +1163,14 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
   const minted = await fx.mintInvite("a@example.com", 30);
   assert.deepEqual(minted, { token: "tok-live-1", publicRef: "ref-1", expiresAt: "2026-08-20T12:00:00Z", kind: "identity" });
   await fx.seedAccount({ email: "c@example.com", password: "pw-secret-1", role: "CAREGIVER", name: "E2E Caregiver" });
-  await fx.quizFixture({ teacherEmail: "t@example.com", learnerId: "l-1" });
+  const quiz = await fx.quizFixture({ teacherEmail: "t@example.com", learnerId: "l-1" });
+  assert.equal(quiz.submissionsCleared, true, "the live route reports a CLEARED COUNT — a number is a converged state, not a failure");
   await fx.homeworkAssignment({ learnerId: "l-1", replaceExisting: true });
-  await fx.lessonSession({ learnerId: "l-2" });
+  await fx.lessonSession({ learnerId: "l-2", tenantId: "t-1" });
+  const readiness = await fx.learnerReadiness({ learnerId: "l-1", direction: "ready" });
+  assert.deepEqual(readiness, { status: "active", assessed: true, baselined: true });
+  await fx.proEntitlement({ learnerId: "l-1", planId: "pro" });
+  await fx.proEntitlementLocal({ learnerId: "l-1", planId: "pro" });
   await fx.previewInvite(minted.token);
 
   const posts = seen.filter((s) => s.method === "POST");
@@ -908,8 +1182,12 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
       `${BASE}/api/bff/family/api/__test__/quiz-fixture`,
       `${BASE}/api/bff/tutor/api/__test__/homework-assignment`,
       `${BASE}/api/bff/learning/api/__test__/lesson-session`,
+      // The web app IS the BFF — its own fixture routes are direct, no proxy hop.
+      `${BASE}/api/__test__/learner-readiness`,
+      `${BASE}/api/bff/family/api/__test__/pro-entitlement`,
+      `${BASE}/api/__test__/pro-entitlement`,
     ],
-    "each op hits exactly its contract route through the staging BFF",
+    "each op hits exactly its contract route (BFF for the four services, direct for the web surface)",
   );
   for (const s of posts) {
     assert.equal(s.headers["x-fixture-auth"], FIXTURE_TOKEN, `${s.url} sends the shared-secret header`);
@@ -919,7 +1197,10 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
   assert.deepEqual(posts[1].body, { email: "c@example.com", password: "pw-secret-1", role: "CAREGIVER", name: "E2E Caregiver" });
   assert.deepEqual(posts[2].body, { teacherEmail: "t@example.com", learnerId: "l-1" });
   assert.deepEqual(posts[3].body, { learnerId: "l-1", replaceExisting: true });
-  assert.deepEqual(posts[4].body, { learnerId: "l-2" });
+  assert.deepEqual(posts[4].body, { learnerId: "l-2", tenantId: "t-1" });
+  assert.deepEqual(posts[5].body, { learnerId: "l-1", direction: "ready" });
+  assert.deepEqual(posts[6].body, { learnerId: "l-1", planId: "pro" });
+  assert.deepEqual(posts[7].body, { learnerId: "l-1", planId: "pro" });
 
   // The preview goes to the REAL product route — token in the path, NO fixture header.
   const preview = seen.find((s) => s.url.includes("/api/auth/invite/"));
@@ -933,6 +1214,15 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
     assert.ok(err instanceof FixtureRouteDarkError);
     assert.equal(err.svc, "tutor-svc");
     assert.equal(err.message, stagingTestModeDetail("tutor-svc"));
+    return true;
+  });
+  // The web surface maps 404 to its OWN flag + overlay location.
+  await assert.rejects(fx404.learnerReadiness({ learnerId: "l-1", direction: "ready" }), (err) => {
+    assert.ok(err instanceof FixtureRouteDarkError);
+    assert.equal(err.svc, "web");
+    assert.equal(err.message, stagingTestModeDetail("web"));
+    assert.match(err.message, /WEB_TEST_MODE=1/);
+    assert.match(err.message, /infra\/k8s\/web\/overlays\/staging/);
     return true;
   });
 });

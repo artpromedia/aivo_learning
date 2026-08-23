@@ -3,8 +3,10 @@
 Deterministic Mobile E2E needs staging state no product surface can (or
 should) create on demand: leased single-use invitation tokens, an
 assigned-and-unsubmitted quiz, a READY homework assignment, a not-started
-lesson session, and CAREGIVER/THERAPIST seed accounts. Four services expose
-fixture-control routes for exactly that, following the repo's established
+lesson session, CAREGIVER/THERAPIST seed accounts, genuine learner
+setup-completion evidence, and a non-chargeable Pro entitlement. Four
+services plus the web app expose fixture-control routes for exactly that,
+following the repo's established
 `/api/__test__` convention (identity-svc/family-svc/admin-svc pioneered it
 for the web E2E compose stack):
 
@@ -13,28 +15,41 @@ for the web E2E compose stack):
 | identity-svc | `POST /api/__test__/mint-invite`   | fresh identity invitation (raw token in the 201 response ONLY) |
 | identity-svc | `POST /api/__test__/seed-account`  | CAREGIVER / THERAPIST accounts (self-serve registration excludes those roles) |
 | family-svc   | `POST /api/__test__/quiz-fixture`  | teacher linkage + published quiz + cleared submissions (`quiz.assigned_unsubmitted`) |
+| family-svc   | `POST /api/__test__/pro-entitlement` | CANONICAL live Pro plan assignment for a learner (final delta gap C) — the record billing-svc's subjects routes and the collaboration seat policy read. Non-chargeable by construction: no subscription/gateway reference, sponsorship `consumer`; audited via the hash-chained family audit log (`E2E_FIXTURE_PRO_ENTITLEMENT`). |
 | tutor-svc    | `POST /api/__test__/homework-assignment` | READY assignment with deterministic problems, bypassing OCR (`homework.ready`) |
-| learning-svc | `POST /api/__test__/lesson-session`| one CONTENT_READY lesson session (`lesson_run.beta_not_started`) |
-| all four     | `GET /api/__test__/status`         | diagnostics only (mobile E2E delta gap G): mutates nothing, answers `200 {ok, service, testMode, fixtureAuth, sha}` on a valid `x-fixture-auth` header and `401 {"error":"fixture-auth"}` on a mismatch — a deliberate, NARROW exception to the 404 indistinguishability below so `scripts/e2e/fixture-route-diagnose.mjs` can tell "release not deployed" / "TEST_MODE off" / "token mismatch" / "available" apart BEFORE convergence. Registered only under `TEST_MODE` + non-production, same as every other route, so production still answers 404. |
+| learning-svc | `POST /api/__test__/lesson-session`| one CONTENT_READY lesson session (`lesson_run.beta_not_started`); pass `tenantId` for a freshly created learner (nothing to infer a tenant from) |
+| web          | `POST /api/__test__/learner-readiness` | the GENUINE setup-completion evidence `resolveSetupState()` reads (final delta gap A): direction `ready` transactionally upserts a SUBMITTED parent `learner_assessments` row (satisfying the product's own completeness trio) + a `learner_baselines` row; direction `setup_needed` removes both. Never a status override — the response's `status` is re-derived server-side, and the controller re-reads the ordinary roster before trusting anything. Audited (`e2e_fixture_learner_readiness`). |
+| web          | `POST /api/__test__/pro-entitlement` | the WEB-LOCAL twin of the canonical Pro assignment (the web subjects fallback route's `PLAN_NOT_PRO` 409 gate reads it). Audited (`e2e_fixture_pro_entitlement`). |
+| all six      | `GET /api/__test__/status`         | diagnostics only (mobile E2E delta gap G): mutates nothing, answers `200 {ok, service, testMode, fixtureAuth, sha}` on a valid `x-fixture-auth` header and `401 {"error":"fixture-auth"}` on a mismatch — a deliberate, NARROW exception to the 404 indistinguishability below so `scripts/e2e/fixture-route-diagnose.mjs` can tell "release not deployed" / "TEST_MODE off" / "token mismatch" / "available" apart BEFORE convergence. Registered only under the test-mode gate + non-production, same as every other route, so production still answers 404. |
 
 The staging fixture controller (`scripts/ops/staging-fixture-controller.mts`,
-see its runbook) is the only intended caller; it reaches them through the BFF
-(`{base}/api/bff/<svc>/api/__test__/...`).
+see its runbook) is the only intended caller; it reaches the four services
+through the BFF (`{base}/api/bff/<svc>/api/__test__/...`) and the web app's
+own routes directly (`{base}/api/__test__/...` — the web app IS the BFF).
 
 ## The triple gate
 
 Every fixture route requires ALL of:
 
 1. **`<SVC>_TEST_MODE=1`** (`IDENTITY_TEST_MODE` / `FAMILY_TEST_MODE` /
-   `TUTOR_TEST_MODE` / `LEARNING_TEST_MODE`) — off by default everywhere.
-2. **`NODE_ENV !== "production"`** — a hard refusal in code; a mis-set flag
-   in production still registers nothing.
+   `TUTOR_TEST_MODE` / `LEARNING_TEST_MODE`; `WEB_TEST_MODE` for the web
+   surface, shipped `"0"` in the base web-flags configmap and flipped only
+   by the staging kustomize overlay) — off by default everywhere.
+2. **Anti-production hard refusal in code** — `NODE_ENV !== "production"`
+   for the four services; the web surface gates on
+   `AIVO_DEPLOY_ENV !== "production"` instead because the web Dockerfile
+   pins `NODE_ENV=production` in every environment (the Next.js runtime
+   requires it) — `AIVO_DEPLOY_ENV` ships `"production"` (fail-closed) in
+   the base configmap and only the staging overlay sets `"staging"`.
+   A mis-set flag in production still registers nothing.
 3. **`x-fixture-auth` shared secret** — the service env `FIXTURE_AUTH_TOKEN`
    must be set (routes stay dark without it, with one warn log) and every
    request must present the matching header (constant-time comparison;
    mismatch answers the anonymous `404 {"error":"Not found"}` so the routes
    are indistinguishable from absent). Staging is internet-reachable through
    the BFF — the header is what keeps "reachable" from meaning "callable".
+   The web pod already receives the token through `aivo-common-env`
+   (`aivo-staging/internal-auth`), the same Vault document the services use.
 
 The controller adds a fourth, structural gate on its side: it refuses
 production hosts and namespaces outright (`rejectedEnvironments` in
@@ -50,6 +65,10 @@ production hosts and namespaces outright (`rejectedEnvironments` in
 2. **Deploy staging**: `infra/helm/aivo-service/values-staging.yaml` already
    sets the four `*_TEST_MODE: "1"` flags and syncs `FIXTURE_AUTH_TOKEN`.
    `values-production.yaml` pins the flags to `"0"` and provisions no token.
+   The WEB surface flags ship in the kustomize overlays instead: the base
+   web-flags configmap is fail-closed (`WEB_TEST_MODE: "0"`,
+   `AIVO_DEPLOY_ENV: "production"`), `infra/k8s/web/overlays/staging` opens
+   the gate, and the production overlay re-pins both.
 3. **Mirror the secret to GitHub Actions**: create the repo secret
    `FIXTURE_AUTH_TOKEN` with the same value (Settings → Secrets and
    variables → Actions). This is what `mobile-e2e.yml` hands the controller.
