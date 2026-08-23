@@ -790,7 +790,7 @@ jobs:
           # Best-effort link to the spawned run (the API is eventually
           # consistent — a miss is not a failure; the dispatch above already
           # succeeded or this step exited nonzero).
-          for i in 1 2 3 4 5; do
+          for _ in 1 2 3 4 5; do
             sleep 5
             run_url=$(gh run list --workflow mobile-e2e.yml --event workflow_dispatch --branch "${REF}" --limit 1 --json url,createdAt --jq '.[0].url' || true)
             if [ -n "${run_url:-}" ]; then
