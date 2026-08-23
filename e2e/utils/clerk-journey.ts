@@ -1,6 +1,30 @@
-import { expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 
 import { armClerkTestingToken, clerkTestingConfigured } from "./clerk-testing-token";
+import { assertPasswordlessInstancePolicy } from "./clerk-instance-preflight";
+// OTP timeout budgets (red-team §A): the shared, dependency-free ladder in
+// utils/otp-budget.ts — re-exported so journeys import ONE module. The
+// module-load assert lives there; the per-journey enforcement is below.
+import {
+  OTP_SCREEN_WAIT_MS,
+  OTP_RATE_LIMIT_RECOVERY_WAIT_MS,
+  OTP_RATE_LIMIT_RECOVERIES,
+  OTP_DRIVER_MAX_WAIT_MS,
+  OTP_EXCHANGE_BUDGET_MS,
+  OTP_JOURNEY_TEST_TIMEOUT_MS,
+  EXCHANGE_DEFAULT_TIMEOUT_MS,
+} from "./otp-budget";
+
+export {
+  OTP_SCREEN_WAIT_MS,
+  OTP_RATE_LIMIT_RECOVERY_WAIT_MS,
+  OTP_RATE_LIMIT_RECOVERIES,
+  OTP_DRIVER_MAX_WAIT_MS,
+  OTP_EXCHANGE_BUDGET_MS,
+  OTP_JOURNEY_TEST_TIMEOUT_MS,
+  EXCHANGE_DEFAULT_TIMEOUT_MS,
+};
+export { PASSWORD_JOURNEY_TEST_TIMEOUT_MS } from "./otp-budget";
 
 /**
  * WS-6 — shared helpers for the Clerk adult-auth journey matrix
@@ -51,6 +75,29 @@ export const CLERK_TEST_MODE = process.env.E2E_CLERK_TEST_MODE === "1";
 
 /** The fixed one-time code every +clerk_test identifier verifies with. */
 export const CLERK_TEST_OTP = "424242";
+
+/**
+ * Fail fast when the ENCLOSING Playwright test cannot fit the OTP driver's
+ * worst-case recovery: a journey killed mid-quota-sleep reads as a product
+ * regression; this reads as the config error it is. timeout 0 = unlimited.
+ */
+function assertOtpBudgetFits(): void {
+  let timeout: number;
+  try {
+    timeout = test.info().timeout;
+  } catch {
+    return; // not inside a test (ad-hoc script use) — nothing to check
+  }
+  if (timeout !== 0 && timeout < OTP_JOURNEY_TEST_TIMEOUT_MS) {
+    throw new Error(
+      `otp-budget: this test's Playwright timeout is ${timeout}ms but the OTP driver's ` +
+        `rate-limit recovery needs ${OTP_JOURNEY_TEST_TIMEOUT_MS}ms (worst case ` +
+        `${OTP_DRIVER_MAX_WAIT_MS}ms of waits + the exchange). Run it in a project with ` +
+        `timeout: ${OTP_JOURNEY_TEST_TIMEOUT_MS} (staging-clerk-chromium) or call ` +
+        `test.setTimeout(OTP_JOURNEY_TEST_TIMEOUT_MS) — do not raise the GLOBAL timeout.`,
+    );
+  }
+}
 
 const FIXTURE_HEADER = "x-fixture-auth";
 const IDENTITY_FIXTURES = "/api/bff/identity/api/__test__";
@@ -200,7 +247,7 @@ const EXCHANGE_PATH = "/api/auth/clerk/session";
 export async function captureExchange(
   page: Page,
   act: () => Promise<void>,
-  timeoutMs = 120_000,
+  timeoutMs = EXCHANGE_DEFAULT_TIMEOUT_MS,
 ): Promise<ExchangeCapture> {
   const terminal = new Promise<ExchangeCapture>((resolve, reject) => {
     let attempts = 0;
@@ -387,7 +434,7 @@ async function submitTestOtp(
   const RATE_COPY = /try again in a few minutes|too many|couldn't send/i;
   for (let attempt = 0; ; attempt++) {
     try {
-      await codeInput.waitFor({ state: "visible", timeout: 20_000 });
+      await codeInput.waitFor({ state: "visible", timeout: OTP_SCREEN_WAIT_MS });
       break;
     } catch (err) {
       // Deploy — Staging 32615740477: this exact timeout was Clerk's bot
@@ -426,13 +473,14 @@ async function submitTestOtp(
         .isVisible()
         .catch(() => false);
       if (!limited) throw err;
-      if (!resend || attempt >= 2) {
+      if (!resend || attempt >= OTP_RATE_LIMIT_RECOVERIES) {
         throw new Error(
-          `Clerk test-instance rate limit: the code send was refused${resend ? " after 2 recovery waits" : ""} — ` +
-            `the shared dev instance is throttling sign-in creates (matrix load). Not an app fault.`,
+          `Clerk test-instance rate limit: the code send was refused${
+            resend ? ` after ${OTP_RATE_LIMIT_RECOVERIES} recovery waits` : ""
+          } — the shared dev instance is throttling sign-in creates (matrix load). Not an app fault.`,
         );
       }
-      await page.waitForTimeout(65_000);
+      await page.waitForTimeout(OTP_RATE_LIMIT_RECOVERY_WAIT_MS);
       await resend();
     }
   }
@@ -452,6 +500,11 @@ async function submitTestOtp(
  */
 export async function signInWithClerkEmailCode(page: Page, email: string): Promise<ExchangeCapture> {
   requireTestModeIdentifier("email", email);
+  assertOtpBudgetFits();
+  // Instance-policy preflight (red-team §C): the passwordless email-code flow
+  // can NEVER mint a session when the Clerk instance requires a password —
+  // fail with the typed clerk-instance-config error before driving a browser.
+  await assertPasswordlessInstancePolicy();
   // Before any Frontend-API traffic: bot-protection bypass when provisioned
   // (utils/clerk-testing-token.ts) — Turnstile must never wedge the card.
   await armClerkTestingToken(page);
@@ -462,10 +515,14 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
   const requestCode = async () => {
     await page.locator('button[type="submit"]').first().click();
   };
-  return captureExchange(page, async () => {
-    await requestCode();
-    await submitTestOtp(page, "auth-clerk-code-input", requestCode);
-  });
+  return captureExchange(
+    page,
+    async () => {
+      await requestCode();
+      await submitTestOtp(page, "auth-clerk-code-input", requestCode);
+    },
+    OTP_EXCHANGE_BUDGET_MS,
+  );
 }
 
 /**
@@ -475,6 +532,8 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
  */
 export async function signInWithClerkSmsCode(page: Page, phone: string): Promise<ExchangeCapture> {
   requireTestModeIdentifier("phone", phone);
+  assertOtpBudgetFits();
+  await assertPasswordlessInstancePolicy();
   await armClerkTestingToken(page);
   await page.goto("/signin");
   await page.getByTestId("auth-clerk-phone-method").click();
@@ -484,10 +543,14 @@ export async function signInWithClerkSmsCode(page: Page, phone: string): Promise
   const requestCode = async () => {
     await page.getByTestId("auth-clerk-phone-submit").click();
   };
-  return captureExchange(page, async () => {
-    await requestCode();
-    await submitTestOtp(page, "auth-clerk-sms-input", requestCode);
-  });
+  return captureExchange(
+    page,
+    async () => {
+      await requestCode();
+      await submitTestOtp(page, "auth-clerk-sms-input", requestCode);
+    },
+    OTP_EXCHANGE_BUDGET_MS,
+  );
 }
 
 /**

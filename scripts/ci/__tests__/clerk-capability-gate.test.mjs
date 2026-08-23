@@ -115,3 +115,58 @@ test("a missing required method blocks the deploy in clerk modes", () => {
   assert.equal(failures.length, 1);
   assert.match(failures[0], /password/);
 });
+
+// ── passwordless account-creation policy (red-team: `missing: password`) ─────
+
+test("passwordlessCreationBlockers names required fields the wizard never collects", async () => {
+  const { passwordlessCreationBlockers } = await import("../clerk-capability-gate.mjs");
+  const doc = {
+    user_settings: {
+      attributes: {
+        email_address: { enabled: true, used_for_first_factor: true, required: true },
+        phone_number: { enabled: true, required: false },
+        password: { enabled: true, required: true },
+        username: { enabled: true, required: true },
+        first_name: { enabled: true, required: false },
+      },
+    },
+  };
+  assert.deepEqual(passwordlessCreationBlockers(doc), ["password", "username"]);
+});
+
+test("passwordlessCreationBlockers is empty when password is optional", async () => {
+  const { passwordlessCreationBlockers } = await import("../clerk-capability-gate.mjs");
+  const doc = {
+    user_settings: {
+      attributes: {
+        email_address: { enabled: true, required: true },
+        password: { enabled: true, required: false },
+      },
+    },
+  };
+  assert.deepEqual(passwordlessCreationBlockers(doc), []);
+  assert.deepEqual(passwordlessCreationBlockers({}), []);
+});
+
+test("gate fails with the typed clerk-instance-config error when password is required", () => {
+  const flags = { authProvider: "dual", smsEnabled: false, socialEnabled: false };
+  const verdicts = methodVerdicts(FULL_DOC);
+  const failures = gateFailures(flags, verdicts, ["password"]);
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /clerk-instance-config: the instance REQUIRES password/);
+  assert.match(failures[0], /Not required/);
+});
+
+test("gate stays quiet on the creation policy under legacy mode and with no blockers", () => {
+  const verdicts = methodVerdicts(FULL_DOC);
+  assert.deepEqual(
+    gateFailures({ authProvider: "legacy", smsEnabled: false, socialEnabled: false }, verdicts, ["password"]),
+    [],
+  );
+  assert.deepEqual(
+    gateFailures({ authProvider: "dual", smsEnabled: false, socialEnabled: true }, verdicts, []).filter((f) =>
+      f.includes("clerk-instance-config"),
+    ),
+    [],
+  );
+});

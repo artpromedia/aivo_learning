@@ -1,9 +1,7 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import {
-  CLERK_TEST_MODE,
-  FIXTURE_AUTH_TOKEN,
-  seedCohort,
-  signInWithClerkEmailCode,
+  PASSWORD_JOURNEY_TEST_TIMEOUT_MS,
+  signInWithClerkPassword,
 } from "../../utils/clerk-journey";
 
 /**
@@ -32,7 +30,20 @@ import {
 
 const BASE = process.env.E2E_BASE_URL;
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
-const FIXTURES = !!FIXTURE_AUTH_TOKEN;
+/**
+ * The history-scrub contract proves NAVIGATION and route-guard behavior — it
+ * must not depend on email delivery quotas, sign-up instance policy, or the
+ * shared Clerk OTP throttle (red-team §B: the OTP lane's rate-limit recovery
+ * belongs to the 21-journey matrix, which keeps full email/SMS coverage).
+ * It signs in with a stable PASSWORD-backed Clerk fixture instead: a
+ * dedicated E2E_HISTORY_SCRUB_EMAIL/_PASSWORD identity when provisioned
+ * (so this lane never competes with the matrix for the same identity),
+ * falling back to the already-provisioned migrated-credential fixture.
+ */
+const HISTORY_EMAIL =
+  process.env.E2E_HISTORY_SCRUB_EMAIL ?? process.env.E2E_CLERK_MIGRATED_EMAIL;
+const HISTORY_PASSWORD =
+  process.env.E2E_HISTORY_SCRUB_PASSWORD ?? process.env.E2E_CLERK_MIGRATED_PASSWORD;
 
 /** Fail closed in certification mode; skip only in ad-hoc local runs. */
 function requireOrSkip(missing: boolean, what: string, how: string) {
@@ -44,10 +55,6 @@ function requireOrSkip(missing: boolean, what: string, how: string) {
   }
   test.skip(missing, `set ${how} to enable this journey`);
 }
-
-/** Same stable-alias discipline as clerk-adult-journeys.spec.ts. */
-const EMAIL_DOMAIN = process.env.E2E_CLERK_TEST_EMAIL_DOMAIN ?? "aivolearning.com";
-const clerkTestEmail = (tag: string) => `e2e-clerk-${tag}+clerk_test@${EMAIL_DOMAIN}`;
 
 /** The contract's 11-state failure matrix (design handoff 03). */
 const STATES = [
@@ -119,54 +126,139 @@ test.describe("canonical-host", () => {
 
 test.describe("history-scrub", () => {
   // Both stub rows share one real sign-in (the second row's precondition IS
-  // the first row's outcome), so they are proven in a single live journey:
-  //   1. after success, history.back() never lands on /signin/* (the exchange
-  //      navigated with REPLACE and every auth route carries the session
-  //      guard — apps/web redirectForwardIfSignedIn);
-  //   2. visiting /signin with a live session redirects forward.
-  test("back() after success never re-enters /signin/*; live session on auth route redirects forward", async ({
+  // the first row's outcome), so they are proven in a single live journey,
+  // SPLIT into named steps so a failure report names the exact boundary:
+  //   1. a stable password-backed Clerk exchange answers 200;
+  //   2. the aivo_session cookie was written;
+  //   3. Back cannot restore an authentication page (evidence records the
+  //      URLs, history.length, the goBack response status, whether any
+  //      /signin document/RSC request occurred, and whether the page came
+  //      back from BFCache with pageshow persisted=true — distinguishing
+  //      "server guard failed" from "old page restored without a request");
+  //   4. a hard direct /signin visit in a SECOND page of the same context
+  //      redirects forward — the guard is a property of the route, not of
+  //      the first page's history mechanics.
+  test("successful auth is removed from history and auth routes redirect forward", async ({
     page,
     context,
   }) => {
+    // Password exchange + four navigation assertions comfortably fit 180s;
+    // captureExchange's default deadline (120s) stays below it by contract
+    // (tests/otp-budget-contract.spec.ts).
+    test.setTimeout(PASSWORD_JOURNEY_TEST_TIMEOUT_MS);
     requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
-    requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
-    requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
+    requireOrSkip(
+      !HISTORY_EMAIL || !HISTORY_PASSWORD,
+      "a stable password-backed Clerk fixture",
+      "E2E_HISTORY_SCRUB_EMAIL/_PASSWORD (or E2E_CLERK_MIGRATED_EMAIL/_PASSWORD)",
+    );
     const journey = "history-scrub";
-    const email = clerkTestEmail("scrub");
+    // PII discipline: evidence carries PATHS and booleans only — never the
+    // email, a token, or a cookie value.
+    const evidence: Record<string, unknown> = {};
 
-    await seedCohort(page.request, { kind: "pre_clerk_parent", email });
-    const exchange = await signInWithClerkEmailCode(page, email);
-    expect(exchange.status, `[${journey}] the sign-in journey must succeed first`).toBe(200);
-    await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 30_000 });
+    // BFCache probe: an init script runs in EVERY document of this context,
+    // so after goBack we can read whether the restored/loaded document saw
+    // pageshow with persisted=true (BFCache restore — no server request) or
+    // a fresh load (persisted=false).
+    await context.addInitScript(() => {
+      window.addEventListener("pageshow", (event) => {
+        (window as unknown as { __aivoPageshowPersisted?: boolean }).__aivoPageshowPersisted =
+          (event as PageTransitionEvent).persisted;
+      });
+    });
+    // Track whether the Back step caused ANY /signin document/RSC request —
+    // the discriminator between "guard failed on a fresh request" and "the
+    // old page was restored without a server request".
+    let signinRequestsDuringBack = 0;
+    let trackSigninRequests = false;
+    page.on("request", (req) => {
+      if (!trackSigninRequests) return;
+      try {
+        const u = new URL(req.url());
+        if (
+          u.pathname.startsWith("/signin") &&
+          (req.resourceType() === "document" || req.resourceType() === "fetch")
+        ) {
+          signinRequestsDuringBack += 1;
+        }
+      } catch {
+        /* non-URL request (data:) — ignore */
+      }
+    });
 
-    // Cookie-write reference (contract 03 gate 3): the ONE live assertion
-    // that a successful exchange minted aivo_session — every journey's
-    // invariant pack (e2e/utils/clerk-journey.ts assertClerkJourney) re-proves
-    // this posture per flow, present on 200 and absent on refusals.
-    const cookies = await context.cookies();
-    expect(
-      cookies.some((c) => c.name === "aivo_session" && c.value.length > 0),
-      `[${journey}] the successful exchange must have minted aivo_session (gate 3, cookie write)`,
-    ).toBe(true);
+    await test.step("complete a stable password-backed Clerk exchange", async () => {
+      const exchange = await signInWithClerkPassword(page, HISTORY_EMAIL!, HISTORY_PASSWORD!);
+      expect(exchange.status, `[${journey}] the password exchange must answer 200`).toBe(200);
+      await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 30_000 });
+      evidence.landing = new URL(page.url()).pathname;
+    });
 
-    // Row 1: back() must never re-enter an auth surface. The verification
-    // route itself was REPLACED; earlier /signin history entries are covered
-    // by the session guard, which bounces a signed-in visitor forward.
-    await page.goBack().catch(() => null);
-    await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 30_000 });
-    expect(
-      new URL(page.url()).pathname.startsWith("/signin"),
-      `[${journey}] history.back() after success must never land on /signin/*`,
-    ).toBe(false);
+    await test.step("prove the AIVO session cookie was written", async () => {
+      // Cookie-write reference (contract 03 gate 3): the ONE live assertion
+      // that a successful exchange minted aivo_session — every journey's
+      // invariant pack (assertClerkJourney) re-proves this posture per flow.
+      const cookies = await context.cookies();
+      const hasSession = cookies.some((c) => c.name === "aivo_session" && c.value.length > 0);
+      evidence.aivoSessionPresent = hasSession;
+      expect(
+        hasSession,
+        `[${journey}] the successful exchange must have minted aivo_session (gate 3, cookie write)`,
+      ).toBe(true);
+    });
 
-    // Row 2: a DIRECT visit to /signin with the live session redirects
-    // forward — the guard is a property of the route, not of history.
-    await page.goto("/signin");
-    await page.waitForURL((u) => !u.pathname.startsWith("/signin"), { timeout: 30_000 });
-    expect(
-      new URL(page.url()).pathname.startsWith("/signin"),
-      `[${journey}] /signin with a live session must redirect forward`,
-    ).toBe(false);
+    await test.step("Back cannot restore an authentication page", async () => {
+      evidence.beforeBack = new URL(page.url()).pathname;
+      evidence.historyLength = await page.evaluate(() => history.length);
+      trackSigninRequests = true;
+      const response = await page.goBack({ waitUntil: "domcontentloaded" }).catch(() => null);
+      evidence.backResponseStatus = response?.status() ?? null;
+      evidence.afterBackImmediate = new URL(page.url()).pathname;
+      evidence.pageshowPersisted = await page
+        .evaluate(
+          () =>
+            (window as unknown as { __aivoPageshowPersisted?: boolean }).__aivoPageshowPersisted ??
+            null,
+        )
+        .catch(() => null);
+      // The re-entry guard may need a beat (session/status round trip) —
+      // poll the PATH, and on failure the message carries the evidence:
+      // backResponseStatus null + persisted true  → BFCache restored the old
+      //   page and the guard did not fire; persisted false + a /signin
+      //   document request → the SERVER guard returned the page.
+      await expect
+        .poll(() => new URL(page.url()).pathname, {
+          timeout: 30_000,
+          message: `[${journey}] history.back() after success must never leave an auth page visible — ${JSON.stringify(evidence)}`,
+        })
+        .not.toMatch(/^\/signin(?:\/|$)/);
+      evidence.signinRequestsDuringBack = signinRequestsDuringBack;
+      trackSigninRequests = false;
+      evidence.afterBack = new URL(page.url()).pathname;
+    });
+
+    await test.step("a hard direct visit to /signin redirects forward", async () => {
+      // A SECOND page in the SAME browser context: this assertion runs
+      // independently of the first page's history mechanics, and the guard
+      // must hold for a brand-new document too.
+      const direct: Page = await context.newPage();
+      try {
+        const response = await direct.goto("/signin", { waitUntil: "domcontentloaded" });
+        evidence.directStatus = response?.status() ?? null;
+        expect(
+          response?.status() ?? 0,
+          `[${journey}] /signin with a live session must answer a redirect/success, not an error`,
+        ).toBeLessThan(400);
+        await expect
+          .poll(() => new URL(direct.url()).pathname, {
+            timeout: 30_000,
+            message: `[${journey}] /signin with a live session must redirect forward — ${JSON.stringify(evidence)}`,
+          })
+          .not.toMatch(/^\/signin(?:\/|$)/);
+      } finally {
+        await direct.close();
+      }
+    });
   });
 });
 
