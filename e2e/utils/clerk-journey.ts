@@ -204,8 +204,15 @@ export async function captureExchange(
 ): Promise<ExchangeCapture> {
   const terminal = new Promise<ExchangeCapture>((resolve, reject) => {
     let attempts = 0;
-    const timer = setTimeout(() => {
+    let settled = false;
+    const cleanup = () => {
+      settled = true;
+      clearTimeout(timer);
       page.off("response", onResponse);
+      page.off("response", onSignUpAttempt);
+    };
+    const timer = setTimeout(() => {
+      cleanup();
       reject(new Error(`no terminal POST ${EXCHANGE_PATH} response within ${timeoutMs}ms`));
     }, timeoutMs);
     const onResponse = (resp: import("@playwright/test").Response) => {
@@ -214,14 +221,51 @@ export async function captureExchange(
       const status = resp.status();
       const retryable = status === 429 || status >= 500 || (status === 401 && attempts === 1);
       if (retryable && attempts < 5) return; // the client will retry — wait for its verdict
-      clearTimeout(timer);
-      page.off("response", onResponse);
+      cleanup();
       void resp
         .json()
         .catch(() => null)
         .then((body) => resolve({ status, body: body as ExchangeSessionBody | null }));
     };
+    // Deploy — Staging run 32649371231: with the testing token finally
+    // clearing bot protection end to end, the journey STILL burned its whole
+    // timeout — attempt_verification ACCEPTED the code but held the sign-up
+    // at missing_requirements (missing_fields: ["password"]) because the
+    // staging Clerk instance demands a password the passwordless email-code
+    // pivot never collects. No session, no exchange, ever; the app rendered
+    // its designed "couldn't finish setting up" card (clerk-errors.ts
+    // signUpBlockedField). Detect that terminal state on the wire and name
+    // the INSTANCE-CONFIG cause instantly instead of a mute exchange timeout.
+    const onSignUpAttempt = (resp: import("@playwright/test").Response) => {
+      if (!/\/v1\/client\/sign_ups\/[^/]+\/attempt_verification/.test(resp.url())) return;
+      void resp
+        .json()
+        .catch(() => null)
+        .then((body) => {
+          if (settled) return;
+          const doc = (body as { response?: { status?: string; missing_fields?: string[] } } | null)
+            ?.response;
+          if (!doc || doc.status !== "missing_requirements") return;
+          const missing = Array.isArray(doc.missing_fields) && doc.missing_fields.length > 0
+            ? doc.missing_fields.join(", ")
+            : "unknown";
+          cleanup();
+          reject(
+            new Error(
+              `clerk-instance-config: the verification code was ACCEPTED but Clerk held the ` +
+                `sign-up at missing_requirements (missing: ${missing}) — the instance requires ` +
+                `fields the passwordless email-code flow never collects, so the enumeration-safe ` +
+                `sign-up pivot can never mint a session and the exchange will never fire. Fix the ` +
+                `Clerk instance for this deployment (Dashboard → Configure → Email, phone, ` +
+                `username): set "${missing}" to not required — email verification code stays the ` +
+                `authentication factor. The app showed its designed "couldn't finish setting up" ` +
+                `card, exactly as clerk-errors.ts documents for this misconfiguration.`,
+            ),
+          );
+        });
+    };
     page.on("response", onResponse);
+    page.on("response", onSignUpAttempt);
   });
   await act();
   return terminal;
