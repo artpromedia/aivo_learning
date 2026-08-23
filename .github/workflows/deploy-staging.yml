@@ -738,3 +738,63 @@ jobs:
       allow-degraded-postmark: true
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+
+  # ---------------------------------------------------------------------------
+  # dispatch-mobile-e2e (mobile E2E final delta, gap D): after a MANUAL
+  # staging deployment fully lands (web certified + backend smoked), hand the
+  # EXACT resolved deployment SHA to Mobile E2E via its release_sha
+  # workflow_dispatch input. AUTOMATIC main deploys are covered by Mobile
+  # E2E's own workflow_run lane, which reads the SAME resolved SHA from this
+  # run's verified release-manifest artifact — its plan gate excludes manual
+  # deploys precisely so one deployment never spawns two device lanes.
+  #
+  # Dispatching on THIS run's ref means an exact-SHA branch deployment runs
+  # the BRANCH's own mobile-e2e.yml against the branch's deployed build —
+  # the pre-merge device-certification path (a workflow_run-triggered lane
+  # always executes the DEFAULT branch's workflow file and could never do
+  # this). Mobile E2E keeps its own repo-scoped staging-fixtures-mutation
+  # concurrency group, so a dispatched lane still serializes against the
+  # nightly and the manual provision workflow. Never inferred from
+  # head_sha: needs.resolve.outputs.sha IS the deployed release
+  # (verify-certification bound the release manifest to it).
+  # ---------------------------------------------------------------------------
+  dispatch-mobile-e2e:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    needs: [resolve, certify, smoke-backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write # gh workflow run (same-repo workflow_dispatch)
+    steps:
+      - name: Dispatch Mobile E2E with the exact deployed SHA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+          REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          gh workflow run mobile-e2e.yml \
+            --ref "${REF}" \
+            -f release_sha="${SHA}" \
+            -f suite=post-deploy \
+            -f platform=both
+          {
+            echo "### Mobile E2E dispatched (exact-release lane)"
+            echo ""
+            echo "- release_sha: \`${SHA}\`"
+            echo "- workflow ref: \`${REF}\` (the dispatched ref's own mobile-e2e.yml runs)"
+            echo "- suite: post-deploy (auth+deeplink, both platforms)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Best-effort link to the spawned run (the API is eventually
+          # consistent — a miss is not a failure; the dispatch above already
+          # succeeded or this step exited nonzero).
+          for i in 1 2 3 4 5; do
+            sleep 5
+            run_url=$(gh run list --workflow mobile-e2e.yml --event workflow_dispatch --branch "${REF}" --limit 1 --json url,createdAt --jq '.[0].url' || true)
+            if [ -n "${run_url:-}" ]; then
+              echo "- run: ${run_url}" >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+          done

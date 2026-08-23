@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 239,
-        "apis": 219,
+        "apis": 222,
         "controls": 609
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 306,
-      "apis": 243,
+      "apis": 246,
       "screens": 79,
       "controls": 1433
     }
@@ -5880,6 +5880,24 @@
         },
         {
           "route": "/.well-known/assetlinks.json",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/__test__/learner-readiness",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/__test__/pro-entitlement",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/__test__/status",
           "methods": [
             "GET"
           ]

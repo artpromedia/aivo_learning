@@ -31,6 +31,7 @@ export const FIXTURE_ALIASES = [
   "parent.primary", // authenticated parent guarding two learners
   "learner.alpha", // learner ONE — past Setup, valid DOB or explicit unknown-age, canonical grade
   "learner.beta", // learner TWO — same completeness + a not-started lesson run
+  "learner.setup_incomplete", // learner THREE — DELIBERATELY pre-Setup (setup/baseline-resume journeys); never doubles as a ready learner
   "learner.foreign", // learner under a DIFFERENT tenant (isolation tests)
   // ── content state ─────────────────────────────────────────────────────────
   "quiz.assigned_unsubmitted", // published, assigned to learner.alpha, not submitted
@@ -74,6 +75,10 @@ export const ALIAS_ENV_BRIDGE: Record<
   "learner.beta": [
     { env: "MAESTRO_LEARNER2_ID", secret: false },
     { env: "MAESTRO_LEARNER_B_NAME", secret: false },
+  ],
+  "learner.setup_incomplete": [
+    { env: "MAESTRO_SETUP_LEARNER_ID", secret: false },
+    { env: "MAESTRO_SETUP_LEARNER_NAME", secret: false },
   ],
   "learner.foreign": [
     { env: "MAESTRO_FOREIGN_LEARNER_ID", secret: false },

@@ -46,6 +46,7 @@
               "parent.primary",
               "learner.alpha",
               "learner.beta",
+              "learner.setup_incomplete",
               "learner.foreign",
               "quiz.assigned_unsubmitted",
               "homework.ready",

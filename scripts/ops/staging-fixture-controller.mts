@@ -238,19 +238,25 @@ export function buildFixturesApi(
   fixtureAuthToken: string,
   fetchImpl: typeof fetch = fetch,
 ): NonNullable<ControllerApi["fixtures"]> {
-  const SVC_SEGMENT: Record<FixtureService, string> = {
+  // The four services are reached through the BFF proxy; the web app IS the
+  // BFF, so its own fixture routes live directly under {base}/api/__test__.
+  const SVC_SEGMENT: Record<Exclude<FixtureService, "web">, string> = {
     "identity-svc": "identity",
     "family-svc": "family",
     "tutor-svc": "tutor",
     "learning-svc": "learning",
   };
+  const routeUrl = (svc: FixtureService, route: string): string =>
+    svc === "web"
+      ? `${base}/api/__test__/${route}`
+      : `${base}/api/bff/${SVC_SEGMENT[svc]}/api/__test__/${route}`;
   async function testRoute<T>(
     svc: FixtureService,
     route: string,
     body: unknown,
     okStatuses: number[],
   ): Promise<T> {
-    const res = await fetchImpl(`${base}/api/bff/${SVC_SEGMENT[svc]}/api/__test__/${route}`, {
+    const res = await fetchImpl(routeUrl(svc, route), {
       method: "POST",
       headers: {
         accept: "application/json",
@@ -297,7 +303,7 @@ export function buildFixturesApi(
       return { userId: j.userId, created: j.created === true };
     },
     async quizFixture(input) {
-      const j = await testRoute<{ quizId?: string; linked?: boolean; published?: boolean; questionCount?: number; submissionsCleared?: boolean }>(
+      const j = await testRoute<{ quizId?: string; linked?: boolean; published?: boolean; questionCount?: number; submissionsCleared?: boolean | number }>(
         "family-svc",
         "quiz-fixture",
         input,
@@ -309,7 +315,9 @@ export function buildFixturesApi(
         linked: j.linked === true,
         published: j.published === true,
         questionCount: j.questionCount ?? 0,
-        submissionsCleared: j.submissionsCleared === true,
+        // The live route reports the NUMBER of submissions it cleared (0 =
+        // nothing to clear — still a converged, unsubmitted state).
+        submissionsCleared: j.submissionsCleared === true || typeof j.submissionsCleared === "number",
       };
     },
     async homeworkAssignment(input) {
@@ -326,6 +334,37 @@ export function buildFixturesApi(
       const j = await testRoute<{ sessionId?: string; status?: string }>("learning-svc", "lesson-session", input, [201]);
       if (!j.sessionId) throw new Error("learning-svc /api/__test__/lesson-session answered without a sessionId");
       return { sessionId: j.sessionId, status: j.status as "CONTENT_READY" };
+    },
+    async learnerReadiness(input) {
+      const j = await testRoute<{ status?: string; assessed?: boolean; baselined?: boolean }>(
+        "web",
+        "learner-readiness",
+        input,
+        [200],
+      );
+      if (typeof j.status !== "string") {
+        throw new Error("web /api/__test__/learner-readiness answered without a derived status");
+      }
+      return { status: j.status, assessed: j.assessed === true, baselined: j.baselined === true };
+    },
+    async proEntitlement(input) {
+      const j = await testRoute<{ planId?: string | null; status?: string | null }>(
+        "family-svc",
+        "pro-entitlement",
+        input,
+        [200],
+      );
+      return { planId: j.planId ?? null, status: j.status ?? null };
+    },
+    async proEntitlementLocal(input) {
+      const j = await testRoute<{ planId?: string; status?: string | null }>(
+        "web",
+        "pro-entitlement",
+        input,
+        [200],
+      );
+      if (!j.planId) throw new Error("web /api/__test__/pro-entitlement answered without a planId");
+      return { planId: j.planId, status: j.status ?? null };
     },
   };
 }
@@ -434,6 +473,49 @@ function buildLiveApi(base: string, env: Record<string, string | undefined>): Co
         }
         return { id: j.id, publicRef: j.publicRef ?? "", token: j.token, expiresAt: j.expiresAt ?? "" };
       },
+      async tokenSession(email, password) {
+        // Same native transport as tokenSignIn, but KEEPS the Bearer token so
+        // the controller can drive invitee-side product routes (invitation
+        // acceptance, caseload reads) as the caregiver/therapist account.
+        const r = await req("POST", "/api/auth/token", { email, password }, undefined, NATIVE);
+        const env = r.json as Envelope<{ userId?: string; tenantId?: string; accessToken?: string }> | null;
+        if (r.status !== 200 || env?.status !== "success" || !env.data?.accessToken) {
+          throw new Error(`native token sign-in failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
+        }
+        return { userId: env.data.userId ?? "", tenantId: env.data.tenantId ?? "", accessToken: env.data.accessToken };
+      },
+      async acceptAccessInvitation(session, invitationId, token) {
+        // REAL acceptance route, called AS THE INVITEE (Bearer session). The
+        // single-use raw token proves inbox control; family-svc creates the
+        // ACCEPTED grant row + permissions + status history in one tx.
+        const r = await req("POST", `/api/bff/family/api/access/invitations/${encodeURIComponent(invitationId)}/accept`, { token }, session);
+        const j = r.json as { grantId?: string; status?: string; error?: string } | null;
+        if (r.status !== 201 || !j?.grantId) {
+          throw new Error(`access invitation acceptance failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
+        }
+        return { grantId: j.grantId, status: j.status ?? "" };
+      },
+      async inviteTherapistToTeam(session, learnerId, email) {
+        // REAL parent learner-team route — auto-accepts for an existing
+        // account, idempotent for an existing active link, seat-gated by the
+        // learner's plan (a 4xx here surfaces verbatim so the seat cause is
+        // visible in the alias detail).
+        const r = await req("POST", `/api/bff/family/api/learners/${encodeURIComponent(learnerId)}/team/therapists/invite`, { email }, session);
+        const j = r.json as { id?: string; status?: string; idempotent?: boolean; error?: string } | null;
+        if (r.status >= 300 || !j?.status) {
+          throw new Error(`learner-team therapist invite failed: HTTP ${r.status} ${j?.error ?? ""}`.trim());
+        }
+        return { id: j.id, status: j.status, idempotent: j.idempotent === true };
+      },
+      async therapistCaseload(session) {
+        // Ordinary therapist caseload read (the mobile Clients tab's source).
+        const r = await req("GET", "/api/bff/family/api/family/therapist/caseload", undefined, session);
+        const j = r.json as Array<{ id?: string }> | { error?: string } | null;
+        if (r.status !== 200 || !Array.isArray(j)) {
+          throw new Error(`therapist caseload read failed: HTTP ${r.status}`);
+        }
+        return j.filter((c): c is { id: string } => Boolean(c?.id)).map((c) => ({ id: c.id }));
+      },
     },
     pin: {
       async set(session, learnerId, pin) {
@@ -492,18 +574,48 @@ function buildLiveApi(base: string, env: Record<string, string | undefined>): Co
         if (r.status !== 200 || !arr) throw new Error(`plan catalog read failed: HTTP ${r.status}`);
         return arr.map((p) => p?.id).filter((id): id is string => Boolean(id));
       },
+      // Subjects use the SAME surface the app does (apps/web/src/lib/api
+      // getLearnerSubjects/setLearnerSubjects): billing-svc through the BFF
+      // first, web-local fallback only when the BFF hop itself is
+      // unavailable. Both serve {planId, eligibleSubjects, selectedSubjects}
+      // with {id,name} options — the previous string-array parse matched
+      // NEITHER shape, so live reads always came back empty.
       async subjects(session, learnerId) {
-        const r = await req("GET", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, undefined, session);
-        const env = r.json as Envelope<{ selectableSubjects?: string[]; selectable?: string[]; selectedSubjects?: string[]; selected?: string[] }> | null;
-        if (env?.status !== "success" || !env.data) throw new Error(`subjects read failed: HTTP ${r.status}`);
-        return {
-          selectable: env.data.selectableSubjects ?? env.data.selectable ?? [],
-          selected: env.data.selectedSubjects ?? env.data.selected ?? [],
+        type Wire = {
+          planId?: string;
+          eligibleSubjects?: Array<{ id?: string; name?: string }>;
+          selectedSubjects?: Array<{ id?: string; name?: string }>;
         };
+        const opts = (w: Array<{ id?: string; name?: string }> | undefined) =>
+          (w ?? [])
+            .filter((o): o is { id: string; name?: string } => Boolean(o?.id))
+            .map((o) => ({ id: o.id, name: o.name ?? o.id }));
+        const parse = (w: Wire | null | undefined): { planId: string; selectable: Array<{ id: string; name: string }>; selected: Array<{ id: string; name: string }> } | null => {
+          if (!w || typeof w.planId !== "string") return null;
+          return { planId: w.planId, selectable: opts(w.eligibleSubjects), selected: opts(w.selectedSubjects) };
+        };
+        const bff = await req("GET", `/api/bff/billing/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, undefined, session).catch(() => null);
+        if (bff && bff.status === 200) {
+          const parsed = parse(bff.json as Wire | null);
+          if (parsed) return parsed;
+        }
+        if (bff && ![404, 501, 502, 503, 504].includes(bff.status)) {
+          throw new Error(`subjects read failed: HTTP ${bff.status} (billing-svc via BFF)`);
+        }
+        const local = await req("GET", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, undefined, session);
+        const env = local.json as Envelope<Wire> | null;
+        const parsed = env?.status === "success" ? parse(env.data) : null;
+        if (!parsed) throw new Error(`subjects read failed: HTTP ${local.status} (web-local fallback)`);
+        return parsed;
       },
-      async putSubjects(session, learnerId, subjects) {
-        const r = await req("PUT", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { subjects }, session);
-        if (r.status >= 300) throw new Error(`subjects write failed: HTTP ${r.status} (409 = no active Pro plan)`);
+      async putSubjects(session, learnerId, subjectIds) {
+        const bff = await req("PUT", `/api/bff/billing/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { subjects: subjectIds }, session).catch(() => null);
+        if (bff && bff.status < 300) return;
+        if (bff && ![404, 501, 502, 503, 504].includes(bff.status)) {
+          throw new Error(`subjects write failed: HTTP ${bff.status} (409 = no active Pro plan)`);
+        }
+        const local = await req("PUT", `/api/billing/learners/${encodeURIComponent(learnerId)}/subjects`, { subjects: subjectIds }, session);
+        if (local.status >= 300) throw new Error(`subjects write failed: HTTP ${local.status} (409 = no active Pro plan)`);
       },
     },
     resources: {

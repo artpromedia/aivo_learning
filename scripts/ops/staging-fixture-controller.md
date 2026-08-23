@@ -97,23 +97,29 @@ existing provisioner — plus the staging fixture routes (next section):
 | alias | converge / verify APIs |
 | --- | --- |
 | `parent.primary` | `POST /api/auth/register` (409 tolerated) → `POST /api/auth/login`; verify `POST /api/auth/token` (native) + `GET /api/bff/identity/api/users/me` + roster lists alpha+beta |
-| `learner.alpha`, `learner.beta` | `GET/POST /api/parent/learners` + canonical screen via `GET /api/bff/family/api/family/activity-feed/:userId` (web-local ghost rows are never trusted). DOB: the create route carries no DOB, so the manifest records **explicit unknown-age semantics** (legal per the contract — never age 0 as data). Profile completion (`setupComplete`) is **verified but not convergeable** — see the honest list. |
+| `learner.alpha`, `learner.beta` | `GET/POST /api/parent/learners` + canonical screen via `GET /api/bff/family/api/family/activity-feed/:userId` (web-local ghost rows are never trusted). DOB: the create route carries no DOB, so the manifest records **explicit unknown-age semantics** (legal per the contract — never age 0 as data). Profile completion converges through the web `learner-readiness` fixture route (final delta gap A) and is then **re-verified through the ordinary roster read** — never a hardcoded boolean. |
+| `learner.setup_incomplete` | Same create chain — a THIRD canonical learner ("E2E Setup") that DELIBERATELY stays pre-Setup for setup/baseline-resume journeys; drift toward completeness is repaired by REMOVING the evidence rows (`learner-readiness` direction `setup_needed`), never by overriding a status field. Never doubles as a ready learner. |
 | `learner.foreign` | Same chain as the derived foreign family (`+e2e-foreign`), tenant distinctness asserted |
 | `learner.pin` | Converge `POST /api/parent/learners/:id/pin` (trusted guardian transaction); verify `POST /api/auth/learner-profiles` config read — **never** a PIN sign-in |
 | `invite.collaboration_existing_account` | `POST /api/bff/family/api/access/learner/:id/invite/caregiver` — the REAL parent product route, in the required `family` capability group (raw token is returned only at creation; the manifest gets a `sha256:<12>` fingerprint and `--secrets-out` gets the raw value); list/revoke via `/api/access/.../invitations` |
-| `caregiver.restricted` (policy half) | `PATCH /api/bff/family/api/access/grants/:id/permissions` + grants read — unblocks automatically once `caregiver.primary` converges (fixture seed below) |
+| `caregiver.primary` (grant half) | the REAL product invitation chain (final delta gap B): `POST /api/bff/family/api/access/learner/:id/invite/caregiver` AS THE PARENT → `POST /api/bff/family/api/access/invitations/:id/accept` AS THE CAREGIVER (native token session) → ACCEPTED `learner_access_grants` row with the catalogue default permissions; re-verified via the grants read. Never a direct grant insert. |
+| `therapist.primary` (caseload half) | the REAL parent learner-team route `POST /api/bff/family/api/learners/:id/team/therapists/invite` (auto-accepts for the seeded account; SEAT-GATED by learner.alpha's plan — the Pro entitlement converges FIRST); verified through the therapist's own ordinary caseload read `GET /api/bff/family/api/family/therapist/caseload`. |
+| `caregiver.restricted` (policy half) | `PATCH /api/bff/family/api/access/grants/:id/permissions` + grants read. The section label (e.g. `Reports`) maps to its catalogue permission key `caregiver.<section>.view` — the PATCH removes exactly that key and the re-read must show it absent while `caregiver.dashboard.view` survives (grant status vocabulary is `ACCEPTED`, never "ACTIVE"). |
 | `teacher.primary` | `POST /api/auth/register` role `TEACHER` + native token verify |
 | `resource.article` | `GET /api/parent/resources` slug resolution (content is code-shipped; read-only contract) |
 | `billing.catalog` | `GET /api/bff/billing/api/billing/plans` — asserts plan **ids** `free/pro/premium` (never copy) |
-| `billing.pro_upgrade_subject` | `GET /api/billing/learners/:id/subjects`; reset re-arms via `PUT` (deselect) |
+| `billing.pro_upgrade_subject` | the ordinary subjects surface the app uses: `GET/PUT /api/bff/billing/api/billing/learners/:id/subjects` (billing-svc), web-local fallback only when the BFF hop is unavailable. Wire shape is `{planId, eligibleSubjects: [{id,name}], selectedSubjects: [{id,name}]}`; `MAESTRO_PRO_SUBJECT` matches by display NAME or id, deselects by id, and resolves to the display name the flow taps. When `planId !== "pro"`, converge establishes the non-chargeable entitlement via the two `pro-entitlement` fixture routes and RE-READS this ordinary API. |
 
 ## The `fixtures` capability group (staging fixture routes)
 
-Six aliases converge through the staging-only fixture routes — per-service
+Nine aliases converge through the staging-only fixture routes — per-service
 `/api/__test__/*` surfaces reached through the BFF
-(`{base}/api/bff/{identity|family|tutor|learning}/api/__test__/...`), each
-gated by the service's `*_TEST_MODE=1` flag + `NODE_ENV !== "production"` +
-the shared-secret header `x-fixture-auth: $FIXTURE_AUTH_TOKEN` (wrong/missing
+(`{base}/api/bff/{identity|family|tutor|learning}/api/__test__/...`) plus the
+web app's own direct routes (`{base}/api/__test__/...` — the web app IS the
+BFF), each gated by the surface's test-mode flag + an anti-production hard
+refusal (`NODE_ENV !== "production"` for the services; `AIVO_DEPLOY_ENV !==
+"production"` for the web surface, whose Dockerfile pins NODE_ENV) + the
+shared-secret header `x-fixture-auth: $FIXTURE_AUTH_TOKEN` (wrong/missing
 header or test mode off ⇒ 404, indistinguishable from a route that does not
 exist):
 
@@ -124,7 +130,9 @@ exist):
 | `therapist.primary` | identity-svc `/api/__test__/seed-account` (role `THERAPIST`) | same |
 | `quiz.assigned_unsubmitted` | family-svc `/api/__test__/quiz-fixture` `{teacherEmail, learnerId}` | 200 `{quizId, linked, published, questionCount, submissionsCleared}` — published+teacher-linked, submissions cleared |
 | `homework.ready` | tutor-svc `/api/__test__/homework-assignment` `{learnerId, replaceExisting?}` | 201 `{assignmentId, status:"READY", problemCount}` (`reset` sends `replaceExisting: true`) |
-| `lesson_run.beta_not_started` | learning-svc `/api/__test__/lesson-session` `{learnerId}` | 201 `{sessionId, status:"CONTENT_READY"}` for `learner.beta` |
+| `lesson_run.beta_not_started` | learning-svc `/api/__test__/lesson-session` `{learnerId, tenantId}` | 201 `{sessionId, status:"CONTENT_READY"}` for `learner.beta` — `tenantId` travels explicitly because a freshly created learner has no prior session for the route to infer one from (422 otherwise) |
+| `learner.alpha`/`beta`/`setup_incomplete` (readiness) | web `/api/__test__/learner-readiness` `{learnerId, direction: "ready"\|"setup_needed"}` | 200 `{status, assessed, baselined}` — status RE-DERIVED via `resolveSetupState` after the transactional evidence write/removal; the controller additionally re-reads the ordinary roster |
+| `billing.pro_upgrade_subject` (entitlement) | family-svc `/api/__test__/pro-entitlement` `{learnerId, planId?}` (canonical) + web `/api/__test__/pro-entitlement` (web-local twin) | 200 `{planId, status}` — a live, non-chargeable consumer plan assignment; verified through the ordinary subjects read |
 
 These routes are converge **writes** with no read companion, so `provision`
 and `reset` call them; `verify` stays read-only and reports honestly that it
@@ -140,16 +148,17 @@ the verbs scoped to them:
 | class (detail prefix) | meaning | fix |
 | --- | --- | --- |
 | `fixture-auth: FIXTURE_AUTH_TOKEN not provided — staging fixture routes stay dark without it (scripts/ops/staging-fixture-controller.md)` | the run has no `FIXTURE_AUTH_TOKEN`, so the `fixtures` capability group was never wired | provide the `FIXTURE_AUTH_TOKEN` secret to the workflow/job |
-| `staging-test-mode: <svc> is not exposing /api/__test__ fixture routes — enable <SVC>_TEST_MODE=1 and FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml` | the token was sent but the service answered **404** — its test-mode flag is off (or the shared secret does not match the service's) | enable the flags in staging helm values (next section) |
+| `staging-test-mode: <svc> is not exposing /api/__test__ fixture routes — enable <FLAG>=1 and FIXTURE_AUTH_TOKEN in <location>` | the token was sent but the surface answered **404** — its test-mode flag is off (or the shared secret does not match). The location is `infra/helm/aivo-service/values-staging.yaml` for the four services and `infra/k8s/web/overlays/staging` (aivo-web-flags) for the web surface | enable the flags in the named location (next section) |
 
 Source of truth: `FIXTURE_AUTH_MISSING_DETAIL` / `stagingTestModeDetail()` in
 `staging-fixture-controller-core.mts` (asserted verbatim by the unit tests).
 
-Still honestly unimplemented (unchanged `unimplemented-api:` prefix):
-`learner.alpha`/`beta` **setup completion** — completing the profile needs a
-submitted parent assessment + completed baseline, and finalizing the baseline
-by hand breaks the resume journey; a trusted, transactional profile-completion
-fixture route remains future work.
+Setup completion is no longer on the honest-failure list (final delta gap A):
+the web `learner-readiness` fixture route transactionally establishes the
+genuine evidence rows for the READY-state learners, and the baseline-resume
+concern is answered structurally — `learner.setup_incomplete` is a SEPARATE
+canonical learner that deliberately stays pre-Setup, so setup/resume journeys
+never share a learner with the quiz/homework/deeplink flows.
 
 ## Enabling the routes in staging
 

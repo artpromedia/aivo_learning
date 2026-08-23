@@ -31,6 +31,11 @@ patches:
       - { op: replace, path: /data/AUTH_PROVIDER, value: "dual" }
       - { op: replace, path: /data/NEXT_PUBLIC_AUTH_PROVIDER, value: "dual" }
       - { op: replace, path: /data/CLERK_SMS_ENABLED, value: "true" }
+      # Web fixture routes: NEVER in production. The base already ships these
+      # fail-closed values — re-pinned here so a base edit can never silently
+      # open the /api/__test__ surface on the production web pods.
+      - { op: replace, path: /data/WEB_TEST_MODE, value: "0" }
+      - { op: replace, path: /data/AIVO_DEPLOY_ENV, value: "production" }
 
 configMapGenerator:
   - name: web-env

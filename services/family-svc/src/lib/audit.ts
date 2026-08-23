@@ -66,6 +66,9 @@ export type FamilyAuditEventType =
   | "THERAPY_NOTE_WRITTEN"
   | "THERAPY_DOCUMENT_UPLOADED"
   | "THERAPY_DOCUMENT_DOWNLOADED"
+  // Staging-only fixture mutation (test-helpers pro-entitlement converge) —
+  // audited like every product write; the route never exists in production.
+  | "E2E_FIXTURE_PRO_ENTITLEMENT"
   | "ADMINISTRATIVE_OVERRIDE"
   | "CONSENT_RECORDED"
   | "CONSENT_WITHDRAWN"

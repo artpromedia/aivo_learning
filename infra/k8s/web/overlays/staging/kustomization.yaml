@@ -40,6 +40,14 @@ patches:
       # chart's CLERK_SMS_ENABLED in values-staging.yaml; flip both together
       # only after the Clerk dashboard actually serves phone codes.
       - { op: replace, path: /data/CLERK_SMS_ENABLED, value: "false" }
+      # Staging fixture-control routes on the WEB surface (mobile E2E final
+      # delta gaps A/C): /api/__test__/{status,learner-readiness,
+      # pro-entitlement}. The base ships WEB_TEST_MODE=0 +
+      # AIVO_DEPLOY_ENV=production (fail-closed); ONLY this staging overlay
+      # opens the gate. The third gate — the x-fixture-auth shared secret —
+      # already reaches the pod via aivo-common-env (aivo-staging/internal-auth).
+      - { op: replace, path: /data/WEB_TEST_MODE, value: "1" }
+      - { op: replace, path: /data/AIVO_DEPLOY_ENV, value: "staging" }
 
 configMapGenerator:
   - name: web-env

@@ -56,6 +56,15 @@ test("workflow_dispatch passes the operator's choice through (and defaults)", ()
   assert.equal(dflt.platform, "both");
 });
 
+test("dispatched suite 'post-deploy' (exact-release lane, final delta gap D) plans exactly like the workflow_run lane", () => {
+  // Deploy — Staging dispatches this suite with the resolved SHA after a
+  // MANUAL deployment; the two post-deploy paths must never drift apart.
+  const p = plan({ event: "workflow_dispatch", inputSuite: "post-deploy" });
+  assert.deepEqual(p, plan({ event: "workflow_run" }));
+  assert.equal(p.suite, "auth,deeplink");
+  assert.equal(p.runAndroid && p.runIos, true);
+});
+
 test("iOS excludes EXACTLY the five documented tags — and never `deeplink` (#7/#8)", () => {
   assert.deepEqual(IOS_EXCLUDED_TAGS, ["android", "android-only", "universal-link", "real-device", "clerk-live-network"]);
   for (const event of ["pull_request", "push", "workflow_run", "schedule"]) {

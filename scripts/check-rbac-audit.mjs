@@ -110,6 +110,18 @@ const ALLOW_PATH_SUFFIXES = [
   "services/family-svc/src/routes/test-helpers.ts",
   "services/learning-svc/src/routes/test-helpers.ts",
   "services/tutor-svc/src/routes/test-helpers.ts",
+  // Web-surface staging fixture seams (mobile E2E final delta, gaps A/C):
+  // the SAME test-mode-only class as the service test-helpers above, gated
+  // by fixtureRequestAllowed() — WEB_TEST_MODE=1 (base configmap ships "0";
+  // only the staging overlay flips it) AND AIVO_DEPLOY_ENV != "production"
+  // (the web Dockerfile pins NODE_ENV=production, so the deploy-env flag is
+  // the anti-production axis here) AND the x-fixture-auth shared secret
+  // (constant-time compare; any mismatch gets an anonymous 404). There is
+  // deliberately no session on these routes: the actor is the audited
+  // staging fixture controller, not a person, and every mutation appends to
+  // the hash-chained web audit log.
+  "apps/web/src/app/api/__test__/learner-readiness/route.ts",
+  "apps/web/src/app/api/__test__/pro-entitlement/route.ts",
 ];
 
 // Per-line evidence substrings to skip — for tightly-scoped false positives.
