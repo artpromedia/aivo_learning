@@ -29,8 +29,13 @@ name: Mobile E2E
 #                                                        masking suppress unrelated job outputs as "may
 #                                                        contain secret" and are no longer read; jobs
 #                                                        validate + split D1..D4 locally via GITHUB_ENV)
-#   MAESTRO_INVITE_TOKEN                                 a seeded invitation token (PR lane only —
-#                                                        non-PR lanes lease fresh tokens per run)
+#   MAESTRO_INVITE_TOKEN                                 BOOTSTRAP-ONLY fallback: identity-svc caps
+#                                                        every minted invitation at 60 minutes, so a
+#                                                        static token structurally cannot stay valid.
+#                                                        Every lane (PR included) leases a fresh
+#                                                        invite per run once FIXTURE_AUTH_TOKEN is
+#                                                        provisioned; this secret matters only until
+#                                                        then.
 #   FIXTURE_AUTH_TOKEN                                   staging fixture-route shared secret — REQUIRED
 #                                                        on the non-PR convergence lane
 #
@@ -337,9 +342,13 @@ jobs:
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
           # MAESTRO_LEARNER_PIN_D1..D4 are ambient — split from the single
           # MAESTRO_LEARNER_PIN secret by the derive step above (gap F).
-          # The static MAESTRO_INVITE_TOKEN satisfies presence on the PR lane
-          # only; non-PR lanes lease fresh tokens during convergence.
+          # The static MAESTRO_INVITE_TOKEN satisfies presence ONLY on the
+          # PR-lane bootstrap path (FIXTURE_AUTH_TOKEN not yet provisioned);
+          # every lane leases fresh tokens per run otherwise — identity-svc
+          # caps minted invitations at 60 minutes, so a static token can
+          # never stay valid.
           MAESTRO_INVITE_TOKEN: ${{ secrets.MAESTRO_INVITE_TOKEN }}
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_LEARNER_NAME }}
           MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_LEARNER_A_NAME }}
           MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_LEARNER_B_NAME }}
@@ -364,12 +373,14 @@ jobs:
             required=$(node scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$platform" --json \
               | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).required.join(' ')))")
             for v in $required; do
-              # Invite tokens are per-suite LEASES on the non-PR lanes —
-              # minted fresh by the convergence below and by each device job
-              # right before Maestro. A stored token is only the PR lane's
-              # business; requiring one here would resurrect the rotting
-              # static secret the lease design exists to retire.
-              if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+              # Invite tokens are per-run LEASES everywhere FIXTURE_AUTH_TOKEN
+              # is available — identity-svc caps minted invitations at 60
+              # minutes, so a static repo-secret token STRUCTURALLY cannot
+              # stay valid (the health gate's "invite token previews: 404"
+              # is that rot, not a provisioning slip). The static secret is
+              # required only on the PR-lane bootstrap path, until
+              # FIXTURE_AUTH_TOKEN exists.
+              if [ "$GITHUB_EVENT_NAME" != "pull_request" ] || [ -n "${FIXTURE_AUTH_TOKEN:-}" ]; then
                 case "$v" in MAESTRO_INVITE_TOKEN|MAESTRO_COLLAB_INVITE_TOKEN) continue ;; esac
               fi
               [ -n "$(eval "echo \$$v")" ] || missing="${missing} ${v}(${platform})"
@@ -402,6 +413,55 @@ jobs:
           fi
           echo "::error title=Fixtures missing::suite=$SUITE needs:${missing}. Same-repo runs FAIL on missing fixtures (never silently skip) — provision them in Settings → Secrets and variables → Actions."
           exit 1
+
+      # ── PR-lane identity-invite lease ─────────────────────────────────────
+      # The PR lane leases its invite too: identity-svc caps every minted
+      # invitation at 60 minutes, so the static MAESTRO_INVITE_TOKEN secret
+      # structurally cannot stay valid between runs. mint-invite is
+      # ADDITIVE-ONLY (a fresh districtAdminInvites row; nothing revoked),
+      # so this can never race the collab rotation the non-PR lanes perform
+      # — the PR lane leases the identity invite alias alone. Fork PRs never
+      # reach the flows (detect skips their device jobs) and carry no
+      # secrets, so this skips there; same-repo PRs without
+      # FIXTURE_AUTH_TOKEN fall back to the static secret (bootstrap).
+      - name: Lease PR-lane identity invite (masked, job-local)
+        if: github.event_name == 'pull_request'
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+        # Values written to GITHUB_ENV come from THIS job's controller lease
+        # file (mode 600), masked first (see the `on:` note).
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — this run falls back to the static MAESTRO_INVITE_TOKEN secret. Minted invitations expire within 60 minutes by design, so the static token WILL rot; provision FIXTURE_AUTH_TOKEN to retire it."
+            exit 0
+          fi
+          set +e
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-pr-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --platform shared \
+            --only invite.identity_new_account \
+            --manifest-out "$RUNNER_TEMP/pr-invite-lease-manifest.json" \
+            --audit-log "$RUNNER_TEMP/pr-invite-lease-audit.jsonl" \
+            --secrets-out "$RUNNER_TEMP/pr-invite-lease-secrets.env"
+          rc=$?
+          set -e
+          SEC="$RUNNER_TEMP/pr-invite-lease-secrets.env"
+          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
+            echo "::error title=PR invite lease failed::controller renew exited $rc without a secrets file — the deeplink invite flows would fail with misleading symptoms, so this job stops here."
+            exit 1
+          fi
+          while IFS='=' read -r k v; do
+            { [ -n "$k" ] && [ -n "$v" ]; } || continue
+            echo "::add-mask::$v"
+            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
+          done < "$SEC"
 
       # ── Release verification BEFORE any convergence (delta gap A) ─────────
       # Prove the deployed web app + the four fixture services serve the
@@ -586,7 +646,10 @@ jobs:
           # repo vars (binary vs CURRENT staging); every other lane reads ONLY
           # this run's controller-resolved state — a stale repo var must never
           # paper over a hole in the converged fixture set.
-          MAESTRO_INVITE_TOKEN: ${{ github.event_name == 'pull_request' && secrets.MAESTRO_INVITE_TOKEN || env.LEASED_MAESTRO_INVITE_TOKEN }}
+          # Leased on EVERY lane now (the PR lane mints its own identity
+          # invite above); the static secret is only the PR bootstrap
+          # fallback while FIXTURE_AUTH_TOKEN is unprovisioned.
+          MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
           MAESTRO_LEARNER_ID: ${{ github.event_name == 'pull_request' && vars.MAESTRO_LEARNER_ID || env.RESOLVED_MAESTRO_LEARNER_ID }}
           MAESTRO_LEARNER2_ID: ${{ github.event_name == 'pull_request' && vars.MAESTRO_LEARNER2_ID || env.RESOLVED_MAESTRO_LEARNER2_ID }}
           MAESTRO_FOREIGN_LEARNER_ID: ${{ github.event_name == 'pull_request' && vars.MAESTRO_FOREIGN_LEARNER_ID || env.RESOLVED_MAESTRO_FOREIGN_LEARNER_ID }}
@@ -944,11 +1007,15 @@ jobs:
       # invite TTL must not be spent on the Gradle build). Tokens never cross
       # job boundaries: each platform job mints its own, masked, job-local
       # lease via `renew` — which remains invitation-lease-ONLY (gap C); the
-      # convergence already happened in seed-preflight. No static-token
-      # fallback on this lane: a missing FIXTURE_AUTH_TOKEN fails loudly
-      # (seed-preflight's diagnose gate fails first in practice).
+      # convergence already happened in seed-preflight. The PR lane leases
+      # too (identity-svc caps minted invitations at 60 minutes, so the
+      # static secret cannot stay valid) — but IDENTITY invite only:
+      # mint-invite is additive, while the collab lease ROTATES (revokes
+      # pending invitations), which must stay exclusive to the serialized
+      # non-PR lanes. Missing FIXTURE_AUTH_TOKEN: PR falls back to the
+      # static-secret bootstrap with a notice; non-PR fails loudly (the
+      # diagnose gate fails first in practice).
       - name: Lease run-scoped invite tokens (masked, job-local)
-        if: github.event_name != 'pull_request'
         working-directory: ${{ github.workspace }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
@@ -964,7 +1031,14 @@ jobs:
         # file (mode 600), masked first — never fork data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
-          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+          ONLY="invite.identity_new_account,invite.collaboration_existing_account"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            ONLY="invite.identity_new_account"
+            if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+              echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — flows use the static MAESTRO_INVITE_TOKEN secret (bootstrap; it rots within 60 minutes of minting by design)."
+              exit 0
+            fi
+          elif [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
             exit 1
           fi
@@ -973,7 +1047,7 @@ jobs:
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android" \
             --platform android \
-            --only invite.identity_new_account,invite.collaboration_existing_account \
+            --only "$ONLY" \
             --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
             --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
             --secrets-out "$RUNNER_TEMP/invite-lease-secrets.env"

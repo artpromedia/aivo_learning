@@ -79,10 +79,17 @@ production hosts and namespaces outright (`rejectedEnvironments` in
   job boundaries.
 - **No bootstrap fallback on non-PR lanes**: a missing `FIXTURE_AUTH_TOKEN`
   fails the diagnose gate and the lease steps with the honest cause — flows
-  never silently fall back to a rotting static invite token. The static
-  `MAESTRO_INVITE_TOKEN` secret exists for the PR lane only.
-- **PR runs** never mutate staging (no secrets on forks; the mutating steps
-  are gated off `pull_request`) and keep their repo-var identifiers — the PR
+  never silently fall back to a rotting static invite token.
+- **The PR lane leases its invite too**: identity-svc caps every minted
+  invitation at 60 minutes, so a static `MAESTRO_INVITE_TOKEN` secret
+  structurally cannot stay valid between runs. Same-repo PR runs mint the
+  IDENTITY invite per run (`renew --only invite.identity_new_account` —
+  `mint-invite` is additive-only, so it can never race the collab rotation
+  reserved for the serialized non-PR lanes); the static secret survives only
+  as the bootstrap fallback while `FIXTURE_AUTH_TOKEN` is unprovisioned.
+- **PR runs** otherwise never mutate staging (fixture convergence, resets and
+  the collab rotation are gated off `pull_request`; forks have no secrets and
+  skip the device jobs entirely) and keep their repo-var identifiers — the PR
   lane is a binary check against CURRENT staging, labelled as such.
 - **Serialization**: all non-PR mobile lanes and the manual
   `provision-staging-e2e-fixtures.yml` workflow share the repo-scoped
