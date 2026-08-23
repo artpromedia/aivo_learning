@@ -78,6 +78,12 @@ const ORPHAN_API_ALLOWLIST = new Set([
   "/api/billing/webhook", // gateway webhook receiver — called by the payment gateway, not us
   "/api/brain/health",   // model-drift monitoring probe (computeDrift) — scraped by infra/monitoring, not app code
   "/api/devices/ota",    // OTA update-ring push (MDM) — invoked by device-management/ops tooling, not the app UI
+  // Staging fixture-control seams (mobile E2E final delta, gaps A/C): called
+  // by the staging fixture controller (scripts/ops/staging-fixture-controller
+  // .mts — outside this auditor's app-source scope by design), never by app
+  // UI code. Triple-gated in the routes themselves (WEB_TEST_MODE +
+  // AIVO_DEPLOY_ENV != production + x-fixture-auth); production serves 404.
+  "/api/__test__",
 ]);
 
 const PERSONA_DIRS = ["admin", "parent", "teacher", "therapist", "caregiver", "learner"];
