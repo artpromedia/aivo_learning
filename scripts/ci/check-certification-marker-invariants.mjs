@@ -26,8 +26,12 @@
  *
  * Scenario table (proven by the assertions above):
  *     full matrix success  → clerk_waived=false → staging-certified-<sha>
- *     waiver               → clerk_waived=true  → …-with-clerk-waiver-<sha>,
- *                            and NO ordinary marker exists for that run
+ *     waiver, fixtures dark → clerk_waived=true → …-with-clerk-waiver-<sha>,
+ *                            suites never run, NO ordinary marker
+ *     waiver, fixtures live → PARTIAL: both suites RUN (failures still fail
+ *                            the step), only credential-gated journeys
+ *                            self-skip (ALLOW_SKIPS assert enumerates them),
+ *                            clerk_waived=true → …-with-clerk-waiver-<sha>
  *     missing prereqs, no waiver → step exits 1 → workflow fails, no marker
  *
  * Dependency-free by the scripts/ci convention.
@@ -72,12 +76,29 @@ assertThat(
 );
 assertThat(
   (staging.match(/clerk_waived=false/g) ?? []).length === 1 &&
-    (staging.match(/clerk_waived=true/g) ?? []).length === 1,
-  "S1c: exactly one true-setter and one false-setter for clerk_waived",
+    (staging.match(/clerk_waived=true/g) ?? []).length === 2,
+  "S1c: exactly one false-setter and two true-setters (dark-fixture waiver + partial waiver) for clerk_waived",
 );
 assertThat(
   /MIN_JOURNEYS=21 node \.\.\/scripts\/ci\/assert-journeys-ran\.mjs/.test(staging),
   "S1d: the Clerk matrix asserts all 21 journeys ran",
+);
+// S1e: the PARTIAL waiver branch (fixtures live, credentials missing) must
+// still RUN both suites and pass the allow-skips ran-count assert BEFORE it
+// reports clerk_waived=true — a waiver can relax credential-gated journeys
+// to enumerated skips, never skip the executable matrix itself.
+assertThat(
+  !!staging.match(
+    /E2E_REQUIRE_STAGING_CREDS=0[\s\S]*?staging-contract-chromium[\s\S]*?staging-clerk-chromium[\s\S]*?ALLOW_SKIPS=1 node \.\.\/scripts\/ci\/assert-journeys-ran\.mjs journey-results\.json[\s\S]*?clerk_waived=true/,
+  ),
+  "S1e: the partial waiver must run both suites + the ALLOW_SKIPS assert before clerk_waived=true",
+);
+// S1f: credential requirements are relaxed EXACTLY once, and only on the
+// waiver path — the full-certification path keeps E2E_REQUIRE_STAGING_CREDS=1.
+assertThat(
+  (staging.match(/E2E_REQUIRE_STAGING_CREDS=0/g) ?? []).length === 1 &&
+    (staging.match(/export E2E_REQUIRE_STAGING_CREDS=1/g) ?? []).length === 1,
+  "S1f: REQUIRE_STAGING_CREDS is relaxed exactly once (waiver path) and enforced exactly once (full path)",
 );
 
 // S2: missing prerequisites without a waiver fail the step.

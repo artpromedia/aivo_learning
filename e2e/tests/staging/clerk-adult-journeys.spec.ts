@@ -74,6 +74,10 @@ const MIGRATED_EMAIL = process.env.E2E_CLERK_MIGRATED_EMAIL;
 const MIGRATED_PASSWORD = process.env.E2E_CLERK_MIGRATED_PASSWORD;
 const CLERK_SUBJECT = process.env.E2E_CLERK_SUBJECT;
 const SMS_POSTURE = process.env.E2E_CLERK_SMS === "1";
+// J3 social-provider posture: 1 once Apple + Microsoft SSO connections are
+// enabled on the staging Clerk instance (the app renders provider buttons
+// from the instance's enabled providers — UnifiedStart methodAvailable).
+const SOCIAL_POSTURE = process.env.E2E_CLERK_SOCIAL === "1";
 const TEST_PHONE = process.env.E2E_CLERK_TEST_PHONE ?? "+15555550100";
 const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
 
@@ -245,6 +249,11 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
   // deviation is recorded as `provider:` debt in journey-manifest.yaml.
   // ───────────────────────────────────────────────────────────────────────────
   test("J3 social OAuth: certified provider inventory renders on /signin", async ({ page }) => {
+    requireOrSkip(
+      !SOCIAL_POSTURE,
+      "staging social-provider posture (STAGING_CLERK_SOCIAL_PROVIDERS)",
+      "E2E_CLERK_SOCIAL=1 once Apple + Microsoft SSO connections are enabled on the instance",
+    );
     await page.goto("/signin");
     await expect(page.getByTestId("auth-clerk-start-screen")).toBeVisible();
     for (const provider of ["google", "apple", "microsoft"] as const) {
