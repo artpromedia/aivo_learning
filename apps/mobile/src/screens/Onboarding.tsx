@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { PinPad } from "@mobile/components/PinPad";
+import { AivoWordmark } from "@mobile/components/AivoWordmark";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
 import { Baseline } from "@mobile/screens/Baseline";
 import { SchoolStep } from "@mobile/components/onboarding/SchoolStep";
@@ -256,7 +257,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       <View style={s.top}>
-        <Text style={s.brand}>AIVO Learning</Text>
+        <AivoWordmark />
         <Pressable onPress={onCancel}><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
       <StationBar phase={phase} />
@@ -391,7 +392,7 @@ function Header({ onCancel }: { onCancel: () => void }) {
   const t = useTranslations("mobile.pages.onboarding");
   return (
     <View style={[s.top, { paddingHorizontal: 18, paddingTop: 14 }]}>
-      <Text style={s.brand}>AIVO Learning</Text>
+      <AivoWordmark />
       <Pressable onPress={onCancel}><Text style={s.later}>{t("saveExit")}</Text></Pressable>
     </View>
   );
@@ -457,7 +458,6 @@ function Back({ onPress }: { onPress: () => void }) {
 const s = StyleSheet.create({
   scroll: { flexGrow: 1, padding: 18, paddingBottom: 36 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
-  brand: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.primary },
   later: { fontWeight: "800", fontSize: 13.5, color: C.slateMuted },
   card: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 20, ...shadow(10) },
   iconChip: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center", marginBottom: 12 },

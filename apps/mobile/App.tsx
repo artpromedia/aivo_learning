@@ -105,6 +105,7 @@ import { topLevelScreens } from "@mobile/navigation/destinations";
 import { LinkRecovery } from "@mobile/screens/LinkRecovery";
 import { NavBadgeProvider } from "@mobile/navigation/navBadges";
 import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
+import { AivoWordmark } from "@mobile/components/AivoWordmark";
 import { registerForPush, attachNotificationTapHandler } from "@mobile/push";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
 import { installGlobalErrorReporter } from "@mobile/crashReport";
@@ -413,7 +414,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     <View style={s.adultBar} testID="auth-signed-in-shell">
       <View style={{ flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 }}>
         <BackButton />
-        <Text style={s.brand} numberOfLines={1}>AIVO Learning</Text>
+        <AivoWordmark />
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <RoleSwitcher />
@@ -752,7 +753,6 @@ export default function App() {
 
 const s = StyleSheet.create({
   adultBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 12, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: C.slateBorder },
-  brand: { fontFamily: "Fredoka_700Bold", fontWeight: "700", fontSize: 18, color: C.primary },
   signout: { borderWidth: 1, borderColor: C.slateBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
   signoutText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
   roleChip: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.primary, backgroundColor: C.primaryWash2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },

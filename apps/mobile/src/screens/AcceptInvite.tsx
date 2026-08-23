@@ -12,6 +12,7 @@ import { Icon } from "@mobile/icons";
 import { displayName } from "@mobile/presentation";
 import { maskEmail } from "@mobile/screens/InviteGate";
 import { statusFromResultEnvelope } from "@mobile/recoveryFor";
+import { AivoWordmark } from "@mobile/components/AivoWordmark";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -109,7 +110,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} testID="auth-invite-accept">
       <View style={s.top}>
-        <Text style={s.brand}>AIVO Learning</Text>
+        <AivoWordmark />
         <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>{t("secure")}</Text></View>
       </View>
 
@@ -205,7 +206,6 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
 const s = StyleSheet.create({
   scroll: { flexGrow: 1, padding: 18, paddingBottom: 30 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
-  brand: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.primary },
   secure: { flexDirection: "row", alignItems: "center", gap: 6 },
   secureText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
   card: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 22, alignItems: "center", ...shadow(10) },
