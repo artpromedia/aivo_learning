@@ -478,7 +478,14 @@ jobs:
   # instead of silently skipping.
   billing-integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # This job runs EIGHT service test suites serially (billing, learning,
+    # tutor, comms, integration, identity, data-governance, research) plus
+    # the curriculum-sync + curriculum PG-store + ai-svc steps. The sibling
+    # migration-cycle job shows billing+identity alone take ~10 min on these
+    # runners, so 20 min never fit the full chain — it only stayed green when
+    # a failing suite aborted it early under `bash -e`. Sized to the other
+    # heavy DB jobs (verify=55, agent-eval=45) so the whole chain completes.
+    timeout-minutes: 55
     services:
       postgres:
         image: postgres:16-alpine
