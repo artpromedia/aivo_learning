@@ -369,37 +369,72 @@ function requireTestModeIdentifier(kind: "email" | "phone", identifier: string):
 
 /** Submit the 6-digit test code on the shared verify screen. `fill` completes the
  *  OTP input which auto-verifies; the explicit CTA click is a belt-and-braces
- *  fallback and is swallowed when auto-verify already made it busy. */
-async function submitTestOtp(page: Page, inputTestId: string): Promise<void> {
+ *  fallback and is swallowed when auto-verify already made it busy.
+ *
+ *  Rate-limit recovery: the shared dev instance throttles sign-in creates
+ *  under matrix load — the entry screen keeps its "couldn't send a code /
+ *  try again in a few minutes" alert and the verify screen never mounts,
+ *  which used to surface as a bare 45s locator timeout (staging #588). With
+ *  a `resend` callback the driver waits out the quota window (bounded, two
+ *  recoveries) and re-requests; still limited afterwards fails NAMING the
+ *  limit so the gate log reads as a verdict, not a stack. */
+async function submitTestOtp(
+  page: Page,
+  inputTestId: string,
+  resend?: () => Promise<void>,
+): Promise<void> {
   const codeInput = page.getByTestId(inputTestId);
-  try {
-    await codeInput.waitFor({ state: "visible", timeout: 45_000 });
-  } catch (err) {
-    // Deploy — Staging 32615740477: this exact timeout was Clerk's bot
-    // protection raising an interactive Turnstile challenge for the runner —
-    // signIn.create blocked on a CAPTCHA no headless browser can solve, so
-    // the OTP screen could never appear. Name that cause instead of leaving
-    // a generic 45s timeout that reads like a product regression.
-    //
-    // Detection is FRAME-based, not locator-based: Turnstile mounts its
-    // iframe inside a CLOSED shadow root, which Playwright locators cannot
-    // pierce — run 32637976010 had the widget dead-center in the failure
-    // screenshot while an iframe[src*=...] locator counted zero. frames()
-    // is browser-level and sees every frame regardless of shadow DOM.
-    const challenged = page
-      .frames()
-      .some((f) => f.url().includes("challenges.cloudflare.com"));
-    if (challenged) {
-      throw new Error(
-        `clerk-bot-protection: the ${inputTestId} screen never appeared because Clerk raised an ` +
-          `interactive Cloudflare Turnstile challenge for this runner${
-            clerkTestingConfigured()
-              ? " EVEN THOUGH a testing token was armed — verify CLERK_SECRET_KEY belongs to the same instance as the app's publishable key"
-              : ". Provision CLERK_SECRET_KEY (+ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) so the journeys run under a Clerk testing token (__clerk_testing_token skips bot detection — utils/clerk-testing-token.ts), or relax bot protection for the development instance in the Clerk dashboard"
-          }.`,
-      );
+  const RATE_COPY = /try again in a few minutes|too many|couldn't send/i;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await codeInput.waitFor({ state: "visible", timeout: 20_000 });
+      break;
+    } catch (err) {
+      // Deploy — Staging 32615740477: this exact timeout was Clerk's bot
+      // protection raising an interactive Turnstile challenge for the runner —
+      // signIn.create blocked on a CAPTCHA no headless browser can solve, so
+      // the OTP screen could never appear. Name that cause instead of leaving
+      // a generic 45s timeout that reads like a product regression.
+      //
+      // Detection is FRAME-based, not locator-based: Turnstile mounts its
+      // iframe inside a CLOSED shadow root, which Playwright locators cannot
+      // pierce — run 32637976010 had the widget dead-center in the failure
+      // screenshot while an iframe[src*=...] locator counted zero. frames()
+      // is browser-level and sees every frame regardless of shadow DOM.
+      const challenged = page
+        .frames()
+        .some((f) => f.url().includes("challenges.cloudflare.com"));
+      if (challenged) {
+        throw new Error(
+          `clerk-bot-protection: the ${inputTestId} screen never appeared because Clerk raised an ` +
+            `interactive Cloudflare Turnstile challenge for this runner${
+              clerkTestingConfigured()
+                ? " EVEN THOUGH a testing token was armed — verify CLERK_SECRET_KEY belongs to the same instance as the app's publishable key"
+                : ". Provision CLERK_SECRET_KEY (+ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) so the journeys run under a Clerk testing token (__clerk_testing_token skips bot detection — utils/clerk-testing-token.ts), or relax bot protection for the development instance in the Clerk dashboard"
+            }.`,
+        );
+      }
+      // Shared-dev-instance quota: the entry screen keeps its "couldn't send
+      // a code / try again in a few minutes" alert and the verify screen never
+      // mounts. With a `resend` callback the driver waits out the window
+      // (bounded, two recoveries) and re-requests; still limited afterwards
+      // fails NAMING the limit so the gate log reads as a verdict, not a stack.
+      const limited = await page
+        .getByRole("alert")
+        .filter({ hasText: RATE_COPY })
+        .first()
+        .isVisible()
+        .catch(() => false);
+      if (!limited) throw err;
+      if (!resend || attempt >= 2) {
+        throw new Error(
+          `Clerk test-instance rate limit: the code send was refused${resend ? " after 2 recovery waits" : ""} — ` +
+            `the shared dev instance is throttling sign-in creates (matrix load). Not an app fault.`,
+        );
+      }
+      await page.waitForTimeout(65_000);
+      await resend();
     }
-    throw err;
   }
   await codeInput.fill(CLERK_TEST_OTP);
   const submit = page.getByTestId("auth-clerk-code-submit");
@@ -424,9 +459,12 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
   await page.getByTestId("auth-clerk-email-method").click();
   await page.waitForURL(/\/signin\/email/);
   await page.locator("#email-entry").fill(email);
-  return captureExchange(page, async () => {
+  const requestCode = async () => {
     await page.locator('button[type="submit"]').first().click();
-    await submitTestOtp(page, "auth-clerk-code-input");
+  };
+  return captureExchange(page, async () => {
+    await requestCode();
+    await submitTestOtp(page, "auth-clerk-code-input", requestCode);
   });
 }
 
@@ -443,9 +481,12 @@ export async function signInWithClerkSmsCode(page: Page, phone: string): Promise
   await page.waitForURL(/\/signin\/phone/);
   const national = phone.startsWith("+1") ? phone.slice(2) : phone.replace(/^\+/, "");
   await page.locator("#phone-input").fill(national);
-  return captureExchange(page, async () => {
+  const requestCode = async () => {
     await page.getByTestId("auth-clerk-phone-submit").click();
-    await submitTestOtp(page, "auth-clerk-sms-input");
+  };
+  return captureExchange(page, async () => {
+    await requestCode();
+    await submitTestOtp(page, "auth-clerk-sms-input", requestCode);
   });
 }
 
