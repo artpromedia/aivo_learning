@@ -4,7 +4,7 @@ import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { api } from "@mobile/shared";
-import type { AffiliationResolveResult } from "@/lib/api";
+import type { AffiliationResolveResult, CurriculumHub } from "@/lib/api";
 import {
   buildAffiliationPayload,
   confirmFailureFrom,
@@ -80,10 +80,35 @@ export function SchoolStep({
   const [checked, setChecked] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
   const [confirmErr, setConfirmErr] = React.useState<ConfirmFailure | null>(null);
+  // After a school-bound confirmation persisted, the step resolves the
+  // learner's EFFECTIVE curriculum through the canonical resolver (family-svc
+  // curriculum hub → brain-svc precedence tiers) and shows the honest result
+  // before advancing. null = not confirmed yet; checking = resolver read in
+  // flight; hub = the resolved truth (or null when the read failed — shown
+  // honestly, never blocking onboarding).
+  const [postConfirm, setPostConfirm] = React.useState<null | { checking: boolean; hub: CurriculumHub | null }>(null);
 
   const candidates = resolved?.candidates ?? [];
   const framework = resolved?.frameworkFallback?.framework ?? null;
   const canFind = zip.trim().length > 0 || city.trim().length > 0;
+  const pickedCand = picked >= 0 ? candidates[picked] : null;
+
+  /**
+   * A selected district is only meaningful for the search that produced it.
+   * Changing the location inputs, the schooling mode, or the name query
+   * EXPLICITLY clears the selection (and the confirmation tick that vouched
+   * for it) instead of silently keeping a candidate from a stale search.
+   */
+  const clearPickedDistrict = () => {
+    if (picked >= 0) {
+      setPicked(-1);
+      setChecked(false);
+    }
+  };
+  const locationField = (setter: (v: string) => void) => (v: string) => {
+    setter(v);
+    clearPickedDistrict();
+  };
 
   const runResolve = async (input: { schoolName?: string }) => {
     if (resolving) return;
@@ -139,8 +164,23 @@ export function SchoolStep({
       }),
     );
     setConfirming(false);
-    if (res.status === "success" && res.data) onConfirmed();
-    else setConfirmErr(confirmFailureFrom(res.status === "error" ? res.error : null));
+    if (res.status === "success" && res.data) {
+      if (!schoolBound) {
+        // Homeschool / not-in-school / unknown: no district claim exists to
+        // verify — the flow advances exactly as before.
+        onConfirmed();
+        return;
+      }
+      // District identification is NOT curriculum connection. Resolve what is
+      // actually connected before the parent moves on — the hub's per-subject
+      // `state` is computed server-side from active, effective-dated,
+      // PUBLISHED assignments; this client never invents a "connected" claim.
+      setPostConfirm({ checking: true, hub: null });
+      const hub = await api.getCurriculumHub(learnerId);
+      setPostConfirm({ checking: false, hub: hub.status === "success" ? (hub.data ?? null) : null });
+    } else {
+      setConfirmErr(confirmFailureFrom(res.status === "error" ? res.error : null));
+    }
   };
 
   const canConfirmSchoolBound =
@@ -149,6 +189,20 @@ export function SchoolStep({
       pickedCandidate: picked >= 0 ? candidates[picked] : null,
       externalSchoolName: externalName,
     });
+
+  if (postConfirm) {
+    return (
+      <CurriculumStatusPanel
+        who={who}
+        checking={postConfirm.checking}
+        hub={postConfirm.hub}
+        fallbackFramework={framework}
+        fallbackDistrictName={pickedCand?.districtName ?? null}
+        onContinue={onConfirmed}
+        ts={ts}
+      />
+    );
+  }
 
   return (
     <View>
@@ -165,6 +219,7 @@ export function SchoolStep({
               key={m}
               onPress={() => {
                 setMode(m);
+                setPicked(-1);
                 setChecked(false);
                 setConfirmErr(null);
               }}
@@ -201,10 +256,10 @@ export function SchoolStep({
         <View>
           <Text style={s.label}>{ts("locationLabel")}</Text>
           <View style={s.grid2}>
-            <Field label={ts("countryLabel")} value={country} onChange={setCountry} autoCapitalize="characters" testID="school-country-input" />
-            <Field label={ts("zipLabel")} value={zip} onChange={setZip} keyboardType="number-pad" testID="school-zip-input" />
-            <Field label={ts("cityLabel")} value={city} onChange={setCity} testID="school-city-input" />
-            <Field label={ts("regionLabel")} value={region} onChange={setRegion} testID="school-region-input" />
+            <Field label={ts("countryLabel")} value={country} onChange={locationField(setCountry)} autoCapitalize="characters" testID="school-country-input" />
+            <Field label={ts("zipLabel")} value={zip} onChange={locationField(setZip)} keyboardType="number-pad" testID="school-zip-input" />
+            <Field label={ts("cityLabel")} value={city} onChange={locationField(setCity)} testID="school-city-input" />
+            <Field label={ts("regionLabel")} value={region} onChange={locationField(setRegion)} testID="school-region-input" />
           </View>
           {/* Privacy invariant: ZIP is enough — no street-address field exists. */}
           <View style={s.privacyRow}>
@@ -253,13 +308,25 @@ export function SchoolStep({
                     return (
                       <Pressable
                         key={`${cand.districtId}-${i}`}
+                        testID={`school-district-${cand.districtId}`}
                         onPress={() => setPicked(i)}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: on, checked: on }}
+                        accessibilityLabel={on ? ts("candidateSelectedA11y", { district: cand.districtName }) : cand.districtName}
                         style={[s.cand, on && s.candOn]}
                       >
                         <View style={s.candRow}>
-                          <Text style={s.candName}>{cand.districtName}</Text>
+                          {/* Explicit selection control: an empty radio circle until
+                              picked, a filled purple check after — a pale border
+                              alone was invisible on a reflective iPad screen. */}
+                          {on ? (
+                            <View style={s.radioOn}>
+                              <Icon name="check" size={12} color="#fff" strokeWidth={3} />
+                            </View>
+                          ) : (
+                            <View style={s.radioOff} />
+                          )}
+                          <Text style={[s.candName, on && s.candNameOn]}>{cand.districtName}</Text>
                           {cand.region ? <Text style={s.candRegion}>{cand.region}</Text> : null}
                         </View>
                         {zipEvidence ? (
@@ -269,6 +336,12 @@ export function SchoolStep({
                         ) : null}
                         {cand.schoolName ? <Text style={s.candSchool}>{cand.schoolName}</Text> : null}
                         <Text style={s.candSource}>{ts("candidateSource")}</Text>
+                        {on ? (
+                          <View style={s.selectedTag} testID="school-district-selected-indicator">
+                            <Icon name="check" size={13} color={C.primary} strokeWidth={3} />
+                            <Text style={s.selectedTagText}>{ts("selectedIndicator")}</Text>
+                          </View>
+                        ) : null}
                       </Pressable>
                     );
                   })}
@@ -390,6 +463,30 @@ export function SchoolStep({
             style={s.input}
           />
 
+          {/* ---- persistent selected-district summary (immediately above the
+                  confirmation gate). Honest by construction: a directory pick
+                  can only ever claim the jurisdiction-standards fallback here —
+                  "district identified" is NOT "district curriculum connected",
+                  and pacing stays "not connected" until a published assignment
+                  is resolved server-side after confirmation. ---- */}
+          {pickedCand ? (
+            <View style={s.summaryBox} testID="school-district-summary" accessibilityLiveRegion="polite">
+              <Text style={s.summaryEyebrow}>{ts("selectedDistrict")}</Text>
+              <Text style={s.summaryName}>
+                {pickedCand.districtName}
+                {pickedCand.region ? `, ${pickedCand.region}` : ""}
+              </Text>
+              <View style={s.summaryRow}>
+                <Text style={s.summaryKey}>{ts("summaryCurriculumLabel")}</Text>
+                <Text style={s.summaryVal}>{framework ?? ts("summaryCurriculumStandards")}</Text>
+              </View>
+              <View style={s.summaryRow}>
+                <Text style={s.summaryKey}>{ts("summaryPacingLabel")}</Text>
+                <Text style={s.summaryVal}>{ts("summaryPacingNotConnected")}</Text>
+              </View>
+            </View>
+          ) : null}
+
           {/* ---- explicit confirmation gate (never auto-confirmed) ---- */}
           <Pressable
             onPress={() => setChecked((v) => !v)}
@@ -419,6 +516,100 @@ export function SchoolStep({
       <Pressable onPress={onSkip} accessibilityRole="button" style={s.skipBtn}>
         <Text style={s.skipText}>{ts("skipCta")}</Text>
       </Pressable>
+    </View>
+  );
+}
+
+/**
+ * Post-confirmation curriculum truth (GEN-ED Curriculum Alignment):
+ * "district identified" and "district curriculum connected" are DIFFERENT
+ * facts, and this panel renders whichever one is actually true.
+ *
+ * The per-subject `state` strings come from the family-svc curriculum hub,
+ * which derives them server-side from the brain-svc resolver: a
+ * DISTRICT_CONNECTED / CLASSROOM_CONNECTED claim exists only behind an
+ * active, effective-dated, PUBLISHED curriculum assignment. Everything else
+ * renders the jurisdiction-standards fallback with "district pacing is not
+ * connected yet" — NCES directory presence alone never produces a connected
+ * claim. A failed hub read is shown honestly and never blocks onboarding.
+ */
+function CurriculumStatusPanel({
+  who,
+  checking,
+  hub,
+  fallbackFramework,
+  fallbackDistrictName,
+  onContinue,
+  ts,
+}: {
+  who: string;
+  checking: boolean;
+  hub: CurriculumHub | null;
+  fallbackFramework: string | null;
+  fallbackDistrictName: string | null;
+  onContinue: () => void;
+  ts: (key: string, vals?: Record<string, string | number>) => string;
+}) {
+  if (checking) {
+    return (
+      <View style={s.statusWrap} accessibilityLiveRegion="polite" testID="school-curriculum-status">
+        <ActivityIndicator color={C.primary} />
+        <Text style={s.statusChecking}>{ts("statusChecking")}</Text>
+      </View>
+    );
+  }
+
+  const subjects = hub?.subjects ?? [];
+  const districtName = hub?.affiliation.districtName ?? fallbackDistrictName;
+  // Server-computed truth states only — never re-derived from ids.
+  const connected = subjects.filter((sub) => sub.state === "DISTRICT_CONNECTED");
+  const classroom = subjects.filter((sub) => sub.state === "CLASSROOM_CONNECTED");
+  const framework = subjects.find((sub) => sub.framework)?.framework ?? fallbackFramework;
+  const versionId = connected.find((sub) => sub.source?.versionId)?.source?.versionId ?? null;
+  const subjectList = (rows: typeof subjects) =>
+    rows.map((sub) => sub.subject.replace(/[_-]+/g, " ")).join(" · ");
+
+  return (
+    <View testID="school-curriculum-status">
+      <Text style={s.title}>{ts("statusTitle", { name: who })}</Text>
+
+      {connected.length > 0 ? (
+        <View style={[s.statusBox, s.statusBoxConnected]} testID="school-curriculum-status-connected">
+          <Text style={s.statusHead}>
+            {districtName ? ts("statusConnectedTitle", { district: districtName }) : ts("statusConnectedTitleGeneric")}
+          </Text>
+          <Text style={s.statusLine}>{subjectList(connected)}</Text>
+          {versionId ? <Text style={s.statusDim}>{ts("statusVersion", { version: versionId })}</Text> : null}
+        </View>
+      ) : classroom.length > 0 ? (
+        <View style={[s.statusBox, s.statusBoxConnected]} testID="school-curriculum-status-classroom">
+          <Text style={s.statusHead}>{ts("statusClassroomTitle")}</Text>
+          <Text style={s.statusLine}>{subjectList(classroom)}</Text>
+        </View>
+      ) : (
+        <View style={s.statusBox} testID="school-curriculum-status-fallback">
+          {districtName ? (
+            <>
+              <Text style={s.statusEyebrow}>{ts("statusIdentified")}</Text>
+              <Text style={s.statusHead}>{districtName}</Text>
+            </>
+          ) : null}
+          <Text style={s.statusLine}>
+            {framework ? ts("statusFallback", { framework }) : ts("statusFallbackNoFramework")}
+          </Text>
+          <Text style={s.statusDim}>{ts("statusPacingNotConnected")}</Text>
+        </View>
+      )}
+
+      {!hub ? <Text style={s.statusUnverified}>{ts("statusCheckFailed")}</Text> : null}
+
+      {connected.length === 0 && classroom.length === 0 ? (
+        <Text style={s.statusHint}>{ts("statusActionsHint")}</Text>
+      ) : null}
+
+      <View style={{ marginTop: 16 }}>
+        <GradientButton label={ts("statusContinue")} onPress={onContinue} testID="school-curriculum-continue" />
+      </View>
     </View>
   );
 }
@@ -528,6 +719,27 @@ const s = StyleSheet.create({
   candOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
   candRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   candName: { fontWeight: "800", fontSize: 14.5, color: C.slateInk },
+  candNameOn: { color: C.primary },
+  radioOff: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: C.slateBorder, backgroundColor: "#fff" },
+  radioOn: { width: 20, height: 20, borderRadius: 10, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
+  selectedTag: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
+  selectedTagText: { fontWeight: "800", fontSize: 12.5, color: C.primary },
+  summaryBox: { borderWidth: 1.5, borderColor: C.primary, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 14, marginTop: 18 },
+  summaryEyebrow: { fontWeight: "800", fontSize: 11, color: C.primary, letterSpacing: 0.8, textTransform: "uppercase" },
+  summaryName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.slateInk, marginTop: 3 },
+  summaryRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8, marginTop: 7 },
+  summaryKey: { fontWeight: "700", fontSize: 12.5, color: C.slateMuted },
+  summaryVal: { fontWeight: "800", fontSize: 12.5, color: C.slateInk2, flexShrink: 1, textAlign: "right" },
+  statusWrap: { alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 32 },
+  statusChecking: { fontSize: 13.5, color: C.slateMuted, fontWeight: "700" },
+  statusBox: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 14, marginTop: 14 },
+  statusBoxConnected: { borderColor: C.successBorder, backgroundColor: C.successWash },
+  statusEyebrow: { fontWeight: "800", fontSize: 11, color: C.slateMuted, letterSpacing: 0.8, textTransform: "uppercase" },
+  statusHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5, color: C.slateInk, marginTop: 2 },
+  statusLine: { fontSize: 13.5, color: C.slateInk2, fontWeight: "700", marginTop: 6, lineHeight: 19 },
+  statusDim: { fontSize: 12.5, color: C.slateMuted, fontWeight: "600", marginTop: 4, lineHeight: 18 },
+  statusUnverified: { fontSize: 12.5, color: C.warnInk, fontWeight: "700", marginTop: 10, lineHeight: 18 },
+  statusHint: { fontSize: 12.5, color: C.slateMuted, marginTop: 10, lineHeight: 18, fontFamily: FONT.adultRegular },
   candRegion: { fontSize: 12.5, color: C.slateMuted, fontWeight: "700" },
   candBadge: { fontSize: 12, fontWeight: "800", marginTop: 3 },
   candSchool: { fontSize: 12.5, color: C.slateMuted, marginTop: 2 },

@@ -62,6 +62,10 @@ tags:
     visible: "Districts near .*"
     timeout: 30000
 - tapOn: ${MAESTRO_SCHOOL_DISTRICT}
+# The EXPLICIT selection control (red-team AIVO P0 §B): the picked card now
+# renders a purple check + "Selected district", and a persistent summary sits
+# above the confirmation gate — a pale border alone was invisible on iPad.
+- assertVisible: "Selected district"
 # The honest preview renders only after a selection — with its disclaimer.
 # RN flattens the nested <Text> into one node ("Aligned to … standards.
 # School pacing is not connected."), and Maestro patterns are anchored
@@ -78,10 +82,19 @@ tags:
     direction: DOWN
 - tapOn: "Yes, this is my child's district and school"
 - tapOn: "Confirm school"
+# Curriculum truth panel (red-team AIVO P0 §C): a confirmed district is
+# "identified", NEVER auto-"connected" — the resolved status renders (state
+# fallback or a published district assignment) and the parent explicitly
+# continues to the Plan station.
+- extendedWaitUntil:
+    visible: "Curriculum for .*"
+    timeout: 30000
+- assertNotVisible: "We couldn't save the school connection.*"
+- tapOn:
+    id: "school-curriculum-continue"
 - extendedWaitUntil:
     visible: "Pick the plan that fits"
     timeout: 30000
-- assertNotVisible: "We couldn't save the school connection.*"
 # ---- reopen the affiliation and prove the district persisted ----------------
 # Save & exit lands on the home dashboard; the roster is on the Learners
 # screen behind the More sheet.

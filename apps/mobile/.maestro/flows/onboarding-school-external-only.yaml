@@ -95,13 +95,20 @@ tags:
     direction: DOWN
 - tapOn: "Yes, this is my child's district and school"
 - tapOn: "Confirm school"
-# The Plan station opens ONLY after identity-svc confirmed the write — this
-# assertion IS the regression: before the fix the request 400'd and the step
-# showed "We couldn't save the school connection…" instead of advancing.
+# The curriculum-status panel opens ONLY after identity-svc confirmed the
+# write — this assertion IS the regression: before the fix the request 400'd
+# and the step showed "We couldn't save the school connection…" instead of
+# advancing. External-school-only has no published assignment, so the panel
+# must show the honest standards fallback (§C), then Continue → Plan.
+- extendedWaitUntil:
+    visible: "Curriculum for .*"
+    timeout: 30000
+- assertNotVisible: "We couldn't save the school connection.*"
+- tapOn:
+    id: "school-curriculum-continue"
 - extendedWaitUntil:
     visible: "Pick the plan that fits"
     timeout: 30000
-- assertNotVisible: "We couldn't save the school connection.*"
 # ---- reopen the affiliation and prove it persisted --------------------------
 # Save & exit lands on the home dashboard; the roster is on the Learners
 # screen behind the More sheet.
