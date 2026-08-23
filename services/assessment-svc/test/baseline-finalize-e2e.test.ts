@@ -261,6 +261,15 @@ test("§G: finalize response carries the committed profile revision + finalizedA
     sql`SELECT finalized_at FROM adaptive_baseline_sessions WHERE id = ${sessionId}`,
   )) as Array<{ finalized_at: string | null }>;
   assert.ok(sess.finalized_at != null, "finalized_at set");
+
+  // The audit event rides INSIDE the finalize transaction (the finalizer
+  // service owns it — the route is allowlisted in scripts/check-audit-trail
+  // .mjs on the strength of THIS assertion, so it must stay DB-backed).
+  const [audit] = (await db.execute(
+    sql`SELECT count(*)::int AS c FROM audit_events
+         WHERE event_type = 'BASELINE_ASSESSMENT_COMPLETED' AND resource_id = ${sessionId}`,
+  )) as Array<{ c: number }>;
+  assert.ok(audit.c >= 1, "BASELINE_ASSESSMENT_COMPLETED audit event committed with the finalize");
 });
 
 test("§G: unresolvable enrolled grade → typed 409, NOT finalized; fixing the grade finalizes the SAME session", { skip: SKIP }, async () => {
