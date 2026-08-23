@@ -1291,7 +1291,16 @@
       "confirmedToast": "已为 {name} 确认学校",
       "skippedToast": "您可以随时在“课程”标签页中连接学校",
       "resolveError": "目前无法查找学区。您可以重试、按名称搜索或跳过。",
-      "confirmError": "无法保存学校连接。没有任何更改——请重试。"
+      "confirmError": "无法保存学校连接。没有任何更改——请重试。",
+      "confirmErrors": {
+        "validation": "部分学校信息无法验证。请检查学区和学校的选择。",
+        "sessionExpired": "会话已过期。请重新登录以继续。",
+        "notLinked": "该学习者未关联到当前家长账户。",
+        "notFound": "找不到该学习者的记录。",
+        "stateChanged": "该学习者的学校信息已变更。请重新加载后再试。",
+        "unavailable": "学校连接暂时不可用。您可以先跳过，稍后再来。"
+      },
+      "confirmErrorRef": "参考编号：{ref}"
     }
   },
   "learner": {

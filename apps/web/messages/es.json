@@ -1291,7 +1291,16 @@
       "confirmedToast": "Escuela confirmada para {name}",
       "skippedToast": "Puedes conectar una escuela cuando quieras desde la pestaña Plan de estudios",
       "resolveError": "No pudimos buscar distritos en este momento. Puedes reintentar, buscar por nombre u omitir este paso.",
-      "confirmError": "No pudimos guardar la conexión con la escuela. No se cambió nada — inténtalo de nuevo."
+      "confirmError": "No pudimos guardar la conexión con la escuela. No se cambió nada — inténtalo de nuevo.",
+      "confirmErrors": {
+        "validation": "No se pudo validar parte de la información de la escuela. Revisa la selección de distrito y escuela.",
+        "sessionExpired": "Tu sesión expiró. Inicia sesión de nuevo para continuar.",
+        "notLinked": "Este estudiante no está conectado a la cuenta de padre/madre actual.",
+        "notFound": "No se encontró el registro de este estudiante.",
+        "stateChanged": "La información escolar del estudiante cambió. Recarga e inténtalo de nuevo.",
+        "unavailable": "La conexión con la escuela no está disponible temporalmente. Puedes omitirla y volver más tarde."
+      },
+      "confirmErrorRef": "Referencia: {ref}"
     }
   },
   "learner": {
