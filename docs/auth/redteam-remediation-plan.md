@@ -772,5 +772,65 @@ die immediately — gap E), with nothing deleted.
 Filled by the final validation pass; every total below was produced against
 the exact SHA named here, never copied from an earlier round.
 
-**Tested SHA:** _pending — recorded by the final docs-only commit after the
-full battery runs at the preceding code commit._
+**Tested SHA:** `f577767a90696c829156fc9c26c167d5f524e124` — the round-10
+code head this record certifies. (This validation record itself lands in
+the docs-only commit immediately following it; no source, test, workflow
+or manifest file differs between the two.)
+
+**GitHub Actions (push run at the tested SHA):**
+<https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/32612728305>
+— run #1777, event `push`, conclusion **success**; every job green:
+`verify` (typecheck incl. frozen contract schemas, lint, all static gates
+— including the NEW step-up operation registry gate — the full monorepo
+vitest sweep, unit-coverage floor, i18n parity, the complete `turbo build`
+of every app/service at 4 GB heap, and the family-svc OpenAPI coverage
+gate), `billing-integration` (the full eight-suite DB-backed chain —
+billing, learning, tutor, comms, integration, identity, data-governance,
+research — plus curriculum source-sync, the curriculum Postgres store
+roundtrip and the ai-svc ledger, completing in ~21 minutes under the
+55-minute cap), `migration-cycle` (journal snapshot → up → verify → down →
+verify → up across packages/db, apps/web and every service-local chain,
+then the billing + identity suites on the cycled DB), `infra-integration`
+(real Redis + NATS/JetStream + the blocking web event-chain E2E),
+`model-program-integration`, `release-gate` (zero-tolerance auditors +
+tutor agent gates), `agent-eval` (live-model scorecard uploaded at this
+exact SHA), and every `python-validate` lane + `ml-validate`.
+
+**Clerk customer journey matrix (21 journeys):** the journey manifest gate
+(verify) holds the matrix at exactly 21 customer journeys with
+`MIN_JOURNEYS=21` and J20 pinned as the UNLINKED platform operator
+asserting `403 platform_surface_required`; the certification-marker
+invariants gate is green. The staging execution lane runs under the
+policy of §5/R3.1: with staging Clerk credentials provisioned it is
+non-skippable, and until then only the recorded
+`STAGING_CLERK_MATRIX_WAIVER` path exists, which mints the
+`staging-certified-with-clerk-waiver-<sha>` marker that production
+deployment refuses by default (ticket + expiry + environment approval to
+admit). No journey was removed, weakened or waived by this round.
+
+**Local battery at the tested SHA (all green, run before the push):**
+
+| Suite | Result |
+|---|---|
+| identity-svc full suite (`node --test`, real Postgres, frozen assessment bank imported) | **654 pass / 0 fail** |
+| apps/web vitest (unit, contract, e2e, route — incl. the NEW token-family-rejection suite) | **2528 pass / 0 fail** (293 files) |
+| apps/platform-admin vitest (incl. rewritten step-up handoff + BFF grant-handling suites) | **271 pass / 0 fail** (32 files); `tsc` clean on BOTH `tsconfig.json` and `tsconfig.tests.json` |
+| data-governance-svc vitest (incl. the NEW DSAR erasure verify-internal gate tests) | **90 pass / 2 skipped** |
+| admin-svc `node --test` (stubbed identity verify-internal) | **pass / 0 fail** |
+| @aivo/security package tests + build | **0 fail** |
+| enterprise-core vitest | **67 pass** |
+| apps/web lint (next lint + admin-no-mock + api-no-fabricated-success) | clean |
+| apps/platform-admin lint | clean |
+| step-up operation registry gate (`scripts/check-step-up-operations.mjs`) | **21 console literals verified, 22 registered operations, 18 backend scope pins hold** |
+| identity-svc / admin-svc / tutor-svc / billing-svc `tsc --noEmit` | clean |
+
+**What this certifies:** the round-10 state in "Current state" statements
+1–13 — Clerk customer-only; the AIVO-authenticated platform control plane;
+stable `sid` session binding; explicit `access`/`step_up` token families
+enforced at BOTH shared-verifier chokepoints (`@aivo/security verifyJWT`
+and apps/web `verifyServiceToken`); namespaced `stepUpCtx`; the atomic
+locked step-up finalization; verify-internal delegation for every
+peripheral consumer including DSAR `data:erase` erasure with no operator
+exemption; the typed high-risk operation registry with its CI gate; the
+explicit single-use grant handoff with no session-parked step-up token;
+and the honest-factor step-up UX.
