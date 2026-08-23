@@ -55,7 +55,7 @@
  * USAGE (plain Node ≥ 22.18; earlier 22.x needs --experimental-strip-types):
  *
  *   node --experimental-strip-types scripts/ops/staging-fixture-controller.mts \
- *     <provision|verify|reset|renew|cleanup> \
+ *     <provision|verify|reset|renew|cleanup|converge> \
  *     --base https://staging.aivolearning.com \
  *     [--namespace <lease-namespace>] [--platform android|ios|web|shared] \
  *     [--manifest-out <path>] [--revision rYYYY-MM-DD.N] [--json] \
@@ -123,7 +123,9 @@ function usage(): never {
       "  provision   converge staging to e2e/fixtures/required-state.yaml (idempotent)",
       "  verify      read-only semantic health per the verify: blocks (no mutations)",
       "  reset       re-arm mutated content state (quiz/homework/lesson-run/pro-subject)",
-      "  renew       re-lease per-suite tokens (invite aliases) + extend the lease expiry",
+      "  renew       re-lease per-suite tokens (invite aliases) + extend the lease expiry — LEASE-ONLY, never provisions",
+      "  converge    full convergence in one pass: provision + reset semantics + fresh",
+      "              per-suite invite leases, every selected alias verified (non-PR CI lane)",
       "  cleanup     release the lease, remove per-run artifacts (never durable accounts)",
       "",
       "flags:",
@@ -139,7 +141,8 @@ function usage(): never {
       "  --secrets-out <path>    write per-suite RAW tokens leased THIS run as NAME=value lines, file mode 600",
       "                          (env names per e2e/fixtures/schema.ts ALIAS_ENV_BRIDGE; never printed, never in the manifest)",
       "",
-      "credentials come from env ONLY (E2E_STAGING_PARENT_EMAIL/PASSWORD, MAESTRO_LEARNER_PIN_D1..D4, ...);",
+      "credentials come from env ONLY (E2E_STAGING_PARENT_EMAIL/PASSWORD, MAESTRO_LEARNER_PIN (4 digits;",
+      "legacy MAESTRO_LEARNER_PIN_D1..D4 also accepted), MAESTRO_{CAREGIVER,TEACHER,THERAPIST}_{EMAIL,PASSWORD}, ...);",
       "FIXTURE_AUTH_TOKEN unlocks the staging /api/__test__ fixture routes (absent = those aliases fail `fixture-auth:`).",
     ].join("\n"),
   );

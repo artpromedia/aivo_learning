@@ -460,6 +460,14 @@ jobs:
     needs: [resolve, deploy, smoke-backend]
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The staging GitHub environment carries CLERK_SECRET_KEY (sk_test_ —
+    # the same secret seed-clerk-e2e-user.yml and the Vault seeding use).
+    # The Clerk-matrix step mints a Clerk TESTING TOKEN from it so bot
+    # protection (Cloudflare Turnstile) can never wedge the journeys — run
+    # 32615740477 failed exactly that way (interactive "Verify you are
+    # human" over the sign-in card, OTP screen unreachable). The staging
+    # environment has no approval gate (the deploy job already uses it).
+    environment: staging
     permissions:
       contents: read
     outputs:
@@ -540,6 +548,16 @@ jobs:
           E2E_CLERK_MIGRATED_EMAIL: ${{ secrets.E2E_CLERK_MIGRATED_EMAIL }}
           E2E_CLERK_MIGRATED_PASSWORD: ${{ secrets.E2E_CLERK_MIGRATED_PASSWORD }}
           E2E_CLERK_SMS: ${{ vars.STAGING_CLERK_SMS_JOURNEY }}
+          # Clerk Testing Token (bot-protection bypass — run 32615740477):
+          # Clerk escalated an interactive Turnstile challenge for the runner
+          # IP and the exchange-contract lane died waiting for an OTP screen
+          # that could never appear. With the staging instance's secret key
+          # the sign-in drivers mint a __clerk_testing_token (@clerk/testing,
+          # e2e/utils/clerk-testing-token.ts) and the Frontend API skips bot
+          # detection — Clerk's documented mechanism for CI browsers. Absent,
+          # the drivers run bare and name the challenge honestly if it fires.
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
           # Canonical-host lane (e2e/tests/staging/canonical-host.spec.ts):
           # the deployed apex/marketing origin (+ optional www variant).
           # OPTIONAL until apex DNS exists — while unset the spec self-reports
@@ -581,6 +599,9 @@ jobs:
             exit 1
           fi
           export E2E_REQUIRE_STAGING_CREDS=1
+          if [ -z "${CLERK_SECRET_KEY:-}" ]; then
+            echo "::notice title=Clerk testing token unarmed::CLERK_SECRET_KEY is not visible to this job — Clerk bot protection (Turnstile) can challenge the runner and wedge the sign-in journeys. It lives in the 'staging' GitHub environment (seed-clerk-e2e-user.yml uses the same secret); verify this job's environment binding."
+          fi
           # Exchange-contract acceptance lane (staging-contract-chromium):
           # canonical-host apex 308 discipline + the adopted design-handoff
           # acceptance rows (exchange-contract-live.spec.ts). Runs FIRST so

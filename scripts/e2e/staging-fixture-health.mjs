@@ -158,10 +158,16 @@ try {
 }
 
 // ── 6. Shape checks (no network) ────────────────────────────────────────────
-const pins = ["MAESTRO_LEARNER_PIN_D1", "MAESTRO_LEARNER_PIN_D2", "MAESTRO_LEARNER_PIN_D3", "MAESTRO_LEARNER_PIN_D4"];
-const pinVals = pins.map((k) => process.env[k] ?? "");
-record("SHAPE", "learner PIN fixture", pinVals.every((v) => /^\d$/.test(v)),
-  pinVals.every((v) => /^\d$/.test(v)) ? "four single digits present" : "each PIN digit must be exactly one digit",
+// Gap F: ONE four-digit MAESTRO_LEARNER_PIN secret is canonical (four
+// one-character secrets made GitHub's masking suppress unrelated job outputs
+// as "may contain secret"); the D1..D4 join remains as a transition fallback.
+const fullPin = process.env.MAESTRO_LEARNER_PIN
+  ?? ["MAESTRO_LEARNER_PIN_D1", "MAESTRO_LEARNER_PIN_D2", "MAESTRO_LEARNER_PIN_D3", "MAESTRO_LEARNER_PIN_D4"]
+    .map((k) => process.env[k] ?? "").join("");
+// Scoping key stays MAESTRO_LEARNER_PIN_D1: the flow YAML reads the split
+// digits, so that is the name the suite-required manifest carries.
+record("SHAPE", "learner PIN fixture", /^\d{4}$/.test(fullPin),
+  /^\d{4}$/.test(fullPin) ? "four-digit PIN present" : "MAESTRO_LEARNER_PIN must be exactly four digits",
   "MAESTRO_LEARNER_PIN_D1");
 const clerkEmail = process.env.MAESTRO_CLERK_EMAIL ?? "";
 record("SHAPE", "clerk test-mode email", /\+clerk_test@/.test(clerkEmail),
@@ -240,8 +246,7 @@ if (parentToken && foreignLearner) {
 //     need — the same budget class as any single flow run, and the flows
 //     themselves sign this learner in on every execution.
 {
-  const pin = ["MAESTRO_LEARNER_PIN_D1", "MAESTRO_LEARNER_PIN_D2", "MAESTRO_LEARNER_PIN_D3", "MAESTRO_LEARNER_PIN_D4"]
-    .map((k) => process.env[k] ?? "").join("");
+  const pin = fullPin;
   const quizId = process.env.MAESTRO_QUIZ_ID;
   const assignmentId = process.env.MAESTRO_ASSIGNMENT_ID;
   const wantsLearnerReads = Boolean((quizId || assignmentId) && learner1);

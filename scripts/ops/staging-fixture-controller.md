@@ -60,6 +60,7 @@ with `::add-mask::` before exporting it into the job.
 | `reset` | Re-arm mutated content state: re-converge the quiz via `/api/__test__/quiz-fixture` (clears submissions), replace the homework assignment (`replaceExisting: true`), re-seed the lesson session, deselect the Pro subject. | content aliases only |
 | `renew` | Re-lease per-suite tokens: pending collaboration invitations are revoked and a **fresh** one is minted via the real parent product route; a fresh identity invite is minted via `/api/__test__/mint-invite` with `ttl = leases.inviteTtlMinutes`. Tokens are fingerprinted in the manifest and exported raw only via `--secrets-out`; the lease window is re-computed from now + `ttlMinutes`. | invite aliases only |
 | `cleanup` | Mark the lease complete and remove per-run artifacts (pending invitations this controller created). **Never deletes the durable family accounts or learners.** | artifact-removal errors only |
+| `converge` | Full convergence in ONE pass (mobile E2E delta, gap C — the non-PR CI lane's verb): `provision` semantics (create missing durable accounts/learners/PIN) **plus** `reset` semantics (quiz submissions cleared, homework `replaceExisting: true`, fresh lesson session, Pro subject deselected) **plus** fresh per-suite invite leases (both invite aliases rotate, like `renew`). Every selected alias is verified in the same pass; `renew` remains invitation-lease-only and is never a provisioning verb. | any failed selected alias fails the run |
 
 ## Lease model
 

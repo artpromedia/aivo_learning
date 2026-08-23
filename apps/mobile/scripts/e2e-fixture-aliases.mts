@@ -1,0 +1,119 @@
+#!/usr/bin/env node --experimental-strip-types
+/**
+ * Suite → selected fixture aliases (mobile E2E delta, gaps C/D).
+ *
+ * The convergence gate must block on EXACTLY the aliases the SELECTED flows
+ * read — run #111's lesson: a dead fixture no selected flow touches is
+ * reported, never fatal. This module derives that selection from the same
+ * two sources of truth the rest of the lane already uses, so it cannot
+ * drift from either:
+ *
+ *   1. the flow YAML itself (maestro-fixture-manifest.mjs → required
+ *      MAESTRO_* env names for the suite/platforms), and
+ *   2. the alias↔env bridge (e2e/fixtures/schema.ts ALIAS_ENV_BRIDGE),
+ *
+ * plus a small structural closure (an alias's converge contract can depend
+ * on aliases no env name mentions — a quiz needs its learner and the
+ * teacher that authors it).
+ *
+ * CLI (workflow use):
+ *   node --experimental-strip-types scripts/e2e-fixture-aliases.mts \
+ *     --suite auth,deeplink --platforms "android ios"
+ * prints the comma-joined alias list for the controller's --only flag.
+ */
+import { fileURLToPath, pathToFileURL } from "node:url";
+import path from "node:path";
+// eslint-disable-next-line import/no-relative-packages -- repo-root contract module
+import { ALIAS_ENV_BRIDGE, FIXTURE_ALIASES, type FixtureAlias } from "../../../e2e/fixtures/schema.ts";
+import { manifest } from "./maestro-fixture-manifest.mjs";
+
+/** Aliases an alias structurally depends on (converge-contract closure). */
+const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
+  "learner.alpha": ["parent.primary"],
+  "learner.beta": ["parent.primary", "lesson_run.beta_not_started"],
+  "learner.pin": ["learner.alpha"],
+  "learner.foreign": ["parent.primary"],
+  "quiz.assigned_unsubmitted": ["learner.alpha", "teacher.primary"],
+  "homework.ready": ["learner.alpha"],
+  "lesson_run.beta_not_started": ["learner.beta"],
+  "invite.collaboration_existing_account": ["learner.alpha"],
+  "caregiver.restricted": ["caregiver.primary", "learner.alpha"],
+  "billing.pro_upgrade_subject": ["learner.alpha"],
+};
+
+/** Env name → aliases whose bridge carries it (inverted ALIAS_ENV_BRIDGE). */
+const ALIAS_BY_ENV = new Map<string, FixtureAlias[]>();
+for (const alias of FIXTURE_ALIASES) {
+  for (const bridge of ALIAS_ENV_BRIDGE[alias] ?? []) {
+    const list = ALIAS_BY_ENV.get(bridge.env) ?? [];
+    list.push(alias);
+    ALIAS_BY_ENV.set(bridge.env, list);
+  }
+}
+
+/** The single-PIN secret replaces the per-digit ones (gap F); the flows'
+ *  ${MAESTRO_LEARNER_PIN_D*} placeholders still bridge to learner.pin. */
+const PIN_ENVS = new Set([
+  "MAESTRO_LEARNER_PIN",
+  "MAESTRO_LEARNER_PIN_D1",
+  "MAESTRO_LEARNER_PIN_D2",
+  "MAESTRO_LEARNER_PIN_D3",
+  "MAESTRO_LEARNER_PIN_D4",
+]);
+
+export function selectedAliases({
+  suite,
+  platforms,
+}: {
+  suite: string;
+  platforms: readonly string[];
+}): FixtureAlias[] {
+  const required = new Set<string>();
+  for (const platform of platforms) {
+    for (const name of manifest({ suite, platform }).required as string[]) required.add(name);
+  }
+
+  const selected = new Set<FixtureAlias>();
+  // The parent session is the controller's anchor for every other alias.
+  selected.add("parent.primary");
+  for (const env of required) {
+    if (PIN_ENVS.has(env)) selected.add("learner.pin");
+    for (const alias of ALIAS_BY_ENV.get(env) ?? []) selected.add(alias);
+  }
+  // billing.catalog has no env bridge (plan identity is asserted by id in
+  // the flows); only the full suite exercises the plan surfaces.
+  if (suite === "full") selected.add("billing.catalog");
+
+  // Transitive structural closure.
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const alias of [...selected]) {
+      for (const dep of DEPS[alias] ?? []) {
+        if (!selected.has(dep)) {
+          selected.add(dep);
+          grew = true;
+        }
+      }
+    }
+  }
+  // Deterministic contract order.
+  return FIXTURE_ALIASES.filter((a) => selected.has(a));
+}
+
+const runDirectly = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  } catch {
+    return false;
+  }
+})();
+if (runDirectly) {
+  const arg = (name: string): string | undefined => {
+    const i = process.argv.indexOf(`--${name}`);
+    return i >= 0 ? process.argv[i + 1] : undefined;
+  };
+  const suite = arg("suite") ?? "full";
+  const platforms = (arg("platforms") ?? "android ios").split(/[\s,]+/).filter(Boolean);
+  console.log(selectedAliases({ suite, platforms }).join(","));
+}

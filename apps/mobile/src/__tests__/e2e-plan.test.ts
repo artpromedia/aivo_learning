@@ -27,6 +27,18 @@ test("push → both platforms, auth + deeplink (§08.5 post-merge re-proof)", ()
   assert.match(p.iosTags, /^--include-tags login,clerk,deeplink --exclude-tags /);
 });
 
+test("workflow_run (post-deploy lane, mobile E2E delta gap A) plans exactly like the old push lane", () => {
+  const p = plan({ event: "workflow_run" });
+  assert.equal(p.suite, "auth,deeplink");
+  assert.equal(p.runAndroid, true);
+  assert.equal(p.runIos, true);
+  assert.equal(p.androidTags, "--include-tags login,clerk,deeplink");
+  assert.match(p.iosTags, /^--include-tags login,clerk,deeplink --exclude-tags /);
+  // The post-deploy lane must never silently fall into the full-suite
+  // default reserved for unknown events.
+  assert.deepEqual(plan({ event: "workflow_run" }), plan({ event: "push" }));
+});
+
 test("schedule → both platforms, full suite", () => {
   const p = plan({ event: "schedule" });
   assert.equal(p.suite, "full");
@@ -46,7 +58,7 @@ test("workflow_dispatch passes the operator's choice through (and defaults)", ()
 
 test("iOS excludes EXACTLY the five documented tags — and never `deeplink` (#7/#8)", () => {
   assert.deepEqual(IOS_EXCLUDED_TAGS, ["android", "android-only", "universal-link", "real-device", "clerk-live-network"]);
-  for (const event of ["pull_request", "push", "schedule"]) {
+  for (const event of ["pull_request", "push", "workflow_run", "schedule"]) {
     const p = plan({ event });
     const excludeArm = /--exclude-tags (\S+)/.exec(p.iosTags);
     assert.ok(excludeArm, `iOS tags must carry the exclusion list (${event})`);
@@ -61,7 +73,7 @@ test("iOS excludes EXACTLY the five documented tags — and never `deeplink` (#7
 });
 
 test("every event's plan resolves to a NONZERO flow selection on its required platforms (#4)", () => {
-  for (const event of ["pull_request", "push", "schedule"]) {
+  for (const event of ["pull_request", "push", "workflow_run", "schedule"]) {
     const p = plan({ event });
     const zero = zeroFlowPlatforms(p);
     assert.deepEqual(zero, [], `${event} plan resolves to zero flows on: ${zero.join(", ")}`);

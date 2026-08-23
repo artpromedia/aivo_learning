@@ -16,7 +16,14 @@ const BUILD_COMMIT = process.env.BUILD_COMMIT ?? "dev";
 const BUILD_TIMESTAMP = process.env.BUILD_TIMESTAMP ?? new Date().toISOString();
 
 export function registerHealthRoutes(app: FastifyInstance) {
-  const handler = async () => ({ status: "ok", service: "tutor-svc" });
+  // `sha` — the running build's commit (docker/Dockerfile.service bakes
+  // GIT_SHA from GIT_COMMIT); the mobile E2E release gate compares it to the
+  // intended release before fixture convergence. Discloses nothing sensitive.
+  const handler = async () => ({
+    status: "ok",
+    service: "tutor-svc",
+    sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || BUILD_COMMIT,
+  });
   app.get("/health", { schema: tutorHealthRootSchema }, handler);
   app.get("/api/tutors/health", { schema: getTutorsHealthSchema }, handler);
 

@@ -233,7 +233,14 @@ test("every MAESTRO_* fixture the flows need is passed by the E2E workflow", () 
   };
   collect(FLOWS);
   collect(HELPERS);
-  const missing = [...needed].filter((v) => !workflow.includes(`${v}:`)).sort();
+  // A fixture is "provided" when the workflow either declares it as an env
+  // key (`NAME:`) or exports it into the ambient job env via a GITHUB_ENV
+  // write (`echo "NAME=...`) — the mobile E2E delta moved the PIN digits and
+  // the manifest-adopted identifiers onto the second path deliberately: a
+  // step-level env key would SHADOW the ambient value, so re-adding the key
+  // to satisfy this test would reintroduce the exact bug it now guards.
+  const provided = (v: string) => workflow.includes(`${v}:`) || workflow.includes(`echo "${v}=`);
+  const missing = [...needed].filter((v) => !provided(v)).sort();
   assert.deepEqual(missing, [],
-    `flows read fixtures the workflow never provides: ${missing.join(", ")} — add them to mobile-e2e.yml's env blocks AND the seed-preflight validation`);
+    `flows read fixtures the workflow never provides: ${missing.join(", ")} — add them to mobile-e2e.yml (an env block, or a GITHUB_ENV derive/adopt step) AND the seed-preflight validation`);
 });
