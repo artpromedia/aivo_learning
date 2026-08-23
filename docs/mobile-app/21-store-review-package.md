@@ -279,6 +279,79 @@ signed-out email path (`privacy@aivolearning.com`, verified-requester)
 remains for users who cannot sign in. The Play data-deletion declaration can
 honestly claim a working in-app deletion flow (checklist §4, `DERIVED`).
 
+## 5.0 Paste-ready console notes (updated 2026-08-20 — Clerk + Focus + crash-fix wave)
+
+### Apple — ASC → App Review Information → Notes
+
+> SIGN-IN FOR REVIEW
+> - Parent: testparent@aivolearning.com with the password in the credential
+>   fields. At sign-in choose email + password — review accounts need NO
+>   SMS code and NO one-time code. Same password for the other roles:
+>   testteacher@ / testtherapist@ / testcaregiver@aivolearning.com.
+> - Child (learner) mode: learner profiles appear on a device after a
+>   parent has signed in on it once. Steps: sign in as the parent → More →
+>   Settings → Sign out on this device → choose "I'm a learner" → tap
+>   "Alex Review" → enter the PIN in the credential notes. Children sign in
+>   by profile + PIN only — never email, phone, or password — under
+>   parent-created accounts with recorded parental consent (COPPA).
+>
+> NEW IN THIS VERSION
+> - Adult sign-in options: email + password, email code, phone (SMS code),
+>   or SSO including Sign in with Apple (also Google/Microsoft). Phone
+>   numbers are collected from adults only, never children.
+> - Parental controls in navigation: More → "Focus & devices" (parent
+>   pairs the child's device with explicit consent, sets focus protection,
+>   remotely releases an active session) and Settings → "Parental controls
+>   & focus". Related parent surfaces: More → Privacy (consent management +
+>   data export), More → Care team (grant/revoke access to the child).
+> - Reliability: the post-sign-in error from the previous review is fixed;
+>   an issue on one screen no longer blocks the rest of the app. Anonymous
+>   first-party crash diagnostics added — no third-party SDKs; crash data
+>   is not linked to identity (reflected in App Privacy).
+>
+> PURCHASES
+> - Parent → Billing: AIVO Pro $39.99 / AIVO Premium $59.99 per learner
+>   per month (30-day trial) + optional AIVO Focus add-on $9.99 (its own
+>   subscription group — never an upgrade/downgrade of the plans). All
+>   purchases verified server-side; "Restore purchases" on the same
+>   screen. The review account already has Premium, so purchasing can be
+>   tested with a sandbox account without affecting access.
+>
+> OTHER
+> - No ads, no tracking, no third-party analytics.
+> - Universal links: https://app.aivolearning.com/{parent,learner,teacher,
+>   therapist,caregiver}. Account deletion: Settings → Delete account, and
+>   https://app.aivolearning.com/delete-account.
+
+### Play — App content → App access → instructions
+
+> All features require sign-in. Use testparent@aivolearning.com with the
+> provided password; at sign-in choose email + password — review accounts
+> need no SMS/one-time code. Other roles, same password: testteacher@,
+> testtherapist@, testcaregiver@aivolearning.com.
+> Child (learner) mode: learner profiles appear on a device only after a
+> parent signs in on it once. Sign in as the parent → More → Settings →
+> Sign out on this device → "I'm a learner" → "Alex Review" → the PIN
+> provided. Children sign in by profile + PIN only (parent-consented; no
+> email/phone collected from children).
+> Parental controls: More → "Focus & devices". Privacy/consent: More →
+> Privacy. Purchases ride Play Billing: parent → Billing; the review
+> account already has Premium; "Restore purchases" re-verifies.
+> Adult sign-in also offers phone (SMS code) and Google sign-in — both
+> optional, adults only.
+
+### Both stores — "What's new" release notes (≤500 chars, Play-safe)
+
+> - New ways for parents & educators to sign in: email code, phone (SMS
+>   code), or Apple/Google/Microsoft — alongside email + password
+> - Parental controls one tap away: "Focus & devices" in the parent menu —
+>   pair your child's device, set focus protection, release a session
+>   remotely
+> - Fixed a sign-in error some users saw; if one screen hits a problem,
+>   the rest of the app keeps working
+> - Reliability improvements + anonymous crash diagnostics (never linked
+>   to your identity)
+
 ## 5. Reviewer access and walkthrough (paste into both consoles' notes)
 
 Accounts: provisioned by `scripts/ops/provision-review-accounts.mts` (run
