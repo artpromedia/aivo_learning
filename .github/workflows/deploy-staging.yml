@@ -554,6 +554,12 @@ jobs:
           E2E_HISTORY_SCRUB_EMAIL: ${{ secrets.E2E_HISTORY_SCRUB_EMAIL }}
           E2E_HISTORY_SCRUB_PASSWORD: ${{ secrets.E2E_HISTORY_SCRUB_PASSWORD }}
           E2E_CLERK_SMS: ${{ vars.STAGING_CLERK_SMS_JOURNEY }}
+          # J3 social-provider posture: set to 1 once Apple + Microsoft SSO
+          # connections are enabled on the staging Clerk instance — J3 then
+          # asserts the certified provider inventory renders. Unset, J3 is a
+          # named refusal under full certification and a recorded skip under
+          # the partial waiver (same pattern as the SMS posture above).
+          E2E_CLERK_SOCIAL: ${{ vars.STAGING_CLERK_SOCIAL_PROVIDERS }}
           # Clerk Testing Token (bot-protection bypass — run 32615740477):
           # Clerk escalated an interactive Turnstile challenge for the runner
           # IP and the exchange-contract lane died waiting for an OTP screen
@@ -603,6 +609,41 @@ jobs:
             fi
             echo "::error title=Clerk journey matrix prerequisites missing::STAGING_FIXTURE_AUTH_TOKEN (secret) and STAGING_CLERK_TEST_MODE=1 (variable) are not configured. The 21-journey Clerk matrix cannot run, so this release cannot be staging-certified. Provision them (docs/auth/clerk-adult-auth-closure.md gate 3, owner e2e-platform), or record an explicit operator waiver in the STAGING_CLERK_MATRIX_WAIVER repository variable (its value is the reason and is published in the job summary)."
             exit 1
+          fi
+          if [ -n "${CLERK_MATRIX_WAIVER}" ]; then
+            # PARTIAL-MATRIX waiver (fixtures ARE provisioned, some per-journey
+            # credentials are not): run everything that can run — real failures
+            # still fail this step — and let ONLY the credential-gated journeys
+            # self-skip with their named reasons (the specs' requireOrSkip skip
+            # branch). Same honesty contract as the full waiver above: the skip
+            # set is enumerated in the log and summary, the waived flag makes
+            # certify mint the DISTINCT with-waiver marker, and production
+            # refuses that marker unless explicitly dispatched to accept it.
+            echo "::warning title=Clerk journey matrix PARTIAL under waiver::credential-gated journeys (history-scrub password fixture, J1, J12, J3 social posture) self-skip under the recorded operator waiver (STAGING_CLERK_MATRIX_WAIVER). Every journey that can run still runs and still blocks on failure."
+            export E2E_REQUIRE_STAGING_CREDS=0
+            npx playwright test --project=staging-contract-chromium
+            npx playwright test --project=staging-clerk-chromium
+            # Floor of 15 RAN journeys: catches an everything-self-skipped run
+            # while tolerating the credential-gated subset (at most a handful).
+            MIN_JOURNEYS=15 ALLOW_SKIPS=1 node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+            {
+              echo "### Clerk journey matrix: PARTIAL — executed under operator waiver"
+              echo ""
+              echo "> ${CLERK_MATRIX_WAIVER}"
+              echo ""
+              echo "Credential-gated journeys were SKIPPED (see the assert step log for the"
+              echo "exact list); every other journey ran and passed. This certification does"
+              echo "NOT prove the full matrix: certify mints the DISTINCT"
+              echo "staging-certified-with-clerk-waiver marker, which production refuses"
+              echo "unless dispatched with accept_clerk_waiver=true, a recorded"
+              echo "clerk_waiver_ticket, and an unexpired clerk_waiver_expiry."
+              echo "Provision E2E_CLERK_MIGRATED_EMAIL/_PASSWORD (history-scrub + J1),"
+              echo "STAGING_CLERK_SMS_JOURNEY=1 (J12), STAGING_CLERK_SOCIAL_PROVIDERS=1 (J3)"
+              echo "and delete the STAGING_CLERK_MATRIX_WAIVER variable to restore the"
+              echo "full-matrix gate."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "clerk_waived=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           export E2E_REQUIRE_STAGING_CREDS=1
           if [ -z "${CLERK_SECRET_KEY:-}" ]; then
