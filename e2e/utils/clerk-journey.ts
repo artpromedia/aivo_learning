@@ -336,11 +336,15 @@ async function submitTestOtp(page: Page, inputTestId: string): Promise<void> {
     // signIn.create blocked on a CAPTCHA no headless browser can solve, so
     // the OTP screen could never appear. Name that cause instead of leaving
     // a generic 45s timeout that reads like a product regression.
-    const challenged = await page
-      .locator('iframe[src*="challenges.cloudflare.com"]')
-      .count()
-      .then((n) => n > 0)
-      .catch(() => false);
+    //
+    // Detection is FRAME-based, not locator-based: Turnstile mounts its
+    // iframe inside a CLOSED shadow root, which Playwright locators cannot
+    // pierce — run 32637976010 had the widget dead-center in the failure
+    // screenshot while an iframe[src*=...] locator counted zero. frames()
+    // is browser-level and sees every frame regardless of shadow DOM.
+    const challenged = page
+      .frames()
+      .some((f) => f.url().includes("challenges.cloudflare.com"));
     if (challenged) {
       throw new Error(
         `clerk-bot-protection: the ${inputTestId} screen never appeared because Clerk raised an ` +

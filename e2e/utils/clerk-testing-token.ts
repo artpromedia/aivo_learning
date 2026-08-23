@@ -35,12 +35,45 @@ export function clerkTestingConfigured(): boolean {
   return Boolean(process.env.CLERK_SECRET_KEY || process.env.CLERK_TESTING_TOKEN);
 }
 
+/**
+ * The publishable key the DEPLOYED app actually ships — read from the live
+ * page, never from a repository secret. Run 32637976010 proved why: the
+ * token was minted and the FAPI route installed, yet the trace showed ZERO
+ * requests carrying __clerk_testing_token, because the interception pattern
+ * derives its host from the publishable key it was given and the
+ * NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY repository secret decodes to a
+ * DIFFERENT host than the one baked into the deployed bundle
+ * (rare-beagle-802.clerk.accounts.dev, verified in the page HTML). The
+ * browser called the real host, the route watched the wrong one, Turnstile
+ * rendered, and the OTP screen never came. Publishable keys are public by
+ * design, and the page IS the deployment under test — so the page is the
+ * only honest source. Env keys remain the fallback when discovery fails.
+ */
+async function discoverPublishableKey(): Promise<string | undefined> {
+  const base = process.env.E2E_BASE_URL;
+  if (!base) return undefined;
+  try {
+    const res = await fetch(new URL("/signin", base), { redirect: "follow" });
+    const html = await res.text();
+    return /pk_(?:test|live)_[A-Za-z0-9]+/.exec(html)?.[0] ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 async function ensureSetup(): Promise<boolean> {
   if (!clerkTestingConfigured()) return false;
   const { clerkSetup } = await import("@clerk/testing/playwright");
+  const discovered = await discoverPublishableKey();
   // Mints the token once per worker process and stores CLERK_FAPI +
   // CLERK_TESTING_TOKEN in process.env for setupClerkTestingToken.
-  await clerkSetup();
+  await clerkSetup(discovered ? { publishableKey: discovered } : undefined);
+  // The FAPI host is public (it is in every page load); log it so a
+  // mismatch is diagnosable from the job log instead of a trace dig.
+  console.log(
+    `clerk testing token armed — FAPI ${process.env.CLERK_FAPI ?? "?"} ` +
+      `(publishable key ${discovered ? "discovered from the deployed page" : "from env"})`,
+  );
   return true;
 }
 
