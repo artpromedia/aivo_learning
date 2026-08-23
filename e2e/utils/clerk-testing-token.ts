@@ -78,6 +78,71 @@ async function ensureSetup(): Promise<boolean> {
 }
 
 /**
+ * Flip every captcha_bypass=false the Frontend API piggybacks in a JSON
+ * body. @clerk/testing's own handler flips only the top-level
+ * `response.captcha_bypass` / `client.captcha_bypass` — and that gap is
+ * exactly how Deploy — Staging run 32641738876 still wedged with the token
+ * attached and honored: the enumeration-safe journey signs in with an
+ * unknown address, sign_ins answers 422 form_identifier_not_found, and that
+ * ERROR body carries `meta.client.captcha_bypass: false`. clerk-js adopts
+ * the piggybacked meta.client as its freshest client state, so the bypass
+ * granted on the earlier 200s is reset right before the app pivots to
+ * signUp.create — which then renders the interactive Turnstile and waits
+ * forever. Flipping meta.client too keeps the bypass alive across the
+ * pivot; the testing token on the subsequent sign_ups request makes the
+ * Frontend API accept it captcha-free.
+ */
+function flipCaptchaBypass(json: unknown): void {
+  if (typeof json !== "object" || json === null) return;
+  const doc = json as { response?: unknown; client?: unknown; meta?: { client?: unknown } };
+  for (const holder of [doc.response, doc.client, doc.meta?.client]) {
+    if (typeof holder === "object" && holder !== null && (holder as { captcha_bypass?: unknown }).captcha_bypass === false) {
+      (holder as { captcha_bypass: boolean }).captcha_bypass = true;
+    }
+  }
+}
+
+const ARMED_CONTEXTS = new WeakSet<object>();
+
+/**
+ * Our own FAPI interception — the same mechanics as @clerk/testing's
+ * setupClerkTestingToken (append __clerk_testing_token to every Frontend-API
+ * request; flip captcha_bypass in the response) PLUS the meta.client flip
+ * its handler misses on error bodies (see flipCaptchaBypass). Idempotent per
+ * browser context.
+ */
+async function installFapiRoute(page: Page): Promise<void> {
+  const context = page.context();
+  if (ARMED_CONTEXTS.has(context)) return;
+  const fapi = process.env.CLERK_FAPI;
+  if (!fapi) throw new Error("CLERK_FAPI unset — clerkSetup must complete before the FAPI route installs");
+  ARMED_CONTEXTS.add(context);
+  const escaped = fapi.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await context.route(new RegExp(`^https://${escaped}/v1/.*$`), async (route) => {
+    const url = new URL(route.request().url());
+    const token = process.env.CLERK_TESTING_TOKEN;
+    if (token) url.searchParams.set("__clerk_testing_token", token);
+    try {
+      const response = await route.fetch({ url: url.toString() });
+      let json: unknown;
+      try {
+        json = await response.json();
+      } catch {
+        // Non-JSON (e.g. the 307 handshake redirect) passes through untouched.
+        await route.fulfill({ response });
+        return;
+      }
+      flipCaptchaBypass(json);
+      await route.fulfill({ response, json: json as Record<string, unknown> });
+    } catch {
+      // Interception must never be the reason a journey dies: fall back to
+      // letting the request through with the token still appended.
+      await route.continue({ url: url.toString() }).catch(() => {});
+    }
+  });
+}
+
+/**
  * Arm the page's browser context with the testing token. Returns whether the
  * bypass is active (false = not configured; the caller proceeds bare).
  */
@@ -85,7 +150,6 @@ export async function armClerkTestingToken(page: Page): Promise<boolean> {
   setupState ??= ensureSetup();
   const armed = await setupState;
   if (!armed) return false;
-  const { setupClerkTestingToken } = await import("@clerk/testing/playwright");
-  await setupClerkTestingToken({ page });
+  await installFapiRoute(page);
   return true;
 }
