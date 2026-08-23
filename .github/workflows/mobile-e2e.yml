@@ -228,6 +228,10 @@ jobs:
       # release under test, not a branch tip that may have moved.
       - name: Resolve the release under test (fail closed on the deploy lanes)
         id: release
+        # Pre-checkout step: the workflow-default working-directory
+        # (apps/mobile) does not exist yet, so pin the workspace root —
+        # run 32651940943 crashed on exactly that before running a line.
+        working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
