@@ -408,13 +408,15 @@ test("enforce validates graceDays and reason after step-up", async () => {
   const app = await bootstrapOrgSsoApp({});
   try {
     const auth = { authorization: `Bearer ${await adminToken()}`, "content-type": "application/json" };
-    const token = await stepUpToken("org:sso");
+    // Round 9: org:sso grants are single-use (jti consumed), so each attempt
+    // needs its OWN fresh step-up token — the validation runs after step-up.
     const bad = [
-      { graceDays: -1, reason: "cutover", stepUpToken: token },
-      { graceDays: 1.5, reason: "cutover", stepUpToken: token },
-      { graceDays: 0, reason: "", stepUpToken: token },
+      { graceDays: -1, reason: "cutover" },
+      { graceDays: 1.5, reason: "cutover" },
+      { graceDays: 0, reason: "" },
     ];
-    for (const payload of bad) {
+    for (const base of bad) {
+      const payload = { ...base, stepUpToken: await stepUpToken("org:sso") };
       const res = await app.inject({ method: "POST", url: "/api/org/sso/enforce", headers: auth, payload });
       assert.equal(res.statusCode, 400, JSON.stringify(payload));
       assert.ok(typeof res.json().error === "string");

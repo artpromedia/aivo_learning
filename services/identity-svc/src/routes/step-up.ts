@@ -738,6 +738,12 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           .limit(1)
           .for("update");
         if (!fresh || fresh.deactivatedAt) return { refused: "context" };
+        // Lockout recheck on the LOCKED row (round 9 verification fold-back):
+        // a lockout landing between the pre-consumption check at the top of
+        // verify and this finalization must refuse — otherwise clearMfaFailures
+        // below would erase an in-flight lockout the same way the login mint
+        // boundary guards against.
+        if (await isMfaLocked(tx, fresh.id)) return { refused: "locked" };
         const lockedCtx = await deriveStepUpContext(tx, caller, { lock: true });
         if (!lockedCtx.ok) return { refused: "context" };
         if (
@@ -863,6 +869,9 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           return reply
             .status(403)
             .send({ error: "Step-up context changed. Re-authenticate." });
+        }
+        if (outcome.refused === "locked") {
+          return reply.status(429).send({ error: "Account temporarily locked" });
         }
         if (outcome.refused === "totp-replay" || outcome.refused === "factor-race") {
           return reply.status(400).send({ error: "Verification failed" });

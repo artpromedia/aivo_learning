@@ -574,12 +574,26 @@ async function startMfaForLogin(
   db: any,
   user: { id: string; email: string; name: string; mfaMethod: string | null },
   surface: AuthSurface,
+  /** Primary-auth provider (round 9): "password" for the credential doors,
+   *  "google" for the Google door — stamped into the challenge so the
+   *  completed session's amr is honest. */
+  provider = "password",
 ): Promise<{ mfaToken: string; mfaMethod: MfaMethod }> {
-  const { mfaToken, mfaMethod } = await initiateMfa(db, user, surface);
+  const { mfaToken, mfaMethod } = await initiateMfa(db, user, surface, provider);
   if (mfaMethod === "email") {
     await createAndSendMfaCode(db, user.id, user.email, user.name);
   }
   return { mfaToken, mfaMethod };
+}
+
+/**
+ * Honest primary-auth method reference (round 9): the amr token for the
+ * PRIMARY authentication that opened an MFA challenge. Google is OIDC;
+ * everything else on these doors is a password. Used to build the
+ * completed session's amr instead of hard-assuming "pwd".
+ */
+function primaryAmr(provider: string | undefined): string {
+  return provider === "google" ? "oidc" : "pwd";
 }
 
 // Derived from the canonical platform-role registry so a new internal role
@@ -1690,12 +1704,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           await db.update(users).set({ mfaEnabled: true }).where(eq(users.id, user.id));
         }
         try {
-          const challenge = await startMfaForLogin(db, {
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            mfaMethod: user.mfaMethod,
-          }, "customer-public");
+          const challenge = await startMfaForLogin(
+            db,
+            {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              mfaMethod: user.mfaMethod,
+            },
+            "customer-public",
+            // Round 9: the primary auth here was Google, not a password —
+            // the completed session must claim "oidc", never "pwd".
+            "google",
+          );
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -4255,13 +4276,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         auditSurface: "verify-mfa",
         authSurface: payload.authSurface,
         userId: user.id,
-        // Honest session assurance (round 9): password verified at the
-        // login door plus the factor that ACTUALLY completed here —
-        // "otp" for TOTP/email codes; a recovery code contributes only
-        // "mfa" (no standard method value).
+        // Honest session assurance (round 9): the PRIMARY method that
+        // opened this challenge (payload.provider — "oidc" for a Google
+        // login, "pwd" for a password login) plus the factor that ACTUALLY
+        // completed here — "otp" for TOTP/email codes; a recovery code
+        // contributes only "mfa" (no standard method value). No session
+        // claims "pwd" without a verified password.
         assurance: {
-          provider: "password",
-          amr: verifiedFactor === "recovery" ? ["pwd", "mfa"] : ["pwd", "otp", "mfa"],
+          provider: payload.provider ?? "password",
+          amr:
+            verifiedFactor === "recovery"
+              ? [primaryAmr(payload.provider), "mfa"]
+              : [primaryAmr(payload.provider), "otp", "mfa"],
           acr: "aal2",
           mfaAt: new Date(),
         },

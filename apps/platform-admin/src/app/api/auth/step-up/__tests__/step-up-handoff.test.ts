@@ -100,7 +100,7 @@ describe("platform-admin step-up handoff (round 9)", () => {
 
     // The session holds the SAME exact token once, plus the UI chip state.
     expect(writePlatformSession).toHaveBeenCalledTimes(1);
-    const written = vi.mocked(writePlatformSession).mock.calls[0][0] as Record<string, unknown>;
+    const written = vi.mocked(writePlatformSession).mock.calls[0][0];
     expect(written.stepUpToken).toBe(identityGrant);
     expect(written.stepUpScope).toBe("config:update");
     expect(typeof written.stepUpUntil).toBe("number");

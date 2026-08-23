@@ -24,6 +24,11 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import argon2 from "argon2";
 
+// Arms the test-only finalization hooks in src/routes/step-up.ts (checked
+// per-request together with NODE_ENV !== "production") — same pattern as
+// the mint-boundary suite, so the deterministic races run in CI too.
+process.env.IDENTITY_TEST_MODE = "1";
+
 const SKIP = !process.env.DATABASE_URL;
 
 const PASSWORD = "Str0ng-Passw0rd!42sid";

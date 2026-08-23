@@ -413,27 +413,57 @@ function policyForRequest(
 }
 
 /**
- * Fail-closed step-up: the x-step-up-token header must be a verified JWT
- * minted by identity-svc with purpose 'step-up' and scope 'data:export'.
- * A boolean or an unverifiable token is worth nothing.
+ * Fail-closed step-up for `data:export`. Round 9 (verification fold-back):
+ * delegate to identity-svc `/api/auth/step-up/verify-internal` — the
+ * authoritative gate that CONSUMES the single-use jti in the durable
+ * fleet-wide ledger AND enforces sub + sid + stepUpCtx against the
+ * caller's verified bearer. A local signature+scope-only check (the prior
+ * shape) accepted a valid token for its whole 5-minute TTL, replayable and
+ * usable across a different operator's session.
  */
+// Resolved at CALL time so tests can point it at a stub verify-internal.
+function dgIdentityUrl(): string {
+  return (
+    process.env.IDENTITY_SVC_URL ||
+    (process.env.NODE_ENV === "production" ? "" : "http://localhost:3001")
+  );
+}
+function dgInternalKey(): string {
+  return (
+    process.env.INTERNAL_SERVICE_KEY ||
+    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key")
+  );
+}
+
 async function hasVerifiedStepUp(request: FastifyRequest): Promise<boolean> {
   const token = request.headers["x-step-up-token"];
   if (typeof token !== "string" || token.length === 0) return false;
+  const a = actorOf(request);
+  let res: Response;
   try {
-    const payload = await verifyJWT<{ purpose?: string; token_use?: string; scope?: string }>(
-      token,
-      { tokenUse: "exchange" },
-    );
-    // Round 9: require the explicit step_up token family.
-    return (
-      payload?.purpose === "step-up" &&
-      payload?.token_use === "step_up" &&
-      payload?.scope === "data:export"
-    );
+    res = await fetch(`${dgIdentityUrl()}/api/auth/step-up/verify-internal`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-internal-key": dgInternalKey() },
+      body: JSON.stringify({
+        token,
+        scope: "data:export",
+        callerSub: a.actorId,
+        callerTenantId: a.tenantId ?? null,
+        callerRole: a.actorRole,
+        callerSid: a.authSessionId,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
   } catch {
-    return false;
+    return false; // verifier unreachable → fail closed
   }
+  let body: any = null;
+  try {
+    body = await res.json();
+  } catch {
+    /* ignored */
+  }
+  return !!(res.ok && body?.valid);
 }
 
 /** Tenant display name for scope_summary; the pinned id when unresolvable. */

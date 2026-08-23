@@ -283,6 +283,10 @@ export function registerEnterpriseAuthHook(
     const role = coerceRole(claims?.role);
     const tenantId = typeof claims?.tenantId === "string" ? claims.tenantId : undefined;
     const actorId = typeof claims?.sub === "string" ? claims.sub : undefined;
+    // Stable login-session id (ninth red-team round): forwarded to
+    // step-up verify-internal as callerSid so the grant's session binding
+    // is enforced fleet-wide.
+    const authSessionId = typeof claims?.sid === "string" ? claims.sid : undefined;
     const tenant: TenantContext | undefined = tenantId && role ? { tenantId, role } : undefined;
 
     // ── Impersonation enforcement (Sprint 9) ────────────────────────────────
@@ -355,6 +359,7 @@ export function registerEnterpriseAuthHook(
       actorId,
       actorRole: role,
       tenant,
+      authSessionId,
       sourceService: options.sourceService,
       correlationId:
         typeof request.headers["x-correlation-id"] === "string"

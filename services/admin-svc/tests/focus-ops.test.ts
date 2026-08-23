@@ -62,6 +62,9 @@ test("HIGH_RISK_OPERATIONS carries the Focus ops in the focus:release scope", as
 
 async function bootstrap() {
   const Fastify = (await import("fastify")).default;
+  // Round 9: focus:release step-up is verified via identity-svc verify-internal.
+  const { ensureStubIdentity } = await import("./step-up-stub.js");
+  await ensureStubIdentity();
   const { registerFocusOpsRoutes } = await import("../src/routes/focus-ops.js");
   const { signJWT } = await import("@aivo/security");
   const app = Fastify();

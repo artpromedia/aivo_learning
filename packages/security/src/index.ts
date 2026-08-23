@@ -86,6 +86,14 @@ export interface MfaChallengeJWT {
   /** Surface that issued this challenge; absent only on pre-rollout tokens. */
   authSurface?: AuthSurface;
   /**
+   * How the PRIMARY authentication that opened this challenge was performed
+   * (ninth red-team round): "password" for a password login, "google" for a
+   * Google-federated login, etc. The completion door stamps the session's
+   * amr/provider from this instead of hard-assuming a password — a
+   * Google-then-MFA session must not claim "pwd". Absent ⇒ "password".
+   */
+  provider?: string;
+  /**
    * One-time challenge id (seventh red-team round): the completion doors
    * consume it atomically with the mint, so one challenge can never mint
    * two sessions. Optional only for pre-rollout tokens, which die within
@@ -125,6 +133,13 @@ export interface WebauthnChallengeJWT {
    * with a different scope's challenge (proof-to-scope binding).
    */
   scope?: string;
+  /**
+   * Primary-auth provider carried from the MFA challenge that opened this
+   * login ceremony (ninth red-team round), so the completed session's amr
+   * is honest ("oidc" for a Google login, never "pwd"). Absent ⇒
+   * "password". Unused for step-up/register ceremonies.
+   */
+  provider?: string;
 }
 
 /**

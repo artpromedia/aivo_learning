@@ -29,6 +29,7 @@ import { resolveTxt } from "node:dns/promises";
 import { users, districtSettings, districtActivityLog, appendAudit } from "@aivo/db";
 import { verifyJWT, encryptSecret, type StepUpJWT } from "@aivo/security";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
+import { checkAndConsumeJti } from "../services/step-up.js";
 import { discoverOidc, discoveryUrlFor } from "../services/oidc-rp.js";
 import { decryptSsoConfig, type StoredSsoConfig } from "@aivo/sso";
 
@@ -422,7 +423,7 @@ async function orgSsoStepUpSatisfied(req: any): Promise<boolean> {
   // Round 9: explicit token family, namespaced context equality against
   // the caller's verified bearer (tenant compared `?? null`), and the
   // stable login-session binding.
-  return (
+  const bound =
     claims.purpose === "step-up" &&
     claims.token_use === "step_up" &&
     claims.scope === "org:sso" &&
@@ -431,8 +432,16 @@ async function orgSsoStepUpSatisfied(req: any): Promise<boolean> {
     (claims.stepUpCtx.tenantId ?? null) === (req.user?.tenantId ?? null) &&
     claims.stepUpCtx.role === req.user?.role &&
     !!claims.sid &&
-    claims.sid === req.user?.sid
-  );
+    claims.sid === req.user?.sid &&
+    !!claims.jti;
+  if (!bound) return false;
+  // Single-use (round 9 verification fold-back): consume the jti in the
+  // durable fleet-wide ledger so one org:sso grant authorizes at most ONE
+  // enforce/suspend — these flip every password login in the tenant, so a
+  // replayable grant was the highest-value reuse in the fleet. A conflict
+  // (already consumed anywhere) refuses.
+  if (await checkAndConsumeJti(claims.jti!, claims.sub)) return false;
+  return true;
 }
 
 export async function registerOrgSsoRoutes(app: FastifyInstance) {

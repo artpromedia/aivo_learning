@@ -22,6 +22,7 @@ async function signMfaToken(
   email: string,
   method: MfaMethod,
   surface: AuthSurface,
+  provider: string,
 ): Promise<string> {
   const claims: MfaChallengeJWT = {
     sub: userId,
@@ -34,6 +35,10 @@ async function signMfaToken(
     // it. The public completion doors refuse "platform" challenges and the
     // internal-key-gated platform door accepts only them.
     authSurface: surface,
+    // Primary-auth provider (round 9): the completion door stamps the
+    // session's amr/provider from this, so a Google-then-MFA session claims
+    // "oidc", never "pwd". Default "password" for the password doors.
+    provider,
     // One-time challenge id (round 7): the completion doors consume it
     // atomically with the mint — one challenge, at most one session.
     jti: crypto.randomBytes(16).toString("base64url"),
@@ -68,8 +73,10 @@ export async function initiateMfa(
   db: any,
   user: { id: string; email: string; mfaMethod: string | null },
   surface: AuthSurface,
+  /** How the primary auth was performed (round 9). Default "password". */
+  provider = "password",
 ): Promise<MfaChallenge> {
   const method = await pickMfaMethod(db, user);
-  const mfaToken = await signMfaToken(user.id, user.email, method, surface);
+  const mfaToken = await signMfaToken(user.id, user.email, method, surface, provider);
   return { mfaToken, mfaMethod: method };
 }

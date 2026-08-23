@@ -220,6 +220,97 @@ test(
 );
 
 test(
+  "a Google-then-MFA session claims oidc (never pwd): the completion door stamps the PRIMARY provider",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { tenants, users } = await import("@aivo/db");
+    const { encryptSecret, verifyJWT } = await import("@aivo/security");
+    const { generateTotpSecret } = await import("../src/services/mfa-totp.js");
+    const { base32Secret } = generateTotpSecret("google-mfa-test");
+    const [tenant] = await db
+      .insert(tenants)
+      .values({ name: `Google MFA ${stamp()}`, type: "B2B_DISTRICT" } as any)
+      .returning();
+    const email = `google-mfa-${stamp()}@example.test`;
+    const [user] = await db
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        email,
+        name: "Google MFA Tester",
+        role: "TEACHER",
+        emailVerified: true,
+        mfaEnabled: true,
+        mfaMethod: "totp",
+        totpSecretEncrypted: encryptSecret(base32Secret),
+      } as any)
+      .returning();
+
+    const prevClientId = process.env.GOOGLE_CLIENT_ID;
+    process.env.GOOGLE_CLIENT_ID = "google-client-test";
+    const realFetch = globalThis.fetch;
+    // Stub ONLY Google's tokeninfo; everything else uses the real fetch.
+    globalThis.fetch = (async (input: any, init?: any) => {
+      const url = typeof input === "string" ? input : input?.url ?? "";
+      if (url.includes("oauth2.googleapis.com/tokeninfo")) {
+        return new Response(
+          JSON.stringify({
+            aud: "google-client-test",
+            iss: "https://accounts.google.com",
+            email,
+            email_verified: "true",
+            name: "Google MFA Tester",
+            sub: "google-sub-mfa",
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return realFetch(input, init);
+    }) as typeof fetch;
+
+    try {
+      const login = await app.inject({
+        method: "POST",
+        url: "/api/auth/google",
+        payload: { idToken: "fake-google-id-token" },
+      });
+      assert.equal(login.statusCode, 200, login.body);
+      const pending = login.json() as any;
+      assert.equal(pending.mfaPending, true, "Google login with MFA-enabled user is challenged");
+
+      const { Secret, TOTP } = await import("otpauth");
+      const code = new TOTP({
+        issuer: process.env.TOTP_ISSUER || "AIVO Learning",
+        algorithm: "SHA1",
+        digits: 6,
+        period: 30,
+        secret: Secret.fromBase32(base32Secret),
+      }).generate();
+
+      const verify = await app.inject({
+        method: "POST",
+        url: "/api/auth/verify-mfa",
+        payload: { mfaToken: pending.mfaToken, code },
+      });
+      assert.equal(verify.statusCode, 200, verify.body);
+      const claims = (await verifyJWT((verify.json() as any).accessToken)) as any;
+      // Honest assurance: the PRIMARY was Google (OIDC), the second factor
+      // was a TOTP code — never "pwd".
+      assert.deepEqual(claims.amr, ["oidc", "otp", "mfa"], "Google+TOTP session claims oidc, not pwd");
+      assert.ok(!(claims.amr as string[]).includes("pwd"), "no pwd without a verified password");
+      assert.equal(claims.acr, "aal2");
+    } finally {
+      globalThis.fetch = realFetch;
+      if (prevClientId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+      else process.env.GOOGLE_CLIENT_ID = prevClientId;
+      await cleanup(db, [user.id], [tenant.id]);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
   "a pre-rollout sessions row (no stored context) still refreshes: sid present, no invented amr",
   { skip: SKIP },
   async () => {

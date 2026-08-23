@@ -14,6 +14,9 @@ const SKIP = !process.env.DATABASE_URL;
 async function bootstrap(db: unknown) {
   const Fastify = (await import("fastify")).default;
   const { signJWT } = await import("@aivo/security");
+  // Round 9: seat-limit step-up is verified via identity-svc verify-internal.
+  const { ensureStubIdentity } = await import("./step-up-stub.js");
+  await ensureStubIdentity();
   const { registerPlatformRoutes } = await import("../src/routes/platform.js");
   const app = Fastify();
   registerPlatformRoutes(app, db);

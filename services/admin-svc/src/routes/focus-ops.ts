@@ -33,6 +33,7 @@ import type { FastifyInstance } from "fastify";
 import { and, count, eq, gte, lt, sql } from "drizzle-orm";
 import { adminAuditLog, appendAudit, focusAddonSubscriptions } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
+import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { requirePermission } from "../lib/permissions.js";
 import { keysetEnvelope } from "./platform.js";
 import {
@@ -50,20 +51,10 @@ const STRANDED_GRACE_MS = 30 * 60 * 1000;
 const STALE_PENDING_MS = 60 * 60 * 1000;
 
 /** Exact-scope step-up verification (house pattern, routes/platform.ts). */
-async function verifyStepUpToken(token: unknown, scope: string): Promise<boolean> {
-  if (typeof token !== "string" || !token) return false;
-  try {
-    const p = (await verifyJWT(token, { tokenUse: "exchange" })) as unknown as {
-      purpose?: string;
-      token_use?: string;
-      scope?: string;
-    };
-    // Round 9: require the explicit step_up token family.
-    return p?.purpose === "step-up" && p?.token_use === "step_up" && p?.scope === scope;
-  } catch {
-    return false;
-  }
-}
+// Round 9 (verification fold-back): delegate to identity-svc's authoritative
+// verify-internal gate — single-use jti + sub + sid + stepUpCtx binding —
+// instead of a local signature+scope-only check that was replayable and
+// unbound. See lib/step-up-internal.ts.
 
 /** Nearest-rank percentile over an UNSORTED sample (exported for tests). */
 export function percentileMs(samples: readonly number[], p: number): number | null {
@@ -424,7 +415,7 @@ export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
     preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.DeviceManage),
   }, async (req: any, reply: any) => {
     const stepUp = req.headers["x-step-up-token"];
-    if (!(await verifyStepUpToken(stepUp, "focus:release"))) {
+    if (!(await verifyStepUpViaIdentity(req, "focus:release"))) {
       return reply.status(401).send({ error: "step_up_required", code: "step_up_required", scope: "focus:release" });
     }
     const body = (req.body ?? {}) as { tenantId?: string; deviceId?: string; reason?: string };
@@ -496,7 +487,7 @@ export function registerFocusOpsRoutes(app: FastifyInstance, db: any): void {
     preHandler: (req: any, reply: any) => requirePermission(req, reply, Permission.DeviceManage),
   }, async (req: any, reply: any) => {
     const stepUp = req.headers["x-step-up-token"];
-    if (!(await verifyStepUpToken(stepUp, "focus:release"))) {
+    if (!(await verifyStepUpViaIdentity(req, "focus:release"))) {
       return reply.status(401).send({ error: "step_up_required", code: "step_up_required", scope: "focus:release" });
     }
     const body = (req.body ?? {}) as { tenantId?: string; deviceId?: string; reason?: string; quarantined?: boolean };

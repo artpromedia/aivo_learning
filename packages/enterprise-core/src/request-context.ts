@@ -21,6 +21,14 @@ export interface RequestContext {
   impersonatorId?: string;
   /** Impersonation session id (FK to impersonation_sessions). */
   impersonationSessionId?: string;
+  /**
+   * Stable login-session id (`sid`) from the verified access token (ninth
+   * red-team round). Routes that delegate step-up verification to
+   * identity-svc `verify-internal` forward it as `callerSid` so the grant's
+   * session binding is enforced. Absent for pre-rollout tokens and service
+   * callers.
+   */
+  authSessionId?: string;
 }
 
 export interface CreateRequestContextInput {
@@ -30,6 +38,7 @@ export interface CreateRequestContextInput {
   tenant?: TenantContext;
   sourceService?: string;
   correlationId?: string;
+  authSessionId?: string;
 }
 
 function generateRequestId(): string {
@@ -49,5 +58,6 @@ export function createRequestContext(input: CreateRequestContextInput = {}): Req
     tenant: input.tenant,
     sourceService: input.sourceService,
     correlationId: input.correlationId ?? requestId,
+    authSessionId: input.authSessionId,
   };
 }

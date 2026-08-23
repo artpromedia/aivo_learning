@@ -139,7 +139,7 @@ describe("BFF step-up grant forwarding (round 9)", () => {
     // Cleared after its first forwarding attempt: the rewritten session no
     // longer carries the grant (UI chip state survives).
     expect(writePlatformSession).toHaveBeenCalledTimes(1);
-    const rewritten = vi.mocked(writePlatformSession).mock.calls[0][0] as Record<string, unknown>;
+    const rewritten = vi.mocked(writePlatformSession).mock.calls[0][0];
     expect(rewritten.stepUpToken).toBeUndefined();
     expect(rewritten.stepUpScope).toBe("config:update");
   });
