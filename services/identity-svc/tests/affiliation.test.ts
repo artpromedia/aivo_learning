@@ -274,6 +274,537 @@ test("cross-tenant parents and other roles cannot confirm; unknown mode rejected
   assert.ok([400, 403].includes(badMode.statusCode));
 });
 
+// ---------------------------------------------------------------------------
+// External-school-only confirmation (the iPad "Nothing was changed" defect):
+// the product contract captures out-of-directory schools via externalSchool,
+// so a confirmation with NO district selection must persist — and the schema
+// must tolerate the explicit nulls older clients still send.
+// ---------------------------------------------------------------------------
+
+test("external school only (no district fields at all) confirms and persists", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+
+  const confirm = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      schoolingMode: "in_school",
+      externalSchool: { name: "Collin Powell Elementary", type: "public" },
+      academicYear: "2026-2027",
+      gradeLevel: "3",
+      confirmed: true,
+      evidence: {
+        candidates: 3,
+        pickedRank: null,
+        queryKind: "zip",
+        dataSource: "parent_external_school",
+      },
+    },
+  });
+  assert.equal(confirm.statusCode, 200, confirm.body);
+  const body = confirm.json();
+  assert.equal(body.confirmed, true);
+  assert.ok(body.parentConfirmedAt);
+  assert.equal(body.affiliation.districtId, null);
+  assert.equal(body.affiliation.districtName, null);
+  assert.equal(body.affiliation.externalSchool?.name, "Collin Powell Elementary");
+  assert.equal(body.affiliation.affiliationStatus, "confirmed");
+
+  // Re-read: the external school persisted; history recorded the confirm.
+  const read = await app.inject({
+    method: "GET",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+  });
+  assert.equal(read.statusCode, 200);
+  assert.equal(read.json().affiliation.externalSchool?.name, "Collin Powell Elementary");
+  assert.equal(read.json().history[0].changeType, "confirmed");
+});
+
+test("explicit districtId:null / districtName:null are accepted (legacy client shape)", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+
+  // This exact payload used to be rejected by the request schema (type:
+  // "string" only) BEFORE the handler ran — the observed device failure.
+  const confirm = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      schoolingMode: "in_school",
+      districtId: null,
+      districtName: null,
+      externalSchool: { name: "  Collin Powell Elementary  ", type: "public" },
+      academicYear: "2026-2027",
+      confirmed: true,
+      evidence: { dataSource: "parent_external_school" },
+    },
+  });
+  assert.equal(confirm.statusCode, 200, confirm.body);
+  const aff = confirm.json().affiliation;
+  assert.equal(aff.districtId, null);
+  assert.equal(aff.districtName, null);
+  // Free-entry school names are stored trimmed.
+  assert.equal(aff.externalSchool?.name, "Collin Powell Elementary");
+});
+
+test("school-bound confirmation with neither district nor school → typed 422", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+
+  for (const schoolingMode of ["in_school", "hybrid"]) {
+    const res = await app.inject({
+      method: "PATCH",
+      url: `/api/users/learners/${learner.id}/affiliation`,
+      headers: { authorization: `Bearer ${parentToken}` },
+      payload: { schoolingMode, academicYear: "2026-2027", confirmed: true },
+    });
+    assert.equal(res.statusCode, 422, res.body);
+    assert.equal(res.json().error, "district_or_external_school_required");
+  }
+
+  // A whitespace-only external school name is NOT a school binding.
+  const blank = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      schoolingMode: "in_school",
+      externalSchool: { name: "   ", type: "public" },
+      confirmed: true,
+    },
+  });
+  assert.equal(blank.statusCode, 422, blank.body);
+
+  // And nothing was written: the learner still has no affiliation history.
+  const read = await app.inject({
+    method: "GET",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+  });
+  assert.equal(read.json().history.length, 0);
+});
+
+test("an explicit externalSchool:null clears the stored school when a district remains", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+
+  await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      schoolingMode: "in_school",
+      districtId: "2711280",
+      districtName: "Anoka-Hennepin",
+      externalSchool: { name: "Old Prefilled School", type: "public" },
+      confirmed: true,
+    },
+  });
+
+  // The hub form emits externalSchool:null when a prefilled name is erased —
+  // omission would keep the old school (merge), null must CLEAR it.
+  const clear = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: { schoolingMode: "in_school", externalSchool: null, confirmed: true },
+  });
+  assert.equal(clear.statusCode, 200, clear.body);
+  assert.equal(clear.json().affiliation.externalSchool, null);
+  assert.equal(clear.json().affiliation.districtId, "2711280", "the district binding survives");
+
+  // Clearing the ONLY binding is refused — school-bound modes must stay bound.
+  const both = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      schoolingMode: "in_school",
+      districtId: null,
+      districtName: null,
+      externalSchool: null,
+      confirmed: true,
+    },
+  });
+  assert.equal(both.statusCode, 422, both.body);
+});
+
+test("a partial school-bound PATCH on an already-bound learner stays legal", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+
+  const first = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      schoolingMode: "in_school",
+      districtId: "2711280",
+      districtName: "Anoka-Hennepin",
+      confirmed: true,
+    },
+  });
+  assert.equal(first.statusCode, 200, first.body);
+
+  // The merged result still has the district — a hint-only update must not 422.
+  const hintOnly = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: { schoolingMode: "in_school", classroomHint: "Room 12", confirmed: true },
+  });
+  assert.equal(hintOnly.statusCode, 200, hintOnly.body);
+  assert.equal(hintOnly.json().affiliation.classroomHint, "Room 12");
+  assert.equal(hintOnly.json().affiliation.districtId, "2711280");
+});
+
+// ---------------------------------------------------------------------------
+// Transactional persistence + idempotent retries.
+// ---------------------------------------------------------------------------
+
+async function countRows(db: any, learnerId: string) {
+  const { learnerAffiliationHistory, auditEvents } = await import("@aivo/db");
+  const { eq, and } = await import("drizzle-orm");
+  const history = await db
+    .select()
+    .from(learnerAffiliationHistory)
+    .where(eq(learnerAffiliationHistory.learnerId, learnerId));
+  const audits = await db
+    .select()
+    .from(auditEvents)
+    .where(and(eq(auditEvents.resourceId, learnerId), eq(auditEvents.resourceType, "learner")));
+  return { history: history.length, audits: audits.length };
+}
+
+test("an identical retry appends no duplicate history or audit rows", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+
+  const payload = {
+    schoolingMode: "in_school",
+    externalSchool: { name: "Collin Powell Elementary", type: "public" },
+    academicYear: "2026-2027",
+    gradeLevel: "3",
+    confirmed: true,
+    evidence: { candidates: 3, pickedRank: null, queryKind: "zip", dataSource: "parent_external_school" },
+  };
+  const first = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload,
+  });
+  assert.equal(first.statusCode, 200, first.body);
+  const after1 = await countRows(db, learner.id);
+  assert.equal(after1.history, 1);
+  assert.equal(after1.audits, 1);
+  const firstConfirmedAt = first.json().parentConfirmedAt;
+
+  // Byte-identical retry (e.g. the client resent after a timeout): answered
+  // from persisted state, no second history/audit row, timestamps stable.
+  const retry = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload,
+  });
+  assert.equal(retry.statusCode, 200, retry.body);
+  assert.equal(retry.json().idempotent, true);
+  assert.equal(retry.json().affiliation.externalSchool?.name, "Collin Powell Elementary");
+  assert.equal(retry.json().parentConfirmedAt, firstConfirmedAt);
+  const after2 = await countRows(db, learner.id);
+  assert.equal(after2.history, 1, "no duplicate history row on retry");
+  assert.equal(after2.audits, 1, "no duplicate audit row on retry");
+});
+
+test("a retry carrying the same Idempotency-Key replays without new writes", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+
+  const key = `confirm-${learner.id}`;
+  const first = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}`, "idempotency-key": key },
+    payload: {
+      schoolingMode: "in_school",
+      districtId: "2711280",
+      districtName: "Anoka-Hennepin",
+      academicYear: "2026-2027",
+      confirmed: true,
+    },
+  });
+  assert.equal(first.statusCode, 200, first.body);
+
+  // Same key, even with drifted incidental fields (a client retry of the
+  // same logical request) → replay, not a second change.
+  const retry = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}`, "idempotency-key": key },
+    payload: {
+      schoolingMode: "in_school",
+      districtId: "2711280",
+      districtName: "Anoka-Hennepin",
+      academicYear: "2026-2027",
+      classroomHint: "resent after timeout",
+      confirmed: true,
+    },
+  });
+  assert.equal(retry.statusCode, 200, retry.body);
+  assert.equal(retry.json().idempotent, true);
+  assert.equal(retry.json().affiliation.classroomHint ?? null, null, "replay must not apply drifted fields");
+  const counts = await countRows(db, learner.id);
+  assert.equal(counts.history, 1);
+  assert.equal(counts.audits, 1);
+});
+
+test("a SAME-TENANT parent who is not the owner is refused (ownership, not just tenancy)", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { tenant, learner } = await seed(db);
+
+  // B2B tenants put many PARENT users in ONE tenant, so the tenant guard
+  // alone must never satisfy this 403 — this pins the parentId ownership
+  // check independently (the cross-tenant test would stay green without it).
+  const { users } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [otherParent] = await db
+    .insert(users)
+    .values({
+      email: `af-other-parent-${stamp}@example.test`,
+      name: "Other Parent",
+      role: "PARENT",
+      tenantId: tenant.id,
+      passwordHash: PW,
+    } as any)
+    .returning();
+  const otherToken = await signJWT({
+    sub: otherParent.id,
+    role: "PARENT",
+    tenantId: tenant.id,
+    email: otherParent.email,
+  } as any);
+
+  const patch = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${otherToken}` },
+    payload: { schoolingMode: "in_school", districtId: "2711280", confirmed: true },
+  });
+  assert.equal(patch.statusCode, 403, patch.body);
+
+  const read = await app.inject({
+    method: "GET",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${otherToken}` },
+  });
+  assert.equal(read.statusCode, 403, read.body);
+
+  // Refused means refused: nothing was written on the way to the 403.
+  const counts = await countRows(db, learner.id);
+  assert.equal(counts.history, 0);
+  assert.equal(counts.audits, 0);
+});
+
+test("a DIFFERENT actor re-confirming identical fields is recorded, never replayed", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { tenant, learner, parentToken } = await seed(db);
+
+  // A district admin provisions the affiliation first (with a retry key).
+  const { users } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [admin] = await db
+    .insert(users)
+    .values({
+      email: `af-admin-${stamp}@example.test`,
+      name: "Admin",
+      role: "DISTRICT_ADMIN",
+      tenantId: tenant.id,
+      passwordHash: PW,
+    } as any)
+    .returning();
+  const adminToken = await signJWT({
+    sub: admin.id,
+    role: "DISTRICT_ADMIN",
+    tenantId: tenant.id,
+    email: admin.email,
+  } as any);
+
+  const payload = {
+    schoolingMode: "in_school",
+    districtId: "2711280",
+    districtName: "Anoka-Hennepin",
+    academicYear: "2026-2027",
+    confirmed: true,
+  };
+  const key = `shared-${stamp}`;
+  const adminConfirm = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${adminToken}`, "idempotency-key": key },
+    payload,
+  });
+  assert.equal(adminConfirm.statusCode, 200, adminConfirm.body);
+  assert.equal((await countRows(db, learner.id)).history, 1);
+
+  // The parent now confirms the SAME fields (even reusing the same key):
+  // their explicit act must be RECORDED — who confirmed, and when — not
+  // answered as the admin's replay.
+  const parentConfirm = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}`, "idempotency-key": key },
+    payload,
+  });
+  assert.equal(parentConfirm.statusCode, 200, parentConfirm.body);
+  assert.notEqual(parentConfirm.json().idempotent, true, "a new actor's confirmation is a write");
+  assert.equal((await countRows(db, learner.id)).history, 2);
+
+  const { learners } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await db.select().from(learners).where(eq(learners.id, learner.id));
+  assert.equal(row.affiliationConfirmedBy, learner.parentId, "the parent now holds the confirmation");
+  assert.equal(row.confirmationSource, "parent_selection");
+
+  // The parent's OWN retry with the same key is then a true replay.
+  const parentRetry = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}`, "idempotency-key": key },
+    payload,
+  });
+  assert.equal(parentRetry.statusCode, 200, parentRetry.body);
+  assert.equal(parentRetry.json().idempotent, true);
+  assert.equal((await countRows(db, learner.id)).history, 2);
+});
+
+test("a dispute of an unbound school-bound affiliation is not blocked by the 422 invariant", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+
+  // The binding invariant gates CONFIRMATIONS; a dispute records a problem
+  // and must go through even when nothing is bound yet.
+  const res = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: { schoolingMode: "in_school", dispute: true },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(res.json().affiliation.affiliationStatus, "disputed");
+});
+
+/**
+ * Fault-injecting wrapper around the real db: same transaction semantics,
+ * but the history insert (or the audit append's nested savepoint) throws so
+ * the suite can prove the WHOLE write rolls back.
+ */
+async function faultyDb(db: any, failure: "history" | "audit") {
+  const { learnerAffiliationHistory } = await import("@aivo/db");
+  const wrapTx = (tx: any): any =>
+    new Proxy(tx, {
+      get(target, prop) {
+        if (failure === "history" && prop === "insert") {
+          return (table: any) => {
+            if (table === learnerAffiliationHistory) throw new Error("injected history failure");
+            return target.insert(table);
+          };
+        }
+        if (failure === "audit" && prop === "transaction") {
+          // appendAudit opens a nested (savepoint) transaction — fail it.
+          return async () => {
+            throw new Error("injected audit failure");
+          };
+        }
+        const value = target[prop];
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
+  return new Proxy(db, {
+    get(target, prop) {
+      if (prop === "transaction") {
+        return (cb: any) => target.transaction((tx: any) => cb(wrapTx(tx)));
+      }
+      const value = target[prop];
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+}
+
+async function faultyApp(db: any, failure: "history" | "audit") {
+  const Fastify = (await import("fastify")).default;
+  const cookie = (await import("@fastify/cookie")).default;
+  const { registerAffiliationRoutes } = await import("../src/routes/affiliation.js");
+  const app = Fastify();
+  await app.register(cookie);
+  (app as any).db = await faultyDb(db, failure);
+  await registerAffiliationRoutes(app);
+  await app.ready();
+  return app;
+}
+
+for (const failure of ["history", "audit"] as const) {
+  test(`an injected ${failure} failure rolls back the learner update completely`, { skip: SKIP }, async () => {
+    const { app, db } = await setup();
+    const { learner, parentToken } = await seed(db);
+    const broken = await faultyApp(db, failure);
+
+    const res = await broken.inject({
+      method: "PATCH",
+      url: `/api/users/learners/${learner.id}/affiliation`,
+      headers: { authorization: `Bearer ${parentToken}` },
+      payload: {
+        schoolingMode: "in_school",
+        districtId: "2711280",
+        districtName: "Anoka-Hennepin",
+        academicYear: "2026-2027",
+        confirmed: true,
+      },
+    });
+    assert.equal(res.statusCode, 500, res.body);
+    assert.equal(res.json().error, "affiliation_write_failed");
+    await broken.close();
+
+    // "Nothing was changed" must be literally true: learner untouched,
+    // no history row, no audit row.
+    const { learners } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [row] = await db.select().from(learners).where(eq(learners.id, learner.id));
+    assert.equal(row.districtId ?? null, null);
+    assert.equal(row.schoolingMode ?? null, null);
+    assert.equal(row.parentConfirmedAt ?? null, null);
+    const counts = await countRows(db, learner.id);
+    assert.equal(counts.history, 0, "history insert must have rolled back");
+    assert.equal(counts.audits, 0, "audit append must have rolled back");
+
+    // A retry through the healthy app then succeeds and records exactly one
+    // history + audit row.
+    const retry = await app.inject({
+      method: "PATCH",
+      url: `/api/users/learners/${learner.id}/affiliation`,
+      headers: { authorization: `Bearer ${parentToken}` },
+      payload: {
+        schoolingMode: "in_school",
+        districtId: "2711280",
+        districtName: "Anoka-Hennepin",
+        academicYear: "2026-2027",
+        confirmed: true,
+      },
+    });
+    assert.equal(retry.statusCode, 200, retry.body);
+    assert.equal(retry.json().affiliation.districtId, "2711280");
+    const after = await countRows(db, learner.id);
+    assert.equal(after.history, 1);
+    assert.equal(after.audits, 1);
+  });
+}
+
 test("dispute flags the affiliation without dropping it", { skip: SKIP }, async () => {
   const { app, db } = await setup();
   const { learner, parentToken } = await seed(db);

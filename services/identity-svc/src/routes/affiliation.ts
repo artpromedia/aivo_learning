@@ -102,6 +102,37 @@ function candidateFromDistrict(
   };
 }
 
+/**
+ * Order-insensitive structural equality. Postgres jsonb normalizes object
+ * key order, so a request body object and its stored copy can serialize
+ * differently while being the same value — canonicalize before comparing.
+ */
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(record).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(record[k])}`).join(",")}}`;
+}
+
+/**
+ * externalSchool is parent free entry — normalize it once at the boundary:
+ * trim every string, and treat a missing/blank name as "no external school"
+ * so a whitespace-only name can never masquerade as a school binding.
+ */
+function normalizeExternalSchool(value: unknown): Record<string, string> | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  const name = typeof raw.name === "string" ? raw.name.trim() : "";
+  if (!name) return null;
+  const out: Record<string, string> = { name };
+  for (const key of ["type", "city", "state"] as const) {
+    const v = typeof raw[key] === "string" ? (raw[key] as string).trim() : "";
+    if (v) out[key] = v;
+  }
+  return out;
+}
+
 /** Snapshot of the affiliation fields used for history previous/next blobs. */
 function affiliationSnapshot(row: Record<string, any>): Record<string, unknown> {
   return {
@@ -310,9 +341,14 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           required: ["schoolingMode"],
           properties: {
             schoolingMode: { type: "string" },
-            districtId: { type: "string", maxLength: 100 },
-            districtName: { type: "string", maxLength: 255 },
-            schoolId: { type: "string", maxLength: 64 },
+            // District/school identity is intentionally CLEARABLE: the
+            // handler treats null as "clear", so the schema must accept it.
+            // (This used to be type:"string" only, which rejected the
+            // external-school-only payload clients sent with explicit nulls
+            // before the handler could run.)
+            districtId: { type: ["string", "null"], maxLength: 100 },
+            districtName: { type: ["string", "null"], maxLength: 255 },
+            schoolId: { type: ["string", "null"], maxLength: 64 },
             externalSchool: {
               type: ["object", "null"],
               properties: {
@@ -333,6 +369,50 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             dispute: { type: "boolean" },
           },
         },
+        response: {
+          200: {
+            type: "object",
+            additionalProperties: true,
+            properties: {
+              learnerId: { type: "string" },
+              affiliation: { type: "object", additionalProperties: true },
+              confirmed: { type: "boolean" },
+              idempotent: { type: "boolean" },
+              parentConfirmedAt: {},
+            },
+            required: ["learnerId", "affiliation", "confirmed"],
+          },
+          422: {
+            type: "object",
+            additionalProperties: false,
+            properties: { error: { type: "string" } },
+            required: ["error"],
+          },
+          400: {
+            type: "object",
+            additionalProperties: true,
+            properties: { error: { type: "string" } },
+            required: ["error"],
+          },
+          403: {
+            type: "object",
+            additionalProperties: true,
+            properties: { error: { type: "string" } },
+            required: ["error"],
+          },
+          404: {
+            type: "object",
+            additionalProperties: true,
+            properties: { error: { type: "string" } },
+            required: ["error"],
+          },
+          500: {
+            type: "object",
+            additionalProperties: true,
+            properties: { error: { type: "string" } },
+            required: ["error"],
+          },
+        },
       },
       preHandler: authenticate,
     },
@@ -343,15 +423,6 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
 
       const isAdmin = AFFILIATION_ADMIN_ROLES.includes(String(user.role));
       if (user.role !== "PARENT" && !isAdmin) {
-        return reply.status(403).send({ error: "Not authorized" });
-      }
-
-      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
-      if (user.role === "PARENT" && learner.parentId !== user.sub) {
-        return reply.status(403).send({ error: "Not authorized" });
-      }
-      if (learner.tenantId !== user.tenantId && user.role !== "PLATFORM_ADMIN") {
         return reply.status(403).send({ error: "Not authorized" });
       }
 
@@ -375,116 +446,255 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           ? "parent_selection"
           : "admin_provisioning";
 
-      // A tenant school id must exist in the learner's tenant — school
-      // affiliation can never point at another tenant's school.
-      let schoolId: string | null | undefined = undefined;
-      if (body.schoolId !== undefined) {
-        if (body.schoolId === null || body.schoolId === "") {
-          schoolId = null;
-        } else {
-          const [school] = await db
-            .select({ id: schools.id, tenantId: schools.tenantId })
-            .from(schools)
-            .where(eq(schools.id, String(body.schoolId)));
-          if (!school || school.tenantId !== learner.tenantId) {
-            return reply.status(400).send({ error: "invalid_school" });
-          }
-          schoolId = school.id;
-        }
-      }
+      // Optional client retry token. Recorded in the history row's evidence;
+      // a replay carrying the key of the latest recorded change is answered
+      // from persisted state without new writes.
+      const rawIdempotencyKey = req.headers["idempotency-key"];
+      const idempotencyKey =
+        typeof rawIdempotencyKey === "string" && rawIdempotencyKey.trim()
+          ? rawIdempotencyKey.trim().slice(0, 200)
+          : null;
 
       // School/district identity only applies to modes that can be
       // school-bound; a homeschool confirmation never records a district
       // connection (invariant 5).
       const schoolBoundMode = schoolingMode === "in_school" || schoolingMode === "hybrid";
 
-      const previous = affiliationSnapshot(learner);
-      const now = new Date();
-      const update: Record<string, unknown> = {
-        schoolingMode,
-        affiliationStatus: dispute ? "disputed" : confirmed ? "confirmed" : "unconfirmed",
-        confirmationSource,
-        affiliationEvidence: body.evidence && typeof body.evidence === "object" ? body.evidence : {},
-        updatedAt: now,
-      };
-      if (confirmed) {
-        update.parentConfirmedAt = now;
-        update.affiliationConfirmedBy = user.sub;
+      type TxOutcome =
+        | { kind: "not_found" }
+        | { kind: "forbidden" }
+        | { kind: "invalid_school" }
+        | { kind: "unbound" }
+        | { kind: "idempotent"; learner: Record<string, any> }
+        | { kind: "written"; updated: Record<string, any> };
+
+      let outcome: TxOutcome;
+      try {
+        // ONE transaction around the authorization recheck, learner update,
+        // history insert, and audit append: a failure anywhere rolls back
+        // everything, so the client's "Nothing was changed" recovery copy
+        // stays literally true.
+        outcome = await db.transaction(async (tx: any): Promise<TxOutcome> => {
+          // Lock + reload the learner first; authorization is evaluated
+          // against the row as it exists inside this transaction.
+          const [learner] = await tx
+            .select()
+            .from(learners)
+            .where(eq(learners.id, learnerId))
+            .for("update");
+          if (!learner) return { kind: "not_found" };
+          if (user.role === "PARENT" && learner.parentId !== user.sub) {
+            return { kind: "forbidden" };
+          }
+          if (learner.tenantId !== user.tenantId && user.role !== "PLATFORM_ADMIN") {
+            return { kind: "forbidden" };
+          }
+
+          // A tenant school id must exist in the learner's tenant — school
+          // affiliation can never point at another tenant's school.
+          let schoolId: string | null | undefined = undefined;
+          if (body.schoolId !== undefined) {
+            if (body.schoolId === null || body.schoolId === "") {
+              schoolId = null;
+            } else {
+              const [school] = await tx
+                .select({ id: schools.id, tenantId: schools.tenantId })
+                .from(schools)
+                .where(eq(schools.id, String(body.schoolId)));
+              if (!school || school.tenantId !== learner.tenantId) {
+                return { kind: "invalid_school" };
+              }
+              schoolId = school.id;
+            }
+          }
+
+          const externalSchool =
+            body.externalSchool !== undefined
+              ? normalizeExternalSchool(body.externalSchool)
+              : undefined;
+
+          const previous = affiliationSnapshot(learner);
+          const now = new Date();
+          const update: Record<string, unknown> = {
+            schoolingMode,
+            affiliationStatus: dispute ? "disputed" : confirmed ? "confirmed" : "unconfirmed",
+            confirmationSource,
+            affiliationEvidence:
+              body.evidence && typeof body.evidence === "object" ? body.evidence : {},
+            updatedAt: now,
+          };
+          if (confirmed) {
+            update.parentConfirmedAt = now;
+            update.affiliationConfirmedBy = user.sub;
+          }
+          if (schoolBoundMode) {
+            if (body.districtId !== undefined) update.districtId = body.districtId || null;
+            if (body.districtName !== undefined) update.districtName = body.districtName || null;
+            if (schoolId !== undefined) update.schoolId = schoolId;
+            if (externalSchool !== undefined) update.externalSchool = externalSchool;
+            if (body.classroomHint !== undefined) update.classroomHint = body.classroomHint || null;
+          } else {
+            // Leaving school-bound modes clears the school linkage; the district
+            // hint is kept for jurisdiction/standards context only, and the
+            // resolver's home precedence never reads school sources anyway.
+            update.schoolId = null;
+            update.externalSchool = null;
+            update.classroomHint = null;
+          }
+          if (body.academicYear !== undefined) update.academicYear = body.academicYear || null;
+          if (body.gradeLevel !== undefined && body.gradeLevel) update.gradeLevel = body.gradeLevel;
+          if (body.subjectSourcePolicies !== undefined) {
+            update.subjectSourcePolicies =
+              body.subjectSourcePolicies && typeof body.subjectSourcePolicies === "object"
+                ? body.subjectSourcePolicies
+                : {};
+          }
+
+          // School-bound invariant: an in_school/hybrid affiliation must
+          // bind to SOMETHING — a district, a tenant school, or an external
+          // school. Evaluated on the MERGED result so a partial PATCH (e.g.
+          // classroomHint only) on an already-bound learner stays legal, and
+          // external-school-only (no district picked) is a fully supported
+          // product path.
+          const prospective: Record<string, any> = { ...learner, ...update };
+          const prospectiveExternalName =
+            prospective.externalSchool && typeof prospective.externalSchool === "object"
+              ? String((prospective.externalSchool as Record<string, unknown>).name ?? "").trim()
+              : "";
+          // The invariant gates CONFIRMATIONS — a dispute (or an unconfirmed
+          // admin staging write) of an unbound affiliation stays legal, as
+          // it always was.
+          if (
+            schoolBoundMode &&
+            confirmed &&
+            !dispute &&
+            !prospective.districtId &&
+            !prospective.schoolId &&
+            !prospectiveExternalName
+          ) {
+            return { kind: "unbound" };
+          }
+
+          // Idempotent replays: a retry carrying the latest recorded
+          // Idempotency-Key, or a body whose merged result is byte-identical
+          // to the persisted affiliation, appends NO new history/audit rows
+          // and answers from persisted state.
+          if (idempotencyKey) {
+            const [latest] = await tx
+              .select()
+              .from(learnerAffiliationHistory)
+              .where(eq(learnerAffiliationHistory.learnerId, learnerId))
+              .orderBy(desc(learnerAffiliationHistory.createdAt))
+              .limit(1);
+            const latestKey =
+              latest && latest.evidence && typeof latest.evidence === "object"
+                ? (latest.evidence as Record<string, unknown>).idempotencyKey
+                : undefined;
+            // Replay only for the SAME actor's retry — another user reusing
+            // a key is a new request, never a replay.
+            if (latestKey === idempotencyKey && latest.changedBy === user.sub) {
+              return { kind: "idempotent", learner };
+            }
+          }
+          // Snapshot no-op replay — but a confirmation is also an ACT to
+          // record: only the actor who already holds the confirmation may be
+          // answered from persisted state. A different authorized user
+          // re-confirming identical fields still writes (their name and
+          // timestamp go on the record).
+          const sameConfirmationActor =
+            !confirmed ||
+            (learner.affiliationConfirmedBy === user.sub &&
+              (learner.confirmationSource ?? null) === confirmationSource);
+          if (
+            sameConfirmationActor &&
+            canonicalJson(affiliationSnapshot(prospective)) === canonicalJson(previous)
+          ) {
+            return { kind: "idempotent", learner };
+          }
+
+          await tx.update(learners).set(update).where(eq(learners.id, learnerId));
+
+          const changeType = dispute
+            ? "disputed"
+            : previous.schoolingMode !== schoolingMode && previous.schoolingMode != null
+              ? "mode_changed"
+              : previous.schoolId && schoolId !== undefined && schoolId !== previous.schoolId
+                ? "school_changed"
+                : previous.districtId &&
+                    body.districtId !== undefined &&
+                    body.districtId !== previous.districtId
+                  ? "district_changed"
+                  : "confirmed";
+
+          const [updated] = await tx.select().from(learners).where(eq(learners.id, learnerId));
+          await tx.insert(learnerAffiliationHistory).values({
+            learnerId,
+            changedBy: user.sub,
+            changeType,
+            previous,
+            next: affiliationSnapshot(updated),
+            evidence: {
+              ...(body.evidence && typeof body.evidence === "object" ? body.evidence : {}),
+              ...(idempotencyKey ? { idempotencyKey } : {}),
+            },
+          });
+
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId: learner.tenantId || null,
+            userId: user.sub,
+            eventType: dispute
+              ? "LEARNER_AFFILIATION_DISPUTED"
+              : confirmed
+                ? "LEARNER_AFFILIATION_CONFIRMED"
+                : "LEARNER_AFFILIATION_UPDATED",
+            resourceType: "learner",
+            resourceId: learnerId,
+            details: {
+              changeType,
+              schoolingMode,
+              districtId: updated.districtId ?? null,
+              schoolId: updated.schoolId ?? null,
+              confirmationSource,
+            },
+            ipAddress: clientIpOf(req),
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+
+          return { kind: "written", updated };
+        });
+      } catch (err) {
+        // A history or audit failure rolled the WHOLE transaction back — the
+        // learner row is untouched. Log without learner PII (no names,
+        // school names, emails, or tokens).
+        req.log?.error?.({ err, learnerId, route: "affiliation_patch" }, "affiliation write rolled back");
+        return reply.status(500).send({ error: "affiliation_write_failed" });
       }
-      if (schoolBoundMode) {
-        if (body.districtId !== undefined) update.districtId = body.districtId || null;
-        if (body.districtName !== undefined) update.districtName = body.districtName || null;
-        if (schoolId !== undefined) update.schoolId = schoolId;
-        if (body.externalSchool !== undefined) update.externalSchool = body.externalSchool;
-        if (body.classroomHint !== undefined) update.classroomHint = body.classroomHint || null;
-      } else {
-        // Leaving school-bound modes clears the school linkage; the district
-        // hint is kept for jurisdiction/standards context only, and the
-        // resolver's home precedence never reads school sources anyway.
-        update.schoolId = null;
-        update.externalSchool = null;
-        update.classroomHint = null;
+
+      switch (outcome.kind) {
+        case "not_found":
+          return reply.status(404).send({ error: "Learner not found" });
+        case "forbidden":
+          return reply.status(403).send({ error: "Not authorized" });
+        case "invalid_school":
+          return reply.status(400).send({ error: "invalid_school" });
+        case "unbound":
+          return reply.status(422).send({ error: "district_or_external_school_required" });
+        case "idempotent":
+          return {
+            learnerId,
+            affiliation: affiliationSnapshot(outcome.learner),
+            confirmed,
+            idempotent: true,
+            parentConfirmedAt: outcome.learner.parentConfirmedAt ?? null,
+          };
+        case "written":
+          return {
+            learnerId,
+            affiliation: affiliationSnapshot(outcome.updated),
+            confirmed,
+            parentConfirmedAt: outcome.updated.parentConfirmedAt ?? null,
+          };
       }
-      if (body.academicYear !== undefined) update.academicYear = body.academicYear || null;
-      if (body.gradeLevel !== undefined && body.gradeLevel) update.gradeLevel = body.gradeLevel;
-      if (body.subjectSourcePolicies !== undefined) {
-        update.subjectSourcePolicies =
-          body.subjectSourcePolicies && typeof body.subjectSourcePolicies === "object"
-            ? body.subjectSourcePolicies
-            : {};
-      }
-
-      await db.update(learners).set(update).where(eq(learners.id, learnerId));
-
-      const changeType = dispute
-        ? "disputed"
-        : previous.schoolingMode !== schoolingMode && previous.schoolingMode != null
-          ? "mode_changed"
-          : previous.schoolId && schoolId !== undefined && schoolId !== previous.schoolId
-            ? "school_changed"
-            : previous.districtId &&
-                body.districtId !== undefined &&
-                body.districtId !== previous.districtId
-              ? "district_changed"
-              : "confirmed";
-
-      const [updated] = await db.select().from(learners).where(eq(learners.id, learnerId));
-      await db.insert(learnerAffiliationHistory).values({
-        learnerId,
-        changedBy: user.sub,
-        changeType,
-        previous,
-        next: affiliationSnapshot(updated),
-        evidence: body.evidence && typeof body.evidence === "object" ? body.evidence : {},
-      });
-
-      await appendAudit(db, "audit_events", auditEvents, {
-        tenantId: learner.tenantId || null,
-        userId: user.sub,
-        eventType: dispute
-          ? "LEARNER_AFFILIATION_DISPUTED"
-          : confirmed
-            ? "LEARNER_AFFILIATION_CONFIRMED"
-            : "LEARNER_AFFILIATION_UPDATED",
-        resourceType: "learner",
-        resourceId: learnerId,
-        details: {
-          changeType,
-          schoolingMode,
-          districtId: updated.districtId ?? null,
-          schoolId: updated.schoolId ?? null,
-          confirmationSource,
-        },
-        ipAddress: clientIpOf(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-      });
-
-      return {
-        learnerId,
-        affiliation: affiliationSnapshot(updated),
-        confirmed,
-        parentConfirmedAt: updated.parentConfirmedAt ?? null,
-      };
     },
   );
 

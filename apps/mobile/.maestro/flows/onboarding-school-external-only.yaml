@@ -1,0 +1,126 @@
+# Onboarding "School & curriculum" — EXTERNAL-SCHOOL-ONLY regression (the
+# iPad "We couldn't save this school connection. Nothing was changed."
+# defect).
+#
+# The contract this pins: with district candidates on screen and NONE of
+# them selected, a typed external school + the explicit confirmation
+# checkbox is a fully valid confirmation. The PATCH must OMIT district
+# fields (never send districtId: null), identity-svc must accept it, and
+# the flow advances ONLY on the server-confirmed write (SchoolStep fires
+# onConfirmed strictly after the 200).
+#
+# Journey: create learner → in-school → resolve a multi-candidate ZIP →
+# select no candidate → type an external school → grade → confirm checkbox
+# → Confirm school → the Plan station opens → Save & exit → reopen the
+# learner's Curriculum tab → the external school persisted.
+#
+# Run onboarding-school-district-control.yaml as the selected-district
+# control for this journey.
+#
+# Prerequisites (staging seed):
+#   - MAESTRO_PARENT_EMAIL / MAESTRO_PARENT_PASSWORD — a parent account that
+#     can add learners.
+#   - MAESTRO_SCHOOL_ZIP — a US ZIP that resolves to MULTIPLE NCES district
+#     candidates (e.g. 76063 → Mansfield / Duncanville / Cedar Hill).
+#   - MAESTRO_EXTERNAL_SCHOOL — a school name OUTSIDE the tenant directory
+#     (e.g. "Collin Powell Elementary").
+#   - MAESTRO_NEW_LEARNER_NAME — a first name not already on the roster, so
+#     the post-onboarding roster tap is unambiguous.
+appId: com.aivo.mobile
+name: onboarding-school-external-only
+tags:
+  - parent
+  - onboarding
+  - journey
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# ---- create the learner ----------------------------------------------------
+# The roster (and its "Add a learner" CTA) lives on the Learners screen —
+# nav-registry gives parent/learners phoneTab:null, so it opens through the
+# "More" destination sheet, never from the home dashboard.
+- tapOn: "More"
+- tapOn: "Learners"
+- extendedWaitUntil:
+    visible: "Add a learner"
+    timeout: 20000
+- tapOn: "Add a learner"
+- extendedWaitUntil:
+    visible: "Who are we supporting?"
+    timeout: 20000
+- tapOn: "e.g. Liam"
+- inputText: ${MAESTRO_NEW_LEARNER_NAME}
+- tapOn: "3–5 .8–10."
+- tapOn: "Continue to school & curriculum.*"
+# ---- school station: resolve, pick NOTHING, type the external school -------
+- extendedWaitUntil:
+    visible: "How is your learner schooled?"
+    timeout: 20000
+- tapOn: "Attends a school"
+- tapOn:
+    id: "school-zip-input"
+- inputText: ${MAESTRO_SCHOOL_ZIP}
+- scrollUntilVisible:
+    element:
+      text: "Find school districts"
+    direction: DOWN
+- tapOn: "Find school districts"
+# Candidates render (source-labeled) — and this flow selects NONE of them.
+- extendedWaitUntil:
+    visible: "Districts near .*"
+    timeout: 30000
+- assertVisible: "NCES district directory"
+- scrollUntilVisible:
+    element:
+      id: "school-external-name-input"
+    direction: DOWN
+- tapOn:
+    id: "school-external-name-input"
+- inputText: ${MAESTRO_EXTERNAL_SCHOOL}
+- scrollUntilVisible:
+    element:
+      text: "Grade"
+    direction: DOWN
+- tapOn: "3"
+# School year keeps its default selection (the current academic year chip).
+# Confirmation is ALWAYS an explicit parent action: check, then confirm.
+- scrollUntilVisible:
+    element:
+      text: "Yes, this is my child's district and school"
+    direction: DOWN
+- tapOn: "Yes, this is my child's district and school"
+- tapOn: "Confirm school"
+# The Plan station opens ONLY after identity-svc confirmed the write — this
+# assertion IS the regression: before the fix the request 400'd and the step
+# showed "We couldn't save the school connection…" instead of advancing.
+- extendedWaitUntil:
+    visible: "Pick the plan that fits"
+    timeout: 30000
+- assertNotVisible: "We couldn't save the school connection.*"
+# ---- reopen the affiliation and prove it persisted --------------------------
+# Save & exit lands on the home dashboard; the roster is on the Learners
+# screen behind the More sheet.
+- tapOn: "Save & exit"
+- tapOn: "More"
+- tapOn: "Learners"
+- extendedWaitUntil:
+    visible: "Your learners"
+    timeout: 30000
+# Tap the roster CARD (accessibility label "Open {name}") — never the bare
+# first-name switcher chip, which only changes the selection.
+- tapOn: "Open ${MAESTRO_NEW_LEARNER_NAME}.*"
+- extendedWaitUntil:
+    visible: "Curriculum"
+    timeout: 30000
+- tapOn: "Curriculum"
+# With no district connected, the Curriculum affiliation header falls back
+# to the external school's name — seeing it proves the external school
+# survived the server round-trip.
+- extendedWaitUntil:
+    visible: ${MAESTRO_EXTERNAL_SCHOOL}
+    timeout: 30000

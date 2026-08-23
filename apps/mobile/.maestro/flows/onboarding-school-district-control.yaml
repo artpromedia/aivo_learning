@@ -1,0 +1,103 @@
+# Onboarding "School & curriculum" — SELECTED-DISTRICT control for
+# onboarding-school-external-only.yaml.
+#
+# Identical journey, except a district candidate IS picked (rank 0). Keeping
+# this green alongside the external-only flow proves the fix did not trade
+# one confirmation path for the other: both must reach the Plan station via
+# the server-confirmed PATCH.
+#
+# Prerequisites (staging seed):
+#   - MAESTRO_PARENT_EMAIL / MAESTRO_PARENT_PASSWORD — a parent account that
+#     can add learners.
+#   - MAESTRO_SCHOOL_ZIP — a US ZIP that resolves to MULTIPLE NCES district
+#     candidates (e.g. 76063).
+#   - MAESTRO_SCHOOL_DISTRICT — the district name to pick from those
+#     candidates (e.g. "Mansfield ISD").
+#   - MAESTRO_CONTROL_LEARNER_NAME — a first name not already on the roster.
+appId: com.aivo.mobile
+name: onboarding-school-district-control
+tags:
+  - parent
+  - onboarding
+  - journey
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# ---- create the learner ----------------------------------------------------
+# The roster (and its "Add a learner" CTA) lives on the Learners screen —
+# nav-registry gives parent/learners phoneTab:null, so it opens through the
+# "More" destination sheet, never from the home dashboard.
+- tapOn: "More"
+- tapOn: "Learners"
+- extendedWaitUntil:
+    visible: "Add a learner"
+    timeout: 20000
+- tapOn: "Add a learner"
+- extendedWaitUntil:
+    visible: "Who are we supporting?"
+    timeout: 20000
+- tapOn: "e.g. Liam"
+- inputText: ${MAESTRO_CONTROL_LEARNER_NAME}
+- tapOn: "3–5 .8–10."
+- tapOn: "Continue to school & curriculum.*"
+# ---- school station: resolve and PICK a district ----------------------------
+- extendedWaitUntil:
+    visible: "How is your learner schooled?"
+    timeout: 20000
+- tapOn: "Attends a school"
+- tapOn:
+    id: "school-zip-input"
+- inputText: ${MAESTRO_SCHOOL_ZIP}
+- scrollUntilVisible:
+    element:
+      text: "Find school districts"
+    direction: DOWN
+- tapOn: "Find school districts"
+- extendedWaitUntil:
+    visible: "Districts near .*"
+    timeout: 30000
+- tapOn: ${MAESTRO_SCHOOL_DISTRICT}
+# The honest preview renders only after a selection — with its disclaimer.
+# RN flattens the nested <Text> into one node ("Aligned to … standards.
+# School pacing is not connected."), and Maestro patterns are anchored
+# full-string matches, so the sentence needs surrounding wildcards.
+- assertVisible: ".*School pacing is not connected.*"
+- scrollUntilVisible:
+    element:
+      text: "Grade"
+    direction: DOWN
+- tapOn: "3"
+- scrollUntilVisible:
+    element:
+      text: "Yes, this is my child's district and school"
+    direction: DOWN
+- tapOn: "Yes, this is my child's district and school"
+- tapOn: "Confirm school"
+- extendedWaitUntil:
+    visible: "Pick the plan that fits"
+    timeout: 30000
+- assertNotVisible: "We couldn't save the school connection.*"
+# ---- reopen the affiliation and prove the district persisted ----------------
+# Save & exit lands on the home dashboard; the roster is on the Learners
+# screen behind the More sheet.
+- tapOn: "Save & exit"
+- tapOn: "More"
+- tapOn: "Learners"
+- extendedWaitUntil:
+    visible: "Your learners"
+    timeout: 30000
+# Tap the roster CARD (accessibility label "Open {name}") — never the bare
+# first-name switcher chip, which only changes the selection.
+- tapOn: "Open ${MAESTRO_CONTROL_LEARNER_NAME}.*"
+- extendedWaitUntil:
+    visible: "Curriculum"
+    timeout: 30000
+- tapOn: "Curriculum"
+- extendedWaitUntil:
+    visible: ${MAESTRO_SCHOOL_DISTRICT}
+    timeout: 30000

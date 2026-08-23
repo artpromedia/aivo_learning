@@ -1291,7 +1291,16 @@
       "confirmedToast": "Schule für {name} bestätigt",
       "skippedToast": "Sie können eine Schule jederzeit über den Lehrplan-Tab verbinden",
       "resolveError": "Wir konnten gerade keine Bezirke abrufen. Sie können es erneut versuchen, nach dem Namen suchen oder den Schritt überspringen.",
-      "confirmError": "Wir konnten die Schulverbindung nicht speichern. Es wurde nichts geändert — bitte versuchen Sie es erneut."
+      "confirmError": "Wir konnten die Schulverbindung nicht speichern. Es wurde nichts geändert — bitte versuchen Sie es erneut.",
+      "confirmErrors": {
+        "validation": "Einige Schulangaben konnten nicht validiert werden. Überprüfen Sie die Auswahl von Bezirk und Schule.",
+        "sessionExpired": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren.",
+        "notLinked": "Dieser Lernende ist nicht mit dem aktuellen Elternkonto verknüpft.",
+        "notFound": "Der Datensatz dieses Lernenden wurde nicht gefunden.",
+        "stateChanged": "Die Schulinformationen des Lernenden haben sich geändert. Laden Sie die Seite neu und versuchen Sie es erneut.",
+        "unavailable": "Die Schulverbindung ist vorübergehend nicht verfügbar. Sie können den Schritt überspringen und später zurückkehren."
+      },
+      "confirmErrorRef": "Referenz: {ref}"
     }
   },
   "learner": {

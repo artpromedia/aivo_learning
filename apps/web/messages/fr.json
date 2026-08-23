@@ -1291,7 +1291,16 @@
       "confirmedToast": "École confirmée pour {name}",
       "skippedToast": "Vous pouvez connecter une école à tout moment depuis l’onglet Programme",
       "resolveError": "Nous n’avons pas pu rechercher les districts pour le moment. Vous pouvez réessayer, chercher par nom ou passer cette étape.",
-      "confirmError": "Nous n’avons pas pu enregistrer la connexion à l’école. Rien n’a été modifié — veuillez réessayer."
+      "confirmError": "Nous n’avons pas pu enregistrer la connexion à l’école. Rien n’a été modifié — veuillez réessayer.",
+      "confirmErrors": {
+        "validation": "Certaines informations sur l’école n’ont pas pu être validées. Vérifiez la sélection du district et de l’école.",
+        "sessionExpired": "Votre session a expiré. Reconnectez-vous pour continuer.",
+        "notLinked": "Cet élève n’est pas relié au compte parent actuel.",
+        "notFound": "La fiche de cet élève est introuvable.",
+        "stateChanged": "Les informations scolaires de l’élève ont changé. Rechargez la page et réessayez.",
+        "unavailable": "La connexion à l’école est temporairement indisponible. Vous pouvez passer cette étape et revenir plus tard."
+      },
+      "confirmErrorRef": "Référence : {ref}"
     }
   },
   "learner": {

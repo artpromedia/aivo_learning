@@ -21,6 +21,12 @@ import { useTranslations } from "next-intl";
 import { Search, MapPin, Lock } from "lucide-react";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
+import {
+  buildAffiliationPayload,
+  confirmFailureFrom,
+  hasSchoolBinding,
+  type ConfirmFailure,
+} from "@/lib/onboarding/build-affiliation-payload";
 import { Button, Badge, Input, Label } from "@/components/primitives";
 import { FieldError } from "@/components/states/FieldError";
 import { RateLimited } from "@/components/states/SyncStates";
@@ -73,7 +79,7 @@ export function SchoolAffiliationForm({ learnerId, learnerName, initial, onConfi
   const [classroomHint, setClassroomHint] = React.useState(initial?.classroomHint ?? "");
   const [checked, setChecked] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
-  const [confirmErr, setConfirmErr] = React.useState(false);
+  const [confirmErr, setConfirmErr] = React.useState<ConfirmFailure | null>(null);
 
   const radioRefs = React.useRef<Array<HTMLDivElement | null>>([]);
   const checkboxId = React.useId();
@@ -128,39 +134,65 @@ export function SchoolAffiliationForm({ learnerId, learnerName, initial, onConfi
   const confirm = async () => {
     if (confirming) return;
     setConfirming(true);
-    setConfirmErr(false);
-    const pickedCandidate = picked >= 0 ? candidates[picked] : null;
-    const res = await api.confirmAffiliation(learnerId, {
-      schoolingMode: mode,
-      confirmed: true,
-      ...(schoolBound
-        ? {
-            districtId: pickedCandidate?.districtId ?? null,
-            districtName: pickedCandidate?.districtName ?? null,
-            ...(externalName.trim()
-              ? { externalSchool: { name: externalName.trim(), type: externalType } }
-              : {}),
-            academicYear: year,
-            ...(grade ? { gradeLevel: grade } : {}),
-            ...(classroomHint.trim() ? { classroomHint: classroomHint.trim() } : {}),
-            evidence: {
-              candidates: candidates.length,
-              pickedRank: picked >= 0 ? picked : null,
-              queryKind: resolved?.queryKind ?? null,
-              dataSource: "nces_database",
-            },
-          }
-        : {}),
-    });
+    setConfirmErr(null);
+    // The shared builder OMITS district fields when no candidate is picked —
+    // an external-school-only confirmation must never send districtId: null
+    // (identity-svc's schema rejects nulls it can't treat as "clear").
+    const res = await api.confirmAffiliation(
+      learnerId,
+      buildAffiliationPayload({
+        schoolingMode: mode,
+        schoolBound,
+        pickedCandidate: picked >= 0 ? candidates[picked] : null,
+        pickedRank: picked,
+        candidateCount: candidates.length,
+        externalSchoolName: externalName,
+        externalSchoolType: externalType,
+        // Editing an existing affiliation: erasing the prefilled school name
+        // is an explicit clear (externalSchool: null on the wire), and
+        // replacing a bound district with a NEW external-only school clears
+        // the district explicitly instead of silently keeping it.
+        initialExternalSchoolName: initial?.externalSchool?.name ?? null,
+        initialDistrictId: initial?.districtId ?? null,
+        academicYear: year,
+        gradeLevel: grade,
+        classroomHint,
+        queryKind: resolved?.queryKind ?? null,
+      }),
+    );
     setConfirming(false);
     if (res.status === "success" && res.data) {
       onConfirmed(res.data.affiliation);
     } else {
-      setConfirmErr(true);
+      setConfirmErr(confirmFailureFrom(res.status === "error" ? res.error : null));
     }
   };
 
-  const canConfirmSchoolBound = checked && (picked >= 0 || externalName.trim().length > 0);
+  const canConfirmSchoolBound =
+    checked &&
+    hasSchoolBinding({
+      pickedCandidate: picked >= 0 ? candidates[picked] : null,
+      externalSchoolName: externalName,
+      // Hub modal: the learner's existing district stays bound on a partial
+      // PATCH, so grade/year-only updates remain confirmable (the server
+      // enforces the same merged-state invariant).
+      initialDistrictId: initial?.districtId ?? null,
+    });
+
+  const confirmErrNotice = confirmErr ? (
+    <div aria-live="polite">
+      <FieldError>
+        {confirmErr.kind === "generic" ? t("confirmError") : t(`confirmErrors.${confirmErr.kind}`)}
+      </FieldError>
+      {/* Sanitized support reference (AIVO-SVC-<status>) — dev/staging only,
+          and never learner ids, school names, emails, or tokens. */}
+      {confirmErr.ref && process.env.NODE_ENV !== "production" ? (
+        <p className="mt-1 select-all font-mono text-[11.5px] text-muted-faint">
+          {t("confirmErrorRef", { ref: confirmErr.ref })}
+        </p>
+      ) : null}
+    </div>
+  ) : null;
 
   return (
     <div className="space-y-5">
@@ -178,7 +210,7 @@ export function SchoolAffiliationForm({ learnerId, learnerName, initial, onConfi
               onClick={() => {
                 setMode(m);
                 setChecked(false);
-                setConfirmErr(false);
+                setConfirmErr(null);
               }}
               className={cn(
                 "min-h-[44px] rounded-xl border-[1.5px] px-3.5 py-2.5 text-left text-[13.5px] font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
@@ -198,7 +230,7 @@ export function SchoolAffiliationForm({ learnerId, learnerName, initial, onConfi
             <Lock className="mt-0.5 size-[18px] shrink-0 text-teal-700" aria-hidden />
             <p className="text-[13px] leading-relaxed text-teal-800">{t("homeschoolNote")}</p>
           </div>
-          {confirmErr && <FieldError>{t("confirmError")}</FieldError>}
+          {confirmErrNotice}
           <div className="flex flex-wrap items-center gap-2.5">
             <Button shape="rounded" loading={confirming} disabled={confirming} onClick={() => void confirm()}>
               {t("confirmCta")}
@@ -481,7 +513,7 @@ export function SchoolAffiliationForm({ learnerId, learnerName, initial, onConfi
             </label>
           </div>
 
-          {confirmErr && <FieldError>{t("confirmError")}</FieldError>}
+          {confirmErrNotice}
 
           <div className="flex flex-wrap items-center gap-2.5">
             <Button
