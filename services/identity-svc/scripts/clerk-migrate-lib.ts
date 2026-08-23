@@ -12,6 +12,7 @@
  *   - Password hashes/digests are classified, never emitted into reports,
  *     console output, ledger rows, or error strings.
  */
+import { isPlatformRole } from "@aivo/security";
 
 // ---------------------------------------------------------------------------
 // Password-hash classification
@@ -752,6 +753,7 @@ export type AdoptionRefusalReason =
   | "user_is_learner"
   | "user_is_fixture"
   | "user_deactivated"
+  | "platform_role_never_adopted"
   | "privileged_role_requires_evidence"
   | "identifier_mismatch"
   | "subject_linked_to_other_user"
@@ -857,6 +859,22 @@ export function planAdoption(input: AdoptionPlanInput): AdoptionDecision {
   const activeLink = aivoUser.clerkLinks.find((l) => l.status === "active") ?? null;
   if (activeLink !== null && activeLink.externalId === subject) {
     return { ok: true, action: "already_linked" };
+  }
+
+  // Red-team round 3 (withdrawn R0.3): platform-plane identities are NEVER
+  // adopted into customer Clerk — no ticket, no evidence, no override. The
+  // control plane authenticates through AIVO rails only; a customer Clerk
+  // link for a platform operator is the exact confused-deputy the typed
+  // wrong-surface contract exists to prevent.
+  if (isPlatformRole(aivoUser.role)) {
+    return {
+      ok: false,
+      reason: "platform_role_never_adopted",
+      detail:
+        `role ${aivoUser.role} is a platform-plane role — platform staff are ` +
+        `never adopted into customer Clerk (ADR 0022 / platform separation); ` +
+        `--privileged-evidence does not apply`,
+    };
   }
 
   const privileged = !ADOPTION_IDENTIFIER_ROLES.has(aivoUser.role);

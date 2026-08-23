@@ -573,7 +573,9 @@ export function stageActionBlockReason(
  * NOT step-up guard (pause/resume soft stops, incidents, recert — those are
  * role-gated; recert clearance is second-approver-gated instead).
  */
-export function stepUpOperationKeyFor(action: TutorGuardedAction): string | null {
+export function stepUpOperationKeyFor(
+  action: TutorGuardedAction,
+): "tutor_agent.kill" | "tutor_agent.stage.write" | "tutor_agent.tool.kill" | null {
   if (action === "kill" || action === "restore") return "tutor_agent.kill";
   if ((TUTOR_STAGE_ACTIONS as readonly string[]).includes(action)) return "tutor_agent.stage.write";
   if (action === "disable_tool" || action === "enable_tool") return "tutor_agent.tool.kill";

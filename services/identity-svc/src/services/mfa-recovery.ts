@@ -33,17 +33,23 @@ export async function countActiveRecoveryCodes(db: any, userId: string): Promise
 }
 
 /**
- * Try to redeem a recovery code. Returns true on success and marks the
- * code used. We have to scan-and-verify because argon2 hashes are salted —
- * recovery code volume per user is fixed (10), so the cost is bounded.
+ * Phase 1 of redemption: find the active code row matching `rawInput`
+ * WITHOUT consuming it. We have to scan-and-verify because argon2 hashes
+ * are salted — recovery code volume per user is fixed (10), so the cost is
+ * bounded. Returns the row id, or null when nothing matches.
+ *
+ * Split from consumption (red-team round 5): the MFA mint boundary must
+ * burn the code INSIDE the same transaction that re-authorizes the locked
+ * user row and mints the session, so a refused or failed mint leaves the
+ * code redeemable.
  */
-export async function redeemRecoveryCode(
+export async function findRedeemableRecoveryCode(
   db: any,
   userId: string,
   rawInput: string,
-): Promise<boolean> {
+): Promise<string | null> {
   const canonical = canonicalizeRecoveryCode(rawInput);
-  if (canonical.length !== 12) return false;
+  if (canonical.length !== 12) return null;
   const rows = await db
     .select()
     .from(mfaRecoveryCodes)
@@ -55,13 +61,35 @@ export async function redeemRecoveryCode(
     } catch {
       ok = false;
     }
-    if (ok) {
-      await db
-        .update(mfaRecoveryCodes)
-        .set({ usedAt: new Date() })
-        .where(eq(mfaRecoveryCodes.id, row.id));
-      return true;
-    }
+    if (ok) return row.id;
   }
-  return false;
+  return null;
+}
+
+/**
+ * Phase 2: mark a matched code used. Guarded on `usedAt IS NULL` so a
+ * concurrent redemption of the same code loses deterministically — returns
+ * false when another transaction burned it first.
+ */
+export async function consumeRecoveryCode(db: any, codeId: string): Promise<boolean> {
+  const updated = await db
+    .update(mfaRecoveryCodes)
+    .set({ usedAt: new Date() })
+    .where(and(eq(mfaRecoveryCodes.id, codeId), isNull(mfaRecoveryCodes.usedAt)))
+    .returning({ id: mfaRecoveryCodes.id });
+  return updated.length > 0;
+}
+
+/**
+ * One-shot verify-and-consume, composed from the two phases above. Only
+ * for callers that have no mint boundary to defer consumption to.
+ */
+export async function redeemRecoveryCode(
+  db: any,
+  userId: string,
+  rawInput: string,
+): Promise<boolean> {
+  const codeId = await findRedeemableRecoveryCode(db, userId, rawInput);
+  if (!codeId) return false;
+  return consumeRecoveryCode(db, codeId);
 }

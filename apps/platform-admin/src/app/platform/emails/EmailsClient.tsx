@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
-import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import type { Operator } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { resendEmail } from "@/lib/platform-api";
 import type { EmailEventRow } from "@/lib/platform-api/types";
@@ -49,10 +49,13 @@ const adaptEmailEvent = (wire: unknown): EmailEventRow => {
  * Email outbox on the server-cursor grid: search, tabs, sort and paging
  * round-trip through the BFF; the browser holds one page, never the full
  * outbox (D20). Tab keys equal the old DataTable tab labels so existing
- * ?tab= deep links (e.g. ?tab=Failed) keep resolving. Resend stays
- * step-up-gated; the useStepUp router.refresh() only reaches the
- * server-rendered stat strip now, so reloadKey re-fetches the grid page
- * after a successful resend.
+ * ?tab= deep links (e.g. ?tab=Failed) keep resolving. Resend is confirm-
+ * gated but deliberately NOT step-up wrapped (round 10): admin-svc's retry
+ * route re-queues an already-composed failed email to its original
+ * recipient under requirePlatformAdmin with no step-up gate — the old
+ * "emails.resend" wrapper claimed a protection the backend never enforced
+ * (and, being unregistered, would have 400'd the exchange had it ever
+ * fired). reloadKey re-fetches the grid page after a successful resend.
  */
 export function EmailsClient({
   canManage,
@@ -63,7 +66,6 @@ export function EmailsClient({
 }) {
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [reload, setReload] = useState(0);
-  const { run, node } = useStepUp(operator);
 
   const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/settings/emails", adaptEmailEvent), []);
 
@@ -135,15 +137,11 @@ export function EmailsClient({
                 confirmLabel: "Resend",
                 tone: "neutral",
                 needReason: false,
-                // reload bumps only once the mutation lands — including the
-                // step-up retry path, where `run` re-invokes this fn after
-                // elevation.
-                onConfirm: () =>
-                  run("emails.resend", async () => {
-                    const res = await resendEmail(r.id);
-                    if (res.status === "success") setReload((n) => n + 1);
-                    return res;
-                  }),
+                // reload bumps only once the mutation lands.
+                onConfirm: async () => {
+                  const res = await resendEmail(r.id);
+                  if (res.status === "success") setReload((n) => n + 1);
+                },
               }),
           },
         ]
@@ -168,7 +166,6 @@ export function EmailsClient({
         emptyBody="Transactional sends appear here as the comms-svc outbox processes them."
       />
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
-      {node}
     </>
   );
 }

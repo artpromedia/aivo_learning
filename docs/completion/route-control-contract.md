@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 238 | 219 | 609 |
-| apps/platform-admin | 53 | 12 | 455 |
+| apps/web | 239 | 219 | 609 |
+| apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 79 (79 registered) | — | 299 |
-| **Repo** | **305 + 79 screens** | **241** | **1433** |
+| **Repo** | **306 + 79 screens** | **243** | **1433** |
 
 ## apps/web
 
@@ -199,6 +199,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/sessions` | parent | listLearnersForParent (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | `/parent/settings` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>cancelSubscription (service → services/billing-svc)<br>changePassword (service → services/identity-svc)<br>changePlan (service → services/billing-svc)<br>confirmTwoFactor (service → services/identity-svc)<br>connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>exportLearnerData (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>getBilling (service → services/billing-svc)<br>getFocusEntitlement (next-local → web-bff)<br>getMyPadDeposits (next-local → web-bff)<br>getNotificationPreferences (service → services/comms-svc)<br>inviteGuardian (service → services/family-svc)<br>listAccountLinks (service → services/identity-svc)<br>listAccountSessions (service → services/identity-svc)<br>listInvoices (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>listTeamMembers (service → services/family-svc)<br>openBillingPortal (service → services/billing-svc)<br>reactivateSubscription (service → services/billing-svc)<br>refundPadDeposit (next-local → web-bff)<br>requestAccountDeletion (next-local → web-bff)<br>setupTwoFactor (service → services/identity-svc)<br>signOutAllSessions (service → services/identity-svc)<br>signOutSession (service → services/identity-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
 | `/parent/team` | parent | getBaselineReadiness (service → services/assessment-svc)<br>listLearnersForParent (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
+| `/platform-handoff` | public | — |
 | `/pricing` | public | — |
 | `/privacy` | public | — |
 | `/profile-review/[learnerId]` | staff | — |
@@ -322,6 +323,8 @@ this contract — drift means an unreviewed surface shipped.
 - `/api/auth/logout` (handler)
 - `/api/auth/mfa` (POST)
 - `/api/auth/mfa/resend` (POST)
+- `/api/auth/mfa/webauthn/options` (POST)
+- `/api/auth/mfa/webauthn/verify` (POST)
 - `/api/auth/sso/callback` (GET)
 - `/api/auth/sso/start` (GET)
 - `/api/auth/step-up` (POST)

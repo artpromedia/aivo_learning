@@ -22,6 +22,11 @@ import { clearExportArtifactStoreForTest, exportArtifactStore } from "../service
 const TENANT = "11111111-1111-4111-8111-111111111111";
 const SUBJECT = "22222222-2222-4222-8222-222222222222";
 const hdr = { "x-actor-id": "op-1", "x-actor-role": "platform_admin", "x-tenant-id": TENANT };
+// Round 10: erasure fulfillment requires a VERIFIED data:erase step-up grant
+// for every operator (platform admins included). The stubbed verify-internal
+// below accepts exactly this token for exactly that scope.
+const GOOD_ERASE_GRANT = "stepup-good-data-erase";
+const erasureHdr = { ...hdr, "x-step-up-token": GOOD_ERASE_GRANT };
 
 let app: FastifyInstance;
 let tmpDir: string;
@@ -35,6 +40,18 @@ beforeAll(async () => {
   // erasures reach allConfirmed.
   vi.stubGlobal("fetch", (async (url: any, init?: any) => {
     const u = String(url);
+    // identity-svc verify-internal stand-in: valid ONLY for the known-good
+    // grant presented for the data:erase scope — anything else is refused,
+    // which is what proves the route now performs a real verification
+    // instead of the old header-presence check.
+    if (u.includes("/api/auth/step-up/verify-internal")) {
+      const body = JSON.parse(String(init?.body ?? "{}")) as { token?: string; scope?: string };
+      const valid = body.token === GOOD_ERASE_GRANT && body.scope === "data:erase";
+      return new Response(JSON.stringify({ valid }), {
+        status: valid ? 200 : 401,
+        headers: { "content-type": "application/json" },
+      });
+    }
     if (u.includes("/__governance/export")) {
       return new Response(
         JSON.stringify({ ok: true, counts: { records: 2 }, bundle: { records: [{ id: 1 }, { id: 2 }] } }),
@@ -147,7 +164,7 @@ describe("durable DSAR export artifacts", () => {
     for (const step of ["verify-identity", "assign", "approve"]) {
       await app.inject({ method: "POST", url: `/dsar/${erasureId}/${step}`, headers: hdr, payload: {} });
     }
-    const fulfill = await app.inject({ method: "POST", url: `/dsar/${erasureId}/fulfill`, headers: hdr, payload: {} });
+    const fulfill = await app.inject({ method: "POST", url: `/dsar/${erasureId}/fulfill`, headers: erasureHdr, payload: {} });
     expect(fulfill.statusCode).toBeLessThan(300);
 
     const after = await exportArtifactStore.getById(jobId);
@@ -183,7 +200,7 @@ describe("durable DSAR export artifacts", () => {
     const fulfill = await app.inject({
       method: "POST",
       url: `/dsar/${erasureId}/fulfill`,
-      headers: hdr,
+      headers: erasureHdr,
       payload: {},
     });
     expect(fulfill.statusCode).toBe(502);
@@ -202,4 +219,44 @@ describe("durable DSAR export artifacts", () => {
     fs.rmSync(undeletableDir, { recursive: true, force: true });
   });
 
+  it("erasure fulfillment REFUSES a platform admin without a step-up grant — no operator exemption (round 10)", async () => {
+    const intake = await app.inject({
+      method: "POST",
+      url: "/dsar",
+      headers: hdr,
+      payload: { type: "erasure", subjectId: SUBJECT, subjectType: "learner", tenantId: TENANT },
+    });
+    const erasureId = (intake.json() as { id: string }).id;
+    for (const step of ["verify-identity", "assign", "approve"]) {
+      await app.inject({ method: "POST", url: `/dsar/${erasureId}/${step}`, headers: hdr, payload: {} });
+    }
+    // hdr is a PLATFORM admin and presents no x-step-up-token: the old gate
+    // exempted this caller entirely; the fresh-proof requirement is absolute.
+    const fulfill = await app.inject({ method: "POST", url: `/dsar/${erasureId}/fulfill`, headers: hdr, payload: {} });
+    expect(fulfill.statusCode).toBe(403);
+    expect(fulfill.json().code).toBe("STEP_UP_REQUIRED");
+  });
+
+  it("erasure fulfillment REFUSES a present-but-unverified token — presence is not proof (round 10)", async () => {
+    const intake = await app.inject({
+      method: "POST",
+      url: "/dsar",
+      headers: hdr,
+      payload: { type: "erasure", subjectId: SUBJECT, subjectType: "learner", tenantId: TENANT },
+    });
+    const erasureId = (intake.json() as { id: string }).id;
+    for (const step of ["verify-identity", "assign", "approve"]) {
+      await app.inject({ method: "POST", url: `/dsar/${erasureId}/${step}`, headers: hdr, payload: {} });
+    }
+    // Any non-empty header satisfied the old presence check; verify-internal
+    // (stubbed above) refuses everything but the known-good grant.
+    const fulfill = await app.inject({
+      method: "POST",
+      url: `/dsar/${erasureId}/fulfill`,
+      headers: { ...hdr, "x-step-up-token": "some-arbitrary-string" },
+      payload: {},
+    });
+    expect(fulfill.statusCode).toBe(403);
+    expect(fulfill.json().code).toBe("STEP_UP_REQUIRED");
+  });
 });

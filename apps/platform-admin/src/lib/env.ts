@@ -50,6 +50,13 @@ export const IS_PROD = process.env.NODE_ENV === "production";
  *     session; without the signing key every backend call 401s from minute 15
  *     of a session (surfaced as the coupons "Create failed (HTTP_401)"
  *     incident), so a key-less pod half-works and must not become Ready.
+ *   - INTERNAL_SERVICE_KEY — the shared internal secret this BFF presents to
+ *     identity-svc's internal-key-gated platform MFA completion doors
+ *     (/api/auth/admin/verify-mfa, admin/mfa/resend, admin WebAuthn — red-team
+ *     rounds 3–4) and the admin-sso-exchange. Without it every platform
+ *     password login dead-ends at the MFA step, so a key-less pod must never
+ *     become Ready. Delivered declaratively by the web-platform-admin-secrets
+ *     ExternalSecret (infra/k8s/external-secrets/{staging,production}).
  *   - CF_ACCESS_AUD — only when edge enforcement is on (CF_ACCESS_ENFORCE=true);
  *     enforcing Access without an audience would 404 every request.
  */
@@ -59,6 +66,7 @@ export function missingRequiredSecrets(env: NodeJS.ProcessEnv = process.env): st
   if (!hasValidPlatformSessionSecret(env)) missing.push("COOKIE_SECRET");
   if (!env.PLATFORM_SESSION_KEY) missing.push("PLATFORM_SESSION_KEY");
   if (!env.JWT_PRIVATE_KEY) missing.push("JWT_PRIVATE_KEY");
+  if (!env.INTERNAL_SERVICE_KEY) missing.push("INTERNAL_SERVICE_KEY");
   if (env.CF_ACCESS_ENFORCE === "true" && !env.CF_ACCESS_AUD) missing.push("CF_ACCESS_AUD");
   return missing;
 }

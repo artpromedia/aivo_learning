@@ -76,6 +76,9 @@ async function bootstrap() {
   const Fastify = (await import("fastify")).default;
   const { createDb, users } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
+  // Round 9: config:update step-up is verified via identity-svc verify-internal.
+  const { ensureStubIdentity } = await import("./step-up-stub.js");
+  await ensureStubIdentity();
   const { registerPlatformConfigRoutes } = await import("../src/routes/platform-config.js");
   const db = createDb(process.env.DATABASE_URL!);
   const app = Fastify();
@@ -98,8 +101,8 @@ async function bootstrap() {
     role: "PLATFORM_ADMIN",
     email: operator.email,
   } as any);
-  const stepUp = await signJWT({ purpose: "step-up", scope: "config:update" } as any, "5m");
-  const wrongScopeStepUp = await signJWT({ purpose: "step-up", scope: "tenant:suspend" } as any, "5m");
+  const stepUp = await signJWT({ purpose: "step-up", token_use: "step_up", scope: "config:update" } as any, "5m");
+  const wrongScopeStepUp = await signJWT({ purpose: "step-up", token_use: "step_up", scope: "tenant:suspend" } as any, "5m");
   return {
     app,
     db,

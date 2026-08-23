@@ -46,7 +46,9 @@ export class ProblemSessionClient {
   constructor(options: ProblemSessionClientOptions = {}) {
     this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
     this.enabled = options.enabled ?? enterpriseFeatureFlags.problemSessionLedger;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    // Arrow-wrapped: this.fetchImpl(...) would hand a bare native fetch the
+    // class instance as `this` (browser "Illegal invocation" hazard class).
+    this.fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
     this.onError = options.onError ?? (() => undefined);
   }
 

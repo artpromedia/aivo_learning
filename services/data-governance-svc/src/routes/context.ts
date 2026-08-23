@@ -9,6 +9,9 @@ export interface Actor {
   actorId: string | null;
   actorRole: string | null;
   tenantId: string | null;
+  /** Stable login-session id (ninth red-team round) — forwarded to
+   *  identity-svc step-up verify-internal as callerSid. */
+  authSessionId: string | null;
 }
 
 export function actorOf(request: FastifyRequest): Actor {
@@ -17,6 +20,7 @@ export function actorOf(request: FastifyRequest): Actor {
     actorId: ctx?.actorId ?? null,
     actorRole: ctx?.actorRole ?? null,
     tenantId: ctx?.tenant?.tenantId ?? null,
+    authSessionId: ctx?.authSessionId ?? null,
   };
 }
 

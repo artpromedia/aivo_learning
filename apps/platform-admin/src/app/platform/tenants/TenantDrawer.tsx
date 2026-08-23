@@ -4,8 +4,8 @@ import { Badge } from "@/components/primitives";
 import { Drawer, DrawerHeader, DrawerSection, FieldList } from "@/components/ui/Drawer";
 import type { ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { startTenantImpersonation, suspendTenant } from "@/lib/platform-api";
-import type { Result } from "@/lib/platform-api/types";
 import type { TenantRow } from "@/lib/platform-api/types";
+import type { StepUpRun } from "@/components/auth/useStepUp";
 
 /**
  * Tenant detail drawer. Read-only profile + role-gated actions. "Log in to
@@ -25,7 +25,7 @@ export function TenantDrawer({
   onClose: () => void;
   onConfirm: (c: ConfirmConfig) => void;
   onEdit: (t: TenantRow) => void;
-  run: (action: string, fn: () => Promise<Result<unknown>>) => Promise<void>;
+  run: StepUpRun;
 }) {
   if (!tenant) return <Drawer open={false} onClose={onClose}>{null}</Drawer>;
   const statusTone = tenant.status === "active" ? "ok" : tenant.status === "trial" ? "warn" : "danger";
@@ -57,7 +57,7 @@ export function TenantDrawer({
                 body: "Starts a step-up-gated, time-boxed impersonation session. Every action is recorded against you.",
                 confirmLabel: "Start session", tone: "danger", needReason: true,
                 reasonPlaceholder: "Reason + ticket (e.g. SUP-2231 — reproduce roster bug)",
-                onConfirm: (reason) => run("impersonation.start", () => startTenantImpersonation(tenant.id, reason!)),
+                onConfirm: (reason) => run("impersonation.start", `Log in to ${tenant.name} as admin`, (stepUpToken) => startTenantImpersonation(tenant.id, reason!, stepUpToken)),
               })
             }
             className="inline-flex h-[38px] items-center gap-2 rounded-xl bg-internal px-4 text-[13px] font-bold text-white shadow-purple disabled:bg-plane-300"
@@ -79,7 +79,7 @@ export function TenantDrawer({
                 onConfirm({
                   title: `Suspend ${tenant.name}?`, body: "Learners and staff lose access immediately.",
                   confirmLabel: "Suspend tenant", tone: "danger", needReason: true,
-                  onConfirm: (reason) => run("tenant.suspend", () => suspendTenant(tenant.id, reason!)),
+                  onConfirm: (reason) => run("tenant.suspend", `Suspend ${tenant.name}`, (stepUpToken) => suspendTenant(tenant.id, reason!, stepUpToken)),
                 })
               }
               className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-3.5 text-[13px] font-bold text-amber-700"

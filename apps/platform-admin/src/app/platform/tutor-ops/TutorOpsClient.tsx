@@ -121,11 +121,12 @@ export function TutorOpsClient({
   const banner = useMemo(() => deriveTutorOpsBanner(rows), [rows]);
 
   async function runControl(action: TutorControlAction, tutor: TutorOpsRow, fields: GuardedConfirmFields) {
-    const mutate = async () => {
+    const mutate = async (stepUpToken?: string) => {
       const res = await bffMutate<ControlWriteResponse>(
         "POST",
         `tutor/api/tutor/agent/ops/${encodeURIComponent(tutor.tutorKey)}/${action}`,
         { reason: fields.reason },
+        stepUpToken,
       );
       if (res.status === "success" && res.data?.control) {
         const control: TutorOpsControl = {
@@ -165,8 +166,16 @@ export function TutorOpsClient({
       return res;
     };
     // kill/restore are step-up guarded server-side; the shared flow opens
-    // the StepUpDialog on step_up_required and retries after elevation.
-    await stepUp.run(stepUpOperationKeyFor(action) ?? `tutor_agent.${action}`, mutate);
+    // the StepUpDialog on step_up_required and retries after elevation with
+    // the exact identity grant. Actions with no registered operation are
+    // not step-up guarded — run them directly (an invented fallback key
+    // would 400 the exchange as unknown_operation).
+    const operation = stepUpOperationKeyFor(action);
+    if (operation) {
+      await stepUp.run(operation, `${action} — ${tutor.name}`, mutate);
+    } else {
+      await mutate();
+    }
   }
 
   return (

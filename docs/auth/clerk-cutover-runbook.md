@@ -6,6 +6,22 @@ step 3).
 **Rollback:** every step's abort trigger lands in
 `docs/auth/clerk-rollback-runbook.md` — read it BEFORE starting step 1.
 
+**Committed state (read this first — fifth red-team round):** the manifests
+in this repository already pin `AUTH_PROVIDER: "dual"` for **both staging
+AND production** — identity-svc (`infra/helm/aivo-service/values-staging.yaml`
+and `values-production.yaml`) and web
+(`infra/k8s/web/overlays/{staging,production}/kustomization.yaml` patch
+`AUTH_PROVIDER`/`NEXT_PUBLIC_AUTH_PROVIDER` to `dual`), with
+`CLERK_PARENT_SIGNUP_ENABLED: "true"`; production keeps
+`CLERK_MIGRATION_ENABLED: "false"`. A fresh rollout of the committed tree
+therefore comes up in `dual`, and **boot fails closed if step 1's Vault
+seeding is incomplete** — there is no committed "dark" (`legacy`) posture.
+Steps 1–2 below describe the dark posture for completeness only: reaching
+it requires an explicit, reviewed change setting the values/overlays back
+to `legacy` (the same reviewed flip-back as
+`docs/auth/clerk-rollback-runbook.md` §2). Do not assume production runs
+`legacy` from this document — the committed value is `dual`.
+
 Ground rules:
 
 - One step per change window. Never combine steps "because things look fine".
@@ -104,13 +120,19 @@ vault kv patch secret/aivo-prod/identity \
   (Paste each value at its stdin prompt. `CLERK_ISSUER` is
   `https://<Frontend API host>` of the instance; the values files
   deliberately leave it empty so the Vault value — via `aivo-common-env` —
-  is authoritative. While still pre-cutover it is valid to seed empty
-  strings to unblock the sync and fill real values later —
-  `AUTH_PROVIDER=legacy` requires nothing.)
-2. Deploy the release normally (CI pipeline). The values files already carry
-   `AUTH_PROVIDER: "legacy"` + the Clerk env/secret wiring.
+  is authoritative. Seeding empty strings to unblock the sync is valid
+  ONLY under the explicit `legacy` override described above —
+  `AUTH_PROVIDER=legacy` requires nothing, but the COMMITTED `dual`
+  values fail closed at boot on an empty Clerk config.)
+2. Deploy the release normally (CI pipeline). NOTE (fifth red-team round):
+   the COMMITTED values files carry `AUTH_PROVIDER: "dual"` + the Clerk
+   env/secret wiring — deploying the committed tree lands in step 3/5's
+   server-side state directly, and requires step 1's Vault seeding to be
+   complete (boot fails closed otherwise). A true dark deploy requires an
+   explicit, reviewed change setting the values/overlays to `legacy`
+   first (see "Committed state" above).
 
-**Verification**
+**Verification (dark posture only — with the explicit `legacy` override)**
 - `kubectl -n <ns> get externalsecret` — everything `SecretSynced`.
 - identity-svc boot log: `clerk adult auth: disabled (AUTH_PROVIDER=legacy)`.
 - `POST /api/auth/clerk/exchange` returns 503
@@ -215,12 +237,16 @@ support briefed with the UX-contract copy deck; rollback runbook rehearsed
 once in staging (actually run it, then re-cut).
 
 **Actions**
-1. Production server flip: `values-production.yaml` →
-   `AUTH_PROVIDER: "dual"` and `CLERK_PARENT_SIGNUP_ENABLED: "true"`; deploy
-   identity-svc through the pipeline.
-2. Rebuild production web with `NEXT_PUBLIC_AUTH_PROVIDER=dual` +
-   production `pk_live_…`. New-parent signup now lands on the Clerk unified
-   start; **existing** users are untouched (`CLERK_MIGRATION_ENABLED` is
+1. Production server: `values-production.yaml` already carries
+   `AUTH_PROVIDER: "dual"` and `CLERK_PARENT_SIGNUP_ENABLED: "true"` —
+   COMMITTED as of this revision (fifth red-team round; there is no flip
+   left to make). Deploy identity-svc through the pipeline and confirm the
+   committed values are what rolled out.
+2. Production web: the production overlay already patches
+   `AUTH_PROVIDER=dual` + `NEXT_PUBLIC_AUTH_PROVIDER=dual` — also
+   COMMITTED. Confirm the production `pk_live_…` publishable key is in
+   Vault (step 1). New-parent signup lands on the Clerk unified start;
+   **existing** users are untouched (`CLERK_MIGRATION_ENABLED` is
    still false — resolution paths 4/5 dark, so legacy adults keep using
    passwords).
 3. Keep Alertmanager silence on `LegacyAuthUsageAfterCutover` (it is not

@@ -49,7 +49,11 @@ const VALID_ROLES = new Set<Role>([
   "teacher",
   "therapist",
   "learner",
-  "platform_admin",
+  // "platform_admin" is deliberately absent (WS-R1): the customer app never
+  // mints a platform-plane session. A hand-crafted role=platform_admin POST
+  // falls back to the public surface, which identity-svc refuses for staff
+  // with the typed 403 platform_surface_required contract. Platform
+  // operators sign in on the isolated control plane only.
   "district_admin",
   "school_admin",
   "sped_lead",
@@ -59,19 +63,41 @@ const VALID_ROLES = new Set<Role>([
  * Pick which identity-svc login endpoint to call based on the role the
  * sign-in form advertises.
  *
- * identity-svc rejects staff roles on the public `/api/auth/login` with a
- * 403 ("Staff accounts must sign in at admin.aivolearning.com."), so the
- * admin form must hit `/api/auth/admin-login` and the district form must
- * hit `/api/auth/district-login` instead.
+ * identity-svc rejects staff roles on the public `/api/auth/login` with the
+ * typed 403 platform_surface_required contract, so the
+ * district form must hit `/api/auth/district-login` instead. The "admin"
+ * surface (`/api/auth/admin-login`) is never called from this customer app —
+ * it belongs to apps/platform-admin (WS-R1).
  */
 function loginSurfaceForRole(role: Role): LoginSurface {
-  if (role === "platform_admin") return "admin";
   if (role === "district_admin") return "district";
   return "public";
 }
 
 async function setSession(userId: string, role: Role, extra?: { tenantId?: string; name?: string }) {
   await writeSession({ userId, role, ...(extra?.tenantId ? { tenantId: extra.tenantId } : {}), ...(extra?.name ? { name: extra.name } : {}) });
+}
+
+/**
+ * Customer-session guard (red-team close-out): identity-svc refuses platform
+ * roles on every customer surface, and this is the belt-and-braces mirror —
+ * no legacy action may seal an aivo_session for a platform-plane identity,
+ * whatever identity-svc returned. Keyed on the RAW identity-svc role: the
+ * web ROLE_MAP falls scoped staff roles (SALES, SUPPORT, …) back to
+ * "parent", which is exactly the disguise this must see through. On a hit,
+ * seals the §17 hand-off notice (proof the credential was just verified)
+ * and redirects to the control-plane interstitial — never writing a session.
+ */
+async function redirectIfPlatformIdentity(rawRole: string | undefined): Promise<void> {
+  const { isPlatformRole } = await import("@aivo/security");
+  if (!isPlatformRole(rawRole ?? "")) return;
+  try {
+    const { writePlatformSurfaceNotice } = await import("./platform-notice");
+    await writePlatformSurfaceNotice();
+  } catch {
+    /* the handoff renders session/notice-less as /signin — still no session */
+  }
+  redirect("/platform-handoff");
 }
 
 /**
@@ -184,8 +210,21 @@ export async function signInWithRole(
       if (returnTo) qs.set("returnTo", returnTo);
       redirect(`/signin/legacy?${qs.toString()}`);
     }
+    if (result.status === 403 && result.error === "platform_surface_required") {
+      // identity-svc verified the credential and named the boundary: a
+      // platform-plane identity gets the control-plane hand-off, never a
+      // customer session (red-team close-out; district door included).
+      try {
+        const { writePlatformSurfaceNotice } = await import("./platform-notice");
+        await writePlatformSurfaceNotice();
+      } catch {
+        /* handoff renders session/notice-less as /signin — still no session */
+      }
+      redirect("/platform-handoff");
+    }
     redirect(failTo("login_failed"));
   }
+  await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,
     role: result.role,
@@ -261,6 +300,7 @@ export async function verifyMfaAction(
     return { ok: false, code: "unavailable" };
   }
 
+  await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,
     role: result.role,
@@ -405,6 +445,7 @@ export async function verifyWebauthnMfaAction(
     return { ok: false, code: "unavailable" };
   }
 
+  await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,
     role: result.role,
@@ -514,6 +555,7 @@ export async function acceptInviteWithPassword(
     return { error: policyText ?? result.error };
   }
 
+  await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,
     role: result.role,

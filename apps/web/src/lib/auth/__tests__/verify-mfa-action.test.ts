@@ -48,6 +48,7 @@ vi.mock("@/server/db/client", () => ({
 import { signInWithRole, verifyMfaAction } from "../actions";
 import { SESSION_COOKIE } from "../session";
 import { openSession } from "../cookie-crypto";
+import { PLATFORM_NOTICE_COOKIE } from "../platform-notice";
 
 /** Compose a fake identity JWT whose payload carries a permissions claim. */
 function fakeJwt(claims: Record<string, unknown>): string {
@@ -163,5 +164,51 @@ describe("verifyMfaAction", () => {
     expect(await verifyMfaAction("challenge.jwt", "x".repeat(33))).toEqual({ ok: false, code: "invalid_code" });
     expect(f).not.toHaveBeenCalled();
     expect(cookieStore.has(SESSION_COOKIE)).toBe(false);
+  });
+});
+
+describe("platform-plane containment (red-team close-out): no customer session, ever", () => {
+  const platformBody = (role: string) => ({
+    user: { id: "op1", email: "ops@aivolearning.com", name: "Ops", role, tenantId: "22222222-2222-2222-2222-222222222222" },
+    accessToken: fakeJwt({ sub: "op1", permissions: ["*"] }),
+  });
+
+  it("verifyMfaAction: a PLATFORM_ADMIN result writes NO session and redirects to the handoff (with the sealed §17 notice)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(platformBody("PLATFORM_ADMIN")), { status: 200 })),
+    );
+    const url = await redirectUrlOf(verifyMfaAction("challenge.jwt", "123456"));
+    expect(url).toBe("/platform-handoff");
+    expect(cookieStore.has(SESSION_COOKIE)).toBe(false);
+    expect(cookieStore.has(PLATFORM_NOTICE_COOKIE)).toBe(true);
+  });
+
+  it("verifyMfaAction: a scoped staff role (SUPPORT) is refused on the RAW role — the web mapping would disguise it as parent", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(platformBody("SUPPORT")), { status: 200 })),
+    );
+    const url = await redirectUrlOf(verifyMfaAction("challenge.jwt", "123456"));
+    expect(url).toBe("/platform-handoff");
+    expect(cookieStore.has(SESSION_COOKIE)).toBe(false);
+  });
+
+  it("signInWithRole: identity-svc's typed district-door refusal lands on the handoff, session-less", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({ error: "platform_surface_required", next: "https://admin.aivolearning.com/login" }),
+          { status: 403 },
+        ),
+      ),
+    );
+    const url = await redirectUrlOf(
+      signInWithRole(undefined, form({ role: "district_admin", email: "ops@aivolearning.com", password: "pw" })),
+    );
+    expect(url).toBe("/platform-handoff");
+    expect(cookieStore.has(SESSION_COOKIE)).toBe(false);
+    expect(cookieStore.has(PLATFORM_NOTICE_COOKIE)).toBe(true);
   });
 });

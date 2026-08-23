@@ -53,10 +53,10 @@ pnpm auth:migrate:clerk -- [options]
 | `--checkpoint=<runId>` | — | Resume a previous `--apply` run under the same run id (only `pending`/`created`/`failed` rows are picked up). Requires `--apply`. |
 | `--user=<aivoUuid>` | — | Single-user reconcile (§7). Errors if the UUID is not an adult (non-LEARNER) user. |
 | `--adopt-clerk-user=<clerkUserId>` | — | Only with `--user`: operator adoption (§7b) — link that AIVO user to an EXISTING Clerk user (`user_…`). Dry-run without `--apply` prints the masked plan and writes nothing anywhere. Requires `CLERK_SECRET_KEY`/`CLERK_ISSUER` in both modes (dry-run reads Clerk). Not combinable with `--checkpoint`/`--limit`/`--force`. |
-| `--privileged-evidence=<ref>` | — | Only with `--adopt-clerk-user`: ticket reference authorizing adoption of a non-PARENT AIVO user. Identifier verification still applies — evidence never substitutes for it. |
+| `--privileged-evidence=<ref>` | — | Only with `--adopt-clerk-user`: ticket reference authorizing adoption of a non-PARENT **customer** AIVO user (TEACHER, CAREGIVER, …). Identifier verification still applies — evidence never substitutes for it. Platform-plane roles (`PLATFORM_ADMIN_ROLES`) are refused outright regardless of evidence (`platform_role_never_adopted`, third red-team round): the control plane never authenticates through customer Clerk. |
 | `--force` | off | Only with `--user`: re-run a user whose ledger row is already `linked` (the one sanctioned way to reopen a terminal row). |
 | `--out=<dir>` | `./migration-reports` | Report directory (gitignored). Reports carry **masked** identifiers only — still operational data: keep them in the ops vault, never in tickets. |
-| `--limit=<n>` | all eligible | Process at most n users — the pacing control for staged rollout (there is deliberately NO tenant/role filter: the planner is a convergent full-cohort pass; door exposure is controlled by `tenants.auth_provider`, not by which users are migrated). |
+| `--limit=<n>` | all eligible | Process at most n users — the pacing control for staged rollout (there is deliberately NO operator tenant/role filter: the planner is a convergent full-cohort pass over CUSTOMER adults; door exposure is controlled by `tenants.auth_provider`, not by which users are migrated. The one built-in exclusion: `PLATFORM_ADMIN_ROLES` identities are never planned or migrated — third red-team round). |
 | `--concurrency=<n>` | 4 (max 8) | Parallel Clerk API requests. Stay at the default unless Clerk-side 429s are zero; retryable errors back off exponentially (max 5 attempts/user). |
 | `--include-deactivated=<mode>` | `skip` | `skip`: deactivated adults are left out entirely. `quarantine`: write them as ledger `quarantined` so the hold-out is explicit and queryable. Use `quarantine` for the final production passes. |
 | `--help` | — | Authoritative usage text. |
@@ -223,10 +223,14 @@ atomically (a concurrent run loses and refuses); and appends audit event
 `CLERK_MIGRATION_ADOPTED`. Re-running the same pair exits 0 reporting
 already-linked.
 
-Non-PARENT roles refuse unless `--privileged-evidence=<ticket-ref>` is
-passed — and the identifier match is still required (mirrors the exchange's
-PARENT-only identifier-match rule). All output is masked; refusals are typed
-(`identifier_mismatch`, `subject_linked_to_other_user`, …) and exit 1.
+Non-PARENT **customer** roles refuse unless `--privileged-evidence=<ticket-ref>`
+is passed — and the identifier match is still required (mirrors the exchange's
+PARENT-only identifier-match rule). Platform-plane roles refuse
+UNCONDITIONALLY (`platform_role_never_adopted`) — no evidence flag applies;
+the bulk planner likewise excludes them at load
+(`platform_role_never_migrated`), so no plan entry, ledger row, or Clerk API
+call ever exists for a platform identity. All output is masked; refusals are
+typed (`identifier_mismatch`, `subject_linked_to_other_user`, …) and exit 1.
 
 ## 8. Rollback-window policy (legacy hashes retained)
 

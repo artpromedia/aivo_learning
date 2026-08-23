@@ -9,8 +9,12 @@ import { DEPLOYMENT_MARKER, missingRequiredSecrets } from "@/lib/env";
  *
  * Liveness stays on the static /api/health so a missing-secret pod is NOT
  * restart-looped (a restart cannot conjure the secret); it simply never joins
- * the endpoints until the ExternalSecret delivers COOKIE_SECRET /
- * PLATFORM_SESSION_KEY. Response carries secret NAMES only, never values.
+ * the endpoints until the web-platform-admin-secrets ExternalSecret delivers
+ * the full required set: COOKIE_SECRET, PLATFORM_SESSION_KEY,
+ * JWT_PRIVATE_KEY, and INTERNAL_SERVICE_KEY (the shared internal secret the
+ * BFF presents to identity-svc's platform MFA completion doors — red-team
+ * rounds 3–4; without it every platform login dead-ends at the MFA step).
+ * Response carries secret NAMES only, never values.
  */
 export function GET() {
   const missing = missingRequiredSecrets();

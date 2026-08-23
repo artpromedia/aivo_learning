@@ -5,6 +5,12 @@ name: Deploy — Production
 #   1. The sha-<commit> image must exist.
 #   2. It must carry the staging-certified-<commit> marker AND that marker must
 #      resolve to the same digest (i.e. staging actually deployed this build).
+#      A staging-certified-with-clerk-waiver-<commit> marker (the staging
+#      Clerk journey matrix did NOT run — red-team round 3) is accepted ONLY
+#      when dispatched with accept_clerk_waiver=true + clerk_waiver_ticket +
+#      an unexpired clerk_waiver_expiry (UTC date), all recorded in the job
+#      summary; the deploy job's `production` Environment approval still
+#      applies on top.
 #   3. verify-certification: the sealed POST-IMAGE agent certification
 #      (agent-certification-scorecard from the build run) must exist, verify,
 #      bind to this exact commit + the exact ai-svc/tutor-svc digests in the
@@ -29,6 +35,21 @@ on:
         default: true
       mobile_waiver_reason:
         description: "Required when require_mobile=false: why this promotion ships without mobile store-release evidence (recorded in the job summary)."
+        required: false
+        type: string
+        default: ""
+      accept_clerk_waiver:
+        description: "Accept a staging-certified-with-clerk-waiver-<sha> marker (the staging Clerk journey matrix did NOT run against this build). Default false: only the clean staging-certified-<sha> marker promotes. Requires clerk_waiver_ticket AND an unexpired clerk_waiver_expiry."
+        required: false
+        type: boolean
+        default: false
+      clerk_waiver_ticket:
+        description: "Required when accept_clerk_waiver=true: the incident/approval reference recording WHO approved promoting without Clerk-matrix evidence (recorded in the job summary)."
+        required: false
+        type: string
+        default: ""
+      clerk_waiver_expiry:
+        description: "Required when accept_clerk_waiver=true: the UTC date (YYYY-MM-DD) the waiver approval expires. A dispatch after this date is refused — re-approval needs a fresh ticket and expiry."
         required: false
         type: string
         default: ""
@@ -112,25 +133,60 @@ jobs:
         id: gate
         env:
           SHA: ${{ steps.resolve-sha.outputs.sha }}
+          ACCEPT_CLERK_WAIVER: ${{ inputs.accept_clerk_waiver }}
+          CLERK_WAIVER_TICKET: ${{ inputs.clerk_waiver_ticket }}
+          CLERK_WAIVER_EXPIRY: ${{ inputs.clerk_waiver_expiry }}
         run: |
           set -euo pipefail
+          if [ "${ACCEPT_CLERK_WAIVER}" = "true" ]; then
+            if [ -z "${CLERK_WAIVER_TICKET// /}" ]; then
+              echo "::error title=Waiver ticket required::accept_clerk_waiver=true needs clerk_waiver_ticket (the incident/approval reference for promoting without Clerk-matrix evidence). Refusing to promote." >&2
+              exit 1
+            fi
+            if ! [[ "${CLERK_WAIVER_EXPIRY}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || ! date -ud "${CLERK_WAIVER_EXPIRY}" >/dev/null 2>&1; then
+              echo "::error title=Waiver expiry required::accept_clerk_waiver=true needs clerk_waiver_expiry as a valid UTC date (YYYY-MM-DD). Refusing to promote." >&2
+              exit 1
+            fi
+            TODAY="$(date -u +%F)"
+            if [[ "${TODAY}" > "${CLERK_WAIVER_EXPIRY}" ]]; then
+              echo "::error title=Waiver expired::clerk_waiver_expiry=${CLERK_WAIVER_EXPIRY} is in the past (today is ${TODAY} UTC). The approval has lapsed — obtain a fresh ticket and expiry, or re-run staging with the Clerk matrix provisioned." >&2
+              exit 1
+            fi
+          fi
           digest_of() {
             docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true
           }
           # For each image present for this commit, the build digest and the
-          # staging-certified marker digest must both exist and be identical.
+          # certification marker digest must both exist and be identical.
+          # A clean staging-certified-<sha> marker always promotes. The
+          # DISTINCT staging-certified-with-clerk-waiver-<sha> marker (the
+          # staging Clerk matrix did NOT run — red-team round 3) promotes
+          # ONLY under an explicit accept_clerk_waiver=true dispatch with a
+          # recorded ticket.
           gate_image() {
             local image="$1"
-            local build certified
+            local build certified marker
             build="$(digest_of "${REGISTRY}/${image}:sha-${SHA}")"
             [ -z "${build}" ] && { echo ""; return 0; } # image not built for this commit -> skip
-            certified="$(digest_of "${REGISTRY}/${image}:staging-certified-${SHA}")"
+            marker="staging-certified-${SHA}"
+            certified="$(digest_of "${REGISTRY}/${image}:${marker}")"
             if [ -z "${certified}" ]; then
-              echo "::error title=Not staging-certified::${image}:sha-${SHA} has no staging-certified-${SHA} marker. Run Deploy — Staging first." >&2
-              exit 1
+              local waiver
+              waiver="$(digest_of "${REGISTRY}/${image}:staging-certified-with-clerk-waiver-${SHA}")"
+              if [ -n "${waiver}" ]; then
+                if [ "${ACCEPT_CLERK_WAIVER}" != "true" ]; then
+                  echo "::error title=Only waiver-certified::${image}:sha-${SHA} carries ONLY staging-certified-with-clerk-waiver-${SHA} — the staging Clerk journey matrix did not run against this build. Re-run Deploy — Staging with the matrix provisioned, or re-dispatch with accept_clerk_waiver=true and a clerk_waiver_ticket to promote anyway." >&2
+                  exit 1
+                fi
+                marker="staging-certified-with-clerk-waiver-${SHA}"
+                certified="${waiver}"
+              else
+                echo "::error title=Not staging-certified::${image}:sha-${SHA} has no staging-certified-${SHA} (or waiver) marker. Run Deploy — Staging first." >&2
+                exit 1
+              fi
             fi
             if [ "${build}" != "${certified}" ]; then
-              echo "::error title=Digest mismatch::${image} build (${build}) != staging-certified (${certified}). Refusing to promote." >&2
+              echo "::error title=Digest mismatch::${image} build (${build}) != ${marker} (${certified}). Refusing to promote." >&2
               exit 1
             fi
             echo "${REGISTRY}/${image}@${build}"
@@ -141,6 +197,24 @@ jobs:
           if [ -z "${web}" ] && [ -z "${help}" ] && [ -z "${admin}" ]; then
             echo "::error title=Nothing certified::No staging-certified image found for ${SHA}." >&2
             exit 1
+          fi
+          # Record every image that promotes under the waiver marker — the
+          # summary is the durable trail alongside the dispatch inputs.
+          if [ "${ACCEPT_CLERK_WAIVER}" = "true" ]; then
+            {
+              echo "### ⚠️ Promotion dispatched with accept_clerk_waiver=true"
+              echo ""
+              echo "Approval/ticket: ${CLERK_WAIVER_TICKET}"
+              echo "Waiver expires: ${CLERK_WAIVER_EXPIRY} (UTC)"
+              echo ""
+              for image in "${WEB_IMAGE}" "${HELP_IMAGE}" "${ADMIN_IMAGE}"; do
+                w="$(digest_of "${REGISTRY}/${image}:staging-certified-with-clerk-waiver-${SHA}")"
+                c="$(digest_of "${REGISTRY}/${image}:staging-certified-${SHA}")"
+                if [ -n "${w}" ] && [ -z "${c}" ]; then
+                  echo "- ${image}: promoted under staging-certified-with-clerk-waiver-${SHA} — the Clerk matrix was NOT executed against it."
+                fi
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
           {
             echo "web=${web}"

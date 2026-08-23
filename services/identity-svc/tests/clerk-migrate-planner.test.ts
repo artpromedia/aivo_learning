@@ -955,6 +955,19 @@ test("planAdoption: only PARENT adopts on identifier evidence alone", () => {
   assert.ok(d.detail.includes("--privileged-evidence"));
 });
 
+test("planAdoption: a platform-plane role NEVER adopts — evidence does not apply (red-team round 3)", () => {
+  for (const role of ["PLATFORM_ADMIN", "SUPPORT", "SALES"]) {
+    // Even with a ticket AND a perfect identifier match: refused outright.
+    const d = planAdoption(
+      adoptionInput({ aivoUser: { role }, privilegedEvidence: "SUP-4821" }),
+    );
+    assert.ok(!d.ok, `${role} must refuse`);
+    if (d.ok) continue;
+    assert.equal(d.reason, "platform_role_never_adopted");
+    assert.ok(!d.detail.includes("--privileged-evidence=<"), "no evidence hint offered");
+  }
+});
+
 test("planAdoption: privileged evidence authorizes but NEVER replaces the identifier check", () => {
   const ok = planAdoption(
     adoptionInput({ aivoUser: { role: "DISTRICT_ADMIN" }, privilegedEvidence: "SUP-4821" }),

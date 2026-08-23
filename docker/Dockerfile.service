@@ -139,9 +139,12 @@ RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 # Set environment variables. GIT_COMMIT is supplied by the immutable image
 # build workflow and binds runtime evaluation evidence to this image.
 ARG GIT_COMMIT=unknown
+# GIT_SHA mirrors the web app's naming so health payloads can report the
+# deployed build the same way on both tiers (identity-svc /health `sha`).
 ENV NODE_ENV=production \
     PORT=3000 \
-    AGENT_BUILD_SHA=${GIT_COMMIT}
+    AGENT_BUILD_SHA=${GIT_COMMIT} \
+    GIT_SHA=${GIT_COMMIT}
 
 # Expose port
 EXPOSE 3000

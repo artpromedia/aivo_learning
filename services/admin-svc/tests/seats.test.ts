@@ -14,12 +14,15 @@ const SKIP = !process.env.DATABASE_URL;
 async function bootstrap(db: unknown) {
   const Fastify = (await import("fastify")).default;
   const { signJWT } = await import("@aivo/security");
+  // Round 9: seat-limit step-up is verified via identity-svc verify-internal.
+  const { ensureStubIdentity } = await import("./step-up-stub.js");
+  await ensureStubIdentity();
   const { registerPlatformRoutes } = await import("../src/routes/platform.js");
   const app = Fastify();
   registerPlatformRoutes(app, db);
   await app.ready();
   const admin = await signJWT({ sub: "00000000-0000-0000-0000-0000000000a1", role: "PLATFORM_ADMIN", email: "admin@aivo.dev" } as any);
-  const stepUp = await signJWT({ sub: "00000000-0000-0000-0000-0000000000a1", purpose: "step-up", scope: "config:update" } as any);
+  const stepUp = await signJWT({ sub: "00000000-0000-0000-0000-0000000000a1", purpose: "step-up", token_use: "step_up", scope: "config:update" } as any);
   return { app, admin: `Bearer ${admin}`, stepUp };
 }
 

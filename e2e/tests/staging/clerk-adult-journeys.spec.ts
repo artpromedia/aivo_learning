@@ -938,4 +938,101 @@ test.describe("WS-6 Clerk adult journeys (deployed target)", () => {
     });
     await expectStillSignedOut(page, journey);
   });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // J20 · wrong-surface resolution (red-team round 3, gap B): an UNLINKED
+  // platform operator — no identity_links row, no ledger row, nothing but a
+  // verified email AIVO recognizes — completes Clerk sign-in on the CUSTOMER
+  // app. The exchange must answer the typed terminal
+  // 403 {error: platform_surface_required, next: <control-plane login>},
+  // create ZERO identity links (platform staff never hold a customer Clerk
+  // link — round 3 withdrew the adoption lane), mint NO aivo_session and NO
+  // access token, and render the "Continue to the AIVO control plane" card —
+  // never the generic identity_review and never the pre-fix redirect loop.
+  // ───────────────────────────────────────────────────────────────────────────
+  test("J20 unlinked platform admin on the customer app → 403 platform_surface_required, zero links, handoff card", async ({ page, context }) => {
+    requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
+    requireOrSkip(!CLERK_TEST_MODE, "Clerk test mode", "E2E_CLERK_TEST_MODE=1");
+    const journey = "J20 wrong-surface handoff";
+    const api = page.request;
+    const email = clerkTestEmail("j20-platform");
+
+    // Deliberately NO clerkUserId: the operator exists on the AIVO side with
+    // a verified email only. No pre-link, no ledger, no hold-and-seed dance.
+    await seedCohort(api, { kind: "platform_prelink", email });
+
+    const exchange = await signInWithClerkEmailCode(page, email);
+    const claims = await clerkTokenClaims(page);
+
+    // The controlled terminal state: the handoff card, never a customer
+    // dashboard, never the review screen, never the redirect loop.
+    await expect(
+      page.getByTestId("auth-platform-handoff"),
+      `[${journey}] the control-plane handoff card must render on the refusal`,
+    ).toBeVisible({ timeout: 30_000 });
+
+    // The typed contract names the one supported door.
+    expect(
+      String((exchange.body as { next?: unknown } | null)?.next ?? ""),
+      `[${journey}] the refusal envelope must carry the control-plane door in \`next\``,
+    ).toMatch(/^https:\/\//);
+
+    await assertClerkJourney({
+      journey,
+      page,
+      context,
+      api,
+      exchange,
+      status: 403,
+      error: "platform_surface_required",
+      email,
+      expectedUsers: 1, // the operator row only — never a shadow parent
+      subject: claims.sub,
+      expectedLinks: 0, // the invariant this journey exists for (round 3)
+      sessionCookie: false,
+    });
+    await expectStillSignedOut(page, journey);
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // J21 · legacy district-door containment (red-team close-out): the OTHER
+  // half of the platform-surface boundary. A platform operator with VALID
+  // password credentials submits the customer district form. identity-svc
+  // must refuse with 403 platform_surface_required BEFORE any MFA challenge
+  // starts (the old "break-glass" allowance minted a customer session and a
+  // platform-capable token here), the action must land on the
+  // /platform-handoff interstitial via the sealed §17 notice, and no
+  // aivo_session may exist. No Clerk involvement at all — which is the
+  // point: every legacy door holds the same boundary the Clerk exchange does.
+  // ───────────────────────────────────────────────────────────────────────────
+  test("J21 district password form never mints a customer session for a platform admin", async ({ page, context }) => {
+    requireOrSkip(!FIXTURES, "fixture-route access", "E2E_FIXTURE_AUTH_TOKEN");
+    const journey = "J21 district-door platform containment";
+    const api = page.request;
+    const email = clerkTestEmail("j21-platform-district");
+    const password = "E2e-Platform-D00r!42";
+
+    await seedCohort(api, { kind: "platform_prelink", email, password });
+
+    await page.goto("/signin/district");
+    await page.locator("#district-email").fill(email);
+    await page.locator("#district-password").fill(password);
+    await page.locator('button[type="submit"]').first().click();
+
+    // The server action seals the §17 notice and redirects to the handoff —
+    // the card renders session-less; an MFA step must never have appeared.
+    await expect(
+      page.getByTestId("platform-handoff"),
+      `[${journey}] the control-plane handoff must render after the refusal`,
+    ).toBeVisible({ timeout: 30_000 });
+    await expect(page, `[${journey}] the browser must be on /platform-handoff`).toHaveURL(
+      /\/platform-handoff/,
+    );
+
+    const cookies = await context.cookies();
+    expect(
+      cookies.some((c) => c.name === "aivo_session" && c.value.length > 0),
+      `[${journey}] no aivo_session may exist for a platform identity`,
+    ).toBe(false);
+  });
 });

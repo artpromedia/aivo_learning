@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeAll, vi } from "vitest";
 import * as jose from "jose";
 import type { SessionData } from "@/lib/auth/session";
 
@@ -53,5 +53,77 @@ describe("mintServiceToken role casing", () => {
       });
       expect(payload.role).toBe(upper);
     }
+  });
+});
+
+/**
+ * Round 9: a BFF re-mint must remain the SAME login session — it copies the
+ * stable `sid` and the assurance context (amr/acr/auth_time) out of the
+ * identity-issued access token stored on the session, and stamps the
+ * explicit `token_use: "access"` family marker. Without the sid carry-over,
+ * every re-mint looked like a NEW session and step-up grants died the
+ * moment the 15-minute identity token lapsed.
+ */
+describe("mintServiceToken session-context preservation (round 9)", () => {
+  let mintServiceToken: typeof import("../auth").mintServiceToken;
+  let publicKey: jose.CryptoKey | Uint8Array;
+  let privateKey: jose.CryptoKey;
+
+  beforeAll(async () => {
+    const pair = await jose.generateKeyPair("RS256", { extractable: true });
+    publicKey = pair.publicKey;
+    privateKey = pair.privateKey as jose.CryptoKey;
+    process.env.JWT_PRIVATE_KEY = await jose.exportPKCS8(pair.privateKey);
+    // The module caches the signing key from the previous describe block —
+    // reset so it re-reads THIS block's key.
+    vi.resetModules();
+    ({ mintServiceToken } = await import("../auth"));
+  });
+
+  it("carries sid/amr/acr/auth_time from the stored identity token and stamps token_use", async () => {
+    // The (long-expired) ORIGINAL identity token: expiry is irrelevant for
+    // copying identity claims forward — the token came from our own sealed
+    // session cookie.
+    const original = await new jose.SignJWT({
+      sub: "user-1",
+      tenantId: "11111111-1111-1111-1111-111111111111",
+      role: "DISTRICT_ADMIN",
+      token_use: "access",
+      sid: "22222222-2222-2222-2222-222222222222",
+      amr: ["saml"],
+      acr: "aal1",
+      auth_time: 1_700_000_000,
+    })
+      .setProtectedHeader({ alg: "RS256" })
+      .setIssuedAt(1_700_000_000)
+      .setExpirationTime(1_700_000_900)
+      .setIssuer("aivo:identity-svc")
+      .sign(privateKey);
+
+    const token = await mintServiceToken({
+      userId: "user-1",
+      role: "district_admin",
+      tenantId: "11111111-1111-1111-1111-111111111111",
+      accessToken: original,
+    } as SessionData);
+    const { payload } = await jose.jwtVerify(token!, publicKey, { issuer: "aivo:identity-svc" });
+    expect(payload.token_use).toBe("access");
+    expect(payload.sid).toBe("22222222-2222-2222-2222-222222222222");
+    expect(payload.amr).toEqual(["saml"]);
+    expect(payload.acr).toBe("aal1");
+    expect(payload.auth_time).toBe(1_700_000_000);
+  });
+
+  it("mints without invented context when the session holds no identity token", async () => {
+    const token = await mintServiceToken({
+      userId: "user-1",
+      role: "teacher",
+      tenantId: "11111111-1111-1111-1111-111111111111",
+    } as SessionData);
+    const { payload } = await jose.jwtVerify(token!, publicKey, { issuer: "aivo:identity-svc" });
+    expect(payload.token_use).toBe("access");
+    expect(payload.sid).toBeUndefined();
+    expect(payload.amr).toBeUndefined();
+    expect(payload.acr).toBeUndefined();
   });
 });

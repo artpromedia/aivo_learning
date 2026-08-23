@@ -3,7 +3,7 @@ import { readPlatformSession, writePlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims, type PlatformSession } from "@/lib/auth/claims";
 import { actorFromSession, can } from "@/lib/auth/rbac";
 import { highRiskOperation } from "@aivo/security/platform";
-import { mintStepUpToken, isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
+import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { buildHighRiskAuditEvent, emitPlatformAudit } from "@/lib/auth/audit";
 import { SESSION } from "@/lib/env";
 
@@ -25,12 +25,22 @@ import { SESSION } from "@/lib/env";
  *   - stage="verify"   + method="passkey" → forwards the signed assertion
  *     back to identity-svc.
  *
- * TOTP/email are one-shot (no stage parameter; just `{action, method, code}`).
+ * Code factors are ALSO two-stage (round 10 — honest-factor UX): identity-svc
+ * may downgrade a requested factor to the strongest one actually enrolled, so
+ * the dialog must learn the REAL factor before collecting a code:
+ *   - stage="initiate" + method="code" + factor="totp"|"email" → opens the
+ *     challenge and returns { factor, challengeToken, sentTo? } — `factor` is
+ *     what identity-svc actually issued, `sentTo` the masked email
+ *     destination when a code was emailed.
+ *   - stage="verify" + method="code" + { challengeToken, kind, code } →
+ *     forwards the code as totpCode / emailCode / recoveryCode per `kind`.
  *
- * The client passes the resulting grant token as `x-step-up-token` on the
- * retried mutation; the backend verifies the signature + scope independently.
- * There is NO path that trusts an unverified factor — if identity-svc is
- * unconfigured or unreachable, step-up fails closed.
+ * The response's `token` is the EXACT single-use grant identity-svc minted;
+ * the client passes it explicitly on the retried mutation as
+ * `x-step-up-token` (round 10: it is NOT held on the session — the grant
+ * travels only through the elevation callback). There is NO path that trusts
+ * an unverified factor — if identity-svc is unconfigured or unreachable,
+ * step-up fails closed.
  */
 
 type Requirement = NonNullable<ReturnType<typeof highRiskOperation>>;
@@ -49,6 +59,9 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as {
     action?: string;
     code?: string;
+    kind?: string;
+    factor?: string;
+    challengeToken?: string;
     method?: string;
     stage?: string;
     webauthnResponse?: unknown;
@@ -101,31 +114,30 @@ export async function POST(req: NextRequest) {
     ...(bearer ? { authorization: `Bearer ${bearer}` } : {}),
   };
 
-  const method =
-    body.method === "email" || body.method === "passkey" || body.method === "totp"
-      ? body.method
-      : "totp";
+  // Both methods are two-stage: passkey needs the browser's WebAuthn
+  // ceremony between calls, and code factors need the dialog to learn the
+  // ACTUAL issued factor (and, for email, the masked destination) before
+  // collecting a code.
+  if (body.stage !== "initiate" && body.stage !== "verify") {
+    return NextResponse.json({ error: "stage=initiate|verify required" }, { status: 400 });
+  }
 
-  // Passkey is a two-stage ceremony (browser-side WebAuthn assertion in
-  // between). TOTP and email are single-shot.
-  if (method === "passkey") {
-    if (body.stage !== "initiate" && body.stage !== "verify") {
-      return NextResponse.json(
-        { error: "passkey requires stage=initiate|verify" },
-        { status: 400 },
-      );
-    }
+  if (body.method === "passkey") {
     if (body.stage === "initiate") {
       return passkeyInitiate(base, authz, requirement, auditBase);
     }
     return passkeyVerify(base, authz, requirement, session, body, auditBase);
   }
 
-  // TOTP / email — single-shot.
-  if (!body.code) {
-    return NextResponse.json({ error: "code required" }, { status: 400 });
+  if (body.method === "code") {
+    if (body.stage === "initiate") {
+      const factor = body.factor === "email" ? "email" : "totp";
+      return codeInitiate(base, authz, requirement, factor, auditBase);
+    }
+    return codeVerify(base, authz, requirement, session, body, auditBase);
   }
-  return otpFlow(base, authz, requirement, session, method, body.code, body.action, auditBase);
+
+  return NextResponse.json({ error: "method=passkey|code required" }, { status: 400 });
 }
 
 async function passkeyInitiate(
@@ -191,7 +203,10 @@ async function passkeyVerify(
   if (!body.webauthnResponse || !body.webauthnChallengeToken || !body.idChallengeToken) {
     return NextResponse.json({ error: "missing_webauthn_payload" }, { status: 400 });
   }
-  let verified = false;
+  // Round 9: RETAIN the exact grant identity-svc returns. The old code
+  // read only verifyRes.ok, threw identity's jti/sid/factor-bound token
+  // away, and minted an unbound local one the backends rightly reject.
+  let stepUpToken: string | null = null;
   try {
     const verifyRes = await fetch(`${base}/api/auth/step-up/verify`, {
       method: "POST",
@@ -203,81 +218,133 @@ async function passkeyVerify(
       }),
       signal: AbortSignal.timeout(10000),
     });
-    verified = verifyRes.ok;
+    if (verifyRes.ok) {
+      const parsed = (await verifyRes.json().catch(() => ({}))) as { stepUpToken?: unknown };
+      if (typeof parsed.stepUpToken === "string" && parsed.stepUpToken) {
+        stepUpToken = parsed.stepUpToken;
+      }
+    }
   } catch {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
     return NextResponse.json({ error: "STEP_UP_SERVICE_UNREACHABLE" }, { status: 502 });
   }
-  if (!verified) {
+  if (!stepUpToken) {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "blocked" }));
     return NextResponse.json({ error: "step_up_failed" }, { status: 401 });
   }
-  return finaliseGrant(session, requirement, body.action, auditBase);
+  return finaliseGrant(session, requirement, auditBase, stepUpToken);
 }
 
-async function otpFlow(
+/**
+ * Open a code challenge and report the factor identity-svc ACTUALLY issued
+ * (round 10 — honest-factor UX). identity-svc may downgrade a requested
+ * factor to the strongest enrolled one; the old single-shot flow hid that
+ * and sent the operator's code to the wrong verifier. The masked email
+ * destination (`sentTo`) is passed through when a code was emailed, and
+ * re-initiating (the dialog's Resend) issues a fresh challenge + code.
+ */
+async function codeInitiate(
   base: string,
   authz: Record<string, string>,
   requirement: Requirement,
-  session: PlatformSession,
-  method: "totp" | "email",
-  code: string,
-  action: string,
+  factor: "totp" | "email",
   auditBase: AuditBase,
 ): Promise<NextResponse> {
-  let verified = false;
   try {
     const initRes = await fetch(`${base}/api/auth/step-up/initiate`, {
       method: "POST",
       headers: authz,
-      body: JSON.stringify({ scope: requirement.scope, factor: method }),
+      body: JSON.stringify({ scope: requirement.scope, factor }),
       signal: AbortSignal.timeout(10000),
     });
     if (!initRes.ok) {
       await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "blocked" }));
       return NextResponse.json({ error: "step_up_init_failed" }, { status: 401 });
     }
-    const init = (await initRes.json().catch(() => ({}))) as { challengeToken?: string };
-    if (!init.challengeToken) {
+    const init = (await initRes.json().catch(() => ({}))) as {
+      factor?: string;
+      challengeToken?: string;
+      email?: { sentTo?: string };
+    };
+    if (!init.challengeToken || !init.factor) {
       await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
       return NextResponse.json({ error: "step_up_no_challenge" }, { status: 502 });
     }
-    const verifyRes = await fetch(`${base}/api/auth/step-up/verify`, {
-      method: "POST",
-      headers: authz,
-      body: JSON.stringify({
-        challengeToken: init.challengeToken,
-        ...(method === "email" ? { emailCode: code } : { totpCode: code }),
-      }),
-      signal: AbortSignal.timeout(10000),
+    return NextResponse.json({
+      ok: true,
+      stage: "initiate",
+      // The ACTUAL factor — the dialog renders this, never its request.
+      factor: init.factor,
+      challengeToken: init.challengeToken,
+      ...(init.email?.sentTo ? { sentTo: init.email.sentTo } : {}),
     });
-    verified = verifyRes.ok;
   } catch {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
     return NextResponse.json({ error: "STEP_UP_SERVICE_UNREACHABLE" }, { status: 502 });
   }
-  if (!verified) {
+}
+
+/** Complete a code challenge; `kind` names the credential the operator
+ *  actually typed (totp/email code, or a single-use recovery code). */
+async function codeVerify(
+  base: string,
+  authz: Record<string, string>,
+  requirement: Requirement,
+  session: PlatformSession,
+  body: { challengeToken?: string; code?: string; kind?: string },
+  auditBase: AuditBase,
+): Promise<NextResponse> {
+  if (!body.challengeToken || !body.code) {
+    return NextResponse.json({ error: "challengeToken and code required" }, { status: 400 });
+  }
+  const kind = body.kind === "email" || body.kind === "recovery" ? body.kind : "totp";
+  // Round 9: RETAIN the exact grant identity-svc returns (see passkeyVerify).
+  let stepUpToken: string | null = null;
+  try {
+    const verifyRes = await fetch(`${base}/api/auth/step-up/verify`, {
+      method: "POST",
+      headers: authz,
+      body: JSON.stringify({
+        challengeToken: body.challengeToken,
+        ...(kind === "recovery"
+          ? { recoveryCode: body.code }
+          : kind === "email"
+            ? { emailCode: body.code }
+            : { totpCode: body.code }),
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (verifyRes.ok) {
+      const parsed = (await verifyRes.json().catch(() => ({}))) as { stepUpToken?: unknown };
+      if (typeof parsed.stepUpToken === "string" && parsed.stepUpToken) {
+        stepUpToken = parsed.stepUpToken;
+      }
+    }
+  } catch {
+    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
+    return NextResponse.json({ error: "STEP_UP_SERVICE_UNREACHABLE" }, { status: 502 });
+  }
+  if (!stepUpToken) {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "blocked" }));
     return NextResponse.json({ error: "step_up_failed" }, { status: 401 });
   }
-  return finaliseGrant(session, requirement, action, auditBase);
+  return finaliseGrant(session, requirement, auditBase, stepUpToken);
 }
 
 async function finaliseGrant(
   session: PlatformSession,
   requirement: Requirement,
-  action: string,
   auditBase: AuditBase,
+  /** The EXACT single-use grant identity-svc returned from verify (round 9). */
+  stepUpToken: string,
 ): Promise<NextResponse> {
-  const token = await mintStepUpToken(session.userId, requirement.scope, action);
-  if (!token) {
-    await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
-    return NextResponse.json({ error: "STEP_UP_KEY_UNCONFIGURED" }, { status: 503 });
-  }
-
-  // Stamp the 5-minute, single-purpose grant onto the session cookie so the BFF
-  // can mint+forward a step-up token on the retried mutation (and the topbar
-  // chip can show the live grant). The client simply retries after elevation.
+  // Round 9: no local minting. Round 10: no session-held grant either — the
+  // identity-issued grant (jti-bound, sid-bound, factor-stamped) is returned
+  // ONLY in this response; the dialog hands it to the retried mutation,
+  // which presents it explicitly as x-step-up-token. A grant parked on the
+  // session leaked to whichever BFF request happened to run next (a polling
+  // GET, a background refresh) instead of the mutation it was minted for.
+  // stepUpUntil/stepUpScope survive purely as UI state (topbar chip).
   const stepUpUntil = Date.now() + 300_000;
   await writePlatformSession({
     ...session,
@@ -286,5 +353,10 @@ async function finaliseGrant(
   });
 
   await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
-  return NextResponse.json({ ok: true, token, scope: requirement.scope, expiresInSeconds: 300 });
+  return NextResponse.json({
+    ok: true,
+    token: stepUpToken,
+    scope: requirement.scope,
+    expiresInSeconds: 300,
+  });
 }

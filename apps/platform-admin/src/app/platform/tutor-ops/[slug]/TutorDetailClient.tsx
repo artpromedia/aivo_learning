@@ -22,7 +22,6 @@ import {
   CONTROL_REASON_MIN_CHARS,
   SPEC5_STAGE_LEGEND,
   STAGE_ACTION_ENABLEMENT,
-  actionRequiresStepUp,
   stageActionBlockReason,
   stepUpOperationKeyFor,
   type TutorGuardedAction,
@@ -193,11 +192,11 @@ export function TutorDetailClient({
   }
 
   async function runGuarded(target: ConfirmTarget, fields: GuardedConfirmFields) {
-    const mutate = async () => {
+    const mutate = async (stepUpToken?: string) => {
       const body: Record<string, unknown> = { reason: fields.reason };
       if (fields.percent !== undefined) body.percent = fields.percent;
       if (fields.secondApprover !== undefined) body.secondApprover = fields.secondApprover;
-      const res = await bffMutate<MutationResponse>("POST", urlFor(target), body);
+      const res = await bffMutate<MutationResponse>("POST", urlFor(target), body, stepUpToken);
       if (res.status === "success" && res.data) {
         foldResponse(target, res.data, fields.reason);
         setReceiptError(false);
@@ -215,8 +214,9 @@ export function TutorDetailClient({
       }
       return res;
     };
-    if (actionRequiresStepUp(target.action)) {
-      await stepUp.run(stepUpOperationKeyFor(target.action) ?? target.action, mutate);
+    const operation = stepUpOperationKeyFor(target.action);
+    if (operation) {
+      await stepUp.run(operation, `${target.action}${target.toolId ? ` (${target.toolId})` : ""}`, mutate);
     } else {
       await mutate();
     }

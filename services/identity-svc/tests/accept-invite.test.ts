@@ -269,6 +269,64 @@ test(
   },
 );
 
+test(
+  "accept-invite: an address held by a platform account answers the typed contract, never 'sign in instead' (red-team round 3)",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const seed = await seedInvite(db, { role: "TEACHER" });
+    const { users, districtAdminInvites, sessions } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    // Same tenant + same email as the invite, but the row is platform-plane:
+    // the customer completion door must hand off, not point at customer login.
+    const [platformUser] = await db
+      .insert(users)
+      .values({
+        tenantId: seed.tenantId,
+        email: seed.email,
+        name: "Platform Collision",
+        role: "PLATFORM_ADMIN",
+        emailVerified: true,
+      } as any)
+      .returning();
+    try {
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/auth/accept-invite",
+        payload: { token: seed.rawToken, password: "Str0ng-Passw0rd!42xz" },
+      });
+      assert.equal(res.statusCode, 403, res.body);
+      const body = res.json() as any;
+      assert.equal(body.error, "platform_surface_required");
+      assert.equal(body.next, "https://admin.aivolearning.com/login");
+      assert.ok(!("accessToken" in body) && !("user" in body), "nothing minted");
+      assert.ok(
+        !String(res.headers["set-cookie"] ?? "").includes("refreshToken="),
+        "no refresh cookie",
+      );
+
+      // The invite is closed (no replay probe), and the platform row is
+      // untouched — no password was set on it.
+      const [invite] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(eq(districtAdminInvites.id, seed.inviteId))
+        .limit(1);
+      assert.ok(invite.acceptedAt, "invite closed so the token can't be replayed");
+      const [row] = await db.select().from(users).where(eq(users.id, platformUser.id)).limit(1);
+      assert.equal(row.passwordHash, null, "platform account not mutated");
+      assert.equal(row.role, "PLATFORM_ADMIN");
+    } finally {
+      // The closed invite's accepted_user_id FK pins the platform row —
+      // remove invites (via cleanup) before the user.
+      await cleanup(db, seed);
+      await db.delete(sessions).where(eq(sessions.userId, platformUser.id));
+      await db.delete(users).where(eq(users.id, platformUser.id));
+      await teardown(app, db);
+    }
+  },
+);
+
 test("accept-invite: an expired invite is rejected with 410", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const seed = await seedInvite(db, { role: "TEACHER", expiresAt: new Date(Date.now() - 1000) });

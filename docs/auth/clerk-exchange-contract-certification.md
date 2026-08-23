@@ -15,8 +15,8 @@ before being quoted as certification evidence — `/api/health` and
 
 | contract item | proof |
 |---|---|
-| 11-state failure taxonomy, retry classes, deterministic 0-retry, Retry-After single retry, malformed-200, 401-refresh-once | `apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts` |
-| never-stranded render matrix: every state → navigation or typed card with focusable primary; fault card immediate with copyable ref and internal codes NEVER in the DOM; truthful attempt caption; replace-never-push + refresh; offline auto-resume; rate countdown; review entry card; per-state focus + live-region semantics | `apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx` (28 tests) |
+| 12-state failure taxonomy (platform_surface_required added by red-team WS-R1), retry classes, deterministic 0-retry, Retry-After single retry, malformed-200, 401-refresh-once | `apps/web/src/lib/auth/__tests__/clerk-exchange-client.test.ts` |
+| never-stranded render matrix: every state → navigation or typed card with focusable primary; fault card immediate with copyable ref and internal codes NEVER in the DOM; truthful attempt caption; replace-never-push + refresh; offline auto-resume; rate countdown; review entry card; per-state focus + live-region semantics | `apps/web/src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx` (29 tests) |
 | auth-route session guard redirects forward per role | `apps/web/src/lib/auth/__tests__/route-guard.test.ts` |
 | reason/class enums closed under hostile server envelopes; allowlist agreement | `apps/web/src/lib/auth/__tests__/exchange-analytics-states.test.ts` + `auth-analytics-fuzz.test.ts` |
 | support reference derivation identical both tiers (`AIVO-QVAB` vector) | `apps/web/src/lib/auth/__tests__/support-ref.test.ts`, `services/identity-svc/tests/support-ref.test.ts` |
@@ -49,7 +49,7 @@ and audit-failure→409 semantics. Not a typecheck-only claim.
 ## Live staging certification — PROVISIONING-GATED (owner: e2e-platform)
 
 The Clerk journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`,
-now 19 journeys — J19 adds the live staff-no-auto-link refusal) is wired into
+now 21 journeys — J19 adds the live staff-no-auto-link refusal, J20 the Clerk platform-surface handoff, J21 the legacy district-door containment) is wired into
 deploy-staging behind gates that are NOT yet provisioned, so it has never
 executed against a deployed staging SHA. Two further live lanes ship with
 this branch under the `staging-contract-chromium` project:
@@ -68,9 +68,11 @@ Required to light the matrix up:
 5. `app.staging.aivolearning.com` DNS + origin-cert SAN (ingress rule now
    exists in-repo) so the canonical host is rehearsed pre-production.
 
-Until provisioned, the lane self-reports PENDING (deploy-staging.yml) and the
+Until provisioned, the lane FAILS the staging deploy unless the
+`STAGING_CLERK_MATRIX_WAIVER` repository variable records an explicit,
+summary-published operator waiver (deploy-staging.yml; red-team P1-4) and the
 closure doc `clerk-adult-auth-closure.md` gate 3 remains open. The workstream-8
-browser scenarios map to journeys J1–J19 (see the spec header); "missing
+browser scenarios map to journeys J1–J21 (see the spec header); "missing
 COOKIE_SECRET refusal" and "missing migration refusal" are deployment-refusal
 tests by nature and are certified by the gates table above, not by a staging
 browser run (staging holds real secrets/schema).

@@ -32,10 +32,17 @@ export interface PlatformSession {
   /** Session assurance level; high-risk ops require aal2+. */
   assuranceLevel: AssuranceLevel;
   issuedAt: number;
-  /** Epoch ms when the current step-up grant expires (set by /api/auth/step-up). */
+  /** Epoch ms when the current step-up grant expires (set by /api/auth/step-up).
+   *  UI affordance only (topbar chip countdown) — never a mint authority. */
   stepUpUntil?: number;
-  /** Scope the active step-up grant was minted for (single-purpose). */
+  /** Scope the active step-up grant was issued for (single-purpose). */
   stepUpScope?: string;
+  // NOTE (round 10): the step-up grant itself is deliberately NOT a session
+  // field. It is returned once by /api/auth/step-up and travels only through
+  // the dialog's onElevated(token) → the retried mutation's explicit
+  // x-step-up-token header. A session-held grant was forwarded by the BFF to
+  // whichever request arrived next — a polling GET or background refresh
+  // could consume (and burn, jti-single-use) the grant the mutation needed.
   /** Snapshot of the acting admin while impersonating (audited cross-surface flow). */
   impersonator?: {
     userId: string;

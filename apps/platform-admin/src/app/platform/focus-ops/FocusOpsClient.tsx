@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Badge } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
-import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { useStepUp, type Operator, type StepUpRun } from "@/components/auth/useStepUp";
 import { adaptPage } from "@/lib/platform-api/grid";
 import { serializeQuery, type GridFetcher, type GridQueryState } from "@aivo/admin-contracts/grid";
 import { requestFocusRelease, setFocusQuarantine } from "@/lib/platform-api";
@@ -146,9 +146,9 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
   const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
 
-  const runReload = (action: string, fn: () => Promise<Result<unknown>>) =>
-    run(action, async () => {
-      const res = await fn();
+  const runReload: StepUpRun = (operation, actionLabel, fn) =>
+    run(operation, actionLabel, async (stepUpToken) => {
+      const res = await fn(stepUpToken);
       if (res.status === "success") setReload((n) => n + 1);
       return res;
     });
@@ -163,7 +163,9 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
       needReason: true,
       reasonPlaceholder: "Ticket / reason (recorded in the audit log)",
       onConfirm: (reason) =>
-        runReload("focus.release.crossTenant", () => requestFocusRelease(row.tenantId, row.deviceId, reason!)),
+        runReload("focus.release.crossTenant", `Release Focus on ${row.label}`, (stepUpToken) =>
+          requestFocusRelease(row.tenantId, row.deviceId, reason!, stepUpToken),
+        ),
     });
 
   const confirmQuarantine = (row: FocusOpsDeviceRow) =>
@@ -176,7 +178,9 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
       tone: "danger",
       needReason: true,
       onConfirm: (reason) =>
-        runReload("focus.quarantine", () => setFocusQuarantine(row.tenantId, row.id, !row.quarantined, reason!)),
+        runReload("focus.quarantine", `${row.quarantined ? "Lift quarantine on" : "Quarantine"} ${row.serial}`, (stepUpToken) =>
+          setFocusQuarantine(row.tenantId, row.id, !row.quarantined, reason!, stepUpToken),
+        ),
     });
 
   const sessionsFetcher = useMemo(

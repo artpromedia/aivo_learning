@@ -61,8 +61,13 @@ export function ServeModeRollback({
       needReason: true,
       reasonPlaceholder: "e.g. INC-214 — safety SLO breach on cadence audio",
       onConfirm: (reason) =>
-        run("roll back generated lessons to authored_only", async () => {
-          const res = await toggleFlag("generatedLessons", false, reason ?? "");
+        // Registered operation "feature_flags.write" (round 10): the backend
+        // gate is admin-svc's feature-flags PATCH (config:update scope) — the
+        // old free-prose key was unregistered, so the step-up exchange 400'd
+        // and the kill switch could never be engaged once step-up was
+        // enforced. The human description lives in the actionLabel.
+        run("feature_flags.write", `Roll back generated lessons to authored_only in ${environmentLabel}`, async (stepUpToken) => {
+          const res = await toggleFlag("generatedLessons", false, reason ?? "", stepUpToken);
           if (res.status === "success") {
             setOutcome({
               tone: "ok",

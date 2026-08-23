@@ -54,6 +54,42 @@ export function isJwtExpired(token: string | undefined): boolean {
 }
 
 /**
+ * Claims preserved from the ORIGINAL identity-svc access token stored on the
+ * validated platform session (round 9): `sid` is the stable login-session id
+ * that step-up challenges and grants bind to, and amr/acr/auth_time are the
+ * assurance context identity-svc established at login. Copying them into
+ * every re-mint keeps the re-minted token the SAME login session — a
+ * re-mint must never look like a different session (that broke step-up) or
+ * silently upgrade/downgrade assurance. Decode-only (no verify): the token
+ * came out of the sealed, host-only session cookie this BFF wrote after
+ * identity-svc issued it — its integrity rides on the cookie seal; expiry
+ * is irrelevant for copying identity claims forward.
+ */
+function sessionContextClaims(accessToken: string | undefined): Record<string, unknown> {
+  if (!accessToken) return {};
+  try {
+    const parts = accessToken.split(".");
+    if (parts.length < 2) return {};
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as {
+      sid?: unknown;
+      amr?: unknown;
+      acr?: unknown;
+      auth_time?: unknown;
+    };
+    return {
+      ...(typeof payload.sid === "string" && payload.sid ? { sid: payload.sid } : {}),
+      ...(Array.isArray(payload.amr) && payload.amr.every((m) => typeof m === "string")
+        ? { amr: payload.amr }
+        : {}),
+      ...(typeof payload.acr === "string" && payload.acr ? { acr: payload.acr } : {}),
+      ...(typeof payload.auth_time === "number" ? { auth_time: payload.auth_time } : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
+/**
  * Mint a fresh 15-minute access token for the validated platform session.
  * Returns `null` when no signing key is configured (dev without keys) — caller
  * falls through with no Authorization header and the backend cleanly 401s.
@@ -65,6 +101,10 @@ export async function mintPlatformServiceToken(session: PlatformSession): Promis
     sub: session.userId,
     role: session.role,
     availableRoles: [session.role],
+    // Explicit token family (round 9) + preserved session identity and
+    // assurance context from the identity-issued token this session holds.
+    token_use: "access",
+    ...sessionContextClaims(session.accessToken),
   };
   // Platform admins have no tenantId; only include it when present (e.g. an
   // operator scoped to a tenant for a specific impersonation/support session).
@@ -85,26 +125,10 @@ export async function mintPlatformServiceToken(session: PlatformSession): Promis
     .sign(key);
 }
 
-/**
- * Mint a short-lived (5-minute), single-purpose step-up grant for a high-risk
- * operation. The token carries the verified actor, the step-up `scope`, and the
- * specific `action` it was issued for — the backend (admin-svc / identity-svc)
- * verifies BOTH the signature and that the scope/action match the operation
- * before allowing the mutation. The frontend never trusts a client-asserted
- * step-up; this token is only minted AFTER a fresh factor is verified upstream.
- * Returns null when no signing key is configured.
- */
-export async function mintStepUpToken(
-  userId: string,
-  scope: string,
-  action: string,
-): Promise<string | null> {
-  const key = await loadPrivateKey();
-  if (!key) return null;
-  return new jose.SignJWT({ sub: userId, scope, action, purpose: "step-up" })
-    .setProtectedHeader({ alg: "RS256" })
-    .setIssuedAt()
-    .setExpirationTime("5m")
-    .setIssuer("aivo:identity-svc")
-    .sign(key);
-}
+// NOTE (round 9): the local step-up minter that used to live here is GONE
+// on purpose. identity-svc's /api/auth/step-up/verify returns the ONLY
+// legitimate step-up grant — jti-bound, sid-bound, factor-stamped — and the
+// BFF forwards that exact token (see app/api/auth/step-up/route.ts and the
+// BFF proxy). A parallel minter here produced grants without any of those
+// bindings, which identity-svc's own doors reject; re-minting "equivalent"
+// tokens is exactly the confused-deputy path this app must not have.

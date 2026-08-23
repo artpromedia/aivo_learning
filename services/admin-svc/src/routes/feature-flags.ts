@@ -18,6 +18,7 @@
 import { FastifyInstance } from "fastify";
 import { adminAuditLog, appendAudit, platformConfig } from "@aivo/db";
 import { Permission, verifyJWT, isPlatformRole, hasPermission } from "@aivo/security";
+import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { desc } from "drizzle-orm";
 import {
   ENTERPRISE_FLAG_META,
@@ -82,15 +83,10 @@ async function requireAdmin(req: any, reply: any): Promise<boolean> {
 }
 
 /** Verify a step-up assertion (signed StepUpJWT, purpose "step-up", exact scope). */
-async function verifyStepUpToken(token: unknown, scope: string): Promise<boolean> {
-  if (typeof token !== "string" || !token) return false;
-  try {
-    const p = (await verifyJWT(token)) as unknown as { purpose?: string; scope?: string };
-    return p?.purpose === "step-up" && p?.scope === scope;
-  } catch {
-    return false;
-  }
-}
+// Round 9 (verification fold-back): delegate to identity-svc's authoritative
+// verify-internal gate — single-use jti + sub + sid + stepUpCtx binding —
+// instead of a local signature+scope-only check that was replayable and
+// unbound. See lib/step-up-internal.ts.
 
 /** Latest persisted platform config object (or empty). */
 async function latestConfig(db: any): Promise<Record<string, any>> {
@@ -145,7 +141,7 @@ export function registerFeatureFlagRoutes(app: FastifyInstance, db: any): void {
       if (!isPlatformRole(user.role as string) || !hasPermission(user.role as string, Permission.FeatureFlagsWrite)) {
         return reply.status(403).send({ error: "feature_flags:write required" });
       }
-      if (!(await verifyStepUpToken(req.headers["x-step-up-token"], "config:update"))) {
+      if (!(await verifyStepUpViaIdentity(req, "config:update"))) {
         return reply.status(401).send({ error: "step_up_required", scope: "config:update" });
       }
 

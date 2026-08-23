@@ -160,8 +160,8 @@ export function AccessClient({
             setInviting(false);
             // The wrapped fn is also what useStepUp retries after elevation, so
             // the grid reloads on the success of either path.
-            await run("role.change", async () => {
-              const res = await inviteOperator({ email, role });
+            await run("role.change", `Invite operator ${email} as ${role}`, async (stepUpToken) => {
+              const res = await inviteOperator({ email, role }, stepUpToken);
               if (res.status === "success") setReload((n) => n + 1);
               return res;
             });

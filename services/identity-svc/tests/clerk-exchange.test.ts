@@ -640,6 +640,89 @@ test(
   },
 );
 
+// ---------------------------------------------------------------------------
+// Wrong-surface resolution (red-team round 3, gap B): a platform operator on
+// the customer door is a HANDOFF, never a review and never a link
+// ---------------------------------------------------------------------------
+
+test(
+  "an UNLINKED platform identity gets the wrong-surface door in BOTH migration postures — never review, never a link",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { identityLinks, auditEvents } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
+    const tenant = await seedTenant(db);
+    const operator = await seedUser(db, tenant.id, { role: "PLATFORM_ADMIN" });
+    const support = await seedUser(db, tenant.id, { role: "SUPPORT" });
+    let twinId: string | null = null;
+
+    const assertWrongSurface = async (subject: string) => {
+      const res = await exchange(app, await signSessionToken(subject));
+      assert.equal(res.statusCode, 403, res.body);
+      const body = res.json() as Record<string, unknown>;
+      assert.equal(body.error, "platform_surface_required");
+      assert.equal(body.next, "https://admin.aivolearning.com/login");
+      assert.match(String(body.ref), SUPPORT_REF_RE);
+      assert.deepEqual(Object.keys(body).sort(), ["error", "next", "ref"]);
+      const links = await db
+        .select()
+        .from(identityLinks)
+        .where(and(eq(identityLinks.provider, "clerk"), eq(identityLinks.externalId, subject)));
+      assert.equal(links.length, 0, "wrong-surface resolution links NOTHING");
+      const audits = await db
+        .select()
+        .from(auditEvents)
+        .where(
+          and(
+            eq(auditEvents.eventType, "PLATFORM_SURFACE_REFUSED"),
+            eq(auditEvents.resourceId, subject),
+          ),
+        );
+      assert.ok(audits.length >= 1, "refusal audited as PLATFORM_SURFACE_REFUSED");
+    };
+
+    try {
+      // Migration ON: identifier paths 4/5 answer with the door, including
+      // for scoped staff roles.
+      await withFlags({ CLERK_MIGRATION_ENABLED: "true" }, async () => {
+        const s1 = newSubject();
+        registerProfile(s1, { verifiedEmails: [operator.email] });
+        await assertWrongSurface(s1);
+        const s2 = newSubject();
+        registerProfile(s2, { verifiedEmails: [support.email] });
+        await assertWrongSurface(s2);
+      });
+
+      // Migration OFF (the production posture): gate 6 answers with the same
+      // door for a UNIQUE platform holder…
+      await withFlags({ CLERK_MIGRATION_ENABLED: "false" }, async () => {
+        const s3 = newSubject();
+        registerProfile(s3, { verifiedEmails: [operator.email] });
+        await assertWrongSurface(s3);
+
+        // …while ambiguity (two holders of the identifier) stays the
+        // enumeration-safe generic review.
+        const twin = await seedUser(db, tenant.id, {
+          role: "PLATFORM_ADMIN",
+          email: operator.email,
+        });
+        twinId = twin.id;
+        const s4 = newSubject();
+        registerProfile(s4, { verifiedEmails: [operator.email] });
+        const amb = await exchange(app, await signSessionToken(s4));
+        assertRefusal(amb, 409, "identity_review");
+      });
+    } finally {
+      await cleanup(db, {
+        userIds: [operator.id, support.id, ...(twinId ? [twinId] : [])],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
 test(
   "ambiguous email (two AIVO users) → 409 identity_review + CLERK_IDENTITY_COLLISION audit",
   { skip: SKIP },
@@ -853,8 +936,8 @@ test(
   { skip: SKIP },
   async () => {
     const { app, db } = await bootstrap();
-    const { users, userContactMethods, identityLinks } = await import("@aivo/db");
-    const { eq, and, sql } = await import("drizzle-orm");
+    const { userContactMethods, identityLinks } = await import("@aivo/db");
+    const { eq, and } = await import("drizzle-orm");
     const tenant = await seedTenant(db);
     const phone = `+1555${String(Date.now()).slice(-7)}`;
     const existing = await seedUser(db, tenant.id);
@@ -868,11 +951,24 @@ test(
     } as any);
     const subject = newSubject();
     registerProfile(subject, { verifiedEmails: [], verifiedPhones: [phone] });
-    const countUsers = async (): Promise<number> => {
-      const [row] = await db.select({ n: sql<number>`count(*)::int` }).from(users);
-      return row.n;
-    };
-    const before = await countUsers();
+    // Scoped to THIS test's unique phone, never a global count(*): test files
+    // run as parallel processes against one database, so a table-wide count
+    // races with every other file's seeds (observed 1092 !== 1091 flake). A
+    // shadow fork is visible race-free as a second holder of the phone —
+    // bootstrap syncs the verified phone into user_contact_methods — plus the
+    // subject-scoped link assertion below (bootstrap creates user + link
+    // together, so a linkless shadow cannot exist on that path).
+    const phoneHolders = async (): Promise<Array<{ userId: string }>> =>
+      db
+        .select({ userId: userContactMethods.userId })
+        .from(userContactMethods)
+        .where(
+          and(
+            eq(userContactMethods.type, "phone"),
+            eq(userContactMethods.valueNormalized, phone),
+          ),
+        );
+    assert.equal((await phoneHolders()).length, 1, "seed: exactly one phone holder");
     try {
       await withFlags(
         { CLERK_PARENT_SIGNUP_ENABLED: "true", CLERK_MIGRATION_ENABLED: "false" },
@@ -881,7 +977,9 @@ test(
           assertRefusal(res, 409, "identity_review");
         },
       );
-      assert.equal(await countUsers(), before, "the refusal created no user at all");
+      const holders = await phoneHolders();
+      assert.equal(holders.length, 1, "the refusal created no user for this phone");
+      assert.equal(holders[0]!.userId, existing.id, "the one holder is still the known adult");
       const links = await db
         .select()
         .from(identityLinks)
@@ -976,6 +1074,58 @@ test(
       await cleanup(db, {
         userIds: [deactivated.id, suspendedUser.id, b2bUser.id, b2cUser.id],
         tenantIds: [deactivatedTenant.id, suspendedTenant.id, b2bLegacyTenant.id, b2cLegacyTenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Platform-plane containment (red-team WS-R1): the public exchange never
+// returns a customer session for a control-plane role
+// ---------------------------------------------------------------------------
+
+test(
+  "pre-linked PLATFORM_ADMIN and scoped staff get 403 platform_surface_required with the control-plane door; customer admins are unaffected",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const tenant = await seedTenant(db);
+    const platformAdmin = await seedUser(db, tenant.id, { role: "PLATFORM_ADMIN" });
+    // A scoped internal role must be refused identically — before this gate it
+    // would have been minted a token whose web mapping falls back to "parent".
+    const support = await seedUser(db, tenant.id, { role: "SUPPORT" });
+    const districtTenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "clerk" });
+    const districtAdmin = await seedUser(db, districtTenant.id, { role: "DISTRICT_ADMIN" });
+    const cases: Array<{ user: any; tenant: any; refused: boolean }> = [
+      { user: platformAdmin, tenant, refused: true },
+      { user: support, tenant, refused: true },
+      { user: districtAdmin, tenant: districtTenant, refused: false },
+    ];
+    try {
+      for (const c of cases) {
+        const subject = newSubject();
+        await seedLink(db, { userId: c.user.id, tenantId: c.tenant.id, subject });
+        registerProfile(subject, { verifiedEmails: [c.user.email] });
+        const res = await exchange(app, await signSessionToken(subject));
+        if (c.refused) {
+          assert.equal(res.statusCode, 403, res.body);
+          const body = res.json() as Record<string, unknown>;
+          assert.equal(body.error, "platform_surface_required");
+          // The typed terminal response points the verified operator at the
+          // one supported door; no token, no user projection, no cookie.
+          assert.equal(body.next, "https://admin.aivolearning.com/login");
+          assert.match(String(body.ref), SUPPORT_REF_RE);
+          assert.deepEqual(Object.keys(body).sort(), ["error", "next", "ref"]);
+          assert.ok(res.headers["x-request-id"], "request id echoed for correlation");
+        } else {
+          assert.equal(res.statusCode, 200, res.body);
+        }
+      }
+    } finally {
+      await cleanup(db, {
+        userIds: [platformAdmin.id, support.id, districtAdmin.id],
+        tenantIds: [tenant.id, districtTenant.id],
       });
       await teardown(app, db);
     }

@@ -18,6 +18,7 @@ import {
   isPlatformAdmin,
   isDistrictAdmin,
 } from "../context.js";
+import { hasVerifiedStepUp } from "../../lib/step-up-internal.js";
 import {
   createDsar,
   getDsar,
@@ -210,14 +211,14 @@ export function registerDsarRoutes(app: FastifyInstance): void {
     if (record.status !== "approved" && record.status !== "fulfilling") {
       return reply.code(409).send({ error: "request must be approved before fulfillment" });
     }
-    // Erasure requires step-up for district admins (RBAC table). We honor an
-    // `x-step-up-token` presence here; identity-svc does the real verify in
-    // production. Platform admins are exempt at this layer.
-    if (
-      record.type === "erasure" &&
-      isDistrictAdmin(actor) &&
-      !request.headers["x-step-up-token"]
-    ) {
+    // Irreversible erasure requires a FRESH, VERIFIED `data:erase` step-up
+    // grant for EVERY operator — platform admins included (round 10). The
+    // old gate checked header PRESENCE only (any string passed) and
+    // exempted platform operators entirely; identity-svc's verify-internal
+    // now does the real verify: signature + step_up family + exact scope +
+    // sub/sid/stepUpCtx binding against this caller + single-use jti
+    // consumption. Fails closed when identity-svc is unreachable.
+    if (record.type === "erasure" && !(await hasVerifiedStepUp(request, "data:erase"))) {
       return reply
         .code(403)
         .send({ error: "step-up required for erasure", code: "STEP_UP_REQUIRED" });

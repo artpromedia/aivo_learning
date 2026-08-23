@@ -41,6 +41,7 @@ import {
  * check accepting PLATFORM_ADMIN alone: narrower than doc-03 for roles, and
  * blind to narrowing — the exact gap lib/permissions.ts exists to close.)
  */
+
 async function requireComplianceManager(req: any, reply: any) {
   await requirePermission(req, reply, Permission.ComplianceManage);
 }
@@ -72,7 +73,18 @@ async function requireDataExportStepUp(req: any, reply: any) {
     res = await fetch(`${IDENTITY_URL}/api/auth/step-up/verify-internal`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-internal-key": INTERNAL_KEY },
-      body: JSON.stringify({ token, scope: "data:export", callerSub: req.user?.sub }),
+      body: JSON.stringify({
+        token,
+        scope: "data:export",
+        callerSub: req.user?.sub,
+        // Rounds 8-9: the step-up token is valid only for the exact
+        // tenant/role context and the LOGIN SESSION (stable sid, from the
+        // caller's verified access token) that completed it. A tenant-less
+        // platform caller sends null - identity-svc compares with ?? null.
+        callerTenantId: req.user?.tenantId ?? null,
+        callerRole: req.user?.role,
+        callerSid: req.user?.sid,
+      }),
       signal: AbortSignal.timeout(5000),
     });
   } catch {

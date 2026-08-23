@@ -41,6 +41,7 @@
 import { randomUUID } from "crypto";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
+import { isPlatformRole } from "@aivo/security";
 import { isBridgeFaultReason, recordBridgeFault } from "@/lib/auth/fault-metrics";
 import { authProviderMode } from "@/lib/auth/provider-mode";
 import { writeSession } from "@/lib/auth/session";
@@ -143,16 +144,21 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
   if (!baseUrl) return fault("identity_unconfigured", 502, "IDENTITY_SVC_URL is not set");
 
   let clerkUserId: string | null = null;
+  let clerkSessionId: string | null = null;
   let getToken: (() => Promise<string | null>) | null = null;
   try {
     const { auth } = await import("@clerk/nextjs/server");
     const state = await auth();
     clerkUserId = state.userId;
+    clerkSessionId = (state as { sessionId?: string | null }).sessionId ?? null;
     getToken = state.getToken;
   } catch {
     return err("unauthorized", 401);
   }
-  if (!clerkUserId || !getToken) return err("unauthorized", 401);
+  // Exact binding (red-team round 3): subject AND sessionId are both
+  // REQUIRED to mint — a runtime that cannot name the live Clerk session
+  // cannot produce a cookie anchored to it. Fail closed, never bind partially.
+  if (!clerkUserId || !clerkSessionId || !getToken) return err("unauthorized", 401);
 
   const clerkToken = await getToken().catch(() => null);
   if (!clerkToken) return err("unauthorized", 401);
@@ -192,6 +198,17 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
     const extra: Record<string, unknown> = {};
     if (result.code) extra.code = result.code;
     if (typeof result.deterministic === "boolean") extra.deterministic = result.deterministic;
+    // The platform refusal's typed contract carries the supported door
+    // (WS-R1). Relayed ONLY for that error and only when it is an https URL —
+    // the browser card still renders its own configured URL; this keeps the
+    // envelope truthful for API consumers and the certification journey.
+    if (
+      result.error === "platform_surface_required" &&
+      typeof result.next === "string" &&
+      /^https:\/\//.test(result.next)
+    ) {
+      extra.next = result.next;
+    }
     // In the body as well as the header: the client state machine reads the
     // parsed envelope, not response headers.
     if (result.retryAfterSeconds !== undefined) extra.retryAfterSeconds = result.retryAfterSeconds;
@@ -202,7 +219,27 @@ async function handle(req: NextRequest, ctx: HandleCtx): Promise<NextResponse> {
     return res;
   }
 
-  const session = sessionFromClerkExchange(result.data);
+  // Belt-and-braces for the identity-svc platform gate (red-team WS-R1):
+  // this customer BFF must never seal a session — nor expose an access token
+  // — for a platform-plane identity, even if identity-svc regresses. Checked
+  // on the RAW identity-svc role: the web ROLE_MAP would fall a scoped staff
+  // role (SALES, SUPPORT, …) back to "parent", which is exactly the confused
+  // deputy this refuses. `next` mirrors identity-svc's own refusal envelope.
+  if (isPlatformRole(result.data.user.role)) {
+    return err("platform_surface_required", 403, {
+      next: process.env.NEXT_PUBLIC_PLATFORM_ADMIN_LOGIN_URL || "https://admin.aivolearning.com/login",
+    });
+  }
+
+  const session = {
+    ...sessionFromClerkExchange(result.data),
+    // Identity binding (red-team P1-2, exact since round 3): the cookie
+    // names the EXACT Clerk user + session it was minted from — both
+    // non-empty, guaranteed by the 401 above; getSession refuses to serve it
+    // for any other live Clerk identity (account switch, rotation,
+    // revocation).
+    clerk: { subject: clerkUserId, sessionId: clerkSessionId },
+  };
   try {
     await writeSession(session, {
       maxAgeSeconds: clerkSessionMaxAgeSeconds(result.data.expiresIn),

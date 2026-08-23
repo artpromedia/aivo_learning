@@ -55,10 +55,10 @@ export function EvidencePanel({
   const readable = isReadable(state);
 
   const generate = () =>
-    run("compliance.export", async () => {
+    run("compliance.export", "Generate compliance evidence bundle", async (stepUpToken) => {
       setBusy("generate");
       setNotice(null);
-      const res = await runEvidenceBundle();
+      const res = await runEvidenceBundle(stepUpToken);
       setBusy(null);
       if (res.status === "success") {
         setNotice({
@@ -72,10 +72,10 @@ export function EvidencePanel({
     });
 
   const download = (bundle: EvidenceBundleRow) =>
-    run("compliance.export", async () => {
+    run("compliance.export", `Download evidence bundle ${bundle.bundleDate}`, async (stepUpToken) => {
       setBusy(bundle.bundleDate);
       setNotice(null);
-      const res = await downloadEvidenceBundle(bundle.bundleDate);
+      const res = await downloadEvidenceBundle(bundle.bundleDate, stepUpToken);
       setBusy(null);
       if (res.status === "success") {
         const match = res.data.sha256 === bundle.sha256;

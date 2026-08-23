@@ -14,7 +14,17 @@ Adult and learner authentication is owned end-to-end by `services/identity-svc` 
 
 ## Decision — target architecture
 
-Clerk becomes the **authentication** authority for adults only. AIVO keeps every **authorization** and identity-domain responsibility:
+Clerk becomes the **authentication** authority for **customer-facing adults
+only** — parents, caregivers, and customer-organization staff on the
+customer plane (amended 2026-08-22, fifth red-team round: "adults" always
+meant the customer surface; this spells it out). **Platform operators are
+explicitly out of Clerk's scope**: the internal control plane
+(`admin.aivolearning.com`) authenticates with AIVO Auth (password +
+AIVO-owned MFA — TOTP, email OTP, WebAuthn passkeys, recovery codes) or an
+approved enterprise SSO connection, and its sessions live exclusively in
+the host-only `aivo_platform_session` cookie — never a Clerk session,
+never the customer `aivo_session`. AIVO keeps every **authorization** and
+identity-domain responsibility:
 
 ```
 Browser/Mobile ── Clerk (email OTP · SMS OTP · Google/Apple/Microsoft ·
@@ -37,8 +47,9 @@ Downstream services — verifyJWT unchanged; no service learns about Clerk.
 
 | Concern | Authority |
 |---|---|
-| Adult credential verification, MFA at login, social providers, OTP delivery | **Clerk** |
-| Adult contact-method verification state | **Clerk** (AIVO stores a projection in `user_contact_methods`) |
+| **Customer-facing** adult credential verification, MFA at login, social providers, OTP delivery | **Clerk** |
+| Customer-facing adult contact-method verification state | **Clerk** (AIVO stores a projection in `user_contact_methods`) |
+| **Platform-operator (control-plane) authentication** — password + AIVO MFA (TOTP / email OTP / WebAuthn / recovery codes) or an approved enterprise SSO connection; sessions only in the host-only `aivo_platform_session` cookie | **AIVO** (never Clerk — fifth red-team round) |
 | Canonical user identity (UUID), roles, permissions, tenant/school/learner context, invitations, consent, entitlements, impersonation, step-up for privileged operations, learner PIN, SSO/SCIM (existing tenants) | **AIVO** |
 
 Non-negotiables enforced in code:
@@ -70,11 +81,11 @@ On exchange with no existing link, resolution proceeds strictly in this order, i
 1. `identity_links` row for (provider `clerk`, verified issuer, Clerk subject).
 2. Pre-migration link recorded by the **migration ledger** (`clerk_migration_ledger.clerk_user_id`).
 3. A valid, unexpired, unrevoked AIVO **invitation** whose target email is verified on the Clerk account (invitation acceptance path).
-4. A **unique** verified-email match — only for non-privileged roles (PARENT, CAREGIVER, TEACHER, THERAPIST are the permitted migration set; never PLATFORM_* / district / school / sponsor roles).
-5. A **unique** verified-phone match — only when AIVO previously stored that verified number (`user_contact_methods.verified_at`) or the ledger pre-linked it.
+4. A **unique** verified-email match — **PARENT only** (amended 2026-08-22, third red-team round: the shipped implementation restricts identifier-based migration to `IDENTIFIER_MATCH_ROLES = {PARENT}`, stricter than this ADR's original PARENT/CAREGIVER/TEACHER/THERAPIST set, and the stricter policy is adopted as the decision — staff-adjacent customer roles reach Clerk through invitations (rule 3) or the migration ledger (rule 2), never through a bare identifier match; PLATFORM_* identities are refused with the typed `403 platform_surface_required` contract before this rule is ever consulted, and district / school / sponsor roles fall through to `409 identity_review`).
+5. A **unique** verified-phone match — same PARENT-only role gate as rule 4, and only when AIVO previously stored that verified number (`user_contact_methods.verified_at`) or the ledger pre-linked it.
 6. New public **PARENT bootstrap** (only when `CLERK_PARENT_SIGNUP_ENABLED=true`): creates the B2C family tenant + PARENT user via the same provisioning semantics as `/api/auth/register`, plus the Clerk link, in one transaction. Plan selection is untrusted input validated against `@aivo/billing-entitlements`. Clerk authentication is **not** parental consent; the existing consent workflow is unchanged.
 
-Collisions (duplicate verified email/phone, privileged-role match, conflicting link) return a generic `409 identity_review` and write an audit event. Unverified identifiers never resolve anything.
+Collisions (duplicate verified email/phone, non-migratable customer-role match, conflicting link) return a generic `409 identity_review` and write an audit event. A **unique** match on a PLATFORM_* identity is a wrong-surface case, not a review case (third red-team round): it returns the typed `403 {error: "platform_surface_required", next}` hand-off — no link, no ledger row, audited as `PLATFORM_SURFACE_REFUSED`. Unverified identifiers never resolve anything.
 
 ### Data model
 
@@ -92,9 +103,13 @@ Webhooks (`user.created`, `user.updated`, `user.deleted`, session revocation eve
 
 Feature-flagged rollout via `AUTH_PROVIDER=legacy|dual|clerk` (service + web + mobile) and per-tenant `tenants.auth_provider`:
 
-1. Ship dark (`legacy`), run migrations, validate health.
+1. Ship dark (`legacy`), run migrations, validate health *(historical
+   stage — the committed manifests have since pinned `dual` for staging AND
+   production; see the cutover runbook's "Committed state" note. Production
+   is stated as `legacy` nowhere except behind the reviewed flip-back in
+   the rollback runbook §2)*.
 2. `dual`: Clerk UI serves the public `/signin` for parents; legacy remains for district/admin surfaces and non-migrated tenants; the exchange enforces tenant policy.
-3. Migrate existing adults with the resumable CLI (`pnpm auth:migrate:clerk`): adults only, learners and `learner_pin_credentials` explicitly excluded, argon2id digests imported without plaintext, AIVO UUID stored as Clerk `external_id`, ledger checkpoints, dry-run by default.
+3. Migrate existing adults with the resumable CLI (`pnpm auth:migrate:clerk`): CUSTOMER-side adults only — `PLATFORM_ADMIN_ROLES` identities are never migrated into customer Clerk (third red-team round: the control plane stays on AIVO authentication) — learners and `learner_pin_credentials` explicitly excluded, argon2id digests imported without plaintext, AIVO UUID stored as Clerk `external_id`, ledger checkpoints, dry-run by default.
 4. Enterprise tenants migrate individually; SSO/SCIM stay on the existing implementation throughout.
 5. Legacy credentials are retired only after the rollback window; nothing is deleted in this phase.
 
@@ -105,7 +120,8 @@ Feature-flagged rollout via `AUTH_PROVIDER=legacy|dual|clerk` (service + web + m
 | Clerk outage | Exchange fails closed for Clerk-mode adults; legacy/dual tenants unaffected; learner PIN unaffected. Web shows the contract's exchange-failed state (Clerk session kept, retry exchange only). |
 | Exchange outage | Clerk session survives; UI retries with backoff; no partial AIVO session is created. |
 | Webhook backlog/dupes/out-of-order | Idempotency ledger + event-timestamp ordering; first login never blocks on a webhook. |
-| Duplicate identifier / privileged-role match | 409 `identity_review` + audit; no auto-link. |
+| Duplicate identifier / non-migratable customer-role match | 409 `identity_review` + audit; no auto-link. |
+| Unique identifier match on a PLATFORM_* identity | Typed `403 platform_surface_required` + `next` (control-plane hand-off); no link, no ledger row; `PLATFORM_SURFACE_REFUSED` audit. |
 | Concurrent first exchanges | Unique constraints + transaction; second writer re-reads the winner's link. |
 | Misconfiguration in prod (`AUTH_PROVIDER≠legacy` with missing Clerk config) | Boot fails (crash-loop) — fail closed, never silent fallback. |
 

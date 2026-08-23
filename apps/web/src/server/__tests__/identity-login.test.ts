@@ -31,7 +31,9 @@ describe("loginWithIdentity", () => {
 
   it("returns token + tenant UUID on success", async () => {
     const r = await loginWithIdentity("http://id:3001/", "p@demo", "pw", fetchOk);
-    expect(r).toEqual({ ok: true, userId: "u1", role: "parent", tenantId: "11111111-1111-1111-1111-111111111111", accessToken: "jwt.abc.def" });
+    // rawRole: the UPPERCASE identity-svc role pre-mapping — the customer
+    // session writers key their platform-surface guard on it (red-team P1-1).
+    expect(r).toEqual({ ok: true, userId: "u1", role: "parent", rawRole: "PARENT", tenantId: "11111111-1111-1111-1111-111111111111", accessToken: "jwt.abc.def" });
   });
 
   it("normalizes email casing and whitespace before password login", async () => {
@@ -145,6 +147,40 @@ describe("loginWithIdentity", () => {
     const r = await loginWithIdentity("http://id", "x", "y", f);
     expect(r).toEqual({ ok: false, status: 502, error: "identity-svc unreachable" });
   });
+  it("carries the control-plane door on the typed platform_surface_required refusal", async () => {
+    const f = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ error: "platform_surface_required", next: "https://admin.aivolearning.com/login" }),
+        { status: 403 },
+      ),
+    );
+    const r = await loginWithIdentity("http://id", "x", "y", f);
+    expect(r).toEqual({
+      ok: false,
+      status: 403,
+      error: "platform_surface_required",
+      next: "https://admin.aivolearning.com/login",
+    });
+  });
+  it("drops a non-https door and any door on other errors (nothing to relay)", async () => {
+    const insecure = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ error: "platform_surface_required", next: "http://evil.example/login" }),
+        { status: 403 },
+      ),
+    );
+    const r1 = await loginWithIdentity("http://id", "x", "y", insecure);
+    expect(r1).toEqual({ ok: false, status: 403, error: "platform_surface_required" });
+
+    const otherError = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({ error: "clerk_required", next: "https://admin.aivolearning.com/login" }),
+        { status: 403 },
+      ),
+    );
+    const r2 = await loginWithIdentity("http://id", "x", "y", otherError);
+    expect(r2).toEqual({ ok: false, status: 403, error: "clerk_required" });
+  });
 });
 
 describe("verifyMfa", () => {
@@ -169,6 +205,7 @@ describe("verifyMfa", () => {
       ok: true,
       userId: "u1",
       role: "district_admin",
+      rawRole: "DISTRICT_ADMIN",
       tenantId: "22222222-2222-2222-2222-222222222222",
       accessToken: fakeToken,
       email: "da@district.k12.us",
@@ -312,6 +349,7 @@ describe("webauthnLoginVerify", () => {
       ok: true,
       userId: "u1",
       role: "district_admin",
+      rawRole: "DISTRICT_ADMIN",
       tenantId: "22222222-2222-2222-2222-222222222222",
       accessToken: fakeToken,
       email: "da@district.k12.us",

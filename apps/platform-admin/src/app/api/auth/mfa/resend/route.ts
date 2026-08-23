@@ -23,10 +23,19 @@ export async function POST() {
     return NextResponse.json({ ok: true, resent: false });
   }
 
+  const internalKey = process.env.INTERNAL_SERVICE_KEY;
+  if (!internalKey) {
+    // Same posture as no identity-svc: the challenge stays valid; only the
+    // resend convenience is unavailable in an unwired environment.
+    return NextResponse.json({ ok: true, resent: false });
+  }
+
   try {
-    const res = await fetch(`${url.replace(/\/$/, "")}/api/auth/mfa/resend`, {
+    // Red-team round 3: platform challenges resend only through the
+    // internal-key-gated control-plane door (the public resend refuses them).
+    const res = await fetch(`${url.replace(/\/$/, "")}/api/auth/admin/mfa/resend`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", "x-internal-key": internalKey },
       body: JSON.stringify({ mfaToken: challengeToken }),
       signal: AbortSignal.timeout(10000),
     });

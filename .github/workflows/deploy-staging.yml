@@ -462,6 +462,12 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
+    outputs:
+      # "true" when the Clerk matrix did NOT run and certification proceeds
+      # only under the recorded operator waiver — certify mints the DISTINCT
+      # staging-certified-with-clerk-waiver-<sha> marker from it (red-team
+      # round 3: a waived run must never look identical to a proven one).
+      clerk_waived: ${{ steps.clerk_matrix.outputs.clerk_waived }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -512,15 +518,19 @@ jobs:
           MIN_JOURNEYS: "10"
         run: node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
 
-      # WS-6 Clerk adult journey matrix (19 journeys, per-flow identity
-      # invariants — e2e/tests/staging/clerk-adult-journeys.spec.ts). Runs
-      # certification-HARD once its prerequisites are provisioned (closure
-      # artifact gate 3, owner e2e-platform): the staging fixture token and
-      # Clerk test mode. Until they exist this step reports pending and exits
-      # 0 — the core journey lane above stays the deploy gate — and the moment
-      # they are provisioned the matrix runs with E2E_REQUIRE_STAGING_CREDS=1
-      # (partial provisioning fails loud) plus its own all-19 ran-count assert.
+      # WS-6 Clerk adult journey matrix (21 journeys, per-flow identity
+      # invariants — e2e/tests/staging/clerk-adult-journeys.spec.ts). With the
+      # prerequisites provisioned (closure artifact gate 3, owner
+      # e2e-platform: the staging fixture token and Clerk test mode) the
+      # matrix runs with E2E_REQUIRE_STAGING_CREDS=1 (partial provisioning
+      # fails loud) plus its own all-21 ran-count assert. WITHOUT them this
+      # step FAILS — blocking the staging-certified marker — unless an
+      # operator records an explicit waiver reason in the
+      # STAGING_CLERK_MATRIX_WAIVER repository variable, which is published
+      # in the job summary (red-team P1-4: the old silent PENDING/exit-0 let
+      # a release certify with zero Clerk journeys executed).
       - name: Clerk adult journey matrix (certification-hard when provisioned)
+        id: clerk_matrix
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
@@ -537,13 +547,38 @@ jobs:
           # unaffected.
           E2E_APEX_URL: ${{ vars.STAGING_APEX_URL }}
           E2E_APEX_WWW_URL: ${{ vars.STAGING_APEX_WWW_URL }}
+          # Red-team P1-4: missing Clerk-matrix prerequisites FAIL this job
+          # (blocking the staging-certified marker) unless an operator has
+          # recorded an explicit waiver in this repository variable. The
+          # waiver's VALUE is the reason and lands in the job summary — a
+          # silent certification of a release whose Clerk matrix never ran
+          # is no longer possible.
+          CLERK_MATRIX_WAIVER: ${{ vars.STAGING_CLERK_MATRIX_WAIVER }}
         run: |
           set -euo pipefail
           # Preserve the core lane's report before this run overwrites it.
           cp journey-results.json journey-results.core.json || true
           if [ -z "${E2E_FIXTURE_AUTH_TOKEN}" ] || [ "${E2E_CLERK_TEST_MODE}" != "1" ]; then
-            echo "::notice title=Clerk journey matrix pending provisioning::STAGING_FIXTURE_AUTH_TOKEN (secret) and STAGING_CLERK_TEST_MODE=1 (variable) are not configured, so the 19-journey Clerk matrix stays PENDING — not certified (docs/auth/clerk-adult-auth-closure.md, gate 3, owner e2e-platform)."
-            exit 0
+            if [ -n "${CLERK_MATRIX_WAIVER}" ]; then
+              echo "::warning title=Clerk journey matrix WAIVED::STAGING_FIXTURE_AUTH_TOKEN/STAGING_CLERK_TEST_MODE are not provisioned; certification proceeds ONLY under the recorded operator waiver (STAGING_CLERK_MATRIX_WAIVER). The 21-journey Clerk matrix did NOT run against this SHA."
+              {
+                echo "### Clerk journey matrix: WAIVED — NOT executed"
+                echo ""
+                echo "> ${CLERK_MATRIX_WAIVER}"
+                echo ""
+                echo "This staging certification does NOT prove the Clerk browser journeys."
+                echo "Certify will mint the DISTINCT staging-certified-with-clerk-waiver marker,"
+                echo "which production refuses unless dispatched with accept_clerk_waiver=true,"
+                echo "a recorded clerk_waiver_ticket, and an unexpired clerk_waiver_expiry."
+                echo "Provision STAGING_FIXTURE_AUTH_TOKEN + STAGING_CLERK_TEST_MODE=1"
+                echo "(plus E2E_CLERK_MIGRATED_EMAIL/_PASSWORD; STAGING_CLERK_SMS_JOURNEY for J12)"
+                echo "and delete the STAGING_CLERK_MATRIX_WAIVER variable."
+              } >> "$GITHUB_STEP_SUMMARY"
+              echo "clerk_waived=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error title=Clerk journey matrix prerequisites missing::STAGING_FIXTURE_AUTH_TOKEN (secret) and STAGING_CLERK_TEST_MODE=1 (variable) are not configured. The 21-journey Clerk matrix cannot run, so this release cannot be staging-certified. Provision them (docs/auth/clerk-adult-auth-closure.md gate 3, owner e2e-platform), or record an explicit operator waiver in the STAGING_CLERK_MATRIX_WAIVER repository variable (its value is the reason and is published in the job summary)."
+            exit 1
           fi
           export E2E_REQUIRE_STAGING_CREDS=1
           # Exchange-contract acceptance lane (staging-contract-chromium):
@@ -557,7 +592,8 @@ jobs:
           # via the exit code.
           npx playwright test --project=staging-contract-chromium
           npx playwright test --project=staging-clerk-chromium
-          MIN_JOURNEYS=19 node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+          MIN_JOURNEYS=21 node ../scripts/ci/assert-journeys-ran.mjs journey-results.json
+          echo "clerk_waived=false" >> "$GITHUB_OUTPUT"
 
       - name: Upload journey report
         if: ${{ !cancelled() }}
@@ -596,22 +632,48 @@ jobs:
           WEB: ${{ needs.resolve.outputs.web }}
           HELP: ${{ needs.resolve.outputs.help }}
           ADMIN: ${{ needs.resolve.outputs.admin }}
+          CLERK_WAIVED: ${{ needs.journey-evidence.outputs.clerk_waived }}
         run: |
           set -euo pipefail
+          # Red-team round 3: a run whose Clerk matrix was WAIVED mints a
+          # DISTINCT marker — never the clean one — so production can tell a
+          # proven release from a waived one by tag alone. deploy-production
+          # accepts the waiver marker only with accept_clerk_waiver=true and
+          # a recorded clerk_waiver_ticket.
+          if [ "${CLERK_WAIVED}" = "true" ]; then
+            MARKER="staging-certified-with-clerk-waiver-${SHA}"
+          elif [ "${CLERK_WAIVED}" = "false" ]; then
+            MARKER="staging-certified-${SHA}"
+          else
+            # The flag must be explicit: an empty value means the evidence
+            # job's output plumbing broke, and guessing either way could mint
+            # the wrong marker. Fail loud instead.
+            echo "::error title=clerk_waived output missing::journey-evidence did not report whether the Clerk matrix ran (clerk_waived='${CLERK_WAIVED}'). Refusing to mint any certification marker."
+            exit 1
+          fi
           # Re-tag the EXACT digest (imagetools create is digest-preserving) with an
           # immutable per-commit marker that production verifies before promoting.
           if [ -n "${WEB}" ]; then
-            docker buildx imagetools create --tag "${REGISTRY}/${WEB_IMAGE}:staging-certified-${SHA}" "${WEB}"
+            docker buildx imagetools create --tag "${REGISTRY}/${WEB_IMAGE}:${MARKER}" "${WEB}"
           fi
           if [ -n "${HELP}" ]; then
-            docker buildx imagetools create --tag "${REGISTRY}/${HELP_IMAGE}:staging-certified-${SHA}" "${HELP}"
+            docker buildx imagetools create --tag "${REGISTRY}/${HELP_IMAGE}:${MARKER}" "${HELP}"
           fi
           # platform-admin must be certified too: deploy-production.yml gates it on
           # this marker and refuses to promote a digest staging never proved.
           if [ -n "${ADMIN}" ]; then
-            docker buildx imagetools create --tag "${REGISTRY}/${ADMIN_IMAGE}:staging-certified-${SHA}" "${ADMIN}"
+            docker buildx imagetools create --tag "${REGISTRY}/${ADMIN_IMAGE}:${MARKER}" "${ADMIN}"
           fi
-          echo "Staging-certified ${SHA}." >> "$GITHUB_STEP_SUMMARY"
+          if [ "${CLERK_WAIVED}" = "true" ]; then
+            {
+              echo "### ⚠️ Certified WITH CLERK WAIVER: ${MARKER}"
+              echo ""
+              echo "The 21-journey Clerk matrix did NOT run against ${SHA}."
+              echo "Production accepts this marker only via accept_clerk_waiver=true + clerk_waiver_ticket + an unexpired clerk_waiver_expiry."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Staging-certified ${SHA}." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # ---------------------------------------------------------------------------
   # Backend services: deploy EVERY component in the release manifest produced by

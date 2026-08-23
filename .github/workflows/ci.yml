@@ -172,6 +172,15 @@ jobs:
       - name: Platform Admin no-fixtures gate
         run: pnpm platform-admin:no-fixtures
 
+      # Step-up operation registry gate (round 10): every operation literal
+      # the console passes to useStepUp/StepUpDialog must be a registered
+      # HIGH_RISK_OPERATIONS key, and the registry's scope for each operation
+      # must match the scope the backend route actually verifies — an
+      # unregistered key 400s the exchange (dead console action), a scope
+      # mismatch mints grants the backend rejects.
+      - name: Step-up operation registry gate
+        run: node scripts/check-step-up-operations.mjs
+
       # One design system, one identity. Fails if a colour is hand-written into
       # globals.css or theme.ts instead of packages/design-tokens, if a static
       # persona table (ROLE_AVATAR) renders in place of the signed-in user, or
@@ -207,6 +216,43 @@ jobs:
       - name: Rendered web-pod environment gate
         run: node scripts/ci/verify-rendered-web-env.mjs
 
+      # Native fetch stored bare on a property/field throws "Illegal
+      # invocation" when invoked method-style in a browser (the 2026-08-21
+      # Clerk exchange outage class, fixed at 9a6c1ba). Node's undici
+      # tolerates it, so only this gate keeps the pattern from re-entering
+      # code that may one day reach a browser bundle.
+      - name: Unbound native fetch gate
+        run: node scripts/ci/check-unbound-fetch.mjs
+
+      # identity_links rows are minted only by the sanctioned trust paths
+      # (verified-identifier match, conflict refusals, migration ledger,
+      # audit event). The runbook's "no SQL inserts — ever" rule was prose
+      # only; this makes it structural for the codebase side.
+      - name: identity_links sanctioned-writers gate
+        run: node scripts/ci/check-identity-links-writes.mjs
+
+      # The executable journey contract (e2e/journeys/journey-manifest.yaml)
+      # had a validator that no workflow invoked, so the manifest could
+      # silently drift from the specs and evidence it describes.
+      - name: Journey manifest gate
+        run: node scripts/ci/check-journey-manifest.mjs --quiet
+
+      # Every REQUIRED secretKeyRef in the pipeline-owned web workloads must
+      # be delivered by the declarative ExternalSecrets in BOTH environments
+      # (red-team round 4, gap A): a Deployment gaining an optional:false key
+      # the ESO never creates would otherwise only be discovered as a pod
+      # that refuses to start on rollout. Manual kubectl patches are not a
+      # delivery path.
+      - name: ExternalSecret delivery gate (required secretKeyRefs)
+        run: node scripts/ci/check-eso-secret-delivery.mjs
+
+      # A staging run whose Clerk matrix was waived must never mint (or
+      # promote as) the ordinary staging-certified marker (red-team rounds
+      # 3–4, gap D). These invariants are asserted against the workflow
+      # SOURCES so a refactor cannot silently regress them.
+      - name: Certification-marker invariants gate
+        run: node scripts/ci/check-certification-marker-invariants.mjs
+
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test
 
@@ -237,8 +283,15 @@ jobs:
       # slots keeps at most two heavy builds in flight; cache hits are
       # near-instant regardless, so warm runs are unaffected and the cold
       # build stays well inside the job's 55-minute cap.
+      # NODE_OPTIONS: the web Next.js build sits right at Node's default
+      # ~2 GB old-space ceiling and OOMs nondeterministically (observed: the
+      # identical tree built green one push and died with "Reached heap
+      # limit" the next, with only a workflow-timeout change between them).
+      # 4 GB per process × 2 slots fits the 16 GB runner with headroom.
       - name: Build (compiles all /api route handlers)
         run: pnpm turbo build --concurrency=2
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
       # OpenAPI coverage ratchet (mirrors the DB schema-drift guard): boots family-svc in-process,
       # reads the generated spec, and fails if any parent-flow route regresses below the committed
@@ -441,7 +494,14 @@ jobs:
   # instead of silently skipping.
   billing-integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # This job runs EIGHT service test suites serially (billing, learning,
+    # tutor, comms, integration, identity, data-governance, research) plus
+    # the curriculum-sync + curriculum PG-store + ai-svc steps. The sibling
+    # migration-cycle job shows billing+identity alone take ~10 min on these
+    # runners, so 20 min never fit the full chain — it only stayed green when
+    # a failing suite aborted it early under `bash -e`. Sized to the other
+    # heavy DB jobs (verify=55, agent-eval=45) so the whole chain completes.
+    timeout-minutes: 55
     services:
       postgres:
         image: postgres:16-alpine

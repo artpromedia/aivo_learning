@@ -68,8 +68,8 @@ export function FeatureFlagsClient({
           // reload bumps only once the mutation lands — including the step-up
           // retry path, where `run` re-invokes this fn after elevation.
           onConfirm: (reason) =>
-            run("feature_flags.write", async () => {
-              const res = await toggleFlag(r.key, !r.enabled, reason!);
+            run("feature_flags.write", `${r.enabled ? "Disable" : "Enable"} flag ${r.key}`, async (stepUpToken) => {
+              const res = await toggleFlag(r.key, !r.enabled, reason!, stepUpToken);
               if (res.status === "success") setReload((n) => n + 1);
               return res;
             }),

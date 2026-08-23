@@ -61,10 +61,12 @@ export function ExportWizard({
   /** Server row estimate for the current selection; null while estimating. */
   estimateRows: (submission: Omit<ExportSubmission, "reason" | "reference">) => Promise<number>;
   requiresStepUp: (dataset: ExportDatasetId) => boolean;
-  /** Runs the step-up dialog; resolves true when a fresh grant exists. */
-  onStepUp: (scope: "data.export") => Promise<boolean>;
-  /** Submits the job; resolves the queued job id. */
-  onSubmit: (submission: ExportSubmission) => Promise<string>;
+  /** Runs the step-up dialog; resolves the EXACT identity-issued grant on
+   *  elevation (round 10), or null when the operator cancels/fails. */
+  onStepUp: (operation: "data.export") => Promise<string | null>;
+  /** Submits the job; resolves the queued job id. The single-use step-up
+   *  grant (when the dataset required one) is passed through explicitly. */
+  onSubmit: (submission: ExportSubmission, stepUpToken?: string) => Promise<string>;
   onClose: () => void;
 }) {
   const [step, setStep] = useState(0);
@@ -76,7 +78,8 @@ export function ExportWizard({
   const [reason, setReason] = useState("");
   const [reference, setReference] = useState("");
   const [ack, setAck] = useState(false);
-  const [verified, setVerified] = useState(false);
+  /** The exact identity-issued step-up grant, held until submit (round 10). */
+  const [grant, setGrant] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +104,7 @@ export function ExportWizard({
       case 5: return reason.trim().length >= 5;
       case 6: return !needsReference || reference.trim().length > 0;
       case 7: return !policy?.retentionNotice || ack;
-      case 8: return !policy || !requiresStepUp(policy.dataset) || verified;
+      case 8: return !policy || !requiresStepUp(policy.dataset) || grant !== null;
       default: return true;
     }
   };
@@ -122,9 +125,11 @@ export function ExportWizard({
 
   const runStepUp = async () => {
     setError(null);
-    const ok = await onStepUp("data.export").catch(() => false);
-    setVerified(ok);
-    if (!ok) setError(COPY.stepUp.expiredMidFlow);
+    // Hold the EXACT identity-issued grant (round 10) — submit passes it
+    // through explicitly; nothing is parked on the session.
+    const token = await onStepUp("data.export").catch(() => null);
+    setGrant(token);
+    if (!token) setError(COPY.stepUp.expiredMidFlow);
   };
 
   const submit = async () => {
@@ -132,13 +137,16 @@ export function ExportWizard({
     setSubmitting(true);
     setError(null);
     try {
-      const id = await onSubmit({
-        dataset,
-        fields: chosenFields,
-        filters,
-        reason: reason.trim(),
-        reference: needsReference ? reference.trim() : null,
-      });
+      const id = await onSubmit(
+        {
+          dataset,
+          fields: chosenFields,
+          filters,
+          reason: reason.trim(),
+          reference: needsReference ? reference.trim() : null,
+        },
+        grant ?? undefined,
+      );
       setJobId(id);
     } catch {
       // Failure keeps the wizard open with everything preserved (doc 12).
@@ -190,7 +198,7 @@ export function ExportWizard({
                           type="radio"
                           name="dataset"
                           checked={dataset === id}
-                          onChange={() => { setDataset(id); setFields({}); setVerified(false); }}
+                          onChange={() => { setDataset(id); setFields({}); setGrant(null); }}
                           className="h-4 w-4 accent-aivo-primary"
                         />
                         <span className="text-[13px] font-bold text-ink">{id}</span>
@@ -336,13 +344,13 @@ export function ExportWizard({
                       onClick={runStepUp}
                       className={cn(
                         "inline-flex items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-bold",
-                        verified
+                        grant !== null
                           ? "bg-perm-stepup-bg text-perm-stepup-fg"
                           : "bg-aivo-primary text-white shadow-purple hover:bg-aivo-primary-dark",
                       )}
                     >
                       <ShieldCheck className="h-4 w-4" aria-hidden />
-                      {verified ? "Verified" : COPY.stepUp.required}
+                      {grant !== null ? "Verified" : COPY.stepUp.required}
                     </button>
                   </div>
                 ) : (

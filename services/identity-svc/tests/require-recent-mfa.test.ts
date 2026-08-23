@@ -58,8 +58,12 @@ test("issueStepUpToken mints an AAL2 token that isRecentMfa accepts", async () =
     "role:change",
     "webauthn",
   );
-  const claims = await verifyJWT<StepUpTokenClaims>(token);
-  assert.deepEqual(claims.amr, ["pwd", "mfa"]);
+  const claims = await verifyJWT<StepUpTokenClaims>(token, { tokenUse: "exchange" });
+  // Honest amr (round 8): a passkey completion claims pop+mfa —
+  // proof-of-possession of a key (RFC 8176), never "pwd" (not proven
+  // here) and never "hwk" (registration uses attestationType "none", so
+  // hardware protection is not proven either).
+  assert.deepEqual(claims.amr, ["pop", "mfa"]);
   assert.equal((claims as any).acr, "aal2");
   const nowSec = Math.floor(Date.now() / 1000);
   assert.equal(isRecentMfa(claims, 300, nowSec).ok, true);

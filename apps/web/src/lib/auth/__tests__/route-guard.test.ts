@@ -39,6 +39,9 @@ describe("redirectForwardIfSignedIn", () => {
     ["teacher", "/teacher"],
     ["therapist", "/therapist"],
     ["district_admin", "/admin"],
+    // Never "/admin": that page refuses platform roles, which looped back to
+    // /signin forever (red-team WS-R1). The control-plane handoff is home.
+    ["platform_admin", "/platform-handoff"],
   ] as const)("signed-in %s → redirects forward to roleHome (%s)", async (role, home) => {
     getCurrentUser.mockResolvedValue({ id: "u1", role });
     await expect(redirectForwardIfSignedIn()).rejects.toMatchObject({

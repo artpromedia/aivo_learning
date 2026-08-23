@@ -54,8 +54,8 @@ export function ImpersonationClient({ canManage, operator }: { canManage: boolea
       reasonPlaceholder: "e.g. SUP-1234 — operator session stuck active",
       confirmLabel: "End session",
       onConfirm: async (reason) => {
-        await stepUp.run("impersonation.remote_end", async () => {
-          const res = await endImpersonationSession(row.id, reason ?? "");
+        await stepUp.run("impersonation.remote_end", `End impersonation session ${row.actor} → ${row.subject}`, async (stepUpToken) => {
+          const res = await endImpersonationSession(row.id, reason ?? "", stepUpToken);
           if (res.status === "success") {
             setReceipt({ tone: "ok", text: `Session ended — receipt ${res.data.sessionId}${res.data.alreadyEnded ? " (was already ended)" : ""}.` });
             setReloadKey((k) => k + 1);

@@ -20,6 +20,7 @@ import {
   tenantMemberships,
   districtSettings,
   emailOutbox,
+  consumedStepUpJtis,
 } from "@aivo/db";
 import {
   evaluatePassword,
@@ -28,9 +29,11 @@ import {
   isInternalRoleForPolicy,
   PASSWORD_HISTORY_DEPTH,
   PLATFORM_ADMIN_ROLES,
+  isPlatformRole,
   internalServiceToken,
   internalServiceTokenCandidates,
 } from "@aivo/security";
+import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import {
   signJWT,
   verifyJWT,
@@ -41,6 +44,7 @@ import {
   timingSafeEqualHex,
   looksLikeRecoveryCode,
   type MfaChallengeJWT,
+  type AuthSurface,
 } from "@aivo/security";
 import { eq, and, sql, lt, isNull, inArray } from "drizzle-orm";
 import crypto from "crypto";
@@ -67,12 +71,18 @@ import {
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
 } from "@simplewebauthn/server";
-import { generateTotpSecret, verifyTotpCode, buildOtpauthUrl } from "../services/mfa-totp.js";
+import {
+  generateTotpSecret,
+  verifyTotpCode,
+  matchTotpCode,
+  buildOtpauthUrl,
+} from "../services/mfa-totp.js";
 import { initiateMfa, pickMfaMethod, type MfaMethod } from "../services/mfa-initiate.js";
 import {
   regenerateRecoveryCodes,
   countActiveRecoveryCodes,
-  redeemRecoveryCode,
+  findRedeemableRecoveryCode,
+  consumeRecoveryCode,
 } from "../services/mfa-recovery.js";
 import {
   isMfaLocked,
@@ -80,6 +90,7 @@ import {
   clearMfaFailures,
   lockoutSecondsRemaining,
 } from "../services/mfa-lockout.js";
+import { totpFactorVersion } from "../services/step-up.js";
 import {
   challengeAllowsEmailOtp,
   challengeAllowsEmailResend,
@@ -142,15 +153,6 @@ function buildSurfaceLoginUrl(
   const host = (req.headers["x-forwarded-host"] || req.headers.host) as string | undefined;
   if (host && /aivolearning\.com$/i.test(host)) return prodDefault;
   return devPath;
-}
-
-function adminLoginUrl(req: { headers: Record<string, string | string[] | undefined> }): string {
-  return buildSurfaceLoginUrl(
-    req,
-    "WEB_ADMIN_LOGIN_URL",
-    "https://admin.aivolearning.com/login",
-    "/login",
-  );
 }
 
 function districtLoginUrl(req: { headers: Record<string, string | string[] | undefined> }): string {
@@ -528,9 +530,21 @@ async function createAndSendMfaCode(
   return mfaRecord.id;
 }
 
+/**
+ * Which surface a challenge issued OUTSIDE a login door (e.g. the
+ * authenticated enable flow) belongs to, derived from the holder's role.
+ * Login doors never use this — each stamps its own surface explicitly.
+ */
+function surfaceForRole(role: string): AuthSurface {
+  if (isPlatformRole(role)) return "platform";
+  if (role === "DISTRICT_ADMIN") return "customer-enterprise";
+  return "customer-public";
+}
+
 async function signMfaToken(
   userId: string,
   email: string,
+  surface: AuthSurface,
   method: MfaMethod = "email",
 ): Promise<string> {
   const claims: MfaChallengeJWT = {
@@ -540,6 +554,10 @@ async function signMfaToken(
     email,
     purpose: "mfa",
     mfaMethod: method,
+    authSurface: surface,
+    // Round 8 (universality): EVERY purpose-"mfa" token carries a one-time
+    // id — this enable-flow challenge is consumed at confirm-enable.
+    jti: crypto.randomUUID(),
   };
   return signJWT<MfaChallengeJWT>(claims, "15m");
 }
@@ -548,16 +566,34 @@ async function signMfaToken(
  * Common MFA challenge initiation used by every login flow. Picks the
  * strongest enrolled factor (passkey when STRONG_MFA, then TOTP, then email)
  * and only side-effects (sends an email OTP) when the method is "email".
+ * The issuing door names its surface; completion doors enforce it
+ * (red-team round 3 — a platform challenge never completes on a customer
+ * door, and vice versa).
  */
 async function startMfaForLogin(
   db: any,
   user: { id: string; email: string; name: string; mfaMethod: string | null },
+  surface: AuthSurface,
+  /** Primary-auth provider (round 9): "password" for the credential doors,
+   *  "google" for the Google door — stamped into the challenge so the
+   *  completed session's amr is honest. */
+  provider = "password",
 ): Promise<{ mfaToken: string; mfaMethod: MfaMethod }> {
-  const { mfaToken, mfaMethod } = await initiateMfa(db, user);
+  const { mfaToken, mfaMethod } = await initiateMfa(db, user, surface, provider);
   if (mfaMethod === "email") {
     await createAndSendMfaCode(db, user.id, user.email, user.name);
   }
   return { mfaToken, mfaMethod };
+}
+
+/**
+ * Honest primary-auth method reference (round 9): the amr token for the
+ * PRIMARY authentication that opened an MFA challenge. Google is OIDC;
+ * everything else on these doors is a password. Used to build the
+ * completed session's amr instead of hard-assuming "pwd".
+ */
+function primaryAmr(provider: string | undefined): string {
+  return provider === "google" ? "oidc" : "pwd";
 }
 
 // Derived from the canonical platform-role registry so a new internal role
@@ -633,7 +669,39 @@ type AccessTokenUser = {
   learnerId?: string | null;
 };
 
-export async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
+/**
+ * Session context threaded into minted access tokens (ninth red-team
+ * round): `sid` is the STABLE login-session id (the sessions row id, or
+ * `clerk:<clerk session id>`), identical across every refresh and BFF
+ * re-mint of the same login session; amr/acr/authTime preserve the
+ * assurance context the session was ESTABLISHED with, so a federated
+ * (SAML/OIDC) or MFA login never silently downgrades on refresh.
+ */
+export type AccessTokenSessionCtx = {
+  sid?: string | null;
+  amr?: string[] | null;
+  acr?: string | null;
+  /** Epoch ms when the primary authentication completed. */
+  authTime?: number | Date | null;
+};
+
+function sessionCtxClaims(ctx?: AccessTokenSessionCtx): Record<string, unknown> {
+  if (!ctx) return {};
+  const authTimeMs =
+    ctx.authTime instanceof Date ? ctx.authTime.getTime() : ctx.authTime ?? null;
+  return {
+    ...(ctx.sid ? { sid: ctx.sid } : {}),
+    ...(ctx.amr && ctx.amr.length ? { amr: ctx.amr } : {}),
+    ...(ctx.acr ? { acr: ctx.acr } : {}),
+    ...(authTimeMs ? { auth_time: Math.floor(authTimeMs / 1000) } : {}),
+  };
+}
+
+export async function buildAccessTokenClaims(
+  db: any,
+  user: AccessTokenUser,
+  sessionCtx?: AccessTokenSessionCtx,
+) {
   // School-scoped admins (SCHOOL_ADMIN, SPED_LEAD) get the FULL set of their
   // active assignments in `availableSchoolIds` (ADMIN-SCOPE-001). Legacy
   // `schoolId` continues to be the primary school so nothing on the wire
@@ -655,6 +723,10 @@ export async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
     sub: user.id,
     tenantId: user.tenantId,
     role: user.role,
+    // Explicit token family (ninth red-team round): bearer validators'
+    // default policy refuses any purpose-carrying token; this marks the
+    // genuine article.
+    token_use: "access" as const,
     availableRoles: await loadAvailableRoles(db, user.id, user.role),
     permissions: permissionsForCurrentRole(user.role),
     email: user.email || undefined,
@@ -664,6 +736,7 @@ export async function buildAccessTokenClaims(db: any, user: AccessTokenUser) {
       ? { availableSchoolIds }
       : {}),
     ...(user.learnerId ? { learnerId: user.learnerId } : {}),
+    ...sessionCtxClaims(sessionCtx),
   };
 }
 
@@ -671,9 +744,24 @@ export async function mintAccessToken(
   db: any,
   user: AccessTokenUser,
   expiresIn: string = "15m",
+  sessionCtx?: AccessTokenSessionCtx,
 ): Promise<string> {
-  return signJWT(await buildAccessTokenClaims(db, user), expiresIn);
+  return signJWT(await buildAccessTokenClaims(db, user, sessionCtx), expiresIn);
 }
+
+/**
+ * TEST-ONLY mint-boundary hook (red-team round 5). The DB-backed suite sets
+ * `beforeFinalMint` to flip the user's role between factor verification and
+ * the locked final reauthorization, deterministically reproducing the race
+ * the mint boundary closes. Consulted ONLY under the same predicate that
+ * gates the test-only routes (IDENTITY_TEST_MODE=1 outside production) —
+ * inert everywhere else.
+ */
+export const mfaMintBoundaryTestHook: {
+  beforeFinalMint:
+    | null
+    | ((info: { door: "customer" | "platform"; userId: string }) => void | Promise<void>);
+} = { beforeFinalMint: null };
 
 export async function registerAuthRoutes(app: FastifyInstance) {
   app.get("/api/auth/public-key", { schema: getAuthPublicKeySchema }, async (_req, reply) => {
@@ -773,13 +861,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // gates can require a verified address where it matters.
       await issueAndSendEmailVerification(db, user, req);
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9): the sessions row id is
+      // the token's `sid`, and the row records how the session
+      // authenticated so refresh preserves it.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
 
       reply.setCookie("refreshToken", rawRefreshToken, {
@@ -849,11 +952,29 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(401).send({ error: "Invalid credentials" });
       }
 
-      if ((PLATFORM_ADMIN_ROLES as readonly string[]).includes(user.role)) {
+      if (isPlatformRole(user.role)) {
+        // Typed contract, one shape on every customer door (red-team round 3):
+        // the credential was just verified, so naming the control plane
+        // discloses nothing the caller hasn't proven (§17 carve-out) — and no
+        // customer session, MFA challenge, or clerk policy hint ever follows.
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: user.tenantId || null,
+            userId: user.id,
+            eventType: "ADMIN_LOGIN_FAILURE",
+            resourceType: "user",
+            resourceId: user.id,
+            details: { email, reason: "platform_surface", surface: "public" },
+            ipAddress:
+              req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+        } catch {
+          // best-effort audit; the refusal itself must never depend on it
+        }
         return reply.status(403).send({
-          error: "Staff accounts must sign in at admin.aivolearning.com.",
-          redirectTo: adminLoginUrl(req),
-          wrongSurface: "admin",
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
         });
       }
 
@@ -883,7 +1004,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             email: user.email!,
             name: user.name,
             mfaMethod: user.mfaMethod,
-          });
+          }, "customer-public");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -903,14 +1024,27 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         })
         .where(eq(users.id, user.id));
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9).
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(user.role);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         await recordAdminLogin(
@@ -1018,7 +1152,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             email: user.email!,
             name: user.name,
             mfaMethod: user.mfaMethod,
-          });
+          }, "platform");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -1038,15 +1172,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         })
         .where(eq(users.id, user.id));
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9).
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(user.role);
       const hashedRT = hashRefreshToken(rawRefreshToken);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashedRT,
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
@@ -1182,7 +1329,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         req.log.warn({ err }, "admin-sso-exchange: failed to record admin login");
       }
 
-      const accessToken = await mintAccessToken(db, user);
+      // No sessions row on this exchange door: each exchange is its own
+      // login session, so it gets a fresh stable sid (round 9).
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: crypto.randomUUID(),
+        authTime: new Date(),
+      });
       return {
         user: {
           id: user.id,
@@ -1198,9 +1350,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
   // district.aivolearning.com is the shared district-tier surface: it admits
   // DISTRICT_ADMIN, SCHOOL_ADMIN, and SPED_LEAD (the three tenant-scoped
-  // admin roles that operate inside a school district). PLATFORM_ADMIN is
-  // also admitted so internal staff can sign in here when impersonating /
-  // supporting a district from a single tenant context.
+  // admin roles that operate inside a school district).
+  //
+  // PLATFORM_ADMIN is deliberately NOT admitted (red-team close-out): the old
+  // "support work" allowance minted a CUSTOMER session carrying a
+  // platform-capable token — a confused deputy no customer surface may hold.
+  // Support work enters customer consoles only via audited impersonation
+  // (which arrives holding a customer role), and the control plane's own
+  // break-glass is /api/auth/admin-login on the isolated platform app —
+  // password + forced MFA, no Clerk dependency, so removing this lane
+  // removes no continuity of access.
   //
   // Sponsor-org admins (NGO / nonprofit / foundation, §12) are tenant-scoped
   // admins of the same shape as a district admin — their sponsor tenant funds
@@ -1211,7 +1370,6 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     "DISTRICT_ADMIN",
     "SCHOOL_ADMIN",
     "SPED_LEAD",
-    "PLATFORM_ADMIN",
     "NONPROFIT_ADMIN",
     "FOUNDATION_ADMIN",
   ];
@@ -1289,6 +1447,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(401).send({ error: genericError });
       }
 
+      if (isPlatformRole(user.role)) {
+        // Typed, and disclosed only to a caller who just proved the
+        // credential (§17 carve-out): the one supported door for a
+        // platform-plane identity is the isolated control plane. Never a
+        // generic 401 — the operator must learn where to go, and never a
+        // customer session — that is the boundary this exists to hold.
+        await emitDistrictLoginFailure(user.id, user.tenantId || null, "platform_surface");
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
+      }
+
       if (!DISTRICT_ROLES.includes(user.role)) {
         await emitDistrictLoginFailure(user.id, user.tenantId || null, "not_district_role");
         return reply.status(401).send({ error: genericError });
@@ -1302,7 +1473,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // ADR 0022: district tenants cut over to Clerk refuse the legacy
       // password door (existing tenants default to legacy so nothing changes
       // until a tenant is explicitly migrated). Placed after credential
-      // verification for enumeration safety; platform staff exempt.
+      // verification for enumeration safety. Platform staff never reach this
+      // point — they were refused with platform_surface_required above.
       const clerkDoorDistrict = await tenantRequiresClerkLogin(db, user);
       if (clerkDoorDistrict) {
         await emitDistrictLoginFailure(user.id, user.tenantId || null, "clerk_required");
@@ -1328,7 +1500,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             email: user.email!,
             name: user.name,
             mfaMethod: user.mfaMethod,
-          });
+          }, "customer-enterprise");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -1348,15 +1520,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         })
         .where(eq(users.id, user.id));
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9).
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(user.role);
       const hashedRT = hashRefreshToken(rawRefreshToken);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashedRT,
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
@@ -1426,9 +1611,38 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .where(eq(users.googleId, googleUser.googleId))
         .limit(1);
 
+      // Same typed contract as every other customer door (red-team round 3).
+      // Google just verified the caller controls this address (§17), so the
+      // hand-off is disclosed — but the customer surface must never link a
+      // Google identity onto a platform account or start MFA for one.
+      const refusePlatformSurface = async (matched: any) => {
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: matched.tenantId || null,
+            userId: matched.id,
+            eventType: "ADMIN_LOGIN_FAILURE",
+            resourceType: "user",
+            resourceId: matched.id,
+            details: { email: googleUser.email, reason: "platform_surface", surface: "google" },
+            ipAddress:
+              req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+        } catch {
+          // best-effort audit; the refusal itself must never depend on it
+        }
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
+      };
+
       let user;
       let isNewGoogleRegistration = false;
       if (existingByGoogleId) {
+        if (isPlatformRole(existingByGoogleId.role)) {
+          return refusePlatformSurface(existingByGoogleId);
+        }
         user = existingByGoogleId;
       } else {
         const [existingByEmail] = await db
@@ -1438,6 +1652,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .limit(1);
 
         if (existingByEmail) {
+          if (isPlatformRole(existingByEmail.role)) {
+            return refusePlatformSurface(existingByEmail);
+          }
           if (existingByEmail.googleId && existingByEmail.googleId !== googleUser.googleId) {
             return reply
               .status(409)
@@ -1487,12 +1704,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           await db.update(users).set({ mfaEnabled: true }).where(eq(users.id, user.id));
         }
         try {
-          const challenge = await startMfaForLogin(db, {
-            id: user.id,
-            email: user.email,
-            name: user.name,
-            mfaMethod: user.mfaMethod,
-          });
+          const challenge = await startMfaForLogin(
+            db,
+            {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              mfaMethod: user.mfaMethod,
+            },
+            "customer-public",
+            // Round 9: the primary auth here was Google, not a password —
+            // the completed session must claim "oidc", never "pwd".
+            "google",
+          );
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
           req.log.error({ err }, "mfa: failed to start login challenge");
@@ -1502,15 +1726,29 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }
       }
 
-      const accessToken = await mintAccessToken(db, user);
+      // Stable session id + auth context (round 9): Google sign-in is a
+      // federated OIDC login — no password was verified here.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["oidc"],
+        acr: "aal1",
+        authTime,
+      });
 
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs(user.role);
       const hashedRT = hashRefreshToken(rawRefreshToken);
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashedRT,
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "google",
+        amr: JSON.stringify(["oidc"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       if (isInternalRole(user.role)) {
         const clientIp =
@@ -1582,6 +1820,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
+      // Stable session id + auth context (round 9).
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
       const accessToken = await mintAccessToken(
         db,
         {
@@ -1590,6 +1831,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           learnerId: verified.learner.id,
         },
         "2h",
+        { sid: sessionId, amr: ["pin"], acr: "aal1", authTime },
       );
 
       // Establish a refresh session so the learner's PIN sign-in survives the
@@ -1598,9 +1840,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const rawRefreshToken = crypto.randomUUID();
       const ttlMs = refreshTtlMs("LEARNER");
       await db.insert(sessions).values({
+        id: sessionId,
         userId: verified.learnerUser.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + ttlMs),
+        provider: "pin",
+        amr: JSON.stringify(["pin"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       reply.setCookie("refreshToken", rawRefreshToken, {
         httpOnly: true,
@@ -1856,6 +2103,27 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // learner row through the 1:1 users↔learners link and re-mint with the
       // same claims/TTL semantics as pin-login. A LEARNER user with no
       // learner row is a broken account — fail closed, never a claimless token.
+      // Stable sid + preserved auth context (round 9): every refreshed
+      // token carries the SAME sid (the sessions row id) as the login that
+      // established the session, plus the amr/acr/auth_time recorded at
+      // login — a SAML/OIDC/MFA session never downgrades on refresh.
+      // Pre-rollout rows have no stored context and mint exactly as before.
+      let storedAmr: string[] | null = null;
+      try {
+        const parsed = session.amr ? JSON.parse(session.amr) : null;
+        if (Array.isArray(parsed) && parsed.every((m: unknown) => typeof m === "string")) {
+          storedAmr = parsed;
+        }
+      } catch {
+        storedAmr = null;
+      }
+      const sessionCtx = {
+        sid: session.id as string,
+        amr: storedAmr,
+        acr: (session.acr as string | null) ?? null,
+        authTime: session.authenticatedAt ? new Date(session.authenticatedAt) : null,
+      };
+
       let accessToken: string;
       if (user.role === "LEARNER") {
         const [learnerRow] = await db
@@ -1870,9 +2138,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           db,
           { ...user, tenantId: user.tenantId ?? learnerRow.tenantId, learnerId: learnerRow.id },
           "2h",
+          sessionCtx,
         );
       } else {
-        accessToken = await mintAccessToken(db, user);
+        accessToken = await mintAccessToken(db, user, "15m", sessionCtx);
       }
 
       // NOTE: this handler re-uses the sessions row (no refresh-token
@@ -2494,10 +2763,31 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // Guard against a race where the account was created between invite
       // issuance and acceptance (e.g. SSO/SCIM just-in-time provisioning).
       const [existing] = await db
-        .select({ id: users.id, passwordHash: users.passwordHash, name: users.name })
+        .select({
+          id: users.id,
+          passwordHash: users.passwordHash,
+          name: users.name,
+          role: users.role,
+        })
         .from(users)
         .where(and(eq(users.tenantId, invite.tenantId), emailMatches(email)))
         .limit(1);
+
+      // Defense in depth: INVITE_ACCEPT_ROLES already keeps platform roles
+      // out of invites, but if the address collides with a platform-plane
+      // account, acceptance must answer the typed contract — never "sign in
+      // instead", which points a platform identity at a customer door. The
+      // invite is closed either way so it can't be replayed as a probe.
+      if (existing && isPlatformRole(existing.role)) {
+        await db
+          .update(districtAdminInvites)
+          .set({ acceptedAt: new Date(), acceptedUserId: existing.id })
+          .where(eq(districtAdminInvites.id, invite.id));
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
+      }
 
       // §24/§12 — a guardian invite (role PARENT bound to a provisioned learner)
       // creates a PENDING parent user up front. Acceptance ACTIVATES that pending
@@ -2601,13 +2891,27 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         req.log.warn({ err: String(err) }, "accept-invite audit append failed");
       }
 
-      // Auto-login: mint access token + refresh session like registration.
-      const accessToken = await mintAccessToken(db, user);
+      // Auto-login: mint access token + refresh session like registration
+      // (the acceptance verified a password), with the round-9 stable sid
+      // and recorded auth context.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(db, user, "15m", {
+        sid: sessionId,
+        amr: ["pwd"],
+        acr: "aal1",
+        authTime,
+      });
       const rawRefreshToken = crypto.randomUUID();
       await db.insert(sessions).values({
+        id: sessionId,
         userId: user.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        provider: "password",
+        amr: JSON.stringify(["pwd"]),
+        acr: "aal1",
+        authenticatedAt: authTime,
       });
       reply.setCookie("refreshToken", rawRefreshToken, {
         httpOnly: true,
@@ -2875,7 +3179,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const ctx = await requireUser(app, req, reply);
       if (!ctx) return;
-      const { user, db } = ctx;
+      const { user, db, payload } = ctx;
       const { code, email } = req.body as { code: string; email?: string };
 
       const found = await lookupValidInvite(db, code);
@@ -2972,13 +3276,31 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       }
 
       // Re-mint the access token (tenant + role claims changed) and refresh a
-      // session so the surface cookie and tokens reflect the move.
-      const accessToken = await mintAccessToken(db, updated);
+      // session so the surface cookie and tokens reflect the move. The new
+      // sessions row is a NEW login session (fresh sid); the assurance
+      // context carries over from the caller's verified bearer (round 9).
+      const bearerAmr = Array.isArray((payload as any)?.amr)
+        ? ((payload as any).amr as string[])
+        : null;
+      const sessionId = crypto.randomUUID();
+      const authTime = (payload as any)?.auth_time
+        ? new Date(Number((payload as any).auth_time) * 1000)
+        : new Date();
+      const accessToken = await mintAccessToken(db, updated, "15m", {
+        sid: sessionId,
+        amr: bearerAmr,
+        acr: ((payload as any)?.acr as string | undefined) ?? null,
+        authTime,
+      });
       const rawRefreshToken = crypto.randomUUID();
       await db.insert(sessions).values({
+        id: sessionId,
         userId: updated.id,
         refreshToken: hashRefreshToken(rawRefreshToken),
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        amr: bearerAmr ? JSON.stringify(bearerAmr) : null,
+        acr: ((payload as any)?.acr as string | undefined) ?? null,
+        authenticatedAt: authTime,
       });
       reply.setCookie("refreshToken", rawRefreshToken, {
         httpOnly: true,
@@ -3255,14 +3577,28 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // there. The `schoolId` pin only applies in the home tenant, so it is
       // dropped when switching away — the claims builder re-derives school
       // scope (availableSchoolIds) for the new tenant.
-      const token = await mintAccessToken(db, {
-        id: user.id,
-        tenantId: targetTenantId,
-        role: targetRole,
-        email: user.email,
-        name: user.name,
-        schoolId: targetTenantId === user.tenantId ? user.schoolId : null,
-      });
+      const token = await mintAccessToken(
+        db,
+        {
+          id: user.id,
+          tenantId: targetTenantId,
+          role: targetRole,
+          email: user.email,
+          name: user.name,
+          schoolId: targetTenantId === user.tenantId ? user.schoolId : null,
+        },
+        "15m",
+        {
+          // Same login session, different tenant context (round 9): the
+          // stable sid and the login's assurance context carry over.
+          sid: ((payload as any)?.sid as string | undefined) ?? null,
+          amr: Array.isArray((payload as any)?.amr) ? ((payload as any).amr as string[]) : null,
+          acr: ((payload as any)?.acr as string | undefined) ?? null,
+          authTime: (payload as any)?.auth_time
+            ? new Date(Number((payload as any).auth_time) * 1000)
+            : null,
+        },
+      );
 
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: targetTenantId,
@@ -3538,29 +3874,247 @@ export async function registerAuthRoutes(app: FastifyInstance) {
    *
    * Counts every wrong submission against the per-user lockout window
    * (5 fails / 10 min => 15 min lock). Successful redemption clears it.
+   *
+   * Shared by the two MFA login doors (red-team round 3): "customer" is the
+   * public door — it refuses a platform-stamped challenge OR a platform-role
+   * holder with the typed wrong-surface contract; "platform" is the internal-
+   * key-gated control-plane door — it completes ONLY platform-stamped
+   * challenges held by platform-role identities, so neither plane's
+   * challenge is redeemable on the other.
    */
-  app.post(
-    "/api/auth/verify-mfa",
-    {
-      schema: {
-        tags: ["Auth"],
-        body: {
-          type: "object",
-          required: ["mfaToken", "code"],
-          properties: {
-            mfaToken: { type: "string" },
-            code: { type: "string", minLength: 4, maxLength: 32 },
+  // ── Final mint boundary (red-team round 5) ─────────────────────────────
+  // The ONLY place a verified MFA factor (code or passkey) may become a
+  // session. Inside ONE transaction it reloads the user row FOR UPDATE,
+  // re-runs the door authorization against that locked row, and only then
+  // performs every side effect: factor consumption / authenticator counter
+  // update (consumeFactor), lockout clearing, last-login stamp,
+  // access-token mint, sessions insert and admin_sessions insert. A role or
+  // surface change after factor verification therefore refuses BEFORE any
+  // write — no token, no session rows, no cookies, no consumed factor — and
+  // a mid-mint failure rolls everything back so the factor stays
+  // redeemable. Callers must never mint from a user object loaded before
+  // factor verification; they receive the locked row back in `minted.user`.
+  const finalizeVerifiedMfaMint = async (opts: {
+    req: any;
+    db: any;
+    door: "customer" | "platform";
+    /** Door label stamped into the refusal audit (matches the door's
+     *  pre-verification check). */
+    auditSurface: string;
+    authSurface: AuthSurface | undefined;
+    userId: string;
+    /**
+     * Runs inside the transaction AFTER the locked reauthorization passes —
+     * consume the factor here (mark the code used, bump the passkey
+     * counter). Returning a response refuses the mint; its refusal guards
+     * are compare-and-set arbiters that match ZERO rows / conflict when
+     * they refuse. Precise commit semantics: a RETURNED refusal COMMITS
+     * the transaction (drizzle rolls back only on throw), so earlier
+     * in-tx consumes — the challenge jti insert — stand on a lost
+     * double-spend race. That is deliberate: the arbiter refusals fire
+     * exactly when a concurrent duplicate already minted, and the losing
+     * duplicate's challenge SHOULD stay burned. A thrown mid-mint error
+     * still rolls everything back.
+     */
+    consumeFactor?: (
+      tx: any,
+      freshUser: any,
+    ) => Promise<{ status: number; body: Record<string, unknown> } | null>;
+    /**
+     * How this session authenticated (round 9): recorded on the sessions
+     * row and stamped into the minted token (amr/acr/auth_time), so
+     * refresh preserves the assurance the login actually established.
+     * The completing door passes the factor that ACTUALLY verified.
+     */
+    assurance?: { provider: string; amr: string[]; acr: string; mfaAt: Date | null };
+  }): Promise<
+    | { refused: { status: number; body: Record<string, unknown>; reason: string } }
+    | {
+        minted: {
+          user: any;
+          accessToken: string;
+          rawRefreshToken: string;
+          ttlMs: number;
+          clientIp: string | null;
+        };
+      }
+  > => {
+    const { req, db, door, authSurface, userId } = opts;
+
+    // Deterministic race hook: the DB-backed suite flips the user's role
+    // here — after factor verification, before the locked reauthorization.
+    // Same test-mode predicate as the test-only routes; inert otherwise.
+    if (
+      mfaMintBoundaryTestHook.beforeFinalMint &&
+      process.env.IDENTITY_TEST_MODE === "1" &&
+      process.env.NODE_ENV !== "production"
+    ) {
+      await mfaMintBoundaryTestHook.beforeFinalMint({ door, userId });
+    }
+
+    const clientIp =
+      req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
+
+    const outcome: any = await db.transaction(async (tx: any) => {
+      const [fresh] = await tx
+        .select()
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1)
+        .for("update");
+      if (!fresh) {
+        return {
+          refused: { status: 404, body: { error: "User not found" }, reason: "user_missing" },
+        };
+      }
+
+      // Lifecycle reauthorization on the LOCKED row (red-team round 6):
+      // every account-status condition the initiating login depended on is
+      // re-run before any factor consumption or write, so a deactivation,
+      // lockout, or workspace suspension landing after factor verification
+      // refuses with zero side effects. Deactivation first — the same
+      // order as the login doors.
+      if (fresh.deactivatedAt) {
+        return {
+          refused: {
+            status: 403,
+            body: { error: "Account has been deactivated. Contact support." },
+            reason: "deactivated",
           },
-        },
-      },
-    },
-    async (req, reply) => {
+        };
+      }
+      if (await isMfaLocked(tx, fresh.id)) {
+        return {
+          refused: {
+            status: 429,
+            body: {
+              error: "Account temporarily locked",
+              retryAfterSeconds: await lockoutSecondsRemaining(tx, fresh.id),
+            },
+            reason: "mfa_locked",
+          },
+        };
+      }
+      if (fresh.tenantId) {
+        const [tenantRow] = await tx
+          .select({ status: tenants.status })
+          .from(tenants)
+          .where(eq(tenants.id, fresh.tenantId))
+          .limit(1);
+        // A vanished tenant row refuses too — a session must never outlive
+        // its workspace. Same non-active semantics as the tenant-switch gate.
+        if (!tenantRow || (tenantRow.status && tenantRow.status !== "active")) {
+          return {
+            refused: {
+              status: 403,
+              body: { error: "Workspace is not active" },
+              reason: "tenant_inactive",
+            },
+          };
+        }
+      }
+
+      // Final authorization on the LOCKED row. Refusals return before any
+      // write, so the (empty) transaction commit changes nothing.
+      if (door === "customer") {
+        if (authSurface === "platform" || isPlatformRole(fresh.role)) {
+          return {
+            refused: {
+              status: 403,
+              body: { error: "platform_surface_required", next: platformAdminLoginUrl() },
+              reason: "platform_surface",
+              tenantId: fresh.tenantId || null,
+            },
+          };
+        }
+      } else if (authSurface !== "platform" || !isPlatformRole(fresh.role)) {
+        return {
+          refused: { status: 403, body: { error: "wrong_surface" }, reason: "wrong_surface" },
+        };
+      }
+
+      if (opts.consumeFactor) {
+        const refusal = await opts.consumeFactor(tx, fresh);
+        if (refusal) {
+          return { refused: { ...refusal, reason: "factor_consumption" } };
+        }
+      }
+
+      await clearMfaFailures(tx, fresh.id);
+      await tx
+        .update(users)
+        .set({ lastLoginAt: new Date(), lastLoginIp: clientIp })
+        .where(eq(users.id, fresh.id));
+
+      // Stable session id + auth context (round 9): pre-generated so the
+      // token's sid and the sessions row id are the same value, both
+      // written inside this transaction.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      const accessToken = await mintAccessToken(tx, fresh, "15m", {
+        sid: sessionId,
+        amr: opts.assurance?.amr ?? null,
+        acr: opts.assurance?.acr ?? null,
+        authTime,
+      });
+      const rawRefreshToken = crypto.randomUUID();
+      const ttlMs = refreshTtlMs(fresh.role);
+      const hashedRT = hashRefreshToken(rawRefreshToken);
+      await tx.insert(sessions).values({
+        id: sessionId,
+        userId: fresh.id,
+        refreshToken: hashedRT,
+        expiresAt: new Date(Date.now() + ttlMs),
+        ...(opts.assurance
+          ? {
+              provider: opts.assurance.provider,
+              amr: JSON.stringify(opts.assurance.amr),
+              acr: opts.assurance.acr,
+              authenticatedAt: authTime,
+              mfaAt: opts.assurance.mfaAt,
+            }
+          : {}),
+      });
+      if (isInternalRole(fresh.role)) {
+        await recordAdminLogin(tx, fresh.id, hashedRT, req.headers, clientIp);
+      }
+      return { minted: { user: fresh, accessToken, rawRefreshToken, ttlMs, clientIp } };
+    });
+
+    // A wrong-plane completion attempt is audited exactly like the same
+    // door's pre-verification refusal (best-effort, after the refused
+    // transaction returns — refusals return before any write, so that
+    // transaction commits empty).
+    if (outcome.refused?.reason === "platform_surface") {
+      try {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: outcome.refused.tenantId ?? null,
+          userId,
+          eventType: "ADMIN_LOGIN_FAILURE",
+          resourceType: "user",
+          resourceId: userId,
+          details: {
+            reason: "platform_surface",
+            surface: opts.auditSurface,
+            boundary: "final-mint",
+          },
+          ipAddress: clientIp,
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
+      } catch {
+        // best-effort audit; the refusal itself must never depend on it
+      }
+    }
+    return outcome;
+  };
+
+  const completeMfaLogin = async (req: any, reply: any, door: "customer" | "platform") => {
       const { mfaToken, code } = req.body as any;
       const db = (app as any).db;
 
       let payload: any;
       try {
-        payload = await verifyJWT<MfaChallengeJWT>(mfaToken);
+        payload = await verifyJWT<MfaChallengeJWT>(mfaToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(401).send({ error: "MFA session expired. Please login again." });
       }
@@ -3577,26 +4131,79 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
       if (!user) return reply.status(404).send({ error: "User not found" });
 
+      if (door === "customer") {
+        // Both checks on purpose: the claim catches a platform-stamped
+        // challenge whatever the row now says, and the role catches
+        // pre-rollout tokens minted without the claim.
+        if (payload.authSurface === "platform" || isPlatformRole(user.role)) {
+          try {
+            await appendAudit(db, "audit_events", auditEvents, {
+              tenantId: user.tenantId || null,
+              userId: user.id,
+              eventType: "ADMIN_LOGIN_FAILURE",
+              resourceType: "user",
+              resourceId: user.id,
+              details: { reason: "platform_surface", surface: "verify-mfa" },
+              ipAddress:
+                req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+              userAgent: (req.headers["user-agent"] as string) || null,
+            });
+          } catch {
+            // best-effort audit; the refusal itself must never depend on it
+          }
+          return reply.status(403).send({
+            error: "platform_surface_required",
+            next: platformAdminLoginUrl(),
+          });
+        }
+      } else if (payload.authSurface !== "platform" || !isPlatformRole(user.role)) {
+        // The control-plane door never completes a customer challenge —
+        // and a platform challenge only for a (still) platform identity.
+        return reply.status(403).send({ error: "wrong_surface" });
+      }
+
+      // One-time challenge (round 7): fail closed on a challenge without a
+      // jti — only pre-rollout tokens lack one, and their TTL is 15
+      // minutes. Ordered AFTER the surface gates so a pre-rollout platform
+      // challenge still gets the typed wrong-surface contract; nothing can
+      // mint without a jti either way (this precedes factor verification).
+      if (!payload.jti) {
+        return reply.status(401).send({ error: "MFA session expired. Please login again." });
+      }
+
       const trimmed = String(code || "").trim();
       let success = false;
       let usedRecovery = false;
-      // Set when an email OTP matched; consumed only AFTER every fallible
-      // post-verify step succeeds (see below).
+      // Matched factors are only CONSUMED inside the final mint transaction
+      // (finalizeVerifiedMfaMint) — a refused or failed mint must leave the
+      // email OTP / recovery code redeemable (red-team round 5).
       let consumableMfaCodeId: string | null = null;
+      let consumableRecoveryCodeId: string | null = null;
+      // Which factor actually verified — the mint boundary re-checks the
+      // factor's freshness on the LOCKED row (red-team round 6).
+      let verifiedFactor: "recovery" | "totp" | "email" | null = null;
 
-      // 1. Recovery code (multi-char, alphanum-with-dashes).
+      // 1. Recovery code (multi-char, alphanum-with-dashes) — verified
+      //    here, burned inside the mint transaction.
       if (looksLikeRecoveryCode(trimmed)) {
-        success = await redeemRecoveryCode(db, user.id, trimmed);
+        consumableRecoveryCodeId = await findRedeemableRecoveryCode(db, user.id, trimmed);
+        success = consumableRecoveryCodeId !== null;
         usedRecovery = success;
+        if (success) verifiedFactor = "recovery";
       }
-      // 2. TOTP if user has an enrolled authenticator app.
-      else if (userMayUseTotp(user) && /^\d{6}$/.test(trimmed)) {
+      // 2. TOTP if user has an enrolled authenticator app. The MATCHED
+      //    timestep is kept: the mint transaction accepts each user
+      //    timestep at most once (round 7).
+      let totpTimestep: number | null = null;
+      if (!success && !looksLikeRecoveryCode(trimmed) && userMayUseTotp(user) && /^\d{6}$/.test(trimmed)) {
         try {
           const secret = decryptSecret(user.totpSecretEncrypted);
-          success = verifyTotpCode(secret, trimmed);
+          totpTimestep = matchTotpCode(secret, trimmed);
+          success = totpTimestep !== null;
         } catch {
           success = false;
         }
+        if (success) verifiedFactor = "totp";
       }
       // 3. Email OTP — only when this MFA challenge was issued for the email
       //    method. This prevents downgrade attacks where a user challenged for
@@ -3636,6 +4243,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           // not self-serve out of.
           consumableMfaCodeId = mfaRecord.id;
           success = true;
+          verifiedFactor = "email";
         } else {
           await db
             .update(mfaCodes)
@@ -3656,58 +4264,147 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .send({ error: "Invalid code", attemptsRemaining: Math.max(0, 5 - fail.attempts) });
       }
 
-      await clearMfaFailures(db, user.id);
+      // Factor verified. Every stateful step from here — factor
+      // consumption, lockout clearing, last-login stamp, token mint,
+      // session + admin-session inserts — happens behind the final mint
+      // boundary: one transaction, on the freshly LOCKED user row, after
+      // re-running the door authorization (red-team round 5).
+      const outcome = await finalizeVerifiedMfaMint({
+        req,
+        db,
+        door,
+        auditSurface: "verify-mfa",
+        authSurface: payload.authSurface,
+        userId: user.id,
+        // Honest session assurance (round 9): the PRIMARY method that
+        // opened this challenge (payload.provider — "oidc" for a Google
+        // login, "pwd" for a password login) plus the factor that ACTUALLY
+        // completed here — "otp" for TOTP/email codes; a recovery code
+        // contributes only "mfa" (no standard method value). No session
+        // claims "pwd" without a verified password.
+        assurance: {
+          provider: payload.provider ?? "password",
+          amr:
+            verifiedFactor === "recovery"
+              ? [primaryAmr(payload.provider), "mfa"]
+              : [primaryAmr(payload.provider), "otp", "mfa"],
+          acr: "aal2",
+          mfaAt: new Date(),
+        },
+        consumeFactor: async (tx: any, freshUser: any) => {
+          // Factor freshness (red-team round 6): the TOTP secret that just
+          // verified must still be the enrolled factor on the LOCKED row —
+          // a disable or rotation between verification and mint refuses
+          // (the row comparison catches both: method flipped away, or a
+          // different encrypted secret).
+          if (verifiedFactor === "totp") {
+            if (
+              !freshUser.mfaEnabled ||
+              !userMayUseTotp(freshUser) ||
+              freshUser.totpSecretEncrypted !== user.totpSecretEncrypted
+            ) {
+              return {
+                status: 401,
+                body: { error: "MFA factor changed. Please sign in again." },
+              };
+            }
+          }
+          // One-time challenge (round 7): consume the challenge's jti
+          // atomically with the mint — the same challenge can never mint a
+          // second session, concurrent or sequential. Ordered AFTER the
+          // freshness recheck so a freshness refusal leaves the challenge
+          // retryable (the round-5/6 restore-and-retry contract), but
+          // BEFORE any factor consumption.
+          const consumedChallenge = await tx
+            .insert(consumedStepUpJtis)
+            .values({
+              jti: `mfa-challenge:${payload.jti}`,
+              userId: freshUser.id,
+              // Prune horizon comfortably past the 15-minute challenge TTL.
+              expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+            })
+            .onConflictDoNothing()
+            .returning({ jti: consumedStepUpJtis.jti });
+          if (consumedChallenge.length === 0) {
+            return {
+              status: 401,
+              body: { error: "MFA session expired. Please login again." },
+            };
+          }
+          if (verifiedFactor === "totp") {
+            // One accept per RFC-6238 timestep (round 7): the unique
+            // ledger insert is the arbiter — the same code can never mint
+            // twice inside its ±1-step window, even via a fresh challenge.
+            const consumedStep = await tx
+              .insert(consumedStepUpJtis)
+              .values({
+                // GLOBAL replay key (round 8): one accept per code across
+                // ALL flows — login, step-up, enrollment confirm — with a
+                // factor-version segment so rotation opens a fresh space.
+                jti: `totp:${freshUser.id}:${totpFactorVersion(freshUser.totpSecretEncrypted)}:${totpTimestep}`,
+                userId: freshUser.id,
+                // Prune horizon past the widest window the validator
+                // accepts (±1 step of 30s).
+                expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+              })
+              .onConflictDoNothing()
+              .returning({ jti: consumedStepUpJtis.jti });
+            if (consumedStep.length === 0) {
+              return { status: 400, body: { error: "Invalid code" } };
+            }
+          }
+          if (consumableRecoveryCodeId) {
+            const burned = await consumeRecoveryCode(tx, consumableRecoveryCodeId);
+            if (!burned) {
+              // A concurrent redemption won the usedAt-IS-NULL guard.
+              return { status: 400, body: { error: "Invalid code" } };
+            }
+            const remaining = await countActiveRecoveryCodes(tx, freshUser.id);
+            // Atomic with the redemption: if this append fails, the whole
+            // mint rolls back and the code stays redeemable.
+            await appendAudit(tx, "audit_events", auditEvents, {
+              tenantId: freshUser.tenantId,
+              userId: freshUser.id,
+              eventType: "MFA_RECOVERY_USED",
+              resourceType: "user",
+              resourceId: freshUser.id,
+              details: { remainingRecoveryCodes: remaining },
+              ipAddress:
+                req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() ||
+                req.ip ||
+                null,
+              userAgent: (req.headers["user-agent"] as string) || null,
+            });
+          }
+          if (consumableMfaCodeId) {
+            const consumed = await tx
+              .update(mfaCodes)
+              .set({ used: true, usedAt: new Date() })
+              .where(and(eq(mfaCodes.id, consumableMfaCodeId), eq(mfaCodes.used, false)))
+              .returning({ id: mfaCodes.id });
+            if (consumed.length === 0) {
+              // A concurrent completion consumed this OTP first.
+              return { status: 400, body: { error: "No active MFA code. Please login again." } };
+            }
+          }
+          return null;
+        },
+      });
+
+      if ("refused" in outcome) {
+        return reply.status(outcome.refused.status).send(outcome.refused.body);
+      }
+
+      const { user: freshUser, accessToken, rawRefreshToken, ttlMs } = outcome.minted;
 
       if (usedRecovery) {
-        const remaining = await countActiveRecoveryCodes(db, user.id);
-        const clientIp =
-          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
-        await appendAudit(db, "audit_events", auditEvents, {
-          tenantId: user.tenantId,
-          userId: user.id,
-          eventType: "MFA_RECOVERY_USED",
-          resourceType: "user",
-          resourceId: user.id,
-          details: { remainingRecoveryCodes: remaining },
-          ipAddress: clientIp,
-          userAgent: (req.headers["user-agent"] as string) || null,
-        });
         // Best-effort notification email; never block login on comms failure.
+        const remaining = await countActiveRecoveryCodes(db, freshUser.id);
         fetch(`${COMMS_URL}/api/comms/internal/mfa-recovery-used`, {
           method: "POST",
           headers: { "Content-Type": "application/json", "x-internal-key": internalServiceToken()},
-          body: JSON.stringify({ to: user.email, name: user.name, remaining }),
+          body: JSON.stringify({ to: freshUser.email, name: freshUser.name, remaining }),
         }).catch(() => null);
-      }
-
-      const clientIp =
-        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
-      await db
-        .update(users)
-        .set({ lastLoginAt: new Date(), lastLoginIp: clientIp })
-        .where(eq(users.id, user.id));
-
-      const accessToken = await mintAccessToken(db, user);
-
-      const rawRefreshToken = crypto.randomUUID();
-      const ttlMs = refreshTtlMs(user.role);
-      const hashedRT = hashRefreshToken(rawRefreshToken);
-      await db.insert(sessions).values({
-        userId: user.id,
-        refreshToken: hashedRT,
-        expiresAt: new Date(Date.now() + ttlMs),
-      });
-      if (isInternalRole(user.role)) {
-        await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
-      }
-
-      // Every fallible post-verify step succeeded — consume the email OTP
-      // now so a mid-flight failure above leaves the code retryable.
-      if (consumableMfaCodeId) {
-        await db
-          .update(mfaCodes)
-          .set({ used: true, usedAt: new Date() })
-          .where(eq(mfaCodes.id, consumableMfaCodeId));
       }
 
       reply.setCookie("refreshToken", rawRefreshToken, {
@@ -3717,47 +4414,65 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         path: "/",
         maxAge: Math.floor(ttlMs / 1000),
       });
-      await setSurfaceCookie(reply, user.role);
+      await setSurfaceCookie(reply, freshUser.role);
 
       return {
         user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          tenantId: user.tenantId,
+          id: freshUser.id,
+          email: freshUser.email,
+          name: freshUser.name,
+          role: freshUser.role,
+          tenantId: freshUser.tenantId,
         },
         accessToken,
         usedRecoveryCode: usedRecovery,
-        mustChangePassword: computeMustChangePassword(user),
+        mustChangePassword: computeMustChangePassword(freshUser),
         // Native (cookieless) callers also receive the raw refresh token in
         // the body — see isNativeClient. Absent for web.
         ...(isNativeClient(req) ? { refreshToken: rawRefreshToken } : {}),
       };
-    },
-  );
+  };
 
-  app.post(
-    "/api/auth/mfa/resend",
-    {
-      schema: {
-        tags: ["Auth"],
-        body: {
-          type: "object",
-          required: ["mfaToken"],
-          properties: {
-            mfaToken: { type: "string" },
-          },
-        },
+  const verifyMfaSchema = {
+    tags: ["Auth"],
+    body: {
+      type: "object",
+      required: ["mfaToken", "code"],
+      properties: {
+        mfaToken: { type: "string" },
+        code: { type: "string", minLength: 4, maxLength: 32 },
       },
     },
-    async (req, reply) => {
+  };
+
+  app.post("/api/auth/verify-mfa", { schema: verifyMfaSchema }, async (req, reply) => {
+    // Pre-session door: the challenge JWT in the body is the credential —
+    // completeMfaLogin verifyJWT's it (purpose "mfa") before any read/write
+    // and audits refusals + recovery use.
+    return completeMfaLogin(req, reply, "customer");
+  });
+
+  // Control-plane completion door: reachable only with the shared internal
+  // service key (the platform BFF calls it server-side). The customer door
+  // above refuses platform challenges, so this is the ONE place they redeem.
+  app.post("/api/auth/admin/verify-mfa", { schema: verifyMfaSchema }, async (req, reply) => {
+    const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+    if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(provided)) {
+      return reply.status(401).send({ error: "unauthorized" });
+    }
+    return completeMfaLogin(req, reply, "platform");
+  });
+
+  // Same two-door split as completeMfaLogin: the public resend refuses
+  // platform challenges; the internal-key-gated admin resend accepts only
+  // them (red-team round 3).
+  const resendMfaLoginCode = async (req: any, reply: any, door: "customer" | "platform") => {
       const { mfaToken } = req.body as any;
       const db = (app as any).db;
 
       let payload: any;
       try {
-        payload = await verifyJWT<MfaChallengeJWT>(mfaToken);
+        payload = await verifyJWT<MfaChallengeJWT>(mfaToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(401).send({ error: "MFA session expired. Please login again." });
       }
@@ -3768,6 +4483,23 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // a downgrade attack against WebAuthn / TOTP challenges.
       if (!challengeAllowsEmailResend(payload)) {
         return reply.status(400).send({ error: "Resend is only available for email codes." });
+      }
+
+      const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
+      if (!user) return reply.status(404).send({ error: "User not found" });
+
+      // Surface gate BEFORE the pending code is touched: a wrong-door call
+      // must not burn the holder's active code (that would let anyone with
+      // a stolen challenge token deny the real completion).
+      if (door === "customer") {
+        if (payload.authSurface === "platform" || isPlatformRole(user.role)) {
+          return reply.status(403).send({
+            error: "platform_surface_required",
+            next: platformAdminLoginUrl(),
+          });
+        }
+      } else if (payload.authSurface !== "platform" || !isPlatformRole(user.role)) {
+        return reply.status(403).send({ error: "wrong_surface" });
       }
 
       const [existing] = await db
@@ -3787,9 +4519,6 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .set({ used: true, usedAt: new Date() })
           .where(eq(mfaCodes.id, existing.id));
       }
-
-      const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
-      if (!user) return reply.status(404).send({ error: "User not found" });
 
       const code = generateMfaCode();
       await db.insert(mfaCodes).values({
@@ -3828,8 +4557,33 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       });
 
       return { success: true, resendsRemaining: 2 - (existing?.resends ?? 0) };
+  };
+
+  const resendMfaSchema = {
+    tags: ["Auth"],
+    body: {
+      type: "object",
+      required: ["mfaToken"],
+      properties: {
+        mfaToken: { type: "string" },
+      },
     },
-  );
+  };
+
+  app.post("/api/auth/mfa/resend", { schema: resendMfaSchema }, async (req, reply) => {
+    // Pre-session door: challenge JWT verified in-core; resends are audited
+    // (MFA_CODE_RESENT) and surface-gated before the pending code is touched.
+    return resendMfaLoginCode(req, reply, "customer");
+  });
+
+  // Control-plane resend door — same internal-key gate as admin/verify-mfa.
+  app.post("/api/auth/admin/mfa/resend", { schema: resendMfaSchema }, async (req, reply) => {
+    const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+    if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(provided)) {
+      return reply.status(401).send({ error: "unauthorized" });
+    }
+    return resendMfaLoginCode(req, reply, "platform");
+  });
 
   app.post(
     "/api/auth/mfa/enable",
@@ -3873,7 +4627,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .status(502)
           .send({ error: "Failed to send verification code. Please try again." });
       }
-      const mfaToken = await signMfaToken(user.id, user.email!);
+      const mfaToken = await signMfaToken(user.id, user.email!, surfaceForRole(user.role));
 
       await appendAudit(db, "audit_events", auditEvents, {
         tenantId: user.tenantId || null,
@@ -3912,11 +4666,17 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
       let payload: any;
       try {
-        payload = await verifyJWT<MfaChallengeJWT>(mfaToken);
+        payload = await verifyJWT<MfaChallengeJWT>(mfaToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(401).send({ error: "Session expired" });
       }
       if (payload.purpose !== "mfa") return reply.status(401).send({ error: "Invalid token" });
+      // Round 8 (universality): every purpose-"mfa" token is one-time. The
+      // enable challenge consumes its jti on success below; a token
+      // without one (pre-rollout, 15-minute TTL) fails closed here.
+      if (!payload.jti) {
+        return reply.status(401).send({ error: "Session expired" });
+      }
 
       const [mfaRecord] = await db
         .select()
@@ -3947,6 +4707,21 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .set({ attempts: sql`${mfaCodes.attempts} + 1` })
           .where(and(eq(mfaCodes.id, mfaRecord.id), sql`${mfaCodes.attempts} < 5`));
         return reply.status(400).send({ error: "Invalid code" });
+      }
+
+      // One-time enable challenge (round 8): the guarded insert is the
+      // arbiter — a replayed confirm with the same token refuses.
+      const consumedEnable = await db
+        .insert(consumedStepUpJtis)
+        .values({
+          jti: `mfa-challenge:${payload.jti}`,
+          userId: payload.sub,
+          expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+        })
+        .onConflictDoNothing()
+        .returning({ jti: consumedStepUpJtis.jti });
+      if (consumedEnable.length === 0) {
+        return reply.status(401).send({ error: "Session expired" });
       }
 
       await db
@@ -4173,20 +4948,40 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const { enrollToken, code } = req.body as any;
       let payload: any;
       try {
-        payload = await verifyJWT(enrollToken);
+        payload = await verifyJWT(enrollToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(400).send({ error: "Enrollment session expired" });
       }
       if (payload.purpose !== "totp-enroll" || payload.sub !== user.id) {
         return reply.status(400).send({ error: "Invalid enrollment token" });
       }
-      if (!verifyTotpCode(payload.secret, code)) {
+      const enrollStep = matchTotpCode(payload.secret, code);
+      if (enrollStep === null) {
+        return reply.status(400).send({ error: "Invalid code — please try again" });
+      }
+      // Encrypt ONCE: the ciphertext is both the stored secret and the
+      // factor-version input for the global replay key below.
+      const enrolledSecretEncrypted = encryptSecret(payload.secret);
+      // GLOBAL replay key (round 8): the enrollment-confirm code occupies
+      // the same per-timestep space as login and step-up, so the code the
+      // user just typed to enroll can never be replayed to mint a session
+      // in the same window.
+      const consumedEnrollStep = await db
+        .insert(consumedStepUpJtis)
+        .values({
+          jti: `totp:${user.id}:${totpFactorVersion(enrolledSecretEncrypted)}:${enrollStep}`,
+          userId: user.id,
+          expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+        })
+        .onConflictDoNothing()
+        .returning({ jti: consumedStepUpJtis.jti });
+      if (consumedEnrollStep.length === 0) {
         return reply.status(400).send({ error: "Invalid code — please try again" });
       }
       await db
         .update(users)
         .set({
-          totpSecretEncrypted: encryptSecret(payload.secret),
+          totpSecretEncrypted: enrolledSecretEncrypted,
           mfaMethod: "totp",
           mfaEnabled: true,
         })
@@ -4489,31 +5284,52 @@ export async function registerAuthRoutes(app: FastifyInstance) {
   );
 
   // ── WebAuthn login ─────────────────────────────────────────────────────────
+  // Same two-door split as completeMfaLogin (red-team rounds 3–4): the public
+  // doors refuse platform-plane ceremonies with the typed contract; the
+  // internal-key-gated admin doors open ONLY platform-stamped ceremonies for
+  // (still) platform-role holders. One shared core per hop so the planes
+  // can never drift.
 
-  app.post(
-    "/api/auth/mfa/webauthn/login/options",
-    {
-      schema: {
-        tags: ["MFA"],
-        body: {
-          type: "object",
-          required: ["mfaToken"],
-          properties: { mfaToken: { type: "string" } },
-        },
-      },
-    },
-    async (req, reply) => {
+  const webauthnLoginOptionsCore = async (
+    req: any,
+    reply: any,
+    door: "customer" | "platform",
+  ) => {
       const { mfaToken } = req.body as any;
       const db = (app as any).db;
       let payload: any;
       try {
-        payload = await verifyJWT<MfaChallengeJWT>(mfaToken);
+        payload = await verifyJWT<MfaChallengeJWT>(mfaToken, { tokenUse: "exchange" });
       } catch {
         return reply.status(401).send({ error: "MFA session expired" });
       }
       if (payload.purpose !== "mfa") return reply.status(401).send({ error: "Invalid MFA token" });
       if (await isMfaLocked(db, payload.sub))
         return reply.status(429).send({ error: "Account temporarily locked" });
+
+      const [holder] = await db
+        .select({ role: users.role })
+        .from(users)
+        .where(eq(users.id, payload.sub))
+        .limit(1);
+      if (door === "customer") {
+        // Customer door: a platform-plane challenge (or holder) never even
+        // opens a ceremony here (red-team round 3).
+        if (holder && (payload.authSurface === "platform" || isPlatformRole(holder.role))) {
+          return reply.status(403).send({
+            error: "platform_surface_required",
+            next: platformAdminLoginUrl(),
+          });
+        }
+      } else if (
+        payload.authSurface !== "platform" ||
+        !holder ||
+        !isPlatformRole(holder.role)
+      ) {
+        // Platform door: only a platform-stamped challenge held by a (still)
+        // platform-role identity opens a ceremony.
+        return reply.status(403).send({ error: "wrong_surface" });
+      }
 
       const creds = await db
         .select({
@@ -4524,6 +5340,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .where(eq(webauthnCredentials.userId, payload.sub));
       if (!creds.length)
         return reply.status(400).send({ error: "No passkey enrolled for this account" });
+
+      // One-time challenge lineage (round 7): a ceremony can only open from
+      // a challenge that carries a jti — the verify door consumes that
+      // parent atomically with the mint, so one MFA challenge yields at
+      // most one session on this rail too.
+      if (!payload.jti) {
+        return reply.status(401).send({ error: "MFA session expired" });
+      }
 
       const options = await generateAuthenticationOptions({
         rpID: getRpId(req),
@@ -4537,35 +5361,65 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         userId: payload.sub,
         challenge: options.challenge,
         purpose: "login",
+        authSurface: payload.authSurface,
+        parentChallengeJti: payload.jti,
       });
       return { options, challengeToken };
-    },
-  );
+  };
 
-  app.post(
-    "/api/auth/mfa/webauthn/login/verify",
-    {
-      schema: {
-        tags: ["MFA"],
-        body: {
-          type: "object",
-          required: ["challengeToken", "response"],
-          properties: { challengeToken: { type: "string" }, response: { type: "object" } },
-        },
-      },
-    },
-    async (req, reply) => {
+  const webauthnLoginVerifyCore = async (
+    req: any,
+    reply: any,
+    door: "customer" | "platform",
+  ) => {
       const { challengeToken, response } = req.body as any;
       const db = (app as any).db;
-      let challenge: { userId: string; challenge: string };
+      let challenge: {
+        userId: string;
+        challenge: string;
+        authSurface?: AuthSurface;
+        jti?: string;
+        parentChallengeJti?: string;
+      };
       try {
         challenge = await verifyWebauthnChallengeToken(challengeToken, "login");
       } catch {
         return reply.status(400).send({ error: "Challenge expired or invalid" });
       }
-
       if (await isMfaLocked(db, challenge.userId))
         return reply.status(429).send({ error: "Account temporarily locked" });
+
+      // Surface gate BEFORE touching the credential (no counter bump, no
+      // session — red-team rounds 3–4).
+      const [holder] = await db
+        .select({ role: users.role })
+        .from(users)
+        .where(eq(users.id, challenge.userId))
+        .limit(1);
+      if (door === "customer") {
+        if (holder && (challenge.authSurface === "platform" || isPlatformRole(holder.role))) {
+          return reply.status(403).send({
+            error: "platform_surface_required",
+            next: platformAdminLoginUrl(),
+          });
+        }
+      } else if (
+        challenge.authSurface !== "platform" ||
+        !holder ||
+        !isPlatformRole(holder.role)
+      ) {
+        return reply.status(403).send({ error: "wrong_surface" });
+      }
+
+      // Fail closed on a ceremony token without a one-time id (round 6) or
+      // without its parent challenge's jti (round 7): only in-flight tokens
+      // minted before these revisions lack them, and their TTL is 5
+      // minutes. Ordered AFTER the surface gate so cross-plane ceremonies
+      // keep their typed refusals; nothing can mint without both ids
+      // (this precedes signature verification and every write).
+      if (!challenge.jti || !challenge.parentChallengeJti) {
+        return reply.status(400).send({ error: "Challenge expired or invalid" });
+      }
 
       const responseId =
         response?.id ||
@@ -4609,36 +5463,105 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "Authentication could not be verified" });
       }
 
-      await db
-        .update(webauthnCredentials)
-        .set({
-          counter: verification.authenticationInfo.newCounter,
-          lastUsedAt: new Date(),
-        })
-        .where(eq(webauthnCredentials.id, cred.id));
-      await clearMfaFailures(db, challenge.userId);
+      // Signature verified. The authenticator counter update and every
+      // session write now happen behind the final mint boundary: one
+      // transaction, on the freshly LOCKED user row, after re-running the
+      // door authorization — the pre-verification `holder` row is never
+      // used to mint (red-team round 5).
+      const outcome = await finalizeVerifiedMfaMint({
+        req,
+        db,
+        door,
+        auditSurface: "webauthn-login",
+        authSurface: challenge.authSurface,
+        userId: challenge.userId,
+        // Honest session assurance (round 9): password at the login door,
+        // then a WebAuthn assertion — proof-of-possession ("pop", RFC
+        // 8176), never "hwk" (registration uses attestationType "none").
+        assurance: {
+          provider: "password",
+          amr: ["pwd", "pop", "mfa"],
+          acr: "aal2",
+          mfaAt: new Date(),
+        },
+        consumeFactor: async (tx: any, freshUser: any) => {
+          // One-time ceremony (round 6): durably consume the token's jti
+          // INSIDE the mint transaction. A replay of the same assertion
+          // conflicts on the primary key and refuses — the arbiter the
+          // counter CAS below cannot be for authenticators that always
+          // report counter 0. Rollback semantics are precise: a THROWN
+          // mid-mint failure rolls the insert back (ceremony retryable),
+          // while a returned refusal COMMITS it — deliberate for the CAS
+          // refusal below, whose ceremony is doomed anyway (credential
+          // gone/reassigned/counter moved) and must never be retryable.
+          // Boundary refusals (lifecycle/surface) happen BEFORE this
+          // insert, so they still consume nothing.
+          const consumedJti = await tx
+            .insert(consumedStepUpJtis)
+            .values({
+              jti: `webauthn-login:${challenge.jti}`,
+              userId: freshUser.id,
+              // Prune horizon comfortably past the 5-minute ceremony TTL.
+              expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+            })
+            .onConflictDoNothing()
+            .returning({ jti: consumedStepUpJtis.jti });
+          if (consumedJti.length === 0) {
+            return { status: 400, body: { error: "Challenge expired or invalid" } };
+          }
 
-      const [user] = await db.select().from(users).where(eq(users.id, challenge.userId)).limit(1);
-      if (!user) return reply.status(404).send({ error: "User not found" });
+          // One-time PARENT challenge (round 7): the MFA challenge that
+          // opened this ceremony is consumed in the same namespace as the
+          // code door, so one challenge yields at most one session across
+          // BOTH rails — a second ceremony opened from the same challenge
+          // conflicts here and refuses.
+          const consumedParent = await tx
+            .insert(consumedStepUpJtis)
+            .values({
+              jti: `mfa-challenge:${challenge.parentChallengeJti}`,
+              userId: freshUser.id,
+              expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+            })
+            .onConflictDoNothing()
+            .returning({ jti: consumedStepUpJtis.jti });
+          if (consumedParent.length === 0) {
+            return { status: 400, body: { error: "Challenge expired or invalid" } };
+          }
 
-      const clientIp =
-        req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
-      await db
-        .update(users)
-        .set({ lastLoginAt: new Date(), lastLoginIp: clientIp })
-        .where(eq(users.id, user.id));
-      const accessToken = await mintAccessToken(db, user);
-      const rawRefreshToken = crypto.randomUUID();
-      const ttlMs = refreshTtlMs(user.role);
-      const hashedRT = hashRefreshToken(rawRefreshToken);
-      await db.insert(sessions).values({
-        userId: user.id,
-        refreshToken: hashedRT,
-        expiresAt: new Date(Date.now() + ttlMs),
+          // Credential CAS (round 6): one guarded UPDATE re-establishes,
+          // under the row lock it takes, that the credential still exists,
+          // still belongs to the LOCKED user, and still carries the exact
+          // counter the signature was verified against — a deletion,
+          // reassignment, or concurrent successful assertion makes this
+          // match zero rows and the mint refuses.
+          const expectedCounter = Number(cred.counter || 0);
+          const cas = await tx
+            .update(webauthnCredentials)
+            .set({
+              counter: verification.authenticationInfo.newCounter,
+              lastUsedAt: new Date(),
+            })
+            .where(
+              and(
+                eq(webauthnCredentials.id, cred.id),
+                eq(webauthnCredentials.userId, freshUser.id),
+                eq(webauthnCredentials.counter, expectedCounter),
+              ),
+            )
+            .returning({ id: webauthnCredentials.id });
+          if (cas.length !== 1) {
+            return { status: 400, body: { error: "Challenge expired or invalid" } };
+          }
+          return null;
+        },
       });
-      if (isInternalRole(user.role)) {
-        await recordAdminLogin(db, user.id, hashedRT, req.headers, clientIp);
+
+      if ("refused" in outcome) {
+        return reply.status(outcome.refused.status).send(outcome.refused.body);
       }
+
+      const { user, accessToken, rawRefreshToken, ttlMs, clientIp } = outcome.minted;
+
       reply.setCookie("refreshToken", rawRefreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
@@ -4647,6 +5570,24 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         maxAge: Math.floor(ttlMs / 1000),
       });
       await setSurfaceCookie(reply, user.role);
+
+      // A completed passkey login is a sign-in event like any other MFA
+      // completion — audited with the door it came through (rounds 3–4).
+      try {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: user.tenantId || null,
+          userId: user.id,
+          eventType: "MFA_WEBAUTHN_LOGIN",
+          resourceType: "user",
+          resourceId: user.id,
+          details: { door, credentialId: cred.credentialId },
+          ipAddress: clientIp,
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
+      } catch {
+        // best-effort audit; sign-in must not break on the append
+      }
+
       return {
         user: {
           id: user.id,
@@ -4658,6 +5599,60 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         accessToken,
         mustChangePassword: computeMustChangePassword(user),
       };
+  };
+
+  const webauthnOptionsSchema = {
+    tags: ["MFA"],
+    body: {
+      type: "object",
+      required: ["mfaToken"],
+      properties: { mfaToken: { type: "string" } },
+    },
+  };
+  const webauthnVerifySchema = {
+    tags: ["MFA"],
+    body: {
+      type: "object",
+      required: ["challengeToken", "response"],
+      properties: { challengeToken: { type: "string" }, response: { type: "object" } },
+    },
+  };
+
+  app.post("/api/auth/mfa/webauthn/login/options", { schema: webauthnOptionsSchema }, async (req, reply) => {
+    // Pre-session door: challenge JWT verified in-core before the ceremony opens.
+    return webauthnLoginOptionsCore(req, reply, "customer");
+  });
+  app.post("/api/auth/mfa/webauthn/login/verify", { schema: webauthnVerifySchema }, async (req, reply) => {
+    // Pre-session door: the signed ceremony token is verified in-core; the
+    // completed ceremony is audited (MFA_WEBAUTHN_LOGIN).
+    return webauthnLoginVerifyCore(req, reply, "customer");
+  });
+
+  // Control-plane WebAuthn ceremony doors (red-team round 4, gap B): the
+  // platform BFF completes a passkey second factor here — same internal-key
+  // gate as admin/verify-mfa, same success contract, and only a
+  // platform-stamped challenge held by a platform-role identity ever opens
+  // or completes a ceremony.
+  app.post(
+    "/api/auth/admin/mfa/webauthn/login/options",
+    { schema: webauthnOptionsSchema },
+    async (req, reply) => {
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(provided)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+      return webauthnLoginOptionsCore(req, reply, "platform");
+    },
+  );
+  app.post(
+    "/api/auth/admin/mfa/webauthn/login/verify",
+    { schema: webauthnVerifySchema },
+    async (req, reply) => {
+      const provided = (req.headers["x-internal-key"] as string | undefined) ?? "";
+      if (internalServiceTokenCandidates().length === 0 || !timingSafeInternalKeyMatch(provided)) {
+        return reply.status(401).send({ error: "unauthorized" });
+      }
+      return webauthnLoginVerifyCore(req, reply, "platform");
     },
   );
 
@@ -4704,13 +5699,29 @@ export async function registerAuthRoutes(app: FastifyInstance) {
 
   setInterval(
     async () => {
+      // Independent try/catch per table (round 8): a failing mfa-code
+      // prune must not skip the jti-ledger prune for that tick.
       try {
         const db = (app as any).db;
         await db
           .delete(mfaCodes)
           .where(lt(mfaCodes.expiresAt, new Date(Date.now() - 60 * 60 * 1000)));
       } catch {}
+      try {
+        const db = (app as any).db;
+        // The consumed-jti ledger grows with every passkey login and MFA
+        // completion (rounds 6-8) — prune expired rows; the expires index
+        // makes this cheap.
+        await db
+          .delete(consumedStepUpJtis)
+          .where(lt(consumedStepUpJtis.expiresAt, new Date()));
+      } catch {}
     },
     60 * 60 * 1000,
-  );
+    // unref: this opportunistic prune must never hold the process open. In
+    // production the server keeps the loop alive anyway; in the test
+    // runner this un-unref'd interval was the leaked handle that forced
+    // --test-force-exit, which silently truncated suite execution
+    // (sixth red-team round).
+  ).unref();
 }

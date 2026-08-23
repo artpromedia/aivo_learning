@@ -566,7 +566,16 @@
       "rateTitle": "请稍等片刻",
       "rateBody": "当前登录人数较多。我们将在 {seconds} 秒后自动重试。",
       "tryNow": "立即重试",
-      "offlineIntact": "无需重新操作——您的验证码已经生效。"
+      "offlineIntact": "无需重新操作——您的验证码已经生效。",
+      "platformTitle": "此登录属于 AIVO 控制平面",
+      "platformBody": "您的账户是 AIVO 平台账户，无法在此处打开客户仪表板。请前往控制平面，使用您的员工凭据登录。",
+      "platformCta": "前往 AIVO 控制平面"
+    },
+    "platformHandoff": {
+      "title": "前往 AIVO 控制平面",
+      "body": "平台账户不使用客户仪表板。您的工作在 AIVO 控制平面上进行 — 请到那里登录。",
+      "cta": "前往控制平面",
+      "signOut": "退出登录"
     },
     "bootstrap": {
       "title": "欢迎来到 Aivo Learning",

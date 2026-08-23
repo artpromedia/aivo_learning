@@ -16,6 +16,7 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { adminAuditLog, appendAudit, platformConfigVersions, users } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
+import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { requirePermission } from "../lib/permissions.js";
 import {
   getAdminSvcPlatformConfigSchema,
@@ -167,15 +168,10 @@ export function diffConfigValues(
  * high-risk platform routes: a signed StepUpJWT with an exact scope match;
  * the frontend never asserts the scope itself.
  */
-async function verifyStepUpToken(token: unknown, scope: string): Promise<boolean> {
-  if (typeof token !== "string" || !token) return false;
-  try {
-    const p = (await verifyJWT(token)) as unknown as { purpose?: string; scope?: string };
-    return p?.purpose === "step-up" && p?.scope === scope;
-  } catch {
-    return false;
-  }
-}
+// Round 9 (verification fold-back): delegate to identity-svc's authoritative
+// verify-internal gate — single-use jti + sub + sid + stepUpCtx binding —
+// instead of a local signature+scope-only check that was replayable and
+// unbound. See lib/step-up-internal.ts.
 
 export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
   /** Latest version row for a domain, or null (domain still at defaults/v0). */
@@ -276,7 +272,7 @@ export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
       const domain = DOMAIN_BY_KEY.get(String(req.params.domain));
       if (!domain) return reply.status(404).send({ error: "unknown_domain" });
 
-      if (!(await verifyStepUpToken(req.headers["x-step-up-token"], "config:update"))) {
+      if (!(await verifyStepUpViaIdentity(req, "config:update"))) {
         return reply.status(401).send({ error: "step_up_required", scope: "config:update" });
       }
 
@@ -345,7 +341,7 @@ export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
       const domain = DOMAIN_BY_KEY.get(String(req.params.domain));
       if (!domain) return reply.status(404).send({ error: "unknown_domain" });
 
-      if (!(await verifyStepUpToken(req.headers["x-step-up-token"], "config:update"))) {
+      if (!(await verifyStepUpViaIdentity(req, "config:update"))) {
         return reply.status(401).send({ error: "step_up_required", scope: "config:update" });
       }
 

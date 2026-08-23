@@ -95,12 +95,18 @@ export function ConfigClient({ canManage, operator }: { canManage: boolean; oper
     }
   };
 
+  // Registered operation "config.write" (round 10): admin-svc's apply/
+  // rollback routes gate on SecurityWrite + a fresh config:update step-up.
+  // The old code passed the human-readable dialog label as the operation
+  // key, which the exchange rejected as unknown_operation — config changes
+  // could never elevate. The label is now a separate display-only argument.
   const apply = () =>
-    run(`Apply ${domain?.label} v${(domain?.version ?? 0) + 1}`, async () => {
+    run("config.write", `Apply ${domain?.label} v${(domain?.version ?? 0) + 1}`, async (stepUpToken) => {
       const res = await bffMutate(
         "POST",
         `${CONFIG_PATH}/${encodeURIComponent(domain!.key)}/apply`,
         { values: draft, justification: justification.trim(), changeRef: changeRef.trim() },
+        stepUpToken,
       );
       // Dialog/panel stays open on failure with entries preserved (doc 12).
       if (res.status === "error" && res.error !== "step_up_required") setError(COPY.lifecycle.failed);
@@ -109,11 +115,12 @@ export function ConfigClient({ canManage, operator }: { canManage: boolean; oper
     });
 
   const rollback = (d: ConfigDomain, toVersion: number) =>
-    run(`Roll back ${d.label} to v${toVersion}`, async () => {
+    run("config.write", `Roll back ${d.label} to v${toVersion}`, async (stepUpToken) => {
       const res = await bffMutate(
         "POST",
         `${CONFIG_PATH}/${encodeURIComponent(d.key)}/rollback`,
         { toVersion },
+        stepUpToken,
       );
       if (res.status === "success") void load();
       return res;

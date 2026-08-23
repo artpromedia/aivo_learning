@@ -11,10 +11,12 @@ import type {
  * module never imports server-only code, so it is safe in client islands.
  *
  * Every mutation re-authorizes server-side (BFF + service) and high-risk ones
- * require a fresh step-up. The BFF mints+forwards a step-up token automatically
- * when the session carries a live grant (set by /api/auth/step-up), so islands
- * only need to open <StepUpDialog/> when a call returns `step_up_required` and
- * retry on elevation.
+ * require a fresh step-up. Round 10: the step-up grant travels EXPLICITLY —
+ * when a call returns `step_up_required` the island opens <StepUpDialog/>,
+ * elevation hands back the exact identity-issued grant, and the retried call
+ * passes it as the helper's trailing `stepUpToken` argument (bffMutate sends
+ * it as x-step-up-token). There is no session-held grant and no BFF
+ * forwarding fallback.
  */
 
 export type * from "./types";
@@ -24,16 +26,16 @@ export type * from "./types";
  *  focus_release_commands rail (state 'requested'; progress only ever comes
  *  from device evidence). HIGH RISK: step-up scope `focus:release`
  *  (HIGH_RISK_OPERATIONS "focus.release.crossTenant") + required reason. */
-export const requestFocusRelease = (tenantId: string, deviceId: string, reason: string) =>
-  bffMutate("POST", "admin/api/admin-svc/focus-ops/release", { tenantId, deviceId, reason });
+export const requestFocusRelease = (tenantId: string, deviceId: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", "admin/api/admin-svc/focus-ops/release", { tenantId, deviceId, reason }, stepUpToken);
 /** Quarantine flip on a device (suspends Focus eligibility until re-verify).
  *  HIGH RISK: step-up scope `focus:release` ("focus.quarantine") + reason. */
-export const setFocusQuarantine = (tenantId: string, deviceId: string, quarantined: boolean, reason: string) =>
-  bffMutate("POST", "admin/api/admin-svc/focus-ops/quarantine", { tenantId, deviceId, quarantined, reason });
+export const setFocusQuarantine = (tenantId: string, deviceId: string, quarantined: boolean, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", "admin/api/admin-svc/focus-ops/quarantine", { tenantId, deviceId, quarantined, reason }, stepUpToken);
 
 // --- Tenants ----------------------------------------------------------------
-export const suspendTenant = (id: string, reason: string) =>
-  bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/suspend`, { reason });
+export const suspendTenant = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/suspend`, { reason }, stepUpToken);
 export const reactivateTenant = (id: string, reason?: string) =>
   bffMutate("POST", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/reactivate`, { reason });
 /** Edit an organization's profile (rename / settings). TenantWrite-gated +
@@ -106,37 +108,43 @@ export function fetchSupportCase(id: string): Promise<Result<SupportTicketDetail
 // Orchestrated pilot provisioning (identity-svc): atomically creates the
 // district tenant, provisions the billing entitlement + seat cap, and emails
 // the first district-admin invite. PLATFORM_ADMIN + step-up "pilot:create".
-export const createPilot = (input: {
-  districtName: string;
-  adminName: string;
-  adminEmail: string;
-  seatLimit?: number;
-  durationDays?: number;
-  /** Sponsor-org category (§12.3). Defaults to district server-side. */
-  orgType?: "district" | "nonprofit" | "foundation";
-}) => bffMutate("POST", "identity/api/admin/pilots", input);
-export const startTenantImpersonation = (id: string, reason: string) =>
-  bffMutate("POST", "identity/api/impersonation/start", { tenantId: id, reason });
+export const createPilot = (
+  input: {
+    districtName: string;
+    adminName: string;
+    adminEmail: string;
+    seatLimit?: number;
+    durationDays?: number;
+    /** Sponsor-org category (§12.3). Defaults to district server-side. */
+    orgType?: "district" | "nonprofit" | "foundation";
+  },
+  stepUpToken?: string,
+) => bffMutate("POST", "identity/api/admin/pilots", input, stepUpToken);
+export const startTenantImpersonation = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", "identity/api/impersonation/start", { tenantId: id, reason }, stepUpToken);
 
 // --- Seats (§16) ------------------------------------------------------------
 // Adjust a tenant's seat cap (override). tenant:write + step-up "billing.mutate"
 // (scope config:update); audited tenant.seat_limit_changed. Pass null to clear
 // the cap (unlimited). Lowering never deletes learners — it blocks new ones.
-export const setTenantSeatLimit = (id: string, seatLimit: number | null) =>
-  bffMutate("PATCH", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/seat-limit`, { seatLimit });
+export const setTenantSeatLimit = (id: string, seatLimit: number | null, stepUpToken?: string) =>
+  bffMutate("PATCH", `admin/api/admin-svc/tenants/${encodeURIComponent(id)}/seat-limit`, { seatLimit }, stepUpToken);
 
 // --- Subscriptions ----------------------------------------------------------
 // Platform-admin entitlement provisioning (billing-svc). Routes through the
 // shared provisionTenantEntitlement write — sets the tenant's licensing tier +
 // seat cap and inserts an ACTIVE subscription. PLATFORM_ADMIN + step-up
 // "billing.mutate" (scope config:update); audited `billing.subscription.created`.
-export const createSubscription = (input: {
-  tenantId: string;
-  plan: string;
-  tier?: string;
-  seatLimit?: number;
-  durationDays?: number;
-}) => bffMutate("POST", "billing/api/billing/admin/subscriptions/create", input);
+export const createSubscription = (
+  input: {
+    tenantId: string;
+    plan: string;
+    tier?: string;
+    seatLimit?: number;
+    durationDays?: number;
+  },
+  stepUpToken?: string,
+) => bffMutate("POST", "billing/api/billing/admin/subscriptions/create", input, stepUpToken);
 
 // --- Coupons & promotions -----------------------------------------------------
 // billing-svc owns the canonical `billing_coupons` store; every route below is
@@ -199,8 +207,8 @@ export const refundPadDeposit = (reservationId: string, reason: string) =>
   );
 
 // --- Learners ----------------------------------------------------------------
-export const startLearnerImpersonation = (learnerId: string, reason: string) =>
-  bffMutate("POST", "identity/api/impersonation/start", { learnerId, reason });
+export const startLearnerImpersonation = (learnerId: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", "identity/api/impersonation/start", { learnerId, reason }, stepUpToken);
 
 /** Audited, field-scoped profile read (goes through the dedicated audit route). */
 export async function getLearnerProfile(id: string): Promise<Result<LearnerProfile>> {
@@ -248,8 +256,8 @@ export const previewJurisdiction = (input: {
   );
 
 // --- Feature flags ----------------------------------------------------------
-export const toggleFlag = (key: string, on: boolean, reason: string) =>
-  bffMutate("PATCH", `admin/api/admin-svc/feature-flags/${encodeURIComponent(key)}`, { enabled: on, reason });
+export const toggleFlag = (key: string, on: boolean, reason: string, stepUpToken?: string) =>
+  bffMutate("PATCH", `admin/api/admin-svc/feature-flags/${encodeURIComponent(key)}`, { enabled: on, reason }, stepUpToken);
 
 // --- Compliance evidence bundles ---------------------------------------------
 /**
@@ -260,27 +268,37 @@ export const toggleFlag = (key: string, on: boolean, reason: string) =>
  * a fresh `data:export` step-up (surfaced as `step_up_required` for
  * useStepUp).
  */
-export const runEvidenceBundle = () =>
+export const runEvidenceBundle = (stepUpToken?: string) =>
   bffMutate<{ status?: string; bundleDate?: string; sha256?: string; sizeBytes?: number }>(
     "POST",
     "admin/api/admin-svc/compliance/evidence/run",
     {},
+    stepUpToken,
   );
 
 /**
- * Download one evidence bundle through the BFF (which forwards the session's
- * minted `data:export` step-up token). The download is audited server-side
+ * Download one evidence bundle through the BFF. Round 10: the caller passes
+ * the `data:export` step-up grant explicitly (the BFF no longer forwards a
+ * session-held token — that fallback let ANY intervening request consume the
+ * single-use grant). The download is audited server-side
  * (`EVIDENCE_DOWNLOADED`); the server's recorded sha256 rides the
  * `x-evidence-sha256` header so the caller can verify the bytes it saved
  * against the record. Browser-only (creates an object URL to save the file).
  */
 export async function downloadEvidenceBundle(
   date: string,
+  stepUpToken?: string,
 ): Promise<Result<{ filename: string; sha256: string }>> {
   try {
     const res = await fetch(
       `/api/bff/admin/api/admin-svc/compliance/evidence/${encodeURIComponent(date)}`,
-      { headers: { accept: "application/gzip" }, cache: "no-store" },
+      {
+        headers: {
+          accept: "application/gzip",
+          ...(stepUpToken ? { "x-step-up-token": stepUpToken } : {}),
+        },
+        cache: "no-store",
+      },
     );
     if (!res.ok) {
       const j = (await res.json().catch(() => ({}))) as { code?: string; error?: string; reason?: string };
@@ -329,8 +347,8 @@ export const importContentPack = (pack: unknown) =>
 // --- Security / jobs --------------------------------------------------------
 // admin-svc resolves an incident by PATCHing it to a terminal status; the
 // resolution is audited server-side. `reason` is captured in the confirm UI.
-export const resolveIncident = (id: string, reason: string) =>
-  bffMutate("PATCH", `admin/api/admin-svc/security/incidents/${encodeURIComponent(id)}`, { status: "resolved", reason });
+export const resolveIncident = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate("PATCH", `admin/api/admin-svc/security/incidents/${encodeURIComponent(id)}`, { status: "resolved", reason }, stepUpToken);
 /**
  * Open a security incident. Real persisted mutation: admin-svc inserts the
  * incident row and audits `security_incident_created`. Wire severities are the
@@ -342,8 +360,8 @@ export const createIncident = (input: {
   severity?: "sev1" | "sev2" | "sev3" | "sev4";
   customerImpact?: boolean;
 }) => bffMutate("POST", "admin/api/admin-svc/security/incidents", input);
-export const runJob = (id: string, reason?: string) =>
-  bffMutate("POST", `admin/api/admin-svc/jobs/${encodeURIComponent(id)}/run-now`, { reason });
+export const runJob = (id: string, reason?: string, stepUpToken?: string) =>
+  bffMutate("POST", `admin/api/admin-svc/jobs/${encodeURIComponent(id)}/run-now`, { reason }, stepUpToken);
 
 // --- Email delivery ---------------------------------------------------------
 // Re-queue a failed transactional email (comms-svc outbox). admin-svc flips it
@@ -355,12 +373,20 @@ export const resendEmail = (id: string) =>
 // --- Access (operators = identity-svc platform staff) -----------------------
 // Invite creates a managed-staff user (step-up gated server-side; emails a
 // temp credential). `name` is derived from the email local-part when omitted.
-export const inviteOperator = (input: { email: string; role: string; name?: string }) =>
-  bffMutate("POST", "identity/api/admin/staff", {
-    email: input.email,
-    role: input.role,
-    name: input.name ?? input.email.split("@")[0].replace(/[._]/g, " "),
-  });
+export const inviteOperator = (
+  input: { email: string; role: string; name?: string },
+  stepUpToken?: string,
+) =>
+  bffMutate(
+    "POST",
+    "identity/api/admin/staff",
+    {
+      email: input.email,
+      role: input.role,
+      name: input.name ?? input.email.split("@")[0].replace(/[._]/g, " "),
+    },
+    stepUpToken,
+  );
 export const deactivateOperator = (id: string, reason: string) =>
   bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/deactivate`, { reason });
 export const reactivateOperator = (id: string, reason: string) =>
@@ -445,11 +471,12 @@ export const dismissPlatformNotification = (id: string) =>
 /** Remote kill switch for a stuck-active impersonation session. HIGH RISK:
  *  platform_admin only, step-up-gated + reason server-side, audited with the
  *  original actor recorded. */
-export const endImpersonationSession = (sessionId: string, reason: string) =>
+export const endImpersonationSession = (sessionId: string, reason: string, stepUpToken?: string) =>
   bffMutate<{ ended: boolean; sessionId: string; alreadyEnded?: boolean }>(
     "POST",
     `identity/api/impersonation/sessions/${encodeURIComponent(sessionId)}/end`,
     { reason },
+    stepUpToken,
   );
 
 // --- Collaboration limits ---------------------------------------------------

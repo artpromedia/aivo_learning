@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { readPlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims } from "@/lib/auth/claims";
-import { isJwtExpired, mintPlatformServiceToken, mintStepUpToken } from "@/lib/auth/mint";
+import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { SESSION } from "@/lib/env";
 import {
   isAllowedService,
@@ -100,17 +100,19 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
     bearer = minted;
   }
   headers.set("authorization", `Bearer ${bearer}`);
-  // Step-up token (high-risk ops). A client-presented token wins; otherwise, if
-  // the session carries a live step-up grant (set by /api/auth/step-up), mint a
-  // single-purpose token scoped to that grant and forward it. The downstream
-  // service verifies the signature + scope independently — the frontend never
-  // asserts an unverified step-up.
+  // Step-up token (high-risk ops, round 10). ONLY a client-presented token
+  // is forwarded, VERBATIM — it is the exact identity-issued grant the
+  // step-up exchange returned, and the mutation that needs it presents it
+  // explicitly. There is deliberately NO session-grant fallback: a grant
+  // parked on the session was forwarded to whichever request arrived next
+  // (a polling GET, a concurrent background refresh) and, being single-use
+  // (jti-consumed downstream), was burned before the intended mutation ran.
+  // There is likewise NO local minting fallback — this BFF has no authority
+  // to manufacture step-up grants, and stepUpUntil is UI state, never a
+  // mint source.
   const stepUp = req.headers.get("x-step-up-token");
   if (stepUp) {
     headers.set("x-step-up-token", stepUp);
-  } else if (typeof session.stepUpUntil === "number" && session.stepUpUntil > Date.now() && session.stepUpScope) {
-    const minted = await mintStepUpToken(session.userId, session.stepUpScope, (path ?? []).join("/"));
-    if (minted) headers.set("x-step-up-token", minted);
   }
 
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : await req.arrayBuffer();

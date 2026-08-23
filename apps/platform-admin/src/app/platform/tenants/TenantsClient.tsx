@@ -5,7 +5,7 @@ import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { EntityCell } from "@/components/ui/StatStrip";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
-import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { useStepUp, type Operator, type StepUpRun } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { TenantDrawer } from "./TenantDrawer";
 import { suspendTenant, reactivateTenant, updateTenant } from "@/lib/platform-api";
@@ -133,15 +133,23 @@ export function TenantsClient({
 
   const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/tenants", adaptTenant), []);
 
-  // Every mutation (row action, drawer, edit dialog) flows through this runner:
-  // the wrapped fn is also what useStepUp retries after elevation, so the grid
-  // reloads on the success of either path.
-  const runReload = (action: string, fn: () => Promise<Result<unknown>>) =>
-    run(action, async () => {
-      const res = await fn();
+  // Step-up-gated mutations flow through this runner: the wrapped fn is also
+  // what useStepUp retries after elevation (with the exact identity grant),
+  // so the grid reloads on the success of either path.
+  const runReload: StepUpRun = (operation, actionLabel, fn) =>
+    run(operation, actionLabel, async (stepUpToken) => {
+      const res = await fn(stepUpToken);
       if (res.status === "success") setReload((n) => n + 1);
       return res;
     });
+
+  // Reactivate/rename are deliberately NOT step-up gated server-side
+  // (reversible/low-risk — see admin-svc platform.ts); wrapping them in the
+  // step-up runner claimed a protection the backend never enforced.
+  const doReload = async (fn: () => Promise<Result<unknown>>): Promise<void> => {
+    const res = await fn();
+    if (res.status === "success") setReload((n) => n + 1);
+  };
 
   const columns: GridColumn<TenantRow>[] = [
     { key: "name", label: "Tenant", sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.name} mono={r.mono} color={r.color} sub={r.type} /> },
@@ -161,7 +169,7 @@ export function TenantsClient({
             setConfirm({
               title: `Reactivate ${r.name}?`, body: "Restores access for learners and staff.",
               confirmLabel: "Reactivate", tone: "neutral", needReason: true,
-              onConfirm: (reason) => runReload("tenant.reactivate", () => reactivateTenant(r.id, reason)),
+              onConfirm: (reason) => doReload(() => reactivateTenant(r.id, reason)),
             }),
         }
       : {
@@ -171,7 +179,7 @@ export function TenantsClient({
               title: `Suspend ${r.name}?`,
               body: "Learners and staff lose access immediately. This is reversible.",
               confirmLabel: "Suspend tenant", tone: "danger", needReason: true,
-              onConfirm: (reason) => runReload("tenant.suspend", () => suspendTenant(r.id, reason!)),
+              onConfirm: (reason) => runReload("tenant.suspend", `Suspend ${r.name}`, (stepUpToken) => suspendTenant(r.id, reason!, stepUpToken)),
             }),
         },
   ];
@@ -211,7 +219,7 @@ export function TenantsClient({
           onSubmit={async (name) => {
             const t = editing;
             setEditing(null);
-            await runReload("tenant.update", () => updateTenant(t.id, { name }));
+            await doReload(() => updateTenant(t.id, { name }));
           }}
         />
       ) : null}

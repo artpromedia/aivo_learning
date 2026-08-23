@@ -15,6 +15,7 @@ import { FastifyInstance, FastifyReply } from "fastify";
 import { adminAuditLog, aiUsageLog, appendAudit, enterpriseSisConnections, iepGoals, learners, learnerBrainProfiles, learnerSkillMastery, learnerStreaks, lessonRuns, platformConfig, platformOperatorNotificationPrefs, platformOperatorNotificationReads, seatPools, securityIncidents, subscriptions, tenants, tutorSessions, users } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { Permission, verifyJWT, isPlatformRole } from "@aivo/security";
+import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { and, asc, count, desc, eq, gt, gte, ilike, lt, or, sql } from "drizzle-orm";
 import { requirePermission } from "../lib/permissions.js";
 import { computeTrialConversion } from "../lib/trial-conversion.js";
@@ -73,15 +74,10 @@ const INTERNAL_SERVICE_TOKEN =
  * valid ~5 min. We verify the signature/issuer and require an exact scope match
  * — the frontend never asserts the scope itself.
  */
-async function verifyStepUpToken(token: unknown, scope: string): Promise<boolean> {
-  if (typeof token !== "string" || !token) return false;
-  try {
-    const p = (await verifyJWT(token)) as unknown as { purpose?: string; scope?: string };
-    return p?.purpose === "step-up" && p?.scope === scope;
-  } catch {
-    return false;
-  }
-}
+// Round 9 (verification fold-back): delegate to identity-svc's authoritative
+// verify-internal gate — single-use jti + sub + sid + stepUpCtx binding —
+// instead of a local signature+scope-only check that was replayable and
+// unbound. See lib/step-up-internal.ts.
 
 async function requireAdmin(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -1661,7 +1657,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
     async (req: any, reply) => {
       const stepUp = req.headers["x-step-up-token"];
-      if (!(await verifyStepUpToken(stepUp, "tenant:suspend"))) {
+      if (!(await verifyStepUpViaIdentity(req, "tenant:suspend"))) {
         return reply.status(401).send({ error: "step_up_required", scope: "tenant:suspend" });
       }
       const id = String(req.params.id);
@@ -1838,7 +1834,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     { preHandler: (req, reply) => requirePermission(req, reply, Permission.TenantWrite) },
     async (req: any, reply) => {
       const stepUp = req.headers["x-step-up-token"];
-      if (!(await verifyStepUpToken(stepUp, "config:update"))) {
+      if (!(await verifyStepUpViaIdentity(req, "config:update"))) {
         return reply.status(401).send({ error: "step_up_required", scope: "config:update" });
       }
       const id = String(req.params.id);

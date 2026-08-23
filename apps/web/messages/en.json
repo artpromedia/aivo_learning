@@ -600,7 +600,16 @@
       "rateTitle": "Let's give it a moment",
       "rateBody": "We're getting more sign-ins than usual. We'll try again automatically in {seconds} seconds.",
       "tryNow": "Try now",
-      "offlineIntact": "Nothing to redo — your code already worked."
+      "offlineIntact": "Nothing to redo — your code already worked.",
+      "platformTitle": "This sign-in belongs on the AIVO control plane",
+      "platformBody": "Your account is an AIVO platform account, so it can't open a customer dashboard here. Continue to the control plane to sign in with your staff credentials.",
+      "platformCta": "Continue to the AIVO control plane"
+    },
+    "platformHandoff": {
+      "title": "Continue to the AIVO control plane",
+      "body": "Platform accounts don't use the customer dashboards. Your work happens on the AIVO control plane — continue there to sign in.",
+      "cta": "Continue to the control plane",
+      "signOut": "Sign out"
     },
     "bootstrap": {
       "title": "Welcome to Aivo Learning",

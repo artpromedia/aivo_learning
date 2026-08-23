@@ -36,6 +36,7 @@ import {
   type ExportPolicy,
 } from "@aivo/admin-contracts/export-policy";
 import { actorOf, isPlatformAdmin, isDistrictAdmin, type Actor } from "./context.js";
+import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
 import { putArtifact, readArtifact } from "../lib/export-storage.js";
 import { hashToken, mintDownloadToken, tokenMatches } from "../services/export-artifact-store.js";
 import { exportJobStore, type ExportJobRecord } from "../services/export-job-store.js";
@@ -412,21 +413,9 @@ function policyForRequest(
   return policy;
 }
 
-/**
- * Fail-closed step-up: the x-step-up-token header must be a verified JWT
- * minted by identity-svc with purpose 'step-up' and scope 'data:export'.
- * A boolean or an unverifiable token is worth nothing.
- */
-async function hasVerifiedStepUp(request: FastifyRequest): Promise<boolean> {
-  const token = request.headers["x-step-up-token"];
-  if (typeof token !== "string" || token.length === 0) return false;
-  try {
-    const payload = await verifyJWT<{ purpose?: string; scope?: string }>(token);
-    return payload?.purpose === "step-up" && payload?.scope === "data:export";
-  } catch {
-    return false;
-  }
-}
+// Fail-closed step-up for `data:export` — shared verify-internal delegation
+// (round 9; extracted to lib/step-up-internal in round 10 so DSAR erasure
+// rides the same jti-consuming, sub+sid+stepUpCtx-binding gate).
 
 /** Tenant display name for scope_summary; the pinned id when unresolvable. */
 async function tenantScopeSummary(db: any, tenantId: string): Promise<string> {
@@ -596,7 +585,7 @@ function registerSurface(
         .code(400)
         .send({ error: `a ${policy.requiresReference} reference is required for this dataset` });
     }
-    if (policy.requiresStepUp && !(await hasVerifiedStepUp(request))) {
+    if (policy.requiresStepUp && !(await hasVerifiedStepUp(request, "data:export"))) {
       return reply.code(401).send({ error: "step_up_required" });
     }
     const fields = Array.isArray(body.fields)

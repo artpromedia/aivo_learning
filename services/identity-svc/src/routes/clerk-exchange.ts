@@ -51,7 +51,8 @@ import {
 } from "../services/clerk-account-resolution.js";
 import { buildWorkspaces } from "../lib/workspace-membership.js";
 import { buildAccessTokenClaims, mintAccessToken } from "./auth.js";
-import { signJWT } from "@aivo/security";
+import { signJWT, isPlatformRole } from "@aivo/security";
+import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import {
   recordExchangeRequest,
   recordExchangeSuccess,
@@ -346,7 +347,14 @@ export async function registerClerkExchangeRoutes(
         );
       }
       if (!outcome.ok) {
-        return refuse(reply, outcome.status, { error: outcome.error }, outcome.reason);
+        // The wrong-surface refusal names the one supported door (round 3,
+        // gap B) — same contract as the pre-linked gate below and the
+        // legacy district door.
+        const body: Record<string, unknown> =
+          outcome.error === "platform_surface_required"
+            ? { error: outcome.error, next: platformAdminLoginUrl() }
+            : { error: outcome.error };
+        return refuse(reply, outcome.status, body, outcome.reason);
       }
       const user = outcome.user;
       if (overLimit(`user:${user.id}`, 60)) {
@@ -355,6 +363,21 @@ export async function registerClerkExchangeRoutes(
       if (user.deactivatedAt) {
         return refuse(reply, 403, { error: "account_deactivated" }, "account_deactivated");
       }
+      if (isPlatformRole(user.role)) {
+        // Platform-plane identities never receive a customer session or token
+        // from this public exchange (§4 admin separation): the customer BFF is
+        // not authorized to host the control plane, so a platform-role token
+        // here would be a confused deputy. `next` names the supported door —
+        // disclosed only to the verified platform account itself, which is a
+        // §17 carve-out: this is not an external administrator, and nothing is
+        // revealed on any unauthenticated or customer-role path.
+        return refuse(
+          reply,
+          403,
+          { error: "platform_surface_required", next: platformAdminLoginUrl() },
+          "platform_surface_required",
+        );
+      }
       const tenant = await loadTenant(db, user.tenantId);
       const gate = tenantGate(tenant);
       if (!gate.ok) {
@@ -362,7 +385,19 @@ export async function registerClerkExchangeRoutes(
       }
 
       const ttlSeconds = aivoTokenTtlSeconds();
-      const claims = await buildAccessTokenClaims(db, user as any);
+      // Stable session id (round 9): the Clerk SESSION id anchors the sid,
+      // so re-exchanging a fresh Clerk token within the SAME Clerk session
+      // keeps the same sid (step-up grants survive the re-mint) while a
+      // new Clerk login session gets a different one. Honest assurance:
+      // AIVO verified only the federation mechanism ("clerk", a
+      // conventional marker like "saml"/"oidc" — not an RFC 8176 value),
+      // so acr stays aal1 and a step-up lifts the session to AAL2.
+      const claims = await buildAccessTokenClaims(db, user as any, {
+        sid: `clerk:${token.sessionId}`,
+        amr: ["clerk"],
+        acr: "aal1",
+        authTime: Date.now(),
+      });
       const accessToken = await signJWT(claims, `${ttlSeconds}s`);
       const contexts = await buildContexts(db, user, claims);
 
@@ -451,6 +486,18 @@ export async function registerClerkExchangeRoutes(
       if (invite.expiresAt < new Date()) {
         recordInvitationAcceptance("invalid");
         return reply.status(410).send({ error: "invite_expired" });
+      }
+      if (isPlatformRole(invite.role)) {
+        // No invitation path mints platform-plane roles today, and none may:
+        // control-plane operators are provisioned on the isolated platform
+        // surface, never through the public customer exchange. Checked BEFORE
+        // any mutation so a mis-seeded invite row cannot be claimed here.
+        return refuse(
+          reply,
+          403,
+          { error: "platform_surface_required", next: platformAdminLoginUrl() },
+          "platform_surface_required",
+        );
       }
 
       // The authenticated Clerk account must hold the invited email VERIFIED.
@@ -624,7 +671,16 @@ export async function registerClerkExchangeRoutes(
       });
 
       const ttlSeconds = aivoTokenTtlSeconds();
-      const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`);
+      // Stable session id (round 9): acceptance is authenticated by the
+      // caller's Clerk session, so its sid anchors here too — the client's
+      // follow-up re-exchanges of the same Clerk session keep it. Same
+      // honest federation-marker assurance as the exchange door.
+      const accessToken = await mintAccessToken(db, user as any, `${ttlSeconds}s`, {
+        sid: `clerk:${clerkToken.sessionId}`,
+        amr: ["clerk"],
+        acr: "aal1",
+        authTime: Date.now(),
+      });
       return reply.send({
         ok: true,
         accessToken,

@@ -25,6 +25,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { createClerkClient, type ClerkClient, type User } from "@clerk/backend";
+import { isPlatformRole } from "@aivo/security";
 import { and, asc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import {
   createDb,
@@ -206,6 +207,18 @@ async function loadAdults(db: Database): Promise<LoadedPopulation> {
   const inputs: AdultUserInput[] = [];
   const excluded: ExcludedUser[] = [];
   for (const r of rows) {
+    // Red-team round 3 (withdrawn R0.3): platform-plane identities are never
+    // migrated into customer Clerk. Excluded at load — before planning — so
+    // no plan entry, no ledger row, and no Clerk API call can exist for them.
+    if (isPlatformRole(r.role)) {
+      excluded.push({
+        userId: r.id,
+        emailMasked: maskEmail(r.email),
+        role: r.role,
+        reason: "platform_role_never_migrated",
+      });
+      continue;
+    }
     const reason = fixtureExclusionReason({ email: r.email, provisionedBy: r.provisionedBy });
     if (reason !== null) {
       excluded.push({ userId: r.id, emailMasked: maskEmail(r.email), role: r.role, reason });

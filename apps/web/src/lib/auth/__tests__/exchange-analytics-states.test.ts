@@ -3,7 +3,7 @@
  * driven through every contract failure state with HOSTILE server envelopes
  * (error strings shaped like emails/subjects/JWTs) and each emitted
  * auth_context_exchange_failed payload must stay inside the closed enum
- * vocabulary: `reason` is OUR 11-state enum (never a server-provided
+ * vocabulary: `reason` is OUR 12-state enum (never a server-provided
  * string), `class` is the 4-value classification, retry_count/http_status
  * are small ints — and the whole payload must survive sanitizeAuthEvent
  * unchanged (proving the runtime allowlist agrees with what the machine
@@ -39,6 +39,7 @@ const REASONS: ReadonlySet<ExchangeFailureReason> = new Set([
   "account_deactivated",
   "tenant_suspended",
   "signup_disabled",
+  "platform_surface_required",
   "account_unavailable",
   "auth_provider_unavailable",
   "unauthorized",
@@ -68,7 +69,7 @@ const fastDeps = {
   timeoutMs: 50,
 };
 
-/** The 11-state matrix as (status, body) rows, plus hostile-error variants. */
+/** The 12-state matrix as (status, body) rows, plus hostile-error variants. */
 const STATE_ROWS: Array<[string, number, Record<string, unknown>]> = [
   ["exchange_failed", 500, { error: "exchange_failed", ref: "AIVO-QVAB" }],
   ["identity_unreachable", 502, { error: "identity_unreachable" }],
@@ -81,6 +82,13 @@ const STATE_ROWS: Array<[string, number, Record<string, unknown>]> = [
   ["tenant_legacy_only", 403, { error: "tenant_legacy_only" }],
   ["account_deactivated", 403, { error: "account_deactivated", ref: "AIVO-QVAB" }],
   ["tenant_suspended", 403, { error: "tenant_suspended", ref: "AIVO-QVAB" }],
+  [
+    "platform_surface_required",
+    403,
+    // `next` is server-supplied and must never leak into analytics — the
+    // payload stays reason/class/retry_count/http_status only.
+    { error: "platform_surface_required", ref: "AIVO-QVAB", next: "https://admin.aivolearning.com/login" },
+  ],
 ];
 
 beforeEach(() => {

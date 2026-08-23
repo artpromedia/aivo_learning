@@ -111,8 +111,8 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
       seatLimit: draft.seatLimit ? Number(draft.seatLimit) : undefined,
       durationDays: draft.durationDays ? Number(draft.durationDays) : undefined,
     };
-    const attempt = async () => {
-      const r = await createPilot(input);
+    const attempt = async (stepUpToken?: string) => {
+      const r = await createPilot(input, stepUpToken);
       if (r.status === "success") {
         setResult(r.data as ProvisionResult);
         setStep(STEPS.length); // → result screen
@@ -130,7 +130,7 @@ export function ProvisionWizard({ canManage, operator }: { canManage: boolean; o
       return r;
     };
     try {
-      await run("pilot.create", attempt); // opens step-up dialog + retries if required
+      await run("pilot.create", `Provision ${input.districtName}`, attempt); // opens step-up dialog + retries if required
     } finally {
       setBusy(false);
     }

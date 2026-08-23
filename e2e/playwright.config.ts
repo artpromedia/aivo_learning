@@ -117,7 +117,7 @@ export default defineConfig({
         ...browserLaunch,
       },
     },
-    // WS-6 Clerk adult journey matrix (19 journeys, per-flow identity
+    // WS-6 Clerk adult journey matrix (21 journeys, per-flow identity
     // invariants). Certification-hard once its lane runs: the deploy step
     // sets E2E_REQUIRE_STAGING_CREDS=1 only when the prerequisites are
     // provisioned, so partial provisioning fails loud instead of skipping.

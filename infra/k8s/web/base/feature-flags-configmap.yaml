@@ -36,9 +36,10 @@ data:
   # The web pods mirror identity-svc's AUTH_PROVIDER switch (provider-mode.ts):
   # server routing reads AUTH_PROVIDER, the root layout's Clerk gate reads
   # NEXT_PUBLIC_AUTH_PROVIDER (server-side, so this map IS its runtime source).
-  # Declared "legacy" here so production's OFF is an auditable decision; the
-  # staging overlay patches both to "dual" (docs/auth/clerk-cutover-runbook.md
-  # step 3). Any typo parses as legacy — the fail-safe direction.
+  # Declared "legacy" here only as the fail-safe BASE default — BOTH the
+  # staging and production overlays patch these to "dual" (cutover steps 3
+  # and 5, executed; fifth red-team round: no environment ships this base
+  # value today). Any typo parses as legacy — the fail-safe direction.
   AUTH_PROVIDER: "legacy"
   NEXT_PUBLIC_AUTH_PROVIDER: "legacy"
   # SMS sign-in surface (phone method row + /signin/phone). OFF until the

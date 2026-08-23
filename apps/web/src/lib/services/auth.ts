@@ -30,6 +30,39 @@ async function loadPrivateKey(): Promise<jose.CryptoKey | Uint8Array | null> {
   return cachedKey;
 }
 
+/**
+ * Claims preserved from the ORIGINAL identity-svc access token stored on the
+ * session (round 9): `sid` is the stable login-session id step-up bindings
+ * key on, and amr/acr/auth_time are the assurance context identity-svc
+ * established at login — a re-mint must stay the SAME login session and
+ * never invent or drop assurance. Decode-only (no verify): the token came
+ * out of this BFF's own sealed session cookie; expiry is irrelevant for
+ * carrying identity claims forward.
+ */
+function sessionContextClaims(accessToken: string | undefined): Record<string, unknown> {
+  if (!accessToken) return {};
+  try {
+    const parts = accessToken.split(".");
+    if (parts.length < 2) return {};
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as {
+      sid?: unknown;
+      amr?: unknown;
+      acr?: unknown;
+      auth_time?: unknown;
+    };
+    return {
+      ...(typeof payload.sid === "string" && payload.sid ? { sid: payload.sid } : {}),
+      ...(Array.isArray(payload.amr) && payload.amr.every((m) => typeof m === "string")
+        ? { amr: payload.amr }
+        : {}),
+      ...(typeof payload.acr === "string" && payload.acr ? { acr: payload.acr } : {}),
+      ...(typeof payload.auth_time === "number" ? { auth_time: payload.auth_time } : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
 export async function mintServiceToken(session: SessionData): Promise<string | null> {
   const key = await loadPrivateKey();
   if (!key) return null;
@@ -49,6 +82,10 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
     tenantId,
     role,
     availableRoles: [role],
+    // Explicit token family (round 9) + preserved session identity and
+    // assurance context from the identity-issued token this session holds.
+    token_use: "access",
+    ...sessionContextClaims(session.accessToken),
     // Email is required by the email-keyed collaboration endpoints (accept-invite,
     // pending-invites): family-svc matches a pending teacher/caregiver/therapist invite
     // to the signed-in user by email. Mirrors @aivo/security's optional `email` claim.
@@ -103,6 +140,18 @@ export async function verifyServiceToken(token: string): Promise<VerifiedToken |
   if (!key) return null;
   try {
     const { payload } = await jose.jwtVerify(token, key, { issuer: "aivo:identity-svc" });
+    // Token-family enforcement (round 10): only ACCESS-family tokens may act
+    // as a bearer here. identity-svc signs every intermediate artifact with
+    // this same keypair — MFA challenges, step-up challenges (which carry a
+    // REAL top-level role/tenant before any proof is presented), WebAuthn
+    // ceremony tokens, step-up grants — and each one carries a `purpose`
+    // claim, so any token with one is refused outright. A present
+    // `token_use` must be exactly "access", refusing foreign families even
+    // if they lack `purpose`. Only a rollout-era access token (which
+    // predates BOTH claims) is admitted bare: neither claim present.
+    if ("purpose" in payload) return null;
+    const tokenUse = (payload as { token_use?: unknown }).token_use;
+    if (tokenUse !== undefined && tokenUse !== "access") return null;
     if (typeof payload.sub !== "string" || typeof payload.role !== "string") return null;
     const rawPerms = (payload as { permissions?: unknown }).permissions;
     const permissions = Array.isArray(rawPerms)

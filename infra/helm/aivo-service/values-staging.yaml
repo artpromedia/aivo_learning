@@ -106,8 +106,9 @@ env:
   # (assertClerkBootConfig, fail-closed); the helm --atomic rollout then
   # keeps the previous (legacy) release live, so a mis-seeded flip fails the
   # deploy, not the environment. An AUTH_PROVIDER typo is always fatal here
-  # (NODE_ENV=staging is prod-like). Production stays "legacy" until the
-  # staging soak passes.
+  # (NODE_ENV=staging is prod-like). Production is COMMITTED to "dual" as
+  # well (values-production.yaml, cutover step 5 executed) — no document or
+  # comment may assume it still runs "legacy" (fifth red-team round).
   AUTH_PROVIDER: "dual"
   # ID-021 — staging Clerk instance identity. Staging has its OWN Clerk
   # instance (never the production instance, never the shared dev pk_test
@@ -294,8 +295,11 @@ externalSecrets:
     - secretKey: GOOGLE_CLIENT_SECRET
       remoteRef: { key: aivo-staging/identity, property: GOOGLE_CLIENT_SECRET }
     # --- Clerk adult authentication (ADR 0022) — ID-018/019/022. The Vault
-    #     fields must EXIST before this revision deploys (empty string =
-    #     "Clerk not configured", which is valid while AUTH_PROVIDER=legacy);
+    #     fields must EXIST before this revision deploys — with REAL values:
+    #     this values file pins AUTH_PROVIDER=dual (fifth red-team round),
+    #     and identity-svc fails closed at boot on an empty/missing Clerk
+    #     config (an empty string is valid only under an explicit, reviewed
+    #     legacy override per the rollback runbook section 2);
     #     seed them with the `vault kv patch` commands in
     #     docs/auth/clerk-cutover-runbook.md step 1 — a MISSING field stalls
     #     the whole ExternalSecret sync (fail-closed, nothing partial).

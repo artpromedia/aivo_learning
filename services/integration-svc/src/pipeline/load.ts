@@ -33,7 +33,9 @@ function serviceFor(kind: EntityKind): "identity" | "tenant" {
 export class HttpRosterWriter implements RosterWriter {
   constructor(
     private readonly cfg: HttpRosterWriterConfig,
-    private readonly fetchImpl: FetchFn = fetch,
+    // Arrow-wrapped: this.fetchImpl(...) would hand a bare native fetch the
+    // class instance as `this` (browser "Illegal invocation" hazard class).
+    private readonly fetchImpl: FetchFn = (...args) => fetch(...args),
   ) {}
 
   private baseFor(kind: EntityKind): string {

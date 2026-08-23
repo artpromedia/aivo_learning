@@ -137,6 +137,10 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        // Round 9: fixtures mint real-shaped access tokens — explicit
+        // family + a fresh stable sid so step-up flows work end-to-end.
+        token_use: "access",
+        sid: crypto.randomUUID(),
       });
 
       return {
@@ -348,6 +352,10 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        // Round 9: fixtures mint real-shaped access tokens — explicit
+        // family + a fresh stable sid so step-up flows work end-to-end.
+        token_use: "access",
+        sid: crypto.randomUUID(),
       });
       return {
         id: user.id,
@@ -420,6 +428,9 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       role: user.role,
       email: user.email,
       name: user.name,
+      // Round 9: explicit family + fresh stable sid (see above).
+      token_use: "access",
+      sid: crypto.randomUUID(),
     });
     return {
       id: user.id,
@@ -477,6 +488,9 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        // Round 9: explicit family + fresh stable sid (see above).
+        token_use: "access",
+        sid: crypto.randomUUID(),
       });
       return {
         id: user.id,
@@ -536,6 +550,9 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         role: user.role,
         email: user.email,
         name: user.name,
+        // Round 9: explicit family + fresh stable sid (see above).
+        token_use: "access",
+        sid: crypto.randomUUID(),
       });
       return { userId: user.id, tenantId: "", role: user.role, accessToken };
     },
@@ -1432,6 +1449,61 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
                 .returning()
             )[0];
           await verifiedContact(db, user.id, "email", email);
+          return reply.send({ userId: user.id, tenantId: user.tenantId });
+        }
+        // Platform-operator cohort for the containment journeys. J20 (round 3)
+        // seeds it UNLINKED — a verified email only, NO clerkUserId, because
+        // platform staff never hold a customer Clerk identity — and asserts
+        // the wrong-surface RESOLUTION (403 platform_surface_required with
+        // zero links). J21 (district-door containment) uses the same cohort
+        // with a password. An optional clerkUserId still seeds a ledger
+        // pre-link for tests that need the linked shape; no certification
+        // journey does.
+        case "platform_prelink": {
+          if (!wantEmail()) return;
+          const subject = String(body.clerkUserId ?? "");
+          // The ledger pre-link is only seeded when a clerkUserId is
+          // supplied; J20 and J21 supply none.
+          if (subject && !subject.startsWith("user_")) {
+            return reply.status(400).send({ error: "clerkUserId (user_…) required" });
+          }
+          const passwordHash =
+            typeof body.password === "string" && body.password
+              ? await argon2.hash(body.password)
+              : null;
+          const tenant = await ensureFixtureDistrictTenant(db);
+          const [existing] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+          const user =
+            existing ??
+            (
+              await db
+                .insert(users)
+                .values({
+                  email,
+                  name: "E2E Platform Operator",
+                  role: "PLATFORM_ADMIN" as any,
+                  tenantId: tenant.id,
+                  emailVerified: true,
+                  mfaEnabled: false,
+                  ...(passwordHash ? { passwordHash } : {}),
+                } as any)
+                .returning()
+            )[0];
+          if (passwordHash && existing) {
+            await db.update(users).set({ passwordHash }).where(eq(users.id, user.id));
+          }
+          await verifiedContact(db, user.id, "email", email);
+          if (subject) {
+            await db
+              .insert(clerkMigrationLedger)
+              .values({
+                userId: user.id,
+                clerkUserId: subject,
+                status: "created",
+                migrationRunId: "e2e-fixture",
+              } as any)
+              .onConflictDoNothing();
+          }
           return reply.send({ userId: user.id, tenantId: user.tenantId });
         }
         // Cohort 11 signals — each names the human who can undo it.

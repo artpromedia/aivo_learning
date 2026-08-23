@@ -39,6 +39,8 @@ import {
   type DecryptedSsoConfig,
 } from "@aivo/sso";
 import { isInternalRole, refreshTtlMs, recordAdminLogin } from "../services/admin-session.js";
+import { isPlatformRole } from "@aivo/security";
+import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import { ssoLoginUrlFor } from "../services/oidc-rp.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import {
@@ -223,35 +225,23 @@ export async function registerSsoRoutes(app: FastifyInstance) {
     const name = extractName(profile, config) || email.split("@")[0];
     let role = mapRole(profile, config);
 
-    // Sprint 12.7 — narrowly permit PLATFORM_ADMIN via SAML when:
-    //   1. the IdP asserts a signed `platform-admin` attribute (the
-    //      assertion-level signature has already been validated by
-    //      validatePostResponseAsync above), AND
-    //   2. the target tenant is the platform tenant.
-    // Otherwise PLATFORM_ADMIN must never be assigned through SSO —
-    // strip it down to the existing restricted set so a misconfigured
-    // role-attribute mapping can't escalate.
-    const isPlatformTenant =
-      tenant.id === process.env.AIVO_PLATFORM_TENANT_ID ||
-      tenant.slug === "platform" ||
-      tenant.kind === "platform";
-    const platformAdminAttr =
-      profile?.attributes?.["platform-admin"] ??
-      profile?.attributes?.platformAdmin ??
-      profile?.["platform-admin"];
-    const platformAdminAsserted =
-      platformAdminAttr === true || platformAdminAttr === "true" || platformAdminAttr === "1";
+    // PLATFORM_ADMIN is never assignable through this customer SAML rail —
+    // the old "platform tenant + signed attribute" carve-out minted a
+    // CUSTOMER refresh session for a control-plane role (red-team close-out).
+    // Platform operators authenticate on the isolated platform app
+    // (/api/auth/admin-login, or its BFF-validated OIDC via
+    // /api/auth/admin-sso-exchange). A platform-role assertion here is
+    // downgraded, never honoured, so a misconfigured role-attribute mapping
+    // can't escalate — and can't lock district staff out either.
     if (role === "PLATFORM_ADMIN") {
-      if (!(isPlatformTenant && platformAdminAsserted)) {
-        req.log.warn(
-          { slug, email, isPlatformTenant, platformAdminAsserted },
-          "SAML JIT: PLATFORM_ADMIN role assertion rejected; downgrading to DISTRICT_ADMIN",
-        );
-        role = "DISTRICT_ADMIN";
-      }
+      req.log.warn(
+        { slug, email },
+        "SAML JIT: PLATFORM_ADMIN role assertion rejected; downgrading to DISTRICT_ADMIN",
+      );
+      role = "DISTRICT_ADMIN";
     }
 
-    if (role !== "PLATFORM_ADMIN" && !SAML_PROVISIONABLE_ROLES.has(role)) {
+    if (!SAML_PROVISIONABLE_ROLES.has(role)) {
       req.log.warn({ slug, email, role }, "SAML JIT rejected: role not provisionable via SSO");
       return reply.status(403).send({
         error: "This account role cannot sign in via SSO. Contact your administrator.",
@@ -306,6 +296,15 @@ export async function registerSsoRoutes(app: FastifyInstance) {
       provisioned = true;
     } else if (user.deactivatedAt) {
       return reply.status(403).send({ error: "Account has been deactivated. Contact support." });
+    } else if (isPlatformRole(user.role)) {
+      // A STORED platform-plane identity (whatever the assertion claimed)
+      // never receives a customer session from this rail — same boundary as
+      // district-login and the Clerk exchange. Typed, and disclosed only
+      // after the IdP proved the identity (§17 carve-out).
+      return reply.status(403).send({
+        error: "platform_surface_required",
+        next: platformAdminLoginUrl(),
+      });
     } else {
       // Refresh last-login + provisioning marker so the audit shows SAML.
       await db
@@ -330,24 +329,44 @@ export async function registerSsoRoutes(app: FastifyInstance) {
       userAgent: (req.headers["user-agent"] as string) || null,
     });
 
-    // SAML federated login is single-factor from AIVO's perspective; attach
-    // the assurance-context claims (amr=["pwd"], acr="aal1") via the shared
-    // helper. A subsequent step-up lifts the session to AAL2.
-    const accessToken = await signAccessToken({
-      sub: user.id,
-      tenantId: user.tenantId,
-      role: user.role,
-      email: user.email,
-      name: user.name,
-    });
+    // SAML federated login is single-factor from AIVO's perspective.
+    // Honest amr (round 8): AIVO never verified a password here — the
+    // upstream IdP authenticated by unknown means — so the method claimed
+    // is the federation mechanism itself ("saml", a conventional
+    // federation marker; not an RFC 8176 value), acr stays aal1, and a
+    // subsequent step-up lifts the session to AAL2.
+    // Stable session id + persisted federated assurance (round 9): the
+    // sessions row records provider/amr/acr/authenticated_at, so every
+    // /api/auth/refresh re-mint keeps amr ["saml"] instead of silently
+    // downgrading to a context-free token, and the token's sid stays the
+    // sessions row id across the whole login session.
+    const sessionId = crypto.randomUUID();
+    const authTime = new Date();
+    const accessToken = await signAccessToken(
+      {
+        sub: user.id,
+        tenantId: user.tenantId,
+        role: user.role,
+        email: user.email,
+        name: user.name,
+        sid: sessionId,
+        auth_time: Math.floor(authTime.getTime() / 1000),
+      },
+      { amr: ["saml"] },
+    );
 
     const rawRefreshToken = crypto.randomUUID();
     const ttlMs = refreshTtlMs(user.role);
     const hashedRT = hashRefreshToken(rawRefreshToken);
     await db.insert(sessions).values({
+      id: sessionId,
       userId: user.id,
       refreshToken: hashedRT,
       expiresAt: new Date(Date.now() + ttlMs),
+      provider: "saml",
+      amr: JSON.stringify(["saml"]),
+      acr: "aal1",
+      authenticatedAt: authTime,
     });
     if (isInternalRole(user.role)) {
       await recordAdminLogin(db, user.id, hashedRT, req.headers as any, clientIp(req));

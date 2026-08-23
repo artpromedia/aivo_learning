@@ -53,13 +53,15 @@ export async function tutorOpsStepUpRefused(
   if (!token) return challenge();
   let claims: StepUpJWT;
   try {
-    claims = await verifyJWT<StepUpJWT>(token);
+    claims = await verifyJWT<StepUpJWT>(token, { tokenUse: "exchange" });
   } catch {
     return challenge();
   }
   const callerSub = (request as { auth?: { sub?: string } }).auth?.sub;
   if (
     claims.purpose !== "step-up" ||
+    // Round 9: require the explicit step_up token family.
+    claims.token_use !== "step_up" ||
     claims.scope !== TUTOR_OPS_STEP_UP_SCOPE ||
     !callerSub ||
     claims.sub !== callerSub

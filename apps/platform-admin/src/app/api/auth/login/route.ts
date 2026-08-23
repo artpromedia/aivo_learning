@@ -6,6 +6,7 @@ import { SESSION } from "@/lib/env";
 import type { PlatformSession } from "@/lib/auth/claims";
 
 const MFA_CHALLENGE_COOKIE = "aivo_platform_mfa_challenge";
+const MFA_METHOD_COOKIE = "aivo_platform_mfa_method";
 
 export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as { email?: string; password?: string };
@@ -29,13 +30,18 @@ export async function POST(req: NextRequest) {
 
   if (result.mfaPending) {
     const store = await cookies();
-    store.set(MFA_CHALLENGE_COOKIE, result.challengeToken, {
+    const cookieOpts = {
       httpOnly: true,
       secure: true,
       sameSite: "strict",
       path: "/",
       maxAge: 300,
-    });
+    } as const;
+    store.set(MFA_CHALLENGE_COOKIE, result.challengeToken, cookieOpts);
+    // Which factor identity-svc issued the challenge for — the /login/mfa
+    // page renders the matching flow (passkey ceremony vs OTP entry) from
+    // this server-set value, never from client input (red-team round 4).
+    store.set(MFA_METHOD_COOKIE, result.method, cookieOpts);
     return NextResponse.json({ next: "/login/mfa" });
   }
 

@@ -74,6 +74,15 @@ const STATUS_PAGE_URL =
   process.env.NEXT_PUBLIC_STATUS_PAGE_URL || "https://status.aivolearning.com";
 
 /**
+ * The control-plane door rendered on the platform_surface_required card. The
+ * app's OWN configuration, deliberately not the `next` field identity-svc
+ * returns in that envelope — the browser never navigates to a server-supplied
+ * external URL (same posture as safeSameSitePath for success routing).
+ */
+const PLATFORM_LOGIN_URL =
+  process.env.NEXT_PUBLIC_PLATFORM_ADMIN_LOGIN_URL || "https://admin.aivolearning.com/login";
+
+/**
  * Last-learner device memory (contract 05): when the ONLY ambiguity is
  * several learners under a single role/workspace/school AND this device
  * remembers a learner the FRESH exchange still authorizes, skip the chooser
@@ -391,6 +400,27 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           body={t("signupDisabledBody")}
           primary={{ label: t("backToSignin"), onPress: signOutToStart }}
         />,
+      );
+    case "platform_surface":
+      // Platform-plane identity, verified by identity-svc, on the customer
+      // surface: a controlled handoff to the control plane instead of any
+      // customer session (red-team WS-R1). The Clerk session is kept — the
+      // control plane runs its own sign-in either way.
+      return (
+        <div data-testid="auth-platform-handoff">
+          <StatusCard
+            tone="info"
+            announce="polite"
+            icon={<ShieldCheck className="size-8" aria-hidden />}
+            title={t("platformTitle")}
+            body={t("platformBody")}
+            primary={{
+              label: t("platformCta"),
+              onPress: () => window.location.assign(PLATFORM_LOGIN_URL),
+            }}
+            secondary={{ label: t("signOut"), onPress: signOutToStart }}
+          />
+        </div>
       );
     case "account_unavailable":
       return lifecycle(

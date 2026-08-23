@@ -69,6 +69,7 @@ const PLAN_SEAT_RATE_CENTS: Record<string, number> = {
   free: 0,
 };
 
+
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
@@ -149,7 +150,16 @@ async function requirePlanChangeStepUp(
     res = await fetch(`${IDENTITY_URL}/api/auth/step-up/verify-internal`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-internal-key": INTERNAL_KEY },
-      body: JSON.stringify({ token, scope: "config:update", callerSub: user.sub }),
+      body: JSON.stringify({
+        token,
+        scope: "config:update",
+        callerSub: user.sub,
+        // Rounds 8-9: exact context + stable-session (sid) binding; a
+        // tenant-less platform caller sends null (compared ?? null).
+        callerTenantId: user.tenantId ?? null,
+        callerRole: user.role,
+        callerSid: user.sid,
+      }),
       signal: AbortSignal.timeout(5000),
     });
   } catch {

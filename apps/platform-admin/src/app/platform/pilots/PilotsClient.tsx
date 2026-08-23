@@ -292,8 +292,8 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
             // and (b) closes the dialog on success. Wrapped in `run` so a
             // step-up requirement transparently opens the StepUpDialog and
             // retries when the operator elevates.
-            const attempt = async () => {
-              const r = await createPilot(input);
+            const attempt = async (stepUpToken?: string) => {
+              const r = await createPilot(input, stepUpToken);
               if (r.status === "success") {
                 hooks.onSuccess();
                 setCreating(false);
@@ -307,7 +307,7 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
               }
               return r;
             };
-            await run("pilot.create", attempt);
+            await run("pilot.create", `Provision pilot ${input.districtName}`, attempt);
           }}
         />
       ) : null}

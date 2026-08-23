@@ -126,6 +126,10 @@ const APP_HOST_SEGMENTS = new Set([
   "therapist",
   "learner",
   "account",
+  // The control-plane handoff interstitial (roleHome("platform_admin") and
+  // the legacy refusals land here) is an auth surface like /signin — an
+  // apex/www hit must 308 to the app host, not render off-canon (P2).
+  "platform-handoff",
 ]);
 
 /**
@@ -211,7 +215,12 @@ function coreMiddleware(req: NextRequest): NextResponse {
   // Platform Admin surface. Any /platform/** (or legacy /admin/platform/**)
   // request is refused with a non-disclosing 404 — no platform login, route,
   // source, nav entry, or bundle is revealed. We never redirect external
-  // administrators to a platform login (§17).
+  // administrators to a platform login (§17). Carve-out (red-team WS-R1): a
+  // VERIFIED platform-plane identity — identity-svc confirmed the role — may
+  // be shown the control-plane handoff (/platform-handoff and the exchange's
+  // platform_surface_required card). That discloses the door only to the
+  // operator it belongs to; unauthenticated and customer-role paths still
+  // see nothing.
   if (isPlatformSurfaceRequest(pathname)) {
     return withSecurityHeaders(
       new NextResponse("Not Found", { status: 404, headers: { "content-type": "text/plain" } }),

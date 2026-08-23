@@ -152,12 +152,26 @@ export const mfaRecoveryCodes = pgTable(
 );
 
 export const sessions = pgTable("sessions", {
+  // The row id doubles as the stable `sid` claim in every access token
+  // minted for this session (login, refresh, BFF re-mint) — the step-up
+  // session binding compares it instead of hashing one short-lived bearer
+  // (ninth red-team round).
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id")
     .references(() => users.id)
     .notNull(),
   refreshToken: text("refresh_token").notNull(),
   expiresAt: timestamp("expires_at").notNull(),
+  // Authentication context established at login, preserved through every
+  // refresh so federated assurance (SAML/OIDC amr) never silently
+  // downgrades to a context-free token. All nullable: pre-rollout rows
+  // simply mint context-free tokens as before.
+  provider: varchar("provider", { length: 32 }),
+  /** JSON-encoded string[] of RFC 8176-style method references. */
+  amr: text("amr"),
+  acr: varchar("acr", { length: 16 }),
+  authenticatedAt: timestamp("authenticated_at"),
+  mfaAt: timestamp("mfa_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

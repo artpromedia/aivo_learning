@@ -56,7 +56,7 @@ or the method is absent.
 | Ops verifier self-tests (stdlib unittest) | **13 passed** |
 | Pre-deploy capability gate self-tests | **10 passed** |
 | Release gate (`run-all-audits`) | **45/45 PASS** (rbac, audit-trail, i18n — 10 locales at exact 469-key auth parity, journey inventory, design tokens, public claims, mutation, selftest 18/18) |
-| WS-6 journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`) | 18 journeys enumerate under their own `staging-clerk-chromium` project; green-skip without a target; **certification mode fails closed** (verified). Runs in `deploy-staging.yml`'s provisioning-gated Clerk step (gate 3 below) — PENDING until provisioned, certification-hard after. |
+| WS-6 journey matrix (`e2e/tests/staging/clerk-adult-journeys.spec.ts`) | 21 journeys enumerate under their own `staging-clerk-chromium` project; green-skip without a target; **certification mode fails closed** (verified). Runs in `deploy-staging.yml`'s provisioning-gated Clerk step (gate 3 below) — PENDING until provisioned, certification-hard after. |
 
 Defects found BY this evidence run and fixed within it: the review-intake
 idempotency query's untyped Date binding (500 on the primary path); two real
@@ -96,8 +96,12 @@ committed at this SHA** (reports are vault-held per runbook §2), therefore:
    deploy-staging step: set the `STAGING_FIXTURE_AUTH_TOKEN` secret and the
    `STAGING_CLERK_TEST_MODE=1` repository variable (optionally
    `E2E_CLERK_MIGRATED_EMAIL`/`_PASSWORD` and `STAGING_CLERK_SMS_JOURNEY=1`)
-   and the step flips from PENDING to certification-hard (all 18 must run,
-   zero skips). Until then the core journey lane remains the deploy gate.
+   and the step runs certification-hard (all 21 must run, zero skips).
+   WITHOUT them the step now FAILS the deploy — blocking the
+   staging-certified marker — unless an operator records an explicit reason
+   in the `STAGING_CLERK_MATRIX_WAIVER` repository variable, which the job
+   summary publishes (red-team P1-4: the old silent PENDING could certify a
+   release whose Clerk journeys never ran).
    The social-OAuth consent leg carries dated debt in the journey manifest
    (owner `e2e-platform`, expires 2026-09-30); the IdP SSO round-trip is
    documented as a deviation on the `clerk-district-staff-sso` manifest

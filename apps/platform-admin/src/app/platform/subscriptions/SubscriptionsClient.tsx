@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
-import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { useStepUp, type Operator, type StepUpRun } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { createSubscription } from "@/lib/platform-api";
 import type { BillingRow, Result, TenantRow } from "@/lib/platform-api/types";
@@ -176,11 +176,11 @@ export function SubscriptionsClient({
 
   const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/billing/accounts", adaptSubscription), []);
 
-  // The wrapped fn is also what useStepUp retries after elevation, so the grid
-  // reloads on the success of either path.
-  const runReload = (action: string, fn: () => Promise<Result<unknown>>) =>
-    run(action, async () => {
-      const res = await fn();
+  // The wrapped fn is also what useStepUp retries after elevation (with the
+  // exact identity grant), so the grid reloads on the success of either path.
+  const runReload: StepUpRun = (operation, actionLabel, fn) =>
+    run(operation, actionLabel, async (stepUpToken) => {
+      const res = await fn(stepUpToken);
       if (res.status === "success") setReload((n) => n + 1);
       return res;
     });
@@ -221,7 +221,7 @@ export function SubscriptionsClient({
           onCancel={() => setCreating(false)}
           onSubmit={async (v) => {
             setCreating(false);
-            await runReload("billing.mutate", () => createSubscription(v));
+            await runReload("billing.mutate", `Provision subscription for ${v.tenantId}`, (stepUpToken) => createSubscription(v, stepUpToken));
           }}
         />
       ) : null}

@@ -10,11 +10,13 @@ import { DistrictSigninForm } from "@/components/auth/DistrictSigninForm";
  *
  * Posts to identity-svc `/api/auth/district-login` (selected via
  * `loginSurfaceForRole("district_admin") -> "district"` in actions.ts), which
- * admits DISTRICT_ADMIN, SCHOOL_ADMIN, SPED_LEAD, and PLATFORM_ADMIN.
+ * admits DISTRICT_ADMIN, SCHOOL_ADMIN, SPED_LEAD, and the sponsor-org admins.
  *
  * Internal AIVO staff (PLATFORM_ADMIN, SALES, SUPPORT, etc.) have their own
  * isolated control plane at admin.aivolearning.com (apps/platform-admin) and
- * MUST NOT sign in on this consumer-host surface.
+ * are REFUSED here: identity-svc answers platform_surface_required after the
+ * credential check and the action lands them on /platform-handoff with no
+ * customer session (red-team close-out).
  */
 export default async function DistrictSigninPage() {
   const user = await getCurrentUser();

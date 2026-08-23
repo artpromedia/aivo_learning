@@ -35,7 +35,22 @@ export function generateTotpSecret(accountLabel: string): TotpEnrollment {
  * which absorbs ~30s of clock skew across server / phone.
  */
 export function verifyTotpCode(base32Secret: string, code: string): boolean {
-  if (!base32Secret || !/^\d{6}$/.test(String(code))) return false;
+  return matchTotpCode(base32Secret, code) !== null;
+}
+
+/**
+ * Like `verifyTotpCode`, but returns the MATCHED RFC-6238 timestep
+ * (floor(now/period) + delta) instead of a boolean, so completion doors
+ * can enforce one-accept-per-timestep (seventh red-team round: a stateless
+ * boolean let one code mint multiple sessions inside its ±1-step window).
+ * Returns null when the code doesn't match.
+ */
+export function matchTotpCode(
+  base32Secret: string,
+  code: string,
+  at: number = Date.now(),
+): number | null {
+  if (!base32Secret || !/^\d{6}$/.test(String(code))) return null;
   const totp = new TOTP({
     issuer: TOTP_ISSUER,
     algorithm: TOTP_ALGORITHM,
@@ -43,8 +58,13 @@ export function verifyTotpCode(base32Secret: string, code: string): boolean {
     period: TOTP_PERIOD,
     secret: Secret.fromBase32(base32Secret),
   });
-  const delta = totp.validate({ token: code, window: 1 });
-  return delta !== null;
+  // ONE captured timestamp drives BOTH the otpauth validation and the
+  // matched-timestep computation (eighth red-team round): two Date.now()
+  // calls could straddle a 30s boundary and stamp the wrong step into the
+  // replay ledger.
+  const delta = totp.validate({ token: code, timestamp: at, window: 1 });
+  if (delta === null) return null;
+  return Math.floor(at / (TOTP_PERIOD * 1000)) + delta;
 }
 
 export function buildOtpauthUrl(accountLabel: string, base32Secret: string): string {

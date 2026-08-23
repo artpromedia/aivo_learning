@@ -31,6 +31,7 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { eq, and, sql, isNull, inArray } from "drizzle-orm";
+import { isPlatformRole } from "@aivo/security";
 import type { VerifiedClerkToken } from "../lib/clerk/verify.js";
 import { clerkConfig } from "../lib/clerk/config.js";
 import {
@@ -91,6 +92,41 @@ const REVIEW_409 = {
   error: "identity_review",
   reason: "identity_review" as ExchangeFailureReason,
 };
+
+/**
+ * Wrong-surface resolution (red-team round 3, gap B): the caller has PROVEN
+ * control of a verified identifier through Clerk, and that identifier
+ * belongs to exactly ONE AIVO account — a PLATFORM-PLANE one. This is not a
+ * collision to review and never an account to link: the operator simply
+ * used the wrong door. The route attaches the control-plane URL (`next`);
+ * disclosure is to the verified holder only (§17 carve-out). No
+ * identity_links row, no ledger write, no token — ever.
+ */
+const PLATFORM_SURFACE_403 = {
+  ok: false as const,
+  status: 403,
+  error: "platform_surface_required",
+  reason: "platform_surface_required" as ExchangeFailureReason,
+};
+
+/** Audit the wrong-surface refusal — same resilience posture as auditCollision. */
+async function auditWrongSurface(
+  db: any,
+  kind: "email" | "phone",
+  token: VerifiedClerkToken,
+  req?: { headers: Record<string, unknown>; ip?: string },
+): Promise<void> {
+  await appendAudit(db, "audit_events", auditEvents, {
+    tenantId: null,
+    userId: null,
+    eventType: "PLATFORM_SURFACE_REFUSED",
+    resourceType: "identity_link",
+    resourceId: token.subject,
+    // No raw identifiers — the Clerk subject + kind is enough for review.
+    details: { kind, issuer: token.issuer },
+    ...auditContext(req),
+  }).catch((e: unknown) => recordAuditAppendFailure("wrong_surface", e));
+}
 
 function auditContext(req?: { headers: Record<string, unknown>; ip?: string }) {
   if (!req) return { ipAddress: null, userAgent: null };
@@ -564,8 +600,15 @@ export async function resolveClerkIdentity(
     }
     if (distinct.size === 1) {
       const user = [...distinct.values()][0]!;
+      if (isPlatformRole(user.role)) {
+        // Wrong surface, not a collision: the verified holder is a
+        // control-plane operator. Name the door, link nothing (round 3, B).
+        await auditWrongSurface(db, "email", token, req);
+        return PLATFORM_SURFACE_403;
+      }
       if (!IDENTIFIER_MATCH_ROLES.has(user.role)) {
-        // Privileged/staff account matched by email alone — never auto-link.
+        // Privileged/staff CUSTOMER account matched by email alone — never
+        // auto-link; a human reviews (invitation/SSO/CLI are their lanes).
         await auditCollision(db, "email", token, req);
         return REVIEW_409;
       }
@@ -596,6 +639,10 @@ export async function resolveClerkIdentity(
     }
     if (distinct.size === 1) {
       const user = [...distinct.values()][0]!;
+      if (isPlatformRole(user.role)) {
+        await auditWrongSurface(db, "phone", token, req);
+        return PLATFORM_SURFACE_403;
+      }
       if (!IDENTIFIER_MATCH_ROLES.has(user.role)) {
         await auditCollision(db, "phone", token, req);
         return REVIEW_409;
@@ -666,7 +713,23 @@ export async function resolveClerkIdentity(
         const adopted = await loadUser(db, winner.userId);
         if (adopted) return { ok: true, user: adopted, resolution: "linked" };
       }
-      await auditCollision(db, knownByEmail.length > 0 ? "email" : "phone", token, req);
+      // Wrong-surface resolution holds in the flag-OFF posture too (round 3,
+      // gap B): production runs migration disabled, so this is where a
+      // platform operator's mistaken customer sign-in actually lands. A
+      // UNIQUE verified-identifier holder with a platform-plane role gets
+      // the typed door, never the generic review; any ambiguity (multiple
+      // holders) stays the enumeration-safe 409.
+      const known = knownByEmail.length > 0 ? knownByEmail : knownByPhone;
+      const kind = knownByEmail.length > 0 ? ("email" as const) : ("phone" as const);
+      const distinctKnown = new Map(known.map((u) => [u.id, u]));
+      if (distinctKnown.size === 1) {
+        const holder = [...distinctKnown.values()][0]!;
+        if (isPlatformRole(holder.role)) {
+          await auditWrongSurface(db, kind, token, req);
+          return PLATFORM_SURFACE_403;
+        }
+      }
+      await auditCollision(db, kind, token, req);
       return REVIEW_409;
     }
   }

@@ -29,6 +29,14 @@ export function roleHome(role: Role): string {
     case "learner":
       return "/learner";
     case "platform_admin":
+      // Platform operators are never served by this customer app: /admin
+      // refuses platform roles (§4), so sending them there produced an
+      // /admin → /signin redirect loop. Their home here is the control-plane
+      // handoff interstitial; the real dashboard lives on the isolated
+      // platform surface (admin.aivolearning.com). Must stay a same-site
+      // path — ~30 call sites feed this into redirect()/router.replace and
+      // the same-site validators.
+      return "/platform-handoff";
     case "district_admin":
     case "school_admin":
     case "sped_lead":

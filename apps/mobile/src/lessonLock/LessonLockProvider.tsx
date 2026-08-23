@@ -55,6 +55,7 @@ import {
 import { loadDeviceCredentials, type DeviceCredentials } from "./deviceEnrollment";
 import { autoEnroll } from "./enrollment";
 import { useFocusExternalReleaseNotifier } from "@mobile/focus/FocusDeviceAgentProvider";
+import { boundFetch } from "../lib/boundFetch";
 
 const POLICY_STATE_KEY = "@aivo/lesson-lock-policy";
 const OUTBOX_KEY = "@aivo/lesson-lock-outbox";
@@ -199,7 +200,7 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
     const c = credsRef.current;
     if (!c) return;
     // Drain queued lock events first so the server's lockSession echo is fresh.
-    await outbox.flush({ fetchFn: fetch, apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` }).catch(() => {});
+    await outbox.flush({ fetchFn: boundFetch, apiBase: apiUrl(""), authHeader: `Bearer ${c.enrollToken}` }).catch(() => {});
     const stored = await readJson<StoredPolicyState>(secureKeyValueStore, POLICY_STATE_KEY, { versions: {}, lessonLock: null, syncedAt: 0 });
     const res = await deviceFetch(c, "/api/devices/sync", { deviceId: c.deviceId, policyVersions: stored.versions });
     if (!res || res.status !== 200) return; // offline → keep cached policy (fail safe)

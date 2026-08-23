@@ -76,6 +76,7 @@ export type ExchangeFailureKind =
   | "suspended" // K.tenant-suspended
   | "legacy_only" // tenant not yet migrated → route to legacy sign-in
   | "signup_disabled"
+  | "platform_surface" // platform-plane identity → control-plane handoff, no customer session
   | "account_unavailable" // K.unlinked
   | "rate_limited"
   | "offline" // offline banner, code/context intact
@@ -98,6 +99,7 @@ export type ExchangeFailureReason =
   | "account_deactivated"
   | "tenant_suspended"
   | "signup_disabled"
+  | "platform_surface_required"
   | "account_unavailable"
   | "auth_provider_unavailable"
   | "unauthorized";
@@ -195,6 +197,12 @@ function mapFailure(status: number, error: string, deterministic: boolean): Mapp
         return { kind: "legacy_only", reason: "tenant_legacy_only", class: "user_state", retryable: false };
       case "signup_disabled":
         return { kind: "signup_disabled", reason: "signup_disabled", class: "user_state", retryable: false };
+      case "platform_surface_required":
+        // Platform-plane identity on the customer surface: terminal by
+        // design — identity-svc refused to mint a customer session, so no
+        // retry can succeed. The card renders the control-plane handoff
+        // using the app's own configured URL (never a server-supplied one).
+        return { kind: "platform_surface", reason: "platform_surface_required", class: "terminal", retryable: false };
       default:
         return { kind: "account_unavailable", reason: "account_unavailable", class: "user_state", retryable: false };
     }

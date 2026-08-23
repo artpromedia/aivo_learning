@@ -169,16 +169,44 @@ async function waitForStatus(
 let tmpDir: string;
 let stepUp: string;
 let stepUpWrongScope: string;
+let stubIdentity: FastifyInstance | undefined;
 
 beforeAll(async () => {
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "export-jobs-"));
   process.env.DGOV_EXPORT_LOCAL_DIR = tmpDir;
   delete process.env.DGOV_EXPORT_S3_BUCKET;
+
+  // Round 9: the export step-up gate now DELEGATES to identity-svc
+  // verify-internal (single-use jti + sub + sid + stepUpCtx). Stand up a
+  // stub that verifies the token's signature + step_up family + exact
+  // scope — enough for these accept/reject assertions; the real binding is
+  // covered by identity-svc's own suite.
+  stubIdentity = Fastify({ logger: false });
+  stubIdentity.post("/api/auth/step-up/verify-internal", async (req: any) => {
+    const b = (req.body || {}) as { token?: string; scope?: string; callerSub?: string };
+    if (!b.token || !b.scope || !b.callerSub) return { valid: false, reason: "missing-fields" };
+    let p: any;
+    try {
+      p = await (await import("@aivo/security")).verifyJWT(b.token, { tokenUse: "exchange" });
+    } catch {
+      return { valid: false, reason: "invalid-or-expired" };
+    }
+    if (p?.purpose !== "step-up" || p?.token_use !== "step_up") {
+      return { valid: false, reason: "wrong-purpose" };
+    }
+    if (p?.scope !== b.scope) return { valid: false, reason: "scope-mismatch" };
+    return { valid: true, jti: p.jti, scope: p.scope };
+  });
+  await stubIdentity.listen({ port: 0, host: "127.0.0.1" });
+  const addr = stubIdentity.server.address() as { port: number };
+  process.env.IDENTITY_SVC_URL = `http://127.0.0.1:${addr.port}`;
+  process.env.INTERNAL_SERVICE_KEY = process.env.INTERNAL_SERVICE_KEY || "aivo-internal-dev-key";
   stepUp = await signJWT({
     sub: "da-1",
     tenantId: TENANT,
     role: "DISTRICT_ADMIN",
     purpose: "step-up",
+        token_use: "step_up",
     scope: "data:export",
   } as any);
   stepUpWrongScope = await signJWT({
@@ -186,11 +214,13 @@ beforeAll(async () => {
     tenantId: TENANT,
     role: "DISTRICT_ADMIN",
     purpose: "step-up",
+        token_use: "step_up",
     scope: "config:update",
   } as any);
 });
-afterAll(() => {
+afterAll(async () => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
+  await stubIdentity?.close();
 });
 beforeEach(() => {
   clearExportJobStoreForTest();

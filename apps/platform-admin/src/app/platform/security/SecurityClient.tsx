@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
-import { useStepUp, type Operator } from "@/components/auth/useStepUp";
+import { useStepUp, type Operator, type StepUpRun } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { createIncident, resolveIncident } from "@/lib/platform-api";
 import { useCreateIntent } from "@/lib/use-create-intent";
@@ -125,9 +125,9 @@ export function SecurityClient({
     if (canManage) setCreating(true);
   });
 
-  const mutate = (action: string, fn: () => Promise<Result<unknown>>) =>
-    run(action, async () => {
-      const res = await fn();
+  const mutate: StepUpRun = (operation, actionLabel, fn) =>
+    run(operation, actionLabel, async (stepUpToken) => {
+      const res = await fn(stepUpToken);
       if (res.status === "success") setReload((n) => n + 1);
       return res;
     });
@@ -150,7 +150,7 @@ export function SecurityClient({
               setConfirm({
                 title: `Resolve ${r.title}?`,
                 confirmLabel: "Resolve", tone: "neutral", needReason: true,
-                onConfirm: (reason) => mutate("security.policy.write", () => resolveIncident(r.id, reason!)),
+                onConfirm: (reason) => mutate("security.policy.write", `Resolve incident ${r.title}`, (stepUpToken) => resolveIncident(r.id, reason!, stepUpToken)),
               }),
           },
         ]

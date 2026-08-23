@@ -1510,6 +1510,7 @@ type ExchangeTerminal =
   | "tenant_suspended"
   | "tenant_legacy_only"
   | "signup_disabled"
+  | "platform_surface_required"
   | "account_unavailable"
   | "forbidden"
   | "unauthorized";
@@ -1658,6 +1659,9 @@ export function ClerkExchange({
     tenant_suspended: { title: "exchange.suspendedTitle", body: "exchange.suspendedBody" },
     tenant_legacy_only: { title: "exchange.legacyOnlyTitle", body: "exchange.legacyOnlyBody" },
     signup_disabled: { title: "exchange.signupDisabledTitle", body: "exchange.signupDisabledBody" },
+    // Copy-only on mobile: the control plane is desktop-only, so the card
+    // names the door without deep-linking it (WS-R1).
+    platform_surface_required: { title: "exchange.platformTitle", body: "exchange.platformBody" },
     account_unavailable: { title: "exchange.unavailableTitle", body: "exchange.unavailableBody" },
     forbidden: { title: "exchange.unavailableTitle", body: "exchange.unavailableBody" },
     unauthorized: { title: "exchange.expiredTitle", body: "exchange.expiredBody" },

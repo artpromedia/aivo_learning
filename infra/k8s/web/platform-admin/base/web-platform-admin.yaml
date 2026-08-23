@@ -127,15 +127,24 @@ spec:
             - name: COOKIE_SECRET
               valueFrom:
                 secretKeyRef: { name: web-platform-admin-secrets, key: COOKIE_SECRET, optional: false }
+            # Red-team round 3: platform MFA completes ONLY on identity-svc's
+            # internal-key-gated /api/auth/admin/verify-mfa (+ admin/mfa/resend)
+            # doors — the BFF presents this shared secret (same value as
+            # identity-svc's INTERNAL_SERVICE_KEY). REQUIRED: without it every
+            # platform password login dead-ends at the MFA step.
+            - name: INTERNAL_SERVICE_KEY
+              valueFrom:
+                secretKeyRef: { name: web-platform-admin-secrets, key: INTERNAL_SERVICE_KEY, optional: false }
           # timeoutSeconds > default 1s: the first /api/health after a Next.js
           # cold start returned headers slower than 1s and the startup probe
           # logged "context deadline exceeded". The handler itself is trivial
           # (static JSON, no I/O), so 5s is ample once the server is listening.
           #
           # Readiness points at /api/ready (NOT /api/health): it 503s when a
-          # required runtime secret (COOKIE_SECRET / PLATFORM_SESSION_KEY, and
-          # CF_ACCESS_AUD when enforcement is on) is missing, so a mis-provisioned
-          # pod never joins the Service and never 500s live login/MFA traffic.
+          # required runtime secret (COOKIE_SECRET / PLATFORM_SESSION_KEY /
+          # JWT_PRIVATE_KEY / INTERNAL_SERVICE_KEY, and CF_ACCESS_AUD when
+          # enforcement is on) is missing, so a mis-provisioned pod never
+          # joins the Service and never 500s live login/MFA traffic.
           # Liveness/startup stay on the static /api/health so a missing-secret
           # pod is not restart-looped (a restart cannot supply the secret).
           readinessProbe:
