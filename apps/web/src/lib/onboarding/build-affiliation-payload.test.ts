@@ -196,6 +196,45 @@ describe("editing an existing affiliation (hub 'Change school or location')", ()
     expect(payload.externalSchool).toEqual({ name: "Old Prefilled School" });
   });
 
+  it("replacing a bound district with a NEW external-only school clears the district explicitly", () => {
+    const payload = buildAffiliationPayload({
+      schoolingMode: "in_school",
+      schoolBound: true,
+      pickedCandidate: null,
+      pickedRank: -1,
+      candidateCount: 0,
+      externalSchoolName: "Collin Powell Elementary",
+      externalSchoolType: "public",
+      initialDistrictId: "4816230",
+      initialExternalSchoolName: null,
+      academicYear: "2026-2027",
+      queryKind: null,
+    });
+    // Omission would silently KEEP the wrong district (header, curriculum
+    // resolver, and audit trail would all stay on it) — the replace intent
+    // must ride as explicit nulls, which the server treats as clear.
+    expect(payload.districtId).toBeNull();
+    expect(payload.districtName).toBeNull();
+    expect(payload.externalSchool).toEqual({ name: "Collin Powell Elementary", type: "public" });
+    expect(payload.evidence?.dataSource).toBe("parent_external_school");
+  });
+
+  it("an UNCHANGED prefilled school name is a partial update — the district is kept", () => {
+    const payload = buildAffiliationPayload({
+      schoolingMode: "in_school",
+      schoolBound: true,
+      pickedCandidate: null,
+      externalSchoolName: "Prefilled School",
+      initialDistrictId: "4816230",
+      initialExternalSchoolName: "Prefilled School",
+      gradeLevel: "4",
+      queryKind: null,
+    });
+    expect("districtId" in payload).toBe(false);
+    expect("districtName" in payload).toBe(false);
+    expect(payload.gradeLevel).toBe("4");
+  });
+
   it("onboarding (no initial) keeps the omission contract for a blank name", () => {
     const payload = buildAffiliationPayload({
       schoolingMode: "in_school",

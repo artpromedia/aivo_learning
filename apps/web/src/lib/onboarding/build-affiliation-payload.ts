@@ -49,6 +49,15 @@ export interface BuildAffiliationPayloadInput {
    * keep the old school (PATCH merge semantics). Leave unset in onboarding.
    */
   initialExternalSchoolName?: string | null;
+  /**
+   * The district the learner is ALREADY bound to when editing (hub modal
+   * `initial`). Replacing that district with a NEW external-only school
+   * emits explicit districtId/districtName nulls so the server clears the
+   * old binding — omission would silently keep it, leaving the header,
+   * curriculum resolver, and audit trail on the wrong district. Leave unset
+   * in onboarding.
+   */
+  initialDistrictId?: string | null;
   academicYear?: string;
   gradeLevel?: string;
   classroomHint?: string;
@@ -58,8 +67,9 @@ export interface BuildAffiliationPayloadInput {
 export interface ConfirmAffiliationPayload {
   schoolingMode: string;
   confirmed: true;
-  districtId?: string;
-  districtName?: string;
+  /** null is an EXPLICIT clear (district replaced by an external school). */
+  districtId?: string | null;
+  districtName?: string | null;
   /** null is an EXPLICIT clear (prefilled name erased); omitted = unchanged. */
   externalSchool?: { name: string; type?: string } | null;
   academicYear?: string;
@@ -118,8 +128,18 @@ export function buildAffiliationPayload(
   const academicYear = (input.academicYear ?? "").trim();
   const gradeLevel = (input.gradeLevel ?? "").trim();
   const classroomHint = (input.classroomHint ?? "").trim();
+  const initialExternalName = (input.initialExternalSchoolName ?? "").trim();
   // An erased prefilled school name is an explicit CLEAR, not "unchanged".
-  const clearsExternalSchool = !externalName && !!input.initialExternalSchoolName?.trim();
+  const clearsExternalSchool = !externalName && !!initialExternalName;
+  // Replacing a bound district with a NEW external-only school clears the
+  // district explicitly. An UNCHANGED prefilled school name is a partial
+  // update (grade/year edits) and keeps the district — the two intents are
+  // separated by whether the school name actually changed.
+  const clearsDistrict =
+    !candidate &&
+    !!input.initialDistrictId?.trim() &&
+    !!externalName &&
+    externalName !== initialExternalName;
   const pickedRank =
     candidate && typeof input.pickedRank === "number" && input.pickedRank >= 0
       ? input.pickedRank
@@ -128,13 +148,16 @@ export function buildAffiliationPayload(
   return {
     schoolingMode: input.schoolingMode,
     confirmed: true,
-    // District identity is OMITTED (never null) without a picked candidate.
-    // With a candidate, districtName ALWAYS rides along (even empty — the
-    // server maps "" to null) so a new districtId can never pair with a
-    // stale previously-stored district name.
+    // District identity is OMITTED (never null) without a picked candidate,
+    // EXCEPT the explicit replace-with-external clear above. With a
+    // candidate, districtName ALWAYS rides along (even empty — the server
+    // maps "" to null) so a new districtId can never pair with a stale
+    // previously-stored district name.
     ...(candidate
       ? { districtId: candidate.districtId, districtName: candidate.districtName }
-      : {}),
+      : clearsDistrict
+        ? { districtId: null, districtName: null }
+        : {}),
     ...(externalName
       ? { externalSchool: { name: externalName, ...(externalType ? { type: externalType } : {}) } }
       : clearsExternalSchool

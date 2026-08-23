@@ -29,6 +29,14 @@ tags:
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # ---- create the learner ----------------------------------------------------
+# The roster (and its "Add a learner" CTA) lives on the Learners screen —
+# nav-registry gives parent/learners phoneTab:null, so it opens through the
+# "More" destination sheet, never from the home dashboard.
+- tapOn: "More"
+- tapOn: "Learners"
+- extendedWaitUntil:
+    visible: "Add a learner"
+    timeout: 20000
 - tapOn: "Add a learner"
 - extendedWaitUntil:
     visible: "Who are we supporting?"
@@ -55,7 +63,10 @@ tags:
     timeout: 30000
 - tapOn: ${MAESTRO_SCHOOL_DISTRICT}
 # The honest preview renders only after a selection — with its disclaimer.
-- assertVisible: "School pacing is not connected."
+# RN flattens the nested <Text> into one node ("Aligned to … standards.
+# School pacing is not connected."), and Maestro patterns are anchored
+# full-string matches, so the sentence needs surrounding wildcards.
+- assertVisible: ".*School pacing is not connected.*"
 - scrollUntilVisible:
     element:
       text: "Grade"
@@ -72,11 +83,17 @@ tags:
     timeout: 30000
 - assertNotVisible: "We couldn't save the school connection.*"
 # ---- reopen the affiliation and prove the district persisted ----------------
+# Save & exit lands on the home dashboard; the roster is on the Learners
+# screen behind the More sheet.
 - tapOn: "Save & exit"
+- tapOn: "More"
+- tapOn: "Learners"
 - extendedWaitUntil:
-    visible: "Add a learner"
+    visible: "Your learners"
     timeout: 30000
-- tapOn: ${MAESTRO_CONTROL_LEARNER_NAME}
+# Tap the roster CARD (accessibility label "Open {name}") — never the bare
+# first-name switcher chip, which only changes the selection.
+- tapOn: "Open ${MAESTRO_CONTROL_LEARNER_NAME}.*"
 - extendedWaitUntil:
     visible: "Curriculum"
     timeout: 30000

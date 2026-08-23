@@ -149,8 +149,11 @@ export function SchoolAffiliationForm({ learnerId, learnerName, initial, onConfi
         externalSchoolName: externalName,
         externalSchoolType: externalType,
         // Editing an existing affiliation: erasing the prefilled school name
-        // is an explicit clear (externalSchool: null on the wire).
+        // is an explicit clear (externalSchool: null on the wire), and
+        // replacing a bound district with a NEW external-only school clears
+        // the district explicitly instead of silently keeping it.
         initialExternalSchoolName: initial?.externalSchool?.name ?? null,
+        initialDistrictId: initial?.districtId ?? null,
         academicYear: year,
         gradeLevel: grade,
         classroomHint,

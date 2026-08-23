@@ -563,6 +563,54 @@ test("a retry carrying the same Idempotency-Key replays without new writes", { s
   assert.equal(counts.audits, 1);
 });
 
+test("a SAME-TENANT parent who is not the owner is refused (ownership, not just tenancy)", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { tenant, learner } = await seed(db);
+
+  // B2B tenants put many PARENT users in ONE tenant, so the tenant guard
+  // alone must never satisfy this 403 — this pins the parentId ownership
+  // check independently (the cross-tenant test would stay green without it).
+  const { users } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [otherParent] = await db
+    .insert(users)
+    .values({
+      email: `af-other-parent-${stamp}@example.test`,
+      name: "Other Parent",
+      role: "PARENT",
+      tenantId: tenant.id,
+      passwordHash: PW,
+    } as any)
+    .returning();
+  const otherToken = await signJWT({
+    sub: otherParent.id,
+    role: "PARENT",
+    tenantId: tenant.id,
+    email: otherParent.email,
+  } as any);
+
+  const patch = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${otherToken}` },
+    payload: { schoolingMode: "in_school", districtId: "2711280", confirmed: true },
+  });
+  assert.equal(patch.statusCode, 403, patch.body);
+
+  const read = await app.inject({
+    method: "GET",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${otherToken}` },
+  });
+  assert.equal(read.statusCode, 403, read.body);
+
+  // Refused means refused: nothing was written on the way to the 403.
+  const counts = await countRows(db, learner.id);
+  assert.equal(counts.history, 0);
+  assert.equal(counts.audits, 0);
+});
+
 test("a DIFFERENT actor re-confirming identical fields is recorded, never replayed", { skip: SKIP }, async () => {
   const { app, db } = await setup();
   const { tenant, learner, parentToken } = await seed(db);

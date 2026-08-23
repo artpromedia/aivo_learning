@@ -41,6 +41,14 @@ tags:
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 # ---- create the learner ----------------------------------------------------
+# The roster (and its "Add a learner" CTA) lives on the Learners screen —
+# nav-registry gives parent/learners phoneTab:null, so it opens through the
+# "More" destination sheet, never from the home dashboard.
+- tapOn: "More"
+- tapOn: "Learners"
+- extendedWaitUntil:
+    visible: "Add a learner"
+    timeout: 20000
 - tapOn: "Add a learner"
 - extendedWaitUntil:
     visible: "Who are we supporting?"
@@ -95,11 +103,17 @@ tags:
     timeout: 30000
 - assertNotVisible: "We couldn't save the school connection.*"
 # ---- reopen the affiliation and prove it persisted --------------------------
+# Save & exit lands on the home dashboard; the roster is on the Learners
+# screen behind the More sheet.
 - tapOn: "Save & exit"
+- tapOn: "More"
+- tapOn: "Learners"
 - extendedWaitUntil:
-    visible: "Add a learner"
+    visible: "Your learners"
     timeout: 30000
-- tapOn: ${MAESTRO_NEW_LEARNER_NAME}
+# Tap the roster CARD (accessibility label "Open {name}") — never the bare
+# first-name switcher chip, which only changes the selection.
+- tapOn: "Open ${MAESTRO_NEW_LEARNER_NAME}.*"
 - extendedWaitUntil:
     visible: "Curriculum"
     timeout: 30000
