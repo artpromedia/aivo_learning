@@ -44,6 +44,10 @@ name: Mobile E2E
 #   MAESTRO_ASSIGNMENT_ID             a READY (ingested) homework assignment for MAESTRO_LEARNER_NAME
 #   MAESTRO_RESOURCE_SLUG             a resource guide slug WITH a written article (e.g. building-reading-stamina-at-home)
 #   MAESTRO_PRO_SUBJECT               eligible, currently unselected Pro subject (e.g. Science; full suite)
+#   MAESTRO_SCHOOL_ZIP                (optional; defaults to 76063) US ZIP resolving to MULTIPLE NCES districts
+#   MAESTRO_SCHOOL_DISTRICT           (optional; defaults to Mansfield ISD) district candidate to pick in the control flow
+#   MAESTRO_EXTERNAL_SCHOOL           (optional; defaults to Collin Powell Elementary) out-of-directory school name
+#     (MAESTRO_NEW_LEARNER_NAME / MAESTRO_CONTROL_LEARNER_NAME are minted per run — never provisioned)
 #   MAESTRO_CAREGIVER_UNGRANTED_SECTION  a section the caregiver grant withholds (e.g. Reports; full suite)
 #   MAESTRO_FOREIGN_LEARNER_ID / MAESTRO_FOREIGN_LEARNER_NAME  a learner under a DIFFERENT tenant (full suite)
 #   EXPO_PUBLIC_STAGING_API_URL       staging backend the E2E binary is built against
@@ -271,6 +275,29 @@ jobs:
             echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
           } >> "$GITHUB_ENV"
           echo "PIN derived and split (values masked, never printed)."
+
+      # School-affiliation journey fixtures (onboarding-school-external-only
+      # + its selected-district control). ZIP / district / external school are
+      # PUBLIC journey parameters with sensible defaults (76063 resolves to
+      # multiple NCES districts; Mansfield ISD is among them); the learner
+      # first names are minted per run so the post-onboarding roster tap
+      # stays unambiguous as staging accumulates created learners.
+      - name: Derive school-affiliation journey fixtures
+        working-directory: ${{ github.workspace }}
+        env:
+          SCHOOL_ZIP: ${{ vars.MAESTRO_SCHOOL_ZIP }}
+          SCHOOL_DISTRICT: ${{ vars.MAESTRO_SCHOOL_DISTRICT }}
+          EXTERNAL_SCHOOL: ${{ vars.MAESTRO_EXTERNAL_SCHOOL }}
+        # Repo VARIABLES (operator-set) + run number only — never fork data.
+        run: | # zizmor: ignore[github-env]
+          {
+            echo "MAESTRO_SCHOOL_ZIP=${SCHOOL_ZIP:-76063}"
+            echo "MAESTRO_SCHOOL_DISTRICT=${SCHOOL_DISTRICT:-Mansfield ISD}"
+            echo "MAESTRO_EXTERNAL_SCHOOL=${EXTERNAL_SCHOOL:-Collin Powell Elementary}"
+            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}"
+            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}"
+          } >> "$GITHUB_ENV"
+          echo "School-affiliation journey fixtures derived."
 
       # NOTE on fixture namespaces (directive Phase 3, preferred option): the
       # device jobs read MAESTRO_ANDROID_* / MAESTRO_IOS_* secrets FIRST and
@@ -659,6 +686,26 @@ jobs:
             echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
           } >> "$GITHUB_ENV"
           echo "PIN derived and split (values masked, never printed)."
+
+      # School-affiliation journey fixtures — same derivation as
+      # seed-preflight (defaults + per-run learner names), ambient job env so
+      # the maestro step's credential-only env block never shadows them.
+      - name: Derive school-affiliation journey fixtures
+        working-directory: ${{ github.workspace }}
+        env:
+          SCHOOL_ZIP: ${{ vars.MAESTRO_SCHOOL_ZIP }}
+          SCHOOL_DISTRICT: ${{ vars.MAESTRO_SCHOOL_DISTRICT }}
+          EXTERNAL_SCHOOL: ${{ vars.MAESTRO_EXTERNAL_SCHOOL }}
+        # Repo VARIABLES (operator-set) + run number only — never fork data.
+        run: | # zizmor: ignore[github-env]
+          {
+            echo "MAESTRO_SCHOOL_ZIP=${SCHOOL_ZIP:-76063}"
+            echo "MAESTRO_SCHOOL_DISTRICT=${SCHOOL_DISTRICT:-Mansfield ISD}"
+            echo "MAESTRO_EXTERNAL_SCHOOL=${EXTERNAL_SCHOOL:-Collin Powell Elementary}"
+            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}"
+            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}"
+          } >> "$GITHUB_ENV"
+          echo "School-affiliation journey fixtures derived."
 
       # ── Canonical fixture authority (gap D) ───────────────────────────────
       # Non-PR lanes adopt THIS run's controller manifest, downloaded
@@ -1348,6 +1395,26 @@ jobs:
             echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
           } >> "$GITHUB_ENV"
           echo "PIN derived and split (values masked, never printed)."
+
+      # School-affiliation journey fixtures — same derivation as
+      # seed-preflight (defaults + per-run learner names), ambient job env so
+      # the maestro step's credential-only env block never shadows them.
+      - name: Derive school-affiliation journey fixtures
+        working-directory: ${{ github.workspace }}
+        env:
+          SCHOOL_ZIP: ${{ vars.MAESTRO_SCHOOL_ZIP }}
+          SCHOOL_DISTRICT: ${{ vars.MAESTRO_SCHOOL_DISTRICT }}
+          EXTERNAL_SCHOOL: ${{ vars.MAESTRO_EXTERNAL_SCHOOL }}
+        # Repo VARIABLES (operator-set) + run number only — never fork data.
+        run: | # zizmor: ignore[github-env]
+          {
+            echo "MAESTRO_SCHOOL_ZIP=${SCHOOL_ZIP:-76063}"
+            echo "MAESTRO_SCHOOL_DISTRICT=${SCHOOL_DISTRICT:-Mansfield ISD}"
+            echo "MAESTRO_EXTERNAL_SCHOOL=${EXTERNAL_SCHOOL:-Collin Powell Elementary}"
+            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}"
+            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}"
+          } >> "$GITHUB_ENV"
+          echo "School-affiliation journey fixtures derived."
 
       - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
         working-directory: ${{ github.workspace }}

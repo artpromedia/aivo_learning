@@ -5,6 +5,12 @@ import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { api } from "@mobile/shared";
 import type { AffiliationResolveResult } from "@/lib/api";
+import {
+  buildAffiliationPayload,
+  confirmFailureFrom,
+  hasSchoolBinding,
+  type ConfirmFailure,
+} from "@/lib/onboarding/build-affiliation-payload";
 import { GradientButton } from "@mobile/components/ui";
 import { RateLimited } from "@mobile/components/StateKit";
 
@@ -73,7 +79,7 @@ export function SchoolStep({
   const [classroomHint, setClassroomHint] = React.useState("");
   const [checked, setChecked] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
-  const [confirmErr, setConfirmErr] = React.useState(false);
+  const [confirmErr, setConfirmErr] = React.useState<ConfirmFailure | null>(null);
 
   const candidates = resolved?.candidates ?? [];
   const framework = resolved?.frameworkFallback?.framework ?? null;
@@ -112,34 +118,37 @@ export function SchoolStep({
   const confirm = async () => {
     if (confirming) return;
     setConfirming(true);
-    setConfirmErr(false);
-    const pickedCandidate = picked >= 0 ? candidates[picked] : null;
-    const res = await api.confirmAffiliation(learnerId, {
-      schoolingMode: mode,
-      confirmed: true,
-      ...(schoolBound
-        ? {
-            districtId: pickedCandidate?.districtId ?? null,
-            districtName: pickedCandidate?.districtName ?? null,
-            ...(externalName.trim() ? { externalSchool: { name: externalName.trim(), type: externalType } } : {}),
-            academicYear: year,
-            ...(grade ? { gradeLevel: grade } : {}),
-            ...(classroomHint.trim() ? { classroomHint: classroomHint.trim() } : {}),
-            evidence: {
-              candidates: candidates.length,
-              pickedRank: picked >= 0 ? picked : null,
-              queryKind: resolved?.queryKind ?? null,
-              dataSource: "nces_database",
-            },
-          }
-        : {}),
-    });
+    setConfirmErr(null);
+    // The shared builder OMITS district fields when no candidate is picked —
+    // an external-school-only confirmation must never send districtId: null
+    // (identity-svc's schema rejects nulls it can't treat as "clear").
+    const res = await api.confirmAffiliation(
+      learnerId,
+      buildAffiliationPayload({
+        schoolingMode: mode,
+        schoolBound,
+        pickedCandidate: picked >= 0 ? candidates[picked] : null,
+        pickedRank: picked,
+        candidateCount: candidates.length,
+        externalSchoolName: externalName,
+        externalSchoolType: externalType,
+        academicYear: year,
+        gradeLevel: grade,
+        classroomHint,
+        queryKind: resolved?.queryKind ?? null,
+      }),
+    );
     setConfirming(false);
     if (res.status === "success" && res.data) onConfirmed();
-    else setConfirmErr(true);
+    else setConfirmErr(confirmFailureFrom(res.status === "error" ? res.error : null));
   };
 
-  const canConfirmSchoolBound = checked && (picked >= 0 || externalName.trim().length > 0);
+  const canConfirmSchoolBound =
+    checked &&
+    hasSchoolBinding({
+      pickedCandidate: picked >= 0 ? candidates[picked] : null,
+      externalSchoolName: externalName,
+    });
 
   return (
     <View>
@@ -157,7 +166,7 @@ export function SchoolStep({
               onPress={() => {
                 setMode(m);
                 setChecked(false);
-                setConfirmErr(false);
+                setConfirmErr(null);
               }}
               accessibilityRole="radio"
               accessibilityState={{ selected: on, checked: on }}
@@ -176,9 +185,7 @@ export function SchoolStep({
             <Icon name="lock" size={15} color={C.teal} />
             <Text style={s.noteText}>{ts("homeschoolNote")}</Text>
           </View>
-          {confirmErr ? (
-            <Text style={s.error} accessibilityLiveRegion="polite">{ts("confirmError")}</Text>
-          ) : null}
+          {confirmErr ? <ConfirmErrorNotice failure={confirmErr} ts={ts} /> : null}
           <View style={{ marginTop: 14 }}>
             <GradientButton
               label={ts("confirmCta")}
@@ -194,10 +201,10 @@ export function SchoolStep({
         <View>
           <Text style={s.label}>{ts("locationLabel")}</Text>
           <View style={s.grid2}>
-            <Field label={ts("countryLabel")} value={country} onChange={setCountry} autoCapitalize="characters" />
-            <Field label={ts("zipLabel")} value={zip} onChange={setZip} keyboardType="number-pad" />
-            <Field label={ts("cityLabel")} value={city} onChange={setCity} />
-            <Field label={ts("regionLabel")} value={region} onChange={setRegion} />
+            <Field label={ts("countryLabel")} value={country} onChange={setCountry} autoCapitalize="characters" testID="school-country-input" />
+            <Field label={ts("zipLabel")} value={zip} onChange={setZip} keyboardType="number-pad" testID="school-zip-input" />
+            <Field label={ts("cityLabel")} value={city} onChange={setCity} testID="school-city-input" />
+            <Field label={ts("regionLabel")} value={region} onChange={setRegion} testID="school-region-input" />
           </View>
           {/* Privacy invariant: ZIP is enough — no street-address field exists. */}
           <View style={s.privacyRow}>
@@ -319,6 +326,7 @@ export function SchoolStep({
             placeholder={ts("schoolPlaceholder")}
             placeholderTextColor={C.slateMutedLight}
             style={s.input}
+            testID="school-external-name-input"
           />
           <Text style={s.hint}>{ts("externalSchoolHint")}</Text>
           <View style={[s.wrap, { marginTop: 8 }]}>
@@ -395,9 +403,7 @@ export function SchoolStep({
             <Text style={s.consentText}>{ts("confirmCheck")}</Text>
           </Pressable>
 
-          {confirmErr ? (
-            <Text style={s.error} accessibilityLiveRegion="polite">{ts("confirmError")}</Text>
-          ) : null}
+          {confirmErr ? <ConfirmErrorNotice failure={confirmErr} ts={ts} /> : null}
 
           <View style={{ marginTop: 14 }}>
             <GradientButton
@@ -424,6 +430,7 @@ function Field({
   keyboardType,
   autoCapitalize,
   grow,
+  testID,
 }: {
   label: string;
   value: string;
@@ -431,6 +438,7 @@ function Field({
   keyboardType?: "number-pad";
   autoCapitalize?: "characters";
   grow?: boolean;
+  testID?: string;
 }) {
   return (
     <View style={grow ? { flex: 1 } : s.fieldHalf}>
@@ -443,7 +451,32 @@ function Field({
         placeholderTextColor={C.slateMutedLight}
         style={s.input}
         accessibilityLabel={label}
+        testID={testID}
       />
+    </View>
+  );
+}
+
+/**
+ * Honest confirmation-failure notice: the mapped, code-specific message plus
+ * (outside production builds) the sanitized support reference — never a
+ * learner id, school name, email, or token.
+ */
+function ConfirmErrorNotice({
+  failure,
+  ts,
+}: {
+  failure: ConfirmFailure;
+  ts: (key: string, vals?: Record<string, string | number>) => string;
+}) {
+  return (
+    <View accessibilityLiveRegion="polite">
+      <Text style={s.error}>
+        {failure.kind === "generic" ? ts("confirmError") : ts(`confirmErrors.${failure.kind}`)}
+      </Text>
+      {failure.ref && process.env.EXPO_PUBLIC_ENV !== "production" ? (
+        <Text style={s.errorRef}>{ts("confirmErrorRef", { ref: failure.ref })}</Text>
+      ) : null}
     </View>
   );
 }
@@ -512,6 +545,7 @@ const s = StyleSheet.create({
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
   consentText: { flex: 1, fontSize: 13, color: C.slateInk2, fontWeight: "600", lineHeight: 18 },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12 },
+  errorRef: { color: C.slateMuted, fontWeight: "600", fontSize: 11.5, marginTop: 4 },
   skipBtn: { alignItems: "center", padding: 14, marginTop: 6, minHeight: TARGET.min, justifyContent: "center" },
   skipText: { fontWeight: "800", fontSize: 13.5, color: C.slateMuted },
 });

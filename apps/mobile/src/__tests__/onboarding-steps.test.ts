@@ -12,6 +12,10 @@ import {
   type ProgressReads,
 } from "../components/onboarding/onboardingProgress.ts";
 import { emptyInviteForm } from "../../../web/src/lib/onboarding/contributor-step.ts";
+import {
+  buildAffiliationPayload,
+  confirmFailureKindFor,
+} from "../../../web/src/lib/onboarding/build-affiliation-payload.ts";
 
 /**
  * First-run onboarding — web-sequence parity (defect: mobile skipped the
@@ -113,8 +117,71 @@ test("(d) the school step persists through the identity-svc affiliation contract
   assert.match(schoolSrc, /api\.resolveAffiliation\(/);
   assert.match(schoolSrc, /api\.confirmAffiliation\(/);
   assert.match(schoolSrc, /schoolingMode/);
-  assert.match(schoolSrc, /confirmed:\s*true/);
+  // The PATCH body comes from the ONE shared web/mobile builder — the step
+  // must never hand-assemble district fields again.
+  assert.match(schoolSrc, /buildAffiliationPayload\(/, "payload must come from the shared builder");
+  assert.doesNotMatch(
+    schoolSrc,
+    /districtId:\s*pickedCandidate\?\.districtId\s*\?\?\s*null/,
+    "the null-district payload shape (the iPad 'Nothing was changed' defect) must not return",
+  );
+  assert.match(schoolSrc, /hasSchoolBinding\(/, "the confirm CTA gate must share the builder's binding rule");
   assert.match(schoolSrc, /onSkip/, "the step must stay skippable (standards fallback)");
+});
+
+test("(d) external-school-only confirmations OMIT district fields (no nulls on the wire)", () => {
+  // The exact scenario from the device failure: candidates offered, none
+  // picked, an external school typed.
+  const payload = buildAffiliationPayload({
+    schoolingMode: "in_school",
+    schoolBound: true,
+    pickedCandidate: null,
+    pickedRank: -1,
+    candidateCount: 3,
+    externalSchoolName: "Collin Powell Elementary",
+    externalSchoolType: "public",
+    academicYear: "2026-2027",
+    gradeLevel: "3",
+    queryKind: "zip",
+  });
+  assert.equal("districtId" in payload, false, "districtId key must be absent, not null");
+  assert.equal("districtName" in payload, false, "districtName key must be absent, not null");
+  assert.equal(payload.externalSchool?.name, "Collin Powell Elementary");
+  assert.equal(payload.evidence?.dataSource, "parent_external_school");
+  assert.equal(payload.confirmed, true);
+
+  // Control: a picked candidate rides as strings with the NCES source.
+  const control = buildAffiliationPayload({
+    schoolingMode: "in_school",
+    schoolBound: true,
+    pickedCandidate: { districtId: "4818300", districtName: "Mansfield ISD" },
+    pickedRank: 0,
+    candidateCount: 3,
+    externalSchoolName: "",
+    academicYear: "2026-2027",
+    queryKind: "zip",
+  });
+  assert.equal(control.districtId, "4818300");
+  assert.equal(control.evidence?.dataSource, "nces_database");
+});
+
+test("(d) confirmation failures stay typed instead of one boolean", () => {
+  // The step renders code-specific recovery copy + the sanitized ref.
+  assert.match(schoolSrc, /confirmFailureFrom\(/, "failures must map through the shared typed helper");
+  assert.match(schoolSrc, /ConfirmErrorNotice/, "the typed failure notice must render");
+  assert.doesNotMatch(
+    schoolSrc,
+    /confirmErr[^\n]*useState\(false\)/,
+    "confirmErr must no longer be a boolean",
+  );
+  assert.match(
+    schoolSrc,
+    /useState<ConfirmFailure \| null>/,
+    "confirmErr must carry the typed failure (code kind + sanitized ref)",
+  );
+  assert.equal(confirmFailureKindFor("SVC_403"), "notLinked");
+  assert.equal(confirmFailureKindFor("SVC_503"), "unavailable");
+  assert.equal(confirmFailureKindFor("SVC_400"), "validation");
 });
 
 // ------------------------------------------------------------- (e) progress

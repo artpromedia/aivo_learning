@@ -1325,7 +1325,16 @@
       "confirmedToast": "School confirmed for {name}",
       "skippedToast": "You can connect a school any time from the Curriculum tab",
       "resolveError": "We couldn't look up districts right now. You can retry, search by name, or skip.",
-      "confirmError": "We couldn't save the school connection. Nothing was changed — please try again."
+      "confirmError": "We couldn't save the school connection. Nothing was changed — please try again.",
+      "confirmErrors": {
+        "validation": "Some school information could not be validated. Review the district and school selection.",
+        "sessionExpired": "Your session expired. Sign in again to continue.",
+        "notLinked": "This learner is not connected to the current parent account.",
+        "notFound": "This learner record could not be found.",
+        "stateChanged": "The learner's school information changed. Reload and try again.",
+        "unavailable": "School connection is temporarily unavailable. You may skip and return later."
+      },
+      "confirmErrorRef": "Reference: {ref}"
     }
   },
   "parent": {
