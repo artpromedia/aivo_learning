@@ -7,10 +7,13 @@ import {
   startAdaptiveBaseline,
   respondAdaptiveBaseline,
   finalizeAdaptiveBaseline,
+  finalizeFailureFrom,
   ADULT_BASELINE_UNSUPPORTED,
   BASELINE_BANK_INSUFFICIENT,
+  type FinalizeFailure,
   type RenderItem,
 } from "@/lib/api/baseline-new";
+import { listProfileRevisions } from "@/lib/api/profile-revisions";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 
@@ -47,6 +50,10 @@ export function Baseline({
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [answered, setAnswered] = React.useState(0);
   const [busy, setBusy] = React.useState(false);
+  // The TYPED finalize failure (red-team AIVO P0 §E) — the Result's error is
+  // classified, not discarded, so each failure class renders its own honest
+  // recovery instead of one generic "Try again" card.
+  const [finalizeFailure, setFinalizeFailure] = React.useState<FinalizeFailure | null>(null);
   const shownAt = React.useRef(0);
   // Server flips the run into supported_retest — answers to items served in
   // that phase must carry supported:true or the server 409s them.
@@ -84,10 +91,36 @@ export function Baseline({
   const finish = React.useCallback(
     async (sid: string) => {
       setPhase("finalizing");
+      setFinalizeFailure(null);
       const r = await finalizeAdaptiveBaseline(learnerId, sid);
       if (r.status !== "success") {
+        setFinalizeFailure(finalizeFailureFrom(r.status === "error" ? r.error : null));
         setPhase("finalizeError");
         return;
+      }
+      // HARD SUCCESS INVARIANT (red-team AIVO P0 §G): a finalize only counts
+      // when a canonical adaptive-profile revision exists. The current server
+      // guarantees a positive adaptiveProfileVersion on every 200; when the
+      // deployed backend predates that field, verify by READ-BACK before
+      // advancing to brain review — never on trust.
+      const version = r.data?.adaptiveProfileVersion ?? null;
+      if (!(typeof version === "number" && version > 0)) {
+        const revs = await listProfileRevisions(learnerId);
+        const hasRevision =
+          revs.status === "success" && (revs.data ?? []).some((rev) => rev.profileVersion > 0);
+        if (!hasRevision) {
+          // An already-finalized session can never mint the missing revision
+          // by retrying — that is a support case, not retry theater. A fresh
+          // finalize that answered 200 without a committed revision stays
+          // safely retryable.
+          setFinalizeFailure(
+            r.data?.alreadyFinalized === true
+              ? { kind: "bankIntegrity", ref: null }
+              : { kind: "transaction", retryable: true, ref: null },
+          );
+          setPhase("finalizeError");
+          return;
+        }
       }
       setPhase("done");
       onComplete();
@@ -185,25 +218,52 @@ export function Baseline({
     );
   }
 
-  // Finalization failed AFTER the learner finished. Deliberately offers only
-  // "try again": there is no "continue for now" here, because continuing would
-  // advance onboarding into brain review on a baseline that was never
-  // finalized. The onboarding Header's Cancel remains the way out, and it
-  // leaves the flow un-advanced.
+  // Finalization failed AFTER the learner finished. Each TYPED failure class
+  // renders its own honest recovery (red-team AIVO P0 §E) — never one generic
+  // shrug. There is deliberately no "continue for now" on any of them:
+  // continuing would advance onboarding into brain review on a baseline that
+  // was never finalized. The answers are saved in every one of these states;
+  // retrying re-POSTs the SAME idempotent finalize, never a restart. The
+  // onboarding Header's Cancel remains the way out, and it leaves the flow
+  // un-advanced.
   if (phase === "finalizeError") {
+    const kind = finalizeFailure?.kind ?? "transaction";
+    // Retry is offered only where re-POSTing can actually succeed or
+    // re-check a server-side gate; auth/identity failures and the
+    // support-escalation state get instructions instead of retry theater.
+    const retryable = kind === "transaction" || kind === "unavailable" || kind === "prerequisites" || kind === "gradeUnresolvable";
+    const copy: Record<string, { title: string; sub: string; cta?: string }> = {
+      prerequisites: { title: t("finalizePrereqTitle"), sub: t("finalizePrereqSub", { name }), cta: t("finalizeCheckAgain") },
+      sessionExpired: { title: t("finalizeExpiredTitle"), sub: t("finalizeExpiredSub", { name }) },
+      notAuthorized: { title: t("finalizeNotAuthorizedTitle"), sub: t("finalizeNotAuthorizedSub", { name }) },
+      sessionMissing: { title: t("finalizeMissingTitle"), sub: t("finalizeMissingSub", { name }) },
+      bankIntegrity: { title: t("finalizeIntegrityTitle"), sub: t("finalizeIntegritySub", { name }) },
+      gradeUnresolvable: { title: t("finalizeGradeTitle"), sub: t("finalizeGradeSub", { name }) },
+      unavailable: { title: t("finalizeUnavailableTitle"), sub: t("finalizeUnavailableSub", { name }), cta: t("tryAgain") },
+      transaction: { title: t("finalizeErrorTitle"), sub: t("finalizeErrorSub", { name }) },
+    };
+    const c = copy[kind] ?? copy.transaction;
     return (
       <View style={s.center}>
-        <Card style={s.card}>
-          <Text style={s.title}>{t("finalizeErrorTitle")}</Text>
-          <Text style={s.sub}>{t("finalizeErrorSub", { name })}</Text>
-          <View style={{ marginTop: 16 }}>
-            <GradientButton
-              label={t("tryAgain")}
-              onPress={() => {
-                if (sessionId) void finish(sessionId);
-              }}
-            />
-          </View>
+        <Card style={s.card} testID={`baseline-finalize-${kind}`}>
+          <Text style={s.title}>{c.title}</Text>
+          <Text style={s.sub}>{c.sub}</Text>
+          {retryable ? (
+            <View style={{ marginTop: 16 }}>
+              <GradientButton
+                label={c.cta ?? t("tryAgain")}
+                testID="baseline-finalize-retry"
+                onPress={() => {
+                  if (sessionId) void finish(sessionId);
+                }}
+              />
+            </View>
+          ) : null}
+          {finalizeFailure?.ref ? (
+            <Text style={s.refText} testID="baseline-finalize-ref">
+              {t("finalizeRef", { ref: finalizeFailure.ref })}
+            </Text>
+          ) : null}
         </Card>
       </View>
     );
@@ -298,6 +358,7 @@ const s = StyleSheet.create({
   choice: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 16 },
   choiceText: { fontSize: 16, fontWeight: "700", color: C.ink },
   progress: { textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10 },
+  refText: { marginTop: 14, fontSize: 12, color: C.muted, fontWeight: "600" },
   waitingEmoji: { fontSize: 44, textAlign: "center", marginBottom: 4 },
   skip: { alignItems: "center", paddingVertical: 14 },
   skipText: { fontWeight: "800", fontSize: 13.5, color: C.muted },

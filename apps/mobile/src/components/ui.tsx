@@ -5,8 +5,8 @@ import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple, avatarBg, tagStyle, is
 import { Icon } from "@mobile/icons";
 
 /** White rounded card with the soft purple-tinted shadow + hairline border. */
-export function Card({ children, style }: { children: React.ReactNode; style?: ViewStyle | ViewStyle[] }) {
-  return <View style={[s.card, style as ViewStyle]}>{children}</View>;
+export function Card({ children, style, testID }: { children: React.ReactNode; style?: ViewStyle | ViewStyle[]; testID?: string }) {
+  return <View style={[s.card, style as ViewStyle]} testID={testID}>{children}</View>;
 }
 
 /** Initials avatar chip. */
@@ -50,9 +50,9 @@ export function Tag({ label, tone }: { label: string; tone?: "ok" | "warn" | "in
 }
 
 /** Primary gradient CTA. `large` matches the learner-home "Start my next thing" button. */
-export function GradientButton({ label, onPress, icon, large, style }: { label: string; onPress?: () => void; icon?: string; large?: boolean; style?: ViewStyle }) {
+export function GradientButton({ label, onPress, icon, large, style, testID }: { label: string; onPress?: () => void; icon?: string; large?: boolean; style?: ViewStyle; testID?: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [{ borderRadius: large ? RADIUS.xl : RADIUS.lg, overflow: "hidden" }, shadowPurple(large ? 14 : 11), pressed && { opacity: 0.92 }, style]}>
+    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => [{ borderRadius: large ? RADIUS.xl : RADIUS.lg, overflow: "hidden" }, shadowPurple(large ? 14 : 11), pressed && { opacity: 0.92 }, style]}>
       <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.grad, large && { padding: 18 }]}>
         {icon ? <Icon name={icon} size={large ? 20 : 18} color="#fff" /> : null}
         <Text style={[s.gradText, large && { fontSize: 19 }]}>{label}</Text>
