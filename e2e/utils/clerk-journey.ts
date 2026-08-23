@@ -1,5 +1,7 @@
 import { expect, type APIRequestContext, type BrowserContext, type Page } from "@playwright/test";
 
+import { armClerkTestingToken, clerkTestingConfigured } from "./clerk-testing-token";
+
 /**
  * WS-6 — shared helpers for the Clerk adult-auth journey matrix
  * (tests/staging/clerk-adult-journeys.spec.ts).
@@ -326,7 +328,31 @@ function requireTestModeIdentifier(kind: "email" | "phone", identifier: string):
  *  fallback and is swallowed when auto-verify already made it busy. */
 async function submitTestOtp(page: Page, inputTestId: string): Promise<void> {
   const codeInput = page.getByTestId(inputTestId);
-  await codeInput.waitFor({ state: "visible", timeout: 45_000 });
+  try {
+    await codeInput.waitFor({ state: "visible", timeout: 45_000 });
+  } catch (err) {
+    // Deploy — Staging 32615740477: this exact timeout was Clerk's bot
+    // protection raising an interactive Turnstile challenge for the runner —
+    // signIn.create blocked on a CAPTCHA no headless browser can solve, so
+    // the OTP screen could never appear. Name that cause instead of leaving
+    // a generic 45s timeout that reads like a product regression.
+    const challenged = await page
+      .locator('iframe[src*="challenges.cloudflare.com"]')
+      .count()
+      .then((n) => n > 0)
+      .catch(() => false);
+    if (challenged) {
+      throw new Error(
+        `clerk-bot-protection: the ${inputTestId} screen never appeared because Clerk raised an ` +
+          `interactive Cloudflare Turnstile challenge for this runner${
+            clerkTestingConfigured()
+              ? " EVEN THOUGH a testing token was armed — verify CLERK_SECRET_KEY belongs to the same instance as the app's publishable key"
+              : ". Provision CLERK_SECRET_KEY (+ NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) so the journeys run under a Clerk testing token (__clerk_testing_token skips bot detection — utils/clerk-testing-token.ts), or relax bot protection for the development instance in the Clerk dashboard"
+          }.`,
+      );
+    }
+    throw err;
+  }
   await codeInput.fill(CLERK_TEST_OTP);
   const submit = page.getByTestId("auth-clerk-code-submit");
   if (await submit.isEnabled().catch(() => false)) {
@@ -343,6 +369,9 @@ async function submitTestOtp(page: Page, inputTestId: string): Promise<void> {
  */
 export async function signInWithClerkEmailCode(page: Page, email: string): Promise<ExchangeCapture> {
   requireTestModeIdentifier("email", email);
+  // Before any Frontend-API traffic: bot-protection bypass when provisioned
+  // (utils/clerk-testing-token.ts) — Turnstile must never wedge the card.
+  await armClerkTestingToken(page);
   await page.goto("/signin");
   await page.getByTestId("auth-clerk-email-method").click();
   await page.waitForURL(/\/signin\/email/);
@@ -360,6 +389,7 @@ export async function signInWithClerkEmailCode(page: Page, email: string): Promi
  */
 export async function signInWithClerkSmsCode(page: Page, phone: string): Promise<ExchangeCapture> {
   requireTestModeIdentifier("phone", phone);
+  await armClerkTestingToken(page);
   await page.goto("/signin");
   await page.getByTestId("auth-clerk-phone-method").click();
   await page.waitForURL(/\/signin\/phone/);
@@ -383,6 +413,8 @@ export async function signInWithClerkPassword(
   email: string,
   password: string,
 ): Promise<ExchangeCapture> {
+  // Password sign-ins hit the same signIn.create bot check as the OTP lanes.
+  await armClerkTestingToken(page);
   await page.goto("/signin");
   await page.getByTestId("auth-clerk-password-link").click();
   await page.waitForURL(/\/signin\/password/);
