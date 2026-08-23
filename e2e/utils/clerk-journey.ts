@@ -244,36 +244,78 @@ const EXCHANGE_PATH = "/api/auth/clerk/session";
  * refresh), so transient statuses are skipped rather than reported — the
  * capture reflects the verdict the UI acted on, not a hiccup en route.
  */
+/**
+ * Pending holdExchange gates, keyed by page. captureExchange's route handler
+ * awaits the gate before forwarding the FIRST exchange request, which is what
+ * lets both seams share ONE route registration (two independent page.route
+ * handlers on the same path cannot compose: whichever runs first either
+ * swallows the response or bypasses the other via route.continue()).
+ */
+const EXCHANGE_HOLDS = new WeakMap<Page, { run: () => Promise<void> }>();
+
 export async function captureExchange(
   page: Page,
   act: () => Promise<void>,
   timeoutMs = EXCHANGE_DEFAULT_TIMEOUT_MS,
 ): Promise<ExchangeCapture> {
+  // ROUTE-based capture, not a response listener (Deploy — Staging run
+  // 32671260190): the genuine history scrub (red-team §B) makes the app
+  // REPLACE-navigate the instant the exchange succeeds, and a document
+  // navigation evicts the fetch response body — response.json() from a
+  // page.on("response") listener then loses the race intermittently and the
+  // capture came back {status: 200, body: null}, failing the UUID/bootstrap
+  // assertions with `undefined` on journeys that actually PASSED on the
+  // wire (J2/J4/J5/J6/J8/J9/J10, flaky across retries). Intercepting the
+  // request reads the body in Node BEFORE the browser ever sees the
+  // response, so the navigation can never evict it.
+  const pattern = `**${EXCHANGE_PATH}`;
+  let attempts = 0;
+  let settled = false;
+  let resolveTerminal!: (v: ExchangeCapture) => void;
+  let rejectTerminal!: (err: Error) => void;
   const terminal = new Promise<ExchangeCapture>((resolve, reject) => {
-    let attempts = 0;
-    let settled = false;
-    const cleanup = () => {
-      settled = true;
-      clearTimeout(timer);
-      page.off("response", onResponse);
-      page.off("response", onSignUpAttempt);
-    };
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error(`no terminal POST ${EXCHANGE_PATH} response within ${timeoutMs}ms`));
-    }, timeoutMs);
-    const onResponse = (resp: import("@playwright/test").Response) => {
-      if (!resp.url().includes(EXCHANGE_PATH) || resp.request().method() !== "POST") return;
-      attempts += 1;
-      const status = resp.status();
-      const retryable = status === 429 || status >= 500 || (status === 401 && attempts === 1);
-      if (retryable && attempts < 5) return; // the client will retry — wait for its verdict
-      cleanup();
-      void resp
-        .json()
-        .catch(() => null)
-        .then((body) => resolve({ status, body: body as ExchangeSessionBody | null }));
-    };
+    resolveTerminal = resolve;
+    rejectTerminal = reject;
+  });
+  const cleanup = () => {
+    settled = true;
+    clearTimeout(timer);
+    page.off("response", onSignUpAttempt);
+    void page.unroute(pattern, onExchangeRoute).catch(() => {});
+  };
+  const timer = setTimeout(() => {
+    cleanup();
+    rejectTerminal(new Error(`no terminal POST ${EXCHANGE_PATH} response within ${timeoutMs}ms`));
+  }, timeoutMs);
+  const onExchangeRoute = async (route: import("@playwright/test").Route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    // The deterministic-subject seam: a pending holdExchange gate runs its
+    // prepare() BEFORE the first exchange request reaches the server.
+    const hold = EXCHANGE_HOLDS.get(page);
+    if (hold) await hold.run();
+    attempts += 1;
+    let status: number;
+    let body: ExchangeSessionBody | null = null;
+    try {
+      const response = await route.fetch();
+      status = response.status();
+      try {
+        body = (await response.json()) as ExchangeSessionBody;
+      } catch {
+        body = null; // non-JSON terminal body — capture the status regardless
+      }
+      await route.fulfill({ response });
+    } catch {
+      // The fetch itself failed (context tearing down) — let the browser try.
+      await route.fallback().catch(() => {});
+      return;
+    }
+    const retryable = status === 429 || status >= 500 || (status === 401 && attempts === 1);
+    if (retryable && attempts < 5) return; // the client will retry — wait for its verdict
+    if (settled) return;
+    cleanup();
+    resolveTerminal({ status, body });
+  };
     // Deploy — Staging run 32649371231: with the testing token finally
     // clearing bot protection end to end, the journey STILL burned its whole
     // timeout — attempt_verification ACCEPTED the code but held the sign-up
@@ -297,7 +339,7 @@ export async function captureExchange(
             ? doc.missing_fields.join(", ")
             : "unknown";
           cleanup();
-          reject(
+          rejectTerminal(
             new Error(
               `clerk-instance-config: the verification code was ACCEPTED but Clerk held the ` +
                 `sign-up at missing_requirements (missing: ${missing}) — the instance requires ` +
@@ -311,9 +353,8 @@ export async function captureExchange(
           );
         });
     };
-    page.on("response", onResponse);
-    page.on("response", onSignUpAttempt);
-  });
+  await page.route(pattern, onExchangeRoute);
+  page.on("response", onSignUpAttempt);
   await act();
   return terminal;
 }
@@ -332,6 +373,12 @@ export function holdExchange(
   page: Page,
   prepare: (page: Page) => Promise<void>,
 ): { released: Promise<void> } {
+  // No route of its own any more: captureExchange owns the ONE exchange
+  // route (see its route-based-capture rationale) and awaits this gate
+  // before forwarding the first request. Two page.route handlers on the
+  // same path cannot compose — route.continue() from one bypasses the
+  // other entirely, which would silently break either the hold or the
+  // body capture depending on registration order.
   let resolveReleased!: () => void;
   let rejectReleased!: (err: unknown) => void;
   const released = new Promise<void>((res, rej) => {
@@ -339,20 +386,20 @@ export function holdExchange(
     rejectReleased = rej;
   });
   let held = false;
-  void page.route(`**${EXCHANGE_PATH}`, async (route) => {
-    if (held) return route.continue();
-    held = true;
-    try {
-      await prepare(page);
-      resolveReleased();
-    } catch (err) {
-      rejectReleased(err);
-    } finally {
-      // Always release: a failed prepare still lets the flow terminate so the
-      // test fails on the seeding error instead of a hung exchange.
-      await route.continue();
-      await page.unroute(`**${EXCHANGE_PATH}`).catch(() => {});
-    }
+  EXCHANGE_HOLDS.set(page, {
+    run: async () => {
+      if (held) return;
+      held = true;
+      EXCHANGE_HOLDS.delete(page);
+      try {
+        await prepare(page);
+        resolveReleased();
+      } catch (err) {
+        // Always release: a failed prepare still lets the flow terminate so
+        // the test fails on the seeding error instead of a hung exchange.
+        rejectReleased(err);
+      }
+    },
   });
   return { released };
 }
