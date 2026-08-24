@@ -1369,6 +1369,30 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
   // must later assert against (userId/tenantId), never a credential.
   app.post<{ Body: Record<string, unknown> }>(
     "/api/__test__/clerk-cohort",
+    {
+      // SELF-DIAGNOSING 500s (staging journey J14, runs 32671260190/32676115372):
+      // the suspend_tenant kind answers a bare {"error":"Internal Server Error"}
+      // on staging while passing hermetically, and the pod log is the only
+      // place the cause lands — which stalls diagnosis for as long as nobody
+      // can reach kubectl. These routes already sit behind the triple gate
+      // (TEST_MODE + non-production + x-fixture-auth), so surfacing the
+      // Postgres error code and a redacted, truncated message in the 500 body
+      // is safe and makes the journey failure name its own cause. Raw tokens
+      // never appear in driver error messages; emails are redacted anyway.
+      errorHandler: (err, req, reply) => {
+        const e = err as { message?: unknown; code?: unknown };
+        req.log?.error?.(
+          { err_message: String(e?.message ?? ""), pg_code: e?.code ?? null },
+          "clerk_cohort_failed",
+        );
+        const detail = String(e?.message ?? "unknown")
+          .replace(/[^\s"']+@[^\s"']+/g, "<email>")
+          .slice(0, 300);
+        void reply
+          .status(500)
+          .send({ error: "clerk-cohort-failed", code: e?.code ?? null, detail });
+      },
+    },
     async (req, reply) => {
       if (!fixtureRequestAllowed(req)) return reply.status(404).send({ error: "Not found" });
       const db = (app as any).db;
