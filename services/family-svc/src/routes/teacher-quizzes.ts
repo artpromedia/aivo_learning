@@ -10,7 +10,7 @@ import {
   classrooms,
   classroomEnrollments,
 } from "@aivo/db";
-import { authenticateRequest, isUuid, verifyTeacherAccess, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, isUuid, verifyTeacherAccess, verifyParentOwnership, resolveLearnerRowId } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { getLearnerQuizzesSchema, getTeacherQuizImpactSchema } from "./schemas.js";
 
@@ -298,8 +298,9 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (claims.role !== "LEARNER") return reply.code(403).send({ error: "Learner access required" });
-    const learnerId = claims.sub;
-    if (!isUuid(learnerId)) return { quizzes: [] };
+    // sub may be the learner's users.id (pin-login) — resolve the learners-row id.
+    const learnerId = await resolveLearnerRowId(db, claims);
+    if (!learnerId || !isUuid(learnerId)) return { quizzes: [] };
 
     const teacherIds = new Set<string>();
     for (const r of await db
@@ -382,8 +383,14 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const body = (request.body || {}) as { learnerId?: string; answers?: { questionId: string; response: string | null }[] };
     // A LEARNER always submits for themselves; staff/parents must name a
     // learnerId. We authorize that pairing below — the client-supplied
-    // learnerId is never trusted on its own.
-    const learnerId = body.learnerId && isUuid(body.learnerId) ? body.learnerId : claims.role === "LEARNER" ? claims.sub : null;
+    // learnerId is never trusted on its own. The learner's own submission is
+    // keyed by the learners-ROW id (sub may be the users.id — pin-login).
+    const learnerId =
+      body.learnerId && isUuid(body.learnerId)
+        ? body.learnerId
+        : claims.role === "LEARNER"
+          ? await resolveLearnerRowId(db, claims)
+          : null;
     if (!learnerId) return reply.code(400).send({ error: "learnerId required" });
 
     // FERPA: a teacher/caregiver/parent may only record a submission for a

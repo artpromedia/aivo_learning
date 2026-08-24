@@ -32,6 +32,8 @@ export interface AuthUser {
   role: string;
   email?: string;
   name?: string;
+  /** LEARNER tokens: the learners-ROW id (sub is the learner's users.id). */
+  learnerId?: string;
 }
 
 export function extractToken(request: FastifyRequest): string | null {
@@ -130,6 +132,39 @@ export async function verifyParentOwnership(
 }
 
 /**
+ * The learners-ROW id a LEARNER token acts for. pin-login mints `sub` as the
+ * learner's users.id while every relationship table (learner_teachers,
+ * quiz_submissions…) keys on learners.id — run #176's PIN session saw an
+ * empty quiz list because the list route trusted `sub` verbatim. Resolution
+ * order: the signed learnerId claim, then sub AS a learners.id (legacy
+ * tokens), then sub as the learner's users.id. Null = not resolvable.
+ */
+export async function resolveLearnerRowId(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: Pick<AuthUser, "sub" | "role" | "learnerId">,
+): Promise<string | null> {
+  if (claims.role !== "LEARNER") return null;
+  if (isUuid(claims.learnerId ?? "")) return claims.learnerId as string;
+  if (!isUuid(claims.sub)) return null;
+  try {
+    const [byRow] = await db
+      .select({ id: learners.id })
+      .from(learners)
+      .where(eq(learners.id, claims.sub))
+      .limit(1);
+    if (byRow) return byRow.id;
+    const [byUser] = await db
+      .select({ id: learners.id })
+      .from(learners)
+      .where(eq(learners.userId, claims.sub))
+      .limit(1);
+    return byUser?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * True iff `userSub` is a teacher with an ACCEPTED link to `learnerId` in
  * `learner_teachers`. Mirrors the connected-access check used by
  * assessment-svc so a teacher can read the same brain/EF-derived insights a
@@ -188,13 +223,16 @@ export async function verifyTeacherAccess(
  */
 export async function verifyLearnerAccess(
   db: ReturnType<typeof import("@aivo/db").createDb>,
-  claims: Pick<AuthUser, "tenantId" | "sub" | "role">,
+  claims: Pick<AuthUser, "tenantId" | "sub" | "role" | "learnerId">,
   learnerId: string,
 ): Promise<boolean> {
   if (claims.role === "PLATFORM_ADMIN") return true;
   if (typeof learnerId === "string" && learnerId.length > 0 && claims.sub === learnerId) {
     return true;
   }
+  // pin-login mints sub = the learner's users.id and carries the
+  // learners-row id in the signed learnerId claim (mobile-e2e run #176).
+  if (isUuid(claims.learnerId ?? "") && claims.learnerId === learnerId) return true;
   if (!isUuid(claims.sub) || !isUuid(learnerId)) return false;
 
   if (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId)) return true;

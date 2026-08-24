@@ -48,6 +48,13 @@ export interface JWTPayload {
   availableSchoolIds?: string[];
   email?: string;
   name?: string;
+  /**
+   * LEARNER tokens only: the learners-ROW id this session acts for.
+   * pin-login mints `sub` as the learner's users.id while relationship
+   * tables (learner_teachers, quiz_submissions, homework_assignments…)
+   * key on learners.id — consumers must accept either identity.
+   */
+  learnerId?: string;
   impersonatedBy?: string;
   /**
    * Impersonation claims (Sprint 9 — Secure "View As"). When `imp === true`

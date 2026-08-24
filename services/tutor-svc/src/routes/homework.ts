@@ -247,9 +247,13 @@ async function verifyLearnerOwnership(
   authUser: JWTPayload,
 ): Promise<boolean> {
   if (authUser.sub === learnerId) return true;
+  // Signed by identity-svc: a LEARNER token's sub is the learner's users.id;
+  // the learners-row id rides in the learnerId claim (mobile-e2e run #176:
+  // a PIN session 403'd on its own homework list).
+  if (typeof authUser.learnerId === "string" && authUser.learnerId === learnerId) return true;
 
   const [learner] = await db
-    .select({ parentId: learners.parentId, tenantId: learners.tenantId })
+    .select({ parentId: learners.parentId, tenantId: learners.tenantId, userId: learners.userId })
     .from(learners)
     .where(eq(learners.id, learnerId));
 
@@ -263,7 +267,7 @@ async function verifyLearnerOwnership(
     return Boolean(authUser.tenantId) && learner.tenantId === authUser.tenantId;
   }
 
-  return learner.parentId === authUser.sub;
+  return learner.parentId === authUser.sub || learner.userId === authUser.sub;
 }
 
 async function checkSubscription(db: any, userId: string, sku: string): Promise<boolean> {
