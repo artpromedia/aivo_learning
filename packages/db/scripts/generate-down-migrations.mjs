@@ -1321,6 +1321,22 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-24. The forward converged a legacy out-of-band enum
+  // (tenant_status, UPPERCASE labels) to the journal-canonical varchar(20)
+  // with lowercase values — a guarded no-op on every journal-managed database
+  // (0000 already declares varchar). Recreating the enum on rollback would
+  // re-break every lowercase status comparison in identity-svc/admin-svc, so
+  // the reviewed reverse is a documented no-op.
+  "0230_tenant_status_varchar_convergence": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+
+-- IRREVERSIBLE: forward migration converted the legacy out-of-band enum "tenant_status" on "tenants"."status" to the journal-canonical varchar(20) and lowercased its labels; the enum type was dropped and recreating it would re-break every lowercase status comparison in identity-svc/admin-svc. Restore path: no-op on journal-managed databases (0000 already declares varchar(20) DEFAULT 'active', so the forward changed nothing there); a legacy environment that truly needs the enum back must restore from a backup taken before the forward migration
+
+-- On journal-managed databases the forward was a guarded no-op — the schema
+-- here already matches the baseline exactly. Intentional no-op.
+SELECT 1;
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-07-24. Data-only attribution backfill (ADR 0009 §3): rows
   // synced by the v1 parent-only bridge get their submitter_relationship /
   // verified_education_decision_authority populated from the relationship
