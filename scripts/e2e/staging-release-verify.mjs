@@ -51,8 +51,10 @@ async function readSha(url) {
   try {
     const res = await fetch(url, { headers: { accept: "application/json" }, redirect: "manual" });
     const body = await res.json().catch(() => null);
-    const sha = typeof body?.sha === "string" && body.sha ? body.sha : null;
-    return { status: res.status, sha };
+    // Services report `sha` flat; the web app wraps its payload in the ok()
+    // envelope ({ status, data: { sha } }) — accept both shapes.
+    const raw = [body?.sha, body?.data?.sha].find((v) => typeof v === "string" && v) ?? null;
+    return { status: res.status, sha: raw };
   } catch {
     return { status: 0, sha: null };
   }

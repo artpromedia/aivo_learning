@@ -75,7 +75,10 @@ for (const svc of SERVICES) {
   const healthUrl = svc.seg === null ? `${BASE}/api/health` : `${BASE}/api/bff/${svc.seg}/health`;
   const status = await get(statusUrl, { "x-fixture-auth": TOKEN });
   const health = await get(healthUrl);
-  const deployedSha = typeof health.body?.sha === "string" ? health.body.sha.toLowerCase() : null;
+  // Services report `sha` flat; the web app's health wraps it in the ok()
+  // envelope ({ status, data: { sha } }) — accept both shapes.
+  const healthSha = [health.body?.sha, health.body?.data?.sha].find((v) => typeof v === "string" && v);
+  const deployedSha = healthSha ? healthSha.toLowerCase() : null;
   let verdict;
   if (status.status === 200 && status.body?.ok === true) {
     const routeSha = typeof status.body.sha === "string" ? status.body.sha.toLowerCase() : null;
