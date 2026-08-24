@@ -915,8 +915,27 @@ export async function registerUserRoutes(app: FastifyInstance) {
         return reply.status(403).send({ error: "Not authorized" });
       }
 
-      if (body.pin && learner.userId) {
-        await setLearnerPin(db, learner.userId, body.pin);
+      if (body.pin) {
+        // Legacy-era learners (pre web-v2) can lack the underlying LEARNER
+        // users row the PIN credential keys on. The old `&& learner.userId`
+        // guard SKIPPED the write yet still audited "changed: pin" — the
+        // parent saw success and the gate answered "Invalid learner" forever
+        // (production: learner df472882, 2026-08-24). Backfill the user row
+        // instead; only an actual write failure reaches the caller.
+        let learnerUserId: string = learner.userId;
+        if (!learnerUserId) {
+          const [learnerUser] = await db
+            .insert(users)
+            .values({
+              tenantId: learner.tenantId,
+              name: learner.name ?? "Learner",
+              role: "LEARNER" as any,
+            })
+            .returning();
+          learnerUserId = learnerUser.id;
+          await db.update(learners).set({ userId: learnerUserId }).where(eq(learners.id, learnerId));
+        }
+        await setLearnerPin(db, learnerUserId, body.pin);
       }
 
       const updateFields: Record<string, unknown> = {};
