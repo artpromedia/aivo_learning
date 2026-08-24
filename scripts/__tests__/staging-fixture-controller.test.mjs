@@ -201,11 +201,23 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       async usersMe() {
         return { ok: true, detail: "HTTP 200" };
       },
+      // PRODUCTION-LIKE: the roster wires split the stored name exactly like
+      // apps/web api/parent/learners ("E2E Alpha" → firstName "E2E",
+      // lastName "Alpha") — matching a full alias name against bare firstName
+      // must fail here just like it failed live in lane #181.
       async listLearners(session) {
         // PRODUCTION-LIKE: setupComplete derives from the evidence rows
         // (readiness map), exactly like the roster derives it from
         // resolveSetupState — never from a stored boolean on the learner.
-        return bySession(session).learners.map((l) => ({ ...l, setupComplete: state.readiness.get(l.id) === true }));
+        return bySession(session).learners.map((l) => {
+          const parts = String(l.firstName ?? "").trim().split(/\s+/).filter(Boolean);
+          return {
+            ...l,
+            firstName: parts[0] ?? "",
+            lastName: parts.slice(1).join(" "),
+            setupComplete: state.readiness.get(l.id) === true,
+          };
+        });
       },
       async canonicalLearnerIds(session) {
         return new Set(bySession(session).learners.filter((l) => l.canonical !== false).map((l) => l.id));
@@ -215,9 +227,11 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         // PRODUCTION-LIKE: a fresh learner has NO setup evidence — the live
         // route creates status "setup_needed" and the live adapter reports
         // setupComplete:false. Only the readiness fixture op changes that.
+        // The record keeps the FULL name (like the DB row); wires split it.
         const learner = { id: uuidish("l"), firstName: input.firstName, gradeBand: input.gradeBand, canonical: true };
         bySession(session).learners.push(learner);
-        return { ...learner, setupComplete: false };
+        const parts = String(input.firstName ?? "").trim().split(/\s+/).filter(Boolean);
+        return { ...learner, firstName: parts[0] ?? "", lastName: parts.slice(1).join(" "), setupComplete: false };
       },
       // REAL parent product route (family capability group) — the raw token
       // is returned only here, exactly like the live 201 response.
