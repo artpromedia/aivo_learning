@@ -11,7 +11,15 @@
 #
 # Required GitHub ENVIRONMENT secrets (per environment — staging and
 # production use SEPARATE Clerk instances):
-#   VAULT_ADDR, VAULT_TOKEN                  (already used by infra workflows)
+#   VAULT_TOKEN                              least-privilege token scoped to
+#                                            secret/<env-prefix>/* (Vault is
+#                                            ClusterIP-only: the runner reaches
+#                                            it through a kubectl port-forward
+#                                            over the SAME kubeconfig secret the
+#                                            deploy workflows already hold —
+#                                            STAGING_KUBE_CONFIG /
+#                                            PRODUCTION_KUBE_CONFIG — mirroring
+#                                            reusable-db-migrate.yml's tunnel)
 #   CLERK_SECRET_KEY                         sk_live_… (production) / staging takes
 #                                            sk_test_ (shared dev instance) OR sk_live_
 #                                            (the dedicated custom-domain staging
@@ -60,8 +68,15 @@ jobs:
     env:
       TARGET_ENVIRONMENT: ${{ inputs.environment }}
       SEED_MODE: ${{ inputs.mode }}
-      VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+      # Vault is reached through the in-cluster tunnel established below —
+      # 127.0.0.1:8200 on the runner IS vault-active:8200 in the cluster. TLS
+      # terminates at the pod with its in-cluster cert, so verification is
+      # skipped for the loopback hop; the kubeconfig channel is already
+      # mutually authenticated.
+      VAULT_ADDR: https://127.0.0.1:8200
+      VAULT_SKIP_VERIFY: "1"
       VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+      KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.PRODUCTION_KUBE_CONFIG || secrets.STAGING_KUBE_CONFIG }}
       AIVO_SECRET_CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
       AIVO_SECRET_CLERK_JWT_KEY: ${{ secrets.CLERK_JWT_KEY }}
       AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET: ${{ secrets.CLERK_WEBHOOK_SIGNING_SECRET }}
@@ -71,8 +86,8 @@ jobs:
         run: |
           set -euo pipefail
           fail=0
-          [ -z "${VAULT_ADDR}" ] && { echo "::error title=Missing VAULT_ADDR::Environment secret required."; fail=1; }
-          [ -z "${VAULT_TOKEN}" ] && { echo "::error title=Missing VAULT_TOKEN::Environment secret required."; fail=1; }
+          [ -z "${VAULT_TOKEN}" ] && { echo "::error title=Missing VAULT_TOKEN::Environment secret required (least-privilege token scoped to this environment's Vault prefix)."; fail=1; }
+          [ -z "${KUBE_CONFIG}" ] && { echo "::error title=Missing kubeconfig::The ${TARGET_ENVIRONMENT} environment needs its KUBE_CONFIG secret (the deploy workflows already use it) — Vault is reached through an in-cluster port-forward."; fail=1; }
           [ -z "${AIVO_SECRET_CLERK_SECRET_KEY}" ] && { echo "::error title=Missing CLERK_SECRET_KEY::Add it as a GitHub secret in the '${TARGET_ENVIRONMENT}' environment."; fail=1; }
           [ -z "${AIVO_SECRET_CLERK_JWT_KEY}" ] && { echo "::error title=Missing CLERK_JWT_KEY::Clerk Dashboard → API keys → JWT public key (full PEM)."; fail=1; }
           [ -z "${AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET}" ] && { echo "::error title=Missing CLERK_WEBHOOK_SIGNING_SECRET::Create the webhook first (docs/auth/clerk-dashboard-configuration.md §7)."; fail=1; }
@@ -157,6 +172,27 @@ jobs:
           path: clerk-method-capabilities.json
           retention-days: 90
 
+      - name: Tunnel to Vault through the cluster (port-forward)
+        run: |
+          set -euo pipefail
+          # Same posture as reusable-db-migrate.yml: Vault is ClusterIP-only
+          # by design; the runner reaches it over the kubeconfig channel the
+          # deploy workflows already hold. vault-active routes to the unsealed
+          # leader. The forward runs for this job only and dies with it.
+          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+          kubectl -n vault port-forward svc/vault-active 8200:8200 >/tmp/pf.log 2>&1 &
+          echo $! > /tmp/pf.pid
+          for i in $(seq 1 30); do
+            if curl -sk -m 2 -o /dev/null "https://127.0.0.1:8200/v1/sys/health?standbyok=true&sealedcode=200"; then
+              echo "Vault tunnel up."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error title=Vault tunnel failed::port-forward to svc/vault-active never became reachable."
+          cat /tmp/pf.log || true
+          exit 1
+
       - name: Seed (or check) the Vault identity document
         run: |
           set -euo pipefail
@@ -165,6 +201,12 @@ jobs:
           else
             bash scripts/ops/vault-seed-paths.sh "${TARGET_ENVIRONMENT}"
           fi
+
+      - name: Tear down the Vault tunnel
+        if: always()
+        run: |
+          [ -f /tmp/pf.pid ] && kill "$(cat /tmp/pf.pid)" 2>/dev/null || true
+          rm -f "$HOME/.kube/config" /tmp/pf.pid /tmp/pf.log
 
       - name: Summary
         run: |
