@@ -11,7 +11,6 @@ import {
   gateFailures,
   skipBreakGlassFailures,
   hostCoherenceFailures,
-  hostCoherenceWarnings,
   isRealUtcDate,
   FRONTEND_HOSTS,
   UNPROVISIONED_HOST_POLICY,
@@ -234,20 +233,15 @@ test("regex-shaped but calendar-invalid expiries are refused — the skip stays 
 test("staging never enforces host coherence", () => {
   assert.deepEqual(hostCoherenceFailures("staging", "any.host", ""), []);
   assert.deepEqual(hostCoherenceFailures("staging", "a.example", "b.example"), []);
-  assert.deepEqual(hostCoherenceWarnings("staging", ""), []);
 });
 
-test("production without a seeded identity WARNS loudly (Vault is not runner-reachable yet) and names the gap", () => {
+test("production without a seeded identity fails closed and names the seed workflow", () => {
   for (const missing of ["", "   ", undefined]) {
-    assert.deepEqual(hostCoherenceFailures("production", "rare-beagle-802.clerk.accounts.dev", missing), []);
-    const warnings = hostCoherenceWarnings("production", missing);
-    assert.equal(warnings.length, 1);
-    assert.match(warnings[0], /seed-clerk-vault\.yml/);
-    assert.match(warnings[0], /UNPROVEN/);
-    assert.match(warnings[0], /runner-reachable/);
+    const failures = hostCoherenceFailures("production", "rare-beagle-802.clerk.accounts.dev", missing);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /seed-clerk-vault\.yml/);
+    assert.match(failures[0], /mode=check/);
   }
-  // A present manifest silences the warning.
-  assert.deepEqual(hostCoherenceWarnings("production", "clerk.aivolearning.com"), []);
 });
 
 test("production host/seeded-instance mismatch fails and names both hosts", () => {

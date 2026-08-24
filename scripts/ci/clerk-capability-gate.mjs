@@ -132,19 +132,25 @@ export function skipBreakGlassFailures(environment, env, todayUtc) {
  * as AIVO_SEEDED_FRONTEND_API, so the deploy pipeline still holds no Clerk
  * credential. Returns named failures (production only; staging is advisory).
  *
- * A MISSING manifest is a loud WARNING, not (yet) a failure: the cluster's
- * Vault is ClusterIP-only today, so seed-clerk-vault.yml cannot succeed from
- * a GitHub runner and no artifact can exist — failing closed on it would
- * wedge every promotion behind infrastructure that does not exist (its one
- * historical run failed on exactly that). hostCoherenceWarnings() names the
- * gap on every run; flip it into hostCoherenceFailures() when Vault gets a
- * runner-reachable endpoint. A PRESENT-but-mismatched manifest is definitive
- * wrongness and always fails.
+ * FAIL-CLOSED on a missing manifest too: seed-clerk-vault.yml reaches the
+ * ClusterIP Vault through a kubectl port-forward over the environment's
+ * kubeconfig, so a successful run (mode=check suffices, ~2 minutes) can
+ * always mint the artifact — an absent one means seeding was never proven
+ * against the live instance, exactly the state this gate exists to block.
  */
 export function hostCoherenceFailures(environment, gateHost, seededHost) {
   if (environment !== "production") return [];
   const seeded = (seededHost ?? "").trim().toLowerCase();
-  if (!seeded) return [];
+  if (!seeded) {
+    return [
+      "no seeded-instance identity to certify against: the clerk-method-capabilities-production " +
+        "artifact (published by seed-clerk-vault.yml after its authenticated key-coherence and " +
+        "capability checks pass) was not found within retention. Run 'Seed Clerk secrets to " +
+        "Vault' for production (mode=check suffices — it tunnels to Vault via the environment's " +
+        "kubeconfig) so this deploy can prove the certified host IS the instance the seeded " +
+        "publishable key names. (Local runs: set AIVO_SEEDED_FRONTEND_API.)",
+    ];
+  }
   if (seeded !== (gateHost ?? "").trim().toLowerCase()) {
     return [
       `instance mismatch: this gate would certify ${gateHost}, but the seeded publishable key's ` +
@@ -155,22 +161,6 @@ export function hostCoherenceFailures(environment, gateHost, seededHost) {
     ];
   }
   return [];
-}
-
-/** Named warnings for the coherence check (production only) — see the note
- *  on hostCoherenceFailures for why a missing manifest warns instead of
- *  failing while Vault has no runner-reachable endpoint. */
-export function hostCoherenceWarnings(environment, seededHost) {
-  if (environment !== "production") return [];
-  if ((seededHost ?? "").trim()) return [];
-  return [
-    "no seeded-instance identity to certify against: the clerk-method-capabilities-production " +
-      "artifact (published by seed-clerk-vault.yml after its authenticated key-coherence and " +
-      "capability checks pass) was not found — instance coherence is UNPROVEN for this promotion. " +
-      "Today's cause: Vault is ClusterIP-only, so the seed workflow cannot reach it from a GitHub " +
-      "runner. Give Vault a runner-reachable endpoint, run 'Seed Clerk secrets to Vault' " +
-      "(mode=check suffices), then make the missing manifest fail closed here.",
-  ];
 }
 
 /** Minimal flag scrape from the committed helm values — no YAML dep. */
@@ -372,14 +362,7 @@ async function main() {
     }
     process.exit(1);
   }
-  const coherenceWarnings = hostCoherenceWarnings(
-    environment,
-    process.env.AIVO_SEEDED_FRONTEND_API,
-  );
-  for (const warning of coherenceWarnings) {
-    console.log(`::warning title=Clerk instance-coherence UNPROVEN::${warning}`);
-  }
-  if (environment === "production" && coherenceWarnings.length === 0) {
+  if (environment === "production") {
     console.log(`Instance coherence: ${gateHost} matches the seeded publishable key's Frontend API.`);
   }
 
