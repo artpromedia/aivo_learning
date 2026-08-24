@@ -71,12 +71,19 @@ describe("districtEnterpriseMode gating", () => {
     expect(res.statusCode).toBe(200);
   });
 
-  it("flag unset → OFF (manifest default; every environment opts in explicitly)", async () => {
-    // Same explicit-opt-in convention as the other enterprise flags
-    // (sisSync, lti13): unset means disabled, and dev/test environments set
-    // AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE=true themselves (vitest.setup.ts
-    // does exactly that for the enabled-surface suites).
+  it("flag unset → ON (kill-switch default; districts are GA)", async () => {
+    // Districts are GA, so this flag is a KILL SWITCH, not a rollout gate
+    // (unlike sisSync/lti13): absent means enabled in every environment. The
+    // old unset→OFF default was one half of the 2026-08 /admin outage — a
+    // deployment that failed to mount the enterprise ConfigMap silently lost
+    // a shipped customer capability. Only an explicit falsy value disables.
     const a = await boot(undefined);
+    const res = await a.inject({ method: "GET", url: "/api/districts" });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it("flag invalid → fail closed (409 feature_disabled, never a silent default)", async () => {
+    const a = await boot("bananas");
     const res = await a.inject({ method: "GET", url: "/api/districts" });
     expect(res.statusCode).toBe(409);
     expect(res.json()).toMatchObject({ error: "feature_disabled", feature: "districtEnterpriseMode" });

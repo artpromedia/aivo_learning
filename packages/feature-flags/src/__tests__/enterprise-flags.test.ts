@@ -7,6 +7,7 @@ import {
   FOCUS_GLOBAL_KILL_ENV_VAR,
   isFocusGloballyKilled,
   readBooleanFromSource,
+  resolveDistrictEnterpriseMode,
   resolveEnterpriseFlags,
 } from "../enterprise-flags.js";
 
@@ -41,7 +42,11 @@ describe("resolveEnterpriseFlags", () => {
       problemSessionLedger: false,
       tutorSurfaceProtocol: false,
       profileRecommendationsV2: false,
-      districtEnterpriseMode: false,
+      // District enterprise is GA — the flag is a KILL SWITCH, not a rollout
+      // gate: absent must mean "shipped/default-enabled" so a deployment that
+      // fails to mount the enterprise ConfigMap cannot silently 404 the
+      // district console's backing routes (the 2026-08 /admin outage).
+      districtEnterpriseMode: true,
       delegatedAdminRbacV2: false,
       sisSync: false,
       lti13: false,
@@ -110,7 +115,9 @@ describe("resolveEnterpriseFlags", () => {
     });
     expect(flags.problemSessionLedger).toBe(true);
     expect(flags.tutorSurfaceProtocol).toBe(false);
-    expect(flags.districtEnterpriseMode).toBe(false);
+    // districtEnterpriseMode is a default-ON kill switch — absence keeps the
+    // GA capability enabled; only an explicit falsy value turns it off.
+    expect(flags.districtEnterpriseMode).toBe(true);
     expect(flags.delegatedAdminRbacV2).toBe(false);
   });
 
@@ -154,7 +161,7 @@ describe("iepCanonicalCutover (DATA_MIGRATION_PLAN.md §Pipeline step 7)", () =>
       [ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover]: "true",
     });
     expect(flags.iepCanonicalCutover).toBe(true);
-    expect(flags.districtEnterpriseMode).toBe(false);
+    expect(flags.districtEnterpriseMode).toBe(true); // default-ON kill switch
     expect(flags.legacyClientBaseline).toBe(false);
   });
 
@@ -238,36 +245,114 @@ describe("edfiSedm61 (Ed-Fi SEDM 6.1 early-access export adapter)", () => {
   });
 });
 
-describe("districtEnterpriseModeEnabled", () => {
-  it("is ON outside production when the env var is unset (dev/test parity)", () => {
-    expect(districtEnterpriseModeEnabled({})).toBe(true);
-    expect(districtEnterpriseModeEnabled({ NODE_ENV: "test" })).toBe(true);
-    expect(districtEnterpriseModeEnabled({ NODE_ENV: "development" })).toBe(true);
+// ---------------------------------------------------------------------------
+// District enterprise mode — ONE authoritative deployment contract
+// (2026-08 /admin outage repair). The district console is GA, so the flag is
+// a KILL SWITCH:
+//   - ABSENT        → shipped/default-enabled, in EVERY NODE_ENV. A pod that
+//                     never received the enterprise ConfigMap must not
+//                     silently lose a GA capability.
+//   - explicit false → disabled (the only way to turn it off).
+//   - explicit true  → enabled.
+//   - INVALID value  → fail closed: capability disabled AND a configuration
+//                     error that boot/readiness must surface (never a silent
+//                     fallback to some default).
+// Web (apps/web layout + sources) and admin-svc resolve through the SAME
+// functions, so the effective state cannot fork by call site.
+// ---------------------------------------------------------------------------
+const DISTRICT_VAR = ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode;
+const NODE_ENVS = ["production", "staging", "test", "development", undefined] as const;
+
+describe("resolveDistrictEnterpriseMode (kill-switch resolution)", () => {
+  it.each(NODE_ENVS)("ABSENT → enabled by default (NODE_ENV=%s)", (nodeEnv) => {
+    const res = resolveDistrictEnterpriseMode(nodeEnv ? { NODE_ENV: nodeEnv } : {});
+    expect(res.enabled).toBe(true);
+    expect(res.source).toBe("default");
+    expect(res.configError).toBeUndefined();
   });
 
-  it("is OFF in production when the env var is unset (configmap must opt in)", () => {
-    expect(districtEnterpriseModeEnabled({ NODE_ENV: "production" })).toBe(false);
+  it.each(NODE_ENVS)("explicit false → disabled (NODE_ENV=%s)", (nodeEnv) => {
+    const res = resolveDistrictEnterpriseMode({
+      ...(nodeEnv ? { NODE_ENV: nodeEnv } : {}),
+      [DISTRICT_VAR]: "false",
+    });
+    expect(res.enabled).toBe(false);
+    expect(res.source).toBe("env");
+    expect(res.configError).toBeUndefined();
+  });
+
+  it.each(NODE_ENVS)("explicit true → enabled (NODE_ENV=%s)", (nodeEnv) => {
+    const res = resolveDistrictEnterpriseMode({
+      ...(nodeEnv ? { NODE_ENV: nodeEnv } : {}),
+      [DISTRICT_VAR]: "true",
+    });
+    expect(res.enabled).toBe(true);
+    expect(res.source).toBe("env");
+    expect(res.configError).toBeUndefined();
+  });
+
+  it.each(["maybe", "enabledd", "TRUE!", "2", "null"])(
+    "invalid value %j → FAIL CLOSED with a configuration error",
+    (raw) => {
+      const res = resolveDistrictEnterpriseMode({ NODE_ENV: "production", [DISTRICT_VAR]: raw });
+      expect(res.enabled).toBe(false);
+      expect(res.source).toBe("env");
+      expect(res.raw).toBe(raw);
+      expect(res.configError).toMatch(/AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE/);
+      expect(res.configError).toMatch(/invalid/i);
+    },
+  );
+
+  it("empty string is an explicit FALSY value, not unset and not invalid", () => {
+    const res = resolveDistrictEnterpriseMode({ [DISTRICT_VAR]: "" });
+    expect(res.enabled).toBe(false);
+    expect(res.configError).toBeUndefined();
+  });
+});
+
+describe("districtEnterpriseModeEnabled (kill-switch effective state)", () => {
+  it.each(NODE_ENVS)("ABSENT → ON in every environment (NODE_ENV=%s)", (nodeEnv) => {
+    expect(districtEnterpriseModeEnabled(nodeEnv ? { NODE_ENV: nodeEnv } : {})).toBe(true);
   });
 
   it("an explicit env value always wins", () => {
     expect(
-      districtEnterpriseModeEnabled({
-        NODE_ENV: "production",
-        [ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode]: "true",
-      }),
+      districtEnterpriseModeEnabled({ NODE_ENV: "production", [DISTRICT_VAR]: "true" }),
     ).toBe(true);
-    expect(
-      districtEnterpriseModeEnabled({
-        NODE_ENV: "test",
-        [ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode]: "false",
-      }),
-    ).toBe(false);
+    expect(districtEnterpriseModeEnabled({ NODE_ENV: "test", [DISTRICT_VAR]: "false" })).toBe(
+      false,
+    );
     // Empty string is an explicit FALSY value, not "unset".
+    expect(districtEnterpriseModeEnabled({ NODE_ENV: "test", [DISTRICT_VAR]: "" })).toBe(false);
+  });
+
+  it("invalid values fail closed (disabled)", () => {
     expect(
-      districtEnterpriseModeEnabled({
-        NODE_ENV: "test",
-        [ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode]: "",
-      }),
+      districtEnterpriseModeEnabled({ NODE_ENV: "production", [DISTRICT_VAR]: "maybe" }),
     ).toBe(false);
   });
+});
+
+describe("district flag parity — web and admin-svc resolve the SAME state", () => {
+  // The outage class this kills: web pods (aivo-web-flags) said true while
+  // admin-svc pods (no enterprise ConfigMap) resolved false, so every
+  // admin-svc-backed widget 404'd while the console rendered. The two
+  // resolvers the surfaces use must agree for every (NODE_ENV, value) cell.
+  const VALUES = [undefined, "true", "false", "1", "0", "yes", "off", "bogus", ""] as const;
+
+  for (const nodeEnv of NODE_ENVS) {
+    for (const value of VALUES) {
+      it(`NODE_ENV=${nodeEnv ?? "<unset>"} value=${value === undefined ? "<absent>" : JSON.stringify(value)} resolves identically`, () => {
+        const source: Record<string, string | undefined> = {
+          ...(nodeEnv ? { NODE_ENV: nodeEnv } : {}),
+          ...(value !== undefined ? { [DISTRICT_VAR]: value } : {}),
+        };
+        const viaGate = districtEnterpriseModeEnabled(source); // admin-svc / web layout
+        const viaFlags = resolveEnterpriseFlags(source).districtEnterpriseMode; // tenant-svc
+        const viaResolution = resolveDistrictEnterpriseMode(source).enabled; // readiness
+        expect(viaFlags).toBe(viaGate);
+        expect(viaResolution).toBe(viaGate);
+      });
+    }
+  }
 });
