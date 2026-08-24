@@ -86,6 +86,18 @@ export interface AdminSourceResult<T> {
   /** Present on every derived figure: how the number was produced. */
   methodology?: string;
   scope?: AdminSourceScope;
+  /**
+   * Transport correlation (P0-D): the request id the failed read carried,
+   * so ONE transport failure has ONE root incident identity across the
+   * card, the server log line, the span, and the upstream service's log.
+   */
+  requestId?: string;
+  /**
+   * Customer-safe support token derived from requestId
+   * (supportReferenceFromRequestId) — what a district admin quotes to
+   * support; never raw internal diagnostics.
+   */
+  supportReference?: string;
 }
 
 // ---------------------------------------------------------------------------

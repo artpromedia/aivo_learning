@@ -196,7 +196,15 @@ export function okResult<T>(
 /** Failure constructor: data is null BY TYPE for non-readable states. */
 export function failedResult<T>(
   state: Extract<AdminReadState, "not_configured" | "permission_limited" | "unavailable">,
-  meta: { source: string; readAt: string; reasonCode?: string; retryable?: boolean; scope?: AdminSourceResult<T>["scope"] },
+  meta: {
+    source: string;
+    readAt: string;
+    reasonCode?: string;
+    retryable?: boolean;
+    scope?: AdminSourceResult<T>["scope"];
+    requestId?: string;
+    supportReference?: string;
+  },
 ): AdminSourceResult<T> {
   return {
     state,
@@ -206,6 +214,8 @@ export function failedResult<T>(
     ...(meta.reasonCode ? { reasonCode: meta.reasonCode } : {}),
     retryable: meta.retryable ?? state === "unavailable",
     ...(meta.scope ? { scope: meta.scope } : {}),
+    ...(meta.requestId ? { requestId: meta.requestId } : {}),
+    ...(meta.supportReference ? { supportReference: meta.supportReference } : {}),
   };
 }
 
