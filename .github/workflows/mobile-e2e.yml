@@ -540,8 +540,9 @@ jobs:
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          # MAESTRO_PARENT_* first — the suite's parent identity (split-brain guard, see converge).
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
         # Values written to GITHUB_ENV come from THIS job's controller lease
@@ -623,11 +624,21 @@ jobs:
       # flows sign in with — caregiver/teacher/therapist email+password —
       # so it can never derive alternate accounts while the device jobs use
       # the repository-secret ones.
+      #
+      # SPLIT-BRAIN GUARD (runs #167–#175): the parent identity must be the
+      # SAME account every other step signs in with — MAESTRO_PARENT_* first.
+      # Preferring E2E_STAGING_PARENT_* (a July-era account) made converge
+      # seed learners under one parent while the health check and device
+      # flows authenticated as another: every belongs-to-parent read 403'd
+      # and pin-login answered "Invalid learner" — correct denials of a
+      # cross-parent read, misread as staging breakage. E2E_STAGING_* stays
+      # only as the fallback for environments that never provisioned the
+      # MAESTRO_* names.
       - name: Converge staging fixtures (provision + reset + verify, blocking)
         if: github.event_name != 'pull_request'
         env:
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
           MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
@@ -1154,9 +1165,9 @@ jobs:
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           # The collaboration-invite lease rotates through the REAL parent
           # product route, which needs the parent session — same credential
-          # sourcing as the seed-preflight converge step.
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          # sourcing as the seed-preflight converge step (MAESTRO_* first).
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
         # Values written to GITHUB_ENV come from THIS job's controller lease
@@ -1781,9 +1792,9 @@ jobs:
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           # The collaboration-invite lease rotates through the REAL parent
           # product route, which needs the parent session — same credential
-          # sourcing as the seed-preflight converge step.
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.E2E_STAGING_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.E2E_STAGING_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          # sourcing as the seed-preflight converge step (MAESTRO_* first).
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
         # Values written to GITHUB_ENV come from THIS job's controller lease

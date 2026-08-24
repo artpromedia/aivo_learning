@@ -57,6 +57,29 @@ async function post(path, body, headers = {}) {
   });
 }
 
+/**
+ * The server's refusal, quoted (run 32746232086: four reads failed as bare
+ * "HTTP 403" and the diagnosis needed a bastion). Codes/messages are
+ * non-PII by the services' own error contract; emails are scrubbed anyway.
+ */
+const refusalDetail = (body) => {
+  if (!body || typeof body !== "object") return "";
+  const raw = body.code ?? body.error?.code ?? body.error ?? body.message ?? "";
+  const s = String(typeof raw === "object" ? JSON.stringify(raw) : raw)
+    .replace(/[^\s"']+@[^\s"']+/g, "<email>").slice(0, 120);
+  return s ? ` — server said: ${s}` : "";
+};
+
+/** Decode a JWT payload (no verification) so failures name WHO acted. */
+const tokenActor = (token) => {
+  try {
+    const p = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+    return `sub=${p.sub ?? "?"} tenantId=${p.tenantId ?? "(none)"} role=${p.role ?? "?"}`;
+  } catch {
+    return "undecodable token";
+  }
+};
+
 async function signIn(role, email, password, emailVar) {
   if (!email || !password) {
     record("VERIFIED", `${role} authenticates`, false, "credentials not provided to this run", emailVar);
@@ -113,10 +136,13 @@ await signIn("therapist", process.env.MAESTRO_THERAPIST_EMAIL, process.env.MAEST
 
 // ── 3. Parent session actually works (the app's own session probe) ──────────
 if (parentToken) {
+  console.log(`[diag] parent bearer acts as: ${tokenActor(parentToken)}`);
   try {
     const res = await fetch(`${BASE}/api/bff/identity/api/users/me`, {
       headers: { ...NATIVE, authorization: `Bearer ${parentToken}` },
     });
+    const me = await res.clone().json().catch(() => null);
+    if (res.ok && me?.id) console.log(`[diag] users/me resolves to: id=${me.id} tenantId=${me.tenantId ?? "(none)"} role=${me.role ?? "?"}`);
     record("VERIFIED", "parent session valid (users/me)", res.ok, `HTTP ${res.status}`);
   } catch {
     record("VERIFIED", "parent session valid (users/me)", false, "network error");
@@ -199,7 +225,7 @@ if (parentToken && (learner1 || learner2)) {
     const r = await bffGet(`/api/bff/family/api/family/learners/${encodeURIComponent(id)}/detail`, parentToken);
     const learner = r.body?.firstName !== undefined ? r.body : (r.body?.learner ?? r.body?.data ?? null);
     if (!r.ok || !learner) {
-      record("VERIFIED", `${label} belongs to parent`, false, `HTTP ${r.status} — id not readable under the parent session`, varName);
+      record("VERIFIED", `${label} belongs to parent`, false, `HTTP ${r.status} — id not readable under the parent session${refusalDetail(r.body)}`, varName);
       continue;
     }
     record("VERIFIED", `${label} belongs to parent`, true, `status=${learner.status ?? "?"}`);
@@ -227,7 +253,7 @@ if (parentToken && learner2) {
   const runs = Array.isArray(r.body) ? r.body : (r.body?.runs ?? r.body?.data ?? []);
   const ready = Array.isArray(runs) ? runs.filter((x) => x?.status === "ready") : [];
   record("VERIFIED", "learner TWO has a not-started lesson run", ready.length > 0,
-    r.ok ? `${ready.length} ready of ${Array.isArray(runs) ? runs.length : 0} runs` : `HTTP ${r.status}`, "MAESTRO_LEARNER2_ID");
+    r.ok ? `${ready.length} ready of ${Array.isArray(runs) ? runs.length : 0} runs` : `HTTP ${r.status}${refusalDetail(r.body)}`, "MAESTRO_LEARNER2_ID");
 }
 
 // 7c. Foreign learner is in ANOTHER tenant: the parent session reading it must
@@ -261,7 +287,7 @@ if (parentToken && foreignLearner) {
         learnerToken = body.accessToken;
         record("VERIFIED", "learner PIN mints a session", true, "single sign-in (config provisioned server-side)");
       } else {
-        record("VERIFIED", "learner PIN mints a session", false, `HTTP ${res.status}`, "MAESTRO_LEARNER_PIN_D1");
+        record("VERIFIED", "learner PIN mints a session", false, `HTTP ${res.status}${refusalDetail(body)}`, "MAESTRO_LEARNER_PIN_D1");
       }
     } catch {
       record("VERIFIED", "learner PIN mints a session", false, "network error", "MAESTRO_LEARNER_PIN_D1");
