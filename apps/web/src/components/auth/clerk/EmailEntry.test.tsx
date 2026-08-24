@@ -59,6 +59,8 @@ vi.mock("@clerk/nextjs/legacy", () => ({
     isLoaded: true,
     signUp: { create: signUpCreate, prepareEmailAddressVerification },
   }),
+}));
+vi.mock("@clerk/nextjs", () => ({
   useAuth: () => ({ isLoaded: true, isSignedIn: false }),
 }));
 vi.mock("@/lib/auth/analytics", () => ({ trackAuthEvent: vi.fn() }));

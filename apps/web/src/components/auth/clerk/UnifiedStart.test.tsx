@@ -56,6 +56,8 @@ vi.mock("@clerk/nextjs/legacy", () => ({
     signIn: { authenticateWithRedirect, authenticateWithPasskey },
     setActive: vi.fn(),
   }),
+}));
+vi.mock("@clerk/nextjs", () => ({
   useAuth: () => ({ isLoaded: true, isSignedIn: mockSignedIn }),
 }));
 // The exchange phase's runner pulls the full @clerk/nextjs client — stubbed

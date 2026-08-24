@@ -48,6 +48,8 @@ vi.mock("@clerk/nextjs/legacy", () => ({
     signIn: { create: signInCreate },
     setActive: vi.fn(),
   }),
+}));
+vi.mock("@clerk/nextjs", () => ({
   useAuth: () => ({ isLoaded: true, isSignedIn: false }),
 }));
 // Stubbed: the session_exists catch can enter the exchange phase, whose

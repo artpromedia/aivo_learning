@@ -14,7 +14,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSignIn, useSignUp, useAuth } from "@clerk/nextjs/legacy";
+import { useAuth } from "@clerk/nextjs";
+import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
 import { Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
