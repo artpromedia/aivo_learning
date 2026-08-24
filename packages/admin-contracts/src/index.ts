@@ -19,3 +19,5 @@ export * from "./provenance.js";
 export * from "./chart-geometry.js";
 export * from "./transport.js";
 export * from "./district-overview-contract.js";
+export * from "./activity-presentation.js";
+export * from "./sped-definitions.js";

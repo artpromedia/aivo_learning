@@ -204,6 +204,7 @@ export function failedResult<T>(
     scope?: AdminSourceResult<T>["scope"];
     requestId?: string;
     supportReference?: string;
+    failureDomain?: string;
   },
 ): AdminSourceResult<T> {
   return {
@@ -216,6 +217,7 @@ export function failedResult<T>(
     ...(meta.scope ? { scope: meta.scope } : {}),
     ...(meta.requestId ? { requestId: meta.requestId } : {}),
     ...(meta.supportReference ? { supportReference: meta.supportReference } : {}),
+    ...(meta.failureDomain ? { failureDomain: meta.failureDomain } : {}),
   };
 }
 

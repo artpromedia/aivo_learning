@@ -32,12 +32,24 @@ export const DISTRICT_OVERVIEW_CONTRACT = {
 /** Per-source read-state envelope (backend subset of AdminReadState). */
 export const overviewSourceEnvelopeSchema = z
   .object({
-    state: z.enum(["ok", "empty", "partial", "not_configured", "permission_limited", "unavailable"]),
+    state: z.enum([
+      "ok",
+      "empty",
+      "partial",
+      "stale",
+      "not_configured",
+      "permission_limited",
+      "unavailable",
+    ]),
     readAt: z.string(),
     sourceAsOf: z.string().optional(),
     missingSources: z.array(z.string()).optional(),
     reasonCode: z.string().optional(),
     retryable: z.boolean().optional(),
+    /** For state=stale: when the served last-known-good was verified. */
+    snapshotAt: z.string().optional(),
+    /** Shared-incident grouping key (one incident, one banner). */
+    failureDomain: z.string().optional(),
   })
   .passthrough();
 

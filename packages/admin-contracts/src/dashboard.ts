@@ -98,6 +98,20 @@ export interface AdminSourceResult<T> {
    * support; never raw internal diagnostics.
    */
   supportReference?: string;
+  /**
+   * Groups sources that failed for ONE shared reason (a database incident,
+   * an unreachable owning service) so the dashboard presents one parent
+   * incident instead of N identical warnings (redesign handoff
+   * `failureDomain`). Absent on healthy reads.
+   */
+  failureDomain?: string;
+  /**
+   * For state="stale": when the served last-known-good envelope was
+   * VERIFIED (saved after a successful authorized read). The UI shows this
+   * as the data's honest age; `sourceAsOf` keeps the backend data
+   * timestamp when one exists.
+   */
+  snapshotAt?: string;
 }
 
 // ---------------------------------------------------------------------------
