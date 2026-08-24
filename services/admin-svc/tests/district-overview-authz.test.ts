@@ -195,22 +195,31 @@ test(
       assert.equal(res.statusCode, 200, res.body);
 
       // The sensitive-read audit row must attribute the OPERATOR as the
-      // actor and record the impersonated customer as on-behalf-of.
-      const [row] = await db
-        .select({
-          actorId: adminAuditLog.actorId,
-          onBehalfOfId: adminAuditLog.onBehalfOfId,
-          actorRole: adminAuditLog.actorRole,
-        })
-        .from(adminAuditLog)
-        .where(
-          and(
-            eq(adminAuditLog.action, "district_overview_view"),
-            eq(adminAuditLog.resourceId, tenantA.id),
-          ),
-        )
-        .orderBy(desc(adminAuditLog.seq))
-        .limit(1);
+      // actor and record the impersonated customer as on-behalf-of. The
+      // audit is DURABLE but written OFF the read path (WS-G queue), so
+      // poll briefly instead of expecting it inside the response cycle.
+      let row:
+        | { actorId: string; onBehalfOfId: string | null; actorRole: string }
+        | undefined;
+      const deadline = Date.now() + 5000;
+      while (!row && Date.now() < deadline) {
+        [row] = await db
+          .select({
+            actorId: adminAuditLog.actorId,
+            onBehalfOfId: adminAuditLog.onBehalfOfId,
+            actorRole: adminAuditLog.actorRole,
+          })
+          .from(adminAuditLog)
+          .where(
+            and(
+              eq(adminAuditLog.action, "district_overview_view"),
+              eq(adminAuditLog.resourceId, tenantA.id),
+            ),
+          )
+          .orderBy(desc(adminAuditLog.seq))
+          .limit(1);
+        if (!row) await new Promise((resolve) => setTimeout(resolve, 100));
+      }
       assert.ok(row, "expected a district_overview_view audit row");
       assert.equal(row.actorId, operatorId);
       assert.equal(row.onBehalfOfId, customerAdminId);

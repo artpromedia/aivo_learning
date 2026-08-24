@@ -52,6 +52,7 @@ import { registerClassroomRoutes } from "./routes/classrooms.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerSchoolActionRoutes } from "./routes/school-actions.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
+import { registerDistrictComplianceRoutes } from "./routes/district-compliance.js";
 import { registerDistrictAdaptiveRoutes } from "./routes/district-adaptive.js";
 import { refreshDistrictAdaptiveDaily } from "./lib/district-adaptive-rollup.js";
 import { registerReportRoutes } from "./routes/reports.js";
@@ -185,9 +186,27 @@ export async function buildApp(
     // typed 503 when the kill switch is pulled. Scoped so the rest of the
     // enterprise namespace (classrooms, imports, notifications) is never
     // capability-gated.
+    //
+    // The overview's eight aggregate statements run on a DEDICATED bounded
+    // pool: small max (its own concurrency ceiling) and a connection-level
+    // statement_timeout, so an abandoned request can never leave an
+    // expensive query running and a dashboard burst cannot exhaust the
+    // main pool. Tests that inject stub dbs skip the dedicated pool.
+    const overviewDb = process.env.DATABASE_URL
+      ? createDb(process.env.DATABASE_URL, {
+          max: parseInt(process.env.DISTRICT_OVERVIEW_POOL_MAX || "4", 10),
+          connection: {
+            statement_timeout: parseInt(
+              process.env.DISTRICT_OVERVIEW_STATEMENT_TIMEOUT_MS || "4000",
+              10,
+            ),
+          },
+        })
+      : undefined;
     await ent.register(async (districtSuite) => {
       districtSuite.addHook("preHandler", districtGate);
-      registerDistrictOverviewRoutes(districtSuite, db);
+      registerDistrictOverviewRoutes(districtSuite, db, { overviewDb });
+      registerDistrictComplianceRoutes(districtSuite, db);
       registerSchoolOverviewRoutes(districtSuite, db);
       registerDistrictAdaptiveRoutes(districtSuite, db);
     });

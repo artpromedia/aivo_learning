@@ -317,7 +317,10 @@ test(
       assert.equal(body.compliance.state, "not_configured");
       assert.strictEqual(body.compliance.score, null, "no evidence must be null, not a platform-derived number");
       assert.equal(body.sources.compliance.state, "not_configured");
-      assert.equal(body.compliance.reasonCode, "evidence_model_not_configured");
+      // WS-F: the real tenant evidence model replaced the permanent
+      // placeholder — an unconfigured tenant is the intentional SETUP
+      // state, still with a NULL (never platform-derived) score.
+      assert.equal(body.compliance.reasonCode, "compliance_not_started");
       // The approved district control model rides along for the drawer.
       assert.ok(Array.isArray(body.compliance.controlModel));
       assert.ok(body.compliance.controlModel.includes("ferpa-agreement"));

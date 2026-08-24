@@ -24,13 +24,25 @@ const sourceEnvelope = {
   properties: {
     state: {
       type: "string",
-      enum: ["ok", "empty", "partial", "not_configured", "permission_limited", "unavailable"],
+      enum: [
+        "ok",
+        "empty",
+        "partial",
+        "stale",
+        "not_configured",
+        "permission_limited",
+        "unavailable",
+      ],
     },
     readAt: { type: "string" },
     sourceAsOf: { type: "string" },
     missingSources: { type: "array", items: { type: "string" } },
     reasonCode: { type: "string" },
     retryable: { type: "boolean" },
+    /** For state=stale: when the served last-known-good was verified. */
+    snapshotAt: { type: "string" },
+    /** Shared-incident grouping key (design handoff failureDomain). */
+    failureDomain: { type: "string" },
   },
 } as const;
 
@@ -102,6 +114,8 @@ export const districtOverviewResponseSchema = {
           properties: {
             activeTotal: { type: "number" },
             delta30d: { type: "number" },
+            /** True program count — `list` is a bounded, ordered preview. */
+            programsTotal: { type: "number" },
             list: {
               type: "array",
               items: {
@@ -150,6 +164,28 @@ export const districtOverviewResponseSchema = {
             missingEvidence: { type: "array", items: { type: "string" } },
             reasonCode: { type: "string" },
             remediationPath: { type: "string" },
+            /**
+             * WS-F: per-control summary for the methodology drawer —
+             * statuses and evidence counts/dates only; never artifact keys
+             * or document contents.
+             */
+            controls: {
+              type: "array",
+              items: {
+                type: "object",
+                additionalProperties: true,
+                required: ["id", "status", "weight", "acceptedEvidence"],
+                properties: {
+                  id: { type: "string" },
+                  status: { type: "string" },
+                  weight: { type: "number" },
+                  acceptedEvidence: { type: "number" },
+                  latestEvidenceAt: { type: ["string", "null"] },
+                  nextExpiryAt: { type: ["string", "null"] },
+                  remediationHref: { type: ["string", "null"] },
+                },
+              },
+            },
           },
         },
         setupSignals: {
@@ -236,6 +272,10 @@ export const districtOverviewResponseSchema = {
             upcomingIepReviews: { type: "number" },
             activeInterventions: { type: "number" },
             reviewWindowDays: { type: "number" },
+            /** How many schools carry any SPED activity (preview denominator). */
+            bySchoolTotal: { type: "number" },
+            /** bySchool is a deterministic top-N preview of this size. */
+            bySchoolPreviewLimit: { type: "number" },
             bySchool: {
               type: "array",
               items: {
