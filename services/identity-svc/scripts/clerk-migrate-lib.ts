@@ -113,6 +113,12 @@ export function maskPhone(phone: string | null | undefined): string {
  *   - pilot.aivo.local  seed-pilots.ts
  *   - maplegrove.demo   seed-district-overview.ts
  *   - aivo.local        seed-pilots.ts (pilot-seeder actor)
+ *   - aivo.test         dev/test parents (RFC 2606 reserved TLD — Clerk
+ *                       refuses it with form_param_format_invalid)
+ *   - placeholder.aivolearning.com  synthetic student identities (no inbox
+ *                       exists; Clerk's restrictions answer 403
+ *                       not_allowed_access — production apply run
+ *                       run-1787589969496-51017b)
  */
 export const SEED_EMAIL_DOMAINS = [
   "aivo.dev",
@@ -120,6 +126,8 @@ export const SEED_EMAIL_DOMAINS = [
   "pilot.aivo.local",
   "maplegrove.demo",
   "aivo.local",
+  "aivo.test",
+  "placeholder.aivolearning.com",
 ] as const;
 
 /** users.provisioned_by values written only by seed tooling ("pilot_seed" from seed-pilots.ts). */
