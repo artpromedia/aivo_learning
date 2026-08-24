@@ -48,7 +48,11 @@ vi.mock("@clerk/nextjs/legacy", () => ({
     signIn: { create: signInCreate },
     setActive: vi.fn(),
   }),
+  useAuth: () => ({ isLoaded: true, isSignedIn: false }),
 }));
+// Stubbed: the session_exists catch can enter the exchange phase, whose
+// runner pulls the full @clerk/nextjs client into jsdom otherwise.
+vi.mock("./ExchangeRunner", () => ({ ExchangeRunner: () => null }));
 vi.mock("@/lib/auth/analytics", () => ({ trackAuthEvent: vi.fn() }));
 
 import { PasswordScreen } from "./PasswordScreen";

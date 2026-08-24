@@ -14,7 +14,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
+import { useSignIn, useSignUp, useAuth } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
 import { Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
@@ -27,6 +27,7 @@ import {
   mapIdentifierError,
   isIdentifierNotFound,
   isOtpStrategyRefused,
+  isSessionAlreadyActive,
   type IdentifierErrorKind,
 } from "./clerk-errors";
 import type { PhoneCodeFactor } from "@clerk/nextjs/types";
@@ -71,6 +72,14 @@ export function PhoneEntry() {
   const ready = signInLoaded && signUpLoaded;
   // E.164 minimum plausibility: + then 8–15 digits.
   const plausible = /^\+\d{8,15}$/.test(phone);
+
+  // A LIVE Clerk session cannot start a new sign-in (400 session_exists) —
+  // this screen has no exchange phase, so route to /signin, whose start
+  // screen hands a signed-in client straight to the exchange.
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  React.useEffect(() => {
+    if (authLoaded && isSignedIn) router.replace("/signin");
+  }, [authLoaded, isSignedIn, router]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -149,6 +158,10 @@ export function PhoneEntry() {
       }
       if (isOtpStrategyRefused(err)) {
         phoneChannelFailed("phone_code_strategy_refused");
+        return;
+      }
+      if (isSessionAlreadyActive(err)) {
+        router.replace("/signin");
         return;
       }
       setError(mapPhoneEntryError(err, plausible));

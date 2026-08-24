@@ -10,7 +10,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSignIn, useSignUp } from "@clerk/nextjs/legacy";
+import { useSignIn, useSignUp, useAuth } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
 import { Mail } from "lucide-react";
 import { Input, Label } from "@/components/primitives/Input";
@@ -24,6 +24,7 @@ import {
   mapIdentifierError,
   isIdentifierNotFound,
   isOtpStrategyRefused,
+  isSessionAlreadyActive,
   type IdentifierErrorKind,
 } from "./clerk-errors";
 import type { EmailCodeFactor } from "@clerk/nextjs/types";
@@ -53,6 +54,13 @@ export function EmailEntry() {
   const autofillStartedRef = React.useRef(false);
 
   const ready = signInLoaded && signUpLoaded;
+
+  // A LIVE Clerk session cannot start a new sign-in (400 session_exists) —
+  // hand straight to the exchange, same contract as the unified start screen.
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  React.useEffect(() => {
+    if (authLoaded && isSignedIn) setPhase("exchange");
+  }, [authLoaded, isSignedIn]);
 
   // Passkey autofill (WebAuthn conditional UI): when the browser supports it,
   // arm a background request so the email field's autofill sheet can offer
@@ -173,6 +181,10 @@ export function EmailEntry() {
       }
       if (isOtpStrategyRefused(err)) {
         emailChannelFailed("email_code_strategy_refused");
+        return;
+      }
+      if (isSessionAlreadyActive(err)) {
+        setPhase("exchange");
         return;
       }
       setError(mapIdentifierError(err));

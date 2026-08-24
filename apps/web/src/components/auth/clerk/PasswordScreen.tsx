@@ -8,7 +8,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSignIn } from "@clerk/nextjs/legacy";
+import { useSignIn, useAuth } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
 import { Mail } from "lucide-react";
 import { Input, Label } from "@/components/primitives/Input";
@@ -18,7 +18,7 @@ import { trackAuthEvent } from "@/lib/auth/analytics";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
 import { ExchangeRunner } from "./ExchangeRunner";
-import { clerkErrorCode, isCredentialMismatch, mapIdentifierError } from "./clerk-errors";
+import { clerkErrorCode, isCredentialMismatch, isSessionAlreadyActive, mapIdentifierError } from "./clerk-errors";
 
 type PasswordError = "no_match" | "no_password" | "rate_limited" | "offline" | "service";
 
@@ -32,6 +32,13 @@ export function PasswordScreen() {
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<PasswordError | null>(null);
   const [phase, setPhase] = React.useState<"enter" | "exchange">("enter");
+
+  // A LIVE Clerk session cannot start a new sign-in (400 session_exists) —
+  // hand straight to the exchange, same contract as the unified start screen.
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  React.useEffect(() => {
+    if (authLoaded && isSignedIn) setPhase("exchange");
+  }, [authLoaded, isSignedIn]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,6 +73,8 @@ export function PasswordScreen() {
         setError("no_password");
       } else if (isCredentialMismatch(err)) {
         setError("no_match");
+      } else if (isSessionAlreadyActive(err)) {
+        setPhase("exchange");
       } else {
         const mapped = mapIdentifierError(err);
         setError(

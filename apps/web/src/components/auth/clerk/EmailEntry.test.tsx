@@ -59,6 +59,7 @@ vi.mock("@clerk/nextjs/legacy", () => ({
     isLoaded: true,
     signUp: { create: signUpCreate, prepareEmailAddressVerification },
   }),
+  useAuth: () => ({ isLoaded: true, isSignedIn: false }),
 }));
 vi.mock("@/lib/auth/analytics", () => ({ trackAuthEvent: vi.fn() }));
 // Only rendered in the passkey-autofill exchange phase, which these tests

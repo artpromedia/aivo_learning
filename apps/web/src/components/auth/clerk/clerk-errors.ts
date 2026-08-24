@@ -174,6 +174,15 @@ export function isIdentifierNotFound(err: unknown): boolean {
   return firstCode(err) === "form_identifier_not_found";
 }
 
+/** True when Clerk refused a new sign-in/up because the client ALREADY holds
+ * a live session — the caller should hand off to the session exchange, never
+ * render an error (red-team 2026-08-24: signed-in-to-Clerk-but-not-AIVO limbo
+ * made every method 400 with this). */
+export function isSessionAlreadyActive(err: unknown): boolean {
+  const code = firstCode(err);
+  return code === "session_exists" || code === "identifier_already_signed_in";
+}
+
 /**
  * Clerk machine codes meaning the instance REFUSED the code strategy itself —
  * email_code/phone_code verification is off or not allowed for this
