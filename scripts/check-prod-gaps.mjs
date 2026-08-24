@@ -83,7 +83,12 @@ const ORPHAN_API_ALLOWLIST = new Set([
   // .mts — outside this auditor's app-source scope by design), never by app
   // UI code. Triple-gated in the routes themselves (WEB_TEST_MODE +
   // AIVO_DEPLOY_ENV != production + x-fixture-auth); production serves 404.
+  // The handlers live under /api/e2e-fixtures (the App Router treats
+  // _-prefixed folders as private and never routes them); the PUBLIC contract
+  // stays /api/__test__/* via a next.config rewrite, so no app source ever
+  // names the internal path.
   "/api/__test__",
+  "/api/e2e-fixtures",
 ]);
 
 const PERSONA_DIRS = ["admin", "parent", "teacher", "therapist", "caregiver", "learner"];
