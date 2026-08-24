@@ -20,12 +20,21 @@ import "server-only";
 import {
   okResult,
   partialResult,
+  supportReferenceFromRequestId,
+  validateDistrictOverview,
   type AdminSourceResult,
   type AdminSourceScope,
 } from "@aivo/admin-contracts";
+import { createCounter, createLogger } from "@aivo/observability";
 import type { DistrictOverview, OverviewSourceEnvelope, DistrictIepSummary } from "@/lib/api";
 import type { SessionData } from "@/lib/auth/session";
 import { readService, failedSource, type ServiceReadFailed } from "./server";
+
+const contractLog = createLogger("admin-dashboard-district-contract");
+// Contract mismatches get their own counter (P0-E/P0-F gate 9): a schema
+// break must be VISIBLE in telemetry as itself, never folded into the
+// generic transport-failure series.
+const contractMismatchCounter = createCounter("admin_source_contract_mismatch_total", ["svc"]);
 
 export interface DistrictSourceBag {
   organizationSummary?: AdminSourceResult<{
@@ -140,11 +149,45 @@ export async function readDistrictSources(
     want.has("districtIep") ? readDistrictIepSummary() : Promise.resolve(null),
   ]);
 
+  let overviewValidation: ReturnType<typeof validateDistrictOverview> | null = null;
   if (overviewRead) {
     if (overviewRead.kind === "failed") {
       for (const key of overviewBacked) {
         if (!want.has(key)) continue;
         bag[key] = failedSource(overviewRead as ServiceReadFailed, {
+          source: SOURCE_LABEL[key],
+          readAt: new Date().toISOString(),
+          scope,
+        }) as never;
+      }
+    } else if (!(overviewValidation ??= validateDistrictOverview(overviewRead.body)).ok) {
+      // Response-contract validation BEFORE projection (P0-E): a shape break
+      // is a `contract_mismatch` — its own class, never a generic network
+      // outage, never retryable. Mismatch details (dot-paths + codes only,
+      // no values) go to the server log under the read's request id; the
+      // cards carry the machine code and the customer-safe support
+      // reference.
+      contractMismatchCounter.increment(1, { svc: "admin" });
+      contractLog.warn("district_overview_contract_mismatch", {
+        request_id: overviewRead.requestId,
+        trace_id: overviewRead.traceId,
+        contract_version: overviewRead.contractVersion ?? null,
+        mismatches: overviewValidation.ok ? [] : overviewValidation.mismatches,
+      });
+      const mismatch: ServiceReadFailed = {
+        kind: "failed",
+        state: "unavailable",
+        reasonCode: "contract_mismatch",
+        retryable: false,
+        requestId: overviewRead.requestId,
+        traceId: overviewRead.traceId,
+        supportReference: supportReferenceFromRequestId(overviewRead.requestId),
+        status: overviewRead.status,
+        durationMs: overviewRead.durationMs,
+      };
+      for (const key of overviewBacked) {
+        if (!want.has(key)) continue;
+        bag[key] = failedSource(mismatch, {
           source: SOURCE_LABEL[key],
           readAt: new Date().toISOString(),
           scope,

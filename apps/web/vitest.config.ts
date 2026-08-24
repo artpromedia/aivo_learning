@@ -3,7 +3,14 @@ import path from "node:path";
 
 export default defineConfig({
   resolve: {
-    alias: { "@": path.resolve(__dirname, "src") },
+    alias: {
+      "@": path.resolve(__dirname, "src"),
+      // The `server-only` marker throws under any non-react-server condition,
+      // which vitest's node environment is. Map it to its own no-op build so
+      // server-module suites (admin-dashboard sources) can import the real
+      // code they test.
+      "server-only": path.resolve(__dirname, "src/test/server-only-stub.ts"),
+    },
   },
   // Match the Next.js build: the automatic JSX runtime. Under esbuild's default
   // ("transform") every JSX-bearing module needs React in lexical scope, so a
