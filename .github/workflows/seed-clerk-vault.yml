@@ -12,14 +12,20 @@
 # Required GitHub ENVIRONMENT secrets (per environment — staging and
 # production use SEPARATE Clerk instances):
 #   VAULT_TOKEN                              least-privilege token scoped to
-#                                            secret/<env-prefix>/* (Vault is
-#                                            ClusterIP-only: the runner reaches
-#                                            it through a kubectl port-forward
-#                                            over the SAME kubeconfig secret the
-#                                            deploy workflows already hold —
-#                                            STAGING_KUBE_CONFIG /
-#                                            PRODUCTION_KUBE_CONFIG — mirroring
-#                                            reusable-db-migrate.yml's tunnel)
+#                                            secret/<env-prefix>/* (policy
+#                                            github-clerk-seed-prod)
+#   CLERK_SEED_SSH_KEY                       ed25519 key whose bastion
+#                                            authorized_keys entry is a FORCED
+#                                            COMMAND running ONLY
+#                                            scripts/ops/clerk-seed-bridge.py
+#                                            (no shell/pty/forwarding). Vault
+#                                            is ClusterIP-only AND
+#                                            netpol-isolated — probed
+#                                            2026-08-24: unreachable from
+#                                            workload namespaces, the node
+#                                            host, and runner port-forwards —
+#                                            so the bastion's kubectl exec is
+#                                            the one sanctioned channel.
 #   CLERK_SECRET_KEY                         sk_live_… (production) / staging takes
 #                                            sk_test_ (shared dev instance) OR sk_live_
 #                                            (the dedicated custom-domain staging
@@ -68,15 +74,8 @@ jobs:
     env:
       TARGET_ENVIRONMENT: ${{ inputs.environment }}
       SEED_MODE: ${{ inputs.mode }}
-      # Vault is reached through the in-cluster tunnel established below —
-      # 127.0.0.1:8200 on the runner IS vault-active:8200 in the cluster. TLS
-      # terminates at the pod with its in-cluster cert, so verification is
-      # skipped for the loopback hop; the kubeconfig channel is already
-      # mutually authenticated.
-      VAULT_ADDR: https://127.0.0.1:8200
-      VAULT_SKIP_VERIFY: "1"
       VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
-      KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.PRODUCTION_KUBE_CONFIG || secrets.STAGING_KUBE_CONFIG }}
+      CLERK_SEED_SSH_KEY: ${{ secrets.CLERK_SEED_SSH_KEY }}
       AIVO_SECRET_CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
       AIVO_SECRET_CLERK_JWT_KEY: ${{ secrets.CLERK_JWT_KEY }}
       AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET: ${{ secrets.CLERK_WEBHOOK_SIGNING_SECRET }}
@@ -87,7 +86,7 @@ jobs:
           set -euo pipefail
           fail=0
           [ -z "${VAULT_TOKEN}" ] && { echo "::error title=Missing VAULT_TOKEN::Environment secret required (least-privilege token scoped to this environment's Vault prefix)."; fail=1; }
-          [ -z "${KUBE_CONFIG}" ] && { echo "::error title=Missing kubeconfig::The ${TARGET_ENVIRONMENT} environment needs its KUBE_CONFIG secret (the deploy workflows already use it) — Vault is reached through an in-cluster port-forward."; fail=1; }
+          [ -z "${CLERK_SEED_SSH_KEY}" ] && { echo "::error title=Missing CLERK_SEED_SSH_KEY::Environment secret required — the forced-command bridge key (see scripts/ops/clerk-seed-bridge.py header)."; fail=1; }
           [ -z "${AIVO_SECRET_CLERK_SECRET_KEY}" ] && { echo "::error title=Missing CLERK_SECRET_KEY::Add it as a GitHub secret in the '${TARGET_ENVIRONMENT}' environment."; fail=1; }
           [ -z "${AIVO_SECRET_CLERK_JWT_KEY}" ] && { echo "::error title=Missing CLERK_JWT_KEY::Clerk Dashboard → API keys → JWT public key (full PEM)."; fail=1; }
           [ -z "${AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET}" ] && { echo "::error title=Missing CLERK_WEBHOOK_SIGNING_SECRET::Create the webhook first (docs/auth/clerk-dashboard-configuration.md §7)."; fail=1; }
@@ -172,41 +171,43 @@ jobs:
           path: clerk-method-capabilities.json
           retention-days: 90
 
-      - name: Tunnel to Vault through the cluster (port-forward)
+      - name: Seed (or check) the Vault identity document (SSH bridge)
         run: |
           set -euo pipefail
-          # Same posture as reusable-db-migrate.yml: Vault is ClusterIP-only
-          # by design; the runner reaches it over the kubeconfig channel the
-          # deploy workflows already hold. vault-active routes to the unsealed
-          # leader. The forward runs for this job only and dies with it.
-          bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
-          kubectl -n vault port-forward svc/vault-active 8200:8200 >/tmp/pf.log 2>&1 &
-          echo $! > /tmp/pf.pid
-          for i in $(seq 1 30); do
-            if curl -sk -m 2 -o /dev/null "https://127.0.0.1:8200/v1/sys/health?standbyok=true&sealedcode=200"; then
-              echo "Vault tunnel up."
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "::error title=Vault tunnel failed::port-forward to svc/vault-active never became reachable."
-          cat /tmp/pf.log || true
-          exit 1
+          # Vault is ClusterIP-only and netpol-isolated; the forced-command
+          # SSH bridge on the bastion (scripts/ops/clerk-seed-bridge.py) is
+          # the one sanctioned channel. The key can run NOTHING else, the
+          # host key is pinned, and the request travels as one stdin JSON —
+          # values never touch argv on either side. Output is names-only.
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "${CLERK_SEED_SSH_KEY}" > "$HOME/.ssh/clerk_seed_key"
+          echo "95.216.245.40 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMKghjIv9u/ddygWmhfnM1OMWIX/yIvgd4Mv2rBHbrQn" > "$HOME/.ssh/clerk_seed_known_hosts"
+          python3 - <<'PY' | ssh -i "$HOME/.ssh/clerk_seed_key" \
+              -o UserKnownHostsFile="$HOME/.ssh/clerk_seed_known_hosts" \
+              -o IdentitiesOnly=yes -o BatchMode=yes root@95.216.245.40 bridge
+          import json, os
+          mode = os.environ["SEED_MODE"]
+          req = {
+              "mode": mode,
+              "environment": os.environ["TARGET_ENVIRONMENT"],
+              "token": os.environ["VAULT_TOKEN"],
+          }
+          if mode == "seed":
+              req["fields"] = {
+                  "CLERK_SECRET_KEY": os.environ["AIVO_SECRET_CLERK_SECRET_KEY"],
+                  "CLERK_JWT_KEY": os.environ["AIVO_SECRET_CLERK_JWT_KEY"],
+                  "CLERK_WEBHOOK_SIGNING_SECRET": os.environ["AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET"],
+                  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": os.environ["AIVO_SECRET_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"],
+                  "CLERK_ISSUER": os.environ["AIVO_SECRET_CLERK_ISSUER"],
+                  "CLERK_METHOD_CAPABILITIES": os.environ["AIVO_SECRET_CLERK_METHOD_CAPABILITIES"],
+              }
+          print(json.dumps(req))
+          PY
 
-      - name: Seed (or check) the Vault identity document
-        run: |
-          set -euo pipefail
-          if [ "${SEED_MODE}" = "check" ]; then
-            bash scripts/ops/vault-seed-paths.sh "${TARGET_ENVIRONMENT}" --check
-          else
-            bash scripts/ops/vault-seed-paths.sh "${TARGET_ENVIRONMENT}"
-          fi
-
-      - name: Tear down the Vault tunnel
+      - name: Remove the bridge key
         if: always()
-        run: |
-          [ -f /tmp/pf.pid ] && kill "$(cat /tmp/pf.pid)" 2>/dev/null || true
-          rm -f "$HOME/.kube/config" /tmp/pf.pid /tmp/pf.log
+        run: rm -f "$HOME/.ssh/clerk_seed_key" "$HOME/.ssh/clerk_seed_known_hosts"
 
       - name: Summary
         run: |
