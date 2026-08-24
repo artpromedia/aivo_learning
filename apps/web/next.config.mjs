@@ -32,6 +32,17 @@ const nextConfig = {
       { source: "/help/:path*", destination: `${HELP_CENTER_URL}/:path*`, permanent: HELP_REDIRECTS_PERMANENT },
     ];
   },
+  async rewrites() {
+    return [
+      // The staging fixture routes' PUBLIC contract is /api/__test__/* (shared
+      // with the four services' Fastify routes), but the App Router treats
+      // _-prefixed folders as private and never routes them — so the handlers
+      // live under api/e2e-fixtures/ and this rewrite preserves the contract.
+      // Safe in production: the handlers themselves fail closed (WEB_TEST_MODE
+      // + AIVO_DEPLOY_ENV + x-fixture-auth), so the rewrite exposes nothing.
+      { source: "/api/__test__/:path*", destination: "/api/e2e-fixtures/:path*" },
+    ];
+  },
 };
 
 export default withNextIntl(nextConfig);
