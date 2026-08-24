@@ -404,6 +404,7 @@
       "email": "Continue with email",
       "phone": "Continue with phone",
       "password": "Use a password instead",
+      "legacyAccount": "Had an AIVO account before the new sign-in? Use your existing password",
       "sso": "School or organization sign-in",
       "passkey": "Sign in with a passkey",
       "learner": "I'm a learner",

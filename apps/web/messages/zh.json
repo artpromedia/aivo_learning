@@ -370,6 +370,7 @@
       "email": "使用邮箱继续",
       "phone": "使用手机号继续",
       "password": "改用密码",
+      "legacyAccount": "在新登录体验之前就有 AIVO 账户？请使用您现有的密码",
       "sso": "学校或组织登录",
       "passkey": "使用通行密钥登录",
       "learner": "我是学习者",

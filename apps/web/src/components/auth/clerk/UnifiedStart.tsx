@@ -283,6 +283,17 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
           <KeyRound className="size-4" aria-hidden />
           {t("password")}
         </Link>
+        {/* Pre-Clerk accounts are NOT migrated yet (dual mode): their password
+            lives in identity-svc, not Clerk, so the Clerk password screen
+            cannot sign them in. This door must stay prominent until the
+            legacy-migration ledger says every eligible adult is linked. */}
+        <Link
+          href="/signin/legacy"
+          data-testid="auth-legacy-signin-link"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-center font-extrabold text-primary hover:underline"
+        >
+          {t("legacyAccount")}
+        </Link>
         <Link
           replace
           href="/signin/sso"

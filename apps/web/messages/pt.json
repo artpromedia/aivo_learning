@@ -370,6 +370,7 @@
       "email": "Continuar com e-mail",
       "phone": "Continuar com telefone",
       "password": "Usar uma senha",
+      "legacyAccount": "Tinha uma conta AIVO antes da nova experiência de login? Use sua senha atual",
       "sso": "Login de escola ou organização",
       "passkey": "Entrar com uma chave de acesso",
       "learner": "Sou aluno",

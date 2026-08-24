@@ -116,6 +116,15 @@ spec:
                 name: web-learner
                 port:
                   number: 3000
+          # Session-status probe (2026-08-24): Next-owned; identity-svc has no
+          # such route, so the fan-out answered 404 on every page load.
+          - path: /api/auth/session/status
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
           - path: /
             pathType: Prefix
             backend:

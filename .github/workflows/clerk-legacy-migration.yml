@@ -1,0 +1,198 @@
+# =============================================================================
+# Clerk legacy migration (ADR 0022 Phase 10 — operator-triggered)
+# -----------------------------------------------------------------------------
+# Runs services/identity-svc/scripts/clerk-migrate.ts against the TARGET
+# environment's database: the resumable adult-user migration to Clerk
+# (create-or-find Clerk user, import supported password hashes, set
+# external_id, write identity_links + clerk_migration_ledger) and the
+# sanctioned operator-adoption path (--adopt-clerk-user). DRY-RUN BY DEFAULT —
+# nothing is written to the database or to Clerk unless apply=true.
+#
+# Why a workflow: the identity-svc runtime image ships dist/ only (no
+# scripts/, no tsx, no pnpm), so the runbook's "run it in a pod" is
+# impossible. The runner has the repo + toolchain; the database is reached
+# through the SAME in-cluster socat relay reusable-db-migrate.yml uses
+# (scripts/ops/db-cluster-tunnel.sh), and CLERK_SECRET_KEY comes from the
+# environment's GitHub secrets. The single-user pipeline (--user) is the
+# production canary the migration runbook demands before any wave.
+#
+# Environment secrets consumed (per target environment):
+#   PRODUCTION_DATABASE_URL / STAGING_DATABASE_URL   canonical DB URL
+#   PRODUCTION_KUBE_CONFIG  / STAGING_KUBE_CONFIG    for the relay tunnel
+#   CLERK_SECRET_KEY                                 sk_live_/sk_test_
+#   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY                CLERK_ISSUER is derived
+#                                                    from it (base64 payload =
+#                                                    Frontend API host), so the
+#                                                    recorded issuer can never
+#                                                    disagree with the instance
+name: Clerk legacy migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        type: choice
+        options: [staging, production]
+        required: true
+      apply:
+        description: "Execute writes (default false = dry-run report only)"
+        type: boolean
+        default: false
+      user:
+        description: "Single-user canary/reconcile: the AIVO user UUID (empty = full cohort)"
+        type: string
+        default: ""
+      adopt_clerk_user:
+        description: "With user: adopt an EXISTING Clerk user (user_…) instead of creating one — requires a verified identifier match"
+        type: string
+        default: ""
+      privileged_evidence:
+        description: "Ticket reference authorizing adoption of a non-PARENT user"
+        type: string
+        default: ""
+      limit:
+        description: "Wave size: process at most n users (empty = no limit)"
+        type: string
+        default: ""
+      checkpoint:
+        description: "Resume a previous --apply run under its run id"
+        type: string
+        default: ""
+      force:
+        description: "With user: re-run even if the ledger says linked"
+        type: boolean
+        default: false
+
+concurrency:
+  # One migration run per environment; never cancel an in-flight apply.
+  group: clerk-migration-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: "Clerk migration (${{ inputs.environment }}, ${{ inputs.apply && 'APPLY' || 'dry-run' }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: ${{ inputs.environment }}
+    env:
+      TARGET_ENVIRONMENT: ${{ inputs.environment }}
+      NAMESPACE: ${{ inputs.environment == 'production' && 'aivo-prod' || 'aivo-staging' }}
+      DATABASE_URL: ${{ inputs.environment == 'production' && secrets.PRODUCTION_DATABASE_URL || secrets.STAGING_DATABASE_URL }}
+      KUBE_CONFIG: ${{ inputs.environment == 'production' && secrets.PRODUCTION_KUBE_CONFIG || secrets.STAGING_KUBE_CONFIG }}
+      CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
+      CLERK_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY }}
+    steps:
+      - name: Preflight — required credentials (fail closed, names only)
+        run: |
+          set -euo pipefail
+          fail=0
+          [ -z "${DATABASE_URL}" ] && { echo "::error title=Missing DATABASE_URL::the ${TARGET_ENVIRONMENT} environment needs its DATABASE_URL secret."; fail=1; }
+          [ -z "${KUBE_CONFIG}" ] && { echo "::error title=Missing kubeconfig::the ${TARGET_ENVIRONMENT} environment needs its KUBE_CONFIG secret (relay tunnel)."; fail=1; }
+          [ -z "${CLERK_SECRET_KEY}" ] && { echo "::error title=Missing CLERK_SECRET_KEY::required for --apply and adoption (dry-run of the full cohort tolerates it, but this workflow requires it so a dry-run report reflects reality)."; fail=1; }
+          [ -z "${CLERK_PUBLISHABLE_KEY}" ] && { echo "::error title=Missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY::needed to derive CLERK_ISSUER."; fail=1; }
+          [ "${fail}" -eq 0 ] || exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Derive CLERK_ISSUER from the publishable key
+        run: |
+          set -euo pipefail
+          host="$(python3 - <<'PY'
+          import base64, os, re, sys
+          pk = os.environ["CLERK_PUBLISHABLE_KEY"].strip()
+          payload = re.sub(r"^pk_(test|live)_", "", pk)
+          payload += "=" * (-len(payload) % 4)
+          try:
+              host = base64.b64decode(payload).decode("ascii").rstrip("$")
+          except Exception:
+              sys.exit(1)
+          if not re.fullmatch(r"[A-Za-z0-9.-]+", host):
+              sys.exit(1)
+          print(host)
+          PY
+          )" || {
+            echo "::error title=Cannot derive issuer::NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY does not decode to a Frontend API host."
+            exit 1
+          }
+          echo "CLERK_ISSUER=https://${host}" >> "${GITHUB_ENV}"
+          echo "Derived issuer host: ${host}"
+
+      - name: Write kubeconfig (fail closed if empty)
+        run: bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+
+      - name: Tunnel to the database through the cluster (relay pod)
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: bash scripts/ops/db-cluster-tunnel.sh up
+
+      - name: Run the migration CLI
+        env:
+          APPLY: ${{ inputs.apply }}
+          TARGET_USER: ${{ inputs.user }}
+          ADOPT: ${{ inputs.adopt_clerk_user }}
+          EVIDENCE: ${{ inputs.privileged_evidence }}
+          LIMIT: ${{ inputs.limit }}
+          CHECKPOINT: ${{ inputs.checkpoint }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          # Compose flags from the dispatch inputs. Values are validated here
+          # (uuid / user_… / integer shapes) so nothing arbitrary reaches argv.
+          args=(--out=./migration-reports)
+          if [ -n "${TARGET_USER}" ]; then
+            [[ "${TARGET_USER}" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "::error title=Bad user input::user must be an AIVO UUID."; exit 1; }
+            args+=("--user=${TARGET_USER}")
+          fi
+          if [ -n "${ADOPT}" ]; then
+            [[ "${ADOPT}" =~ ^user_[A-Za-z0-9]+$ ]] || { echo "::error title=Bad adopt input::adopt_clerk_user must be a Clerk user id (user_…)."; exit 1; }
+            args+=("--adopt-clerk-user=${ADOPT}")
+          fi
+          if [ -n "${EVIDENCE}" ]; then
+            args+=("--privileged-evidence=${EVIDENCE}")
+          fi
+          if [ -n "${LIMIT}" ]; then
+            [[ "${LIMIT}" =~ ^[0-9]+$ ]] || { echo "::error title=Bad limit input::limit must be an integer."; exit 1; }
+            args+=("--limit=${LIMIT}")
+          fi
+          if [ -n "${CHECKPOINT}" ]; then
+            args+=("--checkpoint=${CHECKPOINT}")
+          fi
+          [ "${FORCE}" = "true" ] && args+=(--force)
+          [ "${APPLY}" = "true" ] && args+=(--apply)
+          echo "Running: auth:migrate:clerk ${args[*]}"
+          pnpm --filter @aivo/identity-svc run auth:migrate:clerk -- "${args[@]}"
+
+      - name: Upload the migration report (PII-minimized by the CLI)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clerk-migration-report-${{ inputs.environment }}-${{ github.run_id }}
+          path: services/identity-svc/migration-reports/
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Tunnel diagnostics (on failure)
+        if: failure()
+        run: bash scripts/ops/db-cluster-tunnel.sh diagnose
+
+      - name: Tear down the relay pod
+        if: always()
+        run: bash scripts/ops/db-cluster-tunnel.sh down

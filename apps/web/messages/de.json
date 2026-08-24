@@ -370,6 +370,7 @@
       "email": "Weiter mit E-Mail",
       "phone": "Weiter mit Telefon",
       "password": "Stattdessen Passwort verwenden",
+      "legacyAccount": "Hatten Sie schon vor der neuen Anmeldung ein AIVO-Konto? Verwenden Sie Ihr bestehendes Passwort",
       "sso": "Anmeldung für Schulen und Organisationen",
       "passkey": "Mit einem Passkey anmelden",
       "learner": "Ich bin Lernende:r",
