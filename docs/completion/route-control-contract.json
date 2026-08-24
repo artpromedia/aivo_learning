@@ -5885,24 +5885,6 @@
           ]
         },
         {
-          "route": "/api/__test__/learner-readiness",
-          "methods": [
-            "POST"
-          ]
-        },
-        {
-          "route": "/api/__test__/pro-entitlement",
-          "methods": [
-            "POST"
-          ]
-        },
-        {
-          "route": "/api/__test__/status",
-          "methods": [
-            "GET"
-          ]
-        },
-        {
           "route": "/api/account/deletion-request",
           "methods": [
             "DELETE",
@@ -6389,6 +6371,24 @@
           "route": "/api/devices/sync",
           "methods": [
             "POST"
+          ]
+        },
+        {
+          "route": "/api/e2e-fixtures/learner-readiness",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/e2e-fixtures/pro-entitlement",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/e2e-fixtures/status",
+          "methods": [
+            "GET"
           ]
         },
         {
