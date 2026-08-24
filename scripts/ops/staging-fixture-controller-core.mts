@@ -628,6 +628,10 @@ const ALIAS_NAMES = {
 
 const GRADE_BANDS = { alpha: "g35", beta: "k2", setup: "k2" } as const;
 
+/** Compose the stored name back from the split roster wire (firstName "E2E" + lastName "Alpha"). */
+const rosterDisplayName = (l: { firstName?: string; lastName?: string }): string =>
+  [l.firstName, l.lastName].filter(Boolean).join(" ").trim();
+
 /**
  * Section nav label → the catalogue permission key the mobile ScopeGate
  * actually gates that section on (packages/security/src/learner-permissions.ts;
@@ -804,10 +808,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // converge minted a fresh pair (21 orphans on the fixture parent) and
       // renew, which cannot create, could never resolve alpha for the
       // collaboration lease (run #181: "blocked: learner.alpha unresolved").
-      const displayName = (l: LearnerRecord): string =>
-        [l.firstName, l.lastName].filter(Boolean).join(" ").trim();
       const findCanonical = (list: LearnerRecord[], name: string): LearnerRecord | undefined =>
-        list.find((l) => (l.firstName === name || displayName(l) === name) && canonical.has(l.id));
+        list.find((l) => (l.firstName === name || rosterDisplayName(l) === name) && canonical.has(l.id));
 
       for (const which of ["alpha", "beta", "setup"] as const) {
         const alias: FixtureAlias =
@@ -1019,7 +1021,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const fs = await api.family.login(foreignEmail, foreignPassword);
       const froster = await api.family.listLearners(fs);
       const fcanon = await api.family.canonicalLearnerIds(fs);
-      let flearner = froster.find((l) => l.firstName === ALIAS_NAMES.foreign && fcanon.has(l.id));
+      // Same split-roster-name reality as the primary family: "E2E Foreign
+      // Learner" reads back as firstName "E2E" — match the composed name, or
+      // every converge mints another orphan foreign learner.
+      let flearner = froster.find(
+        (l) => (l.firstName === ALIAS_NAMES.foreign || rosterDisplayName(l) === ALIAS_NAMES.foreign) && fcanon.has(l.id),
+      );
       if (!flearner && mutating && sel("learner.foreign")) {
         flearner = await api.family.createLearner(fs, { firstName: ALIAS_NAMES.foreign, gradeBand: "g35" });
         action = "created";
