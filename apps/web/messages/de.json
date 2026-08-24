@@ -440,7 +440,9 @@
       "abuse": "Zum Schutz der Konten haben wir Codes an diese Nummer vorerst pausiert. Nutzen Sie stattdessen E-Mail oder kontaktieren Sie den Support.",
       "abuseTitle": "SMS-Codes für diese Nummer pausiert",
       "useEmail": "Code stattdessen per E-Mail erhalten",
-      "abuseFootnote": "Die Pause endet von selbst. Wir können sie nicht vorzeitig aufheben — und wir tun auch nicht so, als könnten wir es."
+      "abuseFootnote": "Die Pause endet von selbst. Wir können sie nicht vorzeitig aufheben — und wir tun auch nicht so, als könnten wir es.",
+      "incompleteTitle": "Der Code war richtig",
+      "incompleteBody": "Diese Nummer ist noch mit keinem Konto verbunden. Melde dich mit deiner E-Mail an — oder mit Google, Apple oder Microsoft — und füge diese Nummer dann in den Einstellungen hinzu; beim nächsten Mal klappt die Anmeldung per Telefon."
     },
     "social": {
       "connecting": "Verbindung zu {provider} wird hergestellt…",

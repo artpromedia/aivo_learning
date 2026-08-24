@@ -150,6 +150,32 @@ export function CodeVerifyScreen({
     );
   }
 
+  if (channel === "sms" && error === "incomplete") {
+    // C2 — sign-up pivot dead end: the code was RIGHT, but no account holds
+    // this number and the instance demands a field this lane never collects.
+    // Steer to the email door instead of stranding a disabled input.
+    return (
+      <div data-testid="auth-clerk-sms-screen">
+        <StatusCard
+          tone="warn"
+          icon={<AlertTriangle className="size-8" aria-hidden />}
+          title={tSms("incompleteTitle")}
+          body={tSms("incompleteBody")}
+          primary={{
+            label: tSms("useEmail"),
+            onPress: () => router.replace("/signin/email"),
+          }}
+          secondary={{
+            label: tCommon("contactSupport"),
+            onPress: () => router.push("/contact"),
+          }}
+        >
+          <span data-testid="auth-use-email-instead" hidden />
+        </StatusCard>
+      </div>
+    );
+  }
+
   if (masked === null) {
     // Refresh/deep-link without an in-flight attempt: restart cleanly.
     return (

@@ -440,7 +440,9 @@
       "abuse": "为保护账户安全，我们已暂停向此号码发送验证码。请改用邮箱，或联系支持团队。",
       "abuseTitle": "此号码的短信验证码已暂停",
       "useEmail": "改为发送验证码到邮箱",
-      "abuseFootnote": "暂停会自行解除。我们无法提前解除——也不会假装可以。"
+      "abuseFootnote": "暂停会自行解除。我们无法提前解除——也不会假装可以。",
+      "incompleteTitle": "验证码是正确的",
+      "incompleteBody": "这个号码还没有关联任何账户。请先用邮箱登录——或使用 Google、Apple 或 Microsoft——然后在设置中添加这个号码，下次就能用手机号登录了。"
     },
     "social": {
       "connecting": "正在连接 {provider}…",

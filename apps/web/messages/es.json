@@ -440,7 +440,9 @@
       "abuse": "Hemos pausado por ahora los códigos a este número para proteger las cuentas. Usa el correo o contacta con soporte.",
       "abuseTitle": "Códigos por SMS en pausa para este número",
       "useEmail": "Envíame un código por correo",
-      "abuseFootnote": "La pausa se levanta sola. No podemos quitarla antes — y no vamos a fingir que sí."
+      "abuseFootnote": "La pausa se levanta sola. No podemos quitarla antes — y no vamos a fingir que sí.",
+      "incompleteTitle": "El código era correcto",
+      "incompleteBody": "Este número aún no está conectado a una cuenta. Inicia sesión con tu correo — o con Google, Apple o Microsoft — y luego añade este número en Ajustes; la próxima vez podrás entrar con el teléfono."
     },
     "social": {
       "connecting": "Conectando con {provider}…",

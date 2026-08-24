@@ -440,7 +440,9 @@
       "abuse": "Nous avons suspendu pour l'instant l'envoi de codes vers ce numéro afin de protéger les comptes. Utilisez l'e-mail ou contactez l'assistance.",
       "abuseTitle": "Les codes SMS sont suspendus pour ce numéro",
       "useEmail": "M'envoyer un code par e-mail",
-      "abuseFootnote": "La suspension se lève d'elle-même. Nous ne pouvons pas la lever plus tôt — et nous ne prétendrons pas le contraire."
+      "abuseFootnote": "La suspension se lève d'elle-même. Nous ne pouvons pas la lever plus tôt — et nous ne prétendrons pas le contraire.",
+      "incompleteTitle": "Le code était correct",
+      "incompleteBody": "Ce numéro n'est pas encore relié à un compte. Connectez-vous avec votre e-mail — ou Google, Apple ou Microsoft — puis ajoutez ce numéro dans les Réglages ; la prochaine fois, la connexion par téléphone fonctionnera."
     },
     "social": {
       "connecting": "Connexion à {provider}…",

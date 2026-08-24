@@ -474,7 +474,9 @@
       "abuse": "We've paused codes to this number for now to keep accounts safe. Use email instead, or contact support.",
       "abuseTitle": "Text codes are paused for this number",
       "useEmail": "Email me a code instead",
-      "abuseFootnote": "The pause lifts on its own. We can't lift it early — and we won't pretend we can."
+      "abuseFootnote": "The pause lifts on its own. We can't lift it early — and we won't pretend we can.",
+      "incompleteTitle": "That code was right",
+      "incompleteBody": "This number isn't connected to an account yet. Sign in with your email — or Google, Apple, or Microsoft — then add this number in Settings, and phone sign-in will work next time."
     },
     "social": {
       "connecting": "Connecting to {provider}…",
