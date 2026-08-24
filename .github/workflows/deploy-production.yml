@@ -476,8 +476,11 @@ jobs:
   # publishable key names (from the seed workflow's capability-manifest
   # artifact — the authenticated verifier derives it from the key and has
   # already proven publishable+secret keys are ONE instance), so a repo
-  # variable pointing at the wrong instance, or a never-executed seeding,
-  # blocks the promotion too. Break-glass (PRODUCTION_AIVO_CLERK_GATE=skip)
+  # variable pointing at the wrong instance blocks the promotion. A MISSING
+  # manifest currently warns loudly instead of failing — Vault is
+  # ClusterIP-only, so seed-clerk-vault.yml cannot succeed from a runner yet;
+  # flip hostCoherenceWarnings→Failures when it gets a reachable endpoint.
+  # Break-glass (PRODUCTION_AIVO_CLERK_GATE=skip)
   # requires a time-bound incident approval:
   # PRODUCTION_AIVO_CLERK_GATE_SKIP_TICKET + an unexpired
   # PRODUCTION_AIVO_CLERK_GATE_SKIP_EXPIRY (real UTC calendar date),
