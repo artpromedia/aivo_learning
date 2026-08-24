@@ -105,8 +105,14 @@ function project<T>(
       scope,
     };
   }
+  // "stale" is readable: the backend re-served the last VERIFIED aggregate
+  // with its real age (snapshotAt) — the card renders the value with an
+  // honest freshness stamp, never as live and never as a fabricated zero.
   const readable =
-    envelope.state === "ok" || envelope.state === "empty" || envelope.state === "partial";
+    envelope.state === "ok" ||
+    envelope.state === "empty" ||
+    envelope.state === "partial" ||
+    envelope.state === "stale";
   return {
     state: envelope.state,
     data: readable ? data : null,
@@ -116,6 +122,8 @@ function project<T>(
     ...(envelope.missingSources ? { missingSources: envelope.missingSources } : {}),
     ...(envelope.reasonCode ? { reasonCode: envelope.reasonCode } : {}),
     ...(envelope.retryable !== undefined ? { retryable: envelope.retryable } : {}),
+    ...(envelope.snapshotAt ? { snapshotAt: envelope.snapshotAt } : {}),
+    ...(envelope.failureDomain ? { failureDomain: envelope.failureDomain } : {}),
     ...(extras.methodology ? { methodology: extras.methodology } : {}),
     scope,
   };
@@ -146,7 +154,7 @@ export async function readDistrictSources(
           session,
         )
       : Promise.resolve(null),
-    want.has("districtIep") ? readDistrictIepSummary() : Promise.resolve(null),
+    want.has("districtIep") ? readDistrictIepSummary(session) : Promise.resolve(null),
   ]);
 
   let overviewValidation: ReturnType<typeof validateDistrictOverview> | null = null;
@@ -179,6 +187,7 @@ export async function readDistrictSources(
         state: "unavailable",
         reasonCode: "contract_mismatch",
         retryable: false,
+        failureDomain: "service:admin",
         requestId: overviewRead.requestId,
         traceId: overviewRead.traceId,
         supportReference: supportReferenceFromRequestId(overviewRead.requestId),
@@ -261,19 +270,65 @@ export async function readDistrictSources(
 }
 
 /**
- * District IEP window counts — an INDEPENDENT in-process read model
- * (apps/web local iep tables, tenant-scoped through the verified actor).
- * Failure degrades this one source, nothing else.
+ * Map the CANONICAL iep-svc district summary (cohort-suppressed counts)
+ * onto the dashboard summary shape. Returns null when a field the card
+ * renders is suppressed — a suppressed cohort must surface as a partial
+ * read, never as a fabricated number.
  */
-async function readDistrictIepSummary(): Promise<AdminSourceResult<DistrictIepSummary>> {
+export function mapCanonicalDistrictIepSummary(body: {
+  byLifecycle?: Record<string, { count: number | null }>;
+  overdueAnnualReviews?: { count: number | null };
+  reviewsDueIn30Days?: { count: number | null };
+  unsignedActiveVersions?: { count: number | null };
+}): { summary: DistrictIepSummary; suppressed: string[] } {
+  const suppressed: string[] = [];
+  const take = (name: string, cohort: { count: number | null } | undefined): number => {
+    if (!cohort) return 0;
+    if (cohort.count === null) {
+      suppressed.push(name);
+      return 0; // placeholder — callers MUST treat any suppression as partial
+    }
+    return cohort.count;
+  };
+  const summary: DistrictIepSummary = {
+    active: take("active", body.byLifecycle?.active),
+    reviewsDueIn30Days: take("reviewsDueIn30Days", body.reviewsDueIn30Days),
+    dueForReview: take("dueForReview", body.reviewsDueIn30Days),
+    overdue: take("overdue", body.overdueAnnualReviews),
+    drafts: take("drafts", body.byLifecycle?.draft),
+    awaitingSignatures: take("awaitingSignatures", body.unsignedActiveVersions),
+    // The canonical store has no ingestion-review pipeline or monthly
+    // activation feed on this read model; 0 is the documented
+    // absent-domain convention (matching the legacy summary's
+    // unreadParentUpdates), not a failed read.
+    evaluationsInProgress: 0,
+    finalisedThisMonth: 0,
+    unreadParentUpdates: 0,
+  };
+  return { summary, suppressed };
+}
+
+/**
+ * District IEP window counts — an INDEPENDENT source (its own failure
+ * domain: "the IEP figure comes from a separate system" survives an
+ * admin-svc outage).
+ *
+ * Ownership (WS-E): tenants cut over to the canonical IEP platform read
+ * the tenant-scoped summary API served by services/iep-svc — the web never
+ * touches sped_* tables. Legacy (non-cutover) tenants keep reading the
+ * web-local Living IEP store through the service layer during the
+ * documented compatibility window, now as ONE bounded SQL aggregate
+ * instead of full-row loads; that path deletes with the store when the
+ * migration window closes.
+ */
+async function readDistrictIepSummary(session: SessionData): Promise<AdminSourceResult<DistrictIepSummary>> {
   const readAt = new Date().toISOString();
   const source = SOURCE_LABEL.districtIep;
   try {
-    const [{ getActor }, { can, isAdmin }, { getDb }, { getDistrictIepSummary }] = await Promise.all([
+    const [{ getActor }, { can, isAdmin }, { isIepCanonicalEnabledForTenant }] = await Promise.all([
       import("@/server/core/http"),
       import("@/server/core/rbac"),
-      import("@/server/db/client"),
-      import("@/server/services/iep/compliance"),
+      import("@/server/services/iep/cutover"),
     ]);
     const actor = await getActor();
     if (!actor || !can(actor, "iep:read") || !isAdmin(actor.role)) {
@@ -287,6 +342,47 @@ async function readDistrictIepSummary(): Promise<AdminSourceResult<DistrictIepSu
         scope: { tenantId: actor?.tenantId ?? "", kind: "organization" },
       };
     }
+    const scope: AdminSourceScope = { tenantId: actor.tenantId, kind: "organization" };
+
+    if (await isIepCanonicalEnabledForTenant(actor.tenantId)) {
+      // Canonical boundary: services/iep-svc owns this tenant's IEP truth.
+      const read = await readService<Parameters<typeof mapCanonicalDistrictIepSummary>[0]>(
+        "iepCanonical",
+        `/api/iep/district/${encodeURIComponent(actor.tenantId)}/summary`,
+        session,
+      );
+      if (read.kind === "failed") {
+        return failedSource(read, { source: "iep-svc · district summary", readAt, scope });
+      }
+      const { summary, suppressed } = mapCanonicalDistrictIepSummary(read.body);
+      if (suppressed.length > 0) {
+        // Cohort-suppressed aggregates: an honest partial, never numbers.
+        return {
+          state: "partial",
+          data: null,
+          source: "iep-svc · district summary",
+          readAt,
+          missingSources: suppressed.map((f) => `suppressed_small_cohort:${f}`),
+          reasonCode: "suppressed_small_cohort",
+          retryable: false,
+          methodology: "districtIep.canonical",
+          scope,
+        };
+      }
+      const empty = summary.active === 0 && summary.overdue === 0 && summary.dueForReview === 0;
+      return okResult(summary, {
+        source: "iep-svc · district summary",
+        readAt,
+        isEmpty: empty,
+        methodology: "districtIep.canonical",
+        scope,
+      });
+    }
+
+    const [{ getDb }, { getDistrictIepSummary }] = await Promise.all([
+      import("@/server/db/client"),
+      import("@/server/services/iep/compliance"),
+    ]);
     const db = await getDb();
     const summary = await getDistrictIepSummary(db, actor);
     const empty = summary.active === 0 && summary.overdue === 0 && summary.dueForReview === 0;
@@ -295,7 +391,7 @@ async function readDistrictIepSummary(): Promise<AdminSourceResult<DistrictIepSu
       readAt,
       isEmpty: empty,
       methodology: "districtIep",
-      scope: { tenantId: actor.tenantId, kind: "organization" },
+      scope,
     });
   } catch {
     return {

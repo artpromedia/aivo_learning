@@ -2373,7 +2373,14 @@ export interface ImpersonationSessionRecord {
  * @aivo/admin-contracts AdminReadState vocabulary (backend subset).
  */
 export interface OverviewSourceEnvelope {
-  state: "ok" | "empty" | "partial" | "not_configured" | "permission_limited" | "unavailable";
+  state:
+    | "ok"
+    | "empty"
+    | "partial"
+    | "stale"
+    | "not_configured"
+    | "permission_limited"
+    | "unavailable";
   /** When the service read the source — ISO 8601 UTC. */
   readAt: string;
   /** Backend data timestamp when one genuinely exists (e.g. last snapshot day). */
@@ -2382,6 +2389,10 @@ export interface OverviewSourceEnvelope {
   missingSources?: string[];
   reasonCode?: string;
   retryable?: boolean;
+  /** For state=stale: when the served last-known-good was verified. */
+  snapshotAt?: string;
+  /** Shared-incident grouping key (one incident, one banner). */
+  failureDomain?: string;
 }
 
 /** What trend window the overview ACTUALLY applied for `?period=` — term and

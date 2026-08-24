@@ -109,6 +109,12 @@ export interface ServiceReadFailed {
   retryAfterMs?: number;
   /** True when the failing attempt was the bounded retry. */
   retried?: boolean;
+  /**
+   * Shared-incident grouping key: every read of one owning service fails
+   * together when that service is down, so the dashboard shows ONE parent
+   * incident (design handoff failureDomain).
+   */
+  failureDomain?: string;
 }
 
 export type ServiceRead<T> = ServiceReadOk<T> | ServiceReadFailed;
@@ -201,6 +207,7 @@ export async function readService<T>(
       requestId,
       traceId,
       supportReference,
+      failureDomain: `service:${svc}`,
       ...(partial.status !== undefined ? { status: partial.status } : {}),
       durationMs,
       ...(partial.retryAfterMs !== undefined ? { retryAfterMs: partial.retryAfterMs } : {}),
@@ -359,5 +366,6 @@ export function failedSource<T>(
     scope: meta.scope,
     requestId: failed.requestId,
     supportReference: failed.supportReference,
+    failureDomain: failed.failureDomain,
   });
 }
