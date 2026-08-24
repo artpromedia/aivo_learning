@@ -40,10 +40,11 @@ import {
   adminAuditLog,
   appendAudit,
 } from "@aivo/db";
-import { DISTRICT_CONTROLS } from "@aivo/admin-contracts";
+import { DISTRICT_CONTROLS, DISTRICT_OVERVIEW_CONTRACT } from "@aivo/admin-contracts";
 import { verifyJWT } from "@aivo/security";
 import { attempt, envelopeOf, type SourceEnvelope, type SourceReadState } from "../lib/source-read.js";
 import { resolvePeriodWindow } from "../lib/period-window.js";
+import { districtOverviewResponseSchema } from "./district-overview-schema.js";
 import { and, count, desc, eq, gte, isNotNull, isNull, lt } from "drizzle-orm";
 
 
@@ -182,8 +183,16 @@ async function auditDistrictRead(
 export function registerDistrictOverviewRoutes(app: FastifyInstance, db: any) {
   app.get<{ Params: { districtId: string }; Querystring: { period?: string } }>(
     "/admin/districts/:districtId/overview",
+    // Provider response contract (P0-E): the Fastify schema declares the
+    // district-overview.v1 shape (additive-tolerant), and the provider
+    // contract test validates the serialized output against the SHARED
+    // zod contract in @aivo/admin-contracts so the two cannot drift.
+    { schema: districtOverviewResponseSchema },
     async (req, reply) => {
       const tid = req.params.districtId;
+      // Every response names its contract version so consumers (and
+      // incident triage) can pin exactly which shape they received.
+      reply.header(DISTRICT_OVERVIEW_CONTRACT.header, DISTRICT_OVERVIEW_CONTRACT.headerValue);
       const actor = await requireDistrictAdmin(req, reply, tid);
       if (!actor) return;
       const now = new Date();
