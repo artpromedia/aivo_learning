@@ -619,12 +619,21 @@ export interface ControllerResult {
   audit: AuditEvent;
 }
 
+// First run on real devices (#182) proved the app greets and labels learners
+// by the roster wire's SPLIT firstName only — "E2E Alpha" rendered "Hi E2E!",
+// failing every `Hi <name>!` assertion, and the old canon gave alpha AND beta
+// the SAME first token so the multichild identity canary could never
+// distinguish them. The distinguishing token now comes FIRST; "E2E" survives
+// as the lastName for grep-ability and roster hygiene.
 const ALIAS_NAMES = {
-  alpha: "E2E Alpha",
-  beta: "E2E Beta",
-  setup: "E2E Setup",
-  foreign: "E2E Foreign Learner",
+  alpha: "Alpha E2E",
+  beta: "Beta E2E",
+  setup: "Setup E2E",
+  foreign: "Foreign E2E",
 } as const;
+
+/** What tiles/greetings actually render (and device flows must assert). */
+const tileFirstName = (name: string): string => name.split(/\s+/)[0] ?? "";
 
 const GRADE_BANDS = { alpha: "g35", beta: "k2", setup: "k2" } as const;
 
@@ -1021,8 +1030,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const fs = await api.family.login(foreignEmail, foreignPassword);
       const froster = await api.family.listLearners(fs);
       const fcanon = await api.family.canonicalLearnerIds(fs);
-      // Same split-roster-name reality as the primary family: "E2E Foreign
-      // Learner" reads back as firstName "E2E" — match the composed name, or
+      // Same split-roster-name reality as the primary family: "Foreign E2E"
+      // reads back as firstName "Foreign" — match the composed name, or
       // every converge mints another orphan foreign learner.
       let flearner = froster.find(
         (l) => (l.firstName === ALIAS_NAMES.foreign || rosterDisplayName(l) === ALIAS_NAMES.foreign) && fcanon.has(l.id),
@@ -1660,20 +1669,23 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   };
   putResolvedEnv("learner.alpha", {
     MAESTRO_LEARNER_ID: rid("learner.alpha", "learnerId"),
-    MAESTRO_LEARNER_A_NAME: ALIAS_NAMES.alpha,
-    MAESTRO_LEARNER_NAME: ALIAS_NAMES.alpha,
+    // NAME vars carry the TILE-FACING first name (the split wire's firstName),
+    // because that is the exact string PinGate/LearnerHome interpolate into
+    // "Hi {name}!" — the full stored name never renders on-device (#182).
+    MAESTRO_LEARNER_A_NAME: tileFirstName(ALIAS_NAMES.alpha),
+    MAESTRO_LEARNER_NAME: tileFirstName(ALIAS_NAMES.alpha),
   });
   putResolvedEnv("learner.beta", {
     MAESTRO_LEARNER2_ID: rid("learner.beta", "learnerId"),
-    MAESTRO_LEARNER_B_NAME: ALIAS_NAMES.beta,
+    MAESTRO_LEARNER_B_NAME: tileFirstName(ALIAS_NAMES.beta),
   });
   putResolvedEnv("learner.setup_incomplete", {
     MAESTRO_SETUP_LEARNER_ID: rid("learner.setup_incomplete", "learnerId"),
-    MAESTRO_SETUP_LEARNER_NAME: ALIAS_NAMES.setup,
+    MAESTRO_SETUP_LEARNER_NAME: tileFirstName(ALIAS_NAMES.setup),
   });
   putResolvedEnv("learner.foreign", {
     MAESTRO_FOREIGN_LEARNER_ID: rid("learner.foreign", "learnerId"),
-    MAESTRO_FOREIGN_LEARNER_NAME: ALIAS_NAMES.foreign,
+    MAESTRO_FOREIGN_LEARNER_NAME: tileFirstName(ALIAS_NAMES.foreign),
   });
   putResolvedEnv("quiz.assigned_unsubmitted", { MAESTRO_QUIZ_ID: rid("quiz.assigned_unsubmitted", "quizId") });
   putResolvedEnv("homework.ready", { MAESTRO_ASSIGNMENT_ID: rid("homework.ready", "assignmentId") });

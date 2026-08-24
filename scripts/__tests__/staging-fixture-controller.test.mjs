@@ -202,8 +202,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         return { ok: true, detail: "HTTP 200" };
       },
       // PRODUCTION-LIKE: the roster wires split the stored name exactly like
-      // apps/web api/parent/learners ("E2E Alpha" → firstName "E2E",
-      // lastName "Alpha") — matching a full alias name against bare firstName
+      // apps/web api/parent/learners ("Alpha E2E" → firstName "Alpha",
+      // lastName "E2E") — matching a full alias name against bare firstName
       // must fail here just like it failed live in lane #181.
       async listLearners(session) {
         // PRODUCTION-LIKE: setupComplete derives from the evidence rows
@@ -504,17 +504,17 @@ test("drift repair: missing learner.beta is created exactly once, alpha untouche
   // Seed a staging that already has parent + alpha (canonical, ready) but NO beta.
   await api.family.register(PARENT_EMAIL, PARENT_PW, "E2E Parent", "PARENT");
   const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
-  const alpha = await api.family.createLearner(session, { firstName: "E2E Alpha", gradeBand: "g35" });
+  const alpha = await api.family.createLearner(session, { firstName: "Alpha E2E", gradeBand: "g35" });
   state.readiness.set(alpha.id, true); // alpha already past Setup (converged earlier)
   calls.createLearner.length = 0;
   calls.register.length = 0;
   calls.learnerReadiness.length = 0;
 
   const result = await runController(...opts("provision", api, { env }));
-  const betaCreates = calls.createLearner.filter((c) => c.firstName === "E2E Beta");
+  const betaCreates = calls.createLearner.filter((c) => c.firstName === "Beta E2E");
   assert.equal(betaCreates.length, 1, "exactly one create for learner.beta");
   assert.equal(betaCreates[0].gradeBand, "k2", "beta uses its canonical grade band");
-  assert.equal(calls.createLearner.filter((c) => c.firstName === "E2E Alpha").length, 0, "alpha is reused, not recreated");
+  assert.equal(calls.createLearner.filter((c) => c.firstName === "Alpha E2E").length, 0, "alpha is reused, not recreated");
   assert.equal(entryOf(result.manifest, "learner.alpha").action, "reused");
   assert.equal(entryOf(result.manifest, "learner.beta").action, "created");
   assert.equal(entryOf(result.manifest, "learner.beta").verification.status, "verified");
@@ -530,7 +530,7 @@ test("a ready-state learner drifted to setup-incomplete is REPAIRED via the read
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
   await runController(...opts("converge", api, { env }));
-  const alphaId = state.accounts.get(PARENT_EMAIL).learners.find((l) => l.firstName === "E2E Alpha").id;
+  const alphaId = state.accounts.get(PARENT_EMAIL).learners.find((l) => l.firstName === "Alpha E2E").id;
   // Drift: someone wiped the evidence rows (or the learner was re-created).
   state.readiness.delete(alphaId);
   calls.learnerReadiness.length = 0;
@@ -545,7 +545,7 @@ test("a setup-incomplete learner drifted to READY is repaired by REMOVING the ev
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
   await runController(...opts("converge", api, { env }));
-  const setupId = state.accounts.get(PARENT_EMAIL).learners.find((l) => l.firstName === "E2E Setup").id;
+  const setupId = state.accounts.get(PARENT_EMAIL).learners.find((l) => l.firstName === "Setup E2E").id;
   // Drift: someone completed Setup on the deliberately-incomplete learner.
   state.readiness.set(setupId, true);
   calls.learnerReadiness.length = 0;
@@ -602,8 +602,8 @@ test("reset re-arms quiz/homework via the fixture routes when the capability exi
   });
   await api.family.register(PARENT_EMAIL, PARENT_PW, "E2E Parent", "PARENT");
   const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
-  const alpha = await api.family.createLearner(session, { firstName: "E2E Alpha", gradeBand: "g35" });
-  await api.family.createLearner(session, { firstName: "E2E Beta", gradeBand: "k2" });
+  const alpha = await api.family.createLearner(session, { firstName: "Alpha E2E", gradeBand: "g35" });
+  await api.family.createLearner(session, { firstName: "Beta E2E", gradeBand: "k2" });
 
   const result = await runController(...opts("reset", api, { env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN }) }));
   assert.deepEqual(calls.quizFixture, [{ teacherEmail: TEACHER_EMAIL, learnerId: alpha.id }], "reset converges via the quiz fixture route with the run's teacher email");
@@ -1011,18 +1011,19 @@ test("provision with the fixtures capability converges every alias with the cont
 
   // resolvedEnv: the manifest's non-secret env bridge — CI adopts it over the
   // static repo vars so post-provision runs target the canonical records the
-  // controller actually converged (ids AND the canonical learner names).
+  // controller actually converged. NAME vars carry the TILE-FACING first name
+  // (the split wire's firstName) — the string "Hi {name}!" actually renders.
   const renv = result.manifest.resolvedEnv;
   assert.ok(renv, "a fully-converged provision manifest carries resolvedEnv");
   assert.equal(renv.MAESTRO_LEARNER_ID, alphaId);
   assert.equal(renv.MAESTRO_LEARNER2_ID, betaId);
-  assert.equal(renv.MAESTRO_LEARNER_NAME, "E2E Alpha");
-  assert.equal(renv.MAESTRO_LEARNER_A_NAME, "E2E Alpha");
-  assert.equal(renv.MAESTRO_LEARNER_B_NAME, "E2E Beta");
+  assert.equal(renv.MAESTRO_LEARNER_NAME, "Alpha");
+  assert.equal(renv.MAESTRO_LEARNER_A_NAME, "Alpha");
+  assert.equal(renv.MAESTRO_LEARNER_B_NAME, "Beta");
   assert.equal(renv.MAESTRO_SETUP_LEARNER_ID, entryOf(result.manifest, "learner.setup_incomplete").resolvedIds.learnerId);
-  assert.equal(renv.MAESTRO_SETUP_LEARNER_NAME, "E2E Setup");
+  assert.equal(renv.MAESTRO_SETUP_LEARNER_NAME, "Setup");
   assert.equal(renv.MAESTRO_FOREIGN_LEARNER_ID, entryOf(result.manifest, "learner.foreign").resolvedIds.learnerId);
-  assert.equal(renv.MAESTRO_FOREIGN_LEARNER_NAME, "E2E Foreign Learner");
+  assert.equal(renv.MAESTRO_FOREIGN_LEARNER_NAME, "Foreign");
   assert.equal(renv.MAESTRO_QUIZ_ID, entryOf(result.manifest, "quiz.assigned_unsubmitted").resolvedIds.quizId);
   assert.equal(renv.MAESTRO_ASSIGNMENT_ID, entryOf(result.manifest, "homework.ready").resolvedIds.assignmentId);
   assert.ok(renv.MAESTRO_RESOURCE_SLUG, "resource slug resolved");
