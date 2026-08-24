@@ -125,7 +125,7 @@ exist):
 
 | alias | fixture route (all POST, all via the BFF) | contract |
 | --- | --- | --- |
-| `invite.identity_new_account` | identity-svc `/api/__test__/mint-invite` `{email, ttlMinutes}` | 201 `{token, publicRef?, expiresAt, kind:"identity"}` — token TTL = `leases.inviteTtlMinutes`; verified via the REAL preview `GET /api/auth/invite/:token` |
+| `invite.identity_new_account` | identity-svc `/api/__test__/mint-invite` `{email, ttlMinutes}` | 201 `{token, publicRef?, expiresAt, kind:"identity"}` — token TTL = `leases.inviteTtlMinutes`; verified via the REAL preview `GET /api/auth/invite/:token` (through the BFF proxy — the web origin serves no such route itself) |
 | `caregiver.primary` | identity-svc `/api/__test__/seed-account` `{email, password, role:"CAREGIVER", name?}` | 200/201 `{userId, created}`; 409 on role mismatch; verified via native token sign-in |
 | `therapist.primary` | identity-svc `/api/__test__/seed-account` (role `THERAPIST`) | same |
 | `quiz.assigned_unsubmitted` | family-svc `/api/__test__/quiz-fixture` `{teacherEmail, learnerId}` | 200 `{quizId, linked, published, questionCount, submissionsCleared}` — published+teacher-linked, submissions cleared |
