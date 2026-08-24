@@ -443,8 +443,8 @@ function buildLiveApi(base: string, env: Record<string, string | undefined>): Co
           throw new Error(`roster read failed: HTTP ${r.status}`);
         }
         return env.data
-          .filter((l): l is { id: string; firstName: string; gradeBand?: string; status?: string } => Boolean(l?.id))
-          .map((l) => ({ id: l.id, firstName: l.firstName ?? "", gradeBand: l.gradeBand, setupComplete: l.status !== "setup_needed" }));
+          .filter((l): l is { id: string; firstName: string; lastName?: string; gradeBand?: string; status?: string } => Boolean(l?.id))
+          .map((l) => ({ id: l.id, firstName: l.firstName ?? "", lastName: (l as { lastName?: string }).lastName ?? "", gradeBand: l.gradeBand, setupComplete: l.status !== "setup_needed" }));
       },
       async canonicalLearnerIds(session) {
         const res = await fetch(`${base}/api/bff/family/api/family/activity-feed/${encodeURIComponent(session.userId)}`, {

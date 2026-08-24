@@ -282,6 +282,8 @@ export interface Session {
 export interface LearnerRecord {
   id: string;
   firstName: string;
+  /** Roster routes split the stored name ("E2E Alpha" → firstName "E2E", lastName "Alpha"). */
+  lastName?: string;
   gradeBand?: string;
   setupComplete?: boolean;
 }
@@ -797,8 +799,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     try {
       let roster = await api.family.listLearners(session);
       const canonical = await api.family.canonicalLearnerIds(session);
+      // The roster splits stored names (firstName "E2E", lastName "Alpha"), so
+      // a bare firstName comparison against "E2E Alpha" NEVER matched — every
+      // converge minted a fresh pair (21 orphans on the fixture parent) and
+      // renew, which cannot create, could never resolve alpha for the
+      // collaboration lease (run #181: "blocked: learner.alpha unresolved").
+      const displayName = (l: LearnerRecord): string =>
+        [l.firstName, l.lastName].filter(Boolean).join(" ").trim();
       const findCanonical = (list: LearnerRecord[], name: string): LearnerRecord | undefined =>
-        list.find((l) => l.firstName === name && canonical.has(l.id));
+        list.find((l) => (l.firstName === name || displayName(l) === name) && canonical.has(l.id));
 
       for (const which of ["alpha", "beta", "setup"] as const) {
         const alias: FixtureAlias =
