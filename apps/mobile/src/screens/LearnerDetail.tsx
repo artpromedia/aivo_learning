@@ -72,6 +72,16 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
     intent?.subview && !(TAB_IDS as readonly string[]).includes(intent.subview) ? intent.subview : null;
   const [subviewDismissed, setSubviewDismissed] = React.useState(false);
   const [tab, setTab] = React.useState<TabId>(requestedTabOf(intent) ?? "overview");
+  // Deeplink subviews land on LATE tabs (homework is 7 of 8) that sit offscreen
+  // in the horizontal bar — reveal the selected tab or the selection is
+  // invisible (and unprovable: run #185's multichild flow found no tab node).
+  const tabsScroll = React.useRef<ScrollView>(null);
+  const tabX = React.useRef<Partial<Record<TabId, number>>>({});
+  const revealTab = React.useCallback((which: TabId) => {
+    const x = tabX.current[which];
+    if (x != null) tabsScroll.current?.scrollTo({ x: Math.max(0, x - 24), animated: false });
+  }, []);
+  React.useEffect(() => { revealTab(tab); }, [tab, revealTab]);
   React.useEffect(() => {
     if (!command) return;
     setSubviewDismissed(false);
@@ -170,13 +180,18 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 </Pressable>
               ) : null}
 
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
+              <ScrollView ref={tabsScroll} horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
                 {TABS.map((tb) => (
                   // learner-detail-tab-{subview}: the subview assertion is the
                   // SELECTED state, not the tab's label copy (handoff §04.3).
                   <Pressable
                     key={tb.id}
                     onPress={() => setTab(tb.id)}
+                    onLayout={(e) => {
+                      tabX.current[tb.id] = e.nativeEvent.layout.x;
+                      // First mount: layout arrives AFTER the [tab] effect ran.
+                      if (tb.id === tab) revealTab(tb.id);
+                    }}
                     testID={`learner-detail-tab-${tb.id}`}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: tab === tb.id }}

@@ -975,7 +975,7 @@ test("provision with the fixtures capability converges every alias with the cont
   assert.deepEqual(calls.proEntitlementLocal, [{ learnerId: alphaId, planId: "pro" }]);
   assert.equal(calls.mintInvite.length, 1);
   assert.match(calls.mintInvite[0].email, /^e2e-parent\+new-\d+@example\.com$/, "fresh derived recipient per mint");
-  assert.equal(calls.mintInvite[0].ttlMinutes, 30, "ttl comes from required-state.yaml leases.inviteTtlMinutes");
+  assert.equal(calls.mintInvite[0].ttlMinutes, 90, "ttl comes from required-state.yaml leases.inviteTtlMinutes");
   assert.deepEqual(
     calls.seedAccount.map((c) => ({ email: c.email, role: c.role })).sort((a, b) => a.role.localeCompare(b.role)),
     [

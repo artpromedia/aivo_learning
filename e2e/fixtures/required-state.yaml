@@ -32,7 +32,10 @@ leases:
   ttlMinutes: 120
   # Single-use tokens are leased per-suite with a short TTL — never stored as
   # long-lived repository secrets (run #110/#111's MAESTRO_INVITE_TOKEN rot).
-  inviteTtlMinutes: 30
+  # 90m, not 30m: the device job mints BEFORE the APK build (~19m) and the
+  # suite runs ~42m, so a late flow (push-deeplink-open, run #185) read the
+  # token ~55m after mint and honestly hit auth-invite-unavailable-expired.
+  inviteTtlMinutes: 90
 
 aliases:
   parent.primary:
