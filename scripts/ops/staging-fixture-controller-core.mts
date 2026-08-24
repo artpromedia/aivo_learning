@@ -452,7 +452,7 @@ export interface ControllerApi {
   fixtures?: {
     /** identity-svc POST /api/__test__/mint-invite {email, ttlMinutes?} → 201; raw token ONLY in this response. */
     mintInvite(email: string, ttlMinutes: number): Promise<{ token: string; publicRef?: string; expiresAt: string; kind: "identity" }>;
-    /** REAL product preview route GET /api/auth/invite/:token (no fixture header) — verifies the mint. */
+    /** REAL product preview route — identity-svc GET /api/auth/invite/:token via the BFF proxy (no fixture header) — verifies the mint. */
     previewInvite(token: string): Promise<{ ok: boolean; detail: string }>;
     /** identity-svc POST /api/__test__/seed-account → 200/201 {userId, created}; 409 on role mismatch (thrown). */
     seedAccount(input: { email: string; password: string; role: "CAREGIVER" | "THERAPIST"; name?: string }): Promise<{ userId: string; created: boolean }>;
@@ -1203,8 +1203,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // ── invite.identity_new_account (per-suite lease via the fixture mint) ─────
   // identity-svc POST /api/__test__/mint-invite, TTL from required-state.yaml
   // leases.inviteTtlMinutes; verified through the REAL preview route
-  // GET /api/auth/invite/:token. The raw token is leased (--secrets-out) and
-  // fingerprinted — never serialized.
+  // (identity-svc GET /api/auth/invite/:token, reached via the BFF proxy).
+  // The raw token is leased (--secrets-out) and fingerprinted — never
+  // serialized.
   if (!api.fixtures) {
     fixturesDark("invite.identity_new_account");
   } else if (!sel("invite.identity_new_account")) {

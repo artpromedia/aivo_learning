@@ -291,7 +291,10 @@ export function buildFixturesApi(
     },
     async previewInvite(token) {
       // REAL product preview route — no fixture header, token in the path only.
-      const res = await fetchImpl(`${base}/api/auth/invite/${encodeURIComponent(token)}`, {
+      // identity-svc serves it, and the browser/app reaches it through the BFF
+      // proxy: the web origin itself has no /api/auth/invite route (Next.js
+      // answers 404 there — that 404 killed mobile lane run #162).
+      const res = await fetchImpl(`${base}/api/bff/identity/api/auth/invite/${encodeURIComponent(token)}`, {
         headers: { accept: "application/json" },
         redirect: "manual",
       });

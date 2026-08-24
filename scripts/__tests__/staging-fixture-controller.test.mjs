@@ -1202,9 +1202,11 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
   assert.deepEqual(posts[6].body, { learnerId: "l-1", planId: "pro" });
   assert.deepEqual(posts[7].body, { learnerId: "l-1", planId: "pro" });
 
-  // The preview goes to the REAL product route — token in the path, NO fixture header.
+  // The preview goes to the REAL product route — token in the path, NO fixture
+  // header — through the BFF proxy: the web origin serves no /api/auth/invite
+  // route of its own (Next.js 404s it), identity-svc does.
   const preview = seen.find((s) => s.url.includes("/api/auth/invite/"));
-  assert.equal(preview.url, `${BASE}/api/auth/invite/tok-live-1`);
+  assert.equal(preview.url, `${BASE}/api/bff/identity/api/auth/invite/tok-live-1`);
   assert.equal(preview.headers["x-fixture-auth"], undefined, "the real preview route never receives the shared secret");
 
   // 404 (test mode off / wrong header) surfaces as FixtureRouteDarkError with
