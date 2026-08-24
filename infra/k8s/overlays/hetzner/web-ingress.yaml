@@ -105,6 +105,17 @@ spec:
                 name: web-learner
                 port:
                   number: 3000
+          # Identity-review request bridge (2026-08-24): same shadowing class
+          # as /session — the Next route mints the Clerk bearer server-side;
+          # the identity-svc fan-out only ever saw cookies and answered 401,
+          # so the review card's one-tap request always failed in production.
+          - path: /api/auth/clerk/review
+            pathType: Prefix
+            backend:
+              service:
+                name: web-learner
+                port:
+                  number: 3000
           - path: /
             pathType: Prefix
             backend:
