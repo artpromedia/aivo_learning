@@ -199,6 +199,23 @@ jobs:
       - name: Web feature-flag ConfigMap reachability gate
         run: pnpm ci:web-feature-flags
 
+      # Shared web+backend capabilities must resolve identically on both
+      # sides: values declared in both ConfigMaps must agree, shared flags
+      # (districtEnterpriseMode) must be PRESENT in both, and every value
+      # must be a valid boolean. The 2026-08 /admin outage was exactly this
+      # split brain: web said district=true, admin-svc pods never saw the
+      # flag at all.
+      - name: Web/backend feature-flag parity gate
+        run: pnpm ci:flag-parity
+
+      # Release gate: helm-render the admin-svc Deployment for production
+      # AND staging and prove the pods mount aivo-enterprise-flags
+      # non-optionally, probe /ready, and would resolve a valid, enabled
+      # district flag. Only the rendered manifest shows this class of
+      # outage — source, tests, and each ConfigMap looked correct alone.
+      - name: admin-svc rendered-deployment gate
+        run: pnpm ci:admin-svc-render
+
       # Item-bank contract: structure, answer keys, K-12 coverage floors
       # (mirroring the runtime adequacy gate), answer-letter balance, the
       # difficulty ladder, and REVIEW HONESTY — a bank containing any

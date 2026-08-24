@@ -1,0 +1,26 @@
+# admin-svc staging overrides — same contract as production
+# (values-production-admin-svc.yaml): staging must rehearse the exact
+# configuration production enforces, or a missing enterprise ConfigMap mount
+# ships silently again (the 2026-08 district dashboard outage).
+#
+# HELM LIST SEMANTICS — DO NOT TRIM THIS LIST: `envFrom` REPLACES the list
+# from values-staging.yaml, so every required entry is repeated here plus
+# aivo-enterprise-flags. All refs are non-optional: a missing map fails the
+# rollout loudly instead of booting a half-configured pod.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
+
+# Readiness on /ready (district capability + schema + migration floor +
+# enterprise-config mount proof); liveness/startup stay on /health.
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: http

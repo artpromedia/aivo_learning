@@ -1,0 +1,50 @@
+# admin-svc production overrides (loaded by deploy-from-manifest.sh AFTER
+# values-production.yaml — service-specific keys win).
+#
+# WHY THIS FILE EXISTS (2026-08 district-admin dashboard outage): admin-svc
+# reads AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE from its pod environment, but
+# the shared values file mounts only aivo-common-env + aivo-svc-urls — the
+# aivo-enterprise-flags ConfigMap (the platform's authoritative enterprise
+# flag record, which the web pods mirror via aivo-web-flags) never reached
+# the Helm-deployed admin-svc pods. The web console rendered while every
+# admin-svc district route 404'd: "Partial 1 of 12 sources".
+#
+# HELM LIST SEMANTICS — DO NOT TRIM THIS LIST: `envFrom` is a YAML list, and
+# Helm value lists REPLACE the base list rather than merging with it. This
+# file must therefore repeat EVERY entry values-production.yaml carries plus
+# the enterprise flags map. Removing an entry here removes it from the pod.
+#
+# Every ref is explicitly non-optional (`optional: false`): a pod scheduled
+# before its required ConfigMap/Secret exists must FAIL to start (rollout
+# stalls loudly, previous ReplicaSet keeps serving) — never boot half-
+# configured and silently lose a GA capability again.
+# deploy-from-manifest.sh applies aivo-enterprise-flags to the namespace
+# BEFORE any helm upgrade, so the non-optional mount is satisfiable on a
+# fresh cluster. CI proves this render via
+# scripts/ci/check-admin-svc-helm-render.mjs.
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
+
+# Readiness targets /ready, NOT /health (identity-svc pattern): /ready
+# composes the bounded DB check with the district capability contract —
+# schema objects + migration floor (0120_pilot_programs_and_district_mastery),
+# a consistent kill-switch resolution (an INVALID flag value fails closed,
+# loudly), the district routes actually registered, and proof that the
+# enterprise flags ConfigMap really mounted. A pod that cannot serve the
+# district reporting suite refuses readiness, so `helm --wait` +
+# maxUnavailable:0 stalls the rollout with the previous ReplicaSet still
+# serving instead of shipping the 2026-08 silent 404 again.
+# Liveness and startup stay on /health (deep-merged from values.yaml):
+# a config/database problem must drain traffic, never crash-loop pods.
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: http

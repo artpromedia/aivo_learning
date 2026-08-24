@@ -7,6 +7,13 @@ name: reusable-smoke
 #   - scripts/smoke/smoke-all.sh
 #   - scripts/smoke/smoke-host-routing.sh
 #
+# In-cluster smoke-all REQUIRES (fail closed, beyond shallow /health 200s)
+# the deep readiness rails it documents in its header — including
+# admin-svc GET /ready (DB + district-overview schema/migration floor +
+# district capability consistency + enterprise-flags ConfigMap mount).
+# A deployment whose district reporting suite cannot serve fails this gate
+# even though every liveness probe is green (2026-08 outage lesson).
+#
 # Contract:
 #   - Fail closed: a failing smoke check fails the job. No continue-on-error,
 #     no `|| true`.

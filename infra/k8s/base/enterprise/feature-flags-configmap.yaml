@@ -26,9 +26,16 @@ metadata:
 #     text (web rendering handles both).
 #   - PROFILE_RECOMMENDATIONS_V2: ON — signal emitters + recommendation-svc
 #     candidate/approval pipeline + parent approval UI; OFF: emitters no-op.
-#   - DISTRICT_ENTERPRISE_MODE: ON — the /api/districts lifecycle surface in
-#     tenant-svc; OFF answers 409 feature_disabled (kill-switch; districts
-#     are GA).
+#   - DISTRICT_ENTERPRISE_MODE: ON — the district lifecycle surface in
+#     tenant-svc (OFF answers 409 feature_disabled) and the admin-svc
+#     district/school reporting suite (OFF answers a typed 503
+#     feature_disabled; routes stay registered). KILL SWITCH; districts are
+#     GA: ABSENT resolves enabled, an INVALID value fails admin-svc
+#     readiness closed. This key must stay declared here — admin-svc /ready
+#     treats its presence as proof this map actually mounted (the 2026-08
+#     /admin outage was this map never reaching the Helm-deployed admin-svc
+#     pods). Keep in lockstep with infra/k8s/web/base/feature-flags-
+#     configmap.yaml (scripts/ci/check-flag-parity.mjs enforces it).
 #   - DELEGATED_ADMIN_RBAC_V2: ON — normalized scoped grants + static role
 #     matrix union enforced in identity-svc; OFF preserves coarse role
 #     gating (both paths tested).

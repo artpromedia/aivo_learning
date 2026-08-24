@@ -24,6 +24,8 @@
     "ci:k8s-validate": "bash scripts/ci/k8s-validate.sh",
     "ci:ops-monitor-sync": "node scripts/ci/check-ops-monitor-sync.mjs",
     "ci:web-feature-flags": "node scripts/ci/check-web-feature-flags.mjs",
+    "ci:flag-parity": "node scripts/ci/check-flag-parity.mjs",
+    "ci:admin-svc-render": "node scripts/ci/check-admin-svc-helm-render.mjs",
     "ci:security-validate": "bash scripts/ci/security-validate.sh",
     "ci:release-manifest": "node scripts/ci/verify-release-manifest.mjs --manifest release/release-manifest.json",
     "ci:smoke": "bash scripts/smoke/smoke-all.sh",

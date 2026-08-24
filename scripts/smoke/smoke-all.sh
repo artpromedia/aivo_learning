@@ -14,6 +14,12 @@
 #                                       upstream readiness)
 #   - identity-svc  /ready             (DB reachable + Clerk 0228 schema
 #                                       objects present)
+#   - admin-svc     /ready             (DB + district-overview schema +
+#                                       migration floor + district capability
+#                                       consistent + enterprise flags
+#                                       ConfigMap actually mounted — the
+#                                       2026-08 district dashboard outage
+#                                       shipped green on /health alone)
 #
 # Usage (pick one target mode):
 #   A) explicit base URL (same host serves all probed paths):
@@ -174,13 +180,16 @@ for name in "${CANDIDATES[@]}"; do
   fi
 
   # REQUIRED critical rails: same shape as the comms-svc exception above.
-  # web-learner's /api/health and identity-svc's /health intentionally prove
-  # only process liveness; in-cluster release certification must additionally
-  # prove deep readiness:
+  # web-learner's /api/health, identity-svc's /health, and admin-svc's
+  # /health intentionally prove only process liveness; in-cluster release
+  # certification must additionally prove deep readiness:
   #   - web-learner  GET /api/ready — the app's auth wiring (Clerk keys, the
   #     session-exchange upstream) is actually usable, not just the process up.
   #   - identity-svc GET /ready — DB reachable AND the Clerk 0228 schema
   #     objects are present (the schema gate behind the readinessProbe).
+  #   - admin-svc    GET /ready — DB reachable, district-overview schema and
+  #     migration floor present, district capability state consistent, and
+  #     the aivo-enterprise-flags ConfigMap genuinely mounted.
   # Skipped for --base-url mode for the same reason as comms-svc: these are
   # certified against the ClusterIP service, not the public origin.
   if [ -z "${BASE_URL}" ]; then
@@ -188,6 +197,11 @@ for name in "${CANDIDATES[@]}"; do
     case "${name}" in
       web-learner)  ready_path="/api/ready"; ready_label="auth readiness" ;;
       identity-svc) ready_path="/ready";     ready_label="clerk-schema readiness" ;;
+      # admin-svc /ready: DB + district-overview schema + migration floor +
+      # district capability consistency + enterprise-flags mount proof. This
+      # is the gate the 2026-08 district dashboard outage lacked: /health
+      # was green while every district route 404'd.
+      admin-svc)    ready_path="/ready";     ready_label="district-capability readiness" ;;
     esac
     if [ -n "${ready_path}" ]; then
       ready_url="http://${k8s}.${NAMESPACE}.svc.cluster.local:${port}${ready_path}"
