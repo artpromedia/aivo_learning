@@ -17,7 +17,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useSignIn } from "@clerk/nextjs/legacy";
+import { useSignIn, useAuth } from "@clerk/nextjs/legacy";
 import { useTranslations } from "next-intl";
 import { Mail, Smartphone, KeyRound, Building2, Fingerprint } from "lucide-react";
 import { trackAuthEvent } from "@/lib/auth/analytics";
@@ -68,6 +68,16 @@ export function UnifiedStart({ capabilities }: { capabilities?: AuthCapabilities
   React.useEffect(() => {
     setPasskeySupported(typeof window !== "undefined" && "PublicKeyCredential" in window);
   }, []);
+
+  // A LIVE Clerk session landing back on /signin (mid-exchange limbo: signed
+  // in to Clerk, not yet to AIVO — e.g. a 409 identity_review dead end, or a
+  // closed tab) must go straight to the exchange. Offering sign-in methods
+  // here strands them: every signIn.create against an active session answers
+  // 400 session_exists (production red-team 2026-08-24).
+  const { isLoaded: authLoaded, isSignedIn } = useAuth();
+  React.useEffect(() => {
+    if (authLoaded && isSignedIn) setPhase("exchange");
+  }, [authLoaded, isSignedIn]);
 
   // Canonical-host analytics (contract 08 auth_host_redirected): the apex→app
   // 308 happens server-side where no analytics bus exists, so the arrival leg

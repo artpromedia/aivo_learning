@@ -48,12 +48,20 @@ vi.mock("next/link", () => ({
 }));
 const authenticateWithPasskey = vi.fn();
 const authenticateWithRedirect = vi.fn();
+// Overridable per test: a LIVE Clerk session must skip the method list.
+let mockSignedIn = false;
 vi.mock("@clerk/nextjs/legacy", () => ({
   useSignIn: () => ({
     isLoaded: true,
     signIn: { authenticateWithRedirect, authenticateWithPasskey },
     setActive: vi.fn(),
   }),
+  useAuth: () => ({ isLoaded: true, isSignedIn: mockSignedIn }),
+}));
+// The exchange phase's runner pulls the full @clerk/nextjs client — stubbed
+// so the signed-in test can assert the handoff without jsdom Clerk bootstrap.
+vi.mock("./ExchangeRunner", () => ({
+  ExchangeRunner: () => React.createElement("div", { "data-testid": "exchange-runner" }),
 }));
 const trackAuthEvent = vi.fn();
 vi.mock("@/lib/auth/analytics", () => ({
@@ -100,6 +108,20 @@ afterEach(() => {
   act(() => root.unmount());
   container.remove();
   search = "";
+  mockSignedIn = false;
+});
+
+describe("UnifiedStart with a live Clerk session (mid-exchange limbo)", () => {
+  // Signed in to Clerk but not to AIVO (409 review dead end, closed tab):
+  // /signin must hand straight to the exchange — every sign-in method against
+  // an active session answers 400 session_exists (red-team 2026-08-24).
+  it("skips the method list and renders the exchange runner", () => {
+    mockSignedIn = true;
+    render(React.createElement(UnifiedStart, { capabilities: allOn() }));
+    expect(container.querySelector('[data-testid="exchange-runner"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="auth-clerk-start-screen"]')).toBeNull();
+    expect(container.textContent).not.toContain("Continue with Google");
+  });
 });
 
 describe("UnifiedStart intent framing", () => {
