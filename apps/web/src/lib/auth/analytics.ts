@@ -38,7 +38,11 @@ export type AuthAnalyticsEvent =
   // Entering the identity-review surface (spec/12). `surface` is a bounded
   // enum ("exchange" | "review_route" | …) — NEVER the collision kind, which
   // would imply account state the client must not learn.
-  | "auth_identity_review_entered";
+  | "auth_identity_review_entered"
+  // A Clerk error fell through to the generic "service" banner — `code` is
+  // the raw MACHINE code (bounded snake_case shape, never message text) so
+  // the fallback names its cause instead of hiding it.
+  | "auth_error_unmapped";
 
 /** Per-event payload allowlist — the ONLY keys that survive sanitization. */
 export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> = {
@@ -78,6 +82,7 @@ export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> =
   auth_mfa_challenged: ["method"],
   auth_mfa_verified: ["method"],
   auth_identity_review_entered: ["surface"],
+  auth_error_unmapped: ["mapper", "code"],
 };
 
 /**
@@ -98,6 +103,13 @@ function safeValue(key: string, value: unknown): string | number | boolean | nul
   // the fuzz harness: "16124269213" rode through before this guard.
   if (key === "domainHash") {
     return /^[a-f0-9]{8,64}$/i.test(value) && /[a-f]/i.test(value) ? value : null;
+  }
+  // Clerk machine error codes: lowercase snake_case up to 48 chars (the
+  // longest real codes exceed the generic 32 cap). A pure-hex string of
+  // token length is a smuggled identifier, not a code — rejected outright.
+  if (key === "code") {
+    if (/^[a-f0-9]{8,}$/.test(value)) return null;
+    return /^[a-z][a-z0-9_]{2,47}$/.test(value) && !/\d{5,}/.test(value) ? value : null;
   }
   if (value.length === 0 || value.length > 32) return null;
   // Clerk resource ids (user_2abc…, sess_…, org_…) fit the enum shape below

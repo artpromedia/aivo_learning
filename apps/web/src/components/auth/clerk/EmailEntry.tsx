@@ -83,6 +83,7 @@ export function EmailEntry() {
         (f): f is EmailCodeFactor => f.strategy === "email_code",
       );
       if (!factor) {
+        trackAuthEvent("auth_error_unmapped", { mapper: "identifier", code: "no_email_code_factor" });
         setError("service");
         return;
       }

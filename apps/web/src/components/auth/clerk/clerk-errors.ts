@@ -6,6 +6,7 @@
  * outcomes surface the SAME neutral messages from the design contract §5.
  */
 import { isClerkAPIResponseError } from "@clerk/nextjs/errors";
+import { trackAuthEvent } from "@/lib/auth/analytics";
 
 export type OtpErrorKind =
   | "incorrect"
@@ -47,6 +48,13 @@ function isOffline(): boolean {
   return typeof navigator !== "undefined" && navigator.onLine === false;
 }
 
+/** Name the machine code behind a generic "service" banner (analytics only —
+ * bounded code shape, never message text; "non_clerk_error" for thrown
+ * non-API errors like a failed fetch). */
+function reportUnmapped(mapper: "identifier" | "otp" | "social", err: unknown): void {
+  trackAuthEvent("auth_error_unmapped", { mapper, code: firstCode(err) || "non_clerk_error" });
+}
+
 /** Map an error thrown while VERIFYING a code (email or SMS). */
 export function mapOtpError(err: unknown): OtpErrorKind {
   if (isOffline()) return "offline";
@@ -64,6 +72,7 @@ export function mapOtpError(err: unknown): OtpErrorKind {
     case "blocked":
       return "abuse_paused";
     default:
+      reportUnmapped("otp", err);
       return "service";
   }
 }
@@ -91,6 +100,7 @@ export function mapIdentifierError(err: unknown): IdentifierErrorKind {
     case "blocked":
       return "abuse_paused";
     default:
+      reportUnmapped("identifier", err);
       return "service";
   }
 }
@@ -155,6 +165,7 @@ export function mapSocialError(err: unknown): SocialErrorKind {
   const code = firstCode(err);
   const mapped = SOCIAL_CODE_MAP[code];
   if (mapped) return mapped;
+  reportUnmapped("social", err);
   return "service";
 }
 
