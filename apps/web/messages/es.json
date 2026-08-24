@@ -390,7 +390,8 @@
       "help": "Si esta dirección es nueva para nosotros, configuraremos tu cuenta de padre, madre o tutor legal después de verificarla.",
       "cta": "Envíame un código",
       "allOptions": "Todas las opciones de inicio de sesión",
-      "invalid": "Eso no parece una dirección de correo. Revísala e inténtalo de nuevo."
+      "invalid": "Eso no parece una dirección de correo. Revísala e inténtalo de nuevo.",
+      "channelUnavailable": "El inicio de sesión con código por correo no está disponible en este momento — no se envió ningún código. Continúa con una contraseña o con una cuenta de Google, Apple o Microsoft."
     },
     "code": {
       "titleEmail": "Revisa tu correo",

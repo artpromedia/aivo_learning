@@ -390,7 +390,8 @@
       "help": "Si cette adresse est nouvelle pour nous, nous créerons votre compte parent ou tuteur après la vérification.",
       "cta": "M'envoyer un code par e-mail",
       "allOptions": "Toutes les options de connexion",
-      "invalid": "Cela ne ressemble pas à une adresse e-mail. Vérifiez-la et réessayez."
+      "invalid": "Cela ne ressemble pas à une adresse e-mail. Vérifiez-la et réessayez.",
+      "channelUnavailable": "La connexion par code e-mail n'est pas disponible pour le moment — aucun code n'a été envoyé. Continuez avec un mot de passe ou un compte Google, Apple ou Microsoft."
     },
     "code": {
       "titleEmail": "Vérifiez votre boîte de réception",

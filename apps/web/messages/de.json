@@ -390,7 +390,8 @@
       "help": "Wenn diese Adresse neu für uns ist, richten wir nach der Bestätigung Ihr Konto als Elternteil oder Erziehungsberechtigte:r ein.",
       "cta": "Code per E-Mail senden",
       "allOptions": "Alle Anmeldeoptionen",
-      "invalid": "Das sieht nicht nach einer E-Mail-Adresse aus. Bitte prüfen und erneut versuchen."
+      "invalid": "Das sieht nicht nach einer E-Mail-Adresse aus. Bitte prüfen und erneut versuchen.",
+      "channelUnavailable": "Die Anmeldung per E-Mail-Code ist derzeit nicht verfügbar — es wurde kein Code gesendet. Fahren Sie stattdessen mit einem Passwort oder einem Google-, Apple- oder Microsoft-Konto fort."
     },
     "code": {
       "titleEmail": "Prüfen Sie Ihre E-Mails",

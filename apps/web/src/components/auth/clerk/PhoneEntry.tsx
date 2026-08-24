@@ -26,6 +26,7 @@ import {
   clerkErrorCode,
   mapIdentifierError,
   isIdentifierNotFound,
+  isOtpStrategyRefused,
   type IdentifierErrorKind,
 } from "./clerk-errors";
 import type { PhoneCodeFactor } from "@clerk/nextjs/types";
@@ -80,7 +81,16 @@ export function PhoneEntry() {
     if (!ready || !signIn || !signUp || pending) return;
     setError(null);
     setPending(true);
-    try {
+    // The SMS CHANNEL is off for this attempt — deterministic configuration,
+    // not a transient fault: name the cause (bounded reason enum) and render
+    // the truthful channel copy, never the code-checking error.
+    const phoneChannelFailed = (
+      reason: "missing_phone_code_factor" | "phone_code_strategy_refused" | "identifier_race_diverged",
+    ): void => {
+      trackAuthEvent("auth_otp_request_failed", { channel: "sms", reason });
+      setError("sms_unavailable");
+    };
+    const startPhoneSignIn = async (): Promise<void> => {
       const attempt = await signIn.create({ identifier: phone });
       const factor = (attempt.supportedFirstFactors ?? []).find(
         (f): f is PhoneCodeFactor => f.strategy === "phone_code",
@@ -89,12 +99,15 @@ export function PhoneEntry() {
         // A successful create with no phone_code factor is the instance
         // telling us SMS does not exist here. Never the code-checking error —
         // no code was ever sent (spec/07 regression case).
-        setError("sms_unavailable");
+        phoneChannelFailed("missing_phone_code_factor");
         return;
       }
       await signIn.prepareFirstFactor({ strategy: "phone_code", phoneNumberId: factor.phoneNumberId });
       trackAuthEvent("auth_otp_requested", { channel: "sms", resend: false });
       router.replace("/signin/phone/verify");
+    };
+    try {
+      await startPhoneSignIn();
     } catch (err) {
       if (isIdentifierNotFound(err)) {
         try {
@@ -104,9 +117,39 @@ export function PhoneEntry() {
           router.replace("/signin/phone/verify");
           return;
         } catch (signUpErr) {
+          if (clerkErrorCode(signUpErr) === "form_identifier_exists") {
+            // Account race: the number existed after all (created between the
+            // not-found sign-in and the sign-up pivot). One clean sign-in
+            // retry actually sends the code — the stored "not_found" state
+            // renders NOTHING here, a silent dead end.
+            try {
+              await startPhoneSignIn();
+            } catch (retryErr) {
+              const mapped = mapPhoneEntryError(retryErr, plausible);
+              if (mapped === "not_found") {
+                // The retry RE-diverged (sign-up says exists, sign-in says
+                // not found) — "not_found" is suppressed by this screen's
+                // render, which would end the submit in total silence.
+                phoneChannelFailed("identifier_race_diverged");
+              } else {
+                setError(mapped);
+              }
+            }
+            return;
+          }
+          if (isOtpStrategyRefused(signUpErr)) {
+            // The instance refused the phone_code strategy on the sign-up
+            // leg — the same channel-off state as a factorless sign-in.
+            phoneChannelFailed("phone_code_strategy_refused");
+            return;
+          }
           setError(mapPhoneEntryError(signUpErr, plausible));
           return;
         }
+      }
+      if (isOtpStrategyRefused(err)) {
+        phoneChannelFailed("phone_code_strategy_refused");
+        return;
       }
       setError(mapPhoneEntryError(err, plausible));
     } finally {

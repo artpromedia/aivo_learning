@@ -390,7 +390,8 @@
       "help": "Se este endereço for novo para nós, configuraremos sua conta de pai, mãe ou responsável depois da verificação.",
       "cta": "Enviar um código por e-mail",
       "allOptions": "Todas as opções de login",
-      "invalid": "Isso não parece um endereço de e-mail. Confira e tente novamente."
+      "invalid": "Isso não parece um endereço de e-mail. Confira e tente novamente.",
+      "channelUnavailable": "O login com código por e-mail não está disponível no momento — nenhum código foi enviado. Continue com uma senha ou com uma conta Google, Apple ou Microsoft."
     },
     "code": {
       "titleEmail": "Verifique seu e-mail",

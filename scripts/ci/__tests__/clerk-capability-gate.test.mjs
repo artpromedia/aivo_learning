@@ -9,7 +9,11 @@ import {
   readCommittedFlags,
   methodVerdicts,
   gateFailures,
+  skipBreakGlassFailures,
+  hostCoherenceFailures,
+  isRealUtcDate,
   FRONTEND_HOSTS,
+  UNPROVISIONED_HOST_POLICY,
 } from "../clerk-capability-gate.mjs";
 
 const FULL_DOC = {
@@ -155,6 +159,106 @@ test("gate fails with the typed clerk-instance-config error when password is req
   assert.equal(failures.length, 1);
   assert.match(failures[0], /clerk-instance-config: the instance REQUIRES password/);
   assert.match(failures[0], /Not required/);
+});
+
+// ── fail-closed production certification (red-team 2026-08) ─────────────────
+// A production deployment must never promote when capability certification
+// did not actually execute: NXDOMAIN is a failure there, and the skip
+// break-glass needs a time-bound incident approval.
+
+test("an unresolvable host FAILS production and stays PENDING in staging", () => {
+  assert.equal(UNPROVISIONED_HOST_POLICY.production, "fail");
+  assert.equal(UNPROVISIONED_HOST_POLICY.staging, "pending");
+});
+
+test("staging break-glass skip needs no approval evidence", () => {
+  assert.deepEqual(skipBreakGlassFailures("staging", {}, "2026-08-24"), []);
+});
+
+test("production break-glass skip without ticket AND expiry is refused, each named", () => {
+  const failures = skipBreakGlassFailures("production", {}, "2026-08-24");
+  assert.equal(failures.length, 2);
+  assert.match(failures[0], /AIVO_CLERK_GATE_SKIP_TICKET/);
+  assert.match(failures[1], /AIVO_CLERK_GATE_SKIP_EXPIRY/);
+});
+
+test("production break-glass skip refuses a blank ticket and a malformed expiry", () => {
+  const failures = skipBreakGlassFailures(
+    "production",
+    { AIVO_CLERK_GATE_SKIP_TICKET: "   ", AIVO_CLERK_GATE_SKIP_EXPIRY: "tomorrow" },
+    "2026-08-24",
+  );
+  assert.equal(failures.length, 2);
+});
+
+test("production break-glass skip refuses an expired approval", () => {
+  const failures = skipBreakGlassFailures(
+    "production",
+    { AIVO_CLERK_GATE_SKIP_TICKET: "INC-1234", AIVO_CLERK_GATE_SKIP_EXPIRY: "2026-08-23" },
+    "2026-08-24",
+  );
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /lapsed/);
+});
+
+test("production break-glass skip passes with a ticket and an unexpired UTC expiry", () => {
+  const env = { AIVO_CLERK_GATE_SKIP_TICKET: "INC-1234", AIVO_CLERK_GATE_SKIP_EXPIRY: "2026-08-25" };
+  assert.deepEqual(skipBreakGlassFailures("production", env, "2026-08-24"), []);
+  // Expiry day itself is still valid (string compare: equal, not greater).
+  assert.deepEqual(skipBreakGlassFailures("production", env, "2026-08-25"), []);
+});
+
+test("regex-shaped but calendar-invalid expiries are refused — the skip stays time-bound", () => {
+  // 9999-99-99 sorts after every real date, so the lexicographic lapse
+  // compare alone would NEVER expire it (red-team verify round).
+  for (const expiry of ["9999-99-99", "2026-08-32", "2026-02-30", "2026-13-01"]) {
+    const failures = skipBreakGlassFailures(
+      "production",
+      { AIVO_CLERK_GATE_SKIP_TICKET: "INC-1234", AIVO_CLERK_GATE_SKIP_EXPIRY: expiry },
+      "2026-08-24",
+    );
+    assert.equal(failures.length, 1, expiry);
+    assert.match(failures[0], /real UTC calendar date/);
+  }
+  assert.equal(isRealUtcDate("2026-08-24"), true);
+  assert.equal(isRealUtcDate("2024-02-29"), true); // leap day is a real date
+  assert.equal(isRealUtcDate("2026-02-29"), false); // not in a common year
+});
+
+// ── production instance-coherence (red-team P1) ─────────────────────────────
+// The certified host must BE the instance the seeded publishable key names;
+// a missing seeded identity (seeding never executed / manifest expired) or a
+// mismatched repo-variable host blocks the promotion.
+
+test("staging never enforces host coherence", () => {
+  assert.deepEqual(hostCoherenceFailures("staging", "any.host", ""), []);
+  assert.deepEqual(hostCoherenceFailures("staging", "a.example", "b.example"), []);
+});
+
+test("production without a seeded identity fails closed and names the seed workflow", () => {
+  for (const missing of ["", "   ", undefined]) {
+    const failures = hostCoherenceFailures("production", "rare-beagle-802.clerk.accounts.dev", missing);
+    assert.equal(failures.length, 1);
+    assert.match(failures[0], /seed-clerk-vault\.yml/);
+  }
+});
+
+test("production host/seeded-instance mismatch fails and names both hosts", () => {
+  const failures = hostCoherenceFailures(
+    "production",
+    "clerk.aivolearning.com",
+    "rare-beagle-802.clerk.accounts.dev",
+  );
+  assert.equal(failures.length, 1);
+  assert.match(failures[0], /clerk\.aivolearning\.com/);
+  assert.match(failures[0], /rare-beagle-802\.clerk\.accounts\.dev/);
+});
+
+test("production coherence passes on a match, case- and whitespace-insensitively", () => {
+  assert.deepEqual(
+    hostCoherenceFailures("production", "Clerk.Aivolearning.com", " clerk.aivolearning.com \n"),
+    [],
+  );
 });
 
 test("gate stays quiet on the creation policy under legacy mode and with no blockers", () => {

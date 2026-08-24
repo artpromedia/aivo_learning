@@ -19,8 +19,26 @@ import { trackAuthEvent } from "@/lib/auth/analytics";
 import { Banner } from "./Banner";
 import { FocusHeading } from "./FocusHeading";
 import { ExchangeRunner } from "./ExchangeRunner";
-import { mapIdentifierError, isIdentifierNotFound, type IdentifierErrorKind } from "./clerk-errors";
+import {
+  clerkErrorCode,
+  mapIdentifierError,
+  isIdentifierNotFound,
+  isOtpStrategyRefused,
+  type IdentifierErrorKind,
+} from "./clerk-errors";
 import type { EmailCodeFactor } from "@clerk/nextjs/types";
+
+type EmailEntryError =
+  | IdentifierErrorKind
+  /**
+   * signIn.create SUCCEEDED but the account/instance offers no email_code
+   * first factor — email codes are off in the instance, or this account has
+   * only other factors (spec/07 "No email_code factor"; production red-team
+   * 2026-08). Distinct from every error path: the request worked, the CHANNEL
+   * does not exist and NO code was sent. Renders channel copy, never the
+   * code-checking error.
+   */
+  | "email_unavailable";
 
 export function EmailEntry() {
   const t = useTranslations("auth.email");
@@ -30,7 +48,7 @@ export function EmailEntry() {
   const { signUp, isLoaded: signUpLoaded } = useSignUp();
   const [email, setEmail] = React.useState("");
   const [pending, setPending] = React.useState(false);
-  const [error, setError] = React.useState<IdentifierErrorKind | null>(null);
+  const [error, setError] = React.useState<EmailEntryError | null>(null);
   const [phase, setPhase] = React.useState<"enter" | "exchange">("enter");
   const autofillStartedRef = React.useRef(false);
 
@@ -71,6 +89,35 @@ export function EmailEntry() {
     };
   }, [signInLoaded, signIn, setActive, router]);
 
+  // The email-code CHANNEL is off for this attempt — a deterministic
+  // instance/account configuration state, never a transient "code checking"
+  // fault. Name the cause on the analytics bus (bounded reason enum) and tell
+  // the user the truth: no code was sent, retrying will not send one.
+  const emailChannelFailed = (
+    reason: "missing_email_code_factor" | "email_code_strategy_refused" | "identifier_race_diverged",
+  ): void => {
+    trackAuthEvent("auth_otp_request_failed", { channel: "email", reason });
+    setError("email_unavailable");
+  };
+
+  // Start a sign-in and prepare the email_code factor. A successful create
+  // with no email_code factor is the instance/account telling us the channel
+  // does not exist here (the production red-team's exact pre-send failure).
+  const startEmailSignIn = async (address: string): Promise<void> => {
+    if (!signIn) return;
+    const attempt = await signIn.create({ identifier: address });
+    const factor = (attempt.supportedFirstFactors ?? []).find(
+      (f): f is EmailCodeFactor => f.strategy === "email_code",
+    );
+    if (!factor) {
+      emailChannelFailed("missing_email_code_factor");
+      return;
+    }
+    await signIn.prepareFirstFactor({ strategy: "email_code", emailAddressId: factor.emailAddressId });
+    trackAuthEvent("auth_otp_requested", { channel: "email", resend: false });
+    router.replace("/signin/email/verify");
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const address = email.trim();
@@ -78,18 +125,7 @@ export function EmailEntry() {
     setError(null);
     setPending(true);
     try {
-      const attempt = await signIn.create({ identifier: address });
-      const factor = (attempt.supportedFirstFactors ?? []).find(
-        (f): f is EmailCodeFactor => f.strategy === "email_code",
-      );
-      if (!factor) {
-        trackAuthEvent("auth_error_unmapped", { mapper: "identifier", code: "no_email_code_factor" });
-        setError("service");
-        return;
-      }
-      await signIn.prepareFirstFactor({ strategy: "email_code", emailAddressId: factor.emailAddressId });
-      trackAuthEvent("auth_otp_requested", { channel: "email", resend: false });
-      router.replace("/signin/email/verify");
+      await startEmailSignIn(address);
     } catch (err) {
       if (isIdentifierNotFound(err)) {
         // Unknown address → the SAME next screen via sign-up (no account
@@ -101,9 +137,43 @@ export function EmailEntry() {
           router.replace("/signin/email/verify");
           return;
         } catch (signUpErr) {
+          if (clerkErrorCode(signUpErr) === "form_identifier_exists") {
+            // Account race: the address existed after all (created between
+            // our not-found sign-in and the sign-up pivot, or the not-found
+            // was transient). One clean sign-in retry — the account is real,
+            // so this is the path that actually sends the code; a stored
+            // "not_found" would fall through to the generic service banner.
+            try {
+              await startEmailSignIn(address);
+            } catch (retryErr) {
+              const mapped = mapIdentifierError(retryErr);
+              if (mapped === "not_found") {
+                // The retry RE-diverged (sign-up says exists, sign-in says
+                // not found). "not_found" has no truthful rendering on this
+                // screen — surface the channel copy (nothing was sent), never
+                // the code-checking banner.
+                emailChannelFailed("identifier_race_diverged");
+              } else {
+                setError(mapped);
+              }
+            }
+            return;
+          }
+          if (isOtpStrategyRefused(signUpErr)) {
+            // The instance refused the email_code strategy on the sign-up
+            // leg — the same channel-off state as a factorless sign-in, and
+            // the SAME banner, so a code-less instance shows known and
+            // unknown addresses identical copy (enumeration safety).
+            emailChannelFailed("email_code_strategy_refused");
+            return;
+          }
           setError(mapIdentifierError(signUpErr));
           return;
         }
+      }
+      if (isOtpStrategyRefused(err)) {
+        emailChannelFailed("email_code_strategy_refused");
+        return;
       }
       setError(mapIdentifierError(err));
     } finally {
@@ -121,14 +191,21 @@ export function EmailEntry() {
       <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
 
       {error && (
-        <Banner tone={error === "rate_limited" ? "warn" : "error"} className="mt-4">
+        <Banner
+          tone={
+            error === "email_unavailable" ? "info" : error === "rate_limited" ? "warn" : "error"
+          }
+          className="mt-4"
+        >
           {error === "invalid"
             ? t("invalid")
-            : error === "rate_limited"
-              ? tCode("rate")
-              : error === "offline"
-                ? tCode("offline")
-                : tCode("service")}
+            : error === "email_unavailable"
+              ? t("channelUnavailable")
+              : error === "rate_limited"
+                ? tCode("rate")
+                : error === "offline"
+                  ? tCode("offline")
+                  : tCode("service")}
         </Banner>
       )}
 
