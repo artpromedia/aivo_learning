@@ -42,6 +42,7 @@ export * from "./learner-access-grants.js";
 export * from "./integrations.js";
 export * from "./admin.js";
 export * from "./district.js";
+export * from "./district-overview.js";
 export * from "./districts.js";
 export * from "./provisioning.js";
 export * from "./tenant-service.js";
