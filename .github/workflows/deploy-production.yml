@@ -464,26 +464,95 @@ jobs:
   # committed custom domain — the deploy pipeline still holds no Clerk
   # credential; the authenticated key checks stay in seed-clerk-vault.yml).
   # Blocks the stranding posture: CLERK_SMS_ENABLED=true against an instance
-  # with phone identification off. Break-glass: AIVO_CLERK_GATE=skip.
+  # with phone identification off.
+  #
+  # FAIL-CLOSED (red-team 2026-08): in production, certification that did not
+  # actually execute BLOCKS the promotion. An unresolvable Frontend API host
+  # (custom domain unprovisioned and PRODUCTION_CLERK_FRONTEND_API unset, or
+  # the override naming a dead host) is an ERROR here, never PENDING — the
+  # incident where the live instance served no email_code factor shipped
+  # behind exactly that soft-skip. The gate also proves INSTANCE COHERENCE:
+  # the certified host must equal the Frontend API host the seeded
+  # publishable key names (from the seed workflow's capability-manifest
+  # artifact — the authenticated verifier derives it from the key and has
+  # already proven publishable+secret keys are ONE instance), so a repo
+  # variable pointing at the wrong instance, or a never-executed seeding,
+  # blocks the promotion too. Break-glass (PRODUCTION_AIVO_CLERK_GATE=skip)
+  # requires a time-bound incident approval:
+  # PRODUCTION_AIVO_CLERK_GATE_SKIP_TICKET + an unexpired
+  # PRODUCTION_AIVO_CLERK_GATE_SKIP_EXPIRY (real UTC calendar date),
+  # mirroring the accept_clerk_waiver evidence contract above. The variables
+  # are environment-prefixed so staging's warning-only break-glass
+  # (STAGING_AIVO_CLERK_GATE) can never flip this gate into skip mode.
   # ---------------------------------------------------------------------------
   clerk-capability-gate:
     needs: verify-promotion
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # gh run download of the seed workflow's capability manifest
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
       - name: Gate self-test (pure logic)
         run: node --test scripts/ci/__tests__/clerk-capability-gate.test.mjs
-      - name: Certify surfaced methods against the live instance
+      - name: Resolve the seeded production instance identity
         env:
-          # Optional host override (PRODUCTION_CLERK_FRONTEND_API repo variable): point the gate at
-          # the instance's REAL Frontend API host when the committed custom
-          # domain is not (yet) provisioned in DNS. With the default host
-          # NXDOMAIN and no override, the gate reports PENDING (exit 0) —
-          # certification then remains owned by seed-clerk-vault.yml.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # The seed workflow (seed-clerk-vault.yml) uploads its capability
+          # manifest ONLY after the authenticated verifier proves the
+          # publishable/secret/JWT keys describe one live instance. Its
+          # frontendApi field (derived FROM the publishable key) is therefore
+          # the identity of the instance the app actually uses. Missing
+          # manifest → the env stays empty and the gate fails closed.
+          run_id=""
+          while IFS= read -r candidate; do
+            [ -n "${candidate}" ] || continue
+            names="$(gh api --paginate \
+              "repos/${GITHUB_REPOSITORY}/actions/runs/${candidate}/artifacts?per_page=100" \
+              --jq '.artifacts[] | select(.expired == false) | .name')"
+            if printf '%s\n' "${names}" | grep -Fxq 'clerk-method-capabilities-production'; then
+              run_id="${candidate}"
+              break
+            fi
+          done < <(gh run list --workflow "Seed Clerk secrets to Vault" \
+            --status success --limit 20 --json databaseId --jq '.[].databaseId')
+          host=""
+          if [ -n "${run_id}" ]; then
+            gh run download "${run_id}" --name clerk-method-capabilities-production --dir seeded-caps
+            host="$(node -e "console.log(require('./seeded-caps/clerk-method-capabilities.json').frontendApi ?? '')")"
+            # Host-shape guard: the manifest is repo-produced, but never let a
+            # malformed value smuggle content into GITHUB_ENV.
+            if ! printf '%s' "${host}" | grep -Eq '^[A-Za-z0-9.-]+$'; then
+              echo "::warning title=Malformed seeded frontendApi::ignoring a non-hostname frontendApi value from the manifest."
+              host=""
+            fi
+          else
+            echo "::warning title=No seeded capability manifest::no successful 'Seed Clerk secrets to Vault' run carries a clerk-method-capabilities-production artifact — the coherence gate will fail closed."
+          fi
+          echo "AIVO_SEEDED_FRONTEND_API=${host}" >> "${GITHUB_ENV}"
+          echo "Seeded-instance Frontend API: ${host:-<none>}"
+      - name: Certify surfaced methods against the live instance (fail closed)
+        env:
+          # Host override (PRODUCTION_CLERK_FRONTEND_API repo variable): the
+          # instance's REAL Frontend API host (its *.clerk.accounts.dev domain
+          # until clerk.aivolearning.com is provisioned in DNS). REQUIRED in
+          # effect while the committed custom domain does not resolve: with
+          # neither host reachable the gate exits non-zero and the deploy
+          # jobs (which `needs` this one) never run. Must match the seeded
+          # instance identity resolved above (AIVO_SEEDED_FRONTEND_API from
+          # GITHUB_ENV) or the gate refuses to certify.
           CLERK_FRONTEND_API: ${{ vars.PRODUCTION_CLERK_FRONTEND_API }}
+          # Break-glass trio — set the repo variables only under an active
+          # incident; the gate refuses a skip without ticket + unexpired
+          # expiry, and the warning it prints records both.
+          AIVO_CLERK_GATE: ${{ vars.PRODUCTION_AIVO_CLERK_GATE }}
+          AIVO_CLERK_GATE_SKIP_TICKET: ${{ vars.PRODUCTION_AIVO_CLERK_GATE_SKIP_TICKET }}
+          AIVO_CLERK_GATE_SKIP_EXPIRY: ${{ vars.PRODUCTION_AIVO_CLERK_GATE_SKIP_EXPIRY }}
         run: node scripts/ci/clerk-capability-gate.mjs --environment production
 
   # ---------------------------------------------------------------------------

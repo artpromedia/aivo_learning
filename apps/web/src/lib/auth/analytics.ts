@@ -42,7 +42,14 @@ export type AuthAnalyticsEvent =
   // A Clerk error fell through to the generic "service" banner — `code` is
   // the raw MACHINE code (bounded snake_case shape, never message text) so
   // the fallback names its cause instead of hiding it.
-  | "auth_error_unmapped";
+  | "auth_error_unmapped"
+  // A code REQUEST failed deterministically BEFORE any send — e.g. sign-in
+  // succeeded but the account/instance offers no email_code (or phone_code)
+  // first factor. Distinct from auth_error_unmapped: this is a KNOWN state
+  // (instance capability / account factor mismatch), not an unrecognized
+  // exception, and it is the P0 signal that a production instance is
+  // misconfigured (red-team 2026-08: the generic banner hid exactly this).
+  | "auth_otp_request_failed";
 
 /** Per-event payload allowlist — the ONLY keys that survive sanitization. */
 export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> = {
@@ -83,6 +90,11 @@ export const EVENT_ALLOWED_KEYS: Record<AuthAnalyticsEvent, readonly string[]> =
   auth_mfa_verified: ["method"],
   auth_identity_review_entered: ["surface"],
   auth_error_unmapped: ["mapper", "code"],
+  // `reason` is a bounded operational enum (missing_email_code_factor,
+  // missing_phone_code_factor, email_code_strategy_refused,
+  // phone_code_strategy_refused, identifier_race_diverged) — never message
+  // text or an identifier.
+  auth_otp_request_failed: ["channel", "reason"],
 };
 
 /**

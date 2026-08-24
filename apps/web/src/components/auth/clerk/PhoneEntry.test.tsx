@@ -82,6 +82,8 @@ beforeEach(() => {
   signInCreate.mockReset();
   signUpCreate.mockReset();
   prepareFirstFactor.mockReset();
+  push.mockReset();
+  replace.mockReset();
 });
 
 afterEach(() => {
@@ -192,5 +194,60 @@ describe("PhoneEntry error mapping", () => {
     await renderAndSubmit("6124269213");
     expect(container.textContent).toContain("couldn't send a code right now");
     expect(container.textContent).not.toContain("trouble checking codes");
+  });
+
+  // The form_identifier_exists account race: the number existed after all
+  // (created between the not-found sign-in and the sign-up pivot). Previously
+  // the mapped "not_found" state rendered NOTHING — a silent dead end. One
+  // clean sign-in retry sends the code instead.
+  it("recovers the sign-up race with one clean sign-in retry", async () => {
+    signInCreate
+      .mockRejectedValueOnce(clerkApiError("form_identifier_not_found"))
+      .mockResolvedValueOnce({
+        supportedFirstFactors: [{ strategy: "phone_code", phoneNumberId: "idn_phone_1" }],
+      });
+    signUpCreate.mockRejectedValue(clerkApiError("form_identifier_exists"));
+    prepareFirstFactor.mockResolvedValue({});
+    await renderAndSubmit("6124269213");
+
+    expect(signInCreate).toHaveBeenCalledTimes(2);
+    expect(signUpCreate).toHaveBeenCalledTimes(1);
+    expect(prepareFirstFactor).toHaveBeenCalledWith({
+      strategy: "phone_code",
+      phoneNumberId: "idn_phone_1",
+    });
+    expect(replace).toHaveBeenCalledWith("/signin/phone/verify");
+  });
+
+  it("a failing race retry surfaces its own mapped error without looping", async () => {
+    signInCreate
+      .mockRejectedValueOnce(clerkApiError("form_identifier_not_found"))
+      .mockRejectedValueOnce(clerkApiError("too_many_requests"));
+    signUpCreate.mockRejectedValue(clerkApiError("form_identifier_exists"));
+    await renderAndSubmit("6124269213");
+
+    expect(signInCreate).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain("Too many tries");
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("a race retry that RE-diverges (not_found again) is NEVER silent — channel copy renders", async () => {
+    // The mapped "not_found" state is suppressed by this screen's render; a
+    // persistent sign-in/sign-up divergence must not end the submit with no
+    // banner, no navigation, and an idle button (red-team verify round).
+    signInCreate.mockRejectedValue(clerkApiError("form_identifier_not_found"));
+    signUpCreate.mockRejectedValue(clerkApiError("form_identifier_exists"));
+    await renderAndSubmit("6124269213");
+
+    expect(signInCreate).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain("Text-message sign-in isn't available right now");
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("a refused phone_code strategy maps to the channel copy, not send-failed", async () => {
+    signInCreate.mockRejectedValue(clerkApiError("strategy_for_user_invalid"));
+    await renderAndSubmit("6124269213");
+    expect(container.textContent).toContain("Text-message sign-in isn't available right now");
+    expect(container.textContent).not.toContain("couldn't send a code right now");
   });
 });

@@ -16,8 +16,30 @@
  * were never sent. Same rule for the social providers.
  *
  * Usage: node scripts/ci/clerk-capability-gate.mjs --environment staging
+ *
+ * FAIL-CLOSED IN PRODUCTION (red-team 2026-08: a deploy "succeeded" while
+ * certification only ever printed PENDING, and the uncertified instance had
+ * no email_code factor): an unresolvable production host is an ERROR — the
+ * PRODUCTION_CLERK_FRONTEND_API repo variable MUST name the live Frontend
+ * API host until clerk.aivolearning.com is provisioned. Staging keeps the
+ * loud-PENDING posture (its custom domain is a known provisioning gap).
+ *
+ * INSTANCE COHERENCE (production): the certified host must BE the instance
+ * the app actually uses. deploy-production.yml passes the seeded publishable
+ * key's Frontend API host (from the seed workflow's capability-manifest
+ * artifact — the authenticated verifier derives it from the key itself) as
+ * AIVO_SEEDED_FRONTEND_API; a missing manifest or a host mismatch blocks the
+ * deploy. The pipeline still holds no Clerk credential.
+ *
  * Break-glass (a Clerk outage must not permanently wedge deploys):
  *   AIVO_CLERK_GATE=skip node ... (prints a loud warning, exits 0).
+ *   In production the skip additionally REQUIRES a time-bound incident
+ *   approval: AIVO_CLERK_GATE_SKIP_TICKET (the incident/approval reference)
+ *   and an unexpired AIVO_CLERK_GATE_SKIP_EXPIRY (real UTC calendar date) —
+ *   same evidence contract as deploy-production.yml's clerk waiver inputs.
+ *   The workflows feed these from environment-prefixed repo variables
+ *   (PRODUCTION_AIVO_CLERK_GATE_* / STAGING_AIVO_CLERK_GATE), so staging's
+ *   warning-only break-glass can never flip production into skip mode.
  * Prints names/status only. Exit 0 = certified; 1 = a named mismatch;
  * 2 = could not complete.
  */
@@ -42,6 +64,97 @@ export const HOST_OVERRIDE_VARS = {
   staging: "STAGING_CLERK_FRONTEND_API",
   production: "PRODUCTION_CLERK_FRONTEND_API",
 };
+
+/** What an NXDOMAIN gate host means per environment. Staging's custom domain
+ *  is a known provisioning gap → loud PENDING (exit 0, certification owned by
+ *  seed-clerk-vault.yml). Production FAILS: a promotion must never ride on
+ *  certification that did not actually execute (red-team 2026-08 — the
+ *  email_code-less production instance shipped behind exactly this PENDING). */
+export const UNPROVISIONED_HOST_POLICY = {
+  staging: "pending",
+  production: "fail",
+};
+
+/** True for a REAL UTC calendar date in YYYY-MM-DD form. The regex alone
+ *  accepts 9999-99-99 / 2026-08-32, which the lexicographic today>expiry
+ *  compare would then never read as lapsed — the round-trip through Date
+ *  rejects every non-calendar value (mirrors the workflow waiver's `date -ud`
+ *  validation). */
+export function isRealUtcDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * Break-glass policy for AIVO_CLERK_GATE=skip. Staging: allowed with the loud
+ * warning alone. Production: requires a time-bound incident approval —
+ * AIVO_CLERK_GATE_SKIP_TICKET plus an unexpired AIVO_CLERK_GATE_SKIP_EXPIRY
+ * (real UTC calendar date). Returns named failures (empty = the skip may
+ * proceed). The workflows feed these env vars from environment-prefixed repo
+ * variables (PRODUCTION_AIVO_CLERK_GATE_* / STAGING_AIVO_CLERK_GATE).
+ */
+export function skipBreakGlassFailures(environment, env, todayUtc) {
+  if (environment !== "production") return [];
+  const failures = [];
+  const ticket = (env.AIVO_CLERK_GATE_SKIP_TICKET ?? "").trim();
+  const expiry = (env.AIVO_CLERK_GATE_SKIP_EXPIRY ?? "").trim();
+  if (!ticket) {
+    failures.push(
+      "AIVO_CLERK_GATE=skip in production requires AIVO_CLERK_GATE_SKIP_TICKET — the " +
+        "incident/approval reference recording WHO approved deploying without capability " +
+        "certification (repo variable PRODUCTION_AIVO_CLERK_GATE_SKIP_TICKET).",
+    );
+  }
+  if (!isRealUtcDate(expiry)) {
+    failures.push(
+      "AIVO_CLERK_GATE=skip in production requires AIVO_CLERK_GATE_SKIP_EXPIRY as a real UTC " +
+        "calendar date (YYYY-MM-DD) bounding the approval (repo variable " +
+        "PRODUCTION_AIVO_CLERK_GATE_SKIP_EXPIRY).",
+    );
+  } else if (todayUtc > expiry) {
+    failures.push(
+      `AIVO_CLERK_GATE_SKIP_EXPIRY=${expiry} is in the past (today is ${todayUtc} UTC) — ` +
+        "the break-glass approval has lapsed. Obtain a fresh ticket and expiry, or unset " +
+        "AIVO_CLERK_GATE and let the gate certify.",
+    );
+  }
+  return failures;
+}
+
+/**
+ * Production instance-coherence (red-team P1): the host this gate certifies
+ * must BE the instance the seeded publishable key names. seededHost comes
+ * from the authenticated seed workflow's capability manifest (frontendApi is
+ * derived from the publishable key by scripts/ops/clerk_verify_instance.py,
+ * which also proves publishable+secret keys are ONE instance before any
+ * write) — deploy-production.yml downloads that artifact and passes the host
+ * as AIVO_SEEDED_FRONTEND_API, so the deploy pipeline still holds no Clerk
+ * credential. Returns named failures (production only; staging is advisory).
+ */
+export function hostCoherenceFailures(environment, gateHost, seededHost) {
+  if (environment !== "production") return [];
+  const seeded = (seededHost ?? "").trim().toLowerCase();
+  if (!seeded) {
+    return [
+      "no seeded-instance identity to certify against: the clerk-method-capabilities-production " +
+        "artifact (published by seed-clerk-vault.yml after its authenticated key-coherence and " +
+        "capability checks pass) was not found. Run 'Seed Clerk secrets to Vault' for production " +
+        "(mode=check is enough) so this deploy can prove the certified host IS the instance the " +
+        "seeded publishable key names. (Local runs: set AIVO_SEEDED_FRONTEND_API.)",
+    ];
+  }
+  if (seeded !== (gateHost ?? "").trim().toLowerCase()) {
+    return [
+      `instance mismatch: this gate would certify ${gateHost}, but the seeded publishable key's ` +
+        `Frontend API is ${seeded} (from the seed workflow's capability manifest). The app would ` +
+        "talk to a DIFFERENT Clerk instance than the one certified — fix the " +
+        "PRODUCTION_CLERK_FRONTEND_API repo variable, or re-run seed-clerk-vault.yml with the " +
+        "intended instance's keys.",
+    ];
+  }
+  return [];
+}
 
 /** Minimal flag scrape from the committed helm values — no YAML dep. */
 export function readCommittedFlags(valuesText) {
@@ -192,9 +305,22 @@ async function main() {
     process.exit(2);
   }
   if ((process.env.AIVO_CLERK_GATE ?? "").toLowerCase() === "skip") {
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const skipFailures = skipBreakGlassFailures(environment, process.env, todayUtc);
+    if (skipFailures.length > 0) {
+      for (const failure of skipFailures) {
+        console.error(`::error title=Clerk capability gate skip refused::${failure}`);
+      }
+      process.exit(1);
+    }
+    const approval =
+      environment === "production"
+        ? ` Incident approval: ${process.env.AIVO_CLERK_GATE_SKIP_TICKET.trim()} ` +
+          `(expires ${process.env.AIVO_CLERK_GATE_SKIP_EXPIRY.trim()} UTC).`
+        : "";
     console.log(
       "::warning title=Clerk capability gate SKIPPED::AIVO_CLERK_GATE=skip is break-glass only — " +
-        "a method may render against an instance that cannot serve it.",
+        `a method may render against an instance that cannot serve it.${approval}`,
     );
     return;
   }
@@ -214,12 +340,48 @@ async function main() {
     return;
   }
 
+  // Production instance-coherence: certify the instance the app will actually
+  // use (the seeded publishable key's Frontend API), not merely whichever
+  // host a repo variable names. Checked before DNS — a mismatch is definitive
+  // without any probe.
+  const coherenceFailures = hostCoherenceFailures(
+    environment,
+    gateHost,
+    process.env.AIVO_SEEDED_FRONTEND_API,
+  );
+  if (coherenceFailures.length > 0) {
+    for (const failure of coherenceFailures) {
+      console.error(`::error title=Clerk instance-coherence gate::${failure}`);
+    }
+    process.exit(1);
+  }
+  if (environment === "production") {
+    console.log(`Instance coherence: ${gateHost} matches the seeded publishable key's Frontend API.`);
+  }
+
   if (!(await hostResolves(gateHost))) {
-    // The DOCUMENTED custom domain is not in DNS yet (verified NXDOMAIN for
-    // staging at authoring time): that is a provisioning gap, not an outage.
-    // Wedging every deploy behind a domain nobody has created helps no one;
-    // the authenticated seed-workflow verifier (which derives the REAL host
-    // from the publishable key) remains the authoritative certification.
+    if (UNPROVISIONED_HOST_POLICY[environment] === "fail") {
+      // Production NEVER soft-skips: "deploy succeeded" must mean "the live
+      // instance was certified". An unresolvable host here means either the
+      // custom domain is still unprovisioned AND the override variable is
+      // unset, or the override names a dead host — both block the promotion.
+      console.error(
+        `::error title=Clerk capability gate cannot certify production::${gateHost} does not ` +
+          `resolve in DNS. In production an uncertifiable instance FAILS the deploy (it is not ` +
+          `PENDING): set the ${overrideVar} repo variable to the production instance's real ` +
+          "Frontend API host (its *.clerk.accounts.dev domain until clerk.aivolearning.com is " +
+          "provisioned) so certification actually executes. Break-glass for a genuine Clerk " +
+          "outage: AIVO_CLERK_GATE=skip with AIVO_CLERK_GATE_SKIP_TICKET and an unexpired " +
+          "AIVO_CLERK_GATE_SKIP_EXPIRY.",
+      );
+      process.exit(2);
+    }
+    // Staging: the DOCUMENTED custom domain is not in DNS yet (verified
+    // NXDOMAIN at authoring time) — a provisioning gap, not an outage.
+    // Wedging every staging deploy behind a domain nobody has created helps
+    // no one; the authenticated seed-workflow verifier (which derives the
+    // REAL host from the publishable key) remains the authoritative
+    // certification there.
     console.log(
       `::warning title=Clerk capability gate PENDING::${gateHost} does not resolve in DNS — the ` +
         `${environment} Clerk custom domain is not provisioned yet. Set the ${overrideVar} repo ` +

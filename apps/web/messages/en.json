@@ -424,7 +424,8 @@
       "help": "If this address is new to us, we'll set up your parent or guardian account after you verify.",
       "cta": "Email me a code",
       "allOptions": "All sign-in options",
-      "invalid": "That doesn't look like an email address. Check it and try again."
+      "invalid": "That doesn't look like an email address. Check it and try again.",
+      "channelUnavailable": "Email-code sign-in isn't available right now — no code was sent. Continue with a password or a Google, Apple, or Microsoft account instead."
     },
     "code": {
       "titleEmail": "Check your email",

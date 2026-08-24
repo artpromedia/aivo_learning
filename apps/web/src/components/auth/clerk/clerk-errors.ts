@@ -174,6 +174,27 @@ export function isIdentifierNotFound(err: unknown): boolean {
   return firstCode(err) === "form_identifier_not_found";
 }
 
+/**
+ * Clerk machine codes meaning the instance REFUSED the code strategy itself —
+ * email_code/phone_code verification is off or not allowed for this
+ * sign-in/up. The same channel-does-not-exist state as a factorless sign-in
+ * (production red-team 2026-08: the sign-up pivot leg of a code-less
+ * instance), never a transient outage: callers surface the truthful
+ * channel-unavailable copy, not the code-checking banner.
+ */
+const OTP_STRATEGY_REFUSED_CODES = new Set([
+  "strategy_for_user_invalid",
+  "verification_strategy_invalid",
+  "strategy_not_allowed",
+  "sign_in_strategy_not_allowed",
+  "sign_up_strategy_not_allowed",
+]);
+
+/** True when the instance refused the email/phone code strategy itself. */
+export function isOtpStrategyRefused(err: unknown): boolean {
+  return OTP_STRATEGY_REFUSED_CODES.has(firstCode(err));
+}
+
 /** True for a wrong-password/wrong-identifier sign-in attempt (one neutral message). */
 export function isCredentialMismatch(err: unknown): boolean {
   const code = firstCode(err);

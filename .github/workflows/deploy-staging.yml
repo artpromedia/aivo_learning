@@ -355,8 +355,14 @@ jobs:
           # the instance's REAL Frontend API host when the committed custom
           # domain is not (yet) provisioned in DNS. With the default host
           # NXDOMAIN and no override, the gate reports PENDING (exit 0) —
-          # certification then remains owned by seed-clerk-vault.yml.
+          # certification then remains owned by seed-clerk-vault.yml. (Staging
+          # only: in production the same condition FAILS the deploy.)
           CLERK_FRONTEND_API: ${{ vars.STAGING_CLERK_FRONTEND_API }}
+          # Break-glass (warning-only in staging; production reads its OWN
+          # PRODUCTION_AIVO_CLERK_GATE_* variables and additionally demands a
+          # ticket + unexpired expiry — the prefix keeps a staging skip from
+          # ever flipping the production gate).
+          AIVO_CLERK_GATE: ${{ vars.STAGING_AIVO_CLERK_GATE }}
         run: node scripts/ci/clerk-capability-gate.mjs --environment staging
 
   # ---------------------------------------------------------------------------
