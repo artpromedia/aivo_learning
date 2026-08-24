@@ -74,7 +74,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   const [tab, setTab] = React.useState<TabId>(requestedTabOf(intent) ?? "overview");
   // Deeplink subviews land on LATE tabs (homework is 7 of 8) that sit offscreen
   // in the horizontal bar — reveal the selected tab or the selection is
-  // invisible (and unprovable: run #185's multichild flow found no tab node).
+  // invisible (and unprovable: e2e run 185's multichild flow found no tab node).
   const tabsScroll = React.useRef<ScrollView>(null);
   const tabX = React.useRef<Partial<Record<TabId, number>>>({});
   const revealTab = React.useCallback((which: TabId) => {

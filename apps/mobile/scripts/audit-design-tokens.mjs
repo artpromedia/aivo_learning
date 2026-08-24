@@ -66,7 +66,8 @@ function* walk(dir) {
 
 const findings = [];
 for (const file of walk(SRC)) {
-  const rel = relative(ROOT, file);
+  // POSIX separators so HEX_EXEMPT_FILES matches on Windows too.
+  const rel = relative(ROOT, file).replaceAll("\\", "/");
   const lines = readFileSync(file, "utf8").split("\n");
 
   lines.forEach((line, i) => {
