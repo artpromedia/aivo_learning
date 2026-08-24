@@ -17,8 +17,8 @@
       "teacher": 16,
       "therapist": 11
     },
-    "controls": 609,
-    "serviceWired": 421,
+    "controls": 610,
+    "serviceWired": 422,
     "nextLocal": 188,
     "unwired": 0,
     "auditedNextLocalHandlers": 27,
@@ -26,7 +26,7 @@
       "web": {
         "routes": 239,
         "apis": 223,
-        "controls": 609
+        "controls": 610
       },
       "platform-admin": {
         "routes": 53,
@@ -48,7 +48,7 @@
       "routes": 306,
       "apis": 247,
       "screens": 79,
-      "controls": 1433
+      "controls": 1434
     }
   },
   "routes": [
@@ -2385,7 +2385,15 @@
       "route": "/learner/homework",
       "file": "apps/web/src/app/learner/(app)/homework/page.tsx",
       "persona": "learner",
-      "controls": []
+      "controls": [
+        {
+          "name": "uploadHomework",
+          "wire": "service",
+          "store": "services/tutor-svc",
+          "path": "/api/tutors/homework/upload",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/learner/homework/[assignmentId]",

@@ -6,7 +6,7 @@
       "web": {
         "routes": 239,
         "apis": 223,
-        "controls": 609
+        "controls": 610
       },
       "platform-admin": {
         "routes": 53,
@@ -28,7 +28,7 @@
       "routes": 306,
       "apis": 247,
       "screens": 79,
-      "controls": 1433
+      "controls": 1434
     }
   },
   "apps": {
@@ -2367,7 +2367,15 @@
           "route": "/learner/homework",
           "file": "apps/web/src/app/learner/(app)/homework/page.tsx",
           "persona": "learner",
-          "controls": []
+          "controls": [
+            {
+              "name": "uploadHomework",
+              "wire": "service",
+              "store": "services/tutor-svc",
+              "path": "/api/tutors/homework/upload",
+              "auditWired": null
+            }
+          ]
         },
         {
           "route": "/learner/homework/[assignmentId]",

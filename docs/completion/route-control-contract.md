@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 239 | 223 | 609 |
+| apps/web | 239 | 223 | 610 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 79 (79 registered) | — | 299 |
-| **Repo** | **306 + 79 screens** | **247** | **1433** |
+| **Repo** | **306 + 79 screens** | **247** | **1434** |
 
 ## apps/web
 
@@ -126,7 +126,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/classwork` | learner | — |
 | `/learner/classwork/[itemId]` | learner | — |
 | `/learner/exit` | learner | — |
-| `/learner/homework` | learner | — |
+| `/learner/homework` | learner | uploadHomework (service → services/tutor-svc) |
 | `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
 | `/learner/pin` | learner | — |
 | `/learner/quizzes` | learner | listQuizzesForLearner (service → services/family-svc) |
