@@ -622,6 +622,20 @@ function SpeakCard(props: StepActivityProps) {
   return (
     <View style={s.card}>
       {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
+      {/* W2 §5.6 mouth cue — how to MAKE the sound, not just hear it: the
+          placement tip carries the meaning (modelled audio alone excludes
+          anyone who can't hear it clearly). Same authored data as web. */}
+      {step.mouthCue ? (
+        <View style={s.mouthCue} accessibilityRole="text">
+          <Text style={s.mouthCueGlyph} accessibilityElementsHidden importantForAccessibility="no">
+            {step.mouthCue.glyph}
+          </Text>
+          <Text style={s.mouthCueSound}>
+            {t("echo.mouthCueSound")} {step.mouthCue.sound}
+          </Text>
+          <Text style={s.mouthCueTip}>{step.mouthCue.tip}</Text>
+        </View>
+      ) : null}
       {/* Model first, always (design: hear-it before my-turn). */}
       <ScanTarget onActivate={hearIt} label={t("hearItFirst")} enabled={!awaitingNext} radius={RADIUS.pill}>
         <Pressable
@@ -1485,6 +1499,11 @@ const s = StyleSheet.create({
   hearItBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   hearItBtnText: { fontWeight: "800", fontSize: 14.5, color: C.primary },
   ccLine: { fontSize: 12, fontWeight: "800", color: C.muted, textAlign: "center", marginBottom: 8 },
+  // W2 §5.6 mouth cue card (speech steps).
+  mouthCue: { alignItems: "center", gap: 2, marginBottom: 10 },
+  mouthCueGlyph: { fontSize: 40 },
+  mouthCueSound: { fontFamily: FONT.headingMd, fontSize: 26, fontWeight: "600", color: "#BE185D" },
+  mouthCueTip: { fontSize: 13, fontWeight: "700", color: "#6B6459", textAlign: "center" },
   ghostSendBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center" },
   ghostSendBtnText: { color: C.ink2, fontWeight: "800", fontSize: 13.5 },
 
