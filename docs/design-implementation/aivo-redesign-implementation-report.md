@@ -248,6 +248,58 @@ toggle sequencer + caption strip (needs PlaybackNonAudioTwin wired into
 the pads); Muse's brush palette and clear-all in the ink toolchain; the
 speak step's per-language model voice.
 
+### Phase 6 — W3 Homework Helper
+
+**Shared contract** (`@aivo/lesson-shell` homework-journey): per-item
+working states as a pure reducer over real events, and the seven-step
+help ladder whose closed kind vocabulary (reread / authored prompt / the
+problem's own scaffolding / review conversation) makes "no direct answer
+before step 7" structural — there is no answer-bearing kind to render.
+
+**Persistence**: `web_homework_item_progress` (migration 0050) with
+learner-self routes where the SERVER applies the reducer — the event
+schema is strict, so arbitrary states are unwritable by construction;
+hintStep is monotonic and ladder-capped. The web-local half of the
+planned tutor-svc contract (F-10, as billing already does it).
+
+**Capture (phases 1–2)**: the option grid over the shared
+`homeworkCapturePresentation` resolver; photo/gallery/PDF through the
+real tutor-svc OCR; typed/voice through the real local intake (voice only
+where recognition exists); processing = the real upload in flight;
+offline capture holds the File in memory and genuinely auto-resends on
+`online`; recognition failure, service-absent and subscription states all
+real (the sub-lock runs the actual ask-a-grown-up machine). The reading
+check shows the wire's real subject + problem count — the upload response
+carries counts only, and the single read returning problem texts is a
+metered write that would double-start sessions. In-flight assignments
+surface as continue entries via the real list read.
+
+**Workspace (phases 4–5)**: one problem at a time over the real session;
+state chips with glyph AND text; the shared ladder (scaffold rung only
+with real scaffolding); the contextual chat panel; per-assignment
+scratchpad; breaks; an exit screen that reports exactly what was already
+saved; completion with `summarizeItems` counts only. **Central truth
+decision**: "Check my thinking" never client-grades — OCR'd worksheets
+carry no answer key, so the check sends the learner's draft into the real
+chat and the tutor's real reply is the feedback; no verdict banner exists
+in the code. Pre-Symbolic composes caregiver-guided views through the
+shared profile.
+
+**Not shipped, recorded**: in-app viewfinder/glare/permission-denied
+(Permissions-Policy: camera=() — the OS-camera file input is the real
+photo path); multi-page review (no append endpoint); OCR text editing (no
+endpoint); the completion reflection chips and "what {tutor} noticed" (no
+API to receive/notice — persisting nowhere while looking saved is
+fabrication).
+
+**Evidence**: journey contract 5 tests; persistence 14 route tests + 99
+neighbors + the no-fabricated-success write audit (125 sites); capture 6
+jsdom tests; workspace 10 jsdom tests; learner+home suites 25 files / 215
+tests; browser: capture a11y axe-clean (2 states), real typed-intake →
+homework-mode hand-off, deterministic goldens at 1440/390 (Next dev
+overlay masked). Workspace browser evidence is pinned to the service
+topology (tutor-svc absent locally) — recorded in the spec header.
+
 ## C. Screen/state parity
 
 *(counts vs. the 103-row manifest; updated per phase)*
