@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 298 | 231 | 634 |
+| apps/web | 301 | 231 | 642 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 80 (80 registered) | — | 310 |
-| **Repo** | **365 + 80 screens** | **255** | **1469** |
+| **Repo** | **368 + 80 screens** | **255** | **1477** |
 
 ## apps/web
 
@@ -21,7 +21,7 @@ this contract — drift means an unreviewed surface shipped.
 |---|---|---|
 | `/` | public | — |
 | `/about` | public | — |
-| `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc) |
+| `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc)<br>listPendingInvites (service → services/family-svc) |
 | `/accessibility` | public | — |
 | `/account/security` | any_authenticated | — |
 | `/admin` | org_admin | — |
@@ -79,6 +79,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/aivo-pad` | public | — |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
 | `/aivo-pad/thank-you` | public | — |
+| `/ar` | public | — |
 | `/assessment/[learnerId]` | any_authenticated | getOrCreateParentAssessment (next-local → web-bff)<br>patchAssessmentSection (next-local → web-bff)<br>submitAssessment (next-local → web-bff) |
 | `/blog` | public | — |
 | `/blog/[slug]` | public | — |
@@ -169,7 +170,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learners/[learnerId]/iep/evidence` | staff | — |
 | `/learners/[learnerId]/iep/goals/[goalId]` | staff | — |
 | `/learners/[learnerId]/iep/goals/[goalId]/plan` | staff | — |
-| `/learners/[learnerId]/iep/ingestion` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff) |
+| `/learners/[learnerId]/iep/ingestion` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff) |
 | `/learners/[learnerId]/iep/meetings/[id]` | staff | — |
 | `/learners/[learnerId]/iep/notices/[id]` | staff | — |
 | `/learners/[learnerId]/iep/readiness` | staff | evaluateIepReadiness (next-local → web-bff)<br>getIepReadiness (next-local → web-bff)<br>listIepGenerations (next-local → web-bff)<br>retryIepGeneration (next-local → web-bff)<br>waiveIepRequirement (next-local → web-bff) |
@@ -188,6 +189,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/onboarding/create-pin` | parent | addDeviceLearnerProfile (next-local → web-bff)<br>setLearnerPin (next-local → web-bff) |
 | `/onboarding/learner/new` | parent | createLearner (next-local → web-bff) |
 | `/onboarding/learner/school` | parent | confirmAffiliation (service → services/identity-svc)<br>resolveAffiliation (service → services/identity-svc) |
+| `/onboarding/official-record` | parent | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff) |
 | `/onboarding/pin-gate` | parent | listLearnersForParent (service → services/family-svc)<br>requestPinHelp (service → services/family-svc) |
 | `/onboarding/plan` | parent | — |
 | `/parent` | parent | — |
@@ -207,6 +209,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/gradebook` | parent | getParentGradebook (service → services/family-svc) |
 | `/parent/learners/[learnerId]/homework` | parent | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
 | `/parent/learners/[learnerId]/iep` | parent | addIepComment (next-local → web-bff)<br>captureIepSignature (next-local → web-bff)<br>decideIepRecommendation (next-local → web-bff)<br>exportIep (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>getIepTeam (next-local → web-bff)<br>getLivingIep (next-local → web-bff)<br>iepArtifactUrl (next-local → web-bff)<br>listIepComments (next-local → web-bff)<br>listIepNotifications (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff)<br>listIepVersions (next-local → web-bff)<br>markIepNotificationRead (next-local → web-bff)<br>recordIepDecision (next-local → web-bff) |
+| `/parent/learners/[learnerId]/learning-profile` | parent | getLearner (service → services/family-svc) |
 | `/parent/learners/[learnerId]/memories` | parent | — |
 | `/parent/learners/[learnerId]/progress` | parent | getMasteryMap (service → services/family-svc) |
 | `/parent/learners/[learnerId]/readiness` | parent | getBaselineReadiness (service → services/assessment-svc)<br>getBaselineReadinessHistory (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>reinstateBaselineRequirement (service → services/assessment-svc)<br>remindBaselineContributor (next-local → web-bff)<br>replaceBaselineContributor (next-local → web-bff)<br>waiveBaselineRequirement (service → services/assessment-svc) |
@@ -271,7 +274,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/staff/iep/[learnerId]/readiness` | staff | evaluateIepReadiness (next-local → web-bff)<br>getIepReadiness (next-local → web-bff)<br>listIepGenerations (next-local → web-bff)<br>retryIepGeneration (next-local → web-bff)<br>waiveIepRequirement (next-local → web-bff) |
 | `/staff/iep/[learnerId]/signatures` | staff | — |
 | `/staff/iep/[learnerId]/versions/compare` | staff | — |
-| `/staff/iep/import/[reviewId]` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>getIepIngestion (next-local → web-bff) |
+| `/staff/iep/import/[reviewId]` | staff | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff)<br>getIepIngestion (next-local → web-bff) |
 | `/staff/iep/new` | staff | createIepDraft (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepPeople (next-local → web-bff) |
 | `/staff/me/caseload` | staff | — |
 | `/staff/provider` | staff | — |

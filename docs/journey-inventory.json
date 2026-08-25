@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 298,
+    "routes": 301,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
@@ -10,23 +10,23 @@
       "internal": 1,
       "learner": 19,
       "org_admin": 5,
-      "parent": 61,
-      "public": 91,
+      "parent": 63,
+      "public": 92,
       "school_admin": 13,
       "staff": 30,
       "teacher": 16,
       "therapist": 11
     },
-    "controls": 634,
-    "serviceWired": 433,
-    "nextLocal": 201,
+    "controls": 642,
+    "serviceWired": 435,
+    "nextLocal": 207,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 298,
+        "routes": 301,
         "apis": 231,
-        "controls": 634
+        "controls": 642
       },
       "platform-admin": {
         "routes": 53,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 365,
+      "routes": 368,
       "apis": 255,
       "screens": 80,
-      "controls": 1469
+      "controls": 1477
     }
   },
   "routes": [
@@ -81,6 +81,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/collaboration/decline-invite",
+          "auditWired": null
+        },
+        {
+          "name": "listPendingInvites",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/collaboration/pending-invites",
           "auditWired": null
         }
       ]
@@ -1389,6 +1396,12 @@
     {
       "route": "/aivo-pad/thank-you",
       "file": "apps/web/src/app/(marketing)/aivo-pad/thank-you/page.tsx",
+      "persona": "public",
+      "controls": []
+    },
+    {
+      "route": "/ar",
+      "file": "apps/web/src/app/(marketing)/ar/page.tsx",
       "persona": "public",
       "controls": []
     },
@@ -3144,6 +3157,13 @@
           "store": "web-bff",
           "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
           "auditWired": false
+        },
+        {
+          "name": "finalizeIepIngestionOfficialRecord",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
+          "auditWired": null
         }
       ]
     },
@@ -3506,6 +3526,41 @@
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/curriculum/affiliations/resolve",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/onboarding/official-record",
+      "file": "apps/web/src/app/onboarding/official-record/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "createIepIngestion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/documents",
+          "auditWired": false
+        },
+        {
+          "name": "decideIngestionItem",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}/decision",
+          "auditWired": null
+        },
+        {
+          "name": "finalizeIepIngestion",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
+          "auditWired": false
+        },
+        {
+          "name": "finalizeIepIngestionOfficialRecord",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
           "auditWired": null
         }
       ]
@@ -4300,6 +4355,20 @@
           "store": "web-bff",
           "path": "/api/iep/${encodeURIComponent(learnerId)}/decision",
           "auditWired": false
+        }
+      ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/learning-profile",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/learning-profile/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
         }
       ]
     },
@@ -5443,6 +5512,13 @@
           "store": "web-bff",
           "path": "/api/iep/ingestion/${encodeURIComponent(id)}/finalize",
           "auditWired": false
+        },
+        {
+          "name": "finalizeIepIngestionOfficialRecord",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/iep/ingestions/${encodeURIComponent(id)}/finalize",
+          "auditWired": null
         },
         {
           "name": "getIepIngestion",
