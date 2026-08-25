@@ -33,21 +33,57 @@ export interface SpeakPanelProps {
 }
 
 /**
- * Speak-step activity. Capture mode: 112px mic + live transcript. Practice
- * mode (no capture consent): an honest say-it-out-loud invitation with a tap
- * attestation — no recording pretense. Both keep an ALWAYS-present
- * equal-status type path. When voice is unsupported this renders the
- * tap/type note instead of a dead end and reports the fallback once.
+ * §5.6 pins the mouth-cue sound in Echo's deep pink. The tutor accent (#EC4899)
+ * is an accent, not an ink; this glyph is the one thing an articulation learner
+ * READS, so it takes the 6.4:1-on-white ink instead.
+ */
+const MOUTH_CUE_INK = "#BE185D";
+/**
+ * The learner theme maps `text-muted` (--fg-3) to #8A8378 — 3.8:1 on white,
+ * under the 4.5:1 floor for text this size. Every small line here uses the
+ * warm soft ink (#6B6459, 5.9:1) instead.
+ */
+const INK_SOFT = "var(--learner-warm-ink-soft, #6B6459)";
+
+/** Shared workbench toggle pill (W2 §5.2): selected green, unselected neutral. */
+const TOGGLE_SELECTED: React.CSSProperties = { borderColor: "#10B981", background: "#ECFDF5", color: "#047857" };
+const TOGGLE_UNSELECTED: React.CSSProperties = { borderColor: "#E4DCD2", background: "#FFFFFF", color: "#5E5750" };
+
+type AnswerMode = "say" | "type";
+
+/**
+ * Speak-step activity (W2 §5.6 — the Echo workbench).
+ *
+ * Answer paths are a CHOICE, not a stack: `⌨️ Type` / `🗣️ Say it`. Type is the
+ * first control in the group and its input stays mounted in BOTH modes, so it
+ * is never gated, never a fallback, and never more than zero taps away.
+ *
+ * Capture mode (flag AND consent, resolved upstream): a real mic + live
+ * transcript. Practice mode: an honest say-it-out-loud invitation with a tap
+ * attestation — no recording pretense (AIVO-P1-14). Mic denied: reached ONLY
+ * by the browser reporting a real `not-allowed` / `service-not-allowed` on the
+ * recognition attempt (see useSpeechRecognition) — never by a flag, and there
+ * is deliberately no control anywhere that fakes a permission state.
+ *
+ * Two things §5.6 draws are deliberately absent, because neither could be true
+ * here: the 16-bar "your sound wave" (its heights are `10 + |sin(i×1.7)|×34` —
+ * a decorative sine curve shown to a child as their own voice; a waveform must
+ * read a real AnalyserNode or not exist), and the "▶ Hear me" playback (see the
+ * mic-denied block for why capture-to-blob has no consent basis here).
  */
 export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCapture, onAnswer, onVoiceUnsupported, onHearModel }: SpeakPanelProps) {
   const t = useTranslations("learner.lesson");
   const [typed, setTyped] = React.useState("");
   const [heard, setHeard] = React.useState<string | null>(null);
+  const [mode, setMode] = React.useState<AnswerMode>("say");
+  const [howToOpen, setHowToOpen] = React.useState(false);
   const typeInputRef = React.useRef<HTMLInputElement | null>(null);
+  const tapAttestRef = React.useRef<HTMLButtonElement | null>(null);
+  const howToRef = React.useRef<HTMLDivElement | null>(null);
 
   const onAnswerRef = React.useRef(onAnswer);
   onAnswerRef.current = onAnswer;
-  const { start, stop, listening, supported } = useSpeechRecognition((text) => {
+  const { start, stop, listening, supported, permissionDenied, noSpeechHeard } = useSpeechRecognition((text) => {
     if (!realSpeechCapture) return;
     const transcript = text.trim();
     if (!transcript) return;
@@ -59,7 +95,22 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
     if (realSpeechCapture && !supported) onVoiceUnsupported();
   }, [realSpeechCapture, supported, onVoiceUnsupported]);
 
-  const micActive = realSpeechCapture && listening;
+  // The grown-up instructions are a disclosure, not a toast: opening them moves
+  // focus onto the steps so a keyboard/switch learner lands on the content.
+  React.useEffect(() => {
+    if (howToOpen) howToRef.current?.focus();
+  }, [howToOpen]);
+
+  /**
+   * A REAL denial: the browser refused the microphone and said so. `Boolean(…)`
+   * because a stubbed hook may omit the field — an absent reason is never a
+   * denial.
+   */
+  const micDenied = realSpeechCapture && supported && Boolean(permissionDenied);
+  const captureLive = realSpeechCapture && supported && !micDenied;
+  const micActive = captureLive && listening;
+  /** Reassurance belongs to the modes where the learner is actually trying. */
+  const speakUsable = realSpeechCapture ? captureLive : true;
 
   const sendTyped = (event: React.FormEvent) => {
     event.preventDefault();
@@ -69,8 +120,51 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
     setTyped("");
   };
 
+  const chooseType = () => {
+    setMode("type");
+    typeInputRef.current?.focus();
+  };
+  const chooseSay = () => setMode("say");
+  /** The mic-denied alternate: put the learner on the tap path, for real. */
+  const practiceByTapping = () => {
+    setMode("say");
+    tapAttestRef.current?.focus();
+  };
+
+  const modeButton = (value: AnswerMode, glyph: string, label: string, onSelect: () => void) => (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={mode === value}
+      onClick={onSelect}
+      className={cn(
+        "inline-flex min-h-[44px] items-center gap-2 rounded-pill border-2 px-4 text-[13.5px] font-extrabold",
+        FOCUS_RING,
+      )}
+      style={{ ...(mode === value ? TOGGLE_SELECTED : TOGGLE_UNSELECTED), ...ringStyle(tutor.color) }}
+    >
+      <span aria-hidden>{glyph}</span> {label}
+    </button>
+  );
+
   return (
     <div className="flex flex-col items-center gap-4">
+      {/* Mouth cue (§5.6) — instruction, so it renders in BOTH modes and in both
+          capture and practice. The glyph is decorative; the tip carries the
+          meaning, because a cue only a sighted learner can use is not a cue. */}
+      {step.mouthCue && (
+        <div className="flex flex-col items-center gap-1">
+          <span aria-hidden className="text-[44px] leading-none">{step.mouthCue.glyph}</span>
+          <span className="font-heading font-semibold leading-none" style={{ fontSize: 30, color: MOUTH_CUE_INK }}>
+            <span className="sr-only">{t("echo.mouthCueSound")} </span>
+            {step.mouthCue.sound}
+          </span>
+          <p className="max-w-[340px] text-center text-[13px] font-bold" style={{ color: INK_SOFT }}>
+            {step.mouthCue.tip}
+          </p>
+        </div>
+      )}
+
       {/* Model first, always — with the caption (CC) line so tutor audio is never sound-only. */}
       {step.micSeed && (
         <div className="flex flex-col items-center gap-1.5">
@@ -88,89 +182,166 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
               <Volume2 className="size-4" aria-hidden /> {t("hearIt")}
             </button>
           )}
-          <p className="text-[12px] font-extrabold text-muted">{t("ccLine", { text: step.micSeed })}</p>
+          <p className="text-[12px] font-extrabold" style={{ color: INK_SOFT }}>{t("ccLine", { text: step.micSeed })}</p>
         </div>
       )}
-      {realSpeechCapture && supported ? (
+
+      {/* The answer-path choice (§5.2/§5.6). Type is listed FIRST and its input
+          never unmounts — picking "Say it" does not put typing away. The mic
+          glyph is reserved for a control where a real microphone is armed, so
+          this toggle uses the speaking-face glyph in every mode. */}
+      <div role="radiogroup" aria-label={t("echo.answerModeLabel")} className="flex flex-wrap items-center justify-center gap-2">
+        {modeButton("type", "⌨️", t("echo.answerModeType"), chooseType)}
+        {modeButton("say", "🗣️", t("echo.answerModeSay"), chooseSay)}
+      </div>
+
+      {mode === "say" && (
         <>
+          {captureLive ? (
+            <>
+              <button
+                type="button"
+                disabled={awaitingNext}
+                aria-label={t("a11y.micButton")}
+                aria-pressed={micActive}
+                onClick={() => (listening ? stop() : start())}
+                className={cn(
+                  "grid size-28 place-items-center rounded-full bg-gradient-primary text-white shadow-purple transition disabled:opacity-60",
+                  micActive && "ring-8 ring-primary/20 motion-safe:animate-pulse-soft",
+                  FOCUS_RING,
+                )}
+                style={ringStyle(tutor.color)}
+              >
+                <Mic className="size-10" aria-hidden />
+              </button>
+              <div role="status" className="flex min-h-[24px] items-center gap-2 text-[13px] font-extrabold" style={{ color: INK_SOFT }}>
+                {/* A state light, not a level meter: one dot that says
+                    "recognition is running". The old five-bar equaliser drew
+                    fixed heights that never touched the learner's audio — bars
+                    next to "Listening…" read as their voice, and they weren't. */}
+                {micActive && (
+                  <span
+                    aria-hidden
+                    className="size-3 rounded-full motion-safe:animate-pulse-soft"
+                    style={{ background: tutor.color }}
+                  />
+                )}
+                {micActive ? t("micListening") : t("micTap")}
+              </div>
+              {/* "I heard nothing" is its own truth — not a failure, not a denial. */}
+              {Boolean(noSpeechHeard) && !listening && (
+                <p role="status" className="max-w-[360px] text-center text-[13px] font-bold" style={{ color: INK_SOFT }}>
+                  {t("echo.noSpeechHeard")}
+                </p>
+              )}
+              {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
+              {heard && (
+                <p className="rounded-pill bg-surface px-4 py-1.5 text-[13px] font-bold text-ink">{t("micHeard", { transcript: heard })}</p>
+              )}
+            </>
+          ) : micDenied ? (
+            /* Mic DENIED — reached only from a real `not-allowed` /
+               `service-not-allowed` on the recognition attempt. Same truthful
+               shape as the unsupported state: names the thing, never the
+               learner's fault, and the alternate activity is the primary CTA.
+               The grown-up instructions sit below as a secondary disclosure —
+               they are addressed to a different reader and must never outrank
+               the learner's way forward. */
+            <div className="flex w-full flex-col items-stretch gap-2">
+              <UnavailableCard
+                compact
+                className="w-full"
+                icon="🎙️"
+                toolName={t("echo.micDeniedTitle")}
+                body={t("echo.micDeniedBody")}
+                alternateLabel={t("echo.micDeniedTapCta")}
+                onAlternate={practiceByTapping}
+                announce={`${t("echo.micDeniedTitle")} ${t("echo.micDeniedBody")}`}
+              />
+              <button
+                type="button"
+                aria-expanded={howToOpen}
+                aria-controls={howToOpen ? "echo-mic-howto" : undefined}
+                onClick={() => setHowToOpen((open) => !open)}
+                className={cn(
+                  "inline-flex min-h-[44px] items-center self-start rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold text-ink hover:bg-surface",
+                  FOCUS_RING,
+                )}
+                style={ringStyle(tutor.color)}
+              >
+                {t("echo.micDeniedHowToCta")}
+              </button>
+              {howToOpen && (
+                /* The instructions themselves, in the panel. A control that
+                   only DESCRIBES instructions ("Settings → AIVO → Microphone"
+                   in a toast) is a dead control — and no in-app setting can
+                   grant this: the permission lives in the browser, and only a
+                   person can change it. */
+                <div
+                  id="echo-mic-howto"
+                  ref={howToRef}
+                  tabIndex={-1}
+                  className="rounded-2xl border border-subtle bg-surface p-4 text-left outline-none"
+                >
+                  <p className="text-[13.5px] font-extrabold text-ink">{t("echo.howToTitle")}</p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] font-bold" style={{ color: INK_SOFT }}>
+                    <li>{t("echo.howToStep1")}</li>
+                    <li>{t("echo.howToStep2")}</li>
+                    <li>{t("echo.howToStep3")}</li>
+                    <li>{t("echo.howToStep4")}</li>
+                  </ol>
+                  <p className="mt-2 text-[12.5px] font-bold" style={{ color: INK_SOFT }}>{t("echo.howToNote")}</p>
+                </div>
+              )}
+            </div>
+          ) : !realSpeechCapture ? (
+            <>
+              {/* HONEST practice mode (AIVO-P1-14): no capture consent → no mic on
+                  screen. The learner is invited to speak and attests with the tap
+                  button below — nothing pretends to listen or record. */}
+              <p className="text-center text-[15px] font-bold text-ink">{t("sayItPractice")}</p>
+              {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
+            </>
+          ) : (
+            /* Truthful unavailable state (Design Program Spec 3 §2): names the
+               thing ("I can't hear you on this device"), never the learner's
+               fault, alternate activity is the primary CTA. No retry — mic
+               support on this device is static, and a retry that can never
+               succeed would be a false hope. Ops evidence flows through
+               onVoiceUnsupported (fired once upstream), so the card carries no
+               duplicate onEvidence here. The CTA keeps the brand violet: a
+               primary action never takes the tutor accent. */
+            <UnavailableCard
+              compact
+              className="w-full"
+              icon="🎤"
+              toolName={t("states.voiceTitle")}
+              body={t("states.voiceSub")}
+              alternateLabel={t("states.voiceCta")}
+              onAlternate={() => typeInputRef.current?.focus()}
+              announce={`${t("states.voiceTitle")} ${t("states.voiceSub")}`}
+            />
+          )}
+
+          {/* Tap counts too — an attestation, always available, never second-class. */}
           <button
+            ref={tapAttestRef}
             type="button"
             disabled={awaitingNext}
-            aria-label={t("a11y.micButton")}
-            aria-pressed={micActive}
-            onClick={() => (listening ? stop() : start())}
+            onClick={() => onAnswer({ saidAloud: true }, "tap")}
             className={cn(
-              "grid size-28 place-items-center rounded-full bg-gradient-primary text-white shadow-purple transition disabled:opacity-60",
-              micActive && "ring-8 ring-primary/20 motion-safe:animate-pulse-soft",
+              "inline-flex min-h-[44px] items-center rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold text-ink hover:bg-surface disabled:opacity-60",
               FOCUS_RING,
             )}
             style={ringStyle(tutor.color)}
           >
-            <Mic className="size-10" aria-hidden />
+            {t("speakFallback")}
           </button>
-          <div role="status" className="flex min-h-[24px] items-center gap-2 text-[13px] font-extrabold text-muted">
-            {micActive && (
-              <span className="flex items-end gap-[3px]" aria-hidden>
-                {[10, 16, 22, 14, 8].map((h, i) => (
-                  <span
-                    key={i}
-                    className="w-[4px] rounded-pill motion-safe:animate-pulse-soft"
-                    style={{ height: h, background: tutor.color, animationDelay: `${i * 120}ms` }}
-                  />
-                ))}
-              </span>
-            )}
-            {micActive ? t("micListening") : t("micTap")}
-          </div>
-          {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
-          {heard && (
-            <p className="rounded-pill bg-surface px-4 py-1.5 text-[13px] font-bold text-ink">{t("micHeard", { transcript: heard })}</p>
-          )}
         </>
-      ) : !realSpeechCapture ? (
-        <>
-          {/* HONEST practice mode (AIVO-P1-14): no capture consent → no mic on
-              screen. The learner is invited to speak and attests with the tap
-              button below — nothing pretends to listen or record. */}
-          <p className="text-center text-[15px] font-bold text-ink">{t("sayItPractice")}</p>
-          {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
-        </>
-      ) : (
-        /* Truthful unavailable state (Design Program Spec 3 §2): names the
-           thing ("I can't hear you on this device"), never the learner's
-           fault, alternate activity is the primary CTA. No retry — mic
-           support on this device is static, and a retry that can never
-           succeed would be a false hope. Ops evidence flows through
-           onVoiceUnsupported (fired once upstream), so the card carries no
-           duplicate onEvidence here. */
-        <UnavailableCard
-          compact
-          className="w-full"
-          icon="🎤"
-          toolName={t("states.voiceTitle")}
-          body={t("states.voiceSub")}
-          alternateLabel={t("states.voiceCta")}
-          onAlternate={() => typeInputRef.current?.focus()}
-          accentColor={tutor.color}
-          announce={`${t("states.voiceTitle")} ${t("states.voiceSub")}`}
-        />
       )}
 
-      {/* Tap counts too — an attestation, always available, never second-class. */}
-      <button
-        type="button"
-        disabled={awaitingNext}
-        onClick={() => onAnswer({ saidAloud: true }, "tap")}
-        className={cn(
-          "inline-flex min-h-[44px] items-center rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold text-ink hover:bg-surface disabled:opacity-60",
-          FOCUS_RING,
-        )}
-        style={ringStyle(tutor.color)}
-      >
-        {t("speakFallback")}
-      </button>
-
-      {/* Equal-status type path — always rendered, never gated behind the mic. */}
+      {/* Equal-status type path — always rendered, never gated behind the mic
+          and never unmounted by the mode choice. */}
       <form onSubmit={sendTyped} className="flex w-full items-center gap-2">
         <input
           ref={typeInputRef}
@@ -180,7 +351,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
           placeholder={t("typeInstead")}
           aria-label={t("typeInstead")}
           className={cn(
-            "min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-ink outline-none placeholder:text-muted-faint focus-visible:ring-[3px]",
+            "min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-ink outline-none placeholder:text-[#6B6459] focus-visible:ring-[3px]",
             largeText ? "h-14 text-[17px]" : "h-12 text-[15px]",
           )}
           style={ringStyle(tutor.color)}
@@ -198,7 +369,13 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
           <Send className="size-[18px]" aria-hidden />
         </button>
       </form>
-      <p className="text-center text-[12px] font-bold text-muted">{t("speakOrType")}</p>
+
+      {/* True of this panel: there is no timer anywhere in it, and no attempt
+          is ever counted. Only shown where the learner is actually trying. */}
+      {speakUsable && (
+        <p className="text-center text-[13px] font-bold" style={{ color: INK_SOFT }}>{t("echo.noTimers")}</p>
+      )}
+      <p className="text-center text-[12px] font-bold" style={{ color: INK_SOFT }}>{t("speakOrType")}</p>
     </div>
   );
 }

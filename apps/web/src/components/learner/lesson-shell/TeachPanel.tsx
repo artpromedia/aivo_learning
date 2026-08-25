@@ -65,7 +65,7 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
                   key={word}
                   type="button"
                   onClick={() => onSpeak(word)}
-                  aria-label={t("sage.hearWord", { word })}
+                  aria-label={t("hearWord", { word })}
                   className={cn(
                     "inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-[12.5px] font-extrabold",
                     FOCUS_RING,

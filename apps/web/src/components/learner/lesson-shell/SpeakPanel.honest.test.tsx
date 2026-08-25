@@ -18,6 +18,17 @@
  *   4. capture mode still requires BOTH the flag and consent upstream — this
  *      component only ever sees the combined boolean, so here we assert the
  *      capture UI renders only when it is true.
+ *
+ * Extended for the W2 §5.6 Echo workbench, which added three more ways to lie
+ * and must not take any of them:
+ *   5. the mic-denied state is reachable ONLY from a real browser permission
+ *      error (`permissionDenied` off the recognition hook). No prop, no link,
+ *      no "demo: toggle mic permission" control fabricates it;
+ *   6. no waveform anywhere — the prototype's bars are a decorative sine curve
+ *      (`10 + |sin(i×1.7)|×34`) captioned "Your sound wave"; a level display
+ *      that never reads the learner's audio does not ship;
+ *   7. the answer-mode choice never takes the type path away: the input stays
+ *      mounted in both modes, so "type" is always zero taps and never gated.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as React from "react";
@@ -36,7 +47,17 @@ vi.mock("next-intl", () => ({
   },
 }));
 
-const speechState = { supported: false, listening: false, start: vi.fn(), stop: vi.fn() };
+const speechState = {
+  supported: false,
+  listening: false,
+  // The real hook's reason channel. `permissionDenied` is set ONLY by the
+  // browser reporting not-allowed/service-not-allowed — the panel has no other
+  // route into the mic-denied UI.
+  permissionDenied: false,
+  noSpeechHeard: false,
+  start: vi.fn(),
+  stop: vi.fn(),
+};
 vi.mock("@/lib/useSpeech", () => ({
   useSpeechRecognition: () => speechState,
 }));
@@ -62,6 +83,7 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  Object.assign(speechState, { supported: false, listening: false, permissionDenied: false, noSpeechHeard: false });
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -73,11 +95,11 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function render(realSpeechCapture: boolean, onAnswer = vi.fn()) {
+function render(realSpeechCapture: boolean, onAnswer = vi.fn(), renderStep: Step = step) {
   act(() => {
     root.render(
       <SpeakPanel
-        step={step}
+        step={renderStep}
         tutor={tutor}
         awaitingNext={false}
         largeText={false}
@@ -89,6 +111,15 @@ function render(realSpeechCapture: boolean, onAnswer = vi.fn()) {
   });
   return onAnswer;
 }
+
+const buttons = () => Array.from(container.querySelectorAll("button"));
+const byText = (needle: string) => buttons().find((b) => (b.textContent ?? "").includes(needle));
+const click = (el: Element | undefined) => {
+  expect(el).toBeTruthy();
+  act(() => {
+    el!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+};
 
 describe("SpeakPanel practice mode (no capture consent)", () => {
   it("renders NO mic and no listening/recording affordance", () => {
@@ -187,5 +218,252 @@ describe("SpeakPanel capture mode (flag AND consent, resolved upstream)", () => 
       cardButtons[0].dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(document.activeElement).toBe(container.querySelector("input"));
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// W2 §5.6 — the Echo workbench.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const cueStep = {
+  ...(step as unknown as Record<string, unknown>),
+  mouthCue: { glyph: "👄", sound: "s", tip: "Teeth almost together, air slides out slowly." },
+} as unknown as Step;
+
+describe("SpeakPanel mic-denied state (§5.6)", () => {
+  it("is NOT reachable while the browser has reported no denial", () => {
+    speechState.supported = true;
+    render(true);
+    expect(container.textContent).not.toContain("echo.micDeniedTitle");
+    expect(container.querySelector('[aria-label="a11y.micButton"]')).toBeTruthy();
+  });
+
+  it("appears only when the recognition hook reports a REAL permission denial", () => {
+    speechState.supported = true;
+    speechState.permissionDenied = true;
+    render(true);
+    // The capture UI is gone — no mic, no listening state.
+    expect(container.querySelector('[aria-label="a11y.micButton"]')).toBeNull();
+    expect(container.textContent).not.toContain("micListening");
+    expect(container.textContent).toContain("echo.micDeniedTitle");
+    expect(container.textContent).toContain("echo.micDeniedBody");
+  });
+
+  it("ships NO control that fabricates a permission state (the prototype's demo toggle)", () => {
+    speechState.supported = true;
+    speechState.permissionDenied = true;
+    render(true);
+    const labels = [...buttons(), ...Array.from(container.querySelectorAll("a"))]
+      .map((el) => (el.textContent ?? "").toLowerCase());
+    expect(labels.some((l) => l.includes("demo"))).toBe(false);
+    expect(labels.some((l) => l.includes("toggle mic"))).toBe(false);
+  });
+
+  it('"How to turn it on" reveals real instructions, not a description of instructions', () => {
+    speechState.supported = true;
+    speechState.permissionDenied = true;
+    render(true);
+    const howTo = byText("echo.micDeniedHowToCta");
+    expect(howTo).toBeTruthy();
+    expect(howTo!.getAttribute("aria-expanded")).toBe("false");
+    // Nothing is shown until asked.
+    expect(container.textContent).not.toContain("echo.howToStep1");
+    click(howTo);
+    expect(byText("echo.micDeniedHowToCta")!.getAttribute("aria-expanded")).toBe("true");
+    // The actual steps a grown-up follows — all of them, in the panel.
+    for (const key of ["echo.howToStep1", "echo.howToStep2", "echo.howToStep3", "echo.howToStep4"]) {
+      expect(container.textContent).toContain(key);
+    }
+    // …and the honest note that AIVO cannot flip this itself.
+    expect(container.textContent).toContain("echo.howToNote");
+    // Focus lands on the instructions, so keyboard/switch users reach them.
+    expect(document.activeElement).toBe(container.querySelector("#echo-mic-howto"));
+  });
+
+  it('"Practice by tapping" is the PRIMARY CTA and really moves the learner to the tap path', () => {
+    speechState.supported = true;
+    speechState.permissionDenied = true;
+    render(true);
+    const card = container.querySelector('[role="group"]');
+    expect(card).toBeTruthy();
+    const cardButtons = Array.from(card!.querySelectorAll("button"));
+    // Alternate first and alone inside the card; the grown-up disclosure sits
+    // outside it and never outranks the learner's way forward.
+    expect(cardButtons).toHaveLength(1);
+    expect(cardButtons[0].textContent).toBe("echo.micDeniedTapCta");
+    click(cardButtons[0]);
+    expect(document.activeElement).toBe(byText("speakFallback"));
+  });
+
+  it("still submits the tap attestation truthfully while denied", () => {
+    speechState.supported = true;
+    speechState.permissionDenied = true;
+    const onAnswer = render(true);
+    click(byText("speakFallback"));
+    expect(onAnswer).toHaveBeenCalledWith({ saidAloud: true }, "tap");
+  });
+});
+
+describe("SpeakPanel — no waveform anywhere (§5.6)", () => {
+  it("renders nothing labelled as the learner's sound wave, in any state", () => {
+    for (const setup of [
+      () => {},
+      () => {
+        speechState.supported = true;
+      },
+      () => {
+        speechState.supported = true;
+        speechState.listening = true;
+      },
+      () => {
+        speechState.supported = true;
+        speechState.permissionDenied = true;
+      },
+    ]) {
+      Object.assign(speechState, { supported: false, listening: false, permissionDenied: false });
+      setup();
+      const local = document.createElement("div");
+      document.body.appendChild(local);
+      const localRoot = createRoot(local);
+      act(() => {
+        localRoot.render(
+          <SpeakPanel
+            step={step}
+            tutor={tutor}
+            awaitingNext={false}
+            largeText={false}
+            realSpeechCapture={speechState.supported}
+            onAnswer={vi.fn()}
+            onVoiceUnsupported={vi.fn()}
+          />,
+        );
+      });
+      expect(local.querySelector('[aria-label*="sound wave" i]')).toBeNull();
+      expect(local.querySelector('[role="img"]')).toBeNull();
+      act(() => localRoot.unmount());
+      local.remove();
+    }
+  });
+});
+
+describe("SpeakPanel mouth cue (§5.6)", () => {
+  it("renders in practice mode — it is instruction, not capture", () => {
+    render(false, vi.fn(), cueStep);
+    const glyph = Array.from(container.querySelectorAll('[aria-hidden="true"]')).find(
+      (el) => el.textContent === "👄",
+    );
+    expect(glyph).toBeTruthy();
+    expect(container.textContent).toContain("s");
+    expect(container.textContent).toContain("Teeth almost together, air slides out slowly.");
+  });
+
+  it("renders in capture mode too", () => {
+    speechState.supported = true;
+    render(true, vi.fn(), cueStep);
+    expect(container.textContent).toContain("Teeth almost together, air slides out slowly.");
+  });
+
+  it("the glyph is decorative — the tip carries the meaning for screen readers", () => {
+    render(false, vi.fn(), cueStep);
+    const glyph = Array.from(container.querySelectorAll("span")).find((el) => el.textContent === "👄");
+    expect(glyph?.getAttribute("aria-hidden")).toBe("true");
+    // The tip is real text, not an aria-label on the glyph.
+    const tip = Array.from(container.querySelectorAll("p")).find(
+      (el) => el.textContent === "Teeth almost together, air slides out slowly.",
+    );
+    expect(tip).toBeTruthy();
+    expect(tip!.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  it("is absent when the step authors no cue — never invented", () => {
+    render(false);
+    expect(Array.from(container.querySelectorAll("span")).some((el) => el.textContent === "👄")).toBe(false);
+  });
+});
+
+describe("SpeakPanel answer-mode choice (§5.2/§5.6)", () => {
+  it("offers Type and Say-it as a choice, with Type first", () => {
+    render(false);
+    const group = container.querySelector('[role="radiogroup"]');
+    expect(group).toBeTruthy();
+    const radios = Array.from(group!.querySelectorAll('[role="radio"]'));
+    expect(radios).toHaveLength(2);
+    expect(radios[0].textContent).toContain("echo.answerModeType");
+    expect(radios[1].textContent).toContain("echo.answerModeSay");
+  });
+
+  it("keeps the type input mounted in BOTH modes — typing is never taken away", () => {
+    const onAnswer = render(false);
+    expect(container.querySelector("input")).toBeTruthy();
+    click(byText("echo.answerModeType"));
+    const input = container.querySelector("input");
+    expect(input).toBeTruthy();
+    // Choosing Type focuses it — one control, real effect.
+    expect(document.activeElement).toBe(input);
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "sun");
+      input!.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => {
+      input!.form!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    });
+    expect(onAnswer).toHaveBeenCalledWith({ text: "sun" }, "type");
+  });
+
+  it("Say it is reachable again in one tap and restores the speak path", () => {
+    render(false);
+    click(byText("echo.answerModeType"));
+    expect(container.textContent).not.toContain("sayItPractice");
+    click(byText("echo.answerModeSay"));
+    expect(container.textContent).toContain("sayItPractice");
+    expect(byText("speakFallback")).toBeTruthy();
+  });
+
+  it("the Say-it toggle carries no microphone glyph — a mic only appears where one is armed", () => {
+    render(false);
+    const sayIt = byText("echo.answerModeSay");
+    expect(sayIt!.textContent).not.toContain("🎙");
+    expect(sayIt!.querySelector("svg")).toBeNull();
+  });
+});
+
+describe("SpeakPanel reassurance line (§5.6)", () => {
+  it("shows in practice mode", () => {
+    render(false);
+    expect(container.textContent).toContain("echo.noTimers");
+  });
+
+  it("shows in capture mode", () => {
+    speechState.supported = true;
+    render(true);
+    expect(container.textContent).toContain("echo.noTimers");
+  });
+
+  it("is withheld where the learner cannot try — denied and unsupported", () => {
+    speechState.supported = true;
+    speechState.permissionDenied = true;
+    render(true);
+    expect(container.textContent).not.toContain("echo.noTimers");
+
+    act(() => root.unmount());
+    container.remove();
+    Object.assign(speechState, { supported: false, permissionDenied: false });
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    render(true);
+    expect(container.textContent).not.toContain("echo.noTimers");
+  });
+});
+
+describe("SpeakPanel no-speech feedback (§5.6)", () => {
+  it("reports 'I heard nothing' as its own state, never as a denial", () => {
+    speechState.supported = true;
+    speechState.noSpeechHeard = true;
+    render(true);
+    expect(container.textContent).toContain("echo.noSpeechHeard");
+    expect(container.textContent).not.toContain("echo.micDeniedTitle");
+    expect(container.querySelector('[aria-label="a11y.micButton"]')).toBeTruthy();
   });
 });

@@ -4528,7 +4528,25 @@
       },
       "nova": {},
       "sage": {},
-      "echo": {}
+      "echo": {
+        "answerModeLabel": "How do you want to answer?",
+        "answerModeType": "Type",
+        "answerModeSay": "Say it",
+        "mouthCueSound": "The sound:",
+        "noTimers": "No timers here. Try as many times as you like. 💗",
+        "noSpeechHeard": "I didn't hear anything that time — no problem. Press again whenever you're ready.",
+        "micDeniedTitle": "Echo can't hear you yet",
+        "micDeniedBody": "The microphone is turned off for AIVO. A grown-up can turn it on in settings — or we can practice by tapping instead.",
+        "micDeniedTapCta": "Practice by tapping",
+        "micDeniedHowToCta": "How to turn it on",
+        "howToTitle": "For a grown-up: turning the microphone on",
+        "howToStep1": "In this browser, tap the icon just to the left of the web address — a lock, sliders, or camera icon.",
+        "howToStep2": "Find “Microphone” in that list and set it to Allow.",
+        "howToStep3": "On a phone or tablet, also check the device Settings, then your browser, then Microphone.",
+        "howToStep4": "Reload this page, then press the microphone again.",
+        "howToNote": "AIVO can't switch this on by itself — a browser only lets a person turn a microphone on."
+      },
+      "hearWord": "Hear “{word}”"
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

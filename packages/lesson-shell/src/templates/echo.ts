@@ -49,6 +49,12 @@ export const ECHO_TEMPLATES: LessonTemplate[] = [
           prompt: "Say it with me: \"sun\". I'll go first… sun. Your turn — press the big button and say \"sun\".",
           micSeed: "sun",
           micLabel: "Press and say \"sun\"",
+          // W2 §5.6 mouth cue. The tip repeats e3's teach chunks word for word
+          // ("teeth almost together, lips in a smile" / "air slides out
+          // slowly") so the cue and the teaching never drift apart — and so a
+          // learner who cannot hear the modelled audio still gets the
+          // placement, which is the whole of articulation practice.
+          mouthCue: { glyph: "👄", sound: "s", tip: "Teeth almost together, lips in a smile — air slides out slowly." },
           feedbackRight: "I heard your S — smooth like a snake! 🌟",
           masteryDelta: 12,
           hints: [],
@@ -59,6 +65,7 @@ export const ECHO_TEMPLATES: LessonTemplate[] = [
           prompt: "You choose the next word: star ⭐ or soup 🍜. Press the button and say it.",
           micSeed: "star",
           micLabel: "Say your word",
+          mouthCue: { glyph: "👄", sound: "s", tip: "Teeth almost together, lips in a smile — air slides out slowly." },
           feedbackRight: "Beautiful S! Your snake sound is getting stronger.",
           masteryDelta: 12,
           hints: [],

@@ -1,0 +1,306 @@
+/**
+ * Nova's band-interface lessons — the ones that make FractionLine,
+ * AngleTool, BalanceAlgebra, CoordinatePlane and FunctionGrapher reachable.
+ *
+ * The failure this suite exists to prevent is specific: a band activity a
+ * learner cannot pass. `StepActivity` mounts one of those five components
+ * whenever a step is `kind: "manipulate"` with a `scene.bandActivity`, and
+ * each component submits ONE response shape through `evaluateSceneAnswer`.
+ * If the authored scene's `answer` and the component's submission disagree,
+ * the learner does everything right, gets told "not yet", and there is no
+ * way through — worse than never shipping the activity.
+ *
+ * So the checks below do not assert that the seed's stored answer is
+ * whatever it is. They RE-DERIVE the right answer from the activity's own
+ * geometry (numerator, pan counts, rectangle corners, the two points a line
+ * must pass through), build the response in the exact shape its component
+ * submits, and require both `evaluateSceneAnswer` and the real
+ * `scoreAnswer` ladder to accept it — and require a plausible wrong answer
+ * to be rejected, so none of it is a rubber stamp.
+ */
+import { describe, expect, it } from "vitest";
+import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
+import { validateSceneSpec, type SceneSpec } from "@aivo/content-pack/scene-spec";
+import { correctAnswerFor } from "../src/answer-key.js";
+import { getTutorShell } from "../src/registry.js";
+import { scoreAnswer } from "../src/score.js";
+import { getTemplatesForTutor } from "../src/templates/index.js";
+import { BAND_TO_DIFFICULTY, NOVA_BAND_TEMPLATES } from "../src/templates/nova-band.js";
+import { isScoredKind, LESSON_STAGES, lessonSchema } from "../src/types.js";
+import type { LessonTemplate, Step } from "../src/types.js";
+
+const NOVA = getTutorShell("nova")!;
+
+/** The one manipulate step each band lesson is built around. */
+function bandStep(template: LessonTemplate): Step {
+  const steps = template.lesson.steps.filter((s) => s.kind === "manipulate");
+  expect(steps, `${template.id}: expected exactly one band activity`).toHaveLength(1);
+  return steps[0];
+}
+
+function bandScene(template: LessonTemplate): SceneSpec {
+  const scene = bandStep(template).scene;
+  expect(scene, `${template.id}: manipulate step carries no scene`).toBeDefined();
+  return scene!;
+}
+
+// ---------------------------------------------------------------------------
+// Reachability: the dead code this file exists to revive
+// ---------------------------------------------------------------------------
+
+describe("the flagship band interfaces are reachable from a lesson", () => {
+  it("registers the band lessons on Nova", () => {
+    const registered = getTemplatesForTutor("nova").map((t) => t.id);
+    for (const template of NOVA_BAND_TEMPLATES) {
+      expect(registered, `${template.id} is not registered for nova`).toContain(template.id);
+    }
+  });
+
+  it("keeps the curated deep script first (the selector breaks ties on registration order)", () => {
+    expect(getTemplatesForTutor("nova")[0].id).toBe("nova.comparing-fractions.v1");
+  });
+
+  it("covers every band component Nova owns, exactly once each", () => {
+    // `BandActivity` dispatches on this key. Evidence is Sage's, not Nova's.
+    const kinds = NOVA_BAND_TEMPLATES.map((t) => bandScene(t).bandActivity?.kind);
+    expect([...kinds].sort()).toEqual(["angle", "balance", "coordplot", "fracline", "funcgraph"]);
+  });
+
+  it("every band step is the shape StepActivity dispatches to BandActivity", () => {
+    for (const template of NOVA_BAND_TEMPLATES) {
+      const step = bandStep(template);
+      // StepActivity: case "manipulate" → step.scene?.bandActivity → <BandActivity/>
+      expect(step.kind, template.id).toBe("manipulate");
+      expect(step.scene?.bandActivity, `${template.id}: would fall through to StageScene`).toBeDefined();
+      expect(isScoredKind(step.kind), `${template.id}: band work must feed the ladder`).toBe(true);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Structure: the schema and the template-store contract
+// ---------------------------------------------------------------------------
+
+describe("band lessons are complete, valid lessons", () => {
+  it.each(NOVA_BAND_TEMPLATES.map((t) => [t.id, t] as const))("%s parses against lessonSchema", (_id, template) => {
+    const parsed = lessonSchema.safeParse(template.lesson);
+    expect(parsed.success ? "" : JSON.stringify(parsed.error.issues, null, 2)).toBe("");
+  });
+
+  it.each(NOVA_BAND_TEMPLATES.map((t) => [t.id, t] as const))(
+    "%s opens with welcome, closes through reflect, and carries a scored activity",
+    (_id, template) => {
+      const steps = template.lesson.steps;
+      expect(steps[0].kind).toBe("welcome");
+      expect(steps.some((s) => s.stage === "reflect")).toBe(true);
+      expect(steps.filter((s) => isScoredKind(s.kind)).length).toBeGreaterThan(0);
+
+      // All six stages, never moving backwards (templates.test.ts contract).
+      const order = steps.map((s) => LESSON_STAGES.indexOf(s.stage));
+      for (const stage of LESSON_STAGES) {
+        expect(steps.some((s) => s.stage === stage), `missing stage ${stage}`).toBe(true);
+      }
+      for (let i = 1; i < order.length; i++) expect(order[i]).toBeGreaterThanOrEqual(order[i - 1]);
+
+      // Unique ids across the pack, not only within the lesson.
+      const ids = steps.map((s) => s.id);
+      expect(new Set(ids).size).toBe(ids.length);
+    },
+  );
+
+  it("step ids are unique across the whole band pack", () => {
+    const ids = NOVA_BAND_TEMPLATES.flatMap((t) => t.lesson.steps.map((s) => s.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("every mcq/guided/exit step has a correct choice, and reduced subsets keep it", () => {
+    for (const template of NOVA_BAND_TEMPLATES) {
+      for (const step of template.lesson.steps) {
+        if (!["mcq", "guided", "exit"].includes(step.kind)) continue;
+        const correct = (step.choices ?? []).flatMap((c, i) => (c.correct ? [i] : []));
+        expect(correct.length, `${template.id}/${step.id}: no correct choice`).toBeGreaterThan(0);
+        if (step.reduced) {
+          expect(step.reduced.some((i) => correct.includes(i)), `${template.id}/${step.id}: reduced drops the answer`).toBe(true);
+          for (const i of step.reduced) expect(i).toBeLessThan((step.choices ?? []).length);
+        }
+      }
+    }
+  });
+
+  it("hints stay scaffolds: at most 3, and the band step leaves scaffolding to the scene ladder", () => {
+    for (const template of NOVA_BAND_TEMPLATES) {
+      for (const step of template.lesson.steps) {
+        expect(step.hints.length, `${template.id}/${step.id}`).toBeLessThanOrEqual(3);
+      }
+      // Two hint stacks either side of one activity is two voices talking over
+      // each other; useSupportLadder owns the in-tool walk.
+      expect(bandStep(template).hints, `${template.id}: band step should defer to the scene ladder`).toEqual([]);
+    }
+  });
+
+  it("difficultyBand follows the scene's grade band", () => {
+    for (const template of NOVA_BAND_TEMPLATES) {
+      expect(template.difficultyBand, template.id).toBe(BAND_TO_DIFFICULTY[bandScene(template).band]);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The one that matters: a learner can actually pass these
+// ---------------------------------------------------------------------------
+
+describe("every scene validates and its authored answer is winnable", () => {
+  it("each scene round-trips through sceneSpecSchema", () => {
+    for (const template of NOVA_BAND_TEMPLATES) {
+      const result = validateSceneSpec(bandScene(template));
+      expect(result.issues, template.id).toEqual([]);
+      expect(result.ok).toBe(true);
+    }
+  });
+
+  /**
+   * The response each component actually submits, re-derived from the
+   * activity payload rather than copied off the scene's answer — so this
+   * catches a seed whose stored answer disagrees with its own geometry.
+   */
+  function componentResponse(scene: SceneSpec): SceneResponse {
+    const activity = scene.bandActivity!;
+    switch (activity.kind) {
+      case "fracline":
+        // FractionLine: `ladder.landed({ value: selected })`, selected = the
+        // tapped tick index, so numerator hops from 0.
+        return { value: activity.numerator };
+      case "angle": {
+        // AngleTool: `ladder.landed({ value: degrees })`.
+        expect(scene.answer.kind, `${scene.sceneId}: angle needs a range answer`).toBe("range");
+        const target = scene.answer.kind === "range" ? scene.answer.target : NaN;
+        // Reachable with the tool's own ±1/±5 stepper inside its 0..180 clamp.
+        expect(target).toBeGreaterThanOrEqual(0);
+        expect(target).toBeLessThanOrEqual(180);
+        return { value: target };
+      }
+      case "balance":
+        // BalanceAlgebra pairs every removal, so when the left pan empties the
+        // right pan holds rightUnits − leftUnits. That value is x.
+        return { values: { x: activity.rightUnits - activity.leftUnits } };
+      case "coordplot": {
+        // CoordinatePlane: the tapped missing corner + the typed area.
+        const corners = [...activity.given, activity.missing];
+        const xs = corners.map(([x]) => x);
+        const ys = corners.map(([, y]) => y);
+        const area = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+        return { values: { x: activity.missing[0], y: activity.missing[1], area } };
+      }
+      case "funcgraph": {
+        // FunctionGrapher: the m and b the steppers settle on. Derived from
+        // the two starred points the line has to pass through.
+        const [[x1, y1], [x2, y2]] = activity.points;
+        const m = (y2 - y1) / (x2 - x1);
+        const b = y1 - m * x1;
+        // Both must be reachable on the component's −9..9 steppers.
+        for (const v of [m, b]) {
+          expect(Number.isInteger(v), `${scene.sceneId}: ${v} is not a whole stepper value`).toBe(true);
+          expect(Math.abs(v)).toBeLessThanOrEqual(9);
+        }
+        return { values: { m, b } };
+      }
+      default:
+        throw new Error(`unhandled band activity ${JSON.stringify(activity)}`);
+    }
+  }
+
+  it.each(NOVA_BAND_TEMPLATES.map((t) => [t.id, t] as const))(
+    "%s: the response its component submits evaluates CORRECT",
+    (_id, template) => {
+      const scene = bandScene(template);
+      const response = componentResponse(scene);
+      expect(
+        evaluateSceneAnswer(scene, response),
+        `${scene.sceneId}: ${JSON.stringify(response)} against ${JSON.stringify(scene.answer)}`,
+      ).toBe("correct");
+    },
+  );
+
+  it.each(NOVA_BAND_TEMPLATES.map((t) => [t.id, t] as const))(
+    "%s: that same response scores as correct and advances through the real ladder",
+    (_id, template) => {
+      const step = bandStep(template);
+      const outcome = scoreAnswer({
+        step,
+        shell: NOVA,
+        answer: { sceneResponse: componentResponse(step.scene!) },
+        priorAttempts: 0,
+        hintsUsed: 0,
+      });
+      expect(outcome.result).toBe("correct");
+      expect(outcome.advance).toBe(true);
+      expect(outcome.masteryDelta).toBe(step.masteryDelta);
+      expect(outcome.starsDelta).toBe(1);
+    },
+  );
+
+  it("the canonical answer key agrees with the component-derived response", () => {
+    // `correctAnswerFor` is what the golden eval and the e2e harness submit;
+    // if it and the real component ever disagree, one of them is fiction.
+    for (const template of NOVA_BAND_TEMPLATES) {
+      const step = bandStep(template);
+      const outcome = scoreAnswer({ step, shell: NOVA, answer: correctAnswerFor(step), priorAttempts: 0, hintsUsed: 0 });
+      expect(outcome.result, template.id).toBe("correct");
+    }
+  });
+
+  it("is not a rubber stamp: an empty and a plausible-but-wrong response are both rejected", () => {
+    for (const template of NOVA_BAND_TEMPLATES) {
+      const scene = bandScene(template);
+      expect(evaluateSceneAnswer(scene, {}), `${scene.sceneId}: empty response passed`).toBe("incorrect");
+
+      const right = componentResponse(scene);
+      const wrong: SceneResponse = right.values
+        ? { values: Object.fromEntries(Object.entries(right.values).map(([k, v]) => [k, v + 1])) }
+        : { value: Number(right.value) + 10 };
+      expect(evaluateSceneAnswer(scene, wrong), `${scene.sceneId}: ${JSON.stringify(wrong)} passed`).toBe("incorrect");
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Copy safety
+// ---------------------------------------------------------------------------
+
+describe("band lesson copy", () => {
+  const FORBIDDEN = /\b(iep|diagnos|adhd|autis|dyslex|disabilit|deficit|percentile|functioning|remedial|below grade)\b/i;
+  /** No invented learner history, counts, streaks or "students like you". */
+  const FABRICATED =
+    /\b(last (time|week)|yesterday|your streak|\d+ (other )?(students|learners|kids)|most (students|learners|kids)|students like you|\d+% of)\b/i;
+
+  it("never leaks clinical or internal vocabulary, and never invents learner data", () => {
+    for (const template of NOVA_BAND_TEMPLATES) {
+      const lesson = template.lesson;
+      const strings = [
+        lesson.title, lesson.objective, lesson.why, lesson.byEnd, lesson.nextUp,
+        ...lesson.already,
+        ...lesson.steps.flatMap((s) => [
+          s.prompt, s.simplePrompt ?? "", s.title ?? "", s.brainWhy ?? "", s.readAloud ?? "",
+          s.feedbackRight ?? "", s.anotherWay ?? "",
+          ...s.hints, ...(s.chunks ?? []), ...(s.vocab ?? []),
+          ...(s.choices ?? []).map((c) => c.t),
+        ]),
+      ];
+      for (const text of strings) {
+        expect(FORBIDDEN.test(text), `${template.id}: "${text}"`).toBe(false);
+        expect(FABRICATED.test(text), `${template.id}: invented learner data in "${text}"`).toBe(false);
+      }
+    }
+  });
+
+  it("show-stage checks are marked as checks and carry no hint penalty", () => {
+    for (const template of NOVA_BAND_TEMPLATES) {
+      const checks = template.lesson.steps.filter((s) => s.stage === "show" && isScoredKind(s.kind));
+      expect(checks.length, `${template.id}: no show-stage check`).toBeGreaterThan(0);
+      for (const check of checks) {
+        expect(check.isCheck, `${template.id}/${check.id}`).toBe(true);
+        expect(check.noHintPenalty, `${template.id}/${check.id}`).toBe(true);
+      }
+    }
+  });
+});
