@@ -101,7 +101,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
             >
               <span aria-hidden>←</span>
             </Link>
-            <span className="text-[13px] font-extrabold uppercase tracking-[0.04em]" style={{ color: "var(--learner-warm-ink-faint, #8A8378)" }}>
+            <span className="text-[13px] font-extrabold uppercase tracking-[0.04em]" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
               {shell.name} · {subjectLabel}
             </span>
           </div>
@@ -242,7 +242,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
           >
             <span aria-hidden>←</span>
           </Link>
-          <span className="text-[13px] font-extrabold uppercase tracking-[0.06em]" style={{ color: "var(--learner-warm-ink-faint, #8A8378)" }}>
+          <span className="text-[13px] font-extrabold uppercase tracking-[0.06em]" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
             {t("previewKicker")}
           </span>
         </div>
@@ -320,7 +320,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                 <span aria-hidden>🔊</span> {t("hearAbout", { name: shell.name })}
               </button>
             </div>
-            <p className="text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-faint, #8A8378)" }}>
+            <p className="text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
               {t("picksUp")}
             </p>
           </div>

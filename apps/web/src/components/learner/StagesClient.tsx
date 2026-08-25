@@ -213,7 +213,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                 : t("minutesNone")}
             </span>
             {usage.data.resetsAt && (
-              <span className="text-[12.5px]" style={{ color: "var(--learner-warm-ink-faint, #8A8378)" }} data-visual-mask>
+              <span className="text-[12.5px]" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} data-visual-mask>
                 {t("minutesResets", { date: new Date(usage.data.resetsAt).toLocaleDateString() })}
               </span>
             )}
@@ -373,7 +373,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                         shape="circle"
                       />
                       {getTutorShell(run.tutorId)?.name}
-                      <span className="text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink-faint, #8A8378)" }} data-visual-mask>
+                      <span className="text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} data-visual-mask>
                         {relativeDay(run.completedAt ?? run.startedAt)}
                       </span>
                     </Link>
@@ -419,7 +419,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                 <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
                   {t("allTutors")}
                 </h3>
-                <span className="text-[12.5px] font-bold" style={{ color: "var(--learner-warm-ink-faint, #8A8378)" }}>
+                <span className="text-[12.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
                   {t("tutorCount", { count: orderedTutors.length })}
                 </span>
               </div>
