@@ -241,8 +241,12 @@ test.describe("district dashboard failure model (stub-controlled upstream)", () 
     const { context, page } = await openDashboard(browser, baseURL!, { period: "7d" });
     const main = page.locator("main");
 
-    // One parent incident banner — not one row per source.
-    await expect(main.getByText("District data is temporarily unavailable")).toHaveCount(1);
+    // One parent incident banner — not one row per source. Counted by HEADING
+    // role: the polite live region announces the same phrase for screen
+    // readers, which is correct and must not count as a second banner.
+    await expect(
+      main.getByRole("heading", { name: "District data is temporarily unavailable" }),
+    ).toHaveCount(1);
     // No warning severities anywhere (business rows would be ⯃/▲; none exist here).
     expect(await main.getByText("Warning", { exact: true }).count()).toBe(0);
 
@@ -292,7 +296,11 @@ test.describe("district dashboard failure model (stub-controlled upstream)", () 
     const { context, page } = await openDashboard(browser, baseURL!);
     const main = page.locator("main");
     await expect(main.getByText("All data current")).toBeVisible();
-    expect(await main.getByText("District data is temporarily unavailable").count()).toBe(0);
+    expect(
+      await main
+        .getByRole("heading", { name: "District data is temporarily unavailable" })
+        .count(),
+    ).toBe(0);
     await expect(main.getByText("92%")).toBeVisible();
     await expectNoInternals(page);
     await expectNoAxeViolations(page);
@@ -315,7 +323,9 @@ test.describe("district dashboard failure model (stub-controlled upstream)", () 
     await setScenario("down");
     const { context, page } = await openDashboard(browser, baseURL!, { period: "7d" });
     const main = page.locator("main");
-    await expect(main.getByText("District data is temporarily unavailable")).toHaveCount(1);
+    await expect(
+      main.getByRole("heading", { name: "District data is temporarily unavailable" }),
+    ).toHaveCount(1);
 
     // Mark the live document: an in-place refresh (which preserves scroll
     // position by construction) must NOT tear the page down and navigate.
@@ -379,7 +389,11 @@ test.describe("district dashboard failure model (stub-controlled upstream)", () 
   test("tablet viewport screenshot evidence", async ({ browser, baseURL }) => {
     await setScenario("down");
     const { context, page } = await openDashboard(browser, baseURL!, { viewport: { width: 820, height: 1180 } });
-    await expect(page.locator("main").getByText("District data is temporarily unavailable")).toBeVisible();
+    await expect(
+      page
+        .locator("main")
+        .getByRole("heading", { name: "District data is temporarily unavailable" }),
+    ).toBeVisible();
     await page.screenshot({ path: "artifacts/failure-model/after-outage-820.png", fullPage: true });
     await context.close();
   });

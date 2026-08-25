@@ -36,7 +36,10 @@ permissions:
 jobs:
   api-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 25 min was sized before the district-certification suites (~4 min) and the
+    # playwright apt-mirror retry ladder (up to ~1 min of backoff) joined the job;
+    # run 32856518248 hit the ceiling mid-install with every executed suite green.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:

@@ -816,6 +816,8 @@ jobs:
       PROBE_WAIVER: ${{ vars.DISTRICT_STAGING_PROBE_WAIVER }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:

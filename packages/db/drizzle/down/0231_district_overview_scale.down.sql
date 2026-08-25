@@ -30,7 +30,12 @@ DROP INDEX IF EXISTS "idx_interventions_learner_status";
 --> statement-breakpoint
 DROP INDEX IF EXISTS "idx_iep_goals_learner_status";
 --> statement-breakpoint
+-- Restore the 0010 two-column shape rather than dropping: the index predates
+-- this migration and the rollback must leave the schema at the 0230 baseline.
 DROP INDEX IF EXISTS "idx_iep_profiles_learner_lifecycle";
+--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "idx_iep_profiles_learner_lifecycle"
+  ON "iep_profiles" ("learner_id", "lifecycle_state");
 --> statement-breakpoint
 DROP INDEX IF EXISTS "idx_district_admin_invites_active";
 --> statement-breakpoint

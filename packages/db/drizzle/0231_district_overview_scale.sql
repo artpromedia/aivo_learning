@@ -66,7 +66,12 @@ CREATE INDEX IF NOT EXISTS "idx_ic_tenant_type_status"
 CREATE INDEX IF NOT EXISTS "idx_district_admin_invites_active"
   ON "district_admin_invites" ("tenant_id") WHERE "revoked_at" IS NULL;
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "idx_iep_profiles_learner_lifecycle"
+-- 0010 already ships idx_iep_profiles_learner_lifecycle on (learner_id,
+-- lifecycle_state); IF NOT EXISTS would silently no-op and the review_date
+-- widening would never land. Drop and recreate so the shape is deterministic.
+DROP INDEX IF EXISTS "idx_iep_profiles_learner_lifecycle";
+--> statement-breakpoint
+CREATE INDEX "idx_iep_profiles_learner_lifecycle"
   ON "iep_profiles" ("learner_id", "lifecycle_state", "review_date");
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_iep_goals_learner_status"

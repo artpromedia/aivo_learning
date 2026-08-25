@@ -468,6 +468,9 @@ function collectHygiene(page: Page) {
   page.on("pageerror", (err) => pageErrors.push(String(err)));
   page.on("requestfailed", (req) => {
     if (!collecting) return;
+    // ERR_ABORTED is a client-initiated cancellation (the Next router aborts
+    // superseded RSC fetches by design), not a network failure.
+    if (req.failure()?.errorText === "net::ERR_ABORTED") return;
     failedRequests.push(`${req.method()} ${req.url()} — ${req.failure()?.errorText ?? "?"}`);
   });
   page.on("response", (res) => {
@@ -933,7 +936,10 @@ test.describe("district accessibility certification (WS-G)", () => {
 
       await setScenario("down");
       const outage = await openDashboard(browser, baseURL!, { viewport: { ...vp } });
-      await outage.page.locator("main").getByText("District data is temporarily unavailable").waitFor();
+      await outage.page
+        .locator("main")
+        .getByRole("heading", { name: "District data is temporarily unavailable" })
+        .waitFor();
       await expectNoAxeViolations(outage.page);
       await outage.context.close();
     });
@@ -987,7 +993,10 @@ test.describe("district accessibility certification (WS-G)", () => {
   test("reduced motion is honored: no running animations on the incident banner", async ({ browser, baseURL }) => {
     await setScenario("down");
     const { context, page } = await openDashboard(browser, baseURL!, { period: "7d" });
-    await page.locator("main").getByText("District data is temporarily unavailable").waitFor();
+    await page
+      .locator("main")
+      .getByRole("heading", { name: "District data is temporarily unavailable" })
+      .waitFor();
     const running = await page.evaluate(() =>
       document
         .getAnimations()
