@@ -1,0 +1,98 @@
+# Aivo Redesign — Implementation Report
+
+Living report for the pixel-perfect implementation of the W1–W6 design handoff
+(`design_handoff_aivo_redesign/`). Updated at the end of every phase.
+
+## A. Baseline
+
+- **Starting SHA**: `00e047dd37adc0c45109534601114d8ea3538c0e`
+- **Branch**: `claude/implement-prompts-fb1u9u` (session-designated; supersedes the prompt's suggested `feat/aivo-redesign-pixel-perfect` name)
+- **Environment**: Linux sandbox, Node ≥22, pnpm 10.26.1, Playwright Chromium at `/opt/pw-browsers/chromium` (`E2E_CHROMIUM_PATH`)
+- Handoff bundle committed at repo root in `4e1dc36` (`docs(design): add Aivo W1-W6 redesign handoff bundle`)
+
+## Token / prototype reconciliation decisions (production token wins)
+
+| Prototype literal | Production token | Decision |
+|---|---|---|
+| Purple wash `#F3EEFE` | `--brand-wash #F3EEFE` (design-tokens) / brand `primarySoft #EDE9FE` | design-tokens `--brand-wash` matches the prototype and is used on web; no new token |
+| Learner body font "Nunito" | `--font-body-learner` = **Quicksand** (design-tokens); adult body = Nunito | Production token wins: learner body stays Quicksand; recorded as an intentional visual difference vs prototypes (affects text rendering in visual diffs — thresholded per-region, not silently absorbed) |
+| Motion "300ms ease-out" | brand `motion.duration.slow 260ms` / design-tokens motion vars | Use existing motion tokens closest to spec (260ms standard-ease lift); no new 300ms literal |
+| Teal/homework `#0D9488` | `--role-teacher` / `--role-learner #0D9488`, `HOMEWORK_SHELL.color` | matches; consume tokens |
+| Focus ring "3px, 2px offset" | `--focus-ring-width 2px / offset 2px / color {aivo.primary}` global | Production token wins (2px ratified); recorded difference |
+| State tints (success/warning/danger/info) | `status.*` in design-tokens + brand feedback tokens | Reuse existing; add only names proven missing during Phase 1 |
+| Tutor identity hexes | `@aivo/brand` tutors.ts | Exact match with handoff — no change |
+
+## Phase log
+
+### Phase 0 — Baseline, inventory, and test harness
+
+- W6 read in full (§§9–13 then 1–8). W1–W5 prototypes exhaustively extracted to
+  working specs (screens, states, verbatim copy, palettes, rail state keys).
+- Repo inventoried: route tree (239 pages), `@aivo/nav-registry` (65 rows),
+  mobile route-parity contract (124 rows), two token systems
+  (`design-tokens` live, `brand` SEMANTIC), lesson-shell runtime (6 stages,
+  16 step kinds, agent ladder, surface protocol), three parallel homework
+  stacks, canonical IEP plane (iep-contracts v1.0.0 + iep-svc), e2e harness
+  (5 Playwright configs, `E2E_VISUAL=1` golden pattern, seeded tenant-demo).
+- Control artifacts created: screen manifest (103 rows), component map,
+  route migration map, backend dependency ledger, this report.
+- Visual harness added under `e2e/visual-references/aivo-redesign/`
+  (prototype reference capture) + `e2e/tests/ui/aivo-redesign-w1-visual.ui.spec.ts`
+  (implementation capture, `E2E_VISUAL=1`-gated like the existing admin goldens).
+- Key findings driving later phases:
+  - 7-rung homework ladder + per-item homework states are design-only today.
+  - No OCR review/confirm screen exists (upload jumps PROCESSING→READY/FAILED).
+  - `/staff/*` role homes and `/family/:child` W5 home states are new IA over
+    existing canonical data.
+  - `packages/brand/src/tutors.ts` EXISTS (handoff's caution about a missing
+    file was wrong); billing-entitlements owns TutorKeys; no duplicate registry
+    will be created.
+
+### Phase 0 baseline gates (starting SHA)
+
+Recorded before any production change: see §G below.
+
+## B. Implementation by phase
+
+*(appended per phase)*
+
+## C. Screen/state parity
+
+*(counts vs. the 103-row manifest; updated per phase)*
+
+## D. Visual evidence
+
+*(snapshot counts, diff ratios, artifact paths; updated per phase)*
+
+## E. Accessibility
+
+*(axe/keyboard/AAC/switch results per phase)*
+
+## F. Data and trust
+
+*(no-fabrication, answer-guard, agent-prohibition, consent/signature checks)*
+
+## G. Tests
+
+| Command | Result | Classification |
+|---|---|---|
+| `pnpm install --frozen-lockfile` | PASS | baseline |
+| `pnpm route:audit` | PASS (exit 0) | baseline @ 00e047dd |
+| `pnpm check:mobile-web-parity` | PASS (exit 0) | baseline @ 00e047dd |
+| `pnpm ci:design-system` | PASS (exit 0) | baseline @ 00e047dd |
+| `pnpm route-intent:contract` | PASS (exit 0) | baseline @ 00e047dd |
+| `pnpm ux:parity` | PASS (exit 0) | baseline @ 00e047dd |
+| `pnpm no-fabricated-read-fallbacks` | PASS (exit 0) | baseline @ 00e047dd |
+| `pnpm prod:no-demo` | PASS (exit 0) | baseline @ 00e047dd |
+| `pnpm iep:canonical` | PASS (exit 0) | baseline @ 00e047dd |
+| reference capture (`capture-references.mjs shots.w1.json`) | PASS — 15/15 W1 prototype states | Phase 0 harness |
+| *(phase gates appended as run)* | | |
+
+## H. Remaining external blockers
+
+1. Atlas licensed East Africa map layer — truthful unavailable state ships (see ledger).
+2. Vigor recorded standing/seated movement media — truthful unavailable state ships (see ledger).
+
+## I. Changed files
+
+*(grouped summary maintained at the end of the work)*

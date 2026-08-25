@@ -1,0 +1,114 @@
+{
+  "https://unpkg.com/react@18.3.1/umd/react.production.min.js": {
+    "file": "678dce49c19d.js",
+    "contentType": "application/javascript"
+  },
+  "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": {
+    "file": "0e8d0ec561e6.js",
+    "contentType": "application/javascript"
+  },
+  "https://unpkg.com/@babel/standalone@7.29.0/babel.min.js": {
+    "file": "2f860ef4c3d0.js",
+    "contentType": "application/javascript"
+  },
+  "https://fonts.gstatic.com/s/fredoka/v17/X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWs89XyHw.woff2": {
+    "file": "30843913b91f.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/fredoka/v17/X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWg89XyHw.woff2": {
+    "file": "d4d6f896f429.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/fredoka/v17/X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWu89U.woff2": {
+    "file": "0d86eb1801eb.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2JL7SUc.woff2": {
+    "file": "95b9ea830580.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa0ZL7SUc.woff2": {
+    "file": "1e8edb2fc100.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2ZL7SUc.woff2": {
+    "file": "6d0a674525fe.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1pL7SUc.woff2": {
+    "file": "dbc85b0dfbaa.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa2pL7SUc.woff2": {
+    "file": "4c2d4a14f23a.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa25L7SUc.woff2": {
+    "file": "a9d11b3ffe7a.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2": {
+    "file": "e3237528af75.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofIOOaBXso.woff2": {
+    "file": "75ab0de1fa44.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofIMeaBXso.woff2": {
+    "file": "e27c36ebbec7.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofIOuaBXso.woff2": {
+    "file": "e3bcd326fecf.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofIO-aBXso.woff2": {
+    "file": "eee3d959d289.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofINeaB.woff2": {
+    "file": "fd8b8aea8feb.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap": {
+    "file": "879ecb10576b.css",
+    "contentType": "text/css"
+  },
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx3cwhsk.woff2": {
+    "file": "6b5e37b52d26.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxTcwhsk.woff2": {
+    "file": "eb83d8d40af4.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxPcwhsk.woff2": {
+    "file": "99e400330f36.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx_cwhsk.woff2": {
+    "file": "c4064400db37.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPx7cwhsk.woff2": {
+    "file": "b19c2080652a.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwg.woff2": {
+    "file": "cc27b3047125.woff2",
+    "contentType": "font/woff2"
+  },
+  "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap": {
+    "file": "935af1ebdd15.css",
+    "contentType": "text/css"
+  },
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap": {
+    "file": "343401950dbe.css",
+    "contentType": "text/css"
+  },
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap": {
+    "file": "0dc7f285796a.css",
+    "contentType": "text/css"
+  }
+}

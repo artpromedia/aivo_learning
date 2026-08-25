@@ -1,0 +1,75 @@
+import { test, expect, type BrowserContext } from "@playwright/test";
+import { mintCookie, type Role } from "../../utils/session";
+
+/**
+ * Aivo redesign W1 visual matrix — learner home + tutor discovery.
+ *
+ * Implementation-side captures for the pixel-perfect redesign
+ * (design_handoff_aivo_redesign/W1). Reference pixels for comparison live in
+ * e2e/visual-references/aivo-redesign/w1 (captured from the prototypes by
+ * capture-references.mjs); the goldens here pin the PRODUCTION rendering so
+ * regressions against the implemented design fail CI.
+ *
+ * Gated on E2E_VISUAL=1 exactly like admin-visual-matrix.ui.spec.ts: goldens
+ * are platform-renderer dependent and are produced on linux chromium.
+ * First run: `E2E_VISUAL=1 npx playwright test --project=ui-chromium
+ *   aivo-redesign-w1-visual --update-snapshots`.
+ */
+
+const visual = process.env.E2E_VISUAL === "1";
+
+// W1 required responsive references (handoff): four web-capturable sizes plus
+// both phone widths. 1194/834 tablet behavior is web-rendered at those widths.
+const VIEWPORTS = [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 800 },
+  { width: 1194, height: 834 },
+  { width: 834, height: 1100 },
+  { width: 390, height: 844 },
+  { width: 360, height: 800 },
+];
+
+const SCREENS: { slug: string; path: string }[] = [
+  { slug: "home", path: "/learner" },
+  { slug: "discovery", path: "/learner/stages" },
+];
+
+async function signInAsLearner(context: BrowserContext, baseURL: string): Promise<void> {
+  const role: Role = "learner";
+  const [name, value] = mintCookie(role).split("=");
+  await context.addCookies([
+    { name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const },
+  ]);
+}
+
+test.describe("aivo redesign W1 visual matrix", () => {
+  test.skip(!visual, "set E2E_VISUAL=1 where the goldens were produced");
+
+  for (const screen of SCREENS) {
+    for (const vp of VIEWPORTS) {
+      test(`${screen.slug} @ ${vp.width}x${vp.height}`, async ({ browser, baseURL }) => {
+        const context = await browser.newContext({
+          viewport: { width: vp.width, height: vp.height },
+          reducedMotion: "reduce",
+        });
+        await signInAsLearner(context, baseURL!);
+        const page = await context.newPage();
+        await page.goto(screen.path);
+        // The redesigned pages carry a <main> landmark; until Phase 2 lands,
+        // anchor on the first heading so the harness proves itself against
+        // the current page too.
+        await page.locator("main, h1").first().waitFor();
+        // Deterministic content: seeded demo tenant (liam). Greeting varies by
+        // clock, so it is masked; everything else must be pixel-stable.
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page).toHaveScreenshot(`w1-${screen.slug}-${vp.width}.png`, {
+          fullPage: true,
+          animations: "disabled",
+          mask: [page.locator("[data-visual-mask]")],
+          maxDiffPixelRatio: 0.003,
+        });
+        await context.close();
+      });
+    }
+  }
+});
