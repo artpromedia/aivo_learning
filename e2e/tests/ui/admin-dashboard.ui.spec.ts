@@ -2,21 +2,20 @@ import { test, expect, type BrowserContext } from "@playwright/test";
 import { mintTenantCookie, type Role } from "../../utils/session";
 
 /**
- * Customer-admin command-center journeys (redesign Phase 17, doc 16).
+ * Customer-admin command-center journeys (redesign Phase 17 + failure-model
+ * redesign).
  *
- * These journeys exercise the REDESIGNED dashboard with a tenant-scoped
- * session. In this harness admin-svc is deliberately unconfigured, which is
- * itself a specified state of the system (SPEC §3): every source resolves
- * `not_configured`, and the page must still render — toolbar, snapshot chip,
- * state words — with NO fabricated zero anywhere. That gives the degraded-
- * state honesty journeys a deterministic end-to-end fixture:
+ * These journeys exercise the dashboard with a tenant-scoped session. In
+ * this harness admin-svc is deliberately unconfigured — a deployment-defect
+ * state (`service_url_unset`) that the redesigned failure model presents as
+ * ONE operational incident, never a per-source warning wall:
  *
  *   - the dashboard never 500s or blanks when every source is unreadable,
- *   - KPI cards render their STATE WORD, never a number, never "0",
- *   - the snapshot chip reports how many sources responded,
+ *   - ONE data-status banner explains the condition (no service names),
+ *   - KPI cards never fabricate a number ("0"/"0%" absent),
+ *   - the toolbar health line speaks customer words,
  *   - each role gets its own composition (SPED ≠ principal),
- *   - principal-only affordances are ABSENT for the SPED lead,
- *   - the school dashboard never renders "0%" for missing lesson activity.
+ *   - principal-only affordances are ABSENT for the SPED lead.
  */
 
 const TENANT = "tenant-demo";
@@ -36,17 +35,20 @@ test.describe("command center renders honestly when every source is unreadable",
       const page = await context.newPage();
       await page.goto("/admin");
 
-      // The page lives: toolbar renders with the snapshot status chip.
+      // The page lives: toolbar renders with the health line.
       await expect(page.getByRole("status").first()).toBeVisible();
       // The refresh affordance is real and present.
       await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
 
-      // Honesty: with no readable source there is no fabricated figure. The
-      // dashboard's KPI region shows state words; "0" and "0%" never appear
-      // as a KPI value.
       const main = page.locator("main");
-      await expect(main.getByText("Not set up").first()).toBeVisible();
+      // ONE operational incident banner explains the condition — never a
+      // wall of per-source warnings, never internal service names.
+      await expect(main.getByText(/data is temporarily unavailable/).first()).toBeVisible();
+      expect(await main.innerHTML()).not.toContain("admin-svc");
+      // Honesty: with no readable source there is no fabricated figure —
+      // "0%" never appears as a KPI value.
       expect(await main.getByText(/^0%$/).count()).toBe(0);
+      expect(await main.textContent()).not.toContain("No observations");
 
       await context.close();
     });
@@ -60,10 +62,10 @@ test.describe("three roles, three materially different compositions", () => {
     const page = await context.newPage();
     await page.goto("/admin");
     const main = page.locator("main");
-    await expect(main.getByText("Enrolled learners", { exact: true })).toBeVisible();
-    await expect(main.getByText("Compliance evidence", { exact: true })).toBeVisible();
+    await expect(main.getByText("Enrolled learners").first()).toBeVisible();
+    await expect(main.getByText("Compliance evidence").first()).toBeVisible();
     // SPED-only KPIs are absent from the district composition.
-    await expect(main.getByText("Overdue reviews", { exact: true })).toHaveCount(0);
+    await expect(main.getByText("Overdue reviews")).toHaveCount(0);
     await context.close();
   });
 
@@ -73,11 +75,11 @@ test.describe("three roles, three materially different compositions", () => {
     const page = await context.newPage();
     await page.goto("/admin");
     const main = page.locator("main");
-    await expect(main.getByText("Lesson completion", { exact: true })).toBeVisible();
-    await expect(main.getByText("Learners not in a class", { exact: true })).toBeVisible();
+    await expect(main.getByText("Lesson completion").first()).toBeVisible();
+    await expect(main.getByText("Learners not in a class").first()).toBeVisible();
     // District-only KPIs are absent from the school composition.
-    await expect(main.getByText("Enrolled learners", { exact: true })).toHaveCount(0);
-    await expect(main.getByText("Compliance evidence", { exact: true })).toHaveCount(0);
+    await expect(main.getByText("Enrolled learners")).toHaveCount(0);
+    await expect(main.getByText("Compliance evidence")).toHaveCount(0);
     await context.close();
   });
 
@@ -87,9 +89,9 @@ test.describe("three roles, three materially different compositions", () => {
     const page = await context.newPage();
     await page.goto("/admin");
     const main = page.locator("main");
-    await expect(main.getByText("Active IEPs", { exact: true })).toBeVisible();
-    await expect(main.getByText("Overdue reviews", { exact: true })).toBeVisible();
-    await expect(main.getByText("Active caseload", { exact: true })).toBeVisible();
+    await expect(main.getByText("Active IEPs").first()).toBeVisible();
+    await expect(main.getByText("Overdue reviews").first()).toBeVisible();
+    await expect(main.getByText("Active caseload").first()).toBeVisible();
     // Principal-only quick actions must be ABSENT — not disabled, absent.
     await expect(main.getByRole("link", { name: "Import roster" })).toHaveCount(0);
     // The SPED quick actions are drill-downs into their own consoles.

@@ -8,3 +8,4 @@ blob-report/
 # (scripts/ci/assert-journeys-ran.mjs) — per-run evidence, uploaded as a CI
 # artifact, never committed.
 journey-results.json
+artifacts/
