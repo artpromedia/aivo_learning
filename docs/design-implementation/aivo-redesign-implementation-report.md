@@ -390,19 +390,72 @@ audit 0 findings, coverage suites 91/91.
 
 ## C. Screen/state parity
 
-*(counts vs. the 103-row manifest; updated per phase)*
+Every W1–W5 workstream's screens are implemented or truthfully
+feature-gated; the per-screen decisions live in the phase entries above
+and the specs/ledger. Deliberate non-parity is enumerated per phase
+(each item recorded with its verified blocker): prototype states with no
+wire source, controls with no endpoint, media that does not exist, and
+the two Permissions-Policy findings. Mobile parity is enforced by gate
+(mobile-web parity + strict parity, both green at final QA), with
+lesson content shared by construction through the template contract.
 
 ## D. Visual evidence
 
-*(snapshot counts, diff ratios, artifact paths; updated per phase)*
+- 27 committed goldens across five suites: W1 home+discovery at six
+  viewports (12), W2 shell at four viewports + Sage/Echo workbenches
+  (6), W3 capture at 1440/390 (2), W4 staff surfaces at 1440 (4), W5
+  family surfaces at 1440 (3).
+- Every golden verified deterministic across repeated runs; image
+  settling covers fonts, <img> decode AND CSS background images; the
+  Next dev overlay is masked as non-app chrome.
+- Thresholds: maxDiffPixelRatio 0.003 desktop / 0.005 phone.
+- Prototype references: 29 captures under
+  e2e/visual-references/aivo-redesign/references/ (W1+W2), captured from
+  the frozen handoff prototypes with vendored CDN assets.
+- Final battery: all five evidence suites in one run — 66/66.
 
 ## E. Accessibility
 
-*(axe/keyboard/AAC/switch results per phase)*
+- axe WCAG 2.x A/AA (serious+critical = 0) verified live on: learner
+  home + discovery (W1), all three flagship lesson shells over real
+  prepared sessions (W2), homework capture + subject-check (W3), four
+  staff surfaces as their real roles (W4), seven family/student
+  surfaces (W5).
+- Keyboard: mission CTA and the Support control reachable with a
+  visible ≥2px ring; the Support FAB is a true disclosure (aria-expanded
+  toggles, trigger never unmounts).
+- The scans forced real fixes, all landed: session-token contrast
+  ratification (ink-faint), tutor-color-as-small-text replaced by
+  contrast-guarded accentInk in the shell chrome AND the home mission
+  accents, shell roadmap/step-counter inks, staff shell sidebar/topbar/
+  state-body inks, single h1 per page including honest states, WCAG
+  2.5.3 label-in-name on Save & exit, and the ten-language removal of
+  implementation vocabulary from the not-enabled state.
+- AAC/switch: quick-word bar mounts by the shared contract; switch-scan
+  seams and focus guard preserved; manual AT evidence remains the
+  complement (packages/accessibility-evidence).
 
 ## F. Data and trust
 
-*(no-fabrication, answer-guard, agent-prohibition, consent/signature checks)*
+- No fabricated learner data anywhere: states derive from wire fields
+  or are absent; the no-fabricated-read-fallbacks and prod:no-demo
+  gates are green; write sites audited (125) with zero fabricated
+  success paths.
+- Homework: the ladder cannot contain an answer by construction; "check
+  my thinking" never client-grades; item states are server-authoritative
+  with strict event schemas and FERPA audit rows.
+- Speech: no fake permission toggles, no decorative waveforms, no
+  pretend recording (AIVO-P1-14 upheld and extended); the
+  Permissions-Policy findings (microphone=(), camera=()) recorded as
+  production blockers for real capture.
+- IEP: zero new writers; consent never inferred from signature;
+  signatures bind to displayed content hashes with 409s rendered
+  verbatim; no staff consent override; activation server-dry-run-gated;
+  the guardian signature-read gap ships as an absent control, never a
+  blind hash; implementation vocabulary removed from UI in all ten
+  languages.
+- Truthfulness ledger rows for every gap, each naming its verified
+  blocker.
 
 ## G. Tests
 
@@ -419,7 +472,13 @@ audit 0 findings, coverage suites 91/91.
 | `pnpm iep:canonical` | PASS (exit 0) | baseline @ 00e047dd |
 | reference capture (`capture-references.mjs shots.w1.json`) | PASS — 15/15 W1 prototype states | Phase 0 harness |
 | implementation capture (`aivo-redesign-w1-visual`, pre-redesign baseline) | home: 6/6 goldens at all W1 viewports; discovery: fails in the e2e env (tutors read errors → ErrorState; also no h1/main landmark) | Phase 0 harness — discovery data path + landmark fixed in Phase 2 |
-| *(phase gates appended as run)* | | |
+| Final QA (Phase 9) @ HEAD | | |
+| `pnpm release:gate` (45 gates incl. all audits) | PASS 45/45 | final |
+| web `vitest run` | 330 files / 2792 tests green | final |
+| mobile `npm test` + components + typecheck | 738/738 + 31 suites/186 + clean | final |
+| `pnpm i18n:audit` | PASS 0 findings (10 catalogs, 12,658 keys, full parity) | final |
+| browser evidence battery (W1–W5, 8 suites) | 66/66 in one run | final |
+| package suites (lesson-shell, content-pack, nav-registry, learner-ui, brand) | green (297 / 309 / 21 / +) | final |
 
 ## H. Remaining external blockers
 
@@ -428,4 +487,13 @@ audit 0 findings, coverage suites 91/91.
 
 ## I. Changed files
 
-*(grouped summary maintained at the end of the work)*
+45 commits on `claude/implement-prompts-fb1u9u` from baseline
+`00e047dd`: 475 files changed, ~74,800 insertions / ~3,600 deletions.
+Grouped: design tokens + learner-ui primitives; the shared presentation
+contract; W1 learner home/discovery (web+mobile); the W2 shell
+recomposition (web+mobile) and its support surfaces; the widened visual
+layer; 14 tutor workbench lesson sets + 5 Nova band lessons + 3 authored
+scenes; the W3 homework journey (contract, persistence, capture,
+workspace, web+mobile); the W4 staff platform; the W5 family/student
+experience; ten full message catalogs; 27 goldens + 8 browser evidence
+suites; the control artifacts and specs under docs/design-implementation.
