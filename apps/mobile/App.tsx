@@ -217,10 +217,10 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   }
   // Lesson mode (Design: AIVO Learner Shell spec §2 — condensed lesson
   // chrome): while the tutor stage is up on a phone, the greeting header is
-  // suppressed (the stage's own compact header is the ONE header above the
+  // suppressed (the stage's own W2 shell header is the ONE header above the
   // activity; LearnerBackRow keeps the back affordance) and the stage gets
-  // the full flex column so it can own scrolling and pin PhoneSupportBar in
-  // a real non-scrolling footer slot (see TutorStage).
+  // the full flex column so it can own scrolling and float the W2 Support
+  // control over the column (see TutorStage).
   const lessonMode = screen === "stage" || screen === "tutor";
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }} testID="auth-signed-in-shell">
