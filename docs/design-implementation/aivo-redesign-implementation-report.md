@@ -86,6 +86,7 @@ Recorded before any production change: see §G below.
 | `pnpm prod:no-demo` | PASS (exit 0) | baseline @ 00e047dd |
 | `pnpm iep:canonical` | PASS (exit 0) | baseline @ 00e047dd |
 | reference capture (`capture-references.mjs shots.w1.json`) | PASS — 15/15 W1 prototype states | Phase 0 harness |
+| implementation capture (`aivo-redesign-w1-visual`, pre-redesign baseline) | home: 6/6 goldens at all W1 viewports; discovery: fails in the e2e env (tutors read errors → ErrorState; also no h1/main landmark) | Phase 0 harness — discovery data path + landmark fixed in Phase 2 |
 | *(phase gates appended as run)* | | |
 
 ## H. Remaining external blockers
