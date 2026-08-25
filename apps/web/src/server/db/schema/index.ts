@@ -28,4 +28,5 @@ export * from "./personalization";
 export * from "./assessments";
 export * from "./therapy";
 export * from "./lesson_shell";
+export * from "./homework_journey";
 export * from "./resources";
