@@ -74,3 +74,16 @@ export function stepReadAloudText(step: Step, renderProfile: RenderProfile | nul
 export function stepVisualsFirst(step: Step, renderProfile: RenderProfile | null): boolean {
   return !!renderProfile?.visualsFirst || !!step.presentation?.visualsFirst;
 }
+
+/**
+ * The system primary-action treatment (Aivo redesign W6 §1): every shell
+ * primary CTA — Start, Next, Check-style actions — is VIOLET (gradient
+ * #7C3AED→#6D28D9, purple-tinted shadow). Tutor identity colors are accents
+ * only and must never color a primary action; workbench-internal transport
+ * controls (play/run) keep their per-workbench treatments per the W2
+ * prototype.
+ */
+export const PRIMARY_CTA_STYLE: React.CSSProperties = {
+  background: "linear-gradient(135deg, var(--aivo-primary, #7C3AED), var(--brand-700, #6D28D9))",
+  boxShadow: "0 8px 20px rgba(91, 33, 182, 0.35)",
+};

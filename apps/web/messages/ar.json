@@ -1919,7 +1919,8 @@
         "moveProgress": "أُنجزت {done} من {total} حركات",
         "openChat": "اطرح سؤالًا على {tutor}",
         "inkCanvas": "مساحة الرسم — ارسم بإصبعك",
-        "keyWordSpeak": "استمع إلى الكلمة {word}"
+        "keyWordSpeak": "استمع إلى الكلمة {word}",
+        "readQuestionAloud": "اقرأ السؤال بصوت عالٍ"
       },
       "noHintPenaltyBadge": "لا عقوبة على التلميحات — السؤال ذكاء",
       "breakSaved": "مكانك محفوظ لمدة 7 أيام. الساعة لا تعمل أبدًا وأنت ترتاح.",
@@ -2113,7 +2114,23 @@
       "planHere": "· هنا",
       "keyWordsTapToHear": "كلمات مهمة — اضغط لتسمعها",
       "inkStartOver": "ابدأ من جديد",
-      "inkImDone": "انتهيت ✨"
+      "inkImDone": "انتهيت ✨",
+      "saveAndExit": "احفظ واخرج",
+      "exitShort": "خروج",
+      "session": {
+        "saved": "✓ تم الحفظ",
+        "saving": "جارٍ الحفظ…",
+        "offline": "📴 غير متصل",
+        "reconnecting": "↻ جارٍ إعادة الاتصال",
+        "resumed": "▶ تم الاستئناف",
+        "complete": "🎉 اكتمل",
+        "resumedBanner": "أهلًا بعودتك! أنت حيث توقفت تمامًا.",
+        "reconnectingBanner": "جارٍ إعادة الاتصال… عملك في أمان. لن يضيع شيء."
+      },
+      "feedbackOkTitle": "فكّرت ووصلت إلى الحل!",
+      "feedbackRetryTitle": "أحسنت التفكير — لم تصل بعد",
+      "tryHint": "جرّب تلميحًا",
+      "promptKicker": "{stage} · مع {tutor}"
     },
     "scratchPad": {
       "toolbarLabel": "أدوات الرسم",

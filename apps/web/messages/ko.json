@@ -1919,7 +1919,8 @@
         "moveProgress": "{total}개 중 {done}개 동작 완료",
         "openChat": "{tutor}에게 질문하기",
         "inkCanvas": "그리기 공간 — 손가락으로 그려요",
-        "keyWordSpeak": "{word} 낱말 듣기"
+        "keyWordSpeak": "{word} 낱말 듣기",
+        "readQuestionAloud": "문제 소리 내어 읽기"
       },
       "noHintPenaltyBadge": "힌트 감점 없음 — 물어보는 게 똑똑한 거예요",
       "breakSaved": "네 자리는 7일 동안 저장돼요. 쉬는 동안 시계는 절대 가지 않아요.",
@@ -2113,7 +2114,23 @@
       "planHere": "· 지금 여기",
       "keyWordsTapToHear": "중요한 낱말 — 누르면 들려요",
       "inkStartOver": "처음부터 다시",
-      "inkImDone": "다 했어요 ✨"
+      "inkImDone": "다 했어요 ✨",
+      "saveAndExit": "저장하고 나가기",
+      "exitShort": "나가기",
+      "session": {
+        "saved": "✓ 저장됨",
+        "saving": "저장 중…",
+        "offline": "📴 오프라인",
+        "reconnecting": "↻ 다시 연결 중",
+        "resumed": "▶ 이어서 시작",
+        "complete": "🎉 완료",
+        "resumedBanner": "다시 만나서 반가워요! 멈췄던 바로 그곳에서 이어져요.",
+        "reconnectingBanner": "다시 연결하는 중… 한 일은 안전해요. 아무것도 사라지지 않아요."
+      },
+      "feedbackOkTitle": "스스로 생각해서 풀었네요!",
+      "feedbackRetryTitle": "잘 생각했어요 — 조금만 더",
+      "tryHint": "힌트 보기",
+      "promptKicker": "{stage} · {tutor}와 함께"
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",

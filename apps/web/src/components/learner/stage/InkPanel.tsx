@@ -12,7 +12,7 @@ import type { SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import type { InkStroke } from "@aivo/stage-engine";
 import { cn } from "@/lib/cn";
-import { FOCUS_RING, ringStyle } from "../lesson-shell/identity";
+import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "../lesson-shell/identity";
 
 export interface InkPanelProps {
   scene: SceneSpec;
@@ -169,7 +169,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
             onSubmit({ sceneResponse: {} }, { hintsUsed: 0 });
           }}
           className={cn("ml-auto inline-flex h-12 items-center gap-1.5 rounded-pill px-6 font-heading text-[16px] font-semibold text-white", FOCUS_RING)}
-          style={{ background: tutor.color, ...ringStyle(tutor.color) }}
+          style={PRIMARY_CTA_STYLE}
         >
           <Check className="size-4" aria-hidden /> {t("band.inkDone", { tutor: tutor.name })}
         </button>

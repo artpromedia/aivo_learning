@@ -1919,7 +1919,8 @@
         "moveProgress": "{total}回中{done}回の動きができた",
         "openChat": "{tutor}に質問する",
         "inkCanvas": "おえかきスペース — ゆびでかけるよ",
-        "keyWordSpeak": "ことば「{word}」を聞く"
+        "keyWordSpeak": "ことば「{word}」を聞く",
+        "readQuestionAloud": "問題を読み上げる"
       },
       "noHintPenaltyBadge": "ヒントのペナルティなし — 聞くのはかしこいこと",
       "breakSaved": "きみの場所は7日間保存されるよ。休んでいる間、時計は動かない。",
@@ -2113,7 +2114,23 @@
       "planHere": "· いまここ",
       "keyWordsTapToHear": "だいじなことば — タップで聞けるよ",
       "inkStartOver": "さいしょからやりなおす",
-      "inkImDone": "できあがり ✨"
+      "inkImDone": "できあがり ✨",
+      "saveAndExit": "保存して終わる",
+      "exitShort": "終わる",
+      "session": {
+        "saved": "✓ 保存ずみ",
+        "saving": "保存中…",
+        "offline": "📴 オフライン",
+        "reconnecting": "↻ 再接続中",
+        "resumed": "▶ 再開",
+        "complete": "🎉 できた！",
+        "resumedBanner": "おかえり！さっきのつづきからだよ。",
+        "reconnectingBanner": "再接続中… きみの作業は安全だよ。何もなくならないよ。"
+      },
+      "feedbackOkTitle": "じぶんで考えて解けたね！",
+      "feedbackRetryTitle": "よく考えたね — あと少し",
+      "tryHint": "ヒントを見てみよう",
+      "promptKicker": "{stage} · {tutor}といっしょ"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",

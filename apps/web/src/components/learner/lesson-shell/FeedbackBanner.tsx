@@ -3,20 +3,90 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
+import { FOCUS_RING } from "./identity";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 
 /**
- * Verdict banner: right = emerald 🎉 (+star pop) · wrong = amber 🌱 with a
- * try-again affordance · support = cyan 🤝 "Let's solve it together" ·
- * accepted = violet 💜. Polite live region (role="status").
+ * W2 §4.6 feedback card (Aivo redesign): strengths-based verdict with the
+ * shell's two treatments — ok (🌟 emerald, title + reasoning body) and retry
+ * (💭 warm amber, gentle title + "Try a hint" action; NEVER red screens).
+ * `support` (solve-together) and `accepted` keep their existing calm
+ * treatments. Body copy is the SERVER's feedback for this answer — the card
+ * styles it, never invents it. Polite live region (role="status").
  */
-export function FeedbackBanner({ phase, text }: { phase: StepPhase; text: string | null }) {
+export function FeedbackBanner({
+  phase,
+  text,
+  onTryHint,
+}: {
+  phase: StepPhase;
+  text: string | null;
+  /** Retry card action — opens the real hint ladder (view.stuck). */
+  onTryHint?: () => void;
+}) {
   const t = useTranslations("learner.lesson");
   if (phase === "idle" || !text) return null;
 
-  const styles: Record<Exclude<StepPhase, "idle">, { cls: string; emoji: string }> = {
-    right: { cls: "border-emerald-200 bg-emerald-50 text-emerald-900", emoji: "🎉" },
-    wrong: { cls: "border-amber-200 bg-amber-50 text-amber-900", emoji: "🌱" },
+  if (phase === "right") {
+    return (
+      <div
+        role="status"
+        className="flex items-start gap-3 rounded-[18px] px-4 py-3.5 motion-safe:animate-pop-in"
+        style={{
+          background: "var(--session-saved-bg, #ECFDF5)",
+          border: "1.5px solid var(--session-saved-border, #A7F3D0)",
+        }}
+      >
+        <span className="text-[22px] leading-none" aria-hidden>🌟</span>
+        <div className="min-w-0 flex-1">
+          <div className="text-[14.5px] font-extrabold" style={{ color: "#065F46" }}>
+            {t("feedbackOkTitle")}
+          </div>
+          <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#065F46" }}>
+            {text}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "wrong") {
+    return (
+      <div
+        role="status"
+        className="flex flex-wrap items-center gap-3 rounded-[18px] px-4 py-3.5 motion-safe:animate-pop-in"
+        style={{
+          background: "var(--session-saving-bg, #FFFBEB)",
+          border: "1.5px solid var(--session-saving-border, #FDE68A)",
+        }}
+      >
+        <span className="text-[22px] leading-none" aria-hidden>💭</span>
+        <div className="min-w-0 flex-1">
+          <div className="text-[14.5px] font-extrabold" style={{ color: "#713F12" }}>
+            {t("feedbackRetryTitle")}
+          </div>
+          <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#713F12" }}>
+            {text}
+          </p>
+        </div>
+        {onTryHint && (
+          <button
+            type="button"
+            onClick={onTryHint}
+            className={cn(
+              "inline-flex min-h-12 shrink-0 items-center rounded-pill px-4 text-[13.5px] font-extrabold text-white",
+              FOCUS_RING,
+            )}
+            style={{ background: "#B45309" }}
+          >
+            {t("tryHint")}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const styles: Record<"support" | "accepted", { cls: string; emoji: string }> = {
     support: { cls: "border-cyan-200 bg-cyan-50 text-cyan-900", emoji: "🤝" },
     accepted: { cls: "border-violet-200 bg-violet-50 text-violet-900", emoji: "💜" },
   };
@@ -24,25 +94,13 @@ export function FeedbackBanner({ phase, text }: { phase: StepPhase; text: string
 
   return (
     <div role="status" className={cn("flex items-start gap-3 rounded-[16px] border px-4 py-3.5 motion-safe:animate-pop-in", cls)}>
-      <span className="text-[20px] leading-none" aria-hidden>
-        {emoji}
-      </span>
+      <span className="text-[20px] leading-none" aria-hidden>{emoji}</span>
       <div className="min-w-0 flex-1">
         {phase === "support" && (
           <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-cyan-700">{t("solveTogether")}</div>
         )}
         <p className="text-[14.5px] font-bold leading-relaxed">{text}</p>
-        {phase === "wrong" && (
-          <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-extrabold text-amber-700">
-            <span aria-hidden>↻</span> {t("tryAgain")}
-          </div>
-        )}
       </div>
-      {phase === "right" && (
-        <span className="text-[22px] leading-none motion-safe:animate-pop-in" aria-hidden>
-          ⭐
-        </span>
-      )}
     </div>
   );
 }

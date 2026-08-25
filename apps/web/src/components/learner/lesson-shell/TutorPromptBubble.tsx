@@ -5,12 +5,14 @@ import { useTranslations } from "next-intl";
 import { Volume2 } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
-import { FOCUS_RING, ringStyle } from "./identity";
+import { FOCUS_RING } from "./identity";
 
 export interface TutorPromptBubbleProps {
   tutor: TutorShellIdentity;
   /** Already-resolved prompt (simplifiedCopy applied by the caller). */
   text: string;
+  /** Localized stage name for the kicker ("Practice · with Nova"). */
+  stageLabel?: string;
   largeText: boolean;
   /** readAloudAuto flag → "Auto read-aloud on" badge. */
   autoRead: boolean;
@@ -22,63 +24,82 @@ export interface TutorPromptBubbleProps {
   readingWord?: number;
 }
 
-/** The tutor's speech bubble — the step's heading for screen readers. */
-export function TutorPromptBubble({ tutor, text, largeText, autoRead, onReadAloud, readingWord = -1 }: TutorPromptBubbleProps) {
+/**
+ * W2 §4.4 prompt card (Aivo redesign): white card with a 5px tutor-accent
+ * top strip, "{Stage} · with {Tutor}" kicker, the prompt as the step's h2,
+ * and the 44px read-aloud control. Identity art lives in the shell header —
+ * the card carries the accent, not the avatar.
+ */
+export function TutorPromptBubble({
+  tutor,
+  text,
+  stageLabel,
+  largeText,
+  autoRead,
+  onReadAloud,
+  readingWord = -1,
+}: TutorPromptBubbleProps) {
   const t = useTranslations("learner.lesson");
   const words = React.useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
   return (
-    <div className="flex gap-3">
-      <span
-        className="grid size-[46px] shrink-0 place-items-center self-start rounded-full text-[22px]"
-        style={{ background: tutor.tint, border: `1px solid ${tutor.border}` }}
-        aria-hidden
-      >
-        {tutor.emoji}
-      </span>
-      <div
-        className="min-w-0 flex-1 rounded-[4px_20px_20px_20px] border bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]"
-        style={{ background: tutor.tint, borderColor: tutor.border }}
-      >
-        <h2 className={cn("font-heading font-semibold leading-snug text-ink", largeText ? "text-[19px]" : "text-[17px]")}>
-          {readingWord >= 0 ? (
-            <>
-              {/* Screen readers get the whole sentence; the sweep is visual only. */}
-              <span className="sr-only">{text}</span>
-              <span aria-hidden>
-                {words.map((word, i) => (
-                  <span
-                    key={`${i}-${word}`}
-                    className="rounded-[6px] px-[2px] transition-colors duration-150"
-                    style={i === readingWord ? { background: "#DDD6FE" } : undefined}
-                  >
-                    {word}{" "}
-                  </span>
-                ))}
-              </span>
-            </>
-          ) : (
-            text
+    <div
+      className="relative overflow-hidden rounded-[20px] bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]"
+      style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+    >
+      <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] opacity-85" style={{ background: tutor.color }} />
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          {stageLabel && (
+            <div
+              className="mb-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em]"
+              style={{ color: tutor.color }}
+            >
+              {t("promptKicker", { stage: stageLabel, tutor: tutor.name })}
+            </div>
           )}
-        </h2>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onReadAloud}
-            className={cn(
-              "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-white/85 px-3.5 py-1.5 text-[12.5px] font-bold",
-              FOCUS_RING,
+          <h2 className={cn("font-heading font-semibold leading-snug text-ink", largeText ? "text-[22px]" : "text-[19px]")}>
+            {readingWord >= 0 ? (
+              <>
+                {/* Screen readers get the whole sentence; the sweep is visual only. */}
+                <span className="sr-only">{text}</span>
+                <span aria-hidden>
+                  {words.map((word, i) => (
+                    <span
+                      key={`${i}-${word}`}
+                      className="rounded-[6px] px-[2px] transition-colors duration-150"
+                      style={i === readingWord ? { background: "#DDD6FE" } : undefined}
+                    >
+                      {word}{" "}
+                    </span>
+                  ))}
+                </span>
+              </>
+            ) : (
+              text
             )}
-            style={{ color: tutor.color, ...ringStyle(tutor.color) }}
-          >
-            <Volume2 className="size-3.5" aria-hidden /> {t("readAloud")}
-          </button>
-          {autoRead && (
-            <span className="inline-flex items-center gap-1 rounded-pill bg-white/70 px-2.5 py-1 text-[11px] font-extrabold" style={{ color: tutor.color }}>
-              <span aria-hidden>🔊</span> {t("autoReadOn")}
-            </span>
-          )}
+          </h2>
         </div>
+        <button
+          type="button"
+          onClick={onReadAloud}
+          aria-label={t("a11y.readQuestionAloud")}
+          className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-white", FOCUS_RING)}
+          style={{
+            border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+            color: "var(--learner-warm-ink-soft, #6B6459)",
+          }}
+        >
+          <Volume2 className="size-4" aria-hidden />
+        </button>
       </div>
+      {autoRead && (
+        <span
+          className="mt-2 inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
+          style={{ background: tutor.tint, color: tutor.color }}
+        >
+          <span aria-hidden>🔊</span> {t("autoReadOn")}
+        </span>
+      )}
     </div>
   );
 }

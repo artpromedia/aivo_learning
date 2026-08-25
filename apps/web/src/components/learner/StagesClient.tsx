@@ -28,6 +28,7 @@ import type { LessonRun, Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { listLessonShellTutors } from "@/lib/api/lesson-shell";
 import { useResult } from "@/lib/api/useResult";
+import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { openHelp } from "@/lib/help";
 import { EmptyState } from "@/components/states/EmptyState";
 import {
@@ -53,18 +54,6 @@ const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
   { key: "intentArt", emoji: "🎨", tutorId: "muse" },
 ];
 
-function useNarrow(): boolean {
-  const [narrow, setNarrow] = React.useState(false);
-  React.useEffect(() => {
-    const mq = window.matchMedia("(max-width: 699px)");
-    const update = () => setNarrow(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return narrow;
-}
-
 function relativeDay(iso?: string): string {
   const at = iso ? Date.parse(iso) : Number.NaN;
   if (Number.isNaN(at)) return "";
@@ -83,7 +72,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const th = useTranslations("learner.lesson.homework");
   const params = useSearchParams();
   const allView = params.get("all") === "1";
-  const narrow = useNarrow();
+  const narrow = useMediaFlag("(max-width: 699px)", false);
 
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);

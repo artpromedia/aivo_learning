@@ -4073,11 +4073,11 @@
     },
     "lesson": {
       "stages": {
-        "ready": "Ready",
+        "ready": "Get Ready",
         "learn": "Learn",
-        "guided": "Guided",
+        "guided": "Try Together",
         "practice": "Practice",
-        "show": "Show",
+        "show": "Show What You Know",
         "reflect": "Reflect"
       },
       "stagePlan": {
@@ -4477,7 +4477,39 @@
       "feedbackOkTitle": "You reasoned it out!",
       "feedbackRetryTitle": "Good thinking — not there yet",
       "tryHint": "Try a hint",
-      "promptKicker": "{stage} · with {tutor}"
+      "promptKicker": "{stage} · with {tutor}",
+      "showMe": "Show me",
+      "support": {
+        "label": "Support",
+        "openAria": "Open support tools",
+        "closeAria": "Close support",
+        "readAloud": "Read aloud",
+        "readAloudSub": "Hear the question",
+        "showDifferently": "Show me differently",
+        "showDifferentlySub": "New way to see it",
+        "hint": "Hint",
+        "hintSub": "Step-by-step help",
+        "scratchpad": "Scratchpad",
+        "scratchpadSub": "Work it out",
+        "askTutor": "Ask {tutor}",
+        "askTutorSub": "Chat about this step",
+        "takeBreak": "Take a break",
+        "takeBreakSub": "Calm corner",
+        "aacInput": "AAC & input",
+        "aacInputSub": "Symbols, switch, voice",
+        "saveExit": "Save & exit",
+        "saveExitSub": "Come back later",
+        "hintHeader": "Hint {n} of {total}",
+        "nextHint": "Next hint",
+        "reviewWithTutor": "Review my attempt with {tutor}"
+      },
+      "presym": {
+        "hearIt": "Hear it",
+        "tapFor": "Tap for {word}",
+        "help": "Help",
+        "break": "Break"
+      },
+      "myLesson": "My lesson"
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

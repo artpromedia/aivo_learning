@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
-import { FOCUS_RING, ringStyle } from "./identity";
+import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "./identity";
 
 export interface TeachPanelProps {
   step: Step;
@@ -85,7 +85,7 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onD
             "min-h-[52px] w-full rounded-[16px] font-heading text-[16px] font-bold text-white shadow-purple transition disabled:opacity-60 sm:w-auto sm:px-7",
             FOCUS_RING,
           )}
-          style={{ background: tutor.color, ...ringStyle(tutor.color) }}
+          style={PRIMARY_CTA_STYLE}
         >
           {t("letsTryIt")}
         </button>

@@ -1919,7 +1919,8 @@
         "moveProgress": "{done} mouvements sur {total} faits",
         "openChat": "Pose une question à {tutor}",
         "inkCanvas": "Espace de dessin — dessine avec ton doigt",
-        "keyWordSpeak": "Écouter le mot {word}"
+        "keyWordSpeak": "Écouter le mot {word}",
+        "readQuestionAloud": "Lire la question à voix haute"
       },
       "noHintPenaltyBadge": "Pas de pénalité d’indice — demander, c’est malin",
       "breakSaved": "Ta place est gardée 7 jours. Le chrono ne tourne jamais pendant que tu te reposes.",
@@ -2113,7 +2114,23 @@
       "planHere": "· ici",
       "keyWordsTapToHear": "Mots-clés — appuie pour les écouter",
       "inkStartOver": "Tout recommencer",
-      "inkImDone": "J’ai fini ✨"
+      "inkImDone": "J’ai fini ✨",
+      "saveAndExit": "Enregistrer et quitter",
+      "exitShort": "Quitter",
+      "session": {
+        "saved": "✓ Enregistré",
+        "saving": "Enregistrement…",
+        "offline": "📴 Hors ligne",
+        "reconnecting": "↻ Reconnexion",
+        "resumed": "▶ Reprise",
+        "complete": "🎉 Terminé",
+        "resumedBanner": "Te revoilà ! Tu es exactement là où tu t’étais arrêté.",
+        "reconnectingBanner": "Reconnexion… ton travail est en sécurité. Rien ne sera perdu."
+      },
+      "feedbackOkTitle": "Tu as trouvé en raisonnant !",
+      "feedbackRetryTitle": "Bonne réflexion — pas encore ça",
+      "tryHint": "Essaie un indice",
+      "promptKicker": "{stage} · avec {tutor}"
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",

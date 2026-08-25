@@ -10,26 +10,14 @@ import { useResult } from "@/lib/api/useResult";
 import { Avatar } from "@/components/primitives/Avatar";
 import { Popover } from "@/components/primitives/Popover";
 import { LearnerNav } from "@/components/learner/LearnerNav";
+import { useMediaFlag } from "@/hooks/useMediaFlag";
+import { usePathname } from "next/navigation";
 import {
   ageBandFromGradeBand,
   learnerHomePresentation,
   SUPPORT_PROFILE_BY_LEVEL,
   type LearnerSupportLevel,
 } from "@/components/home/contract";
-
-/** Side nav lives on web widths + tablet landscape (W1 §3); below 1100 the
- *  bar moves to the bottom. */
-function useSideNavCapable(): boolean {
-  const [wide, setWide] = React.useState(true);
-  React.useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1100px)");
-    const update = () => setWide(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return wide;
-}
 
 /**
  * Full-screen kid-app shell — Aivo redesign W1: warm canvas, registry-driven
@@ -43,7 +31,12 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
   const t = useTranslations("learner");
   const tShell = useTranslations("auth.shell");
   const learner = useResult(() => api.getLearner(user.id), [user.id]);
-  const sideCapable = useSideNavCapable();
+  // Side nav lives on web widths + tablet landscape (W1 §3).
+  const sideCapable = useMediaFlag("(min-width: 1100px)", true);
+  // W2: the lesson shell owns the whole frame — app navigation hides during
+  // a session (Save & exit is the way out; focus protection stays intact).
+  const pathname = usePathname();
+  const inSession = !!pathname && /^\/learner\/(stage|homework)\//.test(pathname);
 
   const level: LearnerSupportLevel =
     learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;
@@ -101,12 +94,12 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
         </div>
       </header>
       <div className="flex items-stretch">
-        {presentation.nav === "side" && (
+        {presentation.nav === "side" && !inSession && (
           <LearnerNav placement="side" showMascot={presentation.showMascot} />
         )}
         <div className="min-w-0 flex-1">{children}</div>
       </div>
-      {presentation.nav === "bottom" && (
+      {presentation.nav === "bottom" && !inSession && (
         <LearnerNav placement="bottom" showMascot={false} />
       )}
     </div>

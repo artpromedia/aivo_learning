@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import type { Lesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
-import { FOCUS_RING, ringStyle } from "./identity";
+import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle } from "./identity";
 
 export interface WelcomeCardProps {
   lesson: Lesson;
@@ -77,7 +77,7 @@ export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNot
             "min-h-[56px] flex-1 rounded-[16px] font-heading text-[17px] font-bold text-white shadow-purple transition disabled:opacity-60",
             FOCUS_RING,
           )}
-          style={{ background: tutor.color, ...ringStyle(tutor.color) }}
+          style={PRIMARY_CTA_STYLE}
         >
           {t("startLesson")}
         </button>

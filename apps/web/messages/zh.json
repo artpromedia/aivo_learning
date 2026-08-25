@@ -1919,7 +1919,8 @@
         "moveProgress": "已完成 {done} / {total} 个动作",
         "openChat": "向{tutor}提问",
         "inkCanvas": "绘画区 — 用手指画画",
-        "keyWordSpeak": "听“{word}”这个词"
+        "keyWordSpeak": "听“{word}”这个词",
+        "readQuestionAloud": "朗读题目"
       },
       "noHintPenaltyBadge": "提示不扣分 — 会提问才聪明",
       "breakSaved": "你的位置会保留 7 天。休息时,时钟永远不会走。",
@@ -2113,7 +2114,23 @@
       "planHere": "· 现在在这里",
       "keyWordsTapToHear": "关键词 — 点一下就能听",
       "inkStartOver": "重新开始",
-      "inkImDone": "我完成啦 ✨"
+      "inkImDone": "我完成啦 ✨",
+      "saveAndExit": "保存并退出",
+      "exitShort": "退出",
+      "session": {
+        "saved": "✓ 已保存",
+        "saving": "保存中…",
+        "offline": "📴 离线",
+        "reconnecting": "↻ 正在重连",
+        "resumed": "▶ 已继续",
+        "complete": "🎉 完成啦",
+        "resumedBanner": "欢迎回来！你就在上次停下的地方。",
+        "reconnectingBanner": "正在重连… 你的成果很安全，什么都不会丢。"
+      },
+      "feedbackOkTitle": "你靠自己想出来了！",
+      "feedbackRetryTitle": "想得很好 — 还差一点",
+      "tryHint": "试试提示",
+      "promptKicker": "{stage} · 和{tutor}一起"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",

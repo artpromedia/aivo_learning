@@ -1919,7 +1919,8 @@
         "moveProgress": "{done} de {total} movimentos feitos",
         "openChat": "Fazer uma pergunta para {tutor}",
         "inkCanvas": "Espaço de desenho — desenhe com o dedo",
-        "keyWordSpeak": "Ouvir a palavra {word}"
+        "keyWordSpeak": "Ouvir a palavra {word}",
+        "readQuestionAloud": "Ler a pergunta em voz alta"
       },
       "noHintPenaltyBadge": "Sem castigo por dicas — pedir ajuda é inteligente",
       "breakSaved": "Seu lugar fica guardado por 7 dias. O relógio nunca corre enquanto você descansa.",
@@ -2113,7 +2114,23 @@
       "planHere": "· aqui",
       "keyWordsTapToHear": "Palavras-chave — toque para ouvir",
       "inkStartOver": "Começar de novo",
-      "inkImDone": "Terminei ✨"
+      "inkImDone": "Terminei ✨",
+      "saveAndExit": "Salvar e sair",
+      "exitShort": "Sair",
+      "session": {
+        "saved": "✓ Salvo",
+        "saving": "Salvando…",
+        "offline": "📴 Sem internet",
+        "reconnecting": "↻ Reconectando",
+        "resumed": "▶ Retomado",
+        "complete": "🎉 Concluído",
+        "resumedBanner": "Que bom te ver de novo! Você está bem onde parou.",
+        "reconnectingBanner": "Reconectando… seu trabalho está seguro. Nada será perdido."
+      },
+      "feedbackOkTitle": "Você raciocinou e conseguiu!",
+      "feedbackRetryTitle": "Bem pensado — ainda não é isso",
+      "tryHint": "Tente uma dica",
+      "promptKicker": "{stage} · com {tutor}"
     },
     "scratchPad": {
       "toolbarLabel": "Ferramentas de desenho",

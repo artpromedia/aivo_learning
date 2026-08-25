@@ -1919,7 +1919,8 @@
         "moveProgress": "{total} में से {done} हरकतें पूरी",
         "openChat": "{tutor} से एक सवाल पूछो",
         "inkCanvas": "बनाने की जगह — अपनी उँगली से बनाओ",
-        "keyWordSpeak": "{word} शब्द सुनो"
+        "keyWordSpeak": "{word} शब्द सुनो",
+        "readQuestionAloud": "सवाल ज़ोर से पढ़कर सुनाओ"
       },
       "noHintPenaltyBadge": "संकेत की कोई सज़ा नहीं — पूछना समझदारी है",
       "breakSaved": "तुम्हारी जगह 7 दिनों तक सहेजी रहती है। आराम के समय घड़ी कभी नहीं चलती।",
@@ -2113,7 +2114,23 @@
       "planHere": "· यहाँ",
       "keyWordsTapToHear": "ज़रूरी शब्द — सुनने के लिए छुओ",
       "inkStartOver": "फिर से शुरू करो",
-      "inkImDone": "मैंने कर लिया ✨"
+      "inkImDone": "मैंने कर लिया ✨",
+      "saveAndExit": "सहेजो और बाहर निकलो",
+      "exitShort": "बाहर निकलो",
+      "session": {
+        "saved": "✓ सहेज लिया",
+        "saving": "सहेजा जा रहा है…",
+        "offline": "📴 ऑफ़लाइन",
+        "reconnecting": "↻ फिर से जुड़ रहे हैं",
+        "resumed": "▶ फिर से शुरू",
+        "complete": "🎉 पूरा हुआ",
+        "resumedBanner": "वापसी पर स्वागत है! तुम वहीं हो जहाँ छोड़ा था।",
+        "reconnectingBanner": "फिर से जुड़ रहे हैं… तुम्हारा काम सुरक्षित है। कुछ भी नहीं खोएगा।"
+      },
+      "feedbackOkTitle": "तुमने सोचकर हल कर लिया!",
+      "feedbackRetryTitle": "अच्छा सोचा — बस थोड़ा और",
+      "tryHint": "एक हिंट आज़माओ",
+      "promptKicker": "{stage} · {tutor} के साथ"
     },
     "scratchPad": {
       "toolbarLabel": "चित्र बनाने के उपकरण",

@@ -34,6 +34,7 @@ import { AacQuickBar, SessionChip, StateBanner, TutorAvatar } from "@aivo/learne
 import type { HomeworkAssignment, LessonRun } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -62,19 +63,6 @@ function recVerbKey(tutorId: string): "recRead" | "recExplore" | "recPlan" | "re
   if (tutorId === "spark") return "recExplore";
   if (tutorId === "compass") return "recPlan";
   return "recStart";
-}
-
-/** Viewport < 700px (W1 §3 `narrow`). SSR-safe: defaults wide. */
-function useNarrow(): boolean {
-  const [narrow, setNarrow] = React.useState(false);
-  React.useEffect(() => {
-    const mq = window.matchMedia("(max-width: 699px)");
-    const update = () => setNarrow(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return narrow;
 }
 
 /** Real connectivity state for the offline banner + rec gating (W1 §7.1). */
@@ -129,7 +117,7 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
   const runs = useResult(() => api.listLessonRuns(userId), [userId]);
   const homework = useResult(() => api.listHomework(userId), [userId]);
   const rewards = useResult(() => api.getLearnerRewards(userId), [userId]);
-  const narrow = useNarrow();
+  const narrow = useMediaFlag("(max-width: 699px)", false);
   const online = useOnline();
   const router = useRouter();
 
