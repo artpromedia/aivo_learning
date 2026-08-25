@@ -25,6 +25,7 @@ import {
   brainStates,
   enqueueAdaptiveEvent,
   learnerAccessibilityPrefs,
+  learnerAdaptiveProfiles,
   learners,
   learnerProfiles,
   lessonSessions,
@@ -87,6 +88,13 @@ import {
 import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
+import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
+import {
+  authoredServeDecision,
+  gradeNumberOf,
+  queueContentVariantRequest,
+  selectCertifiedVariant,
+} from "../services/content-variant-gate.js";
 import { resolveGradeTargets } from "../services/grade-target.js";
 import {
   classifyAccessPlan,
@@ -95,7 +103,7 @@ import {
   resolveLeveledTemplate,
   type LessonGenerationFailureReason,
 } from "../services/lesson-script-generator.js";
-import { recordAuthoredFallback, recordLessonServe } from "../lib/metrics.js";
+import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe } from "../lib/metrics.js";
 import {
   ensureExplainerForSession,
   explainerAdultRollupForSession,
@@ -151,7 +159,7 @@ function isTutorKey(value: string): value is TutorKey {
  * its typed reason; silent substitution is structurally impossible.
  */
 interface ServeProvenance {
-  contentSource: "generated" | "authored" | "authored_fallback";
+  contentSource: "generated" | "authored" | "authored_variant" | "authored_fallback";
   generationMode: LessonScriptMode;
   generatedScriptId: string | null;
   contentModel: string | null;
@@ -396,6 +404,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         status === "weekly_limit_reached" ? "weekly_limit_reached"
         : status === "subscription_needed" ? "entitlement_blocked"
         : status === "tutor_unavailable" ? "tutor_prepare_failed"
+        : status === "content_variant_unavailable" ? "content_variant_unavailable"
         : "tutor_prepare_completed";
       request.log.info({ event: canonical, status, learnerId, tutorSlug, mode }, "lesson-shell prepare resolved");
       return {
@@ -585,6 +594,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let effectiveSkillCode = "";
     /** sha256:<hex> over the SERVED template (generated or authored). */
     let servedContentHash: string | null = null;
+    /** Certified authored-variant serve facts (authored_only gate, 0232). */
+    let servedVariant: { contentVersion: string; actualReadability: number | null } | null = null;
     let provenance: ServeProvenance = {
       contentSource: "authored",
       generationMode: scriptMode,
@@ -635,6 +646,44 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .filter((s): s is string => typeof s === "string"),
       );
 
+      // Phase 4 / AIVO-P1-11: the governed profile revision is an INPUT to
+      // planning, not a post-hoc stamp. Read the newest APPROVED revision
+      // BEFORE the plan resolves so its access/cognitive evidence shapes the
+      // access plan (reading demand included), and pin exactly that revision
+      // on the persisted plan. No revision → nulls, never fabricated; a read
+      // failure degrades to the same nulls rather than blocking the lesson.
+      let approvedRevision: {
+        id: string;
+        profileVersion: number;
+        accessProfile: unknown;
+        cognitiveProfile: unknown;
+      } | null = null;
+      if (mode === "lesson") {
+        try {
+          const [revisionRow] = await db
+            .select({
+              id: learnerAdaptiveProfiles.id,
+              profileVersion: learnerAdaptiveProfiles.profileVersion,
+              accessProfile: learnerAdaptiveProfiles.accessProfile,
+              cognitiveProfile: learnerAdaptiveProfiles.cognitiveProfile,
+            })
+            .from(learnerAdaptiveProfiles)
+            .where(and(
+              eq(learnerAdaptiveProfiles.learnerId, learnerId),
+              eq(learnerAdaptiveProfiles.tenantId, tenantId),
+              eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+            ))
+            .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+            .limit(1);
+          approvedRevision = revisionRow ?? null;
+        } catch (err) {
+          request.log.warn(
+            { event: "lesson_shell.profile_revision_read_failed", err: String(err) },
+            "approved profile revision read failed; planning without access-profile evidence",
+          );
+        }
+      }
+
       // ADAPTIVE PLANNER (Correction Initiative §8): the single assembly
       // point — curriculum target × access plan × mastery evidence ×
       // prerequisite bridge. No lesson-mode path may bypass it (the
@@ -652,6 +701,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
           activeAccommodations: (brainNorm.active_accommodations as string[]) ?? [],
           scaffoldLevels: (brainRow.scaffoldLevels ?? null) as ScaffoldLevels | null,
+          accessProfile: (approvedRevision?.accessProfile ?? null) as never,
+          cognitiveProfile: (approvedRevision?.cognitiveProfile ?? null) as never,
+          profileRevision: approvedRevision
+            ? { id: approvedRevision.id, profileVersion: approvedRevision.profileVersion }
+            : null,
           baseline: profileRow
             ? {
                 modalityOrder: Array.isArray(profileRow.modalityFit)
@@ -677,7 +731,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       //   llm_preferred — generated when possible; on failure the authored
       //                   template serves as contentSource=authored_fallback
       //                   WITH its typed reason (persisted + evented).
-      //   authored_only — authored, honestly labelled as such.
+      //   authored_only — authored, honestly labelled as such; when the
+      //                   plan's reading demand sits below the target grade,
+      //                   the certified-variant gate below decides between a
+      //                   certified variant, the measured-in-tolerance
+      //                   default, or a typed content_variant_unavailable.
       // D1/D2 fix: when the walk produced a nextSkill the generated cell
       // targets nextSkill.skillId consistently (topic, cell key, mastery
       // lookup, provenance); when it did not, the authored selection's
@@ -775,6 +833,126 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             "AI leveled-script unavailable; serving authored template as authored_fallback",
           );
         }
+      } else if (adaptivePlan && mode === "lesson") {
+        // CERTIFIED-VARIANT GATE (authored_only, migration 0232): when the
+        // plan's reading demand sits BELOW the enrolled-grade target, the
+        // authored path may only serve (1) a certified variant from the
+        // matrix, or (2) the default template when its MEASURED readability
+        // stays within tolerance of the demand band; a measured breach with
+        // no certified variant is a typed refusal + one queued request row.
+        // The curriculum target is NEVER lowered here. Gate errors serve the
+        // authored default with null readability — the gate itself can never
+        // block a learner; only a measured breach refuses.
+        const readingDemand = adaptivePlan.accessPlan.readingDemand;
+        const targetGrade = adaptivePlan.targets.gradeTarget;
+        const demandGrade = gradeNumberOf(readingDemand);
+        const targetGradeNum = gradeNumberOf(targetGrade);
+        if (demandGrade != null && targetGradeNum != null && demandGrade < targetGradeNum) {
+          const variantKey = {
+            tutorSlug,
+            skillCode: selection.context.skillCode,
+            targetGrade,
+            readingDemand,
+            // Authored templates are English-only today (same locale rule as
+            // the generation cache key above).
+            locale: "en",
+            responseMode: adaptivePlan.accessPlan.responseMode ?? "any",
+          };
+          try {
+            const certified = await selectCertifiedVariant(db, variantKey);
+            if (certified) {
+              template = certified.template;
+              effectiveSkillCode = certified.template.skillCode;
+              servedVariant = {
+                contentVersion: certified.row.contentVersion,
+                actualReadability: certified.row.actualReadability ?? null,
+              };
+              provenance = { ...provenance, contentSource: "authored_variant" };
+              request.log.info(
+                {
+                  event: "authored_variant_served",
+                  learnerId,
+                  tutorSlug,
+                  skillCode: variantKey.skillCode,
+                  templateId: certified.template.id,
+                  readingDemand,
+                  targetGrade,
+                  certificationId: certified.row.id,
+                },
+                "certified authored variant selected for below-target reading demand",
+              );
+            } else {
+              let measured: number | null = null;
+              try {
+                measured = fleschKincaidGrade(extractProseFromLesson(template.lesson));
+              } catch (err) {
+                request.log.warn(
+                  { event: "lesson_shell.readability_failed", err: String(err) },
+                  "default-template readability unmeasurable; serving with null readability",
+                );
+              }
+              const decision = authoredServeDecision({
+                readingDemand,
+                targetGrade,
+                measuredReadability: measured,
+              });
+              if (decision === "refuse") {
+                // Refusal, honestly typed. No session row is created (same
+                // contract as the llm_required 503 above); the queue row is
+                // idempotent per open matrix key so retries never duplicate.
+                let requestId: string | null = null;
+                try {
+                  requestId = (
+                    await queueContentVariantRequest(db, {
+                      tenantId,
+                      learnerId,
+                      key: variantKey,
+                      reason: "missing_certified_variant",
+                    })
+                  ).id;
+                } catch (err) {
+                  request.log.warn(
+                    { event: "lesson_shell.variant_request_queue_failed", err: String(err) },
+                    "content-variant request enqueue failed (refusal still returned)",
+                  );
+                }
+                const reference = `AIVO-CV-${(
+                  requestId ??
+                  createHash("sha256").update(JSON.stringify(variantKey)).digest("hex")
+                ).slice(0, 8)}`;
+                recordContentVariantRefusal(tutorSlug);
+                request.log.warn(
+                  {
+                    event: "content_variant_unavailable",
+                    learnerId,
+                    tutorSlug,
+                    skillCode: variantKey.skillCode,
+                    targetGrade,
+                    readingDemand,
+                    measuredReadability: measured,
+                    reference,
+                  },
+                  "no certified variant and measured readability breaches the reading demand; refusing the passage (target unchanged)",
+                );
+                return state("content_variant_unavailable", {
+                  state: "content_variant_preparing",
+                  subject: identity.subject,
+                  tutorSlug,
+                  skillCode: variantKey.skillCode,
+                  targetGrade,
+                  readingDemand,
+                  measuredReadability: measured,
+                  reference,
+                });
+              }
+            }
+          } catch (err) {
+            request.log.warn(
+              { event: "lesson_shell.variant_gate_failed", err: String(err) },
+              "certified-variant gate errored; serving authored default (gate failures never block)",
+            );
+          }
+        }
       }
 
       // The persisted scaffold rung for THIS skill drives how much support
@@ -801,6 +979,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       request.log.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err: String(err) }, "lesson composition failed");
       return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
     }
+
+    // Measured readability of the SERVED script (migration 0232): computed
+    // over the composed lesson's learner-facing prose. Best effort — a
+    // failed measurement persists null (honestly unknown), never a guess
+    // and never a blocked serve. Certified-variant serves prefer the
+    // certification row's measured value.
+    let servedReadability: number | null = null;
+    try {
+      servedReadability = fleschKincaidGrade(extractProseFromLesson(composed.lesson));
+    } catch (err) {
+      request.log.warn(
+        { event: "lesson_shell.readability_failed", err: String(err) },
+        "served-lesson readability measurement failed (persisting null)",
+      );
+    }
+    const persistedReadability = servedVariant?.actualReadability ?? servedReadability;
 
     const masteryStart = adaptation.masteryBySkill[Object.keys(adaptation.masteryBySkill)[0] ?? ""] ?? 50;
     const shellState = initShellState({ now, mode, masteryStart });
@@ -918,23 +1112,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // effort — the learner is never blocked by ledger writes.
     if (adaptivePlan) {
       try {
-        // Phase 4: the plan row records the EXACT governed profile version
-        // that shaped this lesson (the historic hardcoded 1 hid which
-        // profile a lesson was built from).
-        const { learnerAdaptiveProfiles } = await import("@aivo/db");
-        const [approvedProfile] = await db
-          .select({
-            id: learnerAdaptiveProfiles.id,
-            profileVersion: learnerAdaptiveProfiles.profileVersion,
-          })
-          .from(learnerAdaptiveProfiles)
-          .where(and(
-            eq(learnerAdaptiveProfiles.learnerId, learnerId),
-            eq(learnerAdaptiveProfiles.tenantId, tenantId),
-            eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
-          ))
-          .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
-          .limit(1);
+        // Phase 4: the plan row records the EXACT governed profile revision
+        // that shaped this lesson. The revision was read BEFORE planning and
+        // travelled through the planner as input (adaptivePlan.profileRevision)
+        // — the pin here is the revision that actually shaped the plan, not a
+        // post-commit re-read that could race a newer approval.
         await persistAdaptiveLessonPlan(db, {
           plan: adaptivePlan,
           lessonSessionId: session.id,
@@ -946,8 +1128,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // key — NULL when no approved revision exists (visibly unknown),
           // never fabricated. The integer version keeps its legacy default
           // for old readers but is no longer the source of truth.
-          profileRevisionId: approvedProfile?.id ?? null,
-          profileVersion: approvedProfile?.profileVersion ?? 1,
+          profileRevisionId: adaptivePlan.profileRevision?.id ?? null,
+          profileVersion: adaptivePlan.profileRevision?.profileVersion ?? 1,
+          // Content provenance (0232): the served source, its version/locale
+          // and the MEASURED readability of the composed script.
+          contentSource: provenance.contentSource,
+          contentVersion: servedVariant?.contentVersion ?? String(composed.lessonVersion),
+          contentLocale: "en",
+          actualReadability: persistedReadability,
+          readabilityBand: persistedReadability != null ? readabilityBandFor(persistedReadability) : null,
           // A7 decision pins: the same teach-gated revision identity the
           // session row records, plus the access-plan version in force.
           brainStateId: (brainRow as any)?.id ?? null,
@@ -955,7 +1144,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           brainApprovalStatus: (brainRow as any)?.approvalStatus ?? null,
           accessPlanVersion: accessPlanVersionOf(adaptivePlan.accessPlan),
           adaptationsApplied: [
-            composed.templateId.startsWith("gen-") ? "generated_leveled_script" : "authored_template",
+            provenance.contentSource === "authored_variant"
+              ? "authored_variant"
+              : composed.templateId.startsWith("gen-") ? "generated_leveled_script" : "authored_template",
             `scaffold_rung_${adaptivePlan.scaffoldRung}`,
             ...(adaptivePlan.accessPlan.audioSupport ? ["read_aloud"] : []),
             ...(adaptivePlan.accessPlan.visualSupport !== "none" ? [`visual_support_${adaptivePlan.accessPlan.visualSupport}`] : []),
@@ -1900,14 +2091,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 : "lesson_shell",
             modelVersion: planRow.plannerVersion ?? null,
           });
-          const endRung = Object.values(
-            ((await db
-              .select({ scaffoldLevels: brainStates.scaffoldLevels })
-              .from(brainStates)
-              .where(eq(brainStates.learnerId, row.learnerId))
-              .orderBy(desc(brainStates.version))
-              .limit(1))[0]?.scaffoldLevels ?? {}) as ScaffoldLevels,
-          )[0]?.level ?? planRow.scaffoldStart ?? 1;
+          // scaffold_end is THIS lesson's skill rung after the fold above —
+          // keyed by the lesson's skillCode (the same key applyScaffoldEvidence
+          // writes), never an arbitrary first entry of the ladder object.
+          const scaffoldNow = ((await db
+            .select({ scaffoldLevels: brainStates.scaffoldLevels })
+            .from(brainStates)
+            .where(eq(brainStates.learnerId, row.learnerId))
+            .orderBy(desc(brainStates.version))
+            .limit(1))[0]?.scaffoldLevels ?? {}) as ScaffoldLevels;
+          const endRung =
+            scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
           await completeAdaptiveLessonPlan(db, { lessonSessionId: sessionId, scaffoldEnd: endRung });
         }
       } catch (err) {

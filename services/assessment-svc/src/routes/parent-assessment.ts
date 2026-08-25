@@ -1,7 +1,13 @@
 import { FastifyInstance } from "fastify";
-import { parentAssessments, learners, learnerFunctioningLevels, learnerCaregivers } from "@aivo/db";
+import {
+  parentAssessments,
+  learners,
+  learnerFunctioningLevels,
+  learnerCaregivers,
+  learnerParents,
+} from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { deriveLegacyAccessCompatLevel } from "../services/legacy-functioning-level.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
@@ -15,22 +21,40 @@ import {
 } from "../services/baseline-readiness.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
 
-// True when `userId` is either the learner's primary parent or an
-// ACCEPTED caregiver/co-parent on that learner. Co-parents need to take
-// the parent assessment too — their answers may differ and should be
-// captured so the AI tutor sees both perspectives.
-async function isParentOrAcceptedCaregiver(
+// Which relationship authorizes `userId` to take the parent assessment for
+// `learnerId` (null = none). Three tiers share the instrument — their answers
+// may differ and should be captured so the AI tutor sees every perspective:
+//   - "primary_parent": learners.parentId — the ONLY submitter that carries
+//     verified education decision authority (ADR 0009 §3).
+//   - "co_parent": an ACCEPTED/ACTIVE learner_parents seat (the invited
+//     "Other parent or guardian") — a parent voice, never decision authority.
+//   - "caregiver": an ACCEPTED learner_caregivers link.
+type ParentAssessmentSubmitter = "primary_parent" | "co_parent" | "caregiver";
+
+async function resolveParentAssessmentSubmitter(
   db: any,
   userId: string,
   learnerId: string,
-): Promise<boolean> {
+): Promise<ParentAssessmentSubmitter | null> {
   const [learner] = await db
     .select({ parentId: learners.parentId })
     .from(learners)
     .where(eq(learners.id, learnerId))
     .limit(1);
-  if (!learner) return false;
-  if (learner.parentId === userId) return true;
+  if (!learner) return null;
+  if (learner.parentId === userId) return "primary_parent";
+  const [seat] = await db
+    .select({ id: learnerParents.id })
+    .from(learnerParents)
+    .where(
+      and(
+        eq(learnerParents.learnerId, learnerId),
+        eq(learnerParents.userId, userId),
+        inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+      ),
+    )
+    .limit(1);
+  if (seat) return "co_parent";
   const [cg] = await db
     .select({ id: learnerCaregivers.id })
     .from(learnerCaregivers)
@@ -42,7 +66,7 @@ async function isParentOrAcceptedCaregiver(
       ),
     )
     .limit(1);
-  return !!cg;
+  return cg ? "caregiver" : null;
 }
 
 async function authenticate(req: any, reply: any) {
@@ -91,28 +115,59 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           completed: false,
           completedAt: null,
           assessmentId: null,
+          mine: { completed: false, completedAt: null, assessmentId: null },
+          submitters: [],
         };
       }
-      const allowed = await isParentOrAcceptedCaregiver(db, userId, learnerId);
-      if (!allowed) return reply.status(403).send({ error: "Forbidden" });
+      const submitter = await resolveParentAssessmentSubmitter(db, userId, learnerId);
+      if (!submitter) return reply.status(403).send({ error: "Forbidden" });
 
-      const [row] = await db
+      const rows = await db
         .select({
           id: parentAssessments.id,
           completedAt: parentAssessments.completedAt,
-          createdAt: parentAssessments.createdAt,
+          submittedBy: parentAssessments.submittedBy,
+          submitterRelationship: parentAssessments.submitterRelationship,
         })
         .from(parentAssessments)
         .where(
           and(eq(parentAssessments.learnerId, learnerId), isNotNull(parentAssessments.completedAt)),
         )
-        .orderBy(desc(parentAssessments.completedAt))
-        .limit(1);
+        .orderBy(desc(parentAssessments.completedAt));
 
+      const [latest] = rows;
+      const mine = rows.find((r: any) => r.submittedBy === userId);
+      // One entry per submitter (their most recent completion) so a second
+      // parent's completion is visible and distinguishable from the first's.
+      const seen = new Set<string>();
+      const submitters: Array<{
+        submittedBy: string | null;
+        submitterRelationship: string | null;
+        completedAt: Date | null;
+      }> = [];
+      for (const r of rows) {
+        const key = r.submittedBy ?? "";
+        if (seen.has(key)) continue;
+        seen.add(key);
+        submitters.push({
+          submittedBy: r.submittedBy,
+          submitterRelationship: r.submitterRelationship,
+          completedAt: r.completedAt,
+        });
+      }
+
+      // The learner-scoped legacy fields (any completed submission counts)
+      // keep their exact shape; `mine` scopes the same answer to the caller.
       return {
-        completed: !!row,
-        completedAt: row?.completedAt || null,
-        assessmentId: row?.id || null,
+        completed: !!latest,
+        completedAt: latest?.completedAt || null,
+        assessmentId: latest?.id || null,
+        mine: {
+          completed: !!mine,
+          completedAt: mine?.completedAt || null,
+          assessmentId: mine?.id || null,
+        },
+        submitters,
       };
     },
   );
@@ -177,12 +232,12 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
       const receivedAtMs = Date.now();
 
       const submitterId = user?.sub || user?.userId || user?.id;
-      const allowed = await isParentOrAcceptedCaregiver(db, submitterId, body.learnerId);
-      if (!allowed)
+      const submitter = await resolveParentAssessmentSubmitter(db, submitterId, body.learnerId);
+      if (!submitter)
         throw {
           statusCode: 403,
           message:
-            "Only the parent or an accepted caregiver can submit assessments for this learner",
+            "Only the parent, an accepted co-parent, or an accepted caregiver can submit assessments for this learner",
         };
 
       // Tenant must follow the learner, not the submitter — caregivers may
@@ -195,16 +250,21 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
       const learnerTenantId = learnerRow?.tenantId || user.tenantId;
 
       // Attribution (ADR 0009 §3): the verified-education-decision-authority
-      // flag is STRICTLY "submitter is learners.parentId". A caregiver's
-      // stated relationship is preserved as attribution, but the caregiver
-      // role NEVER implies decision authority.
+      // flag is STRICTLY "submitter is learners.parentId". A co-parent seat
+      // defaults to the "parent" relationship (equal standing on this
+      // instrument) but — like a caregiver's stated relationship — NEVER
+      // implies decision authority.
       const isPrimaryParent = learnerRow?.parentId === submitterId;
       const submitterRelationship: string =
         typeof body.submitterRelationship === "string" && body.submitterRelationship.trim()
           ? body.submitterRelationship.trim()
-          : isPrimaryParent
+          : isPrimaryParent || submitter === "co_parent"
             ? "parent"
             : "caregiver";
+      // Metrics + canonical-completion role tracks the attribution rule, so a
+      // co-parent's submission counts as a parent voice everywhere downstream.
+      const respondentRole: "parent" | "caregiver" =
+        submitterRelationship === "parent" ? "parent" : "caregiver";
 
       // Idempotent replay: the same clientAssessmentId returns the existing
       // canonical row instead of appending a duplicate (outbox retries).
@@ -216,7 +276,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           .limit(1);
         if (existing) {
           assessmentSubmissionSyncTotal.increment(1, {
-            role: isPrimaryParent ? "parent" : "caregiver",
+            role: respondentRole,
             status: "idempotent_replay",
           });
           return { assessment: existing, idempotent: true };
@@ -240,7 +300,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
       const validation = validateCanonicalAssessment(canonical);
       if (!validation.valid) {
         assessmentSubmissionSyncTotal.increment(1, {
-          role: isPrimaryParent ? "parent" : "caregiver",
+          role: respondentRole,
           status: "rejected",
         });
         return reply.status(400).send({ error: "invalid_assessment", details: validation.errors });
@@ -277,10 +337,15 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
 
       // Sync outcome + lag to the canonical row (ADR 0014 phase 10 metrics).
       {
-        const role = isPrimaryParent ? "parent" : "caregiver";
-        assessmentSubmissionSyncTotal.increment(1, { role, status: "canonical_committed" });
+        assessmentSubmissionSyncTotal.increment(1, {
+          role: respondentRole,
+          status: "canonical_committed",
+        });
         const clientTs = Date.parse(String(body.clientSubmittedAt ?? ""));
-        recordCanonicalSubmissionLag(role, Number.isFinite(clientTs) ? clientTs : receivedAtMs);
+        recordCanonicalSubmissionLag(
+          respondentRole,
+          Number.isFinite(clientTs) ? clientTs : receivedAtMs,
+        );
       }
 
       // DEPRECATED access-compat adapter (ADR 0009 §4): keeps the legacy
@@ -340,7 +405,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           canonicalSourceType: "parent_assessments",
           canonicalSourceId: assessment.id,
           respondentUserId: submitterId ?? null,
-          respondentRole: submitterRelationship === "parent" ? "parent" : "caregiver",
+          respondentRole,
           instrumentVersion: assessment.instrumentVersion ?? null,
           requirementGrade: parentAssessmentIsRequirementGrade(assessment),
         });

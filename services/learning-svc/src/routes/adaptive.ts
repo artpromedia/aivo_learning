@@ -178,6 +178,13 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       .select({
         targetStandard: adaptiveLessonPlans.targetStandard,
         adaptationsApplied: adaptiveLessonPlans.adaptationsApplied,
+        readingDemand: adaptiveLessonPlans.readingDemand,
+        actualReadability: adaptiveLessonPlans.actualReadability,
+        readabilityBand: adaptiveLessonPlans.readabilityBand,
+        contentSource: adaptiveLessonPlans.contentSource,
+        contentVersion: adaptiveLessonPlans.contentVersion,
+        contentLocale: adaptiveLessonPlans.contentLocale,
+        profileRevisionId: adaptiveLessonPlans.profileRevisionId,
       })
       .from(adaptiveLessonPlans)
       .where(and(
@@ -195,7 +202,23 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     if (!explanation) {
       return reply.code(404).send({ error: "no_decision_recorded" });
     }
-    return { explanation };
+    return {
+      explanation,
+      // Additive content provenance (migration 0232): the plan row's reading
+      // demand and MEASURED serve facts. Null = honestly unknown (legacy
+      // plans / failed measurement), never fabricated.
+      contentProvenance: plan
+        ? {
+            readingDemand: plan.readingDemand ?? null,
+            servedReadability: plan.actualReadability ?? null,
+            readabilityBand: plan.readabilityBand ?? null,
+            contentSource: plan.contentSource ?? null,
+            contentVersion: plan.contentVersion ?? null,
+            contentLocale: plan.contentLocale ?? null,
+            profileRevisionId: plan.profileRevisionId ?? null,
+          }
+        : null,
+    };
   });
 
   // ---- Progress to grade level (per subject) -------------------------------
@@ -429,6 +452,32 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       return reply.code(422).send({ error: "grade_unresolvable" });
     }
 
+    // Additive (migration 0232): beside the LIVE resolution, the newest
+    // persisted plan row's measured serve facts for this learner + tutor —
+    // reading demand as served, measured readability, content source and the
+    // exact profile revision pinned as planning input. Null fields (or a
+    // null block) = honestly unknown, never fabricated.
+    const [lastPlanRow] = await db
+      .select({
+        lessonSessionId: adaptiveLessonPlans.lessonSessionId,
+        readingDemand: adaptiveLessonPlans.readingDemand,
+        actualReadability: adaptiveLessonPlans.actualReadability,
+        readabilityBand: adaptiveLessonPlans.readabilityBand,
+        contentSource: adaptiveLessonPlans.contentSource,
+        contentVersion: adaptiveLessonPlans.contentVersion,
+        contentLocale: adaptiveLessonPlans.contentLocale,
+        profileRevisionId: adaptiveLessonPlans.profileRevisionId,
+        createdAt: adaptiveLessonPlans.createdAt,
+      })
+      .from(adaptiveLessonPlans)
+      .where(and(
+        eq(adaptiveLessonPlans.learnerId, learnerId),
+        eq(adaptiveLessonPlans.tenantId, access.tenantId),
+        eq(adaptiveLessonPlans.tutorKey, tutorSlug),
+      ))
+      .orderBy(desc(adaptiveLessonPlans.createdAt))
+      .limit(1);
+
     return {
       learnerId,
       tutorSlug,
@@ -438,6 +487,19 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       scaffoldRung: plan.scaffoldRung,
       prerequisiteBridge: plan.prerequisiteBridge,
       curriculumTarget: plan.curriculumTarget,
+      lastServed: lastPlanRow
+        ? {
+            lessonSessionId: lastPlanRow.lessonSessionId,
+            readingDemand: lastPlanRow.readingDemand ?? null,
+            servedReadability: lastPlanRow.actualReadability ?? null,
+            readabilityBand: lastPlanRow.readabilityBand ?? null,
+            contentSource: lastPlanRow.contentSource ?? null,
+            contentVersion: lastPlanRow.contentVersion ?? null,
+            contentLocale: lastPlanRow.contentLocale ?? null,
+            profileRevisionId: lastPlanRow.profileRevisionId ?? null,
+            servedAt: toIso(lastPlanRow.createdAt),
+          }
+        : null,
     };
   });
 

@@ -13,7 +13,8 @@
  * consumed (ids + content hash + the selection rules applied), so every
  * profile revision can be replayed and audited against immutable inputs.
  */
-import { index, jsonb, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /**
  * Who produced a piece of evidence. `official` covers verified IEP/504 and
@@ -98,6 +99,30 @@ export const assessmentEvidence = pgTable(
     sourceDocumentId: varchar("source_document_id", { length: 160 }),
     /** Appended correction chain — the superseded row is kept forever. */
     supersedesEvidenceId: uuid("supersedes_evidence_id"),
+    /**
+     * Official-record provenance (migration 0232): pins a contributorRole
+     * 'official' row to the exact reviewed ingestion item it came from.
+     * All nullable — only official-record materialization writes them.
+     */
+    ingestionId: uuid("ingestion_id"),
+    ingestionItemId: uuid("ingestion_item_id"),
+    /** The human reviewer who accepted/amended the extracted claim. */
+    reviewerId: varchar("reviewer_id", { length: 160 }),
+    reviewedAt: timestamp("reviewed_at"),
+    /** sha256 (hex) of the source document's bytes — idempotency anchor. */
+    documentSha256: varchar("document_sha256", { length: 64 }),
+    /** Extractor/instrument version that produced the reviewed claim. */
+    extractorVersion: varchar("extractor_version", { length: 60 }),
+    /** verified_official | reviewer_amended | rejected. */
+    verificationStatus: varchar("verification_status", { length: 30 }),
+    /**
+     * Deterministic idempotency key over (documentSha256, ingestionItemId,
+     * decision content, reviewer, decidedAt). A retried finalize re-derives
+     * the identical key and the partial unique index makes the insert a
+     * no-op; a changed review decision derives a NEW key and appends a
+     * superseding row instead of rewriting history.
+     */
+    materializationKey: varchar("materialization_key", { length: 80 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => ({
@@ -108,8 +133,21 @@ export const assessmentEvidence = pgTable(
     ),
     learnerIdx: index("assessment_evidence_learner_idx").on(t.tenantId, t.learnerId, t.createdAt),
     sourceIdx: index("assessment_evidence_source_idx").on(t.sourceAssessmentId),
+    materializationUq: uniqueIndex("uq_assessment_evidence_materialization")
+      .on(t.materializationKey)
+      .where(sql`"materialization_key" IS NOT NULL`),
+    ingestionIdx: index("assessment_evidence_ingestion_idx")
+      .on(t.ingestionId)
+      .where(sql`"ingestion_id" IS NOT NULL`),
   }),
 );
+
+/** verification_status vocabulary for official-record evidence rows. */
+export const EVIDENCE_VERIFICATION_STATUSES = [
+  "verified_official",
+  "reviewer_amended",
+  "rejected",
+] as const;
 
 export type AssessmentEvidenceRow = typeof assessmentEvidence.$inferSelect;
 

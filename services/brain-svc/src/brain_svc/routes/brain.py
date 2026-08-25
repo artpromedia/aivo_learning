@@ -38,6 +38,7 @@ from brain_svc.services.clone_job_worker import (
     fetch_baseline_readiness,
     readiness_blocker_codes,
     recheck_learner_jobs,
+    run_worker_pass,
 )
 from brain_svc.services.clone_pipeline import SEED_TEMPLATES, clone_brain
 from brain_svc.services.master_brain import (
@@ -455,6 +456,36 @@ async def readiness_recheck(
     return {"rechecked": rechecked}
 
 
+@router.post("/internal/clone-jobs/run-pass")
+async def clone_jobs_run_pass(
+    body: dict = Body(default_factory=dict),
+    db: Session = Depends(get_db),
+    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+):
+    """Run ONE clone-job worker pass synchronously and return its counters.
+
+    The same claim → consent-recheck → build path the polling loop
+    (run_clone_job_worker_loop) executes — exposed as an internal ops lever
+    so an operator (or a deterministic test harness with the worker loop
+    disabled) can force immediate processing of QUEUED jobs instead of
+    waiting a poll interval. Internal-only: same fail-closed token posture
+    as /internal/readiness-recheck.
+    """
+    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    if not token:
+        raise HTTPException(
+            status_code=503,
+            detail="INTERNAL_SERVICE_TOKEN is not configured; internal run-pass disabled",
+        )
+    if x_service_token != token:
+        raise HTTPException(status_code=401, detail="service token required")
+
+    raw_limit = body.get("batchLimit")
+    batch_limit = raw_limit if isinstance(raw_limit, int) and 0 < raw_limit <= 100 else 10
+    stats = await run_worker_pass(db, batch_limit=batch_limit)
+    return {"stats": stats}
+
+
 def _require_internal_token(x_service_token: str | None) -> None:
     """Internal-route gate: fail closed (503) when the token is unconfigured,
     401 on mismatch — identical posture to /internal/readiness-recheck."""
@@ -816,6 +847,48 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     if current.get("approval_status") not in ("pending_parent_review", None):
         raise HTTPException(status_code=400, detail=f"Brain already {current.get('approval_status')}")
 
+    # WS6 — the approval pins the EXACT canonical profile revision the parent
+    # is approving. A brain built from a since-superseded revision cannot be
+    # approved: the parent must review the new revision and rebuild (a
+    # guardian-decided recommendation-effect revision is the one sanctioned
+    # exception — it flows into the next lesson without a rebuild). A null
+    # pin with a canonical revision present adopts the governing revision at
+    # approval time, so the approval row always says WHICH revision it is
+    # about.
+    governing = db.execute(
+        text(
+            """SELECT id, profile_version, revision_reason FROM learner_adaptive_profiles
+               WHERE learner_id = :lid AND review_status = 'approved'
+               ORDER BY profile_version DESC LIMIT 1"""
+        ),
+        {"lid": learner_id},
+    ).mappings().first()
+    pinned_revision_id = current.get("learning_profile_revision_id")
+    pin_update_id = pinned_revision_id
+    pin_update_version = current.get("learning_profile_version")
+    # Defensive shape check: only a row that actually carries the revision
+    # columns counts as a governing revision (test doubles that answer every
+    # SELECT with the brain row fall through to the legacy no-revision path).
+    if governing and governing.get("profile_version") is not None and governing.get("id") is not None:
+        if (
+            pinned_revision_id
+            and str(pinned_revision_id) != str(governing["id"])
+            and governing.get("revision_reason") != "recommendation_effect"
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "error": "stale_profile_revision",
+                    "pinnedRevisionId": str(pinned_revision_id),
+                    "currentRevisionId": str(governing["id"]),
+                    "currentProfileVersion": governing["profile_version"],
+                    "message": "A newer profile revision exists. Review it, then rebuild the brain before approving.",
+                },
+            )
+        if not pinned_revision_id:
+            pin_update_id = str(governing["id"])
+            pin_update_version = governing["profile_version"]
+
     now = _utcnow()
     new_version = (current["version"] or 1) + 1
 
@@ -862,6 +935,8 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
                 SET approval_status = 'approved', parent_notes = :notes,
                     mastery_levels = :ml, active_accommodations = :aa,
                     active_tutors = :at, xai_explanation = :xai,
+                    learning_profile_revision_id = :lpr_id,
+                    learning_profile_version = :lpr_version,
                     version = :v, updated_at = :now
                 WHERE id = :id"""),
         {
@@ -870,6 +945,8 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
             "aa": json.dumps(accommodations),
             "at": json.dumps(tutors),
             "xai": json.dumps(xai),
+            "lpr_id": pin_update_id,
+            "lpr_version": pin_update_version,
             "v": new_version,
             "now": now,
             "id": current["id"],

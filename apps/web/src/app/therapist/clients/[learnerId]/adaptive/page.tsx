@@ -14,6 +14,7 @@ import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { HeartHandshake } from "lucide-react";
+import { CareTeamRecommendationList } from "@/components/brain/CareTeamRecommendationList";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { SkillEvidenceTable } from "@/components/brain/SkillEvidenceTable";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
@@ -40,6 +41,9 @@ export default function TherapistAdaptivePage() {
         suggestHref={`/assessment/${encodeURIComponent(learnerId)}`}
       />
       <TaskCenterCard />
+      {/* Read-only recommendations with therapist copy + engagement receipts —
+          therapists are never a deciding role (recommendation-svc policy). */}
+      <CareTeamRecommendationList learnerId={learnerId} audience="therapist" />
       <FindingsFeed learnerId={learnerId} />
       <SkillEvidenceTable learnerId={learnerId} limit={40} />
     </div>

@@ -96,6 +96,7 @@ export * from "./reports.js";
 export * from "./status-page.js";
 export * from "./slo.js";
 export * from "./assessment-evidence.js";
+export * from "./content-variants.js";
 export * from "./baseline-readiness.js";
 export * from "./baseline-generated-items.js";
 export * from "./baseline-policy-templates.js";

@@ -23,6 +23,7 @@
  * Mirrors migration 0187_baseline_generated_items.sql.
  */
 import {
+  boolean,
   pgTable,
   uuid,
   varchar,
@@ -96,6 +97,17 @@ export const baselineGeneratedItems = pgTable(
     sourceMode: varchar("source_mode", { length: 30 }).notNull(),
     /** Why a fallback served instead of a generated presentation, when it did. */
     fallbackReason: varchar("fallback_reason", { length: 120 }),
+    /**
+     * Psychometric provenance (migration 0232). `calibrationVersion` names
+     * the calibration of the blueprint the instance inherits parameters
+     * from; `scoredEligible` records whether the serving was allowed to
+     * update θ (false for any instance without valid calibration — the
+     * mission's uncalibrated-exclusion rule, persisted per serving).
+     */
+    calibrationVersion: varchar("calibration_version", { length: 60 }),
+    scorecardDigest: varchar("scorecard_digest", { length: 80 }),
+    modelPolicyVersion: varchar("model_policy_version", { length: 60 }),
+    scoredEligible: boolean("scored_eligible").notNull().default(false),
     /** GENERATED_ITEM_STATUSES member. */
     status: varchar("status", { length: 20 }).notNull().default("generated"),
     generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull(),

@@ -6,21 +6,24 @@
  * Inserted between the parent-assessment submit success and the learner
  * baseline. Policy invariants (lib/onboarding/contributor-step, unit-tested):
  * the default is NOTHING extra required ("just you is enough"), suggestion
- * cards and invites are NEVER pre-toggled, and continue is always enabled —
+ * cards and invites are NEVER pre-toggled (sole exception: the guardian role
+ * card pre-toggles required), and continue is always enabled —
  * skipping is identical to selecting nothing. Every invite/require pair goes
  * through the composed saga endpoint (POST .../baseline-contributors) with
- * honest partial-failure surfacing; navigation to the baseline only happens
+ * honest partial-failure surfacing; navigation to the next station (the
+ * official-record step, which then owns the baseline hand-off) only happens
  * after every requested send is confirmed or explicitly abandoned.
  */
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Check, GraduationCap, HeartHandshake, Brain, Loader2, UserPlus, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, GraduationCap, HeartHandshake, Brain, Loader2, UserPlus, Users, type LucideIcon } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import {
   CONTRIBUTOR_ROLES,
+  PARENT_RELATIONSHIPS,
   THERAPIST_DISCIPLINES,
   buildSagaPayload,
   emptyInviteForm,
@@ -29,9 +32,17 @@ import {
   type ContributorInviteForm,
   type ContributorSuggestion,
 } from "@/lib/onboarding/contributor-step";
-import { baselineTargetUrl, resolveBaselineTarget } from "@/lib/onboarding/baseline-routing";
+import { officialRecordStationUrl } from "@/lib/onboarding/official-record-station";
 
-const ROLE_ICONS: Record<string, LucideIcon> = { teacher: GraduationCap, caregiver: HeartHandshake, therapist: Brain };
+const ROLE_ICONS: Record<string, LucideIcon> = { parent: Users, teacher: GraduationCap, caregiver: HeartHandshake, therapist: Brain };
+
+/** Guardian relationship sub-type → message key (snake_case never interpolates into catalog keys). */
+const RELATIONSHIP_KEY: Record<string, string> = {
+  parent: "relationshipParent",
+  legal_guardian: "relationshipLegalGuardian",
+  step_parent: "relationshipStepParent",
+  grandparent: "relationshipGrandparent",
+};
 
 type SendState = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; text: string } | { kind: "error"; text: string };
 
@@ -65,10 +76,11 @@ export default function ContributorsStepPage() {
 
   const sending = invite.kind === "sending" || continueState.kind === "sending" || navigating;
 
-  const goToBaseline = React.useCallback(async () => {
+  // Next station in the onboarding order: the official-record step (which
+  // owns the topology-aware baseline hand-off on ITS continue/skip).
+  const goToNextStation = React.useCallback(async () => {
     setNavigating(true);
-    const target = await resolveBaselineTarget();
-    router.push(baselineTargetUrl(target, learnerId, name));
+    router.push(officialRecordStationUrl(learnerId, name));
   }, [router, learnerId, name]);
 
   /** Send the new-invite form through the saga; success clears the form. */
@@ -119,7 +131,7 @@ export default function ContributorsStepPage() {
       }
       setContinueState({ kind: "idle" });
     }
-    await goToBaseline();
+    await goToNextStation();
   };
 
   // No learner in the URL — nothing to configure; hand off to the parent home.
@@ -213,7 +225,7 @@ export default function ContributorsStepPage() {
           <h2 className="font-heading text-[17px] font-bold text-ink">{t("inviteTitle")}</h2>
 
           <div className="mb-2 mt-3.5 text-[13px] font-extrabold text-ink-2">{t("roleLabel")}</div>
-          <div role="radiogroup" className="grid gap-2.5 sm:grid-cols-3">
+          <div role="radiogroup" className="grid gap-2.5 sm:grid-cols-2">
             {CONTRIBUTOR_ROLES.map((r) => {
               const Icon = ROLE_ICONS[r] ?? UserPlus;
               const on = form.role === r;
@@ -224,18 +236,53 @@ export default function ContributorsStepPage() {
                   role="radio"
                   aria-checked={on}
                   disabled={sending}
-                  onClick={() => setForm((f) => ({ ...f, role: r, discipline: r === "therapist" ? f.discipline : null }))}
+                  onClick={() =>
+                    setForm((f) => ({
+                      ...f,
+                      role: r,
+                      discipline: r === "therapist" ? f.discipline : null,
+                      relationship: r === "parent" ? f.relationship : null,
+                      // Each role card re-derives its default: only a guardian
+                      // is pre-toggled to required (design exception).
+                      required: r === "parent",
+                    }))
+                  }
                   className={cn(
                     "flex items-center gap-2.5 rounded-[14px] border-[1.5px] p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                     on ? "border-primary bg-primary/5" : "border-default bg-card hover:bg-surface",
                   )}
                 >
                   <Icon className="size-[18px] shrink-0 text-primary" aria-hidden />
-                  <span className="text-[13.5px] font-extrabold text-ink">{tr(r)}</span>
+                  <span className="text-[13.5px] font-extrabold text-ink">{r === "parent" ? t("roleParent") : tr(r)}</span>
                 </button>
               );
             })}
           </div>
+
+          {form.role === "parent" && (
+            <div className="mt-3">
+              <div className="text-[12.5px] font-extrabold text-primary-dark">{t("parentAccess")}</div>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t("parentDistinct")}</p>
+              <div className="mb-1.5 mt-3 text-[13px] font-extrabold text-ink-2">{t("relationshipLabel")}</div>
+              <div className="flex flex-wrap gap-2">
+                {PARENT_RELATIONSHIPS.map((rel) => (
+                  <button
+                    key={rel}
+                    type="button"
+                    aria-pressed={form.relationship === rel}
+                    disabled={sending}
+                    onClick={() => setForm((f) => ({ ...f, relationship: f.relationship === rel ? null : rel }))}
+                    className={cn(
+                      "rounded-pill border px-3 py-1.5 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      form.relationship === rel ? "border-primary bg-primary/10 text-primary-dark" : "border-subtle bg-card text-muted-strong",
+                    )}
+                  >
+                    {t(RELATIONSHIP_KEY[rel])}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {form.role === "therapist" && (
             <div className="mt-3">
@@ -281,6 +328,11 @@ export default function ContributorsStepPage() {
               name={name}
               onChange={(v) => setForm((f) => ({ ...f, required: v }))}
             />
+            {form.role === "parent" && form.required && (
+              <p className="mt-1.5 rounded-[10px] bg-primary/5 px-3 py-2 text-[12px] font-semibold text-primary-dark">
+                {t("parentRequiredConsequence", { name })}
+              </p>
+            )}
             <DueDateField value={form.dueAt} disabled={sending} onChange={(v) => setForm((f) => ({ ...f, dueAt: v }))} />
           </div>
 
@@ -324,7 +376,7 @@ export default function ContributorsStepPage() {
           <button
             type="button"
             disabled={sending}
-            onClick={() => void goToBaseline()}
+            onClick={() => void goToNextStation()}
             className="rounded-[14px] px-5 py-3 text-[14px] font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t("skip")}

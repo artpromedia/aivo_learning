@@ -14,6 +14,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { HandHeart } from "lucide-react";
 import { useCaregiverScope } from "@/components/caregiver/CaregiverScope";
+import { CareTeamRecommendationList } from "@/components/brain/CareTeamRecommendationList";
 import { FindingsFeed } from "@/components/brain/FindingsFeed";
 import { TaskCenterCard } from "@/components/brain/TaskCenterCard";
 import { HonestState } from "@/components/brain/state-kit";
@@ -35,10 +36,15 @@ export default function CaregiverBrainPage() {
       {scope.status === "loading" ? (
         <div className="h-24 animate-pulse rounded-xl bg-slate-100" aria-hidden />
       ) : learnerId && !scope.suspended && !scope.revoked ? (
-        <FindingsFeed
-          learnerId={learnerId}
-          learnerName={scope.nameFor(learnerId) ?? undefined}
-        />
+        <>
+          {/* Read-only recommendations with caregiver copy + engagement
+              receipts — decisions stay with the parent (or the school). */}
+          <CareTeamRecommendationList learnerId={learnerId} audience="caregiver" />
+          <FindingsFeed
+            learnerId={learnerId}
+            learnerName={scope.nameFor(learnerId) ?? undefined}
+          />
+        </>
       ) : (
         <HonestState kind="unavailable" />
       )}

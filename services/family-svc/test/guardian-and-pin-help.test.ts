@@ -62,7 +62,9 @@ test(
   { skip: SKIP },
   async () => {
     const { app, db, teardown } = await bootstrap();
-    const { tenants, users, learners, accessInvitations, auditEvents } = await import("@aivo/db");
+    const { tenants, users, learners, accessInvitations, auditEvents, learnerPlanAssignments } =
+      await import("@aivo/db");
+    const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
     const { eq } = await import("drizzle-orm");
     const stamp = Date.now();
 
@@ -80,6 +82,18 @@ test(
       } as any)
       .returning();
     const learner = await makeLearner(db, tenantA.id, parent.id, "Child One");
+    // A co-parent occupies a canonical learner_parents seat (the primary
+    // holds seat 1), so the learner must be on a plan with a second parent
+    // seat — Free would be denied by the seat gate this route now enforces.
+    await db.insert(learnerPlanAssignments).values({
+      learnerId: learner.id,
+      tenantId: tenantA.id,
+      accountOwnerId: parent.id,
+      planId: "premium",
+      planVersion: PLAN_CATALOG_VERSION,
+      status: "active",
+      sponsorshipType: "consumer",
+    } as any);
 
     const token = await tokenFor({
       sub: parent.id,

@@ -445,6 +445,15 @@ export const PREPARE_STATUSES = [
   "weekly_limit_reached",
   "tutor_unavailable",
   "learner_inactive",
+  /**
+   * Certified-variant gate (migration 0232, authored_only mode): the
+   * learner's reading demand sits below the enrolled-grade target, no
+   * certified authored variant exists, and the default template's MEASURED
+   * readability breaches the demand band — the passage is not served and a
+   * content_variant_requests row is queued. A typed refusal, never a
+   * silently-served high-reading-demand text and never a lowered target.
+   */
+  "content_variant_unavailable",
 ] as const;
 export type PrepareStatus = (typeof PREPARE_STATUSES)[number];
 
@@ -493,6 +502,19 @@ export interface PrepareLessonResponse {
   resume?: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
   /** Learner-safe context for system-state screens (e.g. reset day for weekly limit). */
   stateContext?: Record<string, string | number | null>;
+  // ---- content_variant_unavailable refusal context (migration 0232). All
+  // present only with that status; the target grade is reported, never moved.
+  /** Refusal sub-state: the variant is being prepared, retry later. */
+  state?: "content_variant_preparing";
+  subject?: string;
+  tutorSlug?: string;
+  skillCode?: string;
+  targetGrade?: string;
+  readingDemand?: string;
+  /** Measured FK grade of the refused default template (null = unmeasured). */
+  measuredReadability?: number | null;
+  /** Support/audit reference (AIVO-CV-<short id> of the queued request). */
+  reference?: string;
   // ---- Honest serve provenance (ADR 0014). Clients render truthful source
   // labels from these — never from template-id heuristics. Model names are
   // deliberately NOT part of this contract (never shown in learner UI).

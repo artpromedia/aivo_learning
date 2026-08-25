@@ -51,3 +51,13 @@ export {
   type SkillNodeLike,
   type TeacherPlanLike,
 } from "./adaptive/curriculum-target.js";
+export {
+  countSyllables,
+  extractProseFromLesson,
+  fleschKincaidGrade,
+  readabilityBandFor,
+  FK_GRADE_MAX,
+  FK_MIN_WORDS,
+  READABILITY_BANDS,
+  type ReadabilityBand,
+} from "./adaptive/readability.js";

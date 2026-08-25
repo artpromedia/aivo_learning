@@ -56,6 +56,7 @@ import {
   type ServingEstimator,
 } from "./baseline-session.js";
 import { composeAdaptiveProfileRow, writeAdaptiveProfile } from "./adaptive-profile-writer.js";
+import { canonicalSubjectKey, normalizeGradeBand, resolveGradePrecision } from "@aivo/scoring";
 import {
   baselineReadinessBlockedTotal,
   baselineFinalizeOutcomeTotal,
@@ -148,11 +149,28 @@ export function serviceAuditRequest(log: any, source: string): AuditRequestLike 
   return { headers: {}, ip: null, log, user: { sub: "service", role: source } };
 }
 
+/** Per-subject placement disclosure (WS5): what the measurement may claim. */
+export interface FinalizeSubjectPlacement {
+  theta: number;
+  independentItemCount: number;
+  /** "point" (validated exact grade) or "band" (honest range). */
+  calibration: "point" | "band";
+  /** "4" for a point, "3-5" for a band — never a band formatted as a grade. */
+  bandLabel: string;
+  exactGradeEquivalent: string | null;
+  precisionReason: string;
+  precisionMethod: string;
+  cutScoreVersion: string | null;
+}
+
 /** The placement payload answered on success AND on idempotent replay. */
 export interface FinalizePlacementResponse {
   learnerId: string;
   thetaPlacement: number | null;
   subjectThetas: Record<string, number> | null;
+  /** WS5 — per-subject calibration flags beside the raw thetas. Null on
+   *  legacy replays where the enrolled band cannot be resolved. */
+  subjectPlacements?: Record<string, FinalizeSubjectPlacement> | null;
   itemsAdministered: number | null;
   profile?: unknown;
   dynamicAssessment?: { retestedItems: number; bySubject: unknown };
@@ -393,6 +411,11 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
         // provenance) — the legitimate source for requiresAAC etc.
         accessContext: persisted.accessContext,
         now: new Date().toISOString(),
+        // Measurement-method provenance (WS5) — persisted as first-class
+        // columns on the revision so the family view can disclose how the
+        // placements were measured and against which calibrated bank.
+        assessmentMethod: `adaptive-baseline-2pl/${servingEstimatorVersion}`,
+        calibrationVersion: `${snapshot.bankId}@${snapshot.bankVersion}`,
       });
       if (!composed) {
         throw new BaselineGradeUnresolvableError(learner.gradeLevel ?? null);
@@ -742,12 +765,40 @@ export async function finalizeBaselineSession(input: FinalizeSessionInput): Prom
   }
 
   baselineFinalizeOutcomeTotal.increment(1, { outcome: "finalized" });
+  // Per-subject calibration disclosure (WS5): computed from the same thetas
+  // and item counts the committed revision recorded, keyed canonically.
+  const enrolledBandForPrecision = normalizeGradeBand(learner.gradeLevel ?? null);
+  let subjectPlacements: Record<string, FinalizeSubjectPlacement> | null = null;
+  if (enrolledBandForPrecision && hasSubjectThetas) {
+    subjectPlacements = {};
+    for (const [rawKey, theta] of Object.entries(subjectThetas)) {
+      const key = canonicalSubjectKey(rawKey) ?? rawKey;
+      const itemCount = subjectItemCounts?.[key] ?? subjectItemCounts?.[rawKey] ?? 0;
+      const precision = resolveGradePrecision({
+        subjectKey: key,
+        theta,
+        independentItemCount: itemCount,
+        enrolledBand: enrolledBandForPrecision,
+      });
+      subjectPlacements[key] = {
+        theta,
+        independentItemCount: itemCount,
+        calibration: precision.calibration,
+        bandLabel: precision.bandLabel,
+        exactGradeEquivalent: precision.exactGrade,
+        precisionReason: precision.reason,
+        precisionMethod: precision.method,
+        cutScoreVersion: precision.cutScoreVersion,
+      };
+    }
+  }
   return {
     kind: "finalized",
     response: {
       learnerId: learner.id,
       thetaPlacement: result.finalTheta,
       subjectThetas: hasSubjectThetas ? subjectThetas : null,
+      subjectPlacements,
       profile: result.profile,
       itemsAdministered: result.itemsAdministered,
       dynamicAssessment: {

@@ -364,3 +364,61 @@ export function verifyAssessmentScorecardBoot(
   env[BASELINE_ITEM_MODE_ENV] = "reviewed_bank";
   return { mode: "reviewed_bank", certification: "forced-reviewed-bank", errors };
 }
+
+// ---------------------------------------------------------------------------
+// Scored-pool generation governance (family adaptive journey, WS4).
+//
+// The pool personalizer (`baseline-personalizer.ts`) generates WHOLLY NEW
+// items with model-authored answer keys. Such items have no calibrated
+// blueprint to inherit psychometric parameters from, so they can NEVER be
+// certified for theta under the sealed-scorecard contract (which verifies
+// answer preservation and construct equivalence AGAINST a source blueprint).
+// The sanctioned AI personalization path for scored measurement is the
+// blueprint-preserving presenter (`baseline-item-presenter.ts`) under
+// AIVO_BASELINE_ITEM_MODE=llm_preferred|llm_required with a valid sealed
+// scorecard.
+//
+// Therefore the pool generator is governed independently and strictly:
+//   * production/staging: NEVER permitted — not configurable. The reviewed
+//     calibrated bank is the sole scored measurement source.
+//   * dev/test: permitted only with the EXPLICIT opt-in env below, and even
+//     then every generated item is marked `uncalibrated: true`, which the
+//     bank layer excludes from serving and from every theta path — the pool
+//     is retained as held-for-offline-calibration material, never as scored
+//     measurement.
+// ---------------------------------------------------------------------------
+
+/** Explicit dev/test-only opt-in for generating an uncalibrated pool. */
+export const UNCALIBRATED_POOL_ENV = "AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL";
+
+export type ScoredPoolPersonalizationReason =
+  | "enabled_dev_only"
+  | "flag_off"
+  | "uncalibrated_pool_forbidden_in_production"
+  | "uncalibrated_pool_not_enabled";
+
+export interface ScoredPoolPersonalizationDecision {
+  permitted: boolean;
+  reason: ScoredPoolPersonalizationReason;
+}
+
+/**
+ * Decide whether the pool personalizer may run for a NEW baseline session.
+ * `flagOn` is the enterprise kill-switch (AIVO_FEATURE_BASELINE_LLM_
+ * PERSONALIZATION); the env gate is the psychometric one. Impossible to
+ * enable accidentally in production: prod-like environments short-circuit
+ * before the opt-in env is even read.
+ */
+export function evaluateScoredPoolPersonalization(
+  flagOn: boolean,
+  env: EnvSource = defaultEnv(),
+): ScoredPoolPersonalizationDecision {
+  if (!flagOn) return { permitted: false, reason: "flag_off" };
+  if (isProdLike(env)) {
+    return { permitted: false, reason: "uncalibrated_pool_forbidden_in_production" };
+  }
+  if (env[UNCALIBRATED_POOL_ENV] !== "true") {
+    return { permitted: false, reason: "uncalibrated_pool_not_enabled" };
+  }
+  return { permitted: true, reason: "enabled_dev_only" };
+}

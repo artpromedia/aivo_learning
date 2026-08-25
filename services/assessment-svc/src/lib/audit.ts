@@ -21,6 +21,9 @@ export type AssessmentAuditEventType =
   | "BASELINE_ASSESSMENT_STARTED"
   | "BASELINE_ASSESSMENT_PROGRESS"
   | "BASELINE_ASSESSMENT_COMPLETED"
+  // Guardian acknowledgement of a canonical profile revision (WS5) — the
+  // family-facing decision receipt, pinned to the exact revision uuid.
+  | "PROFILE_GUARDIAN_ACKNOWLEDGED"
   // Care-team baseline readiness (ADR 0014): requirement-set replacement +
   // parent/admin waiver lifecycle — child-record mutations, always audited.
   | "BASELINE_REQUIREMENTS_REPLACED"

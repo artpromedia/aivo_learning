@@ -20,6 +20,7 @@
 import type { FastifyInstance } from "fastify";
 import {
   dedupKeyFor,
+  defaultRequiredRecipients,
   type ProfileRecommendation,
   type ProfileRecommendationType,
 } from "../services/types.js";
@@ -168,7 +169,9 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
       },
       status: "PENDING",
       dedupKey: dedupKeyFor(body.type, body.tutorKey),
-      requiredRecipients: [{ role: "parent" }],
+      // Parent decides; caregiver+therapist are added as INFORM audiences
+      // only for regulation-support proposals (CARE_TEAM_INFORM_TYPES).
+      requiredRecipients: defaultRequiredRecipients(body.type),
       modelVersion: "tutor-agent-v1",
       promptVersion: body.tutorKey,
       policyVersion: "tutor-propose-v1",

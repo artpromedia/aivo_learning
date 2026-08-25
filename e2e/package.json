@@ -8,7 +8,8 @@
     "test:headed": "playwright test --headed",
     "test:infra": "playwright test --config playwright.infra.config.ts",
     "test:baseline-readiness": "playwright test --config playwright.baseline.config.ts",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "test:golden-journey": "playwright test --config=playwright.golden.config.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.10.0",

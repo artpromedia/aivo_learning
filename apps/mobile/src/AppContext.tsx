@@ -72,8 +72,9 @@ const navStateKey = (userId: string, role: Role) => `aivo.nav.${userId}.${role}`
  */
 const activeLearnerKey = (userId: string) => `aivo.activeLearner.${userId}`;
 
-/** Care-team roles an assessment invite can be accepted under. */
-export type AssessInviteRole = "teacher" | "caregiver" | "therapist";
+/** Care-team roles an assessment invite can be accepted under — "parent" is a
+ *  co-parent/guardian seat, routed to the PARENT instrument. */
+export type AssessInviteRole = "parent" | "teacher" | "caregiver" | "therapist";
 
 /** A detail target (e.g. the learner whose profile is open), set when drilling in from a roster. */
 export interface DetailRef {

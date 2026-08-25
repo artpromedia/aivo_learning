@@ -22,27 +22,35 @@
  *     live suppression window; otherwise the confirmation says exactly what
  *     is true — the decision is recorded and the suggestion is closed.
  *
- * Quiet surface, like the parent card: with recommendation-svc unconfigured
- * the BFF answers 503 and this renders NOTHING rather than an error.
+ * Quiet surface, refined: with recommendation-svc UNCONFIGURED (the PGlite
+ * topology) the BFF answers 503 SERVICE_UNCONFIGURED and this renders
+ * NOTHING — the surface doesn't exist. An OUTAGE of a configured service
+ * (RECOMMENDATIONS_UNAVAILABLE from the API layer) renders an honest
+ * "can't be reached" card with the reference code instead — never silence
+ * that reads as "no suggestions". Loading and a genuinely empty list stay
+ * null (the teacher surface is embedded).
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Check, Lightbulb, X } from "lucide-react";
+import { Check, CloudOff, Lightbulb, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useResult } from "@/lib/api/useResult";
 import { useToast } from "@/components/primitives/Toast";
 import { ConfidencePhrase } from "@/components/brain/state-kit";
 import {
   decideProfileRecommendation,
+  decisionConflict,
   dismissProfileRecommendationForNow,
   listPendingProfileRecommendations,
   suppressionActive,
+  type DecisionConflict,
   type ProfileRecommendation,
 } from "@/lib/api/recommendation-approvals";
 
 type Outcome =
   | { kind: "accepted" }
-  | { kind: "dismissed"; suppressed: boolean };
+  | { kind: "dismissed"; suppressed: boolean }
+  | { kind: "conflict"; conflict: DecisionConflict };
 
 /** Teacher projection when the server sent one; the shared summary otherwise. */
 export function decisionSummary(rec: ProfileRecommendation): string {
@@ -69,12 +77,22 @@ export function TeacherRecommendationDecisions({
   const [decided, setDecided] = React.useState<Record<string, Outcome>>({});
   const [busyId, setBusyId] = React.useState<string | null>(null);
 
+  /** Typed 409s become an inline state; anything else keeps the toast. */
+  const settleFailure = (rec: ProfileRecommendation, r: Parameters<typeof decisionConflict>[0]) => {
+    const conflict = decisionConflict(r);
+    if (conflict) {
+      setDecided((prev) => ({ ...prev, [rec.id]: { kind: "conflict", conflict } }));
+      return;
+    }
+    toast(tc("states.errorToast"), { tone: "error" });
+  };
+
   const accept = async (rec: ProfileRecommendation) => {
     setBusyId(rec.id);
     const r = await decideProfileRecommendation(rec.id, "accept");
     setBusyId(null);
     if (r.status !== "success") {
-      toast(tc("states.errorToast"), { tone: "error" });
+      settleFailure(rec, r);
       return;
     }
     setDecided((prev) => ({ ...prev, [rec.id]: { kind: "accepted" } }));
@@ -85,7 +103,7 @@ export function TeacherRecommendationDecisions({
     const r = await dismissProfileRecommendationForNow(rec.id);
     setBusyId(null);
     if (r.status !== "success") {
-      toast(tc("states.errorToast"), { tone: "error" });
+      settleFailure(rec, r);
       return;
     }
     // The two-week promise is only made when the server's own row carries the
@@ -96,7 +114,25 @@ export function TeacherRecommendationDecisions({
     }));
   };
 
-  if (recs.status !== "success") return null;
+  if (recs.status === "loading") return null;
+  if (recs.status === "error") {
+    // Unconfigured (PGlite topology) stays quiet; an outage is said out loud.
+    if (recs.error?.code !== "RECOMMENDATIONS_UNAVAILABLE") return null;
+    return (
+      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <h2 className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.11em] text-muted-strong">
+          <CloudOff className="h-4 w-4" aria-hidden />
+          {t("unavailableTitle")}
+        </h2>
+        <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t("unavailableBody")}</p>
+        {recs.error?.ref && (
+          <p className="mt-2 font-mono text-[11px] text-muted-faint">
+            {tc("states.errorRef", { ref: recs.error.ref })}
+          </p>
+        )}
+      </section>
+    );
+  }
   const items = recs.data ?? [];
   if (items.length === 0) return null;
 
@@ -161,6 +197,12 @@ export function TeacherRecommendationDecisions({
                         {t("reviewInCurriculum")}
                       </a>
                     </>
+                  ) : outcome.kind === "conflict" ? (
+                    outcome.conflict === "already_decided" ? (
+                      t("conflictAlreadyDecided")
+                    ) : (
+                      t("conflictStale")
+                    )
                   ) : outcome.suppressed ? (
                     t("dismissedSuppressed")
                   ) : (

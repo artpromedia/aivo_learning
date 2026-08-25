@@ -25,6 +25,7 @@ export const STATE_ICONS: Record<LessonStateScreenState, string> = {
   subscription_needed: "🔑",
   weekly_limit_reached: "⏳",
   tutor_unavailable: "🔧",
+  content_variant_unavailable: "🪄",
   resume: "📖",
   offline: "📡",
 };
@@ -138,6 +139,17 @@ export function LessonStateScreen({
       ctas = [
         { label: t("states.unavailableCta"), onClick: onRetry, variant: "primary" },
         backCta(t("states.unavailableCta2"), "ghost"),
+      ];
+      break;
+    case "content_variant_unavailable":
+      // A matching reading-level version of this lesson is not certified
+      // yet; the learner sees a warm wait — never the unsuitable passage,
+      // never a grade or provenance detail (Station L missing-content).
+      title = t("states.variantPreparingTitle", { tutor: name });
+      sub = t("states.variantPreparingSub");
+      ctas = [
+        { label: t("states.variantPreparingCta"), onClick: onRetry, variant: "primary" },
+        backCta(t("states.variantPreparingCta2"), "ghost"),
       ];
       break;
     case "learner_inactive":

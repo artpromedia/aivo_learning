@@ -116,6 +116,13 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
   app.addHook("onRequest", async (req, reply) => {
     if (!req.url.includes("/profile/")) return;
     if (!req.url.startsWith("/api/assessments/learner/")) return;
+    // Only the synthesis WRITE is feature-gated. Reads (revisions, latest,
+    // dual-read, evidence) always answer: baseline revisions exist and
+    // govern instruction with the synthesis feature off, and gating the
+    // reads made every consumer (brain clone, family view, revision
+    // timeline) silently fall back to legacy inputs — the exact dishonest
+    // state the teach gate must never see.
+    if (!(req.method === "POST" && req.url.includes("/profile/synthesize"))) return;
     const flags = resolveEnterpriseFlags(process.env);
     if (!flags.evidenceProfileSynthesis) {
       return reply.status(503).send({ error: "feature_disabled", feature: "evidenceProfileSynthesis" });

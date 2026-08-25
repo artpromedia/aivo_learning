@@ -19,9 +19,11 @@ import type {
   AppliedReceipt,
   BrainSnapshot,
   ProfileRecommendation,
+  RecommendationDecisionScope,
   RecommendationEvidence,
   RequiredRecipient,
 } from "./types.js";
+import type { UpdateGuard } from "./recommendation-store.js";
 
 function rowToRecommendation(
   row: typeof profileRecommendationsV2.$inferSelect,
@@ -37,6 +39,9 @@ function rowToRecommendation(
     parentSummary: row.parentSummary,
     teacherSummary: row.teacherSummary ?? null,
     therapistSummary: row.therapistSummary ?? null,
+    caregiverSummary: row.caregiverSummary ?? null,
+    learnerSummary: row.learnerSummary ?? null,
+    decisionScope: (row.decisionScope as RecommendationDecisionScope) ?? "family_b2c",
     districtCategory: row.districtCategory ?? null,
     currentValue: row.currentValue,
     proposedValue: row.proposedValue,
@@ -114,6 +119,10 @@ export class DrizzleRecommendationStore {
         parentSummary: rec.parentSummary,
         teacherSummary: rec.teacherSummary ?? null,
         therapistSummary: rec.therapistSummary ?? null,
+        caregiverSummary: rec.caregiverSummary ?? null,
+        learnerSummary: rec.learnerSummary ?? null,
+        // Absent → the column default ('family_b2c') applies.
+        decisionScope: rec.decisionScope ?? undefined,
         districtCategory: rec.districtCategory ?? null,
         currentValue: rec.currentValue,
         proposedValue: rec.proposedValue,
@@ -151,10 +160,26 @@ export class DrizzleRecommendationStore {
     return row ? rowToRecommendation(row) : undefined;
   }
 
+  /**
+   * Patch a row. With `guard.expectStatusIn` this is a compare-and-swap:
+   * `WHERE id AND status IN (…)` — zero rows updated returns null (CAS
+   * miss; a concurrent decision moved the row first) and the caller
+   * re-reads to answer a typed conflict. Without the guard the historic
+   * semantics hold (undefined = row not found). An explicit `null` in the
+   * patch CLEARS decision fields (stale-base revert to PENDING); `undefined`
+   * leaves a column untouched.
+   */
   async update(
     id: string,
     patch: Partial<ProfileRecommendation>,
-  ): Promise<ProfileRecommendation | undefined> {
+    guard?: UpdateGuard,
+  ): Promise<ProfileRecommendation | undefined | null> {
+    const where = guard?.expectStatusIn
+      ? and(
+          eq(profileRecommendationsV2.id, id),
+          inArray(profileRecommendationsV2.status, guard.expectStatusIn),
+        )
+      : eq(profileRecommendationsV2.id, id);
     const [row] = await this.db
       .update(profileRecommendationsV2)
       .set({
@@ -162,17 +187,19 @@ export class DrizzleRecommendationStore {
         amendedValue: patch.amendedValue,
         appliedAt: patch.appliedAt ? new Date(patch.appliedAt) : undefined,
         declineReason: patch.declineReason,
-        decidedBy: patch.decidedBy ?? undefined,
-        decidedRole: patch.decidedRole ?? undefined,
-        decidedAt: patch.decidedAt ? new Date(patch.decidedAt) : undefined,
+        decidedBy: patch.decidedBy,
+        decidedRole: patch.decidedRole,
+        decidedAt:
+          patch.decidedAt === null ? null : patch.decidedAt ? new Date(patch.decidedAt) : undefined,
         appliedReceipt: patch.appliedReceipt ?? undefined,
         supersededBy: patch.supersededBy ?? undefined,
         cooldownUntil: patch.cooldownUntil ? new Date(patch.cooldownUntil) : undefined,
         updatedAt: new Date(),
       })
-      .where(eq(profileRecommendationsV2.id, id))
+      .where(where)
       .returning();
-    return row ? rowToRecommendation(row) : undefined;
+    if (row) return rowToRecommendation(row);
+    return guard?.expectStatusIn ? null : undefined;
   }
 
   async listByLearner(learnerId: string): Promise<ProfileRecommendation[]> {

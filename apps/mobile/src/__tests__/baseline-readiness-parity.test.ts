@@ -259,7 +259,9 @@ test("(f) the readiness screen renders from the canonical projection and never o
 test("(f) CareTeam joins the canonical readiness and invites through the saga with required + dueAt", () => {
   assert.match(careTeamSrc, /api\.getBaselineReadiness\(/);
   assert.match(careTeamSrc, /entryForMember\(readiness, m\.id\)/);
-  assert.match(careTeamSrc, /api\.inviteBaselineContributor\(id, \{\s*role: role as "teacher" \| "caregiver" \| "therapist",\s*email: to,\s*required: inviteRequired,\s*dueAt: due\.iso,\s*\}\)/);
+  // No role cast: TeamMember["teamRole"] now includes "parent", so guardian
+  // invites pass straight through the saga input type.
+  assert.match(careTeamSrc, /api\.inviteBaselineContributor\(id, \{\s*role,\s*email: to,\s*required: inviteRequired,\s*dueAt: due\.iso,\s*\}\)/);
   // The legacy generic invite is gone from the send path.
   assert.ok(!careTeamSrc.includes("api.sendInvite("), "invites must go through the invite-and-require saga");
   // Requirement toggle: policy PATCH + live consequence preview; org rows get the note.

@@ -28,7 +28,12 @@ import {
   canonicalApproveBrain,
   canonicalRequestRebuild,
 } from "./canonicalWrites";
-import { cloneFieldsFromRevision, fetchApprovedProfileRevision } from "./profileRevision";
+import {
+  CanonicalProfileUnavailableError,
+  canonicalProfileRequiredInEnv,
+  cloneFieldsFromRevision,
+  fetchApprovedProfileRevisionStrict,
+} from "./profileRevision";
 
 /** Only an approved/amended clone may teach — mirrors the orchestrator teach gate. */
 const TEACH_READY = new Set(["approved", "amended"]);
@@ -88,8 +93,16 @@ export async function regenerateBrainClone(db: Db, actor: Actor, learnerId: stri
   const parentNote = (note ?? "").trim().slice(0, 2000) || undefined;
   const version = row.version + 1;
 
-  // Consume the approved revision's contents (null → keep existing fields).
-  const revision = await fetchApprovedProfileRevision(learnerId);
+  // Consume the approved revision's contents. An UNAVAILABLE canonical store
+  // is a typed refusal in production — never a silent rebuild from legacy
+  // local inputs; in dev/self-contained topologies the rebuild proceeds on
+  // the existing fields (revision genuinely absent behaves the same in every
+  // environment: nothing to refresh from, keep existing fields).
+  const fetched = await fetchApprovedProfileRevisionStrict(learnerId);
+  if (!fetched.ok && canonicalProfileRequiredInEnv()) {
+    throw new CanonicalProfileUnavailableError(fetched.reason);
+  }
+  const revision = fetched.ok ? fetched.revision : null;
   const revisionFields = revision ? cloneFieldsFromRevision(revision) : null;
   const refreshed = revisionFields
     ? {
@@ -192,20 +205,45 @@ export async function approveBrainClone(db: Db, actor: Actor, learnerId: string)
     await canonicalApproveBrain(learnerId);
   }
 
+  // PIN THE EXACT PROFILE REVISION AT APPROVAL (WS6). The parent is
+  // approving instruction governed by a specific canonical revision — the
+  // approval row must say WHICH one, so a later revision closes the teach
+  // gate until re-review instead of inheriting a stale approval. An
+  // unavailable canonical store is a typed refusal in production (the gate
+  // stays closed rather than approving against unknown state); dev keeps
+  // the legacy no-revision path for the self-contained topology.
+  const fetched = await fetchApprovedProfileRevisionStrict(learnerId);
+  if (!fetched.ok && canonicalProfileRequiredInEnv()) {
+    throw new CanonicalProfileUnavailableError(fetched.reason);
+  }
+  const approvedRevision = fetched.ok ? fetched.revision : null;
+  const pin = approvedRevision
+    ? {
+        learningProfileRevisionId: approvedRevision.id,
+        learningProfileVersion: approvedRevision.profileVersion,
+        ...(approvedRevision.bundleSnapshotId ? { bundleSnapshotId: approvedRevision.bundleSnapshotId } : {}),
+      }
+    : {};
+
   await db
     .update(s.brainStates)
-    .set({ approvalStatus: "approved", updatedAt: new Date() })
+    .set({ approvalStatus: "approved", ...pin, updatedAt: new Date() })
     .where(eq(s.brainStates.id, row.id));
   await db.insert(s.brainStateSnapshots).values({
     tenantId: actor.tenantId, learnerId, trigger: "parent_approved",
-    snapshot: { ...row, approvalStatus: "approved" },
+    snapshot: { ...row, approvalStatus: "approved", ...pin },
   });
   await appendAudit(db, {
     tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone",
     resource: `brain/${learnerId}`, subjectId: learnerId,
-    ...(canonical ? { details: { canonicalWriter: "brain-svc" } } : {}),
+    details: {
+      ...(canonical ? { canonicalWriter: "brain-svc" } : {}),
+      ...(approvedRevision
+        ? { learningProfileRevisionId: approvedRevision.id, learningProfileVersion: approvedRevision.profileVersion }
+        : { canonicalRevision: fetched.ok ? "none" : `unavailable:${(fetched as { reason: string }).reason}` }),
+    },
   });
-  await publish(db, { type: EVENTS.CLONE_APPROVED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "approved", version: row.version } });
+  await publish(db, { type: EVENTS.CLONE_APPROVED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "approved", version: row.version, ...(approvedRevision ? { learningProfileRevisionId: approvedRevision.id, learningProfileVersion: approvedRevision.profileVersion } : {}) } });
   if (!canonical) {
     await propagateApprovalToServices(learnerId, row);
   }

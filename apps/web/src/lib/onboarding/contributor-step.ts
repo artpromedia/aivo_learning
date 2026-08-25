@@ -5,34 +5,43 @@
  *   • Default is NOTHING extra required — "just you is enough". The continue
  *     button is therefore ALWAYS policy-valid with zero selections.
  *   • Suggestion cards and invite forms are NEVER pre-toggled to required —
- *     requiring another adult's input is an explicit parent decision.
+ *     requiring another adult's input is an explicit parent decision. The one
+ *     exception is the GUARDIAN role ("parent"): a co-parent's own parent
+ *     assessment defaults to required, because a guardian is an equal-standing
+ *     contributor, not an optional helper.
  *   • Every submission goes through the invite+require saga endpoint
  *     (POST /api/parent/learners/:id/baseline-contributors) with an explicit
  *     required flag and optional due date — the exact wire shape lives here
  *     so it is unit-testable against the BFF contract.
  */
 
-export type ContributorRole = "teacher" | "caregiver" | "therapist";
+export type ContributorRole = "parent" | "teacher" | "caregiver" | "therapist";
 
-export const CONTRIBUTOR_ROLES: readonly ContributorRole[] = ["teacher", "caregiver", "therapist"];
+/** Role-card order is fixed by the design: guardian, teacher, caregiver, therapist. */
+export const CONTRIBUTOR_ROLES: readonly ContributorRole[] = ["parent", "teacher", "caregiver", "therapist"];
 
 /** Therapy disciplines offered by the role picker (discipline anchors the requirement). */
 export const THERAPIST_DISCIPLINES = ["speech", "occupational", "physical", "behavioral"] as const;
 
+/** Guardian relationship sub-types offered by the role picker (family-svc invite metadata). */
+export const PARENT_RELATIONSHIPS = ["parent", "legal_guardian", "step_parent", "grandparent"] as const;
+
 export interface ContributorInviteForm {
   role: ContributorRole;
   email: string;
-  /** NEVER defaults to true — requiring input is an explicit choice. */
+  /** Defaults to true ONLY for the guardian role — every other role requires an explicit choice. */
   required: boolean;
   /** Optional due date (ISO date) — null means no deadline. */
   dueAt: string | null;
   /** Therapist-only. */
   discipline: string | null;
+  /** Guardian-only relationship sub-type (parent | legal_guardian | step_parent | grandparent). */
+  relationship: string | null;
 }
 
-/** The one legal starting state: nothing required, nothing pre-selected. */
+/** The one legal starting state: nothing pre-selected; required only for a guardian. */
 export function emptyInviteForm(role: ContributorRole = "teacher"): ContributorInviteForm {
-  return { role, email: "", required: false, dueAt: null, discipline: null };
+  return { role, email: "", required: role === "parent", dueAt: null, discipline: null, relationship: null };
 }
 
 /** A suggestion card for an already-accepted care-team member. */
@@ -79,6 +88,7 @@ export interface ContributorSagaPayload {
   required: boolean;
   dueAt?: string;
   discipline?: string;
+  relationship?: string;
 }
 
 /**
@@ -91,6 +101,7 @@ export function buildSagaPayload(input: {
   required: boolean;
   dueAt?: string | null;
   discipline?: string | null;
+  relationship?: string | null;
 }): ContributorSagaPayload {
   const payload: ContributorSagaPayload = {
     role: input.role,
@@ -99,6 +110,7 @@ export function buildSagaPayload(input: {
   };
   if (input.dueAt) payload.dueAt = input.dueAt;
   if (input.role === "therapist" && input.discipline) payload.discipline = input.discipline;
+  if (input.role === "parent" && input.relationship) payload.relationship = input.relationship;
   return payload;
 }
 

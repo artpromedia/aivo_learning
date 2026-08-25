@@ -15,21 +15,31 @@
  * response omits them the line says what genuinely happened client-side —
  * the decision event, "you", "just now" — and claims nothing more.
  *
- * Quiet-surface contract: in the self-contained PGlite topology (no
- * RECOMMENDATION_SVC_URL) the BFF answers 503 SERVICE_UNCONFIGURED; the card
- * then renders NOTHING. Parents never see an error here — the surface simply
- * doesn't exist until the service is wired.
+ * Quiet-surface contract, refined: in the self-contained PGlite topology
+ * (no RECOMMENDATION_SVC_URL) the BFF answers 503 SERVICE_UNCONFIGURED and
+ * the card renders NOTHING — the surface simply doesn't exist until the
+ * service is wired. An OUTAGE of a configured service is different: the API
+ * layer resolves it to RECOMMENDATIONS_UNAVAILABLE and the card renders an
+ * honest "can't be reached" state with the reference code — never the
+ * empty-state copy, which would claim nothing is waiting.
+ *
+ * Decide conflicts are typed too: a 409 already_decided / stale_recommendation
+ * from accept/amend/decline renders its own inline state (someone decided
+ * first / a newer profile exists) instead of the generic failure toast.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Check, PencilLine, ShieldCheck, X } from "lucide-react";
+import { Check, CloudOff, PencilLine, ShieldCheck, X } from "lucide-react";
+import type { Result } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useResult } from "@/lib/api/useResult";
 import { useToast } from "@/components/primitives/Toast";
 import {
   amendProfileRecommendation,
   decideProfileRecommendation,
+  decisionConflict,
   listPendingProfileRecommendations,
+  type DecisionConflict,
   type ProfileRecommendation,
 } from "@/lib/api/recommendation-approvals";
 
@@ -92,6 +102,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
 
   const [decided, setDecided] = React.useState<Record<string, Outcome>>({});
   const [receipts, setReceipts] = React.useState<Record<string, Receipt>>({});
+  const [conflicts, setConflicts] = React.useState<Record<string, DecisionConflict>>({});
   const [hidden, setHidden] = React.useState<Set<string>>(new Set());
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [amendingId, setAmendingId] = React.useState<string | null>(null);
@@ -130,12 +141,25 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
     );
   };
 
+  /** Typed 409s render their own inline state; anything else toasts. */
+  const settleFailure = (rec: ProfileRecommendation, r: Result<ProfileRecommendation | null>) => {
+    const conflict = decisionConflict(r);
+    if (conflict) {
+      setConflicts((prev) => ({ ...prev, [rec.id]: conflict }));
+      setAnnouncement(
+        conflict === "already_decided" ? t("conflictAlreadyDecided") : t("conflictStale"),
+      );
+      return;
+    }
+    toast(tc("states.errorToast"), { tone: "error" });
+  };
+
   const decide = async (rec: ProfileRecommendation, decision: "accept" | "decline") => {
     setBusyId(rec.id);
     const r = await decideProfileRecommendation(rec.id, decision);
     setBusyId(null);
     if (r.status !== "success") {
-      toast(tc("states.errorToast"), { tone: "error" });
+      settleFailure(rec, r);
       return;
     }
     settle(rec, decision === "accept" ? "approved" : "declined", r.data ?? null);
@@ -148,7 +172,9 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
     const r = await amendProfileRecommendation(rec.id, note);
     setBusyId(null);
     if (r.status !== "success") {
-      toast(tc("states.errorToast"), { tone: "error" });
+      setAmendingId(null);
+      setAmendNote("");
+      settleFailure(rec, r);
       return;
     }
     setAmendingId(null);
@@ -156,9 +182,28 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
     settle(rec, "amended", r.data ?? null);
   };
 
-  // Quiet surface: nothing while loading and nothing on ANY error (503
-  // SERVICE_UNCONFIGURED in the PGlite topology, unreachable svc, …).
-  if (recs.status !== "success") return null;
+  // Quiet while loading; quiet on SERVICE_UNCONFIGURED (the PGlite topology
+  // has no recommendation service — the surface doesn't exist). An OUTAGE
+  // (RECOMMENDATIONS_UNAVAILABLE) renders honestly: recommendations exist
+  // but can't be reached — never the "nothing is waiting" empty copy.
+  if (recs.status === "loading") return null;
+  if (recs.status === "error") {
+    if (recs.error?.code !== "RECOMMENDATIONS_UNAVAILABLE") return null;
+    return (
+      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-1 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
+          <CloudOff className="size-[17px] text-muted-strong" aria-hidden />
+          {t("unavailableTitle")}
+        </div>
+        <p className="text-[13px] leading-relaxed text-muted">{t("unavailableBody")}</p>
+        {recs.error?.ref && (
+          <p className="mt-2 font-mono text-[11px] text-muted-faint">
+            {tc("states.errorRef", { ref: recs.error.ref })}
+          </p>
+        )}
+      </section>
+    );
+  }
 
   const items = (recs.data ?? []).filter((r) => r.status === "PENDING" && !hidden.has(r.id));
 
@@ -180,6 +225,41 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
       ) : (
         <ul className="flex flex-col gap-2.5">
           {items.map((r) => {
+            // A typed decide conflict replaces the action row: the decision
+            // is no longer this parent's to make here (someone decided
+            // first, or a newer profile needs a fresh look after reload).
+            const conflict = conflicts[r.id];
+            if (conflict) {
+              return (
+                <li
+                  key={r.id}
+                  className="flex items-center gap-3 rounded-[14px] border border-default bg-surface p-4"
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
+                    <X className="size-[16px]" aria-hidden />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[13.5px] font-extrabold text-ink">{r.title}</div>
+                    <div className="text-[12.5px] font-bold text-muted-strong" role="status">
+                      {conflict === "already_decided"
+                        ? t("conflictAlreadyDecided")
+                        : t("conflictStale")}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConflicts({});
+                        recs.reload();
+                      }}
+                      className="mt-1 text-[12px] font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      {tc("actions.tryAgain")}
+                    </button>
+                  </div>
+                </li>
+              );
+            }
+
             const outcome = decided[r.id];
             if (outcome) {
               const approvedish = outcome === "approved" || outcome === "amended";
@@ -228,6 +308,11 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
             const changeKey = r.type === "delivery_level_change" ? "levelChange" : "proposedChange";
             const busy = busyId === r.id;
             const amending = amendingId === r.id;
+            // Decision governance (recommendation-svc migration 0232): on a
+            // school_governed row the SERVER refuses a parent decision with a
+            // typed 403 — so no decision buttons render, only the honest
+            // "your school decides this" state.
+            const schoolGoverned = r.decisionScope === "school_governed";
             return (
               <li key={r.id} className="rounded-[14px] border border-default bg-surface p-4">
                 {typeKey && (
@@ -246,7 +331,11 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                   </div>
                 )}
 
-                {amending ? (
+                {schoolGoverned ? (
+                  <p className="mt-3 rounded-[11px] bg-slate-100 px-3.5 py-2.5 text-[12.5px] font-bold text-slate-600">
+                    {t("schoolGoverned")}
+                  </p>
+                ) : amending ? (
                   <form
                     className="mt-3"
                     onSubmit={(e) => {

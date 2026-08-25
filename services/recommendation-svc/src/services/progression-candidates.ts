@@ -34,6 +34,7 @@ import { hasSufficientEvidence } from "./recommendation-policy.js";
 import type { GenerateCandidatesInput } from "./recommendation-generator.js";
 import {
   dedupKeyFor,
+  defaultRequiredRecipients,
   type EvidenceSufficiency,
   type ProfileRecommendation,
   type RecommendationEvidence,
@@ -136,7 +137,10 @@ function newRecommendation(
     },
     status: "PENDING",
     dedupKey: dedupKeyFor(fields.type, fields.dedupScope ?? null),
-    requiredRecipients: [{ role: "parent" }],
+    // delivery_level_change / rebaseline_request stay parent-only; the
+    // shared helper adds caregiver+therapist INFORM audiences only for
+    // regulation/communication support types (see CARE_TEAM_INFORM_TYPES).
+    requiredRecipients: defaultRequiredRecipients(fields.type),
     policyVersion: CANDIDATE_POLICY_VERSION,
     createdAt: now,
     updatedAt: now,

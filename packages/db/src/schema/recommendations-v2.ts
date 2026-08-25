@@ -66,6 +66,17 @@ export const profileRecommendationsV2 = pgTable(
     /** Audience-specific summaries (Phase 9). Parent summary stays canonical. */
     teacherSummary: text("teacher_summary"),
     therapistSummary: text("therapist_summary"),
+    /** Caregiver projection (migration 0232) — acknowledge/observe audience. */
+    caregiverSummary: text("caregiver_summary"),
+    /** Age-appropriate learner explanation — NEVER a decision control. */
+    learnerSummary: text("learner_summary"),
+    /**
+     * Who governs the decision (migration 0232): 'family_b2c' — the
+     * guardian(s) decide; 'school_governed' — teacher/SPED/admin decide per
+     * district policy. Family instruction never dead-ends on a missing
+     * district administrator.
+     */
+    decisionScope: text("decision_scope").notNull().default("family_b2c"),
     /** Privacy-safe category for district aggregate reporting. */
     districtCategory: varchar("district_category", { length: 60 }),
     currentValue: jsonb("current_value"),
@@ -150,3 +161,43 @@ export const profileRecommendationSnapshots = pgTable(
     index("idx_recommendation_snapshots_learner").on(table.learnerId),
   ],
 );
+
+/** Non-decision engagement kinds (migration 0232). */
+export const RECOMMENDATION_ENGAGEMENT_KINDS = [
+  "acknowledged",
+  "comment",
+  "observation",
+  "suggest_review",
+] as const;
+
+/**
+ * Append-only caregiver/therapist/teacher engagements with a recommendation
+ * that are NOT decisions: acknowledge, comment, add an observation, or
+ * suggest a professional review. Decisions stay on the recommendation row
+ * (decided_by/decided_role/decided_at); engagements never change status.
+ * The partial unique index makes acknowledgement idempotent per actor.
+ */
+export const recommendationEngagements = pgTable(
+  "recommendation_engagements",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    recommendationId: uuid("recommendation_id").notNull(),
+    tenantId: uuid("tenant_id"),
+    learnerId: uuid("learner_id").notNull(),
+    actorUserId: varchar("actor_user_id", { length: 160 }).notNull(),
+    /** Verified relationship role of the actor (never body-supplied). */
+    actorRole: varchar("actor_role", { length: 40 }).notNull(),
+    /** RECOMMENDATION_ENGAGEMENT_KINDS member. */
+    kind: varchar("kind", { length: 30 }).notNull(),
+    body: text("body"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("recommendation_engagements_rec_idx").on(table.recommendationId, table.createdAt),
+    uniqueIndex("uq_recommendation_ack_once")
+      .on(table.recommendationId, table.actorUserId, table.kind)
+      .where(sql`${table.kind} = 'acknowledged'`),
+  ],
+);
+
+export type RecommendationEngagementRow = typeof recommendationEngagements.$inferSelect;

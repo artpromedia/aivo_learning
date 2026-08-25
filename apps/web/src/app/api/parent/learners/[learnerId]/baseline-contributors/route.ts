@@ -41,7 +41,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     const role = (body?.role ?? "").trim();
     const email = (body?.email ?? "").trim();
     if (!ROLES.has(role)) {
-      return fail("INVALID_ROLE", "role must be one of teacher | caregiver | therapist.", 400);
+      return fail("INVALID_ROLE", "role must be one of parent | teacher | caregiver | therapist.", 400);
     }
     if (!EMAIL_RE.test(email)) {
       return fail("INVALID_EMAIL", "A valid contributor email is required.", 400);

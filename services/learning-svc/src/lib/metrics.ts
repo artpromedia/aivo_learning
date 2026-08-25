@@ -59,6 +59,7 @@ export const lessonGenerationLatencySeconds = createHistogram(
 const KNOWN_SOURCE_MODES: ReadonlySet<string> = new Set([
   "generated",
   "authored",
+  "authored_variant",
   "authored_fallback",
 ]);
 
@@ -73,6 +74,19 @@ export function recordLessonServe(args: {
     model: args.contentModel ?? "none",
     tutor: args.tutorSlug,
   });
+}
+
+/**
+ * WS7 — a typed content_variant_unavailable refusal: no certified authored
+ * variant matched the learner's reading demand and the default passage
+ * measurably breached it, so nothing was served and one open
+ * content_variant_requests row exists. The "missing authored content
+ * variant" alert reads this series.
+ */
+const contentVariantRefusalsTotal = createCounter("content_variant_refusals_total", ["tutor"]);
+
+export function recordContentVariantRefusal(tutorSlug: string): void {
+  contentVariantRefusalsTotal.increment(1, { tutor: tutorSlug });
 }
 
 /** Count one typed generation failure (gate = the typed failure reason). */

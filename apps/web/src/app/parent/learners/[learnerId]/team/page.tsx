@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, UserCheck, Clock, Ban, X, type LucideIcon } from "lucide-react";
+import { GraduationCap, HeartHandshake, Brain, Send, Check, Bell, UserCheck, Clock, Ban, X, Users, type LucideIcon } from "lucide-react";
 import type { TeamMember, CollaborationSeatRole } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -19,9 +19,10 @@ import { RequirementChip } from "@/components/parent/readiness/RequirementChip";
 import { EvidenceStateBadge } from "@/components/parent/readiness/EvidenceStateBadge";
 import { TwoSwitchesPanel } from "@/components/parent/readiness/TwoSwitchesPanel";
 
-type TeamRole = "teacher" | "caregiver" | "therapist";
+type TeamRole = "parent" | "teacher" | "caregiver" | "therapist";
 
 const ROLE_META: Record<TeamRole, { icon: LucideIcon; tint: string; badge: string }> = {
+  parent: { icon: Users, tint: "bg-violet-50 text-violet-700", badge: "border-violet-200 bg-violet-50 text-violet-700" },
   teacher: { icon: GraduationCap, tint: "bg-teal-50 text-teal-700", badge: "border-teal-200 bg-teal-50 text-teal-700" },
   caregiver: { icon: HeartHandshake, tint: "bg-emerald-50 text-emerald-700", badge: "border-emerald-200 bg-emerald-50 text-emerald-700" },
   therapist: { icon: Brain, tint: "bg-primary/10 text-primary", badge: "border-primary-light/50 bg-primary/10 text-primary-dark" },
@@ -148,7 +149,9 @@ export default function TeamHubPage() {
     setRemoving(null);
   };
 
-  const roleOpts: TeamRole[] = ["teacher", "caregiver", "therapist"];
+  // Guardian first — matching the design's role-card order on the
+  // contributors step (guardian, teacher, caregiver, therapist).
+  const roleOpts: TeamRole[] = ["parent", "teacher", "caregiver", "therapist"];
   const list = members ?? [];
 
   return (
@@ -166,7 +169,7 @@ export default function TeamHubPage() {
         <p className="mt-0.5 text-[13px] text-muted">{t("inviteSubtitle")}</p>
 
         <div className="mb-4 mt-3.5 text-[13px] font-extrabold text-ink-2">{t("theirRole")}</div>
-        <div role="radiogroup" className="grid gap-2.5 sm:grid-cols-3">
+        <div role="radiogroup" className="grid gap-2.5 sm:grid-cols-2">
           {roleOpts.map((r) => {
             const { icon: Icon, tint } = ROLE_META[r];
             const on = role === r;

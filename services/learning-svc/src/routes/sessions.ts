@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
-import { lessonSessions, lessonContent, gradebookEntries, learningPaths, learners, learnerProfiles, brainStates } from "@aivo/db";
+import { lessonSessions, lessonContent, gradebookEntries, learningPaths, learners, learnerProfiles, brainStates, learnerAdaptiveProfiles, consents } from "@aivo/db";
 import { canTeach } from "@aivo/db";
 import { emitLessonAudit } from "../lib/audit.js";
 import {
@@ -550,6 +550,99 @@ async function ensureBrainApprovedForTeaching(
     });
     return false;
   }
+
+  // WS6 — the approval must still be ABOUT the revision that governs
+  // instruction. Reads the newest approved canonical revision and verifies:
+  //   1. consent revocation closes the gate (an explicit granted=false on a
+  //      teaching-relevant consent — absence is legacy, enforced upstream at
+  //      build time);
+  //   2. a stale pin (approval references a superseded revision) closes the
+  //      gate — EXCEPT when the newer revision was itself a guardian-decided
+  //      recommendation effect, which is designed to flow into the next
+  //      lesson without a rebuild;
+  //   3. a guardian who requested changes on the governing revision keeps
+  //      the gate closed until re-review.
+  // A null pin (approval predating pinning) is grandfathered, logged via the
+  // refusal-free path — new approvals always pin.
+  try {
+    const [currentRevision] = await db
+      .select({
+        id: learnerAdaptiveProfiles.id,
+        profileVersion: learnerAdaptiveProfiles.profileVersion,
+        revisionReason: learnerAdaptiveProfiles.revisionReason,
+        guardianReviewStatus: learnerAdaptiveProfiles.guardianReviewStatus,
+      })
+      .from(learnerAdaptiveProfiles)
+      .where(
+        and(
+          eq(learnerAdaptiveProfiles.learnerId, learnerId),
+          eq(learnerAdaptiveProfiles.reviewStatus, "approved"),
+        ),
+      )
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(1);
+    if (currentRevision) {
+      const pinned = brain.learningProfileRevisionId ?? null;
+      const guardianDecidedEffect = currentRevision.revisionReason === "recommendation_effect";
+      if (pinned && pinned !== currentRevision.id && !guardianDecidedEffect) {
+        reply.code(403).send({
+          error: "Brain approval references a superseded profile revision",
+          code: "brain_profile_revision_stale",
+          pinnedRevisionId: pinned,
+          currentRevisionId: currentRevision.id,
+          currentProfileVersion: currentRevision.profileVersion,
+        });
+        return false;
+      }
+      if (currentRevision.guardianReviewStatus === "changes_requested") {
+        reply.code(403).send({
+          error: "The guardian requested changes on the governing profile revision",
+          code: "guardian_changes_requested",
+          currentRevisionId: currentRevision.id,
+          currentProfileVersion: currentRevision.profileVersion,
+        });
+        return false;
+      }
+    }
+    const [revokedConsent] = await db
+      .select({ id: consents.id })
+      .from(consents)
+      .where(
+        and(
+          eq(consents.subjectId, learnerId),
+          eq(consents.granted, false),
+          eq(consents.consentType, "child_data_collection"),
+        ),
+      )
+      .orderBy(desc(consents.createdAt))
+      .limit(1);
+    if (revokedConsent) {
+      // Only the LATEST decision for the purpose counts — a re-grant after a
+      // revocation reopens the gate.
+      const [latestConsent] = await db
+        .select({ granted: consents.granted })
+        .from(consents)
+        .where(
+          and(eq(consents.subjectId, learnerId), eq(consents.consentType, "child_data_collection")),
+        )
+        .orderBy(desc(consents.createdAt))
+        .limit(1);
+      if (latestConsent && latestConsent.granted === false) {
+        reply.code(403).send({
+          error: "Consent for instruction has been withdrawn",
+          code: "consent_withdrawn",
+        });
+        return false;
+      }
+    }
+  } catch {
+    // The verification reads failed (schema drift in a partial deployment):
+    // the base approval gate above already passed; the extended checks are
+    // additive and must not turn an infrastructure read error into a hard
+    // outage for every learner. The refusals above only ever fire on
+    // POSITIVE evidence of staleness/withdrawal.
+  }
+
   return {
     brainStateId: brain.id,
     brainVersion: brain.version ?? null,

@@ -10,6 +10,7 @@ import { Baseline } from "@mobile/screens/Baseline";
 import { SchoolStep } from "@mobile/components/onboarding/SchoolStep";
 import { PlanStep } from "@mobile/components/onboarding/PlanStep";
 import { ContributorsStep } from "@mobile/components/onboarding/ContributorsStep";
+import { OfficialRecordStep } from "@mobile/components/onboarding/OfficialRecordStep";
 import {
   ONBOARDING_STEPS,
   clearStoredProgress,
@@ -21,6 +22,7 @@ import {
   type OnboardingStep,
 } from "@mobile/components/onboarding/onboardingProgress";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
@@ -35,8 +37,8 @@ const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
 ];
 
-/** Web-sequence parity: addLearner → school → plan → assessment → contributors → baseline → review → pin. */
-type Phase = "addLearner" | "school" | "plan" | "assessment" | "contributors" | "baseline" | "review" | "pin";
+/** Web-sequence parity: addLearner → school → plan → assessment → contributors → officialRecord → baseline → review → pin. */
+type Phase = "addLearner" | "school" | "plan" | "assessment" | "contributors" | "officialRecord" | "baseline" | "review" | "pin";
 
 /**
  * First-run onboarding — REAL, persisted flow with full web-sequence parity:
@@ -45,8 +47,10 @@ type Phase = "addLearner" | "school" | "plan" | "assessment" | "contributors" | 
  * EXPLICIT plan choice (Free server-confirmed, or paid via StoreKit/Stripe —
  * the step completes only on server-visible plan state), threads the learner
  * through the SHARED assessment, invites baseline contributors (invite+require
- * saga, skippable), runs the adaptive baseline, shows the derived Brain
- * profile for consent (records approveBrainClone), and persists the stage PIN.
+ * saga, skippable), shows the optional official-record station (server-truth
+ * status; upload + claim review live on the web — see OfficialRecordStep),
+ * runs the adaptive baseline, shows the derived Brain profile for consent
+ * (records approveBrainClone), and persists the stage PIN.
  *
  * Progress is device-durable (expo-secure-store, keyed by guardian+learner)
  * and REVALIDATED against server truth on mount — see onboardingProgress.ts.
@@ -91,7 +95,12 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
             )
           : await loadResumableProgress(secureKeyValueStore, userId);
         if (!found || !alive) return;
-        const step = await revalidateStoredStep(found.learnerId, found.state, api);
+        // The canonical server projection revalidates the cursor in ONE read;
+        // the sequential api.* reads remain the fallback inside the lib.
+        const step = await revalidateStoredStep(found.learnerId, found.state, {
+          ...api,
+          getAdaptiveOnboardingProjection,
+        });
         if (!alive) return;
         if (step === "addLearner") {
           if (!initialLearnerId) {
@@ -193,7 +202,20 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <StationBar phase={phase} />
           <View style={s.card}>
-            <ContributorsStep learnerId={learnerId} who={who} onContinue={() => advance("baseline", learnerId)} />
+            <ContributorsStep learnerId={learnerId} who={who} onContinue={() => advance("officialRecord", learnerId)} />
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
+  if (phase === "officialRecord") {
+    return (
+      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+        <Header onCancel={onCancel} />
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <StationBar phase={phase} />
+          <View style={s.card}>
+            <OfficialRecordStep learnerId={learnerId} who={who} onContinue={() => advance("baseline", learnerId)} />
           </View>
         </ScrollView>
       </View>
@@ -398,7 +420,7 @@ function Header({ onCancel }: { onCancel: () => void }) {
   );
 }
 
-/** Localized label key (full dotted path) for each of the 8 stations. Reuses
+/** Localized label key (full dotted path) for each of the 9 stations. Reuses
  *  the web stepper's message keys where they exist. */
 const STATION_LABEL_KEYS: Record<OnboardingStep, string> = {
   addLearner: "onboarding.steps.addLearner",
@@ -406,12 +428,13 @@ const STATION_LABEL_KEYS: Record<OnboardingStep, string> = {
   plan: "onboarding.steps.plan",
   assessment: "onboarding.steps.assessment",
   contributors: "mobile.pages.onboarding.stepContributors",
+  officialRecord: "mobile.pages.onboarding.stepOfficialRecord",
   baseline: "onboarding.brainReview.stepper.baseline",
   review: "onboarding.brainReview.stepper.review",
   pin: "mobile.pages.onboarding.stepPin",
 };
 
-/** Simple 8-station progress: dots plus the current station's localized label. */
+/** Simple 9-station progress: dots plus the current station's localized label. */
 function StationBar({ phase, pad }: { phase: OnboardingStep; pad?: boolean }) {
   const t = useTranslations("mobile.pages.onboarding");
   const tAll = useTranslations();

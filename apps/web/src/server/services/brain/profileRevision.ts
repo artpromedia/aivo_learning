@@ -30,16 +30,46 @@ export interface ApprovedProfileRevision {
 }
 
 /**
- * Fetch the latest APPROVED revision from assessment-svc. Returns null when
- * the service is unconfigured, the internal token is absent, or no approved
- * revision exists — the caller falls back to legacy inputs. Never throws.
+ * Typed outcome of a canonical-revision fetch. `ok:false` means the
+ * canonical store could not be CONSULTED (unconfigured, unreachable,
+ * upstream error) — which is NOT the same as `ok:true, revision:null`
+ * (consulted, learner genuinely has no approved revision yet).
  */
-export async function fetchApprovedProfileRevision(
+export type ProfileRevisionFetch =
+  | { ok: true; revision: ApprovedProfileRevision | null }
+  | { ok: false; reason: "unconfigured" | "unreachable" | "upstream_error" };
+
+/**
+ * Production/staging must never silently substitute legacy local inputs for
+ * the canonical profile: when this returns true and the canonical store is
+ * unavailable, brain build/approval refuses with a typed preparing state and
+ * the teach gate stays closed. Keyed on NODE_ENV alone — there is no flag
+ * that can re-enable the fallback in a production build.
+ */
+export function canonicalProfileRequiredInEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  const nodeEnv = env.NODE_ENV as string | undefined;
+  return nodeEnv === "production" || nodeEnv === "staging";
+}
+
+/** Thrown when production needs the canonical revision and cannot reach it. */
+export class CanonicalProfileUnavailableError extends Error {
+  readonly reason: "unconfigured" | "unreachable" | "upstream_error";
+  constructor(reason: "unconfigured" | "unreachable" | "upstream_error") {
+    super(`canonical_profile_unavailable:${reason}`);
+    this.reason = reason;
+  }
+}
+
+/**
+ * Fetch the latest APPROVED revision from assessment-svc with a typed
+ * outcome. Never throws.
+ */
+export async function fetchApprovedProfileRevisionStrict(
   learnerId: string,
-): Promise<ApprovedProfileRevision | null> {
+): Promise<ProfileRevisionFetch> {
   const base = serviceBaseUrl("assessment");
   const token = process.env.INTERNAL_SERVICE_TOKEN;
-  if (!base || !token) return null;
+  if (!base || !token) return { ok: false, reason: "unconfigured" };
   try {
     const res = await fetch(
       `${base}/api/assessments/learner/${encodeURIComponent(learnerId)}/profile/revisions/latest?status=approved`,
@@ -50,23 +80,39 @@ export async function fetchApprovedProfileRevision(
         },
       },
     );
-    if (!res.ok) return null;
+    if (res.status === 404) return { ok: true, revision: null };
+    if (!res.ok) return { ok: false, reason: "upstream_error" };
     const body = (await res.json()) as { revision?: Record<string, unknown> };
     const r = body.revision;
-    if (!r || typeof r !== "object" || !r.id) return null;
+    if (!r || typeof r !== "object" || !r.id) return { ok: true, revision: null };
     return {
-      id: String(r.id),
-      profileVersion: Number(r.profileVersion ?? 0),
-      bundleSnapshotId: (r.bundleSnapshotId as string) ?? null,
-      accessProfile: (r.accessProfile as Record<string, unknown>) ?? {},
-      cognitiveProfile: (r.cognitiveProfile as Record<string, unknown>) ?? {},
-      accommodations: Array.isArray(r.accommodations) ? (r.accommodations as ApprovedProfileRevision["accommodations"]) : [],
-      synthesisProfile: (r.synthesisProfile as ApprovedProfileRevision["synthesisProfile"]) ?? {},
-      fieldProvenance: (r.fieldProvenance as Record<string, unknown>) ?? {},
+      ok: true,
+      revision: {
+        id: String(r.id),
+        profileVersion: Number(r.profileVersion ?? 0),
+        bundleSnapshotId: (r.bundleSnapshotId as string) ?? null,
+        accessProfile: (r.accessProfile as Record<string, unknown>) ?? {},
+        cognitiveProfile: (r.cognitiveProfile as Record<string, unknown>) ?? {},
+        accommodations: Array.isArray(r.accommodations) ? (r.accommodations as ApprovedProfileRevision["accommodations"]) : [],
+        synthesisProfile: (r.synthesisProfile as ApprovedProfileRevision["synthesisProfile"]) ?? {},
+        fieldProvenance: (r.fieldProvenance as Record<string, unknown>) ?? {},
+      },
     };
   } catch {
-    return null;
+    return { ok: false, reason: "unreachable" };
   }
+}
+
+/**
+ * Legacy null-contract wrapper: null when unavailable OR absent — callers
+ * that treat those the same (dev/self-contained topology only; production
+ * paths use the strict variant + canonicalProfileRequiredInEnv).
+ */
+export async function fetchApprovedProfileRevision(
+  learnerId: string,
+): Promise<ApprovedProfileRevision | null> {
+  const outcome = await fetchApprovedProfileRevisionStrict(learnerId);
+  return outcome.ok ? outcome.revision : null;
 }
 
 export interface CloneFieldsFromRevision {

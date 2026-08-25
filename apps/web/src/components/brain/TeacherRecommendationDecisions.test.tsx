@@ -103,10 +103,26 @@ afterEach(() => {
 });
 
 describe("TeacherRecommendationDecisions", () => {
-  it("renders nothing when the recommendation service is unavailable", async () => {
+  it("renders nothing when the recommendation service is UNCONFIGURED (PGlite topology)", async () => {
     listPending.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "off" } });
     const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);
     expect(el.textContent).toBe("");
+  });
+
+  it("renders the honest unavailable card on an outage — never silence or empty copy", async () => {
+    listPending.mockResolvedValue({
+      status: "error",
+      error: {
+        code: "RECOMMENDATIONS_UNAVAILABLE",
+        message: "Recommendations are unavailable right now.",
+        ref: "AIVO-REC-503",
+      },
+    });
+    const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" />);
+    const text = el.textContent ?? "";
+    expect(text).toContain("Recommendations can't be reached");
+    expect(text).toContain("AIVO-REC-503");
+    expect(text).not.toContain("Recommendations · you decide");
   });
 
   it("shows the teacher projection with a worded confidence, not a bare number", async () => {

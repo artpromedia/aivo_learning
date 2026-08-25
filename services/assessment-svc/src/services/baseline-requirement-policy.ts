@@ -18,10 +18,11 @@
  *     current version instead of minting an empty new one.
  */
 import type { FastifyRequest } from "fastify";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import {
   learners,
   users,
+  learnerParents,
   baselineRequirementSets,
   baselineRequirements,
   enqueueAdaptiveEvent,
@@ -73,17 +74,38 @@ export interface PolicyActor {
   tenantId: string | null;
 }
 
-/** Which policy source a caller's role manages; null = not authorized to PUT. */
-export function managedSourceForActor(actor: PolicyActor, learner: any): ManagedSource | null {
+/** Which policy source a caller manages; null = not authorized to PUT. */
+export async function managedSourceForActor(
+  db: any,
+  actor: PolicyActor,
+  learner: any,
+): Promise<ManagedSource | null> {
   const role = String(actor.role ?? "").toUpperCase();
-  if (role === "PARENT") {
-    return learner.parentId === actor.sub ? "parent" : null;
-  }
   const sameTenant =
     learner.tenantId && actor.tenantId && String(actor.tenantId) === String(learner.tenantId);
   if ((role === "DISTRICT_ADMIN" || role === "SPED_LEAD") && sameTenant) return "district";
   if (role === "SCHOOL_ADMIN" && sameTenant) return "school";
   if (role === "PLATFORM_ADMIN") return "parent"; // platform support acts on the family scope
+  if (role === "PARENT" && learner.parentId === actor.sub) return "parent";
+  // Equal-standing rule (spec §19 role matrix): an ACCEPTED/ACTIVE
+  // learner_parents seat (invited co-parent / guardian) manages the parent
+  // slice exactly like the primary — e.g. marking the additional parent
+  // assessment optional or required. Keyed on the seat row, not the JWT role,
+  // because an invited guardian's role depends on how they registered.
+  if (isUuid(actor.sub)) {
+    const [seat] = await db
+      .select({ id: learnerParents.id })
+      .from(learnerParents)
+      .where(
+        and(
+          eq(learnerParents.learnerId, learner.id),
+          eq(learnerParents.userId, actor.sub),
+          inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+        ),
+      )
+      .limit(1);
+    if (seat) return "parent";
+  }
   return null;
 }
 
@@ -129,7 +151,22 @@ const ROLE_FOR_TYPE: Record<string, string | null> = {
   other_authorized_evidence: null,
 };
 
-function normalizeSpec(spec: RequirementSpec, source: ManagedSource) {
+/** Route-schema type coercion turns an explicit JSON null into "" for plain
+ *  string fields; an empty string is never a valid uuid/role/date here, so
+ *  both spellings mean "absent". */
+const blankToUndef = (v: string | null | undefined): string | undefined =>
+  typeof v === "string" && v.trim() === "" ? undefined : (v ?? undefined);
+
+function normalizeSpec(rawSpec: RequirementSpec, source: ManagedSource) {
+  const spec: RequirementSpec = {
+    ...rawSpec,
+    relationshipRole: blankToUndef(rawSpec.relationshipRole) as any,
+    relationshipId: blankToUndef(rawSpec.relationshipId) as any,
+    assessorUserId: blankToUndef(rawSpec.assessorUserId) as any,
+    discipline: blankToUndef(rawSpec.discipline) as any,
+    subject: blankToUndef(rawSpec.subject) as any,
+    dueAt: blankToUndef(rawSpec.dueAt as any) as any,
+  };
   if (!EVIDENCE_TYPES.has(spec.evidenceType)) {
     throw new PolicyValidationError(`invalid evidenceType: ${spec.evidenceType}`);
   }
@@ -196,7 +233,7 @@ export async function replaceRequirements(
   },
 ): Promise<ReplaceResult> {
   const { learner, actor } = input;
-  const managed = managedSourceForActor(actor, learner);
+  const managed = await managedSourceForActor(db, actor, learner);
   if (!managed) {
     throw new PolicyAuthorizationError("not_authorized_to_manage_requirements");
   }

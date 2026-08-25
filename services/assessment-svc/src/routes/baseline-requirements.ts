@@ -10,8 +10,10 @@
  *   POST /api/assessments/baseline/internal/relationship-event   (service token only)
  *
  * Authorization:
- *   • Full read: parent-owner (learners.parentId), PLATFORM_ADMIN, internal
- *     SERVICE token, DISTRICT_ADMIN / SPED_LEAD / SCHOOL_ADMIN in-tenant.
+ *   • Full read: parent-owner (learners.parentId), an ACCEPTED/ACTIVE
+ *     learner_parents co-parent seat (equal standing), PLATFORM_ADMIN,
+ *     internal SERVICE token, DISTRICT_ADMIN / SPED_LEAD / SCHOOL_ADMIN
+ *     in-tenant.
  *   • Contributors (teacher/therapist/caregiver with an ACCEPTED link) may
  *     read readiness/requirements but receive ONLY their own assigned rows —
  *     never other members' identities or progress.
@@ -20,7 +22,7 @@
  *     by the policy service's source rules.
  */
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
 import {
   learners,
@@ -29,6 +31,7 @@ import {
   baselineRequirementEvidenceLinks,
   baselineReadinessSnapshots,
   adaptiveBaselineSessions,
+  learnerParents,
   learnerTeachers,
   learnerCaregivers,
   learnerTherapists,
@@ -90,9 +93,26 @@ async function readAccessFor(db: any, user: AuthClaims, learner: any): Promise<R
   const role = String(user.role ?? "").toUpperCase();
   if (role === "SERVICE" || role === "PLATFORM_ADMIN") return "full";
   if (role === "LEARNER") return null;
-  if (role === "PARENT") {
-    return learner.parentId && learner.parentId === user.sub ? "full" : null;
+  if (role === "PARENT" && learner.parentId && learner.parentId === user.sub) return "full";
+  // Equal-standing rule (spec §19 role matrix): an ACCEPTED/ACTIVE
+  // learner_parents seat (invited co-parent / guardian) reads exactly what
+  // the primary parent reads. Keyed on the seat row, not the JWT role,
+  // because an invited guardian's role depends on how they registered.
+  if (isUuid(user.sub)) {
+    const seats = await db
+      .select({ id: learnerParents.id })
+      .from(learnerParents)
+      .where(
+        and(
+          eq(learnerParents.learnerId, learner.id),
+          eq(learnerParents.userId, user.sub),
+          inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+        ),
+      )
+      .limit(1);
+    if (seats.length > 0) return "full";
   }
+  if (role === "PARENT") return null;
   const sameTenant =
     learner.tenantId && user.tenantId && String(user.tenantId) === String(learner.tenantId);
   if (!sameTenant) return null;
@@ -207,6 +227,7 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
           { table: learnerTeachers, userCol: learnerTeachers.teacherUserId },
           { table: learnerTherapists, userCol: learnerTherapists.therapistUserId },
           { table: learnerCaregivers, userCol: learnerCaregivers.caregiverUserId },
+          { table: learnerParents, userCol: learnerParents.userId },
         ]) {
           const rels = await db()
             .select({ id: (table as any).id })

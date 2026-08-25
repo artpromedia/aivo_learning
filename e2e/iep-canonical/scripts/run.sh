@@ -38,6 +38,13 @@ skip() {
   echo "[iep-canonical] SKIPPING e2e:iep-canonical"
   echo "[iep-canonical] reason: $*"
   echo "=================================================================="
+  # In CI a missing prerequisite FAILS the gate: a release-blocking suite
+  # must never become a green no-op because apt or the runner image changed
+  # (set IEP_CANONICAL_ALLOW_SKIP=1 to restore the soft skip deliberately).
+  if [ "${CI:-}" = "true" ] && [ "${IEP_CANONICAL_ALLOW_SKIP:-0}" != "1" ]; then
+    echo "[iep-canonical] CI=true — failing instead of skipping."
+    exit 1
+  fi
   exit 0
 }
 

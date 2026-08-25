@@ -43,6 +43,7 @@ const onboardingSrc = read("../screens/Onboarding.tsx");
 const schoolSrc = read("../components/onboarding/SchoolStep.tsx");
 const planSrc = read("../components/onboarding/PlanStep.tsx");
 const contributorsSrc = read("../components/onboarding/ContributorsStep.tsx");
+const officialRecordSrc = read("../components/onboarding/OfficialRecordStep.tsx");
 const progressSrc = read("../components/onboarding/onboardingProgress.ts");
 
 // ---------------------------------------------------------------- (a) order
@@ -57,6 +58,7 @@ test("(a) the Phase union runs the full web sequence in order", () => {
     "plan",
     "assessment",
     "contributors",
+    "officialRecord",
     "baseline",
     "review",
     "pin",
@@ -66,20 +68,53 @@ test("(a) the Phase union runs the full web sequence in order", () => {
   assert.ok(phases.indexOf("plan") > phases.indexOf("school"));
   assert.ok(phases.indexOf("plan") < phases.indexOf("assessment"));
   assert.ok(phases.indexOf("contributors") > phases.indexOf("assessment"));
-  assert.ok(phases.indexOf("contributors") < phases.indexOf("baseline"));
+  // The official-record station sits between contributors and the baseline.
+  assert.ok(phases.indexOf("officialRecord") > phases.indexOf("contributors"));
+  assert.ok(phases.indexOf("officialRecord") < phases.indexOf("baseline"));
 });
 
-test("(a) the progress lib pins the same 8 stations", () => {
+test("(a) the progress lib pins the same 9 stations", () => {
   assert.deepEqual(
     [...ONBOARDING_STEPS],
-    ["addLearner", "school", "plan", "assessment", "contributors", "baseline", "review", "pin"],
+    ["addLearner", "school", "plan", "assessment", "contributors", "officialRecord", "baseline", "review", "pin"],
   );
 });
 
 test("(a) the screen renders the new stations through the new step components", () => {
-  for (const needle of ["<SchoolStep", "<PlanStep", "<ContributorsStep"]) {
+  for (const needle of ["<SchoolStep", "<PlanStep", "<ContributorsStep", "<OfficialRecordStep"]) {
     assert.ok(onboardingSrc.includes(needle), `Onboarding.tsx must render ${needle}`);
   }
+});
+
+// ------------------------------------------------------ (a2) official record
+
+test("(a2) the official-record station is honest: no dead upload button, web hand-off, skippable", () => {
+  // No native upload surface exists — the step must not pretend to have one.
+  assert.doesNotMatch(officialRecordSrc, /createIepIngestion/);
+  // It renders the server-truth projection status…
+  assert.match(officialRecordSrc, /getAdaptiveOnboardingProjection/);
+  assert.match(officialRecordSrc, /stationStateFromProjection/, "status must come from the shared station model");
+  assert.match(officialRecordSrc, /statusOnFile/);
+  assert.match(officialRecordSrc, /statusInReview/);
+  assert.match(officialRecordSrc, /statusNone/);
+  // …directs the guardian to the web for upload + claim review…
+  assert.match(officialRecordSrc, /webHint/);
+  // …states the never-auto-placement rule, and stays skippable.
+  assert.match(officialRecordSrc, /neverAuto/);
+  assert.match(officialRecordSrc, /skip/);
+});
+
+test("(a2) contributors hands off to the official-record station, which hands off to the baseline", () => {
+  assert.match(
+    onboardingSrc,
+    /<ContributorsStep[^/]*onContinue=\{\(\) => advance\("officialRecord"/,
+    "contributors must advance to officialRecord",
+  );
+  assert.match(
+    onboardingSrc,
+    /<OfficialRecordStep[^/]*onContinue=\{\(\) => advance\("baseline"/,
+    "officialRecord must advance to baseline",
+  );
 });
 
 // ---------------------------------------------------------------- (b) plan
@@ -288,6 +323,130 @@ test("(e) the progress lib source names the revalidation reads", () => {
   assert.match(progressSrc, /getBrainCloneState/);
 });
 
+test("(e) the canonical projection replaces the sequential reads when it answers", async () => {
+  const { reads, calls } = fakeReads({
+    getAdaptiveOnboardingProjection: () => {
+      return Promise.resolve({
+        status: "success",
+        data: {
+          stages: [
+            { id: "add_learner", status: "complete" },
+            { id: "parent_assessment", status: "complete" },
+            { id: "contributors", status: "complete" },
+            { id: "official_record", status: "optional" },
+            { id: "baseline", status: "complete" },
+            { id: "profile_review", status: "complete" },
+            { id: "brain_approval", status: "complete" },
+          ],
+        },
+      });
+    },
+  });
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "pin", freeChosen: true, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "pin");
+  // ONE projection read answers the projection-owned stations; only the plan
+  // station keeps its client-known read.
+  assert.ok(calls.includes("getLearnerPlan"), "plan keeps its client-known check");
+  assert.ok(!calls.includes("getLearner"), "learner existence comes from the projection");
+  assert.ok(!calls.includes("getOrCreateParentAssessment"));
+  assert.ok(!calls.includes("getBrainCloneReadiness"));
+  assert.ok(!calls.includes("getBrainCloneState"));
+});
+
+test("(e) an unmet projection stage re-opens its mapped station", async () => {
+  const { reads } = fakeReads({
+    getAdaptiveOnboardingProjection: () =>
+      Promise.resolve({
+        status: "success",
+        data: {
+          stages: [
+            { id: "add_learner", status: "complete" },
+            { id: "parent_assessment", status: "active" },
+            { id: "baseline", status: "blocked" },
+          ],
+        },
+      }),
+  });
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "baseline", freeChosen: true, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "assessment");
+});
+
+test("(e) a REQUIRED official-record stage re-opens the official-record station", async () => {
+  const { reads } = fakeReads({
+    getAdaptiveOnboardingProjection: () =>
+      Promise.resolve({
+        status: "success",
+        data: {
+          stages: [
+            { id: "add_learner", status: "complete" },
+            { id: "parent_assessment", status: "complete" },
+            { id: "contributors", status: "complete" },
+            // A policy REQUIRES the document and it is not met yet.
+            { id: "official_record", status: "blocked" },
+            { id: "baseline", status: "pending" },
+          ],
+        },
+      }),
+  });
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "baseline", freeChosen: true, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "officialRecord");
+});
+
+test("(e) an OPTIONAL official-record stage never gates a resume past it", async () => {
+  const { reads } = fakeReads({
+    getAdaptiveOnboardingProjection: () =>
+      Promise.resolve({
+        status: "success",
+        data: {
+          stages: [
+            { id: "add_learner", status: "complete" },
+            { id: "parent_assessment", status: "complete" },
+            { id: "contributors", status: "complete" },
+            { id: "official_record", status: "optional" },
+            { id: "baseline", status: "complete" },
+            { id: "profile_review", status: "complete" },
+            { id: "brain_approval", status: "complete" },
+          ],
+        },
+      }),
+  });
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "review", freeChosen: true, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "review");
+});
+
+test("(e) projection unavailable falls back to the sequential-read path", async () => {
+  const { reads, calls } = fakeReads({
+    getAdaptiveOnboardingProjection: () =>
+      Promise.resolve({ status: "error" as const, data: null }),
+  });
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "pin", freeChosen: true, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "pin");
+  assert.ok(calls.includes("getLearner"), "fallback must consult the original reads");
+  assert.ok(calls.includes("getOrCreateParentAssessment"));
+  assert.ok(calls.includes("getBrainCloneReadiness"));
+  assert.ok(calls.includes("getBrainCloneState"));
+});
+
 // ------------------------------------------------------------- (f) required
 
 test("(f) the contributors required toggle defaults to FALSE (web parity)", () => {
@@ -295,7 +454,14 @@ test("(f) the contributors required toggle defaults to FALSE (web parity)", () =
   assert.match(contributorsSrc, /emptyInviteForm\(\)/, "initial state must come from emptyInviteForm()");
   // …whose one legal starting state is required:false.
   assert.equal(emptyInviteForm().required, false);
-  // And nothing in the step pre-toggles it back on.
+  for (const role of ["teacher", "caregiver", "therapist"] as const) {
+    assert.equal(emptyInviteForm(role).required, false);
+  }
+  // The GUARDIAN role is the shared contract's one design exception: a
+  // co-parent's own parent assessment is pre-toggled to required.
+  assert.equal(emptyInviteForm("parent").required, true);
+  // And nothing in the step hardcodes the toggle on — role defaults come from
+  // the shared contract, never a literal.
   assert.doesNotMatch(contributorsSrc, /required:\s*true/);
   assert.doesNotMatch(contributorsSrc, /useState\(true\)/);
 });

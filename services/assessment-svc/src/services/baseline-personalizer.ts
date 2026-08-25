@@ -66,6 +66,14 @@ export interface PersonalizationProvenance {
   bankTopUpCount: number;
   blockedBySafetyGate: number;
   safetyEvaluated: boolean;
+  /**
+   * WS4: generated pool items are uncalibrated and therefore NEVER
+   * theta-eligible — always false. Persisted so the disclosure ("was this
+   * session's measurement AI-generated?") is answerable from the record:
+   * a session may HOLD generated items, but its scored measurement comes
+   * from the reviewed calibrated bank alone.
+   */
+  scoredEligible: false;
 }
 
 export interface PersonalizedBaseline {
@@ -134,6 +142,14 @@ export function mapGeneratedToScored(
     choices: q.options.map((o) => ({ id: o.value, label: o.label })),
     surface: "multiple_choice",
     answerKey: q.correctAnswer,
+    // WS4: a wholly-generated item has no calibrated blueprint — the model
+    // authored its answer key and its difficulty is a proxy, not a
+    // calibration. The flag structurally excludes it from serving and from
+    // every theta path (baseline-bank.ts bankBaselineItems); the item is
+    // retained in the snapshot only as held-for-offline-calibration
+    // material.
+    uncalibrated: true,
+    calibrationVersion: null,
     ...(Array.isArray(q.hints) && q.hints.length > 0
       ? { hints: q.hints.filter((h): h is string => typeof h === "string" && h.trim().length > 0) }
       : {}),
@@ -294,8 +310,18 @@ export async function personalizeBaselineSnapshot(
   const scored = gated.questions
     .filter(validateGeneratedQuestion)
     .map((q) => mapGeneratedToScored(q, learner.gradeLevel ?? null));
-  const { items, bankTopUpCount } = composePersonalizedPool(scored, bankSnapshot);
-  if (items.length < MIN_GENERATED_QUESTIONS) return null;
+  // WS4: generated items are uncalibrated (held for offline calibration —
+  // never served, never theta). The snapshot therefore carries the FULL
+  // reviewed calibrated bank as the serving/measurement pool, with the
+  // generated items pinned alongside it. composePersonalizedPool still
+  // bounds which generated items ride along (measured-blueprint subjects
+  // only, deduplicated) — its calibrated top-ups are superseded by the
+  // full-bank union below.
+  const { items: pooled } = composePersonalizedPool(scored, bankSnapshot);
+  const heldGenerated = pooled.filter((it) => it.uncalibrated === true);
+  if (heldGenerated.length < MIN_GENERATED_QUESTIONS) return null;
+  const items = [...bankSnapshot.items, ...heldGenerated];
+  const bankTopUpCount = bankSnapshot.items.length;
 
   const model = typeof data?.model === "string" ? data.model : null;
   const snapshot = makeSnapshot({
@@ -315,6 +341,7 @@ export async function personalizeBaselineSnapshot(
       bankTopUpCount,
       blockedBySafetyGate: gated.audits.filter((a) => a.shipped === "no").length,
       safetyEvaluated: !gated.evaluatorSilent,
+      scoredEligible: false,
     },
   };
 }

@@ -25,6 +25,7 @@ import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 import { Spinner } from "@/components/states/Loading";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { classifyUploadOutcome, type UploadIssue } from "@/lib/onboarding/official-record-station";
 
 type Phase = "upload" | "extracting" | "review" | "done";
 
@@ -46,7 +47,27 @@ const TYPE_KEY: Record<IepIngestionItem["kind"], "type.goal" | "type.service" | 
   goal: "type.goal", service: "type.service", accommodation: "type.accommodation", present_level: "type.present_level",
 };
 
-export function IepIngestionFlow({ learnerId, backHref }: { learnerId: string; backHref: string }) {
+export function IepIngestionFlow({
+  learnerId,
+  backHref,
+  variant = "page",
+  finalizeVia = "draft",
+  onFinalized,
+}: {
+  learnerId: string;
+  backHref: string;
+  /** "page": the standalone staff surface with its own header chrome.
+   *  "embedded": no chrome — a host page (the onboarding official-record
+   *  station) owns the heading, explanation, and completion state. */
+  variant?: "page" | "embedded";
+  /** "draft": web finalize → web-local DRAFT IEP (staff flow, unchanged).
+   *  "officialRecord": assessment-svc's canonical finalize — reviewed claims
+   *  become official-record evidence; guardian-capable, no draft IEP. */
+  finalizeVia?: "draft" | "officialRecord";
+  /** When provided, a successful finalize hands the final review state to the
+   *  host instead of rendering the built-in done phase. */
+  onFinalized?: (ing: IepIngestion) => void;
+}) {
   const t = useTranslations("iep.ingestion");
   const { toast } = useToast();
   const [phase, setPhase] = React.useState<Phase>("upload");
@@ -54,23 +75,27 @@ export function IepIngestionFlow({ learnerId, backHref }: { learnerId: string; b
   const [sourceText, setSourceText] = React.useState("");
   const [denied, setDenied] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  // Persistent upload outcome (typed rejection / non-reviewable extraction) —
+  // rendered inline on the upload phase so the honest state outlives a toast.
+  const [issue, setIssue] = React.useState<UploadIssue | null>(null);
 
   async function submit(source: api.IepUploadSource, fileName: string) {
     if (!source.file && !source.text?.trim()) { toast(t("errors.empty"), { tone: "error" }); return; }
+    setIssue(null);
     setPhase("extracting");
     const r = await api.createIepIngestion(learnerId, fileName, source);
-    if (r.status === "success" && r.data) {
-      if (r.data.ingestion) { setIng(r.data.ingestion); setSourceText(r.data.ingestion.sourceText); setPhase("review"); return; }
-      // Stored + scanned, but not reviewable yet (OCR unavailable / no
-      // readable text) — surface the server's honest state verbatim.
-      toast(r.data.extractionMessage ?? t("errors.extract"), { tone: "error" });
-      setPhase("upload");
+    if (r.status === "success" && r.data?.ingestion) {
+      setIng(r.data.ingestion);
+      setSourceText(r.data.ingestion.sourceText);
+      setPhase("review");
       return;
     }
-    if (r.error?.code === "FORBIDDEN" || r.error?.code === "UNAUTHENTICATED") { setDenied(true); setPhase("upload"); return; }
-    // av_infected / av_unavailable (upload held) / validation rejections carry
-    // the server's honest message.
-    toast(r.error?.message ?? t("errors.extract"), { tone: "error" });
+    const outcome = classifyUploadOutcome(r);
+    if (outcome?.kind === "denied") { setDenied(true); setPhase("upload"); return; }
+    // Typed rejections (magic_mismatch, pdf_encrypted, av_infected …) and
+    // non-reviewable extraction states (no_text / ocr_required / unavailable)
+    // stay visible inline; the extractionMessage renders VERBATIM.
+    setIssue(outcome ?? { kind: "error", serverMessage: null });
     setPhase("upload");
   }
 
@@ -84,15 +109,46 @@ export function IepIngestionFlow({ learnerId, backHref }: { learnerId: string; b
   async function finish() {
     if (!ing) return;
     setBusy(true);
-    const r = await api.finalizeIepIngestion(ing.id);
+    const r =
+      finalizeVia === "officialRecord"
+        ? await api.finalizeIepIngestionOfficialRecord(ing.id)
+        : await api.finalizeIepIngestion(ing.id);
     setBusy(false);
-    if (r.status === "success") setPhase("done");
-    else toast(r.error?.message ?? t("errors.finalize"), { tone: "error" });
+    if (r.status === "success") {
+      if (onFinalized) onFinalized(ing);
+      else setPhase("done");
+      return;
+    }
+    toast(r.error?.message ?? t("errors.finalize"), { tone: "error" });
   }
 
   if (denied) return <div className="p-6"><PermissionDenied title={t("denied")} /></div>;
 
   const stepIdx = phase === "done" ? 3 : phase === "review" ? 2 : 1;
+
+  const body = (
+    <>
+      {phase === "upload" && <UploadPhase onSubmit={submit} issue={issue} />}
+      {phase === "extracting" && <ExtractingPhase />}
+      {phase === "review" && ing && (
+        <ReviewPhase ing={ing} sourceText={sourceText} busy={busy} onDecide={decide} onFinish={finish} />
+      )}
+      {phase === "done" && ing && <DonePhase count={ing.counts.accepted} learnerHref={`/learners/${learnerId}/iep`} />}
+    </>
+  );
+
+  if (variant === "embedded") {
+    return (
+      <div>
+        {phase !== "done" && (
+          <div className="mb-4 flex justify-end">
+            <Steps idx={stepIdx} labels={[t("step.upload"), t("step.review"), t("step.created")]} />
+          </div>
+        )}
+        {body}
+      </div>
+    );
+  }
 
   return (
     <div className="-mx-5 -my-7 min-h-screen bg-surface sm:-mx-6 sm:-my-8">
@@ -111,14 +167,38 @@ export function IepIngestionFlow({ learnerId, backHref }: { learnerId: string; b
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1300px] px-7 pb-16 pt-6">
-        {phase === "upload" && <UploadPhase onSubmit={submit} />}
-        {phase === "extracting" && <ExtractingPhase />}
-        {phase === "review" && ing && (
-          <ReviewPhase ing={ing} sourceText={sourceText} busy={busy} onDecide={decide} onFinish={finish} />
+      <main className="mx-auto max-w-[1300px] px-7 pb-16 pt-6">{body}</main>
+    </div>
+  );
+}
+
+/** Inline, persistent upload-outcome banner: per-code copy for KNOWN typed
+ * rejections, the server's message verbatim otherwise — never invented. */
+function UploadIssueBanner({ issue }: { issue: UploadIssue }) {
+  const t = useTranslations("iep.ingestion");
+  let text: string;
+  if (issue.kind === "not_reviewable") {
+    // The server's extractionMessage travels VERBATIM; only a missing message
+    // falls back to the generic extract copy.
+    text = issue.message ?? t("errors.extract");
+  } else if (issue.kind === "rejected") {
+    text = issue.copyKey ? t(`reject.${issue.copyKey}`) : (issue.serverMessage ?? t("errors.extract"));
+  } else if (issue.kind === "error") {
+    text = issue.serverMessage ?? t("errors.extract");
+  } else {
+    // "denied" is handled by the flow's PermissionDenied screen before this
+    // banner can render; keep an honest fallback anyway.
+    text = t("denied");
+  }
+  return (
+    <div role="alert" className="mt-3.5 flex items-start gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5">
+      <AlertTriangle className="mt-px size-[19px] shrink-0 text-amber-600" aria-hidden />
+      <div className="min-w-0 text-[12.5px] leading-relaxed text-amber-900">
+        <p className="font-bold">{text}</p>
+        {issue.kind === "not_reviewable" && (
+          <p className="mt-1">{t("reject.pasteHint")}</p>
         )}
-        {phase === "done" && ing && <DonePhase count={ing.counts.accepted} learnerHref={`/learners/${learnerId}/iep`} />}
-      </main>
+      </div>
     </div>
   );
 }
@@ -146,9 +226,17 @@ function Steps({ idx, labels }: { idx: number; labels: string[] }) {
   );
 }
 
-function UploadPhase({ onSubmit }: { onSubmit: (source: api.IepUploadSource, fileName: string) => void }) {
+function UploadPhase({
+  onSubmit,
+  issue,
+}: {
+  onSubmit: (source: api.IepUploadSource, fileName: string) => void;
+  issue: UploadIssue | null;
+}) {
   const t = useTranslations("iep.ingestion");
-  const [pasting, setPasting] = React.useState(false);
+  // A non-reviewable upload (no_text / ocr_required / unavailable) opens the
+  // paste-text alternative straight away — the honest next step.
+  const [pasting, setPasting] = React.useState(issue?.kind === "not_reviewable");
   const [text, setText] = React.useState("");
   const fileRef = React.useRef<HTMLInputElement>(null);
 
@@ -172,6 +260,8 @@ function UploadPhase({ onSubmit }: { onSubmit: (source: api.IepUploadSource, fil
         <span className="mt-1.5 block text-sm text-muted">{t("upload.hint")}</span>
         <span className="mt-4 inline-block rounded-[11px] bg-gradient-primary px-[22px] py-2.5 text-[13.5px] font-extrabold text-white shadow-purple">{t("upload.choose")}</span>
       </button>
+
+      {issue && <UploadIssueBanner issue={issue} />}
 
       <div className="mt-3.5 text-center">
         <button type="button" onClick={() => setPasting((v) => !v)} className="rounded text-[13px] font-extrabold text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.pasteToggle")}</button>
