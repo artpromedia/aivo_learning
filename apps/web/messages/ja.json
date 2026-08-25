@@ -1881,15 +1881,30 @@
       "homework": {
         "title": "宿題サポート",
         "promise": "いっしょに考えるよ。まなぶのはきみだよ。",
+        "journeyAria": "宿題のみちのり",
+        "phaseCapture": "うつす",
+        "phaseReview": "たしかめ",
+        "phasePlan": "さくせん",
+        "phaseWork": "とりくみ",
+        "phaseReflect": "ふりかえり",
+        "captureTitle": "宿題をどうやって見せてくれる？",
+        "captureTitleShort": "宿題を追加する",
+        "optionsAria": "宿題を追加する方法",
+        "optPhoto": "写真をとる",
+        "optPhotoSub": "ワークシートや教科書",
+        "optGallery": "ギャラリーから",
+        "optGallerySub": "とってある写真",
+        "optPdf": "PDFをアップロード",
+        "optPdfSub": "ファイルやドライブから",
+        "optType": "入力する",
+        "optTypeSub": "1問ずつ",
+        "optVoice": "話して教える",
+        "optVoiceSub": "きみが話して、わたしが書くよ",
+        "voiceListening": "聞いているよ — 話しかけてね。そのあと下の言葉をたしかめてね。",
+        "voiceStop": "聞くのをやめる",
+        "voiceDenied": "この端末ではAIVOのマイクがオフになっているよ。かわりに入力もできるよ。",
+        "voiceNothingHeard": "何も聞こえなかったよ — もう一度ためすか、入力してね。",
         "intakePrompt": "今夜の宿題を見せてね。教科をえらぶか、どんな宿題か教えてね。",
-        "uploadGroup": "宿題を見せてね",
-        "takePhoto": "写真をとる",
-        "uploadPicture": "画像またはPDF",
-        "uploading": "宿題を読んでいるよ…",
-        "uploadTooBig": "そのファイルは大きすぎるよ。1ページずつ写真をとってみてね。",
-        "uploadNoProblems": "問題が見つからなかったよ。もっとはっきり写した写真にするか、下で教えてね。",
-        "uploadLocked": "この教科は、まず大人にチューターのロックを外してもらってね。家族プランを見てもらおう。",
-        "uploadError": "アップロードできなかったよ。もう一度ためすか、下で教えてね。",
         "orPickSubject": "それか教科をえらんで、そこから始めよう：",
         "subjectMath": "さんすう",
         "subjectReading": "こくご",
@@ -1897,9 +1912,62 @@
         "subjectOther": "そのほか",
         "describePlaceholder": "宿題のことを教えてね…",
         "detecting": "ぴったりのチューターをさがしているよ…",
+        "detectedEyebrow": "こんな感じかな",
         "detected": "見つけたよ:{banner}",
         "looksRight": "これでいいよ →",
-        "startOver": "えらびなおす"
+        "startOver": "えらびなおす",
+        "uploadTooBig": "そのファイルは大きすぎるよ。1ページずつ写真をとってみてね。",
+        "uploadError": "アップロードできなかったよ。もう一度ためすか、下で教えてね。",
+        "tryUploadAgain": "ページをもう一度送る",
+        "offlineBanner": "オフラインだよ。ページの追加はできるよ — あずかっておいて、オンラインにもどったらすぐに送るね。始めるにはインターネットが必要だよ。",
+        "offlineTypedNote": "今入力してもいいよ。オンラインにもどったらすぐ、きみのチューターをさがすね。",
+        "offlineHeldTitle": "オフラインだよ — ページをあずかっているよ",
+        "offlineHeldBody": "オンラインにもどったら、ひとりでに送られるよ。この画面は開けたままにしてね。",
+        "offlineHeldCancel": "やっぱりやめる — もどる",
+        "processingTitle": "ページを読んでいるよ…",
+        "processingBody": "問題をさがしているよ。少しだけ待ってね。",
+        "reviewEyebrow": "AIVOはこう読んだよ",
+        "reviewTitle": "{subject}の宿題",
+        "reviewProblems": "ページで見つけた問題:{count}",
+        "reviewTutorChip": "{subject}の担当は{tutor}",
+        "reviewNote": "次の画面で、読みやすくした問題をぜんぶ見られるよ。",
+        "reviewStart": "これでOK — 始めよう",
+        "reviewNotRight": "なんかちがうみたい",
+        "reviewRetake": "写真をとりなおす",
+        "reviewTypeInstead": "かわりに入力する",
+        "reviewWrongSubject": "教科がちがうよ",
+        "reviewPickSubject": "正しい教科をえらんで、そこから始めよう：",
+        "subjectLabelMath": "さんすう",
+        "subjectLabelEla": "読み書き",
+        "subjectLabelScience": "りか",
+        "subjectLabelHistory": "れきし",
+        "subjectLabelCoding": "プログラミング",
+        "subjectLabelOther": "宿題",
+        "ocrErrTitle": "そのページは読めなかったよ",
+        "ocrErrBody": "写真がはっきり写らなかったみたい。よくあることだよ！明るいところで、ページぜんぶが入るようにもう一度とってみてね — それか、話して教えてくれてもいいよ。",
+        "ocrErrRetake": "写真をとりなおす",
+        "ocrErrType": "かわりに入力する",
+        "ocrErrPick": "かわりに教科をえらぶ",
+        "lockTitle": "{subject}の宿題サポートは、まだきみのプランに入っていないよ",
+        "lockBody": "アカウントの大人の人がオンにできるよ。チューターとのレッスンは、いつもどおり使えるからね。",
+        "lockAsk": "大人の人にお願いする",
+        "lockSending": "メモを送っているよ…",
+        "lockSentTitle": "大人の人にメモを送ったよ",
+        "lockSentBody": "きみのお願いが届くよ。待っているあいだ、ほかの教科をつづけてもいいよ。",
+        "lockFailedTitle": "メモが送れなかったよ",
+        "lockFailedBody": "少ししたらもう一度ためしてね — 何もなくなっていないよ。",
+        "lockOther": "ほかの教科をためす",
+        "unavailableTitle": "今は宿題の写真が読めないよ",
+        "unavailableBody": "なおるまでのあいだ、宿題のことを話して教えてくれてもいいよ。",
+        "unavailableAlt": "かわりに入力する",
+        "unavailableAltPick": "かわりに教科をえらぶ",
+        "unavailableRetry": "写真をもう一度ためす",
+        "uploadGroup": "宿題を見せてね",
+        "takePhoto": "写真をとる",
+        "uploadPicture": "画像またはPDF",
+        "uploading": "宿題を読んでいるよ…",
+        "uploadNoProblems": "問題が見つからなかったよ。もっとはっきり写した写真にするか、下で教えてね。",
+        "uploadLocked": "この教科は、まず大人にチューターのロックを外してもらってね。家族プランを見てもらおう。"
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",
@@ -15115,6 +15183,28 @@
     }
   },
   "homeworkHelper": {
+    "title": "宿題ヘルパー",
+    "home": "ホーム",
+    "rail": {
+      "snap": "撮影",
+      "check": "チェック",
+      "solve": "解く",
+      "done": "完了"
+    },
+    "railLabel": {
+      "snap": "ワークシートを見せてね",
+      "check": "読み取りが合っているか確認",
+      "solve": "いっしょに解いていこう",
+      "done": "ぜんぶ終わったよ！"
+    },
+    "start": {
+      "title": "宿題があるの？いっしょにやろう！",
+      "body": "ワークシートを見せてくれたら、一歩ずつ理解できるように手伝うよ。答えだけを教えることはしないからね。💜",
+      "takePhoto": "写真を撮る",
+      "upload": "デバイスからアップロード",
+      "type": "入力で代わりにする"
+    },
+    "uploadError": "うーん、うまくいかなかったみたい — もう一度やってみよう。",
     "locked": {
       "title": "おとなのひとにロックを解除してもらおう",
       "body": "この教科の宿題サポートには専用のチューターが必要です。おとなのひとにお知らせできます！",
@@ -15128,92 +15218,70 @@
       "errorBody": "今回はおとなに知らせられませんでした。もう一度ためしてみる？",
       "retry": "もう一度"
     },
+    "working": "取り組み中…",
+    "typePlaceholder": "ここに宿題の問題を入力してね…",
+    "workOnIt": "いっしょにやってみよう →",
+    "recentTitle": "最近の宿題",
+    "problemSingular": "問題",
+    "problemPlural": "問題",
     "capture": {
+      "title": "ワークシートを合わせてね",
       "body": "ページ全体をフレームに収めて、撮影をタップしてください。",
       "detected": "ワークシートを検出しました",
-      "goodLighting": "明るさは良好",
-      "title": "ワークシートを合わせてね"
+      "goodLighting": "明るさは良好"
+    },
+    "scanning": {
+      "title": "ワークシートを読んでいるよ…",
+      "body": "いっしょに解けるように、問題を探しているよ。"
     },
     "confirm": {
-      "body": "これで合ってるかな？直したいところをタップしてね。",
-      "retake": "撮り直す",
-      "start": "問題1から始めよう",
       "title": "3つの問題が見つかったよ！",
-      "worksheet": "算数のワークシート"
+      "body": "これで合ってるかな？直したいところをタップしてね。",
+      "worksheet": "算数のワークシート",
+      "retake": "撮り直す",
+      "start": "問題1から始めよう"
+    },
+    "work": {
+      "meta": "問題 {n} / 3 · いっしょに解いていこう",
+      "hint": "💡 ヒントをちょうだい",
+      "explainDiff": "❓ ちがう方法で説明",
+      "takeBreak": "😌 ひと休みする",
+      "hintText": "ヒント：小さな一歩ずつ進もう — 最初の数から始めて、そこから数えてみてね。きっとできるよ！💜",
+      "explainText": "べつの見方だよ：数を数直線に並べて、その上をぴょんぴょん跳ぶイメージだよ。最初の一跳びをやってみる？"
     },
     "done": {
+      "title": "宿題が終わったよ！🎉",
       "body": "3つの問題ぜんぶ、自分でやり切ったね — わたしはステップを見せただけだよ。これがほんとうの学びだね！",
-      "homeBtn": "ホームに戻る",
-      "more": "ほかの宿題も手伝う",
       "stars": "+15スターをゲット！",
-      "title": "宿題が終わったよ！🎉"
+      "more": "ほかの宿題も手伝う",
+      "homeBtn": "ホームに戻る"
     },
-    "home": "ホーム",
-    "problemPlural": "問題",
-    "problemSingular": "問題",
     "questions": {
       "q1": {
+        "q": "13 − 7 = ?",
+        "hintTitle": "13から始めよう。",
+        "hintBody": "7を引くと、いくつ残るかな？",
         "a": "6",
         "b": "5",
-        "c": "8",
-        "hintBody": "7を引くと、いくつ残るかな？",
-        "hintTitle": "13から始めよう。",
-        "q": "13 − 7 = ?"
+        "c": "8"
       },
       "q2": {
+        "q": "8 + 6 = ?",
+        "hintTitle": "8から始めて、6つ数え上げよう。",
+        "hintBody": "8… 9、10、11、12、13、14。どこにたどり着くかな？",
         "a": "14",
         "b": "12",
-        "c": "16",
-        "hintBody": "8… 9、10、11、12、13、14。どこにたどり着くかな？",
-        "hintTitle": "8から始めて、6つ数え上げよう。",
-        "q": "8 + 6 = ?"
+        "c": "16"
       },
       "q3": {
+        "q": "15 − 9 = ?",
+        "hintTitle": "15から始めよう。",
+        "hintBody": "9つ戻って数えよう。どの数になるかな？",
         "a": "6",
         "b": "7",
-        "c": "4",
-        "hintBody": "9つ戻って数えよう。どの数になるかな？",
-        "hintTitle": "15から始めよう。",
-        "q": "15 − 9 = ?"
+        "c": "4"
       }
     },
-    "rail": {
-      "check": "チェック",
-      "done": "完了",
-      "snap": "撮影",
-      "solve": "解く"
-    },
-    "railLabel": {
-      "check": "読み取りが合っているか確認",
-      "done": "ぜんぶ終わったよ！",
-      "snap": "ワークシートを見せてね",
-      "solve": "いっしょに解いていこう"
-    },
-    "recentTitle": "最近の宿題",
-    "scanning": {
-      "body": "いっしょに解けるように、問題を探しているよ。",
-      "title": "ワークシートを読んでいるよ…"
-    },
-    "start": {
-      "body": "ワークシートを見せてくれたら、一歩ずつ理解できるように手伝うよ。答えだけを教えることはしないからね。💜",
-      "takePhoto": "写真を撮る",
-      "title": "宿題があるの？いっしょにやろう！",
-      "type": "入力で代わりにする",
-      "upload": "デバイスからアップロード"
-    },
-    "title": "宿題ヘルパー",
-    "typePlaceholder": "ここに宿題の問題を入力してね…",
-    "uploadError": "うーん、うまくいかなかったみたい — もう一度やってみよう。",
-    "work": {
-      "explainDiff": "❓ ちがう方法で説明",
-      "explainText": "べつの見方だよ：数を数直線に並べて、その上をぴょんぴょん跳ぶイメージだよ。最初の一跳びをやってみる？",
-      "hint": "💡 ヒントをちょうだい",
-      "hintText": "ヒント：小さな一歩ずつ進もう — 最初の数から始めて、そこから数えてみてね。きっとできるよ！💜",
-      "meta": "問題 {n} / 3 · いっしょに解いていこう",
-      "takeBreak": "😌 ひと休みする"
-    },
-    "working": "取り組み中…",
-    "workOnIt": "いっしょにやってみよう →",
     "noProblems": "問題を見つけられなかったよ。もっとはっきりした写真にするか、質問を入力してみてね。",
     "session": {
       "intro": "宿題が届いたよ！どの問題でも聞いてね — 答えを教えるんじゃなくて、いっしょに考えるよ。",
@@ -15228,6 +15296,143 @@
       "doneTitle": "宿題セッションを保存したよ！",
       "doneBody": "今日はよくがんばったね — ここでやったことはぜんぶ保存されたよ。",
       "more": "ほかの宿題も手伝って"
+    },
+    "workspace": {
+      "questionCount": "問題 {n} / {m}",
+      "fromWorksheet": "きみのワークシートから",
+      "adaptedNote": "読みやすくしてあるよ",
+      "readAloud": "問題を読み上げる",
+      "scaffoldNote": "この問題についていたお助け：",
+      "answerLabel": "きみの答え",
+      "typedAnswerLabel": "じぶんの答え",
+      "typedAnswerPlaceholder": "ここに答えを書いてね — どんなチャレンジも大事だよ…",
+      "check": "🧠 考え方を見てもらう",
+      "checkNeedAnswer": "まず答えをえらぶか書いてね — どんなチャレンジも大事だよ 💛",
+      "checkSending": "{name}に答えを送っているよ…",
+      "checkSent": "{name}に送ったよ — チャットでいっしょに見てみよう。",
+      "checkSentGeneric": "送ったよ — チャットでいっしょに見てみよう。",
+      "help": "💡 始めるのを手伝って",
+      "ask": "💬 {name}に聞く",
+      "askGeneric": "💬 チューターに聞く",
+      "scratchpad": "✏️ スクラッチパッド",
+      "breakBtn": "🫧 ひと休み",
+      "exit": "保存して終わる",
+      "exitShort": "終わる",
+      "prev": "前の問題",
+      "next": "次の問題",
+      "saveForLater": "📌 あとでやる",
+      "markDone": "✓ これはできた",
+      "worksheetLabel": "きみのワークシート",
+      "worksheetTitle": "じぶんのワークシート",
+      "itemLabel": "問{n}",
+      "goToItem": "問題{n}へ行く",
+      "allDone": "ぜんぶできた",
+      "resumeBanner": "おかえり — 問題はそのままにしてあるよ。",
+      "state": {
+        "not_seen": "● まだ見てない",
+        "seen": "◐ 見た",
+        "tried": "◐ やってみた",
+        "got_help": "◐ 助けてもらった",
+        "done": "✓ できた",
+        "saved_for_later": "📌 あとで",
+        "now": "いま"
+      }
+    },
+    "ladder": {
+      "region": "お助けのはしご",
+      "header": "お助けステップ {n} / {total}",
+      "next": "次のお助けステップ",
+      "last": "ヒントはこれでぜんぶ — いっしょにふりかえろう",
+      "tryNow": "今からやってみる",
+      "steps": {
+        "readTogether": {
+          "name": "いっしょに読む",
+          "lead": "もう一度、ゆっくり問題を読もう："
+        },
+        "whatWeKnow": {
+          "name": "何がわかってる？",
+          "prompt": "問題が教えてくれていることを、声に出すか心の中で言ってみてね。どんな数や言葉やことがらが書いてあるかな？"
+        },
+        "whatItAsks": {
+          "name": "何を聞いてる？",
+          "prompt": "質問のところをもう一度読んでね。何を見つけて、何をすればいいのかな？"
+        },
+        "seePicture": {
+          "name": "絵にしてみる",
+          "prompt": "頭の中で絵にしてみて — スクラッチパッドにかいてもいいよ。絵にしたらどんな形になるかな？"
+        },
+        "firstStep": {
+          "name": "さいしょの一歩をためす",
+          "prompt": "どんな小さな一歩ならためせそう？その一歩だけでいいよ — どんなチャレンジも大事だよ。"
+        },
+        "similarExample": {
+          "name": "にている例",
+          "lead": "この問題についていたお助けはこれだよ："
+        },
+        "reviewTogether": {
+          "name": "いっしょにふりかえる",
+          "prompt": "答えを見せてね。結果だけじゃなくて、どう考えたかをいっしょに見てみよう。"
+        }
+      }
+    },
+    "chatPanel": {
+      "region": "{name}とのチャット",
+      "regionGeneric": "チューターとのチャット",
+      "about": "問題{n}について",
+      "helpUsed": "お助けステップ{n}を使ったよ",
+      "close": "じぶんの作業にもどる",
+      "placeholder": "問題{n}について聞いてね…",
+      "checkMessage": "問題{n}の答えは「{answer}」にしたよ。考え方をいっしょに見てくれる？",
+      "empty": "この問題について聞いてね — 答えを教えるんじゃなくて、いっしょに考えるよ。"
+    },
+    "breakScreen": {
+      "title": "ひと休みしよう",
+      "body": "宿題はここで待っててくれるよ。丸が大きくなったら息をすって… 小さくなったらはこう。タイマーはないよ。あわてなくていいよ。",
+      "breatheIn": "すって…",
+      "breatheOut": "…はいて",
+      "back": "もどる準備ができた",
+      "stop": "今日はここまで"
+    },
+    "exitScreen": {
+      "savedTitle": "そのつど保存したよ ✓",
+      "savedBody": "問題の進みぐあいは一歩ごとに保存されるよ。この宿題にもどってきたら、ちゃんと待っているからね。",
+      "unsavedTitle": "注意 — 進みぐあいが保存できていないかも",
+      "unsavedBody": "今、保存サービスにつながらなかったよ。ここでのがんばりは本物だけど、問題の進みぐあいは次に来たとき最初からになるかもしれないよ。",
+      "statePill": "問題{n} · できた{done} · あとで{later}",
+      "keepWorking": "つづける",
+      "backToHomework": "宿題にもどる"
+    },
+    "summaryScreen": {
+      "title": "今日のセッション",
+      "sub": "正直なカウント — 本当にあったことだけ",
+      "rowsLabel": "それぞれの問題のようす",
+      "countDone": "できた {count}",
+      "countTried": "やってみた {count}",
+      "countHelp": "助けてもらった {count}",
+      "countLater": "あとでやる {count}",
+      "xp": "+{xp} XP",
+      "tag": {
+        "not_seen": "見ていない",
+        "seen": "見た",
+        "tried": "チャレンジした",
+        "got_help": "助けてもらってチャレンジした",
+        "done": "できた",
+        "saved_for_later": "あとでやる"
+      },
+      "more": "ほかの宿題も手伝う",
+      "home": "ホームにもどる"
+    },
+    "scratch": {
+      "title": "スクラッチパッド",
+      "hint": "マウス・指・ペンでかけるよ",
+      "note": "この端末に保存されるよ · 採点はないよ",
+      "done": "できた — 問題にもどる"
+    },
+    "presym": {
+      "caregiverNote": "🤝 ケア提供者の方と一緒に：質問を声に出して読んであげてください。お子さまは大きな絵のボタンで答えます。",
+      "caregiverNoteOpen": "🤝 ケア提供者の方と一緒に：質問を声に出して読み、一緒に取り組んでください。",
+      "hearAgain": "🔊 もう一度聞く",
+      "answerLabel": "きみの答え"
     }
   },
   "brain": {

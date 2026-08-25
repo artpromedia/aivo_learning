@@ -1881,15 +1881,30 @@
       "homework": {
         "title": "作业帮助",
         "promise": "我们一起思考。学会的是你。",
+        "journeyAria": "作业之旅",
+        "phaseCapture": "拍下来",
+        "phaseReview": "确认",
+        "phasePlan": "计划",
+        "phaseWork": "做题",
+        "phaseReflect": "回顾",
+        "captureTitle": "你想怎么给我看你的作业？",
+        "captureTitleShort": "添加你的作业",
+        "optionsAria": "添加作业的方式",
+        "optPhoto": "拍张照片",
+        "optPhotoSub": "练习单或课本",
+        "optGallery": "从我的相册选",
+        "optGallerySub": "已经拍好的照片",
+        "optPdf": "上传 PDF",
+        "optPdfSub": "从文件或云盘",
+        "optType": "打字输入",
+        "optTypeSub": "一次一道题",
+        "optVoice": "说给我听",
+        "optVoiceSub": "你说，我来写",
+        "voiceListening": "我在听——跟我说吧，然后看看下面的文字对不对。",
+        "voiceStop": "停止听",
+        "voiceDenied": "这台设备上 AIVO 的麦克风是关着的。你可以改成打字。",
+        "voiceNothingHeard": "我什么都没听到——再试一次，或者打字输入。",
         "intakePrompt": "给我看看今晚的作业。选一个科目，或者告诉我作业是什么。",
-        "uploadGroup": "给我看看你的作业",
-        "takePhoto": "拍张照片",
-        "uploadPicture": "图片或 PDF",
-        "uploading": "正在读你的作业…",
-        "uploadTooBig": "这个文件太大了——试试一次拍一页。",
-        "uploadNoProblems": "我在里面没找到题目。试试拍得更清楚一点，或者在下面告诉我。",
-        "uploadLocked": "这个科目需要大人先解锁它的辅导老师——请他们看看家庭计划。",
-        "uploadError": "上传没有成功。再试一次，或者在下面告诉我。",
         "orPickSubject": "或者选一个科目，我们从那里开始：",
         "subjectMath": "数学",
         "subjectReading": "阅读",
@@ -1897,9 +1912,62 @@
         "subjectOther": "其他",
         "describePlaceholder": "跟我说说你的作业……",
         "detecting": "正在寻找合适的辅导老师……",
+        "detectedEyebrow": "听起来像",
         "detected": "找到了：{banner}",
         "looksRight": "没错 →",
-        "startOver": "重新选择"
+        "startOver": "重新选择",
+        "uploadTooBig": "这个文件太大了——试试一次拍一页。",
+        "uploadError": "上传没有成功。再试一次，或者在下面告诉我。",
+        "tryUploadAgain": "再发一次我的页面",
+        "offlineBanner": "你现在离线。还是可以添加页面——我会先收着，等你一联网就马上发出去。开始做题需要联网。",
+        "offlineTypedNote": "你可以现在打字；等你一联网，我们就去找你的辅导老师。",
+        "offlineHeldTitle": "你离线了——我帮你收着这一页",
+        "offlineHeldBody": "等你一联网，它会自己发出去。请让这个页面开着。",
+        "offlineHeldCancel": "算了——返回",
+        "processingTitle": "正在读你的页面……",
+        "processingBody": "我在找题目。可能要几秒钟。",
+        "reviewEyebrow": "AIVO 把你的页面读成了",
+        "reviewTitle": "{subject}作业",
+        "reviewProblems": "我在你的页面上找到的题目：{count} 道",
+        "reviewTutorChip": "{subject}的辅导老师：{tutor}",
+        "reviewNote": "下一屏你会看到每道题，都排得清清楚楚、容易读。",
+        "reviewStart": "没错——开始吧",
+        "reviewNotRight": "这个不太对",
+        "reviewRetake": "重拍照片",
+        "reviewTypeInstead": "改成打字",
+        "reviewWrongSubject": "科目不对",
+        "reviewPickSubject": "选对的那个，我们从那里开始：",
+        "subjectLabelMath": "数学",
+        "subjectLabelEla": "读写",
+        "subjectLabelScience": "科学",
+        "subjectLabelHistory": "历史",
+        "subjectLabelCoding": "编程",
+        "subjectLabelOther": "作业",
+        "ocrErrTitle": "这一页我没读出来",
+        "ocrErrBody": "照片不够清楚。没关系，常有的事！光线亮一点、整页都拍进去，再试一次——或者直接说给我听。",
+        "ocrErrRetake": "重拍照片",
+        "ocrErrType": "改成打字",
+        "ocrErrPick": "改成选科目",
+        "lockTitle": "你的计划里还没有{subject}作业帮助",
+        "lockBody": "你账户里的大人可以打开它。你和辅导老师的课程照常进行。",
+        "lockAsk": "问问我的大人",
+        "lockSending": "正在发送你的小纸条……",
+        "lockSentTitle": "小纸条已发给你的大人",
+        "lockSentBody": "他们会看到你的请求。等待的时候，你可以先做别的科目。",
+        "lockFailedTitle": "小纸条没发出去",
+        "lockFailedBody": "过一会儿再试——什么都没丢。",
+        "lockOther": "试试别的科目",
+        "unavailableTitle": "我现在读不了作业照片",
+        "unavailableBody": "在修好之前，你可以先跟我说说你的作业。",
+        "unavailableAlt": "改成打字",
+        "unavailableAltPick": "改成选科目",
+        "unavailableRetry": "再试一次我的照片",
+        "uploadGroup": "给我看看你的作业",
+        "takePhoto": "拍张照片",
+        "uploadPicture": "图片或 PDF",
+        "uploading": "正在读你的作业…",
+        "uploadNoProblems": "我在里面没找到题目。试试拍得更清楚一点，或者在下面告诉我。",
+        "uploadLocked": "这个科目需要大人先解锁它的辅导老师——请他们看看家庭计划。"
       },
       "a11y": {
         "progressMeter": "技能掌握进度",
@@ -15115,6 +15183,28 @@
     }
   },
   "homeworkHelper": {
+    "title": "作业助手",
+    "home": "主页",
+    "rail": {
+      "snap": "拍照",
+      "check": "检查",
+      "solve": "解题",
+      "done": "完成"
+    },
+    "railLabel": {
+      "snap": "给我看看你的练习单",
+      "check": "检查我读得对不对",
+      "solve": "一起来做",
+      "done": "全部完成！"
+    },
+    "start": {
+      "title": "有作业吗？我们一起来做！",
+      "body": "给我看看你的练习单，我会帮你一步一步弄明白——我从不直接给答案。💜",
+      "takePhoto": "拍照",
+      "upload": "从设备上传",
+      "type": "改为手动输入"
+    },
+    "uploadError": "咦，这次没成功——我们再试一次吧。",
     "locked": {
       "title": "请大人帮你解锁",
       "body": "这门科目的作业帮助需要它的辅导老师。我们可以告诉你的大人！",
@@ -15128,92 +15218,70 @@
       "errorBody": "这次没能告诉你的大人。要再试一次吗？",
       "retry": "再试一次"
     },
+    "working": "正在思考……",
+    "typePlaceholder": "在这里输入你的作业题目……",
+    "workOnIt": "我们来做吧 →",
+    "recentTitle": "近期作业",
+    "problemSingular": "道题",
+    "problemPlural": "道题",
     "capture": {
+      "title": "对准你的练习单",
       "body": "把整页内容放进取景框，然后点击拍摄。",
       "detected": "已检测到练习单",
-      "goodLighting": "光线良好",
-      "title": "对准你的练习单"
+      "goodLighting": "光线良好"
+    },
+    "scanning": {
+      "title": "正在读取你的练习单……",
+      "body": "正在找出题目，好让我们一起来做。"
     },
     "confirm": {
-      "body": "我读对了吗？点击任意一题即可修改。",
-      "retake": "重拍",
-      "start": "我们从第 1 题开始吧",
       "title": "我找到了 3 道题！",
-      "worksheet": "数学练习单"
+      "body": "我读对了吗？点击任意一题即可修改。",
+      "worksheet": "数学练习单",
+      "retake": "重拍",
+      "start": "我们从第 1 题开始吧"
+    },
+    "work": {
+      "meta": "第 {n} 题，共 3 题 · 我们一起把它弄明白",
+      "hint": "💡 给我一点提示",
+      "explainDiff": "❓ 换个方式讲解",
+      "takeBreak": "😌 休息一下",
+      "hintText": "提示：一小步一小步来——从第一个数字开始，从那里往下数。你一定行的！💜",
+      "explainText": "换个角度看：把这些数字想象成数轴上的点，然后一格格地跳。想试试第一跳吗？"
     },
     "done": {
+      "title": "你完成作业啦！🎉",
       "body": "这 3 道题你都是自己做出来的——我只是帮你看清了步骤。这才是真正的学习！",
-      "homeBtn": "返回主页",
-      "more": "帮我做更多作业",
       "stars": "+15 颗星到手！",
-      "title": "你完成作业啦！🎉"
+      "more": "帮我做更多作业",
+      "homeBtn": "返回主页"
     },
-    "home": "主页",
-    "problemPlural": "道题",
-    "problemSingular": "道题",
     "questions": {
       "q1": {
+        "q": "13 − 7 = ?",
+        "hintTitle": "我们从 13 开始吧。",
+        "hintBody": "如果拿走 7 个，还剩下几个呢？",
         "a": "6",
         "b": "5",
-        "c": "8",
-        "hintBody": "如果拿走 7 个，还剩下几个呢？",
-        "hintTitle": "我们从 13 开始吧。",
-        "q": "13 − 7 = ?"
+        "c": "8"
       },
       "q2": {
+        "q": "8 + 6 = ?",
+        "hintTitle": "从 8 开始往上数 6。",
+        "hintBody": "8……9、10、11、12、13、14。我们停在哪里？",
         "a": "14",
         "b": "12",
-        "c": "16",
-        "hintBody": "8……9、10、11、12、13、14。我们停在哪里？",
-        "hintTitle": "从 8 开始往上数 6。",
-        "q": "8 + 6 = ?"
+        "c": "16"
       },
       "q3": {
+        "q": "15 − 9 = ?",
+        "hintTitle": "从 15 开始。",
+        "hintBody": "往回数 9。我们数到哪个数字？",
         "a": "6",
         "b": "7",
-        "c": "4",
-        "hintBody": "往回数 9。我们数到哪个数字？",
-        "hintTitle": "从 15 开始。",
-        "q": "15 − 9 = ?"
+        "c": "4"
       }
     },
-    "rail": {
-      "check": "检查",
-      "done": "完成",
-      "snap": "拍照",
-      "solve": "解题"
-    },
-    "railLabel": {
-      "check": "检查我读得对不对",
-      "done": "全部完成！",
-      "snap": "给我看看你的练习单",
-      "solve": "一起来做"
-    },
-    "recentTitle": "近期作业",
-    "scanning": {
-      "body": "正在找出题目，好让我们一起来做。",
-      "title": "正在读取你的练习单……"
-    },
-    "start": {
-      "body": "给我看看你的练习单，我会帮你一步一步弄明白——我从不直接给答案。💜",
-      "takePhoto": "拍照",
-      "title": "有作业吗？我们一起来做！",
-      "type": "改为手动输入",
-      "upload": "从设备上传"
-    },
-    "title": "作业助手",
-    "typePlaceholder": "在这里输入你的作业题目……",
-    "uploadError": "咦，这次没成功——我们再试一次吧。",
-    "work": {
-      "explainDiff": "❓ 换个方式讲解",
-      "explainText": "换个角度看：把这些数字想象成数轴上的点，然后一格格地跳。想试试第一跳吗？",
-      "hint": "💡 给我一点提示",
-      "hintText": "提示：一小步一小步来——从第一个数字开始，从那里往下数。你一定行的！💜",
-      "meta": "第 {n} 题，共 3 题 · 我们一起把它弄明白",
-      "takeBreak": "😌 休息一下"
-    },
-    "working": "正在思考……",
-    "workOnIt": "我们来做吧 →",
     "noProblems": "我没在里面找到题目。试试更清晰的照片，或者把题目打出来。",
     "session": {
       "intro": "你的作业来啦！问我任何一道题——我会帮你想明白，而不是直接给答案。",
@@ -15228,6 +15296,143 @@
       "doneTitle": "作业辅导已保存！",
       "doneBody": "今天做得真棒——你在这里做的一切都保存好了。",
       "more": "帮我做更多作业"
+    },
+    "workspace": {
+      "questionCount": "第 {n} 题，共 {m} 题",
+      "fromWorksheet": "来自你的练习单",
+      "adaptedNote": "已调整为易读版",
+      "readAloud": "朗读题目",
+      "scaffoldNote": "这道题自带的小帮手：",
+      "answerLabel": "你的答案",
+      "typedAnswerLabel": "我的答案",
+      "typedAnswerPlaceholder": "把你的答案打在这里——每一次尝试都算数……",
+      "check": "🧠 看看我的思路",
+      "checkNeedAnswer": "先选一个或打一个答案——每一次尝试都算数 💛",
+      "checkSending": "正在把你的答案发给{name}……",
+      "checkSent": "已发给{name}——我们在聊天里一起看看。",
+      "checkSentGeneric": "已发送——我们在聊天里一起看看。",
+      "help": "💡 帮我开个头",
+      "ask": "💬 问{name}",
+      "askGeneric": "💬 问我的辅导老师",
+      "scratchpad": "✏️ 草稿板",
+      "breakBtn": "🫧 休息",
+      "exit": "保存并退出",
+      "exitShort": "退出",
+      "prev": "上一题",
+      "next": "下一题",
+      "saveForLater": "📌 留到以后",
+      "markDone": "✓ 这道我做完了",
+      "worksheetLabel": "你的练习单",
+      "worksheetTitle": "我的练习单",
+      "itemLabel": "第{n}题",
+      "goToItem": "去第 {n} 题",
+      "allDone": "我全做完了",
+      "resumeBanner": "欢迎回来——你的题目还是你离开时的样子。",
+      "state": {
+        "not_seen": "● 没看过",
+        "seen": "◐ 看过",
+        "tried": "◐ 试过",
+        "got_help": "◐ 得到过帮助",
+        "done": "✓ 完成",
+        "saved_for_later": "📌 以后再做",
+        "now": "现在"
+      }
+    },
+    "ladder": {
+      "region": "帮助阶梯",
+      "header": "帮助第 {n} 步，共 {total} 步",
+      "next": "下一个帮助步骤",
+      "last": "提示都用完啦——我们一起回顾吧",
+      "tryNow": "我现在试试",
+      "steps": {
+        "readTogether": {
+          "name": "一起读一遍",
+          "lead": "我们再把题目读一遍，慢慢来："
+        },
+        "whatWeKnow": {
+          "name": "我们知道什么？",
+          "prompt": "把题目告诉你的信息说出来，出声或在心里都行。给了哪些数字、词语或事实？"
+        },
+        "whatItAsks": {
+          "name": "它在问什么？",
+          "prompt": "把提问的部分再读一遍。它到底要你找出什么、做什么？"
+        },
+        "seePicture": {
+          "name": "把它画成图",
+          "prompt": "试着在脑子里想象——或者画在你的草稿板上。画成图会是什么样子？"
+        },
+        "firstStep": {
+          "name": "试试第一步",
+          "prompt": "你可以先试哪一小步？就这一步——每一次尝试都算数。"
+        },
+        "similarExample": {
+          "name": "一个类似的例子",
+          "lead": "这是这道题自带的小帮手："
+        },
+        "reviewTogether": {
+          "name": "一起回顾",
+          "prompt": "把你的答案给我看，我们一起看看你的思路——不只是结果。"
+        }
+      }
+    },
+    "chatPanel": {
+      "region": "与{name}的聊天",
+      "regionGeneric": "辅导老师聊天",
+      "about": "关于第 {n} 题",
+      "helpUsed": "用了帮助第 {n} 步",
+      "close": "回到我的作业",
+      "placeholder": "问问第 {n} 题……",
+      "checkMessage": "我第 {n} 题的答案是：“{answer}”。可以一起看看我的思路吗？",
+      "empty": "问我这道题吧——我会帮你想明白，而不是直接给答案。"
+    },
+    "breakScreen": {
+      "title": "休息一下",
+      "body": "你的作业就在这里等你。圆圈变大时吸气……变小时呼气。没有计时。不用着急。",
+      "breatheIn": "吸气……",
+      "breatheOut": "……呼气",
+      "back": "我准备好回去了",
+      "stop": "今天到这里"
+    },
+    "exitScreen": {
+      "savedTitle": "边做边保存 ✓",
+      "savedBody": "你每走一步，题目进度都会保存。下次回到这份作业时，它会在这里等你。",
+      "unsavedTitle": "注意——进度可能没保存上",
+      "unsavedBody": "刚才没连上保存服务。你在这里做的都是真的，但下次题目进度可能要重新开始。",
+      "statePill": "第 {n} 题 · 完成 {done} · 留到以后 {later}",
+      "keepWorking": "继续做",
+      "backToHomework": "回到作业"
+    },
+    "summaryScreen": {
+      "title": "今天的学习",
+      "sub": "诚实记录——只算真正发生的",
+      "rowsLabel": "每道题的情况",
+      "countDone": "完成 {count} 道",
+      "countTried": "试过 {count} 道",
+      "countHelp": "得到帮助 {count} 道",
+      "countLater": "留到以后 {count} 道",
+      "xp": "+{xp} XP",
+      "tag": {
+        "not_seen": "没看过",
+        "seen": "看过",
+        "tried": "尝试过",
+        "got_help": "在帮助下尝试过",
+        "done": "已完成",
+        "saved_for_later": "留到以后"
+      },
+      "more": "帮我做更多作业",
+      "home": "返回主页"
+    },
+    "scratch": {
+      "title": "草稿板",
+      "hint": "用鼠标、手指或触控笔画",
+      "note": "只保存在这台设备上 · 不打分",
+      "done": "画好了——回到题目"
+    },
+    "presym": {
+      "caregiverNote": "🤝 照护者陪伴模式：由您把题目读出来，孩子用大图片按钮来回答。",
+      "caregiverNoteOpen": "🤝 照护者陪伴模式：由您把题目读出来，然后一起把它做完。",
+      "hearAgain": "🔊 再听一遍",
+      "answerLabel": "你的答案"
     }
   },
   "brain": {

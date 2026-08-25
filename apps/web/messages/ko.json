@@ -1881,15 +1881,30 @@
       "homework": {
         "title": "숙제 도움",
         "promise": "생각은 같이해요. 배움은 네 몫이에요.",
+        "journeyAria": "숙제 여정",
+        "phaseCapture": "담기",
+        "phaseReview": "확인",
+        "phasePlan": "계획",
+        "phaseWork": "풀기",
+        "phaseReflect": "돌아보기",
+        "captureTitle": "숙제를 어떻게 보여 줄래요?",
+        "captureTitleShort": "숙제 추가하기",
+        "optionsAria": "숙제를 추가하는 방법",
+        "optPhoto": "사진 찍기",
+        "optPhotoSub": "학습지나 교과서",
+        "optGallery": "내 갤러리에서",
+        "optGallerySub": "이미 찍어 둔 사진",
+        "optPdf": "PDF 올리기",
+        "optPdfSub": "파일이나 드라이브에서",
+        "optType": "직접 입력하기",
+        "optTypeSub": "한 번에 한 문제씩",
+        "optVoice": "말로 알려 주기",
+        "optVoiceSub": "네가 말하면 내가 적어요",
+        "voiceListening": "듣고 있어요 — 말해 주세요. 그다음 아래 글자를 확인해요.",
+        "voiceStop": "그만 듣기",
+        "voiceDenied": "이 기기에서 AIVO의 마이크가 꺼져 있어요. 대신 입력할 수 있어요.",
+        "voiceNothingHeard": "아무것도 못 들었어요 — 다시 해 보거나 입력해 주세요.",
         "intakePrompt": "오늘 밤 숙제를 보여 주세요. 과목을 고르거나 어떤 숙제인지 알려 주세요.",
-        "uploadGroup": "숙제를 보여 주세요",
-        "takePhoto": "사진 찍기",
-        "uploadPicture": "사진 또는 PDF",
-        "uploading": "숙제를 읽고 있어요…",
-        "uploadTooBig": "파일이 너무 커요 — 한 번에 한 쪽씩 사진을 찍어 보세요.",
-        "uploadNoProblems": "문제를 찾지 못했어요. 더 선명한 사진으로 해 보거나 아래에서 알려 주세요.",
-        "uploadLocked": "이 과목은 어른이 먼저 튜터를 열어 줘야 해요 — 가족 요금제를 확인해 달라고 부탁해 보세요.",
-        "uploadError": "업로드가 안 됐어요. 다시 해 보거나 아래에서 알려 주세요.",
         "orPickSubject": "아니면 과목을 고르고 거기서 시작해요:",
         "subjectMath": "수학",
         "subjectReading": "읽기",
@@ -1897,9 +1912,62 @@
         "subjectOther": "기타",
         "describePlaceholder": "숙제에 대해 알려 주세요…",
         "detecting": "딱 맞는 튜터를 찾고 있어요…",
+        "detectedEyebrow": "이렇게 들렸어요",
         "detected": "찾았어요: {banner}",
         "looksRight": "맞아요 →",
-        "startOver": "다시 고르기"
+        "startOver": "다시 고르기",
+        "uploadTooBig": "파일이 너무 커요 — 한 번에 한 쪽씩 사진을 찍어 보세요.",
+        "uploadError": "업로드가 안 됐어요. 다시 해 보거나 아래에서 알려 주세요.",
+        "tryUploadAgain": "내 페이지 다시 보내기",
+        "offlineBanner": "지금 오프라인이에요. 그래도 페이지를 추가할 수 있어요 — 내가 갖고 있다가 온라인이 되는 순간 바로 보낼게요. 시작하려면 인터넷이 필요해요.",
+        "offlineTypedNote": "지금 입력해도 돼요. 온라인이 되는 순간 튜터를 찾아 줄게요.",
+        "offlineHeldTitle": "오프라인이에요 — 페이지는 내가 갖고 있어요",
+        "offlineHeldBody": "온라인이 되는 순간 저절로 보내져요. 이 화면을 열어 두세요.",
+        "offlineHeldCancel": "괜찮아요 — 돌아가기",
+        "processingTitle": "페이지를 읽는 중…",
+        "processingBody": "문제를 찾고 있어요. 몇 초 걸릴 수 있어요.",
+        "reviewEyebrow": "AIVO가 읽은 결과는",
+        "reviewTitle": "{subject} 숙제",
+        "reviewProblems": "페이지에서 찾은 문제: {count}개",
+        "reviewTutorChip": "{subject} 담당은 {tutor}",
+        "reviewNote": "다음 화면에서 모든 문제를 읽기 쉽게 정리해서 보여 줄게요.",
+        "reviewStart": "맞아요 — 시작해요",
+        "reviewNotRight": "뭔가 이상해요",
+        "reviewRetake": "사진 다시 찍기",
+        "reviewTypeInstead": "대신 입력하기",
+        "reviewWrongSubject": "과목이 달라요",
+        "reviewPickSubject": "맞는 과목을 고르면 거기서 시작해요:",
+        "subjectLabelMath": "수학",
+        "subjectLabelEla": "읽기와 쓰기",
+        "subjectLabelScience": "과학",
+        "subjectLabelHistory": "역사",
+        "subjectLabelCoding": "코딩",
+        "subjectLabelOther": "숙제",
+        "ocrErrTitle": "그 페이지를 읽지 못했어요",
+        "ocrErrBody": "사진이 선명하게 나오지 않았어요. 그럴 수 있어요! 더 밝은 곳에서 페이지 전체가 나오게 다시 찍어 보세요 — 아니면 말로 알려 줘도 돼요.",
+        "ocrErrRetake": "사진 다시 찍기",
+        "ocrErrType": "대신 입력하기",
+        "ocrErrPick": "대신 과목 고르기",
+        "lockTitle": "{subject} 숙제 도움은 아직 요금제에 없어요",
+        "lockBody": "계정의 어른이 켜 줄 수 있어요. 튜터와의 레슨은 언제나처럼 그대로 돼요.",
+        "lockAsk": "어른에게 부탁하기",
+        "lockSending": "쪽지를 보내는 중…",
+        "lockSentTitle": "어른에게 쪽지를 보냈어요",
+        "lockSentBody": "네 부탁을 보게 될 거예요. 기다리는 동안 다른 과목을 계속해도 돼요.",
+        "lockFailedTitle": "쪽지가 안 보내졌어요",
+        "lockFailedBody": "잠시 후 다시 해 보세요 — 잃어버린 건 없어요.",
+        "lockOther": "다른 과목 해 보기",
+        "unavailableTitle": "지금은 숙제 사진을 읽을 수 없어요",
+        "unavailableBody": "고쳐지는 동안, 숙제에 대해 말로 알려 줘도 돼요.",
+        "unavailableAlt": "대신 입력하기",
+        "unavailableAltPick": "대신 과목 고르기",
+        "unavailableRetry": "사진 다시 시도하기",
+        "uploadGroup": "숙제를 보여 주세요",
+        "takePhoto": "사진 찍기",
+        "uploadPicture": "사진 또는 PDF",
+        "uploading": "숙제를 읽고 있어요…",
+        "uploadNoProblems": "문제를 찾지 못했어요. 더 선명한 사진으로 해 보거나 아래에서 알려 주세요.",
+        "uploadLocked": "이 과목은 어른이 먼저 튜터를 열어 줘야 해요 — 가족 요금제를 확인해 달라고 부탁해 보세요."
       },
       "a11y": {
         "progressMeter": "실력 익히기 진행 상황",
@@ -15115,6 +15183,28 @@
     }
   },
   "homeworkHelper": {
+    "title": "숙제 도우미",
+    "home": "홈",
+    "rail": {
+      "snap": "촬영",
+      "check": "확인",
+      "solve": "풀기",
+      "done": "완료"
+    },
+    "railLabel": {
+      "snap": "학습지 보여주기",
+      "check": "제대로 읽었는지 확인하기",
+      "solve": "함께 풀어보기",
+      "done": "모두 끝났어요!"
+    },
+    "start": {
+      "title": "숙제 있어요? 함께 해봐요!",
+      "body": "학습지를 보여주면 한 단계씩 이해할 수 있도록 도와줄게요 — 답을 그냥 알려주지는 않아요. 💜",
+      "takePhoto": "사진 찍기",
+      "upload": "기기에서 업로드",
+      "type": "직접 입력하기"
+    },
+    "uploadError": "음, 잘 안 됐어요 — 다시 해볼까요.",
     "locked": {
       "title": "어른에게 잠금을 풀어 달라고 해 보세요",
       "body": "이 과목의 숙제 도움을 받으려면 전용 튜터가 필요해요. 어른에게 알려 드릴 수 있어요!",
@@ -15128,92 +15218,70 @@
       "errorBody": "이번에는 어른에게 알리지 못했어요. 다시 해 볼까요?",
       "retry": "다시 시도"
     },
+    "working": "풀어보는 중…",
+    "typePlaceholder": "여기에 숙제 문제를 입력하세요…",
+    "workOnIt": "함께 풀어봐요 →",
+    "recentTitle": "최근 숙제",
+    "problemSingular": "문제",
+    "problemPlural": "문제",
     "capture": {
+      "title": "학습지를 맞춰 주세요",
       "body": "페이지 전체를 화면에 맞춘 다음 촬영을 누르세요.",
       "detected": "학습지가 감지되었습니다",
-      "goodLighting": "조명 좋음",
-      "title": "학습지를 맞춰 주세요"
+      "goodLighting": "조명 좋음"
+    },
+    "scanning": {
+      "title": "학습지를 읽는 중…",
+      "body": "함께 풀 수 있도록 문제를 찾고 있어요."
     },
     "confirm": {
-      "body": "제가 제대로 읽었나요? 고치려면 아무거나 탭하세요.",
-      "retake": "다시 촬영",
-      "start": "1번 문제부터 시작해 볼까요",
       "title": "3개의 문제를 찾았어요!",
-      "worksheet": "수학 학습지"
+      "body": "제가 제대로 읽었나요? 고치려면 아무거나 탭하세요.",
+      "worksheet": "수학 학습지",
+      "retake": "다시 촬영",
+      "start": "1번 문제부터 시작해 볼까요"
+    },
+    "work": {
+      "meta": "3개 중 {n}번 문제 · 함께 풀어 볼게요",
+      "hint": "💡 힌트 주기",
+      "explainDiff": "❓ 다르게 설명하기",
+      "takeBreak": "😌 잠깐 쉬기",
+      "hintText": "힌트: 한 번에 작은 한 걸음씩 가보세요 — 첫 숫자부터 시작해서 거기서부터 세어 보세요. 할 수 있어요! 💜",
+      "explainText": "다른 방법으로 볼게요: 숫자들을 수직선 위에 그리고 그 위를 폴짝폴짝 뛰어 보세요. 첫 점프를 해볼까요?"
     },
     "done": {
+      "title": "숙제를 다 했어요! 🎉",
       "body": "3개 문제를 모두 스스로 풀었어요 — 저는 풀이 과정을 보여줬을 뿐이에요. 정말 제대로 배운 거예요!",
-      "homeBtn": "홈으로",
-      "more": "숙제 더 도와주기",
       "stars": "별 +15개 획득!",
-      "title": "숙제를 다 했어요! 🎉"
+      "more": "숙제 더 도와주기",
+      "homeBtn": "홈으로"
     },
-    "home": "홈",
-    "problemPlural": "문제",
-    "problemSingular": "문제",
     "questions": {
       "q1": {
+        "q": "13 − 7 = ?",
+        "hintTitle": "13부터 시작해 볼까요.",
+        "hintBody": "7을 빼면 몇 개가 남을까요?",
         "a": "6",
         "b": "5",
-        "c": "8",
-        "hintBody": "7을 빼면 몇 개가 남을까요?",
-        "hintTitle": "13부터 시작해 볼까요.",
-        "q": "13 − 7 = ?"
+        "c": "8"
       },
       "q2": {
+        "q": "8 + 6 = ?",
+        "hintTitle": "8에서 시작해서 6칸 위로 세어 보세요.",
+        "hintBody": "8… 9, 10, 11, 12, 13, 14. 어디에 도착하나요?",
         "a": "14",
         "b": "12",
-        "c": "16",
-        "hintBody": "8… 9, 10, 11, 12, 13, 14. 어디에 도착하나요?",
-        "hintTitle": "8에서 시작해서 6칸 위로 세어 보세요.",
-        "q": "8 + 6 = ?"
+        "c": "16"
       },
       "q3": {
+        "q": "15 − 9 = ?",
+        "hintTitle": "15부터 시작하세요.",
+        "hintBody": "9칸 거꾸로 세어 보세요. 어떤 숫자에 도착하나요?",
         "a": "6",
         "b": "7",
-        "c": "4",
-        "hintBody": "9칸 거꾸로 세어 보세요. 어떤 숫자에 도착하나요?",
-        "hintTitle": "15부터 시작하세요.",
-        "q": "15 − 9 = ?"
+        "c": "4"
       }
     },
-    "rail": {
-      "check": "확인",
-      "done": "완료",
-      "snap": "촬영",
-      "solve": "풀기"
-    },
-    "railLabel": {
-      "check": "제대로 읽었는지 확인하기",
-      "done": "모두 끝났어요!",
-      "snap": "학습지 보여주기",
-      "solve": "함께 풀어보기"
-    },
-    "recentTitle": "최근 숙제",
-    "scanning": {
-      "body": "함께 풀 수 있도록 문제를 찾고 있어요.",
-      "title": "학습지를 읽는 중…"
-    },
-    "start": {
-      "body": "학습지를 보여주면 한 단계씩 이해할 수 있도록 도와줄게요 — 답을 그냥 알려주지는 않아요. 💜",
-      "takePhoto": "사진 찍기",
-      "title": "숙제 있어요? 함께 해봐요!",
-      "type": "직접 입력하기",
-      "upload": "기기에서 업로드"
-    },
-    "title": "숙제 도우미",
-    "typePlaceholder": "여기에 숙제 문제를 입력하세요…",
-    "uploadError": "음, 잘 안 됐어요 — 다시 해볼까요.",
-    "work": {
-      "explainDiff": "❓ 다르게 설명하기",
-      "explainText": "다른 방법으로 볼게요: 숫자들을 수직선 위에 그리고 그 위를 폴짝폴짝 뛰어 보세요. 첫 점프를 해볼까요?",
-      "hint": "💡 힌트 주기",
-      "hintText": "힌트: 한 번에 작은 한 걸음씩 가보세요 — 첫 숫자부터 시작해서 거기서부터 세어 보세요. 할 수 있어요! 💜",
-      "meta": "3개 중 {n}번 문제 · 함께 풀어 볼게요",
-      "takeBreak": "😌 잠깐 쉬기"
-    },
-    "working": "풀어보는 중…",
-    "workOnIt": "함께 풀어봐요 →",
     "noProblems": "문제를 찾지 못했어요. 더 선명한 사진으로 해 보거나 질문을 입력해 주세요.",
     "session": {
       "intro": "숙제가 준비됐어요! 어떤 문제든 물어보세요 — 답만 알려주지 않고 함께 풀어요.",
@@ -15228,6 +15296,143 @@
       "doneTitle": "숙제 세션이 저장되었어요!",
       "doneBody": "오늘 정말 잘했어요 — 여기서 한 모든 것이 저장되었어요.",
       "more": "다른 숙제도 도와줘"
+    },
+    "workspace": {
+      "questionCount": "{m}개 중 {n}번 문제",
+      "fromWorksheet": "네 학습지에서",
+      "adaptedNote": "읽기 쉽게 다듬었어요",
+      "readAloud": "문제 소리 내어 읽기",
+      "scaffoldNote": "이 문제에 딸려 온 도우미:",
+      "answerLabel": "네 답",
+      "typedAnswerLabel": "내 답",
+      "typedAnswerPlaceholder": "여기에 답을 입력해요 — 어떤 시도든 소중해요…",
+      "check": "🧠 내 생각 확인받기",
+      "checkNeedAnswer": "먼저 답을 고르거나 입력해요 — 어떤 시도든 소중해요 💛",
+      "checkSending": "{name}에게 답을 보내는 중…",
+      "checkSent": "{name}에게 보냈어요 — 채팅에서 같이 봐요.",
+      "checkSentGeneric": "보냈어요 — 채팅에서 같이 봐요.",
+      "help": "💡 시작을 도와줘요",
+      "ask": "💬 {name}에게 묻기",
+      "askGeneric": "💬 내 튜터에게 묻기",
+      "scratchpad": "✏️ 스케치 패드",
+      "breakBtn": "🫧 휴식",
+      "exit": "저장하고 나가기",
+      "exitShort": "나가기",
+      "prev": "이전 문제",
+      "next": "다음 문제",
+      "saveForLater": "📌 나중에 하기",
+      "markDone": "✓ 이 문제 다 했어요",
+      "worksheetLabel": "네 학습지",
+      "worksheetTitle": "내 학습지",
+      "itemLabel": "{n}번",
+      "goToItem": "{n}번 문제로 가기",
+      "allDone": "다 끝냈어요",
+      "resumeBanner": "다시 온 걸 환영해요 — 문제들이 두고 간 그대로 있어요.",
+      "state": {
+        "not_seen": "● 아직 안 봤어요",
+        "seen": "◐ 봤어요",
+        "tried": "◐ 해 봤어요",
+        "got_help": "◐ 도움 받았어요",
+        "done": "✓ 다 했어요",
+        "saved_for_later": "📌 나중에",
+        "now": "지금"
+      }
+    },
+    "ladder": {
+      "region": "도움 사다리",
+      "header": "도움 단계 {n} / {total}",
+      "next": "다음 도움 단계",
+      "last": "힌트는 여기까지예요 — 같이 돌아봐요",
+      "tryNow": "이제 해 볼게요",
+      "steps": {
+        "readTogether": {
+          "name": "같이 읽기",
+          "lead": "문제를 다시 한 번, 천천히 읽어 봐요:"
+        },
+        "whatWeKnow": {
+          "name": "뭘 알고 있나요?",
+          "prompt": "문제가 알려 주는 걸 소리 내어 또는 마음속으로 말해 봐요. 어떤 숫자, 낱말, 사실이 주어졌나요?"
+        },
+        "whatItAsks": {
+          "name": "뭘 묻고 있나요?",
+          "prompt": "묻는 부분을 한 번 더 읽어 봐요. 정확히 무엇을 찾거나 하라고 하나요?"
+        },
+        "seePicture": {
+          "name": "그림으로 그려 보기",
+          "prompt": "머릿속으로 그려 봐요 — 스케치 패드에 그려도 좋아요. 그림으로 그리면 어떤 모습일까요?"
+        },
+        "firstStep": {
+          "name": "첫걸음 해 보기",
+          "prompt": "어떤 작은 첫걸음을 해 볼 수 있을까요? 딱 그 한 걸음이면 돼요 — 어떤 시도든 소중해요."
+        },
+        "similarExample": {
+          "name": "비슷한 예시",
+          "lead": "이 문제에 딸려 온 도우미예요:"
+        },
+        "reviewTogether": {
+          "name": "같이 돌아보기",
+          "prompt": "답을 보여 주면 결과만이 아니라 네 생각을 같이 살펴봐요."
+        }
+      }
+    },
+    "chatPanel": {
+      "region": "{name} 채팅",
+      "regionGeneric": "튜터 채팅",
+      "about": "{n}번 문제에 대해",
+      "helpUsed": "도움 단계 {n} 사용함",
+      "close": "내 문제로 돌아가기",
+      "placeholder": "{n}번 문제에 대해 물어봐요…",
+      "checkMessage": "{n}번 문제의 내 답은 “{answer}”예요. 내 생각을 같이 확인해 줄래요?",
+      "empty": "이 문제에 대해 물어봐요 — 답만 주지 않고 스스로 알아내게 도와줄게요."
+    },
+    "breakScreen": {
+      "title": "잠깐 쉬는 중",
+      "body": "숙제는 여기서 기다리고 있을 거예요. 원이 커지면 숨을 들이쉬고… 작아지면 내쉬어요. 타이머도 없고, 서두르지 않아도 돼요.",
+      "breatheIn": "들이쉬고…",
+      "breatheOut": "…내쉬어요",
+      "back": "이제 돌아갈래요",
+      "stop": "오늘은 여기까지"
+    },
+    "exitScreen": {
+      "savedTitle": "하는 대로 저장했어요 ✓",
+      "savedBody": "문제 진행 상황은 한 걸음마다 저장돼요. 이 숙제로 돌아오면 그대로 기다리고 있을 거예요.",
+      "unsavedTitle": "잠깐 — 진행 상황이 저장되지 않았을 수 있어요",
+      "unsavedBody": "지금 저장 서비스에 연결하지 못했어요. 여기서 한 일은 진짜지만, 문제 진행 상황은 다음에 처음부터 시작될 수 있어요.",
+      "statePill": "{n}번 문제 · {done}개 완료 · {later}개 나중에",
+      "keepWorking": "계속 하기",
+      "backToHomework": "숙제로 돌아가기"
+    },
+    "summaryScreen": {
+      "title": "오늘의 세션",
+      "sub": "정직한 기록 — 진짜 있었던 일만",
+      "rowsLabel": "문제마다 어땠는지",
+      "countDone": "{count}개 완료",
+      "countTried": "{count}개 시도",
+      "countHelp": "{count}개 도움 받음",
+      "countLater": "{count}개 나중에",
+      "xp": "+{xp} XP",
+      "tag": {
+        "not_seen": "보지 않음",
+        "seen": "확인함",
+        "tried": "시도함",
+        "got_help": "도움 받아 시도함",
+        "done": "완료함",
+        "saved_for_later": "나중에 하기로 함"
+      },
+      "more": "숙제 더 도와주기",
+      "home": "홈으로"
+    },
+    "scratch": {
+      "title": "스케치 패드",
+      "hint": "마우스, 손가락, 펜으로 그려요",
+      "note": "이 기기에만 저장돼요 · 점수와는 상관없어요",
+      "done": "다 했어요 — 문제로 돌아가기"
+    },
+    "presym": {
+      "caregiverNote": "🤝 보호자 함께하기: 보호자가 문제를 소리 내어 읽어 주시고, 학습자는 큰 그림 버튼으로 답해요.",
+      "caregiverNoteOpen": "🤝 보호자 함께하기: 보호자가 문제를 소리 내어 읽어 주시고, 함께 풀어 나가요.",
+      "hearAgain": "🔊 다시 듣기",
+      "answerLabel": "네 답"
     }
   },
   "brain": {

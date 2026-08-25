@@ -1881,15 +1881,30 @@
       "homework": {
         "title": "Ayuda con la tarea",
         "promise": "Pensamos juntos. Aprender te toca a ti.",
+        "journeyAria": "Recorrido de la tarea",
+        "phaseCapture": "Capturar",
+        "phaseReview": "Revisar",
+        "phasePlan": "Planear",
+        "phaseWork": "Trabajar",
+        "phaseReflect": "Reflexionar",
+        "captureTitle": "¿Cómo quieres mostrarme tu tarea?",
+        "captureTitleShort": "Añade tu tarea",
+        "optionsAria": "Formas de añadir tu tarea",
+        "optPhoto": "Tomar una foto",
+        "optPhotoSub": "hoja de trabajo o libro",
+        "optGallery": "Desde mi galería",
+        "optGallerySub": "fotos ya tomadas",
+        "optPdf": "Subir un PDF",
+        "optPdfSub": "desde archivos o la nube",
+        "optType": "Escribirla",
+        "optTypeSub": "una pregunta a la vez",
+        "optVoice": "Contarte de qué trata",
+        "optVoiceSub": "tú hablas, yo escribo",
+        "voiceListening": "Te escucho — háblame y luego revisa las palabras de abajo.",
+        "voiceStop": "Dejar de escuchar",
+        "voiceDenied": "El micrófono está apagado para AIVO en este dispositivo. Puedes escribirla en su lugar.",
+        "voiceNothingHeard": "No escuché nada — inténtalo de nuevo o escríbela.",
         "intakePrompt": "Muéstrame la tarea de esta noche. Elige la materia o cuéntame de qué trata.",
-        "uploadGroup": "Muéstrame tu tarea",
-        "takePhoto": "Tomar una foto",
-        "uploadPicture": "Imagen o PDF",
-        "uploading": "Leyendo tu tarea…",
-        "uploadTooBig": "Ese archivo es demasiado grande: prueba con una foto de una página a la vez.",
-        "uploadNoProblems": "No encontré ningún ejercicio ahí. Prueba con una foto más clara o cuéntame abajo.",
-        "uploadLocked": "Esta materia necesita que un adulto desbloquee primero su tutor: pídele que revise el plan familiar.",
-        "uploadError": "La subida no funcionó. Inténtalo de nuevo o cuéntame abajo.",
         "orPickSubject": "O elige la materia y empezamos desde ahí:",
         "subjectMath": "Matemáticas",
         "subjectReading": "Lectura",
@@ -1897,9 +1912,62 @@
         "subjectOther": "Otra",
         "describePlaceholder": "Cuéntame sobre tu tarea…",
         "detecting": "Buscando al tutor indicado…",
+        "detectedEyebrow": "Suena a",
         "detected": "Lo encontré: {banner}",
         "looksRight": "Se ve bien →",
-        "startOver": "Elegir de nuevo"
+        "startOver": "Elegir de nuevo",
+        "uploadTooBig": "Ese archivo es demasiado grande: prueba con una foto de una página a la vez.",
+        "uploadError": "La subida no funcionó. Inténtalo de nuevo o cuéntame abajo.",
+        "tryUploadAgain": "Enviar mi página de nuevo",
+        "offlineBanner": "Estás sin conexión. Aún puedes añadir una página — la guardaré y la enviaré en cuanto vuelvas a estar en línea. Para empezar hace falta internet.",
+        "offlineTypedNote": "Puedes escribirla ahora; buscaremos a tu tutor en cuanto vuelvas a estar en línea.",
+        "offlineHeldTitle": "Estás sin conexión — estoy guardando tu página",
+        "offlineHeldBody": "Se enviará sola en cuanto vuelvas a estar en línea. Deja esta pantalla abierta.",
+        "offlineHeldCancel": "Olvídalo — volver",
+        "processingTitle": "Leyendo tu página…",
+        "processingBody": "Estoy buscando los problemas. Puede tardar unos segundos.",
+        "reviewEyebrow": "AIVO leyó tu página como",
+        "reviewTitle": "Tarea de {subject}",
+        "reviewProblems": "Problemas que encontré en tu página: {count}",
+        "reviewTutorChip": "{subject}: con {tutor}",
+        "reviewNote": "En la siguiente pantalla verás cada problema, fácil de leer.",
+        "reviewStart": "Se ve bien — empecemos",
+        "reviewNotRight": "Esto no se ve bien",
+        "reviewRetake": "Repetir la foto",
+        "reviewTypeInstead": "Escribirla en su lugar",
+        "reviewWrongSubject": "Esta no es la materia correcta",
+        "reviewPickSubject": "Elige la correcta y empezamos desde ahí:",
+        "subjectLabelMath": "Matemáticas",
+        "subjectLabelEla": "Lectura y escritura",
+        "subjectLabelScience": "Ciencias",
+        "subjectLabelHistory": "Historia",
+        "subjectLabelCoding": "Programación",
+        "subjectLabelOther": "Tarea",
+        "ocrErrTitle": "No pude leer esa página",
+        "ocrErrBody": "La foto no salió clara. ¡Pasa a veces! Inténtalo de nuevo con más luz y con toda la página en la imagen — o cuéntame de qué trata.",
+        "ocrErrRetake": "Repetir la foto",
+        "ocrErrType": "Escribirla en su lugar",
+        "ocrErrPick": "Elegir la materia en su lugar",
+        "lockTitle": "La ayuda con la tarea de {subject} aún no está en tu plan",
+        "lockBody": "Una persona adulta de tu cuenta puede activarla. Tus lecciones con tus tutores siguen funcionando como siempre.",
+        "lockAsk": "Pedir a mi adulto",
+        "lockSending": "Enviando tu nota…",
+        "lockSentTitle": "Nota enviada a tu adulto",
+        "lockSentBody": "Verá tu petición. Mientras esperas, puedes seguir con otra materia.",
+        "lockFailedTitle": "Esa nota no se envió",
+        "lockFailedBody": "Inténtalo de nuevo en un momento — no se perdió nada.",
+        "lockOther": "Probar otra materia",
+        "unavailableTitle": "Ahora mismo no puedo leer fotos de tarea",
+        "unavailableBody": "Mientras se arregla, puedes contarme de qué trata tu tarea.",
+        "unavailableAlt": "Escribirla en su lugar",
+        "unavailableAltPick": "Elegir la materia en su lugar",
+        "unavailableRetry": "Probar mi foto de nuevo",
+        "uploadGroup": "Muéstrame tu tarea",
+        "takePhoto": "Tomar una foto",
+        "uploadPicture": "Imagen o PDF",
+        "uploading": "Leyendo tu tarea…",
+        "uploadNoProblems": "No encontré ningún ejercicio ahí. Prueba con una foto más clara o cuéntame abajo.",
+        "uploadLocked": "Esta materia necesita que un adulto desbloquee primero su tutor: pídele que revise el plan familiar."
       },
       "a11y": {
         "progressMeter": "Progreso del dominio de la habilidad",
@@ -15115,6 +15183,28 @@
     }
   },
   "homeworkHelper": {
+    "title": "Asistente de tareas",
+    "home": "Inicio",
+    "rail": {
+      "snap": "Foto",
+      "check": "Comprobar",
+      "solve": "Resolver",
+      "done": "Listo"
+    },
+    "railLabel": {
+      "snap": "Muéstrame tu hoja de trabajo",
+      "check": "Comprobar que la leí bien",
+      "solve": "Resolverlo juntos",
+      "done": "¡Todo listo!"
+    },
+    "start": {
+      "title": "¿Tienes tarea? ¡Hagámosla juntos!",
+      "body": "Muéstrame tu hoja de trabajo y te ayudaré a entenderla, paso a paso. Nunca doy las respuestas directamente. 💜",
+      "takePhoto": "Tomar una foto",
+      "upload": "Subir desde el dispositivo",
+      "type": "Escríbela en su lugar"
+    },
+    "uploadError": "Mmm, eso no funcionó: intentémoslo de nuevo.",
     "locked": {
       "title": "Pídele a una persona adulta que lo desbloquee",
       "body": "La ayuda con la tarea de esta materia necesita su tutor. ¡Podemos avisar a tu adulto!",
@@ -15128,92 +15218,70 @@
       "errorBody": "No pudimos avisar a tu adulto esta vez. ¿Quieres intentarlo de nuevo?",
       "retry": "Intentar de nuevo"
     },
+    "working": "Trabajando en ello…",
+    "typePlaceholder": "Escribe aquí tu pregunta de tarea…",
+    "workOnIt": "Vamos a resolverlo →",
+    "recentTitle": "Tarea reciente",
+    "problemSingular": "problema",
+    "problemPlural": "problemas",
     "capture": {
+      "title": "Alinea tu hoja de trabajo",
       "body": "Encuadra toda la página y luego toca capturar.",
       "detected": "Hoja de trabajo detectada",
-      "goodLighting": "Buena iluminación",
-      "title": "Alinea tu hoja de trabajo"
+      "goodLighting": "Buena iluminación"
+    },
+    "scanning": {
+      "title": "Leyendo tu hoja de trabajo…",
+      "body": "Buscando las preguntas para resolverlas juntos."
     },
     "confirm": {
-      "body": "¿Las leí bien? Toca cualquiera para corregirla.",
-      "retake": "Repetir foto",
-      "start": "Empecemos con la pregunta 1",
       "title": "¡Encontré 3 preguntas!",
-      "worksheet": "Hoja de matemáticas"
+      "body": "¿Las leí bien? Toca cualquiera para corregirla.",
+      "worksheet": "Hoja de matemáticas",
+      "retake": "Repetir foto",
+      "start": "Empecemos con la pregunta 1"
+    },
+    "work": {
+      "meta": "Pregunta {n} de 3 · lo resolveremos juntos",
+      "hint": "💡 Dame una pista",
+      "explainDiff": "❓ Explícalo de otra forma",
+      "takeBreak": "😌 Toma un descanso",
+      "hintText": "Pista: hazlo paso a paso, empieza con el primer número y cuenta desde ahí. ¡Tú puedes! 💜",
+      "explainText": "Otra forma de verlo: imagina los números en una recta numérica y ve saltando por ella. ¿Quieres probar el primer salto?"
     },
     "done": {
+      "title": "¡Terminaste tu tarea! 🎉",
       "body": "Resolviste las 3 preguntas tú solo: yo solo te ayudé a ver los pasos. ¡Eso es aprender de verdad!",
-      "homeBtn": "Volver al inicio",
-      "more": "Ayuda con más tarea",
       "stars": "¡+15 estrellas ganadas!",
-      "title": "¡Terminaste tu tarea! 🎉"
+      "more": "Ayuda con más tarea",
+      "homeBtn": "Volver al inicio"
     },
-    "home": "Inicio",
-    "problemPlural": "problemas",
-    "problemSingular": "problema",
     "questions": {
       "q1": {
+        "q": "13 − 7 = ?",
+        "hintTitle": "Empecemos con 13.",
+        "hintBody": "Si quitamos 7, ¿cuántos quedan?",
         "a": "6",
         "b": "5",
-        "c": "8",
-        "hintBody": "Si quitamos 7, ¿cuántos quedan?",
-        "hintTitle": "Empecemos con 13.",
-        "q": "13 − 7 = ?"
+        "c": "8"
       },
       "q2": {
+        "q": "8 + 6 = ?",
+        "hintTitle": "Empieza en 8 y cuenta 6 más.",
+        "hintBody": "8… 9, 10, 11, 12, 13, 14. ¿Dónde llegamos?",
         "a": "14",
         "b": "12",
-        "c": "16",
-        "hintBody": "8… 9, 10, 11, 12, 13, 14. ¿Dónde llegamos?",
-        "hintTitle": "Empieza en 8 y cuenta 6 más.",
-        "q": "8 + 6 = ?"
+        "c": "16"
       },
       "q3": {
+        "q": "15 − 9 = ?",
+        "hintTitle": "Empieza en 15.",
+        "hintBody": "Cuenta 9 hacia atrás. ¿A qué número llegamos?",
         "a": "6",
         "b": "7",
-        "c": "4",
-        "hintBody": "Cuenta 9 hacia atrás. ¿A qué número llegamos?",
-        "hintTitle": "Empieza en 15.",
-        "q": "15 − 9 = ?"
+        "c": "4"
       }
     },
-    "rail": {
-      "check": "Comprobar",
-      "done": "Listo",
-      "snap": "Foto",
-      "solve": "Resolver"
-    },
-    "railLabel": {
-      "check": "Comprobar que la leí bien",
-      "done": "¡Todo listo!",
-      "snap": "Muéstrame tu hoja de trabajo",
-      "solve": "Resolverlo juntos"
-    },
-    "recentTitle": "Tarea reciente",
-    "scanning": {
-      "body": "Buscando las preguntas para resolverlas juntos.",
-      "title": "Leyendo tu hoja de trabajo…"
-    },
-    "start": {
-      "body": "Muéstrame tu hoja de trabajo y te ayudaré a entenderla, paso a paso. Nunca doy las respuestas directamente. 💜",
-      "takePhoto": "Tomar una foto",
-      "title": "¿Tienes tarea? ¡Hagámosla juntos!",
-      "type": "Escríbela en su lugar",
-      "upload": "Subir desde el dispositivo"
-    },
-    "title": "Asistente de tareas",
-    "typePlaceholder": "Escribe aquí tu pregunta de tarea…",
-    "uploadError": "Mmm, eso no funcionó: intentémoslo de nuevo.",
-    "work": {
-      "explainDiff": "❓ Explícalo de otra forma",
-      "explainText": "Otra forma de verlo: imagina los números en una recta numérica y ve saltando por ella. ¿Quieres probar el primer salto?",
-      "hint": "💡 Dame una pista",
-      "hintText": "Pista: hazlo paso a paso, empieza con el primer número y cuenta desde ahí. ¡Tú puedes! 💜",
-      "meta": "Pregunta {n} de 3 · lo resolveremos juntos",
-      "takeBreak": "😌 Toma un descanso"
-    },
-    "working": "Trabajando en ello…",
-    "workOnIt": "Vamos a resolverlo →",
     "noProblems": "No encontré problemas en esa foto. Prueba con una foto más clara o escribe la pregunta.",
     "session": {
       "intro": "¡Aquí está tu tarea! Pregúntame sobre cualquier problema: te ayudaré a resolverlo, no solo te daré respuestas.",
@@ -15228,6 +15296,143 @@
       "doneTitle": "¡Sesión de tarea guardada!",
       "doneBody": "Gran trabajo hoy: todo lo que hiciste aquí quedó guardado.",
       "more": "Ayuda con más tarea"
+    },
+    "workspace": {
+      "questionCount": "Pregunta {n} de {m}",
+      "fromWorksheet": "de tu hoja de trabajo",
+      "adaptedNote": "Adaptada para leerla fácil",
+      "readAloud": "Leer la pregunta en voz alta",
+      "scaffoldNote": "Una ayuda que venía con este problema:",
+      "answerLabel": "Tu respuesta",
+      "typedAnswerLabel": "Mi respuesta",
+      "typedAnswerPlaceholder": "Escribe aquí tu respuesta — cualquier intento cuenta…",
+      "check": "🧠 Revisar cómo lo pensé",
+      "checkNeedAnswer": "Primero elige o escribe una respuesta — cualquier intento cuenta 💛",
+      "checkSending": "Enviando tu respuesta a {name}…",
+      "checkSent": "Enviada a {name} — mirémosla juntos en el chat.",
+      "checkSentGeneric": "Enviada — mirémosla juntos en el chat.",
+      "help": "💡 Ayúdame a empezar",
+      "ask": "💬 Preguntar a {name}",
+      "askGeneric": "💬 Preguntar a mi tutor",
+      "scratchpad": "✏️ Bloc de trabajo",
+      "breakBtn": "🫧 Descanso",
+      "exit": "Guardar y salir",
+      "exitShort": "Salir",
+      "prev": "Pregunta anterior",
+      "next": "Pregunta siguiente",
+      "saveForLater": "📌 Guardar para después",
+      "markDone": "✓ Terminé esta",
+      "worksheetLabel": "Tu hoja de trabajo",
+      "worksheetTitle": "Mi hoja de trabajo",
+      "itemLabel": "P{n}",
+      "goToItem": "Ir a la pregunta {n}",
+      "allDone": "Ya terminé todo",
+      "resumeBanner": "Qué bueno verte de nuevo — tus preguntas están tal como las dejaste.",
+      "state": {
+        "not_seen": "● Sin ver",
+        "seen": "◐ Vista",
+        "tried": "◐ Intentada",
+        "got_help": "◐ Con ayuda",
+        "done": "✓ Lista",
+        "saved_for_later": "📌 Para después",
+        "now": "Ahora"
+      }
+    },
+    "ladder": {
+      "region": "Escalera de ayuda",
+      "header": "PASO DE AYUDA {n} DE {total}",
+      "next": "Siguiente paso de ayuda",
+      "last": "Esas son todas las pistas — revisemos juntos",
+      "tryNow": "Ahora lo intento yo",
+      "steps": {
+        "readTogether": {
+          "name": "Leerla juntos",
+          "lead": "Leamos la pregunta otra vez, despacio:"
+        },
+        "whatWeKnow": {
+          "name": "¿Qué sabemos?",
+          "prompt": "Di lo que te cuenta el problema, en voz alta o en tu cabeza. ¿Qué números, palabras o datos te dan?"
+        },
+        "whatItAsks": {
+          "name": "¿Qué te pide?",
+          "prompt": "Lee la parte de la pregunta una vez más. ¿Qué te pide exactamente encontrar o hacer?"
+        },
+        "seePicture": {
+          "name": "Verlo como un dibujo",
+          "prompt": "Trata de imaginarlo — o dibújalo en tu bloc de trabajo. ¿Cómo se vería como un dibujo?"
+        },
+        "firstStep": {
+          "name": "Probar el primer paso",
+          "prompt": "¿Qué pequeño primer paso podrías probar? Solo ese paso — cualquier intento cuenta."
+        },
+        "similarExample": {
+          "name": "Un ejemplo parecido",
+          "lead": "Aquí está la ayuda que venía con este problema:"
+        },
+        "reviewTogether": {
+          "name": "Revisar juntos",
+          "prompt": "Muéstrame tu respuesta y miraremos juntos cómo lo pensaste — no solo el resultado."
+        }
+      }
+    },
+    "chatPanel": {
+      "region": "Chat con {name}",
+      "regionGeneric": "Chat con el tutor",
+      "about": "sobre la pregunta {n}",
+      "helpUsed": "Paso de ayuda {n} usado",
+      "close": "Volver a mi trabajo",
+      "placeholder": "Pregúntame sobre la pregunta {n}…",
+      "checkMessage": "Mi respuesta a la pregunta {n} es: “{answer}”. ¿Revisamos cómo lo pensé?",
+      "empty": "Pregúntame sobre esta pregunta — te ayudaré a resolverla, no solo te daré respuestas."
+    },
+    "breakScreen": {
+      "title": "Tomando un descanso",
+      "body": "Tu tarea te espera aquí mismo. Inhala mientras el círculo crece… exhala mientras se encoge. Sin cronómetro. Sin prisa.",
+      "breatheIn": "Inhala…",
+      "breatheOut": "…y exhala",
+      "back": "Ya puedo volver",
+      "stop": "Parar por hoy"
+    },
+    "exitScreen": {
+      "savedTitle": "Guardado sobre la marcha ✓",
+      "savedBody": "Tu avance en las preguntas se guarda con cada paso. Cuando vuelvas a esta tarea, estará esperándote.",
+      "unsavedTitle": "Ojo — puede que el avance no se haya guardado",
+      "unsavedBody": "No pudimos conectar con el servicio de guardado ahora mismo. Tu trabajo aquí sí ocurrió, pero tu avance en las preguntas puede empezar de cero la próxima vez.",
+      "statePill": "Pregunta {n} · {done} listas · {later} para después",
+      "keepWorking": "Seguir trabajando",
+      "backToHomework": "Volver a la tarea"
+    },
+    "summaryScreen": {
+      "title": "La sesión de hoy",
+      "sub": "Cuenta honesta — solo lo que pasó de verdad",
+      "rowsLabel": "Cómo fue cada pregunta",
+      "countDone": "{count} listas",
+      "countTried": "{count} intentadas",
+      "countHelp": "{count} con ayuda",
+      "countLater": "{count} para después",
+      "xp": "+{xp} XP",
+      "tag": {
+        "not_seen": "Sin ver",
+        "seen": "Vista",
+        "tried": "Intentada",
+        "got_help": "Intentada con ayuda",
+        "done": "Completada",
+        "saved_for_later": "Guardada para después"
+      },
+      "more": "Ayuda con más tarea",
+      "home": "Volver al inicio"
+    },
+    "scratch": {
+      "title": "Bloc de trabajo",
+      "hint": "dibuja con el ratón, el dedo o un lápiz",
+      "note": "Se guarda en este dispositivo · nunca se califica",
+      "done": "Listo — volver a mi pregunta"
+    },
+    "presym": {
+      "caregiverNote": "🤝 Con guía del cuidador: tú lees la pregunta en voz alta; tu aprendiz responde con los botones grandes de imágenes.",
+      "caregiverNoteOpen": "🤝 Con guía del cuidador: tú lees la pregunta en voz alta y la trabajan juntos.",
+      "hearAgain": "🔊 Escucharla otra vez",
+      "answerLabel": "Tu respuesta"
     }
   },
   "brain": {

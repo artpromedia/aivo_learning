@@ -1881,15 +1881,30 @@
       "homework": {
         "title": "Hausaufgabenhilfe",
         "promise": "Wir denken zusammen. Das Lernen machst du.",
+        "journeyAria": "Hausaufgaben-Reise",
+        "phaseCapture": "Aufnehmen",
+        "phaseReview": "Prüfen",
+        "phasePlan": "Planen",
+        "phaseWork": "Arbeiten",
+        "phaseReflect": "Nachdenken",
+        "captureTitle": "Wie möchtest du mir deine Hausaufgaben zeigen?",
+        "captureTitleShort": "Hausaufgaben hinzufügen",
+        "optionsAria": "Wege, deine Hausaufgaben hinzuzufügen",
+        "optPhoto": "Foto aufnehmen",
+        "optPhotoSub": "Arbeitsblatt oder Schulbuch",
+        "optGallery": "Aus meiner Galerie",
+        "optGallerySub": "schon aufgenommene Fotos",
+        "optPdf": "PDF hochladen",
+        "optPdfSub": "aus Dateien oder der Cloud",
+        "optType": "Eintippen",
+        "optTypeSub": "eine Frage nach der anderen",
+        "optVoice": "Mir davon erzählen",
+        "optVoiceSub": "du sprichst, ich schreibe",
+        "voiceListening": "Ich höre zu — sprich mit mir und prüfe dann die Wörter unten.",
+        "voiceStop": "Nicht mehr zuhören",
+        "voiceDenied": "Das Mikrofon ist für AIVO auf diesem Gerät ausgeschaltet. Du kannst es stattdessen eintippen.",
+        "voiceNothingHeard": "Ich habe nichts gehört — versuch es noch mal oder tipp es ein.",
         "intakePrompt": "Zeig mir die Hausaufgaben von heute. Wähl das Fach oder erzähl mir davon.",
-        "uploadGroup": "Zeig mir deine Hausaufgaben",
-        "takePhoto": "Foto aufnehmen",
-        "uploadPicture": "Bild oder PDF",
-        "uploading": "Ich lese deine Hausaufgaben…",
-        "uploadTooBig": "Diese Datei ist zu groß — versuch ein Foto von einer Seite nach der anderen.",
-        "uploadNoProblems": "Ich habe darin keine Aufgaben gefunden. Versuch ein schärferes Foto oder erzähl mir unten davon.",
-        "uploadLocked": "Für dieses Fach muss erst ein Erwachsener den Tutor freischalten — bitte ihn, den Familienplan zu prüfen.",
-        "uploadError": "Das Hochladen hat nicht geklappt. Versuch es noch mal oder erzähl mir unten davon.",
         "orPickSubject": "Oder wähl das Fach und wir starten von dort:",
         "subjectMath": "Mathe",
         "subjectReading": "Lesen",
@@ -1897,9 +1912,62 @@
         "subjectOther": "Anderes",
         "describePlaceholder": "Erzähl mir von deinen Hausaufgaben…",
         "detecting": "Wir suchen den richtigen Tutor…",
+        "detectedEyebrow": "Klingt nach",
         "detected": "Gefunden: {banner}",
         "looksRight": "Passt →",
-        "startOver": "Neu auswählen"
+        "startOver": "Neu auswählen",
+        "uploadTooBig": "Diese Datei ist zu groß — versuch ein Foto von einer Seite nach der anderen.",
+        "uploadError": "Das Hochladen hat nicht geklappt. Versuch es noch mal oder erzähl mir unten davon.",
+        "tryUploadAgain": "Meine Seite noch mal senden",
+        "offlineBanner": "Du bist offline. Du kannst trotzdem eine Seite hinzufügen — ich behalte sie und schicke sie los, sobald du wieder online bist. Zum Starten braucht es Internet.",
+        "offlineTypedNote": "Du kannst es jetzt eintippen; wir finden deinen Tutor, sobald du wieder online bist.",
+        "offlineHeldTitle": "Du bist offline — ich behalte deine Seite",
+        "offlineHeldBody": "Sie schickt sich von selbst los, sobald du wieder online bist. Lass diesen Bildschirm offen.",
+        "offlineHeldCancel": "Egal — zurück",
+        "processingTitle": "Ich lese deine Seite…",
+        "processingBody": "Ich suche die Aufgaben. Das kann ein paar Sekunden dauern.",
+        "reviewEyebrow": "AIVO hat deine Seite gelesen als",
+        "reviewTitle": "{subject}-Hausaufgaben",
+        "reviewProblems": "Aufgaben, die ich auf deiner Seite gefunden habe: {count}",
+        "reviewTutorChip": "{subject}: mit {tutor}",
+        "reviewNote": "Auf dem nächsten Bildschirm siehst du jede Aufgabe, leicht lesbar gemacht.",
+        "reviewStart": "Passt — los geht’s",
+        "reviewNotRight": "Das sieht nicht richtig aus",
+        "reviewRetake": "Foto neu aufnehmen",
+        "reviewTypeInstead": "Stattdessen eintippen",
+        "reviewWrongSubject": "Das ist nicht das richtige Fach",
+        "reviewPickSubject": "Wähl das richtige und wir starten von dort:",
+        "subjectLabelMath": "Mathe",
+        "subjectLabelEla": "Lesen & Schreiben",
+        "subjectLabelScience": "Sachkunde",
+        "subjectLabelHistory": "Geschichte",
+        "subjectLabelCoding": "Programmieren",
+        "subjectLabelOther": "Hausaufgaben",
+        "ocrErrTitle": "Ich konnte diese Seite nicht lesen",
+        "ocrErrBody": "Das Foto kam nicht klar genug an. Das passiert! Versuch es noch mal mit mehr Licht und der ganzen Seite im Bild — oder erzähl mir stattdessen davon.",
+        "ocrErrRetake": "Foto neu aufnehmen",
+        "ocrErrType": "Stattdessen eintippen",
+        "ocrErrPick": "Stattdessen das Fach wählen",
+        "lockTitle": "Hausaufgabenhilfe für {subject} ist noch nicht in deinem Plan",
+        "lockBody": "Ein Erwachsener auf deinem Konto kann sie freischalten. Deine Lektionen mit deinen Tutoren laufen weiter wie immer.",
+        "lockAsk": "Meinen Erwachsenen fragen",
+        "lockSending": "Deine Nachricht wird gesendet…",
+        "lockSentTitle": "Nachricht an deinen Erwachsenen geschickt",
+        "lockSentBody": "Er sieht deine Anfrage. Während du wartest, kannst du mit einem anderen Fach weitermachen.",
+        "lockFailedTitle": "Diese Nachricht ist nicht angekommen",
+        "lockFailedBody": "Versuch es gleich noch mal — nichts ist verloren gegangen.",
+        "lockOther": "Ein anderes Fach probieren",
+        "unavailableTitle": "Ich kann Hausaufgaben-Fotos gerade nicht lesen",
+        "unavailableBody": "Bis das behoben ist, kannst du mir stattdessen von deinen Hausaufgaben erzählen.",
+        "unavailableAlt": "Stattdessen eintippen",
+        "unavailableAltPick": "Stattdessen das Fach wählen",
+        "unavailableRetry": "Mein Foto noch mal versuchen",
+        "uploadGroup": "Zeig mir deine Hausaufgaben",
+        "takePhoto": "Foto aufnehmen",
+        "uploadPicture": "Bild oder PDF",
+        "uploading": "Ich lese deine Hausaufgaben…",
+        "uploadNoProblems": "Ich habe darin keine Aufgaben gefunden. Versuch ein schärferes Foto oder erzähl mir unten davon.",
+        "uploadLocked": "Für dieses Fach muss erst ein Erwachsener den Tutor freischalten — bitte ihn, den Familienplan zu prüfen."
       },
       "a11y": {
         "progressMeter": "Fortschritt beim Können",
@@ -15115,6 +15183,28 @@
     }
   },
   "homeworkHelper": {
+    "title": "Hausaufgabenhelfer",
+    "home": "Startseite",
+    "rail": {
+      "snap": "Foto",
+      "check": "Prüfen",
+      "solve": "Lösen",
+      "done": "Fertig"
+    },
+    "railLabel": {
+      "snap": "Zeig mir dein Arbeitsblatt",
+      "check": "Prüfen, ob ich es richtig gelesen habe",
+      "solve": "Gemeinsam durcharbeiten",
+      "done": "Alles fertig!"
+    },
+    "start": {
+      "title": "Hausaufgaben? Machen wir sie zusammen!",
+      "body": "Zeig mir dein Arbeitsblatt, und ich helfe dir, es zu verstehen – Schritt für Schritt. Ich gebe niemals einfach die Antworten. 💜",
+      "takePhoto": "Foto aufnehmen",
+      "upload": "Vom Gerät hochladen",
+      "type": "Stattdessen eintippen"
+    },
+    "uploadError": "Hmm, das hat nicht geklappt – versuchen wir es noch einmal.",
     "locked": {
       "title": "Bitte einen Erwachsenen, das freizuschalten",
       "body": "Die Hausaufgabenhilfe für dieses Fach braucht ihren Tutor. Wir können deinem Erwachsenen Bescheid geben!",
@@ -15128,92 +15218,70 @@
       "errorBody": "Wir konnten deinen Erwachsenen diesmal nicht benachrichtigen. Nochmal versuchen?",
       "retry": "Nochmal versuchen"
     },
+    "working": "Wird bearbeitet…",
+    "typePlaceholder": "Tippe deine Hausaufgabenfrage hier ein…",
+    "workOnIt": "Lass uns daran arbeiten →",
+    "recentTitle": "Letzte Hausaufgaben",
+    "problemSingular": "Aufgabe",
+    "problemPlural": "Aufgaben",
     "capture": {
+      "title": "Richte dein Arbeitsblatt aus",
       "body": "Bring die ganze Seite ins Bild und tippe dann auf „Aufnehmen“.",
       "detected": "Arbeitsblatt erkannt",
-      "goodLighting": "Gute Beleuchtung",
-      "title": "Richte dein Arbeitsblatt aus"
+      "goodLighting": "Gute Beleuchtung"
+    },
+    "scanning": {
+      "title": "Dein Arbeitsblatt wird gelesen…",
+      "body": "Wir suchen die Fragen, damit wir sie durcharbeiten können."
     },
     "confirm": {
-      "body": "Habe ich sie richtig gelesen? Tippe auf eine, um sie zu korrigieren.",
-      "retake": "Neu aufnehmen",
-      "start": "Fangen wir mit Frage 1 an",
       "title": "Ich habe 3 Fragen gefunden!",
-      "worksheet": "Mathe-Arbeitsblatt"
+      "body": "Habe ich sie richtig gelesen? Tippe auf eine, um sie zu korrigieren.",
+      "worksheet": "Mathe-Arbeitsblatt",
+      "retake": "Neu aufnehmen",
+      "start": "Fangen wir mit Frage 1 an"
+    },
+    "work": {
+      "meta": "Frage {n} von 3 · wir lösen es gemeinsam",
+      "hint": "💡 Gib mir einen Tipp",
+      "explainDiff": "❓ Anders erklären",
+      "takeBreak": "😌 Mach eine Pause",
+      "hintText": "Tipp: Geh es Schritt für Schritt an – starte mit der ersten Zahl und zähle von dort weiter. Du schaffst das! 💜",
+      "explainText": "Eine andere Sichtweise: Stell dir die Zahlen auf einem Zahlenstrahl vor und hüpfe darauf entlang. Willst du den ersten Sprung probieren?"
     },
     "done": {
+      "title": "Du hast deine Hausaufgaben fertig! 🎉",
       "body": "Du hast alle 3 Fragen selbst durchgearbeitet – ich habe dir nur geholfen, die Schritte zu sehen. Das ist echtes Lernen!",
-      "homeBtn": "Zurück zur Startseite",
-      "more": "Hilfe bei weiteren Hausaufgaben",
       "stars": "+15 Sterne verdient!",
-      "title": "Du hast deine Hausaufgaben fertig! 🎉"
+      "more": "Hilfe bei weiteren Hausaufgaben",
+      "homeBtn": "Zurück zur Startseite"
     },
-    "home": "Startseite",
-    "problemPlural": "Aufgaben",
-    "problemSingular": "Aufgabe",
     "questions": {
       "q1": {
+        "q": "13 − 7 = ?",
+        "hintTitle": "Fangen wir mit 13 an.",
+        "hintBody": "Wenn wir 7 wegnehmen, wie viele bleiben übrig?",
         "a": "6",
         "b": "5",
-        "c": "8",
-        "hintBody": "Wenn wir 7 wegnehmen, wie viele bleiben übrig?",
-        "hintTitle": "Fangen wir mit 13 an.",
-        "q": "13 − 7 = ?"
+        "c": "8"
       },
       "q2": {
+        "q": "8 + 6 = ?",
+        "hintTitle": "Starte bei 8 und zähle 6 weiter.",
+        "hintBody": "8… 9, 10, 11, 12, 13, 14. Wo landen wir?",
         "a": "14",
         "b": "12",
-        "c": "16",
-        "hintBody": "8… 9, 10, 11, 12, 13, 14. Wo landen wir?",
-        "hintTitle": "Starte bei 8 und zähle 6 weiter.",
-        "q": "8 + 6 = ?"
+        "c": "16"
       },
       "q3": {
+        "q": "15 − 9 = ?",
+        "hintTitle": "Beginne bei 15.",
+        "hintBody": "Zähle 9 zurück. Welche Zahl erreichen wir?",
         "a": "6",
         "b": "7",
-        "c": "4",
-        "hintBody": "Zähle 9 zurück. Welche Zahl erreichen wir?",
-        "hintTitle": "Beginne bei 15.",
-        "q": "15 − 9 = ?"
+        "c": "4"
       }
     },
-    "rail": {
-      "check": "Prüfen",
-      "done": "Fertig",
-      "snap": "Foto",
-      "solve": "Lösen"
-    },
-    "railLabel": {
-      "check": "Prüfen, ob ich es richtig gelesen habe",
-      "done": "Alles fertig!",
-      "snap": "Zeig mir dein Arbeitsblatt",
-      "solve": "Gemeinsam durcharbeiten"
-    },
-    "recentTitle": "Letzte Hausaufgaben",
-    "scanning": {
-      "body": "Wir suchen die Fragen, damit wir sie durcharbeiten können.",
-      "title": "Dein Arbeitsblatt wird gelesen…"
-    },
-    "start": {
-      "body": "Zeig mir dein Arbeitsblatt, und ich helfe dir, es zu verstehen – Schritt für Schritt. Ich gebe niemals einfach die Antworten. 💜",
-      "takePhoto": "Foto aufnehmen",
-      "title": "Hausaufgaben? Machen wir sie zusammen!",
-      "type": "Stattdessen eintippen",
-      "upload": "Vom Gerät hochladen"
-    },
-    "title": "Hausaufgabenhelfer",
-    "typePlaceholder": "Tippe deine Hausaufgabenfrage hier ein…",
-    "uploadError": "Hmm, das hat nicht geklappt – versuchen wir es noch einmal.",
-    "work": {
-      "explainDiff": "❓ Anders erklären",
-      "explainText": "Eine andere Sichtweise: Stell dir die Zahlen auf einem Zahlenstrahl vor und hüpfe darauf entlang. Willst du den ersten Sprung probieren?",
-      "hint": "💡 Gib mir einen Tipp",
-      "hintText": "Tipp: Geh es Schritt für Schritt an – starte mit der ersten Zahl und zähle von dort weiter. Du schaffst das! 💜",
-      "meta": "Frage {n} von 3 · wir lösen es gemeinsam",
-      "takeBreak": "😌 Mach eine Pause"
-    },
-    "working": "Wird bearbeitet…",
-    "workOnIt": "Lass uns daran arbeiten →",
     "noProblems": "Ich konnte darin keine Aufgaben finden. Versuch ein schärferes Foto oder tippe die Frage ein.",
     "session": {
       "intro": "Hier sind deine Hausaufgaben! Frag mich zu jeder Aufgabe – ich helfe dir beim Verstehen, statt nur Antworten zu geben.",
@@ -15228,6 +15296,143 @@
       "doneTitle": "Hausaufgaben-Sitzung gespeichert!",
       "doneBody": "Super Arbeit heute – alles, was du hier gemacht hast, wurde gespeichert.",
       "more": "Bei mehr Hausaufgaben helfen"
+    },
+    "workspace": {
+      "questionCount": "Frage {n} von {m}",
+      "fromWorksheet": "von deinem Arbeitsblatt",
+      "adaptedNote": "Zum leichten Lesen angepasst",
+      "readAloud": "Frage vorlesen",
+      "scaffoldNote": "Eine Hilfe, die zu dieser Aufgabe gehört:",
+      "answerLabel": "Deine Antwort",
+      "typedAnswerLabel": "Meine Antwort",
+      "typedAnswerPlaceholder": "Tipp deine Antwort hier ein — jeder Versuch zählt…",
+      "check": "🧠 Mein Denken prüfen",
+      "checkNeedAnswer": "Wähl oder tipp zuerst eine Antwort — jeder Versuch zählt 💛",
+      "checkSending": "Deine Antwort geht an {name}…",
+      "checkSent": "An {name} geschickt — schauen wir sie uns zusammen im Chat an.",
+      "checkSentGeneric": "Geschickt — schauen wir sie uns zusammen im Chat an.",
+      "help": "💡 Hilf mir beim Start",
+      "ask": "💬 {name} fragen",
+      "askGeneric": "💬 Meinen Tutor fragen",
+      "scratchpad": "✏️ Notizblock",
+      "breakBtn": "🫧 Pause",
+      "exit": "Speichern & beenden",
+      "exitShort": "Beenden",
+      "prev": "Vorherige Frage",
+      "next": "Nächste Frage",
+      "saveForLater": "📌 Für später aufheben",
+      "markDone": "✓ Die hab ich geschafft",
+      "worksheetLabel": "Dein Arbeitsblatt",
+      "worksheetTitle": "Mein Arbeitsblatt",
+      "itemLabel": "F{n}",
+      "goToItem": "Zu Frage {n} gehen",
+      "allDone": "Ich bin fertig",
+      "resumeBanner": "Schön, dass du wieder da bist — deine Fragen sind genau so, wie du sie verlassen hast.",
+      "state": {
+        "not_seen": "● Noch nicht gesehen",
+        "seen": "◐ Gesehen",
+        "tried": "◐ Versucht",
+        "got_help": "◐ Mit Hilfe",
+        "done": "✓ Geschafft",
+        "saved_for_later": "📌 Für später",
+        "now": "Jetzt"
+      }
+    },
+    "ladder": {
+      "region": "Hilfeleiter",
+      "header": "HILFESCHRITT {n} VON {total}",
+      "next": "Nächster Hilfeschritt",
+      "last": "Das war jeder Tipp — schauen wir zusammen drauf",
+      "tryNow": "Ich probier’s jetzt",
+      "steps": {
+        "readTogether": {
+          "name": "Zusammen lesen",
+          "lead": "Lesen wir die Frage noch mal, langsam:"
+        },
+        "whatWeKnow": {
+          "name": "Was wissen wir?",
+          "prompt": "Sag, was dir die Aufgabe verrät — laut oder im Kopf. Welche Zahlen, Wörter oder Fakten sind gegeben?"
+        },
+        "whatItAsks": {
+          "name": "Was will sie wissen?",
+          "prompt": "Lies den Frageteil noch einmal. Was genau sollst du herausfinden oder tun?"
+        },
+        "seePicture": {
+          "name": "Als Bild sehen",
+          "prompt": "Stell es dir vor — oder zeichne es auf deinen Notizblock. Wie würde das als Zeichnung aussehen?"
+        },
+        "firstStep": {
+          "name": "Den ersten Schritt wagen",
+          "prompt": "Welchen kleinen ersten Schritt könntest du probieren? Nur diesen Schritt — jeder Versuch zählt."
+        },
+        "similarExample": {
+          "name": "Ein ähnliches Beispiel",
+          "lead": "Hier ist die Hilfe, die zu dieser Aufgabe gehört:"
+        },
+        "reviewTogether": {
+          "name": "Zusammen prüfen",
+          "prompt": "Zeig mir deine Antwort und wir schauen uns zusammen dein Denken an — nicht nur das Ergebnis."
+        }
+      }
+    },
+    "chatPanel": {
+      "region": "Chat mit {name}",
+      "regionGeneric": "Tutor-Chat",
+      "about": "zu Frage {n}",
+      "helpUsed": "Hilfeschritt {n} genutzt",
+      "close": "Zurück zu meiner Arbeit",
+      "placeholder": "Frag etwas zu Frage {n}…",
+      "checkMessage": "Meine Antwort auf Frage {n} ist: „{answer}“. Können wir mein Denken prüfen?",
+      "empty": "Frag etwas zu dieser Frage — ich helfe dir beim Herausfinden, statt nur Antworten zu geben."
+    },
+    "breakScreen": {
+      "title": "Pausenzeit",
+      "body": "Deine Hausaufgaben warten genau hier. Atme ein, wenn der Kreis wächst… und aus, wenn er kleiner wird. Kein Timer. Keine Eile.",
+      "breatheIn": "Einatmen…",
+      "breatheOut": "…und ausatmen",
+      "back": "Ich bin bereit weiterzumachen",
+      "stop": "Für heute aufhören"
+    },
+    "exitScreen": {
+      "savedTitle": "Laufend gespeichert ✓",
+      "savedBody": "Dein Fortschritt bei den Fragen wird bei jedem Schritt gespeichert. Wenn du zu diesen Hausaufgaben zurückkommst, wartet er auf dich.",
+      "unsavedTitle": "Achtung — der Fortschritt ist vielleicht nicht gespeichert",
+      "unsavedBody": "Wir konnten den Speicherdienst gerade nicht erreichen. Deine Arbeit hier war echt, aber dein Fortschritt bei den Fragen startet nächstes Mal vielleicht von vorn.",
+      "statePill": "Frage {n} · {done} geschafft · {later} für später",
+      "keepWorking": "Weiterarbeiten",
+      "backToHomework": "Zurück zu den Hausaufgaben"
+    },
+    "summaryScreen": {
+      "title": "Die heutige Sitzung",
+      "sub": "Ehrlich gezählt — nur, was wirklich passiert ist",
+      "rowsLabel": "Wie jede Frage gelaufen ist",
+      "countDone": "{count} geschafft",
+      "countTried": "{count} versucht",
+      "countHelp": "{count} mit Hilfe",
+      "countLater": "{count} für später",
+      "xp": "+{xp} XP",
+      "tag": {
+        "not_seen": "Nicht gesehen",
+        "seen": "Angesehen",
+        "tried": "Versucht",
+        "got_help": "Mit Hilfe versucht",
+        "done": "Abgeschlossen",
+        "saved_for_later": "Für später aufgehoben"
+      },
+      "more": "Hilfe bei weiteren Hausaufgaben",
+      "home": "Zurück zur Startseite"
+    },
+    "scratch": {
+      "title": "Notizblock",
+      "hint": "zeichne mit Maus, Finger oder Stift",
+      "note": "Bleibt auf diesem Gerät · wird nie benotet",
+      "done": "Fertig — zurück zu meiner Frage"
+    },
+    "presym": {
+      "caregiverNote": "🤝 Mit Begleitung der Betreuungsperson: Sie lesen die Frage laut vor; Ihr Lernkind antwortet mit den großen Bildtasten.",
+      "caregiverNoteOpen": "🤝 Mit Begleitung der Betreuungsperson: Sie lesen die Frage laut vor und arbeiten sie gemeinsam durch.",
+      "hearAgain": "🔊 Noch mal anhören",
+      "answerLabel": "Deine Antwort"
     }
   },
   "brain": {
