@@ -306,11 +306,10 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "CaregiverHome:api.getIEPForLearner",
   "CaregiverHome:api.listReports",
   "CaregiverHome:api.getNotificationPreferences",
-  // (A) LearnerHome ↔ /learner: the web learner home folds in a homework
-  // banner and a rewards stars tile; the mobile board-1h home links to the
-  // Homework and Rewards screens instead, which perform the same reads.
-  "LearnerHome:api.listHomework",
-  "LearnerHome:api.getLearnerRewards",
+  // LearnerHome:api.listHomework / api.getLearnerRewards were removed
+  // 2026-08 (Aivo redesign W1): the recomposed mobile home renders the
+  // homework card and journey stars itself, performing the same reads as web
+  // LearnerHomeV2 — the entries had become dead suppressions.
   // (A) TeacherHome ↔ /teacher: the desktop home carries the syllabus-matched
   // quick-actions caption and the attention count; the mobile board-1i home
   // derives its attention list from the roster flags it already reads. The
@@ -387,7 +386,9 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // api.getQuizForTaking read; mobile hosts the take flow in-screen, so the
   // read looks mobile-only to this role-scoped audit. Structural, not drift.
   "Quizzes:api.getQuizForTaking",
-  "LearnerHome:api.listLessonRuns",
+  // (LearnerHome:api.listLessonRuns was removed 2026-08 — the W6 cleanup made
+  // LearnerHomeV2 a followed page-backing component, so the web read set now
+  // sees the same listLessonRuns call the mobile home performs.)
   "Rewards:api.getEngagementState",
   "TeacherGradebook:api.getPointsGradebook",
   "TherapistNotes:api.listCaseload",

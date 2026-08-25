@@ -88,6 +88,27 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["stageTutor", "intent?.mode"],
   },
   {
+    // Tutor discovery (Aivo redesign W1 §7.3): ?all=1 opens the full catalog
+    // view (collapse bypassed), mirroring web /learner/stages?all=1.
+    component: "Tutors",
+    consumes: [],
+    optionalQuery: ["all"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "query.all"],
+  },
+  {
+    // Tutor preview / locked-tutor surface (W1 §7.4/§7.5): the tutorId IS the
+    // record — a deep link to /learner/stages/nova renders Nova's preview (or
+    // the ask-my-grown-up flow when the entitlement read says locked).
+    component: "TutorPreview",
+    consumes: ["tutorId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.tutorId"],
+  },
+  {
     component: "Quizzes",
     consumes: ["id"],
     optionalQuery: [],

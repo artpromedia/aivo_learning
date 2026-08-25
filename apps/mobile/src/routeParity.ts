@@ -61,7 +61,15 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // ?mode=homework re-enters the tutor stage in homework mode; the query is
     // preserved in the intent and consumed by TutorStage.
     "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode"] },
-    stages: { mobileScreen: "tutors", component: "Tutors" },
+    // Tutor discovery (Aivo redesign W1 §7.3). ?all=1 is the always-open
+    // full-catalog view — the query travels in the intent and Tutors uses it
+    // to bypass the profile-gated collapse, exactly like the web route.
+    stages: { mobileScreen: "tutors", component: "Tutors", queryKeys: ["all"] },
+    // Tutor preview / locked-tutor surface (W1 §7.4/§7.5) — a dedicated
+    // screen consuming the tutorId, same convention as homework/[assignmentId]
+    // → HomeworkSession. A link to one tutor opens THAT tutor's preview (or
+    // its ask-my-grown-up flow when locked), never the generic catalog.
+    "stages/[tutorId]": { mobileScreen: "tutor-preview", component: "TutorPreview" },
     surfaces: { mobileScreen: "surfaces", component: "LearnerSurfaces" },
     // Clerk auth migration (ADR 0022): the learner PIN gate and adult-release
     // screens are pre-auth surfaces hosted by the Login screen on mobile

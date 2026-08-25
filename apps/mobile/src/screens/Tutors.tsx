@@ -1,132 +1,517 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, RADIUS, TUTOR_COLOR, shadow } from "@mobile/theme";
+import { View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
+import { getTutorShell } from "@aivo/lesson-shell";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Tutor, LearnerUsageInfo } from "@mobile/shared";
-import { useApp, useSessionUserId } from "@mobile/AppContext";
-import { useLearnerProfile } from "@mobile/learnerProfile";
+import type { Learner, LearnerUsageInfo, LessonRun, Tutor } from "@mobile/shared";
+import { listLessonShellTutors } from "@/lib/api/lesson-shell";
+import type { TutorShellDefinition } from "@aivo/lesson-shell";
+import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
+import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
-import { useTranslations } from "@mobile/i18n";
-import { Icon } from "@mobile/icons";
-import { DataState } from "@mobile/components/StateKit";
-import { BackToHome } from "@mobile/components/LearnerBits";
+import { useTranslations, useLocale } from "@mobile/i18n";
+import { relativeDay } from "@mobile/presentation";
+import { speak } from "@mobile/speak";
+import { TutorTile } from "@mobile/components/TutorTile";
+import { EmptyState } from "@mobile/components/StateKit";
+import {
+  ageBandFromGradeBand,
+  learnerHomePresentation,
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerSupportLevel,
+} from "@/components/home/contract";
 
-/** Design presentation per tutor id: long subject + the stage's surface label. */
-const PRESENT: Record<string, { subject: string; surface: string }> = {
-  nova: { subject: "subjectNova", surface: "surfaceNova" },
-  sage: { subject: "subjectSage", surface: "surfaceSage" },
-  spark: { subject: "subjectSpark", surface: "surfaceSpark" },
-  chrono: { subject: "subjectChrono", surface: "surfaceChrono" },
-  pixel: { subject: "subjectPixel", surface: "surfacePixel" },
-  echo: { subject: "subjectEcho", surface: "surfaceEcho" },
-  harmony: { subject: "subjectHarmony", surface: "surfaceHarmony" },
-  atlas: { subject: "subjectAtlas", surface: "surfaceAtlas" },
-  cadence: { subject: "subjectCadence", surface: "surfaceCadence" },
-  vigor: { subject: "subjectVigor", surface: "surfaceVigor" },
-  lingua: { subject: "subjectLingua", surface: "surfaceLingua" },
-  forge: { subject: "subjectForge", surface: "surfaceForge" },
-  compass: { subject: "subjectCompass", surface: "surfaceCompass" },
-  muse: { subject: "subjectMuse", surface: "surfaceMuse" },
-};
+const CLOUD = require("@assets/cloud-coach.png");
 
+/** W1 §7.3.4 — intent chip → canonical tutor (same deterministic mapping as
+ *  web StagesClient; colors/identity still resolve through the registry). */
+const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
+  { key: "intentNumbers", emoji: "🔢", tutorId: "nova" },
+  { key: "intentRead", emoji: "📖", tutorId: "sage" },
+  { key: "intentScience", emoji: "🔬", tutorId: "spark" },
+  { key: "intentMake", emoji: "🛠️", tutorId: "forge" },
+  { key: "intentSpeak", emoji: "🗣️", tutorId: "echo" },
+  { key: "intentFeelings", emoji: "💜", tutorId: "harmony" },
+  { key: "intentPlanWork", emoji: "🗓️", tutorId: "compass" },
+  { key: "intentMove", emoji: "🏃", tutorId: "vigor" },
+  { key: "intentArt", emoji: "🎨", tutorId: "muse" },
+];
+
+/**
+ * Tutor discovery — Aivo redesign W1 §7.3, the native twin of web
+ * /learner/stages (StagesClient). Section order matches the prototype:
+ * Continue-with → Made for you today → Recently visited → intent chips →
+ * All tutors (collapsible per the shared presentation contract; the ?all=1
+ * route intent always opens the full catalog).
+ *
+ * Truthfulness rules:
+ *   · The tutor list is the server's entitlement read ordered by the
+ *     backend-authoritative shell registry — never a hand-written list.
+ *   · "For you" badges come from REAL ready lesson runs; "Recent" from real
+ *     run history. No invented recommendation reasons.
+ *   · Registry failure renders the truthful recovery card (retry + the real
+ *     last-attempt time), never a fabricated catalog.
+ */
 export function Tutors({ tablet }: { tablet?: boolean }) {
-  const { setScreen, setStageTutor } = useApp();
-  const t = useTranslations("mobile.pages.tutors");
-  // Roster + lock state come from the shared backend (@/lib/api) for the signed-in learner.
-  const { theme } = useLearnerProfile();
+  const { navigate } = useApp();
+  const t = useTranslations("learner.stages");
+  const tt = useTranslations("tutors");
+  const th = useTranslations("learner.lesson.homework");
+  // Rec verbs are shared with the home "Made for you" cards (learner.home.*).
+  const tHome = useTranslations("learner.home");
+  const { locale } = useLocale();
   const learnerId = useSessionUserId();
-  const r = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
-  // Web parity (StagesClient): the stages page also reads the learner's weekly
-  // usage/limits to show remaining learning time. Mirror the read and surface it.
-  const usage = useData<LearnerUsageInfo | undefined>(() => api.getLearnerUsage(learnerId), [learnerId], undefined as never);
-  const remaining = (usage.data as any)?.remainingSeconds;
-  const remainingLabel =
-    usage.data && (usage.data as any).usageLimited && typeof remaining === "number"
-      ? t("minLeftThisWeek", { min: Math.max(0, Math.round(remaining / 60)) })
-      : null;
-  const cols = tablet ? 4 : 2;
-  const [asking, setAsking] = React.useState<string | null>(null);
 
-  // Locked tutor → ask the parent to upgrade. The server resolves the reason
-  // + recommended plan and emails the parent idempotently; the learner sees the
-  // confirmation ONLY when the request actually succeeded (no billing detail
-  // either way) — a failed request must not claim the grown-up was told.
-  async function askParent(tutor: Tutor) {
-    if (asking) return;
-    setAsking(tutor.id);
-    const res = await api.requestParentUpgrade(learnerId, { tutorKey: tutor.id });
-    setAsking(null);
-    if (res.status === "success") {
-      Alert.alert(t("alertToldTitle"), t("alertToldBody", { tutor: tutor.name }));
-    } else {
-      Alert.alert(t("alertFailTitle"), t("alertFailBody"));
-    }
-  }
+  // /learner/stages?all=1 (ADR 0021): the intent's query is consumed here —
+  // the all-tutors catalog opens expanded, collapse bypassed (web parity).
+  const intent = useRouteIntent("tutors");
+  const allView = intent?.query.all === "1";
+
+  const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
+  const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
+  const shellRegistry = useData<{ tutors: TutorShellDefinition[]; homework: TutorShellDefinition } | undefined>(
+    () => listLessonShellTutors(),
+    [],
+    undefined as never,
+  );
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
+  // Weekly usage limit — real entitlement read, surfaced only when limited.
+  const usage = useData<LearnerUsageInfo | undefined>(() => api.getLearnerUsage(learnerId), [learnerId], undefined as never);
+  const [allOpen, setAllOpen] = React.useState(false);
+  const [lastTriedAt, setLastTriedAt] = React.useState<Date | null>(null);
+  React.useEffect(() => {
+    if (tutors.status === "error" || tutors.status === "success") setLastTriedAt(new Date());
+  }, [tutors.status]);
+
+  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
+  const profile = SUPPORT_PROFILE_BY_LEVEL[level];
+  const ageBand = ageBandFromGradeBand(learner.data?.gradeBand);
+  const p = learnerHomePresentation(profile, ageBand, { narrow: !tablet, sideNavCapable: tablet });
+
+  const lessonRuns = runs.status === "success" ? runs.data ?? [] : [];
+  const inProgress = lessonRuns.find((r) => r.status === "in_progress");
+  const readyTutorIds = new Set(lessonRuns.filter((r) => r.status === "ready").map((r) => r.tutorId as string));
+  // Recently visited = real run history (started/completed), newest first,
+  // one entry per tutor, capped at 3 (W1 §7.3.3).
+  const recents = React.useMemo(() => {
+    const seen = new Set<string>();
+    return lessonRuns
+      .filter((r) => r.status !== "ready" && (r.startedAt || r.completedAt))
+      .sort(
+        (a, b) =>
+          Date.parse(b.completedAt ?? b.startedAt ?? "") - Date.parse(a.completedAt ?? a.startedAt ?? ""),
+      )
+      .filter((r) => (seen.has(r.tutorId) ? false : (seen.add(r.tutorId), true)))
+      .slice(0, 3);
+  }, [lessonRuns]);
+  const recentTutorIds = new Set(recents.map((r) => r.tutorId as string));
+
+  const promiseFor = (id: string): string =>
+    shellRegistry.data?.tutors.find((entry) => entry.slug === id)?.promise ?? getTutorShell(id)?.promise ?? "";
+
+  // The backend-authoritative shell registry orders the catalog; the
+  // entitlement read decides what exists/unlocks for THIS learner.
+  const orderedTutors: Tutor[] = React.useMemo(() => {
+    const list = tutors.status === "success" ? tutors.data ?? [] : [];
+    const registry = shellRegistry.data?.tutors;
+    if (!registry || registry.length === 0) return list;
+    const bySlug = new Map(list.map((tut) => [tut.id as string, tut]));
+    const ordered = registry
+      .map((entry) => bySlug.get(entry.slug))
+      .filter((tut): tut is Tutor => tut !== undefined);
+    return ordered.length > 0 ? ordered : list;
+  }, [tutors, shellRegistry.data]);
+
+  const discTitle =
+    profile === "low_verbal" || profile === "non_verbal"
+      ? t("titleSimple")
+      : ageBand === "prek2"
+        ? t("titleYoung")
+        : t("title");
+
+  const collapsed = !allView && p.collapseCatalog && !allOpen;
+
+  const madeForYou = lessonRuns
+    .filter((r) => r.status === "ready" && r !== inProgress)
+    .slice(0, Math.max(p.recCount, 1));
+
+  const remaining = usage.data?.remainingSeconds;
+  const remainingLabel =
+    usage.data?.usageLimited && typeof remaining === "number"
+      ? Math.max(0, Math.floor(remaining / 60)) > 0
+        ? t("minutesLeft", { count: Math.floor(remaining / 60) })
+        : t("minutesNone")
+      : null;
+
+  const goHome = () => navigate("home");
+  const openPreview = (tutorId: string) =>
+    navigate("tutor-preview", {
+      intent: navIntent({
+        canonicalPath: `/learner/stages/${tutorId}`,
+        role: "learner",
+        screen: "tutor-preview",
+        params: { tutorId },
+        parentDestination: "tutors",
+      }),
+      stageTutor: tutorId,
+    });
+  const continueRun = (run: LessonRun) =>
+    navigate("stage", {
+      intent: navIntent({
+        canonicalPath: `/learner/stage/${run.tutorId}`,
+        role: "learner",
+        screen: "stage",
+        params: { tutorId: run.tutorId },
+        parentDestination: "tutors",
+      }),
+      stageTutor: run.tutorId,
+    });
+
+  const cols = tablet ? 3 : 1;
 
   return (
-    <View>
-      <BackToHome />
-      <View style={s.coach}>
-        <Text style={{ fontSize: 26 }}>☁️</Text>
-        <Text style={s.coachText}>{t("coachPrompt")}</Text>
+    <View style={{ gap: p.vars.gap }} testID="tutors-root">
+      {/* Header row — back, title, read aloud (W1 §7.3). */}
+      <View style={s.headerRow}>
+        <Pressable onPress={goHome} accessibilityRole="button" accessibilityLabel={t("backAria")} style={s.roundBtn}>
+          <Text accessibilityElementsHidden style={{ fontSize: 18, color: C.warmInk }}>←</Text>
+        </Pressable>
+        <Text style={[s.title, { fontSize: p.vars.h2 }]}>{discTitle}</Text>
+        <Pressable
+          onPress={() => speak(discTitle)}
+          accessibilityRole="button"
+          accessibilityLabel={t("readAloudAria")}
+          style={s.roundBtn}
+        >
+          <Text accessibilityElementsHidden style={{ fontSize: 19 }}>🔊</Text>
+        </Pressable>
       </View>
-      {remainingLabel ? <Text style={[s.footer, { color: theme.textMuted, marginTop: 0, marginBottom: 12 }]}>⏳ {remainingLabel}</Text> : null}
 
-      <DataState<Tutor[]> r={r}>
-        {(tutors) => (
+      {remainingLabel ? (
+        <View accessibilityRole="alert" style={[s.usageCard, { borderRadius: RADIUS.lg }]}>
+          <Text style={s.usageText}>⏳ {remainingLabel}</Text>
+          {usage.data?.resetsAt ? (
+            <Text style={s.usageMeta}>{t("minutesResets", { date: new Date(usage.data.resetsAt).toLocaleDateString() })}</Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {/* Loading skeleton (W1 §7.3 discLoading). */}
+      {tutors.status === "loading" ? (
+        <View accessibilityRole="progressbar" accessibilityLabel={t("loadingTutors")} testID="tutors-loading">
           <View style={s.grid}>
-            {tutors.map((tutor) => {
-              const meta = PRESENT[tutor.id];
-              const color = TUTOR_COLOR[tutor.id] || C.primary;
-              return (
-                <Pressable
-                  key={tutor.id}
-                  onPress={() => { if (tutor.unlocked) { setStageTutor(tutor.id); setScreen("stage"); } else { void askParent(tutor); } }}
-                  accessibilityRole="button"
-                  style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, width: `${100 / cols - 3}%` }, !tutor.unlocked && { opacity: 0.92 }]}
-                >
-                  <LinearGradient
-                    colors={tutor.unlocked ? [color, color + "CC"] : [C.strokeStrong, C.inkCoolMuted]}
-                    start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.banner}
-                  >
-                    <Text style={{ fontSize: 22 }}>{tutor.emoji}</Text>
-                    <View style={s.surface}><Text style={s.surfaceText}>{meta ? t(meta.surface) : t("start")}</Text></View>
-                  </LinearGradient>
-                  <View style={{ padding: 12 }}>
-                    <Text style={[s.name, { color: theme.text }]}>{tutor.name}</Text>
-                    <Text style={[s.subject, { color: theme.textMuted }]} numberOfLines={1}>{meta ? t(meta.subject) : tutor.subject}</Text>
-                    <View style={s.meta}>
-                      <Text style={[s.metaText, { color: tutor.unlocked ? color : C.slateMutedLight }]}>{tutor.unlocked ? t("start") : asking === tutor.id ? t("asking") : t("askGrownUp")}</Text>
-                      <View style={[s.metaBtn, { backgroundColor: tutor.unlocked ? color : C.slateLineSoft }]}>
-                        <Icon name={tutor.unlocked ? "chevron" : "lock"} size={13} color={tutor.unlocked ? "#fff" : C.slateMutedLight} />
-                      </View>
-                    </View>
-                  </View>
-                </Pressable>
-              );
-            })}
+            {Array.from({ length: 6 }).map((_, i) => (
+              <View
+                key={i}
+                accessibilityElementsHidden
+                style={[s.skelBlock, { borderRadius: p.vars.radius, width: tablet ? "31%" : "100%" }]}
+              />
+            ))}
           </View>
-        )}
-      </DataState>
+          <Text style={s.loadingCaption}>{t("loadingTutors")}</Text>
+        </View>
+      ) : null}
 
-      <Text style={[s.footer, { color: theme.textMuted }]}>💡 {t("footerNote")}</Text>
+      {/* Registry unavailable (W1 §7.3 discEmpty) — truthful recovery: retry
+          + the REAL last-attempt time, never a fabricated catalog. */}
+      {tutors.status === "error" ? (
+        <View style={[s.card, s.downCard, { borderRadius: p.vars.radius }]} testID="tutors-registry-down">
+          <Image source={CLOUD} accessibilityElementsHidden style={{ height: 76, width: 96, resizeMode: "contain", opacity: 0.9 }} />
+          <Text accessibilityRole="alert" style={s.downTitle}>{t("registryDownTitle")}</Text>
+          <Text style={s.downBody}>{t("registryDownBody")}</Text>
+          <Pressable onPress={tutors.reload} accessibilityRole="button" testID="tutors-retry" style={s.solidBtn}>
+            <Text style={s.solidBtnText}>{t("lockedRetry")}</Text>
+          </Pressable>
+          {lastTriedAt ? (
+            <Text style={s.downMeta}>
+              {t("lastTried", { time: lastTriedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) })}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
+      {tutors.status === "success" && (tutors.data?.length ?? 0) === 0 ? (
+        <EmptyState title={t("empty")} body={t("emptyBody")} />
+      ) : null}
+
+      {tutors.status === "success" && (tutors.data?.length ?? 0) > 0 ? (
+        <>
+          {/* 1 · Continue with… — the real in-progress run (W1 §7.3 body §1). */}
+          {inProgress ? (
+            <View accessibilityLabel={t("continueWith")}>
+              <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("continueWith")}</Text>
+              <Pressable
+                onPress={() => continueRun(inProgress)}
+                accessibilityRole="button"
+                testID="tutors-continue"
+                style={[s.card, s.continueCard, { borderRadius: p.vars.radius }]}
+              >
+                <TutorTile tutorId={inProgress.tutorId} size={56} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.continueTitle} numberOfLines={2}>
+                    {getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId} · {inProgress.title}
+                  </Text>
+                  <Text style={s.continueMeta}>{t("continueMeta")}</Text>
+                </View>
+                <View style={s.continueChip}>
+                  <Text style={s.continueChipText}>{t("continueChip")}</Text>
+                </View>
+              </Pressable>
+            </View>
+          ) : null}
+
+          {/* 2 · Made for you today — real READY runs (W1 §7.3 body §2). */}
+          {madeForYou.length > 0 ? (
+            <View accessibilityLabel={t("madeToday")}>
+              <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("madeToday")}</Text>
+              <View style={s.grid}>
+                {madeForYou.map((run) => {
+                  const shell = getTutorShell(run.tutorId);
+                  return (
+                    <Pressable
+                      key={run.id}
+                      onPress={() => openPreview(run.tutorId)}
+                      accessibilityRole="button"
+                      testID={`tutors-made-${run.tutorId}`}
+                      style={[s.card, s.madeCard, { borderRadius: p.vars.radius, width: tablet ? "31%" : "100%" }]}
+                    >
+                      <TutorTile tutorId={run.tutorId} size={52} />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={s.madeTitle} numberOfLines={2}>{run.title}</Text>
+                        <Text style={s.madeWhy} numberOfLines={2}>{promiseFor(run.tutorId)}</Text>
+                        <Text style={[s.madeVerb, { color: shell?.color ?? C.primary }]}>
+                          {tHome(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden>→</Text>
+                        </Text>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+
+          {/* 3 · Recently visited (W1 §7.3 body §3). */}
+          {p.showRecentlyVisited && recents.length > 0 ? (
+            <View accessibilityLabel={t("recent")}>
+              <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("recent")}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 2 }}>
+                {recents.map((run) => {
+                  const when = relativeDay(run.completedAt ?? run.startedAt, locale);
+                  return (
+                    <Pressable
+                      key={run.id}
+                      onPress={() => openPreview(run.tutorId)}
+                      accessibilityRole="button"
+                      style={s.recentPill}
+                    >
+                      <TutorTile tutorId={run.tutorId} size={36} />
+                      <Text style={s.recentName}>{getTutorShell(run.tutorId)?.name ?? run.tutorId}</Text>
+                      {when ? <Text style={s.recentWhen}>{when}</Text> : null}
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          ) : null}
+
+          {/* 4 · What do you want to do? (W1 §7.3 body §4). */}
+          {p.showIntentChips ? (
+            <View accessibilityLabel={t("intentsAria")}>
+              <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("intentsTitle")}</Text>
+              <View style={s.chipWrap}>
+                {INTENTS.filter((chip) => orderedTutors.some((tut) => tut.id === chip.tutorId)).map((chip) => {
+                  const shell = getTutorShell(chip.tutorId);
+                  return (
+                    <Pressable
+                      key={chip.key}
+                      onPress={() => openPreview(chip.tutorId)}
+                      accessibilityRole="button"
+                      style={[s.intentChip, { backgroundColor: shell?.tint ?? C.primaryWash, borderColor: shell?.border ?? C.primaryBorderSoft }]}
+                    >
+                      <Text accessibilityElementsHidden style={{ fontSize: 17 }}>{chip.emoji}</Text>
+                      <Text style={s.intentChipText}>{t(chip.key)}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
+
+          {/* 5 · All tutors (W1 §7.3 body §5). */}
+          <View accessibilityLabel={t("allTutors")}>
+            <View style={s.allHead}>
+              <Text style={[s.h3, { fontSize: p.vars.h3, marginBottom: 0 }]}>{t("allTutors")}</Text>
+              <Text style={s.allCount}>{t("tutorCount", { count: orderedTutors.length })}</Text>
+            </View>
+            {collapsed ? (
+              <View style={{ alignItems: "flex-end", marginTop: 8 }}>
+                <Pressable onPress={() => setAllOpen(true)} accessibilityRole="button" testID="tutors-show-all" style={s.outlineBtn}>
+                  <Text style={[s.outlineBtnText, { color: C.primaryDeeper }]}>{t("showAll")}</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <View style={[s.grid, { marginTop: 8 }]}>
+                {orderedTutors.map((tut) => {
+                  const shell = getTutorShell(tut.id);
+                  const locked = !tut.unlocked;
+                  const forYou = readyTutorIds.has(tut.id);
+                  const recent = recentTutorIds.has(tut.id);
+                  const subjectLabel = tt(`subjects.${tut.subject}`);
+                  const badge = locked
+                    ? { text: t("badgeAskUnlock"), fg: C.warmInkSoft, bg: C.warmSoftBg }
+                    : forYou
+                      ? { text: t("badgeForYou"), fg: C.primaryDeeper, bg: C.primaryWash }
+                      : recent
+                        ? { text: t("badgeRecent"), fg: C.primaryDeeper, bg: C.primaryWash }
+                        : null;
+                  const verb = locked
+                    ? t("verbSeeWhy")
+                    : forYou || recent
+                      ? t("verbJumpBack")
+                      : t("verbMeet", { name: tut.name });
+                  return (
+                    <Pressable
+                      key={tut.id}
+                      onPress={() => openPreview(tut.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        locked
+                          ? t("cardLocked", { name: tut.name, subject: subjectLabel })
+                          : t("cardAria", { name: tut.name, subject: subjectLabel })
+                      }
+                      testID={`tutors-card-${tut.id}`}
+                      style={[
+                        s.card,
+                        s.tutorCard,
+                        { borderRadius: p.vars.radius, width: cols === 1 ? "100%" : "31%" },
+                        locked && { backgroundColor: C.warmSoftBg },
+                      ]}
+                    >
+                      <TutorTile tutorId={tut.id} size={56} locked={locked} />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <View style={s.tutorNameRow}>
+                          <Text style={s.tutorName}>{tut.name}</Text>
+                          {badge ? (
+                            <View style={[s.badge, { backgroundColor: badge.bg }]}>
+                              <Text style={[s.badgeText, { color: badge.fg }]}>{badge.text}</Text>
+                            </View>
+                          ) : null}
+                        </View>
+                        <Text style={[s.tutorSubject, { color: shell?.color ?? C.primary }]} numberOfLines={1}>{subjectLabel}</Text>
+                        <Text style={s.tutorPromise} numberOfLines={2}>{promiseFor(tut.id)}</Text>
+                        <Text style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}>
+                          {verb} <Text accessibilityElementsHidden>→</Text>
+                        </Text>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+
+          {/* Homework mode entry — never entitlement-gated (a mode, not a tutor). */}
+          <Pressable onPress={() => navigate("homework")} accessibilityRole="button" testID="tutors-homework" style={s.hwEntry}>
+            <View style={s.hwEntryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Text style={{ fontSize: 28 }}>🎒</Text>
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.hwEntryTitle}>{th("title")}</Text>
+              <Text style={s.hwEntryBody}>{th("promise")}</Text>
+            </View>
+          </Pressable>
+        </>
+      ) : null}
     </View>
   );
 }
 
+/** Same identity-flavored verb mapping as the home rec cards (W1 §7.1.5). */
+function recVerbKey(tutorId: string): "recRead" | "recExplore" | "recPlan" | "recStart" {
+  if (tutorId === "sage") return "recRead";
+  if (tutorId === "spark") return "recExplore";
+  if (tutorId === "compass") return "recPlan";
+  return "recStart";
+}
+
 const s = StyleSheet.create({
-  coach: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: C.primaryWash, borderRadius: RADIUS.lg, padding: 14, marginBottom: 16 },
-  coachText: { flex: 1, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  roundBtn: {
+    width: 48, height: 48, borderRadius: 24, backgroundColor: "#fff",
+    borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center",
+  },
+  title: { flex: 1, fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk },
+  h3: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk, marginBottom: 8 },
+  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmCardBorder },
+
+  usageCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmCardBorder, paddingHorizontal: 14, paddingVertical: 10, gap: 2 },
+  usageText: { fontSize: 14, fontWeight: "700", color: C.warmInk, fontFamily: FONT.body },
+  usageMeta: { fontSize: 12.5, fontWeight: "600", color: C.warmInkFaint, fontFamily: FONT.body },
+
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
-  card: { flexGrow: 1, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, overflow: "hidden", ...shadow(3) },
-  banner: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 12 },
-  surface: { backgroundColor: "rgba(255,255,255,0.22)", borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 3 },
-  surfaceText: { fontSize: 10, fontWeight: "800", color: "#fff" },
-  name: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink },
-  subject: { fontSize: 12, color: C.muted, fontFamily: FONT.body },
-  meta: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
-  metaText: { fontWeight: "800", fontSize: 12.5 },
-  metaBtn: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
-  footer: { fontSize: 13.5, color: C.muted, marginTop: 16, textAlign: "center", fontFamily: FONT.body },
+  skelBlock: { height: 104, backgroundColor: C.warmStageIdle, opacity: 0.5 },
+  loadingCaption: { marginTop: 10, textAlign: "center", fontSize: 13, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
+
+  downCard: { alignItems: "center", paddingHorizontal: 24, paddingVertical: 30, gap: 8 },
+  downTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 22, color: C.warmInk, textAlign: "center" },
+  downBody: { fontSize: 14.5, fontWeight: "600", color: C.warmInkSoft, textAlign: "center", lineHeight: 21, maxWidth: 380, fontFamily: FONT.body },
+  downMeta: { fontSize: 12, fontWeight: "600", color: C.warmInkFaint, fontFamily: FONT.body },
+  solidBtn: {
+    minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.primary,
+    paddingHorizontal: 24, alignItems: "center", justifyContent: "center", marginTop: 6,
+  },
+  solidBtnText: { color: "#fff", fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
+  outlineBtn: {
+    minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.warmControlBorder,
+    paddingHorizontal: 18, alignItems: "center", justifyContent: "center",
+  },
+  outlineBtnText: { fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+
+  continueCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderColor: C.primaryBorderLight, borderWidth: 1.5, ...shadow(4) },
+  continueTitle: { fontSize: 16, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  continueMeta: { fontSize: 13, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  continueChip: { minHeight: 44, borderRadius: RADIUS.pill, backgroundColor: C.primary, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
+  continueChipText: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+
+  madeCard: { flexDirection: "row", gap: 12, padding: 14, ...shadow(2) },
+  madeTitle: { fontSize: 14.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  madeWhy: { fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  madeVerb: { fontSize: 12.5, fontWeight: "800", marginTop: 3, fontFamily: FONT.body },
+
+  recentPill: {
+    flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: "#fff",
+    borderWidth: 1.5, borderColor: C.warmCardBorder, borderRadius: RADIUS.pill,
+    paddingVertical: 6, paddingLeft: 7, paddingRight: 14,
+  },
+  recentName: { fontSize: 13.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  recentWhen: { fontSize: 11.5, fontWeight: "700", color: C.warmInkFaint, fontFamily: FONT.body },
+
+  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
+  intentChip: {
+    minHeight: 48, flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1.5,
+    borderRadius: RADIUS.pill, paddingHorizontal: 15,
+  },
+  intentChipText: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+
+  allHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  allCount: { fontSize: 12.5, fontWeight: "700", color: C.warmInkFaint, fontFamily: FONT.body },
+  tutorCard: { flexDirection: "row", gap: 12, padding: 14, alignItems: "flex-start", ...shadow(2) },
+  tutorNameRow: { flexDirection: "row", alignItems: "center", gap: 7, flexWrap: "wrap" },
+  tutorName: { fontSize: 15, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  badge: { borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
+  badgeText: { fontSize: 10.5, fontWeight: "800", textTransform: "uppercase", fontFamily: FONT.body },
+  tutorSubject: { fontSize: 12, fontWeight: "700", marginTop: 1, fontFamily: FONT.body },
+  tutorPromise: { fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, lineHeight: 17, marginTop: 1, fontFamily: FONT.body },
+  tutorVerb: { fontSize: 12.5, fontWeight: "800", marginTop: 4, fontFamily: FONT.body },
+
+  hwEntry: {
+    flexDirection: "row", alignItems: "center", gap: 14, borderRadius: RADIUS.card,
+    borderWidth: 1, borderColor: C.tealDot, backgroundColor: C.tealWash, paddingHorizontal: 18, paddingVertical: 14,
+  },
+  hwEntryIcon: {
+    width: 54, height: 54, borderRadius: RADIUS.xl, backgroundColor: "#fff",
+    borderWidth: 1, borderColor: C.tealDot, alignItems: "center", justifyContent: "center",
+  },
+  hwEntryTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18, color: C.teal, marginBottom: 1 },
+  hwEntryBody: { fontSize: 13.5, fontWeight: "600", color: C.teal, opacity: 0.85, fontFamily: FONT.body },
 });

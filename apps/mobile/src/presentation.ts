@@ -65,3 +65,20 @@ export function safeText(v: unknown): string {
   const s = String(v);
   return s === "undefined" || s === "null" || s === "NaN" ? "" : s;
 }
+
+/**
+ * Localized relative day for a REAL timestamp ("yesterday", "2 days ago") —
+ * the W1 recency labels (recently-visited pills, homework "added {when}").
+ * Total: an unparseable/absent timestamp renders as absence (null), never as
+ * "today" — a fabricated recency would be a truthfulness failure.
+ */
+export function relativeDay(iso: string | null | undefined, locale?: string): string | null {
+  const at = iso ? Date.parse(iso) : Number.NaN;
+  if (Number.isNaN(at)) return null;
+  const days = Math.round((Date.now() - at) / 86_400_000);
+  try {
+    return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day");
+  } catch {
+    return new Date(at).toLocaleDateString();
+  }
+}

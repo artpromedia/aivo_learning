@@ -1,240 +1,743 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, RADIUS, HERO_WASH, HOMEWORK_WASH, JOURNEY_WASH, shadow, shadowPurple } from "@mobile/theme";
+import { getTutorShell } from "@aivo/lesson-shell";
+import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api } from "@mobile/shared";
-import type { Learner, LessonRun } from "@mobile/shared";
+import type { HomeworkAssignment, Learner, LearnerRewards, LessonRun } from "@mobile/shared";
+import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
-import { useTranslations, type TFn } from "@mobile/i18n";
-import { resolveLearnerMission } from "@/components/home/contract";
+import { useTranslations, useLocale, type TFn } from "@mobile/i18n";
+import { relativeDay } from "@mobile/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak } from "@mobile/speak";
-import { Bob } from "@mobile/components/Bob";
-import { Icon } from "@mobile/icons";
-
-const CLOUD = require("@assets/cloud-coach.png");
+import { TutorTile } from "@mobile/components/TutorTile";
+import { Skeleton } from "@mobile/components/StateKit";
+import {
+  ageBandFromGradeBand,
+  isOpenHomework,
+  learnerHomeDensity,
+  learnerHomePresentation,
+  resolveLearnerMission,
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerHomePresentation,
+  type LearnerSupportLevel,
+} from "@/components/home/contract";
 
 /**
- * Quick-tile trio. Ids and emoji are structural (screen ids + signifiers);
- * every user-visible string resolves through the catalog — the previous
- * hardcoded English here shipped untranslated to every locale.
+ * Learner home — Aivo redesign W1 (w1-spec.md §7.1/§7.2), the native twin of
+ * web LearnerHomeV2. Composition and register/profile behavior come from the
+ * SHARED presentation contract (learnerHomePresentation) so web and native
+ * cannot drift; profile rules are never hand-coded here.
+ *
+ * Every module reads REAL learner state:
+ *   · mission card   ← resolveLearnerMission(listLessonRuns); the CTA
+ *     deep-links the EXACT run's tutor stage (never a generic catalog).
+ *   · stage meter    ← omitted: the wire does not carry the run's saved stage
+ *     yet — a fabricated "stage 4 of 6" would be a hard failure (same ledger
+ *     row as web).
+ *   · homework card  ← listHomework, rendered ONLY when open work exists.
+ *   · "Made for you" ← real READY runs; the why line is the tutor's registry
+ *     promise, never an invented learner claim.
+ *   · journey strip  ← real run trail + real stars (Standard profile only;
+ *     absent rewards render NO star pill, never zero).
+ *
+ * The offline banner/sub-greeting of the web home is not rendered here:
+ * native has no honest connectivity signal (no navigator.onLine), and a
+ * guessed "offline" would fabricate state.
  */
-const trioTiles = (t: TFn) => [
-  { id: "tutors", emoji: "📚", title: t("tiles.tutorsTitle"), sub: t("tiles.tutorsSub") },
-  { id: "rewards", emoji: "🏆", title: t("tiles.rewardsTitle"), sub: t("tiles.rewardsSub") },
-  { id: "calm", emoji: "🫧", title: t("tiles.calmTitle"), sub: t("tiles.calmSub") },
-];
-
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
-  const { setScreen, setStageTutor } = useApp();
+  const { navigate } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
-  // Web learner home quick-card parity: the 📝 Quizzes tile uses the same
-  // learner.quizzes.homeTitle/homeBody catalog keys as apps/web/src/app/learner/page.tsx.
-  const tq = useTranslations("learner.quizzes");
-  const t = useTranslations("mobile.pages.learnerHome");
+  const t = useTranslations("learner.home");
+  const tt = useTranslations("tutors");
+  const tm = useTranslations("mobile.pages.learnerHome");
+  const { locale } = useLocale();
   const learnerId = useSessionUserId();
+
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
+  const homework = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
+  const rewards = useData<LearnerRewards | undefined>(() => api.getLearnerRewards(learnerId), [learnerId], undefined as never);
+
+  const isLoading = runs.status === "loading" || learner.status === "loading";
+  const isError = !isLoading && runs.status === "error";
+  const isReady = !isLoading && !isError;
+
+  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
+  const profile = SUPPORT_PROFILE_BY_LEVEL[level];
+  const ageBand = ageBandFromGradeBand(learner.data?.gradeBand);
+  const p = learnerHomePresentation(profile, ageBand, { narrow: !tablet, sideNavCapable: tablet });
+  const density = learnerHomeDensity(level, a11y.reduceMotion);
+  // The biggest of the density hit floor, the register CTA height, and the
+  // device accessibility dial wins.
+  const ctaMinHeight = Math.max(density.hitTarget, p.vars.ctaHeight, a11y.hitTarget);
+
   // Localized fallback address (never a hardcoded English "friend") until the
   // real first name resolves.
-  const name = learner.data?.firstName ?? t("friendFallback");
-  // Continue Quest = the in-progress lesson (else the next "ready"); journey = the lesson sequence.
-  const lessons = runs.data ?? [];
-  // Board 1h: the shared web/native mission resolver ("continue" → the
-  // in-progress run, "start" → the next ready run, no run → tutor chooser
-  // via the undefined-run branch below).
-  const continueLesson = resolveLearnerMission(lessons).run;
-  const journeyLessons = lessons.slice(0, 4);
-  const doneCount = lessons.filter((l) => l.status === "completed").length;
-  const startLesson = (l?: LessonRun) => { if (l) { setStageTutor(l.tutorId); setScreen("stage"); } else { setScreen("tutors"); } };
-  const hit = a11y.hitTarget;
-  const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
-  // Spoken aloud by TTS as well as shown — a hardcoded English sentence here
-  // meant the read-aloud support spoke English to every learner.
-  const GREETING = t("spokenGreeting", { name });
+  const name = learner.data?.firstName ?? tm("friendFallback");
+
+  const lessonRuns = isReady ? runs.data ?? [] : [];
+  const mission = resolveLearnerMission(lessonRuns);
+  const missionRun = mission.kind === "continue" || mission.kind === "start" ? mission.run : undefined;
+
+  const openHw: HomeworkAssignment[] =
+    homework.status === "success" ? (homework.data ?? []).filter((h) => isOpenHomework(h.status)) : [];
+
+  const recRuns = lessonRuns.filter((r) => r.status === "ready" && r !== missionRun).slice(0, p.recCount);
+  const trail = buildTrail(lessonRuns);
+
+  const greeting = t(
+    p.greeting === "hi"
+      ? "greetingHi"
+      : p.greeting === "welcomeBack"
+        ? "greetingBack"
+        : p.greetingExclaim
+          ? "greetingMorningExcited"
+          : "greetingMorning",
+    { name },
+  );
+  const sub =
+    mission.kind === "chooseTutor" || mission.kind === "start"
+      ? t("subEmpty")
+      : ageBand === "g912"
+        ? t("subBack")
+        : t("subDefault");
 
   // Audio-first: read the greeting aloud when the home opens.
-  React.useEffect(() => { if (audioFirst) speak(GREETING); }, [audioFirst]);
+  React.useEffect(() => {
+    if (audioFirst && isReady) speak(`${greeting}. ${sub}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audioFirst, isReady]);
 
-  const greeting = (
-    <View style={[s.greetRow, tablet && { marginBottom: 20 }]}>
-      <View style={{ flex: 1 }}>
-        <Text style={[s.hi, { color: theme.text }, tablet && { fontSize: 40 }]}>{t("greeting", { name })}</Text>
-        <Text style={[s.hiSub, { color: theme.textMuted }]}>{t("cloudIntro")}</Text>
-        <Pressable onPress={() => speak(GREETING)} accessibilityRole="button"
-          style={[s.speak, cardStyle, audioFirst && { backgroundColor: theme.accent, borderColor: theme.accent }, { minHeight: Math.min(hit, 52) }]}>
-          <Icon name="mic" size={audioFirst ? 17 : 14} color={audioFirst ? "#fff" : theme.accent} />
-          <Text style={[s.speakText, { color: audioFirst ? "#fff" : theme.accent }, audioFirst && { fontSize: 15 }]}>{audioFirst ? t("listen") : t("hearMeSpeak")}</Text>
+  const startRun = (run: LessonRun) =>
+    navigate("stage", {
+      intent: navIntent({
+        canonicalPath: `/learner/stage/${run.tutorId}`,
+        role: "learner",
+        screen: "stage",
+        params: { tutorId: run.tutorId },
+        parentDestination: "home",
+      }),
+      stageTutor: run.tutorId,
+    });
+  const goStages = () =>
+    navigate("tutors", {
+      intent: navIntent({ canonicalPath: "/learner/stages", role: "learner", screen: "tutors", parentDestination: "home" }),
+    });
+  const openPreview = (tutorId: string) =>
+    navigate("tutor-preview", {
+      intent: navIntent({
+        canonicalPath: `/learner/stages/${tutorId}`,
+        role: "learner",
+        screen: "tutor-preview",
+        params: { tutorId },
+        parentDestination: "tutors",
+      }),
+      stageTutor: tutorId,
+    });
+
+  // Pre-Symbolic: the bespoke cause-and-effect home replaces everything
+  // (W1 §7.2) — motion budget 0, no nav, giant CTA + Help/Break.
+  if (isReady && p.bespokePreSymbolic) {
+    return (
+      <PreSymbolicHome
+        t={t}
+        greeting={greeting}
+        avatarUrl={learner.data?.avatarUrl}
+        missionRun={missionRun}
+        trail={trail}
+        onStart={() => (missionRun ? startRun(missionRun) : goStages())}
+        onBreak={() => navigate("calm")}
+      />
+    );
+  }
+
+  return (
+    <View style={{ gap: p.vars.gap }} testID="learner-home-root">
+      {/* Greeting row (W1 §7.1.2) */}
+      <View style={s.greetRow}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[s.avatar, { width: p.vars.avatar, height: p.vars.avatar, borderRadius: p.vars.avatar / 2 }]}
+        >
+          {learner.data?.avatarUrl ? (
+            <Image source={{ uri: learner.data.avatarUrl }} style={{ width: "100%", height: "100%" }} />
+          ) : null}
+        </View>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[s.h1, { fontSize: p.vars.h1, color: theme.text }]}>{greeting}</Text>
+          <Text style={[s.sub, { fontSize: p.vars.sub, color: theme.textMuted }]}>{sub}</Text>
+        </View>
+        <Pressable
+          onPress={() => speak(`${greeting}. ${sub}`)}
+          accessibilityRole="button"
+          accessibilityLabel={t("readAloud")}
+          style={[s.roundBtn, audioFirst && { borderColor: theme.accent }]}
+        >
+          <Text accessibilityElementsHidden style={{ fontSize: 19 }}>🔊</Text>
         </Pressable>
       </View>
-      <Bob source={CLOUD} size={tablet ? 120 : 92} />
+
+      {isLoading ? (
+        <Skeleton lines={4} />
+      ) : isError ? (
+        <View style={[s.card, { borderRadius: p.vars.radius, padding: 20, alignItems: "flex-start", gap: 6 }]}>
+          <Text accessibilityRole="alert" style={[s.h2, { fontSize: p.vars.h2 }]}>{t("errorTitle")}</Text>
+          <Text style={[s.body, { color: C.warmInkSoft }]}>{t("errorBody")}</Text>
+          <Pressable onPress={runs.reload} accessibilityRole="button" style={[s.solidBtn, { marginTop: 8 }]}>
+            <Text style={s.solidBtnText}>{t("errorRetry")}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          <MissionCard
+            t={t}
+            presentation={p}
+            mission={mission}
+            ctaMinHeight={ctaMinHeight}
+            onGo={() => (missionRun ? startRun(missionRun) : goStages())}
+            onChooseDifferent={goStages}
+          />
+
+          {/* Homework card — ONLY when real open homework exists (W1 §7.1.4). */}
+          {density.showSecondary && openHw.length > 0 ? (
+            <HomeworkCard
+              t={t}
+              subjectLabel={(subject: string) => tt(`subjects.${subject}`)}
+              locale={locale}
+              assignments={openHw}
+              radius={p.vars.radius}
+              onOpen={(assignmentId) =>
+                navigate("homework-session", {
+                  intent: navIntent({
+                    canonicalPath: `/learner/homework/${assignmentId}`,
+                    role: "learner",
+                    screen: "homework-session",
+                    params: { assignmentId },
+                    parentDestination: "homework",
+                  }),
+                })
+              }
+              onNew={() => navigate("homework")}
+            />
+          ) : null}
+
+          {/* Made for you — real READY runs; why = the tutor's registry promise. */}
+          {p.recCount > 0 && recRuns.length > 0 ? (
+            <View accessibilityLabel={t(profile === "low_verbal" ? "forYou" : "madeForYou")}>
+              <Text style={[s.h3, { fontSize: p.vars.h3, color: theme.text }]}>
+                {t(profile === "low_verbal" ? "forYou" : "madeForYou")}
+              </Text>
+              <View style={s.recGrid}>
+                {recRuns.map((run) => (
+                  <Pressable
+                    key={run.id}
+                    onPress={() => openPreview(run.tutorId)}
+                    accessibilityRole="button"
+                    testID={`home-rec-${run.tutorId}`}
+                    style={[s.card, s.recCard, { borderRadius: p.vars.radius }]}
+                  >
+                    <TutorTile tutorId={run.tutorId} size={52} />
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={s.recTitle} numberOfLines={2}>{run.title}</Text>
+                      <Text style={s.recWhy} numberOfLines={2}>{getTutorShell(run.tutorId)?.promise ?? tt(`subjects.${run.subject}`)}</Text>
+                      <Text style={[s.recVerb, { color: getTutorShell(run.tutorId)?.color ?? C.primary }]}>
+                        {t(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden>→</Text>
+                      </Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
+
+          {/* Journey strip — Standard only, real trail + real stars (W1 §7.1.6). */}
+          {p.showJourney ? (
+            <JourneyStrip
+              t={t}
+              trail={trail}
+              hs={ageBand === "g912"}
+              stars={rewards.status === "success" && rewards.data && rewards.data.stars > 0 ? rewards.data.stars : null}
+              radius={p.vars.radius}
+            />
+          ) : null}
+        </>
+      )}
+
+      {/* AAC quick words — Non-Verbal home (W1 §7.1.7). Yes/No/Help speak
+          aloud (real speech output — the AAC purpose); Break opens Calm. */}
+      {isReady && p.showAacStrip ? (
+        <View accessibilityRole="toolbar" accessibilityLabel={t("aacAria")} style={s.aacBar} testID="home-aac">
+          <AacButton emoji="✅" label={t("aacYes")} bg={C.sessionSavedBg} border={C.sessionSavedBorder} onPress={() => speak(t("aacYes"))} />
+          <AacButton emoji="❌" label={t("aacNo")} bg={C.dangerWash} border={C.dangerBorder} onPress={() => speak(t("aacNo"))} />
+          <AacButton emoji="🖐️" label={t("aacHelp")} bg={C.sessionOfflineBg} border={C.sessionOfflineBorder} onPress={() => speak(t("aacHelp"))} />
+          <AacButton emoji="🫧" label={t("aacBreak")} bg={C.calmBg} border={C.calmBorder} onPress={() => navigate("calm")} />
+        </View>
+      ) : null}
     </View>
   );
+}
 
-  const hero = (
-    <LinearGradient colors={HERO_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.hero, { borderColor: theme.cardBorder }]}>
-      <View style={{ flex: 1 }}>
-        <Text style={s.eyebrow}>{t("nextStep")}</Text>
-        <Text style={[s.heroTitle, tablet && { fontSize: 32 }]}>{continueLesson ? continueLesson.title : t("startNewLesson")}</Text>
-        <Text style={s.heroBody}>{continueLesson ? t("onARoll") : t("pickATutor")}</Text>
-        <ScanTarget onActivate={() => startLesson(continueLesson)} label={t("continueLessonA11y")} radius={14} style={{ alignSelf: "flex-start" }}>
-          <Pressable onPress={() => startLesson(continueLesson)} accessibilityRole="button" style={[s.heroBtn, shadowPurple(10)]}>
-            <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.heroBtnGrad, { minHeight: hit }]}>
-              <Text style={s.heroBtnText}>{continueLesson ? t("continueQuest") : t("browseTutors")}</Text>
-            </LinearGradient>
-          </Pressable>
-        </ScanTarget>
-      </View>
-      <Text style={s.heroEmoji}>📖</Text>
-    </LinearGradient>
-  );
+/** W1 §7.1.5 — deterministic identity-flavored action verb per tutor (same
+ *  mapping as web LearnerHomeV2.recVerbKey). */
+function recVerbKey(tutorId: string): "recRead" | "recExplore" | "recPlan" | "recStart" {
+  if (tutorId === "sage") return "recRead";
+  if (tutorId === "spark") return "recExplore";
+  if (tutorId === "compass") return "recPlan";
+  return "recStart";
+}
 
-  const homework = (
-    <ScanTarget onActivate={() => setScreen("homework")} label={t("homeworkHelper")} radius={RADIUS.banner}>
-      <Pressable onPress={() => setScreen("homework")} accessibilityRole="button">
-        <LinearGradient colors={HOMEWORK_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.homework, { minHeight: hit }]}>
-          <Text style={{ fontSize: 30 }}>📸</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={s.hwTitle}>{t("homeworkHelper")}</Text>
-            <Text style={s.hwBody}>{t("homeworkSub")}</Text>
+/* ------------------------------------------------------------------ */
+/* Mission card (W1 §7.1.3)                                            */
+/* ------------------------------------------------------------------ */
+
+function MissionCard({
+  t,
+  presentation: p,
+  mission,
+  ctaMinHeight,
+  onGo,
+  onChooseDifferent,
+}: {
+  t: TFn;
+  presentation: LearnerHomePresentation;
+  mission: ReturnType<typeof resolveLearnerMission<LessonRun>>;
+  ctaMinHeight: number;
+  onGo: () => void;
+  onChooseDifferent: () => void;
+}) {
+  const run = mission.kind === "continue" || mission.kind === "start" ? mission.run : undefined;
+  const resume = mission.kind === "continue";
+  const accent = run ? getTutorShell(run.tutorId)?.color ?? C.primary : C.primary;
+  const tutorName = run ? getTutorShell(run.tutorId)?.name ?? run.tutorId : "";
+
+  const ctaLabel = !run
+    ? t("mission.pickTutorCta")
+    : p.profile === "non_verbal"
+      ? t("ctaGo")
+      : resume
+        ? p.ageBand === "g912"
+          ? t("ctaResume")
+          : t("ctaContinue", { tutor: tutorName })
+        : p.ageBand === "g912"
+          ? t("ctaStartUnit")
+          : t("ctaStart", { tutor: tutorName });
+
+  return (
+    <View
+      accessibilityLabel={t("missionAria")}
+      testID="home-mission-card"
+      style={[s.card, s.missionCard, { borderRadius: p.vars.radius }]}
+    >
+      <View accessibilityElementsHidden style={[s.missionAccent, { backgroundColor: accent }]} />
+      <View style={{ flexDirection: "row", gap: 14 }}>
+        {run ? <TutorTile tutorId={run.tutorId} size={p.vars.tutorAvatar} /> : null}
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[s.kicker, { color: accent }]}>{t(resume ? "missionKickerResume" : "missionKickerNew")}</Text>
+          <Text style={[s.h2, { fontSize: p.vars.h2 }]}>{run ? run.title : t("mission.pickTutor")}</Text>
+          {!run ? <Text style={[s.body, { color: C.warmInkSoft, marginTop: 2 }]}>{t("mission.pickTutorBody")}</Text> : null}
+          {resume ? (
+            <View style={s.savedChip} testID="home-saved-chip">
+              <Text style={s.savedChipText}>✓ {t("savedChip")}</Text>
+            </View>
+          ) : null}
+          {/* Stage meter (W1 §7.1.3): the wire does not carry the run's saved
+              stage, so no meter renders — never a fabricated "stage 4 of 6". */}
+          <View style={s.ctaRow}>
+            <ScanTarget onActivate={onGo} label={ctaLabel} radius={RADIUS.pill} style={{ alignSelf: "flex-start" }}>
+              <Pressable onPress={onGo} accessibilityRole="button" testID="home-mission-cta" style={[s.ctaWrap, shadowPurple(8)]}>
+                <LinearGradient
+                  colors={GRADIENT_CTA}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[s.ctaGrad, { minHeight: ctaMinHeight }]}
+                >
+                  <Text style={[s.ctaText, { fontSize: p.vars.ctaFont }]}>
+                    <Text accessibilityElementsHidden>{resume ? "▶ " : "✦ "}</Text>
+                    {ctaLabel}
+                  </Text>
+                </LinearGradient>
+              </Pressable>
+            </ScanTarget>
+            <ScanTarget onActivate={onChooseDifferent} label={t("chooseDifferent")} radius={RADIUS.pill} style={{ alignSelf: "flex-start" }}>
+              <Pressable onPress={onChooseDifferent} accessibilityRole="button" testID="home-choose-different" style={s.outlineBtn}>
+                <Text style={[s.outlineBtnText, { color: C.primaryDeeper }]}>{t("chooseDifferent")}</Text>
+              </Pressable>
+            </ScanTarget>
           </View>
-          <View style={s.hwCircle}><Icon name="chevron" size={18} color="#fff" /></View>
-        </LinearGradient>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Homework card (W1 §7.1.4) — real open assignments only              */
+/* ------------------------------------------------------------------ */
+
+function HomeworkCard({
+  t,
+  subjectLabel,
+  locale,
+  assignments,
+  radius,
+  onOpen,
+  onNew,
+}: {
+  t: TFn;
+  subjectLabel: (subject: string) => string;
+  locale: string;
+  assignments: HomeworkAssignment[];
+  radius: number;
+  onOpen: (assignmentId: string) => void;
+  onNew: () => void;
+}) {
+  const latest = [...assignments].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+  const when = relativeDay(latest.createdAt, locale) ?? "";
+  return (
+    <View accessibilityLabel={t("hwAria")} testID="home-hw-card" style={[s.hwCard, { borderRadius: radius }]}>
+      <View style={s.hwIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text style={{ fontSize: 20 }}>📝</Text>
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={s.hwTitle}>{t("hwOpen", { count: assignments.length })}</Text>
+        <Text style={s.hwMeta}>{t("hwMeta", { subject: subjectLabel(latest.subject), when })}</Text>
+      </View>
+      <View style={{ gap: 8 }}>
+        <Pressable onPress={() => onOpen(latest.id)} accessibilityRole="button" testID="home-hw-open" style={s.hwBtn}>
+          <Text style={s.hwBtnText}>{t("hwKeepGoing")}</Text>
+        </Pressable>
+        <Pressable onPress={onNew} accessibilityRole="button" style={s.hwBtnSoft}>
+          <Text style={s.hwBtnSoftText}>{t("hwNewHelp")}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Journey strip (W1 §7.1.6) — real trail + real stars                 */
+/* ------------------------------------------------------------------ */
+
+type TrailMarker = "done" | "current" | "upcoming";
+
+function JourneyStrip({
+  t,
+  trail,
+  stars,
+  hs,
+  radius,
+}: {
+  t: TFn;
+  trail: { run: LessonRun; marker: TrailMarker }[];
+  stars: number | null;
+  hs: boolean;
+  radius: number;
+}) {
+  if (trail.length === 0 && stars === null) return null;
+  return (
+    <View accessibilityLabel={t("journeyAria")} testID="home-journey" style={[s.journey, { borderRadius: radius }]}>
+      <View style={s.journeyHead}>
+        <Text style={[s.h3, { marginBottom: 0 }]}>{t(hs ? "journeyTitleHs" : "journeyTitle")}</Text>
+        {stars !== null ? (
+          <View style={s.starPill} testID="home-star-pill">
+            <Text style={s.starPillText}>⭐ {t(hs ? "pts" : "stars", { count: stars })}</Text>
+          </View>
+        ) : null}
+      </View>
+      {trail.length > 0 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 2 }}>
+          {trail.map(({ run, marker }) => (
+            <View
+              key={run.id}
+              style={[
+                s.trailNode,
+                marker === "current"
+                  ? { backgroundColor: "#fff", borderWidth: 2, borderColor: C.primary }
+                  : marker === "done"
+                    ? { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmStageIdle }
+                    : { borderWidth: 1.5, borderColor: C.warmDashedIdle, borderStyle: "dashed" },
+              ]}
+            >
+              <Text accessibilityElementsHidden style={{ fontSize: 15 }}>
+                {marker === "done" ? "✅" : marker === "current" ? "🔵" : "⚪"}
+              </Text>
+              <Text style={s.trailName} numberOfLines={1}>{run.title}</Text>
+              <Text style={s.trailTag}>{t(marker === "done" ? "tagDone" : marker === "current" ? "tagNow" : "tagUpNext")}</Text>
+            </View>
+          ))}
+        </ScrollView>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Completed → current (in_progress, else first ready) → remaining ready.
+ * Capped at 5 with the current step kept in view (same algorithm as web).
+ */
+function buildTrail(runs: LessonRun[]): { run: LessonRun; marker: TrailMarker }[] {
+  const completed = runs.filter((r) => r.status === "completed");
+  const ready = runs.filter((r) => r.status === "ready");
+  const current = runs.find((r) => r.status === "in_progress") ?? ready[0];
+  const upcoming = ready.filter((r) => r !== current);
+
+  const ordered: { run: LessonRun; marker: TrailMarker }[] = [
+    ...completed.map((run) => ({ run, marker: "done" as const })),
+    ...(current ? [{ run: current, marker: "current" as const }] : []),
+    ...upcoming.map((run) => ({ run, marker: "upcoming" as const })),
+  ];
+  if (ordered.length <= 5) return ordered;
+  const currentIndex = ordered.findIndex((step) => step.marker === "current");
+  const start =
+    currentIndex === -1 ? ordered.length - 5 : Math.max(0, Math.min(currentIndex - 1, ordered.length - 5));
+  return ordered.slice(start, start + 5);
+}
+
+/* ------------------------------------------------------------------ */
+/* AAC quick words (W1 §7.1.7)                                         */
+/* ------------------------------------------------------------------ */
+
+function AacButton({
+  emoji,
+  label,
+  bg,
+  border,
+  onPress,
+}: {
+  emoji: string;
+  label: string;
+  bg: string;
+  border: string;
+  onPress: () => void;
+}) {
+  return (
+    <ScanTarget onActivate={onPress} label={label} radius={14} style={{ flex: 1 }}>
+      <Pressable onPress={onPress} accessibilityRole="button" style={[s.aacBtn, { backgroundColor: bg, borderColor: border }]}>
+        <Text accessibilityElementsHidden style={{ fontSize: 22 }}>{emoji}</Text>
+        <Text style={s.aacLabel}>{label}</Text>
       </Pressable>
     </ScanTarget>
   );
+}
 
-  // Quick tiles — mirrors the web learner home quick cards; the 📝 Quizzes tile
-  // deep-links into the native quiz list (web: /learner/quizzes).
-  const TRIO = trioTiles(t);
+/* ------------------------------------------------------------------ */
+/* Pre-Symbolic home (W1 §7.2) — bespoke, motion budget 0              */
+/* ------------------------------------------------------------------ */
+
+function PreSymbolicHome({
+  t,
+  greeting,
+  avatarUrl,
+  missionRun,
+  trail,
+  onStart,
+  onBreak,
+}: {
+  t: TFn;
+  greeting: string;
+  avatarUrl?: string;
+  missionRun?: LessonRun;
+  trail: { run: LessonRun; marker: TrailMarker }[];
+  onStart: () => void;
+  onBreak: () => void;
+}) {
+  const tutorName = missionRun ? getTutorShell(missionRun.tutorId)?.name ?? missionRun.tutorId : "";
+  // Today strip: last done → now → next, from the REAL trail.
+  const done = trail.filter((step) => step.marker === "done").slice(-1)[0];
+  const now = trail.find((step) => step.marker === "current");
+  const then = trail.find((step) => step.marker === "upcoming");
   const tiles = [
-    TRIO[0],
-    { id: "quizzes", emoji: "📝", title: tq("homeTitle"), sub: tq("homeBody") },
-    TRIO[1],
-    TRIO[2],
-  ];
-  const trio = (
-    <View style={s.trio}>
-      {tiles.map((t) => (
-        <ScanTarget key={t.id} onActivate={() => setScreen(t.id)} label={t.title} radius={RADIUS.tile} style={s.tileWrap}>
-          <Pressable onPress={() => setScreen(t.id)} accessibilityRole="button" style={[s.tile, cardStyle, { minHeight: hit + 34 }]}>
-            <Text style={{ fontSize: 26 }}>{t.emoji}</Text>
-            <Text style={[s.tileTitle, { color: theme.text }]}>{t.title}</Text>
-            <Text style={[s.tileSub, { color: theme.textMuted }]}>{t.sub}</Text>
-          </Pressable>
-        </ScanTarget>
-      ))}
-    </View>
-  );
+    done ? { key: "done" as const, emoji: getTutorShell(done.run.tutorId)?.emoji ?? "✅", tag: t("presymDone") } : null,
+    now ? { key: "now" as const, emoji: getTutorShell(now.run.tutorId)?.emoji ?? "🔵", tag: t("presymNow") } : null,
+    then ? { key: "then" as const, emoji: getTutorShell(then.run.tutorId)?.emoji ?? "⚪", tag: t("presymThen") } : null,
+  ].filter(Boolean) as { key: "done" | "now" | "then"; emoji: string; tag: string }[];
 
-  const journey = (
-    <View style={[s.journey, cardStyle]}>
-      <View style={s.journeyHead}>
-        <Icon name="rewards" size={18} color={theme.accent} />
-        <Text style={[s.journeyTitle, { color: theme.text }]}>{t("yourJourney")}</Text>
+  return (
+    <View style={{ gap: 20 }} testID="home-presym-root">
+      <View style={s.greetRow}>
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[s.avatar, { width: 64, height: 64, borderRadius: 32 }]}
+        >
+          {avatarUrl ? <Image source={{ uri: avatarUrl }} style={{ width: "100%", height: "100%" }} /> : null}
+        </View>
+        <Text style={[s.h1, { flex: 1, fontSize: 30, color: C.warmInk }]}>{greeting}</Text>
+        <Pressable
+          onPress={() => speak(greeting)}
+          accessibilityRole="button"
+          accessibilityLabel={t("presymHear")}
+          style={[s.roundBtn, { width: 64, height: 64, borderRadius: 32 }]}
+        >
+          <Text accessibilityElementsHidden style={{ fontSize: 26 }}>🔊</Text>
+        </Pressable>
       </View>
-      <Text style={[s.journeySub, { color: theme.textMuted }]}>{t("keepGoing")}</Text>
-      <LinearGradient colors={JOURNEY_WASH} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.map}>
-        <Text style={{ fontSize: 40, textAlign: "center", marginBottom: 14 }}>🏔️</Text>
-        <View style={s.steps}>
-          {journeyLessons.map((l, i) => (
-            <React.Fragment key={l.id}>
-              {i > 0 ? <View style={[s.conn, { backgroundColor: C.primaryBorderSoft }]} /> : null}
-              <Step kind={l.status === "completed" ? "done" : l.status === "in_progress" ? "current" : "todo"} />
+
+      {tiles.length > 0 ? (
+        <View accessibilityLabel={t("presymToday")} style={[s.card, s.presymToday]}>
+          {tiles.map((tile, i) => (
+            <React.Fragment key={tile.key}>
+              {i > 0 ? (
+                <Text accessibilityElementsHidden style={{ fontSize: 26, color: C.warmDashedIdle }}>→</Text>
+              ) : null}
+              <View style={[s.presymTileWrap, tile.key === "then" && { opacity: 0.65 }]}>
+                <View
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={[
+                    s.presymTile,
+                    tile.key === "now"
+                      ? { backgroundColor: C.sessionSavedBg, borderWidth: 3, borderColor: C.successAccent }
+                      : { backgroundColor: tile.key === "done" ? C.primaryWash : C.sessionSavingBg },
+                  ]}
+                >
+                  <Text style={{ fontSize: 38 }}>{tile.emoji}</Text>
+                </View>
+                <Text
+                  style={[
+                    s.presymTag,
+                    { color: tile.key === "done" ? C.sessionSavedFg : tile.key === "now" ? C.warmInk : C.warmInkSoft },
+                  ]}
+                >
+                  {tile.key === "done" ? `✓ ${tile.tag}` : tile.tag}
+                </Text>
+              </View>
             </React.Fragment>
           ))}
         </View>
-      </LinearGradient>
-      <View style={[s.progress, { backgroundColor: theme.surface }]}>
-        <View style={s.progressChip}><Text style={{ fontSize: 16 }}>⭐</Text></View>
-        <View style={{ flex: 1 }}>
-          <Text style={[s.progressTitle, { color: theme.text }]}>{t("makingProgress")}</Text>
-          <Text style={[s.progressBody, { color: theme.textMuted }]}>{lessons.length ? t("lessonsDone", { done: doneCount, total: lessons.length }) : t("firstLesson")}</Text>
-        </View>
+      ) : null}
+
+      {/* Giant cause-effect CTA — deep-links the exact run's tutor shell. */}
+      <ScanTarget
+        onActivate={onStart}
+        label={missionRun ? t("presymPlay", { tutor: tutorName }) : t("mission.pickTutorCta")}
+        radius={28}
+      >
+        <Pressable onPress={onStart} accessibilityRole="button" testID="home-presym-cta" style={[s.ctaWrap, { borderRadius: 28 }, shadowPurple(12)]}>
+          <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.presymCta}>
+            {missionRun ? <TutorTile tutorId={missionRun.tutorId} size={96} tintOverride="rgba(255,255,255,0.25)" /> : null}
+            <Text style={s.presymCtaText}>
+              {missionRun ? t("presymPlay", { tutor: tutorName }) : t("mission.pickTutorCta")}
+            </Text>
+          </LinearGradient>
+        </Pressable>
+      </ScanTarget>
+
+      <View style={{ flexDirection: "row", gap: 16 }}>
+        <ScanTarget onActivate={() => speak(t("presymHelp"))} label={t("presymHelp")} radius={24} style={{ flex: 1 }}>
+          <Pressable
+            onPress={() => speak(t("presymHelp"))}
+            accessibilityRole="button"
+            testID="home-presym-help"
+            style={[s.presymSupportBtn, { borderColor: C.sessionOfflineBorder, backgroundColor: C.sessionOfflineBg }]}
+          >
+            <Text accessibilityElementsHidden style={{ fontSize: 32 }}>🖐️</Text>
+            <Text style={[s.presymSupportText, { color: C.sessionOfflineFg }]}>{t("presymHelp")}</Text>
+          </Pressable>
+        </ScanTarget>
+        <ScanTarget onActivate={onBreak} label={t("presymBreak")} radius={24} style={{ flex: 1 }}>
+          <Pressable
+            onPress={onBreak}
+            accessibilityRole="button"
+            testID="home-presym-break"
+            style={[s.presymSupportBtn, { borderColor: C.calmBorder, backgroundColor: C.calmBg }]}
+          >
+            <Text accessibilityElementsHidden style={{ fontSize: 32 }}>🫧</Text>
+            <Text style={[s.presymSupportText, { color: C.calmFg }]}>{t("presymBreak")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
     </View>
   );
-
-  const reassurance = (
-    <View style={[s.reassure, cardStyle]}>
-      <View style={s.reassureChip}><Text style={{ fontSize: 16 }}>💜</Text></View>
-      <Text style={[s.reassureText, { color: theme.text }]}>{t("encouragement")}</Text>
-    </View>
-  );
-
-  // Functioning-level density: gate supporting / nice-to-have sections.
-  const secondary = a11y.showSecondary;
-  const tertiary = a11y.showTertiary;
-
-  if (tablet) {
-    return (
-      <View>
-        {greeting}
-        <View style={s.twoCol}>
-          <View style={{ flex: 1.25, gap: 14 }}>{hero}{secondary && homework}{secondary && trio}{tertiary && reassurance}</View>
-          {tertiary ? <View style={{ flex: 1 }}>{journey}</View> : null}
-        </View>
-      </View>
-    );
-  }
-  return (
-    <View style={{ gap: 14 }}>
-      {greeting}{hero}{secondary && homework}{secondary && trio}{tertiary && journey}{tertiary && reassurance}
-    </View>
-  );
-}
-
-function Step({ kind }: { kind: "done" | "current" | "todo" }) {
-  if (kind === "done") return <View style={[s.dot, { backgroundColor: C.tealDot }]}><Icon name="check" size={13} color="#fff" strokeWidth={2.6} /></View>;
-  if (kind === "current") return <View style={[s.dotLg, { backgroundColor: C.primary }]}><Text style={{ color: "#fff", fontSize: 13 }}>★</Text></View>;
-  return <View style={[s.dot, { backgroundColor: "#fff", borderWidth: 2, borderColor: C.primaryBorderSoft }]} />;
 }
 
 const s = StyleSheet.create({
-  greetRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  hi: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 30, color: C.ink },
-  hiSub: { fontSize: 15, color: C.ink2, marginTop: 4, fontFamily: FONT.body },
-  speak: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", marginTop: 12, backgroundColor: "#fff", borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.pill, paddingHorizontal: 13, paddingVertical: 8 },
-  speakText: { color: C.primary, fontWeight: "700", fontSize: 14 },
+  greetRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  avatar: {
+    overflow: "hidden", backgroundColor: C.primaryWash,
+    borderWidth: 2.5, borderColor: "#fff", ...shadow(3),
+  },
+  h1: { fontFamily: FONT.heading, fontWeight: "700" },
+  h2: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk, marginTop: 2 },
+  h3: { fontFamily: FONT.headingMd, fontWeight: "600", marginBottom: 10 },
+  sub: { fontWeight: "600", marginTop: 3, fontFamily: FONT.body },
+  body: { fontSize: 14, fontFamily: FONT.body, fontWeight: "600" },
+  roundBtn: {
+    width: 48, height: 48, borderRadius: 24, backgroundColor: "#fff",
+    borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center",
+  },
+  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmCardBorder },
 
-  hero: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 20, overflow: "hidden" },
-  eyebrow: { fontWeight: "800", fontSize: 11.5, color: C.primary, letterSpacing: 1, marginBottom: 6 },
-  heroTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 27, color: C.ink, lineHeight: 32 },
-  heroBody: { fontSize: 14.5, color: C.ink2, marginTop: 6, fontFamily: FONT.body },
-  heroBtn: { alignSelf: "flex-start", borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
-  heroBtnGrad: { paddingHorizontal: 20, alignItems: "center", justifyContent: "center" },
-  heroBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
-  heroEmoji: { fontSize: 64, marginLeft: 6 },
+  missionCard: { padding: 18, overflow: "hidden", ...shadow(4) },
+  missionAccent: { position: "absolute", top: 0, left: 0, right: 0, height: 6, opacity: 0.9 },
+  kicker: { fontSize: 12.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.8, fontFamily: FONT.body },
+  savedChip: {
+    alignSelf: "flex-start", backgroundColor: C.sessionSavedBg, borderWidth: 1, borderColor: C.sessionSavedBorder,
+    borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3, marginTop: 8,
+  },
+  savedChipText: { fontSize: 12, fontWeight: "700", color: C.sessionSavedFg, fontFamily: FONT.body },
+  ctaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14 },
+  ctaWrap: { borderRadius: RADIUS.pill, overflow: "hidden" },
+  ctaGrad: { paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
+  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600" },
+  outlineBtn: {
+    minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.warmControlBorder,
+    paddingHorizontal: 18, alignItems: "center", justifyContent: "center",
+  },
+  outlineBtnText: { fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
+  solidBtn: {
+    minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.primary,
+    paddingHorizontal: 20, alignItems: "center", justifyContent: "center",
+  },
+  solidBtnText: { color: "#fff", fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
 
-  homework: { flexDirection: "row", alignItems: "center", gap: 14, borderWidth: 1, borderColor: C.successBorderTint, borderRadius: RADIUS.banner, padding: 16 },
-  hwTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.ink },
-  hwBody: { fontSize: 13, color: C.ink2, marginTop: 2, fontFamily: FONT.body },
-  hwCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: C.teal, alignItems: "center", justifyContent: "center" },
+  hwCard: {
+    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff",
+    borderWidth: 1.5, borderColor: C.infoBorderSoft, paddingHorizontal: 16, paddingVertical: 14, flexWrap: "wrap",
+  },
+  hwIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: C.infoWashSky, alignItems: "center", justifyContent: "center" },
+  hwTitle: { fontSize: 15.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  hwMeta: { fontSize: 13, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  hwBtn: { minHeight: 44, borderRadius: RADIUS.pill, backgroundColor: C.cyan, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
+  hwBtnText: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+  hwBtnSoft: {
+    minHeight: 44, borderRadius: RADIUS.pill, backgroundColor: C.infoWashSky, borderWidth: 1.5, borderColor: C.infoBorderSoft,
+    paddingHorizontal: 14, alignItems: "center", justifyContent: "center",
+  },
+  hwBtnSoftText: { color: C.cyanDeep, fontWeight: "800", fontSize: 13, fontFamily: FONT.body },
 
-  trio: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
-  tileWrap: { flexBasis: "47%", flexGrow: 1 },
-  tile: { flex: 1, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, padding: 14, gap: 4, ...shadow(3) },
-  tileTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15, color: C.ink, marginTop: 2 },
-  tileSub: { fontSize: 11.5, color: C.muted, fontFamily: FONT.body },
+  recGrid: { gap: 11 },
+  recCard: { flexDirection: "row", gap: 12, padding: 14, ...shadow(2) },
+  recTitle: { fontSize: 14.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  recWhy: { fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  recVerb: { fontSize: 12.5, fontWeight: "800", marginTop: 3, fontFamily: FONT.body },
 
-  twoCol: { flexDirection: "row", gap: 18, alignItems: "flex-start" },
-  journey: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 18, ...shadow(4) },
-  journeyHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  journeyTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.ink },
-  journeySub: { fontSize: 14, color: C.muted, marginTop: 2, marginBottom: 14, fontFamily: FONT.body },
-  map: { borderRadius: RADIUS.tile, padding: 18 },
-  steps: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
-  dot: { width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
-  dotLg: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", ...shadowPurple(6) },
-  conn: { flex: 1, height: 3, maxWidth: 36 },
-  progress: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: C.bg, borderRadius: RADIUS.md, padding: 13, marginTop: 12 },
-  progressChip: { width: 32, height: 32, borderRadius: 10, backgroundColor: C.tealWash, alignItems: "center", justifyContent: "center" },
-  progressTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
-  progressBody: { fontSize: 12.5, color: C.muted, fontFamily: FONT.body },
+  journey: { backgroundColor: C.warmJourneyBg, borderWidth: 1, borderColor: C.warmJourneyBorder, paddingHorizontal: 16, paddingVertical: 14 },
+  journeyHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 },
+  starPill: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.sessionSavingBorder, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
+  starPillText: { fontSize: 13, fontWeight: "800", color: C.sessionSavingFg, fontFamily: FONT.body },
+  trailNode: { width: 132, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 },
+  trailName: { fontSize: 11.5, fontWeight: "700", color: C.warmInk, marginTop: 2, fontFamily: FONT.body },
+  trailTag: { fontSize: 10.5, fontWeight: "700", color: C.warmInkSoft, opacity: 0.9, marginTop: 1, fontFamily: FONT.body },
 
-  reassure: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 15 },
-  reassureChip: { width: 32, height: 32, borderRadius: 10, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
-  reassureText: { flex: 1, fontSize: 14, color: C.ink2, fontWeight: "600", lineHeight: 20, fontFamily: FONT.body },
+  aacBar: {
+    flexDirection: "row", gap: 8, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.warmControlBorder,
+    borderRadius: 20, padding: 10, ...shadow(5),
+  },
+  aacBtn: { minHeight: 64, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 6 },
+  aacLabel: { fontSize: 12.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+
+  presymToday: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 14 },
+  presymTileWrap: { flex: 1, alignItems: "center", gap: 4 },
+  presymTile: { alignSelf: "stretch", height: 72, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  presymTag: { fontSize: 15, fontWeight: "800", fontFamily: FONT.body },
+  presymCta: { minHeight: 180, borderRadius: 28, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
+  presymCtaText: { color: "#fff", fontFamily: FONT.heading, fontWeight: "700", fontSize: 32, textAlign: "center" },
+  presymSupportBtn: { minHeight: 96, borderRadius: 24, borderWidth: 2.5, alignItems: "center", justifyContent: "center", gap: 4 },
+  presymSupportText: { fontSize: 19, fontWeight: "800", fontFamily: FONT.body },
 });

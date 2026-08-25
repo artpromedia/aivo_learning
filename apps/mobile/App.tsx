@@ -31,12 +31,22 @@ import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
 import { FocusDeviceAgentProvider } from "@mobile/focus/FocusDeviceAgentProvider";
 import { RoleBadge } from "@mobile/components/chrome";
-import { BottomTabs, NavSheet, NavRail } from "@mobile/components/navchrome";
+import { BottomTabs, NavSheet, NavRail, LearnerTabBar } from "@mobile/components/navchrome";
+import { api } from "@mobile/shared";
+import type { Learner } from "@mobile/shared";
+import { useData } from "@mobile/useData";
+import {
+  ageBandFromGradeBand,
+  learnerHomePresentation,
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerSupportLevel,
+} from "@/components/home/contract";
 import { LearnerHeader } from "@mobile/components/LearnerHeader";
 import { Splash } from "@mobile/screens/Splash";
 import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { Tutors } from "@mobile/screens/Tutors";
+import { TutorPreview } from "@mobile/screens/TutorPreview";
 import { Rewards } from "@mobile/screens/Rewards";
 import { Badges } from "@mobile/screens/Badges";
 import { Gradebook } from "@mobile/screens/Gradebook";
@@ -146,11 +156,29 @@ function ScreenBody({ screen, children }: { screen: string; children: React.Reac
 /** Learner app — header + card-driven nav on phone; left nav rail + capped 2-col on tablet.
  *  Background and chrome re-theme by age tier (Soft Meadow / Study Treehouse / Focus Studio). */
 function LearnerApp({ tablet }: { tablet: boolean }) {
-  const { screen } = useApp();
+  const { screen, currentUser } = useApp();
   const { theme } = useLearnerProfile();
+  // Aivo redesign W1 §6: nav placement comes from the SHARED presentation
+  // contract driven by the REAL learner profile (same read as the web
+  // LearnerAppShell) — Pre-Symbolic and Non-Verbal profiles show no app nav
+  // at all; phones get the four registry tabs + the pinned Calm control.
+  const learnerId = currentUser?.userId ?? null;
+  const learner = useData<Learner | undefined>(
+    () => (learnerId ? api.getLearner(learnerId) : Promise.resolve({ status: "success" as const, data: undefined })),
+    [learnerId],
+    undefined as never,
+  );
+  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
+  const presentation = learnerHomePresentation(
+    SUPPORT_PROFILE_BY_LEVEL[level],
+    ageBandFromGradeBand(learner.data?.gradeBand),
+    { narrow: !tablet, sideNavCapable: tablet },
+  );
+  const showNav = presentation.nav !== "none";
   let body: React.ReactNode;
   switch (screen) {
     case "tutors": case "stages": body = <Tutors tablet={tablet} />; break;
+    case "tutor-preview": body = <TutorPreview tablet={tablet} />; break;
     case "rewards": body = <Rewards tablet={tablet} />; break;
     case "calm": body = <Calm tablet={tablet} />; break;
     case "play": body = <Play tablet={tablet} />; break;
@@ -172,7 +200,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
   if (tablet) {
     return (
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: theme.bg }} testID="auth-signed-in-shell">
-        <NavRail role="learner" tier={theme} />
+        {showNav ? <NavRail role="learner" tier={theme} /> : null}
         <View style={{ flex: 1 }}>
           <NavGuardDialog />
           {/* The ONE supportive intercept card for every guard-blocked target. */}
@@ -207,9 +235,17 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
       ) : (
         <>
           <LearnerHeader />
-          <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40, width: "100%" }} showsVerticalScrollIndicator={false}>
+          <ScrollView
+            contentContainerStyle={{ padding: 18, paddingBottom: showNav ? 120 : 40, width: "100%" }}
+            showsVerticalScrollIndicator={false}
+          >
             <ScreenBody screen={screen}>{body}</ScreenBody>
           </ScrollView>
+          {/* W1 §6: registry-driven learner tab bar (Home/Learn/Homework/
+              Rewards) with the pinned Calm control; suppressed entirely for
+              the no-nav profiles and while the lesson surface owns the
+              viewport. */}
+          {showNav ? <LearnerTabBar /> : null}
         </>
       )}
     </View>
