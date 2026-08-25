@@ -53,16 +53,17 @@ appId: com.aivo.mobile
 # The tile is addressed by the learner's server UUID (never the name — no
 # PII in identifiers); the greeting below keeps the NAME as the identity
 # canary, which is the check that actually proves the right child.
-# Wait for the tile rather than tapping blind: the picker renders from the
-# device-family memory written during the parent leg, and a blind tap turns
-# a slow read into "Element not found" with no diagnosis (run #83 iOS showed
-# auth-learner-empty here). If the family is genuinely absent this still
-# fails — with the empty state visible in the hierarchy, which is the honest
-# symptom.
-- extendedWaitUntil:
-    visible:
+# SCROLL to the tile rather than waiting blind: the picker grid lives in the
+# screen's ScrollView, and a roster larger than one viewport (real households,
+# or the E2E parent's accumulated learners — run 190) leaves the target tile
+# below the fold, absent from the a11y tree. If the family is genuinely
+# absent this still fails — with the empty state visible in the hierarchy,
+# which is the honest symptom (run #83 iOS showed auth-learner-empty here).
+- scrollUntilVisible:
+    element:
       id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
-    timeout: 15000
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
 - extendedWaitUntil:
