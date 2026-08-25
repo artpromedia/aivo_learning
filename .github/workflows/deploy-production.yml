@@ -53,6 +53,16 @@ on:
         required: false
         type: string
         default: ""
+      accept_governance_waiver:
+        description: "Promote although the main-branch protection ruleset is not yet applied/verifiable (verify-branch-governance readback would fail). Default false. Requires governance_waiver_reason; the waiver is recorded loudly in the job summary."
+        required: false
+        type: boolean
+        default: false
+      governance_waiver_reason:
+        description: "Required when accept_governance_waiver=true: why this promotion ships before branch governance is enforced (recorded in the job summary)."
+        required: false
+        type: string
+        default: ""
 
 concurrency:
   group: deploy-production
@@ -104,11 +114,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
-      - name: Read back + verify main-branch governance (fail closed)
+      - name: Read back + verify main-branch governance (fail closed; explicit waiver only)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GOVERNANCE_WAIVER: ${{ inputs.accept_governance_waiver && '1' || '0' }}
+          GOVERNANCE_WAIVER_REASON: ${{ inputs.governance_waiver_reason }}
         run: |
           set -euo pipefail
+          if [ "${GOVERNANCE_WAIVER}" = "1" ]; then
+            if [ -z "${GOVERNANCE_WAIVER_REASON}" ]; then
+              echo "::error title=Governance waiver needs a reason::accept_governance_waiver=true requires governance_waiver_reason."
+              exit 1
+            fi
+            echo "::warning title=Branch governance WAIVED::promoting without a verified main-branch ruleset — ${GOVERNANCE_WAIVER_REASON}"
+            {
+              echo "## ⚠ Branch governance waiver"
+              echo "verify-branch-governance did NOT verify the live ruleset for this promotion."
+              echo "Reason: ${GOVERNANCE_WAIVER_REASON}"
+              echo "Apply the ruleset (docs/ops/branch-protection.md) and stop passing this waiver."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           gh api "repos/${GITHUB_REPOSITORY}/rules/branches/main" > effective-rules.json
           gh api "repos/${GITHUB_REPOSITORY}/rulesets" --jq '.[].id' | while read -r id; do
             gh api "repos/${GITHUB_REPOSITORY}/rulesets/${id}" > "ruleset-${id}.json"

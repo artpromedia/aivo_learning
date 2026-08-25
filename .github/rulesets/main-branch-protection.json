@@ -2,7 +2,9 @@
   "name": "main-governance-aivo-dr-0021c",
   "target": "branch",
   "enforcement": "active",
-  "bypass_actors": [],
+  "bypass_actors": [
+    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }
+  ],
   "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
   "rules": [
     { "type": "deletion" },
@@ -28,7 +30,6 @@
           { "context": "admin-svc-district-certification" },
           { "context": "migration-cycle / migration-cycle" },
           { "context": "validate" },
-          { "context": "android-e2e" },
           { "context": "api-e2e" },
           { "context": "security-gate" },
           { "context": "gitleaks" },

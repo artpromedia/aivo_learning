@@ -29,14 +29,23 @@ that `uses:` a reusable workflow reports each called job as
 | 3a | `admin-svc-district-certification` | `.github/workflows/ci.yml` (CI) | District release certification: the full admin-svc suite against a real Postgres 16 (route-registration honesty, readiness migration floor, tenant + LKG-snapshot isolation, metrics label hygiene) — added 2026-08-25 after the district dashboard outage |
 | 4 | `migration-cycle / migration-cycle` | `.github/workflows/migrations.yml` (Database Migrations), called from ci.yml's `migration-cycle` job via `workflow_call` | Full migration lifecycle (up → verify → reviewed down → up) against real Postgres |
 | 5 | `validate` | `.github/workflows/mobile.yml` (Mobile) | Mobile static validation: typecheck, contract + persona tests, parity auditors, Metro export |
-| 6 | `android-e2e` | `.github/workflows/mobile-e2e.yml` (Mobile E2E) | EXECUTED Android device E2E — Maestro flows against an installed APK on an emulator |
-| 7 | `api-e2e` | `.github/workflows/e2e.yml` (E2E (API + UI journeys)) | Web E2E: API journeys + real-browser UI login journeys |
-| 8 | `security-gate` | `.github/workflows/security.yml` (Security & Supply-Chain) | Fail-closed fan-in over gitleaks, dependency-review, trivy (fs+config), kube policy, actions security, SBOM |
-| 9 | `gitleaks` | `.github/workflows/security.yml` (Security & Supply-Chain) | Secret scan (job inside the security workflow) |
-| 10 | `scan` | `.github/workflows/gitleaks.yml` (gitleaks) | Standalone gitleaks workflow (runs on every push/PR without path filters) |
+| 6 | `api-e2e` | `.github/workflows/e2e.yml` (E2E (API + UI journeys)) | Web E2E: API journeys + real-browser UI login journeys |
+| 7 | `security-gate` | `.github/workflows/security.yml` (Security & Supply-Chain) | Fail-closed fan-in over gitleaks, dependency-review, trivy (fs+config), kube policy, actions security, SBOM |
+| 8 | `gitleaks` | `.github/workflows/security.yml` (Security & Supply-Chain) | Secret scan (job inside the security workflow) |
+| 9 | `scan` | `.github/workflows/gitleaks.yml` (gitleaks) | Standalone gitleaks workflow (runs on every push/PR without path filters) |
 
 ### Deliberately NOT a PR-required context
 
+- `android-e2e` — the executed Android device E2E (`mobile-e2e.yml`). The
+  device lane produced its FIRST Maestro executions on 2026-08-24 and has not
+  yet held a green streak; it is also path-filtered. Requiring a never-green,
+  path-filtered check would freeze main the day the ruleset is applied.
+  Mobile coverage is enforced transitively by `cross-platform-status`, and
+  the release path enforces device evidence via the promotion gates
+  (mobile waiver machinery in deploy-production). Promote it into the
+  required list — here AND in `scripts/ci/check-branch-protection.mjs` AND
+  in `.github/rulesets/main-branch-protection.json` — once the lane is
+  certified green.
 - `certify / certify` — the release certification produced by
   `.github/workflows/build-artifacts.yml` (job `certify` calling
   `agent-certification.yml`, whose job is also `certify`). It triggers on
@@ -50,11 +59,11 @@ that `uses:` a reusable workflow reports each called job as
 
 ### Known operational property — path-filtered workflows
 
-`mobile.yml` (`validate`) and `mobile-e2e.yml` (`android-e2e`) carry `paths:`
-filters. A PR that touches **none** of those paths produces **no** check run
-for those contexts, and GitHub then holds the PR at "Expected — waiting for
-status". That is the accepted fail-closed posture for this repository: the
-mobile path filters are broad (they include `apps/web/src/**`, the shared
+`mobile.yml` (`validate`) carries `paths:` filters. A PR that touches
+**none** of those paths produces **no** check run for that context, and
+GitHub then holds the PR at "Expected — waiting for status". That is the
+accepted fail-closed posture for this repository: the mobile path filters are
+broad (they include `apps/web/src/**`, the shared
 packages and the lockfile), so a PR that genuinely produces no mobile check is
 rare — and an operator confronted with one should re-trigger by touching a
 filtered path rather than removing the requirement. A job that *runs* and
@@ -66,7 +75,7 @@ reports a check run and satisfies the requirement.
 
 One repository ruleset on the default branch enforcing, exactly:
 
-- the eleven required status checks above (strict / up-to-date-with-base
+- the ten required status checks above (strict / up-to-date-with-base
   policy),
 - pull requests required with **≥ 1 approving review** and stale-review
   dismissal,

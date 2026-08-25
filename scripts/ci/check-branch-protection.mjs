@@ -37,10 +37,15 @@ import { pathToFileURL } from "node:url";
  *                                            migration-cycle (uses migrations.yml)
  *   migrations.yml (name: Database Migrations) job: migration-cycle (workflow_call)
  *   mobile.yml (name: Mobile)                job: validate
- *   mobile-e2e.yml (name: Mobile E2E)        job: android-e2e
  *   e2e.yml (name: E2E (API + UI journeys))  job: api-e2e
  *   security.yml (name: Security & Supply-Chain) job: security-gate (fan-in incl. its gitleaks job)
  *   gitleaks.yml (name: gitleaks)            job: scan
+ *
+ * DEFERRED (not yet required): android-e2e (mobile-e2e.yml) — the device lane
+ * has never certified green (first Maestro executions 2026-08-24); requiring a
+ * never-green, path-filtered check would freeze main the day the ruleset is
+ * applied. Mobile coverage is enforced transitively by cross-platform-status.
+ * Promote it into this list the day the lane holds a green streak.
  */
 export const REQUIRED_CHECKS = [
   { context: "verify", workflow: ".github/workflows/ci.yml", why: "Main CI build/typecheck/test/gates" },
@@ -49,7 +54,6 @@ export const REQUIRED_CHECKS = [
   { context: "admin-svc-district-certification", workflow: ".github/workflows/ci.yml", why: "district release certification — admin-svc full suite against real Postgres (route registration, readiness floor, tenant/LKG isolation, metrics hygiene)" },
   { context: "migration-cycle / migration-cycle", workflow: ".github/workflows/migrations.yml", why: "full migration lifecycle gate (called from ci.yml via workflow_call)" },
   { context: "validate", workflow: ".github/workflows/mobile.yml", why: "Mobile static validation (typecheck, contract + persona tests, parity auditors)" },
-  { context: "android-e2e", workflow: ".github/workflows/mobile-e2e.yml", why: "executed Android device E2E (Maestro against a real APK)" },
   { context: "api-e2e", workflow: ".github/workflows/e2e.yml", why: "Web E2E — API + real-browser UI journeys" },
   { context: "security-gate", workflow: ".github/workflows/security.yml", why: "Security & Supply-Chain fail-closed fan-in" },
   { context: "gitleaks", workflow: ".github/workflows/security.yml", why: "secret scan inside Security & Supply-Chain" },
