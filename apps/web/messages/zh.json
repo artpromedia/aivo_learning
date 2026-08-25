@@ -5143,15 +5143,15 @@
       "openNewTab": "在新标签页中打开"
     },
     "footer": {
-      "tagline": "以平静、自适应且深度个性化的 AI 学习体验，赋能神经多样性的心灵。",
+      "tagline": "理解每一位学习者。调整每一节课。让每一位成年人协同一致。",
       "platform": "平台",
       "solutions": "解决方案",
       "company": "公司",
       "legal": "法律",
-      "rights": "© 2026 AIVO Learning。保留所有权利。",
+      "rights": "© {year} Aivo Learning, Inc.",
       "builtWith": "用心为每一种心灵打造。❤️",
-      "assurance": "隐私与保障状况，以通俗易懂的语言呈现：",
-      "assuranceLink": "信任中心",
+      "assurance": "保障声明均如实标注——",
+      "assuranceLink": "查看哪些已验证、哪些正在进行",
       "links": {
         "features": "功能",
         "focus": "AIVO Focus",

@@ -5143,15 +5143,15 @@
       "openNewTab": "新しいタブで開く"
     },
     "footer": {
-      "tagline": "穏やかで適応的、そして深くパーソナルな AI 学習体験で、神経多様性の心を支えます。",
+      "tagline": "すべての学習者を理解し、すべてのレッスンを適応させ、すべての大人が連携する。",
       "platform": "プラットフォーム",
       "solutions": "ソリューション",
       "company": "会社情報",
       "legal": "法務",
-      "rights": "© 2026 AIVO Learning. 無断複製を禁じます。",
+      "rights": "© {year} Aivo Learning, Inc.",
       "builtWith": "すべての心のために、心を込めて。❤️",
-      "assurance": "プライバシーと保証の状況を、わかりやすい言葉で:",
-      "assuranceLink": "トラストセンター",
+      "assurance": "保証に関する記載は正直にラベル付けされています —",
+      "assuranceLink": "検証済みと進行中の項目を見る",
       "links": {
         "features": "機能",
         "focus": "AIVO Focus",

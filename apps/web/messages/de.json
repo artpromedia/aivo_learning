@@ -5143,15 +5143,15 @@
       "openNewTab": "In neuem Tab öffnen"
     },
     "footer": {
-      "tagline": "Wir stärken neurodivergente Köpfe mit ruhigen, adaptiven und zutiefst persönlichen KI-Lernerfahrungen.",
+      "tagline": "Jeder Lernende verstanden. Jede Lektion angepasst. Alle Erwachsenen abgestimmt.",
       "platform": "Plattform",
       "solutions": "Lösungen",
       "company": "Unternehmen",
       "legal": "Rechtliches",
-      "rights": "© 2026 AIVO Learning. Alle Rechte vorbehalten.",
+      "rights": "© {year} Aivo Learning, Inc.",
       "builtWith": "Mit Sorgfalt für jeden Verstand gemacht. ❤️",
-      "assurance": "Datenschutz- und Prüfstatus, verständlich erklärt:",
-      "assuranceLink": "Trust Center",
+      "assurance": "Zusicherungen werden ehrlich gekennzeichnet —",
+      "assuranceLink": "sehen Sie, was verifiziert ist und was noch läuft",
       "links": {
         "features": "Funktionen",
         "focus": "AIVO Focus",

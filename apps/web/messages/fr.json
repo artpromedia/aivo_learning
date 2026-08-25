@@ -5143,15 +5143,15 @@
       "openNewTab": "Ouvrir dans un nouvel onglet"
     },
     "footer": {
-      "tagline": "Donner du pouvoir aux esprits neurodivergents grâce à des expériences d’apprentissage par IA apaisées, adaptatives et profondément personnelles.",
+      "tagline": "Chaque élève compris. Chaque leçon adaptée. Chaque adulte aligné.",
       "platform": "Plateforme",
       "solutions": "Solutions",
       "company": "Entreprise",
       "legal": "Mentions légales",
-      "rights": "© 2026 AIVO Learning. Tous droits réservés.",
+      "rights": "© {year} Aivo Learning, Inc.",
       "builtWith": "Conçu avec soin pour chaque esprit. ❤️",
-      "assurance": "Statut de confidentialité et d’assurance, en langage clair :",
-      "assuranceLink": "Centre de confiance",
+      "assurance": "Les déclarations d'assurance sont étiquetées honnêtement —",
+      "assuranceLink": "voyez ce qui est vérifié et ce qui est en cours",
       "links": {
         "features": "Fonctionnalités",
         "focus": "AIVO Focus",

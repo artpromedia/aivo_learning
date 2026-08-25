@@ -9,17 +9,17 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 239 | 223 | 610 |
+| apps/web | 271 | 223 | 609 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 79 (79 registered) | — | 299 |
-| **Repo** | **306 + 79 screens** | **247** | **1434** |
+| **Repo** | **338 + 79 screens** | **247** | **1433** |
 
 ## apps/web
 
 | Route | Persona | Controls (wire → store) |
 |---|---|---|
-| `/` | public | submitNewsletterSignup (next-local → web-bff) |
+| `/` | public | — |
 | `/about` | public | — |
 | `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc) |
 | `/accessibility` | public | — |
@@ -104,6 +104,13 @@ this contract — drift means an unreviewed surface shipped.
 | `/coppa` | public | — |
 | `/delete-account` | public | — |
 | `/design-system` | internal | — |
+| `/families` | public | — |
+| `/families/get-started` | public | — |
+| `/families/homeschool` | public | — |
+| `/families/iep-neurodiverse` | public | — |
+| `/families/pricing` | public | — |
+| `/families/recover` | public | — |
+| `/families/welcome-back` | public | — |
 | `/family/[learnerId]/iep` | parent | — |
 | `/family/[learnerId]/transition` | parent | — |
 | `/features` | public | — |
@@ -119,6 +126,13 @@ this contract — drift means an unreviewed surface shipped.
 | `/how-it-works` | public | — |
 | `/iep/recommendations` | staff | decideIepRecommendation (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff) |
 | `/iep/tasks` | staff | actOnIepTask (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepTasks (next-local → web-bff) |
+| `/institutions` | public | — |
+| `/institutions/discovery` | public | — |
+| `/institutions/implementation` | public | — |
+| `/institutions/pilots` | public | — |
+| `/institutions/providers` | public | — |
+| `/institutions/schools-districts` | public | — |
+| `/institutions/special-education` | public | — |
 | `/invite/[token]` | public | acceptInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>respondToInvite (service → services/family-svc) |
 | `/learner` | learner | getLearner (service → services/family-svc)<br>getLearnerRewards (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
 | `/learner/baseline` | learner | — |
@@ -199,7 +213,19 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/sessions` | parent | listLearnersForParent (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | `/parent/settings` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>cancelSubscription (service → services/billing-svc)<br>changePassword (service → services/identity-svc)<br>changePlan (service → services/billing-svc)<br>confirmTwoFactor (service → services/identity-svc)<br>connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>exportLearnerData (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>getBilling (service → services/billing-svc)<br>getFocusEntitlement (next-local → web-bff)<br>getMyPadDeposits (next-local → web-bff)<br>getNotificationPreferences (service → services/comms-svc)<br>inviteGuardian (service → services/family-svc)<br>listAccountLinks (service → services/identity-svc)<br>listAccountSessions (service → services/identity-svc)<br>listInvoices (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>listTeamMembers (service → services/family-svc)<br>openBillingPortal (service → services/billing-svc)<br>reactivateSubscription (service → services/billing-svc)<br>refundPadDeposit (next-local → web-bff)<br>requestAccountDeletion (next-local → web-bff)<br>setupTwoFactor (service → services/identity-svc)<br>signOutAllSessions (service → services/identity-svc)<br>signOutSession (service → services/identity-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
 | `/parent/team` | parent | getBaselineReadiness (service → services/assessment-svc)<br>listLearnersForParent (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
+| `/partners` | public | — |
+| `/partners/enquiry` | public | — |
+| `/partners/foundations` | public | — |
+| `/partners/government` | public | — |
+| `/partners/referral` | public | — |
+| `/partners/research` | public | — |
+| `/platform` | public | — |
 | `/platform-handoff` | public | — |
+| `/platform/iep-support` | public | — |
+| `/platform/insights` | public | — |
+| `/platform/learner-profile` | public | — |
+| `/platform/teams` | public | — |
+| `/platform/tour` | public | — |
 | `/pricing` | public | — |
 | `/privacy` | public | — |
 | `/profile-review/[learnerId]` | staff | — |
@@ -253,11 +279,17 @@ this contract — drift means an unreviewed surface shipped.
 | `/therapist/sessions` | therapist | createTherapySessionNote (next-local → web-bff)<br>listCaseload (service → services/family-svc)<br>listTherapyGoals (service → services/family-svc)<br>listTherapySessionNotes (next-local → web-bff)<br>listTherapySessions (service → services/family-svc) |
 | `/therapist/settings` | therapist | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateProfile (service → services/identity-svc) |
 | `/trust` | public | — |
+| `/trust/accessibility` | public | — |
+| `/trust/ai-governance` | public | — |
+| `/trust/evidence` | public | — |
+| `/trust/privacy-child-data` | public | — |
+| `/trust/security` | public | — |
 | `/tutors` | public | — |
 | `/tutors/[slug]` | public | — |
 | `/verify-email` | public | — |
 | `/virtual-brain` | public | — |
 | `/welcome` | public | — |
+| `/why-aivo` | public | — |
 
 ## apps/platform-admin
 

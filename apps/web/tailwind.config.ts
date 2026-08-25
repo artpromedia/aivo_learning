@@ -62,11 +62,34 @@ const config: Config = {
           compass: "var(--tutor-compass)",
           muse: "var(--tutor-muse)",
         },
+        // marketing surfaces (design_handoff_marketing_gtm)
+        hero: "var(--marketing-hero-surface)",
+        "platform-deep": "var(--marketing-platform-surface)",
+        "card-selected": "var(--marketing-card-selected-bg)",
+        footer: {
+          DEFAULT: "var(--marketing-footer-surface)",
+          fg: "var(--marketing-footer-fg)",
+        },
+        "header-surface": "var(--header-surface)",
+        // glass system for dark marketing sections
+        glass: {
+          DEFAULT: "var(--glass-fill)",
+          weak: "var(--glass-fill-weak)",
+          faint: "var(--glass-fill-faint)",
+          fg: "var(--glass-fg)",
+          "fg-muted": "var(--glass-fg-muted)",
+          "fg-faint": "var(--glass-fg-faint)",
+          scrim: "var(--glass-scrim)",
+        },
       },
       borderColor: {
         DEFAULT: "var(--border-default)",
         subtle: "var(--border-subtle)",
         default: "var(--border-default)",
+        glass: "var(--glass-border)",
+        "glass-weak": "var(--glass-border-weak)",
+        "glass-faint": "var(--glass-border-faint)",
+        "glass-cta": "var(--glass-border-cta)",
       },
       fontFamily: {
         // Semantic names from the type decision record (03). `heading`/`body`/
@@ -91,6 +114,13 @@ const config: Config = {
         "4xl": "var(--fs-4xl)",
         "5xl": "var(--fs-5xl)",
         "6xl": "var(--fs-6xl)",
+        // container-relative (cqw) marketing scale — requires @container on the wrapper
+        "hero-h1": ["var(--type-hero-h1)", { lineHeight: "1.08", letterSpacing: "-0.02em" }],
+        "page-h1": ["var(--type-page-h1)", { lineHeight: "1.1", letterSpacing: "-0.015em" }],
+        "page-h1-compact": ["var(--type-page-h1-compact)", { lineHeight: "1.12" }],
+        "section-h2": ["var(--type-section-h2)", { lineHeight: "1.15", letterSpacing: "-0.01em" }],
+        "section-h2-sub": ["var(--type-section-h2-sub)", { lineHeight: "1.15" }],
+        "hero-body": ["var(--type-hero-body)", { lineHeight: "1.65" }],
       },
       borderRadius: {
         sm: "var(--radius-sm)",
@@ -115,6 +145,7 @@ const config: Config = {
         auth: "var(--shadow-auth)",
         purple: "var(--shadow-purple)",
         "purple-lg": "var(--shadow-purple-lg)",
+        selected: "var(--shadow-selected)",
       },
       spacing: {
         "token-xs": "var(--s-xs)",
@@ -125,10 +156,33 @@ const config: Config = {
         "token-2xl": "var(--s-2xl)",
         "token-3xl": "var(--s-3xl)",
         "token-4xl": "var(--s-4xl)",
+        "section-y": "var(--space-section-y)",
+        "section-y-sub": "var(--space-section-y-sub)",
+        "hero-y": "var(--space-hero-y)",
+        "hero-y-sub": "var(--space-hero-y-sub)",
+        "header-h": "var(--size-header-h)",
+        "header-h-compact": "var(--size-header-h-compact)",
+      },
+      maxWidth: {
+        "marketing-home": "var(--container-marketing-home)",
+        "marketing-page": "var(--container-marketing-page)",
+        "marketing-narrow": "var(--container-marketing-narrow)",
+        "marketing-prose": "var(--container-marketing-prose)",
+        "marketing-tour": "var(--container-marketing-tour)",
+      },
+      width: {
+        drawer: "var(--size-drawer-w)",
+        megamenu: "var(--size-megamenu-w)",
+        consent: "var(--size-consent-w)",
       },
       backgroundImage: {
         "gradient-primary": "linear-gradient(90deg, var(--grad-primary-from), var(--grad-primary-to))",
         "gradient-primary-br": "linear-gradient(135deg, var(--grad-primary-from), var(--grad-primary-to))",
+        "hero-glow-violet": "radial-gradient(circle, var(--hero-glow-violet), transparent 65%)",
+        "hero-glow-cyan": "radial-gradient(circle, var(--hero-glow-cyan), transparent 65%)",
+        "hero-glow-violet-soft": "radial-gradient(circle, var(--hero-glow-violet-soft), transparent 65%)",
+        "hero-glow-cyan-soft": "radial-gradient(circle, var(--hero-glow-cyan-soft), transparent 65%)",
+        "hero-glow-violet-light": "radial-gradient(circle, var(--hero-glow-violet-light), transparent 65%)",
       },
       transitionTimingFunction: {
         out: "var(--ease-out)",

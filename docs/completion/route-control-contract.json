@@ -4,9 +4,9 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 239,
+        "routes": 271,
         "apis": 223,
-        "controls": 610
+        "controls": 609
       },
       "platform-admin": {
         "routes": 53,
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 306,
+      "routes": 338,
       "apis": 247,
       "screens": 79,
-      "controls": 1434
+      "controls": 1433
     }
   },
   "apps": {
@@ -38,15 +38,7 @@
           "route": "/",
           "file": "apps/web/src/app/(marketing)/page.tsx",
           "persona": "public",
-          "controls": [
-            {
-              "name": "submitNewsletterSignup",
-              "wire": "next-local",
-              "store": "web-bff",
-              "path": "/api/marketing/newsletter",
-              "auditWired": false
-            }
-          ]
+          "controls": []
         },
         {
           "route": "/about",
@@ -2130,6 +2122,48 @@
           "controls": []
         },
         {
+          "route": "/families",
+          "file": "apps/web/src/app/(marketing)/families/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/families/get-started",
+          "file": "apps/web/src/app/(marketing)/families/get-started/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/families/homeschool",
+          "file": "apps/web/src/app/(marketing)/families/homeschool/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/families/iep-neurodiverse",
+          "file": "apps/web/src/app/(marketing)/families/iep-neurodiverse/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/families/pricing",
+          "file": "apps/web/src/app/(marketing)/families/pricing/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/families/recover",
+          "file": "apps/web/src/app/(marketing)/families/recover/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/families/welcome-back",
+          "file": "apps/web/src/app/(marketing)/families/welcome-back/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
           "route": "/family/[learnerId]/iep",
           "file": "apps/web/src/app/family/[learnerId]/iep/page.tsx",
           "persona": "parent",
@@ -2269,6 +2303,48 @@
               "auditWired": false
             }
           ]
+        },
+        {
+          "route": "/institutions",
+          "file": "apps/web/src/app/(marketing)/institutions/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/institutions/discovery",
+          "file": "apps/web/src/app/(marketing)/institutions/discovery/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/institutions/implementation",
+          "file": "apps/web/src/app/(marketing)/institutions/implementation/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/institutions/pilots",
+          "file": "apps/web/src/app/(marketing)/institutions/pilots/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/institutions/providers",
+          "file": "apps/web/src/app/(marketing)/institutions/providers/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/institutions/schools-districts",
+          "file": "apps/web/src/app/(marketing)/institutions/schools-districts/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/institutions/special-education",
+          "file": "apps/web/src/app/(marketing)/institutions/special-education/page.tsx",
+          "persona": "public",
+          "controls": []
         },
         {
           "route": "/invite/[token]",
@@ -4841,8 +4917,80 @@
           ]
         },
         {
+          "route": "/partners",
+          "file": "apps/web/src/app/(marketing)/partners/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/partners/enquiry",
+          "file": "apps/web/src/app/(marketing)/partners/enquiry/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/partners/foundations",
+          "file": "apps/web/src/app/(marketing)/partners/foundations/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/partners/government",
+          "file": "apps/web/src/app/(marketing)/partners/government/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/partners/referral",
+          "file": "apps/web/src/app/(marketing)/partners/referral/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/partners/research",
+          "file": "apps/web/src/app/(marketing)/partners/research/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/platform",
+          "file": "apps/web/src/app/(marketing)/platform/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
           "route": "/platform-handoff",
           "file": "apps/web/src/app/platform-handoff/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/platform/iep-support",
+          "file": "apps/web/src/app/(marketing)/platform/iep-support/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/platform/insights",
+          "file": "apps/web/src/app/(marketing)/platform/insights/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/platform/learner-profile",
+          "file": "apps/web/src/app/(marketing)/platform/learner-profile/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/platform/teams",
+          "file": "apps/web/src/app/(marketing)/platform/teams/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/platform/tour",
+          "file": "apps/web/src/app/(marketing)/platform/tour/page.tsx",
           "persona": "public",
           "controls": []
         },
@@ -5849,6 +5997,36 @@
           "controls": []
         },
         {
+          "route": "/trust/accessibility",
+          "file": "apps/web/src/app/(marketing)/trust/accessibility/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/trust/ai-governance",
+          "file": "apps/web/src/app/(marketing)/trust/ai-governance/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/trust/evidence",
+          "file": "apps/web/src/app/(marketing)/trust/evidence/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/trust/privacy-child-data",
+          "file": "apps/web/src/app/(marketing)/trust/privacy-child-data/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/trust/security",
+          "file": "apps/web/src/app/(marketing)/trust/security/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
           "route": "/tutors",
           "file": "apps/web/src/app/(marketing)/tutors/page.tsx",
           "persona": "public",
@@ -5875,6 +6053,12 @@
         {
           "route": "/welcome",
           "file": "apps/web/src/app/(auth)/welcome/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/why-aivo",
+          "file": "apps/web/src/app/(marketing)/why-aivo/page.tsx",
           "persona": "public",
           "controls": []
         }

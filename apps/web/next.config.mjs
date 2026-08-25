@@ -30,6 +30,28 @@ const nextConfig = {
       { source: "/help/onboarding", destination: `${HELP_CENTER_URL}/getting-started`, permanent: HELP_REDIRECTS_PERMANENT },
       // Everything else under /help (including /help itself) maps 1:1 to the help center.
       { source: "/help/:path*", destination: `${HELP_CENTER_URL}/:path*`, permanent: HELP_REDIRECTS_PERMANENT },
+      // --- Marketing IA consolidation (marketing-gtm-aligned-v2.md §2/§5). ---
+      // Retired terminology: the learner profile is the public name.
+      { source: "/virtual-brain", destination: "/platform/learner-profile", permanent: true },
+      { source: "/features", destination: "/platform", permanent: true },
+      { source: "/functioning-levels", destination: "/institutions/special-education", permanent: true },
+      { source: "/for-families", destination: "/families/iep-neurodiverse", permanent: true },
+      { source: "/for-schools", destination: "/institutions/schools-districts", permanent: true },
+      { source: "/for-districts", destination: "/institutions/schools-districts", permanent: true },
+      { source: "/for-special-education", destination: "/institutions/special-education", permanent: true },
+      { source: "/for-iep-integration", destination: "/platform/iep-support", permanent: true },
+      { source: "/pricing/family", destination: "/families/pricing", permanent: true },
+      // Rich legacy pages remain canonical for now; the IA routes point at them
+      // until their redesigned replacements ship (then these flip direction).
+      { source: "/platform/tutors", destination: "/tutors", permanent: false },
+      { source: "/platform/focus", destination: "/focus", permanent: false },
+      // Footer legal namespace → the published legal documents.
+      { source: "/legal/privacy", destination: "/privacy", permanent: false },
+      { source: "/legal/terms", destination: "/terms", permanent: false },
+      { source: "/legal/cookie", destination: "/cookie", permanent: false },
+      { source: "/legal/coppa", destination: "/coppa", permanent: false },
+      { source: "/legal/ferpa", destination: "/ferpa", permanent: false },
+      { source: "/legal/delete-account", destination: "/delete-account", permanent: false },
     ];
   },
   async rewrites() {

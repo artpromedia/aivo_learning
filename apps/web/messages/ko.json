@@ -5143,15 +5143,15 @@
       "openNewTab": "새 탭에서 열기"
     },
     "footer": {
-      "tagline": "차분하고 적응적이며 깊이 개인적인 AI 학습 경험으로 신경다양성의 마음에 힘을 더합니다.",
+      "tagline": "모든 학습자를 이해하고, 모든 수업을 맞추고, 모든 어른이 함께합니다.",
       "platform": "플랫폼",
       "solutions": "솔루션",
       "company": "회사",
       "legal": "법적 고지",
-      "rights": "© 2026 AIVO Learning. 모든 권리 보유.",
+      "rights": "© {year} Aivo Learning, Inc.",
       "builtWith": "모든 마음을 위해 정성껏 만들었습니다. ❤️",
-      "assurance": "개인정보 보호 및 보증 현황을 쉬운 말로:",
-      "assuranceLink": "신뢰 센터",
+      "assurance": "보증 관련 표시는 정직하게 라벨링됩니다 —",
+      "assuranceLink": "검증된 항목과 진행 중인 항목 보기",
       "links": {
         "features": "기능",
         "focus": "AIVO Focus",

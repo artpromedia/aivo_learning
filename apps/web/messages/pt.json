@@ -5143,12 +5143,12 @@
       "openNewTab": "Abrir em uma nova aba"
     },
     "footer": {
-      "tagline": "Potencializando mentes neurodivergentes com experiências de aprendizagem com IA calmas, adaptáveis e profundamente pessoais.",
+      "tagline": "Cada aluno compreendido. Cada lição adaptada. Cada adulto alinhado.",
       "platform": "Plataforma",
       "solutions": "Soluções",
       "company": "Empresa",
       "legal": "Jurídico",
-      "rights": "© 2026 AIVO Learning. Todos os direitos reservados.",
+      "rights": "© {year} Aivo Learning, Inc.",
       "builtWith": "Feito com carinho para cada mente. ❤️",
       "links": {
         "features": "Recursos",
@@ -5178,8 +5178,8 @@
         "helpCenter": "Central de Ajuda",
         "aivoPad": "AIVO Pad"
       },
-      "assurance": "Status de privacidade e garantias, em linguagem simples:",
-      "assuranceLink": "Central de Confiança"
+      "assurance": "As declarações de garantia são rotuladas com honestidade —",
+      "assuranceLink": "veja o que está verificado e o que está em andamento"
     },
     "finalCta": {
       "title": "Pronto para um jeito mais gentil de aprender?",
