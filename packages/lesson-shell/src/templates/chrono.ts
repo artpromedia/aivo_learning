@@ -5,8 +5,52 @@
  * `specs/02-TUTOR-SHELLS.md` — stories, timelines and then/now compares, with
  * dates always paired with era pictures. The ready-stage warm-up is the demo
  * warm-up from the design handoff (`lesson-data.js` shallowLesson) verbatim.
+ *
+ * "Moving west" is the redesign's social-studies workbench (W2 §5.4):
+ * the four-event timeline (1830 Railroads → 1862 Homestead Act) becomes an
+ * `order` step the learner builds; the primary-source panel becomes two
+ * passage visuals carrying the design's letter and diary quotes VERBATIM;
+ * "See another perspective" maps honestly to an mcq asking which perspective
+ * the second quote shows (the design labels it "a doubting voice" — that
+ * label is the correct choice, so the flip is a real reading move rather
+ * than a button that only swaps text). Story mode and Facts mode are teach
+ * chunks — the story paragraph and the three facts bullets are the design's
+ * authored copy, kept exact (bullet glyphs included). The age-register
+ * behaviour (Early hides the Story/Facts toggle and the source panel) is a
+ * per-age presentation rule the template contract has no axis for; the
+ * support-profile axes (simplePrompt, reduced) are carried instead.
  */
-import type { LessonTemplate } from "../types.js";
+import type { LessonTemplate, StepVisual } from "../types.js";
+
+/**
+ * The design's primary source, default state (W2 §5.4) — quote and
+ * attribution verbatim. The narrated highlight marks the quote itself.
+ */
+const AMOS_LETTER: StepVisual = {
+  type: "passage",
+  sentences: [
+    "“Amos writes there is land here for any family willing to work it — land of our own at last.”",
+    "— Letter read aloud in the Parker home, 1846",
+  ],
+  narrated: [0],
+  terms: [{ term: "land of our own", gloss: "Land the family would OWN — not rent or work for someone else." }],
+};
+
+/**
+ * The design's flipped source (W2 §5.4) — quote and attribution verbatim.
+ * The design's "(a doubting voice)" tag is not pasted onto the attribution
+ * here because naming the perspective is the learner's job in cw7; the tag
+ * returns, verbatim, in that step's choices and feedback.
+ */
+const WHITCOMB_DIARY: StepVisual = {
+  type: "passage",
+  sentences: [
+    "“We passed three wagons turning back today. The mountains take more than they give, whatever the letters say.”",
+    "— Trail diary of E. Whitcomb, 1849",
+  ],
+  narrated: [0],
+  terms: [{ term: "turning back", gloss: "Giving up on the trail and heading back east, toward home." }],
+};
 
 export const CHRONO_TEMPLATES: LessonTemplate[] = [
   {
@@ -140,6 +184,185 @@ export const CHRONO_TEMPLATES: LessonTemplate[] = [
       ],
       nextUp: "Reading old photographs like a source detective",
       homeworkTie: "Family interview: ask a grown-up one thing that was different when they were eight.",
+    },
+  },
+  {
+    id: "chrono.moving-west.v1",
+    tutorSlug: "chrono",
+    version: 1,
+    skillCode: "SS.5.H2",
+    difficultyBand: "on_grade",
+    lesson: {
+      title: "Moving west",
+      objective: "Use a timeline and two primary sources to explain why people moved west in the 1840s.",
+      why: "When you can read a timeline and a letter together, you can figure out WHY history happened — not just when.",
+      already: ["Putting events in order", "Reading a short story for clues"],
+      byEnd: "You’ll build the westward timeline and use Amos’s letter to say what pulled families west.",
+      skillCode: "SS.5.H2 — Why people moved west (1840s)",
+      steps: [
+        { id: "cw1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
+        {
+          id: "cw2", stage: "ready", kind: "checkin",
+          prompt: "The time machine is set for the 1840s — wagon trails heading west. Ready to ride along?",
+          simplePrompt: "Ready for the 1840s?",
+          choices: [{ t: "Hitch the wagon!", e: "🐎" }, { t: "Curious", e: "🤔" }, { t: "Tell me more first", e: "📖" }],
+          hints: [],
+          brainWhy: "A tiny check-in helps me pick how we tell today’s story.",
+        },
+        {
+          id: "cw3", stage: "ready", kind: "mcq",
+          prompt: "Warm-up: which year comes first on a timeline — 1830 or 1848?",
+          simplePrompt: "Which comes first: 1830 or 1848?",
+          choices: [{ t: "1830", e: "🚂", correct: true }, { t: "1848", e: "✨" }, { t: "They’re the same year", e: "❓" }],
+          reduced: [0, 1],
+          hints: ["Smaller year = earlier time."],
+          anotherWay: "Count up: 1830 comes before 1848, so it sits earlier — at the start of the line.",
+          feedbackRight: "Earliest first — that’s how a timeline tells its story.",
+          masteryDelta: 10,
+          brainWhy: "Reading the line comes before building it.",
+        },
+        {
+          id: "cw4", stage: "learn", kind: "teach",
+          title: "Story first: one wagon, one letter",
+          prompt: "Here’s the story from the trail.",
+          vocab: [
+            "primary source — words or things from the time itself",
+            "pull — the thing waiting at the other end that draws people to move",
+          ],
+          chunks: [
+            // Design Story-mode body (W2 §5.4), verbatim.
+            "Sarah's family packed everything into one wagon. Her father read a letter from Uncle Amos out loud twice — the part about land, and the part about gold.",
+            "Why would a family leave home for a trail like that? Historians look for the pull — the thing waiting at the other end.",
+          ],
+          visual: { type: "scene", emoji: "📜", caption: "One wagon, one letter — the 1840s trail west" },
+          readAloud:
+            "Sarah's family packed everything into one wagon. Her father read a letter from Uncle Amos out loud twice — the part about land, and the part about gold. Historians ask: what was the pull?",
+          hints: [],
+          brainWhy: "Story first, facts after — story-shaped telling works best for you.",
+        },
+        {
+          id: "cw5", stage: "learn", kind: "teach",
+          title: "Now the facts",
+          prompt: "Same story, told in facts.",
+          chunks: [
+            // Design Facts-mode bullets (W2 §5.4), verbatim including the glyphs.
+            "• 1840s: ~400,000 people traveled west on overland trails.",
+            "• Main pulls: free/cheap farmland, gold (after 1848), a fresh start.",
+            "• The journey took 4–6 months by wagon.",
+          ],
+          visual: { type: "scene", emoji: "🗺️", caption: "The overland trails — four to six months by wagon" },
+          readAloud:
+            "The facts: in the 1840s about four hundred thousand people traveled west on overland trails. The main pulls were free or cheap farmland, gold after 1848, and a fresh start. The journey took four to six months by wagon.",
+          hints: [],
+          brainWhy: "Story and facts are two tellings of ONE past — historians keep both.",
+        },
+        {
+          id: "cw6", stage: "guided", kind: "guided",
+          prompt: "Let’s read a primary source together — words from the time itself. What is the letter promising families?",
+          simplePrompt: "What does the letter promise?",
+          visual: AMOS_LETTER,
+          choices: [{ t: "Land of their own", e: "🏡", correct: true }, { t: "A faster wagon", e: "🛞" }, { t: "Easy mountains", e: "⛰️" }],
+          reduced: [0, 1],
+          // Design hint ladder tiers 1 and 2 (W2 §4.5, chrono), verbatim.
+          hints: [
+            "Restate: what made families leave home for the trail?",
+            "You know: the letter mentions 'land of our own'.",
+          ],
+          // Design hint ladder tier 4 (the worked example), verbatim.
+          anotherWay: "Similar case: people moved to cities in the 1900s for jobs — movement follows opportunity.",
+          feedbackRight: "That’s reading like a historian — the promise of land pulled families west.",
+          masteryDelta: 10,
+          brainWhy: "We read one source together before you weigh two on your own.",
+        },
+        {
+          // "See another perspective" (W2 §5.4), mapped honestly: the second
+          // authored quote is shown and the learner names its perspective.
+          id: "cw7", stage: "practice", kind: "mcq",
+          prompt: "Now see another perspective — a trail diary from 1849. What kind of voice is this?",
+          simplePrompt: "How does this diary voice feel about the trail?",
+          visual: WHITCOMB_DIARY,
+          choices: [
+            { t: "A doubting voice — the trail is harder than the letters promise", e: "📔", correct: true },
+            { t: "A cheering voice — the mountains sound easy", e: "🎉" },
+            { t: "A bored voice — nothing is happening", e: "🥱" },
+          ],
+          reduced: [0, 1],
+          hints: ["The letters promised land. What does the diary say the mountains do?"],
+          anotherWay: "Line them up: the letter says “land of our own at last”; the diary says wagons are turning back. Hope and doubt, side by side.",
+          feedbackRight: "Yes — a doubting voice. Two sources, two perspectives: hope in the letter, hard miles in the diary.",
+          masteryDelta: 10,
+          brainWhy: "One source is a clue. Two sources are a conversation.",
+        },
+        {
+          // The design's 4-event timeline (W2 §5.4), built by the learner.
+          // Event labels and icons verbatim; items shuffled so the order is
+          // the learner's work.
+          id: "cw8", stage: "practice", kind: "order",
+          prompt: "Build the timeline: tap the four events in the order they happened.",
+          simplePrompt: "Tap the events, earliest first.",
+          items: [
+            { t: "1848 Gold found", e: "✨" },
+            { t: "1830 Railroads", e: "🚂" },
+            { t: "1862 Homestead Act", e: "🏠" },
+            { t: "1841 Oregon Trail", e: "📜" },
+          ],
+          answer: [1, 3, 0, 2],
+          hints: ["Earliest year first — find the smallest number.", "1830, then 1841… what comes after that?"],
+          anotherWay: "Read just the years: 1830, 1841, 1848, 1862 — the timeline builds itself, smallest to biggest.",
+          feedbackRight: "Timeline built! Railroads, the trail, gold, then free homesteads — each event set up the next.",
+          runLine: "🚂 1830 → 📜 1841 → ✨ 1848 → 🏠 1862",
+          masteryDelta: 12,
+          brainWhy: "Timelines put story pieces in order — a historian’s favorite tool.",
+        },
+        {
+          id: "cw9", stage: "show", kind: "mcq",
+          // The workbench's full prompt (W2 §4.4, chrono), verbatim.
+          prompt: "Why did people move west in the 1840s?",
+          simplePrompt: "What pulled families west?",
+          noHintPenalty: true,
+          choices: [
+            { t: "Land of their own, gold after 1848, and a fresh start", e: "🏡", correct: true },
+            { t: "The mountains were easy to cross", e: "⛰️" },
+            { t: "There was nothing to read at home", e: "📚" },
+          ],
+          reduced: [0, 1],
+          // Design retry-feedback line (W2 §4.6 FBRT chrono), verbatim, as the hint.
+          hints: ["Check 1848 on the timeline — something shiny changed everything."],
+          anotherWay: "Put the two sources together: the letter promises land, and 1848 adds gold — two pulls, one direction: west.",
+          // Design ok-feedback (W2 §4.6 FBOK chrono), verbatim.
+          feedbackRight: "You connected the letter to the gold discovery — historians call that corroboration.",
+          masteryDelta: 14,
+          isCheck: true,
+        },
+        {
+          id: "cw10", stage: "reflect", kind: "reflect",
+          prompt: "Which clue brought the 1840s alive for you?",
+          choices: [
+            { t: "Amos’s letter", e: "📜" },
+            { t: "The doubting diary", e: "📔" },
+            { t: "Building the timeline", e: "🕰️" },
+          ],
+          reduced: [0, 1],
+          hints: [],
+        },
+        {
+          id: "cw11", stage: "reflect", kind: "exit",
+          prompt: "Exit ticket: a primary source is…",
+          simplePrompt: "What is a primary source?",
+          choices: [
+            { t: "Words or things from the time itself — like Amos’s letter", correct: true },
+            { t: "A guess someone wrote this year" },
+            { t: "Any book with a nice cover" },
+          ],
+          reduced: [0, 1],
+          hints: ["Was Amos there, in the 1840s? That’s the clue."],
+          anotherWay: "The letter and the diary were written BY people ON the trail — that’s what makes them primary.",
+          feedbackRight: "Exit ticket: perfect. Next stop on the timeline is yours, historian!",
+          masteryDelta: 6,
+        },
+      ],
+      nextUp: "Two sources, one event: was the trail worth it?",
+      homeworkTie: "Ask a grown-up: has our family ever moved for a fresh start? What was the pull?",
     },
   },
 ];
