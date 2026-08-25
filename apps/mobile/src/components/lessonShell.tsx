@@ -1502,8 +1502,8 @@ const s = StyleSheet.create({
   // W2 §5.6 mouth cue card (speech steps).
   mouthCue: { alignItems: "center", gap: 2, marginBottom: 10 },
   mouthCueGlyph: { fontSize: 40 },
-  mouthCueSound: { fontFamily: FONT.headingMd, fontSize: 26, fontWeight: "600", color: "#BE185D" },
-  mouthCueTip: { fontSize: 13, fontWeight: "700", color: "#6B6459", textAlign: "center" },
+  mouthCueSound: { fontFamily: FONT.headingMd, fontSize: 26, fontWeight: "600", color: C.dangerInkPink },
+  mouthCueTip: { fontSize: 13, fontWeight: "700", color: C.warmInkSoft, textAlign: "center" },
   ghostSendBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center" },
   ghostSendBtnText: { color: C.ink2, fontWeight: "800", fontSize: 13.5 },
 

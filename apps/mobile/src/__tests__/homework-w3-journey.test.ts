@@ -1,0 +1,158 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import {
+  HOMEWORK_HINT_LADDER,
+  ladderForProblem,
+  nextItemState,
+  summarizeItems,
+  type HomeworkItemProgress,
+} from "../../../../packages/lesson-shell/src/homework-journey.ts";
+
+/**
+ * W3 Homework Helper — the mobile surfaces speak the SHARED journey contract
+ * (docs/design-implementation/specs/w3-spec.md §5.10/§6; packages/lesson-shell
+ * homework-journey), and the two design invariants hold by structure:
+ *
+ *   1. THE LADDER NEVER CONTAINS THE ANSWER — closed rung-kind vocabulary,
+ *      scaffold rung only when the problem really carries one;
+ *   2. ITEM STATES DESCRIBE WHAT ACTUALLY HAPPENED — states advance only on
+ *      real events, and the completion counts are the ledger's.
+ *
+ * The source-contract half pins the mobile wiring the component tests can't
+ * cheaply reach (same file-reading pattern as lesson-chrome.test.ts).
+ */
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.resolve(here, "../../../.."); // apps/mobile/src/__tests__ → repo root
+const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8");
+
+/* ------------------------- shared-contract behavior ------------------------ */
+
+test("ladder composition: scaffold rung exists ONLY for problems that carry scaffolding", () => {
+  const withScaffold = ladderForProblem(true);
+  const without = ladderForProblem(false);
+  assert.equal(withScaffold.length, 7);
+  assert.equal(without.length, 6);
+  assert.ok(withScaffold.some((s) => s.kind === "scaffold"));
+  assert.ok(!without.some((s) => s.kind === "scaffold"));
+  // The top of the ladder is always the review-together move — never a reveal.
+  assert.equal(withScaffold[withScaffold.length - 1].kind, "review_chat");
+  assert.equal(without[without.length - 1].kind, "review_chat");
+  // Closed kind vocabulary: no rung kind can carry an answer.
+  for (const s of HOMEWORK_HINT_LADDER) {
+    assert.ok(["reread", "prompt", "scaffold", "review_chat"].includes(s.kind));
+  }
+});
+
+test("item states advance only on real events (the reducer the chips mirror)", () => {
+  assert.equal(nextItemState("not_seen", { type: "opened" }), "seen");
+  assert.equal(nextItemState("seen", { type: "checked" }), "tried");
+  assert.equal(nextItemState("tried", { type: "help_opened" }), "got_help");
+  assert.equal(nextItemState("got_help", { type: "marked_done" }), "done");
+  // Learner decisions are reversible; help never regresses a done row.
+  assert.equal(nextItemState("done", { type: "help_opened" }), "done");
+  assert.equal(nextItemState("done", { type: "reopened" }), "tried");
+  assert.equal(nextItemState("saved_for_later", { type: "opened" }), "seen");
+});
+
+test("summarizeItems reports only what really happened", () => {
+  const rows: HomeworkItemProgress[] = [
+    { itemIndex: 0, state: "done", hintStep: 0, updatedAt: "t" },
+    { itemIndex: 1, state: "saved_for_later", hintStep: 0, updatedAt: "t" },
+    { itemIndex: 2, state: "got_help", hintStep: 3, updatedAt: "t" },
+  ];
+  const sum = summarizeItems(rows, 5);
+  assert.equal(sum.done, 1);
+  assert.equal(sum.tried, 2); // done + got_help; parked is not a try
+  assert.equal(sum.gotHelp, 1);
+  assert.equal(sum.savedForLater, 1);
+  assert.equal(sum.notSeen, 2);
+});
+
+test("the en catalog carries copy for every shared ladder rung key", () => {
+  const en = JSON.parse(read("apps/web/messages/en.json")) as {
+    homeworkHelper: { ladder: { steps: Record<string, { name: string; lead?: string; prompt?: string }> } };
+  };
+  for (const spec of HOMEWORK_HINT_LADDER) {
+    const step = en.homeworkHelper.ladder.steps[spec.key];
+    assert.ok(step?.name, `ladder step ${spec.key} must have a name in the catalog`);
+    if (spec.kind === "prompt" || spec.kind === "review_chat") {
+      assert.ok(step.prompt, `ladder step ${spec.key} must have a prompt in the catalog`);
+    }
+    if (spec.kind === "reread" || spec.kind === "scaffold") {
+      assert.ok(step.lead, `ladder step ${spec.key} must have a lead in the catalog`);
+    }
+  }
+});
+
+/* --------------------------- mobile source wiring -------------------------- */
+
+test("HomeworkSession renders the SHARED contract — ladder, item store, profile — never per-screen rules", () => {
+  const src = read("apps/mobile/src/screens/HomeworkSession.tsx");
+  // The one ladder resolver both platforms share, gated on REAL scaffolding.
+  assert.match(src, /ladderForProblem\(!!problem\?\.scaffolding\?\.trim\(\)\)/);
+  // The SAME per-item progress store web's workspace uses (shared reducer
+  // mirror + real events to the progress API, server echo adopted).
+  assert.match(src, /from "@\/components\/learner\/homework\/useHomeworkItemProgress"/);
+  assert.match(src, /useHomeworkItemProgress\(learnerId, assignment\.id, total\)/);
+  // §10 composition from the shared resolver map, off the REAL learner read.
+  assert.match(src, /SUPPORT_PROFILE_BY_LEVEL\[supportLevel\]/);
+  // Real item events for every journey move the learner really makes.
+  for (const ev of ['"opened"', '"checked"', '"help_opened"', '"marked_done"', '"saved_for_later"']) {
+    assert.ok(src.includes(`store.send(index, ${ev}`), `HomeworkSession must send the real ${ev} event`);
+  }
+  // Completion posts the shared summary's REAL counts.
+  assert.match(src, /problemsAttempted: summary\.tried/);
+  assert.match(src, /problemsCompleted: summary\.done/);
+});
+
+test("the no-client-grading rule is absolute: check-my-thinking is a REAL chat send, no verdicts", () => {
+  const src = read("apps/mobile/src/screens/HomeworkSession.tsx");
+  // The draft answer goes into the real guided chat as a structured message…
+  assert.match(src, /tl\("checkMessage", \{ n: questionNumber, answer \}\)/);
+  assert.match(src, /api\.sendHomeworkMessage\(/);
+  // …and NOTHING in this file compares an answer or renders a verdict.
+  assert.doesNotMatch(src, /correct/i);
+  assert.doesNotMatch(src, /\bfb\b\s*[:=]/);
+  // The prototype's ok/retry verdict machinery must not exist here: an answer
+  // index is only ever compared for SELECTION rendering, never for grading.
+  assert.doesNotMatch(src, /fb:\s*"(ok|retry)"/);
+  assert.doesNotMatch(src, /pick\s*===\s*\d+\s*\?\s*"/);
+});
+
+test("Homework intake composes through the SHARED homeworkCapturePresentation contract", () => {
+  const src = read("apps/mobile/src/screens/Homework.tsx");
+  assert.match(src, /homeworkCapturePresentation\(SUPPORT_PROFILE_BY_LEVEL\[level\]\)/);
+  // The option set trims through the contract, never hand-coded per profile.
+  assert.match(src, /allOptions\.slice\(0, pres\.maxOptions\)/);
+  assert.match(src, /pres\.showTypedPath/);
+  assert.match(src, /pres\.shortTitle \? t\("captureTitleShort"\) : t\("captureTitle"\)/);
+  assert.match(src, /pres\.showOptionSubtitles/);
+  // §5.16 resume rows come from the SHARED openness filter.
+  assert.match(src, /isOpenHomework\(a\.status\)/);
+  // The upload is the real pipeline; the review check confirms COUNTS only —
+  // no fabricated per-problem rows exist before the metered session start.
+  assert.match(src, /api\.uploadHomework\(/);
+  assert.match(src, /reviewProblems/);
+  // The sub-lock ask rides the REAL billing upgrade-request machine and only
+  // claims "sent" on the server's success envelope.
+  assert.match(src, /api\.requestParentUpgrade\(/);
+  assert.match(src, /setAskState\(res\.status === "success" \? "sent" : "failed"\)/);
+});
+
+test("the ladder card renders rung KINDS from the catalog — it never invents hint text", () => {
+  const src = read("apps/mobile/src/components/homeworkJourney.tsx");
+  // Content comes from the shared spec key + catalog, per kind…
+  assert.match(src, /t\(`steps\.\$\{spec\.key\}\.name`\)/);
+  assert.match(src, /t\(`steps\.\$\{spec\.key\}\.prompt`\)/);
+  assert.match(src, /t\(`steps\.\$\{spec\.key\}\.lead`\)/);
+  // …the reread rung re-presents the problem's own text, and the scaffold
+  // rung renders the assignment's REAL scaffolding line.
+  assert.match(src, /\{problemText\}/);
+  assert.match(src, /\{scaffolding\}/);
+  // At the top of the ladder the button reviews together (opens the chat) —
+  // it never reveals.
+  assert.match(src, /atTop \? onReview : onNext/);
+});

@@ -4,32 +4,58 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment } from "@mobile/shared";
-import type { HomeworkSessionStart } from "@/lib/contracts/types";
+import type { HomeworkChatMessage, HomeworkProblem, HomeworkSessionStart } from "@/lib/contracts/types";
+import { getTutorKeyForTutorSku, isTutorSku } from "@aivo/billing-entitlements";
+import { ladderForProblem, TUTOR_SHELLS, type TutorShellDefinition } from "@aivo/lesson-shell";
 import { useApp, useRouteIntent, useRouteCommand, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations, useLocale } from "@mobile/i18n";
+import { speak, stopSpeaking } from "@mobile/speak";
 import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard, type RecoveryKind } from "@mobile/components/RecoveryCard";
 import { recoveryFor, statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
+import {
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerSupportLevel,
+  type LearnerSupportProfile,
+} from "@/components/home/contract";
+import { useHomeworkItemProgress } from "@/components/learner/homework/useHomeworkItemProgress";
+import {
+  HOMEWORK_STATE_CHIP,
+  HOMEWORK_SUMMARY_TAG,
+  HintLadderCardNative,
+  HomeworkBreakOverlayNative,
+  HomeworkChatSheet,
+  HomeworkScratchpadSheet,
+} from "@mobile/components/homeworkJourney";
 
 /**
- * Assignment-specific homework session (web /learner/homework/[assignmentId] /
- * HomeworkSessionClient parity, P-06).
+ * Assignment-specific homework session — the W3 ONE-PROBLEM workspace
+ * (docs/design-implementation/specs/w3-spec.md §5.10–§5.17) over the real
+ * tutor-svc session, mirroring apps/web/src/components/learner/homework/
+ * HomeworkWorkspace.tsx + HomeworkSessionClient.tsx.
  *
  * The assignmentId is CONSUMED from the RouteIntent — a specific assignment
- * link never lands on generic intake. Same tutor-svc contract as the web:
+ * link never lands on generic intake. Same contracts as the web:
  *   • api.startHomeworkSession(learnerId, assignmentId) → session + the
  *     assignment's REAL adapted problems (server-authorized: 403/404 are
  *     honest recovery states, never another child's work);
- *   • api.sendHomeworkMessage(sessionId, message, locale) → guided chat;
- *   • api.completeHomeworkSession(sessionId, {problemsAttempted,
- *     problemsCompleted}) → server-confirmed completion; XP is rendered ONLY
- *     from the server's response (the web client sends no problemsCompleted,
- *     so mobile reporting real counts is a strictly more truthful write).
+ *   • the SHARED per-item journey (@aivo/lesson-shell homework-journey) via
+ *     the SAME useHomeworkItemProgress store web uses — real opened/checked/
+ *     help_opened/marked_done/saved_for_later events to the progress API,
+ *     the server's reducer echo adopted;
+ *   • "Check my thinking" NEVER client-grades: real assignments carry no
+ *     answer key, so the draft answer goes into the REAL contextual chat
+ *     (api.sendHomeworkMessage) and the tutor's real reply is the feedback —
+ *     no ok/retry verdict banner can render from a client-side guess;
+ *   • the help ladder renders the SHARED `ladderForProblem` contract only —
+ *     scaffold rung iff the problem really carries scaffolding;
+ *   • api.completeHomeworkSession sends REAL counts from the shared
+ *     summarizeItems — COMPLETED is claimed only on the server's 200.
  * Details (subject, problem count, upload date, status) come from the same
  * listHomework read the web homework surfaces use.
  */
@@ -38,7 +64,7 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("homework-session");
   const t = useTranslations("mobile.pages.homeworkSession");
   const tr = useTranslations("mobile.recovery");
-  const { theme, a11y } = useLearnerProfile();
+  const { a11y } = useLearnerProfile();
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
 
@@ -53,6 +79,13 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
     if (command?.params.assignmentId) setAssignmentId(command.params.assignmentId);
   }, [command]);
   const assignments = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
+
+  // §10 profile deltas come from the learner's REAL functioning level via the
+  // SHARED resolver map (standard while loading — never a guessed profile),
+  // exactly like web's HomeworkSessionClient.
+  const learner = useData(() => api.getLearner(learnerId), [learnerId], undefined as never);
+  const supportLevel: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
+  const profile = SUPPORT_PROFILE_BY_LEVEL[supportLevel];
 
   const backToHomework = () => {
     if (canGoBack) goBack();
@@ -143,20 +176,20 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
           );
         }
         return (
-          <SessionBody
+          <WorkspaceBody
             assignment={assignment}
             learnerId={learnerId}
             locale={locale}
             tablet={tablet}
-            theme={theme}
+            profile={profile}
             hitTarget={a11y.hitTarget}
             onExit={backToHomework}
-            onTutorHandoff={async (tutorId) => {
-              // Same handoff as the generic intake (Homework.tsx): enter the
-              // tutor stage with a homework-mode RouteIntent — TutorStage runs
-              // the canonical Adaptive Lesson Shell (ADR 0004) and prepares
-              // its OWN durable session from intent.mode, so pre-opening a
-              // legacy learning-svc session here would only leak one.
+            onTutorHandoff={(tutorId) => {
+              // W3 §5.17 "Keep practicing with {tutor}": enter the tutor stage
+              // with a homework-mode RouteIntent — TutorStage runs the
+              // canonical Adaptive Lesson Shell (ADR 0004) and prepares its
+              // OWN durable session from intent.mode, so nothing is opened
+              // here (the retired pre-open would only leak a session).
               navigate("stage", {
                 intent: navIntent({
                   canonicalPath: `/learner/stage/${tutorId}?mode=homework`,
@@ -169,7 +202,6 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
                 }),
                 stageTutor: tutorId,
               });
-              return true;
             }}
           />
         );
@@ -178,48 +210,100 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   );
 }
 
-const SUBJECT_TUTOR: Record<string, string> = {
-  math: "nova", ela: "sage", reading: "sage", writing: "muse", science: "spark",
-  history: "chrono", coding: "pixel", social_studies: "atlas", arts: "cadence", speech: "echo", general: "nova",
-};
+/** Subject tutor from the session's real tutorSku via the canonical registry
+ *  (same resolution as web's HomeworkSessionClient tutorFromSku). */
+function tutorFromSku(tutorSku: string | undefined): TutorShellDefinition | null {
+  if (!tutorSku || !isTutorSku(tutorSku)) return null;
+  return TUTOR_SHELLS[getTutorKeyForTutorSku(tutorSku)] ?? null;
+}
 
-type Msg = { who: "learner" | "tutor"; text: string };
+// The adapted-problem payload is loosely shaped (OCR output); these mirror the
+// web workspace's field preferences exactly (HomeworkWorkspace.tsx).
+function problemText(p: HomeworkProblem): string {
+  return String(p.adapted ?? p.problem_text ?? p.original ?? p.text ?? "");
+}
+function problemChoices(p: HomeworkProblem): string[] {
+  const c = p.choices?.length ? p.choices : p.extracted_choices;
+  return Array.isArray(c) ? c.map(String).filter((s) => s.trim().length > 0) : [];
+}
 
-function SessionBody({
-  assignment, learnerId, locale, tablet, theme, hitTarget, onExit, onTutorHandoff,
+function WorkspaceBody({
+  assignment, learnerId, locale, tablet, profile, hitTarget, onExit, onTutorHandoff,
 }: {
   assignment: HomeworkAssignment;
   learnerId: string;
   locale: string;
   tablet?: boolean;
-  theme: { card: string; cardBorder: string; text: string; textMuted: string; accent: string; dark?: boolean };
+  profile: LearnerSupportProfile;
   hitTarget: number;
   onExit: () => void;
-  onTutorHandoff: (tutorId: string) => Promise<boolean>;
+  onTutorHandoff: (tutorId: string) => void;
 }) {
   const t = useTranslations("mobile.pages.homeworkSession");
   const tr = useTranslations("mobile.recovery");
+  const tw = useTranslations("homeworkHelper.workspace");
+  const tl = useTranslations("homeworkHelper.chatPanel");
+  const tx = useTranslations("homeworkHelper.exitScreen");
+  const tsum = useTranslations("homeworkHelper.summaryScreen");
+  const tp = useTranslations("homeworkHelper.presym");
+  const ths = useTranslations("homeworkHelper.session");
+
   const [session, setSession] = React.useState<HomeworkSessionStart | null>(null);
   const [startError, setStartError] = React.useState<{ kind: RecoveryKind; message: string | null; ref: string | null } | null>(null);
   const [starting, setStarting] = React.useState(false);
-  const [messages, setMessages] = React.useState<Msg[]>([]);
-  const [draft, setDraft] = React.useState("");
-  const [sending, setSending] = React.useState(false);
-  const [chatError, setChatError] = React.useState<string | null>(null);
-  const [doneSet, setDoneSet] = React.useState<Set<number>>(new Set());
+
+  const presym = profile === "pre_symbolic";
+  const nonverbal = profile === "non_verbal";
+
+  const problems = React.useMemo(
+    () => (session?.adaptedProblems ?? []).filter((p) => problemText(p).trim().length > 0),
+    [session],
+  );
+  const total = problems.length;
+  const tutor = tutorFromSku(session?.tutorSku);
+  const tutorName = tutor?.name ?? null;
+
+  // The SAME per-item store web's workspace uses (shared reducer mirror +
+  // real item events to the progress API, server echo adopted).
+  const store = useHomeworkItemProgress(learnerId, assignment.id, total);
+
+  const [index, setIndex] = React.useState(0);
+  const [ready, setReady] = React.useState(false);
+  const [subview, setSubview] = React.useState<null | "break" | "exit">(null);
+  const [scratchOpen, setScratchOpen] = React.useState(false);
+
+  // Answer DRAFTS — a selection/typed text is never graded, only reviewed.
+  const [picks, setPicks] = React.useState<Record<number, number>>({});
+  const [typed, setTyped] = React.useState<Record<number, string>>({});
+  const [needAnswerNudge, setNeedAnswerNudge] = React.useState(false);
+
+  // Help ladder (shared machine; per-item max step persists via the store).
+  const [hintOpen, setHintOpen] = React.useState(false);
+  const [hintStep, setHintStep] = React.useState(1);
+
+  // Real contextual chat.
+  const [chatOpen, setChatOpen] = React.useState(false);
+  const [messages, setMessages] = React.useState<HomeworkChatMessage[]>([]);
+  const [composer, setComposer] = React.useState("");
+  const [thinking, setThinking] = React.useState(false);
+  const [chatError, setChatError] = React.useState(false);
+  const [checkSentFor, setCheckSentFor] = React.useState<number | null>(null);
+
+  // Completion — real counts only, claimed only on the server's 200.
   const [finishing, setFinishing] = React.useState(false);
-  const [finished, setFinished] = React.useState<{ xpEarned?: number } | null>(null);
-  const [finishError, setFinishError] = React.useState<string | null>(null);
-  const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
+  const [finishError, setFinishError] = React.useState(false);
+  const [finished, setFinished] = React.useState<{
+    xpEarned?: number;
+    states: ReturnType<typeof store.stateOf>[];
+    counts: { done: number; tried: number; gotHelp: number; savedForLater: number };
+  } | null>(null);
 
   // A live chat exchange is work in progress: arm the shared unsaved guard so
   // hardware Back asks before leaving (server keeps the transcript, but the
   // on-screen thread is not restored — same as the web client).
   useUnsavedChanges("homework-session", messages.length > 0 && !finished, t("leaveGuard"));
 
-  // AIVO Focus (Phase 14): protect the homework session per policy. The
-  // adapter engages only when the synced policy protects "homework" and
-  // entitlement grants; complete/exit follow the REAL lifecycle below.
+  // AIVO Focus (Phase 14): protect the homework session per policy.
   const focus = useProtectedSession({
     sessionType: "homework",
     learnerId,
@@ -231,10 +315,10 @@ function SessionBody({
   }, [finished, focus]);
   const exitSession = React.useCallback(() => {
     // Release focus BEFORE navigating so the guard lets the exit through.
-    // There is no server pause call here (transcript is server-kept) — the
-    // existing exit semantics are unchanged.
     void focus.exit().finally(onExit);
   }, [focus, onExit]);
+
+  React.useEffect(() => () => stopSpeaking(), []);
 
   const start = React.useCallback(async () => {
     setStarting(true);
@@ -245,10 +329,10 @@ function SessionBody({
       setSession(r.data);
       return;
     }
-    // Preserve the typed failure (Prompt 3 defect 3): a 403 renders forbidden
-    // recovery, a 404 not-found, a 5xx server-error with the correlation ref —
-    // never one generic dead end that erases the API envelope. RBAC holds:
-    // no other assignment is ever substituted.
+    // Preserve the typed failure: a 403 renders forbidden recovery, a 404
+    // not-found, a 5xx server-error with the correlation ref — never one
+    // generic dead end that erases the API envelope. RBAC holds: no other
+    // assignment is ever substituted.
     const status = statusFromResultEnvelope(r);
     const kind = recoveryFor({
       status: status ?? undefined,
@@ -260,250 +344,702 @@ function SessionBody({
 
   React.useEffect(() => { void start(); }, [start]);
 
-  const problems = (session?.adaptedProblems ?? []).filter((p) => {
-    const text = problemText(p);
-    return typeof text === "string" && text.trim().length > 0;
-  });
-
-  const send = async () => {
-    const message = draft.trim();
-    if (!message || sending || !session) return;
-    setSending(true);
-    setChatError(null);
-    setMessages((m) => [...m, { who: "learner", text: message }]);
-    setDraft("");
-    const r = await api.sendHomeworkMessage(session.sessionId, message, locale);
-    setSending(false);
-    if (r.status === "success" && r.data) {
-      setMessages((m) => [...m, { who: "tutor", text: r.data!.response }]);
-    } else {
-      setChatError(r.error?.message ?? t("chatError"));
+  // §5.16 resume: land on the item the progress rows say was in flight, then
+  // fire a real "opened" for every item the learner actually lands on.
+  React.useEffect(() => {
+    if (store.hydrated && total > 0 && !ready) {
+      setIndex(store.resumeIndex());
+      setReady(true);
     }
+  }, [store, total, ready]);
+  const lastOpenedRef = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (!ready || total === 0) return;
+    if (lastOpenedRef.current === index) return;
+    lastOpenedRef.current = index;
+    store.send(index, "opened");
+  }, [ready, index, total, store]);
+
+  const problem = problems[index];
+  const text = problem ? problemText(problem) : "";
+  const rawChoices = problem ? problemChoices(problem) : [];
+  // §10: Non-Verbal renders only the first two choices.
+  const choices = nonverbal ? rawChoices.slice(0, 2) : rawChoices;
+  // Presym: giant picture-choice buttons for ≤2-choice problems (W3 §10).
+  const presymPictureMode = presym && rawChoices.length > 0 && rawChoices.length <= 2;
+  const ladder = React.useMemo(
+    () => ladderForProblem(!!problem?.scaffolding?.trim()),
+    [problem],
+  );
+  const questionNumber = index + 1;
+
+  const goTo = (next: number) => {
+    if (next < 0 || next >= total || next === index) return;
+    setIndex(next);
+    setHintOpen(false);
+    setNeedAnswerNudge(false);
+  };
+
+  const draftAnswer = (): string | null => {
+    const pick = picks[index];
+    if (typeof pick === "number" && choices[pick] != null) return choices[pick];
+    const typedText = (typed[index] ?? "").trim();
+    return typedText || null;
+  };
+
+  const sendChatTurn = async (visibleText: string, opts: { isCheck: boolean }) => {
+    if (thinking || !session) return;
+    setChatError(false);
+    setThinking(true);
+    setMessages((m) => [...m, { role: "user", content: visibleText }]);
+    const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale);
+    setThinking(false);
+    if (res.status === "success" && res.data?.response) {
+      setMessages((m) => [...m, { role: "assistant", content: res.data!.response }]);
+      if (opts.isCheck) setCheckSentFor(index);
+      else store.send(index, "help_opened", store.hintStepOf(index) || undefined);
+    } else {
+      // Honest failure: put the message back in the composer, nothing is lost
+      // and nothing pretends to have been answered.
+      setMessages((m) => m.slice(0, -1));
+      setComposer(visibleText);
+      setChatError(true);
+      if (opts.isCheck) setCheckSentFor(null);
+    }
+  };
+
+  /**
+   * "Check my thinking" — NEVER a client-side verdict. The draft answer goes
+   * into the real chat as a structured message; the tutor's real reply is
+   * the feedback.
+   */
+  const checkMyThinking = () => {
+    const answer = draftAnswer();
+    if (!answer) {
+      setNeedAnswerNudge(true);
+      return;
+    }
+    setNeedAnswerNudge(false);
+    store.send(index, "checked");
+    setChatOpen(true);
+    void sendChatTurn(tl("checkMessage", { n: questionNumber, answer }), { isCheck: true });
+  };
+
+  const openLadder = () => {
+    const step = Math.max(1, Math.min(store.hintStepOf(index) || 1, ladder.length));
+    setHintStep(step);
+    setHintOpen(true);
+    store.send(index, "help_opened", step);
+  };
+  const ladderNext = () => {
+    const step = Math.min(hintStep + 1, ladder.length);
+    setHintStep(step);
+    store.send(index, "help_opened", step);
   };
 
   const finish = async () => {
     if (finishing || !session || finished) return;
+    setFinishError(false);
     setFinishing(true);
-    setFinishError(null);
+    const summary = store.summary();
     const r = await api.completeHomeworkSession(session.sessionId, {
-      problemsAttempted: problems.length,
-      problemsCompleted: doneSet.size,
+      problemsAttempted: summary.tried,
+      problemsCompleted: summary.done,
     });
     setFinishing(false);
     // COMPLETED is claimed only on the server's 200 — never locally.
-    if (r.status === "success" && r.data) setFinished({ xpEarned: r.data.xpEarned });
-    else setFinishError(r.error?.message ?? t("finishError"));
+    if (r.status === "success") {
+      setFinished({
+        xpEarned: r.data?.xpEarned,
+        states: problems.map((_, i) => store.stateOf(i)),
+        counts: {
+          done: summary.done,
+          tried: summary.tried,
+          gotHelp: summary.gotHelp,
+          savedForLater: summary.savedForLater,
+        },
+      });
+    } else {
+      setFinishError(true);
+    }
   };
 
-  const tutorId = SUBJECT_TUTOR[(assignment.detectedSubject ?? assignment.subject ?? "").toLowerCase()] ?? "nova";
+  const minH = Math.max(48, hitTarget);
+  const wide = !!tablet;
+
+  /* ----------------------------- start states ----------------------------- */
+  if (starting) {
+    return (
+      <View style={tablet ? { maxWidth: 760 } : undefined}>
+        <View style={[s.loading, s.card]}>
+          <ActivityIndicator color={C.primary} />
+          <Text style={s.loadingText}>{t("starting")}</Text>
+        </View>
+      </View>
+    );
+  }
+  if (startError) {
+    return (
+      <RecoveryCard
+        kind={startError.kind}
+        title={t("startErrorTitle")}
+        body={startError.message ?? t("startError")}
+        supportRef={
+          (startError.kind === "server-error" || startError.kind === "upstream-unavailable") && startError.ref
+            ? tr("supportRef", { ref: startError.ref })
+            : null
+        }
+        actions={[
+          ...(startError.kind === "forbidden" || startError.kind === "not-found"
+            ? []
+            : [{ label: t("retry"), onPress: () => void start() }]),
+          { label: t("backToHomework"), onPress: exitSession, kind: "secondary" as const },
+        ]}
+      />
+    );
+  }
+  if (!session) return null;
+
+  if (total === 0) {
+    // The session started but carries no readable problems — honest empty
+    // state (same truth rule as web's HomeworkSessionClient EmptyState).
+    return (
+      <View testID="homework-session-empty">
+        <RecoveryCard
+          kind="not-found"
+          title={ths("emptyTitle")}
+          body={ths("emptyBody")}
+          actions={[{ label: ths("backToUpload"), onPress: exitSession }]}
+        />
+      </View>
+    );
+  }
+
+  /* ----------------------------- §5.17 summary ---------------------------- */
+  if (finished) {
+    return (
+      <View style={tablet ? { maxWidth: 640 } : undefined} testID="homework-summary">
+        <Text style={s.summaryTitle} accessibilityRole="header">{tsum("title")}</Text>
+        <Text style={s.summarySub}>{tsum("sub")}</Text>
+        <View style={{ gap: 8, marginTop: 14 }} accessibilityLabel={tsum("rowsLabel")}>
+          {finished.states.map((state, i) => {
+            const tag = HOMEWORK_SUMMARY_TAG[state];
+            return (
+              <View key={i} style={[s.summaryRow, s.card]}>
+                <View style={s.summaryNum}>
+                  <Text style={s.summaryNumText}>{i + 1}</Text>
+                </View>
+                <Text style={s.summaryText} numberOfLines={1}>{problemText(problems[i])}</Text>
+                <View style={[s.tagPill, { backgroundColor: tag.bg, borderColor: tag.border }]}>
+                  <Text style={[s.tagPillText, { color: tag.fg }]}>{tsum(`tag.${state}`)}</Text>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+        <View style={s.countRow} testID="homework-summary-counts">
+          {(
+            [
+              ["countDone", finished.counts.done],
+              ["countTried", finished.counts.tried],
+              ["countHelp", finished.counts.gotHelp],
+              ["countLater", finished.counts.savedForLater],
+            ] as const
+          ).map(([key, count]) => (
+            <View key={key} style={s.countPill}>
+              <Text style={s.countPillText}>{tsum(key, { count })}</Text>
+            </View>
+          ))}
+          {typeof finished.xpEarned === "number" && finished.xpEarned > 0 ? (
+            <View style={[s.countPill, { backgroundColor: C.sessionSavedBg, borderColor: C.sessionSavedBorder }]}>
+              <Text style={[s.countPillText, { color: C.sessionSavedFg }]}>{tsum("xp", { xp: finished.xpEarned })}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Pressable onPress={exitSession} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 18 }]}>
+          <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: minH }]}>
+            <Text style={s.primaryText}>{tsum("more")}</Text>
+          </LinearGradient>
+        </Pressable>
+        {tutor ? (
+          <Pressable
+            onPress={() => onTutorHandoff(tutor.slug)}
+            accessibilityRole="button"
+            testID="homework-keep-practicing"
+            style={[s.softBtn, { minHeight: minH, marginTop: 10, borderColor: C.primaryBorderLight, backgroundColor: C.sessionResumedBg }]}
+          >
+            <Text style={[s.softBtnText, { color: C.sessionCompleteFg }]}>{tw("ask", { name: tutor.name })}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  }
+
+  /* ---------------------------- §5.15 save & exit -------------------------- */
+  if (subview === "exit") {
+    const summary = store.summary();
+    const saved = store.persisted !== false;
+    return (
+      <View style={[s.exitCard, s.card]} testID="homework-exit">
+        <Text style={{ fontSize: 40 }} accessibilityElementsHidden>💾</Text>
+        <Text style={[s.exitTitle, { color: saved ? C.sessionSavedFg : C.sessionOfflineFg }]} accessibilityRole="header">
+          {saved ? tx("savedTitle") : tx("unsavedTitle")}
+        </Text>
+        <View style={s.statePill}>
+          <Text style={s.statePillText}>
+            {tx("statePill", { n: questionNumber, done: summary.done, later: summary.savedForLater })}
+          </Text>
+        </View>
+        <Text style={s.exitBody}>{saved ? tx("savedBody") : tx("unsavedBody")}</Text>
+        <Pressable onPress={exitSession} accessibilityRole="button" testID="homework-exit-confirm" style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }]}>
+          <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: minH }]}>
+            <Text style={s.primaryText}>{tx("backToHomework")}</Text>
+          </LinearGradient>
+        </Pressable>
+        <Pressable onPress={() => setSubview(null)} accessibilityRole="button" style={[s.softBtn, { minHeight: minH, alignSelf: "stretch" }]}>
+          <Text style={s.softBtnText}>{tx("keepWorking")}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  /* ------------------------------- workspace ------------------------------ */
+  const currentState = store.stateOf(index);
+  const currentChip = HOMEWORK_STATE_CHIP[currentState];
 
   return (
-    <View style={tablet ? { maxWidth: 760 } : undefined}>
-      <Pressable onPress={exitSession} accessibilityRole="button" testID="homework-session-save-exit" style={[s.back, cardStyle, { minHeight: 44 }]}>
-        <Text style={[s.backText, { color: theme.accent }]}>←  {t("saveExit")}</Text>
+    <View style={tablet ? { maxWidth: 760 } : undefined} testID="homework-workspace">
+      {subview === "break" ? (
+        <HomeworkBreakOverlayNative
+          onResume={() => setSubview(null)}
+          onStop={() => setSubview("exit")}
+          hitTarget={hitTarget}
+        />
+      ) : null}
+      {scratchOpen ? (
+        <HomeworkScratchpadSheet assignmentId={assignment.id} onClose={() => setScratchOpen(false)} hitTarget={hitTarget} />
+      ) : null}
+      {chatOpen && !presym ? (
+        <HomeworkChatSheet
+          tutorName={tutorName}
+          questionNumber={questionNumber}
+          helpStep={store.hintStepOf(index)}
+          messages={messages}
+          thinking={thinking}
+          chatError={chatError}
+          composer={composer}
+          onComposerChange={setComposer}
+          onSend={() => {
+            const value = composer.trim();
+            if (!value) return;
+            setComposer("");
+            void sendChatTurn(value, { isCheck: false });
+          }}
+          onClose={() => setChatOpen(false)}
+          hitTarget={hitTarget}
+        />
+      ) : null}
+
+      <Pressable onPress={() => setSubview("exit")} accessibilityRole="button" testID="homework-session-save-exit" style={[s.back, s.card, { minHeight: 44 }]}>
+        <Text style={s.backText}>←  {t("saveExit")}</Text>
       </Pressable>
 
-      <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]} accessibilityRole="header">
+      <Text style={[s.title, tablet && { fontSize: 30 }]} accessibilityRole="header">
         {t("title", { subject: assignment.detectedSubject || assignment.subject })}
       </Text>
-      <Text style={[s.meta, { color: theme.textMuted }]}>
+      <Text style={s.meta}>
         {t("meta", { count: assignment.problemCount, date: new Date(assignment.createdAt).toDateString() })}
-        {" · "}{assignment.status}
+        {tutorName ? ` · ${tutorName}` : ""}
       </Text>
 
-      {finished ? (
-        <View style={[s.doneCard, cardStyle]} accessibilityLiveRegion="polite">
-          <Text style={{ fontSize: 34 }}>🎉</Text>
-          <Text style={[s.doneTitle, { color: theme.text }]}>{t("finishedTitle")}</Text>
-          <Text style={[s.doneMeta, { color: theme.textMuted }]}>{t("finishedBody", { done: doneSet.size, total: problems.length })}</Text>
-          {typeof finished.xpEarned === "number" && finished.xpEarned > 0 ? (
-            <Text style={[s.xp, { color: C.teal }]}>{t("xp", { xp: finished.xpEarned })}</Text>
+      {store.hadPriorWork ? (
+        <View style={s.resumeBanner} accessibilityLiveRegion="polite" testID="homework-resume-banner">
+          <Text style={s.resumeBannerText}>👋 {tw("resumeBanner")}</Text>
+        </View>
+      ) : null}
+
+      {/* §5.10-A worksheet panel: real per-item states, glyph AND text. */}
+      <View accessibilityLabel={tw("worksheetLabel")} testID="homework-session-problems" style={{ marginTop: 12 }}>
+        {wide ? <Text style={s.worksheetTitle}>{tw("worksheetTitle")}</Text> : null}
+        <View style={s.chipWrap}>
+          {problems.map((_, i) => {
+            const state = store.stateOf(i);
+            const chip = HOMEWORK_STATE_CHIP[state];
+            const current = i === index;
+            return (
+              <Pressable
+                key={i}
+                onPress={() => goTo(i)}
+                accessibilityRole="button"
+                accessibilityLabel={tw("goToItem", { n: i + 1 })}
+                accessibilityState={{ selected: current }}
+                testID={`homework-item-chip-${i}`}
+                style={[
+                  s.itemChip,
+                  { minHeight: 44 },
+                  current
+                    ? { borderWidth: 1.5, borderColor: C.primary, backgroundColor: C.primaryWashDeep }
+                    : { borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF" },
+                ]}
+              >
+                <Text style={[s.itemChipLabel, { color: current ? C.sessionCompleteFg : C.warmInk }]}>
+                  {tw("itemLabel", { n: i + 1 })}
+                </Text>
+                <View style={[s.itemStatePill, !current && { backgroundColor: chip.bg }]}>
+                  <Text style={[s.itemStateText, { color: current ? C.sessionCompleteFg : chip.fg }]}>
+                    {current ? tw("state.now") : tw(`state.${state}`)}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Pre-Symbolic caregiver note (W3 §5.10-B). */}
+      {presym ? (
+        <View style={s.caregiverNote} testID="homework-presym-note">
+          <Text style={s.caregiverNoteText}>{presymPictureMode ? tp("caregiverNote") : tp("caregiverNoteOpen")}</Text>
+        </View>
+      ) : null}
+
+      {/* Question card — one problem at a time over the real session. */}
+      <View style={[s.questionCard, s.card]}>
+        <View style={s.questionStrip} accessibilityElementsHidden />
+        <View style={s.questionHead}>
+          <Text style={s.questionEyebrow}>{tw("questionCount", { n: questionNumber, m: total })}</Text>
+          <View style={s.fromWorksheetPill}>
+            <Text style={s.fromWorksheetText}>{tw("fromWorksheet")}</Text>
+          </View>
+          {currentState !== "not_seen" ? (
+            <View style={[s.itemStatePill, { backgroundColor: currentChip.bg, borderWidth: 1, borderColor: currentChip.border }]}>
+              <Text style={[s.itemStateText, { color: currentChip.fg }]}>{tw(`state.${currentState}`)}</Text>
+            </View>
           ) : null}
-          <Pressable onPress={exitSession} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 12 }]}>
-            <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: hitTarget }]}>
-              <Text style={s.primaryText}>{t("backToHomework")}</Text>
-            </LinearGradient>
+          {!presym ? (
+            <Pressable
+              onPress={() => speak(text)}
+              accessibilityRole="button"
+              accessibilityLabel={tw("readAloud")}
+              style={s.readAloudBtn}
+            >
+              <Text style={{ fontSize: 15 }}>🔊</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        <Text style={[s.problemText, presym && { fontSize: 24, lineHeight: 32 }]} testID="homework-problem-text">
+          {text}
+        </Text>
+        {presym && problem?.parent_guide ? <Text style={s.parentGuide}>{problem.parent_guide}</Text> : null}
+        <Text style={s.adaptedNote}>{tw("adaptedNote")}</Text>
+      </View>
+
+      {/* Answers — a selection is a DRAFT, never graded here. */}
+      {presymPictureMode ? (
+        <View accessibilityLabel={tp("answerLabel")} style={s.presymGrid}>
+          {rawChoices.map((choice, ci) => {
+            const selected = picks[index] === ci;
+            return (
+              <Pressable
+                key={ci}
+                onPress={() => {
+                  setPicks((p) => ({ ...p, [index]: ci }));
+                  // Presym picks speak the choice and count as a real try.
+                  speak(choice);
+                  store.send(index, "checked");
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                testID={`homework-presym-choice-${ci}`}
+                style={[s.presymChoice, { borderColor: selected ? C.primary : C.warmControlBorder }]}
+              >
+                <Text style={s.presymChoiceText}>{choice}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : !presym && choices.length > 0 ? (
+        <View accessibilityLabel={tw("answerLabel")} style={{ gap: 10, marginTop: 14 }} testID="homework-choices">
+          {choices.map((choice, ci) => {
+            const selected = picks[index] === ci;
+            return (
+              <Pressable
+                key={ci}
+                onPress={() => {
+                  setPicks((p) => ({ ...p, [index]: ci }));
+                  setNeedAnswerNudge(false);
+                }}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                style={[
+                  s.choiceBtn,
+                  { minHeight: Math.max(54, hitTarget) },
+                  selected
+                    ? { borderWidth: 2, borderColor: C.primary, backgroundColor: C.primaryWashDeep }
+                    : { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF" },
+                ]}
+              >
+                <Text style={[s.choiceText, { color: selected ? C.sessionCompleteFg : C.warmInk }]}>{choice}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : !presym ? (
+        <View style={{ marginTop: 14 }}>
+          <Text style={s.typedLabel}>{tw("typedAnswerLabel")}</Text>
+          <TextInput
+            value={typed[index] ?? ""}
+            onChangeText={(v) => {
+              setTyped((m) => ({ ...m, [index]: v }));
+              setNeedAnswerNudge(false);
+            }}
+            placeholder={tw("typedAnswerPlaceholder")}
+            placeholderTextColor={C.warmInkFaint}
+            accessibilityLabel={tw("typedAnswerLabel")}
+            style={s.typedInput}
+            testID="homework-typed-answer"
+          />
+        </View>
+      ) : null}
+
+      {/* Presym: hear it again via the real mobile speech seam. */}
+      {presym ? (
+        <Pressable
+          onPress={() => speak(text)}
+          accessibilityRole="button"
+          testID="homework-presym-hear"
+          style={[s.hearAgain, { minHeight: Math.max(64, hitTarget) }]}
+        >
+          <Text style={s.hearAgainText}>{tp("hearAgain")}</Text>
+        </Pressable>
+      ) : null}
+
+      {/* Honest check status — a nudge or a neutral confirmation, NEVER a verdict. */}
+      <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
+        {needAnswerNudge ? (
+          <Text style={s.nudgeText} testID="homework-check-nudge">{tw("checkNeedAnswer")}</Text>
+        ) : null}
+        {checkSentFor === index ? (
+          <View style={s.checkSent} testID="homework-check-sent">
+            <Text style={s.checkSentText}>
+              {tutorName ? tw("checkSent", { name: tutorName }) : tw("checkSentGeneric")}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+
+      {/* §5.11 help ladder — shared contract, kinds rendered truthfully. */}
+      {hintOpen && !presym && problem ? (
+        <View style={{ marginTop: 12 }}>
+          <HintLadderCardNative
+            steps={ladder}
+            step={hintStep}
+            problemText={text}
+            scaffolding={problem.scaffolding}
+            onReadAloud={() => speak(text)}
+            onNext={ladderNext}
+            onReview={() => {
+              setChatOpen(true);
+              setHintOpen(false);
+            }}
+            onTryNow={() => setHintOpen(false)}
+            hitTarget={hitTarget}
+          />
+        </View>
+      ) : null}
+
+      {/* Per-item navigation + learner decisions (real events only). */}
+      <View style={s.navRow}>
+        <Pressable
+          onPress={() => goTo(index - 1)}
+          disabled={index === 0}
+          accessibilityRole="button"
+          style={[s.softBtn, { minHeight: 44 }, index === 0 && s.dim]}
+        >
+          <Text style={s.softBtnText}>←  {tw("prev")}</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => goTo(index + 1)}
+          disabled={index >= total - 1}
+          accessibilityRole="button"
+          style={[s.softBtn, { minHeight: 44 }, index >= total - 1 && s.dim]}
+        >
+          <Text style={s.softBtnText}>{tw("next")}  →</Text>
+        </Pressable>
+      </View>
+      {!presym ? (
+        <View style={s.navRow}>
+          <Pressable
+            onPress={() => {
+              store.send(index, "saved_for_later");
+              if (index < total - 1) goTo(index + 1);
+            }}
+            accessibilityRole="button"
+            testID="homework-save-later"
+            style={[s.laterBtn, { minHeight: 44 }]}
+          >
+            <Text style={s.laterBtnText}>{tw("saveForLater")}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => {
+              store.send(index, "marked_done");
+              if (index < total - 1) goTo(index + 1);
+            }}
+            accessibilityRole="button"
+            testID="homework-mark-done"
+            style={[s.doneBtn, { minHeight: 44 }]}
+          >
+            <Text style={s.doneBtnText}>{tw("markDone")}</Text>
           </Pressable>
         </View>
       ) : null}
 
-      {starting ? (
-        <View style={[s.loading, cardStyle]}><ActivityIndicator color={C.primary} /><Text style={[s.loadingText, { color: theme.textMuted }]}>{t("starting")}</Text></View>
-      ) : startError ? (
-        // Typed recovery (Prompt 3 defect 3): the mapped kind decides the
-        // surface; retry only where meaningful; the correlation ref rides the
-        // card for server failures. Session-expired/forbidden re-route rather
-        // than retry-loop.
-        <RecoveryCard
-          kind={startError.kind}
-          title={t("startErrorTitle")}
-          body={startError.message ?? t("startError")}
-          supportRef={
-            (startError.kind === "server-error" || startError.kind === "upstream-unavailable") && startError.ref
-              ? tr("supportRef", { ref: startError.ref })
-              : null
-          }
-          actions={[
-            ...(startError.kind === "forbidden" || startError.kind === "not-found"
-              ? []
-              : [{ label: t("retry"), onPress: () => void start() }]),
-            { label: t("backToHomework"), onPress: exitSession, kind: "secondary" as const },
-          ]}
-        />
-      ) : session ? (
-        <>
-          <Text style={[s.section, { color: theme.text }]}>{t("problemsHead")}</Text>
-          <View style={{ gap: 10 }} testID="homework-session-problems">
-            {problems.map((p, i) => {
-              const done = doneSet.has(i);
-              return (
-                <Pressable
-                  key={i}
-                  onPress={() => {
-                    if (finished) return;
-                    setDoneSet((prev) => {
-                      const next = new Set(prev);
-                      if (next.has(i)) next.delete(i); else next.add(i);
-                      return next;
-                    });
-                  }}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: done, disabled: !!finished }}
-                  accessibilityLabel={t("markDone", { number: problemNumber(p, i) })}
-                  style={[s.problemRow, cardStyle, { minHeight: Math.max(52, hitTarget) }]}
-                >
-                  <View style={[s.checkbox, done && { backgroundColor: C.teal, borderColor: C.teal }]}>
-                    {done ? <Text style={s.checkboxTick}>✓</Text> : null}
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[s.problemNum, { color: theme.textMuted }]}>{t("problemLabel", { number: problemNumber(p, i) })}</Text>
-                    <Text style={[s.problemText, { color: theme.text }]}>{problemText(p)}</Text>
-                    {problemChoices(p).length > 0 ? (
-                      <Text style={[s.problemChoices, { color: theme.textMuted }]}>{problemChoices(p).join("   ")}</Text>
-                    ) : null}
-                    {p.scaffolding ? (
-                      <Text style={[s.scaffold, { color: theme.accent }]}>💡 {p.scaffolding}</Text>
-                    ) : null}
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
+      {finishError ? (
+        <Text style={s.error} accessibilityLiveRegion="polite">{ths("finishError")}</Text>
+      ) : null}
 
-          <Text style={[s.section, { color: theme.text, marginTop: 18 }]}>{t("chatHead")}</Text>
-          <View style={[s.chatCard, cardStyle]}>
-            {messages.length === 0 ? (
-              <Text style={[s.chatEmpty, { color: theme.textMuted }]}>{t("chatEmpty")}</Text>
-            ) : (
-              messages.map((m, i) => (
-                <View key={i} style={[s.bubble, m.who === "learner" ? s.bubbleLearner : [s.bubbleTutor, { backgroundColor: theme.dark ? "rgba(255,255,255,0.08)" : C.primaryWash }]]}>
-                  <Text style={[s.bubbleText, m.who === "learner" ? { color: "#fff" } : { color: theme.text }]}>{m.text}</Text>
-                </View>
-              ))
-            )}
-            {sending ? <ActivityIndicator color={C.primary} style={{ alignSelf: "flex-start", marginTop: 6 }} /> : null}
-            {chatError ? <Text style={s.error} accessibilityLiveRegion="polite">{chatError}</Text> : null}
-            <View style={s.composer}>
-              <TextInput
-                value={draft}
-                onChangeText={setDraft}
-                editable={!sending && !finished}
-                placeholder={t("inputPlaceholder")}
-                placeholderTextColor={theme.textMuted}
-                accessibilityLabel={t("inputPlaceholder")}
-                style={[s.input, { borderColor: theme.cardBorder, color: theme.text }]}
-                multiline
-              />
-              <Pressable
-                onPress={send}
-                disabled={sending || !draft.trim() || !!finished}
-                accessibilityRole="button"
-                accessibilityLabel={t("send")}
-                style={[s.sendBtn, (sending || !draft.trim() || !!finished) && { opacity: 0.5 }, { minHeight: hitTarget, minWidth: hitTarget }]}
-              >
-                <Text style={s.sendText}>↑</Text>
+      {/* §5.10-C action bar. Presym keeps only break + exit (W3 §10). */}
+      <View style={s.actionBar}>
+        {!presym ? (
+          <>
+            <Pressable onPress={checkMyThinking} disabled={thinking} accessibilityRole="button" testID="homework-check" style={[s.primary, shadowPurple(10), thinking && s.dim]}>
+              <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: minH }]}>
+                <Text style={s.primaryText}>{tw("check")}</Text>
+              </LinearGradient>
+            </Pressable>
+            <View style={s.actionRow}>
+              <Pressable onPress={openLadder} accessibilityRole="button" testID="homework-help" style={[s.helpBtn, { minHeight: minH }]}>
+                <Text style={s.helpBtnText}>{tw("help")}</Text>
+              </Pressable>
+              <Pressable onPress={() => setChatOpen(true)} accessibilityRole="button" testID="homework-ask" style={[s.askBtn, { minHeight: minH }]}>
+                <Text style={s.askBtnText}>{tutorName ? tw("ask", { name: tutorName }) : tw("askGeneric")}</Text>
               </Pressable>
             </View>
-          </View>
-
-          <Pressable
-            onPress={async () => {
-              const ok = await onTutorHandoff(tutorId);
-              if (!ok) setChatError(t("startError"));
-            }}
-            disabled={!!finished}
-            accessibilityRole="button"
-            style={[s.secondary, cardStyle, { minHeight: hitTarget }]}
-          >
-            <Text style={[s.secondaryText, { color: theme.accent }]}>{t("tutorHandoff")}</Text>
-          </Pressable>
-
-          {finishError ? <Text style={s.error} accessibilityLiveRegion="polite">{finishError}</Text> : null}
-          {!finished ? (
-            finishing ? (
-              <View style={[s.primary, s.busy, shadowPurple(12)]}><ActivityIndicator color="#fff" /><Text style={s.primaryText}>  {t("finishing")}</Text></View>
-            ) : (
-              <Pressable onPress={finish} accessibilityRole="button" style={[s.primary, shadowPurple(12)]}>
-                <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: hitTarget }]}>
-                  <Text style={s.primaryText}>{t("finish", { done: doneSet.size, total: problems.length })}</Text>
-                </LinearGradient>
+            <View style={s.actionRow}>
+              <Pressable onPress={() => setScratchOpen(true)} accessibilityRole="button" testID="homework-scratchpad-open" style={[s.softBtn, { minHeight: minH, flex: 1 }]}>
+                <Text style={[s.softBtnText, { color: C.primaryDark }]}>{tw("scratchpad")}</Text>
               </Pressable>
-            )
-          ) : null}
-        </>
-      ) : null}
+              <Pressable onPress={() => setSubview("break")} accessibilityRole="button" testID="homework-break-open" style={[s.breakBtn, { minHeight: minH }]}>
+                <Text style={s.breakBtnText}>{tw("breakBtn")}</Text>
+              </Pressable>
+            </View>
+          </>
+        ) : (
+          <View style={s.actionRow}>
+            <Pressable onPress={() => setSubview("break")} accessibilityRole="button" testID="homework-break-open" style={[s.breakBtn, { minHeight: minH, flex: 1 }]}>
+              <Text style={s.breakBtnText}>{tw("breakBtn")}</Text>
+            </Pressable>
+            <Pressable onPress={() => setSubview("exit")} accessibilityRole="button" style={[s.softBtn, { minHeight: minH, flex: 1 }]}>
+              <Text style={s.softBtnText}>{tablet ? tw("exit") : tw("exitShort")}</Text>
+            </Pressable>
+          </View>
+        )}
+        {!presym ? (
+          finishing ? (
+            <View style={[s.primary, s.busy, shadowPurple(10), { minHeight: minH }]}>
+              <ActivityIndicator color="#fff" />
+              <Text style={s.primaryText}>  {ths("finishing")}</Text>
+            </View>
+          ) : (
+            <Pressable onPress={() => void finish()} accessibilityRole="button" testID="homework-all-done" style={[s.allDoneBtn, { minHeight: minH }]}>
+              <Text style={s.allDoneText}>{tw("allDone")}</Text>
+            </Pressable>
+          )
+        ) : null}
+      </View>
     </View>
   );
 }
 
-// The adapted-problem payload is loosely shaped (OCR output); these mirror the
-// web client's field preferences exactly (HomeworkSessionClient.tsx:27-36).
-type Problem = import("@/lib/contracts/types").HomeworkProblem;
-function problemText(p: Problem): string {
-  return String(p.adapted ?? p.problem_text ?? p.original ?? p.text ?? "");
-}
-function problemNumber(p: Problem, index: number): string {
-  return String(p.problem_number ?? p.number ?? index + 1);
-}
-function problemChoices(p: Problem): string[] {
-  const c = p.choices ?? p.extracted_choices;
-  return Array.isArray(c) ? c.map(String) : [];
-}
-
 const s = StyleSheet.create({
-  back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 14 },
-  backText: { fontWeight: "800", fontSize: 13.5 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink },
-  meta: { fontSize: 13, fontFamily: FONT.body, marginTop: 2, marginBottom: 14 },
-  section: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5, marginBottom: 10 },
-  loading: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: RADIUS.lg, padding: 16 },
-  loadingText: { fontWeight: "700", fontSize: 13.5 },
-  problemRow: { flexDirection: "row", alignItems: "flex-start", gap: 12, borderWidth: 1, borderRadius: RADIUS.tile, padding: 14, ...shadow(2) },
-  checkbox: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center", marginTop: 2 },
-  checkboxTick: { color: "#fff", fontWeight: "800", fontSize: 14 },
-  problemNum: { fontWeight: "800", fontSize: 11.5, textTransform: "uppercase", letterSpacing: 0.4 },
-  problemText: { fontWeight: "700", fontSize: 15, lineHeight: 21, marginTop: 2, fontFamily: FONT.body },
-  problemChoices: { fontSize: 13, marginTop: 5, fontFamily: FONT.body },
-  scaffold: { fontSize: 12.5, fontWeight: "700", marginTop: 6 },
-  chatCard: { borderWidth: 1, borderRadius: RADIUS.card, padding: 14, ...shadow(2) },
-  chatEmpty: { fontSize: 13.5, fontFamily: FONT.body, lineHeight: 19 },
-  bubble: { borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 9, marginBottom: 8, maxWidth: "88%" },
-  bubbleLearner: { alignSelf: "flex-end", backgroundColor: C.primary },
-  bubbleTutor: { alignSelf: "flex-start" },
-  bubbleText: { fontSize: 14, lineHeight: 20, fontFamily: FONT.body, fontWeight: "600" },
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: 8, marginTop: 10 },
-  input: { flex: 1, borderWidth: 1, borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 10, minHeight: 46, maxHeight: 120, fontSize: 14.5, fontFamily: FONT.body },
-  sendBtn: { backgroundColor: C.primary, borderRadius: RADIUS.lg, alignItems: "center", justifyContent: "center" },
-  sendText: { color: "#fff", fontWeight: "800", fontSize: 18 },
-  secondary: { flexDirection: "row", alignItems: "center", justifyContent: "center", borderWidth: 1, borderRadius: RADIUS.lg, marginTop: 14 },
-  secondaryText: { fontWeight: "800", fontSize: 14.5 },
-  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13, marginTop: 10, textAlign: "center" },
-  primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 14 },
-  primaryGrad: { flexDirection: "row", gap: 10, height: 54, alignItems: "center", justifyContent: "center" },
-  busy: { flexDirection: "row", height: 54, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
-  primaryText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16.5 },
-  doneCard: { alignItems: "center", borderWidth: 1, borderRadius: RADIUS.card, padding: 20, marginBottom: 14, ...shadow(4) },
-  doneTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, marginTop: 4 },
-  doneMeta: { fontSize: 13.5, fontFamily: FONT.body, marginTop: 3 },
-  xp: { fontWeight: "800", fontSize: 15, marginTop: 6 },
+  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.warmCardBorder },
+  back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 14 },
+  backText: { fontWeight: "800", fontSize: 13.5, color: C.primary, fontFamily: FONT.body },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.warmInk },
+  meta: { fontSize: 13, fontFamily: FONT.body, marginTop: 2, color: C.warmInkSoft },
+  loading: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: RADIUS.lg, padding: 16 },
+  loadingText: { fontWeight: "700", fontSize: 13.5, color: C.warmInkSoft, fontFamily: FONT.body },
+
+  resumeBanner: { marginTop: 12, backgroundColor: C.sessionResumedBg, borderWidth: 1.5, borderColor: C.sessionResumedBorder, borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 10 },
+  resumeBannerText: { fontSize: 12.5, fontWeight: "700", color: C.sessionResumedFg, fontFamily: FONT.body },
+
+  worksheetTitle: { fontSize: 10.5, fontWeight: "800", letterSpacing: 0.7, textTransform: "uppercase", color: C.warmInkSoft, marginBottom: 6, fontFamily: FONT.body },
+  chipWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  itemChip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 11, paddingHorizontal: 10, paddingVertical: 6 },
+  itemChipLabel: { fontSize: 12, fontWeight: "800", fontFamily: FONT.body },
+  itemStatePill: { borderRadius: RADIUS.pill, paddingHorizontal: 7, paddingVertical: 2 },
+  itemStateText: { fontSize: 10.5, fontWeight: "800", fontFamily: FONT.body },
+
+  caregiverNote: { marginTop: 12, backgroundColor: C.sessionResumedBg, borderWidth: 1.5, borderColor: C.sessionResumedBorder, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11 },
+  caregiverNoteText: { fontSize: 12.5, fontWeight: "700", lineHeight: 19, color: C.sessionResumedFg, fontFamily: FONT.body },
+
+  questionCard: { marginTop: 12, borderRadius: 20, padding: 16, overflow: "hidden", ...shadow(3) },
+  questionStrip: { position: "absolute", top: 0, left: 0, right: 0, height: 5, backgroundColor: C.primary, opacity: 0.85 },
+  questionHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
+  questionEyebrow: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", color: C.primaryDeep, fontFamily: FONT.body },
+  fromWorksheetPill: { backgroundColor: C.sessionOfflineBg, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
+  fromWorksheetText: { fontSize: 11, fontWeight: "800", color: C.sessionOfflineFg, fontFamily: FONT.body },
+  readAloudBtn: { marginLeft: "auto", width: 44, height: 44, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center", backgroundColor: "#FFFFFF" },
+  problemText: { marginTop: 10, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 20, lineHeight: 27, color: C.warmInk },
+  parentGuide: { marginTop: 8, fontSize: 12.5, fontWeight: "600", lineHeight: 19, color: C.warmInkSoft, fontFamily: FONT.body },
+  adaptedNote: { marginTop: 8, fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, fontFamily: FONT.body },
+
+  presymGrid: { flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: 14 },
+  presymChoice: { flexGrow: 1, flexBasis: "40%", minHeight: 160, borderWidth: 4, borderRadius: 24, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", padding: 14 },
+  presymChoiceText: { fontFamily: FONT.heading, fontWeight: "600", fontSize: 24, color: C.warmInk, textAlign: "center" },
+  hearAgain: { marginTop: 12, borderWidth: 2, borderColor: C.warmControlBorder, borderRadius: 20, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  hearAgainText: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 19, color: C.warmInkSoft },
+
+  choiceBtn: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, justifyContent: "center" },
+  choiceText: { fontSize: 14.5, fontWeight: "800", fontFamily: FONT.body },
+  typedLabel: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  typedInput: { marginTop: 6, borderWidth: 1.5, borderColor: C.warmControlBorder, borderRadius: 14, backgroundColor: "#FFFFFF", paddingHorizontal: 14, paddingVertical: 12, fontSize: 14.5, fontWeight: "600", color: C.warmInk, fontFamily: FONT.body },
+
+  nudgeText: { fontSize: 13, fontWeight: "700", color: C.sessionOfflineFg, fontFamily: FONT.body },
+  checkSent: { backgroundColor: C.sessionResumedBg, borderWidth: 1, borderColor: C.sessionResumedBorder, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 },
+  checkSentText: { fontSize: 13, fontWeight: "700", color: C.sessionResumedFg, fontFamily: FONT.body },
+
+  navRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  softBtn: { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  softBtnText: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  laterBtn: { borderWidth: 1.5, borderColor: C.sessionOfflineBorder, backgroundColor: C.sessionOfflineBg, borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  laterBtnText: { fontSize: 12.5, fontWeight: "800", color: C.sessionOfflineFg, fontFamily: FONT.body },
+  doneBtn: { borderWidth: 1.5, borderColor: C.sessionSavedBorder, backgroundColor: C.sessionSavedBg, borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  doneBtnText: { fontSize: 12.5, fontWeight: "800", color: C.sessionSavedFg, fontFamily: FONT.body },
+  dim: { opacity: 0.45 },
+
+  actionBar: { marginTop: 16, gap: 10 },
+  actionRow: { flexDirection: "row", gap: 8 },
+  helpBtn: { flex: 1, borderWidth: 1.5, borderColor: C.warnBorder, backgroundColor: C.warnWashCream, borderRadius: RADIUS.pill, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  helpBtnText: { fontSize: 13, fontWeight: "800", color: C.sessionSavingFg, fontFamily: FONT.body },
+  askBtn: { flex: 1, borderWidth: 1.5, borderColor: C.primaryBorderLight, backgroundColor: C.sessionResumedBg, borderRadius: RADIUS.pill, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
+  askBtnText: { fontSize: 13, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
+  breakBtn: { borderWidth: 1.5, borderColor: C.calmBorder, backgroundColor: C.calmBg, borderRadius: RADIUS.pill, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
+  breakBtnText: { fontSize: 13, fontWeight: "800", color: C.calmFg, fontFamily: FONT.body },
+  allDoneBtn: { borderWidth: 1.5, borderColor: C.sessionSavedBorder, backgroundColor: C.sessionSavedBg, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  allDoneText: { fontSize: 14, fontWeight: "800", color: C.sessionSavedFg, fontFamily: FONT.body },
+
+  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13, marginTop: 10, textAlign: "center", fontFamily: FONT.body },
+  primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden" },
+  primaryGrad: { flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  busy: { flexDirection: "row", alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
+  primaryText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+
+  exitCard: { alignItems: "center", gap: 10, borderRadius: 20, padding: 22, ...shadow(4) },
+  exitTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, textAlign: "center" },
+  statePill: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 8 },
+  statePillText: { fontSize: 13, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
+  exitBody: { fontSize: 13.5, fontWeight: "600", lineHeight: 20, color: C.warmInkSoft, textAlign: "center", fontFamily: FONT.body },
+
+  summaryTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.warmInk },
+  summarySub: { fontSize: 13, fontWeight: "700", color: C.warmInkSoft, marginTop: 2, fontFamily: FONT.body },
+  summaryRow: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 10 },
+  summaryNum: { width: 28, height: 28, borderRadius: 8, backgroundColor: C.warnWashSand, alignItems: "center", justifyContent: "center" },
+  summaryNumText: { fontSize: 12.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  summaryText: { flex: 1, minWidth: 0, fontSize: 13, fontWeight: "700", color: C.warmInk, fontFamily: FONT.body },
+  tagPill: { borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 },
+  tagPillText: { fontSize: 11, fontWeight: "800", fontFamily: FONT.body },
+  countRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
+  countPill: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  countPillText: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
 });
