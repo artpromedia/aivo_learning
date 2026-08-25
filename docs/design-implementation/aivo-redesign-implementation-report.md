@@ -102,6 +102,66 @@ at all) follows the mission-card grammar (state not present in prototype).
 stages/[tutorId], recomposed home/stages screens, pinned Calm in the tab
 bar) — see its commit.
 
+### Phase 3 — W2 common lesson shell (web + shared)
+
+**What the shell became.** The lesson frame was recomposed around the W2 rule
+that a lesson shows one task at a time: the header carries tutor identity
+(avatar, subject pill, promise line), the live session state and a labelled
+Save & exit; the rail is a plain six-stage roadmap; the step area is prompt →
+visual → activity → feedback; and every support the learner might need sits
+behind **one** consolidated Support control instead of a toolbar competing
+with the work.
+
+**Components**: `LessonHeader` (identity + `SessionChip`), `SupportTray`
+(FAB → side panel on wide, bottom sheet on phone; eight supports in the
+prototype's order, filtered by the shared presentation contract, labels
+compacted for Low-Verbal), `TutorPromptBubble`, `FeedbackBanner`,
+`LessonRoadmap`, `HintPanel` (now carrying the show-me block),
+`PreSymbolicLesson` (per-tutor cause-and-effect screen, zero motion),
+`ScratchpadOverlay`, plus `StateBanner` for offline/resumed.
+
+**Removed from the learner shell**: `MasteryMeter` (a percentage aimed at a
+child mid-task), `MadeForYouCard`, `CoachDock` and `SupportToolbar` — the
+last two folded into the hint panel and the support tray respectively.
+
+**Session state** is derived from the runtime, never guessed: offline when
+the connection signal says so, saving/complete from the session status,
+resumed only in the moment after a real resume, saved otherwise.
+
+**Accessibility carried into the lesson, not just around it**: the learner's
+saved reading preferences (dyslexia-friendly face, size, spacing, tint) stamp
+the shell root as the canonical `--learner-*` CSS vars, so accommodations
+apply to the content itself; the AAC quick-word bar mounts for the Non-Verbal
+profile with real actions; the switch-scan seams and focus guard are
+untouched.
+
+**Truthfulness decisions** (ledger rows): no stage progress meter and no
+step ETA — the wire carries neither, and a fabricated one is worse than none;
+the scratchpad says it saves on this device and is never graded, because
+that is exactly what it does; the hint ladder's final rung reviews the
+attempt with the tutor rather than revealing an answer.
+
+**i18n**: the full Phase 3 key delta translated into all nine locales
+(35 keys × 9). i18n audit: 0 findings.
+
+### Phase 4 — flagship workbenches (in progress)
+
+**Shared visual layer** (landed ahead of the per-tutor work): the step visual
+union gained a per-series bar color, an authored number line over the same
+quantities with an in-place representation switch, and a `passage` visual for
+continuous reading with narrator highlight, a dyslexia reading mode and
+tap-to-hear glossed words. Speech steps gained an authored mouth cue.
+
+Two decisions worth recording:
+
+- The prototype's "show another way" fired a message announcing that the
+  fractions were now on a number line. Nothing changed on screen. The
+  production version switches the representation for real, over the same
+  authored quantities.
+- The prototype's number-line endpoint labels use `#989084` at 11px. That is
+  2.96:1 — below AA even for large text. They render in `#6B6459` (ink-soft),
+  consistent with the `ink-faint` ratification recorded in Phase 1.
+
 ## C. Screen/state parity
 
 *(counts vs. the 103-row manifest; updated per phase)*

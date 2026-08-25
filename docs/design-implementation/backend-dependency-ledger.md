@@ -37,7 +37,8 @@ Classification of every W6 §11 dependency:
 
 | Primitive | Existing base | Delta |
 |---|---|---|
-| Virtual manipulatives / number line | `ManipulativeDropZone`, `StepActivity` step kinds (`manipulate`) | Nova workbench visuals (Phase 4) |
+| Virtual manipulatives / number line | `ManipulativeDropZone`, `StepActivity` step kinds (`manipulate`) | **B (this branch)**: `visualSchema.bars` gains per-series color + an authored `numberline` with an in-place bars↔line representation switch (Phase 4). The grade-band math tools (`FractionLine`, `BalanceAlgebra`, `AngleTool`, `CoordinatePlane`, `FunctionGrapher`) existed but no template composed a `band-*` scene — Phase 4 authors Nova band lessons so they are reachable |
+| Reading passage w/ narrator highlight + dyslexia mode + glossed words | `StepVisualView` sentence visual | **B (this branch)**: new `visualSchema.passage` (sentence-grained, authored `narrated` highlight, tap-to-hear `terms`); dyslexia control seeded from the saved accessibility profile (Phase 4, Sage) |
 | Rhythm sequencer + audio captions | `RhythmPads`, `PlaybackNonAudioTwin` | Cadence 2×8 grid + captions (Phase 5) |
 | Block editor w/ keyboard reorder; code runner | `CodeGrid`, `CodeCalcRunner` | Pixel run/step/reset console (Phase 5) |
 | Recording/playback + waveform | `SpeakPanel`, `RecordingConsent` | Echo waveform + mic states (Phase 4) |
