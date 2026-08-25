@@ -54,7 +54,53 @@ Recorded before any production change: see §G below.
 
 ## B. Implementation by phase
 
-*(appended per phase)*
+### Phase 2 — W1 learner home and tutor discovery (web + shared)
+
+**Routes**: `/learner` (redesigned home), `/learner/stages` (redesigned
+discovery), new `/learner/stages/[tutorId]` (preview + locked), W6 §9 aliases
+`/learner/home`, `/learner/tutors[?all=1]`, `/learner/tutors/:id` (tested
+redirects). New learner-self read `/api/learner/lesson-runs/:id`.
+
+**Components**: `LearnerHomeV2` (mission card w/ exact-run deep link, saved
+chip, homework card, made-for-you, journey strip, AAC strip, bespoke
+Pre-Symbolic home), `StagesClient` (five prototype sections + truthful
+registry-down recovery + weekly usage), `TutorPreviewClient` (preview +
+real ask-my-grown-up machine), `LearnerNav` (registry-driven side/bottom +
+pinned Calm; none for Pre-Symbolic/Non-Verbal), `LearnerAppShell`
+recomposition.
+
+**Shared contracts**: `learnerHomePresentation` / `lessonShellPresentation`
+(five profiles × four age bands → composition + register vars; consumed
+verbatim by web and native), `SUPPORT_PROFILE_BY_LEVEL`,
+`ageBandFromGradeBand`. Nav registry: rewards → phone tab 4, calm → pinned
+regulation control.
+
+**Backend changes** (all narrowing/additive, F-15 learner-self):
+`authorizeLearnerRead` gate; learner-self branches on
+`/api/billing/learners/:id/plan`, `/usage`, `/api/parent/learners/:id`
+(fixes the pre-existing defect where a learner could never resolve their own
+tutor list — discovery permanently errored in the self-contained topology);
+new `/api/learner/lesson-runs/:id` projecting REAL web-local lesson-shell
+sessions into LessonRun (home resume works locally; F-10 pattern).
+
+**Data truthfulness decisions** (ledger rows): stage meter + step/eta meta
+render only when the wire carries them (today omitted); recommendation
+"why" lines are tutor identity promises, never invented learner claims;
+"unavailable tutor" renders only on a real wire signal (today never);
+"sent" renders only on server confirmation.
+
+**i18n**: 124 new keys × 10 locales (ES verbatim from handoff §10; other 8
+drafted, flagged for translator ratification). i18n audit: 0 findings.
+
+**Intentional differences vs prototype** (recorded): slim app header kept
+(adult-release exit path H3 + Safe Space are production invariants); learner
+body font Quicksand (production token); stage meter absent pending wire
+data; `ink-faint` ratified darker for AA; chooseTutor mission state (no runs
+at all) follows the mission-card grammar (state not present in prototype).
+
+**Mobile**: mirrored by the Phase 2 mobile workstream (parity row for
+stages/[tutorId], recomposed home/stages screens, pinned Calm in the tab
+bar) — see its commit.
 
 ## C. Screen/state parity
 

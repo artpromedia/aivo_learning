@@ -473,10 +473,20 @@ export const getDistrictLearnerBrainStatus = (id: ID) =>
   call<DistrictLearnerBrainStatus | null>(`/api/admin/learners/${encodeURIComponent(id)}/brain-status`);
 
 // Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
-export const listLessonRuns = (id: ID) =>
-  degradeSetupToEmpty(viaService<LessonRun[], LessonRun[]>(
+// Self-contained topology: family-svc absent → the REAL web-local lesson-shell
+// session history (F-10 local-fallback pattern; Aivo redesign W1 — the home
+// mission must resume the real paused run, never a fixture).
+export const listLessonRuns = async (id: ID): Promise<Result<LessonRun[]>> => {
+  const res = await degradeSetupToEmpty(viaService<LessonRun[], LessonRun[]>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/lesson-runs`,
-    (w) => w, () => resolve<LessonRun[]>([], [])), () => []);
+    (w) => w,
+    () => call<LessonRun[]>(`/api/learner/lesson-runs/${encodeURIComponent(id)}`)), () => []);
+  if (res.status === "success" && (res.data ?? []).length === 0) {
+    const local = await call<LessonRun[]>(`/api/learner/lesson-runs/${encodeURIComponent(id)}`);
+    if (local.status === "success" && (local.data ?? []).length > 0) return local;
+  }
+  return res;
+};
 // Composite dashboard read: engagement + mastery + lesson history in ONE call
 // (family-svc /dashboard), so the parent home makes a single round-trip instead
 // of three. Fallback composes the same fixtures the individual reads use.

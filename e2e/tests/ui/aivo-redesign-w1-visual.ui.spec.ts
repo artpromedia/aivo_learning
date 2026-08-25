@@ -18,6 +18,19 @@ import { mintCookie, type Role } from "../../utils/session";
 
 const visual = process.env.E2E_VISUAL === "1";
 
+// Deterministic resume state: prepare a REAL lesson session for the seeded
+// learner through the real API (idempotent — prepare resumes the existing
+// in_progress session), so the home mission card and the discovery
+// Continue-with card render the same content on every capture.
+test.beforeAll(async ({ request, baseURL }) => {
+  if (!visual) return;
+  const [name, value] = mintCookie("learner").split("=");
+  await request.post(`${baseURL}/api/lesson-shell/prepare`, {
+    headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
+    data: { learnerId: "liam", tutorSlug: "nova", mode: "lesson" },
+  });
+});
+
 // W1 required responsive references (handoff): four web-capturable sizes plus
 // both phone widths. 1194/834 tablet behavior is web-rendered at those widths.
 const VIEWPORTS = [
