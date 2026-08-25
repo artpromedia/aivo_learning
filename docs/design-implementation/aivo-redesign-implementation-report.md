@@ -346,6 +346,48 @@ enabled here yet".
 **i18n**: ~489 staff keys authored EN-first; the nine-locale
 professional-register pass runs as its own workstream.
 
+### Phase 8 — W5 family and student IEP experience
+
+The wire's own honesty as the design constraint, throughout.
+
+**Home & explanations**: `/family/:learnerId` is a state-router over the
+real guardian overview. The wire carries no lifecycle detail, signature
+status or recommendations, so the prototype's home states collapse into
+the three wire-distinguishable phases — and the screen says plainly what
+it cannot show yet. Progress renders the server's own worded records
+verbatim (never invented numbers); documents ships the guardian-readable
+record with a real, honestly-labeled data export. Spanish authored by
+hand at full quality.
+
+**Engagement**: the endpoint investigation found NO family-scoped
+request-a-change or recommendation-response write anywhere in the plane
+— so the request wizard is an honest prepare-and-bring surface (on-device
+drafts that say so, printable output, the real family agent entry), and
+no screen renders a fake submit or a dead decide button. Gaps recorded
+in the ledger.
+
+**Consent, signature, student**: exact stored consent text verbatim
+inside the real ConsentControl; decline one click and same-weight
+through the same endpoint (and its real server behavior — no reason
+field, no follow-up workflow — recorded rather than promised around);
+the signature screen found that guardians may legally sign but cannot
+READ the content hash a signature must bind to (status reads are
+staff-gated), so it ships with NO sign control until the server admits
+families to that read — never a blind hash (ledger row). The student
+plan view composes strictly within the transition authority.
+
+**Copy sweep the evidence forced**: the shared not-enabled state said
+"canonical IEP plane" to users in ten languages — implementation
+vocabulary in UI, a hard failure. Rewritten everywhere as plain human
+copy; the family home keeps its own h1 above it.
+
+**Evidence**: family-iep suites 13 files / 59 tests; route:audit 0,
+iep:canonical 0 P0, rbac:audit PASS; browser: the W5 a11y suite 11/11
+across repeat runs (axe clean on seven surfaces as their real roles, the
+wrong-role honesty check, deterministic 1440 goldens), same topology
+scope note as W4. i18n: staff 490 keys ×9 + family 329 ×8 translated,
+audit 0 findings, coverage suites 91/91.
+
 ## C. Screen/state parity
 
 *(counts vs. the 103-row manifest; updated per phase)*
