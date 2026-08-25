@@ -83,6 +83,81 @@ async function learnerIndex(db: Db, tenantId: string) {
  * cross-tenant) are ignored so counts never exceed real, addressable IEPs.
  */
 export async function getDistrictIepSummary(db: Db, actor: Actor): Promise<DistrictIepSummary> {
+  // ONE bounded aggregate statement (district-overview scale rebuild,
+  // WS-E): the previous implementation SELECTed every tenant learner,
+  // every iep_profile, and every signer row into Node and counted in JS —
+  // an unbounded row load a ministry-scale tenant turns into tens of MB
+  // per dashboard render. Counting now happens in the database, joined
+  // against the tenant's learners so orphan / cross-tenant profiles are
+  // excluded exactly as before, with identical day boundaries.
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const in30 = new Date(today.getTime() + 30 * MS_DAY);
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const { sql } = await import("drizzle-orm");
+  const res: any = await db.execute(sql`
+    WITH tl AS (
+      SELECT id FROM learners WHERE tenant_id = ${actor.tenantId}
+    ),
+    p AS (
+      SELECT pr.id, pr.status, pr.review_date, pr.updated_at
+      FROM iep_profiles pr
+      JOIN tl ON tl.id = pr.learner_id
+      WHERE pr.tenant_id = ${actor.tenantId}
+    ),
+    unsigned_required AS (
+      SELECT DISTINCT profile_id
+      FROM iep_signers
+      WHERE tenant_id = ${actor.tenantId} AND required = true AND signed = false
+    )
+    SELECT
+      count(*) FILTER (WHERE status = 'active')::int AS active,
+      count(*) FILTER (
+        WHERE status = 'active' AND review_date < ${today.toISOString()}::timestamptz
+      )::int AS overdue,
+      count(*) FILTER (
+        WHERE status = 'active'
+          AND review_date >= ${today.toISOString()}::timestamptz
+          AND review_date <= ${in30.toISOString()}::timestamptz
+      )::int AS due_in_30,
+      count(*) FILTER (
+        WHERE status = 'active' AND updated_at >= ${monthStart.toISOString()}::timestamptz
+      )::int AS finalised_this_month,
+      count(*) FILTER (WHERE status = 'draft')::int AS drafts,
+      count(*) FILTER (
+        WHERE status = 'draft' AND id IN (SELECT profile_id FROM unsigned_required)
+      )::int AS awaiting_signatures,
+      (SELECT count(*)::int
+         FROM iep_ingestions ing
+         JOIN tl ON tl.id = ing.learner_id
+        WHERE ing.tenant_id = ${actor.tenantId} AND ing.status = 'review') AS evaluations_in_progress
+    FROM p
+  `);
+  const row = ((res.rows ?? res) as any[])[0] ?? {};
+  return {
+    active: Number(row.active ?? 0),
+    reviewsDueIn30Days: Number(row.due_in_30 ?? 0),
+    dueForReview: Number(row.due_in_30 ?? 0),
+    overdue: Number(row.overdue ?? 0),
+    evaluationsInProgress: Number(row.evaluations_in_progress ?? 0),
+    drafts: Number(row.drafts ?? 0),
+    awaitingSignatures: Number(row.awaiting_signatures ?? 0),
+    finalisedThisMonth: Number(row.finalised_this_month ?? 0),
+    // No local source of unread parent updates yet — reported as 0 rather
+    // than faked (pre-existing documented convention for an absent domain).
+    unreadParentUpdates: 0,
+  };
+}
+
+/**
+ * Legacy body of getDistrictIepSummary, retained ONLY for the
+ * reconciliation test (tests prove the SQL aggregate counts exactly what
+ * the row-loading implementation counted). Never called in production.
+ */
+export async function getDistrictIepSummaryLegacyRowScan(
+  db: Db,
+  actor: Actor,
+): Promise<DistrictIepSummary> {
   const learners = await learnerIndex(db, actor.tenantId);
   const profiles = await db
     .select()

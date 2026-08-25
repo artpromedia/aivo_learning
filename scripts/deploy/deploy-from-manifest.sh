@@ -373,6 +373,25 @@ diagnose_service() { # k8sDeployment name
 IMAGE_PREFIX="$(jq -r '.imagePrefix' "${COMPONENTS_JSON}")"
 [ -n "${IMAGE_PREFIX}" ] && [ "${IMAGE_PREFIX}" != "null" ] || die "no imagePrefix in components.json"
 
+# -----------------------------------------------------------------------------
+# Bootstrap ordering (2026-08 district dashboard outage): the enterprise
+# feature-flags ConfigMap must exist in the namespace BEFORE any Helm service
+# that mounts it. admin-svc envFroms aivo-enterprise-flags NON-OPTIONALLY
+# (values-<env>-admin-svc.yaml) — its pods refuse to start without the map,
+# which is the intended fail-closed behavior, so the deploy applies the map
+# first. Idempotent (kubectl apply); FAIL-CLOSED on error: proceeding without
+# it would either wedge the rollout (non-optional mount) or, worse, ship pods
+# that silently miss the platform's flag record. Skipped in dry-run (no
+# cluster access) — the render check still proves the reference.
+# -----------------------------------------------------------------------------
+ENTERPRISE_FLAGS_CM="${REPO_ROOT}/infra/k8s/base/enterprise/feature-flags-configmap.yaml"
+if [ "${DRY_RUN}" -eq 0 ]; then
+  [ -f "${ENTERPRISE_FLAGS_CM}" ] || die "enterprise flags ConfigMap not found: ${ENTERPRISE_FLAGS_CM}"
+  echo ">>> applying aivo-enterprise-flags ConfigMap to ${NAMESPACE} (pre-Helm bootstrap)"
+  kubectl apply -n "${NAMESPACE}" -f "${ENTERPRISE_FLAGS_CM}" \
+    || die "failed to apply aivo-enterprise-flags to ${NAMESPACE} — refusing to deploy services that mount it non-optionally"
+fi
+
 for name in "${IMAGE_NAMES[@]}"; do
   # --only accepts component NAMES and/or KINDS (node-service | python-service |
   # webapp). deploy-staging passes kinds ("node-service,python-service") to deploy

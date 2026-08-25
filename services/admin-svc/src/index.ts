@@ -5,7 +5,6 @@ import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { createDb } from "@aivo/db";
-import { districtEnterpriseModeEnabled } from "@aivo/feature-flags";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   assertAdminEnterpriseProdGuards,
@@ -20,6 +19,11 @@ import {
   type SafeCronHandle,
 } from "@aivo/scheduling";
 import { requirePlatformActor, requireEnterpriseActor } from "./lib/namespace-guards.js";
+import {
+  districtCapabilityGate,
+  resolveDistrictCapability,
+  type DistrictCapabilityState,
+} from "./lib/district-capability.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerPlatformRoutes } from "./routes/platform.js";
 import { registerPlatformConfigRoutes } from "./routes/platform-config.js";
@@ -48,6 +52,7 @@ import { registerClassroomRoutes } from "./routes/classrooms.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerSchoolActionRoutes } from "./routes/school-actions.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
+import { registerDistrictComplianceRoutes } from "./routes/district-compliance.js";
 import { registerDistrictAdaptiveRoutes } from "./routes/district-adaptive.js";
 import { refreshDistrictAdaptiveDaily } from "./lib/district-adaptive-rollup.js";
 import { registerReportRoutes } from "./routes/reports.js";
@@ -112,7 +117,7 @@ export async function buildApp(
   // against the caller's token. No-op when the header is absent.
   registerActiveRoleHook(app);
 
-  registerHealthRoutes(app);
+  registerHealthRoutes(app, db);
   // No-op unless ADMIN_TEST_MODE=1 outside production (e2e fault injection
   // + deterministic platform-metrics seeds).
   registerAdminTestHelperRoutes(app, db);
@@ -148,13 +153,26 @@ export async function buildApp(
     registerSupportRoutes(platform, db);
   });
 
-  // districtEnterpriseMode gates the district/school reporting consoles at
-  // REGISTRATION time (off → plain 404). Default is ON outside production
-  // (historical dev/test behavior); production deployments opt in through
-  // the enterprise configmap (AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE).
-  const districtMode = districtEnterpriseModeEnabled(
+  // districtEnterpriseMode (2026-08 /admin outage repair, P0-B): the
+  // district/school reporting consoles register UNCONDITIONALLY. The flag is
+  // a KILL SWITCH resolved once at boot (absent = enabled — districts are
+  // GA; explicit false = disabled; INVALID value = fail closed with a
+  // configuration error /ready surfaces). A disabled capability answers a
+  // TYPED 503 feature_disabled through `districtCapabilityGate`, never a
+  // 404 — registration-time gating is how a missing ConfigMap mount became
+  // an invisible customer outage that /health, smoke, and the rollout gate
+  // all missed.
+  const districtCapability: DistrictCapabilityState = resolveDistrictCapability(
     process.env as Record<string, string | undefined>,
   );
+  if (districtCapability.resolution.configError) {
+    logger.error(districtCapability.resolution.configError, "district_flag_config_invalid");
+  }
+  const districtGate = districtCapabilityGate(() => districtCapability);
+  // Readiness (/ready) verifies the boot-time capability state against a
+  // fresh resolution and fails on a config error — decorate so the health
+  // module can read the same object the gate enforces.
+  app.decorate("districtCapability", districtCapability);
 
   // ── ENTERPRISE namespace (tenant-scoped org administration) ──────────────
   // District/school dashboards. `requireEnterpriseActor` admits org-admin roles
@@ -162,11 +180,36 @@ export async function buildApp(
   // scoping + granular permissions.
   await app.register(async (ent) => {
     ent.addHook("preHandler", requireEnterpriseActor);
-    if (districtMode) {
-      registerDistrictOverviewRoutes(ent, db);
-      registerSchoolOverviewRoutes(ent, db);
-      registerDistrictAdaptiveRoutes(ent, db);
-    }
+    // District reporting suite: authentication (the namespace wall above)
+    // runs FIRST, so an unauthenticated probe stays 401 and only verified
+    // org admins observe the capability state; the gate then answers the
+    // typed 503 when the kill switch is pulled. Scoped so the rest of the
+    // enterprise namespace (classrooms, imports, notifications) is never
+    // capability-gated.
+    //
+    // The overview's eight aggregate statements run on a DEDICATED bounded
+    // pool: small max (its own concurrency ceiling) and a connection-level
+    // statement_timeout, so an abandoned request can never leave an
+    // expensive query running and a dashboard burst cannot exhaust the
+    // main pool. Tests that inject stub dbs skip the dedicated pool.
+    const overviewDb = process.env.DATABASE_URL
+      ? createDb(process.env.DATABASE_URL, {
+          max: parseInt(process.env.DISTRICT_OVERVIEW_POOL_MAX || "4", 10),
+          connection: {
+            statement_timeout: parseInt(
+              process.env.DISTRICT_OVERVIEW_STATEMENT_TIMEOUT_MS || "4000",
+              10,
+            ),
+          },
+        })
+      : undefined;
+    await ent.register(async (districtSuite) => {
+      districtSuite.addHook("preHandler", districtGate);
+      registerDistrictOverviewRoutes(districtSuite, db, { overviewDb });
+      registerDistrictComplianceRoutes(districtSuite, db);
+      registerSchoolOverviewRoutes(districtSuite, db);
+      registerDistrictAdaptiveRoutes(districtSuite, db);
+    });
     registerClassroomRoutes(ent, db);
     registerLearnerImportRoutes(ent, db);
     registerStaffSchoolImportRoutes(ent, db);
@@ -186,10 +229,15 @@ export async function buildApp(
   registerContentCmsRoutes(app, db);
   registerContentPlatformRoutes(app, db);
   // School-report registry/runs are part of the district reporting suite —
-  // gated with the overview consoles above.
-  if (districtMode) {
-    registerReportRoutes(app, db);
-  }
+  // same kill-switch as the overview consoles above, same typed 503, and
+  // registered unconditionally for the same reason. These shared-namespace
+  // routes carry per-route auth (not the enterprise wall), so here the gate
+  // answers before route auth: a disabled deployment reports the capability
+  // state to any caller — it discloses no data and no tenant facts.
+  await app.register(async (reports) => {
+    reports.addHook("preHandler", districtGate);
+    registerReportRoutes(reports, db);
+  });
   registerPronunciationRoutes(app, db);
   registerBaselineRoutes(app, db);
   registerIepRoutes(app, db);

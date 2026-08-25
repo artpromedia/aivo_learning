@@ -3,7 +3,7 @@
  * Pure: bag in, view model body out. orgKind only changes TERMINOLOGY keys
  * (label substitution), never the composition — one interface, no fork.
  */
-import { ageBetween, isCountable, pctOf, worstState, type AdminSourceResult } from "@aivo/admin-contracts";
+import { ageBetween, isCountable, pctOf, worstState, type AcademicPeriod, type AdminSourceResult } from "@aivo/admin-contracts";
 import type { DistrictSourceBag } from "./sources/district";
 import type { LessonCertificationRead, ScorecardIdentity } from "./sources/lesson-certification-verify";
 import { CUSTOMER_THRESHOLDS } from "./thresholds";
@@ -27,12 +27,11 @@ import {
   finalizeKpis,
   kpiFrom,
   provenanceOf,
-  pushUnreadableAttention,
 } from "./view-helpers";
 
 type Body = Omit<
   CustomerAdminDashboardViewModel,
-  "snapshot" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
+  "snapshot" | "pageHealth" | "incidents" | "lastVerifiedAt" | "sectionCensus" | "independentIepCurrent" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
 >;
 
 const SNAPSHOT_PERIOD: IntlText = { key: "admin.dashboard.period.snapshot" };
@@ -42,18 +41,32 @@ const WINDOW_LABEL: Record<number, string> = {
   30: "admin.dashboard.period.last30",
   90: "admin.dashboard.period.last90",
 };
-function windowLabel(days: number | undefined, fallback: string): IntlText {
+function windowLabel(days: number | undefined, fallback: IntlText): IntlText {
   if (days !== undefined && WINDOW_LABEL[days]) return { key: WINDOW_LABEL[days] };
   // Calendar-resolved windows (term/year) have no fixed length — say the
   // REAL day count rather than mislabeling it as a canned range.
   if (days !== undefined && days > 0) {
     return { key: "admin.dashboard.period.lastNDays", params: { days } };
   }
-  return { key: fallback };
+  return fallback;
 }
 
+/**
+ * The label for the period the administrator ASKED for. Used whenever the
+ * backend could not report what it applied (an unreadable trend read):
+ * with `?period=7d` selected, the trend panel stays labeled as the 7-day
+ * view even while its data is unavailable (WS-E rule 3) — never a
+ * different canned window.
+ */
+function requestedPeriodLabel(period: AcademicPeriod): IntlText {
+  return { key: `admin.dashboard.period.option.${period}` };
+}
 
-export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAdminScope): Body {
+export function buildDistrictViewModel(
+  bag: DistrictSourceBag,
+  scope: CustomerAdminScope,
+  period: AcademicPeriod,
+): Body {
   const orgKind = scope.orgKind;
   const scopeChip: IntlText = { key: `admin.dashboard.scope.${orgKind === "district" ? "organizationDistrict" : "organization"}` };
   const unitTerm = orgKind === "district" ? "schools" : orgKind === "nonprofit" ? "programs" : "partnerSites";
@@ -71,6 +84,11 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
     },
     (d) => d.total,
   );
+  if (learnersKpi?.state === "empty") {
+    // Positive empty copy: a truthful zero with a forward-looking caption,
+    // never "no data yet" beside a number (WS-D rule 3).
+    learnersKpi.caption = { key: "admin.dashboard.kpi.emptyLearnersCaption" };
+  }
 
   const schoolsKpi = kpiFrom(
     bag.schools,
@@ -83,6 +101,9 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
     },
     (d) => d.total,
   );
+  if (schoolsKpi?.state === "empty") {
+    schoolsKpi.caption = { key: `admin.dashboard.kpi.emptySchoolsCaption.${unitTerm}` };
+  }
 
   // Seat utilization: derived → weakest-input state + explicit methodology.
   let seatUtilKpi: KpiView | null = null;
@@ -128,6 +149,14 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
     },
     (d) => d.overdue + d.reviewsDueIn30Days,
   );
+  if (iepKpi?.state === "empty" || (iepKpi?.value === "0" && iepOverdue === 0)) {
+    // A successful zero says so in words (WS-E rule 4): "No IEP reviews are
+    // due." — while a failed read never reaches here (value stays null).
+    iepKpi.caption = { key: "admin.dashboard.kpi.emptyIepReviewsCaption" };
+  }
+  if (iepKpi?.state === "permission_limited") {
+    iepKpi.accessCaption = { key: "admin.dashboard.kpi.iepAccessCaption" };
+  }
 
   // Roster/SIS health: derived (schools ∩ connections) — worst-of + methodology.
   let rosterKpi: KpiView | null = null;
@@ -151,19 +180,49 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
     };
   }
 
-  // Compliance: not_configured until the tenant evidence model ships (P0-1).
+  // Compliance: the real tenant evidence model when configured; a setup
+  // treatment (not an outage) when the tenant has not started (WS-D rule 4).
   let complianceKpi: KpiView | null = null;
   if (bag.compliance) {
+    const comp = bag.compliance;
+    const score = isCountable(comp) ? (comp.data?.score ?? null) : null;
+    const controlsTotal = isCountable(comp) ? (comp.data?.controlModel?.length ?? null) : null;
+    const controlsMissing = isCountable(comp) ? (comp.data?.missingEvidence?.length ?? null) : null;
     complianceKpi = {
       id: "compliance",
       label: { key: "admin.dashboard.kpi.compliance" },
-      value: null, // no evidence → no number, ever
-      state: bag.compliance.state,
-      ...provenanceOf(bag.compliance),
-      methodology: { key: "admin.dashboard.methodology.complianceNotConfigured" },
+      // Score renders only from a readable read with a real score — an
+      // evidence model with nothing measurable keeps a null score and the
+      // card says so in words, never a fabricated number.
+      value: score !== null ? `${score}%` : null,
+      state: comp.state,
+      ...provenanceOf(comp),
+      ...(score !== null && controlsTotal !== null && controlsMissing !== null
+        ? {
+            caption: {
+              key: "admin.dashboard.kpi.complianceControlsCaption",
+              params: { current: controlsTotal - controlsMissing, total: controlsTotal },
+            },
+          }
+        : {}),
+      methodology: {
+        key:
+          comp.state === "not_configured"
+            ? "admin.dashboard.methodology.complianceNotConfigured"
+            : "admin.dashboard.methodology.compliance",
+      },
       scope: scopeChip,
       period: SNAPSHOT_PERIOD,
       href: "/admin/district/settings",
+      ...(comp.state === "not_configured"
+        ? {
+            setup: {
+              word: { key: "admin.dashboard.kpi.setupComplianceWord" },
+              cta: { key: "admin.dashboard.kpi.setupComplianceCta" },
+              href: "/admin/district/settings",
+            },
+          }
+        : {}),
     };
   }
 
@@ -227,23 +286,29 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
       consoleLabel: { key: "admin.nav.compliance" },
     });
   }
-  const consoleHref: Record<string, { href: string; label: IntlText }> = {
-    schools: { href: "/admin/district/schools", label: { key: "admin.nav.schools" } },
-    learners: { href: "/admin/district/learners", label: { key: "admin.nav.learners" } },
-    seats: { href: "/admin/district/usage", label: { key: "admin.nav.usage" } },
-    participationTrend: { href: "/admin/district/analytics", label: { key: "admin.nav.analytics" } },
-    rosterHealth: { href: "/admin/district/integrations", label: { key: "admin.nav.integrations" } },
-    learnersBySchool: { href: "/admin/district/schools", label: { key: "admin.nav.schools" } },
-    districtSped: { href: "/admin/district/iep", label: { key: "admin.nav.compliance" } },
-    districtIep: { href: "/admin/district/iep", label: { key: "admin.nav.compliance" } },
-    auditActivity: { href: "/admin/district/activity", label: { key: "admin.nav.activity" } },
-    organizationSummary: { href: "/admin/district/settings", label: { key: "admin.nav.districtSettings" } },
-    setupSignals: { href: "/admin/district/settings", label: { key: "admin.nav.districtSettings" } },
-  };
-  for (const [key, result] of Object.entries(bag)) {
-    if (key === "compliance") continue; // not_configured compliance renders as its KPI state, not noise
-    const dest = consoleHref[key];
-    if (dest) pushUnreadableAttention(attention, key, result, { ...dest, scope: scopeChip, consoleLabel: dest.label });
+  // Service failures are NEVER attention items (WS-B): unreadable sources
+  // group into parent operational incidents rendered by the data status
+  // banner. What DOES belong here beyond business obligations: one-time
+  // setup tasks the district genuinely owns.
+  if (
+    (period === "term" || period === "year")
+    && bag.periodResolution
+    && !bag.periodResolution.resolved
+    && bag.periodResolution.reasonCode === "no_term_calendar"
+  ) {
+    attention.push({
+      id: "setup-term-calendar",
+      severity: "notice",
+      kind: "setup",
+      title: { key: "admin.dashboard.attention.setupTermCalendar" },
+      impact: { key: "admin.dashboard.attention.setupTermCalendarImpact" },
+      scope: scopeChip,
+      source: "web · period resolution",
+      // The resolution rode in on the overview read — reuse its clock.
+      readAt: (bag.participationTrend ?? bag.organizationSummary)?.readAt ?? new Date(0).toISOString(),
+      href: "/admin/district/settings",
+      consoleLabel: { key: "admin.nav.districtSettings" },
+    });
   }
 
   // ------------------------------------------------------------- Panels
@@ -257,7 +322,12 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
       id: "participation-trend",
       title: { key: "admin.dashboard.panel.participationTrend" },
       unit: { key: "admin.dashboard.unit.percentOfLearners" },
-      period: windowLabel(isCountable(trend) ? trend.data.windowDays : undefined, "admin.dashboard.period.last90"),
+      // Readable reads label the window the backend ACTUALLY applied; an
+      // unreadable read keeps the REQUESTED period's label — with 7d
+      // selected the panel stays the 7-day view during a failure (WS-E 3).
+      period: isCountable(trend)
+        ? windowLabel(trend.data.windowDays, requestedPeriodLabel(period))
+        : requestedPeriodLabel(period),
       scope: scopeChip,
       state: hasTrend ? trend.state : trend.state === "ok" ? "empty" : trend.state,
       ...provenanceOf(trend),
@@ -267,6 +337,9 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
         { label: { key: "admin.dashboard.series.mastery" }, values: days.map((d) => d.mastery) },
       ],
       observations: days.map((d) => (d.observed ? 1 : 0)),
+      // "No observations" is ONLY the successful-empty sentence — a failed
+      // read explains itself through its state, never through data-shaped
+      // copy (WS-E rules 1-2).
       insight: !isCountable(trend)
         ? { key: "admin.dashboard.insight.notReadable" }
         : hasTrend
@@ -325,7 +398,7 @@ export function buildDistrictViewModel(bag: DistrictSourceBag, scope: CustomerAd
       })),
       insight: isCountable(sped)
         ? { key: "admin.dashboard.insight.spedRollup", params: { reviews: sped.data.upcomingIepReviews, caseload: sped.data.activeCaseloadAssignments } }
-        : { key: "admin.dashboard.insight.noObservations" },
+        : { key: "admin.dashboard.insight.notReadable" },
       drill: { href: "/admin/district/iep", label: { key: "admin.nav.compliance" } },
       methodology: { key: "admin.dashboard.methodology.spedRollup" },
     });

@@ -1,6 +1,8 @@
 export { booleanFromEnv, readBooleanFromSource } from "./enterprise-flags.js";
 export {
   districtEnterpriseModeEnabled,
+  resolveDistrictEnterpriseMode,
+  type DistrictEnterpriseModeResolution,
   enterpriseFeatureFlags,
   resolveEnterpriseFlags,
   type EnterpriseFeatureFlags,

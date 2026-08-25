@@ -86,6 +86,48 @@ export interface AdminSourceResult<T> {
   /** Present on every derived figure: how the number was produced. */
   methodology?: string;
   scope?: AdminSourceScope;
+  /**
+   * Transport correlation (P0-D): the request id the failed read carried,
+   * so ONE transport failure has ONE root incident identity across the
+   * card, the server log line, the span, and the upstream service's log.
+   */
+  requestId?: string;
+  /**
+   * Customer-safe support token derived from requestId
+   * (supportReferenceFromRequestId) — what a district admin quotes to
+   * support; never raw internal diagnostics.
+   */
+  supportReference?: string;
+  /**
+   * Groups sources that failed for ONE shared reason (a database incident,
+   * an unreachable owning service) so the dashboard presents one parent
+   * incident instead of N identical warnings (redesign handoff
+   * `failureDomain`). Absent on healthy reads.
+   */
+  failureDomain?: string;
+  /**
+   * For state="stale": when the served last-known-good envelope was
+   * VERIFIED (saved after a successful authorized read). The UI shows this
+   * as the data's honest age; `sourceAsOf` keeps the backend data
+   * timestamp when one exists.
+   */
+  snapshotAt?: string;
+  /**
+   * Upstream Retry-After hint in milliseconds (429/503 with a parseable
+   * header). The retry control's cooldown honors it; absent means the
+   * default cooldown applies.
+   */
+  retryAfterMs?: number;
+  /** Contract version the owning service reported for this read, when any. */
+  contractVersion?: string;
+  /**
+   * Customer-facing data-category id for this source (e.g. "enrollment",
+   * "rostering", "activity_history"). The ONLY source identity customer
+   * surfaces may render — `source` above stays internal (logs, telemetry,
+   * tests). Stamped by the readers; absent falls back to a generic
+   * platform-records category.
+   */
+  customerSafeCategory?: string;
 }
 
 // ---------------------------------------------------------------------------

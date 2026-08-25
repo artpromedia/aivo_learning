@@ -50,8 +50,11 @@ function collect(dirRel, out) {
   for (const entry of entries) {
     const rel = `${dirRel}/${entry}`;
     const stat = statSync(join(webRoot, rel));
-    if (stat.isDirectory()) collect(rel, out);
-    else if (/\.(ts|tsx)$/.test(entry) && !/\.test\.(ts|tsx)$/.test(entry)) out.files.push(rel);
+    // Test-only code (specs + their fixtures) may carry seeded names; the
+    // guard protects PRODUCTION paths, and nothing in __tests__ ships.
+    if (stat.isDirectory()) {
+      if (entry !== "__tests__") collect(rel, out);
+    } else if (/\.(ts|tsx)$/.test(entry) && !/\.test\.(ts|tsx)$/.test(entry)) out.files.push(rel);
   }
 }
 

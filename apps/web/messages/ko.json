@@ -11183,13 +11183,13 @@
     "dashboard": {
       "state": {
         "live": "실시간",
-        "empty": "아직 데이터 없음",
-        "stale": "오래된 데이터",
+        "empty": "아직 없음",
+        "stale": "지연됨",
         "partial": "부분",
         "estimated": "추정치",
-        "notConfigured": "미설정",
-        "permissionLimited": "정책상 제한됨",
-        "unavailable": "사용 불가"
+        "notConfigured": "설정 필요",
+        "permissionLimited": "접근 제한됨",
+        "unavailable": "일시적으로 이용 불가"
       },
       "freshness": {
         "readAt": "{time}에 읽음",
@@ -11199,15 +11199,9 @@
           "hour": "{value, plural, other {#시간}}",
           "day": "{value, plural, other {#일}}"
         },
-        "missingSources": "누락: {sources}"
-      },
-      "snapshot": {
-        "live": "실시간",
-        "partial": "부분",
-        "stale": "오래된 데이터",
-        "unavailable": "사용 불가",
-        "reporting": "{total}개 소스 중 {reporting}개 보고 중",
-        "missingTitle": "보고하지 않는 소스: {sources}"
+        "dataFrom": "{time} 데이터",
+        "suppressedGroups": "개인정보 보호를 위해 일부 소규모 그룹은 표시되지 않습니다",
+        "partialCategories": "{count, plural, other {#개 영역이 아직 대기 중}}"
       },
       "toolbar": {
         "refresh": "새로 고침",
@@ -11244,7 +11238,8 @@
       "severity": {
         "critical": "심각",
         "warning": "경고",
-        "notice": "알림"
+        "notice": "알림",
+        "setup": "설정"
       },
       "scope": {
         "organization": "조직",
@@ -11256,10 +11251,6 @@
         "sectionLabel": "주의 필요",
         "heading": "주의 필요",
         "allClear": "주의가 필요한 항목이 없습니다.",
-        "allClearDetail": "{total}개 소스를 모두 {time} UTC에 읽었습니다.",
-        "sourceUnreadable": "{source}이(가) 응답하지 않았습니다",
-        "sourceNotConfigured": "이 소스는 아직 설정되지 않았습니다. 수치는 보류되며 0이 아닙니다.",
-        "sourceUnavailableImpact": "수치는 사용 불가로 표시되며 절대 0으로 표시되지 않습니다. 콘솔에서 다시 시도하세요.",
         "iepOverdue": "{count, plural, other {IEP 검토 #건이 기한을 초과했습니다}}",
         "iepOverdueImpact": "법정 검토 기한이 지났습니다. 즉시 일정을 잡으세요.",
         "iepOverdueOldest": "가장 오래된 건은 {days, plural, other {#일}} 전에 기한이 지났습니다. 즉시 일정을 잡으세요.",
@@ -11282,7 +11273,12 @@
         "consentRevoked": "{count, plural, other {동의 기록 #건이 철회되었습니다}}",
         "consentRevokedImpact": "유효한 동의 기록 없이는 서비스를 진행할 수 없습니다.",
         "consentGaps": "{count, plural, other {학습자 #명의 동의 기록이 없습니다}}",
-        "consentGapsImpact": "유효한 동의가 없으면 서비스를 진행할 수 없습니다."
+        "consentGapsImpact": "유효한 동의가 없으면 서비스를 진행할 수 없습니다.",
+        "allClearStaleNote": "우선 확인 항목은 마지막으로 확인된 데이터를 기준으로 합니다.",
+        "checksPaused": "교육구 데이터가 중단된 동안 우선 확인 항목이 일시 중지되어 있습니다. 중단 이전에 기록된 항목 중 처리하셔야 할 것은 없으며, 연결이 복구되는 즉시 새로운 우선 항목이 표시됩니다.",
+        "partialChecksNote": "데이터가 지연되는 동안 일부 우선 확인 항목이 일시 중지되어 있습니다. 표시된 항목은 최신 소스에서 제공된 것입니다.",
+        "setupTermCalendar": "학기 일정을 추가하세요",
+        "setupTermCalendarImpact": "학기 일정을 추가하면 학기 및 학년도 보기에 실제 일정이 반영됩니다."
       },
       "kpi": {
         "enrolledLearners": "등록된 학습자",
@@ -11314,7 +11310,22 @@
         "activeCaseload": "활성 담당 학생",
         "caseloadCaption": "{therapists, plural, other {치료사 #명이 담당}}",
         "activeInterventions": "활성 중재",
-        "consentGaps": "동의 공백"
+        "consentGaps": "동의 공백",
+        "emptyLearnersCaption": "학교가 명부를 제출하면 학습자가 표시됩니다",
+        "emptySchoolsCaption": {
+          "schools": "첫 학교를 추가하여 시작하세요",
+          "programs": "첫 프로그램을 추가하여 시작하세요",
+          "partnerSites": "첫 파트너 사이트를 추가하여 시작하세요"
+        },
+        "emptyIepReviewsCaption": "예정된 IEP 검토가 없습니다.",
+        "iepAccessCaption": "IEP 접근 권한은 교육구 소유자에게 문의하세요",
+        "complianceControlsCaption": "통제 항목 {total}개 중 {current}개 최신",
+        "setupComplianceWord": "아직 설정되지 않음",
+        "setupComplianceCta": "설정 시작",
+        "pausedHeading": "중단 기간 동안 주요 수치가 일시 중지되어 있습니다.",
+        "pausedBody": "이 워크스페이스에는 아직 이전에 확인된 데이터가 없어 안전하게 표시할 수 있는 수치가 없습니다. 연결이 복구되면 수치가 자동으로 다시 표시되며, 별도의 조치는 필요하지 않습니다.",
+        "pausedFigures": "일시 중지됨:",
+        "stillAvailable": "계속 이용 가능:"
       },
       "methodology": {
         "disclosureLabel": "이 수치의 계산 방식",
@@ -11330,7 +11341,8 @@
         "caseload": "치료사–학습자 활성 배정입니다. 미리보기는 제한되어 있으며, 전체 페이지 명단은 담당 콘솔에 있습니다.",
         "consentGaps": "확정된 IEP 학습자 중 유효한 동의 기록이 없는 수 — 제한된 미리보기 목록이 아닌 무제한 데이터베이스 카운트입니다.",
         "serveProvenance": "완료된 각 수업에 기록된 출처(생성, 검토됨, 저작, 저작 대체)를 튜터별로 집계하고, 적용 중인 제공 모드를 함께 표시합니다. 해당 기간에 세션이 없는 튜터는 보고할 상태가 없습니다.",
-        "personalizationConsent": "학습 프로필 레코드의 승인 상태에 따라 학습자를 분류합니다 — 수업을 개인화해도 되는지 결정하는 것과 동일한 기준입니다."
+        "personalizationConsent": "학습 프로필 레코드의 승인 상태에 따라 학습자를 분류합니다 — 수업을 개인화해도 되는지 결정하는 것과 동일한 기준입니다.",
+        "compliance": "준비도는 포함된 교육구 통제 항목 중 증빙이 최신 상태인 항목의 가중 비율입니다. 제외된 통제 항목은 점수에 포함되지 않습니다."
       },
       "panel": {
         "participationTrend": "참여 트렌드",
@@ -11433,13 +11445,14 @@
         "aggregationPartial": "집계에 상한이 있음",
         "emptyDistrict": "지금 주의가 필요한 기관이 없습니다.",
         "emptySchool": "지금 주의가 필요한 학습자나 학급이 없습니다.",
-        "emptySped": "지금 기한이 도래한 SPED 의무가 없습니다."
+        "emptySped": "지금 기한이 도래한 SPED 의무가 없습니다.",
+        "pausedDetail": "중단 기간 동안 학교별 세부 정보가 일시 중지되어 있습니다."
       },
       "activity": {
         "heading": "최근 활동(감사 기록)",
         "openLog": "활동 로그 열기",
-        "unavailable": "활동 소스가 응답하지 않았습니다 — 사용 불가이며 비어 있는 것이 아닙니다.",
-        "empty": "이번 읽기에 감사된 작업이 없습니다.",
+        "unavailable": "활동 내역을 일시적으로 이용할 수 없습니다. 최근 변경 사항은 계속 기록되고 있으며, 연결이 복구되면 표시됩니다.",
+        "empty": "팀이 작업을 진행하면 초대, 가져오기, 내보내기, 설정 변경 등의 활동이 여기에 표시됩니다.",
         "action": {
           "sis_sync_completed": "SIS 동기화 완료",
           "admin_invited": "관리자 초대됨",
@@ -11484,10 +11497,10 @@
         "serveReadiness": "튜터 준비 상태"
       },
       "panelState": {
-        "permissionLimited": "내 역할에는 이 데이터가 포함되지 않습니다. 값은 보류되며 0이 아닙니다.",
-        "notConfigured": "이 소스는 아직 설정되지 않았습니다. 값은 보류되며 0이 아닙니다.",
-        "unavailable": "이 소스가 응답하지 않았습니다. 값은 보류되며 0이 아닙니다.",
-        "empty": "이 기간에는 아직 관측이 없습니다."
+        "permissionLimited": "이 데이터는 회원님의 역할에 포함되어 있지 않습니다. 이 안내로 인해 숨겨진 수치는 없으며, 접근 권한은 교육구 소유자에게 문의하세요.",
+        "notConfigured": "아직 설정되지 않았습니다. 설정이 완료되면 수치가 표시됩니다.",
+        "unavailable": "이 섹션은 중단 기간 동안 일시 중지되어 있습니다. 연결이 복구되면 자동으로 다시 표시됩니다.",
+        "empty": "이 기간에는 아직 기록된 내용이 없습니다."
       },
       "chart": {
         "viewAsTable": "표로 보기",
@@ -11538,6 +11551,80 @@
         "title": "워크스페이스가 조직에 연결되어 있지 않습니다",
         "body": "관리자 계정에 조직 컨텍스트가 없어 데이터를 읽을 수 없습니다. 다시 로그인하세요 — 문제가 계속되면 조직 관리자에게 문의하세요.",
         "cta": "다시 로그인"
+      },
+      "category": {
+        "enrollment": "등록 기록",
+        "schools": "학교 목록",
+        "seats": "시트 할당",
+        "learning_progress": "학습 진행 상황",
+        "rostering": "SIS 연동",
+        "workspace_setup": "워크스페이스 설정",
+        "compliance": "규정 준수 기록",
+        "iep_compliance": "IEP 및 규정 준수 기록",
+        "consent": "동의 기록",
+        "staff": "교직원 기록",
+        "classes": "학급 기록",
+        "activity_history": "교육구 활동",
+        "platform": "플랫폼 기록"
+      },
+      "health": {
+        "current": "모든 데이터가 최신 상태입니다",
+        "degraded": "일부 데이터가 지연되고 있습니다",
+        "staleData": "이전 데이터를 표시하고 있습니다",
+        "unavailable": "일시적으로 이용할 수 없습니다",
+        "updated": "{time} 업데이트됨",
+        "lastVerified": "마지막 확인: {time}"
+      },
+      "status": {
+        "sectionLabel": "데이터 상태",
+        "outageTitle": "교육구 데이터를 일시적으로 이용할 수 없습니다",
+        "outageBody": "{count, plural, other {대시보드 섹션 #개가 영향을 받고 있습니다.}} 현재 표시된 데이터는 {time}에 마지막으로 확인된 데이터입니다. 학교, 학습자 및 설정은 영향을 받지 않습니다.",
+        "outageBodyNoData": "{count, plural, other {대시보드 섹션 #개가 영향을 받고 있습니다.}} 이 워크스페이스에는 아직 대신 표시할 이전 확인 데이터가 없습니다. 학교, 학습자 및 설정은 영향을 받지 않으며, 대시보드 보고만 중단된 상태입니다.",
+        "capabilityBody": "{count, plural, other {대시보드 섹션 #개가 영향을 받고 있습니다.}} 대시보드의 이 부분은 현재 이용할 수 없으며 다시 시도해도 복구되지 않습니다. 아래 참조 번호와 함께 지원팀에 문의해 주세요. 학교, 학습자 및 설정은 영향을 받지 않습니다.",
+        "delayedTitle": "오늘 데이터가 지연되고 있습니다",
+        "delayedBody": "아래 수치는 {time}에 마지막으로 확인되었습니다({age}). 자동으로 업데이트되며, 별도의 조치는 필요하지 않습니다.",
+        "oneSourceTitle": "{category}: 일시적으로 이용할 수 없음",
+        "oneSourceBody": "이 페이지의 다른 항목은 모두 최신 상태입니다. 영향을 받은 섹션은 연결이 복구되면 자동으로 다시 표시됩니다.",
+        "retryFailTitle": "아직 이용할 수 없습니다 — 해결 중입니다",
+        "retryFailBody": "{time}에 다시 확인했지만 아직 연결이 복구되지 않았습니다. 별도의 조치는 필요하지 않으며, 아래 수치는 여전히 {snapshotTime}에 확인된 데이터입니다.",
+        "retryFailBodyNoData": "{time}에 다시 확인했지만 아직 연결이 복구되지 않았습니다. 별도의 조치는 필요하지 않으며, 연결이 복구되면 수치가 자동으로 다시 표시됩니다.",
+        "restoredTitle": "연결이 복구되었습니다",
+        "restoredBody": "{time} 기준으로 모든 수치가 다시 최신 상태입니다. 기다려 주셔서 감사합니다.",
+        "checking": "새 데이터를 확인하는 중…",
+        "checkingShort": "확인 중…",
+        "retryNow": "지금 다시 시도",
+        "retryCooldown": "잠시 후 다시 시도해 주세요",
+        "viewDetails": "세부 정보 보기",
+        "hideDetails": "세부 정보 숨기기",
+        "dismiss": "닫기",
+        "supportRef": "지원 참조 번호 {ref}",
+        "affectedHeading": "영향을 받은 영역",
+        "areaStale": "{time} 데이터 표시 중",
+        "areaUnavailable": "일시적으로 이용할 수 없음",
+        "iepCurrentNote": "IEP 검토 수치는 별도의 시스템에서 제공되므로 최신 상태입니다.",
+        "sectionsReporting": "보고 중인 섹션: {countable}개 중 {reporting}개. 설정 및 접근 관련 항목은 포함되지 않습니다.",
+        "detectedAt": "{time}에 감지됨",
+        "announce": {
+          "oneSource": "{category}이(가) 일시적으로 이용할 수 없는 상태입니다. 다른 항목은 모두 최신 상태입니다.",
+          "outage": "교육구 데이터가 일시적으로 지연되고 있습니다. 섹션 {count}개가 영향을 받고 있습니다. {time}에 확인된 데이터를 표시하고 있습니다.",
+          "outageNoData": "교육구 데이터를 일시적으로 이용할 수 없습니다. 섹션 {count}개가 영향을 받고 있습니다.",
+          "retrying": "새 데이터를 확인하고 있습니다.",
+          "restored": "연결이 복구되었습니다. 모든 수치가 최신 상태입니다.",
+          "retryFailed": "아직 이용할 수 없습니다. {time}의 이전 데이터가 계속 표시됩니다.",
+          "retryFailedNoData": "아직 이용할 수 없습니다. 계속 확인하겠습니다.",
+          "outageWorkspace": "대시보드 데이터가 일시적으로 지연되고 있습니다. {count}개 섹션이 영향을 받습니다. {time} 기준 검증된 데이터를 표시하고 있습니다.",
+          "offline": "오프라인 상태입니다. {time}에 불러온 데이터를 표시하고 있습니다.",
+          "backOnline": "다시 온라인 상태입니다. 수치를 새로 고치는 중입니다."
+        },
+        "outageTitleWorkspace": "대시보드 데이터를 일시적으로 사용할 수 없습니다",
+        "offlineTitle": "오프라인 상태입니다",
+        "offlineBody": "이 기기에 마지막으로 불러온 {time} 데이터를 표시하고 있습니다. 연결이 복구되면 이 페이지는 자동으로 업데이트됩니다."
+      },
+      "session": {
+        "title": "세션이 종료되었습니다",
+        "body": "보안을 위해 일정 시간 활동이 없어 로그아웃되었습니다. 다시 로그인하면 보시던 화면에서 그대로 이어집니다.",
+        "cta": "다시 로그인",
+        "note": "잃어버린 내용은 없습니다. 저장하지 않은 필터는 이 기기에 보관됩니다."
       }
     },
     "navGroups": {

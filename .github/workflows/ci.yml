@@ -199,6 +199,30 @@ jobs:
       - name: Web feature-flag ConfigMap reachability gate
         run: pnpm ci:web-feature-flags
 
+      # Shared web+backend capabilities must resolve identically on both
+      # sides: values declared in both ConfigMaps must agree, shared flags
+      # (districtEnterpriseMode) must be PRESENT in both, and every value
+      # must be a valid boolean. The 2026-08 /admin outage was exactly this
+      # split brain: web said district=true, admin-svc pods never saw the
+      # flag at all.
+      - name: Web/backend feature-flag parity gate
+        run: pnpm ci:flag-parity
+
+      # Release gate: helm-render the admin-svc Deployment for production
+      # AND staging and prove the pods mount aivo-enterprise-flags
+      # non-optionally, probe /ready, and would resolve a valid, enabled
+      # district flag. Only the rendered manifest shows this class of
+      # outage — source, tests, and each ConfigMap looked correct alone.
+      - name: admin-svc rendered-deployment gate
+        run: pnpm ci:admin-svc-render
+
+      # Self-test for the gate above: analyzer + overlay-drift comparator
+      # fixtures (missing refs, optional:true, probe drift). Keeps the gate
+      # itself honest — a gate that silently stops parsing is worse than no
+      # gate.
+      - name: admin-svc render gate self-test
+        run: node --test scripts/ci/__tests__/check-admin-svc-helm-render.test.mjs
+
       # Item-bank contract: structure, answer keys, K-12 coverage floors
       # (mirroring the runtime adequacy gate), answer-letter balance, the
       # difficulty ladder, and REVIEW HONESTY — a bank containing any
@@ -800,8 +824,60 @@ jobs:
   #   * concluded anything else → FAIL;
   #   * still queued/in-progress → poll (Mobile's jobs cap at 20 min), then
   #     FAIL — never skip — if it has not concluded inside the wait budget.
+  # ---------------------------------------------------------------------------
+  # admin-svc district certification (district dashboard outage class):
+  # the admin-svc suite is DATABASE_URL-gated and previously skipped silently
+  # in CI — the exact "required test that never ran" failure mode release
+  # certification forbids. A real Postgres 16 + the full migration journal
+  # makes every district gate run on every PR: route-registration honesty
+  # (401-not-404, typed 503 disable), tenant/authz isolation, readiness
+  # (migration floor 0231, schema, capability), bounded reads, LKG snapshot
+  # tenant isolation, compliance lifecycle, audit queue, metrics hygiene.
+  # ---------------------------------------------------------------------------
+  admin-svc-district-certification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_admin_cert
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aivo_admin_cert"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_admin_cert
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate the certification DB (full journal)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: admin-svc full suite (real Postgres — nothing skips)
+        run: pnpm --filter @aivo/admin-svc test
+
   cross-platform-status:
-    needs: [verify, release-gate]
+    needs: [verify, release-gate, admin-svc-district-certification]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:

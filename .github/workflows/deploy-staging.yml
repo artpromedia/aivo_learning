@@ -793,6 +793,56 @@ jobs:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
 
   # ---------------------------------------------------------------------------
+  # district-fixture-probe (district-outage release certification, WS-C):
+  # an AUTHENTICATED read of the district overview as a staging district-admin
+  # fixture — 200 + a contract-valid payload with every per-source envelope,
+  # via kubectl port-forward. The unauthenticated route probe inside
+  # smoke-backend proves the route EXISTS; this proves it SERVES.
+  #
+  # No silent waiver: the step fails when the fixture token is missing UNLESS
+  # the repo variable DISTRICT_STAGING_PROBE_WAIVER is set to the literal
+  # 'pending-fixture-provisioning' — and that waiver is shouted into the job
+  # summary on every run so it cannot rot quietly. Provisioning:
+  # docs/runbooks/district-fault-injection.md §"Staging fixture".
+  # ---------------------------------------------------------------------------
+  district-fixture-probe:
+    needs: smoke-backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
+      STAGING_DISTRICT_ADMIN_TOKEN: ${{ secrets.STAGING_DISTRICT_ADMIN_TOKEN }}
+      STAGING_DISTRICT_TENANT_ID: ${{ vars.STAGING_DISTRICT_TENANT_ID }}
+      PROBE_WAIVER: ${{ vars.DISTRICT_STAGING_PROBE_WAIVER }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @aivo/admin-contracts...
+      - run: pnpm --filter @aivo/admin-contracts build
+      - name: Write kubeconfig
+        run: bash scripts/ci/write-kubeconfig.sh
+      - name: Authenticated district overview probe (contract-valid 200)
+        run: |
+          if [ -z "${STAGING_DISTRICT_ADMIN_TOKEN}" ]; then
+            if [ "${PROBE_WAIVER}" = "pending-fixture-provisioning" ]; then
+              echo "::warning title=District staging probe WAIVED::STAGING_DISTRICT_ADMIN_TOKEN is not provisioned; the authenticated overview probe did NOT run. Provision the fixture and remove the DISTRICT_STAGING_PROBE_WAIVER repo variable."
+              {
+                echo "## District staging probe: WAIVED (loud)"
+                echo "The authenticated district overview probe did not run — no fixture token."
+                echo "Provision per docs/runbooks/district-fault-injection.md and delete the DISTRICT_STAGING_PROBE_WAIVER variable."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "::error title=District staging probe unprovisioned::STAGING_DISTRICT_ADMIN_TOKEN is missing and no explicit waiver variable is set."
+            exit 1
+          fi
+          node scripts/smoke/district-staging-probe.mjs
+
+  # ---------------------------------------------------------------------------
   # dispatch-mobile-e2e (mobile E2E final delta, gap D): after a MANUAL
   # staging deployment fully lands (web certified + backend smoked), hand the
   # EXACT resolved deployment SHA to Mobile E2E via its release_sha

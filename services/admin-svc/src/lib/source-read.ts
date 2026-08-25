@@ -7,7 +7,14 @@
  * 500s the dashboard, and never becomes a fabricated zero.
  */
 
-export type SourceReadState = "ok" | "empty" | "partial" | "not_configured" | "permission_limited" | "unavailable";
+export type SourceReadState =
+  | "ok"
+  | "empty"
+  | "partial"
+  | "stale"
+  | "not_configured"
+  | "permission_limited"
+  | "unavailable";
 
 export interface SourceEnvelope {
   state: SourceReadState;
@@ -20,6 +27,19 @@ export interface SourceEnvelope {
   /** Machine reason for a failed read. */
   reasonCode?: string;
   retryable?: boolean;
+  /**
+   * For `stale`: when the served last-known-good envelope was originally
+   * VERIFIED (saved after a successful authorized read). The UI renders
+   * this as the honest data age; it is never the current readAt.
+   */
+  snapshotAt?: string;
+  /**
+   * Groups sources that failed for one shared reason so the dashboard can
+   * present ONE parent incident instead of N identical warnings (design
+   * handoff `failureDomain`). All eight overview aggregates share
+   * "district-overview".
+   */
+  failureDomain?: string;
 }
 
 /**

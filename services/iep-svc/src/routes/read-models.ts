@@ -296,6 +296,22 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
         .from(spedIepPlans)
         .where(and(eq(spedIepPlans.tenantId, tenantId), eq(spedIepPlans.districtId, districtId), lt(spedIepPlans.annualReviewDue, new Date().toISOString().slice(0, 10))));
 
+      // Additive (district dashboard WS-E): reviews coming due inside 30
+      // days — same cohort-suppression rule as every other aggregate here.
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const in30Key = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+      const [dueSoonRow] = await db
+        .select({ count: sql<number>`COUNT(*)` })
+        .from(spedIepPlans)
+        .where(
+          and(
+            eq(spedIepPlans.tenantId, tenantId),
+            eq(spedIepPlans.districtId, districtId),
+            gte(spedIepPlans.annualReviewDue, todayKey),
+            lte(spedIepPlans.annualReviewDue, in30Key),
+          ),
+        );
+
       const [unsignedRow] = await db
         .select({ count: sql<number>`COUNT(DISTINCT ${spedIepVersions.id})` })
         .from(spedIepVersions)
@@ -312,6 +328,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
         districtId,
         byLifecycle,
         overdueAnnualReviews: suppressSmallCohort(Number(overdueRow?.count ?? 0)),
+        reviewsDueIn30Days: suppressSmallCohort(Number(dueSoonRow?.count ?? 0)),
         unsignedActiveVersions: suppressSmallCohort(Number(unsignedRow?.count ?? 0)),
         consentsPending: suppressSmallCohort(Number(consentPendingRow?.count ?? 0)),
       });

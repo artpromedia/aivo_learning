@@ -1,8 +1,16 @@
 /**
  * Decision panel: an accessible chart + textual insight + provenance.
- * Unreadable states render their explanation block — values are withheld,
- * not zero. Empty renders supportive copy. Chart↔table parity comes free
- * from the chart kit.
+ *
+ * State semantics (WS-D/WS-E):
+ *   - unreadable → ONE state explanation block; the textual insight line is
+ *     NOT rendered (a failed panel never says "No observations in this
+ *     period" or any other data-shaped sentence);
+ *   - empty → supportive empty copy;
+ *   - stale → the chart renders from the verified snapshot WITH a visible
+ *     "Data from {time}" stamp;
+ *   - partial → the chart renders plus a friendly missing note (via
+ *     AdminProvenance — internal sub-source keys never render).
+ * Chart↔table parity comes free from the chart kit.
  */
 import { getTranslations, getFormatter } from "next-intl/server";
 import Link from "next/link";
@@ -14,7 +22,7 @@ import {
   AdminTrendChart,
 } from "@/components/admin/charts/AdminCharts";
 import { AdminStaticCard } from "@/components/admin/ui/AdminInteractiveCard";
-import { AdminProvenance } from "./AdminProvenance";
+import { AdminProvenance, AdminStaleStamp } from "./AdminProvenance";
 import { ft, ftLabel } from "./intl";
 
 export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
@@ -22,10 +30,14 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
   const format = await getFormatter();
   const title = ft(t, panel.title);
   const unit = ft(t, panel.unit);
-  const description = `${title}, ${unit}, ${ft(t, panel.period)}. ${ft(t, panel.insight)}`;
+  const readable = isReadable(panel.state);
+  const description = readable
+    ? `${title}, ${unit}, ${ft(t, panel.period)}. ${ft(t, panel.insight)}`
+    : `${title}, ${unit}, ${ft(t, panel.period)}.`;
+  const staleAt = panel.state === "stale" ? (panel.snapshotAt ?? panel.sourceAsOf) : undefined;
 
   let content;
-  if (!isReadable(panel.state)) {
+  if (!readable) {
     content = (
       <div className="rounded-input border border-dashed border-default bg-surface px-4 py-8 text-center text-sm text-muted">
         {panel.state === "permission_limited"
@@ -92,6 +104,7 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         <span className="rounded-full border border-default bg-surface px-2 py-0.5 text-xs text-muted">
           {ft(t, panel.scope)}
         </span>
+        {staleAt ? <AdminStaleStamp verifiedAt={staleAt} /> : null}
         {panel.methodology ? (
           <details className="relative ms-auto">
             <summary
@@ -107,14 +120,16 @@ export async function AdminInsightPanel({ panel }: { panel: PanelView }) {
         ) : null}
       </div>
       {content}
-      <p className="text-sm text-muted">{ft(t, panel.insight)}</p>
+      {readable ? <p className="text-sm text-muted">{ft(t, panel.insight)}</p> : null}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
         <AdminProvenance
           state={panel.state}
-          source={panel.source}
+          sourceCategory={panel.sourceCategory}
           readAt={panel.readAt}
           sourceAsOf={panel.sourceAsOf}
+          snapshotAt={panel.snapshotAt}
           missingSources={panel.missingSources}
+          suppressStateBadge={!readable}
         />
         {panel.drill ? (
           <Link href={panel.drill.href} className="text-sm font-semibold text-primary hover:underline">

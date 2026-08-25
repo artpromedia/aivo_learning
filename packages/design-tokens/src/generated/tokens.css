@@ -63,7 +63,7 @@
   --status-info-bg: var(--brand-wash);
   --status-therapy-fg: #BE185D;
   --status-therapy-bg: #FCE7F3;
-  --status-locked-fg: #8A8378;
+  --status-locked-fg: #6F6759;
   --status-locked-bg: #F1ECE2;
   --tutor-nova: var(--brand-600);
   --tutor-sage: var(--aivo-success);
@@ -103,7 +103,7 @@
   --admin-perm-readonly-bg: #FEF7E6;
   --admin-perm-narrowed-fg: #6D28D9;
   --admin-perm-narrowed-bg: var(--brand-wash);
-  --admin-perm-denied-fg: #8A8378;
+  --admin-perm-denied-fg: #6F6759;
   --admin-perm-denied-bg: #F1ECE2;
   --admin-perm-stepup-fg: #047857;
   --admin-perm-stepup-bg: #ECFDF5;
@@ -299,8 +299,8 @@
 .theme-warm {
   --fg-1: #1F1B16;
   --fg-2: #2A2723;
-  --fg-3: #8A8378;
-  --fg-4: #A8A092;
+  --fg-3: #756E62;
+  --fg-4: #78715F;
   --border-subtle: #F0EAE0;
   --border-default: #EBE4D8;
   --aivo-surface: #FBF8F2;

@@ -35,7 +35,13 @@ manifestVersion: 1
 # at the end of this file). No fixture-alias change — the WS-6 journeys seed
 # their own cohorts through identity-svc /api/__test__/clerk-cohort, so
 # fixtureRevision (and schema.ts FIXTURE_ALIASES) are untouched.
-revision: r2026-08-20.2
+# r2026-08-25.1: district-dashboard-certification added (release certification
+# after the 2026-08 district outage): the 14-step district-admin journey plus
+# the 13-scenario fault-injection matrix and the WS-G accessibility/visual
+# certification, all in e2e/tests/ui/district-certification.ui.spec.ts against
+# the scenario-controlled upstream. No fixture-alias change — the spec mints
+# its session against the in-spec stub, so fixtureRevision is untouched.
+revision: r2026-08-25.1
 # Must match e2e/fixtures/required-state.yaml `revision` (the closure
 # aggregator rejects evidence produced against any other fixture revision).
 fixtureRevision: r2026-08-20.1
@@ -846,6 +852,44 @@ journeys:
     requiredTestIds: []
     evidence:
       webPlaywrightSpec: e2e/tests/plane/plane-shell.plane.spec.ts
+
+  # Release certification for the 2026-08 district outage class: the 14-step
+  # district-admin journey (sign-in → real org identity → 7-day period →
+  # enrollment/schools/seats/IEP/roster/insights → KPI drill-down and return
+  # → invite-admin → reports/exports → refresh → hygiene ledger) PLUS the
+  # 13-scenario fault-injection matrix and the WS-G accessibility/visual
+  # gates, executed against the real web server with a scenario-controlled
+  # upstream. e2e.yml runs it in a DEDICATED blocking step (the spec
+  # self-skips without its stub env, so the step exists precisely to make
+  # skipping impossible). Fault map: docs/runbooks/district-fault-injection.md.
+  - id: district-dashboard-certification
+    role: district-admin
+    feature: administration
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /admin
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads:
+      - /admin/districts/[tenantId]/overview
+      - /api/auth/memberships
+    backendWrites: []
+    expectedStates:
+      success: the district admin completes the full 14-step journey with real values, a working refresh, and an empty hygiene ledger (no console errors, no failed network calls, no internals in the DOM)
+      empty: a legitimately empty district renders REAL zeros with setup guidance — never an incident, never invented data
+      wrongRole: an unauthenticated visit to /admin lands on sign-in, and upstream 401/403 render access copy with no counts and no outage banner
+      forbidden: cross-tenant reads refuse at the backend and are counted; cached last-known-good never crosses tenants (services/admin-svc/tests/lkg-tenant-isolation.test.ts)
+      notFound: an absent overview route (the 2026-08 signature) renders ONE non-retryable incident with a support reference — and fails the deploy smoke's route probe before customers see it
+      offlineOrServerError: every injected fault (process down, DB down, timeout, contract break, 429, 503, stale/no-stale) resolves to the certified single-incident treatment with honest staleness and bounded retries
+    backCancelBehavior: browser back from any drill-down returns to the dashboard with the selected period intact
+    requiredAuditEvent: null
+    requiredTestIds:
+      - session-expired-overlay
+    evidence:
+      webPlaywrightSpec: e2e/tests/ui/district-certification.ui.spec.ts
 
   # ── Clerk adult-auth rollout (WS-6, ADR 0022) ──────────────────────────────
   # The 21-journey matrix lives in e2e/tests/staging/clerk-adult-journeys

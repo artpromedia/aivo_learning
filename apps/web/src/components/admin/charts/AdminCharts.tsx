@@ -52,7 +52,10 @@ export function ChartDataTable({
       <summary className="cursor-pointer text-muted underline-offset-2 hover:text-ink hover:underline">
         {caption}
       </summary>
-      <div className="mt-2 overflow-x-auto">
+      {/* Keyboard-operable scroll region (WCAG 2.1.1): the parity table
+          overflows at narrow viewports and its cells hold no focusable
+          content, so the container itself takes focus to scroll. */}
+      <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
         <table className="w-full min-w-[320px] border-collapse text-start text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

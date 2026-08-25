@@ -87,7 +87,7 @@ export async function ContentCertificationCard() {
       <AdminProvenance
         className="mt-2"
         state={card.state}
-        source={card.source}
+        sourceCategory={card.sourceCategory}
         readAt={card.readAt}
         sourceAsOf={card.sourceAsOf}
       />

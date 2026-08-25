@@ -26,14 +26,28 @@ function intFromEnv(name: string, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-export function createDb(url: string) {
-  const max = intFromEnv("PG_POOL_MAX", 10);
+export interface CreateDbOverrides {
+  /** Pool size override (defaults to PG_POOL_MAX / 10). */
+  max?: number;
+  /**
+   * Session-level Postgres settings sent as connection parameters — e.g.
+   * `{ statement_timeout: "4000" }` gives every statement on this pool a
+   * server-side cap with zero extra round trips. Used by bounded read
+   * pools (admin-svc district overview) so an abandoned request can never
+   * leave an expensive query running past the cap.
+   */
+  connection?: Record<string, string | number>;
+}
+
+export function createDb(url: string, overrides: CreateDbOverrides = {}) {
+  const max = overrides.max ?? intFromEnv("PG_POOL_MAX", 10);
   const idle_timeout = intFromEnv("PG_POOL_IDLE_TIMEOUT_SEC", 30);
   const max_lifetime = intFromEnv("PG_POOL_MAX_LIFETIME_SEC", 1800);
   const client = postgres(url, {
     max,
     idle_timeout,
     max_lifetime,
+    ...(overrides.connection ? { connection: overrides.connection as never } : {}),
     onnotice: () => {
       /* suppress libpq NOTICE chatter */
     },

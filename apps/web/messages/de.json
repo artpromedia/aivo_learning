@@ -11183,13 +11183,13 @@
     "dashboard": {
       "state": {
         "live": "Live",
-        "empty": "Noch keine Daten",
-        "stale": "Veraltet",
+        "empty": "Noch keine",
+        "stale": "Verzögert",
         "partial": "Teilweise",
         "estimated": "Geschätzt",
-        "notConfigured": "Nicht eingerichtet",
-        "permissionLimited": "Durch Richtlinie eingeschränkt",
-        "unavailable": "Nicht verfügbar"
+        "notConfigured": "Einrichtung erforderlich",
+        "permissionLimited": "Eingeschränkter Zugriff",
+        "unavailable": "Vorübergehend nicht verfügbar"
       },
       "freshness": {
         "readAt": "gelesen um {time}",
@@ -11199,15 +11199,9 @@
           "hour": "{value, plural, one {# Stunde} other {# Stunden}}",
           "day": "{value, plural, one {# Tag} other {# Tage}}"
         },
-        "missingSources": "fehlend: {sources}"
-      },
-      "snapshot": {
-        "live": "Live",
-        "partial": "Teilweise",
-        "stale": "Veraltet",
-        "unavailable": "Nicht verfügbar",
-        "reporting": "{reporting} von {total} Quellen",
-        "missingTitle": "Quellen ohne Meldung: {sources}"
+        "dataFrom": "Daten von {time}",
+        "suppressedGroups": "Einige kleine Gruppen werden zum Schutz der Privatsphäre nicht angezeigt",
+        "partialCategories": "{count, plural, one {# Bereich} other {# Bereiche}} noch ausstehend"
       },
       "toolbar": {
         "refresh": "Aktualisieren",
@@ -11244,7 +11238,8 @@
       "severity": {
         "critical": "Kritisch",
         "warning": "Warnung",
-        "notice": "Hinweis"
+        "notice": "Hinweis",
+        "setup": "Einrichtung"
       },
       "scope": {
         "organization": "Organisation",
@@ -11256,10 +11251,6 @@
         "sectionLabel": "Erfordert Aufmerksamkeit",
         "heading": "Erfordert Aufmerksamkeit",
         "allClear": "Nichts erfordert Aufmerksamkeit.",
-        "allClearDetail": "Alle {total} Quellen wurden um {time} UTC gelesen.",
-        "sourceUnreadable": "{source} hat nicht geantwortet",
-        "sourceNotConfigured": "Diese Quelle ist noch nicht eingerichtet — ihre Zahlen werden zurückgehalten, nicht null.",
-        "sourceUnavailableImpact": "Ihre Zahlen erscheinen als nicht verfügbar — niemals als null. Über die Konsole erneut versuchen.",
         "iepOverdue": "{count, plural, one {# IEP-Überprüfung ist überfällig} other {# IEP-Überprüfungen sind überfällig}}",
         "iepOverdueImpact": "Gesetzliche Überprüfungsfristen sind verstrichen — sofort terminieren.",
         "iepOverdueOldest": "Die älteste ist seit {days, plural, one {# Tag} other {# Tagen}} verstrichen — sofort terminieren.",
@@ -11282,7 +11273,12 @@
         "consentRevoked": "{count, plural, one {# Einwilligung wurde widerrufen} other {# Einwilligungen wurden widerrufen}}",
         "consentRevokedImpact": "Ohne aktive dokumentierte Einwilligung dürfen Leistungen nicht fortgesetzt werden.",
         "consentGaps": "{count, plural, one {Für # Lernenden fehlt ein Einwilligungsnachweis} other {Für # Lernende fehlen Einwilligungsnachweise}}",
-        "consentGapsImpact": "Ohne aktive Einwilligung können Leistungen nicht fortgesetzt werden."
+        "consentGapsImpact": "Ohne aktive Einwilligung können Leistungen nicht fortgesetzt werden.",
+        "allClearStaleNote": "Die Prioritätsprüfungen beruhen auf den zuletzt bestätigten Daten.",
+        "checksPaused": "Die Prioritätsprüfungen sind pausiert, solange die Bezirksdaten unterbrochen sind. Nichts, was vor der Unterbrechung erfasst wurde, wartet auf Sie – neue Prioritäten erscheinen, sobald die Verbindung wiederhergestellt ist.",
+        "partialChecksNote": "Einige Prioritätsprüfungen sind pausiert, solange Daten verzögert sind; die angezeigten Einträge stammen aus aktuellen Quellen.",
+        "setupTermCalendar": "Fügen Sie Ihren Halbjahreskalender hinzu",
+        "setupTermCalendarImpact": "Die Ansichten „Halbjahr“ und „Schuljahr“ verwenden Ihren tatsächlichen Kalender, sobald er hinzugefügt ist."
       },
       "kpi": {
         "enrolledLearners": "Eingeschriebene Lernende",
@@ -11314,7 +11310,22 @@
         "activeCaseload": "Aktive Fälle",
         "caseloadCaption": "{therapists, plural, one {verteilt auf # Therapeuten} other {verteilt auf # Therapeuten}}",
         "activeInterventions": "Aktive Interventionen",
-        "consentGaps": "Einwilligungslücken"
+        "consentGaps": "Einwilligungslücken",
+        "emptyLearnersCaption": "Lernende erscheinen, sobald Schulen ihre Klassenlisten übermitteln",
+        "emptySchoolsCaption": {
+          "schools": "Fügen Sie Ihre erste Schule hinzu, um zu beginnen",
+          "programs": "Fügen Sie Ihr erstes Programm hinzu, um zu beginnen",
+          "partnerSites": "Fügen Sie Ihren ersten Partnerstandort hinzu, um zu beginnen"
+        },
+        "emptyIepReviewsCaption": "Keine IEP-Überprüfungen fällig.",
+        "iepAccessCaption": "Fragen Sie Ihre Bezirksverantwortlichen nach dem IEP-Zugriff",
+        "complianceControlsCaption": "{current} von {total} Kontrollen aktuell",
+        "setupComplianceWord": "Noch nicht eingerichtet",
+        "setupComplianceCta": "Einrichtung starten",
+        "pausedHeading": "Kennzahlen sind während der Unterbrechung pausiert.",
+        "pausedBody": "Für diesen Arbeitsbereich liegen noch keine früheren bestätigten Daten vor, daher kann nichts Verlässliches angezeigt werden. Die Zahlen erscheinen automatisch wieder, sobald die Verbindung wiederhergestellt ist – es ist nichts weiter zu tun.",
+        "pausedFigures": "Pausiert:",
+        "stillAvailable": "Weiterhin verfügbar:"
       },
       "methodology": {
         "disclosureLabel": "So wird diese Zahl berechnet",
@@ -11330,7 +11341,8 @@
         "caseload": "Aktive Zuweisungen Therapeut–Lernender. Begrenzte Vorschau; die vollständige paginierte Liste liegt in der Fallkonsole.",
         "consentGaps": "Lernende mit finalisiertem IEP ohne aktiven Einwilligungsnachweis — eine unbegrenzte Datenbankzählung, nie aus der begrenzten Vorschauliste abgeleitet.",
         "serveProvenance": "Zählungen je Tutor der Quelle, die auf jeder abgeschlossenen Lektion erfasst wurde (generiert, geprüft, redaktionell oder redaktioneller Rückfall), plus der geltende Auslieferungsmodus. Ein Tutor ohne Sitzungen im Zeitfenster hat keinen Status zu melden.",
-        "personalizationConsent": "Lernende gruppiert nach dem Genehmigungsstatus in ihrem Lernprofil-Datensatz — dieselbe Schranke, die entscheidet, ob eine Lektion personalisiert werden darf."
+        "personalizationConsent": "Lernende gruppiert nach dem Genehmigungsstatus in ihrem Lernprofil-Datensatz — dieselbe Schranke, die entscheidet, ob eine Lektion personalisiert werden darf.",
+        "compliance": "Die Bereitschaft ist der gewichtete Anteil der einbezogenen Bezirkskontrollen mit aktuellen Nachweisen. Ausgeschlossene Kontrollen fließen nicht in den Wert ein."
       },
       "panel": {
         "participationTrend": "Teilnahmetrend",
@@ -11433,13 +11445,14 @@
         "aggregationPartial": "Aggregation ist begrenzt",
         "emptyDistrict": "Derzeit erfordert kein Standort Aufmerksamkeit.",
         "emptySchool": "Derzeit erfordert kein Lernender und keine Klasse Aufmerksamkeit.",
-        "emptySped": "Derzeit ist keine SPED-Pflicht fällig."
+        "emptySped": "Derzeit ist keine SPED-Pflicht fällig.",
+        "pausedDetail": "Details auf Schulebene sind während der Unterbrechung pausiert."
       },
       "activity": {
         "heading": "Letzte Aktivität (auditiert)",
         "openLog": "Aktivitätsprotokoll öffnen",
-        "unavailable": "Die Aktivitätsquelle hat nicht geantwortet — nicht verfügbar, nicht leer.",
-        "empty": "Keine auditierten Aktionen in diesem Lesevorgang.",
+        "unavailable": "Der Aktivitätsverlauf ist vorübergehend nicht verfügbar. Aktuelle Änderungen werden weiterhin erfasst und erscheinen, sobald die Verbindung wiederhergestellt ist.",
+        "empty": "Aktivitäten erscheinen hier, während Ihr Team arbeitet – Einladungen, Importe, Exporte und Änderungen an Einstellungen.",
         "action": {
           "sis_sync_completed": "SIS-Synchronisierung abgeschlossen",
           "admin_invited": "Administrator eingeladen",
@@ -11484,10 +11497,10 @@
         "serveReadiness": "Tutor-Bereitschaft"
       },
       "panelState": {
-        "permissionLimited": "Ihre Rolle umfasst diese Daten nicht. Werte werden zurückgehalten — nicht null.",
-        "notConfigured": "Diese Quelle ist noch nicht eingerichtet. Werte werden zurückgehalten — nicht null.",
-        "unavailable": "Diese Quelle hat nicht geantwortet. Werte werden zurückgehalten — nicht null.",
-        "empty": "Noch keine Beobachtungen in diesem Zeitraum."
+        "permissionLimited": "Diese Daten sind in Ihrer Rolle nicht enthalten. Hinter diesem Hinweis verbergen sich keine Zahlen – fragen Sie Ihre Bezirksverantwortlichen nach dem Zugriff.",
+        "notConfigured": "Dies ist noch nicht eingerichtet. Zahlen erscheinen, sobald die Einrichtung abgeschlossen ist.",
+        "unavailable": "Dieser Bereich ist während der Unterbrechung pausiert. Er wird automatisch wieder angezeigt, sobald die Verbindung wiederhergestellt ist.",
+        "empty": "In diesem Zeitraum liegen noch keine Beobachtungen vor."
       },
       "chart": {
         "viewAsTable": "Als Tabelle anzeigen",
@@ -11538,6 +11551,80 @@
         "title": "Ihr Arbeitsbereich ist mit keiner Organisation verknüpft",
         "body": "Ihr Administratorkonto hat keinen Organisationskontext, daher können keine Daten gelesen werden. Melden Sie sich erneut an — wenn das Problem bestehen bleibt, wenden Sie sich an die Administration Ihrer Organisation.",
         "cta": "Erneut anmelden"
+      },
+      "category": {
+        "enrollment": "Einschreibungsdaten",
+        "schools": "Schulverzeichnis",
+        "seats": "Platzkontingent",
+        "learning_progress": "Lernfortschritt",
+        "rostering": "SIS-Verbindungen",
+        "workspace_setup": "Einrichtung des Arbeitsbereichs",
+        "compliance": "Compliance-Daten",
+        "iep_compliance": "IEP- & Compliance-Daten",
+        "consent": "Einwilligungsdaten",
+        "staff": "Personaldaten",
+        "classes": "Klassendaten",
+        "activity_history": "Bezirksaktivität",
+        "platform": "Plattformdaten"
+      },
+      "health": {
+        "current": "Alle Daten aktuell",
+        "degraded": "Einige Daten verzögert",
+        "staleData": "Frühere Daten werden angezeigt",
+        "unavailable": "Vorübergehend nicht verfügbar",
+        "updated": "Aktualisiert {time}",
+        "lastVerified": "Zuletzt bestätigt {time}"
+      },
+      "status": {
+        "sectionLabel": "Datenstatus",
+        "outageTitle": "Bezirksdaten sind vorübergehend nicht verfügbar",
+        "outageBody": "{count, plural, one {# Dashboard-Bereich ist} other {# Dashboard-Bereiche sind}} betroffen. Sie sehen die zuletzt bestätigten Daten, Stand {time}. Ihre Schulen, Lernenden und Einstellungen sind nicht betroffen.",
+        "outageBodyNoData": "{count, plural, one {# Dashboard-Bereich ist} other {# Dashboard-Bereiche sind}} betroffen, und dieser Arbeitsbereich verfügt noch über keine früheren bestätigten Daten, auf die zurückgegriffen werden könnte. Ihre Schulen, Lernenden und Einstellungen sind nicht betroffen – nur die Dashboard-Berichte sind unterbrochen.",
+        "capabilityBody": "{count, plural, one {# Dashboard-Bereich ist} other {# Dashboard-Bereiche sind}} betroffen. Dieser Teil des Dashboards ist derzeit nicht verfügbar, und ein erneuter Versuch hilft hier nicht weiter – bitte wenden Sie sich an den Support und geben Sie die untenstehende Referenz an. Ihre Schulen, Lernenden und Einstellungen sind nicht betroffen.",
+        "delayedTitle": "Die heutigen Daten sind verzögert",
+        "delayedBody": "Die untenstehenden Zahlen wurden zuletzt um {time} bestätigt – {age}. Sie werden automatisch aktualisiert; es ist nichts weiter zu tun.",
+        "oneSourceTitle": "{category}: vorübergehend nicht verfügbar",
+        "oneSourceBody": "Alles Übrige auf dieser Seite ist aktuell. Der betroffene Bereich wird automatisch wieder angezeigt, sobald die Verbindung wiederhergestellt ist.",
+        "retryFailTitle": "Weiterhin nicht verfügbar – wir kümmern uns darum",
+        "retryFailBody": "Wir haben es um {time} erneut geprüft; die Verbindung ist noch nicht wiederhergestellt. Sie müssen nichts weiter tun – die untenstehenden Zahlen entsprechen weiterhin dem bestätigten Stand von {snapshotTime}.",
+        "retryFailBodyNoData": "Wir haben es um {time} erneut geprüft; die Verbindung ist noch nicht wiederhergestellt. Sie müssen nichts weiter tun – die Zahlen werden automatisch wieder angezeigt, sobald die Verbindung wiederhergestellt ist.",
+        "restoredTitle": "Verbindung wiederhergestellt",
+        "restoredBody": "Alle Zahlen sind seit {time} wieder aktuell. Vielen Dank für Ihre Geduld.",
+        "checking": "Es wird nach neuen Daten gesucht…",
+        "checkingShort": "Wird geprüft…",
+        "retryNow": "Jetzt erneut versuchen",
+        "retryCooldown": "In Kürze erneut versuchen",
+        "viewDetails": "Details anzeigen",
+        "hideDetails": "Details ausblenden",
+        "dismiss": "Schließen",
+        "supportRef": "Support-Referenz {ref}",
+        "affectedHeading": "Betroffene Bereiche",
+        "areaStale": "Daten von {time} werden angezeigt",
+        "areaUnavailable": "Vorübergehend nicht verfügbar",
+        "iepCurrentNote": "Die Zahl der IEP-Überprüfungen ist aktuell – sie stammt aus einem separaten System.",
+        "sectionsReporting": "Meldende Bereiche: {reporting} von {countable}. Einrichtungs- und Zugriffselemente werden nicht mitgezählt.",
+        "detectedAt": "Festgestellt um {time}",
+        "announce": {
+          "oneSource": "{category} ist vorübergehend nicht verfügbar. Alles Übrige ist aktuell.",
+          "outage": "Bezirksdaten sind vorübergehend verzögert. {count} Bereiche betroffen. Bestätigte Daten von {time} werden angezeigt.",
+          "outageNoData": "Bezirksdaten sind vorübergehend nicht verfügbar. {count} Bereiche betroffen.",
+          "retrying": "Es wird nach neuen Daten gesucht.",
+          "restored": "Verbindung wiederhergestellt. Alle Zahlen sind aktuell.",
+          "retryFailed": "Weiterhin nicht verfügbar. Ihre früheren Daten von {time} werden weiterhin angezeigt.",
+          "retryFailedNoData": "Weiterhin nicht verfügbar. Wir prüfen weiter.",
+          "outageWorkspace": "Dashboard-Daten sind vorübergehend verzögert. {count} Bereiche betroffen. Es werden geprüfte Daten von {time} angezeigt.",
+          "offline": "Sie sind offline. Angezeigt werden die um {time} geladenen Daten.",
+          "backOnline": "Wieder online. Zahlen werden aktualisiert."
+        },
+        "outageTitleWorkspace": "Dashboard-Daten sind vorübergehend nicht verfügbar",
+        "offlineTitle": "Sie sind offline",
+        "offlineBody": "Es werden die zuletzt auf diesem Gerät geladenen Daten von {time} angezeigt. Diese Seite aktualisiert sich automatisch, sobald die Verbindung wiederhergestellt ist."
+      },
+      "session": {
+        "title": "Ihre Sitzung ist abgelaufen",
+        "body": "Aus Sicherheitsgründen wurden Sie nach einer Phase der Inaktivität abgemeldet. Melden Sie sich erneut an, um genau dort weiterzumachen — diese Ansicht wartet auf Sie.",
+        "cta": "Erneut anmelden",
+        "note": "Nichts ist verloren gegangen. Ungespeicherte Filter bleiben auf diesem Gerät erhalten."
       }
     },
     "navGroups": {

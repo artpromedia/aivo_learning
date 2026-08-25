@@ -140,6 +140,37 @@ jobs:
         working-directory: e2e
         run: npx playwright test --project=ui-chromium
 
+      # District dashboard RELEASE CERTIFICATION (2026-08 outage class):
+      # the 14-step district-admin journey, the 13-scenario fault-injection
+      # matrix, and the WS-G accessibility gates run against the REAL web
+      # server with the spec's scenario-controlled upstream. These specs
+      # self-skip without this env, so this DEDICATED step exists precisely
+      # so they can never skip out of the release gate. The ephemeral RS256
+      # key only lets the web server mint its service token — the stub never
+      # verifies it; no real secret is involved.
+      - name: District dashboard certification journeys (blocking)
+        working-directory: e2e
+        env:
+          E2E_PORT: "3100"
+          ADMIN_SVC_URL: http://127.0.0.1:4610
+          IDENTITY_SVC_URL: http://127.0.0.1:4610
+          COMMS_SVC_URL: http://127.0.0.1:4610
+        run: |
+          set -euo pipefail
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /tmp/e2e-cert-jwt.pem
+          JWT_PRIVATE_KEY="$(cat /tmp/e2e-cert-jwt.pem)" npx playwright test \
+            tests/ui/district-certification.ui.spec.ts \
+            tests/ui/district-failure-model.ui.spec.ts \
+            --project=ui-chromium | tee /tmp/district-cert.log
+          # A skipped certification is a failed certification: the specs
+          # self-skip without the stub env, so demand real executions here
+          # (journey + 14 fault rows + a11y + the failure-model suite).
+          passed="$(grep -oE '[0-9]+ passed' /tmp/district-cert.log | tail -1 | grep -oE '[0-9]+' || echo 0)"
+          if [ "${passed}" -lt 20 ]; then
+            echo "::error title=Certification did not execute::only ${passed} passing district-certification tests ran (expected >= 20) — the stub env failed to arm. Refusing to certify."
+            exit 1
+          fi
+
       # Evidence survives EVERY outcome, cancellation included (Prompt 2):
       # partial reports/traces from an interrupted run are exactly what a
       # cancellation post-mortem needs, and a report step is never skipped

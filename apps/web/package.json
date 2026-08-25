@@ -22,6 +22,7 @@
     "@aivo/aac-bridge": "workspace:*",
     "@aivo/accessibility-contract": "workspace:*",
     "@aivo/admin-contracts": "workspace:*",
+    "@aivo/observability": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/brand": "workspace:*",
     "@aivo/content-pack": "workspace:*",

@@ -148,12 +148,12 @@ describe("district composition", () => {
   };
 
   it("caps primary KPIs at six IN the builder", () => {
-    const body = buildDistrictViewModel(fullBag, orgScope);
+    const body = buildDistrictViewModel(fullBag, orgScope, "30d");
     expect(body.kpis.length).toBeLessThanOrEqual(6);
   });
 
   it("compliance KPI carries not_configured with a NULL value — never a platform score (P0-1)", () => {
-    const body = buildDistrictViewModel(fullBag, orgScope);
+    const body = buildDistrictViewModel(fullBag, orgScope, "30d");
     const compliance = body.kpis.find((k) => k.id === "compliance");
     expect(compliance).toBeDefined();
     expect(compliance!.value).toBeNull();
@@ -162,7 +162,7 @@ describe("district composition", () => {
   });
 
   it("attention orders critical (overdue IEP) before warnings, and severity words drive order", () => {
-    const body = buildDistrictViewModel(fullBag, orgScope);
+    const body = buildDistrictViewModel(fullBag, orgScope, "30d");
     expect(body.attention.length).toBeGreaterThanOrEqual(2);
     expect(body.attention[0].severity).toBe("critical");
     expect(body.attention[0].id).toBe("iep-overdue");
@@ -173,18 +173,19 @@ describe("district composition", () => {
     }
   });
 
-  it("an UNAVAILABLE source degrades to a state word (null value) and an attention item — never zero", () => {
+  it("an UNAVAILABLE source degrades to a state word (null value) and NEVER an attention row (WS-B)", () => {
     const degraded: DistrictSourceBag = { ...fullBag, learners: failed("unavailable", "admin-svc · learners") };
-    const body = buildDistrictViewModel(degraded, orgScope);
+    const body = buildDistrictViewModel(degraded, orgScope, "30d");
     const learners = body.kpis.find((k) => k.id === "learners");
     expect(learners!.value).toBeNull();
     expect(learners!.state).toBe("unavailable");
-    expect(body.attention.some((a) => a.id === "unreadable-learners")).toBe(true);
+    // Service failures belong to the data status banner, not district priorities.
+    expect(body.attention.some((a) => a.id.startsWith("unreadable-"))).toBe(false);
   });
 
   it("permission_limited stays SILENT in attention and exposes no number", () => {
     const degraded: DistrictSourceBag = { ...fullBag, seats: failed("permission_limited", "admin-svc · seats") };
-    const body = buildDistrictViewModel(degraded, orgScope);
+    const body = buildDistrictViewModel(degraded, orgScope, "30d");
     expect(body.attention.some((a) => a.id === "unreadable-seats")).toBe(false);
     const pilots = body.signals.find((s) => s.id === "active-pilots");
     expect(pilots?.value).toBeNull();
@@ -192,12 +193,12 @@ describe("district composition", () => {
 
   it("an ABSENT source produces no widget at all (absent ≠ unavailable)", () => {
     const { districtIep: _omitted, ...withoutIep } = fullBag;
-    const body = buildDistrictViewModel(withoutIep, orgScope);
+    const body = buildDistrictViewModel(withoutIep, orgScope, "30d");
     expect(body.kpis.find((k) => k.id === "iep-reviews")).toBeUndefined();
   });
 
   it("seat utilization is a derived figure with methodology; unconfigured seats are not_configured, not 0%", () => {
-    const body = buildDistrictViewModel(fullBag, orgScope);
+    const body = buildDistrictViewModel(fullBag, orgScope, "30d");
     const seatUtil = body.kpis.find((k) => k.id === "seat-utilization");
     expect(seatUtil!.value).toBe("95%");
     expect(seatUtil!.methodology).toBeDefined();
@@ -207,15 +208,15 @@ describe("district composition", () => {
       ...fullBag,
       organizationSummary: ok({ name: "Riverside USD", orgKind: "district" as const, seatLimit: null }),
     };
-    const bodyNoSeats = buildDistrictViewModel(noSeats, orgScope);
+    const bodyNoSeats = buildDistrictViewModel(noSeats, orgScope, "30d");
     const kpi = bodyNoSeats.kpis.find((k) => k.id === "seat-utilization");
     expect(kpi!.value).toBeNull();
     expect(kpi!.state).toBe("not_configured");
   });
 
   it("sponsor orgKind changes TERMINOLOGY KEYS only, never the composition", () => {
-    const district = buildDistrictViewModel(fullBag, orgScope);
-    const nonprofit = buildDistrictViewModel(fullBag, { ...orgScope, orgKind: "nonprofit" });
+    const district = buildDistrictViewModel(fullBag, orgScope, "30d");
+    const nonprofit = buildDistrictViewModel(fullBag, { ...orgScope, orgKind: "nonprofit" }, "30d");
     expect(nonprofit.kpis.map((k) => k.id)).toEqual(district.kpis.map((k) => k.id));
     expect(nonprofit.kpis.find((k) => k.id === "schools")!.label.key).toBe(
       "admin.dashboard.kpi.active.programs",
@@ -382,9 +383,13 @@ describe("buildViewModel — snapshot + all-clear", () => {
       learners: failed("unavailable", "admin-svc · learners"),
     };
     const vm = buildViewModel({ role: "school_admin", scope: schoolScope, period: "30d", bag, readAt: READ_AT });
+    // The census stays INTERNAL (telemetry); the customer status is pageHealth.
     expect(vm.snapshot.state).toBe("partial");
     expect(vm.snapshot.missing).toContain("admin-svc · learners");
     expect(vm.snapshot.total).toBe(2);
+    expect(vm.pageHealth).toBe("degraded");
+    expect(vm.incidents).toHaveLength(1);
+    expect(vm.incidents[0].affectedCount).toBe(1);
   });
 
   it("periodAware only when a trend panel rendered", () => {

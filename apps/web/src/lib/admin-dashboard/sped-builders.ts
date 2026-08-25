@@ -26,12 +26,11 @@ import {
   finalizeAttention,
   finalizeKpis,
   provenanceOf,
-  pushUnreadableAttention,
 } from "./view-helpers";
 
 type Body = Omit<
   CustomerAdminDashboardViewModel,
-  "snapshot" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
+  "snapshot" | "pageHealth" | "incidents" | "lastVerifiedAt" | "sectionCensus" | "independentIepCurrent" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
 >;
 
 const SNAPSHOT_PERIOD: IntlText = { key: "admin.dashboard.period.snapshot" };
@@ -183,23 +182,9 @@ export function buildSpedViewModel(bag: SpedSourceBag, _scope: CustomerAdminScop
       consoleLabel: { key: "admin.nav.sped" },
     });
   }
-  const consoleFor: Record<string, { href: string; label: IntlText }> = {
-    reviewDeadlines: { href: "/admin/school/sped/reviews", label: { key: "admin.nav.spedReviews" } },
-    activeIeps: { href: "/admin/school/sped", label: { key: "admin.nav.sped" } },
-    caseload: { href: "/admin/school/sped/caseload", label: { key: "admin.nav.spedCaseload" } },
-    interventions: { href: "/admin/school/sped/interventions", label: { key: "admin.nav.spedInterventions" } },
-    consent: { href: "/admin/school/sped", label: { key: "admin.nav.sped" } },
-    spedClasses: { href: "/admin/school/classes", label: { key: "admin.nav.classes" } },
-    schoolSummary: { href: "/admin/school/sped", label: { key: "admin.nav.sped" } },
-  };
-  const seen = new Set<string>();
-  for (const [key, result] of Object.entries(bag)) {
-    if (!result || seen.has(result.source)) continue;
-    seen.add(result.source);
-    const dest = consoleFor[key];
-    if (dest) pushUnreadableAttention(attention, key, result, { ...dest, scope: CASELOAD_SCOPE, consoleLabel: dest.label });
-  }
-
+  // Service failures are never attention items (WS-B): unreadable
+  // sources group into parent operational incidents rendered by the
+  // data status banner, not one warning row per source.
   // ------------------------------------------------------------- Panels
   const panels: PanelView[] = [];
   if (bag.reviewDeadlines) {

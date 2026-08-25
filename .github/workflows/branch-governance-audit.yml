@@ -1,0 +1,109 @@
+name: Branch Governance Audit
+
+# Release certification WS-J: PROVE the main-branch protection contract is
+# actually enforced — never assume it. Two layers:
+#
+#   self-consistency  (every trigger) — the committed, executable ruleset
+#     (.github/rulesets/main-branch-protection.json) must satisfy the
+#     canonical contract in scripts/ci/check-branch-protection.mjs, so the
+#     file an operator applies can never drift from what CI verifies.
+#
+#   live-audit  (schedule / dispatch / push to main) — reads back the
+#     repository's EFFECTIVE rules on main plus every ruleset object (for
+#     the bypass-actor audit) via the GitHub API and FAILS when any
+#     requirement is absent: missing required check, missing PR-review
+#     rule, force pushes or deletion possible, or an unrestricted bypass.
+#
+# The same verification gates production promotion in
+# deploy-production.yml (verify-branch-governance). Operator commands to
+# apply/repair the ruleset: docs/ops/branch-protection.md.
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "23 6 * * 1" # weekly, Monday
+  push:
+    branches: [main]
+    paths:
+      - "scripts/ci/check-branch-protection.mjs"
+      - ".github/rulesets/**"
+      - ".github/workflows/branch-governance-audit.yml"
+  pull_request:
+    paths:
+      - "scripts/ci/check-branch-protection.mjs"
+      - ".github/rulesets/**"
+      - ".github/workflows/branch-governance-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  self-consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+      - name: Committed ruleset satisfies the canonical contract
+        run: |
+          set -euo pipefail
+          node -e '
+            const fs = require("node:fs");
+            import("./scripts/ci/check-branch-protection.mjs").then((m) => {
+              const main = JSON.parse(fs.readFileSync(".github/rulesets/main-branch-protection.json", "utf8"));
+              const sigs = JSON.parse(fs.readFileSync(".github/rulesets/main-required-signatures.json", "utf8"));
+              const { ok, missing, warnings } = m.verifyBranchProtection([main, sigs]);
+              for (const w of warnings) console.error(`::warning::${w.message}`);
+              if (!ok) {
+                for (const x of missing) console.error(`::error::${x.message}`);
+                process.exit(1);
+              }
+              console.log("committed ruleset files satisfy the canonical branch-governance contract");
+            });
+          '
+
+  live-audit:
+    # Live readback needs the real repository; PR forks stay on self-consistency.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+      - name: Read back effective rules + ruleset objects (fail closed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/rules/branches/main" > effective-rules.json
+          # Every ruleset object, for the bypass-actor audit (the effective
+          # readback does not carry bypass_actors).
+          gh api "repos/${GITHUB_REPOSITORY}/rulesets" --jq '.[].id' | while read -r id; do
+            gh api "repos/${GITHUB_REPOSITORY}/rulesets/${id}" > "ruleset-${id}.json"
+          done
+          node -e '
+            const fs = require("node:fs");
+            const combined = JSON.parse(fs.readFileSync("effective-rules.json", "utf8"));
+            for (const f of fs.readdirSync(".").filter((n) => /^ruleset-\d+\.json$/.test(n))) {
+              combined.push(JSON.parse(fs.readFileSync(f, "utf8")));
+            }
+            fs.writeFileSync("governance-readback.json", JSON.stringify(combined, null, 2));
+          '
+      - name: Verify the live contract (fail when protections are absent)
+        run: node scripts/ci/check-branch-protection.mjs --file governance-readback.json
+      - name: Upload readback (evidence)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-governance-readback
+          path: governance-readback.json
+          retention-days: 90
+          if-no-files-found: warn

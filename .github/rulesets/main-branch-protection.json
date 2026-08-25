@@ -1,0 +1,40 @@
+{
+  "name": "main-governance-aivo-dr-0021c",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          { "context": "verify" },
+          { "context": "release-gate" },
+          { "context": "cross-platform-status" },
+          { "context": "admin-svc-district-certification" },
+          { "context": "migration-cycle / migration-cycle" },
+          { "context": "validate" },
+          { "context": "android-e2e" },
+          { "context": "api-e2e" },
+          { "context": "security-gate" },
+          { "context": "gitleaks" },
+          { "context": "scan" }
+        ]
+      }
+    }
+  ]
+}

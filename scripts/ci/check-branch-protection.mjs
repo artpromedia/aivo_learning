@@ -46,6 +46,7 @@ export const REQUIRED_CHECKS = [
   { context: "verify", workflow: ".github/workflows/ci.yml", why: "Main CI build/typecheck/test/gates" },
   { context: "release-gate", workflow: ".github/workflows/ci.yml", why: "zero-tolerance auditor release gate" },
   { context: "cross-platform-status", workflow: ".github/workflows/ci.yml", why: "CI gate job — asserts the Mobile workflow is green for the same SHA" },
+  { context: "admin-svc-district-certification", workflow: ".github/workflows/ci.yml", why: "district release certification — admin-svc full suite against real Postgres (route registration, readiness floor, tenant/LKG isolation, metrics hygiene)" },
   { context: "migration-cycle / migration-cycle", workflow: ".github/workflows/migrations.yml", why: "full migration lifecycle gate (called from ci.yml via workflow_call)" },
   { context: "validate", workflow: ".github/workflows/mobile.yml", why: "Mobile static validation (typecheck, contract + persona tests, parity auditors)" },
   { context: "android-e2e", workflow: ".github/workflows/mobile-e2e.yml", why: "executed Android device E2E (Maestro against a real APK)" },
@@ -62,6 +63,10 @@ export const EXPECTED = {
   requiredChecks: REQUIRED_CHECKS,
   pullRequest: { requiredApprovingReviewCount: 1 },
   blockForcePushes: true,
+  blockDeletion: true,
+  restrictedBypass: true,
+  /** Advisory (org policy permitting): required_signatures on main. */
+  signedCommits: "where-policy-permits",
 };
 
 /** Normalize any accepted readback shape into a flat array of rule objects. */
@@ -84,12 +89,48 @@ export function flattenRules(input) {
 }
 
 /**
+ * Bypass-actor audit. The effective-rules readback (/rules/branches/main)
+ * does not carry bypass actors — they live on the ruleset object(s)
+ * (/rulesets/<id>) — so this check runs only when the input contains full
+ * ruleset objects. Restricted bypass means: no actor may hold an "always"
+ * bypass except the repository-admin role (actor_id 5) or an organization
+ * admin; anything wider silently voids every rule above.
+ */
+export function auditBypassActors(input) {
+  const rulesets = [];
+  if (input && typeof input === "object" && Array.isArray(input.rules) && "name" in input) {
+    rulesets.push(input);
+  } else if (Array.isArray(input)) {
+    for (const item of input) {
+      if (item && typeof item === "object" && Array.isArray(item.rules) && "name" in item) rulesets.push(item);
+    }
+  }
+  const violations = [];
+  for (const rs of rulesets) {
+    for (const actor of rs.bypass_actors ?? []) {
+      const isAdminRole = actor.actor_type === "RepositoryRole" && actor.actor_id === 5;
+      const isOrgAdmin = actor.actor_type === "OrganizationAdmin";
+      if (actor.bypass_mode === "always" && !isAdminRole && !isOrgAdmin) {
+        violations.push({
+          code: "unrestricted-bypass",
+          message:
+            `ruleset "${rs.name}" grants an always-bypass to ${actor.actor_type}:${actor.actor_id ?? "?"} — ` +
+            "bypass must be restricted to repository/organization admins",
+        });
+      }
+    }
+  }
+  return { audited: rulesets.length > 0, violations };
+}
+
+/**
  * Verify a ruleset readback against EXPECTED.
- * Returns { ok, missing: [{code, message}] }.
+ * Returns { ok, missing: [{code, message}], warnings: [{code, message}] }.
  */
 export function verifyBranchProtection(input) {
   const rules = flattenRules(input);
   const missing = [];
+  const warnings = [];
 
   if (rules.length === 0) {
     missing.push({
@@ -98,7 +139,7 @@ export function verifyBranchProtection(input) {
         "readback contains no rules — note that `gh api repos/{owner}/{repo}/rulesets` LISTS rulesets " +
         "without their rules; fetch /rulesets/<id> or /rules/branches/main instead",
     });
-    return { ok: false, missing };
+    return { ok: false, missing, warnings };
   }
 
   const statusRules = rules.filter((r) => r.type === "required_status_checks");
@@ -131,7 +172,34 @@ export function verifyBranchProtection(input) {
     missing.push({ code: "force-push-allowed", message: "no non_fast_forward rule — force pushes to main are not blocked" });
   }
 
-  return { ok: missing.length === 0, missing };
+  if (!rules.some((r) => r.type === "deletion")) {
+    missing.push({ code: "deletion-allowed", message: "no deletion rule — the main branch can be deleted" });
+  }
+
+  // Signed commits: required "where organization policy permits" — absence
+  // is a WARNING (some orgs cannot mandate signing), presence is verified.
+  if (!rules.some((r) => r.type === "required_signatures")) {
+    warnings.push({
+      code: "signatures-not-required",
+      message:
+        "no required_signatures rule on main — apply .github/rulesets/main-required-signatures.json " +
+        "where organization policy permits commit signing",
+    });
+  }
+
+  // Restricted bypass (audited only when full ruleset objects are provided).
+  const bypass = auditBypassActors(input);
+  missing.push(...bypass.violations);
+  if (!bypass.audited) {
+    warnings.push({
+      code: "bypass-not-audited",
+      message:
+        "readback carries no ruleset objects, so bypass actors were not audited — " +
+        "fetch `gh api repos/{owner}/{repo}/rulesets/<id>` and re-verify to prove restricted bypass",
+    });
+  }
+
+  return { ok: missing.length === 0, missing, warnings };
 }
 
 function main(argv) {
@@ -166,7 +234,8 @@ function main(argv) {
     return 2;
   }
 
-  const { ok, missing } = verifyBranchProtection(input);
+  const { ok, missing, warnings } = verifyBranchProtection(input);
+  for (const w of warnings) console.error(`::warning::${w.message}`);
   if (!ok) {
     for (const m of missing) console.error(`::error::${m.message}`);
     console.error(
@@ -176,7 +245,9 @@ function main(argv) {
     return 1;
   }
   console.log(
-    `OK: all ${REQUIRED_CHECKS.length} required status checks, the PR-review requirement and the force-push block are enforced on main.`,
+    `OK: all ${REQUIRED_CHECKS.length} required status checks, the PR-review requirement, ` +
+      `the force-push block and the deletion block are enforced on main` +
+      `${warnings.length ? ` (${warnings.length} advisory warning(s) above)` : ""}.`,
   );
   return 0;
 }

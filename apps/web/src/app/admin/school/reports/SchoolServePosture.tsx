@@ -92,7 +92,7 @@ async function TutorReadinessCard({ grid }: { grid: TutorReadinessGridView }) {
       <AdminProvenance
         className="mt-2"
         state={grid.state}
-        source={grid.source}
+        sourceCategory={grid.sourceCategory}
         readAt={grid.readAt}
         sourceAsOf={grid.sourceAsOf}
       />
@@ -204,7 +204,7 @@ async function ConsentRollupCard({ rollup }: { rollup: ConsentRollupView }) {
       <AdminProvenance
         className="mt-2"
         state={rollup.state}
-        source={rollup.source}
+        sourceCategory={rollup.sourceCategory}
         readAt={rollup.readAt}
         sourceAsOf={rollup.sourceAsOf}
       />

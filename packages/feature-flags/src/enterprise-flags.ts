@@ -109,11 +109,15 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.profileRecommendationsV2,
       false,
     ),
-    districtEnterpriseMode: readBooleanFromSource(
-      source,
-      ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode,
-      false,
-    ),
+    // ONE authoritative resolution (kill-switch semantics; see
+    // resolveDistrictEnterpriseMode). Every reader — this manifest,
+    // districtEnterpriseModeEnabled (admin-svc route gate + web layout), and
+    // tenant-svc's 409 gate — resolves through the same function so the
+    // effective state can never fork by call site again (2026-08 outage:
+    // this key defaulted false while districtEnterpriseModeEnabled defaulted
+    // production-off/dev-on, and the two disagreed with the flag console's
+    // documented GA default of true).
+    districtEnterpriseMode: resolveDistrictEnterpriseMode(source).enabled,
     // Enforcement owner: packages/security/src/flags.ts
     // (ADMIN_ENTERPRISE.DELEGATED_ADMIN_RBAC_V2 → identity-svc / admin guards).
     // This manifest key is a read-model of the SAME env var with the SAME
@@ -307,31 +311,83 @@ export function isFocusGloballyKilled(
  */
 export const enterpriseFeatureFlags: EnterpriseFeatureFlags = resolveEnterpriseFlags();
 
+// ---------------------------------------------------------------------------
+// districtEnterpriseMode — ONE authoritative deployment contract.
+// ---------------------------------------------------------------------------
+
 /**
- * districtEnterpriseMode gate for route registration (tenant-svc district /
- * school / class / roster routes, admin-svc district- and school-overview +
- * reports, and the web `/admin/district` console).
- *
- * Semantics:
- *   - When AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE is set, the parsed value
- *     wins (same parsing as {@link resolveEnterpriseFlags}).
- *   - When it is UNSET, the gate is ON outside production (dev/test parity
- *     with the historically ungated district surfaces) and OFF in
- *     production, where the enterprise configmap must opt a deployment in
- *     (infra/k8s/base/enterprise/feature-flags-configmap.yaml — a staged
- *     rollout flag, `false` until a district deployment enables it).
+ * How the district enterprise capability resolved from the environment.
+ * `configError` is the fail-closed signal: the env var was PRESENT but
+ * unparseable, so the deployment is misconfigured. Consumers must treat the
+ * capability as disabled AND surface the error at boot/readiness (admin-svc
+ * /ready reports a failing `district_flag_config` check) — never silently
+ * fall back to a default.
  */
+export interface DistrictEnterpriseModeResolution {
+  /** Effective on/off state the deployment must enforce. */
+  enabled: boolean;
+  /** "default" when the env var is absent; "env" when a value was present. */
+  source: "default" | "env";
+  /** The raw env value, when one was present. */
+  raw?: string;
+  /** Set exactly when the present value is invalid (fail closed). */
+  configError?: string;
+}
+
+/**
+ * districtEnterpriseMode gate for the district reporting suite (tenant-svc
+ * district / school / class / roster routes, admin-svc district- and
+ * school-overview + reports, and the web `/admin/district` console).
+ *
+ * The district console is GA, so this flag is a KILL SWITCH, not a rollout
+ * gate (2026-08 /admin outage repair — the old "OFF in production when
+ * unset" default made a missing ConfigMap mount silently 404 a shipped
+ * customer capability while the web half stayed on):
+ *
+ *   - ABSENT         → enabled (shipped default), in EVERY NODE_ENV.
+ *   - explicit falsy  → disabled — the one deliberate way to turn it off.
+ *   - explicit truthy → enabled.
+ *   - INVALID value   → fail closed: `enabled: false` plus `configError`,
+ *                       which admin-svc readiness surfaces as a failing
+ *                       check so a misconfigured rollout stalls loudly
+ *                       instead of shipping a silently-degraded pod.
+ */
+export function resolveDistrictEnterpriseMode(
+  source: Record<string, string | undefined> = typeof process !== "undefined" && process?.env
+    ? (process.env as Record<string, string | undefined>)
+    : {},
+): DistrictEnterpriseModeResolution {
+  const envVar = ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode;
+  const raw = source[envVar];
+  if (raw === undefined || raw === null) {
+    return { enabled: true, source: "default" };
+  }
+  const normalized = String(raw).trim().toLowerCase();
+  if (TRUTHY_VALUES.has(normalized)) {
+    return { enabled: true, source: "env", raw: String(raw) };
+  }
+  if (FALSY_VALUES.has(normalized)) {
+    return { enabled: false, source: "env", raw: String(raw) };
+  }
+  return {
+    enabled: false,
+    source: "env",
+    raw: String(raw),
+    configError:
+      `${envVar} has the invalid value ${JSON.stringify(String(raw))}; expected one of ` +
+      `1/true/yes/on (enable) or 0/false/no/off (disable). Failing closed: the district ` +
+      `enterprise capability is treated as disabled until the value is corrected in the ` +
+      `aivo-enterprise-flags ConfigMap (backend) / aivo-web-flags ConfigMap (web).`,
+  };
+}
+
+/** Effective district-enterprise state (see {@link resolveDistrictEnterpriseMode}). */
 export function districtEnterpriseModeEnabled(
   source: Record<string, string | undefined> = typeof process !== "undefined" && process?.env
     ? (process.env as Record<string, string | undefined>)
     : {},
 ): boolean {
-  const raw = source[ENTERPRISE_FLAG_ENV_VARS.districtEnterpriseMode];
-  if (raw === undefined || raw === null) {
-    return source.NODE_ENV !== "production";
-  }
-  const flags = resolveEnterpriseFlags(source);
-  return flags.districtEnterpriseMode;
+  return resolveDistrictEnterpriseMode(source).enabled;
 }
 
 // ---------------------------------------------------------------------------

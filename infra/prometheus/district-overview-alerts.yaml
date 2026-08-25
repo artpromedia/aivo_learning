@@ -1,0 +1,175 @@
+#
+# District dashboard release certification — alert rules (WS-I).
+#
+# Companion to infra/grafana/district-overview.json and the runbooks
+# docs/runbooks/district-dashboard-outage.md (flag/deploy incidents),
+# docs/runbooks/district-overview-scale.md (read-path operations) and
+# docs/runbooks/district-dashboard-rollback.md (rollback).
+#
+# Metric names are the exact series registered by:
+#   admin-svc  services/admin-svc/src/lib/{bounded-read,district-overview-snapshots,read-audit-queue}.ts
+#              services/admin-svc/src/routes/{health,district-overview}.ts
+#   web        apps/web/src/lib/admin-dashboard/sources/{server,district}.ts
+#
+# Label hygiene is certified by services/admin-svc/tests/metrics-hygiene.test.ts:
+# no PII, JWTs, identifier-bearing query strings, or SQL in any label.
+#
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aivo-district-overview-alerts
+  labels:
+    app.kubernetes.io/part-of: aivo
+    role: alert-rules
+spec:
+  groups:
+    - name: district-overview.availability
+      rules:
+        # The 2026-08 outage signature: the web transport classifying admin
+        # reads as capability_missing means the route is ABSENT from the
+        # deployment. Any sustained rate is a sev1 misdeploy, not noise.
+        - alert: DistrictCapabilityMissing
+          expr: sum(rate(admin_source_transport_failures_total{svc="admin", class="capability_missing"}[5m])) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "District overview route is 404ing (capability_missing)"
+            description: >-
+              The web console is classifying admin-svc district reads as
+              capability_missing — the overview route is absent from the
+              running deployment. This is the exact 2026-08 outage class.
+              Runbook: docs/runbooks/district-dashboard-outage.md.
+
+        - alert: DistrictFeatureDisabledInProduction
+          expr: sum(rate(admin_source_transport_failures_total{svc="admin", class="feature_disabled"}[10m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "District enterprise kill switch is answering customers"
+            description: >-
+              Customers are receiving the typed feature_disabled 503. If no
+              deliberate kill is on record this is an incident; if one is,
+              confirm the web console is dark too (flag parity).
+
+        - alert: DistrictReadinessFailing
+          expr: sum(rate(admin_ready_probe_total{status="not_ready"}[5m])) > 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "admin-svc readiness failing for 10m"
+            description: >-
+              /ready is answering not_ready — rollouts are stalled and pods
+              may be serving from a previous ReplicaSet. Failing check names:
+              sum by (check) (rate(admin_ready_check_failures_total[5m])).
+
+        # district_routes is one of the named readiness checks; its failure
+        # series is the route-REGISTRATION mismatch alert.
+        - alert: DistrictRouteRegistrationMismatch
+          expr: sum(rate(admin_ready_check_failures_total{check="district_routes"}[5m])) > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "District routes not registered on a serving pod"
+            description: >-
+              A pod reports the district/school overview routes ABSENT while
+              serving traffic. Registration is unconditional by design —
+              this is a build or boot defect. Roll back the image.
+
+    - name: district-overview.latency-and-errors
+      rules:
+        - alert: DistrictOverviewLatencyP95High
+          expr: >-
+            histogram_quantile(0.95,
+              sum by (le) (rate(district_overview_source_read_seconds_bucket[10m]))) > 0.75
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "District overview p95 read latency above 750ms"
+            description: >-
+              Per-aggregate p95 exceeds the certification threshold
+              (thresholds: services/admin-svc/scripts/perf/thresholds.json).
+              Check plans + indexes per docs/runbooks/district-overview-scale.md §2.
+
+        - alert: DistrictSourceQueryFailures
+          expr: sum by (source) (rate(district_overview_source_read_failures_total{reason="query_failed"}[10m])) > 0
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Non-transient SQL failures on district source {{ $labels.source }}"
+            description: >-
+              query_failed is code/schema drift, not load. The failing
+              source key is in the alert labels; pg_class/pg_code are in the
+              admin-svc logs under the same request ids.
+
+        - alert: DistrictContractMismatch
+          expr: sum(increase(admin_source_contract_mismatch_total[15m])) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "District overview payload is violating its contract"
+            description: >-
+              The web console rejected admin-svc payloads against the shared
+              zod contract. A deploy skew between web and admin-svc is the
+              usual cause — align the release train before customers see
+              spinners.
+
+    - name: district-overview.staleness-and-cache
+      rules:
+        - alert: DistrictServingStale
+          expr: sum(rate(district_overview_snapshot_events_total{event="stale_served"}[10m])) > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "District dashboards serving last-known-good snapshots"
+            description: >-
+              Stale serving is the system WORKING, but 15 minutes of it means
+              the underlying reads keep failing — triage per
+              docs/runbooks/district-overview-scale.md §1.
+
+        - alert: DistrictSnapshotAgeHigh
+          expr: >-
+            histogram_quantile(0.95,
+              sum by (le) (rate(district_overview_snapshot_served_age_seconds_bucket[30m]))) > 21600
+          for: 30m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Served snapshot age p95 above 6h"
+            description: >-
+              Customers are seeing data older than six hours. The 7-day
+              max-stale ceiling will start blanking sections; escalate the
+              underlying database incident.
+
+        - alert: DistrictAuditBackpressure
+          expr: sum(rate(district_read_audit_events_total{event=~"dead_letter|dropped_overflow"}[10m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "District read-audit queue shedding"
+            description: >-
+              Audit writes are dead-lettering or dropping (queue overrun).
+              Dashboard is unaffected by design; the audit trail is
+              degrading. Runbook: docs/runbooks/district-overview-scale.md §6.
+
+    - name: district-overview.security
+      rules:
+        - alert: DistrictCrossTenantDenialSpike
+          expr: sum(rate(district_overview_authz_denials_total{reason="cross_tenant"}[5m])) > 0.2
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Cross-tenant district overview denials spiking"
+            description: >-
+              Sustained cross-tenant refusals (>12/min) — enumeration probe
+              or a broken client pinning the wrong tenant. Denials carry no
+              tenant identifiers in labels; correlate via request ids in
+              admin-svc logs.

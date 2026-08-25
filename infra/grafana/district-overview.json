@@ -1,0 +1,343 @@
+{
+  "$$schema": "grafana-dashboard",
+  "title": "District Overview \u2014 Release Certification",
+  "uid": "district-overview-cert",
+  "tags": [
+    "district",
+    "admin-svc",
+    "certification"
+  ],
+  "timezone": "utc",
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Overview request rate (by outcome)",
+      "description": "district_overview_source_read_seconds histogram count by outcome \u2014 the per-source read rate behind GET /admin/districts/:id/overview.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (outcome) (rate(district_overview_source_read_seconds_count[5m]))",
+          "legendFormat": "{{outcome}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Overview read latency p50 / p95 / p99",
+      "description": "Per-aggregate latency quantiles across the eight bounded statements.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(district_overview_source_read_seconds_bucket[5m])))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(district_overview_source_read_seconds_bucket[5m])))",
+          "legendFormat": "p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(district_overview_source_read_seconds_bucket[5m])))",
+          "legendFormat": "p99",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Source read failures by reason",
+      "description": "statement_timeout / db_unreachable / circuit_open / request_aborted / query_failed \u2014 the backend failure taxonomy.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (reason) (rate(district_overview_source_read_failures_total[5m]))",
+          "legendFormat": "{{reason}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Source read failures by source key",
+      "description": "Which of the eight aggregates is failing (learners, sped, compliance, ...).",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (source) (rate(district_overview_source_read_failures_total[5m]))",
+          "legendFormat": "{{source}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Web transport failures by class (capability_missing / feature_disabled / ...)",
+      "description": "admin_source_transport_failures_total from apps/web \u2014 capability_missing (404 = outage signature), feature_disabled (kill switch), timeouts, 5xx, contract classes.",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (class) (rate(admin_source_transport_failures_total{svc=\"admin\"}[5m]))",
+          "legendFormat": "{{class}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Contract mismatches",
+      "description": "admin_source_contract_mismatch_total \u2014 a schema break surfaces as ITSELF, never folded into transport noise.",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum(increase(admin_source_contract_mismatch_total[15m]))",
+          "legendFormat": "mismatches (15m)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Stale snapshot serving",
+      "description": "district_overview_snapshot_events_total \u2014 saved / miss / stale_served / expired / tenant_purged. stale_served > 0 means LKG is covering a live failure.",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (event) (rate(district_overview_snapshot_events_total[5m]))",
+          "legendFormat": "{{event}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Served snapshot age p95 (cache age)",
+      "description": "district_overview_snapshot_served_age_seconds \u2014 how old the covering data actually is.",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(district_overview_snapshot_served_age_seconds_bucket[15m])))",
+          "legendFormat": "p95 age (s)",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Coalescing / retries",
+      "description": "Request coalescing (miss / joined_inflight / served_fresh) and read-audit retry pressure.",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (event) (rate(district_overview_coalesce_total[5m]))",
+          "legendFormat": "coalesce {{event}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (event) (rate(district_read_audit_events_total{event=~\"retry|dead_letter|dropped_overflow\"}[5m]))",
+          "legendFormat": "audit {{event}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Readiness probes & failing checks",
+      "description": "admin_ready_probe_total (ready vs not_ready) and which named check is failing \u2014 including district_routes (route-registration mismatch) and enterprise_config (flags mount).",
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (status) (rate(admin_ready_probe_total[5m]))",
+          "legendFormat": "probe {{status}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (check) (rate(admin_ready_check_failures_total[5m]))",
+          "legendFormat": "failing {{check}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Cross-tenant authorization denials",
+      "description": "district_overview_authz_denials_total{reason=\"cross_tenant\"} \u2014 a spike is a probe or a broken client; either way page someone.",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (reason) (rate(district_overview_authz_denials_total[5m]))",
+          "legendFormat": "{{reason}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "HTTP status mix (admin-svc)",
+      "description": "Service-level status codes from the observability plugin's request series.",
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (status_code) (rate(http_requests_total{service=\"admin-svc\"}[5m]))",
+          "legendFormat": "{{status_code}}",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

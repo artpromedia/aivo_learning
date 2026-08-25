@@ -12,10 +12,14 @@ import { DISTRICT_CONSOLE_ROLES } from "@/lib/admin/access";
  * 1. Deployment gate — the whole `/admin/district/*` console exists only when
  *    district enterprise mode is enabled for this deployment
  *    (AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE, resolved server-side via
- *    @aivo/feature-flags; ON by default outside production, opt-in via the
- *    enterprise configmap in production — matching the tenant-svc/admin-svc
- *    route gates, which 404 the backing APIs when off). When off we render an
- *    honest "not enabled" state instead of pages whose APIs are absent.
+ *    @aivo/feature-flags). KILL-SWITCH semantics, identical on web and
+ *    backend (2026-08 outage repair): ABSENT = enabled (districts are GA),
+ *    explicit false = disabled, invalid = fail closed. The backing
+ *    tenant-svc/admin-svc routes stay REGISTERED when off and answer typed
+ *    409/503 feature_disabled (never a bare 404); this layout renders the
+ *    honest "not enabled" state for the same resolution, and
+ *    scripts/ci/check-flag-parity.mjs keeps the two ConfigMaps in lockstep
+ *    so web and backend can never disagree about it again.
  *
  * 2. Role gate — only the organization's own administrators reach the console;
  *    everyone else — including school admins — gets PermissionDenied. The

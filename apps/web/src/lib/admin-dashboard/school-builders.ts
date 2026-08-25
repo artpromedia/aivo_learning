@@ -29,12 +29,11 @@ import {
   finalizeKpis,
   kpiFrom,
   provenanceOf,
-  pushUnreadableAttention,
 } from "./view-helpers";
 
 type Body = Omit<
   CustomerAdminDashboardViewModel,
-  "snapshot" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
+  "snapshot" | "pageHealth" | "incidents" | "lastVerifiedAt" | "sectionCensus" | "independentIepCurrent" | "periodAware" | "periodResolution" | "readOnly" | "role" | "period" | "scope"
 >;
 
 const SNAPSHOT_PERIOD: IntlText = { key: "admin.dashboard.period.snapshot" };
@@ -220,25 +219,9 @@ export function buildSchoolViewModel(bag: SchoolSourceBag, _scope: CustomerAdmin
       consoleLabel: { key: "admin.nav.spedReviews" },
     });
   }
-  const consoleFor: Record<string, { href: string; label: IntlText }> = {
-    learners: { href: "/admin/school/classes", label: { key: "admin.nav.classes" } },
-    staff: { href: "/admin/school/staff", label: { key: "admin.nav.staff" } },
-    classes: { href: "/admin/school/classes", label: { key: "admin.nav.classes" } },
-    lessonActivity: { href: "/admin/school/reports", label: { key: "admin.nav.reports" } },
-    classHealth: { href: "/admin/school/classes", label: { key: "admin.nav.classes" } },
-    rosterHealth: { href: "/admin/school/import", label: { key: "admin.nav.learnerImport" } },
-    imports: { href: "/admin/school/import", label: { key: "admin.nav.learnerImport" } },
-    schoolIep: { href: "/admin/school/sped", label: { key: "admin.nav.sped" } },
-    interventions: { href: "/admin/school/sped/interventions", label: { key: "admin.nav.spedInterventions" } },
-    consent: { href: "/admin/school/sped", label: { key: "admin.nav.sped" } },
-    caseload: { href: "/admin/school/sped/caseload", label: { key: "admin.nav.spedCaseload" } },
-    schoolSummary: { href: "/admin/settings", label: { key: "admin.nav.settings" } },
-  };
-  for (const [key, result] of Object.entries(bag)) {
-    const dest = consoleFor[key];
-    if (dest) pushUnreadableAttention(attention, key, result, { ...dest, scope: SCHOOL_SCOPE, consoleLabel: dest.label });
-  }
-
+  // Service failures are never attention items (WS-B): unreadable
+  // sources group into parent operational incidents rendered by the
+  // data status banner, not one warning row per source.
   // ------------------------------------------------------------- Panels
   const panels: PanelView[] = [];
   if (bag.lessonActivity) {

@@ -1618,6 +1618,13 @@
       "when": 1787910000000,
       "tag": "0230_tenant_status_varchar_convergence",
       "breakpoints": true
+    },
+    {
+      "idx": 229,
+      "version": "7",
+      "when": 1787950000000,
+      "tag": "0231_district_overview_scale",
+      "breakpoints": true
     }
   ]
 }
