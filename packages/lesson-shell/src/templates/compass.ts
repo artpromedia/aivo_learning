@@ -4,6 +4,22 @@
  * "Plan a big task" is the production-quality deep script from the design
  * handoff (`design_handoff_lesson_shell/lesson-data.js`) — the copy is final
  * design intent and must not be reworded casually.
+ *
+ * "Build a study plan" is the redesign's Compass workbench (W2 §5.13): the
+ * reorderable steps list maps to an `order` step carrying the design's four
+ * study steps with their authored minutes (Plan total: 40 min), and the
+ * design's ordering (read → flash cards → quiz → mark tricky ones) is the
+ * scored answer — Compass is a graded tutor, the design's own retry copy
+ * treats order as meaningful ("Quizzing yourself before reading is hard
+ * mode"), and the wrong path stays gentle: kind hints, then solve-together
+ * with an anotherWay that names why this order flows while conceding plans
+ * can flex. Deliberately not shipped: "💾 Save as my routine" (no routine
+ * persistence exists anywhere in the learner app today — a dead control or a
+ * toast-instead-of-action are both banned) and an in-lesson "from your real
+ * homework list →" link (the shell renders no links inside steps; the
+ * truthful tie to the real homework surface is the lesson's `homeworkTie`
+ * line, which points at the Homework helper that ships today at
+ * /learner/homework).
  */
 import type { LessonTemplate } from "../types.js";
 
@@ -97,6 +113,151 @@ export const COMPASS_TEMPLATES: LessonTemplate[] = [
       ],
       nextUp: "Estimating how long steps really take",
       homeworkTie: "This plan IS your homework: book report, sliced into 3 steps.",
+    },
+  },
+  {
+    id: "compass.study-plan-builder.v1",
+    tutorSlug: "compass",
+    version: 1,
+    skillCode: "EF.5",
+    difficultyBand: "on_grade",
+    lesson: {
+      title: "Build a study plan",
+      objective: "Order four real study steps into a 40-minute plan you can start today.",
+      why: "A quiz on Friday feels big. A four-step plan with minutes on it feels doable.",
+      already: ["Slicing a big task into small steps", "Reading a checklist top to bottom"],
+      byEnd: "You’ll build a four-step, 40-minute study plan — and know exactly which step opens it.",
+      skillCode: "EF.5 — Planning: ordering steps & estimating time",
+      steps: [
+        { id: "sp1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
+        {
+          id: "sp2", stage: "ready", kind: "checkin",
+          prompt: "Big task: “Study for Friday's science quiz”. When you picture it, you feel…",
+          simplePrompt: "How does Friday’s quiz feel?",
+          choices: [{ t: "Ready", e: "💪" }, { t: "A little stuck", e: "😅" }, { t: "Where do I even start?", e: "🌀" }],
+          hints: [],
+          brainWhy: "Stuck just means the plan isn’t written yet. That’s exactly what today builds.",
+        },
+        {
+          id: "sp3", stage: "learn", kind: "teach",
+          title: "Four steps, 40 minutes",
+          prompt: "Big tasks hide small steps — this one hides four.",
+          vocab: ["plan — your steps, written down, in an order that flows"],
+          chunks: [
+            "“Study for Friday's science quiz” is too big to start. So we slice it into four small steps.",
+            "The slices: read my science notes (10 min) · make 5 flash cards (15 min) · quiz myself once (10 min) · mark tricky ones for Nova (5 min).",
+            "Plan total: 40 min. Not one scary mountain — four small hills, and the first one is only 10 minutes.",
+          ],
+          visual: { type: "scene", emoji: "🧭", caption: "Four steps · 40 minutes · one calm Friday" },
+          readAloud:
+            "Study for Friday's science quiz is too big to start, so we slice it into four small steps: read my notes, make five flash cards, quiz myself once, and mark the tricky ones for Nova. Forty minutes in total.",
+          hints: [],
+          brainWhy: "Minutes make a plan honest — you can see it fits real life before you start.",
+        },
+        {
+          id: "sp4", stage: "guided", kind: "guided",
+          prompt: "Think it through with me: why does “read my science notes” come before “quiz myself once”?",
+          simplePrompt: "Why read notes before quizzing yourself?",
+          choices: [
+            { t: "The quiz needs something in my head to quiz", e: "🧠", correct: true },
+            { t: "Because reading takes the longest", e: "⏳" },
+            { t: "The order never matters", e: "🎲" },
+          ],
+          reduced: [0, 1],
+          hints: [
+            "You know: reading notes usually comes before quizzing yourself.",
+            "What would a quiz find in a head that hasn’t read yet?",
+          ],
+          anotherWay: "Quizzing yourself before reading is hard mode — first fill your head, then test what’s in it.",
+          feedbackRight: "Exactly — in first, out second. That’s an order that flows.",
+          masteryDelta: 10,
+          brainWhy: "One ordering rule, understood — then you build the whole plan with it.",
+        },
+        {
+          id: "sp5", stage: "practice", kind: "order",
+          prompt: "Build the plan: four steps, 40 minutes total. Tap them in the order that flows best.",
+          simplePrompt: "Tap the study steps in a smart order.",
+          items: [
+            { t: "Make 5 flash cards — 15 min", e: "🃏" },
+            { t: "Read my science notes — 10 min", e: "📖" },
+            { t: "Mark tricky ones for Nova — 5 min", e: "⭐" },
+            { t: "Quiz myself once — 10 min", e: "❓" },
+          ],
+          answer: [1, 0, 3, 2],
+          hints: [
+            "Which step fills your head before anything can quiz it?",
+            "Flash cards come FROM the notes — so the notes come first.",
+            "Mark the tricky ones last, so Friday-you knows exactly where to look.",
+          ],
+          anotherWay:
+            "Plans can flex, but this one flows: read to load your head, cards to squeeze it small, a quiz to test it, and the tricky ones marked at the end as a note to Friday-you.",
+          runLine: "📖 → 🃏 → ❓ → ⭐ · Plan total: 40 min",
+          feedbackRight: "Your plan starts small and builds — that order will carry you to Friday.",
+          masteryDelta: 14,
+          brainWhy: "Ordering the steps yourself is the skill — the plan is just the proof.",
+        },
+        {
+          id: "sp6", stage: "practice", kind: "mcq",
+          prompt: "Reality check: the plan says 40 minutes, but you only have 15 free today. What’s the smart move?",
+          simplePrompt: "Only 15 minutes today. What do you do?",
+          choices: [
+            { t: "Do step 1 today — read my notes, 10 min", e: "📖", correct: true },
+            { t: "Save all 40 minutes for Friday", e: "😵" },
+            { t: "Skip straight to marking tricky ones", e: "⭐" },
+          ],
+          reduced: [0, 1],
+          hints: [
+            "Which step is quickest? Sometimes starting small builds momentum.",
+            "40 minutes doesn’t need one sitting — plans can split across days.",
+          ],
+          anotherWay: "10 today, 15 tomorrow, 15 Thursday — the plan flexes, and Friday stays calm.",
+          feedbackRight: "A 10-minute start today — that’s the snowball rolling.",
+          masteryDelta: 12,
+          brainWhy: "A plan you can start TODAY beats a perfect plan you can’t.",
+        },
+        {
+          id: "sp7", stage: "show", kind: "mcq",
+          prompt: "Show what you know: a new big task lands — “study for the spelling test”. What’s your first planning move?",
+          simplePrompt: "New big task. What’s your first planning move?",
+          noHintPenalty: true,
+          choices: [
+            { t: "Slice it into small steps and give each one minutes", e: "🍕", correct: true },
+            { t: "Wait until the night before", e: "🌙" },
+            { t: "Start anywhere, no plan", e: "🎲" },
+          ],
+          reduced: [0, 1],
+          hints: ["Worked example: for a spelling test — read, cover, write, check."],
+          anotherWay: "Same trick every time: find the small steps hiding inside, put minutes on them, then order them so they flow.",
+          feedbackRight: "That’s the planner’s move — small steps, real minutes, smart order.",
+          masteryDelta: 14,
+          isCheck: true,
+        },
+        {
+          id: "sp8", stage: "reflect", kind: "reflect",
+          prompt: "Which part of planning helped most today?",
+          choices: [
+            { t: "Minutes on every step", e: "⏱️" },
+            { t: "Finding the order that flows", e: "🧭" },
+            { t: "Starting with just 10 minutes", e: "🌱" },
+          ],
+          hints: [],
+        },
+        {
+          id: "sp9", stage: "reflect", kind: "exit",
+          prompt: "Exit ticket: your plan is built. Which step opens it?",
+          simplePrompt: "Which step starts your plan?",
+          choices: [
+            { t: "Read my science notes — 10 min", e: "📖", correct: true },
+            { t: "Quiz myself first", e: "❓" },
+          ],
+          hints: ["The first step fills your head — every other step uses it."],
+          anotherWay: "Cards need notes, quizzes need cards — everything downstream drinks from step 1.",
+          feedbackRight: "Plan built, first step known. Friday is going to feel easy. 🧭",
+          masteryDelta: 6,
+        },
+      ],
+      nextUp: "Estimating how long steps really take — then checking your guess",
+      homeworkTie: "Got a real quiz coming? Open the Homework helper from your home screen — this same four-step plan works on your real assignment.",
     },
   },
 ];
