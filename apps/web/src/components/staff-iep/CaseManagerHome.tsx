@@ -111,11 +111,23 @@ export function CaseManagerHome() {
       </div>
     );
   }
-  if (boot === "not_enabled") return <NotEnabledState />;
+  // The honest states keep the page's identity: users should always know
+  // WHERE they are, even when the answer is "not enabled here yet".
+  if (boot === "not_enabled") {
+    return (
+      <div className="mx-auto max-w-[1040px] p-5">
+        <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+        <NotEnabledState />
+      </div>
+    );
+  }
   if (boot === "error") {
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title={t("loadErrorTitle")} body={bootError ?? undefined} onRetry={load} />
+        <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+        <div className="mt-4">
+          <ErrorState title={t("loadErrorTitle")} body={bootError ?? undefined} onRetry={load} />
+        </div>
       </div>
     );
   }

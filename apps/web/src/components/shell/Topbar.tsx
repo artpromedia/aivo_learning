@@ -46,7 +46,7 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
         <LanguageSwitcher variant="light" />
         <div className="hidden text-end sm:block">
           <div className="text-sm font-extrabold leading-tight text-ink">{user.name}</div>
-          <div className="text-xs text-muted">{roleLabel}</div>
+          <div className="text-xs font-semibold text-muted-strong">{roleLabel}</div>
         </div>
         <Link
           href={roleSettings(user.role)}

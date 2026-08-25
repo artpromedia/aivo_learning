@@ -38,7 +38,7 @@ export function StaffHomeHeader({
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="font-heading text-xl font-bold text-ink">{title}</h1>
-        <p className="text-[13px] text-muted-faint">{subtitle}</p>
+        <p className="text-[13px] font-semibold text-muted-strong">{subtitle}</p>
       </div>
       <Freshness fetchedAt={fetchedAt} onRefresh={onRefresh} />
     </div>

@@ -77,7 +77,15 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
   }
 
   if (r.status === "error") {
-    if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
+    if (isCanonicalNotEnabled(r.error)) {
+      // The honest state keeps the workspace's identity visible.
+      return (
+        <div className="mx-auto max-w-[1080px] p-5">
+          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+          <NotEnabledState />
+        </div>
+      );
+    }
     if (isCaseAccessDenied(r.error)) {
       // §7.6 — honest permission screen. The plane answers the SAME way for
       // "no such learner" and "not your learner", and so does this screen.

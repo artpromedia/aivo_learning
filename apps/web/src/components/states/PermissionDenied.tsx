@@ -34,7 +34,7 @@ export function PermissionDenied({
         {icon ?? <Lock className="size-[30px] text-primary" aria-hidden />}
       </div>
       <h3 className="font-heading text-xl font-bold text-ink">{title}</h3>
-      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{body}</p>
+      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-strong">{body}</p>
       {actionLabel && (
         <div className="mt-5 flex justify-center">
           {actionHref ? (

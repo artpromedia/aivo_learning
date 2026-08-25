@@ -61,10 +61,21 @@ export function ProviderHome() {
     );
   }
   if (r.status === "error") {
-    if (isCanonicalNotEnabled(r.error)) return <NotEnabledState />;
+    // The honest states keep the page's identity visible.
+    if (isCanonicalNotEnabled(r.error)) {
+      return (
+        <div className="mx-auto max-w-[1040px] p-5">
+          <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+          <NotEnabledState />
+        </div>
+      );
+    }
     return (
       <div className="mx-auto max-w-lg p-5">
-        <ErrorState title={t("loadErrorTitle")} body={r.error?.message} onRetry={r.reload} />
+        <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+        <div className="mt-4">
+          <ErrorState title={t("loadErrorTitle")} body={r.error?.message} onRetry={r.reload} />
+        </div>
       </div>
     );
   }
