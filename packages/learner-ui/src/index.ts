@@ -104,6 +104,19 @@ export type {
   UploadStatus,
 } from "./UploadPrivacy.js";
 
+// Aivo redesign shared primitives (handoff W1/W2 + W6 §13 component library).
+export { SessionChip } from "./SessionChip.js";
+export type { SessionChipProps, SessionChipState } from "./SessionChip.js";
+export { StateBanner, type StateBannerProps, type StateBannerVariant } from "./StateBanner.js";
+export { StageRoadmap } from "./StageRoadmap.js";
+export type { StageRoadmapProps, StageRoadmapVariant, StageState } from "./StageRoadmap.js";
+export { TutorAvatar } from "./TutorAvatar.js";
+export type { TutorAvatarProps, TutorAvatarShape } from "./TutorAvatar.js";
+export { AacQuickBar } from "./AacQuickBar.js";
+export type { AacQuickBarItem, AacQuickBarProps } from "./AacQuickBar.js";
+export { HintLadder } from "./HintLadder.js";
+export type { HintLadderProps } from "./HintLadder.js";
+
 // Pattern 9 (choice board) intentionally NOT re-implemented here: the app's
 // ChoiceGrid already carries switch-scan support wired to the real AAC
 // provider; a package-level duplicate would either re-implement lesson-phase
