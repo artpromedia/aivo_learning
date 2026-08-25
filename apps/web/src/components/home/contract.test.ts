@@ -17,6 +17,7 @@ import {
   lessonShellPresentation,
   ageBandFromGradeBand,
   SUPPORT_PROFILE_BY_LEVEL,
+  homeworkCapturePresentation,
 } from "./contract";
 
 const task = (id: string, category: HomeTaskCategory) => ({ id, category });
@@ -338,5 +339,44 @@ describe("lessonShellPresentation — W2 shell matrix (redesign handoff W2 §7/�
     expect(lessonShellPresentation("standard", "g912").vars.h2).toBe(18);
     expect(lessonShellPresentation("supported", "g912").vars.h2).toBe(22);
     expect(lessonShellPresentation("pre_symbolic", "g35").bespokePreSymbolic).toBe(true);
+  });
+});
+
+describe("homeworkCapturePresentation — W3 capture matrix (redesign handoff W3 §10)", () => {
+  it("standard/pre-symbolic keep the full composition and base register", () => {
+    for (const profile of ["standard", "pre_symbolic"] as const) {
+      const p = homeworkCapturePresentation(profile);
+      expect(p.shortTitle).toBe(false);
+      expect(p.showOptionSubtitles).toBe(true);
+      expect(p.maxOptions).toBe(6);
+      expect(p.showTypedPath).toBe(true);
+      expect(p.vars).toEqual({ radius: 20, h2: 20, ctaHeight: 52, ctaFont: 15.5 });
+    }
+  });
+
+  it("supported grows the register but trims nothing", () => {
+    const p = homeworkCapturePresentation("supported");
+    expect(p.shortTitle).toBe(false);
+    expect(p.showOptionSubtitles).toBe(true);
+    expect(p.maxOptions).toBe(6);
+    expect(p.vars).toEqual({ radius: 24, h2: 23, ctaHeight: 60, ctaFont: 17.5 });
+  });
+
+  it("low verbal: short title, no subtitles, full option set, grown register", () => {
+    const p = homeworkCapturePresentation("low_verbal");
+    expect(p.shortTitle).toBe(true);
+    expect(p.showOptionSubtitles).toBe(false);
+    expect(p.maxOptions).toBe(6);
+    expect(p.showTypedPath).toBe(true);
+    expect(p.vars).toEqual({ radius: 24, h2: 23, ctaHeight: 60, ctaFont: 17.5 });
+  });
+
+  it("non-verbal: short title, no subtitles, only the 3 capture lanes, tall CTA", () => {
+    const p = homeworkCapturePresentation("non_verbal");
+    expect(p.shortTitle).toBe(true);
+    expect(p.showOptionSubtitles).toBe(false);
+    expect(p.maxOptions).toBe(3);
+    expect(p.showTypedPath).toBe(false);
+    expect(p.vars).toEqual({ radius: 20, h2: 20, ctaHeight: 60, ctaFont: 15.5 });
   });
 });

@@ -631,3 +631,52 @@ export function trackHomeEvent(event: HomeAnalyticsEvent): void {
   const w = window as typeof window & { __aivoAnalytics?: unknown[] };
   (w.__aivoAnalytics ??= []).push({ ...event, at: Date.now() });
 }
+
+/* ------------------------------------------------------------------ */
+/* Homework capture presentation (Aivo redesign W3 §5.1 + §10)         */
+/* ------------------------------------------------------------------ */
+
+export interface HomeworkCapturePresentation {
+  profile: LearnerSupportProfile;
+  /** Low/Non-Verbal: the short capture title ("Add your homework"). */
+  shortTitle: boolean;
+  /** Capture option subtitles are hidden for Low/Non-Verbal (icon+label only). */
+  showOptionSubtitles: boolean;
+  /**
+   * How many capture options may render, in the canonical order photo →
+   * gallery → PDF → type → voice. Non-Verbal keeps only the first 3 (the
+   * capture lanes); everyone else keeps the full set (W3 §10).
+   */
+  maxOptions: 3 | 6;
+  /** Whether the typed free-text entry (and voice-into-text) composes at all. */
+  showTypedPath: boolean;
+  /** Register CSS values in px (W3 §2/§10: --rad / --h2 / --ctah / --ctafs). */
+  vars: { radius: number; h2: number; ctaHeight: number; ctaFont: number };
+}
+
+/**
+ * W3 homework-capture resolver — the single shared contract for how the
+ * support profile changes the capture screen's composition (W3 §10 has no
+ * age-band axis: the register is fixed child-facing). Pure and total so web
+ * and native trim from the same answers, never per-screen hand-coding.
+ */
+export function homeworkCapturePresentation(
+  profile: LearnerSupportProfile,
+): HomeworkCapturePresentation {
+  const lowverbal = profile === "low_verbal";
+  const nonverbal = profile === "non_verbal";
+  const big = profile === "supported" || lowverbal;
+  return {
+    profile,
+    shortTitle: lowverbal || nonverbal,
+    showOptionSubtitles: !lowverbal && !nonverbal,
+    maxOptions: nonverbal ? 3 : 6,
+    showTypedPath: !nonverbal,
+    vars: {
+      radius: big ? 24 : 20,
+      h2: big ? 23 : 20,
+      ctaHeight: big || nonverbal ? 60 : 52,
+      ctaFont: big ? 17.5 : 15.5,
+    },
+  };
+}

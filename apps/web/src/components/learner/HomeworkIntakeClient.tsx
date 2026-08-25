@@ -1,38 +1,67 @@
 "use client";
 
 /**
- * Homework mode intake (design handoff specs/02 §Homework).
+ * Homework capture + review journey (Aivo redesign W3 phases 1–3), rebuilt
+ * over the REAL pipelines:
  *
- * Homework is NOT a 15th tutor: this screen detects the subject (chip pick
- * or free-text, server-side detection) and opens the SUBJECT tutor's shell
- * in homework mode — guardrails on, curriculum-matched. The legacy
- * assignment-based helper remains reachable per assignment at
- * /learner/homework/[assignmentId].
+ * · Photo / gallery / PDF → tutor-svc OCR/adapt (api.uploadHomework) → the
+ *   reading check (§5.7, over what the wire really returns) → the assignment
+ *   workspace at /learner/homework/[assignmentId].
+ * · Typed / voice / subject chip → the REAL local intake
+ *   (lessonShellHomeworkIntake) → the subject tutor's shell in homework mode.
+ *   Voice renders only where SpeechRecognition really exists and dictates
+ *   into the SAME free-text intake; a refused microphone is surfaced from
+ *   the browser's own error, never invented.
+ * · Support-profile deltas (§10: short title, hidden subtitles, Non-Verbal's
+ *   3-option trim) come from the SHARED contract resolver
+ *   (homeworkCapturePresentation), never per-screen hand-coding.
  *
- * Photo / document lane: a worksheet photo, gallery picture or PDF goes
- * through the tutor-svc OCR/adapt pipeline (api.uploadHomework) and lands on
- * the assignment working surface. The design-handoff intake shipped without
- * it, which orphaned the whole upload pipeline on web while mobile kept it
- * (parity audit §6) — a kid's primary input is a photo of the page.
+ * Intentional differences from the W3 prototype, recorded for the report:
+ * · "Take a photo" opens the OS camera via <input capture="environment"> —
+ *   middleware.ts sends `Permissions-Policy: camera=()`, so an in-app
+ *   getUserMedia viewfinder (§5.2 camera / glare, 16a permission-denied)
+ *   cannot exist on web. Canceling the OS picker is not an error, so no
+ *   denied screen ships; §5.8's "clearer photo" advice is the real glare
+ *   equivalent.
+ * · Multi-page review (§5.6) does not ship: tutor-svc's upload is one file
+ *   per assignment and no append/pages endpoint exists.
+ * · The reading check shows the real detected subject + problem count from
+ *   the upload response — not per-problem rows: the response carries counts
+ *   only, and the single client read that returns problem texts
+ *   (startHomeworkSession) is a metered write that creates a session. No
+ *   OCR-edit affordance ships because no edit endpoint exists.
+ * · Offline capture (15b) holds the picked File in memory and genuinely
+ *   auto-resends on the `online` event — the copy promises exactly that and
+ *   no more (no fake queued-upload persistence).
  */
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { ArrowRight, Camera, ImageIcon, RotateCcw } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
+import { StateBanner, UnavailableCard } from "@aivo/learner-ui";
+import { getTutorShell } from "@aivo/lesson-shell";
 import { lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import { useSpeechRecognition } from "@/lib/useSpeech";
 import { Loading } from "@/components/states/Loading";
+import {
+  homeworkCapturePresentation,
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerSupportLevel,
+} from "@/components/home/contract";
+import { FOCUS_RING, PRIMARY_CTA_STYLE } from "./lesson-shell/identity";
+import {
+  HomeworkPhaseBar,
+  OfflineHeldCard,
+  ProcessingCard,
+  RecognitionErrorCard,
+  ReviewCheck,
+  SUBJECT_CHIPS,
+  SubLockCard,
+  useHomeworkCopy,
+} from "./homework-capture/screens";
 
-const SUBJECT_CHIPS = [
-  { key: "math", emoji: "🔢", labelKey: "subjectMath" },
-  { key: "reading", emoji: "📚", labelKey: "subjectReading" },
-  { key: "science", emoji: "🔬", labelKey: "subjectScience" },
-  { key: "other", emoji: "✨", labelKey: "subjectOther" },
-] as const;
-
-/** The OCR pipeline accepts images and PDFs; anything else is refused client-side. */
-const UPLOAD_ACCEPT = "image/*,application/pdf";
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
 function readAsBase64(file: File): Promise<{ base64: string; mimeType: string }> {
@@ -48,52 +77,135 @@ function readAsBase64(file: File): Promise<{ base64: string; mimeType: string }>
   });
 }
 
+/** Real connectivity signal — same events LearnerHomeV2's offline banner uses. */
+function useOnline(): boolean {
+  const [online, setOnline] = React.useState(true);
+  React.useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+  return online;
+}
+
+type Screen =
+  | { kind: "capture" }
+  | { kind: "processing"; fileName: string }
+  | { kind: "review"; assignment: HomeworkAssignment }
+  | { kind: "ocrError" }
+  | { kind: "unavailable"; cause: string }
+  | { kind: "subLock"; detectedSubject: string | null }
+  | { kind: "offlineHeld" };
+
+/** Wire error codes that mean "tutor-svc is absent", rendered truthfully. */
+const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
+
 export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
-  const t = useTranslations("learner.lesson.homework");
+  const { t, msg } = useHomeworkCopy();
   const router = useRouter();
-  // Translator-owned keys for the upload lane may not be in messages/*.json
-  // yet — render the English source honestly instead of a raw key path.
-  const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
+  const online = useOnline();
+
+  // Support-profile composition from the SHARED contract (W3 §10) — the
+  // learner read degrades to the standard profile while loading/failed.
+  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
+  const level: LearnerSupportLevel =
+    learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;
+  const pres = homeworkCapturePresentation(SUPPORT_PROFILE_BY_LEVEL[level]);
+
+  const [screen, setScreen] = React.useState<Screen>({ kind: "capture" });
+  const [inlineError, setInlineError] = React.useState<string | null>(null);
   const [text, setText] = React.useState("");
   const [detecting, setDetecting] = React.useState(false);
   const [detected, setDetected] = React.useState<HomeworkIntakeResult | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const cameraRef = React.useRef<HTMLInputElement>(null);
-  const fileRef = React.useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = React.useState(false);
 
-  // Photo / picture / PDF → tutor-svc OCR → the assignment working surface.
-  const sendFile = async (file: File) => {
-    if (uploading) return;
-    if (file.size > MAX_UPLOAD_BYTES) {
-      setError(msg("uploadTooBig", "That file is too big — try a photo of one page at a time."));
-      return;
-    }
-    setUploading(true);
-    setError(null);
-    try {
-      const { base64, mimeType } = await readAsBase64(file);
-      const res = await api.uploadHomework(learnerId, { imageBase64: base64, mimeType });
-      setUploading(false);
-      if (res.status === "success") {
-        const assignment: HomeworkAssignment | undefined = res.data;
-        if (!assignment?.id || assignment.status === "FAILED") {
-          setError(msg("uploadNoProblems", "I couldn't find any problems in that one. Try a clearer photo, or tell me about it below."));
-          return;
+  const cameraRef = React.useRef<HTMLInputElement>(null);
+  const galleryRef = React.useRef<HTMLInputElement>(null);
+  const pdfRef = React.useRef<HTMLInputElement>(null);
+  const textRef = React.useRef<HTMLInputElement>(null);
+  /** The last picked File, retained in memory for retry / offline auto-send. */
+  const heldFileRef = React.useRef<File | null>(null);
+  const busyRef = React.useRef(false);
+
+  /* ---------------- photo / gallery / PDF → tutor-svc OCR ---------------- */
+
+  /** One real upload attempt → the screen it truthfully lands on. */
+  const upload = React.useCallback(
+    async (file: File): Promise<Screen> => {
+      try {
+        const { base64, mimeType } = await readAsBase64(file);
+        const res = await api.uploadHomework(learnerId, { imageBase64: base64, mimeType });
+        if (res.status === "success") {
+          const assignment = res.data;
+          if (!assignment?.id || assignment.status === "FAILED" || (assignment.problemCount ?? 0) === 0) {
+            return { kind: "ocrError" };
+          }
+          heldFileRef.current = null;
+          return { kind: "review", assignment };
         }
-        router.push(`/learner/homework/${encodeURIComponent(assignment.id)}`);
+        const code = res.error?.code ?? "";
+        const details = (res.error?.details ?? {}) as { locked?: boolean; detectedSubject?: string };
+        if (code === "SUBSCRIPTION_REQUIRED" || details.locked === true) {
+          return { kind: "subLock", detectedSubject: details.detectedSubject ?? null };
+        }
+        if (SERVICE_ABSENT.has(code)) {
+          return { kind: "unavailable", cause: `${code}: ${res.error?.message ?? ""}` };
+        }
+        // tutor-svc's own 502 is "OCR processing failed" — a reading failure.
+        if (code === "SVC_502") return { kind: "ocrError" };
+        return { kind: "capture" };
+      } catch {
+        if (typeof navigator !== "undefined" && !navigator.onLine) return { kind: "offlineHeld" };
+        return { kind: "capture" };
+      }
+    },
+    [learnerId],
+  );
+
+  const sendFile = React.useCallback(
+    async (file: File) => {
+      if (busyRef.current) return;
+      if (file.size > MAX_UPLOAD_BYTES) {
+        setInlineError(msg("uploadTooBig", "That file is too big — try a photo of one page at a time."));
         return;
       }
-      if (res.error?.code === "SUBSCRIPTION_REQUIRED" || res.error?.details?.locked === true) {
-        setError(msg("uploadLocked", "This subject needs a grown-up to unlock its tutor first — ask them to check the family plan."));
+      heldFileRef.current = file;
+      setInlineError(null);
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        // 15b: the File is genuinely retained and auto-resent on `online`.
+        setScreen({ kind: "offlineHeld" });
         return;
       }
-      setError(msg("uploadError", "That upload didn't go through. Try again, or tell me about it below."));
-    } catch {
-      setUploading(false);
-      setError(msg("uploadError", "That upload didn't go through. Try again, or tell me about it below."));
-    }
-  };
+      busyRef.current = true;
+      setScreen({ kind: "processing", fileName: file.name });
+      const next = await upload(file);
+      busyRef.current = false;
+      if (next.kind === "capture") {
+        setInlineError(msg("uploadError", "That upload didn't go through. Try again, or tell me about it below."));
+      }
+      setScreen(next);
+    },
+    [msg, upload],
+  );
+
+  // Offline auto-send: while the held screen is up, the browser's own
+  // `online` event resends the retained File — this is the promise the copy
+  // makes, implemented for real.
+  const sendFileRef = React.useRef(sendFile);
+  sendFileRef.current = sendFile;
+  React.useEffect(() => {
+    if (screen.kind !== "offlineHeld") return;
+    const onOnline = () => {
+      const file = heldFileRef.current;
+      if (file) void sendFileRef.current(file);
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [screen.kind]);
 
   const onPickFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -101,10 +213,16 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
     if (file) void sendFile(file);
   };
 
+  /* ---------------- typed / voice / chip → local intake ---------------- */
+
+  const speech = useSpeechRecognition((heard) =>
+    setText((prev) => (prev ? `${prev} ${heard}` : heard)),
+  );
+
   const detect = async (subject?: string) => {
     if (detecting) return;
     setDetecting(true);
-    setError(null);
+    setInlineError(null);
     const result = await lessonShellHomeworkIntake({
       learnerId,
       ...(subject ? { subject } : {}),
@@ -113,8 +231,11 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
     setDetecting(false);
     if (result.status === "success" && result.data) {
       setDetected(result.data);
+      // Wherever the chip was pressed (capture or the review's subject fix),
+      // the one confirm surface lives on the capture screen.
+      setScreen({ kind: "capture" });
     } else {
-      setError(result.error?.message ?? "Try again in a moment.");
+      setInlineError(result.error?.message ?? msg("uploadError", "That upload didn't go through. Try again, or tell me about it below."));
     }
   };
 
@@ -123,8 +244,66 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
     router.push(`/learner/stage/${encodeURIComponent(detected.tutorSlug)}?mode=homework`);
   };
 
+  const goCapture = React.useCallback(() => {
+    setDetected(null);
+    setInlineError(null);
+    setScreen({ kind: "capture" });
+  }, []);
+
+  const goTyped = React.useCallback(() => {
+    goCapture();
+    // After the capture screen mounts, put the caret in the typed intake.
+    requestAnimationFrame(() => textRef.current?.focus());
+  }, [goCapture]);
+
+  const openCamera = React.useCallback(() => {
+    setInlineError(null);
+    cameraRef.current?.click();
+  }, []);
+
+  /* ---------------- capture options (order is the contract's) ---------------- */
+
+  type CaptureOption = {
+    id: string;
+    emoji: string;
+    label: string;
+    sub: string;
+    onPress: () => void;
+    pressed?: boolean;
+  };
+  const allOptions: CaptureOption[] = [
+    { id: "photo", emoji: "📷", label: msg("optPhoto", "Take a photo"), sub: msg("optPhotoSub", "worksheet or textbook"), onPress: () => cameraRef.current?.click() },
+    { id: "gallery", emoji: "🖼️", label: msg("optGallery", "From my gallery"), sub: msg("optGallerySub", "photos already taken"), onPress: () => galleryRef.current?.click() },
+    { id: "pdf", emoji: "📄", label: msg("optPdf", "Upload a PDF"), sub: msg("optPdfSub", "from files or drive"), onPress: () => pdfRef.current?.click() },
+    ...(pres.showTypedPath
+      ? [{ id: "type", emoji: "⌨️", label: msg("optType", "Type it in"), sub: msg("optTypeSub", "one question at a time"), onPress: () => textRef.current?.focus() }]
+      : []),
+    // Voice renders ONLY where SpeechRecognition really exists; it dictates
+    // into the same free-text intake below.
+    ...(pres.showTypedPath && speech.supported
+      ? [{
+          id: "voice",
+          emoji: "🎤",
+          label: speech.listening ? msg("voiceStop", "Stop listening") : msg("optVoice", "Tell me about it"),
+          sub: msg("optVoiceSub", "you talk, I write"),
+          onPress: () => (speech.listening ? speech.stop() : void speech.start()),
+          pressed: speech.listening,
+        }]
+      : []),
+  ];
+  const options = allOptions.slice(0, pres.maxOptions);
+
+  const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
+
   return (
-    <div className="mx-auto max-w-[640px] px-6 pb-16 pt-4">
+    <div className="mx-auto max-w-[720px] px-6 pb-16 pt-4">
+      {/* Hidden inputs stay mounted so retake works from every screen. The
+          camera input opens the OS camera — the app's own viewfinder is
+          blocked by the Permissions-Policy header (see file comment). */}
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickFile} data-testid="hw-camera-input" />
+      <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} data-testid="hw-gallery-input" />
+      <input ref={pdfRef} type="file" accept="application/pdf" className="hidden" onChange={onPickFile} data-testid="hw-pdf-input" />
+
       <div className="rounded-[24px] border-2 border-[#99F6E4] bg-white p-6 shadow-card">
         <div className="flex items-center gap-4">
           <span aria-hidden className="grid size-[52px] place-items-center rounded-[14px] bg-[#F0FDFA] text-2xl">
@@ -136,114 +315,266 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
           </div>
         </div>
 
-        <p className="mt-5 text-[15px] font-semibold text-muted">{t("intakePrompt")}</p>
+        {/* §4.2 journey strip — hidden on the sub-lock screen, per spec. */}
+        {screen.kind !== "subLock" && <HomeworkPhaseBar phase={phase} />}
 
-        {/* Photo / document lane — the primary input for real worksheets. */}
-        <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPickFile} />
-        <input ref={fileRef} type="file" accept={UPLOAD_ACCEPT} className="hidden" onChange={onPickFile} />
-        <div className="mt-4 grid grid-cols-2 gap-3" role="group" aria-label={msg("uploadGroup", "Show me your homework")}>
-          <button
-            type="button"
-            disabled={uploading || detecting}
-            onClick={() => cameraRef.current?.click()}
-            className="flex min-h-[64px] items-center justify-center gap-2.5 rounded-[18px] border-2 border-teal-300 bg-teal-50/50 px-3 py-3 text-[14px] font-extrabold text-teal-900 transition hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-500 focus-visible:ring-offset-2 disabled:opacity-60"
-          >
-            <Camera className="size-5" aria-hidden /> {msg("takePhoto", "Take a photo")}
-          </button>
-          <button
-            type="button"
-            disabled={uploading || detecting}
-            onClick={() => fileRef.current?.click()}
-            className="flex min-h-[64px] items-center justify-center gap-2.5 rounded-[18px] border-2 border-subtle bg-white px-3 py-3 text-[14px] font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-500 focus-visible:ring-offset-2 disabled:opacity-60"
-          >
-            <ImageIcon className="size-5" aria-hidden /> {msg("uploadPicture", "Picture or PDF")}
-          </button>
-        </div>
-        {uploading && (
-          <div className="mt-4">
-            <Loading label={msg("uploading", "Reading your homework…")} />
-          </div>
+        {!online && screen.kind === "capture" && (
+          <StateBanner variant="offline" icon="📴" className="mt-4">
+            {msg("offlineBanner", "You're offline. You can still add a page — I'll hold it and send it the moment you're back online. Starting needs the internet.")}
+          </StateBanner>
         )}
 
-        <p className="mt-5 text-[13.5px] font-semibold text-muted">{msg("orPickSubject", "Or pick the subject and we'll start from there:")}</p>
+        {screen.kind === "processing" && <ProcessingCard fileName={screen.fileName} vars={pres.vars} />}
 
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" role="group" aria-label={t("intakePrompt")}>
-          {SUBJECT_CHIPS.map((chip) => (
-            <button
-              key={chip.key}
-              type="button"
-              disabled={detecting || uploading}
-              onClick={() => void detect(chip.key)}
-              className="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-[18px] border-2 border-subtle bg-white px-3 py-3 text-[14px] font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-500 focus-visible:ring-offset-2 disabled:opacity-60"
-            >
-              <span aria-hidden className="text-xl">{chip.emoji}</span>
-              {t(chip.labelKey)}
-            </button>
-          ))}
-        </div>
+        {screen.kind === "offlineHeld" && (
+          <OfflineHeldCard
+            vars={pres.vars}
+            onCancel={() => {
+              heldFileRef.current = null;
+              goCapture();
+            }}
+          />
+        )}
 
-        <div className="mt-4">
-          <label htmlFor="hw-text" className="sr-only">
-            {t("describePlaceholder")}
-          </label>
-          <div className="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1.5 pl-4 pr-1.5">
-            <input
-              id="hw-text"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && text.trim()) {
-                  e.preventDefault();
-                  void detect();
+        {screen.kind === "review" && (
+          <ReviewCheck
+            assignment={screen.assignment}
+            showTypedPath={pres.showTypedPath}
+            detecting={detecting}
+            errorText={inlineError}
+            vars={pres.vars}
+            onConfirm={() => router.push(`/learner/homework/${encodeURIComponent(screen.assignment.id)}`)}
+            onRetake={openCamera}
+            onTypeInstead={goTyped}
+            onPickSubject={(subject) => void detect(subject)}
+          />
+        )}
+
+        {screen.kind === "ocrError" && (
+          <RecognitionErrorCard
+            showTypedPath={pres.showTypedPath}
+            vars={pres.vars}
+            onRetake={openCamera}
+            onAlternate={goTyped}
+          />
+        )}
+
+        {screen.kind === "unavailable" && (
+          <UnavailableCard
+            className="mt-5"
+            icon="📷"
+            toolName={msg("unavailableTitle", "I can't read homework photos right now")}
+            body={msg("unavailableBody", "While it gets sorted out, you can tell me about your homework instead.")}
+            alternateLabel={pres.showTypedPath ? msg("unavailableAlt", "Type it in instead") : msg("unavailableAltPick", "Pick the subject instead")}
+            onAlternate={goTyped}
+            {...(heldFileRef.current
+              ? {
+                  retryLabel: msg("unavailableRetry", "Try my photo again"),
+                  onRetry: async () => {
+                    // Honest re-probe: the retry IS the real upload again.
+                    const file = heldFileRef.current;
+                    if (!file) return { available: false };
+                    const next = await upload(file);
+                    if (next.kind === "unavailable") return { available: false };
+                    if (next.kind === "capture") {
+                      setInlineError(msg("uploadError", "That upload didn't go through. Try again, or tell me about it below."));
+                    }
+                    setScreen(next);
+                    return { available: true };
+                  },
                 }
-              }}
-              placeholder={t("describePlaceholder")}
-              className="h-[40px] flex-1 border-none bg-transparent text-[15px] text-ink outline-none placeholder:text-muted-faint"
-            />
-            <button
-              type="button"
-              onClick={() => void detect()}
-              disabled={detecting || !text.trim()}
-              aria-label={t("looksRight")}
-              className="grid size-10 place-items-center rounded-full bg-teal-600 text-white disabled:opacity-50"
+              : {})}
+            announce={`${msg("unavailableTitle", "I can't read homework photos right now")} ${msg("unavailableBody", "While it gets sorted out, you can tell me about your homework instead.")}`}
+            cause={screen.cause}
+          />
+        )}
+
+        {screen.kind === "subLock" && (
+          <SubLockCard
+            learnerId={learnerId}
+            detectedSubject={screen.detectedSubject}
+            vars={pres.vars}
+            onPickAnother={goCapture}
+          />
+        )}
+
+        {screen.kind === "capture" && (
+          <>
+            {/* §5.1 capture choice — composition from the shared contract. */}
+            <h2 className="mt-5 font-heading font-semibold text-ink" style={{ fontSize: pres.vars.h2 }}>
+              {pres.shortTitle
+                ? msg("captureTitleShort", "Add your homework")
+                : msg("captureTitle", "How do you want to show me your homework?")}
+            </h2>
+            <div
+              className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3"
+              role="group"
+              aria-label={msg("optionsAria", "Ways to add your homework")}
             >
-              <ArrowRight className="size-[18px]" aria-hidden />
-            </button>
-          </div>
-        </div>
-
-        {detecting && (
-          <div className="mt-5">
-            <Loading label={t("detecting")} />
-          </div>
-        )}
-
-        {error && (
-          <p role="status" className="mt-4 rounded-[14px] bg-amber-50 px-4 py-3 text-[13.5px] font-bold text-amber-800">
-            {error}
-          </p>
-        )}
-
-        {detected && !detecting && (
-          <div role="status" className="mt-5 rounded-[18px] border border-teal-200 bg-teal-50 px-5 py-4">
-            <p className="text-[14.5px] font-extrabold text-teal-900">{t("detected", { banner: detected.banner })}</p>
-            <div className="mt-3 flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={startShell}
-                className="rounded-pill bg-teal-600 px-5 py-2.5 text-[14px] font-extrabold text-white shadow-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-teal-500 focus-visible:ring-offset-2"
-              >
-                {t("looksRight")}
-              </button>
-              <button
-                type="button"
-                onClick={() => setDetected(null)}
-                className="inline-flex items-center gap-1.5 rounded-pill border border-teal-300 bg-white px-4 py-2.5 text-[13.5px] font-extrabold text-teal-800"
-              >
-                <RotateCcw className="size-3.5" aria-hidden /> {t("startOver")}
-              </button>
+              {options.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  disabled={detecting}
+                  onClick={option.onPress}
+                  {...(option.pressed !== undefined ? { "aria-pressed": option.pressed } : {})}
+                  className={`flex min-h-[104px] flex-col items-center justify-center gap-1.5 border-2 bg-white px-3 py-3 text-center text-[14px] font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500 ${option.pressed ? "border-teal-500 bg-teal-50/60" : "border-subtle"}`}
+                  style={{ borderRadius: pres.vars.radius }}
+                >
+                  <span aria-hidden className="text-[28px] leading-none">{option.emoji}</span>
+                  {option.label}
+                  {pres.showOptionSubtitles && (
+                    <span className="text-[11.5px] font-semibold text-muted">{option.sub}</span>
+                  )}
+                </button>
+              ))}
             </div>
-          </div>
+
+            {speech.listening && (
+              <p role="status" className="mt-3 rounded-[14px] bg-teal-50 px-4 py-2.5 text-[13px] font-bold text-teal-900">
+                {msg("voiceListening", "I'm listening — talk to me, then check the words below.")}
+              </p>
+            )}
+            {speech.permissionDenied && (
+              <p role="status" className="mt-3 rounded-[14px] bg-amber-50 px-4 py-2.5 text-[13px] font-bold text-amber-800">
+                {msg("voiceDenied", "The microphone is turned off for AIVO on this device. You can type it instead.")}
+              </p>
+            )}
+            {speech.noSpeechHeard && !speech.listening && (
+              <p role="status" className="mt-3 rounded-[14px] bg-amber-50 px-4 py-2.5 text-[13px] font-bold text-amber-800">
+                {msg("voiceNothingHeard", "I didn't hear anything — try again, or type it in.")}
+              </p>
+            )}
+
+            <p className="mt-5 text-[13.5px] font-semibold text-muted">{msg("orPickSubject", "Or pick the subject and we'll start from there:")}</p>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4" role="group" aria-label={t("intakePrompt")}>
+              {SUBJECT_CHIPS.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  disabled={detecting || !online}
+                  onClick={() => void detect(chip.key)}
+                  className={`flex min-h-[64px] flex-col items-center justify-center gap-1 border-2 border-subtle bg-white px-3 py-3 text-[14px] font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                  style={{ borderRadius: pres.vars.radius }}
+                >
+                  <span aria-hidden className="text-xl">{chip.emoji}</span>
+                  {msg(chip.labelKey, chip.fallback)}
+                </button>
+              ))}
+            </div>
+
+            {pres.showTypedPath && (
+              <div className="mt-4">
+                <label htmlFor="hw-text" className="sr-only">
+                  {t("describePlaceholder")}
+                </label>
+                <div className="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1.5 pl-4 pr-1.5">
+                  <input
+                    id="hw-text"
+                    ref={textRef}
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && text.trim() && online) {
+                        e.preventDefault();
+                        void detect();
+                      }
+                    }}
+                    placeholder={t("describePlaceholder")}
+                    className="h-[40px] flex-1 border-none bg-transparent text-[15px] text-ink outline-none placeholder:text-muted-faint"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void detect()}
+                    disabled={detecting || !text.trim() || !online}
+                    aria-label={t("looksRight")}
+                    className={`grid size-10 place-items-center rounded-full bg-teal-600 text-white disabled:opacity-50 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                  >
+                    <ArrowRight className="size-[18px]" aria-hidden />
+                  </button>
+                </div>
+                {!online && (
+                  <p className="mt-2 text-[12.5px] font-bold text-amber-800">
+                    {msg("offlineTypedNote", "You can type it now; we'll find your tutor the moment you're back online.")}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {detecting && (
+              <div className="mt-5">
+                <Loading label={t("detecting")} />
+              </div>
+            )}
+
+            {inlineError && (
+              <div role="status" className="mt-4 flex flex-wrap items-center gap-3 rounded-[14px] bg-amber-50 px-4 py-3">
+                <p className="text-[13.5px] font-bold text-amber-800">{inlineError}</p>
+                {heldFileRef.current && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const file = heldFileRef.current;
+                      if (file) void sendFile(file);
+                    }}
+                    className={`inline-flex min-h-11 items-center rounded-pill border-2 bg-white px-4 text-[13px] font-extrabold text-amber-800 ${FOCUS_RING} focus-visible:ring-amber-500`}
+                    style={{ borderColor: "#F4D9A6" }}
+                  >
+                    {msg("tryUploadAgain", "Send my page again")}
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Typed-path subject check (§5.7 register): the detected banner
+                IS the reading check for typed entry — nothing was OCR'd. */}
+            {detected && !detecting && (
+              <div
+                role="status"
+                className="mt-5 border bg-white p-5"
+                style={{ borderRadius: pres.vars.radius, borderColor: "#99F6E4" }}
+              >
+                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
+                  {msg("detectedEyebrow", "Sounds like")}
+                </p>
+                <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+                  <p className="text-[15px] font-extrabold text-ink">{t("detected", { banner: detected.banner })}</p>
+                  {getTutorShell(detected.tutorSlug) && (
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-[13px] font-extrabold"
+                      style={{ background: "#EDE9FE", color: "#5B21B6" }}
+                    >
+                      <img
+                        src={`/images/tutors/${detected.tutorSlug}.png`}
+                        alt=""
+                        aria-hidden
+                        className="size-[26px] rounded-[24%] object-cover"
+                        style={{ background: "#EDE9FE" }}
+                      />
+                      {getTutorShell(detected.tutorSlug)?.name}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-3.5 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={startShell}
+                    className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+                    style={{ ...PRIMARY_CTA_STYLE, minHeight: pres.vars.ctaHeight, fontSize: pres.vars.ctaFont }}
+                  >
+                    {t("looksRight")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDetected(null)}
+                    className={`inline-flex min-h-12 items-center gap-1.5 rounded-pill border-2 border-teal-300 bg-white px-4 text-[13.5px] font-extrabold text-teal-800 ${FOCUS_RING} focus-visible:ring-teal-500`}
+                  >
+                    <RotateCcw className="size-3.5" aria-hidden /> {t("startOver")}
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

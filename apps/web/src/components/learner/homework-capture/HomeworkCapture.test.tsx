@@ -1,0 +1,253 @@
+// @vitest-environment jsdom
+/**
+ * Homework capture + review (Aivo redesign W3 phases 1–3) — the journey's
+ * truthfulness locks:
+ *  1. the voice option renders ONLY where SpeechRecognition really exists
+ *     (it feeds the same free-text intake; no dead mic button anywhere);
+ *  2. an upload against an absent tutor-svc renders the truthful
+ *     unavailable state — kid-terms copy, the typed path as the primary
+ *     alternate, and the raw wire cause NEVER in the DOM;
+ *  3. support-profile trimming (short title, hidden subtitles, 3-option
+ *     Non-Verbal grid, no typed path) comes from the SHARED contract
+ *     resolver — the component composes whatever the contract answers;
+ *  4. a real OCR failure (zero problems) lands on the §5.8 recognition
+ *     error with real retake / type-instead exits;
+ *  5. a successful upload lands on the reading check showing the wire's
+ *     real detected subject + problem count, and confirm routes to the
+ *     assignment workspace.
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { HomeworkCapturePresentation } from "@/components/home/contract";
+
+vi.mock("next-intl", async () => {
+  const nodeFs = await import("node:fs");
+  const nodePath = await import("node:path");
+  const messages = JSON.parse(
+    nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", "en.json"), "utf8"),
+  ) as Record<string, unknown>;
+  const resolve = (parts: string[]): unknown =>
+    parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
+  return {
+    useTranslations: (ns?: string) => {
+      const t = (key: string, vals?: Record<string, unknown>) => {
+        const found = resolve([...(ns ? ns.split(".") : []), ...key.split(".")]);
+        let s = typeof found === "string" ? found : `${ns}.${key}`;
+        if (vals) for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        return s;
+      };
+      t.has = (key: string) =>
+        typeof resolve([...(ns ? ns.split(".") : []), ...key.split(".")]) === "string";
+      t.raw = (key: string) => key;
+      return t;
+    },
+  };
+});
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+const getLearner = vi.fn();
+const uploadHomework = vi.fn();
+const requestParentUpgrade = vi.fn();
+vi.mock("@/lib/api", () => ({
+  getLearner: (...args: unknown[]) => getLearner(...args),
+  uploadHomework: (...args: unknown[]) => uploadHomework(...args),
+  requestParentUpgrade: (...args: unknown[]) => requestParentUpgrade(...args),
+}));
+
+const intake = vi.fn();
+vi.mock("@/lib/api/lesson-shell", () => ({
+  lessonShellHomeworkIntake: (...args: unknown[]) => intake(...args),
+}));
+
+// The contract resolver is mockable so a test can prove the component
+// composes whatever the SHARED contract answers (never hand-coded trims).
+let presOverride: HomeworkCapturePresentation | null = null;
+const presCalls: string[] = [];
+vi.mock("@/components/home/contract", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/home/contract")>();
+  return {
+    ...actual,
+    homeworkCapturePresentation: (profile: Parameters<typeof actual.homeworkCapturePresentation>[0]) => {
+      presCalls.push(profile);
+      return presOverride ?? actual.homeworkCapturePresentation(profile);
+    },
+  };
+});
+
+import { HomeworkIntakeClient } from "../HomeworkIntakeClient";
+
+let root: Root | null = null;
+let host: HTMLElement;
+
+async function flush(times = 20) {
+  for (let i = 0; i < times; i++) await new Promise((r) => setTimeout(r, 0));
+}
+
+async function render() {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () => {
+    root!.render(<HomeworkIntakeClient learnerId="learner-1" />);
+    await flush();
+  });
+}
+
+async function pickFile(testId: string, file: File) {
+  const input = host.querySelector(`[data-testid="${testId}"]`) as HTMLInputElement;
+  expect(input).toBeTruthy();
+  Object.defineProperty(input, "files", { value: [file], configurable: true });
+  await act(async () => {
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await flush();
+  });
+}
+
+const text = () => host.textContent ?? "";
+const buttons = () => Array.from(host.querySelectorAll("button"));
+const buttonByText = (needle: string) =>
+  buttons().find((b) => (b.textContent ?? "").includes(needle));
+
+beforeEach(() => {
+  getLearner.mockResolvedValue({
+    status: "success",
+    data: { id: "learner-1", functioningLevel: 1, gradeBand: "3-5" },
+  });
+});
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  vi.clearAllMocks();
+  presOverride = null;
+  presCalls.length = 0;
+  delete (window as { SpeechRecognition?: unknown }).SpeechRecognition;
+});
+
+describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
+  it("voice option is ABSENT where SpeechRecognition does not exist", async () => {
+    await render();
+    expect(text()).toContain("Take a photo");
+    expect(text()).toContain("Type it in");
+    expect(text()).not.toContain("Tell me about it");
+  });
+
+  it("voice option renders where SpeechRecognition really exists", async () => {
+    (window as { SpeechRecognition?: unknown }).SpeechRecognition = class {
+      lang = "";
+      interimResults = false;
+      continuous = false;
+      onresult: unknown = null;
+      onend: unknown = null;
+      onerror: unknown = null;
+      start() {}
+      stop() {}
+    };
+    await render();
+    expect(buttonByText("Tell me about it")).toBeTruthy();
+  });
+
+  it("upload failure (tutor-svc absent) renders the truthful unavailable state with the typed path intact", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "error",
+      error: { code: "TUTOR_SERVICE_UNCONFIGURED", message: "Homework help is unavailable.", ref: "AIVO-TUTOR-503" },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["fake-image-bytes"], "worksheet.png", { type: "image/png" }));
+
+    expect(uploadHomework).toHaveBeenCalledTimes(1);
+    const [learnerId, payload] = uploadHomework.mock.calls[0] as [string, { imageBase64?: string; mimeType?: string }];
+    expect(learnerId).toBe("learner-1");
+    expect(payload.imageBase64).toBeTruthy();
+
+    // Kid-terms truthful copy; the raw wire cause never renders.
+    expect(text()).toContain("I can't read homework photos right now");
+    expect(text()).not.toContain("TUTOR_SERVICE_UNCONFIGURED");
+    expect(text()).not.toContain("AIVO-TUTOR-503");
+
+    // The typed path is the primary alternate and really works.
+    const alternate = buttonByText("Type it in instead");
+    expect(alternate).toBeTruthy();
+    await act(async () => {
+      alternate!.click();
+      await flush();
+    });
+    expect(host.querySelector("#hw-text")).toBeTruthy();
+  });
+
+  it("profile trimming composes from the SHARED contract resolver (mocked)", async () => {
+    presOverride = {
+      profile: "non_verbal",
+      shortTitle: true,
+      showOptionSubtitles: false,
+      maxOptions: 3,
+      showTypedPath: false,
+      vars: { radius: 20, h2: 20, ctaHeight: 60, ctaFont: 15.5 },
+    };
+    await render();
+
+    // The component consulted the contract with the learner's real profile…
+    expect(presCalls).toContain("standard");
+    // …and composed exactly what the contract answered: short title,
+    expect(text()).toContain("Add your homework");
+    expect(text()).not.toContain("How do you want to show me your homework?");
+    // no option subtitles,
+    expect(text()).not.toContain("worksheet or textbook");
+    // only the 3 capture lanes,
+    const grid = host.querySelector('[aria-label="Ways to add your homework"]')!;
+    expect(grid.querySelectorAll("button")).toHaveLength(3);
+    expect(text()).not.toContain("Type it in");
+    // and no typed free-text intake at all.
+    expect(host.querySelector("#hw-text")).toBeNull();
+  });
+
+  it("a real OCR failure (zero problems) lands on the §5.8 recognition error with real exits", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-9", subject: "math", status: "FAILED", detectedSubject: "MATH", problemCount: 0, adaptedCount: 0, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["dark-photo"], "dark.jpg", { type: "image/jpeg" }));
+
+    expect(text()).toContain("I couldn't read that page");
+    expect(buttonByText("Retake the photo")).toBeTruthy();
+    const typeInstead = buttonByText("Type it instead");
+    expect(typeInstead).toBeTruthy();
+    await act(async () => {
+      typeInstead!.click();
+      await flush();
+    });
+    expect(host.querySelector("#hw-text")).toBeTruthy();
+  });
+
+  it("a successful upload lands on the reading check with the wire's real subject + count; confirm routes to the workspace", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, adaptedCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+
+    expect(text()).toContain("AIVO read your page as");
+    expect(text()).toContain("Math homework");
+    expect(text()).toContain("Problems I found on your page: 5");
+    expect(text()).toContain("Math → Nova");
+    // No OCR-edit affordance exists (no endpoint) — no editable title/rows.
+    expect(host.querySelector("[contenteditable]")).toBeNull();
+
+    const confirm = buttonByText("Looks right — let's start");
+    expect(confirm).toBeTruthy();
+    await act(async () => {
+      confirm!.click();
+      await flush();
+    });
+    expect(push).toHaveBeenCalledWith("/learner/homework/hw-205");
+  });
+});
