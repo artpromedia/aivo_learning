@@ -18,7 +18,11 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { TenantRole } from "@aivo/enterprise-core";
+import { and, asc, desc, eq } from "drizzle-orm";
 import {
+  RECOMMENDATION_ENGAGEMENT_KINDS,
+  learnerAdaptiveProfiles,
+  recommendationEngagements,
   resolveLearnerAccess,
   type LearnerAccessDecision,
   type LearnerAccessInput,
@@ -34,7 +38,12 @@ import {
   requireApprovalPermission,
 } from "../services/recommendation-policy.js";
 import { loadApprovalPolicy } from "../services/approval-policy.js";
-import { isLegalTransition, type ProfileRecommendation } from "../services/types.js";
+import {
+  NOT_NOW_SUPPRESSION_DAYS,
+  isLegalTransition,
+  type ProfileRecommendation,
+  type RecommendationStatus,
+} from "../services/types.js";
 import {
   InMemoryRecommendationStore,
   ProfileStore,
@@ -45,6 +54,13 @@ import {
   type DbLike,
 } from "../services/apply-persistence.js";
 import { notifyDecisionOutcome } from "../services/recommendation-notifier.js";
+import {
+  boundedFailureReason,
+  recommendationApplyFailuresTotal,
+  recommendationDecisionsTotal,
+  recommendationEngagementsTotal,
+  recommendationStaleConflictsTotal,
+} from "../lib/metrics.js";
 
 // Module-level defaults used when no store is injected (dev/tests).
 export const defaultStore = new InMemoryRecommendationStore();
@@ -92,19 +108,67 @@ const REQUIRED_RELATIONSHIP: Record<string, LearnerRelationship> = {
 };
 
 /**
- * Field-level projection by relationship (Phase 2): therapist summaries only
- * for therapists and guardians; teacher summaries never for caregivers.
+ * Field-level projection by relationship (Phase 2 + migration 0232):
+ *   - guardians/platform support: every audience summary (they govern);
+ *   - therapist: therapistSummary + full meta (evidence, receipts) within
+ *     their discipline-scoped read;
+ *   - teacher: teacherSummary, never the therapist narrative;
+ *   - caregiver: caregiverSummary + the shared basics (title/status/type/
+ *     values/confidence/window); teacher/therapist narratives, raw
+ *     evidence, receipts and the deciding user id stay parent/professional
+ *     side;
+ *   - learnerSummary travels ONLY on a learner ("self") projection — and
+ *     the recommendation reads refuse learner-scoped callers outright, so
+ *     no served payload carries it today.
  */
 export function projectForRelationship(
   rec: ProfileRecommendation,
   relationship: LearnerRelationship,
 ): ProfileRecommendation {
-  const full = ["guardian", "self", "platform_support"].includes(relationship);
-  if (full) return rec;
   const base = { ...rec };
+  if (relationship !== "self") base.learnerSummary = null;
+  if (relationship === "guardian" || relationship === "platform_support") return base;
   if (relationship !== "therapist") base.therapistSummary = null;
-  if (relationship === "caregiver") base.teacherSummary = null;
+  if (relationship !== "caregiver") base.caregiverSummary = null;
+  if (relationship === "caregiver" || relationship === "self") {
+    base.teacherSummary = null;
+    base.evidence = [];
+    base.appliedReceipt = null;
+    base.decidedBy = null;
+  }
   return base;
+}
+
+/** Statuses that record a completed decision (decided_by/decided_at set). */
+const DECIDED_STATUSES: ReadonlySet<RecommendationStatus> = new Set([
+  "APPROVED",
+  "AMENDED",
+  "DECLINED",
+  "APPLYING",
+  "APPLIED",
+]);
+
+type DecisionAction = "accept" | "amend" | "decline";
+
+/** Whether the decided row records the SAME decision this request replays. */
+function isSameDecision(
+  rec: ProfileRecommendation,
+  actor: { actorId: string },
+  action: DecisionAction,
+  amendedValue?: unknown,
+): boolean {
+  if (!rec.decidedBy || rec.decidedBy !== actor.actorId) return false;
+  if (action === "decline") return rec.status === "DECLINED";
+  const amended = rec.amendedValue !== undefined && rec.amendedValue !== null;
+  const applying: RecommendationStatus[] = ["APPLYING", "APPLIED"];
+  if (action === "accept") {
+    return !amended && (rec.status === "APPROVED" || applying.includes(rec.status));
+  }
+  return (
+    amended &&
+    (rec.status === "AMENDED" || applying.includes(rec.status)) &&
+    JSON.stringify(rec.amendedValue) === JSON.stringify(amendedValue)
+  );
 }
 
 export function registerRecommendationRoutes(
@@ -192,6 +256,36 @@ export function registerRecommendationRoutes(
     };
   }
 
+  /**
+   * Recommendation payloads are ADULT decision surfaces. A learner-scoped
+   * caller (verified "learner" role, or a resolved "self" relationship) is
+   * refused outright — learners get age-appropriate explanations through
+   * learner surfaces (learnerSummary is authored for those), never the
+   * decision payload. Findings reads keep their own self projection.
+   */
+  async function requireAdultLearnerScope(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    learnerId: string,
+  ): Promise<{ relationship: LearnerRelationship; relationships: LearnerRelationship[] } | null> {
+    const scope = await requireLearnerScope(request, reply, learnerId);
+    if (!scope) return null;
+    if (scope.relationship === "self" || request.enterpriseContext?.actorRole === "learner") {
+      void reply.code(403).send({ error: "learner_scope_forbidden" });
+      void emitAuditEvent({
+        tenantId: request.enterpriseContext?.tenant?.tenantId,
+        actorRole: request.enterpriseContext?.actorRole ?? "unknown",
+        action: "recommendation_access_denied",
+        resourceType: "learner",
+        resourceId: learnerId,
+        learnerId,
+        metadata: { reason: "learner_scope_forbidden" },
+      });
+      return null;
+    }
+    return scope;
+  }
+
   /** Reject bodies that still carry a client-supplied actorRole. */
   function rejectBodyActorRole(request: FastifyRequest, reply: FastifyReply): boolean {
     const body = request.body as Record<string, unknown> | undefined;
@@ -208,7 +302,7 @@ export function registerRecommendationRoutes(
   app.get<{ Params: { id: string } }>("/api/recommendations/:id", async (request, reply) => {
     const recommendation = await store.get(request.params.id);
     if (!recommendation) return reply.code(404).send({ error: "Not found" });
-    const scope = await requireLearnerScope(request, reply, recommendation.learnerId);
+    const scope = await requireAdultLearnerScope(request, reply, recommendation.learnerId);
     if (!scope) return;
     return projectForRelationship(recommendation, scope.relationship);
   });
@@ -216,7 +310,7 @@ export function registerRecommendationRoutes(
   app.get<{ Params: { learnerId: string }; Querystring: { status?: string } }>(
     "/api/recommendations/learner/:learnerId",
     async (request, reply) => {
-      const scope = await requireLearnerScope(request, reply, request.params.learnerId);
+      const scope = await requireAdultLearnerScope(request, reply, request.params.learnerId);
       if (!scope) return;
       const all = await store.listByLearner(request.params.learnerId);
       const status = request.query?.status;
@@ -338,6 +432,16 @@ export function registerRecommendationRoutes(
       });
       return null;
     }
+    // Decision governance (migration 0232): on a school_governed row the
+    // school-side roles decide per district policy — the parent gets a
+    // TYPED refusal (the parent surface renders "the school decides this",
+    // not a generic policy error). 'family_b2c' (the default) keeps the
+    // historic behavior: parent always authoritative, teacher/caregiver
+    // only by district delegation.
+    if (recommendation.decisionScope === "school_governed" && role === "parent") {
+      void reply.code(403).send({ error: "school_governed_decision" });
+      return null;
+    }
     try {
       requireApprovalPermission(
         role,
@@ -354,21 +458,111 @@ export function registerRecommendationRoutes(
     return { actorId, actorRole: role };
   }
 
-  /** APPROVED/AMENDED → APPLYING → saga → APPLIED | FAILED. */
+  /**
+   * Typed answer for a row that cannot take this decision transition.
+   * A REPLAY of the SAME decision by the SAME actor is idempotent — 200
+   * with the current row + alreadyDecided — so a double-click or a retried
+   * request never reads as an error. A DIFFERENT decision (or actor)
+   * against a decided row gets 409 already_decided with the decision
+   * facts; a never-decided row keeps the historic illegal_transition
+   * envelope. Returns true when a reply was sent.
+   */
+  function answerDecidedState(
+    reply: FastifyReply,
+    recommendation: ProfileRecommendation,
+    actor: { actorId: string; actorRole: TenantRole },
+    action: DecisionAction,
+    target: RecommendationStatus,
+    amendedValue?: unknown,
+  ): boolean {
+    if (isLegalTransition(recommendation.status, target)) return false;
+    if (DECIDED_STATUSES.has(recommendation.status) && recommendation.decidedAt) {
+      if (isSameDecision(recommendation, actor, action, amendedValue)) {
+        void reply.code(200).send({
+          recommendation,
+          result: { status: recommendation.status },
+          alreadyDecided: true,
+        });
+        return true;
+      }
+      void reply.code(409).send({
+        error: "already_decided",
+        status: recommendation.status,
+        decidedBy: recommendation.decidedBy ?? undefined,
+        decidedRole: recommendation.decidedRole ?? undefined,
+        decidedAt: recommendation.decidedAt ?? undefined,
+      });
+      return true;
+    }
+    void reply
+      .code(409)
+      .send({ error: "illegal_transition", from: recommendation.status, to: target });
+    return true;
+  }
+
+  /** Latest governed profile version — the "current" side of a stale 409. */
+  async function currentProfileVersion(learnerId: string): Promise<number | null> {
+    if (!db) return null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const [latest] = (await (db as any)
+      .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId))
+      .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
+      .limit(1)) as Array<{ profileVersion: number }>;
+    return latest?.profileVersion ?? null;
+  }
+
+  type ApplyOutcome =
+    | { kind: "final" }
+    | { kind: "conflict"; current: ProfileRecommendation | undefined }
+    | { kind: "stale"; currentVersion: number | null };
+
+  /**
+   * (fromStatus) —CAS→ APPLYING → saga → APPLIED | FAILED.
+   *
+   * The first write is a compare-and-swap from the status this request READ
+   * — a concurrent decision that moved the row first makes the CAS miss and
+   * this request answers a typed conflict instead of running the saga a
+   * second time. A stale base profile version does NOT fail the row: the
+   * claim is reverted (row back to `fromStatus`, decision fields cleared —
+   * nothing irreversible) so the family can re-decide against fresh state.
+   * Every other saga failure keeps the honest FAILED + reason path.
+   */
   async function applyDecision(
     request: FastifyRequest,
     recommendation: ProfileRecommendation,
     actor: { actorId: string; actorRole: TenantRole },
-  ): Promise<void> {
+    target: "APPROVED" | "AMENDED",
+    fromStatus: RecommendationStatus,
+  ): Promise<ApplyOutcome> {
     const now = new Date().toISOString();
     recommendation.decidedBy = actor.actorId;
     recommendation.decidedRole = actor.actorRole;
     recommendation.decidedAt = now;
     recommendation.updatedAt = now;
 
+    // In-memory mode claims the decision status itself (its apply step
+    // requires APPROVED/AMENDED); Postgres claims APPLYING as before.
+    const claimed = await store.update(
+      recommendation.id,
+      {
+        status: db ? "APPLYING" : target,
+        amendedValue: recommendation.amendedValue,
+        decidedBy: recommendation.decidedBy,
+        decidedRole: recommendation.decidedRole,
+        decidedAt: recommendation.decidedAt,
+      },
+      { expectStatusIn: [fromStatus] },
+    );
+    if (!claimed) {
+      return { kind: "conflict", current: await store.get(recommendation.id) };
+    }
+
     if (!db) {
       // Dev/in-memory mode: mutate the scratch profile so tests observe the
       // effect shape; production always has a db (server.ts enforces it).
+      recommendation.status = target;
       const profile = profiles.ensure(recommendation.learnerId);
       const result = applyRecommendation(recommendation, profile);
       if (result.status === "APPLIED") {
@@ -386,17 +580,10 @@ export function registerRecommendationRoutes(
         recommendation.status = "FAILED";
         recommendation.declineReason = result.reason;
       }
-      return;
+      return { kind: "final" };
     }
 
     recommendation.status = "APPLYING";
-    await store.update(recommendation.id, {
-      status: "APPLYING",
-      amendedValue: recommendation.amendedValue,
-      decidedBy: recommendation.decidedBy,
-      decidedRole: recommendation.decidedRole,
-      decidedAt: recommendation.decidedAt,
-    });
     const outcome = await persistAppliedRecommendation(db, request.log, recommendation, {
       actorId: actor.actorId,
       actorRole: actor.actorRole,
@@ -406,29 +593,61 @@ export function registerRecommendationRoutes(
       recommendation.status = "APPLIED";
       recommendation.appliedAt = new Date().toISOString();
       recommendation.appliedReceipt = outcome.receipt;
-    } else {
-      recommendation.status = "FAILED";
-      recommendation.declineReason = outcome.reason;
+      return { kind: "final" };
     }
+    if (outcome.reason === "stale_base_profile_version") {
+      // Revert the claim: back to the pre-decision status with the decision
+      // fields cleared. The saga wrote nothing (it rolled back), so the row
+      // is exactly as reviewable as before this request.
+      await store.update(
+        recommendation.id,
+        {
+          status: fromStatus,
+          decidedBy: null,
+          decidedRole: null,
+          decidedAt: null,
+          amendedValue: null,
+        },
+        { expectStatusIn: ["APPLYING"] },
+      );
+      recommendation.status = fromStatus;
+      recommendation.decidedBy = null;
+      recommendation.decidedRole = null;
+      recommendation.decidedAt = null;
+      recommendation.amendedValue = null;
+      recommendationStaleConflictsTotal.increment();
+      return { kind: "stale", currentVersion: await currentProfileVersion(recommendation.learnerId) };
+    }
+    recommendation.status = "FAILED";
+    recommendation.declineReason = outcome.reason;
+    recommendationApplyFailuresTotal.increment(1, {
+      reason: boundedFailureReason(outcome.reason),
+    });
+    return { kind: "final" };
   }
 
+  /** Persist the terminal state + verified-actor audit + care-team notify. */
   async function finalizeDecision(
     request: FastifyRequest,
     recommendation: ProfileRecommendation,
     actor: { actorId: string; actorRole: TenantRole },
     action: "approved" | "amended" | "declined",
+    opts: { persist?: boolean } = {},
   ): Promise<void> {
-    await store.update(recommendation.id, {
-      status: recommendation.status,
-      amendedValue: recommendation.amendedValue,
-      appliedAt: recommendation.appliedAt,
-      appliedReceipt: recommendation.appliedReceipt,
-      declineReason: recommendation.declineReason,
-      decidedBy: recommendation.decidedBy,
-      decidedRole: recommendation.decidedRole,
-      decidedAt: recommendation.decidedAt,
-      updatedAt: recommendation.updatedAt,
-    });
+    if (opts.persist !== false) {
+      await store.update(recommendation.id, {
+        status: recommendation.status,
+        amendedValue: recommendation.amendedValue,
+        appliedAt: recommendation.appliedAt,
+        appliedReceipt: recommendation.appliedReceipt,
+        declineReason: recommendation.declineReason,
+        decidedBy: recommendation.decidedBy,
+        decidedRole: recommendation.decidedRole,
+        decidedAt: recommendation.decidedAt,
+        updatedAt: recommendation.updatedAt,
+      });
+    }
+    recommendationDecisionsTotal.increment(1, { action, role: actor.actorRole });
     // Verified-actor audit (never body-derived).
     void emitAuditEvent({
       tenantId: recommendation.tenantId,
@@ -449,21 +668,53 @@ export function registerRecommendationRoutes(
     }
   }
 
+  /** Shared conflict/stale answering after applyDecision. Returns true when
+   *  a reply was sent (the handler must return). */
+  function answerApplyOutcome(
+    reply: FastifyReply,
+    outcome: ApplyOutcome,
+    recommendation: ProfileRecommendation,
+    actor: { actorId: string; actorRole: TenantRole },
+    action: DecisionAction,
+    target: RecommendationStatus,
+    amendedValue?: unknown,
+  ): boolean {
+    if (outcome.kind === "conflict") {
+      const current = outcome.current;
+      if (!current) {
+        void reply.code(404).send({ error: "Not found" });
+        return true;
+      }
+      if (!answerDecidedState(reply, current, actor, action, target, amendedValue)) {
+        // The row raced back to a decidable state (e.g. a concurrent stale
+        // revert). Honest conflict rather than a silent second attempt.
+        void reply.code(409).send({ error: "already_decided", status: current.status });
+      }
+      return true;
+    }
+    if (outcome.kind === "stale") {
+      void reply.code(409).send({
+        error: "stale_recommendation",
+        baseProfileVersion: recommendation.baseProfileVersion ?? null,
+        currentProfileVersion: outcome.currentVersion,
+      });
+      return true;
+    }
+    return false;
+  }
+
   app.post<{ Params: { id: string }; Body: DecisionBody }>(
     "/api/recommendations/:id/accept",
     async (request, reply) => {
       if (rejectBodyActorRole(request, reply)) return;
       const recommendation = await store.get(request.params.id);
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
-      if (!isLegalTransition(recommendation.status, "APPROVED")) {
-        return reply
-          .code(409)
-          .send({ error: "illegal_transition", from: recommendation.status, to: "APPROVED" });
-      }
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
-      recommendation.status = "APPROVED";
-      await applyDecision(request, recommendation, actor);
+      if (answerDecidedState(reply, recommendation, actor, "accept", "APPROVED")) return;
+      const fromStatus = recommendation.status;
+      const outcome = await applyDecision(request, recommendation, actor, "APPROVED", fromStatus);
+      if (answerApplyOutcome(reply, outcome, recommendation, actor, "accept", "APPROVED")) return;
       await finalizeDecision(request, recommendation, actor, "approved");
       return { recommendation, result: { status: recommendation.status } };
     },
@@ -478,16 +729,20 @@ export function registerRecommendationRoutes(
       if (request.body?.amendedValue === undefined) {
         return reply.code(400).send({ error: "amendedValue is required" });
       }
-      if (!isLegalTransition(recommendation.status, "AMENDED")) {
-        return reply
-          .code(409)
-          .send({ error: "illegal_transition", from: recommendation.status, to: "AMENDED" });
-      }
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
-      recommendation.status = "AMENDED";
-      recommendation.amendedValue = request.body.amendedValue;
-      await applyDecision(request, recommendation, actor);
+      const amendedValue = request.body.amendedValue;
+      if (answerDecidedState(reply, recommendation, actor, "amend", "AMENDED", amendedValue)) {
+        return;
+      }
+      const fromStatus = recommendation.status;
+      recommendation.amendedValue = amendedValue;
+      const outcome = await applyDecision(request, recommendation, actor, "AMENDED", fromStatus);
+      if (
+        answerApplyOutcome(reply, outcome, recommendation, actor, "amend", "AMENDED", amendedValue)
+      ) {
+        return;
+      }
       await finalizeDecision(request, recommendation, actor, "amended");
       return { recommendation, result: { status: recommendation.status } };
     },
@@ -499,22 +754,155 @@ export function registerRecommendationRoutes(
       if (rejectBodyActorRole(request, reply)) return;
       const recommendation = await store.get(request.params.id);
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
-      if (!isLegalTransition(recommendation.status, "DECLINED")) {
-        return reply
-          .code(409)
-          .send({ error: "illegal_transition", from: recommendation.status, to: "DECLINED" });
-      }
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (answerDecidedState(reply, recommendation, actor, "decline", "DECLINED")) return;
+      const fromStatus = recommendation.status;
       const now = new Date().toISOString();
-      recommendation.status = "DECLINED";
-      recommendation.declineReason = request.body?.reason;
-      recommendation.decidedBy = actor.actorId;
-      recommendation.decidedRole = actor.actorRole;
-      recommendation.decidedAt = now;
-      recommendation.updatedAt = now;
-      await finalizeDecision(request, recommendation, actor, "declined");
-      return { recommendation };
+      const reason = request.body?.reason;
+      // "Not now" contract: the service-side stamp that makes the client's
+      // two-week promise true — candidate dedup honours cooldownUntil.
+      const cooldownUntil = reason?.startsWith("not_now")
+        ? new Date(Date.now() + NOT_NOW_SUPPRESSION_DAYS * 24 * 60 * 60 * 1000).toISOString()
+        : undefined;
+      // CAS straight to DECLINED — a concurrent decision that moved the row
+      // first is answered as a typed conflict, never overwritten.
+      const declined = await store.update(
+        recommendation.id,
+        {
+          status: "DECLINED",
+          declineReason: reason,
+          decidedBy: actor.actorId,
+          decidedRole: actor.actorRole,
+          decidedAt: now,
+          updatedAt: now,
+          ...(cooldownUntil ? { cooldownUntil } : {}),
+        },
+        { expectStatusIn: [fromStatus] },
+      );
+      if (!declined) {
+        const current = await store.get(recommendation.id);
+        if (!current) return reply.code(404).send({ error: "Not found" });
+        if (!answerDecidedState(reply, current, actor, "decline", "DECLINED")) {
+          void reply.code(409).send({ error: "already_decided", status: current.status });
+        }
+        return;
+      }
+      // The CAS write already persisted the decision — finalize only audits
+      // and notifies (persist:false avoids a second, unguarded write).
+      await finalizeDecision(request, declined, actor, "declined", { persist: false });
+      return { recommendation: declined };
+    },
+  );
+
+  // ── Non-decision engagements (migration 0232) ─────────────────────────
+  // Acknowledge / comment / observation / suggest_review from ANY accepted
+  // care-team relationship (guardian, teacher, caregiver, therapist).
+  // Engagements never change the recommendation's status — decisions stay
+  // on the decision routes above.
+
+  /** Relationships that may record an engagement. */
+  const ENGAGEMENT_RELATIONSHIPS: ReadonlySet<LearnerRelationship> = new Set([
+    "guardian",
+    "teacher",
+    "caregiver",
+    "therapist",
+  ]);
+
+  app.post<{ Params: { id: string }; Body: { kind?: string; body?: string } }>(
+    "/api/recommendations/:id/engagements",
+    async (request, reply) => {
+      // Same contract as decisions: the actor comes from the VERIFIED
+      // context only; a body actorRole fails loudly.
+      if (rejectBodyActorRole(request, reply)) return;
+      const recommendation = await store.get(request.params.id);
+      if (!recommendation) return reply.code(404).send({ error: "Not found" });
+      const kind = request.body?.kind;
+      if (
+        typeof kind !== "string" ||
+        !(RECOMMENDATION_ENGAGEMENT_KINDS as readonly string[]).includes(kind)
+      ) {
+        return reply.code(400).send({
+          error: "invalid_engagement_kind",
+          allowed: RECOMMENDATION_ENGAGEMENT_KINDS,
+        });
+      }
+      const scope = await requireAdultLearnerScope(request, reply, recommendation.learnerId);
+      if (!scope) return;
+      if (!ENGAGEMENT_RELATIONSHIPS.has(scope.relationship)) {
+        return reply.code(403).send({ error: "engagement_relationship_not_allowed" });
+      }
+      if (!db) {
+        // Engagements are durable-by-definition; there is no in-memory tier.
+        return reply.code(503).send({ error: "engagements_unavailable" });
+      }
+      const actorId = request.enterpriseContext!.actorId!;
+      const body =
+        typeof request.body?.body === "string" && request.body.body.trim().length > 0
+          ? request.body.body.trim().slice(0, 2000)
+          : null;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const dbAny = db as any;
+      const [row] = await dbAny
+        .insert(recommendationEngagements)
+        .values({
+          recommendationId: recommendation.id,
+          tenantId: recommendation.tenantId || null,
+          learnerId: recommendation.learnerId,
+          actorUserId: actorId,
+          // Verified relationship, never the body.
+          actorRole: scope.relationship,
+          kind,
+          body,
+        })
+        .onConflictDoNothing()
+        .returning();
+      if (!row) {
+        // uq_recommendation_ack_once: an acknowledge replay is idempotent —
+        // return the existing row instead of erroring (and count nothing).
+        const [existing] = await dbAny
+          .select()
+          .from(recommendationEngagements)
+          .where(
+            and(
+              eq(recommendationEngagements.recommendationId, recommendation.id),
+              eq(recommendationEngagements.actorUserId, actorId),
+              eq(recommendationEngagements.kind, kind),
+            ),
+          )
+          .limit(1);
+        return reply.code(200).send({ engagement: existing ?? null, alreadyRecorded: true });
+      }
+      recommendationEngagementsTotal.increment(1, { kind, role: scope.relationship });
+      void emitAuditEvent({
+        tenantId: recommendation.tenantId,
+        actorRole: request.enterpriseContext?.actorRole ?? "unknown",
+        action: "recommendation_engagement_recorded",
+        resourceType: "profile_recommendation",
+        resourceId: recommendation.id,
+        learnerId: recommendation.learnerId,
+        metadata: { kind, relationship: scope.relationship },
+      });
+      return reply.code(201).send({ engagement: row });
+    },
+  );
+
+  app.get<{ Params: { id: string } }>(
+    "/api/recommendations/:id/engagements",
+    async (request, reply) => {
+      const recommendation = await store.get(request.params.id);
+      if (!recommendation) return reply.code(404).send({ error: "Not found" });
+      // Same read scope as the recommendation itself.
+      const scope = await requireAdultLearnerScope(request, reply, recommendation.learnerId);
+      if (!scope) return;
+      if (!db) return { engagements: [] };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const rows = await (db as any)
+        .select()
+        .from(recommendationEngagements)
+        .where(eq(recommendationEngagements.recommendationId, recommendation.id))
+        .orderBy(asc(recommendationEngagements.createdAt));
+      return { engagements: rows };
     },
   );
 }

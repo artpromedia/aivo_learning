@@ -121,9 +121,53 @@ export function isLegalTransition(from: RecommendationStatus, to: Recommendation
 export type EvidenceSufficiency = "insufficient" | "minimal" | "adequate" | "strong";
 export type RecommendationSeverity = "info" | "notice" | "warning" | "critical";
 
+/**
+ * Who governs the decision (migration 0232): 'family_b2c' — the guardian(s)
+ * decide (teacher/caregiver only by district delegation); 'school_governed'
+ * — school-side roles decide per district policy and parents get a typed
+ * refusal instead of a generic policy error. Candidate creators leave the
+ * default 'family_b2c'.
+ */
+export type RecommendationDecisionScope = "family_b2c" | "school_governed";
+
 export interface RequiredRecipient {
   role: string;
   userId?: string;
+}
+
+/**
+ * The "Not now" suppression window: a decline whose reason starts with
+ * "not_now" stamps `cooldownUntil = decidedAt + NOT_NOW_SUPPRESSION_DAYS`
+ * on the row, which candidate dedup honours (dedupeAgainstPending). The web
+ * client promises this exact window (apps/web recommendation-approvals
+ * NOT_NOW_SUPPRESSION_DAYS) — the service-side stamp is what makes the
+ * promise true.
+ */
+export const NOT_NOW_SUPPRESSION_DAYS = 14;
+
+/**
+ * Types whose effect is a regulation/communication SUPPORT change. For
+ * these, the caregiver + therapist care team is added to
+ * requiredRecipients as an INFORM audience (notification fan-out only —
+ * decision rights are unchanged and stay with the approval policy).
+ * Deliberately conservative: instructional-placement types
+ * (delivery_level_change, mastery_adjustment, …) and rebaseline_request
+ * stay parent-only; teacher_review_request keeps its teacher audience.
+ */
+export const CARE_TEAM_INFORM_TYPES: ReadonlySet<ProfileRecommendationType> = new Set([
+  "self_regulation_support_add",
+  "sensory_setting_change",
+  "language_support_change",
+]);
+
+/** Default notification audiences for a candidate of the given type. */
+export function defaultRequiredRecipients(type: ProfileRecommendationType): RequiredRecipient[] {
+  const recipients: RequiredRecipient[] = [{ role: "parent" }];
+  if (type === "teacher_review_request") recipients.push({ role: "teacher" });
+  if (CARE_TEAM_INFORM_TYPES.has(type)) {
+    recipients.push({ role: "caregiver" }, { role: "therapist" });
+  }
+  return recipients;
 }
 
 /**
@@ -154,6 +198,13 @@ export interface ProfileRecommendation {
   parentSummary: string;
   teacherSummary?: string | null;
   therapistSummary?: string | null;
+  /** Caregiver projection (migration 0232) — acknowledge/observe audience. */
+  caregiverSummary?: string | null;
+  /** Age-appropriate learner explanation — NEVER a decision control, and
+   *  never served: recommendation reads refuse learner-scoped callers. */
+  learnerSummary?: string | null;
+  /** Decision governance (migration 0232); absent = 'family_b2c'. */
+  decisionScope?: RecommendationDecisionScope;
   /** Privacy-safe category for district aggregate reporting. */
   districtCategory?: string | null;
   currentValue: unknown;

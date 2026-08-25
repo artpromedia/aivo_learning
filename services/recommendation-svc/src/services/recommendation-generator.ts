@@ -7,7 +7,12 @@ import {
   CANDIDATE_POLICY_VERSION,
   classifyEvidenceSufficiency,
 } from "./progression-candidates.js";
-import { dedupKeyFor, type ProfileRecommendation, type ProfileRecommendationType } from "./types.js";
+import {
+  dedupKeyFor,
+  defaultRequiredRecipients,
+  type ProfileRecommendation,
+  type ProfileRecommendationType,
+} from "./types.js";
 
 export interface GenerateCandidatesInput {
   learnerId: string;
@@ -300,10 +305,10 @@ export function generateRecommendations(input: GenerateCandidatesInput): Profile
       },
       status: "PENDING",
       dedupKey: dedupKeyFor(candidate.type, scope),
-      requiredRecipients:
-        candidate.type === "teacher_review_request"
-          ? [{ role: "parent" }, { role: "teacher" }]
-          : [{ role: "parent" }],
+      // Parent always; teacher for teacher_review_request; caregiver +
+      // therapist as INFORM audiences only for regulation/communication
+      // support types (CARE_TEAM_INFORM_TYPES — conservative on purpose).
+      requiredRecipients: defaultRequiredRecipients(candidate.type),
       policyVersion: CANDIDATE_POLICY_VERSION,
       createdAt: now,
       updatedAt: now,

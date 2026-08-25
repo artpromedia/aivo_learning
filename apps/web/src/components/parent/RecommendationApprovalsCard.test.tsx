@@ -45,12 +45,19 @@ const decideProfileRecommendation =
   vi.fn<(id: string, decision: "accept" | "decline", reason?: string) => Promise<Result<ProfileRecommendation | null>>>();
 const amendProfileRecommendation =
   vi.fn<(id: string, amendedValue: unknown) => Promise<Result<ProfileRecommendation | null>>>();
-vi.mock("@/lib/api/recommendation-approvals", () => ({
-  listPendingProfileRecommendations: (...args: [string]) => listPendingProfileRecommendations(...args),
-  decideProfileRecommendation: (...args: [string, "accept" | "decline", string?]) =>
-    decideProfileRecommendation(...args),
-  amendProfileRecommendation: (...args: [string, unknown]) => amendProfileRecommendation(...args),
-}));
+// importActual keeps the REAL decisionConflict classifier active, so the
+// 409 cases below exercise the same details-based branching production uses.
+vi.mock("@/lib/api/recommendation-approvals", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/recommendation-approvals")>();
+  return {
+    ...actual,
+    listPendingProfileRecommendations: (...args: [string]) =>
+      listPendingProfileRecommendations(...args),
+    decideProfileRecommendation: (...args: [string, "accept" | "decline", string?]) =>
+      decideProfileRecommendation(...args),
+    amendProfileRecommendation: (...args: [string, unknown]) => amendProfileRecommendation(...args),
+  };
+});
 
 import { RecommendationApprovalsCard } from "./RecommendationApprovalsCard";
 
@@ -242,13 +249,87 @@ describe("RecommendationApprovalsCard — receipts", () => {
   });
 });
 
-describe("RecommendationApprovalsCard — quiet surface", () => {
-  it("renders nothing on any list error (unconfigured service)", async () => {
+describe("RecommendationApprovalsCard — quiet surface vs honest outage", () => {
+  it("renders nothing when the service is UNCONFIGURED (PGlite topology)", async () => {
     listPendingProfileRecommendations.mockResolvedValue({
       status: "error",
       error: { code: "SERVICE_UNCONFIGURED", message: "no url" },
     });
     await render(<RecommendationApprovalsCard learnerId="l1" />);
     expect(text()).toBe("");
+  });
+
+  it("renders the honest unavailable card — never the empty copy — on an outage", async () => {
+    listPendingProfileRecommendations.mockResolvedValue({
+      status: "error",
+      error: {
+        code: "RECOMMENDATIONS_UNAVAILABLE",
+        message: "Recommendations are unavailable right now.",
+        ref: "AIVO-REC-503",
+      },
+    });
+    await render(<RecommendationApprovalsCard learnerId="l1" />);
+    expect(text()).toContain("Recommendations can't be reached");
+    expect(text()).toContain("AIVO-REC-503");
+    // Unavailable is NOT empty: the "nothing waiting" copy would be a lie.
+    expect(text()).not.toContain("Nothing is waiting for your approval right now.");
+    expect(text()).not.toContain("Waiting for your approval");
+  });
+
+  it("still renders the genuine empty state on a successful empty list", async () => {
+    listPendingProfileRecommendations.mockResolvedValue({ status: "success", data: [] });
+    await render(<RecommendationApprovalsCard learnerId="l1" />);
+    expect(text()).toContain("Nothing is waiting for your approval right now.");
+    expect(text()).not.toContain("Recommendations can't be reached");
+  });
+});
+
+describe("RecommendationApprovalsCard — typed decide conflicts (409)", () => {
+  it("renders the already-decided state instead of the generic failure toast", async () => {
+    listPendingProfileRecommendations.mockResolvedValue({ status: "success", data: [rec()] });
+    decideProfileRecommendation.mockResolvedValue({
+      status: "error",
+      error: {
+        code: "SVC_409",
+        message: "already_decided",
+        ref: "AIVO-SVC-409",
+        details: { error: "already_decided", status: "APPLIED", decidedRole: "teacher" },
+      },
+    });
+    await render(<RecommendationApprovalsCard learnerId="l1" />);
+    await act(async () => findButton("Approve")!.click());
+    expect(text()).toContain("This was already decided by someone on the care team.");
+    expect(toast).not.toHaveBeenCalled();
+    // The action row is gone — the decision is no longer this parent's here.
+    expect(findButton("Approve")).toBeUndefined();
+  });
+
+  it("renders the newer-profile state on stale_recommendation", async () => {
+    listPendingProfileRecommendations.mockResolvedValue({ status: "success", data: [rec()] });
+    decideProfileRecommendation.mockResolvedValue({
+      status: "error",
+      error: {
+        code: "SVC_409",
+        message: "stale_recommendation",
+        ref: "AIVO-SVC-409",
+        details: { error: "stale_recommendation", baseProfileVersion: 1, currentProfileVersion: 2 },
+      },
+    });
+    await render(<RecommendationApprovalsCard learnerId="l1" />);
+    await act(async () => findButton("Approve")!.click());
+    expect(text()).toContain("A newer learner profile exists");
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  it("keeps the generic toast for non-conflict failures", async () => {
+    listPendingProfileRecommendations.mockResolvedValue({ status: "success", data: [rec()] });
+    decideProfileRecommendation.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_500", message: "boom" },
+    });
+    await render(<RecommendationApprovalsCard learnerId="l1" />);
+    await act(async () => findButton("Approve")!.click());
+    expect(toast).toHaveBeenCalled();
+    expect(text()).not.toContain("This was already decided");
   });
 });

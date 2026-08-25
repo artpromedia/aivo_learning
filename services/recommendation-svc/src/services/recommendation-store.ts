@@ -17,7 +17,18 @@
  * `recordSnapshot` when a Postgres store is wired.
  */
 import type { BrainProfile } from "./recommendation-effect-handlers.js";
-import type { BrainSnapshot, ProfileRecommendation } from "./types.js";
+import type { BrainSnapshot, ProfileRecommendation, RecommendationStatus } from "./types.js";
+
+/**
+ * Optional compare-and-swap guard for `update`: the write applies only
+ * while the row's status is one of `expectStatusIn`. A guarded update that
+ * matches zero rows returns null (CAS miss — the caller re-reads and
+ * answers a typed conflict); an unguarded update keeps the historic
+ * semantics (undefined = row not found).
+ */
+export interface UpdateGuard {
+  expectStatusIn?: RecommendationStatus[];
+}
 
 export interface RecommendationStore {
   create(rec: ProfileRecommendation): Promise<ProfileRecommendation>;
@@ -25,7 +36,8 @@ export interface RecommendationStore {
   update(
     id: string,
     patch: Partial<ProfileRecommendation>,
-  ): Promise<ProfileRecommendation | undefined>;
+    guard?: UpdateGuard,
+  ): Promise<ProfileRecommendation | undefined | null>;
   listByLearner(learnerId: string): Promise<ProfileRecommendation[]>;
   recordSnapshot(snapshot: BrainSnapshot, recommendationId: string): Promise<void>;
 }
@@ -45,9 +57,13 @@ export class InMemoryRecommendationStore implements RecommendationStore {
   async update(
     id: string,
     patch: Partial<ProfileRecommendation>,
-  ): Promise<ProfileRecommendation | undefined> {
+    guard?: UpdateGuard,
+  ): Promise<ProfileRecommendation | undefined | null> {
     const existing = this.recs.get(id);
     if (!existing) return undefined;
+    if (guard?.expectStatusIn && !guard.expectStatusIn.includes(existing.status)) {
+      return null; // CAS miss — same contract as the Postgres store
+    }
     Object.assign(existing, patch);
     return existing;
   }

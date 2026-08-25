@@ -4,10 +4,12 @@
  * recommendation-svc generates parent-approval-gated candidates (e.g.
  * `delivery_level_change` — raise a learner's delivery level toward/above their
  * enrolled grade — and `rebaseline_request`). Reads/writes go through the BFF
- * (`/api/bff/recommendations/...`); when RECOMMENDATION_SVC_URL is unset the BFF
- * returns 503 SERVICE_UNCONFIGURED and the caller (RecommendationApprovalsCard)
- * renders nothing — the surface silently disappears in the self-contained
- * PGlite topology instead of showing parents an error.
+ * (`/api/bff/recommendations/...`). Failure taxonomy for the list read:
+ * 503 SERVICE_UNCONFIGURED (no RECOMMENDATION_SVC_URL — the self-contained
+ * PGlite topology) stays a quiet surface and the cards render nothing;
+ * SERVICE_UNREACHABLE / SVC_5xx (an OUTAGE of a configured service) resolves
+ * to the typed RECOMMENDATIONS_UNAVAILABLE error the cards render honestly —
+ * never the empty-state copy.
  *
  * Distinct from the family-svc recommendations inbox (lib/api listRecommendations /
  * respondToRecommendation): these are the brain-profile candidates the
@@ -73,16 +75,74 @@ function ok<T>(data: T): Promise<Result<T>> {
   return Promise.resolve({ status: "success", data });
 }
 
+/**
+ * Typed list failures (mirrors the unavailable() idiom in baseline-new.ts).
+ * The transport's codes are preserved where the caller must branch on them:
+ *   - SERVICE_UNCONFIGURED passes through untouched — the PGlite topology's
+ *     quiet-surface contract (the card renders nothing);
+ *   - SERVICE_UNREACHABLE / SVC_5xx collapse to RECOMMENDATIONS_UNAVAILABLE
+ *     — an OUTAGE the card renders honestly instead of as an empty state;
+ *   - SVC_403 becomes RECOMMENDATIONS_FORBIDDEN;
+ *   - a genuine empty list stays success [].
+ */
+function recommendationsUnavailable<T>(): Result<T> {
+  return {
+    status: "error",
+    error: {
+      code: "RECOMMENDATIONS_UNAVAILABLE",
+      message: "Recommendations are unavailable right now.",
+      ref: "AIVO-REC-503",
+    },
+  } as Result<T>;
+}
+
 /** Pending (parent-approval-gated) candidates for one learner, newest first. */
-export function listPendingProfileRecommendations(
+export async function listPendingProfileRecommendations(
   learnerId: string,
 ): Promise<Result<ProfileRecommendation[]>> {
-  return viaService<{ recommendations?: ProfileRecommendation[] }, ProfileRecommendation[]>(
+  const r = await viaService<
+    { recommendations?: ProfileRecommendation[] },
+    ProfileRecommendation[]
+  >(
     SVC,
     `/api/recommendations/learner/${encodeURIComponent(learnerId)}?status=PENDING`,
     (w) => (Array.isArray(w?.recommendations) ? w.recommendations : []),
+    // Fixture fallback (dev/demo runs only) keeps the historic empty list.
     () => ok<ProfileRecommendation[]>([]),
   );
+  if (r.status !== "error") return r;
+  const code = r.error?.code ?? "";
+  if (code === "SERVICE_UNCONFIGURED") return r; // unconfigured stays quiet
+  if (code === "SERVICE_UNREACHABLE" || /^SVC_5\d\d$/.test(code)) {
+    return recommendationsUnavailable<ProfileRecommendation[]>();
+  }
+  if (code === "SVC_403") {
+    return {
+      status: "error",
+      error: {
+        code: "RECOMMENDATIONS_FORBIDDEN",
+        message: "You don't have access to this learner's recommendations.",
+        ref: "AIVO-REC-403",
+      },
+    };
+  }
+  return r;
+}
+
+/**
+ * Typed decide/amend conflicts (recommendation-svc answers 409):
+ *   - already_decided       — someone on the care team decided first;
+ *   - stale_recommendation  — a newer governed profile exists; the row is
+ *     left PENDING server-side for a fresh look.
+ * The transport surfaces the 409 body in error.details, so callers can
+ * branch on the server's typed error instead of a generic failure toast.
+ */
+export type DecisionConflict = "already_decided" | "stale_recommendation";
+
+export function decisionConflict(r: Result<ProfileRecommendation | null>): DecisionConflict | null {
+  if (r.status !== "error") return null;
+  const raw = r.error?.details?.error;
+  return raw === "already_decided" || raw === "stale_recommendation" ? raw : null;
 }
 
 /**
