@@ -300,6 +300,52 @@ homework-mode hand-off, deterministic goldens at 1440/390 (Next dev
 overlay masked). Workspace browser evidence is pinned to the service
 topology (tutor-svc absent locally) — recorded in the spec header.
 
+### Phase 7 — W4 staff IEP platform
+
+New IA over the one canonical plane; zero new writers; every legal state
+from the server's mouth.
+
+**Role homes**: `/staff/caseload`, `/staff/teacher`, `/staff/provider`
+recompose the canonical caseload/roster/service reads under the W4
+grammar — KPIs derive only from returned rows, failed reads render the
+reason (never zero). `/staff/school` and `/staff/district` are tested
+redirects to the existing canonical centers (the staff layout group
+cannot admit their admin audiences; one destination per concept). Bulk
+actions and per-school freshness truthfully absent — no endpoints.
+
+**Case workspace** `/staff/iep/:learnerId`: five tabs over the canonical
+reads with the mandatory version banner, separate signature and consent
+ledgers (staff hold zero consent controls), the next action derived from
+the wire's lifecycle state (all 15 states mapped and tested; an unknown
+state renders verbatim, uncoerced), and a save chip that exists only when
+a real surface reports saves — today none does, so none renders.
+
+**Create & decide**: the authoring screen composes the CANONICAL
+draft-section writers after the investigation found `IepCreateWizard`
+writes the legacy plane; readiness/meetings/consent/signatures/activation
+/compare all run on real endpoints with the legal safeguards intact —
+signatures bind to the displayed content hash and a 409 renders the
+server's words then re-reads (never "signed"); staff never sign for a
+guardian; consent has no staff override and decline renders same-weight;
+activation is gated by the server's dry-run; the version compare renders
+two real payloads field-by-field, never a summarized diff.
+
+**Evidence**: staff suites 36 tests + states/shell 47; route:audit 0,
+iep:canonical 0 P0, rbac:audit PASS, nav-registry 21/21 with mobile
+parity; browser: role-homes journey suite 7/7 live, the W4 a11y suite
+8/8 with deterministic 1440 goldens. In the self-contained topology the
+canonical plane is honestly not-enabled (iep-svc absent, cutover flag
+off), so local browser evidence covers the truthful states; data-bearing
+browser evidence belongs to the service topology. The scans forced real
+fixes: shell-chrome contrast debt (sidebar group labels 2.58:1, topbar
+role label, shared ErrorState/PermissionDenied body inks) moved to
+compliant tokens, and every honest state now keeps the page's own h1 —
+a user should always know where they are, even when the answer is "not
+enabled here yet".
+
+**i18n**: ~489 staff keys authored EN-first; the nine-locale
+professional-register pass runs as its own workstream.
+
 ## C. Screen/state parity
 
 *(counts vs. the 103-row manifest; updated per phase)*
