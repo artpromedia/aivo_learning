@@ -13,8 +13,9 @@ tags:
       PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
       PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
-# W1 learner home: the registry tab bar (Stages/Rewards labels) plus the
+# W1 learner home: the registry tab bar (Learn/Rewards labels — the tutors
+# tab reads "Learn" after the W1 tab swap, mobile.nav.stages) plus the
 # mission card's secondary action prove the session landed in the kid space.
-- assertVisible: "Stages"
+- assertVisible: "Learn"
 - assertVisible: "Rewards"
 - assertVisible: "Choose something different"

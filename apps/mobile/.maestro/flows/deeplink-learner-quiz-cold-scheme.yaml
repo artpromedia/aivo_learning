@@ -25,10 +25,13 @@ tags:
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
 - stopApp
 - openLink: "aivo://quiz/${MAESTRO_QUIZ_ID}"
+# Cold start is the slow path on the CI iOS simulator: release-build relaunch
+# + secure-store session restore + the quiz read all land inside this wait
+# (run #198 timed out at 40s while the Android cold twin passed).
 - extendedWaitUntil:
     visible:
       id: "quiz-take-root"
-    timeout: 40000
+    timeout: 90000
 - assertVisible:
     id: "quiz-take-root"
     text: "${MAESTRO_QUIZ_ID}"

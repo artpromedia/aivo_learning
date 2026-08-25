@@ -54,7 +54,14 @@ tags:
       text: "(Switch to (AIVO )?Premium|Start (AIVO )?Premium.*|Keep (AIVO )?Premium Plan)"
     direction: DOWN
     timeout: 20000
-# ?learnerId=… preselected the right learner's plan management.
+# ?learnerId=… preselected the right learner's plan management. The chip row
+# lives in the "Manage learning plan" section BELOW the CTA — scroll to it
+# rather than asserting blind (the page grew past one viewport; run #198).
+- scrollUntilVisible:
+    element:
+      id: "billing-learner-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 20000
 - assertVisible:
     id: "billing-learner-${MAESTRO_LEARNER_ID}"
     selected: true

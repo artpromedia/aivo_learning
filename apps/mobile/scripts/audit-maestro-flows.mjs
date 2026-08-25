@@ -106,7 +106,9 @@ for (const dir of FLOW_DIRS) {
   for (const name of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
     const file = relative(ROOT, join(dir, name));
     const source = readFileSync(join(dir, name), "utf8");
-    const lines = source.split("\n");
+    // CRLF-tolerant: with a trailing \r, `(.+)$` never matches and the whole
+    // copy gate silently verifies 0 strings on a Windows checkout.
+    const lines = source.split(/\r?\n/);
 
     const declared = /^appId:\s*(\S+)/m.exec(source)?.[1];
     if (appId && declared && declared !== appId) {
@@ -185,7 +187,7 @@ for (const dir of FLOW_DIRS) {
     if (!existsSync(dir)) continue;
     for (const name of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
       const file = relative(ROOT, join(dir, name));
-      const lines = readFileSync(join(dir, name), "utf8").split("\n");
+      const lines = readFileSync(join(dir, name), "utf8").split(/\r?\n/);
       lines.forEach((line, i) => {
         if (line.trim().startsWith("#")) return;
         const m = /^\s*id:\s*["']?([A-Za-z0-9_${}.:-]+)["']?\s*$/.exec(line);

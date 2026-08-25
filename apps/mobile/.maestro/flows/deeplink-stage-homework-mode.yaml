@@ -6,10 +6,12 @@
 # from its query string. "nova" is an app-level tutor id (the tutor grid is
 # static), not seed data.
 #
-# The assertion is the stage's OWN chrome: the header exit control
-# (learner.lesson.breakEndSave) renders for every authenticated stage state —
-# loading, gates, and the live lesson alike — so the flow proves the stage
-# opened without depending on which honest state the seed's session lands in.
+# The assertion is the stage's OWN chrome: the W2 header exit control
+# (testID lesson-exit; labeled "Save & exit" / "Exit" on phone) renders for
+# every authenticated stage state — loading, gates, and the live lesson alike
+# — so the flow proves the stage opened without depending on which honest
+# state the seed's session lands in. Anchored by id, not copy (§04.8): the W2
+# recompose already renamed the label once (was learner.lesson.breakEndSave).
 appId: com.aivo.mobile
 name: deeplink-stage-homework-mode
 tags:
@@ -28,9 +30,10 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/learner/stage/nova?mode=homework"
     autoVerify: true
-# Stage chrome: the always-present header exit control.
+# Stage chrome: the always-present header exit control (id, never label).
 - extendedWaitUntil:
-    visible: "End lesson & save"
+    visible:
+      id: "lesson-exit"
     timeout: 30000
 # And we LEFT the learner home — its mission card is gone.
 - assertNotVisible: "Choose something different"
