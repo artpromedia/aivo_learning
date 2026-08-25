@@ -13,8 +13,30 @@
  * semantics. `startRefresh` also arms a cooldown (Retry-After when the
  * backend sent one) that gates the next attempt.
  */
-import { createContext, useCallback, useContext, useRef, useState, useTransition } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+
+/**
+ * Browser connectivity as state. SSR and first paint assume online (the
+ * server rendered, after all); the browser's own online/offline events take
+ * over after hydration. Consumers disable mutating controls while offline —
+ * a retry that cannot reach the network is not a real control (WS-G).
+ */
+export function useOnline(): boolean {
+  const [online, setOnline] = useState(true);
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => {
+      window.removeEventListener("online", up);
+      window.removeEventListener("offline", down);
+    };
+  }, []);
+  return online;
+}
 
 interface AdminRefreshContextValue {
   pending: boolean;

@@ -27,7 +27,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { AdminPageHealth, IncidentBannerView } from "@/lib/admin-dashboard/types";
-import { useAdminRefresh } from "./AdminRefreshScope";
+import { useAdminRefresh, useOnline } from "./AdminRefreshScope";
 
 const DEFAULT_COOLDOWN_MS = 15_000;
 const RESTORED_DISMISS_MS = 10_000;
@@ -59,10 +59,18 @@ export function AdminDataStatusIsland({
   const t = useTranslations();
   const format = useFormatter();
   const { pending, cooldownUntil, startRefresh } = useAdminRefresh();
+  const online = useOnline();
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [announcement, setAnnouncement] = useState("");
   const announcedRef = useRef<string>("");
   const [now, setNow] = useState(() => Date.now());
+  // When the device goes offline the freshest thing on screen is whatever
+  // this document loaded — the offline banner states that time honestly.
+  const loadedAtRef = useRef<string>("");
+  const wasOfflineRef = useRef(false);
+  useEffect(() => {
+    if (!loadedAtRef.current) loadedAtRef.current = new Date().toISOString();
+  }, []);
 
   const signatures = incidents.map((i) => i.signature).join("|");
 
@@ -141,6 +149,25 @@ export function AdminDataStatusIsland({
     return () => clearTimeout(timer);
   }, [phase.kind]);
 
+  // Offline transitions: announce once each way; reconnecting re-runs the
+  // server read automatically ("This page updates automatically when you
+  // reconnect" is a promise the page keeps).
+  useEffect(() => {
+    if (!online && !wasOfflineRef.current) {
+      wasOfflineRef.current = true;
+      setAnnouncement(
+        t("admin.dashboard.status.announce.offline", {
+          time: fmtTime(loadedAtRef.current || new Date().toISOString()),
+        }),
+      );
+    } else if (online && wasOfflineRef.current) {
+      wasOfflineRef.current = false;
+      setAnnouncement(t("admin.dashboard.status.announce.backOnline"));
+      startRefresh();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [online]);
+
   // A ticking clock ONLY while a cooldown is pending, to re-enable retry.
   useEffect(() => {
     if (!cooldownUntil || cooldownUntil <= now) return;
@@ -163,6 +190,34 @@ export function AdminDataStatusIsland({
       {announcement}
     </p>
   );
+
+  if (!online) {
+    // One voice: while the DEVICE is offline, platform incidents are moot
+    // and retries cannot work — the slate offline banner replaces them.
+    return (
+      <section aria-label={t("admin.dashboard.status.sectionLabel")}>
+        {liveRegion}
+        <div className="flex flex-wrap items-start gap-3 rounded-card border border-slate-200 bg-slate-50 px-5 py-4">
+          <span
+            aria-hidden="true"
+            className="grid size-9 shrink-0 place-content-center rounded-full bg-slate-100 font-bold text-slate-600"
+          >
+            ○
+          </span>
+          <div className="min-w-56 flex-1">
+            <h2 className="font-heading text-base font-bold text-ink">
+              {t("admin.dashboard.status.offlineTitle")}
+            </h2>
+            <p className="mt-0.5 max-w-prose text-sm text-slate-600">
+              {t("admin.dashboard.status.offlineBody", {
+                time: fmtTime(loadedAtRef.current || new Date().toISOString()),
+              })}
+            </p>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (incidents.length === 0) {
     if (phase.kind === "restored") {

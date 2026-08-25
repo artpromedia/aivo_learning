@@ -11612,9 +11612,19 @@
           "restored": "Conexión restablecida. Todas las cifras están al día.",
           "retryFailed": "Aún no disponible. Se siguen mostrando sus datos anteriores de {time}.",
           "retryFailedNoData": "Aún no disponible. Seguiremos comprobando.",
-          "outageWorkspace": "Los datos del panel están temporalmente retrasados. {count} secciones afectadas. Se muestran datos verificados de las {time}."
+          "outageWorkspace": "Los datos del panel están temporalmente retrasados. {count} secciones afectadas. Se muestran datos verificados de las {time}.",
+          "offline": "Sin conexión. Se muestran los datos cargados a las {time}.",
+          "backOnline": "Conexión restablecida. Actualizando las cifras."
         },
-        "outageTitleWorkspace": "Los datos del panel no están disponibles temporalmente"
+        "outageTitleWorkspace": "Los datos del panel no están disponibles temporalmente",
+        "offlineTitle": "Sin conexión",
+        "offlineBody": "Se muestran los últimos datos cargados en este dispositivo, de las {time}. Esta página se actualiza automáticamente cuando se restablece la conexión."
+      },
+      "session": {
+        "title": "Tu sesión terminó",
+        "body": "Por seguridad, se cerró tu sesión tras un período de inactividad. Vuelve a iniciar sesión para continuar justo donde lo dejaste: esta vista te estará esperando.",
+        "cta": "Volver a iniciar sesión",
+        "note": "No se perdió nada. Los filtros sin guardar se conservan en este dispositivo."
       }
     },
     "navGroups": {

@@ -8636,9 +8636,19 @@
           "restored": "Connection restored. All figures are current.",
           "retryFailed": "Still unavailable. Your earlier data from {time} remains shown.",
           "retryFailedNoData": "Still unavailable. We'll keep checking.",
-          "outageWorkspace": "Dashboard data is temporarily delayed. {count} sections affected. Showing verified data from {time}."
+          "outageWorkspace": "Dashboard data is temporarily delayed. {count} sections affected. Showing verified data from {time}.",
+          "offline": "You are offline. Showing data loaded at {time}.",
+          "backOnline": "Back online. Refreshing figures."
         },
-        "outageTitleWorkspace": "Dashboard data is temporarily unavailable"
+        "outageTitleWorkspace": "Dashboard data is temporarily unavailable",
+        "offlineTitle": "You're offline",
+        "offlineBody": "Showing the last data loaded on this device, from {time}. This page updates automatically when you reconnect."
+      },
+      "session": {
+        "title": "Your session ended",
+        "body": "For security, you were signed out after a period of inactivity. Sign in again to pick up right where you left off — this view will be waiting.",
+        "cta": "Sign in again",
+        "note": "Nothing was lost. Unsaved filters are kept on this device."
       }
     },
     "navGroups": {

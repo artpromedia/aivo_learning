@@ -11612,9 +11612,19 @@
           "restored": "Conexão restabelecida. Todos os números estão atualizados.",
           "retryFailed": "Ainda indisponível. Seus dados anteriores de {time} continuam sendo exibidos.",
           "retryFailedNoData": "Ainda indisponível. Continuaremos verificando.",
-          "outageWorkspace": "Os dados do painel estão temporariamente atrasados. {count} seções afetadas. Exibindo dados verificados de {time}."
+          "outageWorkspace": "Os dados do painel estão temporariamente atrasados. {count} seções afetadas. Exibindo dados verificados de {time}.",
+          "offline": "Você está offline. Mostrando dados carregados às {time}.",
+          "backOnline": "Conexão restabelecida. Atualizando os números."
         },
-        "outageTitleWorkspace": "Os dados do painel estão temporariamente indisponíveis"
+        "outageTitleWorkspace": "Os dados do painel estão temporariamente indisponíveis",
+        "offlineTitle": "Você está offline",
+        "offlineBody": "Mostrando os últimos dados carregados neste dispositivo, de {time}. Esta página é atualizada automaticamente quando a conexão voltar."
+      },
+      "session": {
+        "title": "Sua sessão terminou",
+        "body": "Por segurança, você foi desconectado após um período de inatividade. Entre novamente para continuar de onde parou — esta tela estará esperando.",
+        "cta": "Entrar novamente",
+        "note": "Nada foi perdido. Filtros não salvos ficam guardados neste dispositivo."
       }
     },
     "navGroups": {

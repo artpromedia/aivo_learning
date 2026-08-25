@@ -20,6 +20,7 @@ import { AdminInsightPanel } from "./AdminInsightPanel";
 import { AdminPrimaryKpiGrid } from "./AdminPrimaryKpiGrid";
 import { AdminRecentActivity } from "./AdminRecentActivity";
 import { AdminRefreshScope } from "./AdminRefreshScope";
+import { AdminSessionGuard } from "./AdminSessionGuard";
 import { AdminRoleWorkQueue } from "./AdminRoleWorkQueue";
 import { AdminSecondarySignals } from "./AdminSecondarySignals";
 import { ManagedByOrganizationNotice } from "./ManagedByOrganizationNotice";
@@ -36,6 +37,7 @@ export async function AdminDashboardShell({
   return (
     <AdminRefreshScope>
       <div className="space-y-6">
+        <AdminSessionGuard />
         <AdminDashboardToolbar vm={vm} />
         <AdminDataStatusIsland
           incidents={vm.incidents}

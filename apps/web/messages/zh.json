@@ -11612,9 +11612,19 @@
           "restored": "连接已恢复。所有数据均为最新。",
           "retryFailed": "仍然不可用。继续显示您 {time} 的较早数据。",
           "retryFailedNoData": "仍然不可用。我们会持续检查。",
-          "outageWorkspace": "仪表板数据暂时延迟。{count} 个板块受影响。正在显示 {time} 的已验证数据。"
+          "outageWorkspace": "仪表板数据暂时延迟。{count} 个板块受影响。正在显示 {time} 的已验证数据。",
+          "offline": "您已离线。正在显示 {time} 加载的数据。",
+          "backOnline": "已恢复连接。正在刷新数据。"
         },
-        "outageTitleWorkspace": "仪表板数据暂时不可用"
+        "outageTitleWorkspace": "仪表板数据暂时不可用",
+        "offlineTitle": "您已离线",
+        "offlineBody": "正在显示此设备最后加载的数据（{time}）。恢复连接后，本页面会自动更新。"
+      },
+      "session": {
+        "title": "您的会话已结束",
+        "body": "为了安全，您在一段时间未操作后已被退出登录。重新登录即可从上次的位置继续——此页面会为您保留。",
+        "cta": "重新登录",
+        "note": "没有任何内容丢失。未保存的筛选条件仍保留在此设备上。"
       }
     },
     "navGroups": {

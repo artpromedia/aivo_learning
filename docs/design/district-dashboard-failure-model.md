@@ -80,12 +80,19 @@ customer-safe category taxonomy.
 - Visual goldens (16-scenario ladder subset × widths + RTL):
   `e2e/tests/ui/admin-dashboard-visual.ui.spec.ts` (E2E_VISUAL=1).
 
-## Known limits
+## Known limits — closed 2026-08-25
 
-- The offline (device-side) and session-expiry-modal states from the
-  design's 16-state ladder are represented by the existing behaviors
-  (browser offline handling; redirect to sign-in) — the bespoke offline
-  banner and inert-page dialog are future work.
-- `text-muted-faint` (`--fg-4`) remains below AA at small sizes on some
-  non-dashboard pages; the dashboard itself passes axe (the warm muted ink
-  `--fg-3` was darkened to #756E62 in `packages/design-tokens/tokens.json`).
+All three limits from the first cut are now implemented:
+
+- **Offline (state 15):** `AdminDataStatusIsland` swaps to the slate
+  offline banner while `navigator.onLine` is false (no retry — the control
+  would be a lie), announces once, and on reconnect announces "Back online"
+  and re-runs the server read automatically. The toolbar refresh disables
+  while offline (`useOnline` in `AdminRefreshScope.tsx`).
+- **Session expiry (state 16):** `AdminSessionGuard` polls the cache-proof
+  `/api/auth/session/status` probe (90 s + on visibility/online) and mounts
+  a focus-trapped `role="dialog"` over an inert page; the CTA signs back in
+  with `?returnTo=` to the exact URL. Tests: `__tests__/offline-session.test.tsx`.
+- **`--fg-4` contrast:** darkened `#A8A092 → #78715F` (4.85:1 on white,
+  4.58:1 on the warm canvas) at the token source alongside the earlier
+  `--fg-3` fix.

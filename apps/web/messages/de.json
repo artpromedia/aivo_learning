@@ -11612,9 +11612,19 @@
           "restored": "Verbindung wiederhergestellt. Alle Zahlen sind aktuell.",
           "retryFailed": "Weiterhin nicht verfügbar. Ihre früheren Daten von {time} werden weiterhin angezeigt.",
           "retryFailedNoData": "Weiterhin nicht verfügbar. Wir prüfen weiter.",
-          "outageWorkspace": "Dashboard-Daten sind vorübergehend verzögert. {count} Bereiche betroffen. Es werden geprüfte Daten von {time} angezeigt."
+          "outageWorkspace": "Dashboard-Daten sind vorübergehend verzögert. {count} Bereiche betroffen. Es werden geprüfte Daten von {time} angezeigt.",
+          "offline": "Sie sind offline. Angezeigt werden die um {time} geladenen Daten.",
+          "backOnline": "Wieder online. Zahlen werden aktualisiert."
         },
-        "outageTitleWorkspace": "Dashboard-Daten sind vorübergehend nicht verfügbar"
+        "outageTitleWorkspace": "Dashboard-Daten sind vorübergehend nicht verfügbar",
+        "offlineTitle": "Sie sind offline",
+        "offlineBody": "Es werden die zuletzt auf diesem Gerät geladenen Daten von {time} angezeigt. Diese Seite aktualisiert sich automatisch, sobald die Verbindung wiederhergestellt ist."
+      },
+      "session": {
+        "title": "Ihre Sitzung ist abgelaufen",
+        "body": "Aus Sicherheitsgründen wurden Sie nach einer Phase der Inaktivität abgemeldet. Melden Sie sich erneut an, um genau dort weiterzumachen — diese Ansicht wartet auf Sie.",
+        "cta": "Erneut anmelden",
+        "note": "Nichts ist verloren gegangen. Ungespeicherte Filter bleiben auf diesem Gerät erhalten."
       }
     },
     "navGroups": {

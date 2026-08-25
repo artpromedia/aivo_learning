@@ -11612,9 +11612,19 @@
           "restored": "Connexion rétablie. Tous les chiffres sont à jour.",
           "retryFailed": "Toujours indisponible. Vos données antérieures de {time} restent affichées.",
           "retryFailedNoData": "Toujours indisponible. Nous continuons à vérifier.",
-          "outageWorkspace": "Les données du tableau de bord sont temporairement retardées. {count} sections concernées. Affichage des données vérifiées de {time}."
+          "outageWorkspace": "Les données du tableau de bord sont temporairement retardées. {count} sections concernées. Affichage des données vérifiées de {time}.",
+          "offline": "Vous êtes hors ligne. Affichage des données chargées à {time}.",
+          "backOnline": "Connexion rétablie. Actualisation des chiffres."
         },
-        "outageTitleWorkspace": "Les données du tableau de bord sont temporairement indisponibles"
+        "outageTitleWorkspace": "Les données du tableau de bord sont temporairement indisponibles",
+        "offlineTitle": "Vous êtes hors ligne",
+        "offlineBody": "Affichage des dernières données chargées sur cet appareil, à {time}. Cette page se met à jour automatiquement dès que la connexion revient."
+      },
+      "session": {
+        "title": "Votre session a expiré",
+        "body": "Par sécurité, vous avez été déconnecté après une période d'inactivité. Reconnectez-vous pour reprendre exactement où vous en étiez — cette vue vous attend.",
+        "cta": "Se reconnecter",
+        "note": "Rien n'a été perdu. Les filtres non enregistrés sont conservés sur cet appareil."
       }
     },
     "navGroups": {
