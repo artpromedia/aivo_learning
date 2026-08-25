@@ -2454,13 +2454,13 @@ export interface DistrictOverview {
     }>;
   } | null;
   /**
-   * District compliance (P0-1): `not_configured` with a NULL score until the
-   * tenant-scoped evidence model ships. NEVER derived from AIVO's platform
-   * SOC-2 control register. The approved control model rides along so the
-   * methodology drawer can name what will be measured.
+   * District compliance: the tenant-scoped evidence model (16 district
+   * controls, evidence lifecycle, computed score). `not_configured` with a
+   * NULL score until the tenant declares controls — setup, not an outage.
+   * NEVER derived from AIVO's platform SOC-2 control register.
    */
   compliance: {
-    state: "not_configured";
+    state: string;
     score: number | null;
     calculationVersion: string;
     controlModel: string[];

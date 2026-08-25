@@ -1346,7 +1346,7 @@
       "summaryCurriculumStandards": "Grade-level standards",
       "summaryPacingLabel": "District pacing",
       "summaryPacingNotConnected": "Not connected yet",
-      "statusChecking": "Checking the curriculum connection\u2026",
+      "statusChecking": "Checking the curriculum connection…",
       "statusTitle": "Curriculum for {name}",
       "statusConnectedTitle": "Connected to {district} curriculum",
       "statusConnectedTitleGeneric": "Connected to the school curriculum",
@@ -8207,13 +8207,13 @@
     "dashboard": {
       "state": {
         "live": "Live",
-        "empty": "No data yet",
-        "stale": "Stale",
+        "empty": "None yet",
+        "stale": "Delayed",
         "partial": "Partial",
         "estimated": "Estimated",
-        "notConfigured": "Not set up",
-        "permissionLimited": "Limited by policy",
-        "unavailable": "Unavailable"
+        "notConfigured": "Set up needed",
+        "permissionLimited": "Limited access",
+        "unavailable": "Temporarily unavailable"
       },
       "freshness": {
         "readAt": "read {time}",
@@ -8223,15 +8223,9 @@
           "hour": "{value, plural, one {# hour} other {# hours}}",
           "day": "{value, plural, one {# day} other {# days}}"
         },
-        "missingSources": "missing: {sources}"
-      },
-      "snapshot": {
-        "live": "Live",
-        "partial": "Partial",
-        "stale": "Stale",
-        "unavailable": "Unavailable",
-        "reporting": "{reporting} of {total} sources",
-        "missingTitle": "Sources not reporting: {sources}"
+        "dataFrom": "Data from {time}",
+        "suppressedGroups": "Some small groups are withheld to protect privacy",
+        "partialCategories": "{count, plural, one {# area} other {# areas}} still pending"
       },
       "toolbar": {
         "refresh": "Refresh",
@@ -8268,7 +8262,8 @@
       "severity": {
         "critical": "Critical",
         "warning": "Warning",
-        "notice": "Notice"
+        "notice": "Notice",
+        "setup": "Setup"
       },
       "scope": {
         "organization": "Organization",
@@ -8279,11 +8274,7 @@
       "attention": {
         "sectionLabel": "Needs attention",
         "heading": "Needs attention",
-        "allClear": "Nothing needs attention.",
-        "allClearDetail": "All {total} sources read at {time} UTC.",
-        "sourceUnreadable": "{source} didn't respond",
-        "sourceNotConfigured": "This source isn't set up yet — its figures are withheld, not zero.",
-        "sourceUnavailableImpact": "Its figures render as unavailable — never zero. Retry from the console.",
+        "allClear": "Nothing needs your attention.",
         "iepOverdue": "{count, plural, one {# IEP review is overdue} other {# IEP reviews are overdue}}",
         "iepOverdueImpact": "Legal review deadlines have lapsed — schedule immediately.",
         "iepOverdueOldest": "Oldest lapsed {days, plural, one {# day} other {# days}} ago — schedule immediately.",
@@ -8306,7 +8297,12 @@
         "consentRevoked": "{count, plural, one {# consent record was revoked} other {# consent records were revoked}}",
         "consentRevokedImpact": "Services may not proceed without an active consent on file.",
         "consentGaps": "{count, plural, one {# learner is missing a consent record} other {# learners are missing consent records}}",
-        "consentGapsImpact": "Services can't proceed without an active consent on file."
+        "consentGapsImpact": "Services can't proceed without an active consent on file.",
+        "allClearStaleNote": "Priority checks reflect the latest verified data.",
+        "checksPaused": "Priority checks are paused while district data is interrupted. Nothing recorded before the interruption is waiting on you — new priorities appear as soon as the connection is restored.",
+        "partialChecksNote": "Some priority checks are paused while data is delayed; the items shown come from current sources.",
+        "setupTermCalendar": "Add your term calendar",
+        "setupTermCalendarImpact": "The Term and School year views use your real calendar once it's added."
       },
       "kpi": {
         "enrolledLearners": "Enrolled learners",
@@ -8338,7 +8334,22 @@
         "activeCaseload": "Active caseload",
         "caseloadCaption": "{therapists, plural, one {across # therapist} other {across # therapists}}",
         "activeInterventions": "Active interventions",
-        "consentGaps": "Consent gaps"
+        "consentGaps": "Consent gaps",
+        "emptyLearnersCaption": "Learners appear as schools submit rosters",
+        "emptySchoolsCaption": {
+          "schools": "Add your first school to get started",
+          "programs": "Add your first program to get started",
+          "partnerSites": "Add your first partner site to get started"
+        },
+        "emptyIepReviewsCaption": "No IEP reviews are due.",
+        "iepAccessCaption": "Ask your district owner about IEP access",
+        "complianceControlsCaption": "{current} of {total} controls current",
+        "setupComplianceWord": "Not set up yet",
+        "setupComplianceCta": "Start setup",
+        "pausedHeading": "Key figures are paused during the interruption.",
+        "pausedBody": "No earlier verified data exists yet for this workspace, so there is nothing safe to show. Figures return automatically once the connection is restored — no action needed.",
+        "pausedFigures": "Paused:",
+        "stillAvailable": "Still available:"
       },
       "methodology": {
         "disclosureLabel": "How this figure is calculated",
@@ -8354,7 +8365,8 @@
         "caseload": "Active therapist–learner assignments. Bounded preview; the caseload console has the full paginated roster.",
         "consentGaps": "Learners under a finalised IEP with no active consent record on file — an unbounded database count, never derived from the bounded preview list.",
         "serveProvenance": "Per-tutor counts of the source recorded on each completed lesson (generated, reviewed, authored, or authored fallback) plus the serve mode in force. A tutor with no sessions in the window has no state to report.",
-        "personalizationConsent": "Learners grouped by the approval status on their learning-profile record — the same gate that decides whether a lesson may be personalized."
+        "personalizationConsent": "Learners grouped by the approval status on their learning-profile record — the same gate that decides whether a lesson may be personalized.",
+        "compliance": "Readiness is the weighted share of included district controls whose evidence is current. Excluded controls don't count toward the score."
       },
       "panel": {
         "participationTrend": "Participation trend",
@@ -8457,13 +8469,14 @@
         "aggregationPartial": "aggregation is bounded",
         "emptyDistrict": "No site needs attention right now.",
         "emptySchool": "No learner or class needs attention right now.",
-        "emptySped": "No SPED obligation is due right now."
+        "emptySped": "No SPED obligation is due right now.",
+        "pausedDetail": "School-level detail is paused during the interruption."
       },
       "activity": {
         "heading": "Recent activity (audited)",
         "openLog": "Open activity log",
-        "unavailable": "The activity source didn't respond — unavailable, not empty.",
-        "empty": "No audited actions in this read.",
+        "unavailable": "Activity history is temporarily unavailable. Recent changes are still being recorded and will appear once the connection is restored.",
+        "empty": "Activity appears here as your team works — invitations, imports, exports, and settings changes.",
         "action": {
           "sis_sync_completed": "SIS sync completed",
           "admin_invited": "Administrator invited",
@@ -8508,9 +8521,9 @@
         "provisionLearner": "Provision a learner"
       },
       "panelState": {
-        "permissionLimited": "Your role doesn't include this data. Values are withheld — not zero.",
-        "notConfigured": "This source isn't set up yet. Values are withheld — not zero.",
-        "unavailable": "This source didn't respond. Values are withheld — not zero.",
+        "permissionLimited": "This data isn't included in your role. No figures are hidden behind this notice — ask your district owner about access.",
+        "notConfigured": "This isn't set up yet. Figures appear once setup is complete.",
+        "unavailable": "This section is paused during the interruption. It returns automatically once the connection is restored.",
         "empty": "No observations in this period yet."
       },
       "chart": {
@@ -8562,6 +8575,70 @@
         "title": "Your workspace isn't linked to an organization",
         "body": "Your administrator account has no organization context, so no data can be read. Sign in again — if this persists, contact your organization administrator.",
         "cta": "Sign in again"
+      },
+      "category": {
+        "enrollment": "Enrollment records",
+        "schools": "School directory",
+        "seats": "Seat entitlement",
+        "learning_progress": "Learning progress",
+        "rostering": "SIS connections",
+        "workspace_setup": "Workspace setup",
+        "compliance": "Compliance records",
+        "iep_compliance": "IEP & compliance records",
+        "consent": "Consent records",
+        "staff": "Staff records",
+        "classes": "Class records",
+        "activity_history": "District activity",
+        "platform": "Platform records"
+      },
+      "health": {
+        "current": "All data current",
+        "degraded": "Some data delayed",
+        "staleData": "Showing earlier data",
+        "unavailable": "Temporarily unavailable",
+        "updated": "Updated {time}",
+        "lastVerified": "Last verified {time}"
+      },
+      "status": {
+        "sectionLabel": "Data status",
+        "outageTitle": "District data is temporarily unavailable",
+        "outageBody": "{count, plural, one {# dashboard section is} other {# dashboard sections are}} affected. You're seeing the latest verified data, from {time}. Your schools, learners, and settings are unaffected.",
+        "outageBodyNoData": "{count, plural, one {# dashboard section is} other {# dashboard sections are}} affected, and this workspace has no earlier verified data to fall back on yet. Your schools, learners, and settings are unaffected — only dashboard reporting is interrupted.",
+        "capabilityBody": "{count, plural, one {# dashboard section is} other {# dashboard sections are}} affected. This part of the dashboard isn't available right now, and retrying won't bring it back — please contact support and quote the reference below. Your schools, learners, and settings are unaffected.",
+        "delayedTitle": "Today's data is running behind",
+        "delayedBody": "Figures below were last verified at {time} — {age}. They update automatically; no action is needed.",
+        "oneSourceTitle": "{category}: temporarily unavailable",
+        "oneSourceBody": "Everything else on this page is current. The affected section returns automatically once the connection is restored.",
+        "retryFailTitle": "Still unavailable — we're on it",
+        "retryFailBody": "We checked again at {time} and the connection isn't back yet. No action is needed from you; the figures below are still the verified snapshot from {snapshotTime}.",
+        "retryFailBodyNoData": "We checked again at {time} and the connection isn't back yet. No action is needed from you — figures return automatically once the connection is restored.",
+        "restoredTitle": "Connection restored",
+        "restoredBody": "All figures are current again as of {time}. Thanks for your patience.",
+        "checking": "Checking for new data…",
+        "checkingShort": "Checking…",
+        "retryNow": "Retry now",
+        "retryCooldown": "Try again shortly",
+        "viewDetails": "View details",
+        "hideDetails": "Hide details",
+        "dismiss": "Dismiss",
+        "supportRef": "Support reference {ref}",
+        "affectedHeading": "Affected areas",
+        "areaStale": "Showing {time} data",
+        "areaUnavailable": "Temporarily unavailable",
+        "iepCurrentNote": "The IEP reviews figure is current — it comes from a separate system.",
+        "sectionsReporting": "Sections reporting: {reporting} of {countable}. Setup and access items are not counted.",
+        "detectedAt": "Noticed at {time}",
+        "announce": {
+          "oneSource": "{category} is temporarily unavailable. Everything else is current.",
+          "outage": "District data is temporarily delayed. {count} sections affected. Showing verified data from {time}.",
+          "outageNoData": "District data is temporarily unavailable. {count} sections affected.",
+          "retrying": "Checking for new data.",
+          "restored": "Connection restored. All figures are current.",
+          "retryFailed": "Still unavailable. Your earlier data from {time} remains shown.",
+          "retryFailedNoData": "Still unavailable. We'll keep checking.",
+          "outageWorkspace": "Dashboard data is temporarily delayed. {count} sections affected. Showing verified data from {time}."
+        },
+        "outageTitleWorkspace": "Dashboard data is temporarily unavailable"
       }
     },
     "navGroups": {
@@ -14421,7 +14498,7 @@
         "emailPlaceholder": "name@email.com",
         "about": {
           "title": "About AIVO",
-          "sub": "Build and deployment identity for this exact install \u2014 what support needs to confirm which fixes this device is running.",
+          "sub": "Build and deployment identity for this exact install — what support needs to confirm which fixes this device is running.",
           "appVersion": "App version",
           "nativeBuild": "Native build number",
           "runtimeVersion": "Runtime version",
@@ -14432,7 +14509,7 @@
           "webSha": "Web/BFF deployed SHA",
           "identitySha": "Identity-svc SHA",
           "assessmentSha": "Assessment-svc SHA",
-          "checking": "Checking\u2026",
+          "checking": "Checking…",
           "unknown": "Unknown",
           "shareTitle": "AIVO build diagnostics",
           "copyDiagnostics": "Copy diagnostics"

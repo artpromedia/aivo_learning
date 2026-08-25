@@ -9,10 +9,23 @@
  * "absent because forbidden" is a different fact from "present but
  * unavailable", and the components render neither as data.
  */
-import { snapshotOf, type AdminSourceResult, type CustomerAdminRole } from "@aivo/admin-contracts";
+import {
+  deriveIncidents,
+  isOperationalSource,
+  isReadable,
+  pageHealthOf,
+  snapshotOf,
+  type AdminSourceResult,
+  type CustomerAdminRole,
+} from "@aivo/admin-contracts";
 import { buildDistrictViewModel } from "./district-builders";
 import { buildSchoolViewModel } from "./school-builders";
 import { buildSpedViewModel } from "./sped-builders";
+import {
+  DISTRICT_SOURCE_CATEGORY,
+  SCHOOL_SOURCE_CATEGORY,
+  SPED_SOURCE_CATEGORY,
+} from "./source-categories";
 import {
   DISTRICT_SOURCE_KEYS,
   SCHOOL_SOURCE_KEYS,
@@ -21,6 +34,7 @@ import {
   type SchoolSourceKey,
   type SpedSourceKey,
 } from "./sources/keys";
+import { incidentBannerViews } from "./view-helpers";
 import type { DistrictSourceBag } from "./sources/district";
 import type { SchoolSourceBag } from "./sources/school";
 import type { SpedSourceBag } from "./sources/sped";
@@ -77,27 +91,37 @@ export interface BuildInput {
   readAt: string;
 }
 
-function bagResults(bag: Record<string, AdminSourceResult<unknown> | undefined>): AdminSourceResult<unknown>[] {
-  const seen = new Set<AdminSourceResult<unknown>>();
-  for (const value of Object.values(bag)) {
+function bagEntries(
+  bag: Record<string, AdminSourceResult<unknown> | undefined>,
+): Array<{ key: string; result: AdminSourceResult<unknown> }> {
+  const entries: Array<{ key: string; result: AdminSourceResult<unknown> }> = [];
+  for (const [key, value] of Object.entries(bag)) {
     // Bags may carry META entries (periodResolution) alongside source
-    // envelopes — only values with a read state participate in the snapshot.
-    if (value && typeof (value as { state?: unknown }).state === "string") seen.add(value);
+    // envelopes — only values with a read state participate.
+    if (value && typeof (value as { state?: unknown }).state === "string") {
+      entries.push({ key, result: value });
+    }
   }
-  return [...seen];
+  return entries;
 }
+
+const ROLE_CATEGORY: Record<CustomerAdminRole, Record<string, string>> = {
+  district_admin: DISTRICT_SOURCE_CATEGORY,
+  school_admin: SCHOOL_SOURCE_CATEGORY,
+  sped_lead: SPED_SOURCE_CATEGORY,
+};
 
 /** Assemble the final view model for a role. Pure. */
 export function buildViewModel(input: BuildInput): CustomerAdminDashboardViewModel {
   const { role, scope, period, bag, readAt } = input;
   const body =
     role === "district_admin"
-      ? buildDistrictViewModel(bag as DistrictSourceBag, scope)
+      ? buildDistrictViewModel(bag as DistrictSourceBag, scope, period)
       : role === "school_admin"
         ? buildSchoolViewModel(bag as SchoolSourceBag, scope)
         : buildSpedViewModel(bag as SpedSourceBag, scope);
 
-  const results = bagResults(bag as Record<string, AdminSourceResult<unknown> | undefined>);
+  const entries = bagEntries(bag as Record<string, AdminSourceResult<unknown> | undefined>);
   const periodAware = body.panels.some((p) => p.kind === "trend");
   const periodResolution =
     (bag as { periodResolution?: CustomerAdminDashboardViewModel["periodResolution"] }).periodResolution ?? null;
@@ -105,13 +129,44 @@ export function buildViewModel(input: BuildInput): CustomerAdminDashboardViewMod
   // quick-action (today: SPED lead — drill-downs only).
   const readOnly = role === "sped_lead";
 
+  // One shared failure → ONE parent incident; page health speaks customer
+  // words. The per-source snapshot census stays for telemetry only.
+  const incidents = deriveIncidents(entries);
+  const pageHealth = pageHealthOf(entries, incidents);
+  const categoryMap = ROLE_CATEGORY[role];
+  const lastVerifiedAt = entries.reduce<string | null>((newest, { result }) => {
+    if (result.state !== "stale") return newest;
+    const at = result.snapshotAt ?? result.sourceAsOf;
+    return at && (!newest || at > newest) ? at : newest;
+  }, null);
+
+  // Drawer-only section census: sections (not internal sources), with
+  // setup/access items excluded from both sides.
+  const operational = entries.filter(({ result }) => isOperationalSource(result));
+  const sectionCensus = {
+    countable: operational.length,
+    reporting: operational.filter(({ result }) => isReadable(result.state)).length,
+  };
+  const iepEntry = entries.find((e) => e.key === "districtIep");
+  const independentIepCurrent =
+    incidents.length > 0
+    && !!iepEntry
+    && isReadable(iepEntry.result.state)
+    && iepEntry.result.state !== "stale"
+    && !incidents.some((i) => i.affectedSourceKeys.includes("districtIep"));
+
   return {
     role,
     scope,
     period,
     periodAware,
     periodResolution,
-    snapshot: snapshotOf(results, readAt),
+    snapshot: snapshotOf(entries.map((e) => e.result), readAt),
+    pageHealth,
+    incidents: incidentBannerViews(incidents, entries, (key) => categoryMap[key]),
+    lastVerifiedAt,
+    sectionCensus,
+    independentIepCurrent,
     ...body,
     readOnly,
   };

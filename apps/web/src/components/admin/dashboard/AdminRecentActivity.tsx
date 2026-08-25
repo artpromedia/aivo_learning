@@ -8,7 +8,7 @@ import { getTranslations, getFormatter } from "next-intl/server";
 import { isReadable } from "@aivo/admin-contracts";
 import type { ActivityView } from "@/lib/admin-dashboard/types";
 import { AdminStaticCard } from "@/components/admin/ui/AdminInteractiveCard";
-import { AdminProvenance } from "./AdminProvenance";
+import { AdminProvenance, AdminStaleStamp } from "./AdminProvenance";
 
 /** Actions with localized titles; everything else falls back to the server title. */
 const KNOWN_ACTIONS = new Set([
@@ -32,6 +32,9 @@ export async function AdminRecentActivity({ activity }: { activity: ActivityView
         <h3 className="font-heading text-base font-bold text-ink">
           {t("admin.dashboard.activity.heading")}
         </h3>
+        {activity.state === "stale" && (activity.snapshotAt ?? activity.sourceAsOf) ? (
+          <AdminStaleStamp verifiedAt={(activity.snapshotAt ?? activity.sourceAsOf)!} />
+        ) : null}
         {activity.href ? (
           <Link href={activity.href} className="ms-auto text-sm font-semibold text-primary hover:underline">
             {t("admin.dashboard.activity.openLog")} <span aria-hidden="true">→</span>
@@ -40,7 +43,9 @@ export async function AdminRecentActivity({ activity }: { activity: ActivityView
       </div>
       {!isReadable(activity.state) ? (
         <div className="rounded-input border border-dashed border-default bg-surface px-4 py-6 text-center text-sm text-muted">
-          {t("admin.dashboard.activity.unavailable")}
+          {activity.state === "permission_limited"
+            ? t("admin.dashboard.panelState.permissionLimited")
+            : t("admin.dashboard.activity.unavailable")}
         </div>
       ) : activity.rows.length === 0 ? (
         <div className="rounded-input border border-dashed border-default bg-surface px-4 py-6 text-center text-sm text-muted">
@@ -65,9 +70,11 @@ export async function AdminRecentActivity({ activity }: { activity: ActivityView
       )}
       <AdminProvenance
         state={activity.state}
-        source={activity.source}
+        sourceCategory={activity.sourceCategory}
         readAt={activity.readAt}
         sourceAsOf={activity.sourceAsOf}
+        snapshotAt={activity.snapshotAt}
+        suppressStateBadge={!isReadable(activity.state)}
         className="mt-auto"
       />
     </AdminStaticCard>

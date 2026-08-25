@@ -1,13 +1,19 @@
 /**
- * Needs Attention — BEFORE any KPI (exception-first hierarchy, SPEC §10).
- * All-clear collapses to ONE compact row, never a wall of zero-count cards.
- * Severity is word + non-color glyph; every row is one whole-row link to a
- * real destination; quick actions appear only when real and authorized.
+ * District priorities — BEFORE any KPI (exception-first hierarchy, SPEC
+ * §10 + failure-model redesign WS-B). BUSINESS work only: overdue IEPs,
+ * rostering gaps, seat risk, genuine setup tasks (◇). Service outages are
+ * NEVER here — they belong to the data status banner, and one shared
+ * incident never becomes N warning rows.
+ *
+ * All-clear honesty: the green row renders only when the page is actually
+ * current. During an incident with no visible business items the section
+ * says the checks are incomplete — it cannot truthfully claim "all clear"
+ * while obligation sources are unreadable.
  */
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { relativeAgeParts, utcTime } from "@aivo/admin-contracts";
-import type { AdminSnapshotView, AttentionItemView } from "@/lib/admin-dashboard/types";
+import { relativeAgeParts, type AdminPageHealth } from "@aivo/admin-contracts";
+import type { AttentionItemView } from "@/lib/admin-dashboard/types";
 import { ft } from "./intl";
 
 const SEVERITY_CHROME: Record<
@@ -31,28 +37,44 @@ const SEVERITY_CHROME: Record<
   },
 };
 
+const SETUP_CHROME = {
+  glyph: "◇",
+  labelKey: "admin.dashboard.severity.setup",
+  className: "border-violet-200 bg-violet-50 text-violet-800",
+};
+
 export async function AdminAttentionCenter({
   items,
   allClear,
-  snapshot,
+  pageHealth,
 }: {
   items: AttentionItemView[];
   allClear: boolean;
-  snapshot: AdminSnapshotView;
+  pageHealth: AdminPageHealth;
 }) {
   const t = await getTranslations();
   if (allClear) {
+    if (pageHealth === "current" || pageHealth === "stale_data") {
+      return (
+        <section aria-label={t("admin.dashboard.attention.sectionLabel")}>
+          <div className="flex flex-wrap items-center gap-2 rounded-card border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <span aria-hidden="true">✓</span>
+            <span className="font-semibold">{t("admin.dashboard.attention.allClear")}</span>
+            {pageHealth === "stale_data" ? (
+              <span className="text-emerald-700">
+                {t("admin.dashboard.attention.allClearStaleNote")}
+              </span>
+            ) : null}
+          </div>
+        </section>
+      );
+    }
+    // Incomplete checks: unreadable obligation sources mean "nothing found"
+    // is not the same fact as "nothing exists" — say so, quietly.
     return (
       <section aria-label={t("admin.dashboard.attention.sectionLabel")}>
-        <div className="flex flex-wrap items-center gap-2 rounded-card border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-          <span aria-hidden="true">✓</span>
-          <span className="font-semibold">{t("admin.dashboard.attention.allClear")}</span>
-          <span className="text-emerald-700">
-            {t("admin.dashboard.attention.allClearDetail", {
-              total: snapshot.total,
-              time: utcTime(snapshot.readAt),
-            })}
-          </span>
+        <div className="rounded-card border border-dashed border-default bg-surface px-4 py-3 text-sm text-muted">
+          {t("admin.dashboard.attention.checksPaused")}
         </div>
       </section>
     );
@@ -67,13 +89,18 @@ export async function AdminAttentionCenter({
           <AdminAttentionItem key={item.id} item={item} />
         ))}
       </ul>
+      {pageHealth === "degraded" || pageHealth === "unavailable" ? (
+        <p className="mt-2 text-xs text-muted">
+          {t("admin.dashboard.attention.partialChecksNote")}
+        </p>
+      ) : null}
     </section>
   );
 }
 
 export async function AdminAttentionItem({ item }: { item: AttentionItemView }) {
   const t = await getTranslations();
-  const chrome = SEVERITY_CHROME[item.severity];
+  const chrome = item.kind === "setup" ? SETUP_CHROME : SEVERITY_CHROME[item.severity];
   const severityWord = t(chrome.labelKey);
   const age = relativeAgeParts(item.sourceAsOf, item.readAt);
   return (
@@ -81,7 +108,7 @@ export async function AdminAttentionItem({ item }: { item: AttentionItemView }) 
       <Link
         href={item.href}
         aria-label={`${severityWord}: ${ft(t, item.title)} — ${ft(t, item.consoleLabel)}`}
-        className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-card border px-4 py-3 transition hover:shadow-card ${chrome.className}`}
+        className={`flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 rounded-card border px-4 py-3 transition hover:shadow-card ${chrome.className}`}
       >
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide">
           <span aria-hidden="true">{chrome.glyph}</span>

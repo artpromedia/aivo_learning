@@ -11183,13 +11183,13 @@
     "dashboard": {
       "state": {
         "live": "ライブ",
-        "empty": "データはまだありません",
-        "stale": "古いデータ",
+        "empty": "まだありません",
+        "stale": "遅延中",
         "partial": "一部のみ",
         "estimated": "推定値",
-        "notConfigured": "未設定",
-        "permissionLimited": "ポリシーによる制限",
-        "unavailable": "利用不可"
+        "notConfigured": "セットアップが必要",
+        "permissionLimited": "アクセス制限あり",
+        "unavailable": "一時的に利用不可"
       },
       "freshness": {
         "readAt": "{time} に読み取り",
@@ -11199,15 +11199,9 @@
           "hour": "{value, plural, other {# 時間}}",
           "day": "{value, plural, other {# 日}}"
         },
-        "missingSources": "不足: {sources}"
-      },
-      "snapshot": {
-        "live": "ライブ",
-        "partial": "一部のみ",
-        "stale": "古いデータ",
-        "unavailable": "利用不可",
-        "reporting": "{total} ソース中 {reporting} が報告中",
-        "missingTitle": "未報告のソース: {sources}"
+        "dataFrom": "{time}時点のデータ",
+        "suppressedGroups": "プライバシー保護のため、一部の少人数グループは表示していません",
+        "partialCategories": "{count, plural, other {#件の領域}}が反映待ちです"
       },
       "toolbar": {
         "refresh": "更新",
@@ -11244,7 +11238,8 @@
       "severity": {
         "critical": "重大",
         "warning": "警告",
-        "notice": "通知"
+        "notice": "通知",
+        "setup": "セットアップ"
       },
       "scope": {
         "organization": "組織",
@@ -11256,10 +11251,6 @@
         "sectionLabel": "要対応",
         "heading": "要対応",
         "allClear": "対応が必要な項目はありません。",
-        "allClearDetail": "{total} 件のソースすべてを {time} UTC に読み取りました。",
-        "sourceUnreadable": "{source} が応答しませんでした",
-        "sourceNotConfigured": "このソースはまだ設定されていません — 数値は保留され、ゼロではありません。",
-        "sourceUnavailableImpact": "数値は利用不可として表示され、決してゼロにはなりません。コンソールから再試行してください。",
         "iepOverdue": "{count, plural, other {# 件の IEP レビューが期限超過です}}",
         "iepOverdueImpact": "法定レビュー期限を過ぎています — 直ちに予定を組んでください。",
         "iepOverdueOldest": "最も古いものは {days, plural, other {# 日}}前に期限切れ — 直ちに予定を組んでください。",
@@ -11282,7 +11273,12 @@
         "consentRevoked": "{count, plural, other {# 件の同意記録が取り消されました}}",
         "consentRevokedImpact": "有効な同意記録がないままサービスを継続することはできません。",
         "consentGaps": "{count, plural, other {#人の学習者に同意記録がありません}}",
-        "consentGapsImpact": "有効な同意記録がないままではサービスを進められません。"
+        "consentGapsImpact": "有効な同意記録がないままではサービスを進められません。",
+        "allClearStaleNote": "優先チェックは、最新の確認済みデータに基づいています。",
+        "checksPaused": "学区データの中断中は、優先チェックを一時停止しています。中断前に記録された対応待ちの項目はありません。接続が回復し次第、新しい優先事項が表示されます。",
+        "partialChecksNote": "データの遅延中は一部の優先チェックを一時停止しています。表示されている項目は、最新の情報源から取得したものです。",
+        "setupTermCalendar": "学期カレンダーを追加してください",
+        "setupTermCalendarImpact": "追加すると、「学期」および「年度」の表示に実際のカレンダーが反映されます。"
       },
       "kpi": {
         "enrolledLearners": "在籍学習者",
@@ -11314,7 +11310,22 @@
         "activeCaseload": "アクティブな担当ケース",
         "caseloadCaption": "{therapists, plural, other {# 名のセラピストが担当}}",
         "activeInterventions": "実施中の介入",
-        "consentGaps": "同意のギャップ"
+        "consentGaps": "同意のギャップ",
+        "emptyLearnersCaption": "学校が名簿を提出すると、学習者が表示されます",
+        "emptySchoolsCaption": {
+          "schools": "最初の学校を追加して始めましょう",
+          "programs": "最初のプログラムを追加して始めましょう",
+          "partnerSites": "最初のパートナー拠点を追加して始めましょう"
+        },
+        "emptyIepReviewsCaption": "期限を迎えているIEPレビューはありません。",
+        "iepAccessCaption": "IEPへのアクセスについては学区オーナーにお問い合わせください",
+        "complianceControlsCaption": "{total}件中{current}件の統制が最新です",
+        "setupComplianceWord": "未設定",
+        "setupComplianceCta": "セットアップを開始",
+        "pausedHeading": "中断の間、主要な数値は一時停止しています。",
+        "pausedBody": "このワークスペースには確認済みの過去データがまだないため、安全に表示できる数値がありません。接続が回復すると数値は自動的に表示されます。対応の必要はありません。",
+        "pausedFigures": "一時停止中：",
+        "stillAvailable": "引き続き利用可能："
       },
       "methodology": {
         "disclosureLabel": "この数値の算出方法",
@@ -11330,7 +11341,8 @@
         "caseload": "セラピストと学習者の有効な割り当てです。プレビューは件数制限付きです。完全なページ付き名簿は担当ケースコンソールにあります。",
         "consentGaps": "確定済みIEPの学習者のうち有効な同意記録がない人数 — 上限付きプレビュー一覧からではなく、データベースの無制限カウントです。",
         "serveProvenance": "完了した各レッスンに記録されたソース（生成、レビュー済み、人が作成、人が作成へのフォールバック）と、その時点で有効な配信モードを、チューター別に集計します。対象期間にセッションのないチューターには、報告できる状態がありません。",
-        "personalizationConsent": "学習プロフィールのレコードに記録された承認ステータスで学習者を分類します — レッスンをパーソナライズしてよいかを判断するのと同じ条件です。"
+        "personalizationConsent": "学習プロフィールのレコードに記録された承認ステータスで学習者を分類します — レッスンをパーソナライズしてよいかを判断するのと同じ条件です。",
+        "compliance": "準備状況は、対象に含まれる学区統制のうち証跡が最新であるものの加重割合です。対象外の統制はスコアに含まれません。"
       },
       "panel": {
         "participationTrend": "参加トレンド",
@@ -11433,13 +11445,14 @@
         "aggregationPartial": "集計には上限があります",
         "emptyDistrict": "現在、対応が必要な拠点はありません。",
         "emptySchool": "現在、対応が必要な学習者・クラスはありません。",
-        "emptySped": "現在、期限を迎える SPED の義務はありません。"
+        "emptySped": "現在、期限を迎える SPED の義務はありません。",
+        "pausedDetail": "中断の間、学校別の詳細は一時停止しています。"
       },
       "activity": {
         "heading": "最近のアクティビティ（監査済み）",
         "openLog": "アクティビティログを開く",
-        "unavailable": "アクティビティソースが応答しませんでした — 利用不可であり、空ではありません。",
-        "empty": "この読み取りに監査済みの操作はありません。",
+        "unavailable": "アクティビティ履歴は一時的にご利用いただけません。最近の変更は引き続き記録されており、接続が回復すると表示されます。",
+        "empty": "チームの作業に応じて、招待、インポート、エクスポート、設定変更などのアクティビティがここに表示されます。",
         "action": {
           "sis_sync_completed": "SIS 同期が完了しました",
           "admin_invited": "管理者を招待しました",
@@ -11484,10 +11497,10 @@
         "serveReadiness": "チューターの準備状況"
       },
       "panelState": {
-        "permissionLimited": "あなたのロールにはこのデータが含まれていません。値は保留されます — ゼロではありません。",
-        "notConfigured": "このソースはまだ設定されていません。値は保留されます — ゼロではありません。",
-        "unavailable": "このソースが応答しませんでした。値は保留されます — ゼロではありません。",
-        "empty": "この期間の観測はまだありません。"
+        "permissionLimited": "このデータは現在の役割では閲覧できません。この表示によって数値が隠されているわけではありません。アクセスについては学区オーナーにお問い合わせください。",
+        "notConfigured": "この項目はまだセットアップされていません。セットアップが完了すると数値が表示されます。",
+        "unavailable": "このセクションは中断の間、一時停止しています。接続が回復すると自動的に元に戻ります。",
+        "empty": "この期間にはまだ記録がありません。"
       },
       "chart": {
         "viewAsTable": "表で表示",
@@ -11538,6 +11551,70 @@
         "title": "ワークスペースが組織にリンクされていません",
         "body": "管理者アカウントに組織コンテキストがないため、データを読み取れません。再度サインインしてください — 解決しない場合は、組織の管理者にお問い合わせください。",
         "cta": "再度サインイン"
+      },
+      "category": {
+        "enrollment": "在籍記録",
+        "schools": "学校一覧",
+        "seats": "シート利用枠",
+        "learning_progress": "学習進捗",
+        "rostering": "SIS連携",
+        "workspace_setup": "ワークスペースのセットアップ",
+        "compliance": "コンプライアンス記録",
+        "iep_compliance": "IEP・コンプライアンス記録",
+        "consent": "同意記録",
+        "staff": "職員記録",
+        "classes": "クラス記録",
+        "activity_history": "学区のアクティビティ",
+        "platform": "プラットフォーム記録"
+      },
+      "health": {
+        "current": "すべてのデータは最新です",
+        "degraded": "一部のデータに遅延があります",
+        "staleData": "以前のデータを表示しています",
+        "unavailable": "一時的にご利用いただけません",
+        "updated": "{time}に更新",
+        "lastVerified": "{time}に最終確認"
+      },
+      "status": {
+        "sectionLabel": "データの状態",
+        "outageTitle": "学区データは一時的にご利用いただけません",
+        "outageBody": "{count, plural, other {#件のダッシュボードセクション}}が影響を受けています。現在は{time}時点の最新の確認済みデータを表示しています。学校、学習者、各種設定への影響はありません。",
+        "outageBodyNoData": "{count, plural, other {#件のダッシュボードセクション}}が影響を受けており、このワークスペースには代わりに表示できる確認済みの過去データがまだありません。学校、学習者、各種設定への影響はなく、中断しているのはダッシュボードの表示のみです。",
+        "capabilityBody": "{count, plural, other {#件のダッシュボードセクション}}が影響を受けています。ダッシュボードのこの部分は現在ご利用いただけず、再試行しても復旧しません。お手数ですが、下記の参照番号を添えてサポートまでお問い合わせください。学校、学習者、各種設定への影響はありません。",
+        "delayedTitle": "本日のデータに遅延が発生しています",
+        "delayedBody": "以下の数値は{time}時点（{age}）に最終確認されたものです。自動的に更新されますので、対応の必要はありません。",
+        "oneSourceTitle": "{category}：一時的にご利用いただけません",
+        "oneSourceBody": "このページのその他の情報はすべて最新です。影響を受けているセクションは、接続が回復すると自動的に元に戻ります。",
+        "retryFailTitle": "引き続きご利用いただけません。対応を進めています",
+        "retryFailBody": "{time}に再度確認しましたが、接続はまだ回復していません。お客様側での対応は必要ありません。以下の数値は、引き続き{snapshotTime}時点の確認済みデータです。",
+        "retryFailBodyNoData": "{time}に再度確認しましたが、接続はまだ回復していません。お客様側での対応は必要ありません。接続が回復すると、数値は自動的に表示されます。",
+        "restoredTitle": "接続が回復しました",
+        "restoredBody": "{time}時点で、すべての数値が再び最新の状態になりました。お待ちいただきありがとうございました。",
+        "checking": "新しいデータを確認しています…",
+        "checkingShort": "確認中…",
+        "retryNow": "今すぐ再試行",
+        "retryCooldown": "しばらくしてからお試しください",
+        "viewDetails": "詳細を表示",
+        "hideDetails": "詳細を非表示",
+        "dismiss": "閉じる",
+        "supportRef": "サポート参照番号：{ref}",
+        "affectedHeading": "影響を受けている領域",
+        "areaStale": "{time}時点のデータを表示中",
+        "areaUnavailable": "一時的にご利用いただけません",
+        "iepCurrentNote": "IEPレビューの数値は別のシステムから取得されているため、最新の状態です。",
+        "sectionsReporting": "報告中のセクション：{countable}件中{reporting}件。セットアップおよびアクセス関連の項目は数に含まれません。",
+        "detectedAt": "{time}に検知",
+        "announce": {
+          "oneSource": "{category}は一時的にご利用いただけません。その他の情報はすべて最新です。",
+          "outage": "学区データに一時的な遅延が発生しています。{count}件のセクションが影響を受けています。{time}時点の確認済みデータを表示しています。",
+          "outageNoData": "学区データは一時的にご利用いただけません。{count}件のセクションが影響を受けています。",
+          "retrying": "新しいデータを確認しています。",
+          "restored": "接続が回復しました。すべての数値が最新の状態です。",
+          "retryFailed": "引き続きご利用いただけません。{time}時点の以前のデータを引き続き表示しています。",
+          "retryFailedNoData": "引き続きご利用いただけません。今後も確認を続けます。",
+          "outageWorkspace": "ダッシュボードのデータは一時的に遅延しています。{count} 件のセクションに影響があります。{time} 時点の検証済みデータを表示しています。"
+        },
+        "outageTitleWorkspace": "ダッシュボードのデータは一時的に利用できません"
       }
     },
     "navGroups": {

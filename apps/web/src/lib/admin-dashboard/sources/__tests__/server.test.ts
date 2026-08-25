@@ -300,8 +300,10 @@ describe("failedSource projection", () => {
     expect(read.kind).toBe("failed");
     if (read.kind !== "failed") return;
     const card = failedSource(read, { source: "admin-svc · test", readAt: "2026-08-24T00:00:00.000Z" });
+    // Deployment-defect classes present as an outage on the card (failure-
+    // model redesign); the machine class + non-retryability are preserved.
     expect(card).toMatchObject({
-      state: "not_configured",
+      state: "unavailable",
       data: null,
       reasonCode: "capability_missing",
       retryable: false,
@@ -381,7 +383,11 @@ describe("readDistrictSources — response contract validation (consumer)", () =
     expect(exportMetrics()).toMatch(/admin_source_contract_mismatch_total\{svc="admin"\} [1-9]/);
   });
 
-  it("typed 503 feature_disabled degrades every overview-backed source as not_configured", async () => {
+  it("typed 503 feature_disabled degrades every overview-backed source as a NON-RETRYABLE outage", async () => {
+    // Failure-model redesign: a deployment-level disable is an operational
+    // incident to the customer (state unavailable, one banner, support
+    // reference), never a per-card "set up needed" — while reasonCode keeps
+    // the machine truth and retryability stays firmly off.
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -393,7 +399,7 @@ describe("readDistrictSources — response contract validation (consumer)", () =
     );
     const bag = await readDistrictSources(session, "d1", ["organizationSummary", "schools"], "7d");
     for (const key of ["organizationSummary", "schools"] as const) {
-      expect(bag[key]!.state).toBe("not_configured");
+      expect(bag[key]!.state).toBe("unavailable");
       expect(bag[key]!.reasonCode).toBe("feature_disabled");
       expect(bag[key]!.retryable).toBe(false);
     }

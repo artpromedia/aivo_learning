@@ -11183,13 +11183,13 @@
     "dashboard": {
       "state": {
         "live": "实时",
-        "empty": "暂无数据",
-        "stale": "已过时",
+        "empty": "暂无",
+        "stale": "延迟",
         "partial": "部分",
         "estimated": "估算值",
-        "notConfigured": "未设置",
-        "permissionLimited": "受策略限制",
-        "unavailable": "不可用"
+        "notConfigured": "需要设置",
+        "permissionLimited": "访问受限",
+        "unavailable": "暂时不可用"
       },
       "freshness": {
         "readAt": "读取于 {time}",
@@ -11199,15 +11199,9 @@
           "hour": "{value, plural, other {# 小时}}",
           "day": "{value, plural, other {# 天}}"
         },
-        "missingSources": "缺少：{sources}"
-      },
-      "snapshot": {
-        "live": "实时",
-        "partial": "部分",
-        "stale": "已过时",
-        "unavailable": "不可用",
-        "reporting": "{total} 个来源中有 {reporting} 个在报告",
-        "missingTitle": "未报告的来源：{sources}"
+        "dataFrom": "数据来自 {time}",
+        "suppressedGroups": "为保护隐私，部分小规模群体的数据已隐去",
+        "partialCategories": "{count, plural, other {# 个区域仍待更新}}"
       },
       "toolbar": {
         "refresh": "刷新",
@@ -11244,7 +11238,8 @@
       "severity": {
         "critical": "严重",
         "warning": "警告",
-        "notice": "提示"
+        "notice": "提示",
+        "setup": "设置"
       },
       "scope": {
         "organization": "组织",
@@ -11256,10 +11251,6 @@
         "sectionLabel": "需要关注",
         "heading": "需要关注",
         "allClear": "暂无需要关注的事项。",
-        "allClearDetail": "全部 {total} 个来源已于 {time} UTC 读取。",
-        "sourceUnreadable": "{source} 未响应",
-        "sourceNotConfigured": "此来源尚未设置——其数字被暂缓显示，而非为零。",
-        "sourceUnavailableImpact": "其数字将显示为不可用——绝不会显示为零。请在控制台重试。",
         "iepOverdue": "{count, plural, other {# 项 IEP 审查已逾期}}",
         "iepOverdueImpact": "法定审查期限已过——请立即安排。",
         "iepOverdueOldest": "最早一项已逾期 {days, plural, other {# 天}}——请立即安排。",
@@ -11282,7 +11273,12 @@
         "consentRevoked": "{count, plural, other {# 条同意记录已被撤销}}",
         "consentRevokedImpact": "没有有效的同意记录，服务不得继续。",
         "consentGaps": "{count, plural, other {# 名学习者缺少同意记录}}",
-        "consentGapsImpact": "没有有效同意记录，服务无法继续。"
+        "consentGapsImpact": "没有有效同意记录，服务无法继续。",
+        "allClearStaleNote": "优先事项检查基于最新核实的数据。",
+        "checksPaused": "学区数据中断期间，优先事项检查已暂停。中断前记录的事项均无需您处理——连接恢复后，新的优先事项会立即显示。",
+        "partialChecksNote": "数据延迟期间，部分优先事项检查已暂停；当前显示的项目来自数据正常的来源。",
+        "setupTermCalendar": "添加您的学期日历",
+        "setupTermCalendarImpact": "添加后，“学期”和“学年”视图将使用您的真实日历。"
       },
       "kpi": {
         "enrolledLearners": "已注册学习者",
@@ -11314,7 +11310,22 @@
         "activeCaseload": "活跃个案",
         "caseloadCaption": "{therapists, plural, other {分布于 # 位治疗师}}",
         "activeInterventions": "进行中的干预",
-        "consentGaps": "同意书缺口"
+        "consentGaps": "同意书缺口",
+        "emptyLearnersCaption": "学校提交名册后，学员会显示在此处",
+        "emptySchoolsCaption": {
+          "schools": "添加您的第一所学校即可开始",
+          "programs": "添加您的第一个项目即可开始",
+          "partnerSites": "添加您的第一个合作站点即可开始"
+        },
+        "emptyIepReviewsCaption": "暂无到期的 IEP 审查。",
+        "iepAccessCaption": "请向您的学区负责人咨询 IEP 访问权限",
+        "complianceControlsCaption": "{total} 项控制措施中有 {current} 项为最新",
+        "setupComplianceWord": "尚未设置",
+        "setupComplianceCta": "开始设置",
+        "pausedHeading": "中断期间，关键数据已暂停显示。",
+        "pausedBody": "此工作区尚无更早的核实数据，因此暂时没有可以安全显示的内容。连接恢复后，数据会自动显示——无需任何操作。",
+        "pausedFigures": "已暂停：",
+        "stillAvailable": "仍然可用："
       },
       "methodology": {
         "disclosureLabel": "此数字的计算方式",
@@ -11330,7 +11341,8 @@
         "caseload": "治疗师与学习者的有效分配。预览有限；个案控制台提供完整的分页名单。",
         "consentGaps": "已定稿 IEP 且没有有效同意记录的学习者——来自数据库的无上限计数，绝不从有限的预览列表推算。",
         "serveProvenance": "按辅导老师统计每节已完成课程所记录的内容来源（生成、已审核、人工编写或人工编写回退），以及当时生效的投放模式。在该时间段内没有会话的辅导老师没有可报告的状态。",
-        "personalizationConsent": "按学习档案记录上的批准状态对学习者分组 — 这与决定一节课是否可以个性化的判定条件完全相同。"
+        "personalizationConsent": "按学习档案记录上的批准状态对学习者分组 — 这与决定一节课是否可以个性化的判定条件完全相同。",
+        "compliance": "就绪度是指所纳入的学区控制措施中，证据为最新的措施所占的加权比例。未纳入的控制措施不计入得分。"
       },
       "panel": {
         "participationTrend": "参与趋势",
@@ -11433,13 +11445,14 @@
         "aggregationPartial": "聚合有上限",
         "emptyDistrict": "目前没有站点需要关注。",
         "emptySchool": "目前没有学习者或班级需要关注。",
-        "emptySped": "目前没有到期的 SPED 义务。"
+        "emptySped": "目前没有到期的 SPED 义务。",
+        "pausedDetail": "中断期间，学校层级的详细数据已暂停显示。"
       },
       "activity": {
         "heading": "近期活动（已审计）",
         "openLog": "打开活动日志",
-        "unavailable": "活动来源未响应——不可用，而非为空。",
-        "empty": "本次读取没有已审计的操作。",
+        "unavailable": "活动历史暂时不可用。近期变更仍在正常记录，连接恢复后即会显示。",
+        "empty": "团队开展工作后，活动会显示在此处——包括邀请、导入、导出和设置变更。",
         "action": {
           "sis_sync_completed": "SIS 同步已完成",
           "admin_invited": "已邀请管理员",
@@ -11484,10 +11497,10 @@
         "serveReadiness": "辅导老师就绪情况"
       },
       "panelState": {
-        "permissionLimited": "您的角色不包含这些数据。数值被暂缓显示——不是零。",
-        "notConfigured": "此来源尚未设置。数值被暂缓显示——不是零。",
-        "unavailable": "此来源未响应。数值被暂缓显示——不是零。",
-        "empty": "此周期内暂无观察数据。"
+        "permissionLimited": "您的角色不包含此数据。此提示背后没有隐藏任何数据——如需访问权限，请咨询您的学区负责人。",
+        "notConfigured": "此项尚未设置。设置完成后，数据即会显示。",
+        "unavailable": "中断期间，此版块已暂停。连接恢复后会自动恢复显示。",
+        "empty": "本时段暂无观察记录。"
       },
       "chart": {
         "viewAsTable": "以表格查看",
@@ -11538,6 +11551,70 @@
         "title": "您的工作区未关联任何组织",
         "body": "您的管理员账户没有组织上下文，因此无法读取数据。请重新登录——如果问题持续存在，请联系您的组织管理员。",
         "cta": "重新登录"
+      },
+      "category": {
+        "enrollment": "入学记录",
+        "schools": "学校名录",
+        "seats": "席位授权",
+        "learning_progress": "学习进度",
+        "rostering": "SIS 连接",
+        "workspace_setup": "工作区配置",
+        "compliance": "合规记录",
+        "iep_compliance": "IEP 与合规记录",
+        "consent": "同意记录",
+        "staff": "教职工记录",
+        "classes": "班级记录",
+        "activity_history": "学区活动",
+        "platform": "平台记录"
+      },
+      "health": {
+        "current": "所有数据均为最新",
+        "degraded": "部分数据有延迟",
+        "staleData": "显示较早的数据",
+        "unavailable": "暂时不可用",
+        "updated": "更新于 {time}",
+        "lastVerified": "最后核实于 {time}"
+      },
+      "status": {
+        "sectionLabel": "数据状态",
+        "outageTitle": "学区数据暂时不可用",
+        "outageBody": "{count, plural, other {# 个仪表板版块受到影响。}}您当前看到的是 {time} 的最新核实数据。您的学校、学员和设置均不受影响。",
+        "outageBodyNoData": "{count, plural, other {# 个仪表板版块受到影响}}，且此工作区尚无更早的核实数据可供显示。您的学校、学员和设置均不受影响——仅仪表板报告暂时中断。",
+        "capabilityBody": "{count, plural, other {# 个仪表板版块受到影响。}}仪表板的这一部分目前不可用，重试也无法使其恢复——请联系支持团队并提供下方的参考编号。您的学校、学员和设置均不受影响。",
+        "delayedTitle": "今日数据有所延迟",
+        "delayedBody": "以下数据最后核实于 {time}（{age}）。数据会自动更新，无需您进行任何操作。",
+        "oneSourceTitle": "{category}：暂时不可用",
+        "oneSourceBody": "本页面的其他内容均为最新。连接恢复后，受影响的版块会自动恢复显示。",
+        "retryFailTitle": "仍然不可用——我们正在处理",
+        "retryFailBody": "我们已于 {time} 再次检查，连接尚未恢复。您无需进行任何操作；以下数据仍为 {snapshotTime} 的核实快照。",
+        "retryFailBodyNoData": "我们已于 {time} 再次检查，连接尚未恢复。您无需进行任何操作——连接恢复后，数据会自动显示。",
+        "restoredTitle": "连接已恢复",
+        "restoredBody": "截至 {time}，所有数据均已恢复最新。感谢您的耐心等待。",
+        "checking": "正在检查新数据……",
+        "checkingShort": "正在检查……",
+        "retryNow": "立即重试",
+        "retryCooldown": "请稍后重试",
+        "viewDetails": "查看详情",
+        "hideDetails": "隐藏详情",
+        "dismiss": "关闭",
+        "supportRef": "支持参考编号 {ref}",
+        "affectedHeading": "受影响的区域",
+        "areaStale": "显示 {time} 的数据",
+        "areaUnavailable": "暂时不可用",
+        "iepCurrentNote": "IEP 审查数据为最新——该数据来自另一个独立系统。",
+        "sectionsReporting": "正常报送数据的版块：共 {countable} 个中的 {reporting} 个。设置与访问权限类项目不计入。",
+        "detectedAt": "发现于 {time}",
+        "announce": {
+          "oneSource": "{category}暂时不可用。其他内容均为最新。",
+          "outage": "学区数据暂时延迟。{count} 个版块受到影响。当前显示 {time} 的核实数据。",
+          "outageNoData": "学区数据暂时不可用。{count} 个版块受到影响。",
+          "retrying": "正在检查新数据。",
+          "restored": "连接已恢复。所有数据均为最新。",
+          "retryFailed": "仍然不可用。继续显示您 {time} 的较早数据。",
+          "retryFailedNoData": "仍然不可用。我们会持续检查。",
+          "outageWorkspace": "仪表板数据暂时延迟。{count} 个板块受影响。正在显示 {time} 的已验证数据。"
+        },
+        "outageTitleWorkspace": "仪表板数据暂时不可用"
       }
     },
     "navGroups": {

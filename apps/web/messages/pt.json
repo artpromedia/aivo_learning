@@ -11183,13 +11183,13 @@
     "dashboard": {
       "state": {
         "live": "Ao vivo",
-        "empty": "Ainda sem dados",
-        "stale": "Desatualizado",
+        "empty": "Nada ainda",
+        "stale": "Atrasado",
         "partial": "Parcial",
         "estimated": "Estimado",
-        "notConfigured": "Não configurado",
-        "permissionLimited": "Limitado por política",
-        "unavailable": "Indisponível"
+        "notConfigured": "Configuração necessária",
+        "permissionLimited": "Acesso limitado",
+        "unavailable": "Temporariamente indisponível"
       },
       "freshness": {
         "readAt": "lido às {time}",
@@ -11199,15 +11199,9 @@
           "hour": "{value, plural, one {# hora} other {# horas}}",
           "day": "{value, plural, one {# dia} other {# dias}}"
         },
-        "missingSources": "faltando: {sources}"
-      },
-      "snapshot": {
-        "live": "Ao vivo",
-        "partial": "Parcial",
-        "stale": "Desatualizado",
-        "unavailable": "Indisponível",
-        "reporting": "{reporting} de {total} fontes",
-        "missingTitle": "Fontes sem reportar: {sources}"
+        "dataFrom": "Dados de {time}",
+        "suppressedGroups": "Alguns grupos pequenos são omitidos para proteger a privacidade",
+        "partialCategories": "{count, plural, one {# área ainda pendente} other {# áreas ainda pendentes}}"
       },
       "toolbar": {
         "refresh": "Atualizar",
@@ -11244,7 +11238,8 @@
       "severity": {
         "critical": "Crítico",
         "warning": "Alerta",
-        "notice": "Aviso"
+        "notice": "Aviso",
+        "setup": "Configuração"
       },
       "scope": {
         "organization": "Organização",
@@ -11256,10 +11251,6 @@
         "sectionLabel": "Requer atenção",
         "heading": "Requer atenção",
         "allClear": "Nada requer atenção.",
-        "allClearDetail": "Todas as {total} fontes foram lidas às {time} UTC.",
-        "sourceUnreadable": "{source} não respondeu",
-        "sourceNotConfigured": "Esta fonte ainda não está configurada — os números ficam retidos, não são zero.",
-        "sourceUnavailableImpact": "Os números aparecem como indisponíveis — nunca como zero. Tente novamente pelo console.",
         "iepOverdue": "{count, plural, one {# revisão de IEP está atrasada} other {# revisões de IEP estão atrasadas}}",
         "iepOverdueImpact": "Os prazos legais de revisão expiraram — agende imediatamente.",
         "iepOverdueOldest": "A mais antiga venceu há {days, plural, one {# dia} other {# dias}} — agende imediatamente.",
@@ -11282,7 +11273,12 @@
         "consentRevoked": "{count, plural, one {# registro de consentimento foi revogado} other {# registros de consentimento foram revogados}}",
         "consentRevokedImpact": "Os serviços não podem prosseguir sem um consentimento ativo registrado.",
         "consentGaps": "{count, plural, one {# aluno está sem registro de consentimento} other {# alunos estão sem registros de consentimento}}",
-        "consentGapsImpact": "Os serviços não podem prosseguir sem um consentimento ativo arquivado."
+        "consentGapsImpact": "Os serviços não podem prosseguir sem um consentimento ativo arquivado.",
+        "allClearStaleNote": "As verificações prioritárias refletem os dados verificados mais recentes.",
+        "checksPaused": "As verificações prioritárias estão pausadas enquanto os dados do distrito estão interrompidos. Nada registrado antes da interrupção aguarda sua ação — novas prioridades aparecem assim que a conexão for restabelecida.",
+        "partialChecksNote": "Algumas verificações prioritárias estão pausadas enquanto os dados estão atrasados; os itens exibidos vêm de fontes atualizadas.",
+        "setupTermCalendar": "Adicione seu calendário de períodos letivos",
+        "setupTermCalendarImpact": "As visualizações de Período e Ano letivo usam seu calendário real assim que ele for adicionado."
       },
       "kpi": {
         "enrolledLearners": "Alunos matriculados",
@@ -11314,7 +11310,22 @@
         "activeCaseload": "Casos ativos",
         "caseloadCaption": "{therapists, plural, one {com # terapeuta} other {com # terapeutas}}",
         "activeInterventions": "Intervenções ativas",
-        "consentGaps": "Lacunas de consentimento"
+        "consentGaps": "Lacunas de consentimento",
+        "emptyLearnersCaption": "Os estudantes aparecem conforme as escolas enviam suas listas de turmas",
+        "emptySchoolsCaption": {
+          "schools": "Adicione sua primeira escola para começar",
+          "programs": "Adicione seu primeiro programa para começar",
+          "partnerSites": "Adicione sua primeira unidade parceira para começar"
+        },
+        "emptyIepReviewsCaption": "Nenhuma revisão de IEP está pendente.",
+        "iepAccessCaption": "Fale com o responsável pelo seu distrito sobre acesso a IEP",
+        "complianceControlsCaption": "{current} de {total} controles atualizados",
+        "setupComplianceWord": "Ainda não configurado",
+        "setupComplianceCta": "Iniciar configuração",
+        "pausedHeading": "Os números principais estão pausados durante a interrupção.",
+        "pausedBody": "Ainda não existem dados verificados anteriores para este espaço de trabalho, portanto não há nada seguro a exibir. Os números retornam automaticamente assim que a conexão for restabelecida — nenhuma ação é necessária.",
+        "pausedFigures": "Pausados:",
+        "stillAvailable": "Ainda disponíveis:"
       },
       "methodology": {
         "disclosureLabel": "Como este número é calculado",
@@ -11330,7 +11341,8 @@
         "caseload": "Atribuições ativas terapeuta–aluno. Prévia limitada; o console de casos tem a lista completa paginada.",
         "consentGaps": "Alunos com IEP finalizado sem registro de consentimento ativo — uma contagem ilimitada do banco de dados, nunca derivada da lista de prévia limitada.",
         "serveProvenance": "Contagens por tutor da origem registrada em cada lição concluída (gerada, revisada, autoral ou fallback autoral), além do modo de entrega em vigor. Um tutor sem sessões na janela não tem estado a informar.",
-        "personalizationConsent": "Alunos agrupados pelo status de aprovação no registro do perfil de aprendizado — o mesmo controle que decide se uma lição pode ser personalizada."
+        "personalizationConsent": "Alunos agrupados pelo status de aprovação no registro do perfil de aprendizado — o mesmo controle que decide se uma lição pode ser personalizada.",
+        "compliance": "A prontidão é a parcela ponderada dos controles distritais incluídos cuja evidência está atualizada. Controles excluídos não contam para a pontuação."
       },
       "panel": {
         "participationTrend": "Tendência de participação",
@@ -11433,13 +11445,14 @@
         "aggregationPartial": "a agregação é limitada",
         "emptyDistrict": "Nenhuma unidade exige atenção no momento.",
         "emptySchool": "Nenhum aluno ou turma exige atenção no momento.",
-        "emptySped": "Nenhuma obrigação SPED vence no momento."
+        "emptySped": "Nenhuma obrigação SPED vence no momento.",
+        "pausedDetail": "O detalhamento por escola está pausado durante a interrupção."
       },
       "activity": {
         "heading": "Atividade recente (auditada)",
         "openLog": "Abrir registro de atividades",
-        "unavailable": "A fonte de atividade não respondeu — indisponível, não vazia.",
-        "empty": "Nenhuma ação auditada nesta leitura.",
+        "unavailable": "O histórico de atividades está temporariamente indisponível. As alterações recentes continuam sendo registradas e aparecerão assim que a conexão for restabelecida.",
+        "empty": "As atividades aparecem aqui conforme sua equipe trabalha — convites, importações, exportações e alterações de configurações.",
         "action": {
           "sis_sync_completed": "Sincronização do SIS concluída",
           "admin_invited": "Administrador convidado",
@@ -11484,9 +11497,9 @@
         "serveReadiness": "Prontidão dos tutores"
       },
       "panelState": {
-        "permissionLimited": "Seu papel não inclui estes dados. Os valores ficam retidos — não são zero.",
-        "notConfigured": "Esta fonte ainda não está configurada. Os valores ficam retidos — não são zero.",
-        "unavailable": "Esta fonte não respondeu. Os valores ficam retidos — não são zero.",
+        "permissionLimited": "Estes dados não estão incluídos na sua função. Nenhum número está oculto atrás deste aviso — fale com o responsável pelo distrito sobre acesso.",
+        "notConfigured": "Isto ainda não foi configurado. Os números aparecem assim que a configuração for concluída.",
+        "unavailable": "Esta seção está pausada durante a interrupção. Ela retorna automaticamente assim que a conexão for restabelecida.",
         "empty": "Ainda não há observações neste período."
       },
       "chart": {
@@ -11538,6 +11551,70 @@
         "title": "Seu espaço de trabalho não está vinculado a uma organização",
         "body": "Sua conta de administrador não tem contexto de organização, então nenhum dado pode ser lido. Entre novamente — se isso persistir, fale com o administrador da sua organização.",
         "cta": "Entrar novamente"
+      },
+      "category": {
+        "enrollment": "Registros de matrícula",
+        "schools": "Diretório de escolas",
+        "seats": "Vagas contratadas",
+        "learning_progress": "Progresso de aprendizagem",
+        "rostering": "Conexões com o SIS",
+        "workspace_setup": "Configuração do espaço de trabalho",
+        "compliance": "Registros de conformidade",
+        "iep_compliance": "Registros de IEP e conformidade",
+        "consent": "Registros de consentimento",
+        "staff": "Registros da equipe",
+        "classes": "Registros de turmas",
+        "activity_history": "Atividade do distrito",
+        "platform": "Registros da plataforma"
+      },
+      "health": {
+        "current": "Todos os dados atualizados",
+        "degraded": "Alguns dados atrasados",
+        "staleData": "Exibindo dados anteriores",
+        "unavailable": "Temporariamente indisponível",
+        "updated": "Atualizado {time}",
+        "lastVerified": "Última verificação {time}"
+      },
+      "status": {
+        "sectionLabel": "Status dos dados",
+        "outageTitle": "Os dados do distrito estão temporariamente indisponíveis",
+        "outageBody": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}. Você está vendo os dados verificados mais recentes, de {time}. Suas escolas, estudantes e configurações não foram afetados.",
+        "outageBodyNoData": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}, e este espaço de trabalho ainda não tem dados verificados anteriores para exibir. Suas escolas, estudantes e configurações não foram afetados — apenas os relatórios do painel estão interrompidos.",
+        "capabilityBody": "{count, plural, one {# seção do painel está afetada} other {# seções do painel estão afetadas}}. Esta parte do painel não está disponível no momento, e tentar novamente não vai restaurá-la — entre em contato com o suporte e informe a referência abaixo. Suas escolas, estudantes e configurações não foram afetados.",
+        "delayedTitle": "Os dados de hoje estão atrasados",
+        "delayedBody": "Os números abaixo foram verificados pela última vez às {time} — {age}. Eles são atualizados automaticamente; nenhuma ação é necessária.",
+        "oneSourceTitle": "{category}: temporariamente indisponível",
+        "oneSourceBody": "Todo o restante desta página está atualizado. A seção afetada retorna automaticamente assim que a conexão for restabelecida.",
+        "retryFailTitle": "Ainda indisponível — estamos cuidando disso",
+        "retryFailBody": "Verificamos novamente às {time} e a conexão ainda não voltou. Nenhuma ação é necessária da sua parte; os números abaixo continuam sendo os dados verificados de {snapshotTime}.",
+        "retryFailBodyNoData": "Verificamos novamente às {time} e a conexão ainda não voltou. Nenhuma ação é necessária da sua parte — os números retornam automaticamente assim que a conexão for restabelecida.",
+        "restoredTitle": "Conexão restabelecida",
+        "restoredBody": "Todos os números estão atualizados novamente desde {time}. Obrigado pela paciência.",
+        "checking": "Verificando novos dados…",
+        "checkingShort": "Verificando…",
+        "retryNow": "Tentar novamente",
+        "retryCooldown": "Tente novamente em instantes",
+        "viewDetails": "Ver detalhes",
+        "hideDetails": "Ocultar detalhes",
+        "dismiss": "Dispensar",
+        "supportRef": "Referência de suporte {ref}",
+        "affectedHeading": "Áreas afetadas",
+        "areaStale": "Exibindo dados de {time}",
+        "areaUnavailable": "Temporariamente indisponível",
+        "iepCurrentNote": "O número de revisões de IEP está atualizado — ele vem de um sistema separado.",
+        "sectionsReporting": "Seções reportando: {reporting} de {countable}. Itens de configuração e acesso não são contados.",
+        "detectedAt": "Detectado às {time}",
+        "announce": {
+          "oneSource": "{category} está temporariamente indisponível. Todo o restante está atualizado.",
+          "outage": "Os dados do distrito estão temporariamente atrasados. {count} seções afetadas. Exibindo dados verificados de {time}.",
+          "outageNoData": "Os dados do distrito estão temporariamente indisponíveis. {count} seções afetadas.",
+          "retrying": "Verificando novos dados.",
+          "restored": "Conexão restabelecida. Todos os números estão atualizados.",
+          "retryFailed": "Ainda indisponível. Seus dados anteriores de {time} continuam sendo exibidos.",
+          "retryFailedNoData": "Ainda indisponível. Continuaremos verificando.",
+          "outageWorkspace": "Os dados do painel estão temporariamente atrasados. {count} seções afetadas. Exibindo dados verificados de {time}."
+        },
+        "outageTitleWorkspace": "Os dados do painel estão temporariamente indisponíveis"
       }
     },
     "navGroups": {

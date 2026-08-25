@@ -17,6 +17,7 @@
 import type {
   AcademicPeriod,
   AdminAttentionSeverity,
+  AdminPageHealth,
   AdminReadState,
   AdminSnapshotView,
   AdminSourceResult,
@@ -28,6 +29,7 @@ import type { OrgKind } from "@aivo/admin-contracts";
 export type {
   AcademicPeriod,
   AdminAttentionSeverity,
+  AdminPageHealth,
   AdminReadState,
   AdminSnapshotView,
   AdminSourceResult,
@@ -69,10 +71,21 @@ export interface KpiView {
   /** Optional unit line under the value (localized). */
   caption?: IntlText;
   state: AdminReadState;
-  /** Human-stable source name, e.g. "admin-svc · school overview · lessonActivity". */
+  /**
+   * INTERNAL source identity (logs/telemetry/tests). Never rendered to
+   * customers — the components render `sourceCategory` instead (WS-H).
+   */
   source: string;
   readAt: string;
   sourceAsOf?: string;
+  /** For state=stale: when the served last-known-good value was verified. */
+  snapshotAt?: string;
+  /** Customer-facing data category (localized) — the ONLY source identity rendered. */
+  sourceCategory?: IntlText;
+  /** Setup treatment for a genuinely-not-configured capability (WS-D rule 4). */
+  setup?: { word: IntlText; cta: IntlText; href: string };
+  /** Access copy for permission_limited (no counts, no internal details). */
+  accessCaption?: IntlText;
   /** Present on every derived figure (how the number was produced). */
   methodology?: IntlText;
   /** Scope chip: whose data this is. */
@@ -90,6 +103,13 @@ export interface KpiView {
 export interface AttentionItemView {
   id: string;
   severity: AdminAttentionSeverity;
+  /**
+   * "business" (default): a real district obligation derived from readable
+   * data. "setup": a one-time configuration task (◇ treatment). Service
+   * outages are NEVER attention items — they belong to the data status
+   * banner (WS-B).
+   */
+  kind?: "business" | "setup";
   title: IntlText;
   /** One-line operational impact. */
   impact: IntlText;
@@ -117,11 +137,18 @@ interface PanelBase {
   period: IntlText;
   scope: IntlText;
   state: AdminReadState;
+  /** INTERNAL source identity — never rendered; see sourceCategory. */
   source: string;
   readAt: string;
   sourceAsOf?: string;
+  snapshotAt?: string;
+  sourceCategory?: IntlText;
   missingSources?: string[];
-  /** One-sentence textual reading of the data. */
+  /**
+   * One-sentence textual reading of the data. Rendered ONLY when the panel
+   * is readable — a failed panel shows its state explanation, never a
+   * data-shaped sentence (WS-E rule 1/2).
+   */
   insight: IntlText;
   drill?: { href: string; label: IntlText };
   methodology?: IntlText;
@@ -175,6 +202,8 @@ export interface QueueView {
   source: string;
   readAt: string;
   sourceAsOf?: string;
+  snapshotAt?: string;
+  sourceCategory?: IntlText;
   emptyLabel: IntlText;
 }
 
@@ -194,6 +223,8 @@ export interface ActivityView {
   source: string;
   readAt: string;
   sourceAsOf?: string;
+  snapshotAt?: string;
+  sourceCategory?: IntlText;
   href?: string;
 }
 
@@ -277,6 +308,8 @@ export interface TutorReadinessGridView {
   source: string;
   readAt: string;
   sourceAsOf?: string;
+  snapshotAt?: string;
+  sourceCategory?: IntlText;
   footnote: IntlText;
   methodology?: IntlText;
 }
@@ -312,6 +345,8 @@ export interface ConsentRollupView {
   source: string;
   readAt: string;
   sourceAsOf?: string;
+  snapshotAt?: string;
+  sourceCategory?: IntlText;
   note: IntlText;
   methodology?: IntlText;
 }
@@ -347,11 +382,46 @@ export interface ContentCertificationView {
   source: string;
   readAt: string;
   sourceAsOf?: string;
+  snapshotAt?: string;
+  sourceCategory?: IntlText;
 }
 
 // ---------------------------------------------------------------------------
 // The dashboard view model
 // ---------------------------------------------------------------------------
+
+/**
+ * Customer-safe projection of ONE parent operational incident (WS-B/WS-C).
+ * This is everything the data-status banner and its details drawer may
+ * say: no failure domains, no request ids, no internal source keys — the
+ * support reference is the only correlation token, and it is customer-safe
+ * by construction.
+ */
+export interface IncidentBannerView {
+  /**
+   * Non-reversible signature of the ongoing condition. Stable while the
+   * incident is unchanged (live regions must not re-announce it on every
+   * server render); changes when the affected set or category changes.
+   */
+  signature: string;
+  customerCategory: "delayed" | "unavailable";
+  /** Distinct dashboard sections affected. */
+  affectedCount: number;
+  showingStale: boolean;
+  fullyUnavailable: boolean;
+  retryable: boolean;
+  retryAfterMs?: number;
+  supportReference?: string;
+  /** Newest VERIFIED data timestamp being served stale, when any. */
+  lastSuccessfulAt?: string;
+  detectedAt: string;
+  /** Friendly affected areas for the drawer: category label + status. */
+  affectedAreas: Array<{
+    category: IntlText;
+    status: "stale" | "unavailable";
+    lastSuccessfulAt?: string;
+  }>;
+}
 
 export interface CustomerAdminDashboardViewModel {
   role: CustomerAdminRole;
@@ -365,7 +435,25 @@ export interface CustomerAdminDashboardViewModel {
    * failed) — the toolbar then renders no window claim at all.
    */
   periodResolution: PeriodResolution | null;
+  /**
+   * INTERNAL diagnostics (telemetry, tests). Components must not render
+   * its reporting counts or source names — the customer-facing status is
+   * `pageHealth` + `incidents` (WS-I).
+   */
   snapshot: AdminSnapshotView;
+  /** Customer-facing page condition (Current / Some data delayed / ...). */
+  pageHealth: AdminPageHealth;
+  /** Parent operational incidents — one banner each, biggest first. */
+  incidents: IncidentBannerView[];
+  /** Newest verified stale timestamp across all sources (health line). */
+  lastVerifiedAt: string | null;
+  /**
+   * Drawer-only section census (sections, not internal sources): setup and
+   * access items are excluded from both sides. Never the primary status.
+   */
+  sectionCensus: { reporting: number; countable: number };
+  /** True when the independent IEP figure is current while an incident runs. */
+  independentIepCurrent: boolean;
   attention: AttentionItemView[];
   allClear: boolean;
   /** Capped at MAX_PRIMARY_KPIS in the builder — never by CSS. */

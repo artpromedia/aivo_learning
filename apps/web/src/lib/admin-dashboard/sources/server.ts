@@ -353,12 +353,33 @@ export async function readService<T>(
   );
 }
 
+/**
+ * Transport classes that mean the DEPLOYMENT lacks the capability (absent
+ * route, kill switch, unset URL) — the 2026-08 outage class. To a district
+ * administrator that is an outage, not a setup task: the card presents
+ * `unavailable` (still never retryable — the incident banner explains and
+ * carries the support reference), while `reasonCode` keeps the machine
+ * truth for telemetry. Genuine tenant setup states (not_configured from
+ * the backend's own envelopes, e.g. compliance-not-started) keep their
+ * setup treatment.
+ */
+const DEPLOYMENT_DEFECT_REASONS = new Set(["capability_missing", "feature_disabled", "service_url_unset"]);
+
 /** Project a failed transport read into a typed AdminSourceResult. */
 export function failedSource<T>(
   failed: ServiceReadFailed,
-  meta: { source: string; readAt: string; scope?: AdminSourceResult<T>["scope"] },
+  meta: {
+    source: string;
+    readAt: string;
+    scope?: AdminSourceResult<T>["scope"];
+    customerSafeCategory?: string;
+  },
 ): AdminSourceResult<T> {
-  return failedResult<T>(failed.state, {
+  const state =
+    failed.state === "not_configured" && DEPLOYMENT_DEFECT_REASONS.has(failed.reasonCode)
+      ? "unavailable"
+      : failed.state;
+  return failedResult<T>(state, {
     source: meta.source,
     readAt: meta.readAt,
     reasonCode: failed.reasonCode,
@@ -367,5 +388,7 @@ export function failedSource<T>(
     requestId: failed.requestId,
     supportReference: failed.supportReference,
     failureDomain: failed.failureDomain,
+    retryAfterMs: failed.retryAfterMs,
+    customerSafeCategory: meta.customerSafeCategory,
   });
 }

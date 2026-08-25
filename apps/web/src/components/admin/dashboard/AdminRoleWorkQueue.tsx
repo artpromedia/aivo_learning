@@ -8,7 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { isReadable } from "@aivo/admin-contracts";
 import type { QueueView } from "@/lib/admin-dashboard/types";
 import { AdminStaticCard } from "@/components/admin/ui/AdminInteractiveCard";
-import { AdminProvenance } from "./AdminProvenance";
+import { AdminProvenance, AdminStaleStamp } from "./AdminProvenance";
 import { ft } from "./intl";
 
 const CELL_TONE: Record<string, string> = {
@@ -33,6 +33,9 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
             {queue.aggregationPartial ? ` · ${t("admin.dashboard.queue.aggregationPartial")}` : ""}
           </span>
         ) : null}
+        {queue.state === "stale" && (queue.snapshotAt ?? queue.sourceAsOf) ? (
+          <AdminStaleStamp verifiedAt={(queue.snapshotAt ?? queue.sourceAsOf)!} />
+        ) : null}
         <Link
           href={queue.console.href}
           className="ms-auto text-sm font-semibold text-primary hover:underline"
@@ -46,7 +49,7 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
             ? t("admin.dashboard.panelState.permissionLimited")
             : queue.state === "not_configured"
               ? t("admin.dashboard.panelState.notConfigured")
-              : t("admin.dashboard.panelState.unavailable")}
+              : t("admin.dashboard.queue.pausedDetail")}
         </div>
       ) : queue.rows.length === 0 ? (
         <div className="rounded-input border border-dashed border-default bg-surface px-4 py-6 text-center text-sm text-muted">
@@ -102,9 +105,11 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
       )}
       <AdminProvenance
         state={queue.state}
-        source={queue.source}
+        sourceCategory={queue.sourceCategory}
         readAt={queue.readAt}
         sourceAsOf={queue.sourceAsOf}
+        snapshotAt={queue.snapshotAt}
+        suppressStateBadge={!isReadable(queue.state)}
         className="mt-auto"
       />
     </AdminStaticCard>

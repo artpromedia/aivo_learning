@@ -11,6 +11,7 @@ import type { AdminSourceResult, AdminSourceScope } from "@aivo/admin-contracts"
 import type { OverviewSourceEnvelope, SchoolOverview } from "@/lib/api";
 import type { SessionData } from "@/lib/auth/session";
 import { readService, failedSource, type ServiceReadFailed } from "./server";
+import { SCHOOL_SOURCE_CATEGORY } from "../source-categories";
 
 export interface SchoolSourceBag {
   schoolSummary?: AdminSourceResult<{ name: string | null }>;
@@ -78,6 +79,7 @@ function project<T>(
   extras: { methodology?: string } = {},
 ): AdminSourceResult<T> {
   const source = SOURCE_LABEL[key];
+  const customerSafeCategory = SCHOOL_SOURCE_CATEGORY[key];
   if (!envelope) {
     return {
       state: "unavailable",
@@ -87,6 +89,7 @@ function project<T>(
       reasonCode: "envelope_missing",
       retryable: true,
       scope,
+      customerSafeCategory,
     };
   }
   const readable =
@@ -102,6 +105,7 @@ function project<T>(
     ...(envelope.retryable !== undefined ? { retryable: envelope.retryable } : {}),
     ...(extras.methodology ? { methodology: extras.methodology } : {}),
     scope,
+    customerSafeCategory,
   };
 }
 
@@ -131,6 +135,7 @@ export async function readSchoolSources(
         source: SOURCE_LABEL[key],
         readAt: new Date().toISOString(),
         scope,
+        customerSafeCategory: SCHOOL_SOURCE_CATEGORY[key],
       }) as never;
     }
     return bag;

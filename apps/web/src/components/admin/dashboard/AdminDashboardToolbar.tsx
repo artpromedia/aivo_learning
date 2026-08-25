@@ -1,14 +1,16 @@
 /**
  * Scope header + toolbar (SPEC §8/§14): org/school name, orgKind chip, role
- * chip, snapshot state + read time, refresh. The period control renders
- * ONLY when the view model is period-aware, as zero-state URL links.
+ * chip, page health in customer words + read time, refresh. The period
+ * control renders ONLY when the view model is period-aware, as zero-state
+ * URL links. The h1 identity comes from verified session/tenant metadata
+ * (WS-F) — it stays the real district name during an analytics incident.
  */
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ACADEMIC_PERIODS } from "@aivo/admin-contracts";
 import type { CustomerAdminDashboardViewModel } from "@/lib/admin-dashboard/types";
+import { AdminPageHealthLine } from "./AdminPageHealthLine";
 import { AdminRefreshButton } from "./AdminRefreshButton";
-import { AdminSnapshotStatus } from "./AdminSnapshotStatus";
 
 export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboardViewModel }) {
   const t = await getTranslations();
@@ -33,9 +35,16 @@ export async function AdminDashboardToolbar({ vm }: { vm: CustomerAdminDashboard
         ) : null}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <AdminSnapshotStatus snapshot={vm.snapshot} />
+        <AdminPageHealthLine
+          health={vm.pageHealth}
+          readAt={vm.snapshot.readAt}
+          lastVerifiedAt={vm.lastVerifiedAt}
+        />
         {vm.periodAware ? (
-          <nav aria-label={t("admin.dashboard.toolbar.periodLabel")} className="flex items-center gap-1">
+          <nav
+            aria-label={t("admin.dashboard.toolbar.periodLabel")}
+            className="flex max-w-full items-center gap-1 overflow-x-auto"
+          >
             {ACADEMIC_PERIODS.map((p) => (
               <Link
                 key={p}

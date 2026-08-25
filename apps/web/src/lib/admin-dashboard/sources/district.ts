@@ -66,10 +66,15 @@ export interface DistrictSourceBag {
 }
 
 import { DISTRICT_SOURCE_KEYS, type DistrictSourceKey } from "./keys";
+import { DISTRICT_SOURCE_CATEGORY } from "../source-categories";
 
 export { DISTRICT_SOURCE_KEYS };
 export type { DistrictSourceKey };
 
+/**
+ * INTERNAL source identity — server logs, telemetry, tests. Customer
+ * surfaces render only the customerSafeCategory stamped below (WS-H).
+ */
 const SOURCE_LABEL: Record<DistrictSourceKey, string> = {
   organizationSummary: "admin-svc · district overview · organization",
   schools: "admin-svc · district overview · schools",
@@ -91,9 +96,10 @@ function project<T>(
   envelope: OverviewSourceEnvelope | undefined,
   data: T | null,
   scope: AdminSourceScope,
-  extras: { methodology?: string } = {},
+  extras: { methodology?: string; contractVersion?: string } = {},
 ): AdminSourceResult<T> {
   const source = SOURCE_LABEL[key];
+  const customerSafeCategory = DISTRICT_SOURCE_CATEGORY[key];
   if (!envelope) {
     return {
       state: "unavailable",
@@ -103,6 +109,7 @@ function project<T>(
       reasonCode: "envelope_missing",
       retryable: true,
       scope,
+      customerSafeCategory,
     };
   }
   // "stale" is readable: the backend re-served the last VERIFIED aggregate
@@ -125,7 +132,9 @@ function project<T>(
     ...(envelope.snapshotAt ? { snapshotAt: envelope.snapshotAt } : {}),
     ...(envelope.failureDomain ? { failureDomain: envelope.failureDomain } : {}),
     ...(extras.methodology ? { methodology: extras.methodology } : {}),
+    ...(extras.contractVersion ? { contractVersion: extras.contractVersion } : {}),
     scope,
+    customerSafeCategory,
   };
 }
 
@@ -166,6 +175,7 @@ export async function readDistrictSources(
           source: SOURCE_LABEL[key],
           readAt: new Date().toISOString(),
           scope,
+          customerSafeCategory: DISTRICT_SOURCE_CATEGORY[key],
         }) as never;
       }
     } else if (!(overviewValidation ??= validateDistrictOverview(overviewRead.body)).ok) {
@@ -200,6 +210,7 @@ export async function readDistrictSources(
           source: SOURCE_LABEL[key],
           readAt: new Date().toISOString(),
           scope,
+          customerSafeCategory: DISTRICT_SOURCE_CATEGORY[key],
         }) as never;
       }
     } else {
@@ -259,6 +270,14 @@ export async function readDistrictSources(
       }
       if (want.has("auditActivity")) {
         bag.auditActivity = project("auditActivity", env.auditActivity, d.recentActivity, scope);
+      }
+      // Contract version rides every projected result (WS-A): one place,
+      // straight from the validated response's header.
+      if (overviewRead.contractVersion) {
+        for (const key of overviewBacked) {
+          const projected = bag[key];
+          if (projected) (projected as { contractVersion?: string }).contractVersion = overviewRead.contractVersion;
+        }
       }
     }
   }
@@ -340,6 +359,7 @@ async function readDistrictIepSummary(session: SessionData): Promise<AdminSource
         reasonCode: "iep_read_denied",
         retryable: false,
         scope: { tenantId: actor?.tenantId ?? "", kind: "organization" },
+        customerSafeCategory: "iep_compliance",
       };
     }
     const scope: AdminSourceScope = { tenantId: actor.tenantId, kind: "organization" };
@@ -352,7 +372,12 @@ async function readDistrictIepSummary(session: SessionData): Promise<AdminSource
         session,
       );
       if (read.kind === "failed") {
-        return failedSource(read, { source: "iep-svc · district summary", readAt, scope });
+        return failedSource(read, {
+          source: "iep-svc · district summary",
+          readAt,
+          scope,
+          customerSafeCategory: "iep_compliance",
+        });
       }
       const { summary, suppressed } = mapCanonicalDistrictIepSummary(read.body);
       if (suppressed.length > 0) {
@@ -367,6 +392,7 @@ async function readDistrictIepSummary(session: SessionData): Promise<AdminSource
           retryable: false,
           methodology: "districtIep.canonical",
           scope,
+          customerSafeCategory: "iep_compliance",
         };
       }
       const empty = summary.active === 0 && summary.overdue === 0 && summary.dueForReview === 0;
@@ -376,6 +402,7 @@ async function readDistrictIepSummary(session: SessionData): Promise<AdminSource
         isEmpty: empty,
         methodology: "districtIep.canonical",
         scope,
+        customerSafeCategory: "iep_compliance",
       });
     }
 
@@ -392,6 +419,7 @@ async function readDistrictIepSummary(session: SessionData): Promise<AdminSource
       isEmpty: empty,
       methodology: "districtIep",
       scope,
+      customerSafeCategory: "iep_compliance",
     });
   } catch {
     return {
@@ -401,6 +429,7 @@ async function readDistrictIepSummary(session: SessionData): Promise<AdminSource
       readAt,
       reasonCode: "read_failed",
       retryable: true,
+      customerSafeCategory: "iep_compliance",
     };
   }
 }
