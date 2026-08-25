@@ -4546,7 +4546,18 @@
         "howToStep4": "Reload this page, then press the microphone again.",
         "howToNote": "AIVO can't switch this on by itself — a browser only lets a person turn a microphone on."
       },
-      "hearWord": "Hear “{word}”"
+      "hearWord": "Hear “{word}”",
+      "spark": {},
+      "chrono": {},
+      "pixel": {},
+      "harmony": {},
+      "atlas": {},
+      "cadence": {},
+      "vigor": {},
+      "lingua": {},
+      "forge": {},
+      "compass": {},
+      "muse": {}
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
