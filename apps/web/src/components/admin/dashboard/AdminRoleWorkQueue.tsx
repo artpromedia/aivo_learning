@@ -56,7 +56,10 @@ export async function AdminRoleWorkQueue({ queue }: { queue: QueueView }) {
           {ft(t, queue.emptyLabel)}
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        // Keyboard-operable scroll region (WCAG 2.1.1): at narrow viewports
+        // the table overflows horizontally and its rows hold no focusable
+        // content, so the container itself must take focus to scroll.
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={ft(t, queue.title)}>
           <table className="w-full min-w-[420px] border-collapse text-sm">
             <thead>
               <tr>
