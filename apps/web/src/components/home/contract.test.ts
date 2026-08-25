@@ -13,6 +13,10 @@ import {
   resolveTeacherPrimary,
   resolveTherapistPrimary,
   type HomeTaskCategory,
+  learnerHomePresentation,
+  lessonShellPresentation,
+  ageBandFromGradeBand,
+  SUPPORT_PROFILE_BY_LEVEL,
 } from "./contract";
 
 const task = (id: string, category: HomeTaskCategory) => ({ id, category });
@@ -226,5 +230,113 @@ describe("isOpenHomework — only workable assignments count as waiting", () => 
     expect(isOpenHomework("in_progress")).toBe(true);
     expect(isOpenHomework("COMPLETED")).toBe(false);
     expect(isOpenHomework("FAILED")).toBe(false);
+  });
+});
+
+describe("learnerHomePresentation — W1 support/age matrix (redesign handoff §8/§9)", () => {
+  it("standard g35 shows the full composition", () => {
+    const p = learnerHomePresentation("standard", "g35");
+    expect(p.recCount).toBe(3);
+    expect(p.showJourney).toBe(true);
+    expect(p.showStageMeter).toBe(true);
+    expect(p.showRecentlyVisited).toBe(true);
+    expect(p.showIntentChips).toBe(true);
+    expect(p.collapseCatalog).toBe(false);
+    expect(p.nav).toBe("side");
+    expect(p.greeting).toBe("goodMorning");
+    expect(p.vars).toMatchObject({ radius: 22, h1: 26, ctaHeight: 56, ctaFont: 17.5 });
+  });
+
+  it("profile changes composition, not just type size", () => {
+    const supported = learnerHomePresentation("supported", "g35");
+    expect(supported.recCount).toBe(2);
+    expect(supported.showJourney).toBe(false);
+    expect(supported.collapseCatalog).toBe(true);
+    expect(supported.vars.ctaHeight).toBe(64);
+
+    const lowVerbal = learnerHomePresentation("low_verbal", "g35");
+    expect(lowVerbal.showStageMeter).toBe(false);
+    expect(lowVerbal.showRecentlyVisited).toBe(false);
+    expect(lowVerbal.showIntentChips).toBe(false);
+
+    const nonVerbal = learnerHomePresentation("non_verbal", "g35");
+    expect(nonVerbal.recCount).toBe(0);
+    expect(nonVerbal.nav).toBe("none");
+    expect(nonVerbal.showAacStrip).toBe(true);
+
+    const presym = learnerHomePresentation("pre_symbolic", "prek2");
+    expect(presym.bespokePreSymbolic).toBe(true);
+    expect(presym.nav).toBe("none");
+    expect(presym.greeting).toBe("hi");
+  });
+
+  it("age registers: Pre-K-2 grows, high school quiets", () => {
+    const prek = learnerHomePresentation("standard", "prek2");
+    expect(prek.vars).toMatchObject({ radius: 28, h1: 30, ctaHeight: 64, ctaFont: 21, avatar: 62, tutorAvatar: 84 });
+    expect(prek.greetingExclaim).toBe(true);
+    expect(prek.showRecentlyVisited).toBe(false);
+    expect(prek.collapseCatalog).toBe(true);
+    expect(prek.showMascot).toBe(true);
+
+    const hsP = learnerHomePresentation("standard", "g912");
+    expect(hsP.vars).toMatchObject({ radius: 16, h1: 22, h2: 20 });
+    expect(hsP.greeting).toBe("welcomeBack");
+    expect(hsP.showMascot).toBe(false);
+  });
+
+  it("narrow devices shrink headings and move nav to the bottom", () => {
+    const p = learnerHomePresentation("standard", "g35", { narrow: true });
+    expect(p.vars.h1).toBe(23);
+    expect(p.vars.h2).toBe(21);
+    expect(p.vars.tutorAvatar).toBe(62);
+    expect(p.nav).toBe("bottom");
+  });
+
+  it("maps the five functioning levels onto the five profiles", () => {
+    expect(SUPPORT_PROFILE_BY_LEVEL[1]).toBe("standard");
+    expect(SUPPORT_PROFILE_BY_LEVEL[5]).toBe("pre_symbolic");
+  });
+
+  it("derives the age register from the adult grade band", () => {
+    expect(ageBandFromGradeBand("K-2")).toBe("prek2");
+    expect(ageBandFromGradeBand("3-5")).toBe("g35");
+    expect(ageBandFromGradeBand("9-12")).toBe("g912");
+    expect(ageBandFromGradeBand(undefined)).toBe("g35");
+  });
+});
+
+describe("lessonShellPresentation — W2 shell matrix (redesign handoff W2 §7/§9)", () => {
+  it("standard keeps the full shell with a side stage rail on wide screens", () => {
+    const p = lessonShellPresentation("standard", "g68", { sideNavCapable: true });
+    expect(p.prompt).toBe("full");
+    expect(p.stageUi).toBe("side");
+    expect(p.hiddenSupportItems.size).toBe(0);
+    expect(p.vars).toMatchObject({ radius: 20, h2: 20, ctaHeight: 52, ctaFont: 16 });
+  });
+
+  it("low verbal: short prompt, no stage UI on narrow, no scratchpad", () => {
+    const wide = lessonShellPresentation("low_verbal", "g35", { sideNavCapable: true });
+    expect(wide.stageUi).toBe("side");
+    const phone = lessonShellPresentation("low_verbal", "g35", { narrow: true });
+    expect(phone.stageUi).toBe("none");
+    expect(phone.prompt).toBe("short");
+    expect(phone.hiddenSupportItems.has("scratchpad")).toBe(true);
+    expect(phone.compactSupportLabels).toBe(true);
+  });
+
+  it("non-verbal: no stage UI anywhere, trimmed choices, AAC strip, larger CTA", () => {
+    const p = lessonShellPresentation("non_verbal", "g35", { sideNavCapable: true });
+    expect(p.stageUi).toBe("none");
+    expect(p.trimChoices).toBe(true);
+    expect(p.showAacStrip).toBe(true);
+    expect(p.hiddenSupportItems.has("ask_tutor")).toBe(true);
+    expect(p.hiddenSupportItems.has("show_differently")).toBe(true);
+    expect(p.vars.ctaHeight).toBe(60);
+  });
+
+  it("high school shrinks the prompt by 2px; pre-symbolic replaces the shell", () => {
+    expect(lessonShellPresentation("standard", "g912").vars.h2).toBe(18);
+    expect(lessonShellPresentation("supported", "g912").vars.h2).toBe(22);
+    expect(lessonShellPresentation("pre_symbolic", "g35").bespokePreSymbolic).toBe(true);
   });
 });

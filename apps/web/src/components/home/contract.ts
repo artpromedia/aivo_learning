@@ -377,6 +377,218 @@ export function learnerHomeDensity(
 }
 
 /* ------------------------------------------------------------------ */
+/* Learner presentation contract (Aivo redesign W1 §4/§8/§9, W2 §7/§9) */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The five support-presentation profiles of the redesign handoff. They are a
+ * naming of the existing 1–5 functioning levels (single source of truth —
+ * profile changes MUST change composition, not just font size), so both webs
+ * of the product read the same dial:
+ *   1 standard · 2 supported · 3 low_verbal · 4 non_verbal · 5 pre_symbolic
+ */
+export type LearnerSupportProfile =
+  | "standard"
+  | "supported"
+  | "low_verbal"
+  | "non_verbal"
+  | "pre_symbolic";
+
+export const SUPPORT_PROFILE_BY_LEVEL: Record<LearnerSupportLevel, LearnerSupportProfile> = {
+  1: "standard",
+  2: "supported",
+  3: "low_verbal",
+  4: "non_verbal",
+  5: "pre_symbolic",
+};
+
+export type LearnerAgeBand = "prek2" | "g35" | "g68" | "g912";
+
+/** Adult-facing grade band ("K-2" | "3-5" | "6-8" | "9-12") → age register. */
+export function ageBandFromGradeBand(gradeBand: string | null | undefined): LearnerAgeBand {
+  switch (gradeBand) {
+    case "K-2":
+      return "prek2";
+    case "6-8":
+      return "g68";
+    case "9-12":
+      return "g912";
+    default:
+      return "g35";
+  }
+}
+
+export type LearnerNavPlacement = "side" | "bottom" | "none";
+
+export interface LearnerHomePresentation {
+  profile: LearnerSupportProfile;
+  ageBand: LearnerAgeBand;
+  /** Pre-Symbolic replaces the home/lesson composition with the bespoke screen. */
+  bespokePreSymbolic: boolean;
+  /** App navigation placement (Pre-Symbolic and Non-Verbal show none at all). */
+  nav: LearnerNavPlacement;
+  /** Recommendation cards on home/discovery: 3 std · 2 supported/low-verbal · 0 else. */
+  recCount: 0 | 2 | 3;
+  /** Journey strip renders for Standard only. */
+  showJourney: boolean;
+  /** Mission 6-stage meter hides for Low-Verbal and Non-Verbal. */
+  showStageMeter: boolean;
+  /** "Recently visited" hides for Pre-K–2, Supported and Low-Verbal. */
+  showRecentlyVisited: boolean;
+  /** Intent chips ("What do you want to do?") show for Standard + Supported. */
+  showIntentChips: boolean;
+  /** Full catalog collapses behind "Show all tutors" (unless the ?all=1 view). */
+  collapseCatalog: boolean;
+  /** AAC Yes/No/Help/Break strip (Non-Verbal home + lesson shell). */
+  showAacStrip: boolean;
+  /** Mascot in the nav for Pre-K–2 / 3–5 only. */
+  showMascot: boolean;
+  /** Greeting register — copy itself stays in the message catalogs. */
+  greeting: "hi" | "welcomeBack" | "goodMorning";
+  greetingExclaim: boolean;
+  /** Register CSS variables, in device px (narrow = viewport < 700px). */
+  vars: {
+    radius: number;
+    gap: number;
+    h1: number;
+    h2: number;
+    h3: number;
+    sub: number;
+    avatar: number;
+    tutorAvatar: number;
+    ctaHeight: number;
+    ctaFont: number;
+  };
+}
+
+/**
+ * W1 home/discovery presentation resolver — the single shared contract for
+ * how age band + support profile change composition. Pure and total so web
+ * and native render from the same answers.
+ */
+export function learnerHomePresentation(
+  profile: LearnerSupportProfile,
+  ageBand: LearnerAgeBand,
+  options: { narrow?: boolean; sideNavCapable?: boolean } = {},
+): LearnerHomePresentation {
+  const narrow = options.narrow ?? false;
+  // Side nav exists on web-kind widths and tablet landscape; tablet portrait
+  // and phones use the bottom bar.
+  const sideNavCapable = options.sideNavCapable ?? !narrow;
+  const presym = profile === "pre_symbolic";
+  const nonverbal = profile === "non_verbal";
+  const prek2 = ageBand === "prek2";
+  const hs = ageBand === "g912";
+
+  const nav: LearnerNavPlacement =
+    presym || nonverbal ? "none" : sideNavCapable ? "side" : "bottom";
+
+  const recCount: 0 | 2 | 3 =
+    profile === "standard" ? 3 : profile === "supported" || profile === "low_verbal" ? 2 : 0;
+
+  return {
+    profile,
+    ageBand,
+    bespokePreSymbolic: presym,
+    nav,
+    recCount,
+    showJourney: profile === "standard",
+    showStageMeter: profile === "standard" || profile === "supported",
+    showRecentlyVisited: !prek2 && profile !== "supported" && profile !== "low_verbal",
+    showIntentChips: profile === "standard" || profile === "supported",
+    collapseCatalog:
+      prek2 || profile === "supported" || profile === "low_verbal" || nonverbal,
+    showAacStrip: nonverbal,
+    showMascot: ageBand === "prek2" || ageBand === "g35",
+    greeting: presym ? "hi" : hs ? "welcomeBack" : "goodMorning",
+    greetingExclaim: prek2 && !presym,
+    vars: {
+      radius: hs ? 16 : prek2 ? 28 : 22,
+      gap: profile === "supported" || profile === "low_verbal" ? 20 : 16,
+      h1: (prek2 ? 30 : hs ? 22 : 26) - (narrow ? 3 : 0),
+      h2: (prek2 ? 26 : hs ? 20 : 23) - (narrow ? 2 : 0),
+      h3: prek2 ? 19 : 16.5,
+      sub: profile === "supported" ? 15 : 13.5,
+      avatar: prek2 ? 62 : 50,
+      tutorAvatar: prek2 ? 84 : narrow ? 62 : 72,
+      ctaHeight: prek2 || profile === "supported" || profile === "low_verbal" ? 64 : 56,
+      ctaFont: prek2 ? 21 : 17.5,
+    },
+  };
+}
+
+export type LessonStageUi = "side" | "top" | "none";
+
+export interface LessonShellPresentation {
+  profile: LearnerSupportProfile;
+  bespokePreSymbolic: boolean;
+  /** Full prompt + sub-line vs. the short prompt (Low/Non-Verbal). */
+  prompt: "full" | "short";
+  /** Stage navigation: side rail · top segments · none. */
+  stageUi: LessonStageUi;
+  /** Support tray items removed for this profile (by canonical item id). */
+  hiddenSupportItems: ReadonlySet<string>;
+  /** Support tray labels collapse to their first word, subs hidden. */
+  compactSupportLabels: boolean;
+  /** Non-Verbal trims choice counts (Nova→2, Spark→2, Harmony→3). */
+  trimChoices: boolean;
+  showAacStrip: boolean;
+  vars: { radius: number; h2: number; sub: number; ctaHeight: number; ctaFont: number };
+}
+
+/**
+ * W2 lesson-shell presentation resolver (W2 §4.3/§7/§9). `sideNavCapable`
+ * mirrors the home rule: web widths + tablet landscape carry the side stage
+ * rail; tablet portrait + phones use the top bar where allowed.
+ */
+export function lessonShellPresentation(
+  profile: LearnerSupportProfile,
+  ageBand: LearnerAgeBand,
+  options: { narrow?: boolean; sideNavCapable?: boolean } = {},
+): LessonShellPresentation {
+  const sideNavCapable = options.sideNavCapable ?? !(options.narrow ?? false);
+  const presym = profile === "pre_symbolic";
+  const nonverbal = profile === "non_verbal";
+  const lowverbal = profile === "low_verbal";
+  const supported = profile === "supported";
+  const hs = ageBand === "g912";
+
+  const stageUi: LessonStageUi = nonverbal
+    ? "none"
+    : sideNavCapable
+      ? "side"
+      : lowverbal
+        ? "none"
+        : "top";
+
+  const hidden = new Set<string>();
+  if (supported || lowverbal || nonverbal) hidden.add("scratchpad");
+  if (nonverbal) {
+    hidden.add("show_differently");
+    hidden.add("ask_tutor");
+  }
+
+  const big = supported || lowverbal;
+  return {
+    profile,
+    bespokePreSymbolic: presym,
+    prompt: lowverbal || nonverbal ? "short" : "full",
+    stageUi,
+    hiddenSupportItems: hidden,
+    compactSupportLabels: lowverbal || nonverbal,
+    trimChoices: nonverbal,
+    showAacStrip: nonverbal,
+    vars: {
+      radius: big ? 24 : 20,
+      h2: (big ? 24 : 20) - (hs ? 2 : 0),
+      sub: supported ? 15 : 13.5,
+      ctaHeight: big || nonverbal ? 60 : 52,
+      ctaFont: big ? 18 : 16,
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Homework openness — shared web/native filter                        */
 /* ------------------------------------------------------------------ */
 
