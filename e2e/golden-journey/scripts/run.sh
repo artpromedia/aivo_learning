@@ -122,9 +122,22 @@ log "brain-svc venv ready"
 
 # ── 4. e2e deps + run ───────────────────────────────────────────────────────
 if [ ! -x "$E2E_DIR/node_modules/.bin/playwright" ]; then
+# ── 4. e2e deps + run ───────────────────────────────────────────────────────────
+if [ ! -x "$E2E_DIR/node_modules/.bin/playwright" ]; then
   log "installing e2e npm deps..."
   (cd "$E2E_DIR" && npm install --no-audit --no-fund) >"$SCRATCH/npm.log" 2>&1 \
     || { tail -20 "$SCRATCH/npm.log"; bail "e2e npm install failed"; }
+fi
+
+# ── 4b. workspace dists the stack imports at runtime ────────────────────────
+# data-governance-svc and recommendation-svc resolve @aivo/audit-svc through
+# its package entry (dist/index.js) even under tsx — a fresh checkout has no
+# dist and the stack dies at boot with ERR_MODULE_NOT_FOUND. Build it (and
+# its workspace deps) before the launcher starts the seven services.
+if [ ! -f "$REPO_ROOT/services/audit-svc/dist/index.js" ]; then
+  log "building @aivo/audit-svc (runtime dist dependency)..."
+  (cd "$REPO_ROOT" && pnpm --filter "@aivo/audit-svc..." build) >"$SCRATCH/audit-build.log" 2>&1 \
+    || { tail -20 "$SCRATCH/audit-build.log"; bail "@aivo/audit-svc dist build failed"; }
 fi
 
 log "running the golden-journey suite..."

@@ -23,6 +23,7 @@ import {
 import { getTemplateById } from "@aivo/lesson-shell";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import { emitLessonAudit } from "../lib/audit.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -158,6 +159,17 @@ export function registerContentVariantRoutes(app: FastifyInstance, db: any): voi
         set: values,
       })
       .returning();
+
+    // Certification state is a serving-policy decision — audited like every
+    // other mutation (the row is platform-global, so no learner/tenant key).
+    await emitLessonAudit({
+      db,
+      request,
+      eventType: "VARIANT_CERTIFICATION_UPSERTED",
+      tenantId: "",
+      learnerId: "",
+      details: { tutorSlug, skillCode, targetGrade, readingDemandBand, locale, responseMode, contentVersion, certificationStatus, reviewedBy },
+    });
 
     return {
       certification: {

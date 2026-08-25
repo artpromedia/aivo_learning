@@ -204,7 +204,15 @@ mustContain(
 // ── 10. Version-stamped evidence ───────────────────────────────────────────
 mustContain(
   "services/learning-svc/src/routes/lesson-shell.ts",
-  ["profileVersion: approvedProfile?.profileVersion", "observedStateVersion: checkpointRow?.version"],
+  [
+    // Phase 4 (AIVO-P1-11) strengthened the pin: the approved revision is read
+    // BEFORE planning and travels through the planner, so the persisted
+    // version is the revision that actually shaped the plan (plus the UUID
+    // revision id as the authoritative, never-fabricated provenance key).
+    "profileVersion: adaptivePlan.profileRevision?.profileVersion",
+    "profileRevisionId: adaptivePlan.profileRevision?.id ?? null",
+    "observedStateVersion: checkpointRow?.version",
+  ],
   "every lesson must persist the exact governed-profile + observed-state versions that shaped it",
 );
 

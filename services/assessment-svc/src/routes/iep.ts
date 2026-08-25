@@ -28,6 +28,7 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { and, eq } from "drizzle-orm";
+import { emitAssessmentAudit } from "../lib/audit.js";
 
 /** Browser-declared MIME types accepted for an IEP upload. Some browsers omit
  *  or generalize the type, so an empty / octet-stream value is tolerated and
@@ -175,25 +176,39 @@ export async function registerIepRoutes(app: FastifyInstance) {
   // are DELETED (not just unreachable) — no code path in this service may
   // derive functioning level from parsed document content. Use the hardened
   // review pipeline: POST /api/iep/documents (routes/iep-documents.ts).
+  // The stubs still authenticate (a retired surface is not an anonymous
+  // one) and each refusal is audited — traffic here means a stale client.
   // ==========================================================================
-  const legacyWriteGone = (_req: unknown, reply: any) =>
-    reply.status(410).send({
+  const recordLegacyIngestionRefusalEvent = async (req: any, reply: any) => {
+    const db = (app as any).db;
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    await emitAssessmentAudit({
+      db,
+      request: req,
+      eventType: "LEGACY_IEP_INGESTION_REFUSED",
+      tenantId: (req.user?.tenantId as string | undefined) ?? null,
+      learnerId: typeof body.learnerId === "string" ? body.learnerId : "",
+      resourceType: "iep_legacy_ingestion",
+      details: { path: req.url },
+    });
+    return reply.status(410).send({
       error: "gone",
       message:
         "The unreviewed IEP ingestion API is retired. Upload the document to the reviewed pipeline instead: POST /api/iep/documents (multipart), then review and finalize the ingestion.",
       replacement: "/api/iep/documents",
     });
+  };
 
   app.post(
     "/api/iep/upload",
-    { schema: { tags: ["IEP"], deprecated: true } },
-    legacyWriteGone,
+    { schema: { tags: ["IEP"], deprecated: true }, preHandler: authenticate },
+    async (req, reply) => recordLegacyIngestionRefusalEvent(req, reply),
   );
 
   app.post(
     "/api/iep/parse",
-    { schema: { tags: ["IEP"], deprecated: true } },
-    legacyWriteGone,
+    { schema: { tags: ["IEP"], deprecated: true }, preHandler: authenticate },
+    async (req, reply) => recordLegacyIngestionRefusalEvent(req, reply),
   );
 
   app.get(
@@ -339,7 +354,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
   // learnerId + fileName) at POST /api/iep/documents.
   app.post(
     "/api/iep/upload-pdf",
-    { schema: { tags: ["IEP"], deprecated: true, consumes: ["multipart/form-data"] } },
-    legacyWriteGone,
+    { schema: { tags: ["IEP"], deprecated: true, consumes: ["multipart/form-data"] }, preHandler: authenticate },
+    async (req, reply) => recordLegacyIngestionRefusalEvent(req, reply),
   );
 }

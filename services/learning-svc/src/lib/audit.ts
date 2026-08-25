@@ -30,7 +30,10 @@ export type LessonRunAuditEventType =
   | "WORK_SURFACE_SUBMITTED"
   | "USAGE_SESSION_AUTHORIZED"
   | "USAGE_SESSION_COMPLETED"
-  | "SETTLEMENT_COMMAND_RECORDED";
+  | "SETTLEMENT_COMMAND_RECORDED"
+  // Certified authored-variant matrix (0232): serving-policy mutations by
+  // content tooling (service token), platform-global rows.
+  | "VARIANT_CERTIFICATION_UPSERTED";
 
 export interface EmitLessonAuditInput {
   db: any;

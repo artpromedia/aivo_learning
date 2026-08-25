@@ -862,6 +862,12 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   /\bverifyTeacherAccess\s*\(/,           // family-svc/src/auth.ts
   /\bauthorizeLearnerAccess\s*\(/,        // assessment-svc {sensory,accessibility}-profile
   /\bisParentOrAcceptedCaregiver\s*\(/,   // assessment-svc/src/routes/parent-assessment.ts
+  // WS2 co-parent seats: resolveParentAssessmentSubmitter(db, userId,
+  // learnerId) — assessment-svc parent-assessment.ts. Resolves the caller's
+  // submitter identity via parent-of-record OR an ACCEPTED learner_parents
+  // seat, fail closed (null → 403 at every site). Successor to
+  // isParentOrAcceptedCaregiver on those routes.
+  /\bresolveParentAssessmentSubmitter\s*\(/,
   /\bisServiceCaller\s*\(/,               // tutor-svc/src/lib/scope.ts service-token bypass
   // Care-team baseline readiness (ADR 0014) ownership gates:
   //   readAccessFor(db, user, learner) — assessment-svc baseline-requirements:

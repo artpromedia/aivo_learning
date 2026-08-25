@@ -31,6 +31,9 @@ export type AssessmentAuditEventType =
   | "BASELINE_REQUIREMENT_REINSTATED"
   | "IEP_UPLOADED"
   | "IEP_EXTRACTED"
+  // Retired unreviewed ingestion (WS3): an authenticated caller hit a 410
+  // legacy write stub — a stale-client signal, never a state change.
+  | "LEGACY_IEP_INGESTION_REFUSED"
   // Canonical IEP source-document pipeline (WS7): every byte-touching action
   // on a stored IEP source document is traceable.
   | "IEP_SOURCE_DOCUMENT_UPLOADED"
