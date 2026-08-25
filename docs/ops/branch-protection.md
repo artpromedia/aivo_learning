@@ -81,9 +81,10 @@ One repository ruleset on the default branch enforcing, exactly:
   dismissal,
 - **no force pushes** (`non_fast_forward`),
 - **no branch deletion** (`deletion`),
-- **restricted bypass** (`bypass_actors: []` — nobody holds an "always"
-  bypass; repository/organization admins are the only tolerated
-  exception, and the verifier flags anything wider),
+- **restricted bypass** — exactly one bypass actor: the repository-admin
+  role (`RepositoryRole` actor_id 5, `bypass_mode: always`) so a solo
+  operator can land an emergency hotfix; the verifier tolerates only
+  repository/organization admins and flags anything wider,
 - **signed commits where organization policy permits** — a second,
   optional ruleset (`required_signatures`); its absence is an advisory
   warning, never a silent gap.
@@ -109,6 +110,25 @@ gh api "repos/{owner}/{repo}/rulesets" -X POST \
 gh api "repos/{owner}/{repo}/rulesets" -X POST \
   --input .github/rulesets/main-required-signatures.json
 ```
+
+### Promoting BEFORE the ruleset is applied (explicit waiver)
+
+`Deploy — Production`'s `verify-branch-governance` job reads back the live
+rules and fails closed while no conforming ruleset exists. Until the
+operator applies the ruleset above, every promotion must carry the waiver
+— loudly, with a mandatory reason recorded in the job summary:
+
+```bash
+gh workflow run "Deploy — Production" \
+  -f git_sha=<full-sha> \
+  -f accept_governance_waiver=true \
+  -f governance_waiver_reason="main-branch ruleset not yet applied (docs/ops/branch-protection.md); solo-operator direct-push workflow still in effect" \
+  ... # plus the usual promotion inputs (mobile/clerk waivers as applicable)
+```
+
+The waiver never becomes ambient: it is a per-dispatch input, defaults to
+false, refuses to run without a reason, and each use is shouted into the
+run summary. Apply the ruleset and stop passing it.
 
 ### Update (operator action)
 
