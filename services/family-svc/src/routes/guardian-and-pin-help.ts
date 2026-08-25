@@ -3,15 +3,21 @@
  * web data layer:
  *
  *  - POST /api/family/invite-guardian
- *      Per-parent shortcut surfaced from /settings → "Invite a co-parent /
- *      caregiver". Distinct from the learner-scoped access-grants flow
+ *      DEPRECATED in favor of the canonical seat-checked flow
+ *      (`POST /api/learners/:learnerId/team/parents/invite`, spec §19) —
+ *      kept until the web settings panel migrates. Per-parent shortcut
+ *      surfaced from /settings → "Invite a co-parent / caregiver". Distinct
+ *      from the learner-scoped access-grants flow
  *      (`/api/access/learner/:learnerId/invite/caregiver`) because the
  *      settings panel has no learner picker — the parent's children come
  *      from their own roster (`learners.parent_id`). One `access_invitations`
  *      row is persisted per learner the caller owns, with the appropriate
  *      RelationshipKind (`guardian` for co-parent, `caregiver` for
- *      caregiver). Audit + comms-svc invite email follow the same pattern
- *      as the learner-scoped invites.
+ *      caregiver). A co-parent invite ALSO reserves a canonical
+ *      `learner_parents` seat transactionally (same plan limits and
+ *      duplicate guards as the /team route) — this legacy path may no
+ *      longer bypass seat enforcement. Audit + comms-svc invite email
+ *      follow the same pattern as the learner-scoped invites.
  *
  *  - POST /api/family/pin-gate/help-requested
  *      Learner-stage PIN gate "Ask a grown-up". The PIN gate runs under
@@ -29,9 +35,10 @@
  */
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   accessInvitations,
+  learnerParents,
   learners,
   parentNotifications,
   users,
@@ -40,8 +47,10 @@ import {
   defaultPermissionsForRelationship,
   type RelationshipKind,
 } from "@aivo/security";
+import { toCollaborationLimitError } from "@aivo/billing-entitlements";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { withSeatReservation, SeatLimitError } from "../lib/collaboration-seats.js";
 
 const INVITE_TTL_HOURS = 72;
 const PUBLIC_REF_BYTES = 6;
@@ -179,10 +188,13 @@ export async function registerGuardianAndPinHelpRoutes(app: FastifyInstance): Pr
 
   // ──────────────────────────────────────────────────────────────────────
   // POST /api/family/invite-guardian
-  // Per-parent shortcut: invite a co-parent or caregiver across every
-  // learner the caller owns. Persists one access_invitations row per
-  // learner so the existing /api/access/invitations/:id/accept flow
-  // resolves cleanly into a per-learner grant on accept.
+  // DEPRECATED in favor of POST /api/learners/:learnerId/team/parents/invite
+  // (the canonical seat-checked surface). Per-parent shortcut: invite a
+  // co-parent or caregiver across every learner the caller owns. Persists
+  // one access_invitations row per learner so the existing
+  // /api/access/invitations/:id/accept flow resolves cleanly into a
+  // per-learner grant on accept; a co-parent additionally reserves the
+  // canonical learner_parents seat under the same plan limits as /team.
   // ──────────────────────────────────────────────────────────────────────
   app.post("/api/family/invite-guardian", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
@@ -264,24 +276,104 @@ export async function registerGuardianAndPinHelpRoutes(app: FastifyInstance): Pr
 
     for (const learner of parentLearners) {
       const tok = newToken();
-      const [invite] = await db
-        .insert(accessInvitations)
-        .values({
-          tenantId: learner.tenantId,
-          learnerId: learner.id,
-          relationship,
-          invitationSource: "parent_invited",
-          invitedBy: claims.sub,
-          recipientEmail: email,
-          recipientUserId,
-          preset: null,
-          permissions: seedPermissions,
-          status: "PENDING",
-          tokenHash: tok.hash,
-          publicRef: tok.publicRef,
-          expiresAt,
-        })
-        .returning();
+      const inviteValues = {
+        tenantId: learner.tenantId,
+        learnerId: learner.id,
+        relationship,
+        invitationSource: "parent_invited",
+        invitedBy: claims.sub,
+        recipientEmail: email,
+        recipientUserId,
+        preset: null,
+        permissions: seedPermissions,
+        status: "PENDING",
+        tokenHash: tok.hash,
+        publicRef: tok.publicRef,
+        expiresAt,
+      };
+
+      let invite;
+      if (relationship === "guardian") {
+        // A co-parent occupies a canonical parent seat, so the invitation may
+        // only exist alongside a learner_parents PENDING row reserved under
+        // the plan limit (spec §19 — this legacy route must not bypass the
+        // /team seat checks). The seat row shares the invitation's single-use
+        // token so the collaboration accept-invite flow claims both at once.
+        const [activeSeat] = await db
+          .select({ id: learnerParents.id, status: learnerParents.status })
+          .from(learnerParents)
+          .where(
+            and(
+              eq(learnerParents.learnerId, learner.id),
+              eq(learnerParents.parentEmail, email),
+              inArray(learnerParents.status, ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"]),
+            ),
+          )
+          .limit(1);
+        if (!activeSeat) {
+          try {
+            invite = await withSeatReservation(
+              db,
+              learner.tenantId,
+              learner.id,
+              "parent",
+              async ({ tx, planCtx }) => {
+                await tx.insert(learnerParents).values({
+                  tenantId: learner.tenantId,
+                  learnerId: learner.id,
+                  parentEmail: email,
+                  isPrimary: false,
+                  source: "family_invitation",
+                  status: "PENDING",
+                  invitedBy: claims.sub,
+                  countsTowardPlan: true,
+                  planIdAtCreation: planCtx.planId,
+                  enterpriseContractId: planCtx.enterpriseContractId,
+                  tokenHash: tok.hash,
+                  expiresAt,
+                } as any);
+                const [row] = await tx.insert(accessInvitations).values(inviteValues).returning();
+                return row;
+              },
+              { source: "family_invitation", action: "invite", userId: claims.sub },
+            );
+          } catch (e) {
+            if (e instanceof SeatLimitError) {
+              // Same denial mapping as the canonical /team invite: 402 "must
+              // upgrade/pay", 422 org-routed (enterprise), 409 seat full.
+              const err = toCollaborationLimitError(e.entitlement);
+              const status =
+                e.entitlement.denialReason === "subscription_inactive"
+                  ? 402
+                  : e.entitlement.denialReason === "contract_limit_reached" ||
+                      e.entitlement.denialReason === "organization_assignment_required"
+                    ? 422
+                    : 409;
+              return reply.code(status).send({
+                error: `Cannot add parent: ${e.entitlement.denialReason}`,
+                ...err,
+                entitlement: e.entitlement,
+              });
+            }
+            throw e;
+          }
+        } else {
+          if (activeSeat.status === "PENDING") {
+            // Re-invite of a still-pending seat: rotate the single-use token
+            // + TTL onto the existing row (resend semantics) so THIS email's
+            // accept link claims the seat — no second seat is reserved.
+            await db
+              .update(learnerParents)
+              .set({ tokenHash: tok.hash, expiresAt, updatedAt: new Date() })
+              .where(eq(learnerParents.id, activeSeat.id));
+          }
+          const [row] = await db.insert(accessInvitations).values(inviteValues).returning();
+          invite = row;
+        }
+      } else {
+        const [row] = await db.insert(accessInvitations).values(inviteValues).returning();
+        invite = row;
+      }
 
       created.push({
         id: invite.id,

@@ -50,6 +50,20 @@ export interface ScoredBankItem {
    * hash (the hash pins the psychometrics + keys, not the copy).
    */
   hints?: string[];
+  /**
+   * TRUE for a wholly-generated item with no calibrated blueprint (WS4).
+   * Uncalibrated items may sit in a snapshot as held-for-offline-calibration
+   * material, but `bankBaselineItems` excludes them from the adaptive
+   * engine's bank, so they are never served for scored measurement and can
+   * never move theta. Part of the snapshot fingerprint when set.
+   */
+  uncalibrated?: boolean;
+  /**
+   * Calibration provenance of the blueprint this item's parameters come from
+   * (e.g. "authored@bank-v2" or "elo@run-2026-07"). Null/absent = truthfully
+   * unknown (legacy snapshots); uncalibrated items carry null by definition.
+   */
+  calibrationVersion?: string | null;
 }
 
 export interface BankSnapshotRef {
@@ -126,6 +140,9 @@ export function computeSnapshotHash(items: ScoredBankItem[]): string {
         [...it.baseline.modalities].sort().join(","),
         it.answerKey,
         it.choices.map((c) => c.id).join(","),
+        // Legacy-stable: the term is empty unless the flag is set, so every
+        // snapshot pinned before WS4 hashes identically.
+        it.uncalibrated ? "uncalibrated" : "",
       ].join("|"),
     )
     .sort();
@@ -191,9 +208,20 @@ export function resolveItem(snapshot: BankSnapshot, id: string): ScoredBankItem 
   return snapshot.items.find((it) => it.baseline.id === id);
 }
 
-/** The psychometric view the adaptive engine consumes. */
+/**
+ * The psychometric view the adaptive engine consumes. UNCALIBRATED items are
+ * structurally absent here (WS4): the engine can neither select them for
+ * serving nor count them as theta evidence — a wholly-generated item without
+ * a calibrated blueprint is held-for-calibration material, not measurement.
+ * Legacy snapshots carry no flag and pass through unchanged.
+ */
 export function bankBaselineItems(snapshot: BankSnapshot): BaselineItem[] {
-  return snapshot.items.map((it) => it.baseline);
+  return snapshot.items.filter((it) => it.uncalibrated !== true).map((it) => it.baseline);
+}
+
+/** Count of uncalibrated (theta-excluded) items held in a snapshot. */
+export function uncalibratedItemCount(snapshot: BankSnapshot): number {
+  return snapshot.items.reduce((n, it) => n + (it.uncalibrated === true ? 1 : 0), 0);
 }
 
 /**

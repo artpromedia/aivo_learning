@@ -18,6 +18,8 @@ import {
   type IngestionItemKind,
   type Smart,
 } from "../lib/iep-extract.js";
+import { materializeOfficialEvidence } from "../services/official-evidence-materializer.js";
+import { recomputeReadiness } from "../services/baseline-readiness.js";
 
 /**
  * Canonical IEP source-document pipeline (WS7). Replaces the retired web
@@ -30,11 +32,23 @@ import {
  *   + audit, never stored) → object storage (server-generated keys, SSE)
  *   → deterministic text extraction (pdf-parse / utf8 / hardened OCR contract)
  *   → ingestion review rows (accept / edit / reject — human-in-the-loop)
- *   → finalize marks the review done. The draft IEP profile itself stays
+ *   → finalize marks the review done AND materializes every reviewed item as
+ *   canonical official-record assessment_evidence (see
+ *   services/official-evidence-materializer.ts — idempotent, append-only,
+ *   rejected decisions persisted as review history) plus one bundle snapshot
+ *   pinning the non-rejected set. The draft IEP profile itself stays
  *   WEB-LOCAL: apps/web's finalize route persists the accepted items into its
  *   own draft tables exactly as before (design choice documented there —
  *   assessment-svc returns the accepted payload and records the resulting
  *   draftProfileId as an informational pointer).
+ *
+ * extraction_status vocabulary (client-visible): "complete" (review-ready
+ * text), "no_text" (stored, nothing extractable — paste text), "ocr_required"
+ * (image/scan with no text layer and no OCR provider configured),
+ * "unavailable" (OCR provider down — retry later), "skipped" (legacy rows /
+ * never attempted). Encrypted and active-content PDFs are 422 REJECTIONS
+ * before storage (assertPdfSafety), so they never appear as extraction
+ * states.
  *
  * Every route: preHandler authenticate + checkIepAccess; every byte-touching
  * action audited via emitAssessmentAudit. NO source bytes and NO extracted
@@ -343,11 +357,18 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       });
 
       // ── Extraction (data minimization: only extracted TEXT goes further) ──
+      // Failure causes stay distinct (see the header vocabulary): a scan with
+      // no text layer where no OCR provider is configured is "ocr_required";
+      // a configured-but-down provider is "unavailable"; a document with
+      // nothing extractable at all is "no_text".
       let documentText = "";
-      let extractionStatus: "complete" | "unavailable" | "skipped" = "skipped";
+      let extractionStatus: "complete" | "skipped" | "no_text" | "ocr_required" | "unavailable" =
+        "skipped";
+      const ocrFailureStatus = (reason: "not_configured" | "invalid_url" | "unavailable") =>
+        reason === "unavailable" ? "unavailable" : "ocr_required";
       if (validation.ext === "txt") {
         documentText = fileBuffer.toString("utf8").replace(/\r\n/g, "\n");
-        extractionStatus = documentText.trim() ? "complete" : "skipped";
+        extractionStatus = documentText.trim() ? "complete" : "no_text";
       } else if (validation.ext === "pdf") {
         try {
           const pdfParseMod: any = await import("pdf-parse/lib/pdf-parse.js");
@@ -361,13 +382,13 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           extractionStatus = "complete";
         } else {
           // Scanned PDF (no text layer) → the hardened OCR contract or an
-          // honest "unavailable".
+          // honest failure state.
           const ocr = await ocrExtractText(fileBuffer, "application/pdf");
           if (ocr.ok) {
             documentText = ocr.text.replace(/\r\n/g, "\n");
             extractionStatus = "complete";
           } else {
-            extractionStatus = "unavailable";
+            extractionStatus = ocrFailureStatus(ocr.reason);
           }
         }
       } else {
@@ -377,10 +398,10 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           documentText = ocr.text.replace(/\r\n/g, "\n");
           extractionStatus = "complete";
         } else {
-          extractionStatus = "unavailable";
+          extractionStatus = ocrFailureStatus(ocr.reason);
         }
       }
-      if (extractionStatus === "complete" && !documentText.trim()) extractionStatus = "skipped";
+      if (extractionStatus === "complete" && !documentText.trim()) extractionStatus = "no_text";
 
       let ingestionContract: Record<string, unknown> | null = null;
       if (extractionStatus === "complete") {
@@ -430,9 +451,11 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       const extractionMessage =
         extractionStatus === "unavailable"
           ? "The document was stored safely, but text extraction (OCR) isn't available right now — try again later, or paste the document text instead."
-          : extractionStatus === "skipped"
-            ? "The document was stored, but it contains no readable text to extract — paste the document text to continue."
-            : undefined;
+          : extractionStatus === "ocr_required"
+            ? "The document was stored safely, but it has no readable text layer and no OCR service is set up — paste the document text to continue."
+            : extractionStatus === "no_text"
+              ? "The document was stored, but it contains no readable text to extract — paste the document text to continue."
+              : undefined;
 
       return {
         document: {
@@ -471,9 +494,14 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         .from(iepIngestionItems)
         .where(eq(iepIngestionItems.ingestionId, ing.id))
         .orderBy(asc(iepIngestionItems.createdAt));
+      const sourceDoc = await loadDocument(db, ing.sourceDocumentId);
       // sourceText is returned only by the upload response (the web engine
       // behaved the same) — the stored bytes never re-enter read paths here.
-      return toIngestionContract(ing, items, learner.name ?? learner.id, "");
+      return {
+        ...toIngestionContract(ing, items, learner.name ?? learner.id, ""),
+        // The source document's specific extraction outcome (header vocabulary).
+        extractionStatus: sourceDoc?.extractionStatus ?? "unavailable",
+      };
     },
   );
 
@@ -558,9 +586,12 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
   );
 
   // ── POST /api/iep/ingestions/:id/finalize ──────────────────────────────────
-  // Marks the review done and returns the accepted payload. The DRAFT profile
-  // stays web-local: apps/web's finalize route persists it and reports the
-  // resulting draftProfileId back here as an informational pointer. Idempotent.
+  // Marks the review done, materializes every REVIEWED item as canonical
+  // official-record assessment_evidence (+ one bundle snapshot), and returns
+  // the accepted payload. The DRAFT profile stays web-local: apps/web's
+  // finalize route persists it and reports the resulting draftProfileId back
+  // here as an informational pointer. Idempotent — a retried finalize replays
+  // every materialization key and returns the same shape.
   app.post(
     "/api/iep/ingestions/:id/finalize",
     {
@@ -599,15 +630,33 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       const alreadyFinalized = ing.status === "done";
       const draftProfileId =
         ing.draftProfileId || (body.draftProfileId ? String(body.draftProfileId).slice(0, 64) : "");
-      await db
-        .update(iepIngestions)
-        .set({
-          status: "done",
-          draftProfileId,
-          completedAt: ing.completedAt ?? new Date(),
-          updatedAt: new Date(),
-        })
-        .where(eq(iepIngestions.id, id));
+
+      // The materializer needs the REAL stored source document (id + sha256).
+      // Tombstoned rows keep both, so retention purges never block a replay.
+      const sourceDocument = await loadDocument(db, ing.sourceDocumentId);
+      if (!sourceDocument) return reply.status(404).send({ error: "Not found" });
+
+      const reviewerId =
+        typeof user.sub === "string" && /^[0-9a-f-]{36}$/i.test(user.sub) ? user.sub : null;
+      const officialEvidence = await db.transaction(async (tx: any) => {
+        await tx
+          .update(iepIngestions)
+          .set({
+            status: "done",
+            draftProfileId,
+            completedAt: ing.completedAt ?? new Date(),
+            updatedAt: new Date(),
+          })
+          .where(eq(iepIngestions.id, id));
+        return materializeOfficialEvidence(tx, {
+          ingestion: ing,
+          sourceDocument,
+          items,
+          reviewerId,
+          tenantId: learner.tenantId,
+          learnerId: learner.id,
+        });
+      });
 
       if (!alreadyFinalized) {
         await emitAssessmentAudit({
@@ -618,8 +667,31 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           learnerId: learner.id,
           resourceId: id,
           resourceType: "iep_ingestion",
-          details: { acceptedCount: accepted.length, sourceDocumentId: ing.sourceDocumentId },
+          details: {
+            acceptedCount: accepted.length,
+            sourceDocumentId: ing.sourceDocumentId,
+            evidenceInserted: officialEvidence.inserted,
+            evidenceReplayed: officialEvidence.replayed,
+            evidenceSuperseded: officialEvidence.superseded,
+            evidenceRejected: officialEvidence.rejected,
+            bundleSnapshotId: officialEvidence.bundleSnapshotId,
+          },
         });
+      }
+
+      // New official evidence can flip an iep_document readiness requirement —
+      // re-derive best-effort; the finalize itself is already committed.
+      try {
+        await recomputeReadiness(db, {
+          learner: { id: learner.id, tenantId: learner.tenantId },
+          trigger: "event_recompute",
+          persist: "on_flip",
+        });
+      } catch (err) {
+        req.log?.warn?.(
+          { event: "iep_ingestion.readiness_recompute_failed", message: (err as Error).message },
+          "readiness recompute after ingestion finalize failed",
+        );
       }
 
       return {
@@ -631,6 +703,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           kind: i.kind,
           text: i.decision === "amended" && i.editedText ? i.editedText : i.text,
         })),
+        officialEvidence,
       };
     },
   );

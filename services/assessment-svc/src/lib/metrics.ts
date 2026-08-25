@@ -57,6 +57,26 @@ export const canonicalSubmissionLagSeconds = createHistogram(
 /** Requirement waivers granted, by requirement source x actor role. */
 export const policyWaiverTotal = createCounter("policy_waiver_total", ["source", "role"]);
 
+/**
+ * WS4 — the pool-personalization flag asked for AI generation but psychometric
+ * governance refused (or generation failed), so the reviewed calibrated bank
+ * served instead. Labeled by machine reason; the alerting surface for the
+ * "AI personalization fallback rate" mission metric.
+ */
+export const baselinePersonalizationFallbackTotal = createCounter(
+  "baseline_personalization_fallback_total",
+  ["reason"],
+);
+
+/**
+ * WS4 — uncalibrated generated items structurally excluded from a session's
+ * theta-eligible bank at start (held for offline calibration instead).
+ */
+export const baselineUncalibratedExcludedTotal = createCounter(
+  "baseline_uncalibrated_excluded_total",
+  ["surface"],
+);
+
 /** Baseline item serves persisted to baseline_generated_items. */
 export const assessmentGenerationTotal = createCounter("assessment_generation_total", [
   "source_mode",

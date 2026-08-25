@@ -50,7 +50,10 @@ export const iepSourceDocuments = pgTable(
     scanStatus: varchar("scan_status", { length: 16 }).notNull().default("pending_scan"),
     scanAttempts: integer("scan_attempts").notNull().default(0),
     lastScanAt: timestamp("last_scan_at", { withTimezone: true }),
-    // pending | complete | unavailable | skipped
+    // pending | complete | skipped | no_text | ocr_required | unavailable
+    // (encrypted/active-content PDFs are rejected with 422 BEFORE storage, so
+    // "encrypted"/"active_content" never appear on live rows; "skipped" is the
+    // pre-widening legacy value). Plain varchar — no CHECK constraint.
     extractionStatus: varchar("extraction_status", { length: 16 }).notNull().default("pending"),
     // transient_delete | retain_30d
     retentionMode: varchar("retention_mode", { length: 20 }).notNull().default("transient_delete"),

@@ -7,11 +7,15 @@
  * partner-assisted response was served the identical run as everyone else —
  * the authorized adult evidence existed in the stores and shaped nothing.
  *
- * This loader reads the two authoritative ACCESS sources available at start:
+ * This loader reads the authoritative ACCESS sources available at start:
  *
  *   1. the latest APPROVED learner_adaptive_profiles revision (its
  *      accessProfile is the synthesized, human-approved access record);
- *   2. finalised iep_profiles accommodations (official documents).
+ *   2. the official-record plane via the shared evidence-bundle loader:
+ *      finalised iep_profiles accommodations PLUS human-reviewed official
+ *      assessment_evidence rows (verified/reviewer-amended only, superseded
+ *      and rejected excluded) — each contributing row is recorded in
+ *      `sources` individually.
  *
  * ADR 0009 Rule A boundary, stated precisely: everything returned here is
  * PRESENTATION context — read-aloud, response mode, AAC — and is consumed by
@@ -21,7 +25,8 @@
  * informed the answer); it is never guessed.
  */
 import { and, desc, eq } from "drizzle-orm";
-import { iepProfiles, learnerAdaptiveProfiles } from "@aivo/db";
+import { learnerAdaptiveProfiles } from "@aivo/db";
+import { loadOfficialEvidenceBundle } from "./evidence-bundle-loader.js";
 
 export interface BaselineAccessContext {
   /** Adult/official evidence says items should be hearable, not read. */
@@ -35,6 +40,8 @@ export interface BaselineAccessContext {
     profileRevisionId: string | null;
     profileVersion: number | null;
     iepProfileIds: string[];
+    /** Reviewed official assessment_evidence rows that fed accommodations. */
+    officialEvidenceIds: string[];
   };
 }
 
@@ -42,7 +49,12 @@ export const EMPTY_ACCESS_CONTEXT: BaselineAccessContext = {
   requiresReadAloud: false,
   requiresAAC: false,
   responseMode: null,
-  sources: { profileRevisionId: null, profileVersion: null, iepProfileIds: [] },
+  sources: {
+    profileRevisionId: null,
+    profileVersion: null,
+    iepProfileIds: [],
+    officialEvidenceIds: [],
+  },
 };
 
 /** Coerce an IEP accommodation entry (string or object) to matchable text. */
@@ -116,18 +128,19 @@ export async function loadBaselineAccessContext(
     .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
     .limit(1);
 
-  const ieps = await db
-    .select({ id: iepProfiles.id, accommodations: iepProfiles.accommodations })
-    .from(iepProfiles)
-    .where(and(eq(iepProfiles.learnerId, learnerId), eq(iepProfiles.lifecycleState, "finalised")));
+  // Official plane via the shared bundle loader: finalised iep_profiles plus
+  // reviewed official evidence rows (verified/amended heads only).
+  const bundle = await loadOfficialEvidenceBundle(db, learnerId);
 
   const fromRevision = deriveAccessFromProfileRevision(
     (revision?.accessProfile as Record<string, unknown>) ?? null,
   );
-  const iepEntries = ieps.flatMap((row: { accommodations: unknown }) =>
-    Array.isArray(row.accommodations) ? row.accommodations : [],
-  );
-  const fromIep = deriveAccessFromIepAccommodations(iepEntries);
+  const iepEntries = bundle.iepProfiles.flatMap((p) => p.accommodations);
+  const officialAccommodations = bundle.evidence.filter((e) => e.kind === "accommodation");
+  const fromIep = deriveAccessFromIepAccommodations([
+    ...iepEntries,
+    ...officialAccommodations.map((e) => e.text ?? ""),
+  ]);
 
   return {
     requiresReadAloud: fromRevision.requiresReadAloud || fromIep.requiresReadAloud,
@@ -136,7 +149,8 @@ export async function loadBaselineAccessContext(
     sources: {
       profileRevisionId: revision ? String(revision.id) : null,
       profileVersion: revision ? Number(revision.profileVersion) : null,
-      iepProfileIds: ieps.map((row: { id: unknown }) => String(row.id)),
+      iepProfileIds: bundle.iepProfiles.map((p) => p.id),
+      officialEvidenceIds: officialAccommodations.map((e) => e.id),
     },
   };
 }

@@ -2,6 +2,7 @@ import { FastifyInstance } from "fastify";
 import { eq, and, inArray, isNull, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import {
+  learnerParents,
   learnerTeachers,
   learnerCaregivers,
   learnerTherapists,
@@ -16,6 +17,7 @@ import {
   teacherAssessments,
   therapistAssessments,
   caregiverObservations,
+  parentAssessments,
   contributionAcknowledgements,
   classrooms,
   classroomEnrollments,
@@ -425,9 +427,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
   // ─── Sprint C-08: contribution-status hub feed ──────────────────────
   //
   // Single source (web + mobile) of where each invited teammate stands:
-  // invited → accepted → contributed. Reads the per-role invite tables and
-  // the contribution signals (teacher_assessments / therapist_assessments /
-  // caregiver_observations) from the shared @aivo/db schema — family-svc has
+  // invited → accepted → contributed. Reads the per-role invite tables
+  // (learner_parents co-parent seats included) and the contribution signals
+  // (teacher_assessments / therapist_assessments / caregiver_observations /
+  // parent_assessments) from the shared @aivo/db schema — family-svc has
   // access to those tables, so the status is composed HERE rather than in the
   // web BFF (the UI contract is identical either way; see Sprint C-08
   // Checkpoint). Derivation is a pure helper (lib/contribution-status) so the
@@ -449,11 +452,15 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
-      const [teachers, caregivers, therapists] = await Promise.all([
+      const [teachers, caregivers, therapists, parentSeats] = await Promise.all([
         db.select().from(learnerTeachers).where(eq(learnerTeachers.learnerId, learnerId)),
         db.select().from(learnerCaregivers).where(eq(learnerCaregivers.learnerId, learnerId)),
         db.select().from(learnerTherapists).where(eq(learnerTherapists.learnerId, learnerId)),
+        db.select().from(learnerParents).where(eq(learnerParents.learnerId, learnerId)),
       ]);
+      // The hub tracks INVITED teammates; the primary parent's own seat
+      // (is_primary, no invite email) is the viewer, not a teammate.
+      const coParents = parentSeats.filter((p) => !p.isPrimary);
 
       // Resolve display names for accepted members (the invitee's account
       // name once they have one); pending invites show the email.
@@ -461,6 +468,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         ...teachers.map((t) => t.teacherUserId),
         ...caregivers.map((c) => c.caregiverUserId),
         ...therapists.map((t) => t.therapistUserId),
+        ...coParents.map((p) => p.userId),
       ].filter((id): id is string => !!id);
       const nameById = new Map<string, string>();
       if (memberUserIds.length > 0) {
@@ -499,12 +507,22 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           acceptedAt: t.acceptedAt,
           memberUserId: t.therapistUserId,
         })),
+        ...coParents.map((p) => ({
+          id: p.id,
+          kind: "parent" as const,
+          email: p.parentEmail ?? "",
+          displayName: p.userId ? (nameById.get(p.userId) ?? null) : null,
+          status: p.status as InviteStatus,
+          acceptedAt: p.acceptedAt,
+          memberUserId: p.userId,
+        })),
       ];
 
       // Contribution signals: only COMPLETED assessment rows count; any
       // observation counts. Each carries its author (submittedBy) so the
-      // derivation credits the right member.
-      const [teacherRows, therapistRows, observationRows] = await Promise.all([
+      // derivation credits the right member. Parent submissions live in
+      // parent_assessments — a co-parent's completion credits their seat.
+      const [teacherRows, therapistRows, observationRows, parentAssessmentRows] = await Promise.all([
         db
           .select({ submittedBy: teacherAssessments.submittedBy, completedAt: teacherAssessments.completedAt })
           .from(teacherAssessments)
@@ -517,6 +535,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .select({ submittedBy: caregiverObservations.submittedBy, date: caregiverObservations.date })
           .from(caregiverObservations)
           .where(eq(caregiverObservations.learnerId, learnerId)),
+        db
+          .select({ submittedBy: parentAssessments.submittedBy, completedAt: parentAssessments.completedAt })
+          .from(parentAssessments)
+          .where(eq(parentAssessments.learnerId, learnerId)),
       ]);
 
       const signals: ContributionSignal[] = [
@@ -531,6 +553,9 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           contributorUserId: r.submittedBy,
           at: (r.date as Date) ?? new Date(),
         })),
+        ...parentAssessmentRows
+          .filter((r) => r.completedAt)
+          .map((r) => ({ kind: "parent" as const, contributorUserId: r.submittedBy, at: r.completedAt as Date })),
       ];
 
       // Sprint C-16 — most-recent acknowledgement per contributor email (rides
@@ -1595,6 +1620,106 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         });
       }
 
+      // Canonical parent seats (spec §19): an invited co-parent / guardian is
+      // a PENDING learner_parents row from /team/parents/invite, claimed here
+      // exactly like the three legacy role tables — verified email + optional
+      // single-use token, expiry sweep, then the seat binds to the caller.
+      const pendingParent = await db
+        .select()
+        .from(learnerParents)
+        .where(
+          and(
+            eq(learnerParents.parentEmail, userEmail),
+            eq(learnerParents.status, "PENDING"),
+            ...(tokenHash ? [eq(learnerParents.tokenHash, tokenHash)] : []),
+          ),
+        );
+      for (const row of pendingParent) {
+        if (!inScope("parent", row.learnerId)) continue;
+        if (!notExpired(row.expiresAt)) {
+          // Status write + durable readiness mirror in ONE tx (ADR 0014 D4).
+          await db.transaction(async (tx) => {
+            await tx
+              .update(learnerParents)
+              .set({ status: "EXPIRED", updatedAt: now })
+              .where(eq(learnerParents.id, row.id));
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: row.tenantId,
+              learnerId: row.learnerId,
+              relationshipId: row.id,
+              role: "parent",
+              userId: row.userId,
+              kind: "expired",
+              reason: "invite_expired",
+            });
+          });
+          continue;
+        }
+        // uniq_learner_parents_user_active forbids a second active seat for
+        // the same user, so a caller who already holds one (e.g. the primary
+        // parent invited at their own address) releases the duplicate invite
+        // instead of claiming it — idempotent success, mirroring the /team
+        // cancel path (which also does not mirror a lifecycle event).
+        const [existingSeat] = await db
+          .select({ id: learnerParents.id })
+          .from(learnerParents)
+          .where(
+            and(
+              eq(learnerParents.learnerId, row.learnerId),
+              eq(learnerParents.userId, claims.sub),
+              inArray(learnerParents.status, ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"]),
+            ),
+          )
+          .limit(1);
+        if (existingSeat) {
+          await db
+            .update(learnerParents)
+            .set({ status: "CANCELLED", updatedAt: now })
+            .where(eq(learnerParents.id, row.id));
+          accepted.push({ role: "parent", learnerId: row.learnerId });
+          continue;
+        }
+        try {
+          await db.transaction(async (tx) => {
+            await tx
+              .update(learnerParents)
+              .set({
+                userId: claims.sub,
+                status: "ACCEPTED",
+                acceptedAt: now,
+              })
+              .where(eq(learnerParents.id, row.id));
+            await mirrorRelationshipLifecycle(tx, {
+              tenantId: row.tenantId,
+              learnerId: row.learnerId,
+              relationshipId: row.id,
+              role: "parent",
+              userId: claims.sub,
+              kind: "accepted",
+            });
+          });
+        } catch (err: any) {
+          // A concurrent accept won the seat between the pre-check and this
+          // write — same duplicate, same graceful release.
+          if (String(err?.code) === "23505" || String(err?.cause?.code) === "23505") {
+            await db
+              .update(learnerParents)
+              .set({ status: "CANCELLED", updatedAt: now })
+              .where(eq(learnerParents.id, row.id));
+            accepted.push({ role: "parent", learnerId: row.learnerId });
+            continue;
+          }
+          throw err;
+        }
+        accepted.push({ role: "parent", learnerId: row.learnerId });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy ?? "",
+          learnerId: row.learnerId,
+          outcome: "accepted",
+          role: "parent",
+        });
+      }
+
       // Sprint 3 (invite-flows): teacher → parent invites. We only accept
       // when the signed-in user is actually the parent on the learner row
       // — the teacher cannot reassign a learner to a different parent.
@@ -1959,6 +2084,44 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         });
       }
 
+      // Canonical parent seats — symmetric to accept-invite: a declined
+      // co-parent invite releases the reserved parent seat.
+      const pendingParent = await db
+        .select()
+        .from(learnerParents)
+        .where(
+          and(
+            eq(learnerParents.parentEmail, userEmail),
+            eq(learnerParents.status, "PENDING"),
+            ...(tokenHash ? [eq(learnerParents.tokenHash, tokenHash)] : []),
+          ),
+        );
+      for (const row of pendingParent) {
+        if (!inScope("parent", row.learnerId)) continue;
+        await db.transaction(async (tx) => {
+          await tx
+            .update(learnerParents)
+            .set({ status: "DECLINED", updatedAt: now })
+            .where(eq(learnerParents.id, row.id));
+          await mirrorRelationshipLifecycle(tx, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            relationshipId: row.id,
+            role: "parent",
+            userId: claims.sub,
+            kind: "declined",
+            reason: "invite_declined",
+          });
+        });
+        declined.push({ role: "parent", learnerId: row.learnerId });
+        void notifyParentOfInviteResponse(db, app, {
+          parentId: row.invitedBy ?? "",
+          learnerId: row.learnerId,
+          outcome: "declined",
+          role: "parent",
+        });
+      }
+
       // teacher → parent invites: only the targeted parent may decline.
       const pendingTeacherParent = await db
         .select()
@@ -2092,6 +2255,13 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
             eq(learnerTherapists.status, "PENDING"),
           ),
         );
+      // Canonical parent seats: pending co-parent / guardian invitations.
+      const parents = await db
+        .select()
+        .from(learnerParents)
+        .where(
+          and(eq(learnerParents.parentEmail, userEmail), eq(learnerParents.status, "PENDING")),
+        );
 
       const pendingInvites = [
         ...fresh(teachers).map((t) => ({
@@ -2108,6 +2278,11 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           role: "therapist",
           learnerId: t.learnerId,
           invitedAt: t.createdAt,
+        })),
+        ...fresh(parents).map((p) => ({
+          role: "parent",
+          learnerId: p.learnerId,
+          invitedAt: p.createdAt,
         })),
       ];
 

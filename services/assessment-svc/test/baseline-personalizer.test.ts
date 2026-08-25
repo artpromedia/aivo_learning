@@ -247,7 +247,7 @@ test("personalizeBaselineSnapshot: generated pool with provenance; null without 
   }
 });
 
-test("e2e: start serves the personalized pool, respond scores against it across a rebuild", { skip: SKIP_DB }, async () => {
+test("e2e: personalized pool is HELD (uncalibrated) — serving and theta stay on the reviewed bank", { skip: SKIP_DB }, async () => {
   const Fastify = (await import("fastify")).default;
   const { createDb } = await import("@aivo/db");
   const { initKeys, signJWT } = await import("@aivo/security");
@@ -268,6 +268,10 @@ test("e2e: start serves the personalized pool, respond scores against it across 
   const aiPort = (ai.server.address() as any).port;
   const prevUrl = process.env.AI_SVC_URL;
   process.env.AI_SVC_URL = `http://127.0.0.1:${aiPort}`;
+  // WS4: pool generation requires the explicit dev/test opt-in (never
+  // available in production-like envs).
+  const prevPoolEnv = process.env.AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL;
+  process.env.AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL = "true";
 
   const app = Fastify({ logger: false });
   (app as any).db = db;
@@ -284,11 +288,18 @@ test("e2e: start serves the personalized pool, respond scores against it across 
     });
     assert.equal(start.statusCode, 200, start.body);
     const startBody = start.json() as any;
-    assert.equal(startBody.bank.bankId, "baseline-llm-personalized", "personalized pool served");
-    // The served pool is a MIX (generated + calibrated top-ups) and the CAT
-    // picker chooses by information, so the FIRST item may be either kind.
-    // The personalization contract is on the pool: the persisted session
-    // carries the generated bank with the ai- items in it.
+    assert.equal(startBody.bank.bankId, "baseline-llm-personalized", "personalized pool pinned");
+    // WS4 CONTRACT: the pool may HOLD generated items (for offline
+    // calibration), but every SERVED item comes from the calibrated bank —
+    // an uncalibrated ai-* item can never serve and can never move theta.
+    assert.ok(
+      !String(startBody.item.servedActivityId ?? "").startsWith("ai-"),
+      `uncalibrated item served: ${startBody.item.servedActivityId}`,
+    );
+    // Session-level disclosure: scored measurement source is the reviewed
+    // bank even though a generated pool exists.
+    assert.equal(startBody.personalization?.scoredSource, "reviewed_bank");
+    assert.ok(startBody.personalization?.uncalibratedExcludedFromTheta >= MIN_GENERATED_QUESTIONS);
     const { adaptiveBaselineSessions } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
     const [sessionRow] = await db
@@ -297,11 +308,16 @@ test("e2e: start serves the personalized pool, respond scores against it across 
       .where(eq(adaptiveBaselineSessions.id, startBody.sessionId));
     const sessionState = sessionRow.state as any;
     assert.ok(sessionState.generatedBank, "session carries the personalized pool");
-    const aiPoolCount = sessionState.generatedBank.items.filter((i: any) =>
+    const aiPoolItems = sessionState.generatedBank.items.filter((i: any) =>
       String(i.baseline?.id ?? "").startsWith("ai-"),
-    ).length;
-    assert.ok(aiPoolCount >= MIN_GENERATED_QUESTIONS, `pool holds ${aiPoolCount} generated items`);
+    );
+    assert.ok(aiPoolItems.length >= MIN_GENERATED_QUESTIONS, `pool holds ${aiPoolItems.length} generated items`);
+    // Every generated pool member is marked uncalibrated (theta-excluded).
+    for (const item of aiPoolItems) {
+      assert.equal(item.uncalibrated, true, `generated item ${item.baseline.id} not flagged uncalibrated`);
+    }
     assert.equal(sessionState.personalization?.source, "llm_personalized");
+    assert.equal(sessionState.personalization?.scoredEligible, false);
     // Render safety: the served item must not leak psychometrics or the key.
     for (const k of ["difficulty", "discrimination", "answerKey", "skillId", "subjectId"]) {
       assert.ok(!(k in startBody.item), `render leak: ${k}`);
@@ -341,6 +357,8 @@ test("e2e: start serves the personalized pool, respond scores against it across 
   } finally {
     process.env.AI_SVC_URL = prevUrl;
     if (prevUrl === undefined) delete process.env.AI_SVC_URL;
+    process.env.AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL = prevPoolEnv;
+    if (prevPoolEnv === undefined) delete process.env.AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL;
     await app.close();
     await ai.close();
     await cleanup(db, tenant.id);

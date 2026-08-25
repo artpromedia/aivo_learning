@@ -59,6 +59,7 @@ export const lessonGenerationLatencySeconds = createHistogram(
 const KNOWN_SOURCE_MODES: ReadonlySet<string> = new Set([
   "generated",
   "authored",
+  "authored_variant",
   "authored_fallback",
 ]);
 

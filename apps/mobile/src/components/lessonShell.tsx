@@ -1258,6 +1258,7 @@ const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: bool
   weekly_limit_reached: { title: "states.weeklyLimitTitle", sub: "states.weeklyLimitSub" },
   empty_curriculum: { title: "states.emptyCurriculumTitle", sub: "states.emptyCurriculumSub" },
   tutor_unavailable: { title: "states.unavailableTitle", sub: "states.unavailableSub", retry: true },
+  content_variant_unavailable: { title: "states.variantPreparingTitle", sub: "states.variantPreparingSub", retry: true },
   learner_inactive: { title: "states.inactiveTitle", sub: "states.inactiveSub" },
 };
 

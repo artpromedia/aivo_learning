@@ -30,6 +30,7 @@ import { registerScratchPadRoutes } from "./routes/scratch-pad.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
+import { registerContentVariantRoutes } from "./routes/content-variants.js";
 import { registerSettlementRoutes } from "./routes/settlement.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 
@@ -80,6 +81,7 @@ export async function buildApp() {
   registerProgressRoutes(app, db);
   registerLessonShellRoutes(app, db);
   registerAdaptiveRoutes(app, db);
+  registerContentVariantRoutes(app, db);
   registerSettlementRoutes(app, db);
   // Test-only fixture helpers (no-op unless LEARNING_TEST_MODE=1 with
   // FIXTURE_AUTH_TOKEN set, outside production).

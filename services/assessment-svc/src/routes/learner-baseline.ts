@@ -143,11 +143,20 @@ async function verifyConnectedAccess(
   return false;
 }
 
-async function loadIepContext(db: any, learnerDbId: string) {
+/**
+ * IEP context forwarded to ai-svc. FINALISED profiles only — drafts and
+ * in-review uploads never steer generation. Presentation-relevant fields
+ * (accommodations, communication, assistive tech) are forwarded;
+ * recommendedFunctioningLevel is deliberately NOT — an imported document
+ * must never steer ability/level (exported for tests).
+ */
+export async function loadIepContext(db: any, learnerDbId: string) {
   const [profile] = await db
     .select()
     .from(iepProfiles)
-    .where(eq(iepProfiles.learnerId, learnerDbId))
+    .where(
+      and(eq(iepProfiles.learnerId, learnerDbId), eq(iepProfiles.lifecycleState, "finalised")),
+    )
     .orderBy(desc(iepProfiles.updatedAt))
     .limit(1);
 
@@ -175,7 +184,6 @@ async function loadIepContext(db: any, learnerDbId: string) {
     gradeLevel: profile.gradeLevel,
     communicationSystem: profile.communicationSystem,
     assistiveTechnology: profile.assistiveTechnology || [],
-    recommendedFunctioningLevel: profile.recommendedFunctioningLevel,
   };
 }
 

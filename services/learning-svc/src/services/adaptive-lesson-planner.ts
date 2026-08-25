@@ -26,7 +26,9 @@ import {
   resolveAccessLevel,
   resolveCurriculumTarget,
   type AccessPlan,
+  type AccessProfile,
   type AdaptationExplanation,
+  type CognitiveLearningProfile,
   type CurriculumTarget,
   type MasteryEvidenceOutcome,
 } from "@aivo/pedagogy";
@@ -59,6 +61,18 @@ export interface PlanAdaptiveLessonInput {
   functioningLevel: string;
   activeAccommodations: readonly string[];
   scaffoldLevels: ScaffoldLevels | null;
+  /**
+   * Governed access/cognitive evidence from the approved
+   * learner_adaptive_profiles revision. Absent = no approved revision on
+   * file: the resolver then derives reading demand from the delivery level
+   * alone — the readingAccessLevel written by assessment is honoured ONLY
+   * when its revision is actually passed in.
+   */
+  accessProfile?: Partial<AccessProfile> | null;
+  cognitiveProfile?: Partial<CognitiveLearningProfile> | null;
+  /** The exact approved revision the profiles above came from (pinned as
+   * INPUT, not re-read after the fact). Null = truthfully none. */
+  profileRevision?: { id: string; profileVersion: number } | null;
   /** Baseline learning-profile evidence, when on file. */
   baseline?: {
     readingDifficulty?: boolean;
@@ -81,6 +95,8 @@ export interface PlannedAdaptiveLesson {
   prerequisiteBridge: PrerequisiteBridgeEntry[];
   scaffoldRung: number;
   explanations: AdaptationExplanation[];
+  /** The approved profile revision this plan was built FROM (input pin). */
+  profileRevision: { id: string; profileVersion: number } | null;
   plannerVersion: typeof PLANNER_VERSION;
 }
 
@@ -158,11 +174,37 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     subjectKey: canonicalSubjectKey(input.subject) ?? input.subject,
     targetGrade: targets.gradeTarget,
     deliveryLevel: targets.deliveryLevel,
+    accessProfile: input.accessProfile ?? null,
+    cognitiveProfile: input.cognitiveProfile ?? null,
     functioningLevel: input.functioningLevel,
     activeAccommodations: input.activeAccommodations,
     baseline: input.baseline,
     scaffoldRung,
   });
+
+  // Reading-demand adaptation, in plain language (spec §17): the enrolled-
+  // grade goal is kept while the reading load adapts — emitted only when the
+  // two actually differ, so an on-grade reader sees no adaptation claimed.
+  if (accessPlan.readingDemand !== targets.gradeTarget) {
+    const readingLabel = accessPlan.readingDemand.includes("-")
+      ? `Grades ${accessPlan.readingDemand}`
+      : `Grade ${accessPlan.readingDemand}`;
+    explanations.push({
+      decision: "reading_demand_variant",
+      reason: `content for the grade-${targets.gradeTarget} objective is served at a ${readingLabel} reading demand (delivery band ${targets.deliveryLevel}${input.accessProfile?.readingAccessLevel ? `, reading access ${input.accessProfile.readingAccessLevel}` : ""})`,
+      evidenceSources: [
+        {
+          source: "baseline",
+          detail: `readingDemand=${accessPlan.readingDemand}, targetGrade=${targets.gradeTarget}`,
+          at: new Date().toISOString(),
+        },
+      ],
+      confidence: 0.85,
+      learnerFacingSummary: "The words are comfortable on purpose — the thinking is the real challenge.",
+      parentFacingSummary: `Target: Grade ${targets.gradeTarget} standards. Independent reading access: ${readingLabel}. AIVO kept the Grade ${targets.gradeTarget} learning goal and adjusted language, chunking, examples, and supports.`,
+      teacherFacingSummary: `Reading demand ${accessPlan.readingDemand} against target grade ${targets.gradeTarget}; objective unchanged, presentation adapted.`,
+    });
+  }
 
   if (curriculumTarget) {
     explanations.unshift({
@@ -203,6 +245,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
     prerequisiteBridge,
     scaffoldRung,
     explanations,
+    profileRevision: input.profileRevision ?? null,
     plannerVersion: PLANNER_VERSION,
   };
 }
@@ -246,6 +289,16 @@ export async function persistAdaptiveLessonPlan(
     brainApprovalStatus?: string | null;
     accessPlanVersion?: string | null;
     observedStateVersion?: number | null;
+    /**
+     * Content provenance (migration 0232). Nullable = honestly unknown —
+     * a failed readability measurement persists null, never a guess.
+     * readingDemand itself always comes from the plan's access plan.
+     */
+    contentSource?: string | null;
+    contentVersion?: string | null;
+    contentLocale?: string | null;
+    actualReadability?: number | null;
+    readabilityBand?: string | null;
   },
 ): Promise<PersistedPlanReceipt> {
   await db.insert(adaptiveLessonPlans).values({
@@ -276,6 +329,14 @@ export async function persistAdaptiveLessonPlan(
       ? [{ skillId: args.plan.skill.skillId, standardCode: args.plan.curriculumTarget?.standardCode, kind: "isCheck_steps" }]
       : [],
     adaptationsApplied: args.adaptationsApplied,
+    // Content provenance (migration 0232): the reading demand the plan
+    // resolved plus the measured/served facts the caller could establish.
+    readingDemand: args.plan.accessPlan.readingDemand ?? null,
+    actualReadability: args.actualReadability ?? null,
+    readabilityBand: args.readabilityBand ?? null,
+    contentSource: args.contentSource ?? null,
+    contentVersion: args.contentVersion ?? null,
+    contentLocale: args.contentLocale ?? null,
   });
   if (args.plan.explanations.length > 0) {
     await db.insert(adaptiveExplainabilityEvents).values(

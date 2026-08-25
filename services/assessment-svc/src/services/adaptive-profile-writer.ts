@@ -22,13 +22,14 @@
  * they default here to the least-assuming values and are never inferred
  * from a placement score.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { learnerAdaptiveProfiles } from "@aivo/db";
 import {
   canonicalSubjectKey,
   deliveryLevelFromTheta,
   gradeBandIndex,
   normalizeGradeBand,
+  resolveGradePrecision,
   GRADE_BANDS,
   type GradeBand,
 } from "@aivo/scoring";
@@ -49,6 +50,19 @@ export interface ComposedDomainPlacement {
   confidence: number;
   evidenceSources: string[];
   lastUpdatedAt: string;
+  /**
+   * WS5 grade precision — what the measurement may honestly CLAIM about the
+   * independent level: "point" only under validated cut scores + sufficient
+   * evidence (resolveGradePrecision); otherwise "band" with the honest band
+   * label ("3-5"). Clients render the band as a band, never as a grade.
+   */
+  calibration: "point" | "band";
+  bandLabel: string;
+  /** Set only when calibration === "point". */
+  exactGradeEquivalent: string | null;
+  precisionReason: string;
+  precisionMethod: string;
+  cutScoreVersion: string | null;
 }
 
 export interface ComposeProfileInput {
@@ -92,6 +106,14 @@ export interface ComposeProfileInput {
   };
   /** ISO timestamp for this revision (injected for determinism in tests). */
   now: string;
+  /**
+   * Measurement-method provenance (WS5), persisted as first-class columns:
+   * how the placements were measured and which calibrated bank measured
+   * them. Optional so existing callers/tests stay valid; absent = null
+   * columns (truthfully unknown), never invented.
+   */
+  assessmentMethod?: string | null;
+  calibrationVersion?: string | null;
 }
 
 export interface ComposedProfileRow {
@@ -106,6 +128,9 @@ export interface ComposedProfileRow {
   prerequisiteGaps: unknown[];
   evidenceProvenance: Array<{ source: string; detail: string; at: string }>;
   revisionReason: string;
+  assessmentMethod: string | null;
+  calibrationVersion: string | null;
+  effectiveAt: Date;
 }
 
 /**
@@ -128,6 +153,7 @@ function bandAbove(band: GradeBand, ceiling: GradeBand): GradeBand {
 
 /** Compose one subject's DomainPlacement. Exported for direct testing. */
 export function composeDomainPlacement(input: {
+  subjectKey: string;
   theta: number;
   enrolledBand: GradeBand;
   retest: SupportedRetestSummary | undefined;
@@ -141,6 +167,14 @@ export function composeDomainPlacement(input: {
   const supported = boost ? bandAbove(independent, input.enrolledBand) : independent;
   const evidenceSources = ["baseline_adaptive"];
   if (input.retest && input.retest.attempted > 0) evidenceSources.push("supported_retest");
+  // What the measurement may CLAIM about the independent level (WS5): a
+  // point only under validated cut scores + evidence floor; else a band.
+  const precision = resolveGradePrecision({
+    subjectKey: input.subjectKey,
+    theta: input.theta,
+    independentItemCount: input.itemCount,
+    enrolledBand: input.enrolledBand,
+  });
   return {
     targetGrade: input.enrolledBand,
     // Instruction happens at the frontier: with a demonstrated boost that is
@@ -151,6 +185,12 @@ export function composeDomainPlacement(input: {
     confidence: placementConfidence(input.itemCount),
     evidenceSources,
     lastUpdatedAt: input.now,
+    calibration: precision.calibration,
+    bandLabel: precision.bandLabel,
+    exactGradeEquivalent: precision.exactGrade,
+    precisionReason: precision.reason,
+    precisionMethod: precision.method,
+    cutScoreVersion: precision.cutScoreVersion,
   };
 }
 
@@ -168,6 +208,7 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
   for (const [rawKey, theta] of Object.entries(input.subjectThetas)) {
     const key = canonicalSubjectKey(rawKey) ?? rawKey;
     academicPlacements[key] = composeDomainPlacement({
+      subjectKey: key,
       theta,
       enrolledBand,
       retest: input.retestSummaries[key],
@@ -285,6 +326,9 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
     prerequisiteGaps: [],
     evidenceProvenance,
     revisionReason: "baseline",
+    assessmentMethod: input.assessmentMethod ?? null,
+    calibrationVersion: input.calibrationVersion ?? null,
+    effectiveAt: new Date(input.now),
   };
 }
 
@@ -293,10 +337,23 @@ export function composeAdaptiveProfileRow(input: ComposeProfileInput): ComposedP
  * by construction — nothing here updates or deletes a previous version.
  */
 export async function writeAdaptiveProfile(db: any, row: ComposedProfileRow): Promise<{ id: string; profileVersion: number }> {
+  // Serialize concurrent revision writers for this learner: the version is
+  // allocated read-modify-write, so without the advisory lock two writers in
+  // separate transactions could both read v(N) and both insert v(N+1). The
+  // xact-scoped lock releases with the caller's transaction (the finalizer
+  // runs this inside its atomic finalize tx).
+  await db.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext(${`adaptive_profile:${row.learnerId}`}))`,
+  );
   const [latest] = await db
     .select({ profileVersion: learnerAdaptiveProfiles.profileVersion })
     .from(learnerAdaptiveProfiles)
-    .where(eq(learnerAdaptiveProfiles.learnerId, row.learnerId))
+    .where(
+      and(
+        eq(learnerAdaptiveProfiles.learnerId, row.learnerId),
+        eq(learnerAdaptiveProfiles.tenantId, row.tenantId),
+      ),
+    )
     .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
     .limit(1);
   const profileVersion = (latest?.profileVersion ?? 0) + 1;

@@ -2568,7 +2568,11 @@
       "amendedConfirmation": "Approved with change — your version is being applied.",
       "receipt": "Receipt: {event} · {actor} · {time}",
       "receiptYou": "you",
-      "receiptJustNow": "just now"
+      "receiptJustNow": "just now",
+      "unavailableTitle": "Recommendations can't be reached",
+      "unavailableBody": "AIVO couldn't load pending approvals right now. Nothing is lost — they'll be here when the connection returns.",
+      "conflictAlreadyDecided": "This was already decided by someone on the care team.",
+      "conflictStale": "A newer learner profile exists — this suggestion needs a fresh look before deciding."
     },
     "tutorMemories": {
       "title": "What tutors remember",
@@ -4100,6 +4104,10 @@
         "entitlementSub": "Ask a grown-up to unlock {tutor} on your family plan.",
         "entitlementCta": "Ask a grown-up",
         "entitlementCta2": "Back to my tutors",
+        "variantPreparingTitle": "Your lesson is getting ready",
+        "variantPreparingSub": "{tutor} is putting together a version that fits you just right. Nothing is lost — check back soon!",
+        "variantPreparingCta": "Try again",
+        "variantPreparingCta2": "Back to my tutors",
         "weeklyLimitTitle": "You did ALL your learning this week!",
         "weeklyLimitSub": "Your brain grows while you rest, too.",
         "weeklyLimitCta": "See my other tutors",
@@ -16885,7 +16893,11 @@
         "reviewInCurriculum": "Review in Curriculum",
         "dismissedSuppressed": "Not now — AIVO will not re-suggest for 2 weeks.",
         "dismissedRecorded": "Not now — your decision is recorded and this suggestion is closed.",
-        "footer": "Your decision is recorded with your name and the evidence behind the suggestion."
+        "footer": "Your decision is recorded with your name and the evidence behind the suggestion.",
+        "unavailableTitle": "Recommendations can't be reached",
+        "unavailableBody": "AIVO couldn't load pending suggestions right now. Nothing is lost — they'll be here when the connection returns.",
+        "conflictAlreadyDecided": "This was already decided by someone on the care team.",
+        "conflictStale": "A newer learner profile exists — this suggestion needs a fresh look before deciding."
       }
     },
     "therapist": {

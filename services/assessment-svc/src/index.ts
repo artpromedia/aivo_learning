@@ -36,6 +36,7 @@ import { registerIepParentShareRoutes } from "./routes/iep-parent-share.js";
 import { registerLearnerBaselineRoutes } from "./routes/learner-baseline.js";
 import { registerLearnerProfileRoutes } from "./routes/learner-profile.js";
 import { registerLearnerAdaptiveProfileRoutes } from "./routes/learner-adaptive-profile.js";
+import { registerFamilyLearningProfileRoutes } from "./routes/family-learning-profile.js";
 import { registerBaselineRunRoutes, configuredServingEstimator } from "./routes/baseline-run.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
 import { registerBaselinePolicyTemplateRoutes } from "./routes/baseline-policy-templates.js";
@@ -131,6 +132,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerLearnerBaselineRoutes(app);
   await registerLearnerProfileRoutes(app);
   await registerLearnerAdaptiveProfileRoutes(app);
+  await registerFamilyLearningProfileRoutes(app);
   await registerBaselineRunRoutes(app);
   await registerBaselineRequirementRoutes(app);
   await registerBaselinePolicyTemplateRoutes(app);

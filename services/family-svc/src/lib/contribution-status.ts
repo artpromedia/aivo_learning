@@ -11,13 +11,17 @@
  *                submitted (same attribution fallback).
  *   - caregiver: at least one `caregiver_observations` row this caregiver
  *                authored.
+ *   - parent:    a completed `parent_assessments` row this invited co-parent
+ *                submitted (`submitted_by` attribution only — a learner holds
+ *                up to two parent seats, so an unattributed legacy row never
+ *                credits the co-parent with the primary parent's submission).
  *
  * This module is intentionally pure (no DB, no fetch) so the route can unit
  * test the derivation against fixture rows and the comms-svc reminder job can
  * reuse the identical predicate without standing up a server.
  */
 
-export type MemberKind = "teacher" | "caregiver" | "therapist";
+export type MemberKind = "parent" | "teacher" | "caregiver" | "therapist";
 
 export type InviteStatus = "PENDING" | "ACCEPTED" | "DECLINED" | "REVOKED";
 
@@ -76,8 +80,9 @@ function iso(d: Date | null): string | null {
  * (legacy rows predate submitted_by), we fall back to crediting it to ANY
  * accepted member of the same kind — the parent-facing promise is "did a
  * {teacher} contribute", and a single seat per kind (teacher/therapist) makes
- * this unambiguous; caregivers (2 seats) only credit on an explicit author
- * match so we never over-claim one caregiver's note for the other.
+ * this unambiguous; caregivers (2 seats) and parents (primary + co-parent)
+ * only credit on an explicit author match so we never over-claim one
+ * member's submission for the other.
  */
 function signalsForMember(
   member: MemberInput,
@@ -88,8 +93,11 @@ function signalsForMember(
     if (s.contributorUserId && member.memberUserId) {
       return s.contributorUserId === member.memberUserId;
     }
-    // Unattributed signal: credit only for single-seat kinds, never caregiver.
-    return s.contributorUserId == null && member.kind !== "caregiver";
+    // Unattributed signal: credit only for single-seat kinds — never
+    // caregiver or parent (both can seat two people).
+    return (
+      s.contributorUserId == null && member.kind !== "caregiver" && member.kind !== "parent"
+    );
   });
 }
 

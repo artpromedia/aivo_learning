@@ -38,6 +38,13 @@ interface LoadedItem {
   /** IRT 3-PL guessing (GL-A5-3). Stored since the bank schema existed
    *  (assessment_bank_items.irt_c) and previously dropped on load. */
   irtC: number;
+  /**
+   * WS4 — calibration provenance, previously dropped at the DB boundary
+   * (assessment_bank_items.calibration_method / calibration_run_id existed
+   * but were never selected). "authored" is the reviewed-authored default.
+   */
+  calibrationMethod: string;
+  calibrationRunId: string | null;
 }
 
 interface LoadedBank {
@@ -101,6 +108,8 @@ export async function loadFrozenBank(db: any, bankId = BASELINE_BANK_ID): Promis
     irtA: Number(r.irtA),
     irtB: Number(r.irtB),
     irtC: Number(r.irtC ?? 0),
+    calibrationMethod: typeof r.calibrationMethod === "string" && r.calibrationMethod ? r.calibrationMethod : "authored",
+    calibrationRunId: r.calibrationRunId ?? null,
   }));
   const bank: LoadedBank = { version: version.version, contentHash: version.contentHash, items };
   cache.set(bankId, bank);
@@ -141,6 +150,11 @@ function toScored(item: LoadedItem, learnerGradeBand: string | null): ScoredBank
     choices: item.choices,
     surface: item.surface,
     answerKey: item.answerKey,
+    // Calibration provenance travels with the item into the snapshot, the
+    // frozen serving instance, and the finalize disclosure (WS4).
+    calibrationVersion: item.calibrationRunId
+      ? `${item.calibrationMethod}@${item.calibrationRunId}`
+      : item.calibrationMethod,
     ...(item.hints.length > 0 ? { hints: item.hints } : {}),
   };
 }

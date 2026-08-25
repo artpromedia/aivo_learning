@@ -219,7 +219,16 @@ async function dispatchAccessInviteEmail(
   } catch {
     /* name is cosmetic — never block the email on it */
   }
-  const role = args.relationship === "caregiver" ? "caregiver" : "therapist";
+  // The emailed role label must match the relationship being granted — a
+  // guardian (co-parent) or teacher invitation must never read "therapist".
+  const role =
+    args.relationship === "caregiver"
+      ? "caregiver"
+      : args.relationship === "guardian"
+        ? "co-parent"
+        : args.relationship.includes("teacher")
+          ? "teacher"
+          : "therapist";
   try {
     return await sendTeamInviteEmail(db, app, {
       to: args.to,

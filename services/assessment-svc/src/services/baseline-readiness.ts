@@ -344,6 +344,10 @@ export interface OfficialEvidenceInput {
   value: unknown;
   createdAt: Date;
   superseded: boolean;
+  /** EVIDENCE_KINDS member — "official_iep_504" marks reviewed IEP/504 rows. */
+  evidenceKind: string | null;
+  /** verified_official | reviewer_amended (rejected rows never load). */
+  verificationStatus: string | null;
 }
 
 export interface ReadinessEvidenceInputs {
@@ -704,16 +708,41 @@ function findSatisfaction(
         p.lifecycleState === "finalised" &&
         (p.reviewDate == null || p.reviewDate.getTime() >= ctx.now.getTime()),
     );
-    if (!row) return null;
+    if (row) {
+      return {
+        link: {
+          canonicalSourceType: "iep_profiles",
+          canonicalSourceId: row.id,
+          sourceInstrumentVersion: null,
+          respondentUserId: null,
+          relationshipId: null,
+          completedAt: null,
+          contentHash: contentHashOf({ accommodations: row.accommodations, goals: row.goals }),
+        },
+        respondentUserId: null,
+      };
+    }
+    // Human-reviewed official-record evidence (materialized at ingestion
+    // finalize) satisfies the document requirement too: verified or
+    // reviewer-amended rows only — never rejected or superseded ones.
+    const evidence = inputs.officialEvidence.find(
+      (e) =>
+        !e.superseded &&
+        e.contributorRole === "official" &&
+        e.evidenceKind === "official_iep_504" &&
+        (e.verificationStatus === "verified_official" ||
+          e.verificationStatus === "reviewer_amended"),
+    );
+    if (!evidence) return null;
     return {
       link: {
-        canonicalSourceType: "iep_profiles",
-        canonicalSourceId: row.id,
-        sourceInstrumentVersion: null,
+        canonicalSourceType: "assessment_evidence",
+        canonicalSourceId: evidence.id,
+        sourceInstrumentVersion: evidence.instrumentVersion,
         respondentUserId: null,
         relationshipId: null,
-        completedAt: null,
-        contentHash: contentHashOf({ accommodations: row.accommodations, goals: row.goals }),
+        completedAt: evidence.createdAt,
+        contentHash: contentHashOf(evidence.value),
       },
       respondentUserId: null,
     };
@@ -1241,7 +1270,10 @@ export async function loadBaselineReadiness(
   const iepRows = await db.select().from(iepProfiles).where(eq(iepProfiles.learnerId, learner.id));
 
   const needsOfficial = requirementRows.some(
-    (r: any) => r.evidenceType === "support_plan" || r.evidenceType === "other_authorized_evidence",
+    (r: any) =>
+      r.evidenceType === "support_plan" ||
+      r.evidenceType === "other_authorized_evidence" ||
+      r.evidenceType === "iep_document",
   );
   let officialEvidence: OfficialEvidenceInput[] = [];
   if (needsOfficial) {
@@ -1254,16 +1286,22 @@ export async function loadBaselineReadiness(
         .map((r: any) => r.supersedesEvidenceId)
         .filter((id: string | null): id is string => id != null),
     );
-    officialEvidence = evidenceRows.map((r: any) => ({
-      id: r.id,
-      contributorRole: r.contributorRole,
-      contributorId: r.contributorId ?? null,
-      sourceDocumentId: r.sourceDocumentId ?? null,
-      instrumentVersion: r.instrumentVersion ?? null,
-      value: r.value,
-      createdAt: new Date(r.createdAt),
-      superseded: supersededIds.has(r.id),
-    }));
+    officialEvidence = evidenceRows
+      // Rejected review decisions are persisted history, never satisfying
+      // evidence for ANY requirement type.
+      .filter((r: any) => r.verificationStatus !== "rejected")
+      .map((r: any) => ({
+        id: r.id,
+        contributorRole: r.contributorRole,
+        contributorId: r.contributorId ?? null,
+        sourceDocumentId: r.sourceDocumentId ?? null,
+        instrumentVersion: r.instrumentVersion ?? null,
+        value: r.value,
+        createdAt: new Date(r.createdAt),
+        superseded: supersededIds.has(r.id),
+        evidenceKind: r.evidenceKind ?? null,
+        verificationStatus: r.verificationStatus ?? null,
+      }));
   }
 
   const memberIds = new Set<string>();

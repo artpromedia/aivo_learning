@@ -20,9 +20,11 @@ import {
   real,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /**
  * One versioned snapshot of a learner's multidimensional adaptive profile.
@@ -78,6 +80,23 @@ export const learnerAdaptiveProfiles = pgTable(
     reviewedBy: uuid("reviewed_by"),
     reviewedAt: timestamp("reviewed_at"),
     reviewNote: text("review_note"),
+    /**
+     * GUARDIAN acknowledgement axis (migration 0232) — deliberately separate
+     * from `reviewStatus` (which serves professional/SPED review). pending |
+     * acknowledged | changes_requested. The append-only receipt lives in
+     * learner_profile_acknowledgements; this column is the fast-read
+     * denormalization the family projection serves.
+     */
+    guardianReviewStatus: text("guardian_review_status").notNull().default("pending"),
+    guardianReviewedBy: varchar("guardian_reviewed_by", { length: 160 }),
+    guardianReviewedAt: timestamp("guardian_reviewed_at"),
+    guardianReviewNote: text("guardian_review_note"),
+    /** How the placements were measured (e.g. "adaptive-baseline-2pl"). */
+    assessmentMethod: text("assessment_method"),
+    /** Calibration provenance of the measuring bank (e.g. "bank v12.4"). */
+    calibrationVersion: text("calibration_version"),
+    /** When this revision began governing instruction (created_at for legacy rows). */
+    effectiveAt: timestamp("effective_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
@@ -119,6 +138,21 @@ export const adaptiveLessonPlans = pgTable(
     /** Which steps count as mastery evidence against the standard. */
     masteryEvidencePlan: jsonb("mastery_evidence_plan").notNull().default([]),
     adaptationsApplied: jsonb("adaptations_applied").notNull().default([]),
+    /**
+     * Content provenance (migration 0232) — first-class columns, not jsonb:
+     * the reading demand the composer selected, the MEASURED readability of
+     * the text actually served, and where that content came from. Nullable =
+     * honestly unknown (legacy plans), never fabricated.
+     */
+    readingDemand: text("reading_demand"),
+    /** Flesch-Kincaid grade of the served text, measured server-side. */
+    actualReadability: real("actual_readability"),
+    /** Band label for the measured readability (e.g. "3-5"). */
+    readabilityBand: text("readability_band"),
+    /** authored | authored_variant | generated | authored_fallback. */
+    contentSource: text("content_source"),
+    contentVersion: text("content_version"),
+    contentLocale: text("content_locale"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     completedAt: timestamp("completed_at"),
   },
@@ -127,6 +161,55 @@ export const adaptiveLessonPlans = pgTable(
     learnerIdx: index("adaptive_lesson_plans_learner_idx").on(t.learnerId, t.createdAt),
   }),
 );
+
+/** Guardian acknowledgement decisions (closed vocabulary). */
+export const PROFILE_ACKNOWLEDGEMENT_DECISIONS = [
+  "approved",
+  "changes_requested",
+  "context_added",
+] as const;
+
+/**
+ * Append-only guardian acknowledgement receipts (migration 0232). One row
+ * per guardian decision about one EXACT profile revision (uuid — versions
+ * restart per learner, ids never do). The guardian reviews the revision that
+ * will govern instruction; they can approve it, request support changes, or
+ * add context — they can never edit a measured placement. The teach gate
+ * reads the latest 'approved' row for the pinned revision.
+ */
+export const learnerProfileAcknowledgements = pgTable(
+  "learner_profile_acknowledgements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    profileRevisionId: uuid("profile_revision_id").notNull(),
+    profileVersion: integer("profile_version").notNull(),
+    actorUserId: varchar("actor_user_id", { length: 160 }).notNull(),
+    /** parent | guardian — the seat, from the verified session, never the body. */
+    actorRole: varchar("actor_role", { length: 40 }).notNull(),
+    /** learner_parents.id of the acknowledging seat, when resolvable. */
+    relationshipId: uuid("relationship_id"),
+    /** PROFILE_ACKNOWLEDGEMENT_DECISIONS member. */
+    decision: varchar("decision", { length: 30 }).notNull(),
+    note: text("note"),
+    /** Client/server-derived idempotency key; retries never duplicate. */
+    idempotencyKey: varchar("idempotency_key", { length: 80 }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    revisionIdx: index("learner_profile_ack_revision_idx").on(
+      t.learnerId,
+      t.profileRevisionId,
+      t.createdAt,
+    ),
+    idempotencyUq: uniqueIndex("uq_learner_profile_ack_idempotency")
+      .on(t.idempotencyKey)
+      .where(sql`"idempotency_key" IS NOT NULL`),
+  }),
+);
+
+export type LearnerProfileAcknowledgementRow = typeof learnerProfileAcknowledgements.$inferSelect;
 
 /**
  * Honest mastery evidence per (session, skill): outcome distinguishes

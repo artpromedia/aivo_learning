@@ -58,6 +58,7 @@ import {
   type ScoredBankItem,
 } from "./baseline-bank.js";
 import {
+  ASSESSMENT_MODEL_POLICY_VERSION,
   BASELINE_PRESENTATION_PROMPT_VERSION,
   type BaselineItemMode,
 } from "./baseline-item-mode.js";
@@ -69,7 +70,11 @@ export type BaselineItemFallbackReason =
   | "ai_unreachable"
   | "presentation_rejected"
   | "budget_exhausted"
-  | "timeout";
+  | "timeout"
+  /** WS4: the served blueprint itself is an uncalibrated pool item (legacy
+   *  in-flight personalized session) — labeled llm_generated, never
+   *  reviewed_bank, and never theta-eligible. */
+  | "uncalibrated_pool_item";
 
 export type BaselineItemSourceMode =
   | "llm_generated"
@@ -222,6 +227,14 @@ export interface PreparedServing {
     biasReview: Record<string, unknown>;
   };
   blueprintItemKey: string;
+  /**
+   * WS4 psychometric provenance, persisted on the frozen instance row:
+   * whether this serving was allowed to update theta (false for any item
+   * without a calibrated blueprint) and the blueprint's calibration version
+   * when known (null = truthfully unknown, never invented).
+   */
+  scoredEligible: boolean;
+  calibrationVersion: string | null;
 }
 
 const EMPTY_GATES: PreparedServing["gates"] = {
@@ -480,6 +493,8 @@ export async function prepareItemServing(db: any, input: PrepareServingInput): P
       answerSpecHash,
       gates: { ...EMPTY_GATES, ...(extraGates ?? {}) },
       blueprintItemKey,
+      scoredEligible: item.uncalibrated !== true,
+      calibrationVersion: item.calibrationVersion ?? null,
     };
   };
 
@@ -489,6 +504,13 @@ export async function prepareItemServing(db: any, input: PrepareServingInput): P
   }
 
   if (input.mode === "reviewed_bank") {
+    // HONEST LABEL (WS4): a snapshot can hold generated items (legacy
+    // in-flight personalized sessions). Serving one of those under the
+    // reviewed_bank mode must never be RECORDED as reviewed_bank — the
+    // row's own label says what the item actually is.
+    if (item.uncalibrated === true || item.baseline.id.startsWith("ai-")) {
+      return bankServing("llm_generated", "uncalibrated_pool_item");
+    }
     return bankServing("reviewed_bank");
   }
 
@@ -535,6 +557,8 @@ export async function prepareItemServing(db: any, input: PrepareServingInput): P
           biasReview: (prior.biasReview ?? EMPTY_GATES.biasReview) as Record<string, unknown>,
         },
         blueprintItemKey,
+        scoredEligible: item.uncalibrated !== true,
+        calibrationVersion: item.calibrationVersion ?? null,
       };
     }
   }
@@ -612,6 +636,11 @@ export async function prepareItemServing(db: any, input: PrepareServingInput): P
     answerSpecHash,
     gates: gatesFromResponse(result.gates),
     blueprintItemKey,
+    // Presentation individualized, blueprint preserved: theta eligibility is
+    // the BLUEPRINT's — the generated presentation inherits it only because
+    // choices/key/params are served verbatim from the calibrated item.
+    scoredEligible: item.uncalibrated !== true,
+    calibrationVersion: item.calibrationVersion ?? null,
   };
 }
 
@@ -664,6 +693,9 @@ export async function freezeAndServeInstance(
     biasReview: serving.gates.biasReview,
     sourceMode: serving.sourceMode,
     fallbackReason: serving.fallbackReason,
+    calibrationVersion: serving.calibrationVersion,
+    scoredEligible: serving.scoredEligible,
+    modelPolicyVersion: ASSESSMENT_MODEL_POLICY_VERSION,
     status: "frozen",
   });
   await tx
