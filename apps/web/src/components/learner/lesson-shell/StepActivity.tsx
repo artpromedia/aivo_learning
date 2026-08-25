@@ -98,6 +98,7 @@ export function StepActivity({
           chunking={!!renderProfile?.chunking}
           largeText={largeText}
           awaitingNext={awaitingNext}
+          onSpeak={speak ? (text) => speak(text) : undefined}
           onDone={() => void onAnswer({ acknowledged: true }, "tap")}
         />
       );
