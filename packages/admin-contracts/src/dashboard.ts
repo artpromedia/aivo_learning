@@ -112,6 +112,22 @@ export interface AdminSourceResult<T> {
    * timestamp when one exists.
    */
   snapshotAt?: string;
+  /**
+   * Upstream Retry-After hint in milliseconds (429/503 with a parseable
+   * header). The retry control's cooldown honors it; absent means the
+   * default cooldown applies.
+   */
+  retryAfterMs?: number;
+  /** Contract version the owning service reported for this read, when any. */
+  contractVersion?: string;
+  /**
+   * Customer-facing data-category id for this source (e.g. "enrollment",
+   * "rostering", "activity_history"). The ONLY source identity customer
+   * surfaces may render — `source` above stays internal (logs, telemetry,
+   * tests). Stamped by the readers; absent falls back to a generic
+   * platform-records category.
+   */
+  customerSafeCategory?: string;
 }
 
 // ---------------------------------------------------------------------------

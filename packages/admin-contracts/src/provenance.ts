@@ -179,7 +179,7 @@ export function relativeAgeParts(sourceIso: string | null | undefined, readAtIso
  */
 export function okResult<T>(
   data: T,
-  meta: { source: string; readAt: string; sourceAsOf?: string; methodology?: string; scope?: AdminSourceResult<T>["scope"]; isEmpty?: boolean },
+  meta: { source: string; readAt: string; sourceAsOf?: string; methodology?: string; scope?: AdminSourceResult<T>["scope"]; isEmpty?: boolean; customerSafeCategory?: string },
 ): AdminSourceResult<T> {
   const empty = meta.isEmpty ?? (Array.isArray(data) && data.length === 0);
   return {
@@ -190,6 +190,7 @@ export function okResult<T>(
     ...(meta.sourceAsOf ? { sourceAsOf: meta.sourceAsOf } : {}),
     ...(meta.methodology ? { methodology: meta.methodology } : {}),
     ...(meta.scope ? { scope: meta.scope } : {}),
+    ...(meta.customerSafeCategory ? { customerSafeCategory: meta.customerSafeCategory } : {}),
   };
 }
 
@@ -205,6 +206,9 @@ export function failedResult<T>(
     requestId?: string;
     supportReference?: string;
     failureDomain?: string;
+    retryAfterMs?: number;
+    contractVersion?: string;
+    customerSafeCategory?: string;
   },
 ): AdminSourceResult<T> {
   return {
@@ -218,6 +222,9 @@ export function failedResult<T>(
     ...(meta.requestId ? { requestId: meta.requestId } : {}),
     ...(meta.supportReference ? { supportReference: meta.supportReference } : {}),
     ...(meta.failureDomain ? { failureDomain: meta.failureDomain } : {}),
+    ...(meta.retryAfterMs !== undefined ? { retryAfterMs: meta.retryAfterMs } : {}),
+    ...(meta.contractVersion ? { contractVersion: meta.contractVersion } : {}),
+    ...(meta.customerSafeCategory ? { customerSafeCategory: meta.customerSafeCategory } : {}),
   };
 }
 
@@ -225,7 +232,7 @@ export function failedResult<T>(
 export function partialResult<T>(
   data: T,
   missingSources: string[],
-  meta: { source: string; readAt: string; sourceAsOf?: string; methodology?: string; scope?: AdminSourceResult<T>["scope"] },
+  meta: { source: string; readAt: string; sourceAsOf?: string; methodology?: string; scope?: AdminSourceResult<T>["scope"]; customerSafeCategory?: string },
 ): AdminSourceResult<T> {
   return {
     state: "partial",
@@ -236,5 +243,6 @@ export function partialResult<T>(
     ...(meta.sourceAsOf ? { sourceAsOf: meta.sourceAsOf } : {}),
     ...(meta.methodology ? { methodology: meta.methodology } : {}),
     ...(meta.scope ? { scope: meta.scope } : {}),
+    ...(meta.customerSafeCategory ? { customerSafeCategory: meta.customerSafeCategory } : {}),
   };
 }
