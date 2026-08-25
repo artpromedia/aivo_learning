@@ -16412,8 +16412,8 @@
     "canonical": {
       "nameUnavailable": "Name unavailable",
       "notEnabled": {
-        "title": "Canonical IEP plane not enabled",
-        "body": "This district hasn't cut over to the canonical IEP service yet. Once a district administrator enables it, this screen will start reading from the governed IEP record."
+        "title": "This part of AIVO isn't turned on here yet",
+        "body": "Your school district hasn't switched this IEP view on yet. Once a district administrator turns it on, the IEP record will appear here."
       },
       "freshness": {
         "refreshed": "Refreshed {time}",

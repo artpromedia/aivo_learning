@@ -1962,12 +1962,6 @@
         "unavailableAlt": "Escribirla en su lugar",
         "unavailableAltPick": "Elegir la materia en su lugar",
         "unavailableRetry": "Probar mi foto de nuevo",
-        "uploadGroup": "Muéstrame tu tarea",
-        "takePhoto": "Tomar una foto",
-        "uploadPicture": "Imagen o PDF",
-        "uploading": "Leyendo tu tarea…",
-        "uploadNoProblems": "No encontré ningún ejercicio ahí. Prueba con una foto más clara o cuéntame abajo.",
-        "uploadLocked": "Esta materia necesita que un adulto desbloquee primero su tutor: pídele que revise el plan familiar.",
         "continueSection": "Sigue donde lo dejaste",
         "continueItem": "{subject} · {count} problemas",
         "continueInProgress": "Ya empezaste esta — retómala",
@@ -16519,8 +16513,8 @@
     "canonical": {
       "nameUnavailable": "Nombre no disponible",
       "notEnabled": {
-        "title": "El sistema canónico de IEP no está habilitado",
-        "body": "Este distrito aún no ha migrado al servicio canónico de IEP. Cuando un administrador del distrito lo habilite, esta pantalla empezará a leer del registro oficial del IEP."
+        "title": "Esta parte de AIVO aún no está activada aquí",
+        "body": "Su distrito escolar aún no ha activado esta vista del IEP. Cuando un administrador del distrito la active, el registro del IEP aparecerá aquí."
       },
       "freshness": {
         "refreshed": "Actualizado {time}",

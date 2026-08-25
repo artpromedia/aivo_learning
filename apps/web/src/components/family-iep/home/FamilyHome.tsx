@@ -345,7 +345,17 @@ export function FamilyHome({ learnerId }: { learnerId: string }) {
   if (overviewResult.status === "loading") return <FamilyLoadingSkeleton />;
 
   if (overviewResult.status === "error") {
-    if (isCanonicalNotEnabled(overviewResult.error)) return <NotEnabledState />;
+    if (isCanonicalNotEnabled(overviewResult.error)) {
+      // The honest state keeps the page's identity visible.
+      return (
+        <div className="mx-auto w-full max-w-[860px] p-5 sm:p-6">
+          <h1 className="font-heading text-[26px] font-semibold leading-tight" style={{ color: WARM.ink }}>
+            {t("titleNoName")}
+          </h1>
+          <NotEnabledState />
+        </div>
+      );
+    }
     if (isNoPlanError(overviewResult.error)) {
       // Real state, not an error: the overview 404s exactly when no
       // canonical plan row exists for this learner (see familyHomeState.ts).
