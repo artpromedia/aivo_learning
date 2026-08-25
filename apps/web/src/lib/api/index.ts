@@ -946,7 +946,7 @@ export interface BaselineContributorComposite {
 export const inviteBaselineContributor = (
   learnerId: ID,
   input: {
-    role: "teacher" | "caregiver" | "therapist";
+    role: "parent" | "teacher" | "caregiver" | "therapist";
     email: string;
     required?: boolean;
     dueAt?: string | null;
@@ -1155,7 +1155,7 @@ export interface SendInviteResult {
 }
 export const sendInvite = (i: Partial<Invite>) => {
   const role = i.role ?? "caregiver";
-  const plural = role === "teacher" ? "teachers" : role === "therapist" ? "therapists" : "caregivers";
+  const plural = role === "teacher" ? "teachers" : role === "therapist" ? "therapists" : role === "parent" ? "parents" : "caregivers";
   return viaServiceWrite<{ emailDelivery?: SendInviteResult["emailDelivery"] }, SendInviteResult>(
     "family",
     `/api/learners/${encodeURIComponent(i.learnerId ?? "")}/team/${plural}/invite`,
@@ -4825,6 +4825,35 @@ export const decideIngestionItem = (id: ID, itemId: ID, decision: "accepted" | "
  * web server persists the draft into its local Living-IEP tables exactly as before. */
 export const finalizeIepIngestion = (id: ID) =>
   call<{ profileId: string; learnerId: string; importedCount: number }>(`/api/iep/ingestion/${encodeURIComponent(id)}/finalize`, { method: "POST", body: "{}" });
+
+/** Canonical official-evidence counts assessment-svc's finalize returns
+ * (services/official-evidence-materializer.ts — idempotent, append-only). */
+export interface IepOfficialEvidenceResult {
+  inserted: number;
+  replayed: number;
+  superseded: number;
+  rejected: number;
+  bundleSnapshotId: string | null;
+}
+
+/** Finalize DIRECTLY against assessment-svc's canonical pipeline (guardian-
+ * capable — the service gates on the learner relationship, not the web RBAC
+ * `iep:write` the draft-IEP route requires). Marks the review done and
+ * materializes every reviewed claim as official-record evidence; it does NOT
+ * create a web-local draft IEP — the onboarding official-record station uses
+ * this because its outcome is profile evidence, not an IEP document. */
+export const finalizeIepIngestionOfficialRecord = (id: ID) =>
+  assessmentRaw<{
+    learnerId: string;
+    alreadyFinalized: boolean;
+    draftProfileId?: string;
+    acceptedItems: Array<{ id: ID; kind: string; text: string }>;
+    officialEvidence: IepOfficialEvidenceResult;
+  }>(`/api/iep/ingestions/${encodeURIComponent(id)}/finalize`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
 // ---------- AIVO Brain console (AivoBrain.dc.html) — admin oversight, REAL backend ----------
 export const getMasterBrain = () => call<MasterBrain>(`/api/brain/master`);
 export const listBrainClones = () => call<BrainClone[]>(`/api/brain/fleet`);

@@ -1,21 +1,27 @@
 /**
  * Durable first-run onboarding progress (web-sequence parity).
  *
- * There is NO server-held onboarding cursor endpoint (the only server hint is
- * the invite-accept `next: "parent_assessment"` in identity-svc), so resume is
- * device-durable: a small JSON record in expo-secure-store keyed by BOTH the
- * signed-in guardian and the learner being onboarded —
- * `aivo.onboarding.${userId}.${learnerId}` — plus a per-user pointer key so a
- * cold start can find the learner whose flow was in flight.
+ * The server holds NO onboarding cursor — but it does serve ONE canonical
+ * stage projection (assessment-svc `adaptive-onboarding-1.0`, wire twin in
+ * apps/web/src/lib/api/onboarding-projection.ts). Resume is device-durable: a
+ * small JSON record in expo-secure-store keyed by BOTH the signed-in guardian
+ * and the learner being onboarded — `aivo.onboarding.${userId}.${learnerId}`
+ * — plus a per-user pointer key so a cold start can find the learner whose
+ * flow was in flight.
  *
- * The stored cursor is a HINT, never truth: on mount the flow revalidates each
- * completed station against real server reads (getLearner, getLearnerPlan,
- * getOrCreateParentAssessment, getBrainCloneReadiness, getBrainCloneState) and
- * re-opens at the FIRST station whose server truth is missing. Free plan is
- * special-cased per product rule: billing reports `planId:"free"` both before
- * and after an explicit Free activation, so Free only counts as a completed
- * plan choice when the stored record says the parent explicitly chose it
- * (written only after a server-confirmed activateFreePlan).
+ * The stored cursor is a HINT (an offline hint), never truth: on mount the
+ * flow revalidates it against the canonical projection when the injected
+ * `getAdaptiveOnboardingProjection` read is present and answers, and falls
+ * back to the original sequential server reads (getLearner, getLearnerPlan,
+ * getOrCreateParentAssessment, getBrainCloneReadiness, getBrainCloneState)
+ * whenever the projection is unavailable — so resume never breaks. Either
+ * way the flow re-opens at the FIRST station whose server truth is missing.
+ * Free plan is special-cased per product rule: billing reports
+ * `planId:"free"` both before and after an explicit Free activation, so Free
+ * only counts as a completed plan choice when the stored record says the
+ * parent explicitly chose it (written only after a server-confirmed
+ * activateFreePlan) — the projection carries no plan state, so the plan
+ * station keeps this client-known check on both paths.
  *
  * PURE + alias-free at runtime (store and reads are injected) so the whole
  * module runs under `node --experimental-strip-types --test`.
@@ -27,6 +33,7 @@ export const ONBOARDING_STEPS = [
   "plan",
   "assessment",
   "contributors",
+  "officialRecord",
   "baseline",
   "review",
   "pin",
@@ -158,7 +165,18 @@ export async function clearStoredProgress(store: ProgressStore, userId: string, 
   }
 }
 
-/** The server reads the revalidation walks (structurally satisfied by `api`). */
+/**
+ * Minimal structural view of the canonical onboarding projection
+ * (assessment-svc `adaptive-onboarding-1.0`). Declared locally so this module
+ * stays alias-free at runtime; the full wire twin lives in
+ * apps/web/src/lib/api/onboarding-projection.ts.
+ */
+export interface OnboardingProjectionLike {
+  stages?: Array<{ id?: string; status?: string } | null> | null;
+}
+
+/** The server reads the revalidation walks (structurally satisfied by `api`
+ *  plus the injected projection read — see screens/Onboarding.tsx). */
 export interface ProgressReads {
   getLearner(id: string): Promise<{ status: string; data?: { id: string } | null }>;
   getLearnerPlan(id: string): Promise<{ status: string; data?: { planId: string } | null }>;
@@ -167,7 +185,32 @@ export interface ProgressReads {
     id: string,
   ): Promise<{ status: string; data?: { sources?: Array<{ type: string; status: string }> } | null }>;
   getBrainCloneState(id: string): Promise<{ status: string; data?: { inReview?: boolean } | null }>;
+  /**
+   * Optional: the ONE canonical stage projection. When present and answering,
+   * it replaces the sequential reads above (the plan station keeps its
+   * client-known check — the projection carries no plan state).
+   */
+  getAdaptiveOnboardingProjection?(
+    id: string,
+  ): Promise<{ status: string; data?: OnboardingProjectionLike | null }>;
 }
+
+/**
+ * Stored step id → canonical projection stage id, for the stations the
+ * projection owns. school/plan/pin have no projection stage: school is
+ * skippable, pin is device-local, and plan keeps its client-known check.
+ * officialRecord is projection-owned: the server marks the stage `optional`
+ * when no required document entry exists, which counts as satisfied — the
+ * station never gates a resume unless a policy REQUIRES the document.
+ */
+const PROJECTION_STAGE_FOR_STEP: Partial<Record<OnboardingStep, string>> = {
+  addLearner: "add_learner",
+  assessment: "parent_assessment",
+  contributors: "contributors",
+  officialRecord: "official_record",
+  baseline: "baseline",
+  review: "brain_approval",
+};
 
 /**
  * Revalidate a stored cursor against server truth and return the step the
@@ -176,16 +219,10 @@ export interface ProgressReads {
  * is missing (an unreachable/erroring read counts as missing — fail closed to
  * the earlier station, never fake completion).
  *
- * Gate map (skippable stations gate nothing — their absence is legitimate):
- *   addLearner   → api.getLearner returns the learner
- *   school       → skippable (skip = standards fallback); no server gate
- *   plan         → api.getLearnerPlan shows a non-free plan, OR the stored
- *                  record says Free was explicitly chosen (freeChosen)
- *   assessment   → api.getOrCreateParentAssessment reports submitted
- *   contributors → skippable (system minimum); no server gate
- *   baseline     → getBrainCloneReadiness shows learner_baseline complete, or
- *                  the clone is already parent-approved (approval subsumes it)
- *   review       → getBrainCloneState exists and is out of review (approved)
+ * Prefers the ONE canonical onboarding projection when the injected read is
+ * present and answers with stages; any projection failure (unavailable,
+ * denied, learner gone) falls back to the original sequential reads below so
+ * resume never breaks.
  */
 export async function revalidateStoredStep(
   learnerId: string,
@@ -193,10 +230,89 @@ export async function revalidateStoredStep(
   reads: ProgressReads,
 ): Promise<OnboardingStep> {
   const target = stored.step;
-  const past = (station: OnboardingStep) => stepIndex(target) > stepIndex(station);
 
   if (!learnerId) return "addLearner";
-  if (!past("addLearner")) return target;
+  if (stepIndex(target) <= stepIndex("addLearner")) return target;
+
+  if (reads.getAdaptiveOnboardingProjection) {
+    try {
+      const res = await reads.getAdaptiveOnboardingProjection(learnerId);
+      const stages = res.status === "success" ? (res.data?.stages ?? null) : null;
+      if (Array.isArray(stages) && stages.length > 0) {
+        return revalidateWithProjection(learnerId, stored, reads, stages);
+      }
+    } catch {
+      /* fall through to the sequential-read path */
+    }
+  }
+  return revalidateViaSequentialReads(learnerId, stored, reads);
+}
+
+/**
+ * Projection path: one canonical read answers every projection-owned station.
+ * A stage is confirmed when the server marks it complete — or optional (a
+ * skippable station whose absence is legitimate). The learner row itself is
+ * confirmed by construction: the projection endpoint 404s for a gone learner
+ * and that failure lands on the fallback path.
+ */
+async function revalidateWithProjection(
+  learnerId: string,
+  stored: OnboardingProgressState,
+  reads: ProgressReads,
+  stages: NonNullable<OnboardingProjectionLike["stages"]>,
+): Promise<OnboardingStep> {
+  const target = stored.step;
+  const past = (station: OnboardingStep) => stepIndex(target) > stepIndex(station);
+  const satisfied = (stageId: string): boolean => {
+    const stage = stages.find((s) => s?.id === stageId);
+    return stage?.status === "complete" || stage?.status === "optional";
+  };
+
+  for (const station of ONBOARDING_STEPS) {
+    if (!past(station)) break;
+    if (station === "plan") {
+      // Client-known plan gate, unchanged from the sequential path: the
+      // projection carries no plan state and Free needs the explicit choice.
+      if (stored.entry === "invite") continue;
+      const plan = await reads.getLearnerPlan(learnerId);
+      const planKnown = plan.status === "success" && !!plan.data;
+      const planComplete =
+        planKnown && (plan.data!.planId !== "free" ? true : stored.freeChosen === true);
+      if (!planComplete) return "plan";
+      continue;
+    }
+    const stageId = PROJECTION_STAGE_FOR_STEP[station];
+    if (stageId && !satisfied(stageId)) return station;
+    // school/pin: skippable/device-local — no server gate (unchanged).
+  }
+  return target;
+}
+
+/**
+ * Sequential-read fallback (the original revalidation path, kept verbatim so
+ * mobile resume works even when the projection endpoint is unreachable).
+ *
+ * Gate map (skippable stations gate nothing — their absence is legitimate):
+ *   addLearner     → api.getLearner returns the learner
+ *   school         → skippable (skip = standards fallback); no server gate
+ *   plan           → api.getLearnerPlan shows a non-free plan, OR the stored
+ *                    record says Free was explicitly chosen (freeChosen)
+ *   assessment     → api.getOrCreateParentAssessment reports submitted
+ *   contributors   → skippable (system minimum); no server gate
+ *   officialRecord → skippable (optional document); the sequential reads
+ *                    carry no document truth, so only the projection path can
+ *                    gate it (when a policy REQUIRES the document)
+ *   baseline       → getBrainCloneReadiness shows learner_baseline complete,
+ *                    or the clone is already parent-approved (subsumes it)
+ *   review         → getBrainCloneState exists and is out of review (approved)
+ */
+async function revalidateViaSequentialReads(
+  learnerId: string,
+  stored: OnboardingProgressState,
+  reads: ProgressReads,
+): Promise<OnboardingStep> {
+  const target = stored.step;
+  const past = (station: OnboardingStep) => stepIndex(target) > stepIndex(station);
 
   const learner = await reads.getLearner(learnerId);
   if (learner.status !== "success" || !learner.data?.id) return "addLearner";

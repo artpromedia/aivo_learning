@@ -21,9 +21,10 @@
  * never reports the saga as complete.
  */
 
-export type ContributorRole = "teacher" | "caregiver" | "therapist";
+export type ContributorRole = "parent" | "teacher" | "caregiver" | "therapist";
 
 export const EVIDENCE_TYPE_FOR_ROLE: Record<ContributorRole, string> = {
+  parent: "parent_assessment",
   teacher: "teacher_assessment",
   caregiver: "caregiver_assessment",
   therapist: "therapist_assessment",
@@ -225,8 +226,11 @@ async function inviteContributor(
   },
 ): Promise<LegOutcome> {
   const body: Record<string, unknown> = { email: input.email };
-  if (input.role === "caregiver" && input.relationship) body.relationship = input.relationship;
+  // Guardian invites carry a relationship SUB-TYPE (parent | legal_guardian |
+  // step_parent | grandparent) — same passthrough as the caregiver kind.
+  if ((input.role === "caregiver" || input.role === "parent") && input.relationship) body.relationship = input.relationship;
   if (input.role === "therapist" && input.specialty) body.specialty = input.specialty;
+  // `${role}s` covers every kind, including "parent" → /team/parents/invite.
   const result = await upstream(
     ctx,
     ctx.familyBase,

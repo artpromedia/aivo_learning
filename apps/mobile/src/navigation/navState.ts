@@ -36,7 +36,7 @@ import type { AssessInviteRole, DetailRef } from "@mobile/AppContext";
 import { isValidRouteIntent, routeIntentKey, type RouteIntent } from "../routeParity.ts";
 
 /** Valid values for a restored `detail.assessRole` — anything else is dropped. */
-const ASSESS_INVITE_ROLES: ReadonlySet<string> = new Set(["teacher", "caregiver", "therapist"]);
+const ASSESS_INVITE_ROLES: ReadonlySet<string> = new Set(["parent", "teacher", "caregiver", "therapist"]);
 
 /** One screen occurrence, with the context it was opened for. */
 export interface NavEntry {

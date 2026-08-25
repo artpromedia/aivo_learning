@@ -78,16 +78,36 @@ export function AcceptInviteClient({
   homeHref: string;
 }) {
   const t = useTranslations("mobile.pages.inviteGate");
+  const ta = useTranslations("mobile.pages.acceptInvite");
   const [phase, setPhase] = React.useState<Phase>("confirm");
   const [busy, setBusy] = React.useState(false);
   const [errMsg, setErrMsg] = React.useState<string | null>(null);
   // Reason taxonomy for the error phase — set alongside every identified
   // failure so the terminal state is never a bare "something went wrong".
   const [errReason, setErrReason] = React.useState<InviteReason | null>(null);
+  // The token itself carries no role, so the guardian presentation is shown
+  // only when the pending invites for this verified email are UNAMBIGUOUSLY
+  // guardian ones — never guessed from a mixed set.
+  const [pendingGuardian, setPendingGuardian] = React.useState(false);
+  // Set from the accept RESPONSE (server truth): the learner whose PARENT
+  // assessment the new guardian is routed to.
+  const [guardianLearnerId, setGuardianLearnerId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     // §02.5: the collaboration branch of the invite gate was presented.
     trackInviteEvent({ event: "invite_gate_shown", reason: "collaboration" });
+  }, []);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    void api.listPendingInvites().then((res) => {
+      if (cancelled || res.status !== "success") return;
+      const invites = res.data ?? [];
+      setPendingGuardian(invites.length > 0 && invites.every((i) => i.role === "parent"));
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const wrongAccount =
@@ -102,6 +122,10 @@ export function AcceptInviteClient({
     if (res.status === "success") {
       const outcome = (res.data?.accepted.length ?? 0) > 0 ? "accepted" : "empty";
       trackInviteEvent({ event: "invite_accept_result", outcome });
+      // A guardian seat routes to the PARENT assessment instrument — the
+      // accepted role comes from the server response, never inferred.
+      const parentSeat = (res.data?.accepted ?? []).find((a) => a.role === "parent");
+      setGuardianLearnerId(parentSeat?.learnerId ?? null);
       setPhase(outcome);
       return;
     }
@@ -154,6 +178,13 @@ export function AcceptInviteClient({
           {phase === "confirm" && (
             <>
               <h1 className="font-heading text-[25px] font-bold text-ink">Accept your invitation</h1>
+              {/* Guardian invitations state their scope BEFORE any child details. */}
+              {pendingGuardian && (
+                <div data-testid="invite-guardian-scope" className="mt-3 rounded-[14px] bg-primary/5 px-4 py-3 text-left">
+                  <div className="text-[13px] font-extrabold text-primary-dark">{ta("roleParent")}</div>
+                  <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{ta("guardianScope")}</p>
+                </div>
+              )}
               <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
                 You&apos;re signed in as <span className="font-extrabold text-ink">{currentEmail}</span>.
                 Joining a learner&apos;s care team lets you contribute insights and follow their progress.
@@ -205,15 +236,35 @@ export function AcceptInviteClient({
                 <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
               </div>
               <h1 className="font-heading text-[26px] font-bold text-ink">You&apos;re on the team!</h1>
-              <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
-                Your invitation has been accepted. You can now access the learner&apos;s information from your dashboard.
-              </p>
-              <Link
-                href={homeHref}
-                className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              >
-                Go to dashboard <ArrowRight className="size-[18px]" aria-hidden />
-              </Link>
+              {guardianLearnerId ? (
+                <>
+                  {/* Guardian seat: the next step is the PARENT instrument, not the dashboard. */}
+                  <div className="mx-auto mt-2 max-w-sm text-[13px] font-extrabold text-primary-dark">{ta("roleParent")}</div>
+                  <p className="mx-auto mt-1 max-w-sm text-[15px] leading-relaxed text-muted">{ta("guardianAcceptedBody")}</p>
+                  <Link
+                    href={`/assessment/${encodeURIComponent(guardianLearnerId)}`}
+                    data-testid="invite-guardian-assessment-cta"
+                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    {ta("guardianStartAssessment")} <ArrowRight className="size-[18px]" aria-hidden />
+                  </Link>
+                  <Link href={homeHref} className="mt-3 inline-block text-[14.5px] font-extrabold text-primary">
+                    Go to dashboard
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+                    Your invitation has been accepted. You can now access the learner&apos;s information from your dashboard.
+                  </p>
+                  <Link
+                    href={homeHref}
+                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    Go to dashboard <ArrowRight className="size-[18px]" aria-hidden />
+                  </Link>
+                </>
+              )}
             </>
           )}
 

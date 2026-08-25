@@ -308,6 +308,11 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
             const changeKey = r.type === "delivery_level_change" ? "levelChange" : "proposedChange";
             const busy = busyId === r.id;
             const amending = amendingId === r.id;
+            // Decision governance (recommendation-svc migration 0232): on a
+            // school_governed row the SERVER refuses a parent decision with a
+            // typed 403 — so no decision buttons render, only the honest
+            // "your school decides this" state.
+            const schoolGoverned = r.decisionScope === "school_governed";
             return (
               <li key={r.id} className="rounded-[14px] border border-default bg-surface p-4">
                 {typeKey && (
@@ -326,7 +331,11 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                   </div>
                 )}
 
-                {amending ? (
+                {schoolGoverned ? (
+                  <p className="mt-3 rounded-[11px] bg-slate-100 px-3.5 py-2.5 text-[12.5px] font-bold text-slate-600">
+                    {t("schoolGoverned")}
+                  </p>
+                ) : amending ? (
                   <form
                     className="mt-3"
                     onSubmit={(e) => {

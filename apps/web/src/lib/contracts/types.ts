@@ -186,7 +186,9 @@ export interface ParentAssessment {
 // ---------- team & invites ----------
 export interface TeamMember {
   id: ID; name: string; email: string;
-  teamRole: "teacher" | "caregiver" | "therapist";
+  // "parent" is a co-parent/guardian seat (learner_parents), invitable like
+  // the professional roles.
+  teamRole: "parent" | "teacher" | "caregiver" | "therapist";
   // invited/accepted/contributed are active; expired/revoked/declined are
   // terminal states surfaced so the parent sees a definitive outcome.
   status: "invited" | "accepted" | "contributed" | "expired" | "revoked" | "declined";
@@ -804,9 +806,10 @@ export interface TeacherRosterEntry {
 
 // A pending invite addressed to the signed-in user's email (family-svc
 // GET /api/family/collaboration/pending-invites) — the entry point for an
-// invited teacher/caregiver/therapist to come on board (Track 2).
+// invited teacher/caregiver/therapist, or a co-parent/guardian ("parent"
+// learner_parents seat), to come on board (Track 2).
 export interface PendingInvite {
-  role: "teacher" | "caregiver" | "therapist";
+  role: "parent" | "teacher" | "caregiver" | "therapist";
   learnerId: ID;
   invitedAt?: ISODate;
   /** The address the invitation was sent to, when family-svc discloses it —

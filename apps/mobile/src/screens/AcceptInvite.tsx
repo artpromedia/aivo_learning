@@ -17,12 +17,14 @@ import { AivoWordmark } from "@mobile/components/AivoWordmark";
 const CLOUD = require("@assets/cloud-coach.png");
 
 const ROLE_LABEL: Record<PendingInvite["role"], string> = {
+  parent: "roleParent",
   teacher: "roleTeacher",
   caregiver: "roleCaregiver",
   therapist: "roleTherapist",
 };
 
 const ROLE_PERMS: Record<PendingInvite["role"], string[]> = {
+  parent: ["permParentAssessment", "permParentApprovals", "permMessages"],
   teacher: ["permTeacherProgress", "permTeacherIep", "permMessages"],
   therapist: ["permTherapistGoals", "permTherapistEvidence", "permMessages"],
   caregiver: ["permCaregiverProgress", "permCaregiverCalendar", "permMessages"],
@@ -142,6 +144,13 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
             <Text style={s.title}>{t("joinTitle")}</Text>
             <Text style={s.sub}>{t("joinSub")}</Text>
 
+            {/* A guardian invitation states its scope BEFORE any child details. */}
+            {v.role === "parent" ? (
+              <View style={s.guardianScope} testID="auth-invite-guardian-scope">
+                <Text style={s.guardianScopeText}>{t("guardianScope")}</Text>
+              </View>
+            ) : null}
+
             {mismatchEmail ? (
               <View style={s.mismatch} accessibilityLiveRegion="polite" testID="auth-invite-mismatch">
                 <Text style={s.mismatchTitle}>{t("mismatchTitle")}</Text>
@@ -214,6 +223,8 @@ const s = StyleSheet.create({
   pillText: { fontWeight: "800", fontSize: 12.5, color: C.teal },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.slateInk, textAlign: "center" },
   sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
+  guardianScope: { alignSelf: "stretch", backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 13, marginTop: 14 },
+  guardianScopeText: { fontSize: 12.5, color: C.slateInk2, fontWeight: "700", lineHeight: 18 },
   seeBox: { alignSelf: "stretch", backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 16, marginTop: 18 },
   seeHead: { fontWeight: "800", fontSize: 11, color: C.slateMutedLight, letterSpacing: 0.8, marginBottom: 11 },
   seeRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },

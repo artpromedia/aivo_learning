@@ -108,6 +108,13 @@ function stubUpstreams(opts: { putStatus?: number; inviteIdempotent?: boolean } 
           201,
         );
       }
+      // Co-parent/guardian invitations land on the parents seat route.
+      if (u.startsWith(`${FAMILY}/api/learners/liam/team/parents/invite`)) {
+        return json(
+          { id: "rel-p1", userId: null, status: "PENDING", emailDelivery: { status: "sent" } },
+          201,
+        );
+      }
       if (u.startsWith(`${ASSESSMENT}/api/assessments/baseline/liam/requirements`) && call.method === "GET") {
         return json({
           learnerId: "liam",
@@ -129,6 +136,27 @@ function stubUpstreams(opts: { putStatus?: number; inviteIdempotent?: boolean } 
       if (u.startsWith(`${ASSESSMENT}/api/assessments/baseline/liam/requirements`) && call.method === "PUT") {
         if (opts.putStatus && opts.putStatus >= 400) {
           return json({ error: "internal" }, opts.putStatus);
+        }
+        const submitted = (call.body?.requirements ?? []) as Array<Record<string, unknown>>;
+        // Echo the slice that was written: a co-parent PUT answers with the
+        // member-specific parent row, a teacher PUT with the teacher row.
+        if (submitted.some((s) => s.evidenceType === "parent_assessment")) {
+          return json({
+            learnerId: "liam",
+            changed: true,
+            requirementSet: { id: "set-2", version: 2 },
+            requirements: [
+              {
+                id: "req-coparent",
+                evidenceType: "parent_assessment",
+                relationshipRole: "parent",
+                relationshipId: "rel-p1",
+                requirementScope: "member_specific",
+                required: true,
+                source: "parent",
+              },
+            ],
+          });
         }
         return json({
           learnerId: "liam",
@@ -211,6 +239,40 @@ describe("invite+require composition", () => {
     expect(json.data?.requirement).toMatchObject({ ok: false, status: 500 });
   });
 
+  it("a guardian invite composes to /team/parents/invite + a member-specific parent_assessment requirement", async () => {
+    const calls = stubUpstreams();
+    const { res, json } = await post({
+      role: "parent",
+      email: "Co.Parent@Home.Test",
+      required: true,
+      relationship: "legal_guardian",
+    });
+
+    expect(res.status).toBe(200);
+    expect(json.data?.partial).toBe(false);
+    expect(json.data?.invitation).toMatchObject({ ok: true, invitationId: "rel-p1" });
+    expect(json.data?.requirement).toMatchObject({ ok: true, requirementId: "req-coparent" });
+
+    // Invitation leg: the parents seat route, with the relationship sub-type
+    // passed through (and the email normalized).
+    const invite = calls.find((c) => c.url.includes("/invite"))!;
+    expect(invite.url).toBe(`${FAMILY}/api/learners/liam/team/parents/invite`);
+    expect(invite.body).toMatchObject({ email: "co.parent@home.test", relationship: "legal_guardian" });
+
+    // Requirement leg: the co-parent requirement is anchored to THAT guardian
+    // (member_specific), and the system role_any parent row is never re-PUT.
+    const put = calls.find((c) => c.method === "PUT")!;
+    const specs = put.body!.requirements as Array<Record<string, unknown>>;
+    expect(specs).toHaveLength(1);
+    expect(specs[0]).toMatchObject({
+      evidenceType: "parent_assessment",
+      relationshipRole: "parent",
+      relationshipId: "rel-p1",
+      requirementScope: "member_specific",
+      required: true,
+    });
+  });
+
   it("retry after the partial is idempotent — no duplicate invite, no duplicate requirement", async () => {
     // The upstream now short-circuits the invite (active row already exists)
     // and the PUT succeeds.
@@ -249,7 +311,7 @@ describe("invite+require composition", () => {
 
   it("rejects a non-contributor role and a bad email before touching any upstream", async () => {
     const calls = stubUpstreams();
-    const bad1 = await post({ role: "parent", email: "a@b.co" });
+    const bad1 = await post({ role: "admin", email: "a@b.co" });
     expect(bad1.res.status).toBe(400);
     const bad2 = await post({ role: "teacher", email: "not-an-email" });
     expect(bad2.res.status).toBe(400);

@@ -152,6 +152,29 @@ export type ParentPrimaryKind =
   | "openLearning"
   | "seeProgress";
 
+/**
+ * Minimal structural view of the canonical onboarding projection
+ * (assessment-svc `adaptive-onboarding-1.0`; full wire twin in
+ * lib/api/onboarding-projection.ts). When present it is the PREFERRED source
+ * for the first-run rungs — the scattered readiness-source reads stay as the
+ * fallback, never the override.
+ */
+export interface HomeOnboardingProjectionLike {
+  stages: Array<{ id: string; status: string }>;
+  guardianReviewStatus?: string;
+  brainTeachGateStatus?: string;
+}
+
+/** A projection stage is satisfied when complete — or explicitly optional. */
+function projectionStageSatisfied(
+  projection: HomeOnboardingProjectionLike,
+  stageId: string,
+): boolean | null {
+  const stage = projection.stages.find((s) => s.id === stageId);
+  if (!stage) return null; // absent stage = malformed projection, no claim
+  return stage.status === "complete" || stage.status === "optional";
+}
+
 export interface ParentPrimaryInput {
   /** Learner status is `setup_needed` / baseline incomplete (board 1b). */
   needsBaseline?: boolean;
@@ -163,6 +186,12 @@ export interface ParentPrimaryInput {
   meetingWithinHour?: boolean;
   /** A lesson run is mid-flight or ready. */
   lessonActiveOrReady?: boolean;
+  /**
+   * Canonical onboarding projection, when the read answered. It may RAISE the
+   * brain-review/profile-ack rungs the task feed missed; it never suppresses
+   * an open task (a task row is a real pending item regardless of gate state).
+   */
+  projection?: HomeOnboardingProjectionLike | null;
 }
 
 /** The readiness-report source rows the baseline resolver reads. */
@@ -174,15 +203,26 @@ export interface ReadinessSourceLike {
 /**
  * Doc-04 rung-1 truth, shared web/native: whether the required first-run
  * inputs (submitted parent assessment + completed baseline) are still
- * outstanding, resolved from the brain-readiness report's required source
- * rows. `sources: null` means the readiness read FAILED — the caller's
- * legacy heuristic is the honest fallback. A report missing either required
- * row is malformed, and the resolver refuses to guess from it.
+ * outstanding. The canonical onboarding projection is the PREFERRED source
+ * when present (its parent_assessment/baseline stages are derived from the
+ * same canonical rows, server-side); the brain-readiness report's required
+ * source rows are the next source; `sources: null` means the readiness read
+ * FAILED — the caller's legacy heuristic is the honest fallback. A report
+ * missing either required row is malformed, and the resolver refuses to
+ * guess from it.
  */
 export function resolveNeedsBaseline(
   sources: ReadinessSourceLike[] | null,
   fallback: boolean,
+  projection?: HomeOnboardingProjectionLike | null,
 ): boolean {
+  if (projection) {
+    const parentDone = projectionStageSatisfied(projection, "parent_assessment");
+    const baselineDone = projectionStageSatisfied(projection, "baseline");
+    // Both stages must be present to claim an answer — a projection missing
+    // either is malformed and falls through to the readiness sources.
+    if (parentDone !== null && baselineDone !== null) return !parentDone || !baselineDone;
+  }
   if (!sources) return fallback;
   const parent = sources.find((s) => s.type === "parent_report");
   const baseline = sources.find((s) => s.type === "learner_baseline");
@@ -195,12 +235,24 @@ export function resolveNeedsBaseline(
 
 /**
  * Doc 04 ladder. "Open learning" NEVER outranks a required review (rungs
- * 2–5) — that ordering is the point of the redesign.
+ * 2–5) — that ordering is the point of the redesign. The optional projection
+ * may RAISE the brain-review / profile-ack rungs (a gate the task feed
+ * missed); it never lowers a rung another source proved.
  */
 export function resolveParentPrimary(input: ParentPrimaryInput): ParentPrimaryKind {
+  const p = input.projection ?? null;
+  const brainReviewPending =
+    input.brainReviewPending === true ||
+    p?.brainTeachGateStatus === "pending_review" ||
+    p?.brainTeachGateStatus === "approved_stale";
+  const profileAckPending =
+    input.profileAckPending === true ||
+    (p != null &&
+      p.guardianReviewStatus === "pending" &&
+      p.stages.some((s) => s.id === "profile_review" && s.status === "active"));
   if (input.needsBaseline) return "baseline";
-  if (input.brainReviewPending) return "brainReview";
-  if (input.profileAckPending) return "profileAck";
+  if (brainReviewPending) return "brainReview";
+  if (profileAckPending) return "profileAck";
   if (input.recommendationPending) return "recommendation";
   if (input.iepSignatureRequired) return "iepSignature";
   if (input.meetingWithinHour) return "meetingSoon";

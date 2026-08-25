@@ -6,6 +6,7 @@ import { useTranslations } from "@mobile/i18n";
 import { api } from "@mobile/shared";
 import {
   CONTRIBUTOR_ROLES,
+  PARENT_RELATIONSHIPS,
   THERAPIST_DISCIPLINES,
   buildSagaPayload,
   emptyInviteForm,
@@ -21,7 +22,9 @@ import { GradientButton } from "@mobile/components/ui";
  * (@/lib/onboarding/contributor-step) the web page uses:
  *   - Default is NOTHING extra required ("just you is enough"): the form
  *     starts from emptyInviteForm(), whose `required` is FALSE (web parity —
- *     deliberately NOT the CareTeam screen's required-by-default).
+ *     deliberately NOT the CareTeam screen's required-by-default). The one
+ *     role-card exception is the guardian ("parent"), whose own parent
+ *     assessment is pre-toggled to required by the shared contract.
  *   - Continue is always policy-valid with zero invites — skipping is
  *     identical to selecting nothing. It only blocks while a half-typed email
  *     would be silently dropped.
@@ -33,7 +36,15 @@ import { GradientButton } from "@mobile/components/ui";
  *     (same pattern as CareTeam).
  */
 
-const ROLE_ICONS: Record<string, string> = { teacher: "students", caregiver: "shield", therapist: "brain" };
+const ROLE_ICONS: Record<string, string> = { parent: "learners", teacher: "students", caregiver: "shield", therapist: "brain" };
+
+/** Guardian relationship sub-type → message key (snake_case never interpolates into catalog keys). */
+const RELATIONSHIP_KEY: Record<string, string> = {
+  parent: "relationshipParent",
+  legal_guardian: "relationshipLegalGuardian",
+  step_parent: "relationshipStepParent",
+  grandparent: "relationshipGrandparent",
+};
 
 type SendState =
   | { kind: "idle" }
@@ -77,7 +88,14 @@ export function ContributorsStep({
     setInvite({ kind: "sending" });
     const res = await api.inviteBaselineContributor(
       learnerId,
-      buildSagaPayload({ role: form.role, email, required: form.required, dueAt: due.iso, discipline: form.discipline }),
+      buildSagaPayload({
+        role: form.role,
+        email,
+        required: form.required,
+        dueAt: due.iso,
+        discipline: form.discipline,
+        relationship: form.relationship,
+      }),
     );
     if (res.status !== "success" || !res.data) {
       setInvite({ kind: "error", text: t("inviteFailed") });
@@ -129,7 +147,15 @@ export function ContributorsStep({
             <Pressable
               key={r}
               onPress={() =>
-                setForm((f) => ({ ...f, role: r, discipline: r === "therapist" ? f.discipline : null }))
+                setForm((f) => ({
+                  ...f,
+                  role: r,
+                  discipline: r === "therapist" ? f.discipline : null,
+                  relationship: r === "parent" ? f.relationship : null,
+                  // Each role card re-derives its default: only a guardian is
+                  // pre-toggled to required (design exception).
+                  required: r === "parent",
+                }))
               }
               disabled={sending}
               accessibilityRole="radio"
@@ -139,12 +165,39 @@ export function ContributorsStep({
               <View style={[s.roleIcon, on && { backgroundColor: C.primaryWash }]}>
                 <Icon name={ROLE_ICONS[r] ?? "learners"} size={17} color={on ? C.primary : C.slateMuted} />
               </View>
-              <Text style={[s.roleLabel, on && { color: C.primary }]}>{tr(r)}</Text>
+              <Text style={[s.roleLabel, on && { color: C.primary }]}>{r === "parent" ? t("roleParent") : tr(r)}</Text>
               {on ? <Icon name="check" size={16} color={C.primary} strokeWidth={2.6} /> : null}
             </Pressable>
           );
         })}
       </View>
+
+      {/* Guardian-only block: full-access line, the distinct-from-caregiver
+          rule, and the relationship sub-type picker (invite metadata). */}
+      {form.role === "parent" ? (
+        <View>
+          <Text style={s.parentAccess}>{t("parentAccess")}</Text>
+          <Text style={s.parentDistinct}>{t("parentDistinct")}</Text>
+          <Text style={s.label}>{t("relationshipLabel")}</Text>
+          <View style={s.wrap}>
+            {PARENT_RELATIONSHIPS.map((rel) => {
+              const on = form.relationship === rel;
+              return (
+                <Pressable
+                  key={rel}
+                  onPress={() => setForm((f) => ({ ...f, relationship: f.relationship === rel ? null : rel }))}
+                  disabled={sending}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected: on, checked: on, disabled: sending }}
+                  style={[s.chip, on && s.chipOn]}
+                >
+                  <Text style={[s.chipText, on && s.chipTextOn]}>{t(RELATIONSHIP_KEY[rel])}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
 
       {/* Therapist-only discipline picker — anchors the requirement. */}
       {form.role === "therapist" ? (
@@ -202,6 +255,9 @@ export function ContributorsStep({
           <View style={[s.switchThumb, form.required && s.switchThumbOn]} />
         </View>
       </Pressable>
+      {form.role === "parent" && form.required ? (
+        <Text style={s.parentConsequence}>{t("parentRequiredConsequence", { name: who })}</Text>
+      ) : null}
 
       {/* Optional due date — plain YYYY-MM-DD, round-trip validated. */}
       <Text style={s.label}>{t("dueLabel")}</Text>
@@ -260,6 +316,9 @@ const s = StyleSheet.create({
   justYouBody: { fontSize: 12.5, color: C.slateInk2, fontWeight: "600", marginTop: 2, lineHeight: 18 },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.slateInk, marginTop: 20 },
   label: { fontWeight: "800", fontSize: 13.5, color: C.slateInk2, marginTop: 15, marginBottom: 9 },
+  parentAccess: { fontWeight: "800", fontSize: 12.5, color: C.primary, marginTop: 12 },
+  parentDistinct: { fontSize: 12.5, color: C.slateMuted, marginTop: 4, lineHeight: 18, fontFamily: FONT.adultRegular },
+  parentConsequence: { marginTop: 8, backgroundColor: C.primaryWash, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 8, fontSize: 12, fontWeight: "700", color: C.primary, lineHeight: 17 },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
   chip: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 13, paddingVertical: 9, minHeight: 40, justifyContent: "center" },
   chipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },

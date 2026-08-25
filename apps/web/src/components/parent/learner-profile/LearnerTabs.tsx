@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 
 const TABS = [
   { key: "overview", seg: "" },
+  { key: "learningProfile", seg: "learning-profile" },
   { key: "iep", seg: "iep" },
   { key: "progress", seg: "progress" },
   { key: "gradebook", seg: "gradebook" },

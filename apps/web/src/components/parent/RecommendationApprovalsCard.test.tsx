@@ -284,6 +284,32 @@ describe("RecommendationApprovalsCard — quiet surface vs honest outage", () =>
   });
 });
 
+describe("RecommendationApprovalsCard — school-governed rows", () => {
+  it("renders the school-decides state instead of decision buttons", async () => {
+    // recommendation-svc answers a parent decide on a school_governed row
+    // with a typed 403 — so the card never offers the doomed buttons.
+    listPendingProfileRecommendations.mockResolvedValue({
+      status: "success",
+      data: [rec({ decisionScope: "school_governed" })],
+    });
+    await render(<RecommendationApprovalsCard learnerId="l1" />);
+    expect(text()).toContain("Your school decides this one");
+    expect(findButton("Approve")).toBeUndefined();
+    expect(findButton("Not now")).toBeUndefined();
+    expect(findButton("Amend…")).toBeUndefined();
+  });
+
+  it("keeps decision buttons for family-governed rows", async () => {
+    listPendingProfileRecommendations.mockResolvedValue({
+      status: "success",
+      data: [rec({ decisionScope: "family_b2c" })],
+    });
+    await render(<RecommendationApprovalsCard learnerId="l1" />);
+    expect(findButton("Approve")).toBeTruthy();
+    expect(text()).not.toContain("Your school decides this one");
+  });
+});
+
 describe("RecommendationApprovalsCard — typed decide conflicts (409)", () => {
   it("renders the already-decided state instead of the generic failure toast", async () => {
     listPendingProfileRecommendations.mockResolvedValue({ status: "success", data: [rec()] });

@@ -1359,6 +1359,24 @@
       "statusCheckFailed": "We couldn't check the curriculum connection right now. You can see it any time in the Curriculum tab.",
       "statusActionsHint": "You can request the district curriculum, invite a teacher, or upload a scope and sequence from the Curriculum tab.",
       "statusContinue": "Continue"
+    },
+    "officialRecord": {
+      "title": "Add an official record",
+      "subtitle": "If {name} has an IEP or 504 plan, adding it strengthens the learning profile. This step is optional.",
+      "optionalTitle": "Optional — but it helps",
+      "optionalBody": "An official record (IEP or 504) brings goals, services, and accommodations in as reviewed evidence, so {name}'s plan starts from what the school already knows.",
+      "neverAutoTitle": "A document never changes placement automatically",
+      "neverAutoBody": "AIVO only extracts claims for you to review. You accept, edit, or reject every item — placement comes from what your child demonstrates, and nothing in a document can change it on its own.",
+      "loading": "Checking what's on file…",
+      "skip": "I don't have one / skip for now",
+      "continue": "Continue",
+      "onFileTitle": "Official record on file",
+      "onFileCounts": "{accepted} accepted and {rejected} rejected claims were recorded as reviewed evidence.",
+      "onFileEvidence": "{count} reviewed items from the official record are on file as evidence.",
+      "onFileGeneric": "Reviewed items from the official record are on file as evidence.",
+      "onFileNote": "This evidence informs {name}'s learning profile. It never changes placement by itself — placement stays measured.",
+      "addAnother": "Add another document",
+      "inReviewNote": "A document you uploaded earlier is still awaiting claim review. Choose it again to review its details now, or skip and finish later."
     }
   },
   "parent": {
@@ -1825,7 +1843,16 @@
         "invitePartial": "The invite was created but one step didn't finish. Retry to complete it — nothing is duplicated.",
         "skip": "Skip for now",
         "continue": "Continue",
-        "continueBlocked": "Send or clear the invite form first"
+        "continueBlocked": "Send or clear the invite form first",
+        "roleParent": "Other parent or guardian",
+        "parentAccess": "Guardian · full access",
+        "parentDistinct": "This is not a caregiver. A guardian gets their own parent assessment and equal standing on approvals.",
+        "relationshipLabel": "Relationship",
+        "relationshipParent": "Parent",
+        "relationshipLegalGuardian": "Legal guardian",
+        "relationshipStepParent": "Step-parent",
+        "relationshipGrandparent": "Grandparent",
+        "parentRequiredConsequence": "AIVO will wait for this guardian's own parent assessment before {name}'s baseline starts."
       }
     },
     "learnerProfile": {
@@ -1855,7 +1882,8 @@
         "team": "Team",
         "readiness": "Readiness",
         "work": "Work",
-        "classwork": "Classwork"
+        "classwork": "Classwork",
+        "learningProfile": "Learning profile"
       },
       "overview": {
         "overallMastery": "Overall mastery",
@@ -2483,7 +2511,8 @@
         "role": {
           "teacher": "Teacher",
           "therapist": "Therapist",
-          "caregiver": "Caregiver"
+          "caregiver": "Caregiver",
+          "parent": "Other parent or guardian"
         }
       },
       "security": {
@@ -2572,7 +2601,8 @@
       "unavailableTitle": "Recommendations can't be reached",
       "unavailableBody": "AIVO couldn't load pending approvals right now. Nothing is lost — they'll be here when the connection returns.",
       "conflictAlreadyDecided": "This was already decided by someone on the care team.",
-      "conflictStale": "A newer learner profile exists — this suggestion needs a fresh look before deciding."
+      "conflictStale": "A newer learner profile exists — this suggestion needs a fresh look before deciding.",
+      "schoolGoverned": "Your school decides this one under district policy. You'll see the outcome here once it's decided."
     },
     "tutorMemories": {
       "title": "What tutors remember",
@@ -3676,6 +3706,74 @@
       "emptyTitle": "No classwork yet",
       "emptyBody": "Work assigned in the school classroom will appear here.",
       "untitled": "Classwork"
+    },
+    "learningProfile": {
+      "subtitle": "How {learner} is placed for learning, and the reviews attached to this exact profile version.",
+      "unavailableTitle": "The learning profile can't be reached",
+      "unavailableBody": "The profile exists but can't be loaded right now. Try again in a few minutes.",
+      "emptyTitle": "No learning profile yet",
+      "emptyBody": "{name} doesn't have a canonical learning-profile version yet. One is created when the baseline is finalized.",
+      "headerTitle": "{name}'s learning profile",
+      "revisionChip": "Version {version}",
+      "effectiveAt": "In effect since {time}",
+      "enrolledGrade": "Enrolled grade",
+      "assessmentBand": "Assessment band",
+      "targetCurriculumGrade": "Target curriculum grade",
+      "notSet": "Not set",
+      "sourceReviewedBank": "Reviewed item bank",
+      "sourceAiPersonalized": "AI-personalized",
+      "sourceOther": "Source: {mode}",
+      "placementsTitle": "Placement by subject",
+      "noPlacements": "No subject placements are recorded on this version.",
+      "bandChip": "Range",
+      "targetGrade": "Target grade",
+      "currentIndependentLevel": "Current independent level",
+      "bandLevel": "Grades {band} (range)",
+      "levelUnknown": "Not measured yet",
+      "bandExplainer": "This subject is measured as a working range, not an exact grade. More independent work narrows it.",
+      "newerPendingBanner": "A newer profile version (v{version}) is awaiting professional review. You're viewing the version that currently governs learning.",
+      "approvalKinds": {
+        "title": "Three different things, kept separate",
+        "measuredTitle": "Measured placement",
+        "measuredBody": "Comes only from what your child demonstrates in assessment. Nobody can edit it here — including you — and a document upload never changes it.",
+        "guardianTitle": "Your acknowledgement",
+        "guardianBody": "Your review receipt is pinned to exactly this profile version (v{version}). If a newer version appears, it asks for its own review.",
+        "professionalTitle": "Professional review",
+        "professionalBody": "A separate, independent check by qualified staff where required. It neither replaces your acknowledgement nor changes the measurement."
+      },
+      "ackTitle": "Your review of this version",
+      "ackBody": "Acknowledging records that you've seen version {version}. Requesting changes records your concern for the team — neither edits the measured placement.",
+      "ackReceipt": "Recorded: {decision} · {time}",
+      "ackDoneApproved": "Acknowledged — recorded for this exact version.",
+      "ackDoneChanges": "Changes requested — recorded for this exact version.",
+      "ackSuperseded": "A newer profile version exists, so this one can no longer be acknowledged. The page has refreshed to the current version.",
+      "ackSeatDenied": "Only a parent or guardian seat can acknowledge this profile. Your access lets you view it.",
+      "ackFailed": "That didn't save. Try again.",
+      "noteLabel": "Add a note (required to request changes)",
+      "noteHint": "What looks wrong or missing?",
+      "ackApprove": "Acknowledge this version",
+      "ackRequestChanges": "Request changes",
+      "requestChangesNeedsNote": "Requesting changes needs a note so the team knows what to look at.",
+      "guardianStatus": {
+        "pending": "Awaiting your review",
+        "acknowledged": "Acknowledged by guardian",
+        "changesRequested": "Changes requested"
+      },
+      "professionalStatus": {
+        "notRequired": "Professional review not required",
+        "pending": "Professional review pending",
+        "approved": "Professionally reviewed",
+        "rejected": "Professional review: changes needed",
+        "superseded": "Professional review superseded"
+      },
+      "subjects": {
+        "math": "Math",
+        "ela": "English Language Arts",
+        "reading": "Reading",
+        "writing": "Writing",
+        "science": "Science",
+        "socialStudies": "Social Studies"
+      }
     }
   },
   "learner": {
@@ -5779,7 +5877,8 @@
     "roleDesc": {
       "teacher": "Classroom + assignments",
       "caregiver": "Family member or aide",
-      "therapist": "Speech, OT, counseling"
+      "therapist": "Speech, OT, counseling",
+      "parent": "Guardian · full access"
     },
     "status": {
       "invited": "Invited",
@@ -14674,7 +14773,22 @@
         "stepProgress": "Step {current} of {total}: {label}",
         "continueToSchool": "Continue to school & curriculum",
         "continueToContributors": "Continue",
-        "resuming": "Picking up where you left off…"
+        "resuming": "Picking up where you left off…",
+        "stepOfficialRecord": "Official record",
+        "officialRecord": {
+          "title": "Official record (IEP/504)",
+          "sub": "Optional — if {who} has an IEP or 504 plan, it strengthens the learning profile.",
+          "optionalNote": "Adding it brings goals, services, and accommodations in as reviewed evidence for {who}. Skipping is completely fine.",
+          "neverAuto": "A document never changes placement automatically. A guardian reviews every extracted claim first.",
+          "checking": "Checking what's on file…",
+          "checkError": "The record status can't be checked right now. You can continue — this step is optional.",
+          "statusOnFile": "Official record on file — {count} reviewed items recorded as evidence.",
+          "statusInReview": "A document was uploaded and is awaiting claim review.",
+          "statusNone": "No official record has been added yet.",
+          "webHint": "To upload the document and review its claims, open AIVO on the web and go to Onboarding → Official record. This screen updates once it's reviewed.",
+          "continue": "Continue",
+          "skip": "I don't have one / skip for now"
+        }
       },
       "homework": {
         "genericError": "Hmm, that didn't work — let's try again.",
@@ -14807,7 +14921,13 @@
         "learnerFallback": "your learner",
         "mismatchTitle": "This invitation is for a different account",
         "mismatchBody": "It was sent to {maskedEmail}, but you're signed in as {currentEmail}. Accepting only works from the invited account.",
-        "switchAccount": "Switch account"
+        "switchAccount": "Switch account",
+        "roleParent": "Other parent or guardian",
+        "guardianScope": "You share parental responsibility for this learner — your own parent assessment and equal standing on approvals. You are not being added as a caregiver.",
+        "permParentAssessment": "Your own parent assessment",
+        "permParentApprovals": "Approvals and consent, with equal standing",
+        "guardianAcceptedBody": "You now share parental access. Next, provide your own parent assessment — it carries the same weight as the first parent's.",
+        "guardianStartAssessment": "Start your parent assessment"
       },
       "therapistSessions": {
         "saveError": "The note could not be saved.",
@@ -15884,6 +16004,21 @@
         "extract": "Could not extract from this document. Try a text export.",
         "save": "Could not save that change. Try again.",
         "finalize": "Could not create the draft. Make sure every item is reviewed."
+      },
+      "reject": {
+        "emptyFile": "That file is empty. Choose a file with content, or paste the text instead.",
+        "fileTooLarge": "That file is larger than 10 MB. Export a smaller version, or paste the text instead.",
+        "unsupportedType": "That file type isn't supported. Use PDF, JPG, PNG, WEBP, or TXT.",
+        "mimeMismatch": "The file's declared type doesn't match its extension. Re-export the document and try again.",
+        "magicMismatch": "The file's contents don't match its extension, so it wasn't accepted. Re-export the document and try again.",
+        "notAPdf": "That file isn't a valid PDF. Re-export it and try again.",
+        "pdfEncrypted": "That PDF is password-protected. Remove the password and upload it again, or paste the text instead.",
+        "pdfActiveContent": "That PDF contains active content (scripts or embedded files), so it wasn't accepted. Print or export it to a flat PDF and try again.",
+        "textTooLong": "That pasted text is too long. Paste the relevant sections instead.",
+        "avInfected": "The security scan flagged this file, so it was not stored. Re-export the document from a trusted source and try again.",
+        "avUnavailable": "The security scanner is temporarily unavailable, so the upload was held — nothing was stored. Try again in a few minutes.",
+        "storageUnavailable": "Document storage is unavailable right now. Try again in a few minutes.",
+        "pasteHint": "You can paste the document's text instead — the claim review works the same way."
       }
     },
     "create": {
@@ -16948,6 +17083,21 @@
         "rebaselines": "Check-ins requested",
         "modelCoverage": "Model coverage"
       }
+    },
+    "careTeamRecommendations": {
+      "title": "Recommendations · shared with you",
+      "noteCaregiver": "Shared for awareness. Decisions stay with the parent — or with the school where a district governs them.",
+      "noteTherapist": "Shared for awareness within your care relationship. Decisions stay with the family — or with the school where a district governs them.",
+      "unavailableTitle": "Recommendations can't be reached",
+      "unavailableBody": "Recommendations exist but can't be loaded right now. Try again in a few minutes.",
+      "schoolGovernedChip": "School decides",
+      "schoolGovernedBody": "This one is decided by the school under district policy.",
+      "markSeen": "Mark as seen",
+      "seenDone": "Seen",
+      "markDiscussed": "Discussed with family",
+      "discussedDone": "Discussed",
+      "discussedReceiptBody": "Discussed with the family/care team.",
+      "footer": "Marking seen or discussed records a receipt for the care team. It never accepts, declines, or changes a recommendation."
     }
   },
   "scratchPadReview": {

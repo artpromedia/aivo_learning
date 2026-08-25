@@ -83,6 +83,9 @@ export interface MembersWire {
   teachers?: (MemberRow & { teacherEmail?: string })[];
   caregivers?: (MemberRow & { caregiverEmail?: string })[];
   therapists?: (MemberRow & { therapistEmail?: string })[];
+  // Co-parent/guardian seats (learner_parents rows). Older payloads omit the
+  // array entirely — absent must yield no rows, never a crash.
+  parents?: (MemberRow & { parentEmail?: string; isPrimary?: boolean })[];
 }
 function memberStatus(s?: string): TeamMember["status"] {
   switch (s) {
@@ -106,5 +109,11 @@ export function adaptTeamMembers(w: MembersWire): TeamMember[] {
   for (const t of w.teachers ?? []) out.push({ id: t.id, name: nameFromEmail(t.teacherEmail ?? ""), email: t.teacherEmail ?? "", teamRole: "teacher", status: memberStatus(t.status), invitedAt: t.invitedAt, acceptedAt: t.acceptedAt ?? undefined });
   for (const c of w.caregivers ?? []) out.push({ id: c.id, name: nameFromEmail(c.caregiverEmail ?? ""), email: c.caregiverEmail ?? "", teamRole: "caregiver", status: memberStatus(c.status), invitedAt: c.invitedAt, acceptedAt: c.acceptedAt ?? undefined });
   for (const th of w.therapists ?? []) out.push({ id: th.id, name: nameFromEmail(th.therapistEmail ?? ""), email: th.therapistEmail ?? "", teamRole: "therapist", status: memberStatus(th.status), invitedAt: th.invitedAt, acceptedAt: th.acceptedAt ?? undefined });
+  // The primary parent's own seat is the viewer, not a teammate — only
+  // invited co-parent/guardian rows belong on the team surface.
+  for (const p of w.parents ?? []) {
+    if (p.isPrimary === true) continue;
+    out.push({ id: p.id, name: nameFromEmail(p.parentEmail ?? ""), email: p.parentEmail ?? "", teamRole: "parent", status: memberStatus(p.status), invitedAt: p.invitedAt, acceptedAt: p.acceptedAt ?? undefined });
+  }
   return out;
 }

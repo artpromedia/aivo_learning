@@ -1,9 +1,12 @@
 /**
  * Contributor-step invariants (mission 9c): saga call shapes and the
- * never-pre-toggled rule.
+ * never-pre-toggled rule (sole exception: the guardian role defaults to
+ * required — an equal-standing contributor, not an optional helper).
  */
 import { describe, it, expect } from "vitest";
 import {
+  CONTRIBUTOR_ROLES,
+  PARENT_RELATIONSHIPS,
   buildSagaPayload,
   canContinue,
   emptyInviteForm,
@@ -11,18 +14,37 @@ import {
   suggestionFromMember,
 } from "./contributor-step";
 
+describe("role list", () => {
+  it("offers all four contributor roles, guardian first (design card order)", () => {
+    expect([...CONTRIBUTOR_ROLES]).toEqual(["parent", "teacher", "caregiver", "therapist"]);
+  });
+
+  it("offers the four guardian relationship sub-types", () => {
+    expect([...PARENT_RELATIONSHIPS]).toEqual(["parent", "legal_guardian", "step_parent", "grandparent"]);
+  });
+});
+
 describe("never-pre-toggled invariant", () => {
-  it("the empty invite form starts with required=false and no due date", () => {
+  it("the empty invite form starts with required=false and no due date for non-guardian roles", () => {
     for (const role of ["teacher", "caregiver", "therapist"] as const) {
       const form = emptyInviteForm(role);
       expect(form.required).toBe(false);
       expect(form.dueAt).toBeNull();
       expect(form.email).toBe("");
+      expect(form.relationship).toBeNull();
     }
   });
 
+  it("the guardian role is the ONE exception: required defaults to true", () => {
+    const form = emptyInviteForm("parent");
+    expect(form.required).toBe(true);
+    expect(form.dueAt).toBeNull();
+    expect(form.email).toBe("");
+    expect(form.relationship).toBeNull();
+  });
+
   it("suggestion cards start unselected and not-required for every role", () => {
-    for (const teamRole of ["teacher", "caregiver", "therapist"]) {
+    for (const teamRole of ["parent", "teacher", "caregiver", "therapist"]) {
       const s = suggestionFromMember({ id: "m1", name: "Sam", teamRole, email: "s@x.io" });
       expect(s).not.toBeNull();
       expect(s!.selected).toBe(false);
@@ -51,9 +73,10 @@ describe("saga payload shape (POST baseline-contributors)", () => {
   });
 
   it("omits unset optionals instead of sending null", () => {
-    const p = buildSagaPayload({ role: "teacher", email: "t@x.io", required: false, dueAt: null, discipline: null });
+    const p = buildSagaPayload({ role: "teacher", email: "t@x.io", required: false, dueAt: null, discipline: null, relationship: null });
     expect("dueAt" in p).toBe(false);
     expect("discipline" in p).toBe(false);
+    expect("relationship" in p).toBe(false);
   });
 
   it("includes dueAt when set, and discipline for therapists only", () => {
@@ -62,6 +85,16 @@ describe("saga payload shape (POST baseline-contributors)", () => {
     ).toEqual({ role: "therapist", email: "slp@x.io", required: true, dueAt: "2026-08-15", discipline: "speech" });
     const teacher = buildSagaPayload({ role: "teacher", email: "t@x.io", required: false, discipline: "speech" });
     expect("discipline" in teacher).toBe(false);
+  });
+
+  it("includes the relationship sub-type for the guardian role only", () => {
+    expect(
+      buildSagaPayload({ role: "parent", email: "co@x.io", required: true, relationship: "legal_guardian" }),
+    ).toEqual({ role: "parent", email: "co@x.io", required: true, relationship: "legal_guardian" });
+    const caregiver = buildSagaPayload({ role: "caregiver", email: "c@x.io", required: false, relationship: "grandparent" });
+    expect("relationship" in caregiver).toBe(false);
+    const bare = buildSagaPayload({ role: "parent", email: "co@x.io", required: true });
+    expect("relationship" in bare).toBe(false);
   });
 
   it("coerces required to a strict boolean", () => {

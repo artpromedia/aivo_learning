@@ -110,7 +110,7 @@ export function CareTeam({ tablet }: { tablet?: boolean }) {
     // Invite-and-require composition (ADR 0014): one saga creates/reuses the
     // invitation AND anchors the baseline requirement, idempotent per leg.
     const res = await api.inviteBaselineContributor(id, {
-      role: role as "teacher" | "caregiver" | "therapist",
+      role,
       email: to,
       required: inviteRequired,
       dueAt: due.iso,

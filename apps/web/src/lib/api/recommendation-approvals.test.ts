@@ -12,7 +12,9 @@ import {
   decisionConflict,
   dismissProfileRecommendationForNow,
   listPendingProfileRecommendations,
+  listRecommendationEngagements,
   notNowSuppressedUntil,
+  recordRecommendationEngagement,
   suppressionActive,
 } from "./recommendation-approvals";
 
@@ -129,6 +131,68 @@ describe("listPendingProfileRecommendations — typed failure states", () => {
     respond(403, {});
     const r = await listPendingProfileRecommendations("l1");
     expect(r.error?.code).toBe("RECOMMENDATIONS_FORBIDDEN");
+  });
+});
+
+describe("engagement receipts (non-decision)", () => {
+  it("posts the engagement kind (and trimmed body) to the engagements route — never an actorRole", async () => {
+    const calls: Array<{ url: string; init: RequestInit }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown, init: unknown) => {
+        calls.push({ url: String(url), init: init as RequestInit });
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({ engagement: { id: "e1", kind: "acknowledged" } }),
+        } as unknown as Response;
+      }),
+    );
+
+    await recordRecommendationEngagement("rec-1", "acknowledged");
+    expect(calls[0].url).toContain("/api/bff/recommendations/api/recommendations/rec-1/engagements");
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ kind: "acknowledged" });
+    // The actor is derived server-side from the verified session.
+    expect(String(calls[0].init.body)).not.toContain("actorRole");
+
+    await recordRecommendationEngagement("rec-1", "comment", "  Discussed today.  ");
+    expect(JSON.parse(String(calls[1].init.body))).toEqual({
+      kind: "comment",
+      body: "Discussed today.",
+    });
+  });
+
+  it("surfaces the idempotent acknowledge replay (alreadyRecorded)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ engagement: { id: "e1", kind: "acknowledged" }, alreadyRecorded: true }),
+      }) as unknown as Response),
+    );
+    const r = await recordRecommendationEngagement("rec-1", "acknowledged");
+    expect(r.status).toBe("success");
+    if (r.status === "success") expect(r.data?.alreadyRecorded).toBe(true);
+  });
+
+  it("lists engagement receipts from the same read scope", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: unknown) => {
+        urls.push(String(url));
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ engagements: [{ id: "e1", kind: "acknowledged" }] }),
+        } as unknown as Response;
+      }),
+    );
+    const r = await listRecommendationEngagements("rec/1");
+    expect(urls[0]).toContain("/api/recommendations/rec%2F1/engagements");
+    expect(r.status).toBe("success");
+    if (r.status === "success") expect(r.data).toHaveLength(1);
   });
 });
 

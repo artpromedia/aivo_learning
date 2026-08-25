@@ -27,6 +27,7 @@ import {
   listAdaptationExplainability,
   type ProgressToGradeLevel,
 } from "@/lib/api/adaptive-learning";
+import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
 import type { BrainTask, MainBrainFinding } from "@/lib/api/main-brain";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -158,6 +159,11 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
   // profile revision) — the first-run decision comes from HERE, never from
   // the IEP-derived learner.status.
   const readiness = useResult(() => api.getBrainCloneReadiness(id), [id]);
+  // The canonical onboarding projection (assessment-svc, ONE server-derived
+  // stage/next-action truth) — PREFERRED source for the first-run rungs when
+  // it answers; every readiness-source fallback below stays intact when it
+  // does not (unavailable/denied → the resolvers get null).
+  const onboarding = useResult(() => getAdaptiveOnboardingProjection(id), [id]);
   // Open Main Brain findings feed the inbox (rebaseline_due / stale_evidence
   // are the "assessment/data requirement" task source, doc 04 §inbox).
   const findings = useResult(() => api.listFindings(id), [id]);
@@ -173,8 +179,15 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
   // degrades card-level (the AIVO-5XX-home failure class stays page-only).
   // Readiness joins the gate because it decides WHICH page renders (first-run
   // checklist vs the active home) — deciding before it answers would flash
-  // the wrong composition.
-  if (dash.status === "loading" || iep.status === "loading" || readiness.status === "loading") {
+  // the wrong composition. The onboarding projection joins for the same
+  // reason: it is the preferred source for that decision (a failed read
+  // resolves fast and simply yields the readiness fallback).
+  if (
+    dash.status === "loading" ||
+    iep.status === "loading" ||
+    readiness.status === "loading" ||
+    onboarding.status === "loading"
+  ) {
     return <HomeSkeleton label={th("loadingHome")} />;
   }
   if (dash.status === "error" || !dash.data) {
@@ -200,15 +213,28 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
     const source = readinessSources.find((s) => s.type === type);
     return source ? source.status === "complete" : null;
   };
-  const parentAssessmentDone = sourceComplete("parent_report");
+  // Canonical projection (null when the read failed — fallbacks stay live).
+  const projection = onboarding.status === "success" ? (onboarding.data ?? null) : null;
+  const projectionStageDone = (stageId: string): boolean | null => {
+    const stage = projection?.stages.find((s) => s.id === stageId);
+    if (!stage) return null;
+    return stage.status === "complete" || stage.status === "optional";
+  };
+  const parentAssessmentDone = projectionStageDone("parent_assessment") ?? sourceComplete("parent_report");
   // "awaiting_review" = finalized baseline, profile review pending — done as
   // far as the checklist is concerned (never re-offer the runner).
-  const baselineDone = readinessSources
-    ? readinessSources.some(
-        (s) => s.type === "learner_baseline" && (s.status === "complete" || s.status === "awaiting_review"),
-      )
-    : null;
-  const needsBaseline = resolveNeedsBaseline(readinessSources, learner.status === "setup_needed");
+  const baselineDone =
+    projectionStageDone("baseline") ??
+    (readinessSources
+      ? readinessSources.some(
+          (s) => s.type === "learner_baseline" && (s.status === "complete" || s.status === "awaiting_review"),
+        )
+      : null);
+  const needsBaseline = resolveNeedsBaseline(
+    readinessSources,
+    learner.status === "setup_needed",
+    projection,
+  );
 
   const firstRun = needsBaseline;
   const dateLine = new Intl.DateTimeFormat(locale, {
@@ -310,6 +336,9 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
     iepSignatureRequired: signaturesWaiting > 0,
     meetingWithinHour: Boolean(meetingSoon),
     lessonActiveOrReady: runs.some((r) => r.status === "in_progress" || r.status === "ready"),
+    // Preferred source: may raise the brain-review/profile-ack rungs the
+    // task feed missed; never suppresses an open task.
+    projection,
   });
 
   const primary = buildPrimaryCard({
