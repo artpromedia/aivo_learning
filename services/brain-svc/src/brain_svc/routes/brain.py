@@ -38,6 +38,7 @@ from brain_svc.services.clone_job_worker import (
     fetch_baseline_readiness,
     readiness_blocker_codes,
     recheck_learner_jobs,
+    run_worker_pass,
 )
 from brain_svc.services.clone_pipeline import SEED_TEMPLATES, clone_brain
 from brain_svc.services.master_brain import (
@@ -453,6 +454,36 @@ async def readiness_recheck(
 
     rechecked = await recheck_learner_jobs(db, learner_id)
     return {"rechecked": rechecked}
+
+
+@router.post("/internal/clone-jobs/run-pass")
+async def clone_jobs_run_pass(
+    body: dict = Body(default_factory=dict),
+    db: Session = Depends(get_db),
+    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+):
+    """Run ONE clone-job worker pass synchronously and return its counters.
+
+    The same claim → consent-recheck → build path the polling loop
+    (run_clone_job_worker_loop) executes — exposed as an internal ops lever
+    so an operator (or a deterministic test harness with the worker loop
+    disabled) can force immediate processing of QUEUED jobs instead of
+    waiting a poll interval. Internal-only: same fail-closed token posture
+    as /internal/readiness-recheck.
+    """
+    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    if not token:
+        raise HTTPException(
+            status_code=503,
+            detail="INTERNAL_SERVICE_TOKEN is not configured; internal run-pass disabled",
+        )
+    if x_service_token != token:
+        raise HTTPException(status_code=401, detail="service token required")
+
+    raw_limit = body.get("batchLimit")
+    batch_limit = raw_limit if isinstance(raw_limit, int) and 0 < raw_limit <= 100 else 10
+    stats = await run_worker_pass(db, batch_limit=batch_limit)
+    return {"stats": stats}
 
 
 def _require_internal_token(x_service_token: str | None) -> None:

@@ -395,6 +395,24 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         .select()
         .from(learnerTherapists)
         .where(eq(learnerTherapists.learnerId, learnerId));
+      // Co-parent/guardian seats. Projected explicitly (never a raw spread):
+      // learner_parents carries the single-use invite tokenHash, which must
+      // not leave the service. isPrimary lets clients hide the viewer's own
+      // seat from the teammate list.
+      const parents = await db
+        .select({
+          id: learnerParents.id,
+          parentEmail: learnerParents.parentEmail,
+          userId: learnerParents.userId,
+          isPrimary: learnerParents.isPrimary,
+          status: learnerParents.status,
+          source: learnerParents.source,
+          invitedAt: learnerParents.invitedAt,
+          acceptedAt: learnerParents.acceptedAt,
+          expiresAt: learnerParents.expiresAt,
+        })
+        .from(learnerParents)
+        .where(eq(learnerParents.learnerId, learnerId));
 
       // Seat usage now comes from the CANONICAL resolver (same limits the
       // /team/* routes enforce) instead of hardcoded caps — so the legacy
@@ -415,10 +433,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         teachers: teachers.map((t) => ({ ...t, memberType: "teacher" })),
         caregivers: caregivers.map((c) => ({ ...c, memberType: "caregiver" })),
         therapists: therapists.map((t) => ({ ...t, memberType: "therapist" })),
+        parents: parents.map((p) => ({ ...p, memberType: "parent" })),
         seats: {
           teacher: await seatFor("teacher"),
           caregiver: await seatFor("caregiver"),
           therapist: await seatFor("therapist"),
+          parent: await seatFor("parent"),
         },
       };
     },

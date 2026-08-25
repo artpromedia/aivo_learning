@@ -1,0 +1,143 @@
+#
+# Family adaptive-learning journey (WS10) — alerts for the governed seams the
+# journey added. Metric names are the exact series registered by:
+#   assessment-svc      services/assessment-svc/src/lib/metrics.ts
+#   learning-svc        services/learning-svc/src/lib/metrics.ts
+#   recommendation-svc  services/recommendation-svc/src/lib/metrics.ts
+#
+# Severity routing follows infra/prometheus/aivo-slo-alerts.yaml:
+#   page   → PagerDuty primary on-call
+#   ops    → Slack #aivo-ops
+#   triage → Slack #aivo-ai-safety
+#
+# Apply with:
+#   kubectl apply -f infra/prometheus/family-adaptive-journey-alerts.yaml
+#
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aivo-family-adaptive-journey-alerts
+  namespace: aivo-monitoring
+  labels:
+    app.kubernetes.io/part-of: aivo
+    aivo.runbook: family-adaptive-journey
+spec:
+  groups:
+    - name: family-journey.psychometrics
+      interval: 30s
+      rules:
+        # The WS4 invariant made structural: an uncalibrated generated item
+        # can only be counted here as HELD (excluded). Any exclusion volume in
+        # production means someone re-enabled pool generation — the flag
+        # combination that must be impossible — so even one is a page.
+        - alert: UncalibratedPoolItemsInProduction
+          expr: |
+            sum(increase(baseline_uncalibrated_excluded_total[10m])) > 0
+          for: 0m
+          labels:
+            severity: page
+            team: ai-safety
+          annotations:
+            summary: "Uncalibrated generated baseline items present in a production session snapshot"
+            description: >-
+              baseline_uncalibrated_excluded_total moved in production.
+              Serving/theta stay on the reviewed bank by construction, but pool
+              generation should be impossible here
+              (AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL must never be set in
+              prod). Find who changed the env.
+        - alert: BaselinePersonalizationFallbackRateHigh
+          expr: |
+            sum(increase(baseline_personalization_fallback_total[30m])) > 20
+          for: 10m
+          labels:
+            severity: ops
+          annotations:
+            summary: "AI personalization fallback rate is elevated"
+            description: >-
+              Baseline starts are repeatedly falling back to the reviewed bank
+              after asking for personalization. Expected while the flag is on
+              without certification; investigate if the reason label changed.
+    - name: family-journey.official-record
+      interval: 30s
+      rules:
+        - alert: OfficialEvidenceMaterializationFailures
+          expr: |
+            sum(increase(http_requests_total{path=~".*/api/iep/ingestions/.*/finalize", status=~"5.."}[15m])) > 3
+          for: 5m
+          labels:
+            severity: ops
+          annotations:
+            summary: "IEP ingestion finalize (official-evidence materialization) is failing"
+            description: >-
+              Guardians are reviewing records whose accepted claims are not
+              reaching the canonical evidence ledger. Check assessment-svc logs
+              for materializeOfficialEvidence errors.
+        - alert: IepScanOrExtractionFailures
+          expr: |
+            sum(increase(http_requests_total{path=~".*/api/iep/documents.*", status=~"5.."}[15m])) > 5
+          for: 10m
+          labels:
+            severity: ops
+          annotations:
+            summary: "IEP document upload/scan/extraction pipeline erroring"
+            description: >-
+              Repeated 5xx on the hardened document pipeline (scanner down,
+              storage, or OCR). Families see held/unavailable states — honest,
+              but the queue needs an operator.
+    - name: family-journey.lessons
+      interval: 30s
+      rules:
+        - alert: MissingAuthoredVariantSpike
+          expr: |
+            sum(increase(content_variant_refusals_total[30m])) > 10
+          for: 10m
+          labels:
+            severity: ops
+          annotations:
+            summary: "Learners are hitting content_variant_unavailable refusals"
+            description: >-
+              The composer is refusing to serve high-reading-demand passages
+              with no certified variant. Each refusal queued a
+              content_variant_requests row — authoring/review needs to drain
+              the queue.
+    - name: family-journey.recommendations
+      interval: 30s
+      rules:
+        - alert: RecommendationApplyFailures
+          expr: |
+            sum(increase(recommendation_apply_failures_total[15m])) > 3
+          for: 5m
+          labels:
+            severity: page
+          annotations:
+            summary: "Accepted recommendations are failing to apply"
+            description: >-
+              A guardian's recorded decision is not producing its profile
+              revision. The decision stands (rows revert to PENDING only on
+              the stale class); investigate apply-persistence errors before
+              families retry.
+        - alert: RecommendationStaleConflictsRising
+          expr: |
+            sum(increase(recommendation_stale_conflicts_total[30m])) > 10
+          for: 10m
+          labels:
+            severity: ops
+          annotations:
+            summary: "Recommendation decisions frequently landing on stale profile versions"
+            description: >-
+              Decisions keep colliding with newer profile revisions —
+              candidates are being generated against stale bases or families
+              are deciding from stale views.
+        - alert: RecommendationServiceUnavailable
+          expr: |
+            sum(rate(http_requests_total{job="recommendation-svc"}[5m])) == 0
+            and on() (hour() >= 12 and hour() <= 23)
+          for: 15m
+          labels:
+            severity: ops
+          annotations:
+            summary: "recommendation-svc is serving no traffic in active hours"
+            description: >-
+              Clients render the typed unavailable state (never an empty
+              inbox), but the loop is down: no candidates, no decisions, no
+              applies.

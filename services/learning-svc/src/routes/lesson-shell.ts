@@ -103,7 +103,7 @@ import {
   resolveLeveledTemplate,
   type LessonGenerationFailureReason,
 } from "../services/lesson-script-generator.js";
-import { recordAuthoredFallback, recordLessonServe } from "../lib/metrics.js";
+import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe } from "../lib/metrics.js";
 import {
   ensureExplainerForSession,
   explainerAdultRollupForSession,
@@ -920,6 +920,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   requestId ??
                   createHash("sha256").update(JSON.stringify(variantKey)).digest("hex")
                 ).slice(0, 8)}`;
+                recordContentVariantRefusal(tutorSlug);
                 request.log.warn(
                   {
                     event: "content_variant_unavailable",

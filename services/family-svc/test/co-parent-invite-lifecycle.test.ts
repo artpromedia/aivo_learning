@@ -209,6 +209,23 @@ test("co-parent invite is listed as pending and accepting binds the seat + mirro
     assert.equal(seat.userId, invitee.id, "the seat binds to the accepting user");
     assert.ok(seat.acceptedAt, "acceptedAt stamped");
 
+    // The legacy members view lists the guardian seat (web/mobile team hub
+    // reads this payload) — projected WITHOUT the invite token hash.
+    const members = await app.inject({
+      method: "GET",
+      url: `/api/family/collaboration/${learnerId}/members`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(members.statusCode, 200, members.body);
+    const membersJson = members.json() as any;
+    const coParentRow = (membersJson.parents ?? []).find((p: any) => p.parentEmail === email);
+    assert.ok(coParentRow, `members.parents must list the accepted co-parent: ${members.body}`);
+    assert.equal(coParentRow.status, "ACCEPTED");
+    assert.equal(coParentRow.isPrimary, false);
+    assert.equal(coParentRow.memberType, "parent");
+    assert.equal(coParentRow.tokenHash, undefined, "invite token hash must never leave the service");
+    assert.ok(membersJson.seats?.parent, "seat summary includes the parent role");
+
     // The acceptance is mirrored durably for assessment-svc readiness
     // (ADR 0014 D4) — same tx as the status write.
     const { adaptiveEventOutbox } = await import("@aivo/db");

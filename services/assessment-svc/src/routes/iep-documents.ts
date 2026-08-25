@@ -373,7 +373,12 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
         try {
           const pdfParseMod: any = await import("pdf-parse/lib/pdf-parse.js");
           const pdfParse = pdfParseMod.default ?? pdfParseMod;
-          const parsed = await pdfParse(fileBuffer);
+          // The bundled pdf.js reads substreams from the view's UNDERLYING
+          // ArrayBuffer, ignoring byteOffset — a pooled Buffer (any file
+          // < 4 KiB) therefore parses pool garbage and every small PDF lands
+          // in ocr_required. new Uint8Array(view) copies into a fresh,
+          // aligned ArrayBuffer; Buffer.from would re-enter the pool.
+          const parsed = await pdfParse(new Uint8Array(fileBuffer));
           documentText = String(parsed?.text ?? "").replace(/\r\n/g, "\n").trim();
         } catch {
           documentText = "";

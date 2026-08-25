@@ -151,7 +151,22 @@ const ROLE_FOR_TYPE: Record<string, string | null> = {
   other_authorized_evidence: null,
 };
 
-function normalizeSpec(spec: RequirementSpec, source: ManagedSource) {
+/** Route-schema type coercion turns an explicit JSON null into "" for plain
+ *  string fields; an empty string is never a valid uuid/role/date here, so
+ *  both spellings mean "absent". */
+const blankToUndef = (v: string | null | undefined): string | undefined =>
+  typeof v === "string" && v.trim() === "" ? undefined : (v ?? undefined);
+
+function normalizeSpec(rawSpec: RequirementSpec, source: ManagedSource) {
+  const spec: RequirementSpec = {
+    ...rawSpec,
+    relationshipRole: blankToUndef(rawSpec.relationshipRole) as any,
+    relationshipId: blankToUndef(rawSpec.relationshipId) as any,
+    assessorUserId: blankToUndef(rawSpec.assessorUserId) as any,
+    discipline: blankToUndef(rawSpec.discipline) as any,
+    subject: blankToUndef(rawSpec.subject) as any,
+    dueAt: blankToUndef(rawSpec.dueAt as any) as any,
+  };
   if (!EVIDENCE_TYPES.has(spec.evidenceType)) {
     throw new PolicyValidationError(`invalid evidenceType: ${spec.evidenceType}`);
   }
