@@ -39,6 +39,7 @@ import { registerLearnerAdaptiveProfileRoutes } from "./routes/learner-adaptive-
 import { registerFamilyLearningProfileRoutes } from "./routes/family-learning-profile.js";
 import { registerBaselineRunRoutes, configuredServingEstimator } from "./routes/baseline-run.js";
 import { registerBaselineRequirementRoutes } from "./routes/baseline-requirements.js";
+import { registerOnboardingProjectionRoutes } from "./routes/onboarding-projection.js";
 import { registerBaselinePolicyTemplateRoutes } from "./routes/baseline-policy-templates.js";
 import { registerBaselinePolicyExceptionRoutes } from "./routes/baseline-policy-exceptions.js";
 import { verifyAssessmentScorecardBoot } from "./services/baseline-item-mode.js";
@@ -135,6 +136,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerFamilyLearningProfileRoutes(app);
   await registerBaselineRunRoutes(app);
   await registerBaselineRequirementRoutes(app);
+  await registerOnboardingProjectionRoutes(app);
   await registerBaselinePolicyTemplateRoutes(app);
   await registerBaselinePolicyExceptionRoutes(app);
   await registerSensoryProfileRoutes(app);
