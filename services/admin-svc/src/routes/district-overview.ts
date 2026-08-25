@@ -26,7 +26,7 @@ import {
   DISTRICT_OVERVIEW_CONTRACT,
 } from "@aivo/admin-contracts";
 import { verifyJWT } from "@aivo/security";
-import { createLogger } from "@aivo/observability";
+import { createCounter, createLogger } from "@aivo/observability";
 import { resolvePeriodWindow } from "../lib/period-window.js";
 import { districtOverviewResponseSchema } from "./district-overview-schema.js";
 import type { SourceEnvelope } from "../lib/source-read.js";
@@ -48,9 +48,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // carries the customer role + tenant + impersonatedBy attribution).
 const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"]);
 
+// Denials as a first-class series (release certification WS-I): a spike in
+// cross-tenant refusals is a probe or a broken client, and either deserves
+// an alert. Labels carry the machine reason only — never tenant ids.
+const authzDenials = createCounter("district_overview_authz_denials_total", ["reason"]);
+
 async function requireDistrictAdmin(req: any, reply: any, districtId: string) {
   const auth = req.headers.authorization as string | undefined;
   if (!auth?.startsWith("Bearer ")) {
+    authzDenials.increment(1, { reason: "missing_token" });
     reply.code(401).send({ error: "missing_bearer_token" });
     return null;
   }
@@ -63,6 +69,7 @@ async function requireDistrictAdmin(req: any, reply: any, districtId: string) {
       impersonatedBy?: string;
     };
     if (!ALLOWED_ROLES.has(payload.role)) {
+      authzDenials.increment(1, { reason: "role" });
       reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
       return null;
     }
@@ -70,11 +77,13 @@ async function requireDistrictAdmin(req: any, reply: any, districtId: string) {
     // overview — district admins, sponsor-org admins, and impersonation
     // tokens alike. There is no cross-tenant path through this route.
     if (payload.tenantId !== districtId) {
+      authzDenials.increment(1, { reason: "cross_tenant" });
       reply.code(403).send({ error: "forbidden_cross_tenant" });
       return null;
     }
     return payload;
   } catch {
+    authzDenials.increment(1, { reason: "invalid_token" });
     reply.code(401).send({ error: "invalid_token" });
     return null;
   }

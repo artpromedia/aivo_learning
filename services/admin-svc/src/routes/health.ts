@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
+import { createCounter } from "@aivo/observability";
 import { adminHealthRootSchema, getAdminSvcHealthSchema } from "./schemas.js";
 import {
   resolveDistrictCapability,
@@ -69,15 +70,23 @@ const DISTRICT_OVERVIEW_RELATIONS = [
   "caseload_assignments",
   "interventions",
   "admin_audit_log",
+  // 0231 (scale rebuild): last-known-good serving + the tenant compliance
+  // evidence model — the overview's stale fallback and compliance section
+  // both read these.
+  "district_overview_snapshots",
+  "district_compliance_controls",
+  "district_compliance_evidence",
+  "district_compliance_score_snapshots",
 ] as const;
 
 /**
- * Migration floor: 0120_pilot_programs_and_district_mastery introduced the
- * district read-model tables. The `when` value is the journal timestamp
- * drizzle records as `created_at` in drizzle.__drizzle_migrations.
+ * Migration floor: 0231_district_overview_scale introduced the LKG snapshot
+ * store and the tenant compliance model this pod's read path serves from.
+ * The `when` value is the journal timestamp drizzle records as
+ * `created_at` in drizzle.__drizzle_migrations.
  */
-const REQUIRED_MIGRATION_TAG = "0120_pilot_programs_and_district_mastery";
-const REQUIRED_MIGRATION_WHEN = 1786149300000;
+const REQUIRED_MIGRATION_TAG = "0231_district_overview_scale";
+const REQUIRED_MIGRATION_WHEN = 1787950000000;
 
 interface ReadyCheck {
   ok: boolean;
@@ -108,6 +117,11 @@ function safeError(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err);
   return msg.replace(/postgres(ql)?:\/\/\S+/gi, "<database-url>").slice(0, 300);
 }
+
+// Readiness observability: probes and per-check failures, so an alert can
+// fire on a pod that keeps answering 503 (release certification WS-I).
+const readyProbes = createCounter("admin_ready_probe_total", ["status"]);
+const readyCheckFailures = createCounter("admin_ready_check_failures_total", ["check"]);
 
 export function registerHealthRoutes(app: FastifyInstance, db?: unknown) {
   const liveness = async () => ({
@@ -234,6 +248,9 @@ export function registerHealthRoutes(app: FastifyInstance, db?: unknown) {
         ok: true,
         enabled: (bootState ?? fresh).enabled,
         source: fresh.resolution.source,
+        // The raw flag value, verbatim (configuration, not a secret): what
+        // release certification asserts against the web console's state.
+        rawValue: process.env.AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE ?? null,
       };
     }
 
@@ -275,6 +292,10 @@ export function registerHealthRoutes(app: FastifyInstance, db?: unknown) {
         : { ok: true, sha: null };
 
     const ok = Object.values(checks).every((c) => c.ok);
+    readyProbes.increment(1, { status: ok ? "ready" : "not_ready" });
+    for (const [name, check] of Object.entries(checks)) {
+      if (!check.ok) readyCheckFailures.increment(1, { check: name });
+    }
     reply.code(ok ? 200 : 503).send({
       status: ok ? "ready" : "not_ready",
       service: "admin-svc",

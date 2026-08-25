@@ -1,0 +1,11 @@
+{
+  "$comment": "Agreed district-overview performance thresholds (release certification WS-H). The latency targets are the ministry-scale acceptance numbers (500 schools / 260k learners). PERF_GATE_TOLERANCE (a multiplier, default 1.0) exists ONLY for runners measurably slower than the reference dev-container profile — a tolerance above 1.0 must be set explicitly in the calling workflow where reviewers can see it, never defaulted.",
+  "maxStatementsPerRequest": 8,
+  "p50Ms": 250,
+  "p95Ms": 750,
+  "p99Ms": 1500,
+  "maxErrorRate": 0,
+  "maxHeapGrowthMb": 150,
+  "concurrentRequests": 12,
+  "maxConcurrentWallMsPerRequest": 2000
+}

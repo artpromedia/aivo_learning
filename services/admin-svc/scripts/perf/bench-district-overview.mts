@@ -15,7 +15,7 @@
  *
  * Usage: DATABASE_URL=... npx tsx scripts/perf/bench-district-overview.mts
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import Fastify from "fastify";
 import { createDb, closeDb } from "@aivo/db";
@@ -36,6 +36,21 @@ function percentile(sorted: number[], p: number): number {
 }
 
 async function main() {
+  const thresholds = JSON.parse(
+    readFileSync(new URL("./thresholds.json", import.meta.url), "utf8"),
+  ) as {
+    maxStatementsPerRequest: number;
+    p50Ms: number;
+    p95Ms: number;
+    p99Ms: number;
+    maxErrorRate: number;
+    maxHeapGrowthMb: number;
+    concurrentRequests: number;
+    maxConcurrentWallMsPerRequest: number;
+  };
+  // Tolerance ONLY for measurably slower runners; must be set explicitly by
+  // the calling workflow (visible), never defaulted above 1.
+  const tolerance = Number(process.env.PERF_GATE_TOLERANCE ?? "1");
   const url = process.env.DATABASE_URL!;
   const db = createDb(url);
   // Production-shaped bounded pool: small max + server-side statement cap.
@@ -119,6 +134,44 @@ async function main() {
   }
   coalescedLat.sort((a, b) => a - b);
 
+  // ── Gate extras: memory, pool saturation, cancellation (WS-H) ────────────
+  // Memory: heap growth across another RUNS full reads on the same process.
+  if (global.gc) global.gc();
+  const heapBefore = process.memoryUsage().heapUsed;
+  for (let i = 0; i < RUNS; i++) {
+    const res = await app.inject({ method: "GET", url: target, headers });
+    if (res.statusCode !== 200) throw new Error(`memory-phase request failed: ${res.statusCode}`);
+  }
+  if (global.gc) global.gc();
+  const heapGrowthMb = Math.max(0, (process.memoryUsage().heapUsed - heapBefore) / 1048576);
+
+  // Pool saturation: more concurrent requests than the pool (max 4) has
+  // connections — everything must still answer 200 by QUEUEING, not error.
+  const CONCURRENT = thresholds.concurrentRequests;
+  const concStart = process.hrtime.bigint();
+  const concurrentResults = await Promise.all(
+    Array.from({ length: CONCURRENT }, () => app.inject({ method: "GET", url: target, headers })),
+  );
+  const concWallMs = Number(process.hrtime.bigint() - concStart) / 1e6;
+  const concErrors = concurrentResults.filter((r) => r.statusCode !== 200).length;
+
+  // Cancellation: an aborted request must not poison the breaker or the next
+  // read (request_aborted envelopes, zero error-rate impact).
+  const abort = new AbortController();
+  const cancelPromise = uncoalesced.read({
+    tenantId,
+    requestedPeriod: "90d",
+    trendWindowDays: 90,
+    trendSinceKey: new Date(Date.now() - 89 * 86400000).toISOString().slice(0, 10),
+    contractVersion: 1,
+    now: new Date(),
+    signal: abort.signal,
+  } as any);
+  setTimeout(() => abort.abort(), 2);
+  await cancelPromise.catch(() => {});
+  const afterCancel = await app.inject({ method: "GET", url: target, headers });
+  const cancellationClean = afterCancel.statusCode === 200;
+
   // ── Reconciliation against direct SQL controls ───────────────────────────
   const controls: any = await db.execute(sql`
     SELECT
@@ -194,6 +247,11 @@ async function main() {
 ## Statement budget
 - SQL statements per uncoalesced request: **${perRequest.toFixed(2)}** (target ≤ 8)
 
+## Gate extras
+- Heap growth across ${RUNS} additional full reads: **${heapGrowthMb.toFixed(1)} MB** (threshold ${thresholds.maxHeapGrowthMb} MB${global.gc ? ", gc-settled" : ", no --expose-gc: upper bound"})
+- ${CONCURRENT} concurrent requests over a 4-connection pool: **${concErrors} errors**, ${concWallMs.toFixed(0)}ms wall (${(concWallMs / CONCURRENT).toFixed(0)}ms/request amortized — queueing, not saturation errors)
+- Aborted request then immediate full read: **${cancellationClean ? "clean (200)" : "POISONED"}**
+
 ## Reconciliation vs direct SQL controls
 ${mismatches.length === 0 ? "- ALL COUNTS RECONCILE (learners total, schools total, active IEP goals, by-school slice sum)." : mismatches.map((m) => `- MISMATCH: ${m}`).join("\n")}
 
@@ -214,7 +272,41 @@ ${planText(planSped)}
   writeFileSync(outPath, report);
   console.log(report);
   console.log(`[bench] written to ${outPath}`);
-  if (mismatches.length > 0) process.exitCode = 1;
+
+  // ── The gate: agreed thresholds, tolerance explicit, failures loud ──────
+  const gate: string[] = [];
+  const lat = (q: number) => percentile(latencies, q);
+  if (perRequest > thresholds.maxStatementsPerRequest) {
+    gate.push(`statements/request ${perRequest.toFixed(2)} > ${thresholds.maxStatementsPerRequest} (NO tolerance applies to the statement budget)`);
+  }
+  for (const [label, value, limit] of [
+    ["p50", lat(50), thresholds.p50Ms],
+    ["p95", lat(95), thresholds.p95Ms],
+    ["p99", lat(99), thresholds.p99Ms],
+  ] as const) {
+    if (value > limit * tolerance) {
+      gate.push(`${label} ${value.toFixed(1)}ms > ${limit}ms × tolerance ${tolerance}`);
+    }
+  }
+  if (mismatches.length > 0) gate.push(`reconciliation mismatches: ${mismatches.join("; ")}`);
+  if (heapGrowthMb > thresholds.maxHeapGrowthMb) {
+    gate.push(`heap growth ${heapGrowthMb.toFixed(1)}MB > ${thresholds.maxHeapGrowthMb}MB`);
+  }
+  if (concErrors > thresholds.maxErrorRate) {
+    gate.push(`${concErrors} errors under ${CONCURRENT}-way concurrency (pool must queue, never error)`);
+  }
+  if (concWallMs / CONCURRENT > thresholds.maxConcurrentWallMsPerRequest * tolerance) {
+    gate.push(`amortized concurrent latency ${(concWallMs / CONCURRENT).toFixed(0)}ms > ${thresholds.maxConcurrentWallMsPerRequest}ms × ${tolerance}`);
+  }
+  if (!cancellationClean) gate.push("request cancellation poisoned the read path");
+
+  if (gate.length > 0) {
+    console.error("\nPERF GATE: FAIL");
+    for (const g of gate) console.error(`  - ${g}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`\nPERF GATE: PASS (tolerance ×${tolerance}; thresholds scripts/perf/thresholds.json)`);
+  }
 
   await app.close();
   await app2.close();
