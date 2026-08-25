@@ -61,6 +61,12 @@ const FAMILY_PORT = Number(requiredEnv("E2E_FAMILY_PORT"));
 const DGOV_PORT = Number(requiredEnv("E2E_DGOV_PORT"));
 const COMMS_PORT = Number(requiredEnv("E2E_COMMS_PORT"));
 const BRAIN_PORT = Number(requiredEnv("E2E_BRAIN_PORT"));
+// Golden-journey extension (WS12): learning-svc + recommendation-svc join the
+// stack so the spec can run baseline → profile → lesson → recommendation →
+// new revision against the same shared database. Optional: unset ports keep
+// the original five-service stack for the readiness-only spec.
+const LEARNING_PORT = Number(process.env.E2E_LEARNING_PORT ?? 0);
+const RECOMMENDATION_PORT = Number(process.env.E2E_RECOMMENDATION_PORT ?? 0);
 requiredEnv("INTERNAL_SERVICE_TOKEN");
 requiredEnv("INTERNAL_SERVICE_KEY");
 requiredEnv("JWT_KEY_DIR");
@@ -153,10 +159,17 @@ function importAssessmentBank(): void {
   //   pnpm assessment:bank:import  (== tsx scripts/import-assessment-bank.ts
   //   ../item-bank/data/assessment-bank-v1.json, cwd packages/db).
   // Idempotent: a frozen identical bank re-import is a no-op.
+  // E2E_BANK=v2 (golden journey) additionally imports the human-review-
+  // approved K-12 bank so per-subject thetas have their evidence floor at
+  // every grade band.
+  const bankFile =
+    process.env.E2E_BANK === "v2"
+      ? "../item-bank/data/assessment-bank-v2.json"
+      : "../item-bank/data/assessment-bank-v1.json";
   const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");
   const res = spawnSync(
     tsxBin,
-    ["scripts/import-assessment-bank.ts", "../item-bank/data/assessment-bank-v1.json"],
+    ["scripts/import-assessment-bank.ts", bankFile],
     {
       cwd: path.join(repoRoot, "packages/db"),
       env: { ...process.env, DATABASE_URL },
@@ -219,6 +232,25 @@ async function main() {
   // production internal-recheck route + clone gates.
   const brainChild = await startBrainSvc();
   console.log(`[baseline-stack] brain-svc listening on ${BRAIN_PORT}`);
+
+  // learning-svc + recommendation-svc (golden journey, WS12) — same real
+  // buildApp factories the services boot with in production.
+  let learningApp: { close: () => Promise<void> } | null = null;
+  if (LEARNING_PORT > 0) {
+    const { buildApp: buildLearningApp } = await import(pathToFileURL(path.join(repoRoot, "services/learning-svc/src/index.ts")).href);
+    const app = await buildLearningApp();
+    await app.listen({ port: LEARNING_PORT, host: "127.0.0.1" });
+    learningApp = app;
+    console.log(`[baseline-stack] learning-svc listening on ${LEARNING_PORT}`);
+  }
+  let recommendationApp: { close: () => Promise<void> } | null = null;
+  if (RECOMMENDATION_PORT > 0) {
+    const { buildApp: buildRecommendationApp } = await import(pathToFileURL(path.join(repoRoot, "services/recommendation-svc/src/server.ts")).href);
+    const app = await buildRecommendationApp({ skipJobs: true });
+    await app.listen({ port: RECOMMENDATION_PORT, host: "127.0.0.1" });
+    recommendationApp = app;
+    console.log(`[baseline-stack] recommendation-svc listening on ${RECOMMENDATION_PORT}`);
+  }
 
   // ── durable outbox drains (invoked on demand by the spec) ─────────────────
   const { drainAdaptiveOutboxOnce } = await import(pathToFileURL(path.join(repoRoot, "packages/db/src/adaptive-outbox.ts")).href);
@@ -286,6 +318,8 @@ async function main() {
         dgov: DGOV_PORT,
         comms: COMMS_PORT,
         brain: BRAIN_PORT,
+        ...(LEARNING_PORT > 0 ? { learning: LEARNING_PORT } : {}),
+        ...(RECOMMENDATION_PORT > 0 ? { recommendation: RECOMMENDATION_PORT } : {}),
         sidecar: SIDECAR_PORT,
       }),
   );
@@ -299,6 +333,8 @@ async function main() {
         familyApp.close(),
         dgovApp.close(),
         commsApp.close(),
+        ...(learningApp ? [learningApp.close()] : []),
+        ...(recommendationApp ? [recommendationApp.close()] : []),
       ]);
       await teardown();
     } finally {

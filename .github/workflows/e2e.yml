@@ -116,6 +116,15 @@ jobs:
       - name: Canonical IEP real-infra lifecycle suite (blocking)
         run: pnpm e2e:iep-canonical
 
+      # WS12 — Family adaptive-learning GOLDEN JOURNEY: scratch PostgreSQL 16
+      # + seven real services (assessment/family/dgov/comms/brain/learning/
+      # recommendation) + the review-approved v2 bank, driven over real HTTP
+      # from second-parent seat to recommendation-pinned lesson. The runner
+      # FAILS (never skips) on missing prerequisites and enforces a
+      # ran-count floor, so this release gate can never become a green no-op.
+      - name: Family golden journey — real services (blocking)
+        run: pnpm e2e:golden-journey
+
       # WS6 — REAL-BROWSER UI-login journeys: the session cookie is minted by
       # the app's own sign-in surfaces (learner profile tile + PIN pad; adult
       # form fails closed without identity-svc), never by the harness. A

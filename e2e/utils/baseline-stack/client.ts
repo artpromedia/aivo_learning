@@ -48,6 +48,9 @@ export interface BaselineStack {
   dgovUrl: string;
   commsUrl: string;
   brainUrl: string;
+  /** Set when the golden-journey services were requested (learning/recommendation). */
+  learningUrl: string | null;
+  recommendationUrl: string | null;
   sidecarUrl: string;
   databaseUrl: string;
   internalToken: string;
@@ -87,7 +90,16 @@ async function postJson(url: string, body: unknown): Promise<{ status: number; j
   return { status: res.status, json };
 }
 
-export async function startBaselineStack(): Promise<BaselineStack> {
+export interface StartBaselineStackOptions {
+  /** Also boot learning-svc + recommendation-svc (golden journey, WS12). */
+  goldenJourney?: boolean;
+  /** Extra env for the launcher (deterministic scenario knobs). */
+  extraEnv?: Record<string, string>;
+}
+
+export async function startBaselineStack(
+  options: StartBaselineStackOptions = {},
+): Promise<BaselineStack> {
   const ports = {
     sidecar: randPort(),
     assessment: randPort(),
@@ -95,6 +107,8 @@ export async function startBaselineStack(): Promise<BaselineStack> {
     dgov: randPort(),
     comms: randPort(),
     brain: randPort(),
+    learning: randPort(),
+    recommendation: randPort(),
   };
   const jwtKeyDir = mkdtempSync(path.join(os.tmpdir(), "aivo-e2e-jwt-"));
   const tsxBin = path.join(repoRoot, "packages/db/node_modules/.bin/tsx");
@@ -124,6 +138,15 @@ export async function startBaselineStack(): Promise<BaselineStack> {
     // bank serving, no external model/services.
     AIVO_FEATURE_ADAPTIVE_BASELINE_V2: "true",
     AIVO_BASELINE_ITEM_MODE: "reviewed_bank",
+    ...(options.goldenJourney
+      ? {
+          E2E_LEARNING_PORT: String(ports.learning),
+          E2E_RECOMMENDATION_PORT: String(ports.recommendation),
+          LEARNING_SVC_URL: `http://127.0.0.1:${ports.learning}`,
+          RECOMMENDATION_SVC_URL: `http://127.0.0.1:${ports.recommendation}`,
+        }
+      : {}),
+    ...(options.extraEnv ?? {}),
   };
   delete env.AI_SVC_URL;
   delete env.NATS_URL;
@@ -172,6 +195,8 @@ export async function startBaselineStack(): Promise<BaselineStack> {
     dgovUrl: `http://127.0.0.1:${ports.dgov}`,
     commsUrl: `http://127.0.0.1:${ports.comms}`,
     brainUrl: `http://127.0.0.1:${ports.brain}`,
+    learningUrl: options.goldenJourney ? `http://127.0.0.1:${ports.learning}` : null,
+    recommendationUrl: options.goldenJourney ? `http://127.0.0.1:${ports.recommendation}` : null,
     sidecarUrl,
     databaseUrl: DEFAULT_DATABASE_URL,
     internalToken: INTERNAL_SERVICE_TOKEN,
