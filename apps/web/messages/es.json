@@ -2169,7 +2169,35 @@
       "scratchpadTitle": "Bloc de trabajo",
       "scratchpadHint": "dibuja con el ratón, el dedo o un lápiz",
       "scratchpadDone": "Hecho",
-      "scratchpadNote": "Se guarda en este dispositivo · nunca se califica"
+      "scratchpadNote": "Se guarda en este dispositivo · nunca se califica",
+      "visual": {
+        "showNumberLine": "Mostrar una recta numérica",
+        "showBars": "Mostrar las barras",
+        "numberLineAria": "Recta numérica de {from} a {to}, mostrando {points}",
+        "highlightWords": "Resaltar palabras",
+        "dyslexiaFriendly": "Adaptado a la dislexia",
+        "readAlong": "Seguir la lectura",
+        "passageAria": "Texto de lectura"
+      },
+      "echo": {
+        "answerModeLabel": "¿Cómo quieres responder?",
+        "answerModeType": "Escribir",
+        "answerModeSay": "Decirlo",
+        "mouthCueSound": "El sonido:",
+        "noTimers": "Aquí no hay relojes. Inténtalo tantas veces como quieras. 💗",
+        "noSpeechHeard": "Esa vez no escuché nada — no pasa nada. Pulsa otra vez cuando estés listo.",
+        "micDeniedTitle": "Echo todavía no puede oírte",
+        "micDeniedBody": "El micrófono está apagado para AIVO. Un adulto puede encenderlo en los ajustes — o podemos practicar tocando la pantalla.",
+        "micDeniedTapCta": "Practicar tocando",
+        "micDeniedHowToCta": "Cómo encenderlo",
+        "howToTitle": "Para un adulto: cómo encender el micrófono",
+        "howToStep1": "En este navegador, pulse el icono justo a la izquierda de la dirección web — un candado, unos controles o una cámara.",
+        "howToStep2": "Busque “Micrófono” en esa lista y elija Permitir.",
+        "howToStep3": "En un teléfono o tableta, revise también los Ajustes del dispositivo, luego su navegador y después Micrófono.",
+        "howToStep4": "Recargue esta página y vuelva a pulsar el micrófono.",
+        "howToNote": "AIVO no puede activarlo por sí solo — el navegador solo deja que una persona encienda el micrófono."
+      },
+      "hearWord": "Escuchar “{word}”"
     },
     "scratchPad": {
       "toolbarLabel": "Herramientas de dibujo",

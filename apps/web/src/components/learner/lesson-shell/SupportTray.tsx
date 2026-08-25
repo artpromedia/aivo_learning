@@ -99,23 +99,29 @@ export function SupportTray({
       />
     ) : null;
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => onOpenChange(true)}
-        aria-label={t("openAria")}
-        aria-expanded={false}
-        className={cn(
-          "fixed bottom-4 right-4 z-40 inline-flex min-h-14 items-center gap-2 rounded-pill px-5 text-[14px] font-extrabold text-white shadow-[0_10px_26px_rgba(26,26,46,0.35)] transition-transform hover:-translate-y-0.5",
-          FOCUS_RING,
-        )}
-        style={{ background: "var(--learner-warm-toast-bg, #1A1A2E)" }}
-      >
-        <span aria-hidden>🛟</span> {t("label")}
-      </button>
-    );
-  }
+  // The FAB is a disclosure toggle and stays MOUNTED while the surface is
+  // open (aria-expanded flips true; activating it again closes) — unmounting
+  // the trigger orphans screen-reader focus and breaks the expanded
+  // announcement. While open it tucks under the panel on wide widths, so the
+  // panel's own close button is the visible way out there.
+  const fab = (
+    <button
+      type="button"
+      onClick={() => onOpenChange(!open)}
+      aria-label={open ? t("closeAria") : t("openAria")}
+      aria-expanded={open}
+      className={cn(
+        "fixed bottom-4 right-4 inline-flex min-h-14 items-center gap-2 rounded-pill px-5 text-[14px] font-extrabold text-white shadow-[0_10px_26px_rgba(26,26,46,0.35)] transition-transform hover:-translate-y-0.5",
+        open ? "z-30" : "z-40",
+        FOCUS_RING,
+      )}
+      style={{ background: "var(--learner-warm-toast-bg, #1A1A2E)" }}
+    >
+      <span aria-hidden>🛟</span> {t("label")}
+    </button>
+  );
+
+  if (!open) return fab;
 
   const list = (
     <div className={cn(wide ? "flex flex-col gap-2" : "grid grid-cols-2 gap-2")}>
@@ -149,7 +155,9 @@ export function SupportTray({
 
   if (wide) {
     return (
-      <aside
+      <>
+        {fab}
+        <aside
         aria-label={t("label")}
         className="fixed bottom-0 right-0 top-0 z-40 flex w-[252px] flex-col gap-3 overflow-y-auto bg-white p-3"
         style={{ borderLeft: "1px solid var(--learner-warm-divider, #EDE7DF)" }}
@@ -170,10 +178,13 @@ export function SupportTray({
         {list}
         {hintBox}
       </aside>
+      </>
     );
   }
 
   return (
+    <>
+    {fab}
     <div
       role="dialog"
       aria-label={t("label")}
@@ -196,5 +207,6 @@ export function SupportTray({
       {list}
       {hintBox && <div className="mt-3">{hintBox}</div>}
     </div>
+    </>
   );
 }

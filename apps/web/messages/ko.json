@@ -2169,7 +2169,35 @@
       "scratchpadTitle": "스케치 패드",
       "scratchpadHint": "마우스, 손가락, 펜으로 그려요",
       "scratchpadDone": "다 했어요",
-      "scratchpadNote": "이 기기에만 저장돼요 · 점수와는 상관없어요"
+      "scratchpadNote": "이 기기에만 저장돼요 · 점수와는 상관없어요",
+      "visual": {
+        "showNumberLine": "수직선 보기",
+        "showBars": "막대 보기",
+        "numberLineAria": "{from}부터 {to}까지의 수직선, {points} 표시",
+        "highlightWords": "낱말 강조하기",
+        "dyslexiaFriendly": "난독증 친화",
+        "readAlong": "같이 읽기",
+        "passageAria": "읽기 지문"
+      },
+      "echo": {
+        "answerModeLabel": "어떻게 대답하고 싶어요?",
+        "answerModeType": "입력하기",
+        "answerModeSay": "말하기",
+        "mouthCueSound": "이 소리:",
+        "noTimers": "여기엔 타이머가 없어요. 하고 싶은 만큼 몇 번이든 해 봐요. 💗",
+        "noSpeechHeard": "이번엔 아무것도 들리지 않았어요 — 괜찮아요. 준비되면 다시 눌러 주세요.",
+        "micDeniedTitle": "Echo가 아직 목소리를 들을 수 없어요",
+        "micDeniedBody": "AIVO의 마이크가 꺼져 있어요. 어른이 설정에서 켜 줄 수 있어요 — 아니면 우리 누르면서 연습해도 돼요.",
+        "micDeniedTapCta": "눌러서 연습하기",
+        "micDeniedHowToCta": "켜는 방법",
+        "howToTitle": "어른께: 마이크 켜는 방법",
+        "howToStep1": "이 브라우저에서 웹 주소 바로 왼쪽에 있는 아이콘을 누르세요 — 자물쇠, 슬라이더 또는 카메라 모양이에요.",
+        "howToStep2": "그 목록에서 “마이크”를 찾아 허용으로 설정하세요.",
+        "howToStep3": "휴대폰이나 태블릿에서는 기기 설정, 브라우저, 마이크 순서로도 확인하세요.",
+        "howToStep4": "이 페이지를 새로 고친 다음, 마이크를 다시 누르세요.",
+        "howToNote": "AIVO가 스스로 켤 수는 없어요 — 브라우저는 사람이 직접 켤 때만 마이크를 허용해요."
+      },
+      "hearWord": "“{word}” 듣기"
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",

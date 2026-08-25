@@ -74,7 +74,31 @@ test.describe("aivo redesign W1 visual matrix", () => {
         await page.locator("main section").first().waitFor({ timeout: 45_000 });
         // Deterministic content: seeded demo tenant (liam). Greeting varies by
         // clock, so it is masked; everything else must be pixel-stable.
-        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(async () => {
+        await document.fonts.ready;
+        // Deterministic pixels: every image fully loaded + decoded — <img>
+        // elements AND CSS background-image urls (TutorAvatar paints its PNG
+        // as a background, which document.images never covers).
+        const waits = Array.from(document.images).map((img) =>
+          img.complete ? img.decode().catch(() => {}) : new Promise((done) => { img.onload = img.onerror = done; }),
+        );
+        const bgUrls = new Set();
+        for (const el of document.querySelectorAll("*")) {
+          const bg = getComputedStyle(el).backgroundImage;
+          for (const m of bg.matchAll(/url\("?([^")]+)"?\)/g)) bgUrls.add(m[1]);
+        }
+        for (const url of bgUrls) {
+          waits.push(
+            new Promise((done) => {
+              const probe = new Image();
+              probe.onload = probe.onerror = done;
+              probe.src = url;
+              if (probe.complete) done(undefined);
+            }),
+          );
+        }
+        await Promise.all(waits);
+      });
         await expect(page).toHaveScreenshot(`w1-${screen.slug}-${vp.width}.png`, {
           fullPage: true,
           animations: "disabled",

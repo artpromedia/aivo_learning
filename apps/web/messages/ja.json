@@ -2169,7 +2169,35 @@
       "scratchpadTitle": "スクラッチパッド",
       "scratchpadHint": "マウス・指・ペンでかけるよ",
       "scratchpadDone": "できた",
-      "scratchpadNote": "この端末に保存されるよ · 採点はないよ"
+      "scratchpadNote": "この端末に保存されるよ · 採点はないよ",
+      "visual": {
+        "showNumberLine": "数直線を出す",
+        "showBars": "バーを出す",
+        "numberLineAria": "{from}から{to}までの数直線、{points}を表示",
+        "highlightWords": "ことばをハイライト",
+        "dyslexiaFriendly": "ディスレクシアにやさしい",
+        "readAlong": "いっしょに読む",
+        "passageAria": "読む文章"
+      },
+      "echo": {
+        "answerModeLabel": "どうやって答える？",
+        "answerModeType": "入力する",
+        "answerModeSay": "声で言う",
+        "mouthCueSound": "この音：",
+        "noTimers": "タイマーはないよ。すきなだけ何回でもためしてね。💗",
+        "noSpeechHeard": "そのときは何も聞こえなかったよ — だいじょうぶ。じゅんびができたら、もういちどおしてね。",
+        "micDeniedTitle": "Echo にはまだ声がとどいていないよ",
+        "micDeniedBody": "AIVO のマイクがオフになっているよ。おとなのひとに設定でオンにしてもらおう — それまではタップで練習もできるよ。",
+        "micDeniedTapCta": "タップで練習する",
+        "micDeniedHowToCta": "オンにするやり方",
+        "howToTitle": "おとなのかたへ：マイクをオンにするには",
+        "howToStep1": "このブラウザで、ウェブアドレスのすぐ左にあるアイコン（鍵・スライダー・カメラのいずれか）をタップします。",
+        "howToStep2": "その一覧から「マイク」を見つけて「許可」に設定します。",
+        "howToStep3": "スマートフォンやタブレットでは、端末の設定 → ブラウザ → マイクの順にも確認してください。",
+        "howToStep4": "このページを再読み込みして、もういちどマイクを押してください。",
+        "howToNote": "AIVO が自分でオンにすることはできません — ブラウザは、人が操作したときだけマイクをオンにできます。"
+      },
+      "hearWord": "「{word}」を聞く"
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",

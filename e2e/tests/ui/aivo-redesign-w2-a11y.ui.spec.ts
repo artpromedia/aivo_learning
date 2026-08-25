@@ -20,7 +20,16 @@ import { mintCookie, type Role } from "../../utils/session";
  * (packages/accessibility-evidence).
  */
 
-const TUTORS = ["nova", "sage", "echo"] as const;
+/**
+ * Each workbench is exercised as a learner really entitled to it: liam
+ * (Free) owns Nova and Sage; Echo is a paid tutor liam's plan truthfully
+ * locks, so its workbench runs through zoe, the seeded Premium learner.
+ */
+const TUTORS = [
+  { tutorSlug: "nova", learnerId: "liam" },
+  { tutorSlug: "sage", learnerId: "liam" },
+  { tutorSlug: "echo", learnerId: "zoe" },
+] as const;
 
 let appUp = false;
 
@@ -31,12 +40,12 @@ test.beforeAll(async ({ request, baseURL }) => {
     appUp = false;
   }
   if (!appUp) return;
-  const [name, value] = mintCookie("learner").split("=");
   // Idempotent: prepare resumes an existing in_progress session for the tutor.
-  for (const tutorSlug of TUTORS) {
+  for (const { tutorSlug, learnerId } of TUTORS) {
+    const [name, value] = mintCookie("learner", learnerId).split("=");
     await request.post(`${baseURL}/api/lesson-shell/prepare`, {
       headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
-      data: { learnerId: "liam", tutorSlug, mode: "lesson" },
+      data: { learnerId, tutorSlug, mode: "lesson" },
     });
   }
 });
@@ -45,10 +54,10 @@ test.beforeEach(() => {
   test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
 });
 
-async function learnerContext(browser: Browser, baseURL: string) {
+async function learnerContext(browser: Browser, baseURL: string, learnerId?: string) {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const role: Role = "learner";
-  const [name, value] = mintCookie(role).split("=");
+  const [name, value] = mintCookie(role, learnerId).split("=");
   await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const }]);
   return context;
 }
@@ -68,9 +77,9 @@ async function openLesson(page: Page, tutorSlug: string): Promise<void> {
 }
 
 test.describe("axe-core scan — lesson shell workbenches", () => {
-  for (const tutorSlug of TUTORS) {
+  for (const { tutorSlug, learnerId } of TUTORS) {
     test(`${tutorSlug} shell has no serious/critical axe violations`, async ({ browser, baseURL }) => {
-      const context = await learnerContext(browser, baseURL!);
+      const context = await learnerContext(browser, baseURL!, learnerId);
       const page = await context.newPage();
       await openLesson(page, tutorSlug);
       const results = await new AxeBuilder({ page })
@@ -82,7 +91,7 @@ test.describe("axe-core scan — lesson shell workbenches", () => {
     });
 
     test(`${tutorSlug} shell exposes a main landmark and one h1`, async ({ browser, baseURL }) => {
-      const context = await learnerContext(browser, baseURL!);
+      const context = await learnerContext(browser, baseURL!, learnerId);
       const page = await context.newPage();
       await openLesson(page, tutorSlug);
       await expect(page.getByRole("main")).toBeVisible();

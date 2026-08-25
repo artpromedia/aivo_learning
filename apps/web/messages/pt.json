@@ -2169,7 +2169,35 @@
       "scratchpadTitle": "Bloco de rascunho",
       "scratchpadHint": "desenhe com o mouse, o dedo ou uma caneta",
       "scratchpadDone": "Pronto",
-      "scratchpadNote": "Fica salvo neste aparelho · nunca vale nota"
+      "scratchpadNote": "Fica salvo neste aparelho · nunca vale nota",
+      "visual": {
+        "showNumberLine": "Mostrar uma reta numérica",
+        "showBars": "Mostrar as barras",
+        "numberLineAria": "Reta numérica de {from} a {to}, mostrando {points}",
+        "highlightWords": "Destacar palavras",
+        "dyslexiaFriendly": "Amigável para dislexia",
+        "readAlong": "Acompanhar a leitura",
+        "passageAria": "Texto de leitura"
+      },
+      "echo": {
+        "answerModeLabel": "Como você quer responder?",
+        "answerModeType": "Digitar",
+        "answerModeSay": "Falar",
+        "mouthCueSound": "O som:",
+        "noTimers": "Aqui não tem relógio. Tente quantas vezes quiser. 💗",
+        "noSpeechHeard": "Dessa vez eu não ouvi nada — tudo bem. Aperte de novo quando estiver pronto.",
+        "micDeniedTitle": "O Echo ainda não consegue te ouvir",
+        "micDeniedBody": "O microfone está desligado para o AIVO. Um adulto pode ligá-lo nas configurações — ou podemos praticar tocando na tela.",
+        "micDeniedTapCta": "Praticar tocando",
+        "micDeniedHowToCta": "Como ligar",
+        "howToTitle": "Para um adulto: como ligar o microfone",
+        "howToStep1": "Neste navegador, toque no ícone logo à esquerda do endereço do site — um cadeado, controles ou uma câmera.",
+        "howToStep2": "Encontre “Microfone” nessa lista e escolha Permitir.",
+        "howToStep3": "No celular ou tablet, confira também as Configurações do aparelho, depois o navegador e então Microfone.",
+        "howToStep4": "Recarregue esta página e aperte o microfone de novo.",
+        "howToNote": "O AIVO não consegue ligar isso sozinho — o navegador só deixa uma pessoa ligar o microfone."
+      },
+      "hearWord": "Ouvir “{word}”"
     },
     "scratchPad": {
       "toolbarLabel": "Ferramentas de desenho",

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Volume2 } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
-import { FOCUS_RING } from "./identity";
+import { FOCUS_RING, tutorInk } from "./identity";
 
 export interface TutorPromptBubbleProps {
   tutor: TutorShellIdentity;
@@ -52,7 +52,7 @@ export function TutorPromptBubble({
           {stageLabel && (
             <div
               className="mb-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em]"
-              style={{ color: tutor.color }}
+              style={{ color: tutorInk(tutor) }}
             >
               {t("promptKicker", { stage: stageLabel, tutor: tutor.name })}
             </div>
@@ -95,7 +95,7 @@ export function TutorPromptBubble({
       {autoRead && (
         <span
           className="mt-2 inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
-          style={{ background: tutor.tint, color: tutor.color }}
+          style={{ background: tutor.tint, color: tutorInk(tutor) }}
         >
           <span aria-hidden>🔊</span> {t("autoReadOn")}
         </span>

@@ -2169,7 +2169,35 @@
       "scratchpadTitle": "Notizblock",
       "scratchpadHint": "zeichne mit Maus, Finger oder Stift",
       "scratchpadDone": "Fertig",
-      "scratchpadNote": "Bleibt auf diesem Gerät · wird nie benotet"
+      "scratchpadNote": "Bleibt auf diesem Gerät · wird nie benotet",
+      "visual": {
+        "showNumberLine": "Einen Zahlenstrahl zeigen",
+        "showBars": "Die Balken zeigen",
+        "numberLineAria": "Zahlenstrahl von {from} bis {to}, zeigt {points}",
+        "highlightWords": "Wörter hervorheben",
+        "dyslexiaFriendly": "Legasthenie-freundlich",
+        "readAlong": "Mitlesen",
+        "passageAria": "Lesetext"
+      },
+      "echo": {
+        "answerModeLabel": "Wie möchtest du antworten?",
+        "answerModeType": "Tippen",
+        "answerModeSay": "Sagen",
+        "mouthCueSound": "Der Laut:",
+        "noTimers": "Hier gibt es keine Uhr. Versuch es so oft du magst. 💗",
+        "noSpeechHeard": "Ich habe diesmal nichts gehört — kein Problem. Drück einfach noch mal, wenn du bereit bist.",
+        "micDeniedTitle": "Echo kann dich noch nicht hören",
+        "micDeniedBody": "Das Mikrofon ist für AIVO ausgeschaltet. Ein Erwachsener kann es in den Einstellungen einschalten — oder wir üben stattdessen mit Tippen.",
+        "micDeniedTapCta": "Mit Tippen üben",
+        "micDeniedHowToCta": "So schaltet man es ein",
+        "howToTitle": "Für Erwachsene: das Mikrofon einschalten",
+        "howToStep1": "Tippen Sie in diesem Browser auf das Symbol direkt links neben der Webadresse — ein Schloss, Regler oder eine Kamera.",
+        "howToStep2": "Suchen Sie in der Liste „Mikrofon“ und stellen Sie es auf Zulassen.",
+        "howToStep3": "Prüfen Sie auf einem Handy oder Tablet auch die Geräte-Einstellungen, dann Ihren Browser, dann Mikrofon.",
+        "howToStep4": "Laden Sie diese Seite neu und drücken Sie dann wieder auf das Mikrofon.",
+        "howToNote": "AIVO kann das nicht selbst einschalten — ein Browser lässt nur einen Menschen das Mikrofon aktivieren."
+      },
+      "hearWord": "„{word}“ anhören"
     },
     "scratchPad": {
       "toolbarLabel": "Zeichenwerkzeuge",

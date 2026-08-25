@@ -55,7 +55,7 @@ import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonChip } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
-import { FOCUS_RING, PRIMARY_CTA_STYLE, highContrastIdentity, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorOrFallback } from "./identity";
+import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
 
 /**
@@ -485,7 +485,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const canvas = (
     <div className="rounded-[28px] border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-pill px-3 py-1 text-[11.5px] font-extrabold" style={{ background: tutor.tint, color: tutor.color }}>
+        <span className="rounded-pill px-3 py-1 text-[11.5px] font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
@@ -496,7 +496,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
             {t("noHintPenaltyBadge")}
           </span>
         )}
-        <span className="ml-auto text-[11.5px] font-extrabold text-muted-faint">
+        <span className="ml-auto text-[11.5px] font-extrabold text-muted">
           {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
         </span>
       </div>

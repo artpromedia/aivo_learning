@@ -2169,7 +2169,35 @@
       "scratchpadTitle": "草稿板",
       "scratchpadHint": "用鼠标、手指或触控笔画",
       "scratchpadDone": "完成",
-      "scratchpadNote": "只保存在这台设备上 · 不打分"
+      "scratchpadNote": "只保存在这台设备上 · 不打分",
+      "visual": {
+        "showNumberLine": "显示数轴",
+        "showBars": "显示条形",
+        "numberLineAria": "从 {from} 到 {to} 的数轴，显示 {points}",
+        "highlightWords": "高亮词语",
+        "dyslexiaFriendly": "阅读障碍友好",
+        "readAlong": "跟着读",
+        "passageAria": "阅读短文"
+      },
+      "echo": {
+        "answerModeLabel": "你想怎么回答？",
+        "answerModeType": "打字",
+        "answerModeSay": "说出来",
+        "mouthCueSound": "这个音：",
+        "noTimers": "这里没有计时器。想试多少次都可以。💗",
+        "noSpeechHeard": "那一次我什么都没听到 — 没关系。准备好了再按一次。",
+        "micDeniedTitle": "Echo 还听不到你",
+        "micDeniedBody": "AIVO 的麦克风被关掉了。大人可以在设置里打开 — 我们也可以先用点按来练习。",
+        "micDeniedTapCta": "用点按练习",
+        "micDeniedHowToCta": "怎么打开",
+        "howToTitle": "给大人看：如何打开麦克风",
+        "howToStep1": "在这个浏览器里，点按网址左边的图标 — 可能是锁、滑块或相机图标。",
+        "howToStep2": "在列表中找到“麦克风”，把它设为允许。",
+        "howToStep3": "在手机或平板上，也请检查设备的设置，再检查浏览器，然后是麦克风。",
+        "howToStep4": "重新加载本页面，然后再按一次麦克风。",
+        "howToNote": "AIVO 无法自己打开麦克风 — 浏览器只允许由人来打开。"
+      },
+      "hearWord": "听“{word}”"
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",

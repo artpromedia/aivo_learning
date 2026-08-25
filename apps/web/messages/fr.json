@@ -2169,7 +2169,35 @@
       "scratchpadTitle": "Bloc-notes",
       "scratchpadHint": "dessine avec la souris, le doigt ou un stylet",
       "scratchpadDone": "Terminé",
-      "scratchpadNote": "Enregistré sur cet appareil · jamais noté"
+      "scratchpadNote": "Enregistré sur cet appareil · jamais noté",
+      "visual": {
+        "showNumberLine": "Afficher une droite numérique",
+        "showBars": "Afficher les barres",
+        "numberLineAria": "Droite numérique de {from} à {to}, montrant {points}",
+        "highlightWords": "Surligner les mots",
+        "dyslexiaFriendly": "Adapté à la dyslexie",
+        "readAlong": "Suivre la lecture",
+        "passageAria": "Texte de lecture"
+      },
+      "echo": {
+        "answerModeLabel": "Comment veux-tu répondre ?",
+        "answerModeType": "Écrire",
+        "answerModeSay": "Le dire",
+        "mouthCueSound": "Le son :",
+        "noTimers": "Pas de chrono ici. Essaie autant de fois que tu veux. 💗",
+        "noSpeechHeard": "Je n’ai rien entendu cette fois — pas de souci. Appuie encore quand tu es prêt.",
+        "micDeniedTitle": "Echo ne peut pas encore t’entendre",
+        "micDeniedBody": "Le micro est éteint pour AIVO. Un adulte peut l’allumer dans les réglages — ou on peut s’entraîner en touchant l’écran.",
+        "micDeniedTapCta": "S’entraîner en touchant",
+        "micDeniedHowToCta": "Comment l’allumer",
+        "howToTitle": "Pour un adulte : allumer le microphone",
+        "howToStep1": "Dans ce navigateur, touchez l’icône juste à gauche de l’adresse web — un cadenas, des curseurs ou une caméra.",
+        "howToStep2": "Trouvez « Microphone » dans cette liste et choisissez Autoriser.",
+        "howToStep3": "Sur un téléphone ou une tablette, vérifiez aussi les Réglages de l’appareil, puis votre navigateur, puis Microphone.",
+        "howToStep4": "Rechargez cette page, puis appuyez de nouveau sur le microphone.",
+        "howToNote": "AIVO ne peut pas l’activer tout seul — un navigateur ne laisse qu’une personne allumer un microphone."
+      },
+      "hearWord": "Écouter « {word} »"
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",

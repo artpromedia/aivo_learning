@@ -7,7 +7,7 @@ import type { Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import { UnavailableCard } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { useSpeechRecognition } from "@/lib/useSpeech";
-import { FOCUS_RING, ringStyle } from "./identity";
+import { FOCUS_RING, ringStyle, tutorInk } from "./identity";
 
 export interface SpeakPanelProps {
   step: Step;
@@ -177,7 +177,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
                 largeText ? "text-[16px]" : "text-[15px]",
                 FOCUS_RING,
               )}
-              style={{ background: tutor.tint, borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }}
+              style={{ background: tutor.tint, borderColor: tutor.border, color: tutorInk(tutor), ...ringStyle(tutor.color) }}
             >
               <Volume2 className="size-4" aria-hidden /> {t("hearIt")}
             </button>

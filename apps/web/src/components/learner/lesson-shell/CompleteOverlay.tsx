@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { HOMEWORK_SHELL, getTutorShell, type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { Button } from "@/components/primitives/Button";
+import { tutorInk } from "./identity";
 
 /**
  * Lesson-complete celebration (state 11): stat tiles, the mastery
@@ -119,7 +120,7 @@ export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; t
         )}
 
         <div className="mt-4 rounded-[16px] border px-4 py-3.5" style={{ background: tutor.tint, borderColor: tutor.border }}>
-          <div className="text-[11.5px] font-extrabold uppercase tracking-wide" style={{ color: tutor.color }}>
+          <div className="text-[11.5px] font-extrabold uppercase tracking-wide" style={{ color: tutorInk(tutor) }}>
             {t("completeNextUp")}
           </div>
           <p className="mt-1 text-[13.5px] font-bold leading-relaxed text-ink">{summary.nextUp}</p>

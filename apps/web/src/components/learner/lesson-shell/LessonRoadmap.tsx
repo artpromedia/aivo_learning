@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { LESSON_STAGES, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
+import { tutorInk } from "./identity";
 
 export interface LessonRoadmapProps {
   currentIndex: number;
@@ -73,9 +74,13 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
               className={cn(
                 "inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border px-3 py-1.5 text-[12px] font-extrabold",
                 state === "done" && "border-emerald-200 bg-emerald-50 text-emerald-700",
-                state === "upcoming" && "border-subtle bg-white text-muted-faint",
+                // Upcoming stays visually quiet through weight + the plain
+                // pill, but its ink is AA-legible: muted-faint at 12px bold
+                // is 3.5:1 — a stage a learner cannot read is not "coming
+                // up", it's missing.
+                state === "upcoming" && "border-subtle bg-white text-muted",
               )}
-              style={state === "current" ? { background: tutor.tint, borderColor: tutor.border, color: tutor.color } : undefined}
+              style={state === "current" ? { background: tutor.tint, borderColor: tutor.border, color: tutorInk(tutor) } : undefined}
               aria-hidden
             >
               {state === "done" && <Check className="size-3.5" strokeWidth={3.5} />}
@@ -109,7 +114,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
             className={cn(
               "flex items-center gap-2.5 rounded-[12px] px-2 py-1.5",
               state === "done" && "text-emerald-700",
-              state === "upcoming" && "text-muted-faint",
+              state === "upcoming" && "text-muted",
             )}
             style={
               state === "current"

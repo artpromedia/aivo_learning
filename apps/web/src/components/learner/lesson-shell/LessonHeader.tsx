@@ -8,7 +8,7 @@ import { SessionChip, TutorAvatar, type SessionChipState } from "@aivo/learner-u
 import { cn } from "@/lib/cn";
 import type { WebFocusSessionSnapshot } from "@/lib/focus/guard";
 import { FocusStatusChip } from "@/components/learner/focus/FocusStatusChip";
-import { FOCUS_RING } from "./identity";
+import { FOCUS_RING, tutorInk } from "./identity";
 
 export interface LessonHeaderProps {
   tutor: TutorShellIdentity;
@@ -61,11 +61,14 @@ export function LessonHeader({
         <TutorAvatar name={tutor.name} src={avatarSrc} tintColor={tutor.tint} size={46} />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="truncate font-heading text-[17px] font-semibold text-ink">{tutor.name}</span>
+            {/* The shell's one h1: the tutor owns this room, and the name is
+                present in every step state (the prompt heading changes per
+                step and is absent on welcome). */}
+            <h1 className="truncate font-heading text-[17px] font-semibold text-ink">{tutor.name}</h1>
             {tutor.subject && (
               <span
                 className="hidden whitespace-nowrap rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.05em] sm:inline-block"
-                style={{ background: tutor.tint, color: tutor.color }}
+                style={{ background: tutor.tint, color: tutorInk(tutor) }}
               >
                 {tutor.subject}
               </span>
@@ -86,7 +89,7 @@ export function LessonHeader({
           )}
           <span
             className="hidden whitespace-nowrap rounded-pill px-3 py-1 text-[11.5px] font-extrabold md:inline-block"
-            style={{ background: tutor.tint, color: tutor.color }}
+            style={{ background: tutor.tint, color: tutorInk(tutor) }}
           >
             {t("stageOf", { current: stageIndex + 1, total: 6 })}
           </span>
@@ -105,11 +108,13 @@ export function LessonHeader({
           <span className="hidden items-center gap-1 whitespace-nowrap rounded-pill bg-emerald-50 px-3 py-1 text-[11.5px] font-extrabold text-emerald-700 lg:inline-flex">
             <Shield className="size-3" aria-hidden /> {t("safeSpace")}
           </span>
+          {/* No aria-label: the visible "Save & exit" / "Exit" text IS the
+              accessible name (WCAG 2.5.3 — an override that reorders the
+              words breaks say-what-you-see voice control). */}
           <button
             type="button"
             onClick={onExit}
             disabled={exiting}
-            aria-label={t("a11y.exitLesson")}
             className={cn(
               "inline-flex min-h-11 items-center whitespace-nowrap rounded-pill bg-white px-3.5 text-[13px] font-extrabold disabled:opacity-60 sm:px-4",
               FOCUS_RING,

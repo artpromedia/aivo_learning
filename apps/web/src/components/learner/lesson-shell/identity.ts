@@ -6,6 +6,7 @@
  * and every component paints with those tokens — structure never changes.
  */
 import type * as React from "react";
+import { CONTRAST_AA_NORMAL, TUTOR_THEMES, contrastRatio } from "@aivo/brand";
 import type { RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 
 /** Neutral brand skin used while the tutor identity is still loading. */
@@ -46,6 +47,21 @@ export const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-[3px] f
 /** Inline CSS-var override so the focus ring takes the tutor color. */
 export function ringStyle(color: string): React.CSSProperties {
   return { "--tw-ring-color": color } as React.CSSProperties;
+}
+
+/**
+ * Ink for tutor-accented TEXT on light surfaces (the tint pill, the warm
+ * card, white). Most raw tutor hues fail WCAG AA as small text — Sage's
+ * #10B981 on its own tint is 2.4:1 — so this keeps the raw hue only when it
+ * already passes (which also preserves high-contrast mode's own compliant
+ * #4C1D95-on-white pair) and otherwise uses `@aivo/brand`'s per-tutor
+ * `accentInk`: the same hue darkened until it is legible AS TEXT, contrast-
+ * guarded there against the light card, page and soft-tint surfaces.
+ */
+export function tutorInk(tutor: TutorShellIdentity): string {
+  if ((contrastRatio(tutor.color, tutor.tint) ?? 0) >= CONTRAST_AA_NORMAL) return tutor.color;
+  const theme = (TUTOR_THEMES as Record<string, { accentInk: string } | undefined>)[tutor.slug];
+  return theme?.accentInk ?? "#1F1B16";
 }
 
 /**
