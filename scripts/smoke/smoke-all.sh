@@ -214,6 +214,69 @@ for name in "${CANDIDATES[@]}"; do
         REQUIRED_FAIL+=("${name}: ${ready_label} ${ready_url} returned ${ready_code} (want 200) ${detail}")
         echo "FAIL ${name} ${ready_label} -> ${ready_url} [${ready_code}] ${detail}" >&2
       fi
+
+      # ------------------------------------------------------------------
+      # admin-svc DEEP release certification (district dashboard class of
+      # outage — 2026-08). A green /ready is necessary but certification
+      # additionally names each condition so a regression reads as itself:
+      #   1. database / district_schema / migrations / district_capability /
+      #      district_routes / enterprise_config checks each individually ok;
+      #   2. the effective district capability is ENABLED whenever the
+      #      customer web console ships enabled (SMOKE_EXPECT_DISTRICT_ENABLED,
+      #      default 1 — flag parity between web and admin-svc is enforced at
+      #      render time by scripts/ci/check-flag-parity.mjs, so a disabled or
+      #      missing capability here fails PRODUCTION certification);
+      #   3. the district overview route EXISTS for unauthenticated callers:
+      #      401/403 prove routing + auth; 404 is the outage signature and
+      #      always fails.
+      # ------------------------------------------------------------------
+      if [ "${name}" = "admin-svc" ]; then
+        for chk in database district_schema migrations district_capability district_routes enterprise_config; do
+          chk_ok="$(jq -r --arg c "${chk}" '.checks[$c].ok // false' "${ready_body}" 2>/dev/null || echo false)"
+          if [ "${chk_ok}" = "true" ]; then
+            echo "PASS ${name} readiness check '${chk}' ok"
+          else
+            chk_detail="$(jq -c --arg c "${chk}" '.checks[$c] // {}' "${ready_body}" 2>/dev/null || true)"
+            REQUIRED_FAIL+=("${name}: readiness check '${chk}' not ok ${chk_detail}")
+            echo "FAIL ${name} readiness check '${chk}' ${chk_detail}" >&2
+          fi
+        done
+
+        expect_enabled="${SMOKE_EXPECT_DISTRICT_ENABLED:-1}"
+        cap_enabled="$(jq -r '.checks.district_capability.enabled // false' "${ready_body}" 2>/dev/null || echo false)"
+        cap_source="$(jq -r '.checks.district_capability.source // "unknown"' "${ready_body}" 2>/dev/null || echo unknown)"
+        if [ "${expect_enabled}" = "1" ] && [ "${cap_enabled}" != "true" ]; then
+          REQUIRED_FAIL+=("${name}: district capability is DISABLED or missing (enabled=${cap_enabled}, source=${cap_source}) while the customer console is enabled — release certification refused")
+          echo "FAIL ${name} district capability enabled=${cap_enabled} source=${cap_source} (expected enabled)" >&2
+        else
+          echo "PASS ${name} district capability enabled=${cap_enabled} source=${cap_source} (expect_enabled=${expect_enabled})"
+        fi
+
+        probe_url="http://${k8s}.${NAMESPACE}.svc.cluster.local:${port}/admin/districts/route-probe/overview?period=7d"
+        probe_code="$(curl -sS --max-time "${TIMEOUT}" -o /dev/null -w '%{http_code}' "${probe_url}" || echo 000)"
+        case "${probe_code}" in
+          401|403)
+            echo "PASS ${name} district route probe -> ${probe_url} [${probe_code}] (route exists, auth enforced)"
+            ;;
+          404)
+            REQUIRED_FAIL+=("${name}: district route probe returned 404 — the overview route is ABSENT from this deployment (the 2026-08 outage signature); release certification refused")
+            echo "FAIL ${name} district route probe -> ${probe_url} [404]" >&2
+            ;;
+          503)
+            if [ "${expect_enabled}" = "1" ]; then
+              REQUIRED_FAIL+=("${name}: district route probe returned 503 (capability disabled?) while the console is enabled")
+              echo "FAIL ${name} district route probe -> ${probe_url} [503]" >&2
+            else
+              echo "PASS ${name} district route probe -> ${probe_url} [503] (typed disable expected: SMOKE_EXPECT_DISTRICT_ENABLED=0)"
+            fi
+            ;;
+          *)
+            REQUIRED_FAIL+=("${name}: district route probe ${probe_url} returned ${probe_code} (want 401/403)")
+            echo "FAIL ${name} district route probe -> ${probe_url} [${probe_code}]" >&2
+            ;;
+        esac
+      fi
+
       rm -f "${ready_body}"
     fi
   fi

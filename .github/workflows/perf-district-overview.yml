@@ -1,0 +1,129 @@
+name: Perf — District Overview Gate
+
+# Release certification WS-H: the ministry-scale performance gate.
+#
+# Seeds the production-representative fixture (500 schools / 260k learners /
+# IEP + mastery + roster + activity volume) into a real Postgres 16, then runs
+# services/admin-svc/scripts/perf/bench-district-overview.mts, which measures
+# per-request SQL round trips, p50/p95/p99 latency, heap growth, 12-way
+# concurrency over the 4-connection pool, request cancellation, and
+# reconciles every aggregate against direct SQL controls — and FAILS this job
+# when any agreed threshold (services/admin-svc/scripts/perf/thresholds.json)
+# regresses beyond the tolerance declared below.
+#
+# Tolerance policy (see thresholds.json $comment): PERF_GATE_TOLERANCE is a
+# latency-only multiplier for runners measurably slower than the reference
+# dev-container profile. It is set EXPLICITLY here, in reviewable config —
+# never defaulted, never per-run. Statement count (≤8), error rate (0),
+# reconciliation, and cancellation cleanliness take NO tolerance anywhere.
+#
+# Runs: nightly against main, on demand, and on PRs that touch the read path
+# or its migrations (query-plan changes ride on both).
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 3 * * *" # nightly, off the :00 stampede
+  pull_request:
+    paths:
+      - "services/admin-svc/src/lib/district-overview-read.ts"
+      - "services/admin-svc/src/lib/bounded-read.ts"
+      - "services/admin-svc/src/lib/district-overview-snapshots.ts"
+      - "services/admin-svc/src/routes/district-overview.ts"
+      - "services/admin-svc/scripts/perf/**"
+      - "packages/db/drizzle/**"
+      - ".github/workflows/perf-district-overview.yml"
+
+concurrency:
+  group: perf-district-overview-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  perf-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: aivo_perf
+        ports:
+          - 5432:5432
+        # Parallel bitmap heap scans over the 260k fixture want more than the
+        # 64MB container default of shared memory.
+        options: >-
+          --shm-size=1gb
+          --health-cmd "pg_isready -U postgres -d aivo_perf"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_perf
+      # Hosted ubuntu-latest runners bench ~30-50% slower than the reference
+      # profile documented in docs/perf/district-overview-benchmark.md.
+      # 1.5 covers that spread while still failing a real regression: at
+      # tolerance ×1.5 the p95 ceiling is 1125ms against a reference
+      # measurement of 233ms — a >4× regression still cannot pass.
+      # Latency-only; statements/errors/reconciliation are exact everywhere.
+      PERF_GATE_TOLERANCE: "1.5"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Migrate (full journal — the bench asserts the 0231 read model)
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Seed the ministry-scale fixture (500 schools / 260k learners)
+        working-directory: services/admin-svc
+        run: npx tsx scripts/perf/seed-district-scale.mts
+
+      - name: Run the performance gate (fail on threshold regression)
+        working-directory: services/admin-svc
+        run: |
+          set -euo pipefail
+          node --expose-gc --import tsx scripts/perf/bench-district-overview.mts | tee /tmp/perf-gate.log
+          grep -q "PERF GATE: PASS" /tmp/perf-gate.log
+
+      - name: Publish gate summary
+        if: always()
+        run: |
+          {
+            echo "## District overview performance gate"
+            echo ""
+            echo "Thresholds: \`services/admin-svc/scripts/perf/thresholds.json\` — tolerance ×${PERF_GATE_TOLERANCE} (latency only, hosted-runner calibration)."
+            echo ""
+            if [ -f /tmp/perf-gate.log ]; then
+              echo '```'
+              grep -E "PERF GATE|p50|p95|p99|statements|Heap growth|concurrent|Aborted|RECONCILE" /tmp/perf-gate.log | head -30
+              echo '```'
+            else
+              echo "_gate did not produce a log — see the job output_"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload benchmark report (evidence)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: district-overview-benchmark
+          path: docs/perf/district-overview-benchmark.md
+          retention-days: 90
+          if-no-files-found: warn

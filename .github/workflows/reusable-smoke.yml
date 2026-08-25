@@ -41,6 +41,17 @@ on:
         type: string
         required: false
         default: ""
+      expect-district-enabled:
+        description: >-
+          Release certification expects the district enterprise capability
+          ENABLED in this environment (admin-svc /ready district_capability +
+          the unauthenticated route probe must prove it). Set false ONLY for
+          an environment where the customer district console is deliberately
+          dark — a disabled or missing capability then still requires the
+          typed 503 disable, never a 404.
+        type: boolean
+        required: false
+        default: true
       allow-degraded-postmark:
         description: >-
           TEMPORARY escape hatch: waive ONLY the `postmark` credential
@@ -105,6 +116,7 @@ jobs:
           BASE_URL: ${{ inputs.base-url }}
           MANIFEST_ARTIFACT: ${{ inputs.manifest-artifact }}
           SMOKE_ALLOW_DEGRADED_POSTMARK: ${{ inputs.allow-degraded-postmark && '1' || '0' }}
+          SMOKE_EXPECT_DISTRICT_ENABLED: ${{ inputs.expect-district-enabled && '1' || '0' }}
         run: |
           set -euo pipefail
           # Three modes, fail closed if none is possible:
@@ -144,7 +156,7 @@ jobs:
           kubectl -n "${NAMESPACE}" run "${POD}" --rm -i --restart=Never \
             --image=alpine:3.20 --pod-running-timeout=3m \
             --override-type=json \
-            --overrides='[{"op":"replace","path":"/spec/containers","value":[{"name":"smoke","image":"alpine:3.20","stdin":true,"stdinOnce":true,"command":["sh","-c","apk add -q --no-cache bash curl jq >/dev/null 2>&1 && mkdir -p /w && tar -xf - -C /w && cd /w && bash scripts/smoke/smoke-all.sh --manifest release/release-manifest.json --env \"$SMOKE_ENV\""],"env":[{"name":"SMOKE_ENV","value":"'"${ENVIRONMENT}"'"},{"name":"SMOKE_ALLOW_DEGRADED_POSTMARK","value":"'"${SMOKE_ALLOW_DEGRADED_POSTMARK}"'"}]}]}]' \
+            --overrides='[{"op":"replace","path":"/spec/containers","value":[{"name":"smoke","image":"alpine:3.20","stdin":true,"stdinOnce":true,"command":["sh","-c","apk add -q --no-cache bash curl jq >/dev/null 2>&1 && mkdir -p /w && tar -xf - -C /w && cd /w && bash scripts/smoke/smoke-all.sh --manifest release/release-manifest.json --env \"$SMOKE_ENV\""],"env":[{"name":"SMOKE_ENV","value":"'"${ENVIRONMENT}"'"},{"name":"SMOKE_ALLOW_DEGRADED_POSTMARK","value":"'"${SMOKE_ALLOW_DEGRADED_POSTMARK}"'"},{"name":"SMOKE_EXPECT_DISTRICT_ENABLED","value":"'"${SMOKE_EXPECT_DISTRICT_ENABLED}"'"}]}]}]' \
             < smoke-ctx.tar
 
       # Scoped by `if:` rather than continue-on-error: the step probes the

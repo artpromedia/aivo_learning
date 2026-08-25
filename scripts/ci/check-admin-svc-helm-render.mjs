@@ -24,7 +24,14 @@
  *   4. the aivo-enterprise-flags ConfigMap sets a VALID, truthy
  *      AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE (the effective flag those
  *      pods resolve — an invalid value fails this gate the same way the
- *      pod's readiness would fail closed).
+ *      pod's readiness would fail closed);
+ *   5. production and staging overlays do not DRIFT: the rendered envFrom
+ *      set, optionality, and probe paths must be structurally identical —
+ *      an overlay that quietly diverges is how "works in staging" ships a
+ *      production outage.
+ *
+ * The analyzer/comparators are exported for unit tests
+ * (scripts/ci/__tests__/check-admin-svc-helm-render.test.mjs).
  *
  * Usage: node scripts/ci/check-admin-svc-helm-render.mjs
  * Requires: helm on PATH (GitHub ubuntu runners ship it).
@@ -48,20 +55,12 @@ const flagsMap = path.join(
 const problems = [];
 const fail = (msg) => problems.push(msg);
 
-try {
-  execFileSync("helm", ["version", "--short"], { stdio: "pipe" });
-} catch {
-  console.error(
-    "FAIL: helm is not available on PATH — this release gate cannot run. Install helm (the deploy pipeline depends on these renders).",
-  );
-  process.exit(1);
-}
-
-/** Pull the container's envFrom entries + readiness path out of a render. */
-function analyzeRender(rendered) {
+/** Pull the container's envFrom entries + probe paths out of a render. */
+export function analyzeRender(rendered) {
   const lines = rendered.split("\n");
   const envFrom = [];
   let readinessPath = null;
+  let livenessPath = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const refMatch = line.match(/^\s*-\s+(configMapRef|secretRef):\s*$/);
@@ -86,16 +85,68 @@ function analyzeRender(rendered) {
         }
       }
     }
+    if (/^\s*livenessProbe:\s*$/.test(line)) {
+      for (let j = i + 1; j < Math.min(i + 8, lines.length); j++) {
+        const pathMatch = lines[j].match(/^\s*path:\s*(\S+)\s*$/);
+        if (pathMatch) {
+          livenessPath = pathMatch[1];
+          break;
+        }
+      }
+    }
   }
-  return { envFrom, readinessPath };
+  return { envFrom, readinessPath, livenessPath };
 }
 
-const REQUIRED_REFS = [
+/**
+ * Overlay-drift comparison (assert 5): production and staging must agree on
+ * the STRUCTURE that decides whether a pod boots configured — the envFrom
+ * set (kind, name, optionality) and both probe paths. Values that
+ * legitimately differ per environment (replicas, resources, hostnames) are
+ * outside this comparison on purpose.
+ */
+export function compareOverlays(byEnv) {
+  const drift = [];
+  const a = byEnv.production;
+  const b = byEnv.staging;
+  if (!a || !b) return drift; // render failures are reported separately
+  const key = (e) => `${e.kind}:${e.name}:optional=${e.optional}`;
+  const setA = new Set(a.envFrom.map(key));
+  const setB = new Set(b.envFrom.map(key));
+  for (const entry of setA) {
+    if (!setB.has(entry)) drift.push(`envFrom ${entry} present in production but not staging`);
+  }
+  for (const entry of setB) {
+    if (!setA.has(entry)) drift.push(`envFrom ${entry} present in staging but not production`);
+  }
+  if (a.readinessPath !== b.readinessPath) {
+    drift.push(`readinessProbe path drift: production=${a.readinessPath} staging=${b.readinessPath}`);
+  }
+  if (a.livenessPath !== b.livenessPath) {
+    drift.push(`livenessProbe path drift: production=${a.livenessPath} staging=${b.livenessPath}`);
+  }
+  return drift;
+}
+
+export const REQUIRED_REFS = [
   { name: "aivo-common-env", kind: "secretRef" },
   { name: "aivo-svc-urls", kind: "configMapRef" },
   { name: "aivo-enterprise-flags", kind: "configMapRef" },
 ];
 
+function main() {
+try {
+  execFileSync("helm", ["version", "--short"], { stdio: "pipe" });
+} catch {
+  console.error(
+    "FAIL: helm is not available on PATH — this release gate cannot run. Install helm (the deploy pipeline depends on these renders).",
+  );
+  process.exit(1);
+}
+
+
+
+const analysesByEnv = {};
 for (const env of ["production", "staging"]) {
   const shared = path.join(chart, `values-${env}.yaml`);
   const svc = path.join(chart, `values-${env}-admin-svc.yaml`);
@@ -131,7 +182,9 @@ for (const env of ["production", "staging"]) {
     continue;
   }
 
-  const { envFrom, readinessPath } = analyzeRender(rendered);
+  const analysis = analyzeRender(rendered);
+  analysesByEnv[env] = analysis;
+  const { envFrom, readinessPath } = analysis;
   for (const required of REQUIRED_REFS) {
     const found = envFrom.find((e) => e.name === required.name && e.kind === required.kind);
     if (!found) {
@@ -154,6 +207,11 @@ for (const env of ["production", "staging"]) {
         `/health is dependency-free liveness and cannot gate the district capability`,
     );
   }
+}
+
+// (5) Overlay drift: production and staging renders must agree structurally.
+for (const drift of compareOverlays(analysesByEnv)) {
+  fail(`overlay drift: ${drift} — production and staging must not diverge on boot-critical structure`);
 }
 
 // (4) Effective flag in the referenced ConfigMap: valid AND enabled.
@@ -194,5 +252,11 @@ if (problems.length > 0) {
 }
 console.log(
   "OK: rendered admin-svc Deployment (production + staging) mounts aivo-enterprise-flags non-optionally, " +
-    "probes /ready, and the effective district flag is valid + enabled.",
+    "probes /ready, carries no overlay drift, and the effective district flag is valid + enabled.",
 );
+}
+
+// Import-safe for unit tests; executable as the CI gate.
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  main();
+}
