@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #EEF1F6; font-family: 'Inter', system-ui, sans-serif; color: #1E293B; }
+    a { color: #6D28D9; } a:hover { color: #5B21B6; }
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #7C3AED; outline-offset: 2px; }
+    [data-hc="1"] [data-el="card"] { border: 2px solid #0F172A !important; box-shadow: none !important; background: #FFFFFF !important; }
+    [data-hc="1"] [data-el="soft"] { background: #FFFFFF !important; border: 2px solid #0F172A !important; }
+    [data-ht="1"] [data-hit="1"] { outline: 2px dashed #E11D48 !important; outline-offset: 2px; }
+  </style>
+</helmet>
+<div style="display:flex;height:100vh;overflow:hidden">
+  <aside style="width:264px;flex:none;background:#FFFFFF;border-right:1px solid #E2E8F0;display:flex;flex-direction:column;min-height:0">
+    <div style="padding:16px 16px 12px;border-bottom:1px solid #F1F5F9;display:flex;flex-direction:column;gap:7px">
+      <img src="apps/web/public/assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:24px;width:auto;align-self:flex-start">
+      <div style="font-size:12px;font-weight:600;color:#64748B;line-height:1.4">W4 — Staff, school &amp; provider IEP platform</div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:6px 10px 14px">
+      <sc-for list="{{groups}}" as="g">
+        <div style="padding:12px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">{{g.title}}</div>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+          <button onClick="{{it.go}}" style="{{it.st}}" style-hover="background:#F5F3FF">{{it.label}}</button>
+        </sc-for>
+      </sc-for>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Device</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{deviceChips}}" as="it" hint-placeholder-count="4"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Data &amp; recovery states</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;padding:2px 4px">
+        <sc-for list="{{stateChips}}" as="it" hint-placeholder-count="8"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Accessibility QA</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{qaChips}}" as="it" hint-placeholder-count="2"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8">One IA over the canonical data model. AI drafts; humans decide. Sample caseload data.</div>
+  </aside>
+  <main style="flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:18px 26px 60px;background:#EEF1F6">
+    <div style="width:100%;max-width:1320px;display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;color:#64748B;flex-wrap:wrap">
+      <span style="font-weight:700;color:#334155">{{screenLabel}}</span>
+      <span aria-hidden="true">·</span><span>{{devLabel}}</span>
+      <span style="margin-left:auto;font-family:ui-monospace,monospace;font-size:11px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:999px;padding:4px 10px;color:#475569">{{routeLine}}</span>
+    </div>
+    <div style="{{outerStyle}}">
+      <div style="{{innerStyle}}">
+        <sc-if value="{{isWeb}}" hint-placeholder-val="{{ true }}">
+          <div style="height:40px;flex:none;background:#FFFFFF;border-bottom:1px solid #E9E2D9;display:flex;align-items:center;gap:10px;padding:0 14px">
+            <span style="display:flex;gap:6px" aria-hidden="true"><span style="width:10px;height:10px;border-radius:50%;background:#FCA5A5"></span><span style="width:10px;height:10px;border-radius:50%;background:#FDE68A"></span><span style="width:10px;height:10px;border-radius:50%;background:#86EFAC"></span></span>
+            <span style="flex:1;max-width:430px;margin:0 auto;background:#F1F5F9;border-radius:999px;padding:5px 14px;font-size:11.5px;color:#64748B;text-align:center;font-family:ui-monospace,monospace">aivo.app{{routeLine}}</span>
+          </div>
+        </sc-if>
+        <div data-el="screen" data-screen-label="{{screenLabel}}" data-hc="{{hcA}}" data-ht="{{htA}}" style="{{screenVars}}">
+
+          <div style="flex:none;background:#1A1A2E;display:flex;align-items:center;gap:12px;padding:8px 16px">
+            <img src="apps/web/public/assets/aivo-logo-white.png" alt="AIVO" style="height:18px;width:auto">
+            <span style="font-size:11px;font-weight:700;color:#A5B4FC;background:rgba(124,58,237,0.35);border-radius:999px;padding:3px 10px;white-space:nowrap">IEP Workspace</span>
+            <span style="flex:1"></span>
+            <span style="font-size:11.5px;font-weight:600;color:#94A3B8;white-space:nowrap">{{roleTitle}}</span>
+            <span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;background:#7C3AED;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800">{{roleInit}}</span>
+          </div>
+
+          <sc-if value="{{banner}}" hint-placeholder-val="{{ false }}">
+            <div data-el="soft" role="alert" style="flex:none;display:flex;align-items:center;gap:10px;background:{{banBg}};border-bottom:1.5px solid {{banBc}};padding:9px 16px;font-size:12.5px;font-weight:700;color:{{banC}};flex-wrap:wrap">
+              <span>{{banner}}</span>
+              <sc-if value="{{banAct}}" hint-placeholder-val="{{ false }}"><button data-hit="1" onClick="{{banGo}}" style="margin-left:auto;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid {{banBc}};background:#FFFFFF;font-weight:800;font-size:12px;color:{{banC}}">{{banAct}}</button></sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sHome}}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1;overflow:auto;padding:var(--pad);display:flex;flex-direction:column;gap:14px;max-width:1120px;width:100%;margin:0 auto;box-sizing:border-box">
+              <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+                <h1 style="margin:0;font-size:20px;font-weight:800;color:#0F172A">{{homeTitle}}</h1>
+                <span style="font-size:12.5px;font-weight:600;color:#64748B">{{homeSub}}</span>
+                <span style="margin-left:auto;font-size:11.5px;font-weight:600;color:#94A3B8">Data as of today 7:05 AM · {{roleOrg}}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:{{kpiCols}};gap:10px">
+                <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+                  <button data-hit="1" data-el="card" onClick="{{k.go}}" style="{{k.st}}">
+                    <span style="font-size:22px;font-weight:800;color:{{k.c}}">{{k.v}}</span>
+                    <span style="font-size:12px;font-weight:700;color:#475569;line-height:1.3">{{k.label}}</span>
+                    <sc-if value="{{k.note}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;color:#94A3B8">{{k.note}}</span></sc-if>
+                  </button>
+                </sc-for>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:14px;font-weight:800;color:#0F172A">{{queueTitle}}</h2><span style="font-size:12px;font-weight:600;color:#64748B">{{queueSub}}</span><sc-if value="{{bulkBtn}}" hint-placeholder-val="{{ false }}"><button data-hit="1" onClick="{{onBulk}}" aria-pressed="{{bulkOnA}}" style="{{bulkBtnSt}}">{{bulkLabel}}</button></sc-if></div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{queue}}" as="q" hint-placeholder-count="4">
+                  <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <sc-if value="{{q.chk}}" hint-placeholder-val="{{ false }}"><button data-hit="1" role="checkbox" aria-checked="{{q.on}}" aria-label="Select {{q.name}}" onClick="{{q.tog}}" style="{{q.chkSt}}">{{q.mark}}</button></sc-if>
+                    <span aria-hidden="true" style="{{q.avSt}}">{{q.init}}</span>
+                    <div style="flex:1;min-width:180px">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-weight:800;font-size:13.5px;color:#0F172A">{{q.name}}</span><span style="{{q.phaseSt}}">{{q.phase}}</span></div>
+                      <div style="font-size:12px;font-weight:600;color:#475569;margin-top:2px">{{q.what}}</div>
+                      <div style="font-size:11.5px;font-weight:600;color:#94A3B8;margin-top:1px">{{q.why}}</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                      <span style="{{q.dueSt}}">{{q.due}}</span>
+                      <span style="font-size:11px;font-weight:600;color:#94A3B8">{{q.owner}}</span>
+                    </div>
+                    <button data-hit="1" data-el="cta" onClick="{{q.go}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:12.5px;white-space:nowrap" style-hover="background:#6D28D9">{{q.act}}</button>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{bulkBar}}" hint-placeholder-val="{{ false }}">
+                <div role="toolbar" aria-label="Bulk actions" style="position:sticky;bottom:10px;display:flex;align-items:center;gap:10px;background:#1A1A2E;color:#FFF;border-radius:16px;padding:10px 14px;box-shadow:0 12px 30px rgba(26,26,46,0.35);flex-wrap:wrap;z-index:5">
+                  <span style="font-size:12.5px;font-weight:800">{{selCount}} selected</span>
+                  <span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+                    <button data-hit="1" onClick="{{bulkAssign}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:12.5px" style-hover="background:#6D28D9">Assign case manager</button>
+                    <button data-hit="1" onClick="{{bulkRemind}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,0.4);background:transparent;color:#FFF;font-weight:800;font-size:12.5px">Send reminders</button>
+                    <button data-hit="1" onClick="{{onBulk}}" style="min-height:44px;padding:0 12px;border-radius:999px;border:none;background:none;color:#94A3B8;font-weight:800;font-size:12.5px">Cancel</button>
+                  </span>
+                </div>
+              </sc-if>
+              <sc-if value="{{homeNote}}" hint-placeholder-val="{{ false }}">
+                <div data-el="soft" style="background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:600;color:#64748B">{{homeNote}}</div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sCase}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:none;background:#FFFFFF;border-bottom:1px solid #E2E8F0;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <span aria-hidden="true" style="width:38px;height:38px;flex:none;border-radius:50%;background:#EDE9FE;color:#5B21B6;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800">JM</span>
+              <div style="min-width:0">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span style="font-weight:800;font-size:14.5px;color:#0F172A">Jordan Mills</span>
+                  <span style="font-size:11.5px;font-weight:600;color:#475569">Grade 4 · Maple Elementary · CM: R. Alvarez</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:3px">
+                  <span style="font-size:11px;font-weight:800;color:#5B21B6;background:#EDE9FE;border-radius:999px;padding:2px 9px">{{phaseLabel}}</span>
+                  <span style="font-size:11px;font-weight:600;color:#64748B">Version 3 (draft) · effective — pending · annual review Mar 12, 2027 · reeval Sep 2028</span>
+                  <button data-hit="1" onClick="{{onStatusDetails}}" aria-expanded="{{stTechA}}" style="border:none;background:none;font-size:11px;font-weight:800;color:#6D28D9;text-decoration:underline;min-height:32px;padding:0">Status details</button>
+                </div>
+              </div>
+              <span style="margin-left:auto" role="status"><span style="{{saveSt}}">{{saveText}}</span></span>
+            </div>
+            <sc-if value="{{stTech}}" hint-placeholder-val="{{ false }}">
+              <div style="flex:none;background:#F8FAFC;border-bottom:1px solid #E2E8F0;padding:9px 16px;font-size:12px;font-weight:600;color:#475569;display:flex;gap:14px;flex-wrap:wrap">
+                <span>Detailed state: <b style="font-family:ui-monospace,monospace;font-weight:700">Team review — awaiting 2 comments</b></span>
+                <span>To enter Consent &amp; signatures: <b>all team comments in</b> (blocking) · <b>PT evidence linked</b> (blocking) · <b>meeting minutes attached</b> (recommended)</span>
+                <span style="color:#047857">Done: present levels ✓ · goals drafted ✓ · services proposed ✓</span>
+              </div>
+            </sc-if>
+            <div style="flex:none;background:#FFF7ED;border-bottom:1.5px solid #FED7AA;padding:9px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span style="font-size:11px;font-weight:800;letter-spacing:0.05em;color:#9A3412;text-transform:uppercase;white-space:nowrap">Next action</span>
+              <span style="font-size:12.5px;font-weight:700;color:#7C2D12">{{naText}}</span>
+              <span style="font-size:11.5px;font-weight:600;color:#9A3412">Owner: {{naOwner}} · due {{naDue}}<sc-if value="{{naBlock}}" hint-placeholder-val="{{ false }}"> · blocked by: {{naBlock}}</sc-if></span>
+              <span style="margin-left:auto;display:flex;gap:8px">
+                <button data-hit="1" data-el="cta" onClick="{{naGo}}" style="min-height:40px;padding:0 16px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:12px;white-space:nowrap">{{naAct}}</button>
+                <button data-hit="1" onClick="{{naHelp}}" style="min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid #FED7AA;background:#FFFFFF;font-weight:800;font-size:12px;color:#9A3412;white-space:nowrap">Request help</button>
+              </span>
+            </div>
+            <div style="flex:none;background:#FFFFFF;border-bottom:1px solid #E2E8F0;display:flex;gap:2px;padding:0 12px;overflow-x:auto">
+              <sc-for list="{{caseTabs}}" as="t" hint-placeholder-count="5">
+                <button data-hit="1" onClick="{{t.go}}" aria-current="{{t.cur}}" style="{{t.st}}">{{t.label}}</button>
+              </sc-for>
+              <span style="flex:1"></span>
+              <button data-hit="1" onClick="{{onAgent}}" aria-pressed="{{agentOnA}}" style="{{agentBtnSt}}">✦ IEP Agent</button>
+            </div>
+
+            <div style="flex:1;min-height:0;display:flex;overflow:hidden">
+              <div style="flex:1;min-width:0;overflow:auto;padding:var(--pad);box-sizing:border-box">
+
+                <sc-if value="{{tabOverview}}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px">
+                      <div style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:10px">Lifecycle</div>
+                      <div style="display:flex;gap:6px;align-items:center;overflow-x:auto;padding-bottom:2px">
+                        <sc-for list="{{lifecycle}}" as="p" hint-placeholder-count="6">
+                          <div style="{{p.st}}"><span aria-hidden="true" style="{{p.dot}}">{{p.mark}}</span><span style="white-space:nowrap">{{p.name}}</span></div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:{{twoCol}};gap:12px">
+                      <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                        <div style="font-size:12px;font-weight:800;color:#0F172A">Blockers &amp; waiting on</div>
+                        <sc-for list="{{blockers}}" as="b" hint-placeholder-count="3">
+                          <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;color:#334155"><span style="{{b.dot}}" aria-hidden="true"></span><span style="flex:1">{{b.text}}</span><span style="font-size:11px;font-weight:700;color:#94A3B8;white-space:nowrap">{{b.tag}}</span></div>
+                        </sc-for>
+                      </div>
+                      <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                        <div style="display:flex;align-items:center"><span style="font-size:12px;font-weight:800;color:#0F172A">Team</span><button data-hit="1" onClick="{{goTeamTab}}" style="margin-left:auto;border:none;background:none;font-size:11.5px;font-weight:800;color:#6D28D9;text-decoration:underline;min-height:32px">All decisions →</button></div>
+                        <sc-for list="{{team}}" as="m" hint-placeholder-count="4">
+                          <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;color:#334155"><span aria-hidden="true" style="{{m.av}}">{{m.init}}</span><span style="flex:1">{{m.name}} · <span style="color:#64748B">{{m.role}}</span></span><span style="{{m.tagSt}}">{{m.tag}}</span></div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:{{twoCol}};gap:12px">
+                      <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+                        <div style="font-size:12px;font-weight:800;color:#0F172A">Upcoming meeting</div>
+                        <div style="font-size:13px;font-weight:700;color:#334155">Annual review planning · Thu Sep 3, 3:30 PM · Room 112 + video</div>
+                        <div style="font-size:12px;font-weight:600;color:#64748B">5 of 7 confirmed · agenda drafted · evidence packet 80% assembled</div>
+                        <button data-hit="1" onClick="{{goMeeting}}" style="align-self:flex-start;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:12px;color:#5B21B6">Open meeting workspace</button>
+                      </div>
+                      <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+                        <div style="font-size:12px;font-weight:800;color:#0F172A">Recent activity</div>
+                        <sc-for list="{{activity}}" as="a" hint-placeholder-count="3">
+                          <div style="font-size:12px;font-weight:600;color:#475569;display:flex;gap:8px"><span style="color:#94A3B8;white-space:nowrap">{{a.when}}</span><span>{{a.text}}</span></div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <div data-el="soft" style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                      <span style="font-size:12.5px;font-weight:700;color:#5B21B6">Parent action: T. Mills has a draft-review request open since Aug 20.</span>
+                      <button data-hit="1" onClick="{{onNudge}}" style="margin-left:auto;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #DDD6FE;background:#FFFFFF;font-weight:800;font-size:12px;color:#5B21B6">Send gentle reminder</button>
+                    </div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{tabPlan}}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto">
+                    <sc-for list="{{planSections}}" as="p" hint-placeholder-count="5">
+                      <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:7px">
+                        <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap">
+                          <span style="font-size:13px;font-weight:800;color:#0F172A">{{p.title}}</span>
+                          <span style="{{p.tagSt}}">{{p.tag}}</span>
+                          <button data-hit="1" onClick="{{p.go}}" style="margin-left:auto;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">{{p.act}}</button>
+                        </div>
+                        <div style="font-size:12.5px;font-weight:600;color:#475569;line-height:1.55">{{p.body}}</div>
+                        <sc-if value="{{p.ev}}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;font-weight:600;color:#94A3B8">{{p.ev}}</div></sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{tabProgress}}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                      <span style="font-size:12px;font-weight:800;color:#0F172A">Goals &amp; evidence</span>
+                      <span style="font-size:11.5px;font-weight:600;color:#64748B">3 goals · evidence map updated 2h ago · sources: classroom probes, service notes, i-Ready</span>
+                      <button data-hit="1" onClick="{{onProgressReports}}" style="margin-left:auto;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">Progress reports</button>
+                    </div>
+                    <sc-for list="{{goals}}" as="g" hint-placeholder-count="3">
+                      <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+                        <div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">
+                          <div style="flex:1;min-width:220px">
+                            <div style="font-size:13px;font-weight:800;color:#0F172A;line-height:1.45">{{g.title}}</div>
+                            <div style="font-size:11.5px;font-weight:600;color:#64748B;margin-top:3px">{{g.meta}}</div>
+                          </div>
+                          <span style="{{g.tagSt}}">{{g.tag}}</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:{{gCols}};gap:8px">
+                          <sc-for list="{{g.stats}}" as="s">
+                            <div data-el="soft" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px"><div style="font-size:10.5px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:0.04em">{{s.k}}</div><div style="font-size:12.5px;font-weight:800;color:{{s.c}};margin-top:2px">{{s.v}}</div></div>
+                          </sc-for>
+                        </div>
+                        <sc-if value="{{g.trend}}" hint-placeholder-val="{{ true }}">
+                          <div style="display:flex;align-items:flex-end;gap:4px;height:44px" role="img" aria-label="{{g.trendAria}}">
+                            <sc-for list="{{g.bars}}" as="b"><div title="{{b.t}}" style="{{b.st}}"></div></sc-for>
+                            <span style="font-size:11px;font-weight:700;color:#64748B;margin-left:8px;white-space:nowrap">{{g.trendNote}}</span>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{g.missing}}" hint-placeholder-val="{{ false }}">
+                          <div data-el="soft" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;color:#92400E">{{g.missing}}</div>
+                        </sc-if>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                          <button data-hit="1" onClick="{{g.obs}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:12px">＋ Add observation</button>
+                          <button data-hit="1" onClick="{{g.evid}}" style="min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:12px;color:#475569">Open evidence</button>
+                          <button data-hit="1" onClick="{{g.req}}" style="min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:12px;color:#475569">Request more data</button>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{tabTeam}}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                      <div style="font-size:12px;font-weight:800;color:#0F172A">Decision pipeline — version 3</div>
+                      <sc-for list="{{decisions}}" as="d" hint-placeholder-count="5">
+                        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F1F5F9;flex-wrap:wrap">
+                          <span style="{{d.dot}}" aria-hidden="true"></span>
+                          <span style="flex:1;min-width:170px;font-size:12.5px;font-weight:700;color:#334155">{{d.text}}</span>
+                          <span style="font-size:11.5px;font-weight:600;color:#94A3B8">{{d.who}}</span>
+                          <sc-if value="{{d.act}}" hint-placeholder-val="{{ false }}"><button data-hit="1" onClick="{{d.go}}" style="min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:11.5px;color:#5B21B6">{{d.act}}</button></sc-if>
+                        </div>
+                      </sc-for>
+                      <div style="font-size:11.5px;font-weight:600;color:#94A3B8">Consent and signatures are separate legal steps. Each signer sees only their own line.</div>
+                    </div>
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                      <div style="font-size:12px;font-weight:800;color:#0F172A">Change requests &amp; comments</div>
+                      <sc-for list="{{requests}}" as="r" hint-placeholder-count="2">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid #F1F5F9">
+                          <span style="{{r.tagSt}}">{{r.tag}}</span>
+                          <span style="flex:1;min-width:180px;font-size:12.5px;font-weight:600;color:#334155">{{r.text}}</span>
+                          <button data-hit="1" onClick="{{r.go}}" style="min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">{{r.act}}</button>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{tabHistory}}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;font-weight:800;color:#0F172A">Versions</span><button data-hit="1" onClick="{{goCompare}}" style="margin-left:auto;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:11.5px;color:#5B21B6">Compare v2 → v3</button></div>
+                      <sc-for list="{{versions}}" as="v" hint-placeholder-count="3">
+                        <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #F1F5F9;flex-wrap:wrap">
+                          <span style="{{v.tagSt}}">{{v.tag}}</span>
+                          <span style="flex:1;min-width:170px;font-size:12.5px;font-weight:700;color:#334155">{{v.text}}</span>
+                          <span style="font-size:11.5px;font-weight:600;color:#94A3B8">{{v.when}}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                      <div style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;font-weight:800;color:#0F172A">Prior written notices</span><button data-hit="1" onClick="{{goPwn}}" style="margin-left:auto;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">Draft new notice</button></div>
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:#334155"><span style="font-size:11px;font-weight:800;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:2px 9px">Delivered ✓</span><span style="flex:1">PWN — proposed evaluation change · sent to T. Mills</span><span style="color:#94A3B8;font-size:11.5px">Aug 12 · portal + print</span></div>
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:#334155"><span style="font-size:11px;font-weight:800;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:999px;padding:2px 9px">Draft</span><span style="flex:1">PWN — proposed service minute change (pending team review)</span><span style="color:#94A3B8;font-size:11.5px">not sent</span></div>
+                      <div style="font-size:11.5px;font-weight:600;color:#94A3B8">Audit history: 74 events · every read and edit of this case is logged</div>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+
+              <sc-if value="{{agentOn}}" hint-placeholder-val="{{ false }}">
+                <aside aria-label="IEP Agent" style="{{agentAsideSt}}">
+                  <div style="flex:none;padding:12px 14px;border-bottom:1px solid #F1F5F9;display:flex;align-items:center;gap:9px">
+                    <span style="width:30px;height:30px;flex:none;border-radius:10px;background:linear-gradient(135deg,#7C3AED,#0891B2);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:14px" aria-hidden="true">✦</span>
+                    <div><div style="font-weight:800;font-size:13px;color:#0F172A">IEP Agent</div><div style="font-size:10.5px;font-weight:600;color:#64748B">Drafts &amp; suggests · never signs, consents, or activates</div></div>
+                    <button data-hit="1" onClick="{{onAgent}}" aria-label="Close agent" style="margin-left:auto;width:36px;height:36px;border-radius:50%;border:1.5px solid #E2E8F0;background:#FFF;font-size:12px">✕</button>
+                  </div>
+                  <div style="flex:none;padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #F1F5F9">
+                    <sc-for list="{{agentTasks}}" as="a" hint-placeholder-count="4"><button data-hit="1" onClick="{{a.go}}" style="{{a.st}}">{{a.label}}</button></sc-for>
+                  </div>
+                  <div style="flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+                    <div data-el="soft" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11px;font-weight:600;color:#64748B;display:flex;flex-direction:column;gap:3px">
+                      <span>Read: <b style="color:#334155">version 3 (draft)</b> · data as of <b style="color:#334155">2h ago</b></span>
+                      <span>Missing: PT evidence for Goal 3 · latest i-Ready sync</span>
+                    </div>
+                    <div style="font-size:12.5px;font-weight:600;color:#334155;line-height:1.6">{{agentBody}}</div>
+                    <div style="display:flex;flex-direction:column;gap:5px">
+                      <sc-for list="{{agentCites}}" as="c" hint-placeholder-count="3">
+                        <button data-hit="1" onClick="{{c.go}}" style="text-align:left;display:flex;gap:7px;align-items:center;border:1px solid #E2E8F0;background:#F8FAFC;border-radius:9px;padding:7px 9px;font-size:11px;font-weight:700;color:#475569;min-height:38px"><span aria-hidden="true">📎</span>{{c.label}}</button>
+                      </sc-for>
+                    </div>
+                    <div data-el="soft" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:700;color:#92400E">Proposed next action: request PT observation before drafting Goal 3 progress language.</div>
+                  </div>
+                  <div style="flex:none;padding:10px 14px;border-top:1px solid #F1F5F9;display:flex;gap:7px;flex-wrap:wrap">
+                    <button data-hit="1" onClick="{{agentDraft}}" style="min-height:40px;padding:0 13px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:11.5px">Save as draft</button>
+                    <button data-hit="1" onClick="{{agentTask}}" style="min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">Create task</button>
+                    <button data-hit="1" onClick="{{agentRec}}" style="min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">Submit for team review</button>
+                  </div>
+                </aside>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sChooser}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:var(--pad)">
+              <div style="display:flex;flex-direction:column;gap:14px;max-width:720px;width:100%">
+                <h1 style="margin:0;font-size:20px;font-weight:800;color:#0F172A">Start Jordan's IEP</h1>
+                <div style="display:grid;grid-template-columns:{{twoCol}};gap:12px">
+                  <sc-for list="{{chooserOpts}}" as="o" hint-placeholder-count="4">
+                    <button data-hit="1" data-el="card" onClick="{{o.go}}" style="{{o.st}}" style-hover="border-color:#C4B5FD;box-shadow:0 6px 18px rgba(124,58,237,0.10)">
+                      <span style="font-size:26px" aria-hidden="true">{{o.e}}</span>
+                      <span style="font-weight:800;font-size:14px;color:#0F172A">{{o.label}}</span>
+                      <span style="font-size:12px;font-weight:600;color:#64748B;line-height:1.5">{{o.sub}}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sImport}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow:auto;padding:var(--pad);box-sizing:border-box">
+              <div style="display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">Import review — Jordan's 2025 IEP.pdf</h1>
+                  <span style="font-size:12px;font-weight:600;color:#64748B">14 pages · scan quality good · extraction finished 9:41 AM</span>
+                  <span style="margin-left:auto;font-size:11px;font-weight:800;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:3px 10px">Autosaved ✓</span>
+                </div>
+                <div data-el="soft" style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <span style="font-size:12.5px;font-weight:700;color:#5B21B6">9 high-confidence, low-risk items (accommodations &amp; demographics) can be accepted together.</span>
+                  <button data-hit="1" onClick="{{onBulkAccept}}" style="margin-left:auto;min-height:40px;padding:0 14px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:12px">Accept 9 items</button>
+                </div>
+                <div style="display:grid;grid-template-columns:{{impCols}};gap:12px;align-items:start">
+                  <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
+                    <div style="font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em">Source · page 6</div>
+                    <div style="aspect-ratio:0.77;border-radius:10px;background:#FBF6EC;border:1px solid #E7DFD4;padding:12px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;position:relative">
+                      <div style="height:8px;width:60%;background:#D8CFC0;border-radius:3px"></div>
+                      <div style="height:6px;width:85%;background:#E4DCCE;border-radius:3px"></div>
+                      <div style="height:26px;border:2px solid #7C3AED;border-radius:6px;background:rgba(124,58,237,0.08);display:flex;align-items:center;padding:0 6px;font-size:10px;font-weight:800;color:#5B21B6">highlighted: goal text</div>
+                      <div style="height:6px;width:78%;background:#E4DCCE;border-radius:3px"></div>
+                      <div style="height:6px;width:82%;background:#E4DCCE;border-radius:3px"></div>
+                    </div>
+                    <div style="display:flex;gap:5px;justify-content:center">
+                      <sc-for list="{{impThumbs}}" as="t" hint-placeholder-count="5"><button data-hit="1" onClick="{{t.go}}" aria-label="{{t.aria}}" style="{{t.st}}">{{t.n}}</button></sc-for>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <sc-for list="{{impItems}}" as="i" hint-placeholder-count="4">
+                      <div data-el="card" style="{{i.st}}">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                          <span style="{{i.catSt}}">{{i.cat}}</span>
+                          <span style="{{i.confSt}}">{{i.conf}}</span>
+                          <span style="margin-left:auto;display:flex;gap:6px">
+                            <button data-hit="1" onClick="{{i.acc}}" style="min-height:38px;padding:0 12px;border-radius:999px;border:none;background:#047857;color:#FFF;font-weight:800;font-size:11.5px">{{i.accLabel}}</button>
+                            <button data-hit="1" onClick="{{i.edit}}" style="min-height:38px;padding:0 11px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">Edit</button>
+                            <button data-hit="1" onClick="{{i.rej}}" style="min-height:38px;padding:0 11px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#B91C1C">Reject</button>
+                          </span>
+                        </div>
+                        <div style="font-size:12.5px;font-weight:600;color:#334155;line-height:1.55;margin-top:6px">{{i.text}}</div>
+                      </div>
+                    </sc-for>
+                    <div style="font-size:11.5px;font-weight:600;color:#94A3B8">A draft is created only after your review. Every accept/edit/reject is in the audit trail. Resume anytime — progress is saved.</div>
+                    <button data-hit="1" data-el="cta" onClick="{{goReadiness}}" style="align-self:flex-start;min-height:44px;padding:0 20px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:13px">Finish review → readiness check</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sReadiness}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow:auto;padding:var(--pad);box-sizing:border-box">
+              <div style="display:flex;flex-direction:column;gap:12px;max-width:760px;margin:0 auto">
+                <h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">Readiness — what the draft still needs</h1>
+                <div style="font-size:12.5px;font-weight:600;color:#64748B">Blocking items stop the draft from entering team review. Recommended items strengthen it.</div>
+                <sc-for list="{{readyItems}}" as="r" hint-placeholder-count="5">
+                  <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:11px;flex-wrap:wrap">
+                    <span style="{{r.dot}}" aria-hidden="true"></span>
+                    <span style="flex:1;min-width:200px;font-size:12.5px;font-weight:700;color:#334155">{{r.text}}</span>
+                    <span style="{{r.tagSt}}">{{r.tag}}</span>
+                    <sc-if value="{{r.act}}" hint-placeholder-val="{{ false }}"><button data-hit="1" onClick="{{r.go}}" style="min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:11.5px;color:#5B21B6">{{r.act}}</button></sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sAuthor}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;overflow:hidden">
+              <sc-if value="{{authNavShow}}" hint-placeholder-val="{{ true }}">
+                <nav aria-label="IEP sections" style="width:212px;flex:none;border-right:1px solid #E2E8F0;background:#FCFCFD;padding:14px 10px;display:flex;flex-direction:column;gap:3px;overflow:auto">
+                  <div style="font-size:10.5px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;padding:0 8px 6px">Step {{authStepN}} of 8</div>
+                  <sc-for list="{{authSections}}" as="s" hint-placeholder-count="8">
+                    <button data-hit="1" onClick="{{s.go}}" aria-current="{{s.cur}}" style="{{s.st}}"><span style="{{s.dot}}" aria-hidden="true">{{s.mark}}</span><span style="flex:1;text-align:left">{{s.name}}</span></button>
+                  </sc-for>
+                  <div style="flex:1"></div>
+                  <div data-el="soft" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:9px 10px;font-size:11px;font-weight:700;color:#475569">Completeness: 5 of 8 sections done · 2 required fields open</div>
+                </nav>
+              </sc-if>
+              <div style="flex:1;min-width:0;overflow:auto;padding:var(--pad);box-sizing:border-box">
+                <div style="display:flex;flex-direction:column;gap:12px;max-width:860px;margin:0 auto">
+                  <sc-if value="{{authNavHidden}}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;font-weight:800;color:#5B21B6;background:#EDE9FE;border-radius:999px;padding:3px 10px">Step {{authStepN}} of 8 · {{authStepName}}</span><button data-hit="1" onClick="{{authMenu}}" style="margin-left:auto;min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">All sections</button></div>
+                  </sc-if>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">{{authTitle}}</h1>
+                    <span style="font-size:11px;font-weight:800;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:3px 10px">Saved 12s ago</span>
+                    <span style="font-size:11.5px;font-weight:600;color:#64748B">School year 2026–27 (from district calendar)</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:{{authCols}};gap:12px;align-items:start">
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                      <sc-if value="{{authIsGoal}}" hint-placeholder-val="{{ false }}">
+                        <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                          <label style="font-size:11.5px;font-weight:800;color:#334155">Goal statement <span style="color:#B91C1C">*</span></label>
+                          <div contentEditable="true" suppressContentEditableWarning="true" style="border:1.5px solid #CBD5E1;border-radius:10px;padding:11px 13px;font-size:13px;font-weight:600;color:#0F172A;line-height:1.6;background:#FFF" aria-label="Goal statement — editable">By March 2027, given a 4th-grade passage, Jordan will read aloud at 105 words correct per minute with 96% accuracy on 4 of 5 weekly probes.</div>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:700">
+                            <span style="color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:3px 10px">✓ Measurable</span>
+                            <span style="color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:999px;padding:3px 10px">✓ Timebound</span>
+                            <span style="color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:999px;padding:3px 10px">⚠ Baseline not referenced — add “from 62 wcpm”</span>
+                          </div>
+                        </div>
+                        <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                            <div><label style="font-size:11.5px;font-weight:800;color:#334155">Measurement method <span style="color:#B91C1C">*</span></label><div style="border:1.5px solid #CBD5E1;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:600;margin-top:5px">Curriculum-based probe ▾</div></div>
+                            <div><label style="font-size:11.5px;font-weight:800;color:#334155">Frequency <span style="color:#B91C1C">*</span></label><div style="border:1.5px solid #B91C1C;border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:600;margin-top:5px;color:#94A3B8">Select… ▾</div><div style="font-size:11px;font-weight:700;color:#B91C1C;margin-top:4px">Required — how often will progress be measured?</div></div>
+                          </div>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{authIsPL}}" hint-placeholder-val="{{ true }}">
+                        <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                          <label style="font-size:11.5px;font-weight:800;color:#334155">Present level — reading <span style="color:#B91C1C">*</span></label>
+                          <div contentEditable="true" suppressContentEditableWarning="true" style="border:1.5px solid #CBD5E1;border-radius:10px;padding:11px 13px;font-size:13px;font-weight:600;color:#0F172A;line-height:1.6;background:#FFF;min-height:88px" aria-label="Present level — editable">Jordan decodes grade-level text accurately but reads at 62 wcpm (fall benchmark: 25th percentile). Comprehension is age-appropriate when passages are read aloud. Jordan self-advocates for extra time…</div>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button data-hit="1" onClick="{{authAgentDraft}}" style="min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:11.5px;color:#5B21B6">✦ Draft from evidence (you review)</button>
+                            <button data-hit="1" onClick="{{authReadBack}}" style="min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">Plain-language check</button>
+                          </div>
+                        </div>
+                      </sc-if>
+                      <div style="display:flex;gap:9px;flex-wrap:wrap;position:sticky;bottom:0;background:rgba(250,250,252,0.9);backdrop-filter:blur(4px);padding:8px 0">
+                        <button data-hit="1" data-el="cta" onClick="{{authNext}}" style="min-height:44px;padding:0 20px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:13px">Save &amp; continue</button>
+                        <button data-hit="1" onClick="{{authLater}}" style="min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:12.5px;color:#475569">Save &amp; resume later</button>
+                      </div>
+                    </div>
+                    <div data-el="soft" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:13px 14px;display:flex;flex-direction:column;gap:9px">
+                      <div style="font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;letter-spacing:0.05em">Evidence for this field</div>
+                      <sc-for list="{{authEvidence}}" as="e" hint-placeholder-count="3">
+                        <button data-hit="1" onClick="{{e.go}}" style="text-align:left;border:1px solid #E2E8F0;background:#FFFFFF;border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:3px;min-height:44px">
+                          <span style="font-size:12px;font-weight:800;color:#334155">{{e.title}}</span>
+                          <span style="font-size:11px;font-weight:600;color:#94A3B8">{{e.meta}}</span>
+                        </button>
+                      </sc-for>
+                      <div style="font-size:11px;font-weight:600;color:#94A3B8">Fields cite their evidence — reviewers see the same sources.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sMeeting}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow:auto;padding:var(--pad);box-sizing:border-box">
+              <div style="display:flex;flex-direction:column;gap:12px;max-width:980px;margin:0 auto">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">Annual review planning — Thu Sep 3, 3:30 PM</h1>
+                  <span style="font-size:12px;font-weight:600;color:#64748B">Room 112 + video · interpreter requested (Spanish)</span>
+                  <button data-hit="1" onClick="{{onReschedule}}" style="margin-left:auto;min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:11.5px;color:#475569">Reschedule</button>
+                </div>
+                <div style="display:grid;grid-template-columns:{{twoCol}};gap:12px;align-items:start">
+                  <div style="display:flex;flex-direction:column;gap:12px">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:8px">
+                      <div style="font-size:12px;font-weight:800;color:#0F172A">Participants</div>
+                      <sc-for list="{{mtgPeople}}" as="p" hint-placeholder-count="5">
+                        <div style="display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;color:#334155"><span aria-hidden="true" style="{{p.av}}">{{p.init}}</span><span style="flex:1">{{p.name}} · <span style="color:#64748B">{{p.role}}</span></span><span style="{{p.tagSt}}">{{p.tag}}</span></div>
+                      </sc-for>
+                      <button data-hit="1" onClick="{{onAddPerson}}" style="align-self:flex-start;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px dashed #CBD5E1;background:#FFF;font-weight:800;font-size:11.5px;color:#64748B">＋ Add participant</button>
+                    </div>
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:8px">
+                      <div style="font-size:12px;font-weight:800;color:#0F172A">Agenda</div>
+                      <sc-for list="{{mtgAgenda}}" as="a" hint-placeholder-count="4">
+                        <div style="display:flex;gap:9px;align-items:center;font-size:12.5px;font-weight:600;color:#334155"><span style="width:20px;height:20px;flex:none;border-radius:6px;background:#EDE9FE;color:#5B21B6;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center">{{a.n}}</span><span style="flex:1">{{a.text}}</span><span style="font-size:11px;color:#94A3B8;font-weight:700">{{a.min}}</span></div>
+                      </sc-for>
+                      <div style="font-size:11.5px;font-weight:600;color:#94A3B8">Parent questions folded in: “How is reading going at school?” · “What happens if we disagree?”</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:12px">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:8px">
+                      <div style="display:flex;align-items:center"><span style="font-size:12px;font-weight:800;color:#0F172A">Evidence packet</span><span style="margin-left:auto;font-size:11px;font-weight:800;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;border-radius:999px;padding:2px 9px">80% assembled</span></div>
+                      <div style="font-size:12.5px;font-weight:600;color:#334155;line-height:1.7">✓ Reading probes (12 weeks) · ✓ i-Ready fall report · ✓ OT service notes · ⚠ PT observation — <b>missing</b> · ✓ Work samples (3)</div>
+                      <button data-hit="1" onClick="{{onPacket}}" style="align-self:flex-start;min-height:38px;padding:0 13px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:11.5px;color:#5B21B6">Open packet preview</button>
+                    </div>
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:8px">
+                      <div style="font-size:12px;font-weight:800;color:#0F172A">Decision log &amp; follow-ups</div>
+                      <div style="font-size:12.5px;font-weight:600;color:#334155;line-height:1.6">Decisions record who decided, what, and when — during the meeting. Follow-ups become owned tasks with due dates.</div>
+                      <div data-el="soft" style="background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;padding:9px 11px;font-size:11.5px;font-weight:700;color:#64748B">No decisions yet — the log opens when the meeting starts.</div>
+                      <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#334155"><span style="width:8px;height:8px;border-radius:50%;background:#F59E0B" aria-hidden="true"></span>Consent &amp; signature readiness: consent request goes out only after the team review completes.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sConsent}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow:auto;padding:var(--pad);box-sizing:border-box">
+              <div style="display:flex;flex-direction:column;gap:12px;max-width:720px;margin:0 auto">
+                <h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">Consent — staff view</h1>
+                <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:15px 17px;display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <sc-for list="{{consentStages}}" as="c" hint-placeholder-count="6"><span style="{{c.st}}">{{c.label}}</span></sc-for>
+                  </div>
+                  <div style="font-size:12.5px;font-weight:600;color:#334155;line-height:1.6">Consent covers <b>initial provision of services in version 3</b>. The parent sees what consent means, how to decline, how to ask questions, and how it can be withdrawn later. Staff cannot consent on the family's behalf.</div>
+                  <div data-el="soft" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:700;color:#475569">Status: awaiting T. Mills · requested Aug 22 · reminder scheduled Aug 29 (you can cancel it)</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button data-hit="1" onClick="{{onConsentRemind}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:12px;color:#475569">Adjust reminder</button>
+                    <button data-hit="1" onClick="{{onConsentQ}}" style="min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:12px;color:#475569">Answer a parent question</button>
+                  </div>
+                  <div style="font-size:11.5px;font-weight:700;color:#B91C1C">The IEP cannot activate without recorded consent. There is no staff override.</div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sSignature}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow:auto;padding:var(--pad);box-sizing:border-box">
+              <div style="display:flex;flex-direction:column;gap:12px;max-width:720px;margin:0 auto">
+                <h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">Signatures — version 3 (exact)</h1>
+                <div style="font-size:12.5px;font-weight:600;color:#64748B">Each signer sees and signs only their own line. You are signed in as <b>R. Alvarez — Case Manager</b>.</div>
+                <sc-for list="{{signRows}}" as="s" hint-placeholder-count="4">
+                  <div data-el="card" style="{{s.st}}">
+                    <div style="flex:1;min-width:190px"><div style="font-weight:800;font-size:13px;color:#0F172A">{{s.name}}</div><div style="font-size:11.5px;font-weight:600;color:#64748B">{{s.role}}</div></div>
+                    <span style="{{s.tagSt}}">{{s.tag}}</span>
+                    <sc-if value="{{s.mine}}" hint-placeholder-val="{{ false }}">
+                      <button data-hit="1" data-el="cta" onClick="{{onSignMine}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:12.5px">{{signMineLabel}}</button>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <div style="font-size:11.5px;font-weight:600;color:#94A3B8">Signing affirms participation in the version 3 team decision. Consent is a separate step and is recorded separately.</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sActivate}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow:auto;padding:var(--pad);box-sizing:border-box">
+              <div style="display:flex;flex-direction:column;gap:12px;max-width:720px;margin:0 auto">
+                <h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">Activation readiness — version 3</h1>
+                <sc-for list="{{actGates}}" as="g" hint-placeholder-count="5">
+                  <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:11px"><span style="{{g.dot}}" aria-hidden="true"></span><span style="flex:1;font-size:12.5px;font-weight:700;color:#334155">{{g.text}}</span><span style="{{g.tagSt}}">{{g.tag}}</span></div>
+                </sc-for>
+                <div data-el="soft" style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:12px;padding:11px 14px;font-size:12.5px;font-weight:700;color:#92400E">Activation is human-triggered after every gate is green. AIVO never auto-activates a plan.</div>
+                <button data-hit="1" onClick="{{onActivate}}" disabled="{{actDisabled}}" style="{{actBtnSt}}">Activate version 3 (sets effective date)</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sCompare}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow:auto;padding:var(--pad);box-sizing:border-box">
+              <div style="display:flex;flex-direction:column;gap:12px;max-width:1020px;margin:0 auto">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0;font-size:18px;font-weight:800;color:#0F172A">Compare — v2 (active) → v3 (draft)</h1><span style="font-size:11.5px;font-weight:600;color:#64748B">3 changed sections · 1 added goal · nothing removed</span></div>
+                <sc-for list="{{cmpRows}}" as="c" hint-placeholder-count="3">
+                  <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden">
+                    <div style="padding:9px 14px;background:#F8FAFC;border-bottom:1px solid #E2E8F0;font-size:12px;font-weight:800;color:#334155">{{c.section}}</div>
+                    <div style="display:grid;grid-template-columns:{{twoCol}};gap:0">
+                      <div style="padding:12px 14px;border-right:1px solid #F1F5F9"><div style="font-size:10.5px;font-weight:800;color:#94A3B8;margin-bottom:5px">V2 — ACTIVE</div><div style="font-size:12.5px;font-weight:600;color:#64748B;line-height:1.6">{{c.old}}</div></div>
+                      <div style="padding:12px 14px;background:#F5FBF7"><div style="font-size:10.5px;font-weight:800;color:#047857;margin-bottom:5px">V3 — DRAFT</div><div style="font-size:12.5px;font-weight:600;color:#0F172A;line-height:1.6">{{c.new}}</div></div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{sPerm}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:var(--pad)">
+              <div data-el="card" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:16px;padding:28px 26px;display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center;max-width:440px">
+                <span style="font-size:36px" aria-hidden="true">🔐</span>
+                <h1 style="margin:0;font-size:17px;font-weight:800;color:#0F172A">You don't have access to this case</h1>
+                <p style="margin:0;font-size:13px;font-weight:600;color:#64748B;line-height:1.6">Jordan Mills is outside your assigned caseload. IEP records are restricted to the learner's team under FERPA. If you believe you should have access, request it — the case manager approves.</p>
+                <div style="display:flex;gap:9px;flex-wrap:wrap;justify-content:center">
+                  <button data-hit="1" data-el="cta" onClick="{{onReqAccess}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:12.5px">Request access</button>
+                  <button data-hit="1" onClick="{{goHomeBtn}}" style="min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid #E2E8F0;background:#FFF;font-weight:800;font-size:12.5px;color:#475569">Back to my caseload</button>
+                </div>
+                <div style="font-size:11px;font-weight:600;color:#94A3B8">This access attempt was logged.</div>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1A1A2E;color:#FFF;border-radius:999px;padding:11px 20px;font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(26,26,46,0.35);z-index:50;max-width:80vw">{{toast}}</div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1500, &quot;height&quot;: 940}}">
+class Component extends DCLogic {
+  state = { screen: "cm", role: "cm", tab: "overview", dev: "web1440", agent: false, stTech: false, authStep: 2, dstate: "saved", signed: false, bulk: false, sel: {}, hc: false, ht: false, toast: "", canvasW: 1100 };
+  componentDidMount() {
+    this._measure = () => { const el = document.querySelector("main"); if (el) this.setState({ canvasW: el.clientWidth - 60 }); };
+    this._measure(); window.addEventListener("resize", this._measure);
+  }
+  componentWillUnmount() { window.removeEventListener("resize", this._measure); clearTimeout(this._tt); }
+  say(t) { clearTimeout(this._tt); this.setState({ toast: t }); this._tt = setTimeout(() => this.setState({ toast: "" }), 3400); }
+  set(p) { this.setState(p); }
+  renderVals() {
+    const S = this.state;
+    const DEV = { web1440: { w: 1440, h: 900, label: "Web 1440", kind: "web" }, tabL: { w: 1194, h: 834, label: "Tab landscape", kind: "tab" }, tabP: { w: 834, h: 1100, label: "Tab portrait", kind: "tab" }, ph390: { w: 390, h: 844, label: "Phone 390", kind: "ph" } };
+    const d = DEV[S.dev];
+    const isWeb = d.kind === "web", narrow = d.w < 700, wide = d.w >= 1100;
+    const scale = Math.min(1, S.canvasW / d.w);
+    const outerStyle = "width:" + (d.w * scale) + "px;height:" + (d.h * scale) + "px;position:relative";
+    const innerStyle = "width:" + d.w + "px;height:" + d.h + "px;transform:scale(" + scale + ");transform-origin:top left;background:#FAFAFC;border-radius:" + (d.kind === "ph" ? "34px" : "14px") + ";box-shadow:0 24px 60px rgba(26,26,46,0.16);overflow:hidden;display:flex;flex-direction:column;border:1px solid #E2E8F0";
+    const screenVars = "flex:1;min-height:0;display:flex;flex-direction:column;background:#FAFAFC;position:relative;overflow:hidden;--pad:" + (narrow ? "14px" : "22px");
+    const twoCol = narrow ? "1fr" : "1fr 1fr";
+    // roles
+    const ROLES = {
+      cm: ["Case Manager", "R. Alvarez", "Maple Elementary", "Good morning, Rosa", "8 learners · 3 need action this week"],
+      teacher: ["Teacher — Gr 4", "D. Chen", "Maple Elementary", "Good morning, David", "5 learners with IEP roles in your classes"],
+      provider: ["Speech-Language Pathologist", "K. Osei", "District SLP team", "Good morning, Kwame", "Today: 6 sessions across 2 schools"],
+      sped: ["School SPED Lead", "M. Ruiz", "Maple Elementary", "This week at Maple", "42 active plans · 4 meetings"],
+      district: ["District Administrator", "A. Byrd", "Lakeside USD", "District compliance", "9 schools · data freshness varies"]
+    };
+    const role = ROLES[S.role];
+    // screens registry
+    const SCR = {
+      cm: ["Case-manager caseload", "/staff/caseload"], teacher: ["Teacher evidence queue", "/staff/teacher"], provider: ["Provider schedule & service log", "/staff/provider"], sped: ["School SPED work queues", "/staff/school"], district: ["District oversight", "/staff/district"],
+      case: ["Learner IEP workspace", "/staff/iep/jordan-m"], chooser: ["Create or import", "/staff/iep/new"], import: ["Import source review", "/staff/iep/import/rev_88"], readiness: ["Readiness & evidence requirements", "/staff/iep/jordan-m/readiness"],
+      author: ["Authoring", "/staff/iep/jordan-m/edit"], meeting: ["Meeting workspace", "/staff/iep/jordan-m/meetings/m_12"],
+      consent: ["Consent tracking", "/staff/iep/jordan-m/consent"], signature: ["Signatures", "/staff/iep/jordan-m/signatures"], activate: ["Activation readiness", "/staff/iep/jordan-m/activate"],
+      compare: ["Version comparison", "/staff/iep/jordan-m/versions/compare"], perm: ["Permission denied", "/staff/iep/casey-r"]
+    };
+    const sc = SCR[S.screen] || SCR.cm;
+    const is = k => S.screen === k;
+    const isHome = ["cm", "teacher", "provider", "sped", "district"].indexOf(S.screen) > -1;
+    // data-state banner
+    const DST = {
+      saved: ["", "", "", "", ""],
+      saving: ["Saving…", "#FFFBEB", "#FDE68A", "#92400E", ""],
+      offline: ["📴 Offline — reads are available; edits queue and sync when you reconnect.", "#FFF7E6", "#F4D9A6", "#8A5A00", ""],
+      unavailable: ["Progress service is unavailable — goal measurements can't refresh. Showing last good data from 7:05 AM.", "#FFF7E6", "#F4D9A6", "#8A5A00", "Retry"],
+      conflict: ["S. Kim saved a newer version of Goal 2 while you were editing. Your text is preserved.", "#FEF2F2", "#FECACA", "#991B1B", "Review both versions"],
+      stale: ["This draft references version 2, but version 3 is now current. Refresh to continue safely.", "#FEF2F2", "#FECACA", "#991B1B", "Refresh draft"],
+      expired: ["Your session expired after 30 minutes of inactivity. Unsaved work was kept locally.", "#F1F5F9", "#CBD5E1", "#334155", "Sign back in"],
+      readonly: ["Read-only — version 2 is active and locked. Changes require an amendment.", "#F1F5F9", "#CBD5E1", "#334155", "Start amendment"]
+    };
+    const dst = DST[S.dstate];
+    const saveMap = { saved: ["✓ Saved", "#047857", "#ECFDF5", "#A7F3D0"], saving: ["Saving…", "#92400E", "#FFFBEB", "#FDE68A"], offline: ["📴 Offline", "#8A5A00", "#FFF7E6", "#F4D9A6"], readonly: ["🔒 Read-only", "#334155", "#F1F5F9", "#CBD5E1"] };
+    const sm = saveMap[S.dstate] || saveMap.saved;
+    const saveSt = "font-size:11px;font-weight:800;white-space:nowrap;border-radius:999px;padding:4px 11px;color:" + sm[1] + ";background:" + sm[2] + ";border:1px solid " + sm[3];
+    // home data per role
+    const avc = (bg, c) => "width:34px;height:34px;flex:none;border-radius:50%;background:" + bg + ";color:" + c + ";display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800";
+    const phasePill = (c, bg) => "font-size:10.5px;font-weight:800;color:" + c + ";background:" + bg + ";border-radius:999px;padding:2px 8px;white-space:nowrap";
+    const duePill = urgent => "font-size:11px;font-weight:800;white-space:nowrap;border-radius:999px;padding:3px 10px;color:" + (urgent ? "#B91C1C;background:#FEF2F2;border:1px solid #FECACA" : "#475569;background:#F1F5F9;border:1px solid #E2E8F0");
+    const kpi = (v, label, c, note, go) => ({ v, label, c, note: note || "", go: go || (() => this.say("Filters the queue below")), st: "display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:12px 14px;text-align:left;min-height:64px" });
+    const goCase = () => this.set({ screen: "case", tab: "overview" });
+    const HOME = {
+      cm: {
+        kpis: [kpi("3", "Need action this week", "#B91C1C"), kpi("1", "Awaiting family", "#92400E"), kpi("2", "Meetings in 7 days", "#5B21B6"), kpi("8", "Caseload", "#334155")],
+        queueTitle: "Next actions", queueSub: "ordered by due date — one owner each",
+        queue: [
+          { init: "JM", name: "Jordan Mills", phase: "Team review", pc: ["#5B21B6", "#EDE9FE"], what: "2 team comments outstanding on draft v3", why: "Blocks consent request · S. Kim (OT) + D. Chen (teacher)", due: "Due Fri Aug 28", urgent: true, owner: "You own the nudge", act: "Open case", go: goCase },
+          { init: "PT", name: "Priya Tan", phase: "Consent pending", pc: ["#92400E", "#FFFBEB"], what: "Parent consent requested Aug 22 — no response", why: "Reminder scheduled Aug 29 · family prefers evening calls", due: "Waiting 3 days", urgent: false, owner: "Family action", act: "View consent", go: () => this.set({ screen: "consent" }) },
+          { init: "LW", name: "Liam Walsh", phase: "Active", pc: ["#047857", "#ECFDF5"], what: "Progress report due for 2 reading goals", why: "Quarterly cycle · last data 11 days old", due: "Due Sep 2", urgent: false, owner: "You + D. Chen", act: "Open goals", go: () => this.set({ screen: "case", tab: "progress" }) },
+          { init: "AR", name: "Ava Reyes", phase: "Evidence", pc: ["#0E7490", "#ECFEFF"], what: "Reevaluation evidence window opens", why: "Reeval due Nov 14 · start 60 days ahead", due: "Opens Sep 15", urgent: false, owner: "You", act: "Plan evidence", go: () => this.set({ screen: "readiness" }) }
+        ], note: ""
+      },
+      teacher: {
+        kpis: [kpi("4", "Observations requested", "#B91C1C"), kpi("2", "Goals need progress data", "#92400E"), kpi("1", "Team comment requested", "#5B21B6"), kpi("Thu", "Next meeting (Jordan M.)", "#334155")],
+        queueTitle: "Evidence queue", queueSub: "fast entry — 60 seconds per observation",
+        queue: [
+          { init: "JM", name: "Jordan Mills", phase: "Comment due", pc: ["#5B21B6", "#EDE9FE"], what: "Draft v3 asks for your classroom input on reading goal", why: "Your last observation: “tracks with finger, loses place on long lines”", due: "Due Fri", urgent: true, owner: "You", act: "Add comment", go: goCase },
+          { init: "LW", name: "Liam Walsh", phase: "Active", pc: ["#047857", "#ECFDF5"], what: "Weekly fluency probe not yet logged", why: "Goal: 105 wcpm by March · accommodation: line reader", due: "This week", urgent: false, owner: "You", act: "Log probe", go: () => this.set({ screen: "case", tab: "progress" }) },
+          { init: "AR", name: "Ava Reyes", phase: "Accommodations", pc: ["#0E7490", "#ECFEFF"], what: "New seating + noise accommodation starts Monday", why: "Check the classroom setup card", due: "Before Mon", urgent: false, owner: "You", act: "View card", go: () => this.set({ screen: "case", tab: "plan" }) }
+        ], note: "Accommodations for your classes are summarized on each learner's plan tab — no digging through documents."
+      },
+      provider: {
+        kpis: [kpi("6", "Sessions today", "#5B21B6"), kpi("2", "Notes not yet written", "#B91C1C"), kpi("38/40", "Minutes delivered this week", "#047857", "vs prescribed"), kpi("1", "Make-up owed", "#92400E")],
+        queueTitle: "Today's schedule", queueSub: "tap a session to log service + goal-linked evidence",
+        queue: [
+          { init: "JM", name: "Jordan Mills · 9:00", phase: "Speech 30 min", pc: ["#5B21B6", "#EDE9FE"], what: "Articulation /r/ — goal-linked", why: "Prescribed 2×30 weekly · delivered 1 of 2 this week", due: "In 20 min", urgent: true, owner: "Room 8", act: "Start note", go: () => this.say("Quick service note: minutes, goal link, observation — 45 seconds") },
+          { init: "PT", name: "Priya Tan · 10:00", phase: "Missed Mon", pc: ["#B91C1C", "#FEF2F2"], what: "Make-up session — reason logged: assembly", why: "Make-up obligation tracked until delivered", due: "Today", urgent: false, owner: "Room 8", act: "Deliver make-up", go: () => this.say("Session started — timer optional, minutes logged on save") },
+          { init: "LW", name: "Liam Walsh · 1:15", phase: "Co-treat", pc: ["#0E7490", "#ECFEFF"], what: "Joint session with OT (S. Kim)", why: "Both providers log their own minutes", due: "1:15 PM", urgent: false, owner: "OT room", act: "View plan", go: goCase }
+        ], note: "Partial sessions log a reason (5 options) — delivered minutes stay honest against prescribed minutes."
+      },
+      sped: {
+        kpis: [kpi("4", "Meetings this week", "#5B21B6"), kpi("2", "Overdue deadlines", "#B91C1C"), kpi("3", "Missing consent", "#92400E"), kpi("5", "Unsigned versions", "#92400E")],
+        queueTitle: "Work queues", queueSub: "school-wide · click through to the owning case",
+        queue: [
+          { init: "⏰", name: "Overdue: annual reviews", phase: "2 cases", pc: ["#B91C1C", "#FEF2F2"], what: "R. Diaz (12 days) · M. Okafor (3 days)", why: "Both have drafts in team review — bottleneck is comments", due: "Overdue", urgent: true, owner: "CMs: Alvarez, Novak", act: "Open queue", go: goCase },
+          { init: "✍️", name: "Unsigned versions", phase: "5 cases", pc: ["#92400E", "#FFFBEB"], what: "3 waiting on staff lines, 2 on family", why: "Oldest: 9 days · signature ≠ consent, both tracked", due: "This week", urgent: false, owner: "Various", act: "Open queue", go: () => this.set({ screen: "signature" }) },
+          { init: "🔀", name: "Pending transfer in", phase: "1 case", pc: ["#0E7490", "#ECFEFF"], what: "Records received from Ridgeview — import queued", why: "Assign a case manager to start review", due: "New", urgent: false, owner: "You assign", act: "Assign CM", go: () => this.say("Assignment sheet: staff caseload counts shown before you pick") },
+          { init: "📊", name: "Progress reports due", phase: "12 goals", pc: ["#5B21B6", "#EDE9FE"], what: "Quarter ends Sep 5 — 12 goals lack fresh data", why: "6 owners notified · evidence gaps flagged on each goal", due: "Sep 5", urgent: false, owner: "Teachers + providers", act: "Open queue", go: () => this.set({ screen: "case", tab: "progress" }) }
+        ], note: "Staff workload view shows caseload per person before you reassign — no silent overloading."
+      },
+      district: {
+        kpis: [kpi("92%", "Plans in compliance", "#047857", "9 schools"), kpi("14", "Reviews due in 30 days", "#92400E"), kpi("3", "Schools with stale data", "#B91C1C", "no sync > 7 days"), kpi("87%", "Progress-report completion", "#334155")],
+        queueTitle: "Cross-school signals", queueSub: "aggregates only — drill into a school for cases",
+        queue: [
+          { init: "RV", name: "Ridgeview Elementary", phase: "Data stale", pc: ["#B91C1C", "#FEF2F2"], what: "No evidence sync for 9 days — service logs missing", why: "Data freshness affects every goal trend at this school", due: "Investigate", urgent: true, owner: "Site lead: J. Park", act: "Contact site", go: () => this.say("Opens site-lead contact + sync diagnostics") },
+          { init: "ML", name: "Maple Elementary", phase: "Consent lag", pc: ["#92400E", "#FFFBEB"], what: "3 consents pending > 10 days", why: "Median district consent time: 4 days", due: "Trend", urgent: false, owner: "SPED lead: M. Ruiz", act: "View school", go: () => this.set({ screen: "sped", role: "sped" }) },
+          { init: "—", name: "Service-delivery risk", phase: "Unavailable", pc: ["#64748B", "#F1F5F9"], what: "Provider minutes feed is down — risk index not computed", why: "Shown as unavailable, never as zero", due: "Since 6 AM", urgent: false, owner: "Data team", act: "Status page", go: () => this.say("Upstream status: provider-minutes feed — incident open") }
+        ], note: "District view never fabricates: unavailable feeds show as “Unavailable,” with the last-good timestamp."
+      }
+    };
+    const H = HOME[S.role] || HOME.cm;
+    const bulkable = S.role === "sped";
+    const queue = H.queue.map((q, qi) => { const on = !!S.sel[qi]; return { init: q.init, name: q.name, phase: q.phase, what: q.what, why: q.why, due: q.due, owner: q.owner, act: q.act, go: q.go,
+      avSt: avc(q.pc[1], q.pc[0]), phaseSt: phasePill(q.pc[0], q.pc[1]), dueSt: duePill(q.urgent),
+      chk: S.bulk && bulkable, on: on ? "true" : "false", mark: on ? "✓" : "",
+      tog: () => { const m = Object.assign({}, S.sel); if (m[qi]) delete m[qi]; else m[qi] = 1; this.set({ sel: m }); },
+      chkSt: "width:30px;height:30px;flex:none;border-radius:9px;border:2px solid " + (on ? "#7C3AED" : "#CBD5E1") + ";background:" + (on ? "#7C3AED" : "#FFF") + ";color:#FFF;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center" }; });
+    const selCount = Object.keys(S.sel).length;
+    // case tabs
+    const TABS = [["overview", "Overview"], ["plan", "Plan"], ["progress", "Progress & Evidence"], ["team", "Team & Decisions"], ["history", "History & Notices"]];
+    const caseTabs = TABS.map(t => ({ label: narrow ? t[1].split(" ")[0] : t[1], cur: S.tab === t[0] ? "page" : "false", go: () => this.set({ tab: t[0] }),
+      st: "min-height:44px;padding:0 14px;border:none;background:none;font-weight:" + (S.tab === t[0] ? 800 : 600) + ";font-size:12.5px;color:" + (S.tab === t[0] ? "#5B21B6" : "#64748B") + ";border-bottom:2.5px solid " + (S.tab === t[0] ? "#7C3AED" : "transparent") + ";white-space:nowrap" }));
+    // lifecycle
+    const PHASES = ["Evidence", "Drafting", "Team review", "Consent & signatures", "Active & monitoring", "Amendment / history"];
+    const curPhase = 2;
+    const lifecycle = PHASES.map((n, i) => ({ name: n, mark: i < curPhase ? "✓" : i + 1,
+      st: "display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;font-size:11.5px;font-weight:" + (i === curPhase ? 800 : 600) + ";flex:none;" + (i === curPhase ? "background:#EDE9FE;color:#5B21B6;border:1.5px solid #C4B5FD" : i < curPhase ? "background:#ECFDF5;color:#047857;border:1px solid #A7F3D0" : "background:#F8FAFC;color:#94A3B8;border:1px solid #E2E8F0"),
+      dot: "width:18px;height:18px;flex:none;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;" + (i < curPhase ? "background:#A7F3D0;color:#047857" : i === curPhase ? "background:#7C3AED;color:#FFF" : "background:#E2E8F0;color:#94A3B8") }));
+    const dotc = c => "width:9px;height:9px;flex:none;border-radius:50%;background:" + c;
+    const blockers = [
+      { text: "OT comment on Goal 2 (S. Kim)", tag: "Blocking · asked Aug 21", dot: dotc("#EF4444") },
+      { text: "Teacher comment on reading goal (D. Chen)", tag: "Blocking · asked Aug 21", dot: dotc("#EF4444") },
+      { text: "PT observation for Goal 3", tag: "Non-blocking · improves evidence", dot: dotc("#F59E0B") },
+      { text: "Meeting minutes attachment", tag: "Recommended", dot: dotc("#94A3B8") }
+    ];
+    const tagP = (c, bg, bc) => "font-size:10.5px;font-weight:800;white-space:nowrap;color:" + c + ";background:" + bg + ";border:1px solid " + bc + ";border-radius:999px;padding:2px 9px";
+    const team = [
+      { init: "RA", name: "R. Alvarez", role: "Case manager", tag: "Owner", tagSt: tagP("#5B21B6", "#EDE9FE", "#DDD6FE"), av: avc("#EDE9FE", "#5B21B6") },
+      { init: "DC", name: "D. Chen", role: "Gr 4 teacher", tag: "Comment due", tagSt: tagP("#B91C1C", "#FEF2F2", "#FECACA"), av: avc("#FEF2F2", "#B91C1C") },
+      { init: "SK", name: "S. Kim", role: "OT", tag: "Comment due", tagSt: tagP("#B91C1C", "#FEF2F2", "#FECACA"), av: avc("#FEF2F2", "#B91C1C") },
+      { init: "KO", name: "K. Osei", role: "SLP", tag: "Commented ✓", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), av: avc("#ECFDF5", "#047857") },
+      { init: "TM", name: "T. Mills", role: "Parent", tag: "Reviewing draft", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), av: avc("#FFFBEB", "#92400E") }
+    ];
+    const activity = [
+      { when: "2h ago", text: "K. Osei added a service note linked to Goal 1" },
+      { when: "Yesterday", text: "Agent draft of present levels accepted with edits by R. Alvarez" },
+      { when: "Aug 21", text: "Comment requests sent to D. Chen and S. Kim" },
+      { when: "Aug 20", text: "T. Mills opened the draft in the family portal" }
+    ];
+    // plan tab
+    const planSections = [
+      { title: "Present levels", tag: "Updated Aug 19", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), body: "Reading: decodes accurately, 62 wcpm (25th pct), strong comprehension when read aloud. Writing: ideas outpace transcription. Self-advocacy is a strength.", ev: "Evidence: fall benchmark, 12 weekly probes, teacher observation (Aug 12)", act: "Edit section", go: () => this.set({ screen: "author", authStep: 2 }) },
+      { title: "Goals (3)", tag: "1 needs frequency", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), body: "Reading fluency · Written expression · Self-regulation. Each goal carries baseline → target, method, and evidence links.", ev: "", act: "Open goals", go: () => this.set({ tab: "progress" }) },
+      { title: "Accommodations (6)", tag: "Active", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), body: "Extended time (1.5×) · line reader · preferential seating · noise-reducing headphones · breaks on request · read-aloud for directions.", ev: "Effectiveness noted on 3 of 6 (see Progress tab)", act: "Edit list", go: () => this.set({ screen: "author", authStep: 4 }) },
+      { title: "Services", tag: "Proposed change in v3", tagSt: tagP("#5B21B6", "#EDE9FE", "#DDD6FE"), body: "Reading intervention 4×30 min/wk (small group) · Speech 2×30 · OT consult monthly. V3 proposes +1 reading session.", ev: "Delivered minutes tracked against prescription — see provider log", act: "Edit services", go: () => this.set({ screen: "author", authStep: 5 }) },
+      { title: "Placement & transition", tag: "No change", tagSt: tagP("#475569", "#F1F5F9", "#E2E8F0"), body: "General education with pull-out intervention (83% in gen-ed). Transition planning: not yet applicable (age 9).", ev: "", act: "View", go: () => this.say("Placement rationale + LRE statement open") }
+    ];
+    // goals
+    const stat = (k, v, c) => ({ k, v, c: c || "#0F172A" });
+    const bars = (vals, c) => vals.map((v, i) => ({ t: "Week " + (i + 1) + ": " + v, st: "flex:1;max-width:26px;border-radius:4px 4px 0 0;background:" + c + ";height:" + v + "%" }));
+    const goals = [
+      { title: "Goal 1 — Reading fluency: 105 wcpm with 96% accuracy on 4/5 weekly probes", meta: "Method: CBM probe · weekly · Baseline 62 wcpm (Sep 2026) · Target Mar 2027", tag: "On track", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"),
+        stats: [stat("Baseline", "62 wcpm"), stat("Current", "78 wcpm", "#047857"), stat("Target", "105 wcpm"), stat("Latest evidence", "2 days ago · probe"), stat("Data sufficiency", "12 points · strong", "#047857"), stat("Accommodation", "Line reader · helps (+9)")],
+        trend: true, trendAria: "Rising trend over 8 weeks", trendNote: "+16 wcpm over 8 weeks", bars: bars([38, 42, 41, 48, 52, 58, 61, 68], "#7C3AED"),
+        missing: "", obs: () => this.say("Observation sheet: 60-second entry, auto-linked to Goal 1"), evid: () => this.say("Evidence drawer: 12 probes, 2 observations, i-Ready fall"), req: () => this.say("Request sent to D. Chen: one more probe before Sep 5 report") },
+      { title: "Goal 2 — Written expression: 4-sentence paragraph with graphic organizer, 3/4 rubric", meta: "Method: work-sample rubric · biweekly · Baseline 1/4 rubric (Sep 2026)", tag: "Awaiting evidence", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"),
+        stats: [stat("Baseline", "1/4 rubric"), stat("Current", "Awaiting evidence", "#92400E"), stat("Target", "3/4 rubric"), stat("Latest evidence", "19 days ago", "#92400E"), stat("Data sufficiency", "3 points · thin", "#92400E"), stat("Accommodation", "Organizer · effect unknown")],
+        trend: false, trendAria: "", trendNote: "", bars: [],
+        missing: "Data is older than the 14-day window. Two work samples are requested from D. Chen — not yet submitted. Current performance is shown as awaiting evidence, not 0%.",
+        obs: () => this.say("Observation sheet opens for Goal 2"), evid: () => this.say("Evidence drawer: 3 rubric scores, request log"), req: () => this.say("Reminder sent to D. Chen (2nd request)") },
+      { title: "Goal 3 — Self-regulation: uses break card before escalation in 4/5 observed opportunities", meta: "Method: interval observation · weekly · Baseline not yet measured", tag: "Not yet measured", tagSt: tagP("#475569", "#F1F5F9", "#E2E8F0"),
+        stats: [stat("Baseline", "Not yet measured", "#92400E"), stat("Current", "Not yet measured", "#92400E"), stat("Target", "4/5 opportunities"), stat("Latest evidence", "None mapped", "#92400E"), stat("Data sufficiency", "0 points", "#B91C1C"), stat("Accommodation", "Break card · new")],
+        trend: false, trendAria: "", trendNote: "", bars: [],
+        missing: "Evidence not mapped: PT/behavior observation was never scheduled. This blocks nothing legally but leaves the goal unmeasured — request below.",
+        obs: () => this.say("First observation scheduled with behavior specialist"), evid: () => this.say("Evidence drawer is empty — shows the request trail"), req: () => this.say("Request created: baseline observation, owner R. Alvarez, due Sep 8") }
+    ];
+    // team tab
+    const decisions = [
+      { text: "Draft v3 ready for team review", who: "R. Alvarez · Aug 20", dot: dotc("#10B981"), act: "", go: null },
+      { text: "Team comments (2 of 4 in)", who: "due Aug 28", dot: dotc("#F59E0B"), act: "Nudge", go: () => this.say("Gentle reminder sent to D. Chen and S. Kim") },
+      { text: "Approvals — team sign-off on content", who: "after comments", dot: dotc("#CBD5E1"), act: "", go: null },
+      { text: "Parent consent — separate legal step", who: "T. Mills", dot: dotc("#CBD5E1"), act: "View", go: () => this.set({ screen: "consent" }) },
+      { text: "Signatures — each signer their own line", who: "5 required", dot: dotc("#CBD5E1"), act: "View", go: () => this.set({ screen: "signature" }) }
+    ];
+    const requests = [
+      { tag: "Open", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), text: "T. Mills: “Can reading practice include graphic novels?” (change request #14)", act: "Respond", go: () => this.say("Response drafts to family portal — human sends it") },
+      { tag: "Resolved", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), text: "K. Osei: adjust speech goal wording for articulation — adopted in v3", act: "View", go: () => this.set({ screen: "compare" }) }
+    ];
+    // history
+    const versions = [
+      { tag: "Draft", tagSt: tagP("#5B21B6", "#EDE9FE", "#DDD6FE"), text: "Version 3 — annual review draft (this workspace)", when: "opened Aug 18" },
+      { tag: "Active", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), text: "Version 2 — signed & consented, in delivery", when: "effective Mar 12, 2026" },
+      { tag: "Superseded", tagSt: tagP("#475569", "#F1F5F9", "#E2E8F0"), text: "Version 1 — initial IEP (imported from Ridgeview PDF)", when: "Mar 2025 · archived" }
+    ];
+    // chooser
+    const chooserOpts = [
+      { e: "📥", label: "Import an existing IEP", sub: "PDF or photos → reviewed extraction → draft. Nothing becomes a draft without human review.", go: () => this.set({ screen: "import" }) },
+      { e: "🧾", label: "Create from collected evidence", sub: "Start from the evidence map — present levels draft from real data.", go: () => this.set({ screen: "readiness" }) },
+      { e: "📝", label: "Start a new plan manually", sub: "Blank sections with the same completeness checks.", go: () => this.set({ screen: "author", authStep: 2 }) },
+      { e: "📂", label: "Continue a saved draft", sub: "Jordan M. — v3 draft · last edited 2h ago by you.", go: () => this.set({ screen: "author", authStep: 2 }) }
+    ].map(o => Object.assign(o, { st: "display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;background:#FFFFFF;border:1.5px solid #E2E8F0;border-radius:16px;padding:16px;min-height:120px" }));
+    // import
+    const impThumbs = [1, 2, 3, 4, 5].map(n => ({ n, aria: "Page " + n, go: () => this.say("Source viewer jumps to page " + n), st: "width:34px;height:44px;border-radius:6px;border:2px solid " + (n === 3 ? "#7C3AED" : "#E2E8F0") + ";background:#FBF6EC;font-size:10.5px;font-weight:800;color:#8A847C" }));
+    const conf = (n) => n >= 90 ? tagP("#047857", "#ECFDF5", "#A7F3D0") : n >= 70 ? tagP("#92400E", "#FFFBEB", "#FDE68A") : tagP("#B91C1C", "#FEF2F2", "#FECACA");
+    const impItems = [
+      { cat: "Goal", catSt: tagP("#5B21B6", "#EDE9FE", "#DDD6FE"), conf: "93% confident", confSt: conf(93), text: "Reading fluency: 90 wcpm with 95% accuracy by annual review (baseline 48 wcpm).", accLabel: "Accept" },
+      { cat: "Present level", catSt: tagP("#0E7490", "#ECFEFF", "#A5F3FC"), conf: "88% confident", confSt: conf(88), text: "Jordan benefits from movement breaks and predictable routines; reads below grade-level fluency benchmarks.", accLabel: "Accept" },
+      { cat: "Service", catSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), conf: "71% — check minutes", confSt: conf(71), text: "Reading intervention 3×30 min weekly, small group. (Source table was skewed — verify “3×” vs “5×”.)", accLabel: "Accept as-is" },
+      { cat: "Accommodation", catSt: tagP("#92400E", "#FFF7ED", "#FED7AA"), conf: "62% — low", confSt: conf(62), text: "“Noise-red… headph…” — text partially illegible on page 9. Edit before accepting.", accLabel: "Accept anyway" }
+    ].map(i => Object.assign(i, { st: "background:#FFFFFF;border:1px solid #E2E8F0;border-radius:14px;padding:12px 14px",
+      acc: () => this.say(i.cat + " accepted → categorized into the draft (audit logged)"), edit: () => this.say("Inline editor opens with the source region beside it"), rej: () => this.say(i.cat + " rejected — kept in the audit trail, not in the draft") }));
+    // readiness
+    const readyItems = [
+      { text: "Present levels drafted for reading + writing", tag: "Done", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), dot: dotc("#10B981"), act: "", go: null },
+      { text: "Baseline data for Goal 3 (self-regulation)", tag: "Blocking", tagSt: tagP("#B91C1C", "#FEF2F2", "#FECACA"), dot: dotc("#EF4444"), act: "Request observation", go: () => this.say("Task created: baseline observation, due Sep 8") },
+      { text: "Team comments (2 outstanding)", tag: "Blocking", tagSt: tagP("#B91C1C", "#FEF2F2", "#FECACA"), dot: dotc("#EF4444"), act: "Nudge", go: () => this.say("Reminders sent") },
+      { text: "Fresh work samples for Goal 2", tag: "Recommended", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), dot: dotc("#F59E0B"), act: "Request", go: () => this.say("Request sent to D. Chen") },
+      { text: "Meeting minutes attached to draft", tag: "Recommended", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), dot: dotc("#F59E0B"), act: "", go: null }
+    ];
+    // authoring
+    const AUTH = ["Learner & team", "Present levels", "Goals", "Accommodations", "Services", "Placement", "Transition", "Review & submit"];
+    const authSections = AUTH.map((n, i) => {
+      const done = i < 2 || i === 3 || i === 4 || i === 6; const cur = i === S.authStep;
+      return { name: n, cur: cur ? "step" : "false", mark: done && !cur ? "✓" : i + 1, go: () => this.set({ authStep: i }),
+        st: "display:flex;align-items:center;gap:8px;min-height:40px;padding:5px 8px;border-radius:10px;border:none;font-size:12px;font-weight:" + (cur ? 800 : 600) + ";color:" + (cur ? "#5B21B6" : done ? "#047857" : "#64748B") + ";background:" + (cur ? "#EDE9FE" : "transparent") + ";width:100%",
+        dot: "width:20px;height:20px;flex:none;border-radius:50%;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;" + (cur ? "background:#7C3AED;color:#FFF" : done ? "background:#D1FAE5;color:#047857" : "background:#E2E8F0;color:#64748B") };
+    });
+    const authEvidence = [
+      { title: "Fall benchmark — 62 wcpm (25th pct)", meta: "i-Ready · Sep 2026 · synced 2h ago", go: () => this.say("Benchmark report opens beside the field") },
+      { title: "12 weekly probes — rising trend", meta: "CBM · latest 2 days ago", go: () => this.say("Probe series opens") },
+      { title: "Teacher observation — loses place on long lines", meta: "D. Chen · Aug 12", go: () => this.say("Observation opens") }
+    ];
+    // meeting
+    const mtgPeople = [
+      { init: "RA", name: "R. Alvarez", role: "Case manager (facilitator)", tag: "Confirmed", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), av: avc("#EDE9FE", "#5B21B6") },
+      { init: "TM", name: "T. Mills", role: "Parent", tag: "Confirmed · interpreter", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), av: avc("#FFFBEB", "#92400E") },
+      { init: "DC", name: "D. Chen", role: "Gr 4 teacher", tag: "Confirmed", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), av: avc("#ECFEFF", "#0E7490") },
+      { init: "SK", name: "S. Kim", role: "OT", tag: "No response", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), av: avc("#FEF2F2", "#B91C1C") },
+      { init: "MR", name: "M. Ruiz", role: "District rep", tag: "Declined — sub needed", tagSt: tagP("#B91C1C", "#FEF2F2", "#FECACA"), av: avc("#F1F5F9", "#475569") }
+    ];
+    const mtgAgenda = [
+      { n: "1", text: "Welcome + purpose (plain language)", min: "5 min" },
+      { n: "2", text: "Progress on current goals — evidence walk-through", min: "15 min" },
+      { n: "3", text: "Proposed v3 changes: +1 reading session, new self-regulation goal", min: "15 min" },
+      { n: "4", text: "Parent questions + decisions", min: "15 min" },
+      { n: "5", text: "Next steps: consent, signatures, effective date", min: "5 min" }
+    ];
+    // consent stages
+    const CST = ["Plan ready for review", "Approval pending", "Parent consent pending", "Signatures pending", "Approved", "Active"];
+    const consentStages = CST.map((l, i) => ({ label: l, st: "font-size:11px;font-weight:800;border-radius:999px;padding:4px 11px;white-space:nowrap;" + (i === 2 ? "background:#EDE9FE;color:#5B21B6;border:1.5px solid #C4B5FD" : i < 2 ? "background:#ECFDF5;color:#047857;border:1px solid #A7F3D0" : "background:#F8FAFC;color:#94A3B8;border:1px solid #E2E8F0") }));
+    // signature rows
+    const signRows = [
+      { name: "T. Mills", role: "Parent/guardian", tag: "Their line — not visible to you as signable", tagSt: tagP("#475569", "#F1F5F9", "#E2E8F0"), mine: false },
+      { name: "R. Alvarez (you)", role: "Case manager", tag: S.signed ? "Signed Aug 25, 9:58 AM" : "Your line", tagSt: S.signed ? tagP("#047857", "#ECFDF5", "#A7F3D0") : tagP("#5B21B6", "#EDE9FE", "#DDD6FE"), mine: !S.signed },
+      { name: "D. Chen", role: "General education teacher", tag: "Pending", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), mine: false },
+      { name: "M. Ruiz", role: "District representative", tag: "Pending", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), mine: false }
+    ].map(s => Object.assign(s, { st: "background:#FFFFFF;border:1.5px solid " + (s.mine ? "#C4B5FD" : "#E2E8F0") + ";border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;flex-wrap:wrap" }));
+    // activation gates
+    const actGates = [
+      { text: "Team review complete (all comments in)", tag: "Blocked", tagSt: tagP("#B91C1C", "#FEF2F2", "#FECACA"), dot: dotc("#EF4444") },
+      { text: "Parent consent recorded", tag: "Pending", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), dot: dotc("#F59E0B") },
+      { text: "All required signatures collected", tag: "1 of 4", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), dot: dotc("#F59E0B") },
+      { text: "PWN delivered for proposed changes", tag: "Draft only", tagSt: tagP("#92400E", "#FFFBEB", "#FDE68A"), dot: dotc("#F59E0B") },
+      { text: "No version conflicts (v3 is latest)", tag: "Clear ✓", tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), dot: dotc("#10B981") }
+    ];
+    // compare
+    const cmpRows = [
+      { section: "Services — reading intervention", old: "3× 30 min weekly, small group (6:1)", new: "4× 30 min weekly, small group (6:1) — added session targets fluency, rationale linked to probe trend" },
+      { section: "Goals — self-regulation (added)", old: "— (no goal in v2)", new: "Uses break card before escalation in 4/5 observed opportunities; baseline to be measured by Sep 8" },
+      { section: "Accommodations", old: "5 accommodations", new: "6 — adds noise-reducing headphones (trialed successfully in Aug)" }
+    ];
+    // agent
+    const agentTasks = ["Summarize evidence", "Find missing evidence", "Draft present levels", "Compare versions", "Explain Goal 1 trend", "Draft meeting agenda", "Draft PWN", "Create follow-up task"].map((l, i) => ({ label: l, go: () => this.say("Agent runs: " + l + " (cites version + freshness, or reports unavailable)"), st: "min-height:36px;padding:0 11px;border-radius:999px;border:1.5px solid " + (i === 4 ? "#7C3AED" : "#E2E8F0") + ";background:" + (i === 4 ? "#EDE9FE" : "#FFF") + ";font-weight:700;font-size:11px;color:" + (i === 4 ? "#5B21B6" : "#475569") }));
+    const agentCites = [
+      { label: "12 weekly probes · latest Aug 23", go: () => this.say("Probe series opens at the cited rows") },
+      { label: "i-Ready fall benchmark · Sep 2026", go: () => this.say("Benchmark opens") },
+      { label: "Line-reader accommodation log · 6 sessions", go: () => this.say("Accommodation log opens") }
+    ];
+    // banner + chips
+    const chip = on => "border:1.5px solid " + (on ? "#7C3AED" : "#E2E8F0") + ";background:" + (on ? "#EDE9FE" : "#FFFFFF") + ";color:" + (on ? "#5B21B6" : "#475569") + ";font-weight:700;font-size:12px;border-radius:999px;padding:6px 11px";
+    const item = (label, active) => "display:block;width:100%;text-align:left;border:none;background:" + (active ? "#EDE9FE" : "transparent") + ";color:" + (active ? "#5B21B6" : "#334155") + ";font-weight:" + (active ? "700" : "500") + ";font-size:13px;border-radius:9px;padding:7px 10px;margin:1px 0";
+    const go = p => () => this.set(p);
+    const mkR = (r, label) => ({ label, st: item(label, S.screen === r), go: go({ screen: r, role: r }) });
+    const mk = (k, label, extra) => ({ label, st: item(label, S.screen === k && (!extra || !extra.tab || S.tab === extra.tab)), go: go(Object.assign({ screen: k }, extra || {})) });
+    const groups = [
+      { title: "Role homes", items: [mkR("cm", "1 · Case manager"), mkR("teacher", "2 · Teacher"), mkR("provider", "3 · Provider"), mkR("sped", "4 · School SPED lead"), mkR("district", "5 · District admin")] },
+      { title: "Case workspace — Jordan M.", items: [mk("case", "6 · Overview", { tab: "overview" }), mk("case", "Plan", { tab: "plan" }), mk("case", "12 · Goals & evidence", { tab: "progress" }), mk("case", "16 · Team & decisions", { tab: "team" }), mk("case", "22 · History & notices", { tab: "history" }), { label: "24 · Contextual Agent", st: item("24 · Contextual Agent", S.screen === "case" && S.agent), go: go({ screen: "case", agent: true }) }] },
+      { title: "Create & author", items: [mk("chooser", "7 · Create or import"), mk("import", "8 · Import review"), mk("readiness", "9 · Readiness"), { label: "10 · Present levels", st: item("10 · Present levels", is("author") && S.authStep === 1), go: go({ screen: "author", authStep: 1 }) }, { label: "11 · Goal authoring", st: item("11 · Goal authoring", is("author") && S.authStep === 2), go: go({ screen: "author", authStep: 2 }) }] },
+      { title: "Decide & activate", items: [mk("meeting", "15 · Meeting workspace"), mk("consent", "17 · Consent"), mk("signature", "18 · Signature"), mk("activate", "19 · Activation readiness"), mk("compare", "22 · Version compare"), mk("perm", "25 · Permission denied")] }
+    ];
+    const deviceChips = Object.keys(DEV).map(k => ({ label: DEV[k].label, st: chip(S.dev === k), go: go({ dev: k }) }));
+    const DSTATES = [["saved", "Saved"], ["saving", "Saving"], ["offline", "Offline"], ["unavailable", "Upstream down"], ["conflict", "Conflict"], ["stale", "Stale version"], ["expired", "Session expired"], ["readonly", "Read-only"]];
+    const stateChips = DSTATES.map(x => ({ label: x[1], st: chip(S.dstate === x[0]), go: go({ dstate: x[0] }) }));
+    const qaChips = [
+      { label: "High contrast", st: chip(S.hc), go: () => this.set({ hc: !S.hc }) },
+      { label: "48px hit targets", st: chip(S.ht), go: () => this.set({ ht: !S.ht }) }
+    ];
+    const roleLabelMap = { cm: "cm", teacher: "teacher", provider: "provider", sped: "sped", district: "district" };
+    return {
+      groups, deviceChips, stateChips, qaChips,
+      screenLabel: sc[0], routeLine: sc[1], devLabel: d.label + " · " + d.w + "×" + d.h,
+      outerStyle, innerStyle, isWeb, screenVars, hcA: S.hc ? "1" : "0", htA: S.ht ? "1" : "0",
+      roleTitle: role[1] + " · " + role[0], roleInit: role[1].split(" ").map(x => x[0]).join("").slice(0, 2), roleOrg: role[2],
+      banner: dst[0], banBg: dst[1], banBc: dst[2], banC: dst[3], banAct: dst[4],
+      banGo: () => { const m = { unavailable: "Retrying the progress feed…", conflict: "Merge view: your text vs S. Kim's — pick per field", stale: "Draft rebased onto version 3 — re-check goals", expired: "Sign-in sheet opens; local work restores after", readonly: "Amendment flow opens — scoped changes only" }; this.say(m[S.dstate] || "OK"); },
+      sHome: isHome, homeTitle: role[3], homeSub: role[4],
+      kpiCols: narrow ? "1fr 1fr" : "repeat(4,1fr)", kpis: H.kpis,
+      queueTitle: H.queueTitle, queueSub: H.queueSub, queue, homeNote: H.note,
+      bulkBtn: isHome && bulkable, onBulk: () => this.set({ bulk: !S.bulk, sel: {} }), bulkOnA: S.bulk ? "true" : "false",
+      bulkLabel: S.bulk ? "Done selecting" : "Select",
+      bulkBtnSt: "margin-left:auto;min-height:40px;padding:0 14px;border-radius:999px;font-weight:800;font-size:12px;border:1.5px solid " + (S.bulk ? "#7C3AED" : "#E2E8F0") + ";background:" + (S.bulk ? "#EDE9FE" : "#FFF") + ";color:" + (S.bulk ? "#5B21B6" : "#475569"),
+      bulkBar: isHome && bulkable && S.bulk, selCount,
+      bulkAssign: () => this.say(selCount ? "Assignment sheet for " + selCount + " queue(s): staff workload shown before you confirm" : "Select at least one row first"),
+      bulkRemind: () => this.say(selCount ? "Reminders drafted for " + selCount + " queue(s) — you review before send" : "Select at least one row first"),
+      sCase: is("case"),
+      phaseLabel: "Team review", stTech: S.stTech, stTechA: S.stTech ? "true" : "false", onStatusDetails: () => this.set({ stTech: !S.stTech }),
+      saveSt, saveText: sm[0],
+      naText: "Collect 2 outstanding team comments on draft v3", naOwner: "R. Alvarez", naDue: "Fri Aug 28", naBlock: "S. Kim (OT), D. Chen (teacher)",
+      naAct: "Nudge reviewers", naGo: () => this.say("Reminders sent with the exact sections awaiting comment"), naHelp: () => this.say("Escalation note drafts to M. Ruiz (SPED lead) — you review before send"),
+      caseTabs, onAgent: () => this.set({ agent: !S.agent }), agentOn: S.agent && is("case"), agentOnA: S.agent ? "true" : "false",
+      agentAsideSt: wide ? "width:300px;flex:none;border-left:1px solid #E2E8F0;background:#FFFFFF;display:flex;flex-direction:column;min-height:0" : "position:absolute;inset:auto 0 0 0;max-height:78%;z-index:9;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(26,26,46,0.28);background:#FFFFFF;display:flex;flex-direction:column;min-height:0",
+      agentBtnSt: "min-height:44px;padding:0 14px;border:none;background:none;font-weight:800;font-size:12.5px;color:" + (S.agent ? "#5B21B6" : "#64748B") + ";border-bottom:2.5px solid " + (S.agent ? "#7C3AED" : "transparent") + ";white-space:nowrap",
+      tabOverview: S.tab === "overview", tabPlan: S.tab === "plan", tabProgress: S.tab === "progress", tabTeam: S.tab === "team", tabHistory: S.tab === "history",
+      twoCol, lifecycle, blockers, team, activity, goTeamTab: go({ tab: "team" }), goMeeting: go({ screen: "meeting" }),
+      onNudge: () => this.say("Reminder queued for tomorrow 8 AM — family prefers mornings"),
+      planSections,
+      goals, gCols: narrow ? "1fr 1fr" : "repeat(6,1fr)", onProgressReports: () => this.say("Quarterly report builder: pulls only goals with sufficient fresh data; thin goals flagged"),
+      decisions, requests, versions, goCompare: go({ screen: "compare" }), goPwn: () => this.say("PWN drafting opens — Agent can draft, humans review and send"),
+      agentTasks, agentCites,
+      agentBody: "Goal 1 trend, explained: Jordan gained +16 wcpm across 8 weeks (62→78). Growth accelerated after the line-reader accommodation began (week 4) — sessions with it average +9 wcpm vs without. Two probes were taken on days with a substitute teacher and scored lower; excluding them, the slope is steady. On the current slope, Jordan reaches ~101 wcpm by March — slightly under the 105 target.",
+      agentDraft: () => this.say("Saved as draft note on Goal 1 (v3) — visible as “Agent draft, unreviewed”"),
+      agentTask: () => this.say("Task created: schedule 1 extra probe in week of Sep 1 · owner D. Chen"),
+      agentRec: () => this.say("Recommendation submitted for team review — the team decides, not the Agent"),
+      sChooser: is("chooser"), chooserOpts,
+      sImport: is("import"), impCols: narrow ? "1fr" : "300px 1fr", impThumbs, impItems,
+      onBulkAccept: () => this.say("9 low-risk items accepted — each individually logged in the audit trail"),
+      goReadiness: go({ screen: "readiness" }), sReadiness: is("readiness"), readyItems,
+      sAuthor: is("author"), authNavShow: !narrow, authNavHidden: narrow, authMenu: () => this.say("Section sheet opens (phone) — same 8 sections, full width"),
+      authStepN: S.authStep + 1, authStepName: AUTH[S.authStep], authSections,
+      authTitle: AUTH[S.authStep] === "Goals" ? "Goal 1 of 3 — Reading fluency" : "Present levels of performance",
+      authIsGoal: S.authStep === 2, authIsPL: S.authStep !== 2,
+      authCols: narrow ? "1fr" : "1fr 250px", authEvidence,
+      authAgentDraft: () => this.say("Agent drafts from the 3 evidence items → lands as reviewable suggestion, never auto-saved"),
+      authReadBack: () => this.say("Plain-language rendering shown — what the family will read"),
+      authNext: () => { this.say("Saved. Validation: frequency still required on Goal 1"); },
+      authLater: () => this.say("Draft saved — resumes from this exact field"),
+      sMeeting: is("meeting"), mtgPeople, mtgAgenda,
+      onReschedule: () => this.say("Reschedule flow: proposes 3 slots, family confirms"), onAddPerson: () => this.say("Add participant: role picker + access scope"), onPacket: () => this.say("Packet preview: what each attendee will see (family view included)"),
+      sConsent: is("consent"), consentStages,
+      onConsentRemind: () => this.say("Reminder moved to Aug 30 evening — family preference"),
+      onConsentQ: () => this.say("Parent question thread opens — answers post to the family portal"),
+      sSignature: is("signature"), signRows, signMineLabel: "Sign my line",
+      onSignMine: () => { this.set({ signed: true }); this.say("Signed as R. Alvarez, Case Manager — version 3, timestamped. Only your own line."); },
+      sActivate: is("activate"), actGates, actDisabled: true,
+      actBtnSt: "min-height:48px;padding:0 22px;border-radius:999px;border:none;background:#CBD5E1;color:#64748B;font-weight:800;font-size:13.5px;cursor:not-allowed",
+      onActivate: () => this.say("Blocked: gates above must all be green — no override exists"),
+      sCompare: is("compare"), cmpRows,
+      sPerm: is("perm"), onReqAccess: () => this.say("Access request sent to R. Alvarez with your reason — decision is logged"),
+      goHomeBtn: go({ screen: "cm", role: "cm" }),
+      toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <script src="./image-slot.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+    @keyframes pulseTile { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+    body { margin: 0; background: #EEF1F6; font-family: 'Nunito', system-ui, sans-serif; color: #1F1B16; }
+    a { color: #6D28D9; } a:hover { color: #5B21B6; }
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #7C3AED; outline-offset: 2px; }
+    [data-rm="1"] * { animation: none !important; transition: none !important; }
+    [data-hc="1"] [data-el="card"] { border: 2px solid #1F1B16 !important; box-shadow: none !important; background: #FFFFFF !important; }
+    [data-hc="1"] [data-el="soft"] { background: #FFFFFF !important; border: 2px solid #1F1B16 !important; }
+    [data-hc="1"] [data-el="cta"] { background: #4C1D95 !important; box-shadow: none !important; text-decoration: underline; }
+    [data-ht="1"] [data-hit="1"] { outline: 2px dashed #E11D48 !important; outline-offset: 2px; }
+    .skel { background: linear-gradient(90deg, #EFEAE4 25%, #F8F4EF 50%, #EFEAE4 75%); background-size: 400px 100%; animation: shimmer 1.4s infinite linear; }
+  </style>
+</helmet>
+<div style="display:flex;height:100vh;overflow:hidden;font-family:'Inter',system-ui,sans-serif">
+  <aside style="width:264px;flex:none;background:#FFFFFF;border-right:1px solid #E2E8F0;display:flex;flex-direction:column;min-height:0">
+    <div style="padding:16px 16px 12px;border-bottom:1px solid #F1F5F9;display:flex;flex-direction:column;gap:7px">
+      <img src="apps/web/public/assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:24px;width:auto;align-self:flex-start">
+      <div style="font-size:12px;font-weight:600;color:#64748B;line-height:1.4">W2 — Adaptive lesson shell · 14 tutor workbenches</div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:6px 10px 14px">
+      <div style="padding:12px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Tutor workbench</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0 2px">
+        <sc-for list="{{tutorBtns}}" as="t" hint-placeholder-count="14">
+          <button onClick="{{t.go}}" style="{{t.st}}" style-hover="border-color:#C4B5FD"><span aria-hidden="true" style="{{t.dot}}"></span>{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Stage</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;padding:2px 4px">
+        <sc-for list="{{stageChips}}" as="it" hint-placeholder-count="6"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Device</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{deviceChips}}" as="it" hint-placeholder-count="4"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Support profile</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{levelChips}}" as="it" hint-placeholder-count="5"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Age register</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{ageChips}}" as="it" hint-placeholder-count="2"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Session state</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;padding:2px 4px">
+        <sc-for list="{{sessChips}}" as="it" hint-placeholder-count="6"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Accessibility QA</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{qaChips}}" as="it" hint-placeholder-count="3"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8">≈70% shared shell grammar, 30% per-tutor workbench. Sample task data.</div>
+  </aside>
+  <main style="flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:18px 26px 60px;background:#EEF1F6">
+    <div style="width:100%;max-width:1300px;display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;color:#64748B;flex-wrap:wrap">
+      <span style="font-weight:700;color:#334155">{{screenLabel}}</span>
+      <span aria-hidden="true">·</span><span>{{devLabel}}</span>
+      <span aria-hidden="true">·</span><span>{{lvLabel}}</span>
+      <span style="margin-left:auto;font-family:ui-monospace,monospace;font-size:11px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:999px;padding:4px 10px;color:#475569">{{routeLine}}</span>
+    </div>
+    <div style="{{outerStyle}}">
+      <div style="{{innerStyle}}">
+        <sc-if value="{{isWeb}}" hint-placeholder-val="{{ true }}">
+          <div style="height:40px;flex:none;background:#FFFFFF;border-bottom:1px solid #EDE7DF;display:flex;align-items:center;gap:10px;padding:0 14px">
+            <span style="display:flex;gap:6px" aria-hidden="true"><span style="width:10px;height:10px;border-radius:50%;background:#FCA5A5"></span><span style="width:10px;height:10px;border-radius:50%;background:#FDE68A"></span><span style="width:10px;height:10px;border-radius:50%;background:#86EFAC"></span></span>
+            <span style="flex:1;max-width:430px;margin:0 auto;background:#F5F2EE;border-radius:999px;padding:5px 14px;font-size:11.5px;color:#8A847C;text-align:center;font-family:ui-monospace,monospace">aivo.app{{routeLine}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{isPhone}}" hint-placeholder-val="{{ false }}">
+          <div style="height:26px;flex:none;background:#FAF7F4;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px;font-weight:700;color:#5E5750"><span>9:41</span><span aria-hidden="true">𝗹𝗹𝗹 ▮</span></div>
+        </sc-if>
+        <div data-el="screen" data-screen-label="{{screenLabel}}" data-rm="{{rmA}}" data-hc="{{hcA}}" data-ht="{{htA}}" style="{{screenVars}}">
+
+          <sc-if value="{{isPresym}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;flex-direction:column;padding:24px;gap:18px;background:#FAF7F4">
+              <div style="display:flex;align-items:center;gap:12px">
+                <span aria-hidden="true" style="{{tutAvBig}}"></span>
+                <div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:26px;color:#1F1B16">{{tutName}}</div>
+                <button data-hit="1" onClick="{{onReadAloud}}" aria-label="Hear it" style="margin-left:auto;width:64px;height:64px;border-radius:50%;border:2px solid #E4DCD2;background:#FFFFFF;font-size:26px">🔊</button>
+              </div>
+              <button data-hit="1" onClick="{{onPresymTap}}" aria-label="{{presymAria}}" style="{{presymTileSt}}" style-active="transform:scale(0.98)">
+                <span style="font-size:110px;line-height:1" aria-hidden="true">{{presymEmoji}}</span>
+                <span style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:34px;color:#FFFFFF">{{presymWord}}</span>
+              </button>
+              <div style="display:flex;gap:16px">
+                <button data-hit="1" onClick="{{onHelp}}" style="flex:1;min-height:92px;border-radius:24px;border:2.5px solid #F4D9A6;background:#FFF7E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:18px;color:#8A5A00"><span style="font-size:30px" aria-hidden="true">🖐️</span>Help</button>
+                <button data-hit="1" onClick="{{onBreak}}" style="flex:1;min-height:92px;border-radius:24px;border:2.5px solid #BFE3E8;background:#EBF7F8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:18px;color:#0E7490"><span style="font-size:30px" aria-hidden="true">🫧</span>Break</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{isShell}}" hint-placeholder-val="{{ true }}">
+            <div style="flex:none;background:#FFFFFF;border-bottom:1px solid #EDE7DF;display:flex;align-items:center;gap:12px;padding:10px 16px">
+              <span aria-hidden="true" style="{{tutAv}}"></span>
+              <div style="min-width:0">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;color:#1F1B16">{{tutName}}</span><span style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:{{tutC}};background:{{tutBg}};border-radius:999px;padding:3px 9px">{{tutSubject}}</span></div>
+                <sc-if value="{{showPromise}}" hint-placeholder-val="{{ true }}"><div style="font-size:12px;font-weight:600;color:#6B6459">{{tutPromise}}</div></sc-if>
+              </div>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+                <span role="status" style="{{sessSt}}">{{sessText}}</span>
+                <button data-hit="1" onClick="{{onExit}}" aria-label="Save and exit" style="min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:13px;color:#5E5750;white-space:nowrap" style-hover="background:#FAF7F2">{{exitLabel}}</button>
+              </div>
+            </div>
+
+            <sc-if value="{{sessBanner}}" hint-placeholder-val="{{ false }}">
+              <div data-el="soft" role="status" style="flex:none;margin:12px 18px 0;display:flex;align-items:center;gap:10px;background:{{sessBanBg}};border:1.5px solid {{sessBanBc}};border-radius:14px;padding:9px 14px;font-size:13px;font-weight:700;color:{{sessBanC}}">{{sessBanner}}</div>
+            </sc-if>
+
+            <div style="flex:1;min-height:0;display:flex;overflow:hidden">
+              <sc-if value="{{roadSide}}" hint-placeholder-val="{{ true }}">
+                <nav aria-label="Lesson stages" style="width:172px;flex:none;border-right:1px solid #EDE7DF;background:#FCFAF7;padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow:auto">
+                  <div style="font-size:10.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;color:#989084;padding:0 8px 6px">My lesson</div>
+                  <sc-for list="{{stages}}" as="s" hint-placeholder-count="6">
+                    <div aria-current="{{s.cur}}" style="{{s.st}}"><span aria-hidden="true" style="{{s.dot}}">{{s.mark}}</span><span>{{s.name}}</span></div>
+                  </sc-for>
+                  <div style="flex:1"></div>
+                  <div style="font-size:11px;font-weight:700;color:#989084;padding:0 8px">{{stageCount}}</div>
+                </nav>
+              </sc-if>
+
+              <div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:auto;position:relative">
+                <sc-if value="{{roadTop}}" hint-placeholder-val="{{ false }}">
+                  <div aria-label="Lesson stages" style="flex:none;display:flex;align-items:center;gap:5px;padding:12px 18px 0">
+                    <sc-for list="{{stages}}" as="s" hint-placeholder-count="6"><div title="{{s.name}}" style="{{s.bar}}"></div></sc-for>
+                    <span style="font-size:11.5px;font-weight:800;color:#6B6459;margin-left:8px;white-space:nowrap">{{stageNow}}</span>
+                  </div>
+                </sc-if>
+
+                <div style="flex:1;padding:var(--pad);display:flex;flex-direction:column;gap:14px;max-width:820px;width:100%;margin:0 auto;box-sizing:border-box">
+                  <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden">
+                    <div style="position:absolute;inset:0 0 auto 0;height:5px;background:{{tutC}};opacity:0.85"></div>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <span style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:{{tutC}}">{{promptKicker}}</span>
+                      <button data-hit="1" onClick="{{onReadAloud}}" aria-label="Read the question aloud" style="margin-left:auto;width:44px;height:44px;border-radius:50%;border:1.5px solid #E4DCD2;background:#FFFFFF;font-size:16px">🔊</button>
+                    </div>
+                    <h2 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h2);line-height:1.25;color:#1F1B16">{{prompt}}</h2>
+                    <sc-if value="{{promptSub}}" hint-placeholder-val="{{ false }}"><div style="font-size:var(--sub);font-weight:600;color:#6B6459">{{promptSub}}</div></sc-if>
+                  </div>
+
+                  <sc-if value="{{wbNova}}" hint-placeholder-val="{{ true }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:16px">
+                      <div style="display:flex;flex-direction:column;gap:12px">
+                        <sc-for list="{{novaBars}}" as="b" hint-placeholder-count="2">
+                          <div>
+                            <div style="font-size:13.5px;font-weight:800;color:#5B4B8A;margin-bottom:5px">{{b.label}}</div>
+                            <div role="img" aria-label="{{b.aria}}" style="display:flex;gap:3px;height:44px">
+                              <sc-for list="{{b.cells}}" as="c"><div style="{{c.st}}"></div></sc-for>
+                            </div>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <div aria-hidden="true" style="height:10px;border-radius:999px;background:linear-gradient(90deg,#EDE9FE,#F5F3FF);position:relative"><div style="position:absolute;left:0;top:-4px;font-size:11px;font-weight:700;color:#989084">0</div><div style="position:absolute;left:calc(75% - 6px);top:-7px;width:14px;height:24px;border-radius:6px;background:#7C3AED"></div><div style="position:absolute;right:0;top:-4px;font-size:11px;font-weight:700;color:#989084">1</div></div>
+                      <div role="radiogroup" aria-label="Your answer" style="display:flex;gap:10px;flex-wrap:wrap">
+                        <sc-for list="{{novaChoices}}" as="c" hint-placeholder-count="3">
+                          <button data-hit="1" role="radio" aria-checked="{{c.on}}" onClick="{{c.go}}" style="{{c.st}}" style-hover="border-color:#C4B5FD">{{c.label}}</button>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <button data-hit="1" onClick="{{onAltWay}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:13.5px;color:#5B4B8A">🔁 Show another way</button>
+                        <button data-hit="1" onClick="{{onScratch}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:13.5px;color:#5B4B8A">✏️ Scratchpad</button>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbSage}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button data-hit="1" onClick="{{sageHl}}" style="{{sageHlSt}}">Aa Highlight words</button>
+                        <button data-hit="1" onClick="{{sageDys}}" style="{{sageDysSt}}">Dyslexia-friendly</button>
+                        <button data-hit="1" onClick="{{onReadAloud}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:13px;color:#047857">▶ Read along</button>
+                      </div>
+                      <div style="{{sageTextSt}}">
+                        <span style="{{sageS1}}">The fox waited by the river until the moon rose.</span>
+                        <span style="{{sageS2}}"> She was patient, because patience had fed her before.</span>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <sc-for list="{{sageVocab}}" as="v" hint-placeholder-count="3"><button data-hit="1" onClick="{{v.go}}" style="min-height:44px;border:1.5px solid #A7F3D0;background:#ECFDF5;border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px;color:#047857">{{v.w}}</button></sc-for>
+                      </div>
+                      <div data-el="soft" style="background:#FAF7F2;border:1px solid #F0E9DF;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+                        <div style="font-weight:800;font-size:14px">Why did the fox wait?</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap">
+                          <button data-hit="1" onClick="{{sageModeType}}" style="{{sageTypeSt}}">⌨️ Type</button>
+                          <button data-hit="1" onClick="{{sageModeDict}}" style="{{sageDictSt}}">🎙️ Say it</button>
+                        </div>
+                        <div style="min-height:52px;border:1.5px dashed #DDD2C4;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;color:{{sageAnsC}}">{{sageAnsText}}</div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbSpark}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <div style="display:flex;gap:6px">
+                        <sc-for list="{{sparkTabs}}" as="t" hint-placeholder-count="3"><button data-hit="1" onClick="{{t.go}}" style="{{t.st}}">{{t.label}}</button></sc-for>
+                      </div>
+                      <div style="display:grid;grid-template-columns:{{spark2col}};gap:14px;align-items:stretch">
+                        <div data-el="soft" style="background:#F0F9FF;border:1.5px solid #BAE6FD;border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px">
+                          <div style="font-size:12px;font-weight:800;color:#0E7490;text-transform:uppercase;letter-spacing:0.05em">The tank</div>
+                          <div style="font-size:56px;line-height:1.1" aria-hidden="true">🫙</div>
+                          <div style="display:flex;gap:14px;font-size:34px" aria-hidden="true"><span>🪨</span><span>🍎</span><span>🧊</span></div>
+                          <div style="font-size:12.5px;font-weight:700;color:#0E7490">rock · apple · ice</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                          <div style="font-size:13.5px;font-weight:800;color:#8A5A00">{{sparkQ}}</div>
+                          <sc-for list="{{sparkChoices}}" as="c" hint-placeholder-count="3">
+                            <button data-hit="1" onClick="{{c.go}}" aria-pressed="{{c.on}}" style="{{c.st}}">{{c.label}}</button>
+                          </sc-for>
+                          <div data-el="soft" style="margin-top:4px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;color:#8A5A00">📓 My notebook: “{{sparkNote}}”</div>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbChrono}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <sc-if value="{{chronoRich}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:8px"><button data-hit="1" onClick="{{chronoStory}}" style="{{chronoStorySt}}">📖 Story</button><button data-hit="1" onClick="{{chronoFacts}}" style="{{chronoFactsSt}}">📋 Facts</button></div></sc-if>
+                      <div aria-label="Timeline" style="display:flex;align-items:center;gap:0;overflow-x:auto;padding:6px 2px">
+                        <sc-for list="{{chronoEvents}}" as="e" hint-placeholder-count="4">
+                          <div style="display:flex;align-items:center">
+                            <button data-hit="1" onClick="{{e.go}}" aria-pressed="{{e.on}}" style="{{e.st}}"><span style="font-size:17px" aria-hidden="true">{{e.icon}}</span><span style="font-size:12px;font-weight:800">{{e.year}}</span><span style="font-size:11px;font-weight:700;color:#6B6459">{{e.name}}</span></button>
+                            <sc-if value="{{e.line}}" hint-placeholder-val="{{ true }}"><div style="width:26px;height:3px;background:#DDD2C4;flex:none" aria-hidden="true"></div></sc-if>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <div style="display:grid;grid-template-columns:{{chronoCols}};gap:12px">
+                        <sc-if value="{{chronoRich}}" hint-placeholder-val="{{ true }}"><div data-el="soft" style="background:#EEF2FF;border:1.5px solid #C7D2FE;border-radius:16px;padding:14px;font-size:13.5px;font-weight:600;line-height:1.5;color:#312E81"><div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px">Primary source</div>“{{chronoSource}}”<div style="margin-top:6px;font-size:11.5px;font-weight:700;opacity:0.7">{{chronoAttr}}</div></div></sc-if>
+                        <div data-el="soft" style="background:#FAF7F2;border:1px solid #F0E9DF;border-radius:16px;padding:14px;font-size:13.5px;font-weight:600;line-height:1.5">{{chronoBody}}<div style="margin-top:8px"><button data-hit="1" onClick="{{chronoFlip}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #C7D2FE;background:#EEF2FF;font-weight:800;font-size:12.5px;color:#4338CA">🔄 See another perspective</button></div></div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbPixel}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:12px">
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <sc-if value="{{pixelModeToggle}}" hint-placeholder-val="{{ true }}"><button data-hit="1" onClick="{{pixelBlocks}}" style="{{pixelBlocksSt}}">🧩 Blocks</button>
+                        <button data-hit="1" onClick="{{pixelText}}" style="{{pixelTextSt}}">⌨️ Code</button></sc-if>
+                        <span style="margin-left:auto;display:flex;gap:8px">
+                          <button data-hit="1" onClick="{{pixelRun}}" style="min-height:44px;padding:0 18px;border-radius:999px;border:none;background:#0891B2;color:#FFF;font-weight:800;font-size:13px" style-hover="background:#0E7490">▶ Run</button>
+                          <button data-hit="1" onClick="{{pixelStep}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #A5F3FC;background:#ECFEFF;font-weight:800;font-size:13px;color:#0E7490">Step</button>
+                          <button data-hit="1" onClick="{{pixelReset}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:13px;color:#5E5750">Reset</button>
+                        </span>
+                      </div>
+                      <div style="display:grid;grid-template-columns:{{spark2col}};gap:12px">
+                        <sc-if value="{{pixelIsBlocks}}" hint-placeholder-val="{{ true }}">
+                          <div role="list" aria-label="Your program — use arrow keys to reorder" style="display:flex;flex-direction:column;gap:6px">
+                            <sc-for list="{{pixelBlockList}}" as="b" hint-placeholder-count="4">
+                              <div role="listitem" style="{{b.st}}"><span aria-hidden="true">{{b.icon}}</span>{{b.label}}<span style="margin-left:auto;display:flex;gap:4px"><button data-hit="1" onClick="{{b.up}}" aria-label="Move up" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.25);color:#FFF;font-weight:800">↑</button><button data-hit="1" onClick="{{b.dn}}" aria-label="Move down" style="width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.25);color:#FFF;font-weight:800">↓</button></span></div>
+                            </sc-for>
+                          </div>
+                        </sc-if>
+                        <sc-if value="{{pixelIsText}}" hint-placeholder-val="{{ false }}">
+                          <div style="background:#1A1A2E;border-radius:14px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#E2E8F0">repeat 3:<br>&nbsp;&nbsp;move_forward()<br>&nbsp;&nbsp;turn_right()<br><span style="color:#67E8F9">draw_star()</span></div>
+                        </sc-if>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                          <div data-el="soft" aria-label="Output" style="flex:1;background:#0F172A;border-radius:14px;padding:14px;font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#86EFAC;min-height:110px">{{pixelOut}}</div>
+                          <sc-if value="{{pixelErr}}" hint-placeholder-val="{{ false }}">
+                            <div data-el="soft" style="background:#FFF7E6;border:1.5px solid #F4D9A6;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#8A5A00">🔍 Your loop runs 3 times, but the star needs 4 turns. Try changing “repeat 3” to “repeat 4”.</div>
+                          </sc-if>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbEcho}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center">
+                      <sc-if value="{{echoMicOk}}" hint-placeholder-val="{{ true }}">
+                        <div style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap">
+                          <span style="font-size:44px" aria-hidden="true">👄</span>
+                          <div style="text-align:left"><div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:30px;color:#BE185D">“sh”</div><div style="font-size:13px;font-weight:700;color:#6B6459">Lips forward, quiet breath — like “shhh”</div></div>
+                        </div>
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+                          <button data-hit="1" onClick="{{echoListen}}" style="min-height:56px;padding:0 20px;border-radius:999px;border:1.5px solid #FBCFE8;background:#FDF2F8;font-weight:800;font-size:15px;color:#BE185D">🔊 Listen to Echo</button>
+                          <button data-hit="1" onClick="{{echoRec}}" aria-pressed="{{echoRecOn}}" style="{{echoRecSt}}">{{echoRecLabel}}</button>
+                          <button data-hit="1" onClick="{{echoPlay}}" style="min-height:56px;padding:0 20px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:15px;color:#5E5750">▶ Hear me</button>
+                        </div>
+                        <div role="img" aria-label="Your sound wave" style="display:flex;align-items:flex-end;gap:3px;height:44px">
+                          <sc-for list="{{echoWave}}" as="w" hint-placeholder-count="16"><div style="{{w.st}}"></div></sc-for>
+                        </div>
+                        <div style="font-size:13px;font-weight:700;color:#6B6459">No timers here. Try as many times as you like. 💗</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+                          <button data-hit="1" onClick="{{echoAlt}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:12.5px;color:#5E5750">Tap instead</button>
+                          <button data-hit="1" onClick="{{echoAlt}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:12.5px;color:#5E5750">Use symbols</button>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{echoMicDenied}}" hint-placeholder-val="{{ false }}">
+                        <span style="font-size:44px" aria-hidden="true">🎙️</span>
+                        <div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:20px">Echo can't hear you yet</div>
+                        <div style="font-size:14px;font-weight:600;color:#6B6459;max-width:380px;line-height:1.5">The microphone is turned off for AIVO. A grown-up can turn it on in settings — or we can practice by tapping instead.</div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                          <button data-hit="1" onClick="{{echoMicFix}}" data-el="cta" style="min-height:48px;padding:0 20px;border:none;border-radius:999px;background:#7C3AED;color:#FFF;font-weight:800;font-size:14px">How to turn it on</button>
+                          <button data-hit="1" onClick="{{echoAlt}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5E5750">Practice by tapping</button>
+                        </div>
+                      </sc-if>
+                      <button data-hit="1" onClick="{{echoMicToggle}}" style="border:none;background:none;font-size:11px;font-weight:700;color:#B9AFA2;text-decoration:underline">demo: toggle mic permission</button>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbHarmony}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <div role="radiogroup" aria-label="How are you feeling?" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+                        <sc-for list="{{harmFeels}}" as="f" hint-placeholder-count="4">
+                          <button data-hit="1" role="radio" aria-checked="{{f.on}}" onClick="{{f.go}}" style="{{f.st}}"><span style="font-size:34px" aria-hidden="true">{{f.e}}</span><span style="font-size:13px;font-weight:800">{{f.label}}</span></button>
+                        </sc-for>
+                      </div>
+                      <div style="font-size:12.5px;font-weight:700;color:#6B6459;text-align:center">Every feeling is okay. Feelings give us information. 💜</div>
+                      <sc-if value="{{harmPicked}}" hint-placeholder-val="{{ false }}">
+                        <div data-el="soft" style="background:#F5F3FF;border:1.5px solid #DDD6FE;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px">
+                          <div style="font-weight:800;font-size:14px;color:#5B21B6">{{harmMsg}}</div>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button data-hit="1" onClick="{{harmBreathe}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #DDD6FE;background:#FFFFFF;font-weight:800;font-size:13px;color:#5B21B6">🌬️ Breathe with me</button>
+                            <button data-hit="1" onClick="{{harmStory}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #DDD6FE;background:#FFFFFF;font-weight:800;font-size:13px;color:#5B21B6">🎭 Try a scenario</button>
+                            <button data-hit="1" onClick="{{harmJournal}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #DDD6FE;background:#FFFFFF;font-weight:800;font-size:13px;color:#5B21B6">🔒 Private reflection</button>
+                          </div>
+                          <div style="font-size:11.5px;font-weight:700;color:#8B7FB8">Private reflection stays yours. It is never scored or shared.</div>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbAtlas}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <div style="display:grid;grid-template-columns:{{spark2col}};gap:12px">
+                        <div data-el="soft" style="background:#F0FDFA;border:1.5px solid #99F6E4;border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px">
+                          <div style="position:relative;width:100%;height:150px"><image-slot id="atlas-map-east-africa" shape="rounded" radius="12" placeholder="East Africa map tile — drop licensed geo asset"></image-slot></div>
+                          <div style="font-size:12.5px;font-weight:800;color:#0F766E">Region: East Africa · interactive map layer at implementation</div>
+                          <div style="font-size:11.5px;font-weight:700;color:#6B6459;text-align:center">Keyboard works too — Tab between places, Enter to pick.</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                          <div style="font-size:13.5px;font-weight:800;color:#0F766E">Match the place to its clue</div>
+                          <sc-for list="{{atlasPairs}}" as="p" hint-placeholder-count="3">
+                            <button data-hit="1" onClick="{{p.go}}" aria-pressed="{{p.on}}" style="{{p.st}}"><span style="font-size:19px" aria-hidden="true">{{p.e}}</span><span style="text-align:left"><span style="display:block;font-weight:800;font-size:13.5px">{{p.name}}</span><span style="display:block;font-size:12px;font-weight:600;color:#6B6459">{{p.clue}}</span></span><span style="margin-left:auto;font-weight:800;color:#0F766E">{{p.mark}}</span></button>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbCadence}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <button data-hit="1" onClick="{{cadPlay}}" style="min-height:48px;padding:0 20px;border-radius:999px;border:none;background:#A21CAF;color:#FFF;font-weight:800;font-size:14px" style-hover="background:#86198F">{{cadPlayLabel}}</button>
+                        <button data-hit="1" onClick="{{cadListen}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #F5D0FE;background:#FDF4FF;font-weight:800;font-size:13px;color:#A21CAF">👂 Listen &amp; repeat</button>
+                        <button data-hit="1" onClick="{{cadVisual}}" aria-pressed="{{cadVisOn}}" style="{{cadVisSt}}">👁️ Visual-only mode</button>
+                      </div>
+                      <div role="grid" aria-label="Rhythm sequencer — 2 instruments by 8 beats" style="display:flex;flex-direction:column;gap:8px">
+                        <sc-for list="{{cadRows}}" as="r" hint-placeholder-count="2">
+                          <div role="row" style="display:flex;gap:6px;align-items:center">
+                            <span style="width:44px;font-size:20px;text-align:center" aria-hidden="true">{{r.icon}}</span>
+                            <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="8">
+                              <button data-hit="1" role="gridcell" aria-label="{{c.aria}}" aria-pressed="{{c.on}}" onClick="{{c.go}}" style="{{c.st}}"></button>
+                            </sc-for>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <div style="font-size:12.5px;font-weight:700;color:#6B6459">🎧 Sound is captioned: “boom · boom · clap” shows as it plays.</div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbVigor}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <button data-hit="1" onClick="{{vigStand}}" style="{{vigStandSt}}">🧍 Standing</button>
+                        <button data-hit="1" onClick="{{vigSeat}}" style="{{vigSeatSt}}">🪑 Seated</button>
+                      </div>
+                      <div data-el="soft" style="background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:18px;padding:18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+                        <div style="position:relative;width:128px;height:96px;flex:none"><image-slot id="vigor-demo" shape="rounded" radius="14" placeholder="Movement demo — drop video still"></image-slot></div>
+                        <div style="flex:1;min-width:170px"><div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;color:#166534">{{vigMove}}</div><div style="font-size:13px;font-weight:700;color:#166534;opacity:0.8">{{vigDesc}}</div></div>
+                        <div style="text-align:center"><div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:34px;color:#166534">{{vigTime}}</div><div style="display:flex;gap:8px;margin-top:4px"><button data-hit="1" onClick="{{vigGo}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:none;background:#16A34A;color:#FFF;font-weight:800;font-size:13px">{{vigGoLabel}}</button><button data-hit="1" onClick="{{vigRest}}" style="min-height:48px;padding:0 14px;border-radius:999px;border:1.5px solid #BBF7D0;background:#FFFFFF;font-weight:800;font-size:13px;color:#166534">Rest</button></div></div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                        <span style="font-size:13px;font-weight:800;color:#6B6459">How hard did that feel?</span>
+                        <sc-for list="{{vigEffort}}" as="e" hint-placeholder-count="5"><button data-hit="1" onClick="{{e.go}}" aria-pressed="{{e.on}}" aria-label="{{e.aria}}" style="{{e.st}}">{{e.icon}}</button></sc-for>
+                      </div>
+                      <div style="font-size:12.5px;font-weight:700;color:#8A5A00;background:#FFF7E6;border-radius:12px;padding:9px 12px">🦺 Safety first: clear space around you. Stop any time — resting is part of training. There's no losing in movement.</div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbLingua}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <div data-el="soft" style="background:#F0F9FF;border:1.5px solid #BAE6FD;border-radius:18px;padding:16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+                        <span style="font-size:52px" aria-hidden="true">🐱</span>
+                        <div><div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:26px;color:#0369A1">el gato</div><div style="font-size:13px;font-weight:700;color:#0369A1;opacity:0.85">el GAH-toh · the cat</div></div>
+                        <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button data-hit="1" onClick="{{lingListen}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #BAE6FD;background:#FFFFFF;font-weight:800;font-size:13px;color:#0369A1">🔊 Listen</button><button data-hit="1" onClick="{{lingSay}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:none;background:#0891B2;color:#FFF;font-weight:800;font-size:13px">🎙️ Say it</button></div>
+                      </div>
+                      <div style="font-size:13.5px;font-weight:800;color:#0369A1">Build the sentence: “The cat drinks milk.”</div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap" aria-label="Your sentence">
+                        <sc-for list="{{lingBuilt}}" as="w" hint-placeholder-count="2"><span style="min-height:44px;display:inline-flex;align-items:center;background:#E0F2FE;border:1.5px solid #7DD3FC;border-radius:12px;padding:6px 14px;font-weight:800;font-size:15px;color:#0369A1">{{w}}</span></sc-for>
+                        <span style="min-height:44px;display:inline-flex;align-items:center;border:1.5px dashed #BAE6FD;border-radius:12px;padding:6px 14px;font-weight:700;font-size:13px;color:#7DD3FC">next word…</span>
+                      </div>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap">
+                        <sc-for list="{{lingWords}}" as="w" hint-placeholder-count="4"><button data-hit="1" onClick="{{w.go}}" style="{{w.st}}">{{w.label}}</button></sc-for>
+                      </div>
+                      <div style="font-size:12px;font-weight:700;color:#6B6459">Tap the words — no dragging needed. Home language hints: “leche = milk” 🏠</div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbForge}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px">
+                      <div data-el="soft" style="background:#FEF2F2;border:1.5px solid #FECACA;border-radius:16px;padding:12px 14px;font-size:13.5px;font-weight:700;color:#991B1B">🎯 Challenge: build a bridge from 10 craft sticks that holds one full water bottle.</div>
+                      <div style="display:grid;grid-template-columns:{{spark2col}};gap:12px">
+                        <div style="display:flex;flex-direction:column;gap:6px">
+                          <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#991B1B">Materials</div>
+                          <sc-for list="{{forgeMats}}" as="m" hint-placeholder-count="3">
+                            <button data-hit="1" onClick="{{m.go}}" aria-pressed="{{m.on}}" style="{{m.st}}"><span style="{{m.box}}">{{m.mark}}</span>{{m.label}}</button>
+                          </sc-for>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px">
+                          <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#991B1B">Test log</div>
+                          <div data-el="soft" style="background:#FAF7F2;border:1px solid #F0E9DF;border-radius:14px;padding:12px;font-size:13px;font-weight:600;line-height:1.55">Try 1 — held for 4 seconds, then leaned left. 📸 photo saved<br>Try 2 — {{forgeTry2}}</div>
+                          <div style="display:flex;gap:8px;flex-wrap:wrap">
+                            <button data-hit="1" onClick="{{forgePhoto}}" style="min-height:48px;padding:0 14px;border-radius:999px;border:1.5px solid #FECACA;background:#FFF;font-weight:800;font-size:13px;color:#991B1B">📸 Add photo</button>
+                            <button data-hit="1" onClick="{{forgeTest}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:none;background:#DC2626;color:#FFF;font-weight:800;font-size:13px" style-hover="background:#B91C1C">🧪 Log a test</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div style="font-size:12.5px;font-weight:700;color:#166534;background:#F0FDF4;border-radius:12px;padding:9px 12px">🔁 Engineers iterate! Every wobble teaches you something a first-try success can't.</div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbCompass}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:12px">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:13.5px;font-weight:800;color:#9A3412">Big task: “Study for Friday's science quiz”</span><button data-hit="1" onClick="{{compHw}}" style="margin-left:auto;min-height:40px;border:none;background:none;font-size:12px;font-weight:800;color:#6D28D9;text-decoration:underline">from your real homework list →</button></div>
+                      <div role="list" aria-label="Steps — use arrows to reorder" style="display:flex;flex-direction:column;gap:6px">
+                        <sc-for list="{{compSteps}}" as="s" hint-placeholder-count="4">
+                          <div role="listitem" style="{{s.st}}">
+                            <button data-hit="1" onClick="{{s.tog}}" aria-pressed="{{s.on}}" aria-label="Mark done: {{s.label}}" style="{{s.box}}">{{s.mark}}</button>
+                            <span style="flex:1;text-align:left">{{s.label}}</span>
+                            <span style="font-size:11.5px;font-weight:800;color:#9A3412;background:#FFF7ED;border-radius:999px;padding:3px 9px;white-space:nowrap">{{s.mins}}</span>
+                            <span style="display:flex;gap:4px"><button data-hit="1" onClick="{{s.up}}" aria-label="Move up" style="width:34px;height:34px;border-radius:9px;border:1px solid #FED7AA;background:#FFF7ED;font-weight:800;color:#9A3412">↑</button><button data-hit="1" onClick="{{s.dn}}" aria-label="Move down" style="width:34px;height:34px;border-radius:9px;border:1px solid #FED7AA;background:#FFF7ED;font-weight:800;color:#9A3412">↓</button></span>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                        <span style="font-size:12.5px;font-weight:800;color:#6B6459">Plan total: {{compTotal}} min</span>
+                        <button data-hit="1" onClick="{{compRoutine}}" style="margin-left:auto;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #FED7AA;background:#FFF7ED;font-weight:800;font-size:13px;color:#9A3412">💾 Save as my routine</button>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{wbMuse}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:12px">
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                        <span style="font-size:12px;font-weight:800;color:#7E22CE">My palette:</span>
+                        <sc-for list="{{museColors}}" as="c" hint-placeholder-count="6"><button data-hit="1" onClick="{{c.go}}" aria-label="{{c.aria}}" aria-pressed="{{c.on}}" style="{{c.st}}"></button></sc-for>
+                        <button data-hit="1" onClick="{{museClear}}" style="margin-left:auto;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:12.5px;color:#5E5750">Start fresh</button>
+                      </div>
+                      <canvas data-pad="1" width="1480" height="700" onPointerDown="{{padDown}}" onPointerMove="{{padMove}}" onPointerUp="{{padUp}}" onPointerLeave="{{padUp}}" aria-label="Painting canvas — draw freely with your color" style="width:100%;height:auto;border-radius:14px;border:1.5px solid #EFE8DF;background:#FFFDF8;touch-action:none;cursor:crosshair"></canvas>
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                        <button data-hit="1" onClick="{{musePhoto}}" style="min-height:48px;padding:0 14px;border-radius:999px;border:1.5px solid #E9D5FF;background:#FAF5FF;font-weight:800;font-size:13px;color:#7E22CE">📸 Photograph my real artwork</button>
+                        <button data-hit="1" onClick="{{museIdea}}" style="min-height:48px;padding:0 14px;border-radius:999px;border:1.5px solid #E9D5FF;background:#FAF5FF;font-weight:800;font-size:13px;color:#7E22CE">💡 Inspiration card</button>
+                        <span style="margin-left:auto;font-size:12px;font-weight:700;color:#6B6459">No grades in art — only your ideas. 🎨</span>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{checkShow}}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;bottom:10px">
+                      <button data-hit="1" data-el="cta" onClick="{{onCheck}}" style="min-height:var(--ctah);padding:0 28px;border:none;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#FFF;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--ctafs);box-shadow:0 8px 20px rgba(91,33,182,0.35)" style-hover="background:linear-gradient(135deg,#6D28D9,#5B21B6)" style-active="transform:scale(0.98)">{{checkLabel}}</button>
+                      <span style="font-size:12.5px;font-weight:700;color:#989084">{{workSavedNote}}</span>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{fb}}" hint-placeholder-val="{{ false }}">
+                    <div role="status" data-el="soft" style="{{fbSt}}">
+                      <span style="font-size:22px;flex:none" aria-hidden="true">{{fbIcon}}</span>
+                      <div style="flex:1;min-width:0"><div style="font-weight:800;font-size:14.5px">{{fbTitle}}</div><div style="font-size:13px;font-weight:600;line-height:1.5;margin-top:2px">{{fbBody}}</div></div>
+                      <button data-hit="1" onClick="{{fbNext}}" style="{{fbBtnSt}}">{{fbBtnLabel}}</button>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <sc-if value="{{aacShow}}" hint-placeholder-val="{{ false }}">
+                  <div role="toolbar" aria-label="Quick words" style="flex:none;position:sticky;bottom:0;display:flex;gap:8px;background:#FFFFFF;border-top:1.5px solid #E4DCD2;padding:10px 14px">
+                    <sc-for list="{{aacBtns}}" as="b" hint-placeholder-count="4">
+                      <button data-hit="1" onClick="{{b.go}}" style="flex:1;min-height:60px;border-radius:14px;border:1.5px solid {{b.bc}};background:{{b.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:12px;color:#1F1B16"><span style="font-size:20px" aria-hidden="true">{{b.e}}</span>{{b.label}}</button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+
+              <sc-if value="{{supportPanel}}" hint-placeholder-val="{{ false }}">
+                <aside aria-label="Support" style="width:252px;flex:none;border-left:1px solid #EDE7DF;background:#FFFFFF;padding:14px;display:flex;flex-direction:column;gap:8px;overflow:auto">
+                  <div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#989084">Support</span><button data-hit="1" onClick="{{onSupportClose}}" aria-label="Close support" style="margin-left:auto;width:36px;height:36px;border-radius:50%;border:1.5px solid #E4DCD2;background:#FFF;font-size:13px">✕</button></div>
+                  <sc-for list="{{supportItems}}" as="s" hint-placeholder-count="7">
+                    <button data-hit="1" onClick="{{s.go}}" style="{{s.st}}" style-hover="border-color:#C4B5FD;background:#FBFAFF"><span style="font-size:19px" aria-hidden="true">{{s.e}}</span><span style="text-align:left;flex:1"><span style="display:block;font-weight:800;font-size:13.5px">{{s.label}}</span><sc-if value="{{s.sub}}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:11.5px;font-weight:600;color:#6B6459">{{s.sub}}</span></sc-if></span></button>
+                  </sc-for>
+                  <sc-if value="{{hintOpen}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="soft" style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
+                      <div style="font-size:11.5px;font-weight:800;color:#8A5A00">HINT {{hintN}} OF 4</div>
+                      <div style="font-size:13px;font-weight:600;line-height:1.5;color:#713F12">{{hintText}}</div>
+                      <button data-hit="1" onClick="{{onHintMore}}" style="min-height:44px;border-radius:999px;border:1.5px solid #FDE68A;background:#FFF;font-weight:800;font-size:12.5px;color:#8A5A00">{{hintMoreLabel}}</button>
+                    </div>
+                  </sc-if>
+                </aside>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{supportFab}}" hint-placeholder-val="{{ true }}">
+              <button data-hit="1" onClick="{{onSupportOpen}}" aria-label="Open support tools" aria-expanded="{{supportOpenA}}" style="position:absolute;right:16px;bottom:16px;min-height:56px;padding:0 20px;border-radius:999px;border:none;background:#1A1A2E;color:#FFF;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 26px rgba(26,26,46,0.35);z-index:8" style-hover="transform:translateY(-2px)"><span aria-hidden="true">🛟</span>Support</button>
+            </sc-if>
+
+            <sc-if value="{{supportSheet}}" hint-placeholder-val="{{ false }}">
+              <div role="dialog" aria-label="Support tools" style="position:absolute;inset:auto 0 0 0;background:#FFFFFF;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(26,26,46,0.25);padding:14px 16px 20px;z-index:9;display:flex;flex-direction:column;gap:8px;max-height:70%;overflow:auto">
+                <div style="width:44px;height:5px;border-radius:999px;background:#E4DCD2;margin:0 auto" aria-hidden="true"></div>
+                <div style="display:flex;align-items:center;gap:8px"><span style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#989084">Support</span><button data-hit="1" onClick="{{onSupportClose}}" aria-label="Close support" style="margin-left:auto;width:40px;height:40px;border-radius:50%;border:1.5px solid #E4DCD2;background:#FFF;font-size:14px">✕</button></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <sc-for list="{{supportItems}}" as="s" hint-placeholder-count="8">
+                    <button data-hit="1" onClick="{{s.go}}" style="{{s.stG}}"><span style="font-size:22px" aria-hidden="true">{{s.e}}</span><span style="font-weight:800;font-size:12.5px">{{s.label}}</span></button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{hintOpen}}" hint-placeholder-val="{{ false }}">
+                  <div data-el="soft" style="background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px">
+                    <div style="font-size:11.5px;font-weight:800;color:#8A5A00">HINT {{hintN}} OF 4</div>
+                    <div style="font-size:13px;font-weight:600;line-height:1.5;color:#713F12">{{hintText}}</div>
+                    <button data-hit="1" onClick="{{onHintMore}}" style="min-height:44px;border-radius:999px;border:1.5px solid #FDE68A;background:#FFF;font-weight:800;font-size:12.5px;color:#8A5A00">{{hintMoreLabel}}</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    <sc-if value="{{scratchOpen}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="Scratchpad" style="position:fixed;inset:0;background:rgba(26,26,46,0.45);z-index:40;display:flex;align-items:center;justify-content:center;padding:26px">
+        <div style="background:#FFFDF8;border-radius:20px;box-shadow:0 24px 70px rgba(26,26,46,0.4);width:min(780px,94vw);display:flex;flex-direction:column;gap:10px;padding:14px 14px 16px">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;color:#1F1B16">Scratchpad</span>
+            <span style="font-size:12px;font-weight:700;color:#989084">draw with mouse, finger, or stylus</span>
+            <span style="margin-left:auto;display:flex;gap:7px">
+              <button data-hit="1" onClick="{{penGo}}" aria-pressed="{{penOn}}" style="{{penSt}}">✏️ Pen</button>
+              <button data-hit="1" onClick="{{eraseGo}}" aria-pressed="{{eraseOn}}" style="{{eraseSt}}">◻ Eraser</button>
+              <button data-hit="1" onClick="{{clearGo}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:12.5px;color:#5E5750">Start fresh</button>
+              <button data-hit="1" onClick="{{scratchClose}}" style="min-height:44px;padding:0 16px;border-radius:999px;border:none;background:#7C3AED;color:#FFF;font-weight:800;font-size:12.5px">Done</button>
+            </span>
+          </div>
+          <canvas data-pad="1" width="1480" height="820" onPointerDown="{{padDown}}" onPointerMove="{{padMove}}" onPointerUp="{{padUp}}" onPointerLeave="{{padUp}}" aria-label="Drawing area" style="width:100%;height:auto;border-radius:14px;border:1.5px solid #E7DFD4;background:#FFFDF8;touch-action:none;cursor:crosshair"></canvas>
+          <div style="font-size:11.5px;font-weight:700;color:#989084">Auto-saves with your work · never graded</div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1A1A2E;color:#FFF;border-radius:999px;padding:11px 20px;font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(26,26,46,0.35);z-index:50;max-width:80vw">{{toast}}</div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1500, &quot;height&quot;: 940}}">
+class Component extends DCLogic {
+  state = { tut: "nova", dev: "web1440", lv: "std", age: "mid", stage: 3, sess: "saved", supportOpen: false, scratchOpen: false, padTool: "pen", hint: 0, fb: "", toast: "",
+    novaPick: -1, sageHl: true, sageDys: false, sageMode: "type", sparkTab: 0, sparkPick: -1, chronoMode: "story", chronoEv: 1, chronoFlip: false,
+    pixelMode: "blocks", pixelBlocksArr: ["fwd", "right", "fwd", "star"], pixelOut: "", pixelErr: false,
+    echoMic: true, echoRec: false, echoTook: false, harmPick: -1, atlasPick: 0, cadOn: {"0-0":1,"0-4":1,"1-2":1,"1-6":1}, cadPlaying: false, cadVis: false,
+    vigMode: "stand", vigRun: false, vigT: 20, vigEff: -1, lingBuilt: ["El", "gato"], forgeChecks: {0:1}, forgeTested: false,
+    compDone: {0:1}, compOrder: [0,1,2,3], museColor: "#7C3AED", museMap: {}, hc: false, rm: false, ht: false, canvasW: 1100 };
+  componentDidMount() {
+    this._measure = () => { const el = document.querySelector("main"); if (el) this.setState({ canvasW: el.clientWidth - 60 }); };
+    this._measure(); window.addEventListener("resize", this._measure);
+  }
+  componentWillUnmount() { window.removeEventListener("resize", this._measure); clearTimeout(this._tt); clearInterval(this._vt); }
+  say(t) { clearTimeout(this._tt); this.setState({ toast: t }); this._tt = setTimeout(() => this.setState({ toast: "" }), 3200); }
+  set(p) { this.setState(p); }
+  clearPads() { document.querySelectorAll('canvas[data-pad="1"]').forEach(c => c.getContext("2d").clearRect(0, 0, c.width, c.height)); }
+  padPos(e, el) { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) * (el.width / r.width), (e.clientY - r.top) * (el.height / r.height)]; }
+  renderVals() {
+    const S = this.state;
+    const TUT = {
+      nova: ["Nova", "Mathematics", "#7C3AED", "#EDE9FE", "Let's make numbers make sense."],
+      sage: ["Sage", "Reading & Writing", "#10B981", "#D1FAE5", "Stories and words, together."],
+      spark: ["Spark", "Science", "#F59E0B", "#FEF3C7", "Wonder, test, discover."],
+      chrono: ["Chrono", "Social Studies", "#6366F1", "#E0E7FF", "Travel through time with me."],
+      pixel: ["Pixel", "Coding", "#06B6D4", "#CFFAFE", "Build things that think."],
+      echo: ["Echo", "Speech", "#EC4899", "#FCE7F3", "Find your voice."],
+      harmony: ["Harmony", "Social-Emotional", "#8B5CF6", "#EDE9FE", "Big feelings are okay here."],
+      atlas: ["Atlas", "Geography & Cultures", "#14B8A6", "#CCFBF1", "Explore our world."],
+      cadence: ["Cadence", "Music & Rhythm", "#D946EF", "#FAE8FF", "Feel the beat."],
+      vigor: ["Vigor", "PE & Health", "#22C55E", "#DCFCE7", "Move and feel strong."],
+      lingua: ["Lingua", "World Languages", "#0EA5E9", "#E0F2FE", "Say hello in new ways."],
+      forge: ["Forge", "Engineering", "#EF4444", "#FEE2E2", "Design it, build it, fix it."],
+      compass: ["Compass", "Life Skills", "#F97316", "#FFEDD5", "Plan it out, step by step."],
+      muse: ["Muse", "Art", "#A855F7", "#F3E8FF", "Make something only you can make."]
+    };
+    const TASK = {
+      nova: ["Which fraction is bigger?", "Look at the two bars, then pick >, <, or =.", "Which is bigger — 3/4 or 2/3?", ["Read the question again: we're comparing 3/4 and 2/3.", "What do you know? Both bars are the same length — only the shading differs.", "Look at how MUCH of each bar is filled, not how many pieces.", "Here's a similar one worked out: 1/2 vs 1/3 — halves are bigger pieces, so 1/2 wins."]],
+      sage: ["Read the story, then answer in your own words.", "Highlighting follows the narrator.", "Why did the fox wait by the river?", ["Restate it: what was the fox doing, and when did she stop?", "You know: she waited until the moon rose.", "The second sentence tells you WHY. Read it once more.", "Similar example: 'He trained daily because practice had won him races' — the 'because' holds the why."]],
+      spark: ["Will the apple sink or float?", "Predict first — then we test and explain.", "Make your prediction.", ["What is the question asking? Sink means go down, float means stay up.", "You know: the rock sank. The ice floated.", "Think about which the apple is more like — heavy-for-its-size or light-for-its-size.", "Worked example: the ice floated because it's lighter than the water it pushes away."]],
+      chrono: ["Why did people move west in the 1840s?", "Use the timeline and the letter for clues.", "What pulled families west?", ["Restate: what made families leave home for the trail?", "You know: the letter mentions 'land of our own'.", "Look at 1848 on the timeline — what was discovered?", "Similar case: people moved to cities in the 1900s for jobs — movement follows opportunity."]],
+      pixel: ["Make the turtle draw a square… but it's drawing a triangle!", "Run it, watch the output, then fix the bug.", "Find and fix the bug.", ["Read the code: how many times does the loop repeat?", "You know: a square has 4 sides and 4 turns.", "Compare: repeat 3 gives 3 turns. What would give 4?", "Worked example: a hexagon needs repeat 6 — the shape's sides match the repeats."]],
+      echo: ["Let's practice the “sh” sound.", "Listen first, then record when you're ready.", "Say “sh” like in 'shoe'.", ["Listen to Echo's model once more.", "Watch the mouth cue: lips forward, like blowing out a candle softly.", "Try it slower: shhhh — long and quiet.", "You can tap the picture of 'shoe' instead — that counts too."]],
+      harmony: ["How are you feeling right now?", "There are no wrong answers here.", "Pick the feeling closest to yours.", ["Any feeling you pick is right — it's YOUR feeling.", "Where do you feel it in your body?", "Would breathing together help before choosing?", "You can pick two feelings if one isn't enough."]],
+      atlas: ["Match each place to its clue.", "Tab between places; Enter picks.", "Match all three places.", ["Read each clue slowly — one word in each is a giveaway.", "You know: the Nile is a river. Rivers flow.", "Kilimanjaro is the tallest — which clue says 'highest'?", "Worked example: 'city of lights' → Paris, because the clue names a nickname."]],
+      cadence: ["Build a beat with 8 counts.", "Tap the grid — then press play.", "Make a pattern with both drums.", ["Start simple: drum on counts 1 and 5.", "You know: the top row is the boom, the bottom is the clap.", "Try copying Echo... I mean Cadence's pattern: boom · rest · clap · rest.", "Worked example: heartbeat rhythm = boom on 1, boom on 3."]],
+      vigor: ["March in place for 20 seconds.", "Seated marching counts just the same.", "Do your 20 seconds — your pace.", ["Watch the demo once more — knees up, arms swing.", "You know: seated version = lift heels and pump arms.", "Break it up: 10 seconds, rest, 10 seconds.", "Any movement you can do IS the exercise. Rest is training too."]],
+      lingua: ["Say it, then build the sentence.", "Spanish · Unit 2: Animals", "Build “The cat drinks milk.”", ["Listen once more: 'el GAH-toh'.", "You know: 'el gato' is already placed — what does the cat DO?", "'Drinks' in Spanish starts with 'b' — bebe.", "Worked example: 'El perro come pan' = the dog eats bread — same shape: who, does, what."]],
+      forge: ["Test your bridge design.", "Iteration is the assignment.", "Log what happened in try 2.", ["Restate the goal: hold one bottle for 10 seconds.", "You know: try 1 leaned left after 4 seconds.", "What could stop the lean? More sticks low, or crossed sticks?", "Worked example: triangles don't fold — squares do. Where could a triangle go?"]],
+      compass: ["Break the big task into steps.", "Then put them in a smart order.", "Order your study plan.", ["Restate the goal: be ready for Friday's quiz.", "You know: reading notes usually comes before quizzing yourself.", "Which step is quickest? Sometimes starting small builds momentum.", "Worked example: for a spelling test — read, cover, write, check."]],
+      muse: ["Make a picture that feels like 'morning'.", "Any colors. Any idea. No grades.", "Paint your morning.", ["There's no wrong picture — what does morning FEEL like to you?", "Think of one morning thing: light, cereal, birds, quiet.", "Pick just two colors that feel like waking up.", "Muse's example: a yellow line over blue — sunrise over blankets. Yours will be different — good."]]
+    };
+    const t = TUT[S.tut], task = TASK[S.tut];
+    const tc = t[2], tbg = t[3];
+    const av = "packages/brand/assets/tutors/" + S.tut + ".png";
+    const DEV = { web1440: { w: 1440, h: 900, label: "Web 1440", kind: "web" }, tabL: { w: 1194, h: 834, label: "Tab landscape", kind: "tab" }, tabP: { w: 834, h: 1100, label: "Tab portrait", kind: "tab" }, ph390: { w: 390, h: 844, label: "Phone 390", kind: "ph" } };
+    const d = DEV[S.dev];
+    const isWeb = d.kind === "web", isPhone = d.kind === "ph", narrow = d.w < 700;
+    const lv = S.lv, std = lv === "std", sup = lv === "supported", lowv = lv === "lowverbal", nonv = lv === "nonverbal", presym = lv === "presym";
+    const isPresym = presym, isShell = !presym;
+    const roadSide = (isWeb || S.dev === "tabL") && !nonv;
+    const roadTop = !roadSide && !nonv && !lowv;
+    const scale = Math.min(1, S.canvasW / d.w);
+    const outerStyle = "width:" + (d.w * scale) + "px;height:" + (d.h * scale) + "px;position:relative";
+    const innerStyle = "width:" + d.w + "px;height:" + d.h + "px;transform:scale(" + scale + ");transform-origin:top left;background:#FAF7F4;border-radius:" + (isPhone ? "34px" : "14px") + ";box-shadow:0 24px 60px rgba(26,26,46,0.16);overflow:hidden;display:flex;flex-direction:column;border:1px solid #E2E8F0";
+    const screenVars = "flex:1;min-height:0;display:flex;flex-direction:column;background:#FAF7F4;position:relative;overflow:hidden;--rad:" + (sup || lowv ? "24px" : "20px") + ";--pad:" + (narrow ? "14px" : "24px") + ";--cardpad:" + (narrow ? "14px" : "20px") + ";--h2:" + ((sup || lowv ? 24 : 20) + (S.age === "hs" ? -2 : 0)) + "px;--sub:" + (sup ? 15 : 13.5) + "px;--ctah:" + (sup || lowv || nonv ? 60 : 52) + "px;--ctafs:" + (sup || lowv ? 18 : 16) + "px";
+    // stages
+    const STG = ["Get Ready", "Learn", "Try Together", "Practice", "Show What You Know", "Reflect"];
+    const stages = STG.map((n, i) => {
+      const done = i < S.stage, cur = i === S.stage;
+      return { name: n, cur: cur ? "step" : "false", mark: done ? "✓" : (i + 1),
+        st: "display:flex;align-items:center;gap:9px;padding:9px 8px;border-radius:12px;font-size:12.5px;font-weight:" + (cur ? 800 : 700) + ";color:" + (cur ? "#5B21B6" : done ? "#047857" : "#989084") + ";" + (cur ? "background:#EDE9FE;" : ""),
+        dot: "width:24px;height:24px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;" + (done ? "background:#D1FAE5;color:#047857" : cur ? "background:#7C3AED;color:#FFF" : "background:#EFE8DF;color:#989084"),
+        bar: "height:8px;border-radius:999px;flex:" + (cur ? 2 : 1) + ";background:" + (done ? "#10B981" : cur ? "#7C3AED" : "#E7DFD4") };
+    });
+    const stageCount = "Stage " + (S.stage + 1) + " of 6";
+    const stageNow = STG[S.stage];
+    // session
+    const SESS = { saved: ["✓ Saved", "#047857", "#ECFDF5", "#A7F3D0", ""], saving: ["Saving…", "#8A5A00", "#FFFBEB", "#FDE68A", ""], offline: ["📴 Offline", "#8A5A00", "#FFF7E6", "#F4D9A6", "You're offline. Keep going — everything saves on this device and syncs later."], reconnecting: ["↻ Reconnecting", "#0E7490", "#ECFEFF", "#A5F3FC", "Reconnecting… your work is safe. Nothing will be lost."], resumed: ["▶ Resumed", "#5B21B6", "#F5F3FF", "#DDD6FE", "Welcome back! You're right where you left off — Practice, step 3."], complete: ["🎉 Complete", "#5B21B6", "#F5F3FF", "#DDD6FE", "Lesson complete! You worked through all 6 stages. Your reflection is saved for " + t[0] + " next time."] };
+    const se = SESS[S.sess];
+    const sessSt = "font-size:12px;font-weight:800;color:" + se[1] + ";background:" + se[2] + ";border:1px solid " + se[3] + ";border-radius:999px;padding:5px 12px;white-space:nowrap";
+    // support items
+    const supportItems = [
+      ["🔊", "Read aloud", "Hear the question", () => this.onRead()],
+      ["🔁", "Show me differently", "New way to see it", () => this.say(t[0] + " shows the task another way (visual model swap)")],
+      ["💡", "Hint", "Step-by-step help", () => this.set({ hint: Math.min(S.hint + 1, 4) })],
+      ["✏️", "Scratchpad", "Work it out", () => this.set({ scratchOpen: true, supportOpen: false })],
+      ["💬", "Ask " + t[0], "Chat about THIS step", () => this.say("Chat opens in context: " + t[0] + " knows you're on Practice step 3")],
+      ["🫧", "Take a break", "Calm corner", () => this.say("Break started. The lesson waits for you — no penalty.")],
+      ["🅰️", "AAC & input", "Symbols, switch, voice", () => this.say("Input options: symbols, switch scanning, voice, eye-gaze targets")],
+      ["💾", "Save & exit", "Come back later", () => { location.href = "W1 Learner Home & Tutor Discovery.dc.html"; }]
+    ].filter((x, i) => !( (sup && i === 3) || (lowv && (i === 3)) || (nonv && (i === 1 || i === 3 || i === 4)) ));
+    const sIt = supportItems.map(x => ({ e: x[0], label: lowv || nonv ? x[1].split(" ")[0] : x[1], sub: (lowv || nonv) ? "" : x[2], go: x[3],
+      st: "display:flex;align-items:center;gap:10px;border:1.5px solid #EFE8DF;background:#FFFFFF;border-radius:14px;padding:9px 11px;min-height:52px",
+      stG: "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px solid #EFE8DF;background:#FFFFFF;border-radius:14px;padding:10px;min-height:72px" }));
+    const HN = ["", "Read it again", "What do we know?", "Look closer", "A worked example"];
+    const hintOpen = S.hint > 0;
+    const hintText = hintOpen ? task[3][S.hint - 1] : "";
+    // feedback
+    const FB = {
+      ok: ["🌟", "You reasoned it out!", "", "#ECFDF5", "#A7F3D0", "#065F46", "Next stage →", () => { this.set({ fb: "", stage: Math.min(S.stage + 1, 5), sess: "saving" }); setTimeout(() => this.set({ sess: "saved" }), 800); }],
+      retry: ["💭", "Good thinking — not there yet", "", "#FFFBEB", "#FDE68A", "#713F12", "Try a hint", () => this.set({ fb: "", hint: Math.min(S.hint + 1, 4), supportOpen: true })]
+    };
+    const FBOK = { nova: "You compared how much is filled, not how many pieces — that's exactly how mathematicians think.", sage: "You found the 'because' in the text and said it your way. Strong reading.", spark: "Prediction + reason = real science. Now let's test it.", chrono: "You connected the letter to the gold discovery — historians call that corroboration.", pixel: "repeat 4 — the turtle drew a perfect square. You debugged like a pro.", echo: "That 'sh' was soft and steady. Your mouth shape matched the cue.", harmony: "Thanks for sharing your feeling. Naming it is the strong first step.", atlas: "Three for three — you used the clue words like a real explorer.", cadence: "Your pattern kept a steady 8 counts. That's rhythm!", vigor: "You finished your 20 seconds YOUR way — that's what training looks like.", lingua: "¡Muy bien! Your sentence has all three parts: who, does, what.", forge: "You logged what broke AND a fix idea — that's engineering.", compass: "Your plan starts small and builds — that order will carry you to Friday.", muse: "You made choices only you could make. That's what artists do." };
+    const FBRT = { nova: "Look at how much of each bar is shaded. 3/4 fills more than 2/3 — want to see them stacked?", sage: "You're close. The second sentence has the 'because' — read it once more.", spark: "Interesting guess! Let's watch what the apple actually does, then explain.", chrono: "Check 1848 on the timeline — something shiny changed everything.", pixel: "The turtle turned 3 times. A square needs one more turn. Where's the number 3 in your code?", echo: "Nice try! Rounder lips this time — like blowing a bubble. No rush.", harmony: "There's no wrong feeling. Take your time — or pick two.", atlas: "Two matched! For the last one, find the clue that says 'flows'.", cadence: "Try putting one drum on count 1 so the beat has a home.", vigor: "Ten seconds counts too. Rest, then the next ten.", lingua: "'Bebe' goes before 'leche' — who does it, then what they do.", forge: "What if the sticks crossed in an X under the middle? Log the idea.", compass: "Quizzing yourself before reading is hard mode — try swapping steps 1 and 2.", muse: "There's no 'not yet' in art — but if it doesn't feel like morning yet, add one more color." };
+    const fbK = S.fb;
+    const fbD = fbK ? FB[fbK] : null;
+    // workbench booleans
+    const wb = k => S.tut === k && isShell;
+    // NOVA
+    const mkCells = (n, fill, col) => Array.from({ length: n }, (_, i) => ({ st: "flex:1;border-radius:7px;border:1.5px solid " + col + "55;background:" + (i < fill ? col : "#FFFFFF") }));
+    const novaBars = [
+      { label: "3/4", aria: "3 of 4 parts filled", cells: mkCells(4, 3, "#7C3AED") },
+      { label: "2/3", aria: "2 of 3 parts filled", cells: mkCells(3, 2, "#0891B2") }
+    ];
+    const novaOpts = ["3/4 is bigger", "They're equal", "2/3 is bigger"];
+    const novaChoices = novaOpts.map((o, i) => ({ label: o, on: S.novaPick === i ? "true" : "false", go: () => this.set({ novaPick: i }),
+      st: "min-height:52px;padding:0 18px;border-radius:16px;font-weight:800;font-size:14.5px;border:2px solid " + (S.novaPick === i ? "#7C3AED" : "#E4DCD2") + ";background:" + (S.novaPick === i ? "#EDE9FE" : "#FFFFFF") + ";color:" + (S.novaPick === i ? "#5B21B6" : "#1F1B16") })).slice(0, nonv ? 2 : 3);
+    // SAGE
+    const sageHlSt0 = on => "min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid " + (on ? "#10B981" : "#E4DCD2") + ";background:" + (on ? "#ECFDF5" : "#FFF") + ";font-weight:800;font-size:13px;color:" + (on ? "#047857" : "#5E5750");
+    const sageTextSt = "font-size:" + (S.sageDys ? "17px" : "15.5px") + ";line-height:" + (S.sageDys ? 2 : 1.7) + ";font-weight:600;color:#1F1B16;" + (S.sageDys ? "letter-spacing:0.03em;word-spacing:0.16em;" : "") + "background:#FFFDF8;border:1px solid #F0E9DF;border-radius:14px;padding:14px 16px";
+    // SPARK
+    const sparkTabs = ["1 · Predict", "2 · Observe", "3 · Explain"].map((l, i) => ({ label: l, go: () => this.set({ sparkTab: i }), st: "min-height:44px;padding:0 14px;border-radius:999px;font-weight:800;font-size:12.5px;border:1.5px solid " + (S.sparkTab === i ? "#F59E0B" : "#E4DCD2") + ";background:" + (S.sparkTab === i ? "#FEF3C7" : "#FFF") + ";color:" + (S.sparkTab === i ? "#8A5A00" : "#5E5750") }));
+    const sparkQs = ["My prediction:", "What I observed:", "My explanation:"];
+    const sparkOpts = [["It will sink 🔻", "It will float 🔺", "Half and half ➖"], ["It floated high", "It floated low", "It sank"], ["Apples hold air inside", "Apples are heavy", "The water pushed it up"]];
+    const sparkChoices = sparkOpts[S.sparkTab].map((o, i) => ({ label: o, on: S.sparkPick === i ? "true" : "false", go: () => this.set({ sparkPick: i }), st: "min-height:50px;padding:0 16px;border-radius:14px;text-align:left;font-weight:800;font-size:13.5px;border:2px solid " + (S.sparkPick === i ? "#F59E0B" : "#E4DCD2") + ";background:" + (S.sparkPick === i ? "#FFFBEB" : "#FFF") })).slice(0, nonv ? 2 : 3);
+    // CHRONO
+    const chronoEvts = [["🚂", "1830", "Railroads"], ["📜", "1841", "Oregon Trail"], ["✨", "1848", "Gold found"], ["🏠", "1862", "Homestead Act"]];
+    const chronoEvents = chronoEvts.map((e, i) => ({ icon: e[0], year: e[1], name: e[2], on: S.chronoEv === i ? "true" : "false", line: i < 3, go: () => this.set({ chronoEv: i }), st: "min-height:64px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 12px;border-radius:14px;border:2px solid " + (S.chronoEv === i ? "#6366F1" : "#E4DCD2") + ";background:" + (S.chronoEv === i ? "#EEF2FF" : "#FFF") }));
+    const chronoBody = S.chronoMode === "story" ? "Sarah's family packed everything into one wagon. Her father read a letter from Uncle Amos out loud twice — the part about land, and the part about gold." : "• 1840s: ~400,000 people traveled west on overland trails.\n• Main pulls: free/cheap farmland, gold (after 1848), a fresh start.\n• The journey took 4–6 months by wagon.";
+    const chronoSource = S.chronoFlip ? "We passed three wagons turning back today. The mountains take more than they give, whatever the letters say." : "Amos writes there is land here for any family willing to work it — land of our own at last.";
+    const chronoAttr = S.chronoFlip ? "— Trail diary of E. Whitcomb, 1849 (a doubting voice)" : "— Letter read aloud in the Parker home, 1846";
+    // PIXEL
+    const BL = { fwd: ["⬆️", "move forward", "#0891B2"], right: ["↩️", "turn right", "#7C3AED"], star: ["⭐", "draw star", "#F59E0B"] };
+    const pixelBlockList = S.pixelBlocksArr.map((k, i) => ({ icon: BL[k][0], label: BL[k][1], st: "display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:14px;background:" + BL[k][2] + ";color:#FFF;font-weight:800;font-size:13.5px",
+      up: () => { const a = S.pixelBlocksArr.slice(); if (i > 0) { [a[i-1], a[i]] = [a[i], a[i-1]]; this.set({ pixelBlocksArr: a }); } },
+      dn: () => { const a = S.pixelBlocksArr.slice(); if (i < a.length - 1) { [a[i+1], a[i]] = [a[i], a[i+1]]; this.set({ pixelBlocksArr: a }); } } }));
+    // ECHO
+    const echoWave = Array.from({ length: 16 }, (_, i) => ({ st: "width:7px;border-radius:4px;background:" + (S.echoTook ? "#EC4899" : "#F3D9E5") + ";height:" + (S.echoTook ? (10 + Math.abs(Math.sin(i * 1.7)) * 34) : 8) + "px" }));
+    // HARMONY
+    const HF = [["😀", "Happy"], ["😟", "Worried"], ["😡", "Frustrated"], ["😴", "Tired"]];
+    const harmFeels = HF.map((f, i) => ({ e: f[0], label: f[1], on: S.harmPick === i ? "true" : "false", go: () => this.set({ harmPick: i }), st: "min-height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:18px;border:2.5px solid " + (S.harmPick === i ? "#8B5CF6" : "#E4DCD2") + ";background:" + (S.harmPick === i ? "#F5F3FF" : "#FFF") })).slice(0, nonv ? 3 : 4);
+    const HM = ["Happy is wonderful — let's carry it into a scenario.", "Worried makes sense sometimes. Want to breathe together first?", "Frustration means you care. Let's cool the engine, then look at what happened.", "Tired is real. A slow activity might fit better right now."];
+    // ATLAS
+    const AP = [["🏔️", "Kilimanjaro", "Africa's highest peak"], ["🌊", "The Nile", "It flows north to the sea"], ["🏝️", "Zanzibar", "An island of spices"]];
+    const atlasPairs = AP.map((p, i) => ({ e: p[0], name: p[1], clue: p[2], on: S.atlasPick > i ? "true" : "false", mark: S.atlasPick > i ? "✓" : "", go: () => this.set({ atlasPick: Math.max(S.atlasPick, i + 1) }), st: "display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border-radius:14px;border:2px solid " + (S.atlasPick > i ? "#14B8A6" : "#E4DCD2") + ";background:" + (S.atlasPick > i ? "#F0FDFA" : "#FFF") }));
+    // CADENCE
+    const cadRows = [0, 1].map(r => ({ icon: r === 0 ? "🥁" : "👏", cells: Array.from({ length: 8 }, (_, c) => { const k = r + "-" + c, on = !!S.cadOn[k]; return { on: on ? "true" : "false", aria: (r === 0 ? "Drum" : "Clap") + " beat " + (c + 1) + (on ? ", on" : ", off"), go: () => { const m = Object.assign({}, S.cadOn); if (m[k]) delete m[k]; else m[k] = 1; this.set({ cadOn: m }); }, st: "flex:1;min-width:0;height:44px;border-radius:10px;border:2px solid " + (on ? "#D946EF" : "#E4DCD2") + ";background:" + (on ? "#D946EF" : "#FDF4FF") }; }) }));
+    // VIGOR
+    const vigSeated = S.vigMode === "seat";
+    // LINGUA
+    const LW = ["bebe", "leche", "pan", "come"];
+    const lingWords = LW.map(w => ({ label: w, go: () => { if (S.lingBuilt.length < 4) this.set({ lingBuilt: S.lingBuilt.concat([w]) }); }, st: "min-height:48px;padding:0 16px;border-radius:12px;border:2px solid #BAE6FD;background:#FFF;font-weight:800;font-size:15px;color:#0369A1" }));
+    // FORGE
+    const FM = ["10 craft sticks", "Glue dots", "One water bottle (the load)"];
+    const forgeMats = FM.map((m, i) => { const on = !!S.forgeChecks[i]; return { label: m, on: on ? "true" : "false", mark: on ? "✓" : "", go: () => { const c = Object.assign({}, S.forgeChecks); if (c[i]) delete c[i]; else c[i] = 1; this.set({ forgeChecks: c }); }, st: "display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 10px;border-radius:12px;border:1.5px solid " + (on ? "#FCA5A5" : "#E4DCD2") + ";background:" + (on ? "#FEF2F2" : "#FFF") + ";font-weight:700;font-size:13px;text-align:left", box: "width:26px;height:26px;flex:none;border-radius:8px;border:2px solid " + (on ? "#DC2626" : "#D6CCBE") + ";background:" + (on ? "#DC2626" : "#FFF") + ";color:#FFF;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center" }; });
+    // COMPASS
+    const CS = [["Read my science notes", 10], ["Make 5 flash cards", 15], ["Quiz myself once", 10], ["Mark tricky ones for " + "Nova", 5]];
+    const compSteps = S.compOrder.map((idx, pos) => { const s = CS[idx], on = !!S.compDone[idx]; return { label: s[0], mins: s[1] + " min", on: on ? "true" : "false", mark: on ? "✓" : "",
+      st: "display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 10px;border-radius:14px;border:1.5px solid " + (on ? "#FDBA74" : "#EFE8DF") + ";background:" + (on ? "#FFF7ED" : "#FFF") + ";font-weight:800;font-size:13.5px;" + (on ? "opacity:0.75" : ""),
+      box: "width:30px;height:30px;flex:none;border-radius:9px;border:2px solid " + (on ? "#F97316" : "#D6CCBE") + ";background:" + (on ? "#F97316" : "#FFF") + ";color:#FFF;font-weight:800;display:flex;align-items:center;justify-content:center",
+      tog: () => { const c = Object.assign({}, S.compDone); if (c[idx]) delete c[idx]; else c[idx] = 1; this.set({ compDone: c }); },
+      up: () => { const a = S.compOrder.slice(); if (pos > 0) { [a[pos-1], a[pos]] = [a[pos], a[pos-1]]; this.set({ compOrder: a }); } },
+      dn: () => { const a = S.compOrder.slice(); if (pos < a.length - 1) { [a[pos+1], a[pos]] = [a[pos], a[pos+1]]; this.set({ compOrder: a }); } } }; });
+    const compTotal = CS.reduce((n, s) => n + s[1], 0);
+    // MUSE
+    const MC = ["#7C3AED", "#F59E0B", "#0891B2", "#EC4899", "#10B981", "#1F1B16"];
+    const museColors = MC.map(c => ({ on: S.museColor === c ? "true" : "false", aria: "Color " + c, go: () => this.set({ museColor: c }), st: "width:40px;height:40px;border-radius:12px;border:3px solid " + (S.museColor === c ? "#1F1B16" : "#FFFFFF") + ";box-shadow:0 1px 4px rgba(31,27,22,0.2);background:" + c }));
+    // presym per-tutor cause-effect
+    const PRE = { nova: ["🔵", "More!"], sage: ["📖", "Story"], spark: ["💧", "Splash"], chrono: ["🕰️", "Tick"], pixel: ["🤖", "Beep"], echo: ["🎵", "Sound"], harmony: ["💜", "Warm"], atlas: ["🌍", "World"], cadence: ["🥁", "Boom"], vigor: ["🏃", "Go"], lingua: ["👋", "Hola"], forge: ["⚙️", "Turn"], compass: ["⭐", "Next"], muse: ["🎨", "Color"] };
+    const pre = PRE[S.tut];
+    // chips
+    const chip = (on) => "border:1.5px solid " + (on ? "#7C3AED" : "#E2E8F0") + ";background:" + (on ? "#EDE9FE" : "#FFFFFF") + ";color:" + (on ? "#5B21B6" : "#475569") + ";font-weight:700;font-size:12px;border-radius:999px;padding:6px 11px";
+    const tutorBtns = Object.keys(TUT).map(k => ({ label: TUT[k][0], dot: "width:9px;height:9px;border-radius:50%;background:" + TUT[k][2] + ";flex:none",
+      st: "display:flex;align-items:center;gap:7px;border:1.5px solid " + (S.tut === k ? "#7C3AED" : "#E2E8F0") + ";background:" + (S.tut === k ? "#EDE9FE" : "#FFF") + ";color:" + (S.tut === k ? "#5B21B6" : "#334155") + ";font-weight:700;font-size:12px;border-radius:10px;padding:7px 9px;text-align:left",
+      go: () => this.set({ tut: k, fb: "", hint: 0, supportOpen: false }) }));
+    const stageChips = STG.map((n, i) => ({ label: (i + 1) + " " + n.split(" ")[0], st: chip(S.stage === i), go: () => this.set({ stage: i }) }));
+    const deviceChips = Object.keys(DEV).map(k => ({ label: DEV[k].label, st: chip(S.dev === k), go: () => this.set({ dev: k }) }));
+    const LVS = [["std", "Standard"], ["supported", "Supported"], ["lowverbal", "Low Verbal"], ["nonverbal", "Non-Verbal"], ["presym", "Pre-Symbolic"]];
+    const levelChips = LVS.map(l => ({ label: l[1], st: chip(S.lv === l[0]), go: () => this.set({ lv: l[0] }) }));
+    const ageChips = [["early", "Early (K–5)"], ["mid", "Middle (6–8)"], ["hs", "High school"]].map(a => ({ label: a[1], st: chip(S.age === a[0]), go: () => this.set({ age: a[0] }) }));
+    const sessChips = Object.keys(SESS).map(k => ({ label: SESS[k][0].replace(/^[^\w]+ ?/, "") || k, st: chip(S.sess === k), go: () => this.set({ sess: k }) }));
+    const qaChips = [
+      { label: "High contrast", st: chip(S.hc), go: () => this.set({ hc: !S.hc }) },
+      { label: "Reduced motion", st: chip(S.rm), go: () => this.set({ rm: !S.rm }) },
+      { label: "48px hit targets", st: chip(S.ht), go: () => this.set({ ht: !S.ht }) }
+    ];
+    // actions
+    this.onRead = () => { this.say("Reading aloud: " + task[0]); try { speechSynthesis.speak(new SpeechSynthesisUtterance(task[0])); } catch (e) {} };
+    const answered = { nova: S.novaPick > -1, sage: true, spark: S.sparkPick > -1, chrono: true, pixel: S.pixelOut.length > 0, echo: S.echoTook, harmony: S.harmPick > -1, atlas: S.atlasPick >= 3, cadence: Object.keys(S.cadOn).length > 0, vigor: S.vigEff > -1, lingua: S.lingBuilt.length >= 4, forge: S.forgeTested, compass: Object.keys(S.compDone).length >= 2, muse: Object.keys(S.museMap).length > 3 }[S.tut];
+    const correct = { nova: S.novaPick === 0, spark: true, harmony: true, echo: true, atlas: S.atlasPick >= 3, pixel: S.pixelBlocksArr.filter(b => b === "right").length >= 1 && !S.pixelErr }[S.tut];
+    const onCheck = () => {
+      if (!answered) { this.say(lowv || nonv ? "Pick one first 💛" : "Give it a try first — any attempt works. Want a hint?"); return; }
+      const ok = correct !== false;
+      this.set({ fb: ok ? "ok" : "retry" });
+    };
+    return {
+      tutorBtns, stageChips, deviceChips, levelChips, ageChips, sessChips, qaChips,
+      screenLabel: t[0] + " — " + t[1] + (presym ? " · Pre-Symbolic" : ""), routeLine: "/learner/lesson/run_483?tutor=" + S.tut,
+      devLabel: d.label + " · " + d.w + "×" + d.h, lvLabel: LVS.find(l => l[0] === lv)[1] + " profile",
+      outerStyle, innerStyle, isWeb, isPhone, screenVars, rmA: S.rm ? "1" : "0", hcA: S.hc ? "1" : "0", htA: S.ht ? "1" : "0",
+      isPresym, isShell,
+      tutName: t[0], tutSubject: t[1], tutPromise: t[4], tutC: tc, tutBg: tbg,
+      showPromise: !narrow, exitLabel: narrow ? "Exit" : "Save & exit",
+      tutAv: "width:46px;height:46px;flex:none;border-radius:24%;background:" + tbg + " url('" + av + "') center/cover no-repeat",
+      tutAvBig: "width:72px;height:72px;flex:none;border-radius:24%;background:" + tbg + " url('" + av + "') center/cover no-repeat",
+      sessSt, sessText: se[0], sessBanner: se[4], sessBanBg: se[2], sessBanBc: se[3], sessBanC: se[1],
+      roadSide, roadTop, stages, stageCount, stageNow,
+      promptKicker: STG[S.stage] + " · with " + t[0], prompt: lowv || nonv ? task[2] : task[0], promptSub: (lowv || nonv) ? "" : task[1],
+      wbNova: wb("nova"), wbSage: wb("sage"), wbSpark: wb("spark"), wbChrono: wb("chrono"), wbPixel: wb("pixel"), wbEcho: wb("echo"), wbHarmony: wb("harmony"), wbAtlas: wb("atlas"), wbCadence: wb("cadence"), wbVigor: wb("vigor"), wbLingua: wb("lingua"), wbForge: wb("forge"), wbCompass: wb("compass"), wbMuse: wb("muse"),
+      novaBars, novaChoices, onAltWay: () => this.say("Nova shows the same fractions on a number line instead"), onScratch: () => this.set({ scratchOpen: true }),
+      sageHl: () => this.set({ sageHl: !S.sageHl }), sageHlSt: sageHlSt0(S.sageHl), sageDys: () => this.set({ sageDys: !S.sageDys }), sageDysSt: sageHlSt0(S.sageDys), sageTextSt,
+      sageS1: S.sageHl ? "background:#FDE68A;border-radius:4px;padding:1px 2px" : "", sageS2: "",
+      sageVocab: [{ w: "patient" }, { w: "rose (the moon)" }, { w: "fed" }].map(v => ({ w: "✨ " + v.w, go: () => this.say("Vocabulary: '" + v.w + "' — tap to hear and see a picture") })),
+      sageModeType: () => this.set({ sageMode: "type" }), sageModeDict: () => this.set({ sageMode: "dictate" }),
+      sageTypeSt: sageHlSt0(S.sageMode === "type"), sageDictSt: sageHlSt0(S.sageMode === "dictate"),
+      sageAnsText: S.sageMode === "type" ? "Because being patient helped her catch food before…" : "🎙️ Listening… speak your answer, I'll write it down.",
+      sageAnsC: S.sageMode === "type" ? "#1F1B16" : "#047857",
+      sparkTabs, sparkQ: sparkQs[S.sparkTab], sparkChoices, spark2col: narrow ? "1fr" : "1fr 1.2fr",
+      sparkNote: S.sparkTab === 0 ? "I think it floats because apples bob at Halloween." : S.sparkTab === 1 ? "It floated with a little poking out." : "Apples must be lighter than the water they push away.",
+      chronoRich: S.age !== "early", chronoCols: (narrow || S.age === "early") ? "1fr" : "1fr 1.2fr",
+      chronoStory: () => this.set({ chronoMode: "story" }), chronoFacts: () => this.set({ chronoMode: "facts" }),
+      chronoStorySt: sageHlSt0(S.chronoMode === "story"), chronoFactsSt: sageHlSt0(S.chronoMode === "facts"),
+      chronoEvents, chronoBody, chronoSource, chronoAttr, chronoFlip: () => this.set({ chronoFlip: !S.chronoFlip }),
+      pixelBlocks: () => this.set({ pixelMode: "blocks" }), pixelText: () => this.set({ pixelMode: "text" }),
+      pixelBlocksSt: sageHlSt0(S.pixelMode === "blocks"), pixelTextSt: sageHlSt0(S.pixelMode === "text"),
+      pixelModeToggle: S.age !== "early", pixelIsBlocks: S.pixelMode === "blocks" || S.age === "early", pixelIsText: S.pixelMode === "text" && S.age !== "early", pixelBlockList,
+      pixelOut: S.pixelOut || "› ready.", pixelErr: S.pixelErr,
+      pixelRun: () => { const turns = S.pixelBlocksArr.filter(b => b === "right").length; const ok = turns >= 1; this.set({ pixelOut: ok ? "› running…\n› drew 3 sides 🐢\n› hmm — that's a triangle, not a square" : "› running…\n› the turtle went straight off the screen!", pixelErr: true }); },
+      pixelStep: () => this.set({ pixelOut: "› step 1: move forward ✓\n› turtle at (0, 40), facing north" , pixelErr: false }),
+      pixelReset: () => this.set({ pixelOut: "", pixelErr: false }),
+      echoMicOk: S.echoMic, echoMicDenied: !S.echoMic, echoMicToggle: () => this.set({ echoMic: !S.echoMic }),
+      echoMicFix: () => this.say("Instructions for a grown-up appear (Settings → AIVO → Microphone)"),
+      echoListen: () => { this.say("Echo says: shhh — soft like a wave"); try { speechSynthesis.speak(new SpeechSynthesisUtterance("shhh")); } catch (e) {} },
+      echoRec: () => this.set({ echoRec: !S.echoRec, echoTook: true }), echoRecOn: S.echoRec ? "true" : "false",
+      echoRecLabel: S.echoRec ? "⏹ Stop" : "⏺ Record me", echoRecSt: "min-height:56px;padding:0 22px;border-radius:999px;border:none;background:" + (S.echoRec ? "#BE185D" : "#EC4899") + ";color:#FFF;font-weight:800;font-size:15px",
+      echoPlay: () => this.say(S.echoTook ? "Playing your recording…" : "Record something first — whenever you're ready"),
+      echoAlt: () => this.say("Switched to tap/symbol response — same activity, your way"),
+      echoWave,
+      harmFeels, harmPicked: S.harmPick > -1, harmMsg: S.harmPick > -1 ? HM[S.harmPick] : "",
+      harmBreathe: () => this.say("4-count breathing circle opens — no timer pressure"),
+      harmStory: () => this.say("Scenario: 'Two friends want different games.' Explore perspectives…"),
+      harmJournal: () => this.say("Private reflection open — never scored, never shared"),
+      atlasPairs,
+      cadRows, cadPlaying: S.cadPlaying, cadPlayLabel: S.cadPlaying ? "⏸ Pause" : "▶ Play my beat",
+      cadPlay: () => { this.set({ cadPlaying: !S.cadPlaying }); this.say(S.cadPlaying ? "Paused" : "Playing: captions show 'boom · clap' as the sweep moves"); },
+      cadListen: () => this.say("Cadence plays a model pattern, then waits for yours"),
+      cadVisual: () => this.set({ cadVis: !S.cadVis }), cadVisOn: S.cadVis ? "true" : "false",
+      cadVisSt: sageHlSt0(S.cadVis),
+      vigStand: () => this.set({ vigMode: "stand" }), vigSeat: () => this.set({ vigMode: "seat" }),
+      vigStandSt: sageHlSt0(!vigSeated), vigSeatSt: sageHlSt0(vigSeated),
+      vigMove: vigSeated ? "Seated march" : "March in place",
+      vigDesc: vigSeated ? "Lift heels, pump arms — same workout, seated" : "Knees up, arms swinging — your pace",
+      vigTime: "0:" + String(S.vigT).padStart(2, "0"), vigGoLabel: S.vigRun ? "Pause" : "Start",
+      vigGo: () => { if (S.vigRun) { clearInterval(this._vt); this.set({ vigRun: false }); } else { this.set({ vigRun: true }); this._vt = setInterval(() => { const t2 = this.state.vigT - 1; if (t2 <= 0) { clearInterval(this._vt); this.set({ vigT: 20, vigRun: false }); this.say("20 seconds done — however you moved, it counts! 💚"); } else this.set({ vigT: t2 }); }, 1000); } },
+      vigRest: () => { clearInterval(this._vt); this.set({ vigRun: false, vigT: 20 }); this.say("Resting — rest is part of training"); },
+      vigEffort: [1, 2, 3, 4, 5].map(n => ({ icon: "💗", aria: "Effort " + n + " of 5", on: S.vigEff >= n ? "true" : "false", go: () => this.set({ vigEff: n }), st: "width:48px;height:48px;border-radius:14px;border:2px solid " + (S.vigEff >= n ? "#22C55E" : "#E4DCD2") + ";background:" + (S.vigEff >= n ? "#F0FDF4" : "#FFF") + ";font-size:19px;" + (S.vigEff >= n ? "" : "filter:grayscale(1) opacity(0.5)") })),
+      lingListen: () => { this.say("Lingua: 'el gato' — listen and repeat"); try { speechSynthesis.speak(new SpeechSynthesisUtterance("el gato")); } catch (e) {} },
+      lingSay: () => this.say("Listening… or tap the words instead — both count"),
+      lingBuilt: S.lingBuilt, lingWords,
+      forgeMats, forgeTry2: S.forgeTested ? "held the full 10 seconds with crossed sticks! 🎉" : "not logged yet",
+      forgePhoto: () => this.say("Camera opens — photo attaches to try 2"),
+      forgeTest: () => { this.set({ forgeTested: true }); this.say("Test logged. Iteration counted — that's the real win"); },
+      compSteps, compTotal, compRoutine: () => this.say("Saved as 'Quiz prep' routine — reusable for any test"),
+      museColors, museClear: () => this.clearPads(),
+      musePhoto: () => this.say("Camera opens — your physical artwork joins your portfolio"),
+      museIdea: () => this.say("Inspiration: 'What color is the first sound you hear at breakfast?'"),
+      checkShow: isShell && !fbD && S.tut !== "muse" && S.tut !== "harmony", checkLabel: { nova: "Check my answer", sage: "Share my answer", spark: "Lock in my prediction", chrono: "I found the reason", pixel: "I fixed it — run again", echo: "I practiced it", atlas: "Check my matches", cadence: "My beat is ready", vigor: "I did my 20 seconds", lingua: "Check my sentence", forge: "Log my iteration", compass: "My plan is ready" }[S.tut] || "Done",
+      workSavedNote: "Your work saves automatically",
+      onCheck,
+      fb: !!fbD, fbIcon: fbD ? fbD[0] : "", fbTitle: fbD ? fbD[1] : "",
+      fbBody: fbK === "ok" ? FBOK[S.tut] : fbK === "retry" ? FBRT[S.tut] : "",
+      fbSt: fbD ? "display:flex;gap:12px;align-items:center;background:" + fbD[3] + ";border:1.5px solid " + fbD[4] + ";border-radius:18px;padding:14px 16px;color:" + fbD[5] : "",
+      fbBtnLabel: fbD ? fbD[6] : "", fbNext: fbD ? fbD[7] : null,
+      fbBtnSt: fbD ? "min-height:48px;padding:0 18px;border-radius:999px;border:none;background:" + (fbK === "ok" ? "#047857" : "#B45309") + ";color:#FFF;font-weight:800;font-size:13.5px;flex:none" : "",
+      supportFab: isShell && !S.supportOpen,
+      supportPanel: S.supportOpen && (isWeb || S.dev === "tabL"),
+      supportSheet: S.supportOpen && !(isWeb || S.dev === "tabL"),
+      supportOpenA: S.supportOpen ? "true" : "false",
+      onSupportOpen: () => this.set({ supportOpen: true }), onSupportClose: () => this.set({ supportOpen: false, hint: 0 }),
+      supportItems: sIt,
+      hintOpen, hintN: S.hint, hintText, hintMoreLabel: S.hint >= 4 ? "Review my attempt with " + t[0] : "Next hint",
+      onHintMore: () => S.hint >= 4 ? this.say(t[0] + " reviews your attempt together — never just the answer") : this.set({ hint: S.hint + 1 }),
+      aacShow: nonv && isShell,
+      aacBtns: [["✅", "Yes", "#DCFCE7", "#86EFAC"], ["❌", "No", "#FEE2E2", "#FCA5A5"], ["🖐️", "Help", "#FFF7E6", "#F4D9A6"], ["🫧", "Break", "#EBF7F8", "#BFE3E8"]].map(b => ({ e: b[0], label: b[1], bg: b[2], bc: b[3], go: () => this.say('AAC: "' + b[1] + '" spoken aloud') })),
+      presymEmoji: pre[0], presymWord: pre[1], presymAria: "Tap for " + pre[1],
+      presymTileSt: "flex:1;min-height:200px;border:4px solid " + tc + ";border-radius:32px;background:linear-gradient(150deg,#7C3AED,#6D28D9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;box-shadow:0 14px 34px rgba(91,33,182,0.35);" + (S.rm ? "" : "animation:pulseTile 3s ease-in-out infinite"),
+      onPresymTap: () => { this.say(pre[1] + "! " + t[0] + " responds with sound + light"); try { speechSynthesis.speak(new SpeechSynthesisUtterance(pre[1])); } catch (e) {} },
+      onReadAloud: this.onRead,
+      onHelp: () => this.say("Help: caregiver notified + AAC help board opens"),
+      onBreak: () => this.say("Break started — the lesson waits, no penalty"),
+      onExit: () => { location.href = "W1 Learner Home & Tutor Discovery.dc.html"; },
+      scratchOpen: S.scratchOpen, scratchClose: () => this.set({ scratchOpen: false }),
+      padDown: e => { const el = e.currentTarget; this._pad = el; this._down = true; if (el.setPointerCapture) try { el.setPointerCapture(e.pointerId); } catch (x) {} const c = el.getContext("2d"); const p = this.padPos(e, el); c.beginPath(); c.moveTo(p[0], p[1]); },
+      padMove: e => { if (!this._down || !this._pad) return; const el = this._pad; const c = el.getContext("2d"); const p = this.padPos(e, el); const er = this.state.padTool === "erase"; c.globalCompositeOperation = er ? "destination-out" : "source-over"; c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = this.state.tut === "muse" ? this.state.museColor : "#5B21B6"; c.lineWidth = er ? 48 : (this.state.tut === "muse" ? 16 : 6); c.lineTo(p[0], p[1]); c.stroke(); },
+      padUp: () => { this._down = false; },
+      penGo: () => this.set({ padTool: "pen" }), eraseGo: () => this.set({ padTool: "erase" }),
+      penOn: S.padTool === "pen" ? "true" : "false", eraseOn: S.padTool === "erase" ? "true" : "false",
+      penSt: sageHlSt0(S.padTool === "pen"), eraseSt: sageHlSt0(S.padTool === "erase"),
+      clearGo: () => this.clearPads(),
+      compHw: () => { location.href = "W3 Homework Helper.dc.html"; },
+      toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

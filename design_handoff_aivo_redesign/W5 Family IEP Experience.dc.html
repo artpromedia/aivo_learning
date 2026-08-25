@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+    body { margin: 0; background: #EEF1F6; font-family: 'Nunito', system-ui, sans-serif; color: #1F1B16; }
+    a { color: #6D28D9; } a:hover { color: #5B21B6; }
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #7C3AED; outline-offset: 2px; }
+    [data-hc="1"] [data-el="card"] { border: 2px solid #1F1B16 !important; box-shadow: none !important; background: #FFFFFF !important; }
+    [data-ht="1"] [data-hit="1"] { outline: 2px dashed #E11D48 !important; outline-offset: 2px; }
+    .skel { background: linear-gradient(90deg, #EFEAE4 25%, #F8F4EF 50%, #EFEAE4 75%); background-size: 400px 100%; animation: shimmer 1.4s infinite linear; }
+  </style>
+</helmet>
+<div style="display:flex;height:100vh;overflow:hidden;font-family:'Inter',system-ui,sans-serif">
+  <aside style="width:264px;flex:none;background:#FFFFFF;border-right:1px solid #E2E8F0;display:flex;flex-direction:column;min-height:0">
+    <div style="padding:16px 16px 12px;border-bottom:1px solid #F1F5F9;display:flex;flex-direction:column;gap:7px">
+      <img src="apps/web/public/assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:24px;width:auto;align-self:flex-start">
+      <div style="font-size:12px;font-weight:600;color:#64748B;line-height:1.4">W5 — Parent, family &amp; student IEP experience</div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:6px 10px 14px">
+      <sc-for list="{{groups}}" as="g">
+        <div style="padding:12px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">{{g.title}}</div>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="5">
+          <button onClick="{{it.go}}" style="{{it.st}}" style-hover="background:#F5F3FF">{{it.label}}</button>
+        </sc-for>
+      </sc-for>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Device</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{deviceChips}}" as="it" hint-placeholder-count="4"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Access &amp; variants</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{varChips}}" as="it" hint-placeholder-count="6"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8">Legally careful without legalistic. Plain language without inaccuracy. Warm without patronizing.</div>
+  </aside>
+  <main style="flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:18px 26px 60px;background:#EEF1F6">
+    <div style="width:100%;max-width:1300px;display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;color:#64748B;flex-wrap:wrap">
+      <span style="font-weight:700;color:#334155">{{screenLabel}}</span>
+      <span aria-hidden="true">·</span><span>{{devLabel}}</span>
+      <span style="margin-left:auto;font-family:ui-monospace,monospace;font-size:11px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:999px;padding:4px 10px;color:#475569">{{routeLine}}</span>
+    </div>
+    <div style="{{outerStyle}}">
+      <div style="{{innerStyle}}">
+        <sc-if value="{{isWeb}}" hint-placeholder-val="{{ true }}">
+          <div style="height:40px;flex:none;background:#FFFFFF;border-bottom:1px solid #EDE7DF;display:flex;align-items:center;gap:10px;padding:0 14px">
+            <span style="display:flex;gap:6px" aria-hidden="true"><span style="width:10px;height:10px;border-radius:50%;background:#FCA5A5"></span><span style="width:10px;height:10px;border-radius:50%;background:#FDE68A"></span><span style="width:10px;height:10px;border-radius:50%;background:#86EFAC"></span></span>
+            <span style="flex:1;max-width:430px;margin:0 auto;background:#F5F2EE;border-radius:999px;padding:5px 14px;font-size:11.5px;color:#8A847C;text-align:center;font-family:ui-monospace,monospace">aivo.app{{routeLine}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{isPhone}}" hint-placeholder-val="{{ false }}">
+          <div style="height:26px;flex:none;background:#FAF7F4;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px;font-weight:700;color:#5E5750"><span>9:41</span><span aria-hidden="true">𝗹𝗹𝗹 ▮</span></div>
+        </sc-if>
+        <div data-el="screen" data-screen-label="{{screenLabel}}" data-hc="{{hcA}}" data-ht="{{htA}}" style="{{screenVars}}">
+
+          <div style="flex:none;background:#FFFFFF;border-bottom:1px solid #EDE7DF;display:flex;align-items:center;gap:10px;padding:9px 16px;flex-wrap:wrap">
+            <img src="apps/web/public/assets/aivo-logo-purple.png" alt="AIVO" style="height:18px;width:auto">
+            <sc-if value="{{isStudent}}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:800;color:#0E7490;background:#ECFEFF;border:1px solid #A5F3FC;border-radius:999px;padding:3px 10px">{{tStudentMode}}</span></sc-if>
+            <sc-if value="{{notStudent}}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:7px;background:#F6F1EA;border-radius:999px;padding:3px 12px 3px 4px"><span aria-hidden="true" style="{{kidAv}}"></span><span style="font-size:12px;font-weight:800;color:#5E5750">{{kidName}}</span></span></sc-if>
+            <span style="flex:1"></span>
+            <button data-hit="1" onClick="{{onReadAloud}}" aria-label="Read this page aloud" style="min-height:44px;padding:0 13px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:12px;color:#5E5750">🔊 {{tListen}}</button>
+            <button data-hit="1" onClick="{{onLang}}" style="min-height:44px;padding:0 13px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:12px;color:#5E5750">🌐 {{langLabel}}</button>
+            <button data-hit="1" onClick="{{onBigText}}" aria-pressed="{{bigA}}" style="{{bigBtnSt}}">A<span style="font-size:15px">A</span></button>
+          </div>
+
+          <sc-if value="{{banner}}" hint-placeholder-val="{{ false }}">
+            <div data-el="soft" role="status" style="flex:none;display:flex;align-items:center;gap:10px;background:{{banBg}};border-bottom:1.5px solid {{banBc}};padding:9px 16px;font-size:13px;font-weight:700;color:{{banC}};flex-wrap:wrap"><span>{{banner}}</span><sc-if value="{{banAct}}" hint-placeholder-val="{{ false }}"><button data-hit="1" onClick="{{banGo}}" style="margin-left:auto;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid {{banBc}};background:#FFF;font-weight:800;font-size:12px;color:{{banC}}">{{banAct}}</button></sc-if></div>
+          </sc-if>
+
+          <div style="flex:1;min-height:0;overflow:auto">
+            <sc-if value="{{sLoading}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:14px;max-width:860px;margin:0 auto">
+                <div class="skel" style="height:30px;width:55%;border-radius:10px"></div>
+                <div class="skel" style="height:88px;border-radius:var(--rad)"></div>
+                <div class="skel" style="height:130px;border-radius:var(--rad)"></div>
+                <div class="skel" style="height:130px;border-radius:var(--rad)"></div>
+                <div role="status" style="font-size:13px;font-weight:700;color:#6B6459;text-align:center">Loading Jordan's plan…</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sError}}" hint-placeholder-val="{{ false }}">
+              <div style="min-height:100%;display:flex;align-items:center;justify-content:center;padding:var(--pad);box-sizing:border-box">
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:30px 26px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:430px">
+                  <img src="apps/web/public/assets/cloud-coach.png" alt="" style="height:70px;width:auto;opacity:0.9">
+                  <h2 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h2)">We couldn't load the plan</h2>
+                  <p style="margin:0;font-size:var(--body);font-weight:600;color:#6B6459;line-height:1.6">Something went wrong on our side — not yours. Jordan's plan is safe. Please try again in a moment.</p>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                    <button data-hit="1" data-el="cta" onClick="{{goHome}}" style="min-height:48px;padding:0 20px;border:none;border-radius:999px;background:#7C3AED;color:#FFF;font-weight:800;font-size:14px">Try again</button>
+                    <button data-hit="1" onClick="{{onAskQ}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:13.5px;color:#5E5750">Contact the team</button>
+                  </div>
+                  <div style="font-size:12px;font-weight:600;color:#989084">If this keeps happening, the school office can print your copy.</div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sHome}}" hint-placeholder-val="{{ true }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:var(--gap);max-width:860px;margin:0 auto;box-sizing:border-box">
+                <div>
+                  <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1);color:#1F1B16">{{homeTitle}}</h1>
+                  <div style="font-size:var(--body);font-weight:600;color:#6B6459;margin-top:4px">{{homeSub}}</div>
+                </div>
+                <div data-el="card" aria-label="Where things are" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad)">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><span style="font-size:12px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#989084">{{tJourney}}</span><button data-hit="1" onClick="{{onLegal}}" style="margin-left:auto;border:none;background:none;font-size:12px;font-weight:800;color:#6D28D9;text-decoration:underline;min-height:40px">{{tLegalDetail}}</button></div>
+                  <div style="display:grid;grid-template-columns:{{jCols}};gap:8px">
+                    <sc-for list="{{journey}}" as="j" hint-placeholder-count="4">
+                      <div style="{{j.st}}">
+                        <span aria-hidden="true" style="{{j.dot}}">{{j.mark}}</span>
+                        <span style="font-weight:800;font-size:13px;line-height:1.3">{{j.name}}</span>
+                        <span style="font-size:11.5px;font-weight:600;opacity:0.8;line-height:1.4">{{j.sub}}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{legalOpen}}" hint-placeholder-val="{{ false }}">
+                    <div data-el="soft" style="margin-top:12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:11px 14px;font-size:12.5px;font-weight:600;color:#475569;line-height:1.6">The school's detailed status: <b style="font-family:ui-monospace,monospace">{{legalState}}</b>. In plain words: {{legalPlain}}</div>
+                  </sc-if>
+                </div>
+                <div data-el="card" aria-label="What needs me" style="{{naCardSt}}">
+                  <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+                    <span style="font-size:26px;flex:none" aria-hidden="true">{{naIcon}}</span>
+                    <div style="flex:1;min-width:200px">
+                      <div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h3);color:#1F1B16">{{naTitle}}</div>
+                      <div style="font-size:var(--body);font-weight:600;color:#5E5750;line-height:1.55;margin-top:4px">{{naBody}}</div>
+                    </div>
+                    <sc-if value="{{naAct}}" hint-placeholder-val="{{ true }}">
+                      <button data-hit="1" data-el="cta" onClick="{{naGo}}" style="min-height:52px;padding:0 22px;border:none;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#FFF;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;box-shadow:0 8px 20px rgba(91,33,182,0.3);align-self:center" style-hover="background:linear-gradient(135deg,#6D28D9,#5B21B6)">{{naAct}}</button>
+                    </sc-if>
+                  </div>
+                  <sc-if value="{{naNote}}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;font-weight:700;color:#8A5A00;background:#FFF7E6;border-radius:12px;padding:9px 12px;margin-top:10px">{{naNote}}</div></sc-if>
+                </div>
+                <sc-if value="{{homeCards}}" hint-placeholder-val="{{ true }}">
+                  <div style="display:grid;grid-template-columns:{{twoCol}};gap:12px">
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:14px 16px;display:flex;flex-direction:column;gap:7px">
+                      <div style="font-size:12px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#989084">{{tNextMeeting}}</div>
+                      <div style="font-weight:800;font-size:var(--body);color:#1F1B16">{{meetLine}}</div>
+                      <div style="font-size:12.5px;font-weight:600;color:#6B6459">{{meetSub}}</div>
+                      <button data-hit="1" onClick="{{goMeeting}}" style="align-self:flex-start;min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:12.5px;color:#5B21B6">{{tPrepare}}</button>
+                    </div>
+                    <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:14px 16px;display:flex;flex-direction:column;gap:7px">
+                      <div style="font-size:12px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#989084">{{tRecentProgress}}</div>
+                      <div style="font-weight:800;font-size:var(--body);color:#1F1B16">{{progLine}}</div>
+                      <div style="font-size:12.5px;font-weight:600;color:#6B6459">{{progSub}}</div>
+                      <button data-hit="1" onClick="{{goProgress}}" style="align-self:flex-start;min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid #A7F3D0;background:#ECFDF5;font-weight:800;font-size:12.5px;color:#047857">{{tSeeProgress}}</button>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{planNav}}" hint-placeholder-val="{{ true }}">
+                  <div>
+                    <div style="font-size:12px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:#989084;margin-bottom:9px">{{tThePlan}}</div>
+                    <div style="display:grid;grid-template-columns:{{planCols}};gap:9px">
+                      <sc-for list="{{planSecs}}" as="p" hint-placeholder-count="8">
+                        <button data-hit="1" onClick="{{p.go}}" style="min-height:56px;display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #EFE8DF;border-radius:16px;padding:10px 13px;text-align:left" style-hover="border-color:#C4B5FD;background:#FBFAFF"><span style="font-size:19px" aria-hidden="true">{{p.e}}</span><span style="flex:1;font-weight:800;font-size:13px;color:#1F1B16">{{p.label}}</span><span aria-hidden="true" style="color:#B9AFA2">›</span></button>
+                      </sc-for>
+                    </div>
+                  </div>
+                </sc-if>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button data-hit="1" onClick="{{onAskQ}}" style="min-height:50px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5E5750">💬 {{tAskQ}}</button>
+                  <button data-hit="1" onClick="{{goReq}}" style="min-height:50px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5E5750">✏️ {{tReqChange}}</button>
+                  <sc-if value="{{hasPlan}}" hint-placeholder-val="{{ true }}"><button data-hit="1" onClick="{{onDownload}}" style="min-height:50px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5E5750">⬇️ {{tDownload}}</button></sc-if>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sGoal}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto;box-sizing:border-box">
+                <button data-hit="1" onClick="{{goHome}}" style="align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;gap:7px;border:1.5px solid #E4DCD2;background:#FFF;border-radius:999px;padding:0 15px;font-weight:800;font-size:12.5px;color:#5E5750">← Jordan's plan</button>
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">Reading goal, in plain words</h1>
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:12px">
+                  <sc-for list="{{goalRows}}" as="r" hint-placeholder-count="6">
+                    <div style="display:flex;gap:12px;align-items:flex-start">
+                      <span style="width:34px;height:34px;flex:none;border-radius:11px;background:{{r.bg}};display:flex;align-items:center;justify-content:center;font-size:16px" aria-hidden="true">{{r.e}}</span>
+                      <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800;color:#989084;text-transform:uppercase;letter-spacing:0.04em">{{r.k}}</div><div style="font-size:var(--body);font-weight:700;color:#1F1B16;line-height:1.55;margin-top:2px">{{r.v}}</div></div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div data-el="soft" style="background:#F6F1EA;border:1px solid #EDE4D8;border-radius:16px;padding:12px 15px;font-size:13px;font-weight:600;color:#5E5750;line-height:1.6">Words like <button data-hit="1" onClick="{{onGloss}}" style="border:none;background:none;padding:0;font-weight:800;color:#6D28D9;text-decoration:underline;font-size:13px;min-height:auto">“words correct per minute”</button> have plain-language explanations — tap any underlined term.</div>
+                <button data-hit="1" onClick="{{onAskGoal}}" style="align-self:flex-start;min-height:50px;padding:0 20px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:14px;color:#5B21B6">💬 Ask the team about this goal</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sProgress}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:14px;max-width:760px;margin:0 auto;box-sizing:border-box">
+                <button data-hit="1" onClick="{{goHome}}" style="align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;gap:7px;border:1.5px solid #E4DCD2;background:#FFF;border-radius:999px;padding:0 15px;font-weight:800;font-size:12.5px;color:#5E5750">← Jordan's plan</button>
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">How reading is going</h1>
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:12px">
+                  <div style="font-size:var(--body);font-weight:700;line-height:1.65;color:#1F1B16">Jordan is reading <b style="color:#047857">faster and more smoothly</b> than in September — from about 62 words a minute to 78 now. The goal for March is 105. The team believes Jordan is on track, and the line-reading strip is clearly helping.</div>
+                  <div style="display:flex;align-items:flex-end;gap:5px;height:64px" role="img" aria-label="Reading speed rising from September to now">
+                    <sc-for list="{{progBars}}" as="b" hint-placeholder-count="8"><div title="{{b.t}}" style="{{b.st}}"></div></sc-for>
+                    <span style="font-size:11.5px;font-weight:700;color:#6B6459;margin-left:8px">week by week</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:{{twoCol}};gap:9px">
+                    <div data-el="soft" style="background:#FAF7F2;border:1px solid #F0E9DF;border-radius:14px;padding:10px 13px"><div style="font-size:11.5px;font-weight:800;color:#989084;text-transform:uppercase">Where this comes from</div><div style="font-size:13px;font-weight:700;margin-top:3px">Short weekly reading checks with Mr. Chen — last one 2 days ago</div></div>
+                    <div data-el="soft" style="background:#FAF7F2;border:1px solid #F0E9DF;border-radius:14px;padding:10px 13px"><div style="font-size:11.5px;font-weight:800;color:#989084;text-transform:uppercase">Support used</div><div style="font-size:13px;font-weight:700;margin-top:3px">Line-reading strip — days with it average 9 words better</div></div>
+                  </div>
+                  <div data-el="soft" style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:10px 13px;font-size:12.5px;font-weight:700;color:#065F46">Is there enough information? Yes — 12 weekly checks. Enough to trust the trend.</div>
+                </div>
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+                  <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#989084">Writing goal — being honest</div>
+                  <div style="font-size:var(--body);font-weight:700;line-height:1.6">We don't have fresh information on the writing goal — the last sample is from 19 days ago. The team has asked for two new writing samples. <b>No news isn't bad news; it's just not measured yet.</b></div>
+                  <button data-hit="1" onClick="{{onAskGoal}}" style="align-self:flex-start;min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:12.5px;color:#5B21B6">Ask about this</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sReq}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto;box-sizing:border-box">
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">Request a change</h1>
+                <div style="display:flex;gap:5px" aria-label="Step {{reqStepN}} of 5">
+                  <sc-for list="{{reqDots}}" as="r" hint-placeholder-count="5"><div style="{{r.st}}"></div></sc-for>
+                </div>
+                <sc-if value="{{reqStep1}}" hint-placeholder-val="{{ true }}">
+                  <div style="font-size:var(--body);font-weight:700;color:#5E5750">What would you like to discuss?</div>
+                  <div style="display:grid;grid-template-columns:{{twoCol}};gap:9px">
+                    <sc-for list="{{reqTopics}}" as="t" hint-placeholder-count="6">
+                      <button data-hit="1" onClick="{{t.go}}" aria-pressed="{{t.on}}" style="{{t.st}}"><span style="font-size:20px" aria-hidden="true">{{t.e}}</span><span style="font-weight:800;font-size:13.5px">{{t.label}}</span></button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{reqStep2}}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:var(--body);font-weight:700;color:#5E5750">Tell the team what's on your mind — your own words are perfect.</div>
+                  <div contentEditable="true" suppressContentEditableWarning="true" aria-label="Your concern — editable" data-el="card" style="background:#FFF;border:1.5px solid #E4DCD2;border-radius:16px;padding:14px 16px;font-size:var(--body);font-weight:600;line-height:1.6;min-height:110px">Jordan loves graphic novels at home and reads them for an hour without stopping. Could reading practice at school include them? The current passages feel like a battle.</div>
+                  <div style="display:flex;gap:9px;flex-wrap:wrap">
+                    <button data-hit="1" onClick="{{onVoiceNote}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:13px;color:#5E5750">🎙️ Add a voice note instead</button>
+                    <button data-hit="1" onClick="{{onAttach}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:13px;color:#5E5750">📎 Attach a photo or file</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{reqStep3}}" hint-placeholder-val="{{ false }}">
+                  <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:9px">
+                    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#989084">Review your request</div>
+                    <div style="font-size:13px;font-weight:700"><span style="color:#989084">Topic:</span> Goal — reading</div>
+                    <div style="font-size:var(--body);font-weight:600;line-height:1.6;background:#FAF7F2;border-radius:12px;padding:10px 13px">“Jordan loves graphic novels at home… Could reading practice at school include them?”</div>
+                    <div style="font-size:12.5px;font-weight:600;color:#6B6459">Goes to: R. Alvarez (case manager) and the IEP team. You'll see every status change here. Requesting a change never pauses Jordan's current supports.</div>
+                  </div>
+                </sc-if>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <sc-if value="{{reqBack}}" hint-placeholder-val="{{ false }}"><button data-hit="1" onClick="{{onReqBack}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:13.5px;color:#5E5750">← Back</button></sc-if>
+                  <button data-hit="1" data-el="cta" onClick="{{onReqNext}}" style="min-height:52px;padding:0 24px;border:none;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#FFF;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px">{{reqNextLabel}}</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sTrack}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:14px;max-width:680px;margin:0 auto;box-sizing:border-box">
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">Your request — graphic novels in reading</h1>
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:0">
+                  <sc-for list="{{trackSteps}}" as="t" hint-placeholder-count="4">
+                    <div style="display:flex;gap:12px">
+                      <div style="display:flex;flex-direction:column;align-items:center"><span aria-hidden="true" style="{{t.dot}}">{{t.mark}}</span><sc-if value="{{t.line}}" hint-placeholder-val="{{ true }}"><span style="width:3px;flex:1;min-height:26px;background:{{t.lineC}}" aria-hidden="true"></span></sc-if></div>
+                      <div style="padding-bottom:16px;min-width:0"><div style="font-weight:800;font-size:var(--body);color:{{t.c}}">{{t.title}}</div><div style="font-size:12.5px;font-weight:600;color:#6B6459;line-height:1.55;margin-top:2px">{{t.sub}}</div></div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div data-el="soft" style="background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:16px;padding:13px 15px;font-size:13px;font-weight:700;color:#065F46;line-height:1.6">Response from Mr. Chen: “Great idea — we'll trial graphic-novel passages in two sessions a week and measure the same way. If fluency holds, we'll write it into the plan at the annual review.”</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button data-hit="1" onClick="{{onReply}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:13.5px;color:#5B21B6">Reply</button>
+                  <button data-hit="1" onClick="{{onResolve}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #A7F3D0;background:#ECFDF5;font-weight:800;font-size:13.5px;color:#047857">This answers it — resolve</button>
+                  <button data-hit="1" onClick="{{onWithdraw}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:13px;color:#8A847C">Withdraw request</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sRec}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:14px;max-width:640px;margin:0 auto;box-sizing:border-box">
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">The team recommends a change</h1>
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:11px">
+                  <div style="font-size:var(--body);font-weight:700;line-height:1.65">Add <b>one more reading session each week</b> (from 3 to 4), in the same small group. Why: Jordan's reading is climbing, and the team believes one more session gets him to the March goal.</div>
+                  <div data-el="soft" style="background:#FAF7F2;border:1px solid #F0E9DF;border-radius:14px;padding:10px 13px;font-size:12.5px;font-weight:600;color:#5E5750;line-height:1.6">What it changes: 30 more minutes of reading help weekly · pulled from independent reading time, not recess or specials. What it doesn't change: everything else stays the same.</div>
+                  <div style="font-size:12.5px;font-weight:600;color:#6B6459">This is a recommendation — <b>nothing changes until you decide</b>. You can also bring it to the Sep 3 meeting.</div>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button data-hit="1" data-el="cta" onClick="{{onRecYes}}" style="min-height:52px;padding:0 22px;border:none;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#FFF;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px">Sounds good — proceed</button>
+                  <button data-hit="1" onClick="{{onRecQ}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:13.5px;color:#5B21B6">I have questions first</button>
+                  <button data-hit="1" onClick="{{onRecNo}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:13px;color:#5E5750">Not right now</button>
+                </div>
+                <div style="font-size:12px;font-weight:600;color:#989084">Saying “not right now” is completely okay — the team will follow up at the meeting instead.</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sMeeting}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:13px;max-width:720px;margin:0 auto;box-sizing:border-box">
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">Jordan's meeting — get ready</h1>
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;align-items:center;gap:11px;flex-wrap:wrap">
+                    <span style="font-size:24px" aria-hidden="true">🗓️</span>
+                    <div style="flex:1;min-width:180px"><div style="font-weight:800;font-size:var(--body)">Thursday, September 3 · 3:30–4:30 PM</div><div style="font-size:12.5px;font-weight:600;color:#6B6459">Room 112 at Maple Elementary, or join by video — your choice</div></div>
+                    <button data-hit="1" onClick="{{onRemind}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:12.5px;color:#5E5750">🔔 Remind me</button>
+                  </div>
+                  <div style="font-size:12.5px;font-weight:700;color:#5E5750">Who'll be there: R. Alvarez (case manager) · Mr. Chen (teacher) · Ms. Kim (OT) · K. Osei (speech) · you</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button data-hit="1" onClick="{{onInterp}}" style="min-height:46px;padding:0 15px;border-radius:999px;border:1.5px solid #BAE6FD;background:#F0F9FF;font-weight:800;font-size:12.5px;color:#0369A1">🌐 Interpreter — requested ✓</button>
+                    <button data-hit="1" onClick="{{onAccess}}" style="min-height:46px;padding:0 15px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:12.5px;color:#5E5750">♿ Accessibility support</button>
+                    <button data-hit="1" onClick="{{onGuest}}" style="min-height:46px;padding:0 15px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:12.5px;color:#5E5750">＋ Bring someone</button>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:{{twoCol}};gap:12px">
+                  <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+                    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#989084">What we'll talk about</div>
+                    <div style="font-size:13px;font-weight:700;line-height:1.7">1 · How Jordan is doing<br>2 · The extra reading session idea<br>3 · A new calm-down goal<br>4 · Your questions<br>5 · What happens next</div>
+                    <button data-hit="1" onClick="{{onPacketView}}" style="align-self:flex-start;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:12.5px;color:#5B21B6">📄 Read before the meeting (4 items)</button>
+                  </div>
+                  <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+                    <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#989084">Your questions so far</div>
+                    <div style="font-size:13px;font-weight:700;line-height:1.6">“How is reading going at school?”<br>“What happens if we disagree?”</div>
+                    <div contentEditable="true" suppressContentEditableWarning="true" aria-label="Add a question" style="border:1.5px dashed #DDD2C4;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;color:#8A847C">Add another question…</div>
+                    <div style="font-size:11.5px;font-weight:600;color:#989084">Your questions go on the meeting agenda — the team prepares answers.</div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sConsent}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:13px;max-width:640px;margin:0 auto;box-sizing:border-box">
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">{{tConsentTitle}}</h1>
+                <div style="font-size:var(--body);font-weight:600;color:#6B6459;line-height:1.6">{{tConsentSub}}</div>
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:12px">
+                  <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><span style="font-size:12px;font-weight:800;color:#5B21B6;background:#EDE9FE;border-radius:999px;padding:4px 12px">{{tVersion}}: {{tV3}}</span><button data-hit="1" onClick="{{onReadPlan}}" style="border:none;background:none;font-size:12.5px;font-weight:800;color:#6D28D9;text-decoration:underline;min-height:40px">{{tReadFull}}</button></div>
+                  <sc-for list="{{consentRows}}" as="c" hint-placeholder-count="4">
+                    <div style="display:flex;gap:11px;align-items:flex-start"><span style="width:32px;height:32px;flex:none;border-radius:10px;background:{{c.bg}};display:flex;align-items:center;justify-content:center;font-size:15px" aria-hidden="true">{{c.e}}</span><div style="min-width:0"><div style="font-size:12px;font-weight:800;color:#989084;text-transform:uppercase;letter-spacing:0.04em">{{c.k}}</div><div style="font-size:var(--body);font-weight:700;line-height:1.55;margin-top:2px">{{c.v}}</div></div></div>
+                  </sc-for>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button data-hit="1" data-el="cta" onClick="{{onConsentYes}}" style="min-height:54px;padding:0 24px;border:none;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#FFF;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16.5px">{{tGiveConsent}}</button>
+                  <button data-hit="1" onClick="{{goDecline}}" style="min-height:50px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:14px;color:#5E5750">{{tDecline}}</button>
+                  <button data-hit="1" onClick="{{onAskQ}}" style="min-height:50px;padding:0 18px;border-radius:999px;border:1.5px solid #DDD6FE;background:#F5F3FF;font-weight:800;font-size:14px;color:#5B21B6">{{tAskFirst}}</button>
+                </div>
+                <div style="font-size:12.5px;font-weight:600;color:#6B6459;line-height:1.6">{{tConsentFootnote}}</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sDecline}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:13px;max-width:620px;margin:0 auto;box-sizing:border-box">
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">Declining consent</h1>
+                <div style="font-size:var(--body);font-weight:600;color:#6B6459;line-height:1.6">That is your right, and it doesn't close any doors. Help the team understand, if you'd like (optional):</div>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <sc-for list="{{declineOpts}}" as="o" hint-placeholder-count="4">
+                    <button data-hit="1" onClick="{{o.go}}" aria-pressed="{{o.on}}" style="{{o.st}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+                <div data-el="soft" style="background:#FAF7F2;border:1px solid #F0E9DF;border-radius:16px;padding:13px 15px;font-size:13px;font-weight:600;color:#5E5750;line-height:1.65"><b>What happens next:</b> Jordan's current supports continue unchanged. The team will reach out to talk — usually within 3 school days. You can request a meeting, propose changes, or give consent later at any time.</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button data-hit="1" data-el="cta" onClick="{{onDeclineSend}}" style="min-height:52px;padding:0 22px;border:none;border-radius:999px;background:#5E5750;color:#FFF;font-weight:800;font-size:15px">Decline for now</button>
+                  <button data-hit="1" onClick="{{goConsent}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:13.5px;color:#5E5750">← Back to consent</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sSign}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:13px;max-width:620px;margin:0 auto;box-sizing:border-box">
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">Your signature</h1>
+                <div style="font-size:var(--body);font-weight:600;color:#6B6459;line-height:1.6">This signs <b>version 3, dated Sep 3, 2026</b> — exactly the document you reviewed. Signing is separate from consent (you gave consent on Sep 3).</div>
+                <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:var(--cardpad);display:flex;flex-direction:column;gap:12px">
+                  <sc-for list="{{signAff}}" as="a" hint-placeholder-count="3">
+                    <button data-hit="1" onClick="{{a.go}}" aria-pressed="{{a.on}}" style="{{a.st}}"><span style="{{a.box}}" aria-hidden="true">{{a.mark}}</span><span style="flex:1;text-align:left;font-size:13.5px;font-weight:700;line-height:1.5">{{a.label}}</span></button>
+                  </sc-for>
+                  <div style="border-top:1.5px dashed #E4DCD2;padding-top:12px;display:flex;flex-direction:column;gap:7px">
+                    <div style="font-size:12px;font-weight:800;color:#989084;text-transform:uppercase;letter-spacing:0.04em">Your line only</div>
+                    <div style="font-family:'Fredoka',sans-serif;font-size:26px;color:#1F1B16;border-bottom:2px solid #1F1B16;padding-bottom:4px;font-style:italic">{{signName}}</div>
+                    <div style="font-size:12.5px;font-weight:600;color:#6B6459">Tanya Mills — parent/guardian · date fills automatically when you sign</div>
+                  </div>
+                </div>
+                <button data-hit="1" data-el="cta" onClick="{{onSign}}" disabled="{{signDisabled}}" style="{{signBtnSt}}">Sign as Tanya Mills</button>
+                <div style="font-size:12.5px;font-weight:600;color:#989084">You'll get your copy immediately — on screen, as an accessible PDF, and on paper from the school if you prefer.</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sConfirm}}" hint-placeholder-val="{{ false }}">
+              <div style="min-height:100%;display:flex;align-items:center;justify-content:center;padding:var(--pad);box-sizing:border-box">
+                <div data-el="card" style="background:#FFF;border:1.5px solid #A7F3D0;border-radius:var(--rad);padding:30px 26px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:460px">
+                  <span style="width:64px;height:64px;border-radius:50%;background:#ECFDF5;display:flex;align-items:center;justify-content:center;font-size:30px" aria-hidden="true">✓</span>
+                  <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:24px;color:#047857">Signed and recorded</h1>
+                  <div style="font-size:var(--body);font-weight:600;color:#5E5750;line-height:1.65">You signed version 3 on <b>Sep 3, 2026 at 4:41 PM</b>. When the remaining team signatures are in, the plan becomes active and you'll get a note here and by email.</div>
+                  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                    <button data-hit="1" data-el="cta" onClick="{{onDownload}}" style="min-height:50px;padding:0 20px;border:none;border-radius:999px;background:#7C3AED;color:#FFF;font-weight:800;font-size:14px">⬇️ Download my copy</button>
+                    <button data-hit="1" onClick="{{goActive}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:13.5px;color:#5E5750">Back to Jordan's plan</button>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sDocs}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:13px;max-width:680px;margin:0 auto;box-sizing:border-box">
+                <h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">Documents &amp; history</h1>
+                <div style="display:flex;flex-direction:column;gap:9px">
+                  <sc-for list="{{docRows}}" as="d" hint-placeholder-count="5">
+                    <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:16px;padding:12px 15px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                      <span style="font-size:21px;flex:none" aria-hidden="true">{{d.e}}</span>
+                      <div style="flex:1;min-width:180px"><div style="font-weight:800;font-size:13.5px">{{d.title}}</div><div style="font-size:12px;font-weight:600;color:#6B6459">{{d.sub}}</div></div>
+                      <span style="{{d.tagSt}}">{{d.tag}}</span>
+                      <button data-hit="1" onClick="{{d.go}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFF;font-weight:800;font-size:12.5px;color:#5E5750">{{d.act}}</button>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="font-size:12.5px;font-weight:600;color:#6B6459">Every document is available as an accessible PDF and in large print. Ask the office for translated paper copies.</div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{sStudent}}" hint-placeholder-val="{{ false }}">
+              <div style="padding:var(--pad);display:flex;flex-direction:column;gap:13px;max-width:720px;margin:0 auto;box-sizing:border-box">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <span aria-hidden="true" style="{{noahAv}}"></span>
+                  <div><h1 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1)">My plan — Noah</h1><div style="font-size:12.5px;font-weight:700;color:#6B6459">Grade 10 · this is YOUR meeting too</div></div>
+                </div>
+                <div style="display:grid;grid-template-columns:{{twoCol}};gap:12px">
+                  <sc-for list="{{stuCards}}" as="s" hint-placeholder-count="4">
+                    <div data-el="card" style="background:#FFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:14px 16px;display:flex;flex-direction:column;gap:7px">
+                      <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px" aria-hidden="true">{{s.e}}</span><span style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#989084">{{s.title}}</span></div>
+                      <div style="font-size:13.5px;font-weight:700;line-height:1.65">{{s.body}}</div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div data-el="card" style="background:#FFF;border:1.5px solid #A5F3FC;border-radius:var(--rad);padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                  <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#0E7490">My voice — what I want the team to know</div>
+                  <div contentEditable="true" suppressContentEditableWarning="true" aria-label="Your message to the team" style="border:1.5px dashed #A5F3FC;border-radius:12px;padding:10px 13px;font-size:14px;font-weight:600;line-height:1.6;color:#1F1B16">I want to try the culinary program at the tech center next year. Tests stress me out way less when I can take them in the morning.</div>
+                  <div style="display:flex;gap:9px;flex-wrap:wrap">
+                    <button data-hit="1" onClick="{{onStuVoiceSend}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:none;background:#0891B2;color:#FFF;font-weight:800;font-size:13.5px">Send to my team</button>
+                    <button data-hit="1" onClick="{{onStuVoiceRec}}" style="min-height:48px;padding:0 15px;border-radius:999px;border:1.5px solid #A5F3FC;background:#ECFEFF;font-weight:800;font-size:13px;color:#0E7490">🎙️ Record it instead</button>
+                  </div>
+                  <div style="font-size:11.5px;font-weight:600;color:#989084">You see your plan in your words. Team working notes stay private to the team — and their decisions always show here.</div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1A1A2E;color:#FFF;border-radius:999px;padding:11px 20px;font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(26,26,46,0.35);z-index:50;max-width:80vw">{{toast}}</div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1500, &quot;height&quot;: 940}}">
+class Component extends DCLogic {
+  state = { screen: "noaction", dev: "web1440", lang: "en", big: false, hc: false, ht: false, legalOpen: false, reqStep: 0, reqTopic: 0, declinePick: -1, aff: {}, signed: false, toast: "", canvasW: 1100 };
+  componentDidMount() {
+    this._measure = () => { const el = document.querySelector("main"); if (el) this.setState({ canvasW: el.clientWidth - 60 }); };
+    this._measure(); window.addEventListener("resize", this._measure);
+  }
+  componentWillUnmount() { window.removeEventListener("resize", this._measure); clearTimeout(this._tt); }
+  say(t) { clearTimeout(this._tt); this.setState({ toast: t }); this._tt = setTimeout(() => this.setState({ toast: "" }), 3400); }
+  set(p) { this.setState(p); }
+  renderVals() {
+    const S = this.state;
+    const es = S.lang === "es";
+    const T = (en, sp) => es ? sp : en;
+    const DEV = { web1440: { w: 1440, h: 900, label: "Web 1440", kind: "web" }, tabL: { w: 1194, h: 834, label: "Tab landscape", kind: "tab" }, tabP: { w: 834, h: 1100, label: "Tab portrait", kind: "tab" }, ph390: { w: 390, h: 844, label: "Phone 390", kind: "ph" } };
+    const d = DEV[S.dev];
+    const isWeb = d.kind === "web", isPhone = d.kind === "ph", narrow = d.w < 700;
+    const scale = Math.min(1, S.canvasW / d.w);
+    const outerStyle = "width:" + (d.w * scale) + "px;height:" + (d.h * scale) + "px;position:relative";
+    const innerStyle = "width:" + d.w + "px;height:" + d.h + "px;transform:scale(" + scale + ");transform-origin:top left;background:#FAF7F4;border-radius:" + (isPhone ? "34px" : "14px") + ";box-shadow:0 24px 60px rgba(26,26,46,0.16);overflow:hidden;display:flex;flex-direction:column;border:1px solid #E2E8F0";
+    const bt = S.big ? 1.22 : 1;
+    const screenVars = "flex:1;min-height:0;display:flex;flex-direction:column;background:#FAF7F4;position:relative;overflow:hidden;font-family:'Nunito',sans-serif;" +
+      "--rad:22px;--pad:" + (narrow ? "16px" : "26px") + ";--gap:18px;--cardpad:" + (narrow ? "16px" : "20px") +
+      ";--h1:" + Math.round(26 * bt) + "px;--h2:" + Math.round(21 * bt) + "px;--h3:" + Math.round(18 * bt) + "px;--body:" + (14.5 * bt).toFixed(1) + "px";
+    // home variants
+    const HV = {
+      noiep: { j: 0, title: T("Welcome, Tanya", "Bienvenida, Tanya"), sub: T("Jordan doesn't have an IEP with us yet. Here's how one starts.", "Jordan aún no tiene un IEP con nosotros. Así comienza."), icon: "🌱", naT: T("Nothing is needed from you right now", "No se necesita nada de usted por ahora"), naB: T("If you believe Jordan may need extra support, you can request an evaluation — or the school may propose one. Either way, nothing happens without you.", "Si cree que Jordan necesita más apoyo, puede pedir una evaluación."), naA: T("Request an evaluation", "Pedir una evaluación"), cards: false, plan: false, hasPlan: false },
+      evidence: { j: 0, title: T("Gathering information", "Reuniendo información"), sub: T("The team is learning how Jordan learns best.", "El equipo está aprendiendo cómo aprende mejor Jordan."), icon: "🔍", naT: T("One thing needs you: a short questionnaire", "Una cosa la necesita: un cuestionario corto"), naB: T("Your view of Jordan at home is evidence too — 10 questions, about 15 minutes, savable partway.", "Su perspectiva de Jordan en casa también es evidencia: 10 preguntas, unos 15 minutos."), naA: T("Start the questionnaire", "Comenzar el cuestionario"), cards: false, plan: false, hasPlan: false },
+      teamreview: { j: 1, title: T("A draft is ready", "Un borrador está listo"), sub: T("The team is reviewing it now. You can already read it.", "El equipo lo está revisando. Usted ya puede leerlo."), icon: "🕰️", naT: T("Nothing is needed from you right now", "No se necesita nada de usted por ahora"), naB: T("Teachers and therapists are adding comments through Fri Aug 28. Your review comes next — we'll tell you the moment it's your turn.", "Los maestros están comentando hasta el 28 de agosto. Su revisión sigue después."), naA: T("Read the draft early", "Leer el borrador"), cards: true, plan: true, hasPlan: true },
+      reviewneeded: { j: 2, title: T("Your review, Tanya", "Su revisión, Tanya"), sub: T("The team finished. Now the plan needs your eyes.", "El equipo terminó. Ahora el plan necesita su mirada."), icon: "⭐", naT: T("Review draft version 3", "Revisar el borrador versión 3"), naB: T("Read it in plain language, section by section. Ask questions or request changes on anything — then decide about consent when you're ready. No deadline pressure from us.", "Léalo en lenguaje sencillo. Haga preguntas o pida cambios."), naA: T("Start my review", "Comenzar mi revisión"), cards: true, plan: true, hasPlan: true, note: T("A recommendation is also waiting: one extra reading session. You decide.", "También hay una recomendación esperando: una sesión más de lectura.") },
+      noaction: { j: 3, title: T("Good morning, Tanya", "Buenos días, Tanya"), sub: T("Everything is on track. Here's the short version.", "Todo va bien. Aquí está el resumen."), icon: "☕", naT: T("Nothing is needed from you right now", "No se necesita nada de usted por ahora"), naB: T("Jordan's plan is active and being delivered. The next scheduled moment is the progress report on Sep 5.", "El plan de Jordan está activo. El próximo informe llega el 5 de septiembre."), naA: "", cards: true, plan: true, hasPlan: true },
+      active: { j: 3, title: T("Jordan's plan is active", "El plan de Jordan está activo"), sub: T("Signed Sep 3 · in effect since Sep 8", "Firmado el 3 de sep · vigente desde el 8 de sep"), icon: "✅", naT: T("All signatures are in", "Todas las firmas están"), naB: T("Version 3 is now the active plan. Services started Sep 8: 4 reading sessions weekly, speech 2×30, OT consult monthly.", "La versión 3 es el plan activo. Los servicios comenzaron el 8 de septiembre."), naA: T("See what's in the plan", "Ver el plan"), cards: true, plan: true, hasPlan: true },
+      amendment: { j: 3, title: T("A change is proposed", "Se propone un cambio"), sub: T("Small update to the active plan — your decision.", "Pequeña actualización del plan activo: usted decide."), icon: "✏️", naT: T("Proposed: move speech to Tuesdays", "Propuesto: mover terapia del habla a martes"), naB: T("A scheduling amendment, nothing else changes. You can agree, ask questions, or request a meeting — the current plan continues meanwhile.", "Una enmienda de horario; nada más cambia."), naA: T("See the proposed change", "Ver el cambio propuesto"), cards: true, plan: true, hasPlan: true },
+      superseded: { j: 3, title: T("You're viewing an old plan", "Está viendo un plan antiguo"), sub: T("Version 2 · replaced on Sep 8, 2026", "Versión 2 · reemplazado el 8 de sep de 2026"), icon: "🗂️", naT: T("This version is kept for your records", "Esta versión se guarda para su archivo"), naB: T("It can't be edited and is no longer in effect. The active plan is version 3.", "No se puede editar y ya no está vigente. El plan activo es la versión 3."), naA: T("Go to the active plan", "Ir al plan activo"), cards: false, plan: true, hasPlan: true }
+    };
+    const isHomeK = Object.keys(HV).indexOf(S.screen) > -1;
+    const hv = HV[isHomeK ? S.screen : "noaction"];
+    // journey
+    const JN = [[T("Gathering information", "Reuniendo información"), T("evidence & evaluations", "evidencia y evaluaciones")], [T("Draft ready for team review", "Borrador en revisión del equipo"), T("teachers & therapists comment", "maestros y terapeutas comentan")], [T("Your review & decisions", "Su revisión y decisiones"), T("questions, changes, consent", "preguntas, cambios, consentimiento")], [T("Signed and active", "Firmado y activo"), T("supports are delivered", "los apoyos se entregan")]];
+    const journey = JN.map((n, i) => {
+      const done = i < hv.j, cur = i === hv.j;
+      return { name: n[0], sub: n[1], mark: done ? "✓" : i + 1,
+        st: "display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:16px;" + (cur ? "background:#EDE9FE;border:2px solid #C4B5FD;color:#3B2A6E" : done ? "background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46" : "background:#FAF7F2;border:1px dashed #E4DCD2;color:#8A847C"),
+        dot: "width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;" + (cur ? "background:#7C3AED;color:#FFF" : done ? "background:#A7F3D0;color:#047857" : "background:#EFE8DF;color:#989084") };
+    });
+    const naGoMap = { noiep: () => this.say("Evaluation request flow: what it involves, timelines, your rights"), evidence: () => this.say("Questionnaire opens — 10 questions, save anytime"), teamreview: () => this.say("Draft opens in plain-language reading mode"), reviewneeded: () => this.set({ screen: "goal" }), active: () => this.say("Plan sections below"), amendment: () => this.set({ screen: "rec" }), superseded: () => this.set({ screen: "active" }) };
+    // plan sections
+    const planSecs = [
+      ["👤", T("About my child", "Sobre mi hijo"), () => this.say("Present levels in plain language — strengths first")],
+      ["🎯", T("Goals", "Metas"), () => this.set({ screen: "goal" })],
+      ["🛟", T("Supports & accommodations", "Apoyos y adaptaciones"), () => this.say("6 supports, each explained with when and why")],
+      ["🧩", T("Services", "Servicios"), () => this.say("Who, how often, how long — in minutes and plain words")],
+      ["🏫", T("School setting", "Entorno escolar"), () => this.say("Where Jordan learns and why (83% in general ed)")],
+      ["📈", T("Progress", "Progreso"), () => this.set({ screen: "progress" })],
+      ["🗓️", T("Meetings & decisions", "Reuniones y decisiones"), () => this.set({ screen: "meeting" })],
+      ["📁", T("Documents & history", "Documentos e historial"), () => this.set({ screen: "docs" })]
+    ].map(p => ({ e: p[0], label: p[1], go: p[2] }));
+    // goal rows
+    const goalRows = [
+      { e: "🚦", k: T("Starting point", "Punto de partida"), v: "In September, Jordan read about 62 words a minute — most 4th graders read 90–140.", bg: "#FEF3C7" },
+      { e: "🎯", k: T("The goal", "La meta"), v: "By March: 105 words a minute, reading almost every word correctly (96%).", bg: "#EDE9FE" },
+      { e: "📏", k: T("How it's measured", "Cómo se mide"), v: "A short weekly reading check with Mr. Chen — one minute of reading aloud.", bg: "#E0F2FE" },
+      { e: "📬", k: T("How often you'll hear", "Con qué frecuencia sabrá"), v: "A progress note every quarter, and you can peek here anytime.", bg: "#D1FAE5" },
+      { e: "📊", k: T("Latest progress", "Progreso reciente"), v: "78 words a minute as of 2 days ago — climbing steadily.", bg: "#ECFDF5" },
+      { e: "🧭", k: T("What the team does next", "Qué hace el equipo"), v: "Keeps the small-group sessions, is trialing graphic-novel passages (your idea!), and checks the trend monthly.", bg: "#F5F3FF" }
+    ];
+    const progBars = [38, 42, 41, 48, 52, 58, 61, 68].map((v, i) => ({ t: "Week " + (i + 1), st: "flex:1;max-width:30px;border-radius:5px 5px 0 0;background:#7C3AED;opacity:" + (0.45 + i * 0.07) + ";height:" + v + "%" }));
+    // request flow
+    const reqTopics = [["🎯", T("A goal", "Una meta")], ["🛟", T("A support or accommodation", "Un apoyo")], ["🧩", T("A service", "Un servicio")], ["👤", T("What the plan says about my child", "Lo que dice el plan")], ["🗓️", T("A meeting", "Una reunión")], ["💭", T("Something else", "Otra cosa")]].map((t, i) => ({ e: t[0], label: t[1], on: S.reqTopic === i ? "true" : "false", go: () => this.set({ reqTopic: i }),
+      st: "min-height:64px;display:flex;align-items:center;gap:11px;padding:10px 14px;border-radius:16px;text-align:left;border:2px solid " + (S.reqTopic === i ? "#7C3AED" : "#E4DCD2") + ";background:" + (S.reqTopic === i ? "#EDE9FE" : "#FFF") }));
+    const reqDots = [0, 1, 2, 3, 4].map(i => ({ st: "height:7px;border-radius:999px;flex:" + (i === S.reqStep ? 2 : 1) + ";background:" + (i < S.reqStep ? "#10B981" : i === S.reqStep ? "#7C3AED" : "#E7DFD4") }));
+    // track
+    const trackSteps = [
+      { title: T("Sent", "Enviado"), sub: "Aug 20, 7:12 PM — request #14 created", state: "done" },
+      { title: T("Team reviewing", "El equipo revisa"), sub: "Opened by R. Alvarez Aug 21 · discussed with Mr. Chen", state: "done" },
+      { title: T("Response posted", "Respuesta publicada"), sub: "Aug 24 — see the response below", state: "now" },
+      { title: T("Resolved", "Resuelto"), sub: T("You choose when it's answered — or it can be adopted, not adopted (with an explanation), or withdrawn.", "Usted decide cuándo está respondido."), state: "todo" }
+    ].map((t, i, arr) => ({ title: t.title, sub: t.sub, line: i < arr.length - 1,
+      dot: "width:26px;height:26px;flex:none;border-radius:50%;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;" + (t.state === "done" ? "background:#A7F3D0;color:#047857" : t.state === "now" ? "background:#7C3AED;color:#FFF" : "background:#EFE8DF;color:#989084"),
+      mark: t.state === "done" ? "✓" : i + 1, lineC: t.state === "done" ? "#A7F3D0" : "#EFE8DF", c: t.state === "todo" ? "#8A847C" : "#1F1B16" }));
+    // consent rows
+    const consentRows = [
+      { e: "📋", k: T("You're consenting to", "Usted consiente a"), v: T("Starting the services in version 3: reading intervention 4×30 min weekly, speech 2×30, monthly OT consult.", "Iniciar los servicios de la versión 3: lectura 4×30 min, habla 2×30, consulta de TO mensual."), bg: "#EDE9FE" },
+      { e: "💡", k: T("What consent means", "Qué significa"), v: T("You agree these services can begin. It is not a forever decision — you can withdraw consent later, in writing, at any time.", "Acepta que estos servicios comiencen. Puede retirar el consentimiento por escrito en cualquier momento."), bg: "#E0F2FE" },
+      { e: "🙋", k: T("If you're unsure", "Si tiene dudas"), v: T("Ask questions first — consent can wait. Declining doesn't end anything: current supports continue and the team follows up.", "Haga preguntas primero: el consentimiento puede esperar."), bg: "#FEF3C7" },
+      { e: "🔁", k: T("Changed your mind later?", "¿Cambió de opinión?"), v: T("Tell the team or use “Request a change.” Withdrawing consent stops new services going forward; it isn't held against you or Jordan.", "Avise al equipo o use “Solicitar un cambio.”"), bg: "#D1FAE5" }
+    ];
+    // decline
+    const declineOpts = [T("I want to discuss it at the meeting first", "Quiero hablarlo primero en la reunión"), T("I disagree with part of the plan", "No estoy de acuerdo con parte del plan"), T("I need more information", "Necesito más información"), T("I'd rather not say", "Prefiero no decir")].map((l, i) => ({ label: l, on: S.declinePick === i ? "true" : "false", go: () => this.set({ declinePick: i }),
+      st: "min-height:56px;padding:10px 16px;border-radius:16px;text-align:left;font-weight:700;font-size:14px;border:2px solid " + (S.declinePick === i ? "#5E5750" : "#E4DCD2") + ";background:" + (S.declinePick === i ? "#F6F1EA" : "#FFF") }));
+    // signature affirmations
+    const AFF = [T("I have read version 3 (or had it read to me)", "He leído la versión 3 (o me la leyeron)"), T("My questions have been answered, or I know how to ask them", "Mis preguntas fueron respondidas o sé cómo hacerlas"), T("I understand signing records my participation in this decision", "Entiendo que firmar registra mi participación en esta decisión")];
+    const signAff = AFF.map((l, i) => { const on = !!S.aff[i]; return { label: l, on: on ? "true" : "false", mark: on ? "✓" : "", go: () => { const a = Object.assign({}, S.aff); if (a[i]) delete a[i]; else a[i] = 1; this.set({ aff: a }); },
+      st: "display:flex;align-items:center;gap:11px;border:none;background:none;padding:4px 0;min-height:48px",
+      box: "width:28px;height:28px;flex:none;border-radius:9px;border:2px solid " + (on ? "#7C3AED" : "#D6CCBE") + ";background:" + (on ? "#7C3AED" : "#FFF") + ";color:#FFF;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center" }; });
+    const affAll = Object.keys(S.aff).length === 3;
+    // docs
+    const tagP = (c, bg, bc) => "font-size:11px;font-weight:800;white-space:nowrap;color:" + c + ";background:" + bg + ";border:1px solid " + bc + ";border-radius:999px;padding:3px 10px";
+    const docRows = [
+      { e: "📗", title: "IEP — version 3", sub: T("Signed Sep 3, 2026 · in effect", "Firmado 3 sep 2026 · vigente"), tag: T("Active", "Activo"), tagSt: tagP("#047857", "#ECFDF5", "#A7F3D0"), act: T("Download", "Descargar"), go: () => this.say("Accessible PDF downloads — also available large-print and translated") },
+      { e: "📘", title: "IEP — version 2", sub: T("Mar 2026 – Sep 2026", "mar 2026 – sep 2026"), tag: T("Replaced", "Reemplazado"), tagSt: tagP("#5E5750", "#F6F1EA", "#E4DCD2"), act: T("View", "Ver"), go: () => this.set({ screen: "superseded" }) },
+      { e: "📄", title: T("Notice about proposed changes (PWN)", "Aviso de cambios propuestos"), sub: T("Sent Aug 12 — explains the evaluation change", "Enviado 12 ago"), tag: T("Delivered", "Entregado"), tagSt: tagP("#0E7490", "#ECFEFF", "#A5F3FC"), act: T("Read", "Leer"), go: () => this.say("Plain-language notice opens: what's proposed, why, your options") },
+      { e: "🗒️", title: T("Meeting notes — Mar 12 annual review", "Notas de la reunión"), sub: T("Decisions and follow-ups from the team meeting", "Decisiones y seguimientos"), tag: "", tagSt: "display:none", act: T("Read", "Leer"), go: () => this.say("Notes open — decisions, owners, and your questions answered") },
+      { e: "✍️", title: T("Signature record — version 3", "Registro de firmas"), sub: T("Who signed and when (your line + team lines)", "Quién firmó y cuándo"), tag: "", tagSt: "display:none", act: T("View", "Ver"), go: () => this.say("Signature record: 5 of 5 collected, timestamped") }
+    ];
+    // student
+    const stuCards = [
+      { e: "💪", title: "My strengths", body: "Great memory for steps and recipes · calm with younger kids · honest self-advocate · strong with hands-on work." },
+      { e: "🎯", title: "My goals", body: "Read technical instructions independently · manage weekly assignments with a planner I actually use · speak up in group work once per class." },
+      { e: "🛟", title: "What helps me learn", body: "Morning test slots · written instructions I can re-read · a quiet corner option · extra time when reading is heavy." },
+      { e: "🧭", title: "My transition plan", body: "Explore culinary arts at the tech center (visit Oct 14) · part-time job support spring semester · driver's-ed accommodation plan." }
+    ];
+    // header/topbar
+    const kidAv = "width:26px;height:26px;flex:none;border-radius:50%;background:#EDE9FE url('apps/web/public/assets/avatar-jay.png') center/cover no-repeat";
+    const noahAv = "width:52px;height:52px;flex:none;border-radius:50%;background:#ECFEFF url('apps/web/public/assets/avatar-noah.png') center/cover no-repeat;border:2.5px solid #FFF;box-shadow:0 2px 8px rgba(31,27,22,0.14)";
+    // banner variants
+    const isOff = S.screen === "offline";
+    let banner = "", banBg = "", banBc = "", banC = "", banAct = "";
+    if (isOff) { banner = T("You're offline. You can read everything — asking questions and signing need a connection.", "Sin conexión. Puede leer todo; preguntar y firmar requieren conexión."); banBg = "#FFF7E6"; banBc = "#F4D9A6"; banC = "#8A5A00"; banAct = ""; }
+    if (S.screen === "superseded") { banner = T("Historical copy — version 2, replaced Sep 8, 2026. Read-only.", "Copia histórica: versión 2, reemplazada. Solo lectura."); banBg = "#F6F1EA"; banBc = "#E4DCD2"; banC = "#5E5750"; banAct = T("Go to active plan", "Ir al plan activo"); }
+    // screens registry
+    const SCRN = {
+      noiep: ["1 · No IEP yet", "/family/jordan"], evidence: ["2 · Evidence collection", "/family/jordan"], teamreview: ["3 · Draft under team review", "/family/jordan"], reviewneeded: ["4 · Parent review needed", "/family/jordan"], noaction: ["5 · Home — nothing needed", "/family/jordan"],
+      goal: ["6 · Goal explanation", "/family/jordan/goals/reading"], progress: ["7 · Progress explanation", "/family/jordan/progress"],
+      req: ["8 · Request a change", "/family/jordan/request"], track: ["9 · Track change request", "/family/jordan/requests/14"], rec: ["10 · Recommendation decision", "/family/jordan/recommendations/3"],
+      meeting: ["11 · Meeting preparation", "/family/jordan/meetings/next"], consent: ["12 · Consent", "/family/jordan/consent"], decline: ["13 · Decline consent", "/family/jordan/consent/decline"], sign: ["14 · Signature", "/family/jordan/signature"], confirm: ["15 · Confirmation", "/family/jordan/signature/done"],
+      active: ["16 · Active plan", "/family/jordan"], amendment: ["17 · Amendment proposed", "/family/jordan"], superseded: ["18 · Superseded plan", "/family/jordan/versions/2"], docs: ["19 · Documents & history", "/family/jordan/documents"],
+      student: ["20 · Student participation", "/student/noah/plan"], loading: ["21a · Loading", "/family/jordan"], offline: ["21b · Offline", "/family/jordan"], error: ["21c · Error", "/family/jordan"]
+    };
+    const scr = SCRN[S.screen] || SCRN.noaction;
+    const is = k => S.screen === k;
+    const sHome = isHomeK || isOff;
+    const hvv = isOff ? HV.noaction : hv;
+    // sidebar
+    const chip = on => "border:1.5px solid " + (on ? "#7C3AED" : "#E2E8F0") + ";background:" + (on ? "#EDE9FE" : "#FFFFFF") + ";color:" + (on ? "#5B21B6" : "#475569") + ";font-weight:700;font-size:12px;border-radius:999px;padding:6px 11px";
+    const item = (label, active) => "display:block;width:100%;text-align:left;border:none;background:" + (active ? "#EDE9FE" : "transparent") + ";color:" + (active ? "#5B21B6" : "#334155") + ";font-weight:" + (active ? "700" : "500") + ";font-size:13px;border-radius:9px;padding:7px 10px;margin:1px 0";
+    const go = p => () => this.set(p);
+    const mk = (k, label) => ({ label, st: item(label, S.screen === k), go: go({ screen: k }) });
+    const groups = [
+      { title: "Journey states", items: [mk("noiep", "1 · No IEP yet"), mk("evidence", "2 · Evidence collection"), mk("teamreview", "3 · Draft in team review"), mk("reviewneeded", "4 · Your review needed"), mk("noaction", "5 · Nothing needed"), mk("active", "16 · Active plan"), mk("amendment", "17 · Amendment proposed"), mk("superseded", "18 · Superseded plan")] },
+      { title: "Understand", items: [mk("goal", "6 · Goal explanation"), mk("progress", "7 · Progress explanation"), mk("docs", "19 · Documents & history")] },
+      { title: "Act", items: [{ label: "8 · Request a change", st: item("8 · Request a change", is("req")), go: go({ screen: "req", reqStep: 0 }) }, mk("track", "9 · Track my request"), mk("rec", "10 · Recommendation decision"), mk("meeting", "11 · Meeting preparation")] },
+      { title: "Consent & signature", items: [mk("consent", "12 · Consent"), mk("decline", "13 · Decline consent"), { label: "14 · Signature", st: item("14 · Signature", is("sign")), go: go({ screen: "sign", aff: {}, signed: false }) }, mk("confirm", "15 · Confirmation")] },
+      { title: "Student", items: [mk("student", "20 · Student participation")] }
+    ];
+    const deviceChips = Object.keys(DEV).map(k => ({ label: DEV[k].label, st: chip(S.dev === k), go: go({ dev: k }) }));
+    const varChips = [
+      { label: "Large text", st: chip(S.big), go: () => this.set({ big: !S.big }) },
+      { label: "Español", st: chip(es), go: () => this.set({ lang: es ? "en" : "es" }) },
+      { label: "High contrast", st: chip(S.hc), go: () => this.set({ hc: !S.hc }) },
+      { label: "Loading", st: chip(is("loading")), go: go({ screen: "loading" }) },
+      { label: "Offline", st: chip(isOff), go: go({ screen: "offline" }) },
+      { label: "Error", st: chip(is("error")), go: go({ screen: "error" }) },
+      { label: "48px targets", st: chip(S.ht), go: () => this.set({ ht: !S.ht }) }
+    ];
+    const reqNextMap = ["Continue", T("Review my request", "Revisar mi solicitud"), T("Send to the team", "Enviar al equipo")];
+    return {
+      groups, deviceChips, varChips,
+      screenLabel: scr[0], routeLine: scr[1], devLabel: d.label + " · " + d.w + "×" + d.h,
+      outerStyle, innerStyle, isWeb, isPhone, screenVars, hcA: S.hc ? "1" : "0", htA: S.ht ? "1" : "0",
+      isStudent: is("student"), notStudent: !is("student"), tStudentMode: "Student view — Noah",
+      kidAv, kidName: "Jordan · Grade 4", noahAv,
+      tListen: T("Listen", "Escuchar"), langLabel: es ? "Español ✓" : "English",
+      onLang: () => this.set({ lang: es ? "en" : "es" }),
+      onBigText: () => this.set({ big: !S.big }), bigA: S.big ? "true" : "false",
+      bigBtnSt: "min-height:44px;min-width:48px;padding:0 10px;border-radius:999px;border:1.5px solid " + (S.big ? "#7C3AED" : "#E4DCD2") + ";background:" + (S.big ? "#EDE9FE" : "#FFF") + ";font-weight:800;font-size:11px;color:" + (S.big ? "#5B21B6" : "#5E5750"),
+      onReadAloud: () => { this.say(T("Reading this page aloud…", "Leyendo esta página en voz alta…")); try { speechSynthesis.speak(new SpeechSynthesisUtterance(hvv.title || scr[0])); } catch (e) {} },
+      banner, banBg, banBc, banC, banAct, banGo: () => this.set({ screen: "active" }),
+      sLoading: is("loading"), sError: is("error"),
+      sHome, homeTitle: hvv.title, homeSub: hvv.sub,
+      tJourney: T("Where things are", "Dónde estamos"), tLegalDetail: T("What the school calls this", "Cómo lo llama la escuela"),
+      jCols: narrow ? "1fr 1fr" : "repeat(4,1fr)", journey,
+      onLegal: () => this.set({ legalOpen: !S.legalOpen }), legalOpen: S.legalOpen && sHome,
+      legalState: "DRAFT_TEAM_REVIEW — awaiting 2 staff comments",
+      legalPlain: T("the draft is written, and two teachers still need to add their comments before it comes to you.", "el borrador está escrito y faltan dos comentarios del personal antes de llegar a usted."),
+      naCardSt: "background:#FFFFFF;border:1.5px solid " + (hvv.naA ? "#DDD6FE" : "#EFE8DF") + ";border-radius:var(--rad);padding:var(--cardpad);box-shadow:" + (hvv.naA ? "0 10px 28px rgba(124,58,237,0.10)" : "none"),
+      naIcon: hvv.icon, naTitle: hvv.naT, naBody: hvv.naB, naAct: hvv.naA || "", naNote: hvv.note || "",
+      naGo: naGoMap[S.screen] || (() => this.say("Opens the relevant flow")),
+      homeCards: hvv.cards, twoCol: narrow ? "1fr" : "1fr 1fr",
+      tNextMeeting: T("Next meeting", "Próxima reunión"), meetLine: T("Thu Sep 3 · 3:30 PM", "Jue 3 sep · 3:30 PM"), meetSub: T("Annual review · interpreter arranged", "Revisión anual · intérprete confirmado"), tPrepare: T("Get ready", "Prepararse"), goMeeting: go({ screen: "meeting" }),
+      tRecentProgress: T("Recent progress", "Progreso reciente"), progLine: T("Reading: 62 → 78 words/min", "Lectura: 62 → 78 palabras/min"), progSub: T("Updated 2 days ago · from weekly checks", "Actualizado hace 2 días"), tSeeProgress: T("See progress", "Ver progreso"), goProgress: go({ screen: "progress" }),
+      planNav: hvv.plan, tThePlan: T("Jordan's plan, in plain language", "El plan de Jordan, en lenguaje sencillo"), planCols: narrow ? "1fr" : "1fr 1fr", planSecs,
+      tAskQ: T("Ask a question", "Hacer una pregunta"), tReqChange: T("Request a change", "Solicitar un cambio"), tDownload: T("Download the plan", "Descargar el plan"), hasPlan: hvv.hasPlan,
+      onAskQ: () => this.say(T("Message thread opens with the case manager — replies usually within 2 school days", "Se abre un hilo de mensajes con la administradora del caso")),
+      goReq: go({ screen: "req", reqStep: 0 }), onDownload: () => this.say(T("Accessible PDF of version 3 downloads — large print and Spanish available", "Se descarga el PDF accesible de la versión 3")),
+      goHome: go({ screen: "noaction" }),
+      sGoal: is("goal"), goalRows, onGloss: () => this.say(T("Glossary: “Words correct per minute — how many words Jordan reads right in one minute of reading aloud.”", "Glosario: palabras correctas por minuto")),
+      onAskGoal: () => this.say(T("Question thread opens, attached to this goal", "Se abre un hilo de preguntas sobre esta meta")),
+      sProgress: is("progress"), progBars,
+      sReq: is("req"), reqStepN: S.reqStep + 1, reqDots,
+      reqStep1: S.reqStep === 0, reqStep2: S.reqStep === 1, reqStep3: S.reqStep >= 2, reqTopics,
+      reqBack: S.reqStep > 0, onReqBack: () => this.set({ reqStep: Math.max(0, S.reqStep - 1) }),
+      reqNextLabel: reqNextMap[Math.min(S.reqStep, 2)],
+      onReqNext: () => { if (S.reqStep >= 2) { this.say(T("Request sent ✓ — track it under “Track my request”", "Solicitud enviada ✓")); this.set({ screen: "track", reqStep: 0 }); } else this.set({ reqStep: S.reqStep + 1 }); },
+      onVoiceNote: () => this.say(T("Recording… speak naturally, the team hears your actual voice", "Grabando…")),
+      onAttach: () => this.say(T("Attach a photo, report, or doctor's note", "Adjuntar foto o archivo")),
+      sTrack: is("track"), trackSteps,
+      onReply: () => this.say(T("Reply box opens on this request thread", "Se abre el cuadro de respuesta")),
+      onResolve: () => this.say(T("Marked resolved — thank you! It stays in your history.", "Marcado como resuelto")),
+      onWithdraw: () => this.say(T("Withdrawn — no hard feelings, you can re-open it anytime", "Retirado")),
+      sRec: is("rec"),
+      onRecYes: () => this.say(T("Your agreement is recorded. The team formalizes it — you'll see it in the amendment for signature.", "Su acuerdo quedó registrado")),
+      onRecQ: () => this.say(T("Question thread opens, attached to this recommendation", "Se abre un hilo de preguntas")),
+      onRecNo: () => this.say(T("Noted — the team will bring it to the Sep 3 meeting instead. Nothing changes meanwhile.", "Anotado — se hablará en la reunión")),
+      sMeeting: is("meeting"),
+      onRemind: () => this.say(T("Reminders set: 1 week and 1 day before, by text and email", "Recordatorios configurados")),
+      onInterp: () => this.say(T("Spanish interpreter confirmed for Sep 3", "Intérprete de español confirmado")),
+      onAccess: () => this.say(T("Options: wheelchair access, ASL, sensory-friendly room, phone-only join", "Opciones de accesibilidad")),
+      onGuest: () => this.say(T("Add an advocate, family member, or friend — the team is notified", "Agregar acompañante")),
+      onPacketView: () => this.say(T("Reading list: draft v3, progress summary, meeting agenda, your rights (all plain-language)", "Lista de lectura")),
+      sConsent: is("consent"),
+      tConsentTitle: T("Your consent", "Su consentimiento"),
+      tConsentSub: T("Take your time. Here's exactly what you'd be agreeing to — in plain words.", "Tómese su tiempo. Esto es exactamente lo que aceptaría."),
+      tVersion: T("Version", "Versión"), tV3: T("3 · dated Sep 3, 2026", "3 · 3 sep 2026"), tReadFull: T("Read the full plan first", "Leer el plan completo"),
+      consentRows, onReadPlan: () => this.say(T("Full plan opens in reading mode — consent waits for you", "El plan se abre en modo lectura")),
+      tGiveConsent: T("I give consent", "Doy mi consentimiento"), tDecline: T("I decline for now", "Declino por ahora"), tAskFirst: T("Ask a question first", "Preguntar primero"),
+      tConsentFootnote: T("Consent is recorded with the exact version and time. Signature is a separate, later step — this button does not sign anything.", "El consentimiento se registra con la versión exacta y la hora. La firma es un paso separado."),
+      onConsentYes: () => { this.say(T("Consent recorded for version 3 ✓ — signature comes next when the team's lines are ready", "Consentimiento registrado ✓")); },
+      goDecline: go({ screen: "decline" }), goConsent: go({ screen: "consent" }),
+      sDecline: is("decline"), declineOpts,
+      onDeclineSend: () => this.say(T("Recorded. Current supports continue. R. Alvarez will reach out within 3 school days.", "Registrado. Los apoyos actuales continúan.")),
+      sSign: is("sign"), signAff, signName: S.signed ? "Tanya Mills" : "", signDisabled: !affAll,
+      signBtnSt: "align-self:flex-start;min-height:54px;padding:0 26px;border:none;border-radius:999px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16.5px;color:#FFF;background:" + (affAll ? "linear-gradient(135deg,#7C3AED,#6D28D9)" : "#CBD5E1") + ";cursor:" + (affAll ? "pointer" : "not-allowed"),
+      onSign: () => { if (!affAll) { this.say(T("Please check the three statements first — or ask us anything", "Marque las tres declaraciones primero")); return; } this.set({ signed: true, screen: "confirm" }); },
+      sConfirm: is("confirm"), goActive: go({ screen: "active" }),
+      sDocs: is("docs"), docRows,
+      sStudent: is("student"), stuCards,
+      onStuVoiceSend: () => this.say("Sent to your team ✓ — it goes on the meeting agenda under 'Student voice'"),
+      onStuVoiceRec: () => this.say("Recording — your team hears it in your own voice"),
+      toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
