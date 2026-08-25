@@ -32,7 +32,12 @@ const LOCAL_PLAN_VERSION = PLAN_CATALOG_VERSION;
  */
 export async function scopeLocalLearner(db: Db, actor: Actor, learnerId: string): Promise<{ id: string } | null> {
   const conditions = [eq(s.learners.id, learnerId), eq(s.learners.tenantId, actor.tenantId)];
-  if (!isAdmin(actor.role)) conditions.push(arrayContains(s.learners.guardianIds, [actor.id]));
+  if (actor.role === "learner") {
+    // F-15 learner-self branch: a learner reads only their own record.
+    if (actor.id !== learnerId) return null;
+  } else if (!isAdmin(actor.role)) {
+    conditions.push(arrayContains(s.learners.guardianIds, [actor.id]));
+  }
   const [row] = await db
     .select({ id: s.learners.id })
     .from(s.learners)

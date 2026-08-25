@@ -145,6 +145,31 @@ export async function authorize(perm: Permission): Promise<{ actor: Actor } | Ne
 }
 
 /**
+ * Like `authorize`, but ALSO admits a signed-in learner for a GET so they can
+ * read their OWN record on learner-facing surfaces (F-15: "learner is scoped
+ * to their own record"). The route MUST still scope the row to the learner
+ * (e.g. `scopeLocalLearner`'s learner-self branch) — this gate never widens
+ * what the scope helper allows, and a learner is never admitted for a write.
+ */
+export async function authorizeLearnerRead(perm: Permission): Promise<{ actor: Actor } | NextResponse> {
+  const actor = await getActor();
+  if (!actor) return fail("UNAUTHENTICATED", "Sign in required", 401);
+  if (!can(actor, perm) && actor.role !== "learner") {
+    return fail("FORBIDDEN", `Missing permission: ${perm}`, 403);
+  }
+  const rl = await checkRateLimitPolicy([
+    { scope: "user", id: actor.id, bucket: perm, limit: DEFAULT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+    { scope: "tenant", id: actor.tenantId, bucket: perm, limit: DEFAULT_TENANT_LIMIT, windowMs: DEFAULT_WINDOW_MS },
+  ]);
+  if (!rl.ok) {
+    const res = fail("RATE_LIMITED", "Too many requests — slow down", 429);
+    res.headers.set("retry-after", String(rl.retryAfterSeconds));
+    return res;
+  }
+  return { actor };
+}
+
+/**
  * Like `authorize`, but additionally requires an org-oversight role
  * (platform/district/school admin or sped_lead). District-wide compliance and
  * roster surfaces enumerate EVERY learner in the tenant — data a parent /

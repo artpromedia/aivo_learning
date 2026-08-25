@@ -55,10 +55,10 @@ test.describe("aivo redesign W1 visual matrix", () => {
         await signInAsLearner(context, baseURL!);
         const page = await context.newPage();
         await page.goto(screen.path);
-        // The redesigned pages carry a <main> landmark; until Phase 2 lands,
-        // anchor on the first heading so the harness proves itself against
-        // the current page too.
-        await page.locator("main, h1").first().waitFor();
+        // Settled state: the redesigned pages render their content sections
+        // only after the real reads resolve (loading renders role=status
+        // skeletons instead).
+        await page.locator("main section").first().waitFor({ timeout: 45_000 });
         // Deterministic content: seeded demo tenant (liam). Greeting varies by
         // clock, so it is masked; everything else must be pixel-stable.
         await page.evaluate(() => document.fonts.ready);

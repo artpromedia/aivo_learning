@@ -43,10 +43,14 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     deepLink: "/learner/homework",
   },
   {
+    // Aivo redesign W1: Calm is the PINNED regulation control in both shells
+    // (side-nav bottom slot on web/tablet, trailing circle on the phone bar)
+    // rather than a numbered tab — Rewards takes tab 4. Shells key the pinned
+    // treatment off this id; the destination itself stays registry-owned.
     role: "learner", id: "calm", route: "/learner/calm", mobileScreen: "calm",
     labelKey: "learner.nav.calm", nativeLabelKey: "mobile.nav.calm",
     icon: "Leaf", nativeIcon: "calm",
-    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: 4,
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
     deepLink: "/learner/calm",
   },
   {
@@ -70,7 +74,7 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     role: "learner", id: "rewards", route: "/learner/rewards", mobileScreen: "rewards",
     labelKey: "learner.nav.rewards", nativeLabelKey: "mobile.nav.rewards",
     icon: "Star", nativeIcon: "rewards",
-    learnerScoped: false, priority: 1, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: 4,
     deepLink: "/learner/rewards",
   },
   {
