@@ -12,12 +12,12 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
-import { AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
+import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
 import { useSpeech } from "@/lib/useSpeech";
 import { STAGE_MOTION } from "@aivo/brand";
-import { useLearnerAccessibilityProfile } from "@/hooks/useLearnerReadingPrefs";
+import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import {
@@ -49,6 +49,7 @@ import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
 import { StepVisualView } from "./StepVisualView";
+import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
@@ -98,6 +99,10 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // software-only method the web shell can drive end-to-end (1-switch
   // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
   const a11yProfile = useLearnerAccessibilityProfile(learnerId);
+  // Reading accommodations (dyslexia-friendly face/size/spacing, tint) stamp
+  // the shell root as --learner-* CSS vars — the canonical engine the IEP
+  // console already uses, now live in the lesson itself (W2 §5.2).
+  const readingVars = useLearnerReadingPrefs(learnerId);
   // Brain-driven render flags arrive with the prepared session; the shell
   // honors them alongside the canonical accessibility prefs (design §5:
   // flags consumed by every surface — either source alone is sufficient).
@@ -151,6 +156,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     { sideNavCapable: wideSupport, narrow: !wideSupport },
   );
   const [supportOpen, setSupportOpen] = React.useState(false);
+  const [scratchOpen, setScratchOpen] = React.useState(false);
 
   // ---- sound cues (SPECS §4) — optional by contract; muted runs fully playable
   const sound = useStageSound();
@@ -603,6 +609,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     <div
       className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
       style={{
+        ...readingVars,
         background: rpFlags?.highContrast
           ? "#FFFFFF"
           : `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
@@ -696,6 +703,21 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         </div>
       </div>
 
+      {/* W2 §4.8 — AAC quick words for the Non-Verbal profile. */}
+      {shellPresentation.showAacStrip && (
+        <div className="sticky bottom-0 z-30 px-3 pb-2">
+          <AacQuickBar
+            ariaLabel={t("aacAria")}
+            items={[
+              { id: "yes", emoji: "✅", label: t("aacYes"), onPress: () => view.readAloud(t("aacYes")) },
+              { id: "no", emoji: "❌", label: t("aacNo"), onPress: () => view.readAloud(t("aacNo")) },
+              { id: "help", emoji: "🖐️", label: t("aacHelp"), onPress: () => void view.stuck() },
+              { id: "break", emoji: "🫧", label: t("aacBreak"), onPress: () => void view.startBreak() },
+            ]}
+          />
+        </div>
+      )}
+
       {/* W2 §4.7 — the ONE consolidated Support control (FAB → panel/sheet). */}
       <SupportTray
         tutor={tutor}
@@ -716,12 +738,24 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           setSupportOpen(false);
           void view.startBreak();
         }}
+        onScratchpad={() => {
+          setSupportOpen(false);
+          setScratchOpen(true);
+        }}
         onAacInput={() => {
           setSupportOpen(false);
           router.push("/learner/settings");
         }}
         onSaveExit={() => void handleExit()}
       />
+
+      {scratchOpen && view.sessionId && (
+        <ScratchpadOverlay
+          sessionId={view.sessionId}
+          reducedMotion={reducedMotion}
+          onClose={() => setScratchOpen(false)}
+        />
+      )}
 
       {view.chatOpen && (
         <ChatDrawer

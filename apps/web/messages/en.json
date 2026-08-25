@@ -4509,7 +4509,14 @@
         "help": "Help",
         "break": "Break"
       },
-      "myLesson": "My lesson"
+      "myLesson": "My lesson",
+      "aacAria": "Quick words",
+      "aacYes": "Yes",
+      "aacNo": "No",
+      "scratchpadTitle": "Scratchpad",
+      "scratchpadHint": "draw with mouse, finger, or stylus",
+      "scratchpadDone": "Done",
+      "scratchpadNote": "Saves on this device · never graded"
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

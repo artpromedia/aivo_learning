@@ -54,7 +54,7 @@ vi.mock("@/lib/useSpeech", () => ({
   useSpeech: () => ({ speak: vi.fn(), cancel: vi.fn(), speaking: false, supported: false }),
   useSpeechRecognition: () => ({ start: vi.fn(), stop: vi.fn(), listening: false, supported: false }),
 }));
-vi.mock("@/hooks/useLearnerReadingPrefs", () => ({ useLearnerAccessibilityProfile: () => null }));
+vi.mock("@/hooks/useLearnerReadingPrefs", () => ({ useLearnerAccessibilityProfile: () => null, useLearnerReadingPrefs: () => ({}) }));
 vi.mock("@/lib/focus/useLearnerFocusSession", () => ({ useLearnerFocusSession: () => null }));
 vi.mock("@/lib/lesson-shell/useStageSound", () => ({
   useStageSound: () => ({
