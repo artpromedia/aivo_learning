@@ -20,4 +20,5 @@ export * from "./reteach.js";
 export * from "./summary.js";
 export * from "./scene-steps.js";
 export * from "./answer-key.js";
+export * from "./homework-journey.js";
 export { getTemplatesForTutor, getAllTemplates, getTemplateById, HOMEWORK_TEMPLATE } from "./templates/index.js";
