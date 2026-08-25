@@ -62,7 +62,11 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
 
   return (
     <View style={s.wrap} testID="auth-invite-welcome">
-      <View style={s.card}>
+      {/* The card IS the invitation chrome — the gate id stays visible on the
+          identity branch (DDR-0001: "identity token → auth-invite-gate +
+          auth-invite-welcome"); InviteGate has unmounted by now, so the id
+          never co-renders twice. */}
+      <View style={s.card} testID="auth-invite-gate">
         <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>{t("secure")}</Text></View>
         <Text style={s.title}>{isGuardian ? t("titleGuardian") : t("titleStaff")}</Text>
         <Text style={s.sub}>

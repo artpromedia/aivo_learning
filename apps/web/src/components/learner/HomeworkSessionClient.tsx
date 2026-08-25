@@ -25,12 +25,17 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { Button } from "@/components/primitives/Button";
 
 function problemText(p: HomeworkProblem): string {
+  // tutor-svc falls back to RAW OCR problems (plain strings) when adaptation
+  // fails — a string row is a real problem, not an empty one.
+  if (typeof p === "string") return p;
   return p.adapted || p.problem_text || p.original || p.text || "";
 }
 function problemNumber(p: HomeworkProblem, index: number): number {
+  if (typeof p === "string") return index + 1;
   return p.problem_number ?? p.number ?? index + 1;
 }
 function problemChoices(p: HomeworkProblem): string[] {
+  if (typeof p === "string") return [];
   const choices = p.choices?.length ? p.choices : p.extracted_choices;
   return Array.isArray(choices) ? choices.filter((c) => typeof c === "string" && c.trim()) : [];
 }

@@ -460,9 +460,13 @@ function SessionBody({
 // web client's field preferences exactly (HomeworkSessionClient.tsx:27-36).
 type Problem = import("@/lib/contracts/types").HomeworkProblem;
 function problemText(p: Problem): string {
+  // tutor-svc falls back to RAW OCR problems (plain strings) when adaptation
+  // fails — a string row is a real problem, not an empty one.
+  if (typeof p === "string") return p;
   return String(p.adapted ?? p.problem_text ?? p.original ?? p.text ?? "");
 }
 function problemNumber(p: Problem, index: number): string {
+  if (typeof p === "string") return String(index + 1);
   return String(p.problem_number ?? p.number ?? index + 1);
 }
 function problemChoices(p: Problem): string[] {

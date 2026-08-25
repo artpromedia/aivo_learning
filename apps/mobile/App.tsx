@@ -618,8 +618,16 @@ function Shell() {
         emitNavEvent("route_intent_dropped", { reason: "invite_precedence" });
         return;
       }
-      emitNavEvent("nav_source", { rung: "P2" });
-      routePath(held, authRole, held.source, held.receivedAt);
+      // Deferred one microtask: this child effect runs BEFORE AppContext's
+      // nav-restore effect captures its generation baseline, so a synchronous
+      // navigate here would predate the baseline and the P3 restore would
+      // stomp the link with role home (run 193: cold /quiz/<id> → learner
+      // home). Yielding lets the restore effect arm its stale-guard first;
+      // the replay then bumps the generation and the restore drops itself.
+      queueMicrotask(() => {
+        emitNavEvent("nav_source", { rung: "P2" });
+        routePath(held, authRole, held.source, held.receivedAt);
+      });
       return;
     }
     if (pendingDeepLink || replayedPersistedFor.current === authRole) return;

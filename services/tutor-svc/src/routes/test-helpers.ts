@@ -174,9 +174,12 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: any): void {
         );
     }
 
-    // Mirror of the live insert (homework.ts upload handler): the fixture
-    // stands in for OCR output, so raw and adapted problems are identical
-    // and homeworkMode is the no-brain-context default ("STANDARD").
+    // Mirror of the live insert (homework.ts upload handler). The ADAPTED
+    // problems carry the adapter's OBJECT shape ({problem_number, original,
+    // adapted}) — run 193's fixture stored bare strings, every client
+    // problemText() read object fields, and the session rendered "0 of 0
+    // done" against a "3 problems" header. Raw stays string-shaped (OCR
+    // fallback shape) and homeworkMode is the no-brain-context default.
     const [assignment] = await db
       .insert(homeworkAssignments)
       .values({
@@ -185,7 +188,11 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: any): void {
         originalFileType: "text/plain",
         extractedText: `${FIXTURE_MARKER} deterministic homework fixture\n${problems.join("\n")}`,
         extractedProblems: problems,
-        adaptedProblems: problems,
+        adaptedProblems: problems.map((text: string, i: number) => ({
+          problem_number: i + 1,
+          original: text,
+          adapted: text,
+        })),
         homeworkMode: "STANDARD",
         status: "READY",
         detectedSubject: String(subject).toUpperCase(),

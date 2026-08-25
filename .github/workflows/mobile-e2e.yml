@@ -1894,6 +1894,21 @@ jobs:
               xcrun simctl boot "$SIM_UDID" >/dev/null 2>&1 || true
               xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null 2>&1 || true
               continue
+            # Second infra signature (run #193): the driver's transport DIED
+            # MID-SUITE ("Transport unreachable … latching") — the runner
+            # process vanished under one flow, Maestro latched the transport,
+            # and every later flow "failed" in ~12 s at setPermissions without
+            # ever reaching an assertion (the debug step proves it: NO
+            # hierarchy for any of them). Those are not flow verdicts; the
+            # honesty rule above does not protect them. One reboot + full
+            # rerun — a genuine product failure will fail again on attempt 2.
+            elif [ "$attempt" -eq 1 ] \
+               && grep -qE "Transport unreachable while processing .*, latching|Device unreachable while processing" "$LOG"; then
+              echo "::warning title=XCUITest transport died mid-suite::Driver latched unreachable; post-latch verdicts are junk. Rebooting the simulator and retrying the suite once."
+              xcrun simctl shutdown "$SIM_UDID" >/dev/null 2>&1 || true
+              xcrun simctl boot "$SIM_UDID" >/dev/null 2>&1 || true
+              xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null 2>&1 || true
+              continue
             fi
             break
           done
