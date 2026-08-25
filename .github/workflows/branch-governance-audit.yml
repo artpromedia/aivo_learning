@@ -51,6 +51,7 @@ jobs:
       - name: Committed ruleset satisfies the canonical contract
         run: |
           set -euo pipefail
+          # shellcheck disable=SC2016  # ${…} below are JS template literals, not shell
           node -e '
             const fs = require("node:fs");
             import("./scripts/ci/check-branch-protection.mjs").then((m) => {
