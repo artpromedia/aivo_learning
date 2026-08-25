@@ -29,6 +29,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { CONTRAST_AA_NORMAL, contrastRatio, TUTOR_THEMES } from "@aivo/brand";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { AacQuickBar, SessionChip, StateBanner, TutorAvatar } from "@aivo/learner-ui";
 import type { HomeworkAssignment, LessonRun } from "@/lib/contracts/types";
@@ -56,6 +57,18 @@ const tutorName = (tutorId: string) => getTutorShell(tutorId)?.name ?? tutorId;
 const tutorAvatarSrc = (tutorId: string) => `/images/tutors/${tutorId}.png`;
 const tutorTint = (tutorId: string) => getTutorShell(tutorId)?.tint ?? "var(--brand-wash, #F3EEFE)";
 const tutorColor = (tutorId: string) => getTutorShell(tutorId)?.color ?? "var(--aivo-primary, #7C3AED)";
+/**
+ * Tutor-accented SMALL TEXT ink: most raw tutor hues fail WCAG AA on light
+ * surfaces (Sage's #10B981 on white is 2.5:1), so text keeps the raw hue only
+ * when it already passes and otherwise uses the brand's contrast-guarded
+ * per-tutor accentInk — the same rule the lesson shell's tutorInk applies.
+ */
+const tutorTextInk = (tutorId: string): string => {
+  const shell = getTutorShell(tutorId);
+  if (!shell) return "var(--aivo-primary, #7C3AED)";
+  if ((contrastRatio(shell.color, "#FFFFFF") ?? 0) >= CONTRAST_AA_NORMAL) return shell.color;
+  return (TUTOR_THEMES as Record<string, { accentInk: string } | undefined>)[shell.slug]?.accentInk ?? "#1F1B16";
+};
 
 /** W1 §7.1.5 — deterministic identity-flavored action verb per tutor. */
 function recVerbKey(tutorId: string): "recRead" | "recExplore" | "recPlan" | "recStart" {
@@ -297,7 +310,7 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
                         <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
                           {getTutorShell(run.tutorId)?.promise ?? tt(`subjects.${run.subject}` as never)}
                         </span>
-                        <span className="mt-0.5 block text-[12.5px] font-extrabold" style={{ color: tutorColor(run.tutorId) }}>
+                        <span className="mt-0.5 block text-[12.5px] font-extrabold" style={{ color: tutorTextInk(run.tutorId) }}>
                           {t(recVerbKey(run.tutorId))} <span aria-hidden>→</span>
                         </span>
                       </span>
@@ -364,6 +377,7 @@ function MissionCard({
   const run = mission.kind === "continue" || mission.kind === "start" ? mission.run : undefined;
   const resume = mission.kind === "continue";
   const accent = run ? tutorColor(run.tutorId) : "var(--aivo-primary, #7C3AED)";
+  const accentInk = run ? tutorTextInk(run.tutorId) : "var(--aivo-primary, #7C3AED)";
 
   const ctaLabel = !run
     ? t("mission.pickTutorCta")
@@ -405,7 +419,7 @@ function MissionCard({
         <div className="min-w-0 flex-1">
           <div
             className="text-[12.5px] font-extrabold uppercase tracking-[0.06em]"
-            style={{ color: accent }}
+            style={{ color: accentInk }}
           >
             {t(resume ? "missionKickerResume" : "missionKickerNew")}
           </div>
