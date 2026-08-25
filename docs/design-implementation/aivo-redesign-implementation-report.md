@@ -215,6 +215,39 @@ accessibility bar".
 
 **i18n**: Phase 4 delta translated ×9 locales (24 keys); audit 0 findings.
 
+### Phase 5 — the remaining eleven workbenches
+
+All eleven ship as lesson content over the shared W2 shell — no new
+screens, no renderer forks; mobile inherits every lesson automatically
+because templates are the shared contract. Each tutor's existing curated
+lesson is untouched and still served first.
+
+| Tutor | Lesson | Notable |
+|---|---|---|
+| Spark | sink-or-float-lab | predict step is a check-in (any prediction accepted — proven against the real scorer); notebook notes are modelled examples, never the learner's |
+| Chrono | moving-west | both primary sources verbatim as passages; timeline as a real order step |
+| Pixel | fix-the-bug-square | error-coach copy verbatim; the bug provably misses and the fix provably lands on the CodeGrid scene |
+| Harmony | how-are-you-feeling | feelings unscored; the prototype's "never shared" claim verified FALSE against the persistence code (reflections surface to family/staff summaries) → ships as "never marked or scored", truth-guard tested |
+| Atlas | match-place-to-clue | real answer-checked matching; the licensed map absent → truthful authored state, interactive-map claims test-banned |
+| Cadence | eight-count-beat | design pattern taught + echoed through the real pads; "sound is captioned" does NOT ship because captions do not render |
+| Lingua | cat-drinks-milk | sentence build deterministically checked (prototype checked nothing); es-ES voice on chips; speak-model locale override recorded as a renderer gap |
+| Muse | morning-picture | truly unscored ink canvas so "No grades in art" is a true sentence; palette/camera claims test-banned (no such toolchain) |
+| Vigor | march-at-your-pace | the 0:20 countdown does NOT ship — movement is counted, never timed (repo invariant; timer-field scan test); demo video truthful "on its way" |
+| Forge | bridge-test-lab | the prefilled test log reframed as Forge's own example build (attribution test); log-a-test accepts every honest answer incl. "not yet" |
+| Compass | study-plan-builder | design plan verbatim, minutes sum to exactly 40 (tested); "Save as my routine" absent — no routine persistence exists anywhere |
+
+**Evidence**: lesson-shell 21 files / 297 tests; content-pack 8 files /
+309 tests; web typecheck clean; i18n audit 0 findings (no new chrome keys
+— workbench copy is lesson content, where it belongs; the reserved empty
+namespaces were removed again); mobile-web parity + strict parity green.
+
+**Renderer gaps recorded for later phases** (not faked in the interim):
+Pixel's Middle/HS text-editor view and literal run/step/reset console;
+Chrono's story/facts and perspective toggles as live flips; Cadence's 2×8
+toggle sequencer + caption strip (needs PlaybackNonAudioTwin wired into
+the pads); Muse's brush palette and clear-all in the ink toolchain; the
+speak step's per-language model voice.
+
 ## C. Screen/state parity
 
 *(counts vs. the 103-row manifest; updated per phase)*

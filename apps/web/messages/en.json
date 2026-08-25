@@ -4526,8 +4526,6 @@
         "readAlong": "Read along",
         "passageAria": "Reading passage"
       },
-      "nova": {},
-      "sage": {},
       "echo": {
         "answerModeLabel": "How do you want to answer?",
         "answerModeType": "Type",
@@ -4546,18 +4544,7 @@
         "howToStep4": "Reload this page, then press the microphone again.",
         "howToNote": "AIVO can't switch this on by itself — a browser only lets a person turn a microphone on."
       },
-      "hearWord": "Hear “{word}”",
-      "spark": {},
-      "chrono": {},
-      "pixel": {},
-      "harmony": {},
-      "atlas": {},
-      "cadence": {},
-      "vigor": {},
-      "lingua": {},
-      "forge": {},
-      "compass": {},
-      "muse": {}
+      "hearWord": "Hear “{word}”"
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
