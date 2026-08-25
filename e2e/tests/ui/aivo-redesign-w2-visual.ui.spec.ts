@@ -19,14 +19,19 @@ const VIEWPORTS = [
   { width: 390, height: 844 },
 ];
 
+/** The three flagship workbenches captured at the W2 reference width. */
+const WORKBENCHES = ["nova", "sage", "echo"] as const;
+
 test.beforeAll(async ({ request, baseURL }) => {
   if (!visual) return;
   const [name, value] = mintCookie("learner").split("=");
-  // Idempotent: prepare resumes the existing in_progress Nova session.
-  await request.post(`${baseURL}/api/lesson-shell/prepare`, {
-    headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
-    data: { learnerId: "liam", tutorSlug: "nova", mode: "lesson" },
-  });
+  // Idempotent: prepare resumes the existing in_progress session per tutor.
+  for (const tutorSlug of WORKBENCHES) {
+    await request.post(`${baseURL}/api/lesson-shell/prepare`, {
+      headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
+      data: { learnerId: "liam", tutorSlug, mode: "lesson" },
+    });
+  }
 });
 
 async function signInAsLearner(context: BrowserContext, baseURL: string): Promise<void> {
@@ -62,6 +67,38 @@ test.describe("aivo redesign W2 lesson shell", () => {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
       await expect(page).toHaveScreenshot(`w2-nova-shell-${vp.width}.png`, {
+        fullPage: true,
+        animations: "disabled",
+        mask: [page.locator("[data-visual-mask]")],
+        maxDiffPixelRatio: 0.003,
+      });
+      await context.close();
+    });
+  }
+
+  // The three flagship workbenches differ below the shared shell chrome —
+  // Nova's bars/number line, Sage's passage and reading controls, Echo's
+  // mouth cue and speech controls. One capture each at the reference width.
+  for (const tutorSlug of WORKBENCHES.filter((slug) => slug !== "nova")) {
+    test(`${tutorSlug} workbench @ 1440x900`, async ({ browser, baseURL }) => {
+      const context = await browser.newContext({
+        viewport: { width: 1440, height: 900 },
+        reducedMotion: "reduce",
+      });
+      await signInAsLearner(context, baseURL!);
+      const page = await context.newPage();
+      await page.goto(`/learner/stage/${tutorSlug}`);
+      const keepGoing = page.getByRole("button", { name: /keep going/i });
+      try {
+        await keepGoing.waitFor({ timeout: 8_000 });
+        await keepGoing.click();
+      } catch {
+        // No resume gate — the session opened directly.
+      }
+      await page.locator('header [role="status"]').first().waitFor({ timeout: 60_000 });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(400);
+      await expect(page).toHaveScreenshot(`w2-${tutorSlug}-shell-1440.png`, {
         fullPage: true,
         animations: "disabled",
         mask: [page.locator("[data-visual-mask]")],

@@ -1,0 +1,175 @@
+import { test, expect, type Browser, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { mintCookie, type Role } from "../../utils/session";
+
+/**
+ * Aivo redesign W2 — accessibility checks for the adaptive lesson shell and
+ * the three flagship workbenches (design_handoff_aivo_redesign W6 §7).
+ *
+ *   • axe-core WCAG 2.x A/AA scan of a real prepared session for Nova
+ *     (math), Sage (reading) and Echo (speech)
+ *   • main landmark + a single h1 per shell
+ *   • the ONE consolidated Support control: labelled, announces its expanded
+ *     state, opens a named surface, and every support inside it has a name
+ *   • keyboard reaches the Support control with a visible focus ring
+ *   • the step's visual carries a text equivalent (never pixels alone)
+ *   • app navigation is out of the way during a session (W2: the lesson owns
+ *     the frame; Save & exit is the way out)
+ *
+ * Automated checks complement — never replace — manual AT evidence
+ * (packages/accessibility-evidence).
+ */
+
+const TUTORS = ["nova", "sage", "echo"] as const;
+
+let appUp = false;
+
+test.beforeAll(async ({ request, baseURL }) => {
+  try {
+    appUp = (await request.get("/api/health")).ok();
+  } catch {
+    appUp = false;
+  }
+  if (!appUp) return;
+  const [name, value] = mintCookie("learner").split("=");
+  // Idempotent: prepare resumes an existing in_progress session for the tutor.
+  for (const tutorSlug of TUTORS) {
+    await request.post(`${baseURL}/api/lesson-shell/prepare`, {
+      headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
+      data: { learnerId: "liam", tutorSlug, mode: "lesson" },
+    });
+  }
+});
+
+test.beforeEach(() => {
+  test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
+});
+
+async function learnerContext(browser: Browser, baseURL: string) {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const role: Role = "learner";
+  const [name, value] = mintCookie(role).split("=");
+  await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const }]);
+  return context;
+}
+
+/** Opens the tutor's lesson, taking the resume offer when the runtime shows one. */
+async function openLesson(page: Page, tutorSlug: string): Promise<void> {
+  await page.goto(`/learner/stage/${tutorSlug}`);
+  const keepGoing = page.getByRole("button", { name: /keep going/i });
+  try {
+    await keepGoing.waitFor({ timeout: 8_000 });
+    await keepGoing.click();
+  } catch {
+    // No resume gate — the session opened straight into a step.
+  }
+  // The header's session chip is the shell's readiness signal.
+  await page.locator('header [role="status"]').first().waitFor({ timeout: 60_000 });
+}
+
+test.describe("axe-core scan — lesson shell workbenches", () => {
+  for (const tutorSlug of TUTORS) {
+    test(`${tutorSlug} shell has no serious/critical axe violations`, async ({ browser, baseURL }) => {
+      const context = await learnerContext(browser, baseURL!);
+      const page = await context.newPage();
+      await openLesson(page, tutorSlug);
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(serious.map((v) => `${v.id}: ${v.nodes.length} node(s) — ${v.help}`)).toEqual([]);
+      await context.close();
+    });
+
+    test(`${tutorSlug} shell exposes a main landmark and one h1`, async ({ browser, baseURL }) => {
+      const context = await learnerContext(browser, baseURL!);
+      const page = await context.newPage();
+      await openLesson(page, tutorSlug);
+      await expect(page.getByRole("main")).toBeVisible();
+      await expect(page.locator("h1")).toHaveCount(1);
+      await context.close();
+    });
+  }
+});
+
+test("the Support control is labelled, announces its state, and names every support inside", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  await openLesson(page, "nova");
+
+  const fab = page.getByRole("button", { name: /support/i }).first();
+  await expect(fab).toBeVisible();
+  await expect(fab).toHaveAttribute("aria-expanded", "false");
+
+  await fab.click();
+  await expect(fab).toHaveAttribute("aria-expanded", "true");
+
+  // Every control the tray offers must have an accessible name — an icon-only
+  // support a screen-reader user cannot identify is not a support.
+  const unnamed = await page.evaluate(() => {
+    const buttons = Array.from(document.querySelectorAll("button"));
+    return buttons
+      .filter((b) => (b.offsetWidth || b.offsetHeight) > 0)
+      .filter((b) => !(b.getAttribute("aria-label") ?? b.textContent ?? "").trim())
+      .map((b) => b.outerHTML.slice(0, 120));
+  });
+  expect(unnamed).toEqual([]);
+
+  await context.close();
+});
+
+test("keyboard reaches the Support control with a visible focus ring", async ({ browser, baseURL }) => {
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  await openLesson(page, "nova");
+
+  let onSupport = false;
+  for (let i = 0; i < 60 && !onSupport; i++) {
+    await page.keyboard.press("Tab");
+    onSupport = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      const name = (el?.getAttribute("aria-label") ?? el?.textContent ?? "").trim();
+      return Boolean(el && el.tagName === "BUTTON" && /support/i.test(name));
+    });
+  }
+  expect(onSupport, "the Support control is keyboard reachable").toBe(true);
+
+  const ring = await page.evaluate(() => {
+    const cs = getComputedStyle(document.activeElement as HTMLElement);
+    return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) };
+  });
+  expect(ring.style).not.toBe("none");
+  expect(ring.width).toBeGreaterThanOrEqual(2);
+  await context.close();
+});
+
+test("the step visual carries a text equivalent", async ({ browser, baseURL }) => {
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  await openLesson(page, "nova");
+
+  // Walk to a step that authors a visual (the shell advances on answer; the
+  // warm-up and teach steps both carry one, so the first step area is enough).
+  const described = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll('main [role="img"]'));
+    if (imgs.length === 0) return null;
+    return imgs.every((el) => (el.getAttribute("aria-label") ?? "").trim().length > 0);
+  });
+  // Either the current step has no visual at all, or every visual is described.
+  expect(described === null || described).toBe(true);
+  await context.close();
+});
+
+test("app navigation stays out of the lesson frame", async ({ browser, baseURL }) => {
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  await openLesson(page, "nova");
+  // W2: the lesson owns the whole frame. The learner leaves through the
+  // labelled Save & exit, not by wandering off mid-task through app tabs.
+  await expect(page.getByRole("navigation", { name: /learner/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /save (&|and) exit/i }).first()).toBeVisible();
+  await context.close();
+});
