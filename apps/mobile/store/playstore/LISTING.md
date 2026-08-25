@@ -20,7 +20,7 @@ PERSONALIZED LEARNING
 
 - Learn with 14 subject tutors covering math, reading, writing, science, coding, life skills, and more.
 - Get step-by-step explanations, hints, read-aloud support, and alternate approaches.
-- Use homework tools and a digital scratch pad to show work and build understanding.
+- Snap a photo or upload a PDF of homework and work through it together, with a digital scratch pad to show your thinking.
 - Continue across phone, tablet, and web.
 
 SUPPORT THAT FITS
@@ -34,6 +34,11 @@ CONNECTED PROGRESS
 - Families can review learning activity, goals, achievements, and usage.
 - Teachers, caregivers, and therapists can coordinate around authorized learners.
 - IEP-aligned goals and evidence help make progress easier to understand.
+
+FAMILY CONTROLS
+
+- Children use simple profiles with a PIN their parent sets - no child email, phone number, or password.
+- Parents manage consent, review and correct what AIVO knows, export data, and pair a child's device for distraction-free focus sessions from the Focus & devices center.
 
 PRIVACY AND CONTROL
 
@@ -62,3 +67,11 @@ Generate with `npm run export:store`, then upload from `store/out/`:
 ## Initial release notes
 
 Initial Google Play release of AIVO Learning, including adaptive tutoring, learner progress, homework support, family and educator workspaces, accessibility preferences, and privacy controls.
+
+## Release notes — current resubmission (≤500 chars)
+
+- New ways to sign in: email code, phone (SMS code), or Apple/Google/Microsoft - alongside email + password
+- Homework help now reads photos, pictures, and PDFs - snap it, upload it, and work through it together
+- Parental controls one tap away: "Focus & devices" in the parent menu
+- Fixed a sign-in error some users saw; a problem on one screen no longer blocks the rest of the app
+- Reliability improvements + anonymous crash diagnostics (never linked to your identity)

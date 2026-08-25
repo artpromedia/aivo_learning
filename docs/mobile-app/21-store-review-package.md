@@ -311,7 +311,7 @@ honestly claim a working in-app deletion flow (checklist §4, `DERIVED`).
 >
 > PURCHASES
 > - Parent → Billing: AIVO Pro $39.99 / AIVO Premium $59.99 per learner
->   per month (30-day trial) + optional AIVO Focus add-on $9.99 (its own
+>   per month (14-day trial) + optional AIVO Focus add-on $9.99 (its own
 >   subscription group — never an upgrade/downgrade of the plans). All
 >   purchases verified server-side; "Restore purchases" on the same
 >   screen. The review account already has Premium, so purchasing can be
@@ -401,7 +401,7 @@ mobile app mirrors them via `packages/nav-registry`):
    (read-mostly scope; no billing surfaces — intentional role scoping).
 5. **Billing / IAP**: as the parent open Billing (mobile Billing screen;
    web `/parent/billing/upgrade`). Products: `aivo.pro.monthly` ($39.99),
-   `aivo.premium.monthly` ($59.99), 30-day trial, per-learner. Purchase is
+   `aivo.premium.monthly` ($59.99), 14-day trial, per-learner. Purchase is
    verified server-side before entitlement. **Restore purchases** button on
    the same screen re-verifies existing store transactions
    (`/api/billing/apple/restore` / `/api/billing/google/restore`). The
