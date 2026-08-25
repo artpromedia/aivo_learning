@@ -4516,7 +4516,19 @@
       "scratchpadTitle": "Scratchpad",
       "scratchpadHint": "draw with mouse, finger, or stylus",
       "scratchpadDone": "Done",
-      "scratchpadNote": "Saves on this device · never graded"
+      "scratchpadNote": "Saves on this device · never graded",
+      "visual": {
+        "showNumberLine": "Show a number line",
+        "showBars": "Show the bars",
+        "numberLineAria": "Number line from {from} to {to}, showing {points}",
+        "highlightWords": "Highlight words",
+        "dyslexiaFriendly": "Dyslexia-friendly",
+        "readAlong": "Read along",
+        "passageAria": "Reading passage"
+      },
+      "nova": {},
+      "sage": {},
+      "echo": {}
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",

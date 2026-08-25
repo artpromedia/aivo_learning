@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { StepVisual, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
+import { FOCUS_RING, ringStyle } from "./identity";
 
 export interface StepVisualViewProps {
   visual: StepVisual;
@@ -11,36 +12,43 @@ export interface StepVisualViewProps {
   /** Sentence clue words underline only after a hint / right / support. */
   revealClues: boolean;
   largeText: boolean;
+  /** Speaks a fragment (vocab chip, passage sentence). Omitted → no speech affordance. */
+  onSpeak?: (text: string) => void;
+  /** Seeds the passage's dyslexia control from the learner's saved profile. */
+  dyslexiaDefault?: boolean;
 }
 
 /**
- * The step's visual block: segmented bars, decodable sentence or emoji scene.
- * Every visual carries a text equivalent (specs/04 §2) — bars announce
- * "Bar A: 1 of 2 parts shaded", scenes use their caption.
+ * The step's visual block: segmented bars (optionally switchable to the same
+ * quantities on a number line), a decodable sentence, a reading passage or an
+ * emoji scene. Every visual carries a text equivalent (specs/04 §2) — bars
+ * announce "Bar A: 1 of 2 parts shaded", passages read as flowing prose,
+ * scenes use their caption.
  */
-export function StepVisualView({ visual, tutor, revealClues, largeText }: StepVisualViewProps) {
+export function StepVisualView({
+  visual,
+  tutor,
+  revealClues,
+  largeText,
+  onSpeak,
+  dyslexiaDefault,
+}: StepVisualViewProps) {
   const t = useTranslations("learner.lesson");
 
   if (visual.type === "bars") {
     return (
-      <div className="space-y-3 rounded-[18px] border border-subtle bg-surface px-4 py-4">
-        {visual.bars.map((bar) => (
-          <div key={bar.label} role="img" aria-label={t("a11y.visualBars", { label: bar.label, fill: bar.fill, den: bar.den })}>
-            <div className="mb-1 text-[11.5px] font-extrabold text-muted" aria-hidden>
-              {bar.label}
-            </div>
-            <div className="flex h-9 gap-1" aria-hidden>
-              {Array.from({ length: bar.den }).map((_, i) => (
-                <span
-                  key={i}
-                  className={cn("min-w-0 flex-1 rounded-[6px] border-2", i >= bar.fill && "border-slate-200 bg-white")}
-                  style={i < bar.fill ? { background: tutor.color, borderColor: tutor.color } : undefined}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+      <BarsVisual visual={visual} tutor={tutor} largeText={largeText} />
+    );
+  }
+
+  if (visual.type === "passage") {
+    return (
+      <PassageVisual
+        visual={visual}
+        largeText={largeText}
+        onSpeak={onSpeak}
+        dyslexiaDefault={dyslexiaDefault}
+      />
     );
   }
 
@@ -80,5 +88,229 @@ export function StepVisualView({ visual, tutor, revealClues, largeText }: StepVi
       </div>
       <figcaption className={cn("text-center font-bold text-muted", largeText ? "text-[15.5px]" : "text-sm")}>{visual.caption}</figcaption>
     </figure>
+  );
+}
+
+type BarsVisual = Extract<StepVisual, { type: "bars" }>;
+type PassageVisual = Extract<StepVisual, { type: "passage" }>;
+
+/**
+ * Fraction/quantity bars (design W2 §5.1). When the step authors a number
+ * line for the same quantities, the learner can switch representation in
+ * place — the shell's "show me differently" promise kept literally, with the
+ * SAME numbers, rather than a message claiming a switch that never lands.
+ */
+function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: TutorShellIdentity; largeText: boolean }) {
+  const t = useTranslations("learner.lesson");
+  const [asLine, setAsLine] = React.useState(false);
+  const line = visual.numberline;
+
+  return (
+    <div className="space-y-3 rounded-[18px] border border-subtle bg-surface px-4 py-4">
+      {asLine && line ? (
+        <div
+          role="img"
+          aria-label={t("visual.numberLineAria", {
+            from: line.fromLabel,
+            to: line.toLabel,
+            points: line.points.map((p) => p.label).join(", "),
+          })}
+        >
+          <div className="flex items-center gap-2" aria-hidden>
+            <span className="text-[12.5px] font-extrabold text-muted">{line.fromLabel}</span>
+            <div className="relative min-w-0 flex-1 py-4">
+              <div
+                className="h-[10px] rounded-pill"
+                style={{ background: `linear-gradient(90deg, ${tutor.tint}, ${tutor.border})` }}
+              />
+              {line.points.map((point) => (
+                <span
+                  key={point.label}
+                  className="absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+                  style={{ left: `${point.at * 100}%` }}
+                >
+                  <span
+                    className="block h-6 w-[14px] rounded-[6px]"
+                    style={{ background: point.color ?? tutor.color }}
+                  />
+                  <span
+                    className="absolute top-full mt-0.5 whitespace-nowrap text-[12px] font-extrabold"
+                    style={{ color: point.color ?? tutor.color }}
+                  >
+                    {point.label}
+                  </span>
+                </span>
+              ))}
+            </div>
+            <span className="text-[12.5px] font-extrabold text-muted">{line.toLabel}</span>
+          </div>
+        </div>
+      ) : (
+        visual.bars.map((bar) => {
+          const color = bar.color ?? tutor.color;
+          return (
+            <div key={bar.label} role="img" aria-label={t("a11y.visualBars", { label: bar.label, fill: bar.fill, den: bar.den })}>
+              <div
+                className={cn("mb-1 font-extrabold", largeText ? "text-[13.5px]" : "text-[12.5px]")}
+                style={{ color }}
+                aria-hidden
+              >
+                {bar.label}
+              </div>
+              <div className="flex h-11 gap-[3px]" aria-hidden>
+                {Array.from({ length: bar.den }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="min-w-0 flex-1 rounded-[7px] border-[1.5px]"
+                    style={
+                      i < bar.fill
+                        ? { background: color, borderColor: color }
+                        : { background: "#FFFFFF", borderColor: `${color}55` }
+                    }
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })
+      )}
+
+      {line && (
+        <button
+          type="button"
+          onClick={() => setAsLine((on) => !on)}
+          className={cn(
+            "inline-flex min-h-11 items-center gap-2 rounded-pill border border-subtle bg-white px-4 text-[13.5px] font-extrabold hover:bg-surface",
+            FOCUS_RING,
+          )}
+          style={{ color: tutor.color, ...ringStyle(tutor.color) }}
+        >
+          <span aria-hidden>🔁</span>
+          {asLine ? t("visual.showBars") : t("visual.showNumberLine")}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Reading passage (design W2 §5.2): continuous prose with the narrator-follow
+ * highlight, a dyslexia-friendly reading mode and glossed words.
+ *
+ * Two honesty constraints shape this:
+ *  - the highlight marks the sentences the lesson AUTHORED as narrated, so it
+ *    never implies live word-by-word tracking of audio the shell isn't playing;
+ *  - the dyslexia control starts from the learner's SAVED profile (the
+ *    canonical accessibility record) and is labelled as a here-and-now reading
+ *    change, so it never looks like it silently rewrote their settings.
+ */
+function PassageVisual({
+  visual,
+  largeText,
+  onSpeak,
+  dyslexiaDefault,
+}: {
+  visual: PassageVisual;
+  largeText: boolean;
+  onSpeak?: (text: string) => void;
+  dyslexiaDefault?: boolean;
+}) {
+  const t = useTranslations("learner.lesson");
+  const [highlight, setHighlight] = React.useState(true);
+  const [dyslexia, setDyslexia] = React.useState(!!dyslexiaDefault);
+  const [openTerm, setOpenTerm] = React.useState<string | null>(null);
+  const narrated = new Set(visual.narrated ?? []);
+  const fullText = visual.sentences.join(" ");
+
+  const bodyStyle: React.CSSProperties = dyslexia
+    ? { fontSize: 17, lineHeight: 2, letterSpacing: "0.03em", wordSpacing: "0.16em" }
+    : { fontSize: largeText ? 17 : 15.5, lineHeight: 1.7 };
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <TogglePill on={highlight} onClick={() => setHighlight((v) => !v)} label={t("visual.highlightWords")} glyph="Aa" />
+        <TogglePill on={dyslexia} onClick={() => setDyslexia((v) => !v)} label={t("visual.dyslexiaFriendly")} />
+        {onSpeak && (
+          <button
+            type="button"
+            onClick={() => onSpeak(fullText)}
+            className={cn(
+              "inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold text-teal-700 hover:bg-surface",
+              FOCUS_RING,
+            )}
+          >
+            <span aria-hidden>▶</span>
+            {t("visual.readAlong")}
+          </button>
+        )}
+      </div>
+
+      <p
+        aria-label={t("visual.passageAria")}
+        className="rounded-[14px] border border-subtle bg-surface px-4 py-3.5 font-semibold text-ink"
+        style={bodyStyle}
+      >
+        {visual.sentences.map((sentence, i) => (
+          <span
+            key={i}
+            className={cn(highlight && narrated.has(i) && "rounded-[4px] px-0.5 py-px")}
+            style={highlight && narrated.has(i) ? { background: "#FDE68A" } : undefined}
+          >
+            {sentence}
+            {i < visual.sentences.length - 1 ? " " : ""}
+          </span>
+        ))}
+      </p>
+
+      {!!visual.terms?.length && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          {visual.terms.map((term) => (
+            <button
+              key={term.term}
+              type="button"
+              aria-expanded={openTerm === term.term}
+              onClick={() => {
+                setOpenTerm((cur) => (cur === term.term ? null : term.term));
+                onSpeak?.(`${term.term}. ${term.gloss}`);
+              }}
+              className={cn(
+                "inline-flex min-h-11 items-center gap-1 rounded-pill border px-3.5 text-[12.5px] font-extrabold text-teal-700",
+                FOCUS_RING,
+              )}
+              style={{ borderColor: "#A7F3D0", background: "#ECFDF5" }}
+            >
+              <span aria-hidden>✨</span>
+              {term.term}
+            </button>
+          ))}
+        </div>
+      )}
+      {openTerm && (
+        <p role="status" className="text-[13px] font-bold text-muted">
+          {visual.terms?.find((term) => term.term === openTerm)?.gloss}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Shared reading-control pill (design W2 §5.2 green toggle). */
+function TogglePill({ on, onClick, label, glyph }: { on: boolean; onClick: () => void; label: string; glyph?: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-4 text-[13px] font-extrabold", FOCUS_RING)}
+      style={
+        on
+          ? { borderColor: "#10B981", background: "#ECFDF5", color: "#047857" }
+          : { borderColor: "var(--learner-warm-line, #E4DCD2)", background: "#FFFFFF", color: "#5E5750" }
+      }
+    >
+      {glyph && <span aria-hidden>{glyph}</span>}
+      {label}
+    </button>
   );
 }

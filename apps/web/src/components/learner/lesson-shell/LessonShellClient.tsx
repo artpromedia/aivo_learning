@@ -448,7 +448,14 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
 
   const visualBlock = step.visual ? (
     <div className="mt-4">
-      <StepVisualView visual={step.visual} tutor={tutor} revealClues={revealClues} largeText={largeText} />
+      <StepVisualView
+        visual={step.visual}
+        tutor={tutor}
+        revealClues={revealClues}
+        largeText={largeText}
+        onSpeak={(text) => view.readAloud(text)}
+        dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont}
+      />
     </div>
   ) : null;
 
