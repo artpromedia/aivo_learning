@@ -30,3 +30,26 @@ Rules honored:
 3. Every new/changed web role page gets a `routeParity` row + destination contract, or `check:mobile-web-parity` fails.
 4. "Continue" CTAs deep-link the exact run/session/step via existing RouteIntent carriage — never a generic catalog.
 5. Deep-link sources to test: home mission → lesson shell; homework list → session phase; staff queue → case section; family action → consent/signature; notification/email links through `.well-known` allowlist.
+
+## Phase 7 addendum — W4 staff role homes (row 7, implemented)
+
+Per-route decisions for the five `/staff/*` role homes (w4-spec §4). Registry rows live under the
+web-only `staff` NavRole in `@aivo/nav-registry`; no existing route was changed.
+
+| Route | Decision | Composed over | Gating | Tests |
+|---|---|---|---|---|
+| `/staff/caseload` | **New page** (`(staff)/staff/caseload`) | `CaseManagerCenter`'s reads (`getStaffCaseload` + `getStaffCaseloadActions`); cross-links the untouched `/staff/me/caseload` for the evidence fan-out | `(staff)` group + `(staff)/staff` layouts (teacher/therapist) | `components/staff-iep/CaseManagerHome.test.tsx` + W4 e2e spec |
+| `/staff/teacher` | **New page** | `/teacher/iep`'s read (`api.listStudentsForTeacher`); cross-links `/teacher/iep` | layouts + page narrows to `teacher` (honest permission screen otherwise) | `role-gating.test.tsx` + component tests |
+| `/staff/provider` | **New page** | `ProviderWorkspace`'s read (`getProviderServices`); the log form stays on `/providers/me/services` (linked, not duplicated) | layouts + page narrows to `therapist` | `role-gating.test.tsx` + component tests |
+| `/staff/school` | **Tested redirect** → `/admin/school/{schoolId}/sped` (schoolId claim, else tenant-is-school convention; `/admin` when neither) | canonical `SchoolSpedWorkspaceCanonical` | admin school console gate at the target | `redirect-aliases.test.ts` + W4 e2e spec |
+| `/staff/district` | **Tested redirect** → `/admin/district/sped` | canonical `DistrictSpedCommandCenter` | admin district console gate at the target | `redirect-aliases.test.ts` + W4 e2e spec |
+
+Redirect rationale: the `(staff)` route group's layout admits teacher/therapist/parent only, so a
+`/staff/school|district` PAGE could never render for its school/district-admin audience without
+re-gating a shared layout other routes depend on — and the canonical centers already exist. One
+canonical destination per concept; the W6 §9 target is the alias (same policy as rows 1–2).
+
+Affordances that do NOT ship (no real endpoint — a §4 control ships only over one): SPED bulk
+actions (`services/iep-svc` has no bulk assignment/reminder route), district per-school freshness
+(`DistrictSpedSummaryWire` is district-aggregate only), teacher observation/probe fast entry, and
+provider future-session schedule / note-status KPIs.

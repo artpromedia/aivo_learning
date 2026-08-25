@@ -205,7 +205,10 @@ function ExtractingPhase() {
   );
 }
 
-function ReviewPhase({
+// Exported so the staff import-review route (`/staff/iep/import/:reviewId`)
+// can compose this exact review step over an ingestion loaded by id —
+// same per-item decision + finalize semantics, no fork.
+export function ReviewPhase({
   ing, sourceText, busy, onDecide, onFinish,
 }: {
   ing: IepIngestion; sourceText: string; busy: boolean;

@@ -4334,7 +4334,11 @@
         "unavailableBody": "While it gets sorted out, you can tell me about your homework instead.",
         "unavailableAlt": "Type it in instead",
         "unavailableAltPick": "Pick the subject instead",
-        "unavailableRetry": "Try my photo again"
+        "unavailableRetry": "Try my photo again",
+        "continueSection": "Continue where you left off",
+        "continueItem": "{subject} · {count} problems",
+        "continueInProgress": "You started this one — pick it back up",
+        "continueReady": "Ready when you are"
       },
       "a11y": {
         "progressMeter": "Skill mastery progress",
@@ -16651,6 +16655,629 @@
       "announcePreparing": "Preparing your request.",
       "announceRetrieving": "Retrieving evidence.",
       "announceResponseReady": "Response ready: {state}."
+    }
+  },
+  "staffIep": {
+    "author": {
+      "denied": {
+        "title": "You don't have access to this case",
+        "body": "This learner is outside your assigned caseload. IEP records are restricted to the learner's team under FERPA.",
+        "backToCaseload": "Back to my caseload",
+        "logged": "This access attempt was logged."
+      },
+      "chooser": {
+        "title": "Start an IEP",
+        "subtitle": "Choose how this plan begins. Every path ends in human review — nothing becomes a draft on its own.",
+        "fromRecommendation": {
+          "label": "Start from a recommendation",
+          "sub": "Open the recommendation inbox — typed change proposals reviewed and decided by the team."
+        },
+        "import": {
+          "label": "Import an existing IEP",
+          "sub": "Upload a document for reviewed extraction. Nothing becomes a draft without your item-by-item review.",
+          "pickerLabel": "Choose the learner to import for",
+          "pickerHint": "The import flow is learner-scoped — pick who this document belongs to.",
+          "pickerEmpty": "No learners are available for IEP authoring on your caseload.",
+          "open": "Open import"
+        },
+        "blank": {
+          "label": "Start a new plan manually",
+          "sub": "Blank sections in the authoring wizard, with the same completeness checks."
+        },
+        "footer": "AI drafts and suggests; the team reviews, decides, and signs."
+      },
+      "importReview": {
+        "back": "Create or import",
+        "loading": "Loading the import review…",
+        "denied": "You don't have access to this import review.",
+        "loadFailed": "Could not load this import review",
+        "decideFailed": "The decision could not be recorded.",
+        "finalizeFailed": "The draft could not be created.",
+        "title": "Import review — {fileName}",
+        "subtitle": "Extracted items for {learner}. Accept, edit, or reject each one — a draft is created only after your review.",
+        "auditNote": "Every accept, edit, and reject is kept in the audit trail.",
+        "doneTitle": "Draft created",
+        "doneBody": "{count} reviewed items were promoted into a draft IEP. It now enters the team-agreement flow.",
+        "doneOpen": "Open the IEP workspace"
+      },
+      "edit": {
+        "loading": "Loading the authoring workspace…",
+        "loadFailed": "Could not load the draft for authoring",
+        "saveFailed": "The save did not go through.",
+        "noPlan": "No canonical IEP plan yet",
+        "noPlanBody": "This learner has no plan in the canonical IEP service yet.",
+        "noVersion": "No version to author",
+        "noVersionBody": "This plan has no versions yet — create one before authoring sections.",
+        "title": "Authoring — version {version}",
+        "versionState": "Version state: {state}",
+        "chip": {
+          "readOnly": "Read-only",
+          "saving": "Saving…",
+          "saved": "Saved {time}",
+          "error": "Save failed"
+        },
+        "readOnlyBanner": "Read-only — version {version} is {state} and its content is frozen. Changes require a new version.",
+        "readOnlyFrozen": "no longer a draft",
+        "navLabel": "Plan sections",
+        "stepOf": "Section {step} of {total}",
+        "sections": {
+          "learnerTeam": "Learner & team",
+          "presentLevels": "Present levels",
+          "goals": "Goals",
+          "accommodations": "Accommodations",
+          "services": "Services",
+          "placement": "Placement",
+          "transition": "Transition",
+          "review": "Review & submit"
+        },
+        "completeness": "{filled} of {total} content sections have content",
+        "learnerTeamBody": "Plan identity and lifecycle. Team membership and authority are recorded server-side on the plan.",
+        "openOverview": "Open the IEP overview",
+        "openAgent": "Open the IEP Agent workspace",
+        "teamReadNote": "There is no team-roster edit here — membership changes are recorded on the plan itself.",
+        "noWriteRoute": "Read-only in this workspace — this section has no canonical edit route yet, so its content is shown exactly as recorded.",
+        "transitionReadOnly": "Read-only — the transition plan (including the learner's own words) is quoted verbatim and is not editable from any screen in this app.",
+        "readOnlyEmpty": "Nothing recorded in this section for this version.",
+        "readOnlyRow": "Entry {n}",
+        "presentLevels": {
+          "listFailed": "Present levels could not be loaded",
+          "empty": "No present levels recorded",
+          "emptyBody": "Add the first present level of performance below.",
+          "emptyReadOnly": "This version has no present levels recorded.",
+          "areaLabel": "Area",
+          "narrativeLabel": "Present level of performance",
+          "save": "Save section",
+          "add": "Add a present level",
+          "create": "Create present level",
+          "cancel": "Cancel"
+        },
+        "goals": {
+          "listFailed": "Goals could not be loaded",
+          "empty": "No goals recorded",
+          "emptyBody": "Add the first goal below.",
+          "emptyReadOnly": "This version has no goals recorded.",
+          "goalN": "Goal {n}",
+          "statementLabel": "Goal statement",
+          "domainLabel": "Domain",
+          "baselineLabel": "Baseline",
+          "targetLabel": "Target",
+          "hasPlan": "Measurement plan recorded",
+          "noPlanYet": "No measurement plan yet",
+          "openMeasurementPlan": "Open measurement plan",
+          "save": "Save goal",
+          "add": "Add a goal",
+          "create": "Create goal",
+          "cancel": "Cancel"
+        },
+        "review": {
+          "title": "Review & submit",
+          "versionNote": "Version {version} carries this plan's draft content.",
+          "body": "Submitting moves this plan into team review. The team reviews and decides — submission changes nothing in the plan content.",
+          "reasonLabel": "Reason (recorded on the transition)",
+          "reasonRequired": "A reason is required — it is recorded on the lifecycle transition.",
+          "submitFailed": "The transition was not accepted.",
+          "submitting": "Submitting…",
+          "submitCta": "Submit for team review",
+          "notDraft": "This plan is in \"{state}\" — submission for team review applies only to a draft plan.",
+          "humansDecide": "AI drafts and suggests; the team decides. Nothing advances without a recorded human transition."
+        }
+      },
+      "consent": {
+        "loading": "Loading consents…",
+        "loadFailed": "Consents could not be loaded",
+        "title": "Consent — staff view",
+        "subtitle": "Every consent below is shown exactly as recorded, with the exact text the deciding guardian sees.",
+        "requestCta": "Request a consent",
+        "requestTitle": "Request a consent decision",
+        "requestHint": "The text you enter here is exactly what the guardian will read and decide on. It is stored verbatim.",
+        "kindLabel": "Consent kind",
+        "textLabel": "Consent text (shown to the guardian verbatim)",
+        "textRequired": "Consent text is required — it is what the guardian decides on.",
+        "requestFailed": "The consent request was not recorded.",
+        "requesting": "Requesting…",
+        "requestSubmit": "Send the consent request",
+        "empty": "No consents recorded",
+        "emptyBody": "Consent requests and decisions for this learner will appear here.",
+        "requestedAt": "Requested {date}",
+        "decidedAt": "Decided {date}",
+        "decisionMethod": "Method: {method}",
+        "revokedAt": "Revoked {date}",
+        "staffCannotDecide": "Deciding consent is reserved to the guardian — or to the student once rights transfer at the age of majority. Staff can request and view, never decide.",
+        "noOverride": "The IEP cannot activate without recorded consent. There is no staff override.",
+        "kinds": {
+          "initial_evaluation": "Initial evaluation",
+          "reevaluation": "Reevaluation",
+          "initial_services": "Initial provision of services",
+          "amendment": "Amendment",
+          "records_release": "Records release",
+          "excusal": "Team-member excusal",
+          "medicaid_billing": "Medicaid billing"
+        }
+      },
+      "signatures": {
+        "loading": "Loading signatures…",
+        "loadFailed": "Signature status could not be loaded",
+        "noPlan": "No canonical IEP plan yet",
+        "noPlanBody": "This learner has no plan in the canonical IEP service yet.",
+        "noVersion": "No version to sign",
+        "noVersionBody": "This plan has no versions yet, so there is nothing to sign.",
+        "title": "Signatures — version {version} (exact)",
+        "subtitle": "You are signed in as {name}. Each signer signs only their own line, bound to this exact content:",
+        "hashLabel": "content hash {hash}",
+        "noRequired": "No required signature lines",
+        "noRequiredBody": "No active team membership on this plan requires a signature.",
+        "yourLine": "Your line",
+        "theirLine": "Their line — they sign it themselves; it is not signable by you.",
+        "signed": "Signed",
+        "signedAt": "Signed {date}",
+        "pending": "Pending",
+        "typedNameLabel": "Type your full name to sign",
+        "typedNameRequired": "Type your name exactly as you want it recorded.",
+        "signMyLine": "Sign my line",
+        "signing": "Signing…",
+        "signFailed": "The signature was not recorded.",
+        "hashMismatchHint": "The version's content changed since this page loaded. The current lines and hash have been re-read — review before signing.",
+        "signedTextTemplate": "Signing affirms participation in the version {version} team decision, bound to content hash {hash}. Consent is a separate step and is recorded separately.",
+        "collectedSoFar": "{count} valid signatures collected so far.",
+        "allCollected": "All required lines are signed ({count} valid signatures collected).",
+        "consentSeparate": "A signature never establishes consent unless the signed language itself says so. Consent is tracked separately on the consent screen."
+      },
+      "activate": {
+        "loading": "Loading the activation gate…",
+        "evaluating": "Evaluating the activation gate…",
+        "loadFailed": "The activation gate could not be evaluated",
+        "noPlan": "No canonical IEP plan yet",
+        "noPlanBody": "This learner has no plan in the canonical IEP service yet.",
+        "title": "Activation readiness — version {version}",
+        "titleNoVersion": "Activation readiness",
+        "subtitle": "Every gate below is evaluated by the IEP service. Activation is human-triggered after every blocking gate passes.",
+        "noChecks": "No gate checks returned",
+        "noChecksBody": "The service returned no checks for this plan.",
+        "checkPassed": "Passed",
+        "tag": {
+          "clear": "Clear",
+          "blocking": "Blocking",
+          "required": "Required",
+          "advisory": "Advisory"
+        },
+        "humanTriggered": "Activation is human-triggered after every gate is green. AIVO never auto-activates a plan, and no override exists.",
+        "blockedByGates": "Activation was blocked — the gates above are re-evaluated on every attempt and must all pass.",
+        "activateFailed": "The activation call did not go through.",
+        "activating": "Activating…",
+        "activateCta": "Activate version {version} (sets the effective date)",
+        "activateCtaNoVersion": "Activate (sets the effective date)",
+        "activated": "Version {version} is active — recorded by the IEP service."
+      },
+      "compare": {
+        "loading": "Loading versions…",
+        "loadingVersions": "Loading the two versions…",
+        "loadFailed": "The versions could not be loaded",
+        "noPlan": "No canonical IEP plan yet",
+        "noPlanBody": "This learner has no plan in the canonical IEP service yet.",
+        "needTwo": "Nothing to compare yet",
+        "needTwoBody": "Comparison needs two versions; this plan has {count}.",
+        "title": "Compare versions",
+        "summary": "v{fromVersion} ({fromState}) → v{toVersion} ({toState}) · {changed} sections differ",
+        "fromLabel": "From",
+        "toLabel": "To",
+        "versionOption": "v{version} ({state})",
+        "samePick": "Same version on both sides",
+        "samePickBody": "Pick two different versions to compare.",
+        "noChanges": "No content differences",
+        "noChangesBody": "The two versions' typed content is identical field by field.",
+        "sectionCounts": "{fromCount} → {toCount} entries",
+        "rowKind": {
+          "added": "Added",
+          "removed": "Removed",
+          "changed": "Changed"
+        },
+        "fieldHeader": "Field",
+        "fromHeader": "v{version}",
+        "toHeader": "v{version} (newer side)",
+        "sections": {
+          "goals": "Goals",
+          "presentLevels": "Present levels",
+          "services": "Services",
+          "accommodations": "Accommodations",
+          "modifications": "Modifications",
+          "supplementaryAids": "Supplementary aids",
+          "assistiveTechnology": "Assistive technology",
+          "assessmentParticipation": "Assessment participation",
+          "placements": "Placement",
+          "transitionPlans": "Transition plan",
+          "behaviorSupports": "Behavior supports",
+          "esyDecisions": "Extended school year",
+          "transportation": "Transportation",
+          "specialFactors": "Special factors",
+          "objectives": "Objectives",
+          "measurementPlans": "Measurement plans"
+        }
+      }
+    },
+    "case": {
+      "loading": "Loading the IEP case workspace…",
+      "loadFailed": "Could not load this IEP case",
+      "retry": "Retry",
+      "degradedBanner": "Some sections could not load: {sections}. What is shown elsewhere is still real data.",
+      "sliceUnavailable": "{section} could not load — {reason}",
+      "tabsLabel": "Case sections",
+      "severity": {
+        "blocking": "Blocking",
+        "required": "Required",
+        "advisory": "Advisory"
+      },
+      "slices": {
+        "versions": "version history",
+        "planContent": "plan contents",
+        "signatures": "signature status",
+        "consents": "consents",
+        "meetings": "meetings",
+        "recommendations": "recommendations",
+        "notices": "notices",
+        "team": "team roster",
+        "deadlines": "deadlines"
+      },
+      "tabs": {
+        "overview": "Overview",
+        "overviewShort": "Overview",
+        "plan": "Plan",
+        "planShort": "Plan",
+        "progress": "Progress & Evidence",
+        "progressShort": "Progress",
+        "team": "Team & Decisions",
+        "teamShort": "Team",
+        "history": "History & Notices",
+        "historyShort": "History"
+      },
+      "header": {
+        "nameUnavailable": "Name unavailable",
+        "versionLine": "Version {number} ({state})",
+        "noVersion": "No version created yet",
+        "annualReview": "Annual review due {date}",
+        "reevaluation": "Reevaluation due {date}",
+        "statusDetails": "Status details",
+        "saveChip": {
+          "saved": "Saved",
+          "saving": "Saving…",
+          "offline": "Offline",
+          "readonly": "Read-only",
+          "error": "Not saved"
+        }
+      },
+      "disclosure": {
+        "detailedState": "Detailed state:",
+        "versionReason": "version reason: {reason}",
+        "noOpenDeadlines": "No open deadlines on this case.",
+        "deadlineSummary": "Open deadlines — blocking: {blocking} · required: {required} · advisory: {advisory}",
+        "deadlinesUnavailable": "Deadline information could not load — {reason}"
+      },
+      "nextAction": {
+        "overline": "Next action",
+        "unknown": "This case is in state {state} — no next action is mapped for it yet.",
+        "dueBy": "Due {date} — {description}",
+        "overdue": "Overdue — was due {date} — {description}",
+        "noDeadline": "No recorded deadline for this step.",
+        "states": {
+          "evidence_collecting": {
+            "label": "Collect the baseline evidence this plan still needs.",
+            "cta": "Open evidence map"
+          },
+          "ready_for_generation": {
+            "label": "Evidence is in place — begin drafting the plan.",
+            "cta": "Review plan sections"
+          },
+          "generating": {
+            "label": "A draft is being generated — review it when it arrives.",
+            "cta": "Review plan sections"
+          },
+          "generation_failed": {
+            "label": "Draft generation failed — the plan sections need attention.",
+            "cta": "Review plan sections"
+          },
+          "draft": {
+            "label": "Review the draft sections and move the plan toward team review.",
+            "cta": "Review plan sections"
+          },
+          "team_review": {
+            "label": "Collect the team's review comments on the current draft.",
+            "cta": "Open team & decisions"
+          },
+          "changes_requested": {
+            "label": "Address the changes the team requested on the draft.",
+            "cta": "Review plan sections"
+          },
+          "approval_pending": {
+            "label": "Record the team's approval decision.",
+            "cta": "Open team & decisions"
+          },
+          "signature_pending": {
+            "label": "Collect the outstanding signatures on the current version.",
+            "cta": "Open team & decisions"
+          },
+          "approved": {
+            "label": "Record consent and prepare activation with the team.",
+            "cta": "Open team & decisions"
+          },
+          "active": {
+            "label": "Monitor goal progress and keep evidence current.",
+            "cta": "Open progress & evidence"
+          },
+          "amendment_proposed": {
+            "label": "Review the proposed amendment with the team.",
+            "cta": "Open team & decisions"
+          },
+          "amendment_review": {
+            "label": "Complete the team's amendment review.",
+            "cta": "Open team & decisions"
+          },
+          "superseded": {
+            "label": "This plan has been superseded — see the version history.",
+            "cta": "Open history & notices"
+          },
+          "archived": {
+            "label": "This case is archived — records remain readable.",
+            "cta": "Open history & notices"
+          }
+        }
+      },
+      "perm": {
+        "title": "You don't have access to this case",
+        "body": "This IEP record isn't available to your account. IEP records are restricted to the learner's team. The service reported: {reason} ({ref}). If you believe you should have access, ask the case manager to add you to the team.",
+        "backToCaseload": "Back to my caseload"
+      },
+      "noPlan": {
+        "title": "No IEP plan yet",
+        "body": "This learner has no IEP plan in the record yet, so there is no case to show."
+      },
+      "overview": {
+        "lifecycle": "Lifecycle",
+        "phases": {
+          "evidence": "Evidence",
+          "drafting": "Drafting",
+          "teamReview": "Team review",
+          "consentSignatures": "Consent & signatures",
+          "activeMonitoring": "Active & monitoring",
+          "history": "Amendment & history"
+        },
+        "detailedState": "Detailed state:",
+        "waitingOn": "Waiting on",
+        "nothingWaiting": "Nothing is waiting on anyone right now.",
+        "waiting": {
+          "overdueTag": "overdue — was due {date}",
+          "dueTag": "due {date}",
+          "consentPending": "Consent pending — {kind}",
+          "familyDecides": "family decides",
+          "unsignedLines": "{count} required signature line(s) not yet signed",
+          "signaturesTag": "signatures",
+          "recommendationTag": "awaiting team decision",
+          "sliceDeadlines": "Deadlines",
+          "sliceConsents": "Consents",
+          "sliceRecommendations": "Recommendations"
+        },
+        "team": "Team",
+        "allDecisions": "All decisions →",
+        "noTeam": "No team members are recorded on this plan yet.",
+        "teamFlags": {
+          "approves": "approves",
+          "consentAuthority": "consent authority",
+          "signs": "signs",
+          "advisory": "advisory"
+        },
+        "upcomingMeeting": "Upcoming meeting",
+        "meetingTimeUnset": "time not agreed yet",
+        "openMeeting": "Open meeting workspace",
+        "noUpcomingMeeting": "No upcoming meeting is scheduled."
+      },
+      "plan": {
+        "noVersion": "This plan has no version yet — there are no sections to show.",
+        "versionLoadFailed": "Could not load the plan contents",
+        "presentLevels": "Present levels",
+        "countItems": "({count})",
+        "presentLevelsEmpty": "No present levels are recorded on this version.",
+        "areaUnlabeled": "Untitled",
+        "evidenceCitations": "Evidence: {count} citation(s)",
+        "goals": "Goals",
+        "openGoals": "Open goals",
+        "goalsEmpty": "No goals are recorded on this version.",
+        "accommodations": "Accommodations",
+        "accommodationsEmpty": "No accommodations are recorded on this version.",
+        "services": "Services",
+        "servicesEmpty": "No services are prescribed on this version.",
+        "serviceCol": "Service",
+        "frequencyCol": "Prescribed frequency",
+        "minutesCol": "Minutes / session",
+        "frequencyUnrecorded": "not recorded",
+        "placementTransition": "Placement & transition",
+        "placementEmpty": "No placement is recorded on this version.",
+        "genEdPercent": "{percent}% of time in general education",
+        "transitionRecorded": "Transition planning: {count} plan(s) recorded on this version.",
+        "transitionNone": "Transition planning: no transition plan is recorded on this version."
+      },
+      "progress": {
+        "noVersion": "This plan has no version yet — there are no goals to measure.",
+        "versionLoadFailed": "Could not load the goals for this version",
+        "heading": "Goals & evidence",
+        "subheading": "{count} goal(s) on the rendered version",
+        "openEvidenceMap": "Open evidence map",
+        "noGoals": "No goals are recorded on this version.",
+        "dataFreshAsOf": "Progress data as of {time}",
+        "progressReadFailed": "Progress for this goal could not load — {reason}"
+      },
+      "team": {
+        "roster": "Team",
+        "rosterFooter": "Roles and authorities come from the plan's recorded team memberships.",
+        "rosterEmpty": "No team members are recorded on this plan yet.",
+        "flags": {
+          "reviews": "reviews",
+          "approves": "approves",
+          "consentAuthority": "consent authority",
+          "signatureRequired": "signature required",
+          "advisory": "advisory",
+          "member": "team member"
+        },
+        "meetings": "Meetings",
+        "meetingsEmpty": "No meetings are recorded for this plan yet.",
+        "openMeeting": "Open meeting",
+        "decisions": "Decisions",
+        "decisionsEmpty": "No decisions have been recorded in this plan's meetings yet.",
+        "decisionsPartial": "{count} meeting record(s) could not be read — decisions from those meetings are not shown.",
+        "recommendations": "Recommendations awaiting decision",
+        "recommendationsEmpty": "No recommendations are awaiting a team decision.",
+        "reviewRecommendation": "Review",
+        "signatures": "Signatures",
+        "signaturesNoVersion": "There is no version to sign yet.",
+        "signaturesEmpty": "No signature lines are required on this version.",
+        "signedTag": "Signed ✓",
+        "pendingTag": "Pending",
+        "legalFooter": "Each signer signs only their own line. A signature is never treated as consent.",
+        "consents": "Consents",
+        "consentsEmpty": "No consent requests are recorded for this learner.",
+        "consentFooter": "Consent and signatures are separate legal steps. Only the family can decide consent — staff cannot record it for them.",
+        "decidedOn": "decided {date}",
+        "requestedOn": "requested {date}"
+      },
+      "history": {
+        "versions": "Versions",
+        "versionsEmpty": "No versions have been created for this plan yet.",
+        "versionLabel": "Version {number}",
+        "activatedOn": "activated {date}",
+        "supersededOn": "superseded {date}",
+        "effectiveFrom": "effective {date}",
+        "notYetActivated": "not yet activated",
+        "notices": "Notices",
+        "noticesEmpty": "No notices have been created for this learner yet.",
+        "issuedOn": "issued {date}",
+        "notIssued": "not issued",
+        "openPwn": "Open prior written notice",
+        "deliveryNote": "Each notice shows its single recorded delivery state. Per-channel delivery receipts are not tracked, so none are shown."
+      },
+      "agent": {
+        "title": "IEP Agent",
+        "subtitle": "Drafts & suggests · never signs, consents, or activates",
+        "toggle": "IEP Agent",
+        "close": "Close agent panel",
+        "recentSessions": "Recent sessions",
+        "sessionsLoading": "Loading sessions…",
+        "sessionsUnavailable": "Sessions could not load — {reason}",
+        "noSessions": "No agent sessions exist for this learner yet.",
+        "openWorkspace": "Open the Agent workspace",
+        "boundaryNote": "The Agent reads the record and produces drafts, tasks, and recommendations for the team to decide on. It never signs, never records consent, and never activates a plan."
+      }
+    },
+    "homes": {
+      "nav": {
+        "caseload": "Caseload",
+        "teacher": "Teacher home",
+        "provider": "Provider home",
+        "school": "School SPED",
+        "district": "District SPED"
+      },
+      "common": {
+        "retry": "Retry",
+        "reasonUnavailable": "reason unavailable"
+      },
+      "caseload": {
+        "title": "Case manager home",
+        "subtitle": "{learners} learners on your caseload · {actions} open actions",
+        "subtitleActionsUnavailable": "{learners} learners on your caseload · open-action count unavailable",
+        "loadErrorTitle": "Could not load your caseload",
+        "actionsUnavailable": "The next-action list could not load ({reason}). The caseload roster below is still current.",
+        "kpi": {
+          "openActions": "Open actions",
+          "blocking": "Blocking",
+          "dueSoon": "Due within 7 days",
+          "caseload": "Caseload"
+        },
+        "queueTitle": "Next actions",
+        "queueSubtitle": "Ordered by due date, from your live caseload reads — each row carries the backend's own severity, never a blended score.",
+        "emptyTitle": "Nothing on your caseload",
+        "emptyBody": "You have no active case-manager assignments yet. Once a team adds you as a case manager on a learner's plan, they'll appear here.",
+        "allClearTitle": "All clear for today",
+        "allClearBody": "Every learner on your caseload ({count}) has no open deadline, pending consent, missing signature, or undecided recommendation right now.",
+        "noDueDate": "No due date",
+        "dueBy": "Due {date}",
+        "overdue": "Overdue — was due {date}",
+        "openCase": "Open case",
+        "fullCenterLink": "Open the full command center",
+        "fullCenterNote": "for per-learner evidence gaps and readiness detail."
+      },
+      "teacher": {
+        "title": "Teacher home",
+        "subtitle": "{iep} learners with IEP roles across your {roster}-learner roster",
+        "loadErrorTitle": "Could not load your roster",
+        "kpi": {
+          "withIep": "Learners with IEP roles",
+          "flagged": "Flagged by the roster feed",
+          "withoutIep": "No IEP on file",
+          "roster": "On your roster"
+        },
+        "queueTitle": "Your learners with IEP roles",
+        "queueSubtitle": "Each card opens the learner's live IEP record — plan, goals, and evidence in one place.",
+        "emptyTitle": "No learners on your roster yet",
+        "emptyBody": "Once learners are enrolled in your classes, they'll appear here with their IEP status.",
+        "noIepTitle": "No IEP roles on your roster",
+        "noIepBody": "None of your learners has an IEP on file right now.",
+        "openIep": "Open IEP",
+        "startTitle": "Learners without an IEP on file",
+        "startSubtitle": "Start authoring, or import an existing plan, from the learner's record.",
+        "startOrImport": "Start an IEP",
+        "fullCaseloadLink": "Open the full IEP caseload",
+        "fullCaseloadNote": "for authoring and document import.",
+        "deniedTitle": "This home is for teachers",
+        "deniedBody": "The teacher home shows a teacher's own class roster and IEP roles. Sign in with a teacher account to view it, or use your own role home.",
+        "deniedAction": "Go to your home"
+      },
+      "provider": {
+        "title": "Provider home",
+        "subtitle": "{sessions} sessions logged this week · {learners} learners on your services",
+        "loadErrorTitle": "Could not load your services",
+        "kpi": {
+          "sessions": "Sessions logged this week",
+          "minutesLogged": "Minutes logged this week",
+          "makeupOwed": "Make-up sessions owed",
+          "learners": "Learners on your services"
+        },
+        "queueTitle": "This week's logged sessions",
+        "queueSubtitle": "Delivered minutes are shown per session against that session's prescription — never blended into one score.",
+        "logSession": "Log a session",
+        "sessionsEmptyTitle": "No sessions logged this week",
+        "sessionsEmptyBody": "Sessions you log in the provider workspace will appear here with their outcome and minutes.",
+        "unknownService": "Service unavailable",
+        "minutesOfPrescribed": "{delivered} min delivered of {prescribed} min prescribed",
+        "minutesDelivered": "{delivered} min delivered",
+        "makeupTitle": "Make-up ledger",
+        "makeupSubtitle": "Sessions still owed a make-up, from the server's own ledger.",
+        "makeupEmpty": "No make-up sessions owed.",
+        "makeupOwedLabel": "Make-up owed",
+        "makeupOwedBadge": "Make-up owed",
+        "makeupOriginally": "originally {date}",
+        "openLearnerIep": "Open learner IEP",
+        "fullWorkspaceLink": "Open the full provider workspace",
+        "fullWorkspaceNote": "to log sessions, pick weeks, and review prescriptions.",
+        "deniedTitle": "This home is for service providers",
+        "deniedBody": "The provider home shows a provider's own prescribed services, session log, and make-up ledger. Sign in as the assigned provider to view it, or use your own role home.",
+        "deniedAction": "Go to your home"
+      }
     }
   },
   "progress": {

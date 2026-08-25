@@ -1967,7 +1967,11 @@
         "uploadPicture": "Bild oder PDF",
         "uploading": "Ich lese deine Hausaufgaben…",
         "uploadNoProblems": "Ich habe darin keine Aufgaben gefunden. Versuch ein schärferes Foto oder erzähl mir unten davon.",
-        "uploadLocked": "Für dieses Fach muss erst ein Erwachsener den Tutor freischalten — bitte ihn, den Familienplan zu prüfen."
+        "uploadLocked": "Für dieses Fach muss erst ein Erwachsener den Tutor freischalten — bitte ihn, den Familienplan zu prüfen.",
+        "continueSection": "Mach weiter, wo du aufgehört hast",
+        "continueItem": "{subject} · {count} Aufgaben",
+        "continueInProgress": "Die hast du schon angefangen — mach weiter",
+        "continueReady": "Bereit, wenn du es bist"
       },
       "a11y": {
         "progressMeter": "Fortschritt beim Können",

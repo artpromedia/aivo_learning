@@ -498,6 +498,67 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     learnerScoped: false, priority: 2, desktopSection: "utility", tablet: "drawer", phoneTab: null,
     deepLink: "/caregiver/settings",
   },
+
+  // ── Staff (W4 IEP platform role homes — aivo redesign Phase 7) ───────────
+  // Web-only by construction: the staff IEP plane has no native shell and no
+  // routeParity block, so every row is `platform: "webOnly"` with the same
+  // documented exception. `mobileScreen` is empty — there is no native screen
+  // to name, and inventing one would register a phantom destination. The
+  // role-keyed web shells (NavGroup) do not render this group yet; these rows
+  // exist so the W4 staff IA has exactly ONE navigation source of truth (the
+  // route audit treats each `deepLink` as a real entry point), per the "all
+  // navigation changes go through @aivo/nav-registry" rule in
+  // docs/design-implementation/route-migration-map.md.
+  //
+  // /staff/school and /staff/district are tested redirect aliases onto the
+  // canonical admin console routes (see their route.ts files); they are
+  // listed with their REDIRECT TARGETS as deepLink so the registry never
+  // documents a link that dead-ends for its audience.
+  {
+    role: "staff", id: "caseload", route: "/staff/caseload", mobileScreen: "",
+    labelKey: "staffIep.homes.nav.caseload", nativeLabelKey: "staffIep.homes.nav.caseload",
+    icon: "ClipboardList", nativeIcon: "iep",
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/staff/caseload",
+    platform: "webOnly",
+    exception: "W4 staff role home — web-only staff surface with no native shell or parity row.",
+  },
+  {
+    role: "staff", id: "teacher", route: "/staff/teacher", mobileScreen: "",
+    labelKey: "staffIep.homes.nav.teacher", nativeLabelKey: "staffIep.homes.nav.teacher",
+    icon: "GraduationCap", nativeIcon: "iep",
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/staff/teacher",
+    platform: "webOnly",
+    exception: "W4 staff role home — web-only staff surface with no native shell or parity row.",
+  },
+  {
+    role: "staff", id: "provider", route: "/staff/provider", mobileScreen: "",
+    labelKey: "staffIep.homes.nav.provider", nativeLabelKey: "staffIep.homes.nav.provider",
+    icon: "CalendarClock", nativeIcon: "iep",
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/staff/provider",
+    platform: "webOnly",
+    exception: "W4 staff role home — web-only staff surface with no native shell or parity row.",
+  },
+  {
+    role: "staff", id: "school", route: "/staff/school", mobileScreen: "",
+    labelKey: "staffIep.homes.nav.school", nativeLabelKey: "staffIep.homes.nav.school",
+    icon: "Building2", nativeIcon: "iep",
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/admin/school/[schoolId]/sped",
+    platform: "webOnly",
+    exception: "W4 target route; tested redirect to the canonical /admin/school/[schoolId]/sped workspace.",
+  },
+  {
+    role: "staff", id: "district", route: "/staff/district", mobileScreen: "",
+    labelKey: "staffIep.homes.nav.district", nativeLabelKey: "staffIep.homes.nav.district",
+    icon: "LayoutDashboard", nativeIcon: "iep",
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/admin/district/sped",
+    platform: "webOnly",
+    exception: "W4 target route; tested redirect to the canonical /admin/district/sped command center.",
+  },
 ];
 
 /**

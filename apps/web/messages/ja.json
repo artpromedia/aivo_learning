@@ -1967,7 +1967,11 @@
         "uploadPicture": "画像またはPDF",
         "uploading": "宿題を読んでいるよ…",
         "uploadNoProblems": "問題が見つからなかったよ。もっとはっきり写した写真にするか、下で教えてね。",
-        "uploadLocked": "この教科は、まず大人にチューターのロックを外してもらってね。家族プランを見てもらおう。"
+        "uploadLocked": "この教科は、まず大人にチューターのロックを外してもらってね。家族プランを見てもらおう。",
+        "continueSection": "つづきから やろう",
+        "continueItem": "{subject}・もんだい {count} こ",
+        "continueInProgress": "はじめてあるよ — つづきから どうぞ",
+        "continueReady": "いつでも はじめられるよ"
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",

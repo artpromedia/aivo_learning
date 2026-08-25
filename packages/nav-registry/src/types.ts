@@ -1,5 +1,13 @@
-/** The five product roles that have a navigable app shell. */
-export type NavRole = "learner" | "parent" | "teacher" | "therapist" | "caregiver";
+/**
+ * The five product roles that have a navigable app shell, plus the
+ * web-only `staff` group: the W4 staff IEP platform role homes under
+ * `/staff/*` (aivo redesign Phase 7). `staff` is not a signed-in role —
+ * its destinations are reached BY teacher/therapist (and, via redirect,
+ * school/district admin) sessions — and it has no native shell, so every
+ * `staff` row is `platform: "webOnly"` with a documented exception and is
+ * excluded from all native parity audits.
+ */
+export type NavRole = "learner" | "parent" | "teacher" | "therapist" | "caregiver" | "staff";
 
 /** Where a destination sits in the priority order the shells collapse against. */
 export type NavPriority = 0 | 1 | 2;

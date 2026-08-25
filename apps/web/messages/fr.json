@@ -1967,7 +1967,11 @@
         "uploadPicture": "Image ou PDF",
         "uploading": "Je lis tes devoirs…",
         "uploadNoProblems": "Je n'ai trouvé aucun exercice là-dedans. Essaie une photo plus nette ou raconte-moi en dessous.",
-        "uploadLocked": "Cette matière a besoin qu'un adulte débloque d'abord son tuteur — demande-lui de vérifier le forfait famille."
+        "uploadLocked": "Cette matière a besoin qu'un adulte débloque d'abord son tuteur — demande-lui de vérifier le forfait famille.",
+        "continueSection": "Reprends là où tu t'étais arrêté",
+        "continueItem": "{subject} · {count} problèmes",
+        "continueInProgress": "Tu l'avais commencée — reprends-la",
+        "continueReady": "Prête quand tu l'es"
       },
       "a11y": {
         "progressMeter": "Progression de la maîtrise de la compétence",

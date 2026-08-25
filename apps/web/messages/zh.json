@@ -1967,7 +1967,11 @@
         "uploadPicture": "图片或 PDF",
         "uploading": "正在读你的作业…",
         "uploadNoProblems": "我在里面没找到题目。试试拍得更清楚一点，或者在下面告诉我。",
-        "uploadLocked": "这个科目需要大人先解锁它的辅导老师——请他们看看家庭计划。"
+        "uploadLocked": "这个科目需要大人先解锁它的辅导老师——请他们看看家庭计划。",
+        "continueSection": "接着上次继续",
+        "continueItem": "{subject} · {count} 道题",
+        "continueInProgress": "你已经开始了这份 — 接着做吧",
+        "continueReady": "你准备好就可以开始"
       },
       "a11y": {
         "progressMeter": "技能掌握进度",

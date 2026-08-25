@@ -144,3 +144,40 @@ describe("destinationForPath", () => {
     expect(destinationForPath("teacher", "/parent/home")).toBeUndefined();
   });
 });
+
+describe("W4 staff role homes (aivo redesign Phase 7)", () => {
+  const staff = destinationsFor("staff");
+
+  it("declares exactly the five W4 role-home routes", () => {
+    expect(staff.map((d) => d.route)).toEqual([
+      "/staff/caseload",
+      "/staff/teacher",
+      "/staff/provider",
+      "/staff/school",
+      "/staff/district",
+    ]);
+  });
+
+  it("is web-only end to end: no native destination, and every row documents the exception", () => {
+    expect(nativeDestinations("staff")).toEqual([]);
+    for (const destination of staff) {
+      expect(destination.platform, destination.id).toBe("webOnly");
+      expect(destination.exception, destination.id).toBeTruthy();
+      // No native screen exists — the registry must not invent one.
+      expect(destination.mobileScreen, destination.id).toBe("");
+      // Never a phone tab: there is no staff phone chrome.
+      expect(destination.phoneTab, destination.id).toBeNull();
+    }
+  });
+
+  it("points the redirect aliases (school/district) at their canonical admin destinations", () => {
+    expect(staff.find((d) => d.id === "school")?.deepLink).toBe("/admin/school/[schoolId]/sped");
+    expect(staff.find((d) => d.id === "district")?.deepLink).toBe("/admin/district/sped");
+  });
+
+  it("does not disturb the five product-role shells", () => {
+    for (const role of ROLES) {
+      expect(destinationsFor(role).some((d) => d.route.startsWith("/staff/")), role).toBe(false);
+    }
+  });
+});

@@ -1967,7 +1967,11 @@
         "uploadPicture": "Imagem ou PDF",
         "uploading": "Lendo seu dever…",
         "uploadNoProblems": "Não encontrei nenhum exercício aí. Tente uma foto mais nítida ou me conte abaixo.",
-        "uploadLocked": "Essa matéria precisa que um adulto desbloqueie o tutor primeiro — peça para ele conferir o plano da família."
+        "uploadLocked": "Essa matéria precisa que um adulto desbloqueie o tutor primeiro — peça para ele conferir o plano da família.",
+        "continueSection": "Continue de onde parou",
+        "continueItem": "{subject} · {count} problemas",
+        "continueInProgress": "Você já começou esta — retome",
+        "continueReady": "Pronta quando você estiver"
       },
       "a11y": {
         "progressMeter": "Progresso do domínio da habilidade",

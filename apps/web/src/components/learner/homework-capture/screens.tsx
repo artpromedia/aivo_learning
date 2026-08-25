@@ -31,8 +31,14 @@ import { FOCUS_RING, PRIMARY_CTA_STYLE } from "../lesson-shell/identity";
 export function useHomeworkCopy() {
   const t = useTranslations("learner.lesson.homework");
   const msg = React.useCallback(
-    (key: string, fallback: string, values?: Record<string, string | number>) =>
-      t.has(key) ? t(key, values) : fallback,
+    (key: string, fallback: string, values?: Record<string, string | number>) => {
+      if (t.has(key)) return t(key, values);
+      // The fallback is honest English source — interpolate its ICU
+      // placeholders too, so "{count} problems" never renders literally.
+      return values
+        ? Object.entries(values).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), fallback)
+        : fallback;
+    },
     [t],
   );
   return { t, msg };
