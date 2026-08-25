@@ -33,15 +33,21 @@ tags:
       PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
       PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
-# Hero CTA reads "Continue Quest  →" or "Browse tutors  →" depending on state.
-- tapOn: "(Continue Quest|Browse tutors).*"
+# W1 home: the mission card's secondary action always opens tutor discovery.
+- tapOn: "Choose something different"
 - extendedWaitUntil:
-    visible: "Who shall we learn with today?"
+    visible: "All tutors"
     timeout: 20000
-# First unlocked tutor card carries the "Start" affordance.
+# First unlocked tutor card (verb "Meet {name}" / "Jump back in") opens its
+# preview; locked cards read "See why" and never match this pattern.
 - tapOn:
-    text: "Start"
+    text: "(Jump back in|Meet .*)"
     index: 0
+- extendedWaitUntil:
+    visible: "What we can do together"
+    timeout: 20000
+# The preview CTA starts the real lesson shell for THAT tutor.
+- tapOn: "Start with .*"
 # The stage boots the real shell session: the compact stage header shows the
 # step counter once prepare returns the lesson.
 - extendedWaitUntil:

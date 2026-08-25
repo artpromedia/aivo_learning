@@ -158,6 +158,24 @@ export async function seed(db: Db): Promise<void> {
     ].map((b) => ({ ...b, tenantId: T, responses: [] })),
   );
 
+  // Plan entitlements: zoe's family is on Premium (all tutors unlocked) so the
+  // demo tenant carries BOTH consumer stories — liam stays truthfully on Free
+  // (his Echo lock is the W1 ask-a-grown-up upgrade path), while zoe exercises
+  // every entitled workbench (the W2 goldens capture Echo through her). Same
+  // row shape the billing PROVISION consumer upserts on a real activation.
+  await db.insert(s.learnerPlanAssignments).values({
+    tenantId: T,
+    learnerId: "zoe",
+    planId: "premium",
+    status: "active",
+    subscriptionId: "seed-sub-zoe-premium",
+    gatewayRef: "seed",
+    selectedSubjects: [],
+    source: "seed",
+    effectiveAt: new Date("2026-01-05T00:00:00Z"),
+    canceledAt: null,
+  });
+
   // ---- Living IEP for liam ----
   await db.insert(s.iepProfiles).values({
     id: "iep-liam", tenantId: T, learnerId: "liam", status: "active", lifecycleState: "active", schoolYear: "2025–26",

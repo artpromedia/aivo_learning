@@ -1,0 +1,138 @@
+"use client";
+
+/**
+ * Learner navigation — Aivo redesign W1 §6. Destinations come ONLY from
+ * @aivo/nav-registry (phone tabs 1–4 = Home/Learn/Homework/Rewards after the
+ * W1 tab swap) with Calm rendered as the pinned regulation control from its
+ * registry row. Presentation: side rail (88px) on wide viewports, sticky
+ * bottom bar on narrow; Pre-Symbolic and Non-Verbal profiles render no nav
+ * at all (the caller gates on the shared presentation contract).
+ */
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { destinationForPath, phoneTabs, webDestinations } from "@aivo/nav-registry";
+
+/** W1 §6 — the learner-register glyphs for the registry destinations. */
+const EMOJI_BY_ID: Record<string, string> = {
+  home: "🏠",
+  tutors: "🧭",
+  homework: "📝",
+  rewards: "⭐",
+  calm: "🫧",
+};
+
+function calmDestination() {
+  return webDestinations("learner").find((d) => d.id === "calm");
+}
+
+export function LearnerNav({
+  placement,
+  showMascot,
+}: {
+  placement: "side" | "bottom";
+  showMascot: boolean;
+}) {
+  const t = useTranslations();
+  const pathname = usePathname();
+  const tabs = phoneTabs("learner").filter((d) => d.route);
+  const calm = calmDestination();
+  const activeId = destinationForPath("learner", pathname ?? "")?.id;
+
+  if (placement === "side") {
+    return (
+      <nav
+        aria-label={t("learner.nav.ariaLabel")}
+        className="sticky top-0 flex h-screen w-[88px] flex-none flex-col items-center gap-1.5 self-start bg-white px-2 py-3"
+        style={{ borderRight: "1px solid var(--learner-warm-divider, #EDE7DF)" }}
+      >
+        {showMascot && (
+          <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mb-1 h-[42px] w-auto" />
+        )}
+        {tabs.map((d) => {
+          const active = activeId === d.id;
+          return (
+            <Link
+              key={d.id}
+              href={d.route}
+              aria-current={active ? "page" : undefined}
+              className="flex min-h-[60px] w-16 flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-bold"
+              style={
+                active
+                  ? { background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
+                  : { color: "var(--learner-warm-ink-soft, #6B6459)" }
+              }
+            >
+              <span aria-hidden className="text-[19px]">{EMOJI_BY_ID[d.id] ?? "•"}</span>
+              {t(d.labelKey as never)}
+            </Link>
+          );
+        })}
+        <span className="flex-1" />
+        {calm && (
+          <Link
+            href={calm.route}
+            title={t("learner.home.calmCorner")}
+            aria-current={activeId === "calm" ? "page" : undefined}
+            className="mb-1 flex size-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-bold"
+            style={{
+              border: "1.5px solid var(--learner-warm-calm-border, #BFE3E8)",
+              background: "var(--learner-warm-calm-bg, #EBF7F8)",
+              color: "var(--learner-warm-calm-fg, #0E7490)",
+            }}
+          >
+            <span aria-hidden className="text-[17px]">🫧</span>
+            {t(calm.labelKey as never)}
+          </Link>
+        )}
+      </nav>
+    );
+  }
+
+  return (
+    <nav
+      aria-label={t("learner.nav.ariaLabel")}
+      className="sticky bottom-0 z-20 flex items-center gap-1 bg-white px-2 pt-1.5"
+      style={{
+        borderTop: "1px solid var(--learner-warm-divider, #EDE7DF)",
+        paddingBottom: "calc(6px + env(safe-area-inset-bottom))",
+      }}
+    >
+      {tabs.map((d) => {
+        const active = activeId === d.id;
+        return (
+          <Link
+            key={d.id}
+            href={d.route}
+            aria-current={active ? "page" : undefined}
+            className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[10.5px] font-extrabold"
+            style={
+              active
+                ? { background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
+                : { color: "var(--learner-warm-ink-soft, #6B6459)" }
+            }
+          >
+            <span aria-hidden className="text-xl">{EMOJI_BY_ID[d.id] ?? "•"}</span>
+            {t(d.labelKey as never)}
+          </Link>
+        );
+      })}
+      {calm && (
+        <Link
+          href={calm.route}
+          aria-label={t("learner.home.calmCorner")}
+          aria-current={activeId === "calm" ? "page" : undefined}
+          className="grid size-[52px] flex-none place-items-center rounded-2xl text-[20px]"
+          style={{
+            border: "1.5px solid var(--learner-warm-calm-border, #BFE3E8)",
+            background: "var(--learner-warm-calm-bg, #EBF7F8)",
+          }}
+        >
+          <span aria-hidden>🫧</span>
+        </Link>
+      )}
+    </nav>
+  );
+}

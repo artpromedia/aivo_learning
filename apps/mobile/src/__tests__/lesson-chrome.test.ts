@@ -29,34 +29,44 @@ test("App.tsx: phone lesson mode suppresses the greeting header and hands the st
   assert.ok(headerIdx > elseIdx, "LearnerHeader must live on the non-lesson branch only");
 });
 
-test("TutorStage: phone owns its scroll, pins the support bar in a safe-area footer slot", () => {
+test("TutorStage: phone owns its scroll and floats the ONE Support control in a safe-area slot", () => {
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
   // The stage renders its own ScrollView on phone…
   assert.match(stage, /<ScrollView contentContainerStyle=\{s\.phoneScroll\}/);
-  // …with the support bar OUTSIDE it, in the non-scrolling footer slot…
-  assert.match(stage, /phoneFooter \? <PhoneFooterSlot>\{phoneFooter\}<\/PhoneFooterSlot> : null/);
-  assert.match(stage, /phoneFooter = supports;/);
+  // …with the W2 §4.7 Support FAB OUTSIDE it, floating over the column…
+  assert.match(stage, /<SupportFabSlot>\s*<SupportLauncher variant="fab"/);
   // …padded by the real safe-area insets (null-safe context, no throw).
   assert.match(stage, /SafeAreaInsetsContext/);
-  assert.match(stage, /Math\.max\(insets\?\.bottom \?\? 0, 10\)/);
+  assert.match(stage, /Math\.max\(insets\?\.bottom \?\? 0, 0\) \+ 16/);
 });
 
-test("TutorStage: phone gets the stage counter; tablet keeps the roadmap; AAC is no longer tablet-gated", () => {
+test("TutorStage: stage UI + AAC strip come from the SHARED presentation contract, never per-screen rules", () => {
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
-  // Phone: one-line counter. Tablet: the six-dot row. Never both.
-  assert.match(stage, /tablet \? <LessonRoadmap stageIndex=\{session\.stageIndex\} \/> : <StageCounter stageIndex=\{session\.stageIndex\} \/>/);
-  // The described roadmap reaches the "⋯" sheet via stageIndex.
-  assert.match(stage, /stageIndex=\{session\.stageIndex\}\s*\n\s*onStuck/);
-  // AAC quick words on every surface: the old `tablet &&` gate is gone.
-  assert.match(stage, /const aacStrip = session\.step\.kind !== "welcome" \?/);
-  assert.doesNotMatch(stage, /tablet && session\.step\.kind !== "welcome"/);
+  // The one resolver both platforms share (W2 §4.3/§7).
+  assert.match(stage, /lessonShellPresentation\(\s*SUPPORT_PROFILE_BY_LEVEL\[supportLevel\],\s*ageBandFromGradeBand\(learner\.data\?\.gradeBand\)/);
+  // Phone: top segment bar only when the contract says "top"…
+  assert.match(stage, /shellPresentation\.stageUi === "top" \? \(\s*<StageRoadmap variant="top"/);
+  // …tablet: the "My lesson" side rail only when it says "side".
+  assert.match(stage, /shellPresentation\.stageUi === "side" \? \(/);
+  assert.match(stage, /<StageRoadmap variant="side"/);
+  // AAC quick words render per the contract's showAacStrip (W2 §4.8).
+  assert.match(stage, /shellPresentation\.showAacStrip && step\.kind !== "welcome"/);
+  // Pre-Symbolic replaces the shell (W2 §3) through the same contract.
+  assert.match(stage, /shellPresentation\.bespokePreSymbolic && inLesson/);
 });
 
-test("48px target floor: phone support bar + chat composer (spec §2 target sizes)", () => {
+test("48px target floor: W2 shell controls + chat composer (spec §2 target sizes)", () => {
   const shell = read("apps/mobile/src/components/lessonShell.tsx");
-  assert.match(shell, /supportBarStuck: \{[^}]*minHeight: 48/);
-  assert.match(shell, /supportBarIconBtn: \{[^}]*minHeight: 48/);
+  // Primary CTA fill + the retry card's "Try a hint" sit on the 48px floor.
+  assert.match(shell, /primaryBtnFill: \{ minHeight: 48/);
+  assert.match(shell, /tryHintBtn: \{[^}]*minHeight: 48/);
   assert.doesNotMatch(shell, /minHeight: 46/);
+  const shellW2 = read("apps/mobile/src/components/lessonShellW2.tsx");
+  // The Support launcher (56), sheet items (72), exit + read-aloud (44).
+  assert.match(shellW2, /supportLauncher: \{[^}]*minHeight: 56/);
+  assert.match(shellW2, /sheetItem: \{ minHeight: 72/);
+  assert.match(shellW2, /exitBtn: \{ minHeight: 44/);
+  assert.match(shellW2, /readAloudBtn: \{ width: 44, height: 44/);
   const chat = read("apps/mobile/src/components/LessonChat.tsx");
   assert.match(chat, /chip: \{[^}]*minHeight: 48/);
   assert.match(chat, /input: \{[\s\S]{0,400}?minHeight: 48/);
@@ -64,26 +74,37 @@ test("48px target floor: phone support bar + chat composer (spec §2 target size
   assert.doesNotMatch(chat, /minHeight: 44/);
 });
 
-test("switch-scan hoist: ScanControlBar is exported and mounted inside both sheet Modals", () => {
+test("switch-scan hoist: ScanControlBar is exported and mounted inside every sheet Modal", () => {
   const scan = read("apps/mobile/src/components/SwitchScan.tsx");
   assert.match(scan, /export function ScanControlBar/);
   // The root placement stays: the provider mounts the bar once, floating.
   assert.match(scan, /<ScanControlBar \/>/);
-  // Both native Modals host their own inline instance (their windows occlude
-  // the root bar): the "⋯" supports sheet and the phone chat sheet.
+  // Every native Modal hosts its own inline instance (their windows occlude
+  // the root bar): the agent offer sheet, the W2 Support sheet, the chat.
   const shell = read("apps/mobile/src/components/lessonShell.tsx");
   assert.match(shell, /<ScanControlBar inline \/>/);
+  const shellW2 = read("apps/mobile/src/components/lessonShellW2.tsx");
+  assert.match(shellW2, /<ScanControlBar inline \/>/);
   const chat = read("apps/mobile/src/components/LessonChat.tsx");
   assert.match(chat, /<ScanControlBar inline \/>/);
 });
 
-test("the '⋯' sheet carries the described Today's-plan roadmap from the canonical stage plan", () => {
-  const shell = read("apps/mobile/src/components/lessonShell.tsx");
-  assert.match(shell, /ALL_TUTORS_STAGE_PLAN\.map/);
-  assert.match(shell, /t\("todaysPlan"\)/);
-  assert.match(shell, /t\(`stagePlan\.\$\{entry\.key\}`\)/);
-  // And the phone summary line uses the existing catalog keys.
-  assert.match(shell, /t\("stageOf", \{ current: clamped \+ 1, total: STAGE_KEYS\.length \}\)/);
+test("the W2 Support sheet carries the prototype-ordered supports, filtered by the shared contract", () => {
+  const shellW2 = read("apps/mobile/src/components/lessonShellW2.tsx");
+  // Canonical item ids, in W2 §4.7 order (scratchpad omitted — no in-lesson
+  // scratchpad surface exists, exactly as on web's SupportTray call).
+  const order = ["read_aloud", "show_differently", "hint", "ask_tutor", "break", "aac_input", "save_exit"];
+  let last = -1;
+  for (const id of order) {
+    const at = shellW2.indexOf(`id: "${id}"`);
+    assert.ok(at > last, `support item ${id} must appear in W2 §4.7 order`);
+    last = at;
+  }
+  // Filtering + compaction come from the contract, never hand-coded rules.
+  assert.match(shellW2, /presentation\.hiddenSupportItems\.has\(item\.id\)/);
+  assert.match(shellW2, /presentation\.compactSupportLabels/);
+  // The ladder's final rung reviews with the tutor — never an answer.
+  assert.match(shellW2, /finalRung \? onAskTutor : onHint/);
 });
 
 test("homework surfaces: the dead legacy session pre-open is gone; handoff carries the homework-mode intent", () => {

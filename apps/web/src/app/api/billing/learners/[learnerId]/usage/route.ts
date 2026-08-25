@@ -9,7 +9,7 @@
  * Guardian/tenant scoped like the sibling plan/subjects routes.
  */
 import { NextResponse } from "next/server";
-import { authorize, fail, guard, ok } from "@/server/core/http";
+import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl } from "@/lib/services/registry";
@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ learnerId: string }> }) {
   return guard(async () => {
-    const auth = await authorize("progress:read");
+    const auth = await authorizeLearnerRead("progress:read");
     if (auth instanceof NextResponse) return auth;
     const { learnerId } = await params;
 

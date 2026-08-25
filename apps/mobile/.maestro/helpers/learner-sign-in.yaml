@@ -82,7 +82,9 @@ appId: com.aivo.mobile
     id: "auth-pin-key-${PIN_D3}"
 - tapOn:
     id: "auth-pin-key-${PIN_D4}"
-# Learner home renders its static quick cards once the PIN session is granted.
+# Learner home (Aivo redesign W1): the mission card's always-present
+# secondary action renders once the PIN session is granted and the real
+# lesson-run read lands.
 - extendedWaitUntil:
-    visible: "Calm Space"
+    visible: "Choose something different"
     timeout: 30000

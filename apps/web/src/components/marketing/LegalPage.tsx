@@ -6,8 +6,8 @@ import { ArrowLeft, FileText, ShieldAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PageHero } from "./PageHero";
 import { parseLegalMarkdown } from "@/lib/legal-markdown";
+import { findLegalContentViolations } from "@/lib/legal-publication-guard";
 import {
-  findLegalContentViolations,
   LEGAL_PUBLICATION,
   type LegalKey,
 } from "@/content/legal/publication";

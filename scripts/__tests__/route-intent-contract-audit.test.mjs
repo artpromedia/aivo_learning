@@ -60,6 +60,9 @@ const COPY_SET = [
   // AssignmentEditModal) the CAPABILITY_EQUIVALENCE table now points at.
   "apps/web/src/components/teacher",
   "apps/web/src/components/learner/HomeworkSessionClient.tsx",
+  // W3 workspace: hosts the homework-session send/complete capabilities the
+  // equivalence table points at.
+  "apps/web/src/components/learner/homework/HomeworkWorkspace.tsx",
 ];
 for (const rel of COPY_SET) {
   const src = path.join(ROOT, rel);
@@ -205,7 +208,7 @@ test("FAILS when two dynamic workflows collapse onto one screen with no distingu
 test("FAILS when a navIntent CTA mints an intent for an undeclared route", () => {
   const { code, stdout } = withMutation(
     "apps/mobile/src/screens/Homework.tsx",
-    (s) => s.replace("canonicalPath: `/learner/homework/${a.id}`", "canonicalPath: `/learner/homework-review/${a.id}`"),
+    (s) => s.replace("canonicalPath: `/learner/homework/${assignmentId}`", "canonicalPath: `/learner/homework-review/${assignmentId}`"),
     runAuditor,
   );
   assert.equal(code, 1, `auditor must exit nonzero:\n${stdout}`);

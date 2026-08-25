@@ -6,6 +6,19 @@
  * celebrates iteration ("sag = data!") — success is a better version, not a
  * right answer. The warm-up step carries the design-handoff copy from
  * `lesson-data.js` verbatim and must not be reworded.
+ *
+ * "The bridge test lab" is the redesign's Forge workbench (W2 §5.12). The
+ * challenge banner and growth strip ship verbatim as teach content. The
+ * prototype PRE-FILLS the learner's test log ("Try 1 — held for 4 seconds…")
+ * — that is fabricated learner history, so here the same iteration story is
+ * told honestly as FORGE's example build ("MY try 1…"), and "🧪 Log a test"
+ * becomes a real interaction: an unscored check-in where the learner reports
+ * what happened with THEIR real offline build (any answer accepted,
+ * including "haven't tested yet"). A `checkin` carries it rather than an
+ * mcq/guided because the schema requires those kinds to grade a correct
+ * choice, and a real-world report has no wrong answers. The prototype's
+ * "📸 Add photo" button is deliberately not shipped — no camera path exists
+ * in the shell.
  */
 import type { LessonTemplate } from "../types.js";
 
@@ -162,6 +175,171 @@ export const FORGE_TEMPLATES: LessonTemplate[] = [
       ],
       nextUp: "Build a tower that doesn't tip",
       homeworkTie: "Home build: lay paper across two books and test your bridge with coins.",
+    },
+  },
+  {
+    id: "forge.bridge-test-lab.v1",
+    tutorSlug: "forge",
+    version: 1,
+    skillCode: "STEM.35.E2",
+    difficultyBand: "on_grade",
+    lesson: {
+      title: "The bridge test lab",
+      objective: "Plan a fair bridge test, read a test log, and log a real try of your own.",
+      why: "Engineers don't guess whether a bridge is strong — they test it, log it, improve it.",
+      already: ["Building with sticks, blocks or paper", "The engineering loop: design, build, test, improve"],
+      byEnd: "You'll run the bridge test in the right order and keep an engineer's log — wobbles and all.",
+      skillCode: "STEM.35.E2 — Engineering: fair tests & the iteration log",
+      steps: [
+        { id: "bt1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
+        {
+          id: "bt2", stage: "ready", kind: "checkin",
+          prompt: "Builder check-in: where's your real bridge at?",
+          simplePrompt: "Where is your build right now?",
+          choices: [
+            { t: "Built and ready to test", e: "🌉" },
+            { t: "Half-built", e: "🔨" },
+            { t: "Not started — planning first", e: "✏️" },
+          ],
+          hints: [],
+          brainWhy: "Every answer works. Planning the test before the build is real engineering too.",
+        },
+        {
+          id: "bt3", stage: "learn", kind: "teach",
+          title: "Your challenge",
+          prompt: "Read it like an engineer — the goal first, the materials second.",
+          vocab: [
+            "load — the weight your build has to hold",
+            "iteration — one full try: test it, learn from it, improve it",
+          ],
+          chunks: [
+            "🎯 Challenge: build a bridge from 10 craft sticks that holds one full water bottle.",
+            "Materials: 10 craft sticks · glue dots · one water bottle. The bottle is the LOAD — the weight your bridge must hold.",
+            "The building happens at YOUR bench, with your real hands. In here, we plan the test and learn to log it like an engineer.",
+            "🔁 Engineers iterate! Every wobble teaches you something a first-try success can't.",
+          ],
+          visual: { type: "scene", emoji: "🌉", caption: "10 sticks, glue dots, one bottle — the load" },
+          readAloud:
+            "Your challenge: build a bridge from ten craft sticks that holds one full water bottle. Materials: ten craft sticks, glue dots, and one water bottle — the load. Engineers iterate! Every wobble teaches you something a first-try success can't.",
+          hints: [],
+          brainWhy: "The goal comes first so every test you run has something to measure against.",
+        },
+        {
+          id: "bt4", stage: "learn", kind: "teach",
+          title: "How a test log works",
+          prompt: "A test log is where an engineer writes what REALLY happened. Here's mine, from my example bridge.",
+          chunks: [
+            "My try 1 — held for 4 seconds, then leaned left. Not a fail: the lean is data pointing straight at the weak spot.",
+            "My fix idea: cross two sticks in an X under the middle, right where the lean started.",
+            "My try 2 — held the full 10 seconds with crossed sticks! 🎉 The log is why: it remembered the lean so I could fix it.",
+          ],
+          visual: { type: "scene", emoji: "📓", caption: "Forge's example log: try 1, fix idea, try 2" },
+          readAloud:
+            "A test log is where an engineer writes what really happened. My example bridge, try one: held for four seconds, then leaned left. My fix idea: crossed sticks under the middle. Try two: held the full ten seconds.",
+          hints: [],
+          brainWhy: "You watch me log one iteration before you log your own — bench rule.",
+        },
+        {
+          id: "bt5", stage: "guided", kind: "guided",
+          prompt: "Read my log with me: my try 1 leaned left after 4 seconds. Which fix should try 2 test?",
+          simplePrompt: "The bridge leaned left. Which fix do we test?",
+          visual: { type: "scene", emoji: "🔍", caption: "The lean is a clue — follow it" },
+          choices: [
+            { t: "Cross two sticks in an X under the middle", e: "✖️", correct: true },
+            { t: "Add a heavier bottle", e: "🍶" },
+            { t: "Rebuild it exactly the same", e: "🔁" },
+          ],
+          reduced: [0, 1],
+          hints: [
+            "What could stop the lean? More sticks low, or crossed sticks?",
+            "Worked example: triangles don't fold — squares do. Where could a triangle go?",
+          ],
+          anotherWay: "Crossed sticks make triangles under the deck — and triangles keep their shape where squares fold over.",
+          feedbackRight: "That's using the wobble as data — the lean told us where, the X answers how.",
+          masteryDelta: 10,
+          brainWhy: "We read one log together before you keep your own.",
+        },
+        {
+          id: "bt6", stage: "practice", kind: "order",
+          prompt: "Your turn: put the bridge test in order, exactly how you'll run it at your bench.",
+          simplePrompt: "Tap the test steps in order.",
+          items: [
+            { t: "Log what happened — hold, wobble or lean", e: "📓" },
+            { t: "Set the bridge across the gap", e: "🌉" },
+            { t: "Watch it and count how long it holds", e: "👀" },
+            { t: "Place the bottle gently in the middle", e: "🍶" },
+          ],
+          answer: [1, 3, 2, 0],
+          hints: [
+            "You can't test a bridge that isn't across the gap yet.",
+            "The bottle goes on before there's anything to watch.",
+            "The log comes last — it needs something to write about.",
+          ],
+          anotherWay: "Say it like a lab chant: set it, load it, watch it, log it.",
+          runLine: "🌉 → 🍶 → 👀 → 📓 … one real iteration, ready to run!",
+          feedbackRight: "Set, load, watch, log — that's a fair test, every time.",
+          masteryDelta: 12,
+          brainWhy: "A test run the same way every time is a FAIR test — that's what makes the log trustworthy.",
+        },
+        {
+          id: "bt7", stage: "practice", kind: "checkin",
+          prompt: "🧪 Log a real test: have you tried YOUR bridge yet? Whatever happened — that's the data. Log it here.",
+          simplePrompt: "What happened when you tested your bridge?",
+          choices: [
+            { t: "It held the bottle!", e: "🎉" },
+            { t: "It wobbled or leaned", e: "😬" },
+            { t: "It fell — great data", e: "🔍" },
+            { t: "Haven't tested yet — my try 1 is coming", e: "🔜" },
+          ],
+          hints: [],
+          feedbackRight: "Logged. An honest log — even \"not yet\" — is how real engineering moves.",
+          brainWhy: "There's no wrong line in a test log. A fall is data, a wobble is data — and \"not yet\" just means your try 1 is still ahead of you.",
+        },
+        {
+          id: "bt8", stage: "show", kind: "mcq",
+          prompt: "Show what you know: your real bridge holds for 4 seconds, then leans. What goes in the log?",
+          simplePrompt: "The bridge leaned. What do you write in the log?",
+          noHintPenalty: true,
+          choices: [
+            { t: "What happened AND a fix idea to test next", e: "📓", correct: true },
+            { t: "Nothing — only perfect tries get written down", e: "🙈" },
+            { t: "\"The sticks are bad\"", e: "📄" },
+          ],
+          reduced: [0, 1],
+          hints: ["An engineer's log keeps what REALLY happened — especially the lean."],
+          anotherWay: "The log isn't a trophy shelf — it's a map of what to try next. The lean is the most useful line on the page.",
+          feedbackRight: "You logged what broke AND a fix idea — that's engineering.",
+          masteryDelta: 14,
+          isCheck: true,
+        },
+        {
+          id: "bt9", stage: "reflect", kind: "reflect",
+          prompt: "Which part of the test lab goes home to your real bench?",
+          choices: [
+            { t: "Set, load, watch, log", e: "🌉" },
+            { t: "Writing down every try", e: "📓" },
+            { t: "The crossed-sticks fix", e: "✖️" },
+            { t: "Wobble = data", e: "🔍" },
+          ],
+          reduced: [0, 1],
+          hints: [],
+        },
+        {
+          id: "bt10", stage: "reflect", kind: "exit",
+          prompt: "Exit ticket: your try 1 of a brand-new build wobbles. What's the engineer move?",
+          simplePrompt: "Your try 1 wobbles. What next?",
+          choices: [
+            { t: "Log it, fix it, test again", e: "🔁", correct: true },
+            { t: "Skip the log and hope", e: "🙈" },
+          ],
+          hints: ["The wobble is data — where does data go?"],
+          anotherWay: "Log the wobble, aim a fix at it, run the test again. Around the loop — that's the whole job.",
+          feedbackRight: "Exit ticket: nailed it. Go run try 1 — and log it!",
+          masteryDelta: 6,
+        },
+      ],
+      nextUp: "Stronger shapes: where the next triangle goes",
+      homeworkTie: "Real build: 10 craft sticks, glue dots, one water bottle. Test your bridge at home — then log what happened next time you're at the bench.",
     },
   },
 ];

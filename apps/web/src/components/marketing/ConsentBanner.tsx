@@ -64,7 +64,7 @@ export function ConsentBanner() {
             {t("allowAnalytics")}
           </button>
           <Link
-            href="/legal/cookie"
+            href="/cookie"
             className="hit-target self-center px-2 py-2 font-body text-xs font-bold text-primary"
           >
             {t("settings")}

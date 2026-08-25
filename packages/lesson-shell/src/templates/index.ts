@@ -13,6 +13,7 @@
 import type { TutorKey } from "@aivo/billing-entitlements";
 import type { LessonTemplate } from "../types.js";
 import { NOVA_TEMPLATES } from "./nova.js";
+import { NOVA_BAND_TEMPLATES } from "./nova-band.js";
 import { SAGE_TEMPLATES } from "./sage.js";
 import { SPARK_TEMPLATES } from "./spark.js";
 import { CHRONO_TEMPLATES } from "./chrono.js";
@@ -41,7 +42,11 @@ function allTutorsFor(slug: TutorKey): LessonTemplate[] {
 }
 
 const BY_TUTOR: Record<TutorKey, LessonTemplate[]> = {
-  nova: [...NOVA_TEMPLATES, ...handoffFor("nova"), ...allTutorsFor("nova")],
+  // NOVA_BAND_TEMPLATES sits directly after the curated deep script: these
+  // are the lessons that make the flagship band interfaces (FractionLine,
+  // AngleTool, BalanceAlgebra, CoordinatePlane, FunctionGrapher) reachable
+  // at all. Order matters — the selector breaks ties on registration order.
+  nova: [...NOVA_TEMPLATES, ...NOVA_BAND_TEMPLATES, ...handoffFor("nova"), ...allTutorsFor("nova")],
   sage: [...SAGE_TEMPLATES, ...handoffFor("sage"), ...allTutorsFor("sage")],
   spark: [...SPARK_TEMPLATES, ...handoffFor("spark"), ...allTutorsFor("spark")],
   chrono: [...CHRONO_TEMPLATES, ...handoffFor("chrono"), ...allTutorsFor("chrono")],

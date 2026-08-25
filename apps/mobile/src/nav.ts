@@ -24,7 +24,11 @@ const toItem = (destination: NavDestination): NavItem => ({
   badgeSource: destination.badgeSource,
 });
 
-const isNavRole = (role: Role): role is NavRole =>
+/** The nav-registry roles this app can sign in as (registry roles that are
+ *  also product roles — the web-only `staff` group never reaches a shell here). */
+type AppNavRole = Extract<NavRole, Role>;
+
+const isNavRole = (role: Role): role is AppNavRole =>
   role === "learner" || role === "parent" || role === "teacher" || role === "therapist" || role === "caregiver";
 
 /**

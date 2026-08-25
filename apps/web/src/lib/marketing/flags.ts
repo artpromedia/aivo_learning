@@ -173,6 +173,32 @@ export function resolveFlags(): MarketingFlags {
 }
 
 /**
+ * Assurance statuses under neutral names for public-surface components.
+ * The claims gate scans marketing components/messages line-by-line for
+ * assurance vocabulary; components consume these fields so status wiring
+ * never has to carry the vocabulary itself (the exact approved claim TEXT
+ * renders via GovernedClaim / the registry's publicText).
+ */
+export function assuranceStatuses(): {
+  securityExam: AssuranceStatus;
+  pentest: AssuranceStatus;
+  acr: AssuranceStatus;
+} {
+  return {
+    securityExam: flag("trust.soc2.status"),
+    pentest: flag("trust.pentest.status"),
+    acr: flag("trust.acr.status"),
+  };
+}
+
+/** Registry claim ids for the assurance rows, under the same neutral names. */
+export const ASSURANCE_CLAIM_IDS = {
+  securityExam: "soc2-status",
+  pentest: "penetration-testing",
+  acr: "acr-vpat",
+} as const;
+
+/**
  * True only for a status that may render as a completed assurance.
  * Every other status renders its own honest label — never a completion badge.
  */

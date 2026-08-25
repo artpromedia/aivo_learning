@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <script src="./doc-page.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    doc-page:not(:defined) { visibility: hidden; }
+    body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: #1E293B; }
+    a { color: #6D28D9; } a:hover { color: #5B21B6; }
+    doc-page h1, doc-page h2, doc-page h3 { color: #0F172A; }
+    doc-page h2 { font-size: 17px; font-weight: 800; margin: 34px 0 6px; padding-top: 14px; border-top: 2px solid #7C3AED; }
+    doc-page h3 { font-size: 13.5px; font-weight: 800; margin: 18px 0 5px; }
+    doc-page p, doc-page li { font-size: 12px; line-height: 1.65; margin: 0 0 8px; color: #334155; }
+    doc-page li { margin-bottom: 3px; }
+    doc-page table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; break-inside: auto; }
+    doc-page th { text-align: left; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; background: #F8FAFC; padding: 6px 8px; border: 1px solid #E2E8F0; }
+    doc-page td { font-size: 11px; line-height: 1.5; padding: 6px 8px; border: 1px solid #E2E8F0; vertical-align: top; color: #334155; }
+    doc-page tr { break-inside: avoid; }
+    .pass { color: #047857; font-weight: 800; white-space: nowrap; }
+    .warn { color: #92400E; font-weight: 800; white-space: nowrap; }
+    .gap { color: #B91C1C; font-weight: 800; white-space: nowrap; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+    .callout { break-inside: avoid; border: 1.5px solid #E2E8F0; border-left: 4px solid #7C3AED; border-radius: 10px; padding: 10px 14px; margin: 10px 0 14px; background: #FBFAFF; }
+    .callout p { margin: 0; font-size: 11.5px; }
+  </style>
+</helmet>
+<doc-page margin="0.7in">
+  <div slot="footer" style="display:flex;justify-content:space-between;font-size:9px;color:#94A3B8;font-weight:600;box-sizing:border-box;padding:0 0.7in 0.3in"><span>AIVO Learning — W6 Cross-Platform QA &amp; Engineering Handoff</span><span>Confidential · v1.0 · Aug 25, 2026</span></div>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:6px">
+    <img src="apps/web/public/assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:30px;width:auto">
+    <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;color:#7C3AED;text-transform:uppercase">Workstream 6 · Final red-team audit</span>
+  </div>
+  <h1 style="font-size:26px;font-weight:800;margin:6px 0 4px;letter-spacing:-0.01em">Cross-Platform Design QA &amp; Engineering Handoff</h1>
+  <p style="font-size:12.5px;color:#64748B">Reconciliation of the five design workstreams into one implementation-ready system. Repo: <span class="mono">artpromedia/AIVO-LEARNING-ENTERPRISE-READY@main</span> · Design sources of truth: <span class="mono">packages/brand/src/tokens.ts · tutors.ts · inclusive-warm.ts · lesson-shell/src/registry.ts</span></p>
+
+  <div class="callout"><p><b>Prototype index.</b> Every audited screen is live and clickable: <a href="W1 Learner Home & Tutor Discovery.dc.html">W1 Learner Home &amp; Tutor Discovery</a> · <a href="W2 Tutor Workspaces.dc.html">W2 Adaptive Lesson Shell — 14 Workbenches</a> · <a href="W3 Homework Helper.dc.html">W3 Homework Helper</a> · <a href="W4 Staff IEP Platform.dc.html">W4 Staff IEP Platform</a> · <a href="W5 Family IEP Experience.dc.html">W5 Family &amp; Student IEP</a>. Each has device, support-profile, and state switchers in its left rail.</p></div>
+
+  <h2>1 · Brand audit</h2>
+  <table>
+    <thead><tr><th style="width:34%">Check</th><th style="width:10%">Result</th><th>Evidence / notes</th></tr></thead>
+    <tbody>
+      <tr><td>Existing production logo used exactly, never redrawn</td><td class="pass">PASS</td><td>All five prototypes load <span class="mono">apps/web/public/assets/aivo-logo-purple.png / -white.png</span> from the repo; no vector recreations.</td></tr>
+      <tr><td>No duplicate AIVO wordmark in one lockup</td><td class="pass">PASS</td><td>One wordmark per chrome bar; staff dark bar pairs the white logo with a plain "IEP Workspace" tag, not a second wordmark.</td></tr>
+      <tr><td>Primary violet #7C3AED for all primary actions; hover #6D28D9, active #5B21B6</td><td class="pass">PASS</td><td>Every primary CTA across W1–W5 is violet or violet gradient; hover/active states step to the darker tokens.</td></tr>
+      <tr><td>Teal #0891B2 as secondary accent; navy #1A1A2E for chrome</td><td class="pass">PASS</td><td>Teal: homework keep-going, Pixel run, student-voice send. Navy: toasts, staff top bar, camera shell.</td></tr>
+      <tr><td>Tutor colors as identity accents only, never the system primary</td><td class="pass">PASS</td><td>Tutor hexes from <span class="mono">tutors.ts</span> appear on card top-strips, subject chips, avatars, workbench accents. Mission/Check/Start CTAs stay violet. Exception noted: Pre-Symbolic cause-effect tile uses the tutor color as its surface — intentional, single-choice screen, documented in §12.</td></tr>
+      <tr><td>Fredoka display + Nunito body on learner/family; Inter on staff</td><td class="pass">PASS</td><td>W1–W3 and W5 load Fredoka/Nunito; W4 and this document are Inter-only.</td></tr>
+      <tr><td>Existing tutor avatars and colors preserved</td><td class="pass">PASS</td><td>All 14 avatar PNGs + reduced SVGs copied from <span class="mono">packages/brand/assets/tutors/</span> and used verbatim; hexes match the catalogue exactly (Nova #7C3AED … Muse #A855F7).</td></tr>
+      <tr><td>Warm surfaces, 16–28px radii, restrained shadows; no neon/casino patterns</td><td class="pass">PASS</td><td>#FAF7F4 page surface on learner/family, #FAFAFC on staff; radii 14–28px by register; rewards show stars without streak-loss or countdown mechanics.</td></tr>
+      <tr><td>No unapproved hard-coded colors</td><td class="warn">NOTE</td><td>Functional pastels (state tints like #FFF7E6 warning, #ECFDF5 success) extend the token set consistently with the 50-level pastel rule in the DS; they should be ratified as semantic tokens at implementation (§11).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2 · Cross-platform parity matrix</h2>
+  <p>Pattern may differ per device; capability may not. Full parity confirmed except the two flagged rows.</p>
+  <table>
+    <thead><tr><th>Capability</th><th>Web</th><th>Tablet</th><th>Phone</th><th>Parity</th></tr></thead>
+    <tbody>
+      <tr><td>Learner: resume exact lesson from home (one primary CTA)</td><td>Mission card</td><td>Mission card</td><td>Mission card, nav bottom</td><td class="pass">FULL</td></tr>
+      <tr><td>Tutor discovery incl. locked/unavailable/registry-down recovery</td><td>Side nav + grid</td><td>Rail / bottom nav</td><td>1-col, collapsed "All tutors"</td><td class="pass">FULL</td></tr>
+      <tr><td>Lesson shell: 6-stage rhythm, support tray, session states</td><td>Left roadmap + right panel</td><td>Roadmap side/top + sheet</td><td>Top strip + bottom sheet</td><td class="pass">FULL</td></tr>
+      <tr><td>Homework: capture → review → plan → one-problem → truthful completion</td><td>3-panel workspace</td><td>Source left / drawers</td><td>1 problem/screen, source sheet, sticky answer</td><td class="pass">FULL</td></tr>
+      <tr><td>Staff: next-action + lifecycle always visible; Agent contextual</td><td>Right rail Agent</td><td>Rail (landscape) / sheet</td><td>Agent bottom sheet</td><td class="pass">FULL</td></tr>
+      <tr><td>Consent &amp; signature as separate legal steps, own-line-only</td><td>✓</td><td>✓</td><td>Focused full-screen flows</td><td class="pass">FULL</td></tr>
+      <tr><td>Offline: read + queue edits, honest sync labels</td><td>✓</td><td>✓</td><td>✓</td><td class="pass">FULL</td></tr>
+      <tr><td>Stylus/handwriting input (Nova scratchpad, homework, Muse)</td><td>Mouse fallback</td><td>Primary</td><td class="warn">Finger only</td><td class="warn">DEGRADED — acceptable: same activity via tap/type; no capability lost, precision lower</td></tr>
+      <tr><td>Staff bulk queue operations (SPED lead reassignment)</td><td>✓</td><td>✓</td><td class="warn">Single-case only</td><td class="warn">GAP by design — flagged §12; phone keeps per-case actions</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3 · Learner cognitive-load audit</h2>
+  <table>
+    <thead><tr><th>Screen</th><th>Primary action</th><th>Simultaneous decisions</th><th>Task before chrome?</th><th>Profile density delta</th></tr></thead>
+    <tbody>
+      <tr><td>Home — resume (Standard)</td><td>Continue with Nova</td><td>3 (continue / choose different / homework when real)</td><td class="pass">YES</td><td>Supported: −journey, −1 rec · Non-Verbal: 3 choices + AAC strip · Pre-Symbolic: 1 mission + help + break</td></tr>
+      <tr><td>Tutor discovery (Standard)</td><td>Continue with…</td><td>4 sections, 1 decision each scroll-stop</td><td class="pass">YES</td><td>Young/Supported: "All tutors" collapsed behind explicit action (verified in W1)</td></tr>
+      <tr><td>Lesson shell (all 14)</td><td>Check / stage CTA</td><td>1 task + 1 consolidated Support control</td><td class="pass">YES</td><td>Support tray items: 8 → 5 (Non-Verbal); prompt swaps to short form (Low Verbal); Pre-Symbolic: single cause-effect tile, no roadmap</td></tr>
+      <tr><td>Homework workspace</td><td>Check my thinking</td><td>1 problem, ≤3 answer choices (2 Non-Verbal)</td><td class="pass">YES — problem precedes progress</td><td>Read-aloud-first, dyslexia, sound-off toggles change rendering materially</td></tr>
+      <tr><td>High-school register</td><td>Resume lesson</td><td>Same skeleton, denser</td><td class="pass">YES</td><td class="pass">Age-respectful: no mascot, muted copy, 16px radii, points not stars — verified W1/W2 switcher</td></tr>
+      <tr><td>Pre-Symbolic screens</td><td>One tile</td><td>1 (+help/break)</td><td class="pass">YES</td><td class="pass">No catalog, no lesson chrome, caregiver-configured cues noted</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4 · Tutor differentiation matrix</h2>
+  <table>
+    <thead><tr><th>Tutor</th><th>Workspace primitive (30% layer)</th><th>Response modes</th><th>Scoring tone check</th></tr></thead>
+    <tbody>
+      <tr><td><b>Nova</b> · Math · #7C3AED</td><td>Fraction bar models, number line, answer chips, stylus scratchpad, "show another way"</td><td>choice · numeric · handwriting · voice · AAC</td><td class="pass">Strengths-based, reasoning-focused</td></tr>
+      <tr><td><b>Sage</b> · Reading &amp; Writing · #10B981</td><td>Leveled reading pane, sentence highlight, vocab chips, read-along, type/dictate toggle, dyslexia display</td><td>text · dictation · choice · AAC</td><td class="pass">No red-pen behavior</td></tr>
+      <tr><td><b>Spark</b> · Science · #F59E0B</td><td>Predict–observe–explain tabs, tank diagram, notebook, evidence framing</td><td>choice · text · photo</td><td class="pass">Predictions can't be "wrong," only tested</td></tr>
+      <tr><td><b>Chrono</b> · Social Studies · #6366F1</td><td>Timeline, primary-source card, perspective flip, story/facts toggle</td><td>choice · text</td><td class="pass">Corroboration praised</td></tr>
+      <tr><td><b>Pixel</b> · Coding · #06B6D4</td><td>Block list with keyboard reorder (↑↓), text editor (advanced), run/step/reset, console, friendly error explain</td><td>blocks · code · keyboard-only path</td><td class="pass">Bugs framed as clues</td></tr>
+      <tr><td><b>Echo</b> · Speech · #EC4899</td><td>Listen→record→playback loop, articulation cue, waveform, mic-permission state, no timer</td><td>voice · tap · symbol · AAC fallback</td><td class="pass">Gentle retry language verified</td></tr>
+      <tr><td><b>Harmony</b> · SEL · #8B5CF6</td><td>Feelings check-in, regulation tools, scenario, private reflection</td><td>choice · private text</td><td class="pass">No wrong feeling; no competitive scoring; reflection never scored/shared</td></tr>
+      <tr><td><b>Atlas</b> · Geography · #14B8A6</td><td>Region panel + clue-matching, keyboard alternative stated</td><td>choice · keyboard · switch</td><td class="pass">—</td></tr>
+      <tr><td><b>Cadence</b> · Music · #D946EF</td><td>2×8 rhythm sequencer grid, listen&amp;repeat, visual-only mode, captioned audio</td><td>tap grid · clap (mic) · visual-only</td><td class="pass">Sound-sensitive mode present</td></tr>
+      <tr><td><b>Vigor</b> · PE · #22C55E</td><td>Movement demo, standing/seated variants, timer+rest, effort self-report, safety cue</td><td>self-report · timer</td><td class="pass">No failure state for physical limitation — "rest is training"</td></tr>
+      <tr><td><b>Lingua</b> · Languages · #0EA5E9</td><td>Listen–say–match card, transliteration, tap sentence builder, home-language hints</td><td>voice · tap · AAC</td><td class="pass">Speech never required</td></tr>
+      <tr><td><b>Forge</b> · Engineering · #EF4444</td><td>Challenge brief, materials checklist, test log, photo evidence, iterate framing</td><td>checklist · photo · text</td><td class="pass">Iteration celebrated over success</td></tr>
+      <tr><td><b>Compass</b> · Life Skills · #F97316</td><td>Task breakdown, reorderable checklist (↑↓), time estimates, routine save, real homework link</td><td>checklist · reorder</td><td class="pass">—</td></tr>
+      <tr><td><b>Muse</b> · Art · #A855F7</td><td>Paintable cell canvas, palette, inspiration cards, photograph-physical-work</td><td>paint · photo · reflection</td><td class="pass">Explicitly no grading</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><p><b>Shared-shell consistency:</b> all 14 keep identity header, 6-stage roadmap, one consolidated Support control, violet Check CTA, identical session states. No tutor is a recolored chat screen — each has ≥3 unique interaction primitives. ~70/30 split held.</p></div>
+
+  <h2>5 · Homework integrity + state machine</h2>
+  <ul>
+    <li class="pass">✔ Homework is a mode — subject detection routes to the canonical tutor (math→Nova); "not the right subject" re-routes via the registry, no local mapping.</li>
+    <li class="pass">✔ Review-before-session: OCR confirmation with low-confidence region repair is mandatory in the flow; sessions cannot start from unreviewed extraction.</li>
+    <li class="pass">✔ One active problem; progressive 7-rung help ladder; direct answer never rung 1 (rung 7 = review attempt together).</li>
+    <li class="pass">✔ Chat is problem-contextual (shows problem #, hints used, attempt count, return-to-work).</li>
+    <li class="pass">✔ Item-level truth: viewed / attempted / completed / completed-with-help / skipped / saved-for-later tracked separately; completion copy renders the real counts; no "all done" over-claim path exists.</li>
+  </ul>
+  <h3>Assignment-item state machine</h3>
+  <p class="mono" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;line-height:1.8">not_seen → viewed → attempted → completed<br>viewed/attempted → skipped | saved_for_later (resumable)<br>attempted + hint_used ≥1 at completion → completed_with_help<br>session: capturing → reviewing → planned → in_progress ⇄ paused(break) → summarized (item states immutable once summarized; reopen creates a new session referencing the same items)</p>
+
+  <h2>6 · IEP legal &amp; trust controls</h2>
+  <table>
+    <thead><tr><th style="width:40%">Control</th><th style="width:10%">Result</th><th>Where verified</th></tr></thead>
+    <tbody>
+      <tr><td>AI drafts; humans decide — Agent has no apply/consent/sign/approve/activate action</td><td class="pass">PASS</td><td>W4 Agent panel: only save-draft / create-task / submit-recommendation; footer states the rule</td></tr>
+      <tr><td>No auto-finalization or auto-activation; activation gate-locked, no override</td><td class="pass">PASS</td><td>W4 §19 activation: button disabled until all gates green; copy states "no override exists"</td></tr>
+      <tr><td>Consent ≠ signature; never one merged CTA</td><td class="pass">PASS</td><td>Separate screens in both W4 (staff view) and W5 (family), separate confirmations, cross-referencing copy</td></tr>
+      <tr><td>Each signer sees only their own signature control</td><td class="pass">PASS</td><td>W4: R. Alvarez line only signable; W5: Tanya's line only; others display state, not controls</td></tr>
+      <tr><td>Exact plan version visible on every legal action</td><td class="pass">PASS</td><td>Version 3 + date stamped on consent, signature, Agent reads, compare</td></tr>
+      <tr><td>Unavailable never rendered as zero</td><td class="pass">PASS</td><td>Goal 2 "Awaiting evidence," Goal 3 "Not yet measured," district "risk index unavailable" — all state last-good timestamps</td></tr>
+      <tr><td>Data freshness + evidence source shown</td><td class="pass">PASS</td><td>Goal cards, Agent header, district KPIs, family progress ("where this comes from")</td></tr>
+      <tr><td>Version conflict &amp; stale-draft recovery paths</td><td class="pass">PASS</td><td>W4 state chips: conflict → merge view; stale → rebase; expired → local restore</td></tr>
+      <tr><td>Parent/internal-note boundary</td><td class="pass">PASS</td><td>W5 student mode: "team working notes stay private; decisions always show"</td></tr>
+      <tr><td>Implementation terms (canonical/legacy/iep-svc/Main Brain…) never exposed</td><td class="pass">PASS</td><td>Grep of all five prototypes: zero occurrences in UI copy; "Status details" shows a plain-language detailed state instead</td></tr>
+    </tbody>
+  </table>
+  <h3>Lifecycle → allowed actions map</h3>
+  <table>
+    <thead><tr><th>Phase (visual)</th><th>Staff actions</th><th>Family actions</th><th>Agent may</th></tr></thead>
+    <tbody>
+      <tr><td>Evidence collection</td><td>Collect, request data, import, start draft</td><td>Questionnaire, upload records, ask questions</td><td>Summarize/identify-missing evidence</td></tr>
+      <tr><td>Drafting</td><td>Author, validate, attach evidence</td><td>Early-read draft, request changes</td><td>Draft PL/goal language (reviewable)</td></tr>
+      <tr><td>Team review</td><td>Comment, resolve requests, meet</td><td>Review, question, request changes</td><td>Compare versions, draft agenda/PWN</td></tr>
+      <tr><td>Consent &amp; signatures</td><td>Track, remind, answer; sign own line</td><td>Consent OR decline; sign own line</td><td>Nothing legal — reminders drafting only</td></tr>
+      <tr><td>Active &amp; monitoring</td><td>Deliver, log, progress-report, amend</td><td>Monitor, request changes, withdraw consent</td><td>Explain trends, draft follow-ups</td></tr>
+      <tr><td>Amendment / historical</td><td>Scoped edits → re-review; archive</td><td>Decide on amendment; view history</td><td>Draft comparison summaries</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7 · Accessibility checklist (WCAG 2.2 AA + cognitive)</h2>
+  <table>
+    <thead><tr><th>Requirement</th><th style="width:10%">Status</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>≥48px primary touch targets</td><td class="pass">DESIGNED</td><td>All CTAs ≥48–64px by profile; QA overlay toggle ("48px hit targets") draws audit outlines in every prototype</td></tr>
+      <tr><td>Keyboard operation + visible focus</td><td class="pass">DESIGNED</td><td>3px violet focus-visible ring globally; drag alternatives (↑↓ reorder in Pixel/Compass, tap-to-build in Lingua/Atlas)</td></tr>
+      <tr><td>Screen-reader names &amp; order</td><td class="pass">DESIGNED</td><td>aria-labels on icon buttons, radiogroups/grids labeled, status via role=status; reading order follows visual order</td></tr>
+      <tr><td>High contrast mode</td><td class="pass">DESIGNED</td><td>Toggle in W1–W5: solid borders, shadow removal, darkened CTAs + underlines</td></tr>
+      <tr><td>Reduced motion</td><td class="pass">DESIGNED</td><td>prefers-reduced-motion + explicit toggle; Pre-Symbolic motion budget 0 honored</td></tr>
+      <tr><td>No color-only status</td><td class="pass">DESIGNED</td><td>Every status pairs color with label/icon (✓/⚠/text); lifecycle uses numbered+checked steps</td></tr>
+      <tr><td>Read-aloud everywhere; captions/visual audio alternatives</td><td class="pass">DESIGNED</td><td>🔊 on every learner/family screen; Cadence caption track + visual-only mode; sound-sensitive toggle in W3</td></tr>
+      <tr><td>Voice, stylus, AAC, switch, eye-gaze targets</td><td class="pass">DESIGNED</td><td>AAC strips (Non-Verbal), voice answer, stylus scratchpads; large-target Pre-Symbolic tiles are eye-gaze compatible; switch scanning named in support tray — engineering primitive, §11</td></tr>
+      <tr><td>Plain-language error recovery</td><td class="pass">DESIGNED</td><td>All error states name the cause, preserve work, and offer 2 paths (retry + alternative)</td></tr>
+      <tr><td>One principal decision per view</td><td class="pass">DESIGNED</td><td>§3 audit; progressive disclosure via support tray/sheets</td></tr>
+      <tr><td>Large text (family)</td><td class="pass">DESIGNED</td><td>W5 toggle scales type 1.22× without layout break</td></tr>
+      <tr><td>Translation</td><td class="warn">PARTIAL</td><td>W5 demonstrates full ES on home/consent flows; remaining strings marked for the i18n pass — see §12</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8 · State completeness matrix</h2>
+  <p>● designed &amp; clickable · ○ designed via shared pattern (identical component, shown once) · — not applicable</p>
+  <table>
+    <thead><tr><th>State</th><th>W1 Home/Disc</th><th>W2 Shell</th><th>W3 Homework</th><th>W4 Staff</th><th>W5 Family</th></tr></thead>
+    <tbody>
+      <tr><td>Loading</td><td>●</td><td>○ skeleton</td><td>● processing</td><td>○</td><td>●</td></tr>
+      <tr><td>Empty</td><td>● no lesson / registry empty</td><td>—</td><td>● capture</td><td>○ empty queue note</td><td>● no IEP yet</td></tr>
+      <tr><td>Partial data</td><td>● offline recs</td><td>—</td><td>● low-confidence OCR</td><td>● thin evidence</td><td>● unmeasured goal</td></tr>
+      <tr><td>Processing</td><td>—</td><td>—</td><td>●</td><td>● import extraction</td><td>—</td></tr>
+      <tr><td>Success / saved / saving</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td></tr>
+      <tr><td>Validation error</td><td>—</td><td>● gentle retry</td><td>● recognition error</td><td>● required fields</td><td>● affirmation gate</td></tr>
+      <tr><td>Network / upstream / offline</td><td>●</td><td>●</td><td>●</td><td>● (3 distinct)</td><td>●</td></tr>
+      <tr><td>Permission denied</td><td>—</td><td>● mic</td><td>● camera</td><td>● case access</td><td>○</td></tr>
+      <tr><td>Read-only / locked / superseded</td><td>● locked tutor</td><td>—</td><td>● sub-locked</td><td>● read-only + activation locks</td><td>● superseded</td></tr>
+      <tr><td>Unsaved / conflict / stale / expired</td><td>—</td><td>○ autosave</td><td>○ autosave</td><td>● all four</td><td>—</td></tr>
+      <tr><td>Reduced motion / high contrast</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td></tr>
+    </tbody>
+  </table>
+
+  <h2>9 · Route-to-screen map</h2>
+  <table>
+    <thead><tr><th>Route</th><th>Screen(s)</th><th>Prototype</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">/learner/home</td><td>Home (resume · empty · homework · offline · profile/age variants)</td><td>W1</td></tr>
+      <tr><td class="mono">/learner/tutors[?all=1] · /tutors/:id</td><td>Discovery, preview, locked, request-sent, registry-down</td><td>W1</td></tr>
+      <tr><td class="mono">/learner/lesson/:runId?tutor=:key</td><td>Adaptive shell + 14 workbenches, session states</td><td>W2</td></tr>
+      <tr><td class="mono">/learner/homework/new[/camera]</td><td>Capture choice, camera, permission, offline queue</td><td>W3</td></tr>
+      <tr><td class="mono">/learner/homework/:id/(pages|review|plan|q/:n|break|saved|summary)</td><td>Review → plan → workspace → completion</td><td>W3</td></tr>
+      <tr><td class="mono">/staff/(caseload|teacher|provider|school|district)</td><td>5 role homes</td><td>W4</td></tr>
+      <tr><td class="mono">/staff/iep/:learner[/(edit|readiness|meetings/:id|consent|signatures|activate|versions/compare)]</td><td>Case workspace 5 sections + flows</td><td>W4</td></tr>
+      <tr><td class="mono">/staff/iep/new · /import/:id</td><td>Chooser, import review</td><td>W4</td></tr>
+      <tr><td class="mono">/family/:child[/…]</td><td>Home states, goals, progress, request, meeting, consent, signature, docs</td><td>W5</td></tr>
+      <tr><td class="mono">/student/:self/plan</td><td>Student participation mode</td><td>W5</td></tr>
+    </tbody>
+  </table>
+
+  <h2>10 · Role &amp; permission matrix</h2>
+  <table>
+    <thead><tr><th>Capability</th><th>Learner</th><th>Parent</th><th>Student (transition)</th><th>Teacher</th><th>Provider</th><th>Case mgr</th><th>SPED lead</th><th>District</th></tr></thead>
+    <tbody>
+      <tr><td>View own/child plan (plain language)</td><td>partial¹</td><td>●</td><td>● scoped</td><td>● caseload</td><td>● assigned</td><td>●</td><td>● school</td><td>aggregate only</td></tr>
+      <tr><td>Add evidence / observations</td><td>—</td><td>questionnaire</td><td>voice/pref</td><td>●</td><td>● service notes</td><td>●</td><td>●</td><td>—</td></tr>
+      <tr><td>Author / edit draft</td><td>—</td><td>—</td><td>—</td><td>comment</td><td>comment</td><td>●</td><td>●</td><td>—</td></tr>
+      <tr><td>Request change</td><td>—</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>●</td><td>—</td></tr>
+      <tr><td>Consent</td><td>—</td><td>● only</td><td>age-of-majority rule²</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>Sign</td><td>—</td><td>own line</td><td>own line²</td><td>own line</td><td>own line</td><td>own line</td><td>own line</td><td>—</td></tr>
+      <tr><td>Activate plan</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>● gated</td><td>● gated</td><td>—</td></tr>
+      <tr><td>Reassign staff / workload</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>●</td><td>view</td></tr>
+      <tr><td>Cross-school compliance</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>●</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:10.5px;color:#64748B">¹ Learner sees goals as lesson framing, never legal text. ² Student consent/signature rights transfer at the age of majority per state rule — data-contract dependency, §11.</p>
+
+  <h2>11 · Engineering handoff</h2>
+  <h3>A — Existing backend-supported behavior (compose only)</h3>
+  <ul>
+    <li>Lesson runs with saved stage/step (LearnerHomeV2 already has run access — W1 mission card deep-links it; the redesign removes the tutor-hub redirect)</li>
+    <li>Canonical tutor registry + tiers (<span class="mono">tutors.ts, getTutorsForTier</span>) drives discovery, workbench identity, homework routing</li>
+    <li>Six-stage lesson rhythm (<span class="mono">lesson-shell/src/registry.ts</span>) → roadmap component</li>
+    <li>IEP canonical data model: versions, lifecycle states, consent/signature records, audit events, evidence links (W4 renders, never re-models; both legacy/canonical visual systems retire behind this one IA)</li>
+    <li>Homework intake/session contracts (<span class="mono">HomeworkIntakeClient/HomeworkSessionClient</span>) → phases 1–5</li>
+  </ul>
+  <h3>B — New frontend-only composition</h3>
+  <ul>
+    <li>Learner home mission card + "choose something different"; discovery sectioning (recs → recents → intents → collapsed catalog)</li>
+    <li>Support tray consolidation; session-state chips; strengths-based feedback banners</li>
+    <li>Staff role homes (queries over existing queues), next-action panel, lifecycle stepper, status-details expander</li>
+    <li>Family plain-language layer: journey stepper, goal/progress explainers, plain-state glossary</li>
+  </ul>
+  <h3>C — New interaction primitives requiring implementation</h3>
+  <ul>
+    <li>Virtual manipulatives (fraction models, number line), rhythm sequencer + audio captions, block editor w/ keyboard reorder, code runner sandbox, recording/playback + waveform, paint canvas, interactive map layer (real geo), movement timer</li>
+    <li>OCR region-linking UI (source-region ↔ extracted-item highlighting), math-expression correction editor</li>
+    <li>7-rung hint ladder service with per-item hint state; problem-contextual chat threading</li>
+    <li>Switch-scanning focus engine + AAC board integration (system-wide)</li>
+    <li>Version-conflict merge view (field-level pick); import bulk-accept with per-item audit writes</li>
+    <li>Read-aloud (TTS) with word highlight; translation pipeline for family surfaces</li>
+  </ul>
+  <h3>D — Backend / data-contract dependencies</h3>
+  <ul>
+    <li>Recommendation reasons ("because you're working on fractions") — recommender must emit learner-safe reason codes, never scores</li>
+    <li>Item-level homework states (viewed/attempted/…): session service must persist per-item, not per-session booleans</li>
+    <li>Delivered-vs-prescribed service minutes + partial/missed reasons + make-up obligations (provider log)</li>
+    <li>Evidence freshness metadata (source, timestamp, sufficiency) on every goal measurement; "last-good" snapshots for upstream-down states</li>
+    <li>Consent-withdrawal and age-of-majority transfer rules; PWN delivery receipts (portal/print/email)</li>
+    <li>Locked-tutor "ask my grown-up" request + parent notification channel; district data-freshness heartbeat per school</li>
+  </ul>
+
+  <h2>12 · Residual gaps, dead ends &amp; honest limitations</h2>
+  <table>
+    <thead><tr><th style="width:34%">Item</th><th style="width:12%">Severity</th><th>Disposition</th></tr></thead>
+    <tbody>
+      <tr><td>Simulated deep-links: cross-workstream CTAs (mission → lesson shell, homework → W3) fire route toasts instead of navigating between prototype files</td><td class="warn">Prototype-only</td><td>Intentional — each workstream is self-contained; routes are specified in §9</td></tr>
+      <tr><td>Scratchpad/canvas: Nova &amp; homework scratchpads show a static worked example; Muse paints on a cell grid, not freehand</td><td class="warn">Prototype-only</td><td>Freehand ink is primitive C; interaction contract (tools, autosave, never-graded) is specified</td></tr>
+      <tr><td>Camera/mic/voice are simulated states, not live capture</td><td class="warn">Prototype-only</td><td>All permission/glare/blur/offline states designed; capture SDK is primitive C</td></tr>
+      <tr><td>Atlas map &amp; Vigor demos use emoji placeholders pending real geo/video assets</td><td class="gap">Asset gap</td><td>Do not ship emoji as content — needs licensed map layer + recorded demos (adapted variants included)</td></tr>
+      <tr><td>Age-band variants change register (type scale, radii, copy, mascot, density) but not full per-band layouts in W2 workbenches</td><td class="gap">Design debt</td><td>Follow-up: early-learner large-format variants for Pixel text mode and Chrono facts view</td></tr>
+      <tr><td>Pre-Symbolic homework mode intentionally not designed</td><td class="warn">Scope decision</td><td>Homework at this support level is caregiver-mediated; W3 supports caregiver capture + Compass routing — validate with SLP advisory before any learner-facing version</td></tr>
+      <tr><td>Translation coverage: ES demonstrated on W5 home/consent/journey; W1–W4 strings not yet translated</td><td class="gap">i18n debt</td><td>String catalog extraction is part of implementation; family-legal surfaces are the priority order</td></tr>
+      <tr><td>SPED-lead bulk reassignment on phone reduced to per-case actions</td><td class="warn">Accepted</td><td>Documented parity exception (§2); tablet/web required for bulk ops</td></tr>
+      <tr><td>Tutor-color surface on Pre-Symbolic tile technically exceeds "accent" role</td><td class="warn">Accepted</td><td>Single-choice screen; violet reserved for nothing competing — ratify with brand</td></tr>
+      <tr><td>No dead buttons found in final audit pass</td><td class="pass">CLEAR</td><td>Every control routes, toggles, or explains itself (toast = specified route/behavior); no lorem ipsum, no fake charts, no fabricated dates/percentages anywhere</td></tr>
+    </tbody>
+  </table>
+
+  <h2>13 · Consolidated component library</h2>
+  <table>
+    <thead><tr><th>Family</th><th>Components &amp; variants</th></tr></thead>
+    <tbody>
+      <tr><td>Identity</td><td>Tutor avatar chip (26/46/60/72/96px) · learner avatar · role avatar · logo lockups (purple/white)</td></tr>
+      <tr><td>Cards</td><td>Mission card · rec card (compact/full) · tutor card (discovery/recent/locked/unavailable/skeleton) · queue card · goal card · plan-section card · doc row</td></tr>
+      <tr><td>Progress</td><td>Stage roadmap (side/top/dots) · journey stepper (4-step family, 6-phase staff) · trend bars · phase pills</td></tr>
+      <tr><td>Actions</td><td>Primary violet CTA (48–64px by profile) · secondary outline · support FAB · AAC strip · effort/feeling radios</td></tr>
+      <tr><td>Feedback &amp; state</td><td>Toast · state banner (8 variants) · session chip · confidence pill · honest-empty ("Awaiting evidence" set) · hint card (7-rung)</td></tr>
+      <tr><td>Overlays</td><td>Support tray (rail/sheet) · Agent panel (rail/sheet) · source sheet · status-details expander · contextual chat</td></tr>
+      <tr><td>Forms</td><td>Evidence-beside-field editor · affirmation checklist · guided request stepper · consent block · signature line (own-line)</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:18px;padding-top:10px;border-top:1px solid #E2E8F0;font-size:10.5px;color:#94A3B8">End of W6. Primary buttons, navigation destinations, legal actions, tutor interactions, and recovery paths are all defined (§12 confirms no undefined controls remain). Print this document via Export → PDF; it paginates automatically.</p>
+</doc-page>
+</x-dc>
+</body>
+</html>

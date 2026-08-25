@@ -52,8 +52,22 @@ export interface ExplainerLessonStepSource {
   feedbackRight?: string;
   runLine?: string;
   visual?:
-    | { type: "bars"; bars: Array<{ den: number; fill: number; label: string }> }
+    | {
+        type: "bars";
+        bars: Array<{ den: number; fill: number; label: string; color?: string }>;
+        numberline?: {
+          fromLabel: string;
+          toLabel: string;
+          points: Array<{ at: number; label: string; color?: string }>;
+        };
+      }
     | { type: "sentence"; words: string[]; hot?: number[]; clue?: number[] }
+    | {
+        type: "passage";
+        sentences: string[];
+        narrated?: number[];
+        terms?: Array<{ term: string; gloss: string }>;
+      }
     | { type: "scene"; emoji: string; caption: string };
 }
 
@@ -553,8 +567,15 @@ function sentenceize(item: string): string {
 function visualOf(step: ExplainerLessonStepSource): ExplainerVisualShape | undefined {
   const v = step.visual;
   if (!v) return undefined;
-  if (v.type === "bars") return { type: "bars", bars: v.bars };
+  if (v.type === "bars") return { type: "bars", bars: v.bars.map((b) => ({ den: b.den, fill: b.fill, label: b.label })) };
   if (v.type === "sentence") return { type: "sentence", words: v.words, ...(v.hot ? { hot: v.hot } : {}) };
+  if (v.type === "passage") {
+    // Preview the passage as its authored opening sentence — real lesson text,
+    // never a summary the composer invented. Longer passages stay in the
+    // lesson itself; the explainer is a look-ahead, not the reading.
+    const opening = v.sentences[v.narrated?.[0] ?? 0] ?? v.sentences[0];
+    return opening ? { type: "sentence", words: opening.split(/\s+/).filter(Boolean) } : undefined;
+  }
   return { type: "scene", emoji: v.emoji, caption: v.caption };
 }
 

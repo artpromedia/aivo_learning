@@ -9,6 +9,7 @@ import { validateSceneSpec, type SceneSpec } from "../scene-spec.js";
 import { ADD_WITHIN_5_SPACE_01, ADD_WITHIN_5_SPACE_02 } from "./fixtures.js";
 import { ALL_TUTORS_SCENE_INPUTS } from "./all-tutors.js";
 import { BAND_SCENE_INPUTS } from "./band.js";
+import { PHASE5_WORKBENCH_B_SCENE_INPUTS } from "./phase5-workbenches-b.js";
 
 function seed(candidate: unknown, name: string): SceneSpec {
   const result = validateSceneSpec(candidate);
@@ -28,11 +29,17 @@ export const BAND_SCENES: readonly SceneSpec[] = BAND_SCENE_INPUTS.map((input) =
   seed(input, (input as { sceneId?: string }).sceneId ?? "band"),
 );
 
+/** Phase 5 W2 workbench scenes (Cadence §5.9, Lingua §5.11, Muse §5.14). */
+export const PHASE5_WORKBENCH_B_SCENES: readonly SceneSpec[] = PHASE5_WORKBENCH_B_SCENE_INPUTS.map(
+  (input) => seed(input, (input as { sceneId?: string }).sceneId ?? "phase5-workbenches-b"),
+);
+
 export const SEED_SCENES: readonly SceneSpec[] = [
   seed(ADD_WITHIN_5_SPACE_01, "add-within-5-space-01"),
   seed(ADD_WITHIN_5_SPACE_02, "add-within-5-space-02"),
   ...ALL_TUTORS_SCENES,
   ...BAND_SCENES,
+  ...PHASE5_WORKBENCH_B_SCENES,
 ];
 
 export function getSeedScene(sceneId: string): SceneSpec | null {

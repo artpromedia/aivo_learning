@@ -6,7 +6,7 @@ import { Send, X } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
-import { FOCUS_RING, ringStyle } from "./identity";
+import { FOCUS_RING, ringStyle, tutorInk } from "./identity";
 
 export interface ChatDrawerProps {
   tutor: TutorShellIdentity;
@@ -92,7 +92,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
           <span className="grid size-9 place-items-center rounded-full bg-white/80 text-[18px]" aria-hidden>
             {tutor.emoji}
           </span>
-          <div className="min-w-0 truncate font-heading text-[15px] font-bold" style={{ color: tutor.color }}>
+          <div className="min-w-0 truncate font-heading text-[15px] font-bold" style={{ color: tutorInk(tutor) }}>
             {t("chatTitle", { tutor: tutor.name })}
           </div>
           <button
@@ -100,7 +100,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
             onClick={onClose}
             aria-label={t("a11y.closeChat")}
             className={cn("ml-auto grid size-10 shrink-0 place-items-center rounded-full hover:bg-white/60", FOCUS_RING)}
-            style={{ color: tutor.color, ...ringStyle(tutor.color) }}
+            style={{ color: tutorInk(tutor), ...ringStyle(tutor.color) }}
           >
             <X className="size-5" aria-hidden />
           </button>

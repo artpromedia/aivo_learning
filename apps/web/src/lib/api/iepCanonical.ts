@@ -298,6 +298,37 @@ export function getSignatureStatus(versionId: string): Promise<Result<SignatureS
   return callCanonical(`/versions/${encodeURIComponent(versionId)}/signature-status`);
 }
 
+/* ---------------------------- Team memberships ---------------------------- */
+
+/**
+ * `GET /api/iep/plans/:planId/team` — raw team-membership rows
+ * (`services/iep-svc/src/routes/team.ts`, staff-gated). Returns EVERY
+ * membership row regardless of state — callers filter `state === "active"`
+ * for a current roster. `personId` is an opaque id: no name-resolution
+ * route exists for arbitrary team members, so callers render role +
+ * authority flags and never present the id as a name.
+ */
+export interface TeamMembershipWire {
+  id: string;
+  planId: string;
+  learnerId: string;
+  personId: string;
+  role: string;
+  relationshipBasis: string;
+  canReview: boolean;
+  canApprove: boolean;
+  canConsent: boolean;
+  signatureRequired: boolean;
+  advisory: boolean;
+  expiresAt: string | null;
+  state: "active" | "revoked" | "expired" | string;
+  createdAt: string;
+}
+
+export function listPlanTeamMemberships(planId: string): Promise<Result<TeamMembershipWire[]>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/team`);
+}
+
 /* ------------------------------ Goal detail -------------------------------- */
 
 /** `GET /api/iep/goals/:goalId` — raw `sped_goals` row (see goals.ts loadGoalWithVersion). */

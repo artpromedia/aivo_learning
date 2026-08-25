@@ -1,35 +1,68 @@
 "use client";
 
+/**
+ * Tutor discovery — Aivo redesign W1 §7.3 (design_handoff_aivo_redesign).
+ * Section order matches the prototype exactly: Continue-with card → Made for
+ * you today → Recently visited → intent chips → All tutors (collapsible for
+ * younger/higher-support profiles, always open on ?all=1).
+ *
+ * Truthfulness rules:
+ *   · The tutor list is the server's entitlement read ordered by the
+ *     backend-authoritative shell registry — never a hand-written list.
+ *   · "For you" badges come from REAL ready lesson runs; "Recent" from real
+ *     run history. No invented recommendation reasons.
+ *   · An "unavailable" presentation exists only when the wire marks a tutor
+ *     unavailable (none does today — recorded in the dependency ledger);
+ *     nothing is ever shown as resting without a real signal.
+ *   · Registry failure renders the truthful recovery card (retry + real
+ *     last-attempt time), never a fabricated catalog.
+ */
+
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, Play, Lock, ArrowRight } from "lucide-react";
 import { getTutorShell } from "@aivo/lesson-shell";
-import type { Tutor } from "@/lib/contracts/types";
+import { TutorAvatar } from "@aivo/learner-ui";
+import type { LessonRun, Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { listLessonShellTutors } from "@/lib/api/lesson-shell";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
+import { useMediaFlag } from "@/hooks/useMediaFlag";
+import { openHelp } from "@/lib/help";
 import { EmptyState } from "@/components/states/EmptyState";
-import { Modal } from "@/components/primitives/Modal";
-import { Button } from "@/components/primitives/Button";
+import {
+  ageBandFromGradeBand,
+  learnerHomePresentation,
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerSupportLevel,
+} from "@/components/home/contract";
 
-/**
- * The server-declared shell registry decides which tutors exist and in what
- * order; entitlements decide unlocked state. Without a registry (degraded
- * fallback) the entitlement list renders as-is.
- */
-function orderByShellRegistry(
-  tutors: Tutor[],
-  registry: Array<{ slug: string }> | undefined,
-): Tutor[] {
-  if (!registry || registry.length === 0) return tutors;
-  const bySlug = new Map(tutors.map((t) => [t.id as string, t]));
-  const ordered = registry
-    .map((entry) => bySlug.get(entry.slug))
-    .filter((t): t is Tutor => t !== undefined);
-  return ordered.length > 0 ? ordered : tutors;
+const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
+const tutorTint = (id: string) => getTutorShell(id)?.tint ?? "var(--brand-wash, #F3EEFE)";
+
+/** W1 §7.3.4 — intent chip → canonical tutor (deterministic navigation). */
+const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
+  { key: "intentNumbers", emoji: "🔢", tutorId: "nova" },
+  { key: "intentRead", emoji: "📖", tutorId: "sage" },
+  { key: "intentScience", emoji: "🔬", tutorId: "spark" },
+  { key: "intentMake", emoji: "🛠️", tutorId: "forge" },
+  { key: "intentSpeak", emoji: "🗣️", tutorId: "echo" },
+  { key: "intentFeelings", emoji: "💜", tutorId: "harmony" },
+  { key: "intentPlanWork", emoji: "🗓️", tutorId: "compass" },
+  { key: "intentMove", emoji: "🏃", tutorId: "vigor" },
+  { key: "intentArt", emoji: "🎨", tutorId: "muse" },
+];
+
+function relativeDay(iso?: string): string {
+  const at = iso ? Date.parse(iso) : Number.NaN;
+  if (Number.isNaN(at)) return "";
+  const days = Math.round((Date.now() - at) / 86_400_000);
+  try {
+    return new Intl.RelativeTimeFormat(undefined, { numeric: "auto" }).format(-days, "day");
+  } catch {
+    return new Date(at).toLocaleDateString();
+  }
 }
 
 export function StagesClient({ learnerId }: { learnerId: string }) {
@@ -37,217 +70,517 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
   const th = useTranslations("learner.lesson.homework");
+  const params = useSearchParams();
+  const allView = params.get("all") === "1";
+  const narrow = useMediaFlag("(max-width: 699px)", false);
+
+  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
-  // Backend-authoritative shell registry: which tutor shells exist is decided
-  // by the server (GET /api/lesson-shell/tutors, mirroring learning-svc). The
-  // entitlement list above decides which of them are unlocked. If the registry
-  // call degrades we render the entitlement list unfiltered rather than hiding
-  // the hub.
   const shellRegistry = useResult(() => listLessonShellTutors(), []);
+  const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
-  // Each card carries the tutor's promise line (design shelf). The
-  // backend-authoritative registry wins; the shared shell registry is the
-  // deterministic fallback when that call degrades.
+  const [allOpen, setAllOpen] = React.useState(false);
+  const [lastTriedAt, setLastTriedAt] = React.useState<Date | null>(null);
+  React.useEffect(() => {
+    if (tutors.status === "error" || tutors.status === "success") setLastTriedAt(new Date());
+  }, [tutors.status]);
+
+  const level: LearnerSupportLevel =
+    learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;
+  const profile = SUPPORT_PROFILE_BY_LEVEL[level];
+  const ageBand = ageBandFromGradeBand(
+    learner.status === "success" ? learner.data?.gradeBand : undefined,
+  );
+  const p = learnerHomePresentation(profile, ageBand, { narrow });
+
+  const lessonRuns = runs.status === "success" ? (runs.data ?? []) : [];
+  const inProgress = lessonRuns.find((r) => r.status === "in_progress");
+  const readyTutorIds = new Set(
+    lessonRuns.filter((r) => r.status === "ready").map((r) => r.tutorId as string),
+  );
+  // Recently visited = real run history (started/completed), newest first,
+  // one entry per tutor, capped at 3 (W1 §7.3.3).
+  const recents = React.useMemo(() => {
+    const seen = new Set<string>();
+    return lessonRuns
+      .filter((r) => r.status !== "ready" && (r.startedAt || r.completedAt))
+      .sort(
+        (a, b) =>
+          Date.parse(b.completedAt ?? b.startedAt ?? "") - Date.parse(a.completedAt ?? a.startedAt ?? ""),
+      )
+      .filter((r) => (seen.has(r.tutorId) ? false : (seen.add(r.tutorId), true)))
+      .slice(0, 3);
+  }, [lessonRuns]);
+  const recentTutorIds = new Set(recents.map((r) => r.tutorId as string));
+
   const promiseFor = (id: string): string =>
     (shellRegistry.status === "success"
       ? shellRegistry.data?.tutors.find((entry) => entry.slug === id)?.promise
       : undefined) ??
     getTutorShell(id)?.promise ??
     "";
-  const [locked, setLocked] = React.useState<Tutor | null>(null);
-  const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "error">("idle");
-  // i18n keys marked "new" below aren't in messages/*.json yet (translator-owned);
-  // until they land, render the English source honestly instead of a raw key path.
-  const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
 
-  const remainingMinutes =
-    usage.status === "success" && usage.data?.usageLimited && usage.data.remainingSeconds != null
-      ? Math.max(0, Math.floor(usage.data.remainingSeconds / 60))
-      : null;
+  const orderedTutors: Tutor[] = React.useMemo(() => {
+    const list = tutors.status === "success" ? (tutors.data ?? []) : [];
+    const registry = shellRegistry.status === "success" ? shellRegistry.data?.tutors : undefined;
+    if (!registry || registry.length === 0) return list;
+    const bySlug = new Map(list.map((tut) => [tut.id as string, tut]));
+    const ordered = registry
+      .map((entry) => bySlug.get(entry.slug))
+      .filter((tut): tut is Tutor => tut !== undefined);
+    return ordered.length > 0 ? ordered : list;
+  }, [tutors, shellRegistry]);
 
-  function openLocked(tutor: Tutor) {
-    setAskState("idle");
-    setLocked(tutor);
-  }
+  const discTitle =
+    profile === "low_verbal" || profile === "non_verbal"
+      ? t("titleSimple")
+      : ageBand === "prek2"
+        ? t("titleYoung")
+        : t("title");
 
-  async function askParentToUpgrade() {
-    if (!locked || askState === "sending") return;
-    setAskState("sending");
-    // Server resolves the reason + recommended plan and emails the parent
-    // (idempotently). The learner sees the confirmation ONLY when the request
-    // actually succeeded — a failed request shows a retryable error instead.
-    const res = await api.requestParentUpgrade(learnerId, { tutorKey: locked.id });
-    setAskState(res.status === "success" ? "sent" : "error");
-  }
+  const collapsed = !allView && p.collapseCatalog && !allOpen;
+  const tutorCols = narrow ? "1fr" : "repeat(3, 1fr)";
+  const recCols = narrow ? "1fr" : "repeat(3, 1fr)";
+
+  const madeForYou = lessonRuns
+    .filter((r) => r.status === "ready" && r !== inProgress)
+    .slice(0, Math.max(p.recCount, 1));
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6 pb-14 pt-2 sm:px-8">
-      <div className="mb-5 flex items-center gap-3.5">
-        <Link href="/learner" className="flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">
-          <ChevronLeft className="size-4" aria-hidden /> {t("back")}
-        </Link>
-        <div className="hidden items-center gap-3 sm:flex">
-          <img src="/assets/cloud-coach.png" alt="" className="h-12 w-auto" aria-hidden />
-          <div className="rounded-[14px_14px_14px_2px] border border-subtle bg-white px-4 py-2.5 text-[14.5px] font-semibold text-muted">
-            {t("coach")}
-          </div>
-        </div>
-      </div>
-
-      {remainingMinutes != null && (
-        <div
-          className="mb-4 flex items-center justify-between rounded-2xl border border-subtle bg-white px-4 py-3 text-sm"
-          role="status"
-        >
-          <span className="font-semibold text-ink">
-            {remainingMinutes > 0
-              ? `${remainingMinutes} min of learning time left this week`
-              : "Weekly learning time reached"}
-          </span>
-          {usage.data?.resetsAt && (
-            <span className="text-[12.5px] text-muted-faint">
-              Resets {new Date(usage.data.resetsAt).toLocaleDateString()}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Homework help — an always-present mode entry, never entitlement-gated
-          (homework is a desk frame, not a 15th tutor). */}
-      <Link
-        href="/learner/homework"
-        className="mb-5 flex items-center gap-4 rounded-[24px] border border-[#99F6E4] bg-[#F0FDFA] px-5 py-4 transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+    <main
+      id="main"
+      className="min-h-[60vh]"
+      style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
+    >
+      <div
+        className="mx-auto flex max-w-[980px] flex-col"
+        style={{ padding: `${narrow ? 16 : 26}px ${narrow ? 16 : 26}px 90px`, gap: p.vars.gap }}
       >
-        <span aria-hidden className="grid size-[54px] shrink-0 place-items-center rounded-[18px] border border-[#99F6E4] bg-white text-[28px]">
-          🎒
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-heading text-[19px] font-semibold text-[#0F766E]">{th("title")}</span>
-          <span className="block text-[14px] font-semibold text-[#115E59]">{th("promise")}</span>
-        </span>
-        <span className="hidden shrink-0 items-center gap-1 rounded-pill bg-[#CCFBF1] px-3.5 py-1.5 text-[13px] font-extrabold text-[#0F766E] sm:flex">
-          {t("anySubject")} <ArrowRight className="size-3.5" aria-hidden />
-        </span>
-      </Link>
+        {/* Header row — back, title, read aloud (W1 §7.3). */}
+        <div className="flex items-center gap-3.5">
+          <Link
+            href="/learner"
+            aria-label={t("backAria")}
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-lg"
+            style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)" }}
+          >
+            <span aria-hidden>←</span>
+          </Link>
+          <h1
+            className="flex-1 font-heading font-semibold"
+            style={{ fontSize: p.vars.h2, color: "var(--learner-warm-ink, #1F1B16)" }}
+          >
+            {discTitle}
+          </h1>
+          <button
+            type="button"
+            aria-label={t("readAloudAria")}
+            onClick={() => {
+              try {
+                window.speechSynthesis?.speak(new SpeechSynthesisUtterance(discTitle));
+              } catch {
+                /* silence stays silent */
+              }
+            }}
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-[19px]"
+            style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)" }}
+          >
+            <span aria-hidden>🔊</span>
+          </button>
+        </div>
 
-      {tutors.status === "loading" && <Loading label={tc("states.loading")} />}
-      {tutors.status === "error" && (
-        <ErrorState onRetry={tutors.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
-      )}
-      {tutors.status === "success" && (tutors.data?.length ?? 0) === 0 && (
-        <EmptyState title={t("empty")} body={t("emptyBody")} illustration="coach" />
-      )}
+        {/* Weekly usage limit — real entitlement read, only when limited. */}
+        {usage.status === "success" && usage.data?.usageLimited && usage.data.remainingSeconds != null && (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-sm"
+            style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+          >
+            <span className="font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+              {Math.max(0, Math.floor(usage.data.remainingSeconds / 60)) > 0
+                ? t("minutesLeft", { count: Math.floor(usage.data.remainingSeconds / 60) })
+                : t("minutesNone")}
+            </span>
+            {usage.data.resetsAt && (
+              <span className="text-[12.5px]" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} data-visual-mask>
+                {t("minutesResets", { date: new Date(usage.data.resetsAt).toLocaleDateString() })}
+              </span>
+            )}
+          </div>
+        )}
 
-      {tutors.status === "success" && (tutors.data?.length ?? 0) > 0 && (
-        <>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-            {orderByShellRegistry(
-              tutors.data!,
-              shellRegistry.status === "success" ? shellRegistry.data?.tutors : undefined,
-            ).map((tutor) => {
-              const isLocked = !tutor.unlocked;
-              const card = (
-                <>
-                  <div
-                    className="flex items-center justify-between p-4"
+        {/* Loading skeleton (W1 §7.3 discLoading). */}
+        {tutors.status === "loading" && (
+          <div role="status" aria-label={t("loadingTutors")}>
+            <div className="grid gap-3" style={{ gridTemplateColumns: recCols }}>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-[104px] animate-pulse"
+                  style={{
+                    borderRadius: p.vars.radius,
+                    background: "var(--learner-warm-stage-idle, #E7DFD4)",
+                    opacity: 0.5,
+                  }}
+                />
+              ))}
+            </div>
+            <p
+              className="mt-3 text-center text-[13px] font-bold"
+              style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+            >
+              {t("loadingTutors")}
+            </p>
+          </div>
+        )}
+
+        {/* Registry unavailable (W1 §7.3 discEmpty) — truthful recovery. */}
+        {tutors.status === "error" && (
+          <div
+            className="mx-auto flex w-full max-w-[520px] flex-col items-center gap-3 bg-white px-6 py-[34px] text-center"
+            style={{
+              borderRadius: p.vars.radius,
+              border: "1px solid var(--learner-warm-card-border, #EFE8DF)",
+            }}
+          >
+            <img src="/assets/cloud-coach.png" alt="" aria-hidden className="h-[76px] w-auto opacity-90" />
+            <h2 className="font-heading text-[22px] font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+              {t("registryDownTitle")}
+            </h2>
+            <p
+              className="max-w-[380px] text-[14.5px] font-semibold leading-relaxed"
+              style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+            >
+              {t("registryDownBody")}
+            </p>
+            <div className="mt-1 flex flex-wrap justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={tutors.reload}
+                className="inline-flex min-h-12 items-center rounded-pill px-6 text-[14.5px] font-extrabold text-white"
+                style={{ background: "var(--aivo-primary, #7C3AED)" }}
+              >
+                {tc("actions.tryAgain")}
+              </button>
+              <button
+                type="button"
+                onClick={() => openHelp()}
+                className="inline-flex min-h-12 items-center rounded-pill bg-white px-6 text-[14.5px] font-extrabold"
+                style={{
+                  border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+                  color: "var(--learner-warm-ink-soft, #6B6459)",
+                }}
+              >
+                {t("tellGrownup")}
+              </button>
+            </div>
+            {lastTriedAt && (
+              <p className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} data-visual-mask>
+                {t("lastTried", { time: lastTriedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) })}
+              </p>
+            )}
+          </div>
+        )}
+
+        {tutors.status === "success" && (tutors.data?.length ?? 0) === 0 && (
+          <EmptyState title={t("empty")} body={t("emptyBody")} illustration="coach" />
+        )}
+
+        {tutors.status === "success" && (tutors.data?.length ?? 0) > 0 && (
+          <>
+            {/* 1 · Continue with… (W1 §7.3 body §1) — real in-progress run. */}
+            {inProgress && (
+              <section aria-label={t("continueWith")}>
+                <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
+                  {t("continueWith")}
+                </h3>
+                <Link
+                  href={`/learner/stage/${inProgress.tutorId}`}
+                  className="flex w-full items-center gap-4 bg-white p-4 shadow-[0_6px_18px_rgba(124,58,237,0.10)] hover:border-[#C4B5FD]"
+                  style={{ borderRadius: p.vars.radius, border: "1.5px solid #DDD1FB" }}
+                >
+                  <TutorAvatar
+                    name={getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId}
+                    src={tutorAvatarSrc(inProgress.tutorId)}
+                    tintColor={tutorTint(inProgress.tutorId)}
+                    size={60}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+                      {getTutorShell(inProgress.tutorId)?.name} · {inProgress.title}
+                    </span>
+                    <span className="block text-[13px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+                      {t("continueMeta")}
+                    </span>
+                  </span>
+                  <span
+                    className="inline-flex min-h-12 shrink-0 items-center rounded-pill px-5 text-[14px] font-extrabold text-white"
+                    style={{ background: "var(--aivo-primary, #7C3AED)" }}
+                  >
+                    {t("continueChip")}
+                  </span>
+                </Link>
+              </section>
+            )}
+
+            {/* 2 · Made for you today — real ready runs (W1 §7.3 body §2). */}
+            {madeForYou.length > 0 && (
+              <section aria-label={t("madeToday")}>
+                <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
+                  {t("madeToday")}
+                </h3>
+                <div className="grid gap-3" style={{ gridTemplateColumns: madeForYou.length > 1 ? recCols : "1fr" }}>
+                  {madeForYou.map((run) => (
+                    <MadeForYouCard key={run.id} run={run} radius={p.vars.radius} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 3 · Recently visited (W1 §7.3 body §3). */}
+            {p.showRecentlyVisited && recents.length > 0 && (
+              <section aria-label={t("recent")}>
+                <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
+                  {t("recent")}
+                </h3>
+                <div className="flex gap-2.5 overflow-x-auto pb-1">
+                  {recents.map((run) => (
+                    <Link
+                      key={run.id}
+                      href={`/learner/stages/${run.tutorId}`}
+                      className="inline-flex flex-none items-center gap-2.5 rounded-pill bg-white py-2 pl-2 pr-4 text-[13.5px] font-extrabold hover:border-[#DDD2C4]"
+                      style={{
+                        border: "1.5px solid var(--learner-warm-card-border, #EFE8DF)",
+                        color: "var(--learner-warm-ink, #1F1B16)",
+                      }}
+                    >
+                      <TutorAvatar
+                        name={getTutorShell(run.tutorId)?.name ?? run.tutorId}
+                        src={tutorAvatarSrc(run.tutorId)}
+                        tintColor={tutorTint(run.tutorId)}
+                        size={36}
+                        shape="circle"
+                      />
+                      {getTutorShell(run.tutorId)?.name}
+                      <span className="text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} data-visual-mask>
+                        {relativeDay(run.completedAt ?? run.startedAt)}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* 4 · What do you want to do? (W1 §7.3 body §4). */}
+            {p.showIntentChips && (
+              <section aria-label={t("intentsAria")}>
+                <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
+                  {t("intentsTitle")}
+                </h3>
+                <div className="flex flex-wrap gap-2.5">
+                  {INTENTS.filter((intent) => orderedTutors.some((tut) => tut.id === intent.tutorId)).map(
+                    (intent) => {
+                      const shell = getTutorShell(intent.tutorId);
+                      return (
+                        <Link
+                          key={intent.key}
+                          href={`/learner/stages/${intent.tutorId}`}
+                          className="inline-flex min-h-12 items-center gap-2 rounded-pill px-4 text-[14px] font-extrabold transition-transform hover:-translate-y-px"
+                          style={{
+                            background: shell?.tint ?? "var(--brand-wash, #F3EEFE)",
+                            border: `1.5px solid ${shell?.color ?? "var(--aivo-primary, #7C3AED)"}55`,
+                            color: "var(--learner-warm-ink, #1F1B16)",
+                          }}
+                        >
+                          <span aria-hidden className="text-[17px]">{intent.emoji}</span>
+                          {t(intent.key as never)}
+                        </Link>
+                      );
+                    },
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* 5 · All tutors (W1 §7.3 body §5). */}
+            <section aria-label={t("allTutors")}>
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
+                  {t("allTutors")}
+                </h3>
+                <span className="text-[12.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+                  {t("tutorCount", { count: orderedTutors.length })}
+                </span>
+              </div>
+              {collapsed ? (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setAllOpen(true)}
+                    className="inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[14px] font-extrabold hover:bg-[#F8F5FF]"
                     style={{
-                      background: isLocked
-                        ? "linear-gradient(135deg,#A8B0C0,#8A93A6)"
-                        : `linear-gradient(135deg,${tutor.color},color-mix(in srgb,${tutor.color} 80%,transparent))`,
+                      border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+                      color: "#5B4B8A",
                     }}
                   >
-                    <span className="text-[30px]" style={isLocked ? { filter: "grayscale(0.4)", opacity: 0.8 } : undefined}>
-                      {tutor.emoji}
-                    </span>
-                    <span className="rounded-pill bg-white/25 px-2.5 py-1 text-[11px] font-extrabold text-white">
-                      {t(`surface.${tutor.surface}`)}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <div className="font-heading text-[17px] font-semibold text-ink">{tt(tutor.id)}</div>
-                    <div className="text-[12.5px] leading-snug text-muted-faint">
-                      {tt(`subjects.${tutor.subject}`)}
-                    </div>
-                    <div className="mb-2.5 mt-1 min-h-[36px] text-[12.5px] leading-snug text-muted">
-                      {promiseFor(tutor.id)}
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className={isLocked ? "text-xs font-bold text-slate-400" : "text-xs font-bold text-muted"}>
-                        {isLocked ? t("askGrownup") : t("start")}
-                      </span>
-                      <span
-                        className="grid size-[30px] place-items-center rounded-full"
-                        style={{ background: isLocked ? "#94A3B8" : tutor.color }}
-                      >
-                        {isLocked ? <Lock className="size-3.5 text-white" aria-hidden /> : <Play className="size-3.5 fill-white text-white" aria-hidden />}
-                      </span>
-                    </div>
-                  </div>
-                </>
-              );
-              const cls = "overflow-hidden rounded-[20px] bg-white text-left shadow-[0_8px_22px_rgba(60,40,110,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
-              return isLocked ? (
-                <button key={tutor.id} type="button" onClick={() => openLocked(tutor)} className={`${cls} opacity-95`}>
-                  {card}
-                </button>
+                    {t("showAll")}
+                  </button>
+                </div>
               ) : (
-                <Link key={tutor.id} href={`/learner/stage/${tutor.id}`} className={`${cls} block transition-transform hover:-translate-y-0.5`}>
-                  {card}
-                </Link>
-              );
-            })}
-          </div>
-          <p className="mt-5 text-center text-[13.5px] text-muted-faint">{t("unlockNote")}</p>
-        </>
-      )}
+                <div className="grid gap-3" style={{ gridTemplateColumns: tutorCols }}>
+                  {orderedTutors.map((tut) => (
+                    <TutorCard
+                      key={tut.id}
+                      tutor={tut}
+                      promise={promiseFor(tut.id)}
+                      forYou={readyTutorIds.has(tut.id)}
+                      recent={recentTutorIds.has(tut.id)}
+                      radius={p.vars.radius}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
 
-      <Modal
-        open={!!locked}
-        onClose={() => setLocked(null)}
-        icon={
-          <div className="grid size-12 place-items-center rounded-2xl bg-primary/10">
-            <Lock className="size-6 text-primary" aria-hidden />
-          </div>
-        }
-        title={
-          askState === "sent"
-            ? "We told your grown-up!"
-            : askState === "error"
-              ? msg("lockedErrorTitle", "That didn't send")
-              : locked
-                ? t("lockedTitle", { tutor: tt(locked.id) })
-                : ""
-        }
-        description={
-          askState === "sent"
-            ? "We sent your grown-up a note. They can add this for you. Great job asking!"
-            : askState === "error"
-              ? msg("lockedErrorBody", "We couldn't tell your grown-up this time. Want to try again?")
-              : locked
-                ? t("lockedBody", { tutor: tt(locked.id) })
-                : ""
-        }
-        footer={
-          askState === "sent" ? (
-            <Button fullWidth onClick={() => setLocked(null)}>
-              {t("lockedOk")}
-            </Button>
-          ) : (
-            <div className="flex w-full flex-col gap-2">
-              <Button fullWidth onClick={askParentToUpgrade} disabled={askState === "sending"}>
-                {askState === "sending"
-                  ? "Asking…"
-                  : askState === "error"
-                    ? msg("lockedRetry", "Try again")
-                    : "Ask my parent to upgrade"}
-              </Button>
-              <Button variant="ghost" fullWidth onClick={() => setLocked(null)}>
-                {t("lockedOk")}
-              </Button>
-            </div>
-          )
-        }
+            {/* Homework mode entry — never entitlement-gated (mode, not a tutor). */}
+            <Link
+              href="/learner/homework"
+              className="flex items-center gap-4 rounded-[24px] px-5 py-4 transition-transform hover:-translate-y-0.5"
+              style={{ border: "1px solid #99F6E4", background: "#F0FDFA" }}
+            >
+              <span aria-hidden className="grid size-[54px] shrink-0 place-items-center rounded-[18px] bg-white text-[28px]" style={{ border: "1px solid #99F6E4" }}>
+                🎒
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-heading text-[19px] font-semibold" style={{ color: "#0F766E" }}>
+                  {th("title")}
+                </span>
+                <span className="block text-[14px] font-semibold" style={{ color: "#115E59" }}>
+                  {th("promise")}
+                </span>
+              </span>
+            </Link>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Cards                                                               */
+/* ------------------------------------------------------------------ */
+
+function MadeForYouCard({ run, radius }: { run: LessonRun; radius: number }) {
+  const t = useTranslations("learner.home");
+  const shell = getTutorShell(run.tutorId);
+  const verbKey =
+    run.tutorId === "sage" ? "recRead" : run.tutorId === "spark" ? "recExplore" : run.tutorId === "compass" ? "recPlan" : "recStart";
+  return (
+    <Link
+      href={`/learner/stages/${run.tutorId}`}
+      className="flex items-start gap-3 bg-white p-3.5 shadow-[0_2px_8px_rgba(31,27,22,0.05)] transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
+      style={{ borderRadius: radius, border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+    >
+      <TutorAvatar
+        name={shell?.name ?? run.tutorId}
+        src={tutorAvatarSrc(run.tutorId)}
+        tintColor={tutorTint(run.tutorId)}
+        size={52}
       />
-    </div>
+      <span className="min-w-0">
+        <span className="block text-[14.5px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+          {run.title}
+        </span>
+        <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          {shell?.promise ?? ""}
+        </span>
+        <span className="mt-0.5 block text-[12.5px] font-extrabold" style={{ color: shell?.color ?? "var(--aivo-primary, #7C3AED)" }}>
+          {t(verbKey as never)} <span aria-hidden>→</span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function TutorCard({
+  tutor,
+  promise,
+  forYou,
+  recent,
+  radius,
+}: {
+  tutor: Tutor;
+  promise: string;
+  forYou: boolean;
+  recent: boolean;
+  radius: number;
+}) {
+  const t = useTranslations("learner.stages");
+  const tt = useTranslations("tutors");
+  const shell = getTutorShell(tutor.id);
+  const locked = !tutor.unlocked;
+
+  const badge = locked
+    ? { text: t("badgeAskUnlock"), fg: "var(--learner-warm-ink-soft, #6B6459)", bg: "#F1EBE2" }
+    : forYou
+      ? { text: t("badgeForYou"), fg: "var(--brand-800, #5B21B6)", bg: "var(--brand-wash, #F3EEFE)" }
+      : recent
+        ? { text: t("badgeRecent"), fg: "var(--brand-800, #5B21B6)", bg: "var(--brand-wash, #F3EEFE)" }
+        : null;
+
+  const verb = locked
+    ? t("verbSeeWhy")
+    : forYou || recent
+      ? t("verbJumpBack")
+      : t("verbMeet", { name: tutor.name });
+
+  return (
+    <Link
+      href={`/learner/stages/${tutor.id}`}
+      aria-label={locked ? t("cardLocked", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) }) : t("cardAria", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) })}
+      className="flex items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
+      style={{
+        borderRadius: radius,
+        border: "1px solid var(--learner-warm-card-border, #EFE8DF)",
+        background: locked ? "#FDFBF8" : "#FFFFFF",
+      }}
+    >
+      <TutorAvatar
+        name={tutor.name}
+        src={tutorAvatarSrc(tutor.id)}
+        tintColor={tutorTint(tutor.id)}
+        size={56}
+        locked={locked}
+        lockBadgeLabel={locked ? t("badgeAskUnlock") : undefined}
+      />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span className="text-[15px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+            {tutor.name}
+          </span>
+          {badge && (
+            <span
+              className="rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold uppercase"
+              style={{ color: badge.fg, background: badge.bg }}
+            >
+              {badge.text}
+            </span>
+          )}
+        </span>
+        <span className="block text-xs font-bold" style={{ color: shell?.color ?? "var(--aivo-primary, #7C3AED)" }}>
+          {tt(`subjects.${tutor.subject}` as never)}
+        </span>
+        <span className="block text-[12.5px] font-semibold leading-snug" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          {promise}
+        </span>
+        <span
+          className="mt-1 block text-[12.5px] font-extrabold"
+          style={{ color: locked ? "var(--learner-warm-ink-soft, #6B6459)" : shell?.color ?? "var(--aivo-primary, #7C3AED)" }}
+        >
+          {verb} <span aria-hidden>→</span>
+        </span>
+      </span>
+    </Link>
   );
 }

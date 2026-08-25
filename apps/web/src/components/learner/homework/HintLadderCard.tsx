@@ -1,0 +1,160 @@
+"use client";
+
+/**
+ * W3 §5.11/§6 — the homework help ladder card, rendered STRICTLY from the
+ * shared contract (`ladderForProblem`). Each rung's `kind` is rendered
+ * truthfully:
+ *   reread      → the problem's OWN text re-presented larger (+ read-aloud);
+ *   prompt      → the authored subject-agnostic thinking prompt (i18n);
+ *   scaffold    → the assignment's REAL per-problem scaffolding line (a
+ *                 problem without one never reaches this rung — the shared
+ *                 contract drops it);
+ *   review_chat → the review-together move: the button opens the real chat.
+ *
+ * THE LADDER NEVER CONTAINS AN ANSWER — the closed kind vocabulary is the
+ * guardrail; this card renders kinds, it never invents hint text.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Volume2 } from "lucide-react";
+import type { HomeworkHintStepSpec } from "@aivo/lesson-shell";
+import { cn } from "@/lib/cn";
+import { FOCUS_RING } from "@/components/learner/lesson-shell/identity";
+
+export interface HintLadderCardProps {
+  /** The steps really available for THIS problem (shared `ladderForProblem`). */
+  steps: readonly HomeworkHintStepSpec[];
+  /** 1-based display step (position within `steps`). */
+  step: number;
+  /** The problem's own text — the reread rung re-presents it, verbatim. */
+  problemText: string;
+  /** The problem's real scaffolding line (present iff the scaffold rung is). */
+  scaffolding?: string;
+  /** Real TTS for the reread rung; null hides the control (no dead buttons). */
+  onReadAloud: (() => void) | null;
+  onNext: () => void;
+  /** Top of the ladder: open the contextual chat to review together. */
+  onReview: () => void;
+  onTryNow: () => void;
+}
+
+export function HintLadderCard({
+  steps,
+  step,
+  problemText,
+  scaffolding,
+  onReadAloud,
+  onNext,
+  onReview,
+  onTryNow,
+}: HintLadderCardProps) {
+  const t = useTranslations("homeworkHelper.ladder");
+  const total = steps.length;
+  const clamped = Math.min(Math.max(step, 1), total);
+  const spec = steps[clamped - 1];
+  const atTop = clamped >= total;
+
+  return (
+    <section
+      aria-label={t("region")}
+      data-testid="homework-hint-ladder"
+      data-hint-step={clamped}
+      className="rounded-[18px] px-4 py-3.5"
+      style={{ background: "#FFFBEB", border: "1.5px solid #FDE68A" }}
+    >
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="text-[11.5px] font-extrabold tracking-[0.05em]" style={{ color: "#8A5A00" }}>
+          {t("header", { n: clamped, total })}
+        </span>
+        <span className="text-[11px] font-bold" style={{ color: "#8A5A00" }}>
+          {t(`steps.${spec.key}.name`)}
+        </span>
+      </div>
+
+      <div className="mt-2">
+        {spec.kind === "reread" && (
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-semibold" style={{ color: "#713F12" }}>
+                {t(`steps.${spec.key}.lead`)}
+              </p>
+              {/* The rung's content IS the problem — re-presented larger. */}
+              <p
+                className="mt-1 font-heading font-semibold"
+                style={{
+                  color: "#713F12",
+                  fontFamily: "var(--learner-font-family, inherit)",
+                  fontSize: "calc(19px * var(--learner-font-scale, 1))",
+                  lineHeight: "var(--learner-line-height, 1.45)",
+                  letterSpacing: "var(--learner-letter-spacing, normal)",
+                }}
+              >
+                {problemText}
+              </p>
+            </div>
+            {onReadAloud && (
+              <button
+                type="button"
+                onClick={onReadAloud}
+                aria-label={t("steps.readTogether.name")}
+                className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-white", FOCUS_RING)}
+                style={{ border: "1.5px solid #FDE68A", color: "#8A5A00" }}
+              >
+                <Volume2 className="size-4" aria-hidden />
+              </button>
+            )}
+          </div>
+        )}
+
+        {spec.kind === "prompt" && (
+          <p className="text-[13.5px] font-semibold leading-[1.55]" style={{ color: "#713F12" }}>
+            {t(`steps.${spec.key}.prompt`)}
+          </p>
+        )}
+
+        {spec.kind === "scaffold" && (
+          <div>
+            <p className="text-[12.5px] font-semibold" style={{ color: "#713F12" }}>
+              {t(`steps.${spec.key}.lead`)}
+            </p>
+            {/* The assignment's REAL scaffolding line — never invented here. */}
+            <p className="mt-1 text-[13.5px] font-bold leading-[1.55]" style={{ color: "#713F12" }}>
+              {scaffolding}
+            </p>
+          </div>
+        )}
+
+        {spec.kind === "review_chat" && (
+          <p className="text-[13.5px] font-semibold leading-[1.55]" style={{ color: "#713F12" }}>
+            {t(`steps.${spec.key}.prompt`)}
+          </p>
+        )}
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={atTop ? onReview : onNext}
+          className={cn(
+            "inline-flex min-h-11 items-center rounded-pill bg-white px-4 text-[12.5px] font-extrabold",
+            FOCUS_RING,
+          )}
+          style={{ border: "1.5px solid #FDE68A", color: "#8A5A00" }}
+        >
+          {atTop ? t("last") : t("next")}
+        </button>
+        <button
+          type="button"
+          onClick={onTryNow}
+          className={cn(
+            "inline-flex min-h-11 items-center rounded-pill px-4 text-[12.5px] font-extrabold text-white",
+            FOCUS_RING,
+          )}
+          style={{ background: "#B45309" }}
+        >
+          {t("tryNow")}
+        </button>
+      </div>
+    </section>
+  );
+}

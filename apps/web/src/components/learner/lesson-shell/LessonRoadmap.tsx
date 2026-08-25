@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
 import { LESSON_STAGES, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
+import { tutorInk } from "./identity";
 
 export interface LessonRoadmapProps {
   currentIndex: number;
@@ -35,19 +36,33 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
     return { stage, label, plan, state, aria };
   });
 
-  const dot = (state: "done" | "current" | "upcoming") =>
+  // W2 §4.3: done = ✓ on soft emerald · current = numbered violet circle ·
+  // upcoming = numbered warm idle circle.
+  const dot = (state: "done" | "current" | "upcoming", index: number) =>
     state === "done" ? (
-      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-emerald-500" aria-hidden>
-        <Check className="size-3.5 text-white" strokeWidth={3.5} />
+      <span
+        className="grid size-6 shrink-0 place-items-center rounded-full"
+        style={{ background: "var(--session-saved-bg, #D1FAE5)", color: "var(--session-saved-fg, #047857)" }}
+        aria-hidden
+      >
+        <Check className="size-3.5" strokeWidth={3.5} />
       </span>
     ) : state === "current" ? (
       <span
-        className="size-6 shrink-0 rounded-full border-[3px] border-white shadow-sm motion-safe:animate-pulse-soft"
-        style={{ background: tutor.color }}
+        className="grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white"
+        style={{ background: "var(--aivo-primary, #7C3AED)" }}
         aria-hidden
-      />
+      >
+        {index + 1}
+      </span>
     ) : (
-      <span className="size-6 shrink-0 rounded-full border-2 border-slate-200 bg-slate-100" aria-hidden />
+      <span
+        className="grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-extrabold"
+        style={{ background: "var(--learner-warm-card-border, #EFE8DF)", color: "var(--learner-warm-ink-soft, #6B6459)" }}
+        aria-hidden
+      >
+        {index + 1}
+      </span>
     );
 
   if (variant === "chips") {
@@ -59,9 +74,13 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
               className={cn(
                 "inline-flex min-h-[36px] items-center gap-1.5 rounded-pill border px-3 py-1.5 text-[12px] font-extrabold",
                 state === "done" && "border-emerald-200 bg-emerald-50 text-emerald-700",
-                state === "upcoming" && "border-subtle bg-white text-muted-faint",
+                // Upcoming stays visually quiet through weight + the plain
+                // pill, but its ink is AA-legible: muted-faint at 12px bold
+                // is 3.5:1 — a stage a learner cannot read is not "coming
+                // up", it's missing.
+                state === "upcoming" && "border-subtle bg-white text-muted",
               )}
-              style={state === "current" ? { background: tutor.tint, borderColor: tutor.border, color: tutor.color } : undefined}
+              style={state === "current" ? { background: tutor.tint, borderColor: tutor.border, color: tutorInk(tutor) } : undefined}
               aria-hidden
             >
               {state === "done" && <Check className="size-3.5" strokeWidth={3.5} />}
@@ -76,29 +95,43 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
     );
   }
 
+  // W2 §4.3 side rail: "My lesson" header, name-only rows, stage footer.
+  const currentNumber = Math.min(currentIndex + 1, items.length);
   return (
-    <ol aria-label={t("a11y.roadmap")} className="space-y-1.5 rounded-[18px] border border-subtle bg-white p-3 shadow-card">
-      {items.map(({ stage, label, plan, state, aria }) => (
-        <li
-          key={stage}
-          aria-label={aria}
-          aria-current={state === "current" ? "step" : undefined}
-          className={cn(
-            "flex items-center gap-2.5 rounded-[14px] border border-transparent px-2.5 py-2",
-            state === "done" && "text-emerald-700",
-            state === "upcoming" && "text-muted-faint",
-          )}
-          style={state === "current" ? { background: tutor.tint, borderColor: tutor.border, color: tutor.color } : undefined}
-        >
-          {dot(state)}
-          <span className="min-w-0" aria-hidden>
-            <span className="block text-[13px] font-extrabold">{label}</span>
-            <span className={cn("block text-[11.5px] font-semibold leading-snug", state === "current" ? "opacity-80" : "text-muted-faint")}>
-              {plan}
+    <nav aria-label={t("a11y.roadmap")} className="rounded-[18px] border border-subtle bg-[#FCFAF7] p-3 shadow-card">
+      <div
+        className="mb-2 px-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em]"
+        style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+      >
+        {t("myLesson")}
+      </div>
+      <ol className="space-y-1">
+        {items.map(({ stage, label, state, aria }, i) => (
+          <li
+            key={stage}
+            aria-label={aria}
+            aria-current={state === "current" ? "step" : undefined}
+            className={cn(
+              "flex items-center gap-2.5 rounded-[12px] px-2 py-1.5",
+              state === "done" && "text-emerald-700",
+              state === "upcoming" && "text-muted",
+            )}
+            style={
+              state === "current"
+                ? { background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
+                : undefined
+            }
+          >
+            {dot(state, i)}
+            <span className={cn("min-w-0 truncate text-[12.5px]", state === "current" ? "font-extrabold" : "font-bold")} aria-hidden>
+              {label}
             </span>
-          </span>
-        </li>
-      ))}
-    </ol>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-2 px-1 text-[11px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+        {t("stageOf", { current: currentNumber, total: items.length })}
+      </div>
+    </nav>
   );
 }

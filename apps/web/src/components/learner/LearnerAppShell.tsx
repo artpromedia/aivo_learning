@@ -5,13 +5,47 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Menu, ShieldCheck, LogOut, Settings } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
 import { Avatar } from "@/components/primitives/Avatar";
 import { Popover } from "@/components/primitives/Popover";
+import { LearnerNav } from "@/components/learner/LearnerNav";
+import { useMediaFlag } from "@/hooks/useMediaFlag";
+import { usePathname } from "next/navigation";
+import {
+  ageBandFromGradeBand,
+  learnerHomePresentation,
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerSupportLevel,
+} from "@/components/home/contract";
 
-/** Full-screen kid-app shell (cool, rounded) with the LearnerApp header. */
+/**
+ * Full-screen kid-app shell — Aivo redesign W1: warm canvas, registry-driven
+ * side/bottom navigation with the pinned Calm control, no nav at all for the
+ * Pre-Symbolic and Non-Verbal profiles (shared presentation contract). The
+ * slim header stays: the adult-release exit path (contract H3) and the Safe
+ * Space marker are production invariants the prototype's device frame
+ * abstracts away — recorded as an intentional composition addition.
+ */
 export function LearnerAppShell({ user, children }: { user: User; children: React.ReactNode }) {
   const t = useTranslations("learner");
   const tShell = useTranslations("auth.shell");
+  const learner = useResult(() => api.getLearner(user.id), [user.id]);
+  // Side nav lives on web widths + tablet landscape (W1 §3).
+  const sideCapable = useMediaFlag("(min-width: 1100px)", true);
+  // W2: the lesson shell owns the whole frame — app navigation hides during
+  // a session (Save & exit is the way out; focus protection stays intact).
+  const pathname = usePathname();
+  const inSession = !!pathname && /^\/learner\/(stage|homework)\//.test(pathname);
+
+  const level: LearnerSupportLevel =
+    learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;
+  const presentation = learnerHomePresentation(
+    SUPPORT_PROFILE_BY_LEVEL[level],
+    ageBandFromGradeBand(learner.status === "success" ? learner.data?.gradeBand : undefined),
+    { sideNavCapable: sideCapable, narrow: !sideCapable },
+  );
+
   return (
     <div className="theme-cool font-rounded min-h-screen bg-[radial-gradient(ellipse_90%_50%_at_80%_-5%,#EEE9FB_0%,transparent_55%),#F8F7FD] text-ink">
       <header className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4 sm:px-8">
@@ -28,7 +62,7 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
           </Link>
         </div>
         <div className="flex items-center gap-3.5">
-          <span className="hidden items-center gap-2 rounded-pill bg-teal-50 px-4 py-2 text-[13.5px] font-bold text-teal-600 sm:inline-flex">
+          <span className="hidden items-center gap-2 rounded-pill bg-teal-50 px-4 py-2 text-[13.5px] font-bold text-teal-700 sm:inline-flex">
             <ShieldCheck className="size-4" aria-hidden /> {t("safeSpace")}
           </span>
           <Popover
@@ -59,7 +93,15 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
           </Popover>
         </div>
       </header>
-      {children}
+      <div className="flex items-stretch">
+        {presentation.nav === "side" && !inSession && (
+          <LearnerNav placement="side" showMascot={presentation.showMascot} />
+        )}
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+      {presentation.nav === "bottom" && !inSession && (
+        <LearnerNav placement="bottom" showMascot={false} />
+      )}
     </div>
   );
 }

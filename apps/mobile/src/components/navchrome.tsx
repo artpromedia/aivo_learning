@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { nativeDestinations } from "@aivo/nav-registry";
 import { C, TYPE_MIN, TARGET, RADIUS } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
 import { Icon } from "@mobile/icons";
@@ -39,6 +40,43 @@ export function BottomTabs({ role, onMore }: { role: Role; onMore: () => void })
         onPress={onMore}
         label={t("mobile.nav.more")}
       />
+    </View>
+  );
+}
+
+/**
+ * Learner bottom tab bar — Aivo redesign W1 §6. The four labeled tabs come
+ * straight from the registry (phoneTabs → Home/Learn/Homework/Rewards after
+ * the W1 tab swap); Calm renders as the PINNED trailing regulation control
+ * from its own registry row (id "calm", phoneTab null) — one registry, no
+ * second nav table. The caller gates rendering on the shared presentation
+ * contract (Pre-Symbolic / Non-Verbal profiles show no nav at all).
+ */
+export function LearnerTabBar() {
+  const { activeTab, navigate } = useApp();
+  const t = useTranslations();
+  const insets = useSafeAreaInsets();
+  const tabs = tabsFor("learner");
+  const calm = nativeDestinations("learner").find((d) => d.id === "calm");
+  const calmActive = calm ? activeTab === calm.mobileScreen : false;
+
+  return (
+    <View style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]} testID="learner-tabbar">
+      {tabs.map((it) => (
+        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} />
+      ))}
+      {calm ? (
+        <Pressable
+          onPress={() => navigate(calm.mobileScreen)}
+          testID="learner-tab-calm"
+          accessibilityRole="tab"
+          accessibilityState={{ selected: calmActive }}
+          accessibilityLabel={t("learner.home.calmCorner")}
+          style={[s.calmPin, calmActive && { borderColor: C.calmFg }]}
+        >
+          <Text accessibilityElementsHidden style={{ fontSize: 20 }}>🫧</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -307,6 +345,13 @@ const s = StyleSheet.create({
   // clipped over the icon.
   badgeInline: { position: "relative", top: 0, left: 0, borderWidth: 0, height: 20, minWidth: 20, borderRadius: 10 },
   badgeText: { color: C.badgeInk, fontSize: TYPE_MIN.navLabelMin, fontWeight: "800", lineHeight: 14 },
+  // W1 §6: the pinned Calm regulation control — a 52×52 trailing circle on
+  // the learner bar, always one tap away without costing a labeled tab slot.
+  calmPin: {
+    width: 52, height: 52, borderRadius: 16, alignSelf: "center", marginHorizontal: 2,
+    borderWidth: 1.5, borderColor: C.calmBorder, backgroundColor: C.calmBg,
+    alignItems: "center", justifyContent: "center",
+  },
   rail: { width: 88, backgroundColor: "#fff", borderRightWidth: 1, borderRightColor: C.border },
   railBtn: { width: 76, minHeight: TARGET.min, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 14, alignItems: "center", justifyContent: "center", gap: 4 },
 });

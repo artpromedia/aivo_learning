@@ -183,6 +183,10 @@ const urlRouteIndex = (() => {
     for (const e of entries) {
       if (!e.isDirectory()) {
         if (e.name === "page.tsx") routes.add("/" + segs.join("/"));
+        // A route.ts handler is a real route target too — W6 §9 alias
+        // redirects (e.g. /staff/school → the canonical admin center) are
+        // routes a nav href may legitimately point at.
+        if (e.name === "route.ts") routes.add("/" + segs.join("/"));
         continue;
       }
       const isGroup = e.name.startsWith("(") && e.name.endsWith(")");

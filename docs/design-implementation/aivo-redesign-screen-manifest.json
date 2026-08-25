@@ -1,0 +1,3185 @@
+{
+  "$schema": "./aivo-redesign-screen-manifest.schema.json",
+  "generated": "phase-0",
+  "note": "One row per rail-reachable screen/state in the design handoff. viewports/ageBands/supportProfiles/locales are matrix axes: the screen must be correct at every combination unless the row narrows the axis. Routes are the CURRENT canonical production routes; see route-migration-map.md for the W6 §9 target-route aliases.",
+  "counts": {
+    "W1": 15,
+    "W2": 21,
+    "W3": 20,
+    "W4": 23,
+    "W5": 24
+  },
+  "screens": [
+    {
+      "workstream": "W1",
+      "screenKey": "home-resume",
+      "route": "/learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "resume in-progress mission (stage 4 of 6)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "LearnerHomeV2 (redesigned)",
+      "testFixture": "TBD",
+      "snapshotName": "w1-home-resume",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "home-empty",
+      "route": "/learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "no current lesson — choose-tutor hero",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-home-empty",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "home-homework",
+      "route": "/learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "real open homework due",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-home-homework",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "home-offline",
+      "route": "/learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "offline banner + cached-safe content",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-home-offline",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "home-presymbolic",
+      "route": "/learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "pre_symbolic"
+      ],
+      "state": "single cause-effect mission tile + help/break",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-home-presymbolic",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "home-highschool",
+      "route": "/learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "grades 9-12 register (no mascot, points, 16px radii)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-home-highschool",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "discovery-personalized",
+      "route": "/learner/stages",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "continue + made-for-you + recents + intents + collapsed catalog",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-discovery-personalized",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "discovery-all",
+      "route": "/learner/stages?all=1",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "full 14-tutor grid with locked/unavailable badges",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-discovery-all",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "discovery-loading",
+      "route": "/learner/stages",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "registry loading skeleton",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-discovery-loading",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "discovery-registry-down",
+      "route": "/learner/stages",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "registry unavailable + retry (no fabricated list)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-discovery-registry-down",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "tutor-preview",
+      "route": "/learner/stages/nova",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "tutor preview (Nova)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-tutor-preview",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "tutor-locked-idle",
+      "route": "/learner/stages/cadence",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "locked tutor — ask-my-grown-up idle",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-tutor-locked-idle",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "tutor-locked-sending",
+      "route": "/learner/stages/cadence",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "parent request sending",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-tutor-locked-sending",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "tutor-locked-sent",
+      "route": "/learner/stages/cadence",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "parent request confirmed by server",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-tutor-locked-sent",
+      "status": "planned"
+    },
+    {
+      "workstream": "W1",
+      "screenKey": "tutor-locked-failed",
+      "route": "/learner/stages/cadence",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1280x800",
+        "1194x834",
+        "834x1100",
+        "390x844",
+        "360x800"
+      ],
+      "ageBands": [
+        "prek2",
+        "g35",
+        "g68",
+        "g912"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "parent request failed + retry",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W1 Learner Home & Tutor Discovery.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w1-tutor-locked-failed",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-nova",
+      "route": "/learner/stage/nova",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-nova",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-sage",
+      "route": "/learner/stage/sage",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-sage",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-spark",
+      "route": "/learner/stage/spark",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-spark",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-chrono",
+      "route": "/learner/stage/chrono",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-chrono",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-pixel",
+      "route": "/learner/stage/pixel",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-pixel",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-echo",
+      "route": "/learner/stage/echo",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-echo",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-harmony",
+      "route": "/learner/stage/harmony",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-harmony",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-atlas",
+      "route": "/learner/stage/atlas",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-atlas",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-cadence",
+      "route": "/learner/stage/cadence",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-cadence",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-vigor",
+      "route": "/learner/stage/vigor",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-vigor",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-lingua",
+      "route": "/learner/stage/lingua",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-lingua",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-forge",
+      "route": "/learner/stage/forge",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-forge",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-compass",
+      "route": "/learner/stage/compass",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-compass",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "workbench-muse",
+      "route": "/learner/stage/muse",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": [
+        "early",
+        "mid",
+        "hs"
+      ],
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "6 stages x 6 session states (saved/saving/offline/reconnecting/resumed/complete)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "LessonShellClient + StepActivity (redesigned) + domain workbench",
+      "testFixture": "TBD",
+      "snapshotName": "w2-workbench-muse",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "shell-support-tray",
+      "route": "/learner/stage/:tutor",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "support tray/sheet, 4-rung lesson hint ladder, profile-filtered items",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w2-shell-support-tray",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "shell-session-states",
+      "route": "/learner/stage/:tutor",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "saved | saving | offline | reconnecting | resumed | complete chips+banners",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w2-shell-session-states",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "shell-presymbolic-tile",
+      "route": "/learner/stage/:tutor",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "pre_symbolic"
+      ],
+      "state": "pre-symbolic cause-effect tile (no roadmap, motion budget 0)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w2-shell-presymbolic-tile",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "shell-aac-strip",
+      "route": "/learner/stage/:tutor",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "non_verbal"
+      ],
+      "state": "AAC Yes/No/Help/Break bar",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w2-shell-aac-strip",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "echo-mic-denied",
+      "route": "/learner/stage/echo",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "microphone permission denied + AAC/tap/text fallback",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w2-echo-mic-denied",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "atlas-asset-unavailable",
+      "route": "/learner/stage/atlas",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "licensed map layer unavailable — truthful alternate (asset blocker)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w2-atlas-asset-unavailable",
+      "status": "planned"
+    },
+    {
+      "workstream": "W2",
+      "screenKey": "vigor-asset-unavailable",
+      "route": "/learner/stage/vigor",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "movement demo media unavailable — truthful alternate (asset blocker)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W2 Tutor Workspaces.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w2-vigor-asset-unavailable",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "capture-choice",
+      "route": "/learner/homework/new",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "capture mode chooser (camera/photos/pdf/type/paste/link as allowed)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-capture-choice",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "camera",
+      "route": "/learner/homework/new/camera",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "camera live frame",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-camera",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "camera-glare",
+      "route": "/learner/homework/new/camera",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "glare/blur warning",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-camera-glare",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "camera-permission-denied",
+      "route": "/learner/homework/new/camera",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "camera permission denied + alternates",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-camera-permission-denied",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "upload-processing",
+      "route": "/learner/homework/:id/processing",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "upload/processing progress (truthful)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-upload-processing",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "offline-capture",
+      "route": "/learner/homework/new",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "offline capture queued",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-offline-capture",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "pages-review",
+      "route": "/learner/homework/:id/pages",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "multi-page review: crop/rotate/retake/remove/reorder",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-pages-review",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "ocr-confirm",
+      "route": "/learner/homework/:id/review",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "OCR reading check + math confirm + subject/tutor confirm",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-ocr-confirm",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "recognition-error",
+      "route": "/learner/homework/:id/review",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "recognition failed + repair paths",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-recognition-error",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "plan",
+      "route": "/learner/homework/:id/plan",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "assignment plan (item list, states)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-plan",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "workspace",
+      "route": "/learner/homework/:id/q/:n",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "one active problem + source reference + answer controls",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-workspace",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "hint-ladder",
+      "route": "/learner/homework/:id/q/:n",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "7-rung support ladder (answer never before rung 7)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-hint-ladder",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "contextual-chat",
+      "route": "/learner/homework/:id/q/:n",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "problem-contextual tutor chat (problem #, hints used, attempts)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-contextual-chat",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "scratchpad",
+      "route": "/learner/homework/:id/q/:n/scratchpad",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "live scratchpad (pen/eraser/clear)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-scratchpad",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "break",
+      "route": "/learner/homework/:id/break",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "break screen",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-break",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "save-exit",
+      "route": "/learner/homework/:id/saved",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "save & exit confirmation",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-save-exit",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "resume",
+      "route": "/learner/homework/:id",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "resume where you left off",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-resume",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "summary",
+      "route": "/learner/homework/:id/summary",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "truthful completion summary (real per-item counts)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-summary",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "subscription-lock",
+      "route": "/learner/homework/new",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "standard",
+        "supported",
+        "low_verbal",
+        "non_verbal",
+        "pre_symbolic"
+      ],
+      "state": "entitlement lock + parent upgrade request",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-subscription-lock",
+      "status": "planned"
+    },
+    {
+      "workstream": "W3",
+      "screenKey": "presymbolic-caregiver",
+      "route": "/learner/homework/new",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": [
+        "pre_symbolic"
+      ],
+      "state": "caregiver-mediated capture + Compass routing",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W3 Homework Helper.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w3-presymbolic-caregiver",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "home-case-manager",
+      "route": "/staff/caseload",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "case manager queue + next actions",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-home-case-manager",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "home-teacher",
+      "route": "/staff/teacher",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "teacher caseload home",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-home-teacher",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "home-provider",
+      "route": "/staff/provider",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "provider/therapist sessions + service log home",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-home-provider",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "home-school",
+      "route": "/staff/school",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "school SPED lead queues + bulk select (web/tablet only)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-home-school",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "home-district",
+      "route": "/staff/district",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "district admin compliance aggregate (small-cohort suppression)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-home-district",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "case-overview",
+      "route": "/staff/iep/:learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "overview tab: header, lifecycle, next action, owner/due/blockers/freshness",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-case-overview",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "case-plan",
+      "route": "/staff/iep/:learner#plan",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "plan tab: sections",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-case-plan",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "case-progress",
+      "route": "/staff/iep/:learner#progress",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "progress & evidence: goal cards, honest missing-data, evidence map",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-case-progress",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "case-team",
+      "route": "/staff/iep/:learner#team",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "team & decisions",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-case-team",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "case-history",
+      "route": "/staff/iep/:learner#history",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "history & notices (PWN)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-case-history",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "agent-panel",
+      "route": "/staff/iep/:learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "IEP Agent rail >=1100px / bottom sheet below; propose-only actions",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-agent-panel",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "new-chooser",
+      "route": "/staff/iep/new",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "create vs import chooser",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-new-chooser",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "import-review",
+      "route": "/staff/iep/import/:id",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "extraction confidence tiers, accept/edit/reject, bulk accept + audit",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-import-review",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "readiness",
+      "route": "/staff/iep/:learner/readiness",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "readiness/evidence requirements",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-readiness",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "author-present-levels",
+      "route": "/staff/iep/:learner/edit",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "authoring with evidence-beside-field: present levels",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-author-present-levels",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "author-goal",
+      "route": "/staff/iep/:learner/edit",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "goal + measurement plan authoring",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-author-goal",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "meeting",
+      "route": "/staff/iep/:learner/meetings/:id",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "meeting center, participants/excusal readback",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-meeting",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "consent",
+      "route": "/staff/iep/:learner/consent",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "consent tracking (staff view), version-stamped",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-consent",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "signatures",
+      "route": "/staff/iep/:learner/signatures",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "signature lines — own line signable only",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-signatures",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "activation",
+      "route": "/staff/iep/:learner/activate",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "activation gate: 5 gates, disabled until green, no override",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-activation",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "version-compare",
+      "route": "/staff/iep/:learner/versions/compare",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "version comparison",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-version-compare",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "permission-denied",
+      "route": "/staff/iep/:other",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "case access denied (fail closed)",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-permission-denied",
+      "status": "planned"
+    },
+    {
+      "workstream": "W4",
+      "screenKey": "data-recovery-states",
+      "route": "/staff/iep/:learner",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "saved|saving|offline|unavailable(last-good)|conflict(merge)|stale(rebase)|expired(restore)|readonly",
+      "locales": [
+        "en"
+      ],
+      "sourcePrototype": "W4 Staff IEP Platform.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w4-data-recovery-states",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "home-no-iep",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "no IEP yet",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-home-no-iep",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "home-evidence",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "evidence collection journey step",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-home-evidence",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "home-team-review",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "draft/team review",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-home-team-review",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "home-review-needed",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "family review required (action hierarchy top)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-home-review-needed",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "home-no-action",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "no action required",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-home-no-action",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "home-active",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "active plan",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-home-active",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "home-amendment",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "amendment proposed",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-home-amendment",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "home-superseded",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "superseded plan + go-to-active",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-home-superseded",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "goal-explainer",
+      "route": "/family/:child/goals/:goal",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "plain-language goal explanation",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-goal-explainer",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "progress-explainer",
+      "route": "/family/:child/progress",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "progress explanation + where-this-comes-from",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-progress-explainer",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "request-change",
+      "route": "/family/:child/request",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "request-a-change 5-step wizard (3 UI steps)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-request-change",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "request-tracking",
+      "route": "/family/:child/requests/:id",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "request tracking",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-request-tracking",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "recommendation-decision",
+      "route": "/family/:child/recommendations/:id",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "recommendation decision",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-recommendation-decision",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "meeting-prep",
+      "route": "/family/:child/meetings/next",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "meeting preparation",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-meeting-prep",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "consent",
+      "route": "/family/:child/consent",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "consent: scope+version, equal-weight grant/decline, no default",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-consent",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "consent-decline",
+      "route": "/family/:child/consent/decline",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "decline consent path",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-consent-decline",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "signature",
+      "route": "/family/:child/signature",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "signature: 3 affirmations gate, own line only",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-signature",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "signature-confirm",
+      "route": "/family/:child/signature/done",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "server-confirmed signature + copy availability",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-signature-confirm",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "documents",
+      "route": "/family/:child/documents",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "documents / version history",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-documents",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "versions",
+      "route": "/family/:child/versions/:n",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "version detail (superseded context)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-versions",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "student-mode",
+      "route": "/student/:self/plan",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "student participation/transition mode (verbatim learner voice)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-student-mode",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "loading",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "loading",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-loading",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "offline",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "offline (amber banner over last-good)",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-offline",
+      "status": "planned"
+    },
+    {
+      "workstream": "W5",
+      "screenKey": "error",
+      "route": "/family/:child",
+      "platform": [
+        "web",
+        "mobile"
+      ],
+      "viewports": [
+        "1440x900",
+        "1194x834",
+        "834x1100",
+        "390x844"
+      ],
+      "ageBands": null,
+      "supportProfiles": null,
+      "state": "error/recovery",
+      "locales": [
+        "en",
+        "es"
+      ],
+      "sourcePrototype": "W5 Family IEP Experience.dc.html",
+      "productionComponent": "TBD",
+      "testFixture": "TBD",
+      "snapshotName": "w5-error",
+      "status": "planned"
+    }
+  ]
+}

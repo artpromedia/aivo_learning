@@ -12,16 +12,25 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import { AACScanRoot, AACTargetProvider, useAACTarget } from "@aivo/aac-bridge";
-import { AnnounceOnce } from "@aivo/learner-ui";
+import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
 import { useSpeech } from "@/lib/useSpeech";
 import { STAGE_MOTION } from "@aivo/brand";
-import { useLearnerAccessibilityProfile } from "@/hooks/useLearnerReadingPrefs";
+import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
+import * as api from "@/lib/api";
+import { useResult } from "@/lib/api/useResult";
+import {
+  ageBandFromGradeBand,
+  lessonShellPresentation,
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerSupportLevel,
+} from "@/components/home/contract";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { useStageSound } from "@/lib/lesson-shell/useStageSound";
 import { guardDecision } from "@/lib/focus/guard";
 import { useLearnerFocusSession } from "@/lib/focus/useLearnerFocusSession";
+import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { GuardInterceptCard } from "@/components/learner/focus/GuardInterceptCard";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
@@ -29,7 +38,6 @@ import { AgentSayBubble, AgentStatusLine } from "./AgentStatusLine";
 import { BreakOfferDialog } from "./BreakOfferDialog";
 import { BreakOverlay } from "./BreakOverlay";
 import { ChatDrawer } from "./ChatDrawer";
-import { CoachDock } from "./CoachDock";
 import { EndEarlyDialog } from "./EndEarlyDialog";
 import { CompleteOverlay } from "./CompleteOverlay";
 import { DomainSurfaceSlot } from "./DomainSurfaceSlot";
@@ -38,16 +46,16 @@ import { HintPanel } from "./HintPanel";
 import { LessonHeader } from "./LessonHeader";
 import { LessonRoadmap } from "./LessonRoadmap";
 import { LessonStateScreen } from "./LessonStateScreen";
-import { MadeForYouCard } from "./MadeForYouCard";
-import { MasteryMeter } from "./MasteryMeter";
+import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
 import { StepVisualView } from "./StepVisualView";
-import { SupportToolbar } from "./SupportToolbar";
+import { ScratchpadOverlay } from "./ScratchpadOverlay";
+import { SupportTray } from "./SupportTray";
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonChip } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
-import { FOCUS_RING, highContrastIdentity, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorOrFallback } from "./identity";
+import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
 
 /**
@@ -91,6 +99,10 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // software-only method the web shell can drive end-to-end (1-switch
   // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
   const a11yProfile = useLearnerAccessibilityProfile(learnerId);
+  // Reading accommodations (dyslexia-friendly face/size/spacing, tint) stamp
+  // the shell root as --learner-* CSS vars — the canonical engine the IEP
+  // console already uses, now live in the lesson itself (W2 §5.2).
+  const readingVars = useLearnerReadingPrefs(learnerId);
   // Brain-driven render flags arrive with the prepared session; the shell
   // honors them alongside the canonical accessibility prefs (design §5:
   // flags consumed by every surface — either source alone is sufficient).
@@ -102,6 +114,26 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
 
   const tutor = highContrastIdentity(tutorOrFallback(view.tutor, tutorSlug), !!rpFlags?.highContrast);
   const [exiting, setExiting] = React.useState(false);
+  // W2 §8 session state for the header chip + banner. "saved" is the resting
+  // truth (the event log persists durably); a REAL resume (keep-going on the
+  // resume offer) shows the resumed chip/banner until the learner advances.
+  const [resumedFlash, setResumedFlash] = React.useState(false);
+  const resumeStepRef = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    if (resumedFlash && resumeStepRef.current !== null && view.stepIndex !== resumeStepRef.current) {
+      setResumedFlash(false);
+      resumeStepRef.current = null;
+    }
+  }, [resumedFlash, view.stepIndex]);
+  const sessionState: SessionChipState = !view.online
+    ? "offline"
+    : view.status === "saving"
+      ? "saving"
+      : view.status === "complete"
+        ? "complete"
+        : resumedFlash
+          ? "resumed"
+          : "saved";
   const [chatPrefill, setChatPrefill] = React.useState<string | null>(null);
 
   // AIVO Focus (board 1i): the SERVER's view of an active protected session
@@ -110,6 +142,21 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // and exit works again the moment policy releases the session.
   const focusSession = useLearnerFocusSession(learnerId);
   const [guardOpen, setGuardOpen] = React.useState(false);
+
+  // W2 presentation contract: support profile (functioningLevel) + age band
+  // drive the shell's composition — prompt length, stage UI, support-tray
+  // filtering — through the SHARED resolver, never per-screen rules.
+  const learnerRead = useResult(() => api.getLearner(learnerId), [learnerId]);
+  const supportLevel: LearnerSupportLevel =
+    learnerRead.status === "success" && learnerRead.data ? learnerRead.data.functioningLevel : 1;
+  const wideSupport = useMediaFlag("(min-width: 1024px)", true);
+  const shellPresentation = lessonShellPresentation(
+    SUPPORT_PROFILE_BY_LEVEL[supportLevel],
+    ageBandFromGradeBand(learnerRead.status === "success" ? learnerRead.data?.gradeBand : undefined),
+    { sideNavCapable: wideSupport, narrow: !wideSupport },
+  );
+  const [supportOpen, setSupportOpen] = React.useState(false);
+  const [scratchOpen, setScratchOpen] = React.useState(false);
 
   // ---- sound cues (SPECS §4) — optional by contract; muted runs fully playable
   const sound = useStageSound();
@@ -199,11 +246,17 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // top of the shell while navigator.onLine is false; the saved lesson keeps
   // playing and telemetry queues durably (flushed on reconnect by the hook).
   const offlineBanner = !view.online ? (
-    <div
-      role="status"
-      className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-[14px] font-extrabold text-amber-800"
-    >
-      {t("offlineBanner")}
+    <div className="px-4 pt-3">
+      <StateBanner variant="offline" icon="📴">
+        {t("offlineBanner")}
+      </StateBanner>
+    </div>
+  ) : null;
+  const resumedBanner = view.online && resumedFlash ? (
+    <div className="px-4 pt-3">
+      <StateBanner variant="resumed" icon="▶">
+        {t("session.resumedBanner")}
+      </StateBanner>
     </div>
   ) : null;
 
@@ -282,7 +335,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         context={view.stateContext}
         onRetry={() => view.start()}
         resume={{ stepIndex: view.resume.stepIndex, lessonTitle: view.resume.lessonTitle }}
-        onResumeKeepGoing={() => view.start({ resumeSessionId: view.resume!.sessionId })}
+        onResumeKeepGoing={() => {
+          setResumedFlash(true);
+          resumeStepRef.current = view.resume!.stepIndex;
+          view.start({ resumeSessionId: view.resume!.sessionId });
+        }}
         onResumeStartFresh={() => view.start({ startFresh: true })}
       />
     );
@@ -336,6 +393,24 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     );
   }
 
+  // W2 §3: the Pre-Symbolic profile replaces the whole shell with the
+  // cause-and-effect screen (one tile + Help/Break; motion budget zero).
+  if (shellPresentation.bespokePreSymbolic) {
+    return (
+      <>
+        <PreSymbolicLesson
+          tutor={tutor}
+          speak={(text) => view.readAloud(text)}
+          onTileEvent={(payload) => view.stageEvent("presym_cause_effect", payload)}
+          onBreak={() => void view.startBreak()}
+        />
+        {view.onBreak && (
+          <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
+        )}
+      </>
+    );
+  }
+
   const rp = view.renderProfile;
   const largeText = !!rp?.largeText;
   const promptText = stepPromptText(step, rp);
@@ -373,7 +448,14 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
 
   const visualBlock = step.visual ? (
     <div className="mt-4">
-      <StepVisualView visual={step.visual} tutor={tutor} revealClues={revealClues} largeText={largeText} />
+      <StepVisualView
+        visual={step.visual}
+        tutor={tutor}
+        revealClues={revealClues}
+        largeText={largeText}
+        onSpeak={(text) => view.readAloud(text)}
+        dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont}
+      />
     </div>
   ) : null;
 
@@ -403,7 +485,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const canvas = (
     <div className="rounded-[28px] border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-pill px-3 py-1 text-[11.5px] font-extrabold" style={{ background: tutor.tint, color: tutor.color }}>
+        <span className="rounded-pill px-3 py-1 text-[11.5px] font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
@@ -414,7 +496,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
             {t("noHintPenaltyBadge")}
           </span>
         )}
-        <span className="ml-auto text-[11.5px] font-extrabold text-muted-faint">
+        <span className="ml-auto text-[11.5px] font-extrabold text-muted">
           {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
         </span>
       </div>
@@ -439,6 +521,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           <TutorPromptBubble
             tutor={tutor}
             text={promptText}
+            stageLabel={t(`stages.${step.stage}`)}
             largeText={largeText}
             autoRead={!!rp?.readAloudAuto || !!step.presentation?.autoReadAloud}
             onReadAloud={() => readAloudWithSweep(readText)}
@@ -480,13 +563,18 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
 
       {(view.phase !== "idle" || view.feedback) && !isStageStep && (
         <div className="mt-4">
-          <FeedbackBanner phase={view.phase} text={view.feedback} />
+          <FeedbackBanner phase={view.phase} text={view.feedback} onTryHint={() => void view.stuck()} />
         </div>
       )}
 
-      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement) && !isStageStep && (
+      {(view.revealedHints.length > 0 || view.anotherWayText || view.encouragement || view.showMeText) && !isStageStep && (
         <div className="mt-4">
-          <HintPanel hints={view.revealedHints} anotherWay={view.anotherWayText} encouragement={view.encouragement} />
+          <HintPanel
+            hints={view.revealedHints}
+            anotherWay={view.anotherWayText}
+            encouragement={view.encouragement}
+            showMe={view.showMeText}
+          />
         </div>
       )}
 
@@ -495,22 +583,6 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           Mounted for every step kind (stage steps included) so an applied
           say can never be silently dropped; welcome steps have no agent. */}
       {step.kind !== "welcome" && <AgentSayBubble text={view.agentSay} tutor={tutor} />}
-
-      {step.kind !== "welcome" && !isStageStep && (
-        <CoachDock
-          tutor={tutor}
-          mode={mode}
-          stage={step.stage}
-          showMeText={view.showMeText}
-          encouragement={view.encouragement}
-          hintsTotal={step.hints.length}
-          hintsShown={view.revealedHints.length}
-          hasAnotherWay={!!step.anotherWay}
-          anotherWayShown={!!view.anotherWayText}
-          canShowMe={canShowMe}
-          onLadder={() => void view.stuck()}
-        />
-      )}
 
       {view.awaitingNext && step.kind !== "welcome" && (
         <ShellNextButton
@@ -544,41 +616,44 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     <div
       className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
       style={{
+        ...readingVars,
         background: rpFlags?.highContrast
           ? "#FFFFFF"
           : `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)`,
       }}
     >
-      {offlineBanner}
       <LessonHeader
         tutor={tutor}
         lessonTitle={lesson.title}
         stageIndex={view.stageIndex}
         minutesLeft={minutesLeft}
+        sessionState={sessionState}
         onExit={() => void handleExit()}
         exiting={exiting}
         soundMuted={sound.muted}
         onToggleSound={sound.toggle}
         focusSession={focusSession}
       />
+      {offlineBanner}
+      {resumedBanner}
 
       <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3 lg:px-6 lg:pt-5">
         {/* < 1024px: roadmap becomes a horizontal chip stepper under the header. */}
-        <div className="lg:hidden">
-          <LessonRoadmap variant="chips" currentIndex={view.stageIndex} tutor={tutor} />
-        </div>
+        {shellPresentation.stageUi === "top" && (
+          <div className="lg:hidden">
+            <LessonRoadmap variant="chips" currentIndex={view.stageIndex} tutor={tutor} />
+          </div>
+        )}
 
         <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)_210px] lg:items-start lg:gap-6">
+          {/* W2 §4.3: the rail carries the roadmap ONLY — the prototype gives
+              roadmap, mastery and secondary controls unequal weight, and adult
+              mastery metrics stay off learner surfaces (adult consoles keep
+              them). Stage UI hides entirely for Non-Verbal profiles. */}
           <aside className="hidden lg:sticky lg:top-[84px] lg:block lg:space-y-4">
-            <LessonRoadmap variant="rail" currentIndex={view.stageIndex} tutor={tutor} />
-            <MasteryMeter
-              pct={view.masteryEst}
-              delta={view.masteryEst - view.masteryStart}
-              label={masteryLabel}
-              color={tutor.color}
-              confidenceGoal={!!rp?.confidenceGoal}
-            />
-            {rp && <MadeForYouCard renderProfile={rp} contentProvenance={view.contentProvenance} />}
+            {shellPresentation.stageUi !== "none" && (
+              <LessonRoadmap variant="rail" currentIndex={view.stageIndex} tutor={tutor} />
+            )}
           </aside>
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
@@ -621,20 +696,6 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
               canvas
             )}
 
-            {/* < 1024px: support tools as an icon row above the talk bar. */}
-            <div className="mt-4 lg:hidden">
-              <SupportToolbar
-                variant="row"
-                tutor={tutor}
-                stars={view.stars}
-                onStuck={() => void view.stuck()}
-                onAnotherWay={() => void view.anotherWay()}
-                onReadAloud={() => readAloudWithSweep(readText)}
-                onBreak={() => void view.startBreak()}
-                onAskTutor={() => openChatWith(null)}
-              />
-            </div>
-
             <TalkBar
               tutor={tutor}
               isSpeakStep={isSpeakStep}
@@ -646,20 +707,62 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
             />
           </main>
 
-          <aside className="hidden lg:sticky lg:top-[84px] lg:block">
-            <SupportToolbar
-              variant="rail"
-              tutor={tutor}
-              stars={view.stars}
-              onStuck={() => void view.stuck()}
-              onAnotherWay={() => void view.anotherWay()}
-              onReadAloud={() => readAloudWithSweep(readText)}
-              onBreak={() => void view.startBreak()}
-              onAskTutor={() => openChatWith(null)}
-            />
-          </aside>
         </div>
       </div>
+
+      {/* W2 §4.8 — AAC quick words for the Non-Verbal profile. */}
+      {shellPresentation.showAacStrip && (
+        <div className="sticky bottom-0 z-30 px-3 pb-2">
+          <AacQuickBar
+            ariaLabel={t("aacAria")}
+            items={[
+              { id: "yes", emoji: "✅", label: t("aacYes"), onPress: () => view.readAloud(t("aacYes")) },
+              { id: "no", emoji: "❌", label: t("aacNo"), onPress: () => view.readAloud(t("aacNo")) },
+              { id: "help", emoji: "🖐️", label: t("aacHelp"), onPress: () => void view.stuck() },
+              { id: "break", emoji: "🫧", label: t("aacBreak"), onPress: () => void view.startBreak() },
+            ]}
+          />
+        </div>
+      )}
+
+      {/* W2 §4.7 — the ONE consolidated Support control (FAB → panel/sheet). */}
+      <SupportTray
+        tutor={tutor}
+        presentation={shellPresentation}
+        open={supportOpen}
+        onOpenChange={setSupportOpen}
+        wide={wideSupport}
+        revealedHints={view.revealedHints}
+        hintsTotal={step.hints.length}
+        onReadAloud={() => readAloudWithSweep(readText)}
+        onAnotherWay={() => void view.anotherWay()}
+        onHint={() => void view.stuck()}
+        onAskTutor={() => {
+          setSupportOpen(false);
+          openChatWith(null);
+        }}
+        onBreak={() => {
+          setSupportOpen(false);
+          void view.startBreak();
+        }}
+        onScratchpad={() => {
+          setSupportOpen(false);
+          setScratchOpen(true);
+        }}
+        onAacInput={() => {
+          setSupportOpen(false);
+          router.push("/learner/settings");
+        }}
+        onSaveExit={() => void handleExit()}
+      />
+
+      {scratchOpen && view.sessionId && (
+        <ScratchpadOverlay
+          sessionId={view.sessionId}
+          reducedMotion={reducedMotion}
+          onClose={() => setScratchOpen(false)}
+        />
+      )}
 
       {view.chatOpen && (
         <ChatDrawer
@@ -767,7 +870,7 @@ function ShellNextButton({
         FOCUS_RING,
         aac.isHighlighted && "ring-[3px] ring-offset-2",
       )}
-      style={{ background: tutorColor, ...ringStyle(tutorColor) }}
+      style={PRIMARY_CTA_STYLE}
     >
       {label}
     </button>

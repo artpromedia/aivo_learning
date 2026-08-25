@@ -351,6 +351,13 @@
       "when": 1786165000000,
       "tag": "0049_focus_addon_event_cursor",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1787616000000,
+      "tag": "0050_homework_item_progress",
+      "breakpoints": true
     }
   ]
 }

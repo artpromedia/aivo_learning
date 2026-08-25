@@ -5,10 +5,10 @@ import type { AssuranceStatus } from "@/lib/marketing/flags";
 /**
  * The ONLY component permitted to render an assurance or evidence status.
  *
- * Centralising it is the mechanism that keeps the Trust Center honest: there is
- * no code path that can print "SOC 2 ✓" because there is no variant for it
- * short of `independently_verified`, and that value only reaches this component
- * from a flag whose flip requires recorded legal sign-off
+ * Centralising it is the mechanism that keeps the Trust Center honest: the
+ * chip cannot print a completed "SOC 2 ✓" badge because no variant for it
+ * exists short of `independently_verified`, and that value only reaches this
+ * component from a flag whose flip requires recorded legal sign-off
  * (see LEGAL_SIGNOFF_REQUIRED in lib/marketing/flags.ts).
  *
  * Statuses and their colour triples: PIXEL-SPEC §5, sourced from

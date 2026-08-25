@@ -1,0 +1,753 @@
+/**
+ * W3 Homework Helper — shared mobile renderers (Aivo redesign
+ * docs/design-implementation/specs/w3-spec.md), mirroring
+ * apps/web/src/components/learner/homework/* + homework-capture/screens.tsx
+ * semantically: the SAME shared journey contract (@aivo/lesson-shell
+ * homework-journey), the SAME homeworkHelper.* / learner.lesson.homework.*
+ * catalogs, rendered platform-appropriately.
+ *
+ *   • HomeworkPhaseBar — W3 §4.2 five-phase journey strip. Only Capture and
+ *     Review live on the intake screen (Plan/Work/Reflect happen on the
+ *     assignment workspace), so nothing past the current phase ever renders
+ *     as done — exactly like web's HomeworkPhaseBar.
+ *   • HOMEWORK_STATE_CHIP / HOMEWORK_SUMMARY_TAG — the per-item state inks
+ *     (glyph AND text come from the homeworkHelper.workspace.state.* /
+ *     summaryScreen.tag.* keys — never color-only).
+ *   • HintLadderCardNative — W3 §5.11/§6: renders STRICTLY the shared
+ *     `ladderForProblem` steps. reread re-presents the problem's OWN text;
+ *     prompt renders the authored i18n prompt; scaffold renders the
+ *     assignment's REAL scaffolding line (the shared contract drops the rung
+ *     when none exists); review_chat opens the real contextual chat. THE
+ *     LADDER NEVER CONTAINS AN ANSWER — this card renders kinds only.
+ *   • HomeworkChatSheet — W3 §5.12 contextual chat as a bottom sheet over
+ *     the REAL guided chat; a failed turn goes back into the composer.
+ *   • HomeworkBreakOverlayNative — W3 §5.14 zero-pressure break (no timer;
+ *     the breathing circle is static — RN needs an Animated loop for motion
+ *     and the reduced-motion profiles must not get one, so nobody does).
+ *   • HomeworkScratchpadSheet — W3 §5.13: finger/stylus strokes over SVG,
+ *     persisted ON THIS DEVICE (expo-file-system, per assignment) and never
+ *     graded — which is exactly what the homeworkHelper.scratch copy claims.
+ */
+import * as React from "react";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+} from "react-native";
+import Svg, { Path } from "react-native-svg";
+import type { HomeworkHintStepSpec, HomeworkItemState } from "@aivo/lesson-shell";
+import type { HomeworkChatMessage } from "@/lib/contracts/types";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { ScanControlBar } from "@mobile/components/SwitchScan";
+import { useLocale, useTranslations } from "@mobile/i18n";
+import { formatMessage } from "@mobile/i18n-format";
+
+/* ------------------------------------------------------------------ */
+/* Copy helper — web useHomeworkCopy parity                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Mirror of web's `useHomeworkCopy` msg(): translator-owned keys that are not
+ * yet in the catalogs render the same honest English source web falls back to,
+ * never a raw key path (the mobile t() renders the key path when missing).
+ * The fallback is formatted through the SAME ICU-lite formatter t() uses, so
+ * a fallback carrying placeholders still renders real values.
+ */
+export function useHomeworkMsg(ns: string) {
+  const t = useTranslations(ns);
+  const { locale } = useLocale();
+  const msg = React.useCallback(
+    (key: string, fallback: string, values?: Record<string, string | number>) =>
+      typeof t.raw<unknown>(key) === "string" ? t(key, values) : formatMessage(fallback, locale, values),
+    [t, locale],
+  );
+  return { t, msg };
+}
+
+/* ------------------------------------------------------------------ */
+/* Per-item state inks (W3 §5.10 tags — same pairs as web's maps)      */
+/* ------------------------------------------------------------------ */
+
+export interface ChipInk {
+  fg: string;
+  bg: string;
+  border: string;
+}
+
+/** Worksheet-panel chips: chip ink pairs mirroring web's STATE_CHIP. */
+export const HOMEWORK_STATE_CHIP: Record<HomeworkItemState, ChipInk> = {
+  not_seen: { fg: C.warmInkSoft, bg: "#FFFFFF", border: C.warmControlBorder },
+  seen: { fg: C.sessionReconnectingFg, bg: C.sessionReconnectingBg, border: C.sessionReconnectingBorder },
+  tried: { fg: C.sessionReconnectingFg, bg: C.sessionReconnectingBg, border: C.sessionReconnectingBorder },
+  got_help: { fg: C.sessionReconnectingFg, bg: C.sessionReconnectingBg, border: C.sessionReconnectingBorder },
+  done: { fg: C.sessionSavedFg, bg: C.sessionSavedBg, border: C.sessionSavedBorder },
+  saved_for_later: { fg: C.sessionOfflineFg, bg: C.sessionOfflineBg, border: C.sessionOfflineBorder },
+};
+
+/** Completion-summary tags (W3 §5.17), mirroring web's SUMMARY_TAG. */
+export const HOMEWORK_SUMMARY_TAG: Record<HomeworkItemState, ChipInk> = {
+  done: { fg: C.sessionSavedFg, bg: C.sessionSavedBg, border: C.sessionSavedBorder },
+  got_help: { fg: C.sessionResumedFg, bg: C.sessionResumedBg, border: C.sessionResumedBorder },
+  tried: { fg: C.sessionReconnectingFg, bg: C.sessionReconnectingBg, border: C.sessionReconnectingBorder },
+  seen: { fg: C.warmInkSoft, bg: C.warmSoftBg, border: C.warmControlBorder },
+  not_seen: { fg: C.warmInkSoft, bg: C.warmSoftBg, border: C.warmControlBorder },
+  saved_for_later: { fg: C.sessionOfflineFg, bg: C.sessionOfflineBg, border: C.sessionOfflineBorder },
+};
+
+/* ------------------------------------------------------------------ */
+/* Phase bar (W3 §4.2) — intake phases only, like web                  */
+/* ------------------------------------------------------------------ */
+
+export type HomeworkPhase = "capture" | "review";
+
+const PHASES = [
+  { id: "capture", key: "phaseCapture" },
+  { id: "review", key: "phaseReview" },
+  { id: "plan", key: "phasePlan" },
+  { id: "work", key: "phaseWork" },
+  { id: "reflect", key: "phaseReflect" },
+] as const;
+
+export function HomeworkPhaseBar({ phase }: { phase: HomeworkPhase }) {
+  const t = useTranslations("learner.lesson.homework");
+  const currentIndex = PHASES.findIndex((p) => p.id === phase);
+  return (
+    <View accessibilityLabel={t("journeyAria")} style={s.phaseRow}>
+      <View style={s.phaseSegments}>
+        {PHASES.map((p, i) => (
+          <View
+            key={p.id}
+            style={[
+              s.phaseSegment,
+              { flex: i === currentIndex ? 2 : 1 },
+              i < currentIndex && { backgroundColor: C.green },
+              i === currentIndex && { backgroundColor: C.primary },
+              i > currentIndex && { backgroundColor: C.warmStageIdle },
+            ]}
+          />
+        ))}
+      </View>
+      <Text style={s.phaseLabel}>{t(PHASES[currentIndex].key)}</Text>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Hint ladder card (W3 §5.11/§6) — shared contract, kinds only        */
+/* ------------------------------------------------------------------ */
+
+export interface HintLadderCardNativeProps {
+  /** The steps really available for THIS problem (shared `ladderForProblem`). */
+  steps: readonly HomeworkHintStepSpec[];
+  /** 1-based display step (position within `steps`). */
+  step: number;
+  /** The problem's own text — the reread rung re-presents it, verbatim. */
+  problemText: string;
+  /** The problem's real scaffolding line (present iff the scaffold rung is). */
+  scaffolding?: string;
+  /** Real TTS for the reread rung; null hides the control (no dead buttons). */
+  onReadAloud: (() => void) | null;
+  onNext: () => void;
+  /** Top of the ladder: open the contextual chat to review together. */
+  onReview: () => void;
+  onTryNow: () => void;
+  hitTarget: number;
+}
+
+export function HintLadderCardNative({
+  steps,
+  step,
+  problemText,
+  scaffolding,
+  onReadAloud,
+  onNext,
+  onReview,
+  onTryNow,
+  hitTarget,
+}: HintLadderCardNativeProps) {
+  const t = useTranslations("homeworkHelper.ladder");
+  const total = steps.length;
+  const clamped = Math.min(Math.max(step, 1), total);
+  const spec = steps[clamped - 1];
+  const atTop = clamped >= total;
+  const minH = Math.max(44, hitTarget);
+
+  return (
+    <View
+      accessibilityLabel={t("region")}
+      testID="homework-hint-ladder"
+      accessibilityValue={{ text: String(clamped) }}
+      style={s.ladderCard}
+    >
+      <View style={s.ladderHead}>
+        <Text style={s.ladderHeader}>{t("header", { n: clamped, total })}</Text>
+        <Text style={s.ladderName}>{t(`steps.${spec.key}.name`)}</Text>
+      </View>
+
+      {spec.kind === "reread" ? (
+        <View style={s.ladderReread}>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={s.ladderLead}>{t(`steps.${spec.key}.lead`)}</Text>
+            {/* The rung's content IS the problem — re-presented larger. */}
+            <Text style={s.ladderProblem}>{problemText}</Text>
+          </View>
+          {onReadAloud ? (
+            <Pressable
+              onPress={onReadAloud}
+              accessibilityRole="button"
+              accessibilityLabel={t("steps.readTogether.name")}
+              style={s.ladderSpeak}
+            >
+              <Text style={{ fontSize: 16 }}>🔊</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      {spec.kind === "prompt" || spec.kind === "review_chat" ? (
+        <Text style={s.ladderPrompt}>{t(`steps.${spec.key}.prompt`)}</Text>
+      ) : null}
+
+      {spec.kind === "scaffold" ? (
+        <View>
+          <Text style={s.ladderLead}>{t(`steps.${spec.key}.lead`)}</Text>
+          {/* The assignment's REAL scaffolding line — never invented here. */}
+          <Text style={s.ladderScaffold}>{scaffolding}</Text>
+        </View>
+      ) : null}
+
+      <View style={s.ladderBtns}>
+        <Pressable
+          onPress={atTop ? onReview : onNext}
+          accessibilityRole="button"
+          testID="homework-hint-next"
+          style={[s.ladderNextBtn, { minHeight: minH }]}
+        >
+          <Text style={s.ladderNextText}>{atTop ? t("last") : t("next")}</Text>
+        </Pressable>
+        <Pressable
+          onPress={onTryNow}
+          accessibilityRole="button"
+          style={[s.ladderTryBtn, { minHeight: minH }]}
+        >
+          <Text style={s.ladderTryText}>{t("tryNow")}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Contextual chat sheet (W3 §5.12) — the REAL guided chat             */
+/* ------------------------------------------------------------------ */
+
+export interface HomeworkChatSheetProps {
+  tutorName: string | null;
+  questionNumber: number;
+  /** Max help-ladder step really shown for this item (0 = none). */
+  helpStep: number;
+  messages: HomeworkChatMessage[];
+  thinking: boolean;
+  chatError: boolean;
+  composer: string;
+  onComposerChange: (v: string) => void;
+  onSend: () => void;
+  onClose: () => void;
+  hitTarget: number;
+}
+
+export function HomeworkChatSheet({
+  tutorName,
+  questionNumber,
+  helpStep,
+  messages,
+  thinking,
+  chatError,
+  composer,
+  onComposerChange,
+  onSend,
+  onClose,
+  hitTarget,
+}: HomeworkChatSheetProps) {
+  const t = useTranslations("homeworkHelper.chatPanel");
+  const ts = useTranslations("homeworkHelper.session");
+  const tc = useTranslations("common");
+  const scrollRef = React.useRef<ScrollView | null>(null);
+  const minH = Math.max(44, hitTarget);
+
+  return (
+    <Modal transparent animationType="none" visible onRequestClose={onClose}>
+      <View style={s.sheetScrim}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityElementsHidden />
+        <View style={s.chatSheet} testID="homework-chat-sheet">
+          <View style={s.chatHead}>
+            <Text style={s.chatTutor} numberOfLines={1}>
+              {tutorName ?? t("regionGeneric")}
+            </Text>
+            <View style={s.chatAboutPill}>
+              <Text style={s.chatAboutText}>{t("about", { n: questionNumber })}</Text>
+            </View>
+            <Pressable
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel={t("close")}
+              testID="homework-chat-close"
+              style={[s.chatClose, { minHeight: minH, minWidth: minH }]}
+            >
+              <Text style={s.chatCloseText}>✕</Text>
+            </Pressable>
+          </View>
+          {helpStep > 0 ? (
+            <View style={s.chatHelpChipRow}>
+              <View style={s.chatHelpChip}>
+                <Text style={s.chatHelpChipText}>{t("helpUsed", { n: helpStep })}</Text>
+              </View>
+            </View>
+          ) : null}
+          <ScrollView
+            ref={scrollRef}
+            style={s.chatScroll}
+            contentContainerStyle={{ padding: 12, gap: 8 }}
+            onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: false })}
+          >
+            {messages.length === 0 && !thinking ? (
+              <Text style={s.chatEmpty}>{t("empty")}</Text>
+            ) : null}
+            {messages.map((m, i) => (
+              <View
+                key={i}
+                style={[s.bubble, m.role === "user" ? s.bubbleLearner : s.bubbleTutor]}
+              >
+                <Text style={[s.bubbleText, m.role === "user" ? { color: "#FFFFFF" } : { color: C.warmInk }]}>
+                  {m.content}
+                </Text>
+              </View>
+            ))}
+            {thinking ? (
+              <View style={[s.bubble, s.bubbleTutor]} accessibilityLiveRegion="polite">
+                <Text style={[s.bubbleText, { color: C.warmInkSoft }]}>…</Text>
+              </View>
+            ) : null}
+            {chatError ? (
+              <Text style={s.chatError} accessibilityLiveRegion="polite">
+                {ts("chatError")}
+              </Text>
+            ) : null}
+          </ScrollView>
+          <View style={s.composerRow}>
+            <TextInput
+              value={composer}
+              onChangeText={onComposerChange}
+              placeholder={t("placeholder", { n: questionNumber })}
+              placeholderTextColor={C.warmInkFaint}
+              accessibilityLabel={t("placeholder", { n: questionNumber })}
+              style={s.composerInput}
+              multiline
+            />
+            <Pressable
+              onPress={onSend}
+              disabled={thinking || !composer.trim()}
+              accessibilityRole="button"
+              accessibilityLabel={tc("actions.send")}
+              testID="homework-chat-send"
+              style={[s.composerSend, { minHeight: minH, minWidth: minH }, (thinking || !composer.trim()) && s.disabled]}
+            >
+              <Text style={s.composerSendText}>➤</Text>
+            </Pressable>
+          </View>
+          <ScanControlBar inline />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Break overlay (W3 §5.14) — zero pressure, no timer                  */
+/* ------------------------------------------------------------------ */
+
+export function HomeworkBreakOverlayNative({
+  onResume,
+  onStop,
+  hitTarget,
+}: {
+  onResume: () => void;
+  /** "Stop for today" → the save & exit screen. */
+  onStop: () => void;
+  hitTarget: number;
+}) {
+  const t = useTranslations("homeworkHelper.breakScreen");
+  const minH = Math.max(48, hitTarget);
+  return (
+    <Modal transparent={false} animationType="none" visible onRequestClose={onResume}>
+      <View style={s.breakRoot} testID="homework-break" accessibilityLabel={t("title")}>
+        {/* Static circle by design: motion would need an animation loop, and
+            the reduced-motion profiles must not get one — so nobody does. */}
+        <View style={s.breakCircle} accessibilityElementsHidden>
+          <Text style={s.breakBreatheIn}>{t("breatheIn")}</Text>
+          <Text style={s.breakBreatheOut}>{t("breatheOut")}</Text>
+        </View>
+        <Text style={s.breakTitle} accessibilityRole="header">
+          {t("title")}
+        </Text>
+        <Text style={s.breakBody}>{t("body")}</Text>
+        <Pressable
+          onPress={onResume}
+          accessibilityRole="button"
+          testID="homework-break-resume"
+          style={[s.breakResume, { minHeight: Math.max(52, hitTarget) }]}
+        >
+          <Text style={s.breakResumeText}>{t("back")}</Text>
+        </Pressable>
+        <Pressable onPress={onStop} accessibilityRole="button" style={[s.breakStop, { minHeight: minH }]}>
+          <Text style={s.breakStopText}>{t("stop")}</Text>
+        </Pressable>
+        <ScanControlBar inline />
+      </View>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Scratchpad sheet (W3 §5.13) — on-device, never graded               */
+/* ------------------------------------------------------------------ */
+
+type Stroke = { d: string };
+
+/** Per-assignment stroke file on THIS device (web keys localStorage the same way). */
+function scratchFile(assignmentId: string): string | null {
+  try {
+    // Same guarded legacy-API pattern as crashReport.ts — jest mocks it, and a
+    // runtime without the module simply skips persistence (the pad still works).
+    const FileSystem = require("expo-file-system/legacy") as {
+      documentDirectory: string | null;
+      readAsStringAsync: (p: string) => Promise<string>;
+      writeAsStringAsync: (p: string, c: string) => Promise<void>;
+    };
+    if (!FileSystem.documentDirectory) return null;
+    return `${FileSystem.documentDirectory}homework-scratchpad-${encodeURIComponent(assignmentId)}.json`;
+  } catch {
+    return null;
+  }
+}
+
+export function HomeworkScratchpadSheet({
+  assignmentId,
+  onClose,
+  hitTarget,
+}: {
+  assignmentId: string;
+  onClose: () => void;
+  hitTarget: number;
+}) {
+  const { t, msg } = useHomeworkMsg("homeworkHelper.scratch");
+  const [strokes, setStrokes] = React.useState<Stroke[]>([]);
+  const [live, setLive] = React.useState<string | null>(null);
+  const [size, setSize] = React.useState({ w: 1, h: 1 });
+  const minH = Math.max(44, hitTarget);
+
+  // Rehydrate this assignment's marks from the device file (best-effort).
+  React.useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const file = scratchFile(assignmentId);
+      if (!file) return;
+      try {
+        const FileSystem = require("expo-file-system/legacy") as {
+          readAsStringAsync: (p: string) => Promise<string>;
+        };
+        const raw = await FileSystem.readAsStringAsync(file);
+        const parsed = JSON.parse(raw) as { strokes?: Stroke[] };
+        if (alive && Array.isArray(parsed.strokes)) setStrokes(parsed.strokes);
+      } catch {
+        /* no saved pad yet — start blank */
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [assignmentId]);
+
+  const persist = React.useCallback(
+    (next: Stroke[]) => {
+      const file = scratchFile(assignmentId);
+      if (!file) return;
+      try {
+        const FileSystem = require("expo-file-system/legacy") as {
+          writeAsStringAsync: (p: string, c: string) => Promise<void>;
+        };
+        void FileSystem.writeAsStringAsync(file, JSON.stringify({ strokes: next })).catch(() => {});
+      } catch {
+        /* persistence unavailable — the pad still works for this visit */
+      }
+    },
+    [assignmentId],
+  );
+
+  const point = (e: GestureResponderEvent) => {
+    const { locationX, locationY } = e.nativeEvent;
+    return `${Math.round(locationX)} ${Math.round(locationY)}`;
+  };
+
+  return (
+    <Modal transparent animationType="none" visible onRequestClose={onClose}>
+      <View style={s.sheetScrim}>
+        <View style={s.scratchSheet} testID="homework-scratchpad">
+          <View style={s.scratchHead}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.scratchTitle}>{t("title")}</Text>
+              <Text style={s.scratchHint}>{t("hint")}</Text>
+            </View>
+            <Pressable
+              onPress={() => {
+                setStrokes([]);
+                persist([]);
+              }}
+              accessibilityRole="button"
+              style={[s.scratchClear, { minHeight: minH }]}
+            >
+              <Text style={s.scratchClearText}>{msg("clear", "Start fresh")}</Text>
+            </Pressable>
+          </View>
+          <View
+            style={s.scratchCanvas}
+            onLayout={(e: LayoutChangeEvent) =>
+              setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })
+            }
+            onStartShouldSetResponder={() => true}
+            onMoveShouldSetResponder={() => true}
+            onResponderGrant={(e) => setLive(`M ${point(e)}`)}
+            onResponderMove={(e) => setLive((d) => (d ? `${d} L ${point(e)}` : d))}
+            onResponderRelease={() => {
+              setLive((d) => {
+                if (d && d.includes("L")) {
+                  setStrokes((prev) => {
+                    const next = [...prev, { d }];
+                    persist(next);
+                    return next;
+                  });
+                }
+                return null;
+              });
+            }}
+            accessibilityLabel={t("title")}
+          >
+            <Svg width={size.w} height={size.h}>
+              {strokes.map((st, i) => (
+                <Path key={i} d={st.d} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              ))}
+              {live ? (
+                <Path d={live} stroke={C.primaryDeep} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              ) : null}
+            </Svg>
+          </View>
+          <Text style={s.scratchNote}>{t("note")}</Text>
+          <Pressable
+            onPress={onClose}
+            accessibilityRole="button"
+            testID="homework-scratchpad-done"
+            style={[s.scratchDone, { minHeight: Math.max(48, hitTarget) }]}
+          >
+            <Text style={s.scratchDoneText}>{t("done")}</Text>
+          </Pressable>
+          <ScanControlBar inline />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Styles                                                              */
+/* ------------------------------------------------------------------ */
+
+const s = StyleSheet.create({
+  phaseRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
+  phaseSegments: { flex: 1, flexDirection: "row", alignItems: "center", gap: 5 },
+  phaseSegment: { height: 7, borderRadius: RADIUS.pill },
+  phaseLabel: { fontSize: 11, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+
+  ladderCard: {
+    backgroundColor: C.warnWashCream,
+    borderWidth: 1.5,
+    borderColor: C.warnBorder,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  ladderHead: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", gap: 8 },
+  ladderHeader: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, color: C.sessionSavingFg, fontFamily: FONT.body },
+  ladderName: { fontSize: 11, fontWeight: "700", color: C.warnInkBronze, fontFamily: FONT.body },
+  ladderReread: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 8 },
+  ladderLead: { fontSize: 12.5, fontWeight: "600", color: C.warnInkDeep, fontFamily: FONT.body },
+  ladderProblem: { marginTop: 4, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 19, lineHeight: 27, color: C.warnInkDeep },
+  ladderSpeak: {
+    width: 44,
+    height: 44,
+    borderRadius: RADIUS.pill,
+    borderWidth: 1.5,
+    borderColor: C.warnBorder,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ladderPrompt: { marginTop: 8, fontSize: 13.5, fontWeight: "600", lineHeight: 21, color: C.warnInkDeep, fontFamily: FONT.body },
+  ladderScaffold: { marginTop: 4, fontSize: 13.5, fontWeight: "700", lineHeight: 21, color: C.warnInkDeep, fontFamily: FONT.body },
+  ladderBtns: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  ladderNextBtn: {
+    borderRadius: RADIUS.pill,
+    borderWidth: 1.5,
+    borderColor: C.warnBorder,
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ladderNextText: { fontSize: 12.5, fontWeight: "800", color: C.sessionSavingFg, fontFamily: FONT.body },
+  ladderTryBtn: {
+    borderRadius: RADIUS.pill,
+    backgroundColor: C.warnInk,
+    paddingHorizontal: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ladderTryText: { fontSize: 12.5, fontWeight: "800", color: "#FFFFFF", fontFamily: FONT.body },
+
+  sheetScrim: { flex: 1, backgroundColor: "rgba(26,26,46,0.45)", justifyContent: "flex-end" },
+  chatSheet: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    maxHeight: "82%",
+    minHeight: 320,
+    paddingBottom: 10,
+  },
+  chatHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: C.warmDivider,
+  },
+  chatTutor: { fontSize: 13.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body, flexShrink: 1 },
+  chatAboutPill: { backgroundColor: C.primaryWashDeep, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
+  chatAboutText: { fontSize: 11, fontWeight: "700", color: C.sessionCompleteFg, fontFamily: FONT.body },
+  chatClose: { marginLeft: "auto", alignItems: "center", justifyContent: "center", borderRadius: RADIUS.pill },
+  chatCloseText: { fontSize: 15, color: C.warmInkSoft, fontWeight: "800" },
+  chatHelpChipRow: { flexDirection: "row", gap: 6, paddingHorizontal: 14, paddingTop: 8 },
+  chatHelpChip: { backgroundColor: C.sessionOfflineBg, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 3 },
+  chatHelpChipText: { fontSize: 10.5, fontWeight: "800", color: C.sessionOfflineFg, fontFamily: FONT.body },
+  chatScroll: { flexGrow: 0, minHeight: 140, maxHeight: 380 },
+  chatEmpty: { fontSize: 12.5, fontWeight: "600", lineHeight: 19, color: C.warmInkSoft, fontFamily: FONT.body },
+  bubble: { maxWidth: "88%", paddingHorizontal: 13, paddingVertical: 9, borderRadius: 16 },
+  bubbleLearner: { alignSelf: "flex-end", backgroundColor: C.primary, borderBottomRightRadius: 4, maxWidth: "85%" },
+  bubbleTutor: { alignSelf: "flex-start", backgroundColor: C.warmSoftBg, borderBottomLeftRadius: 4 },
+  bubbleText: { fontSize: 13, lineHeight: 19.5, fontWeight: "600", fontFamily: FONT.body },
+  chatError: { fontSize: 12.5, fontWeight: "700", color: C.dangerInk, fontFamily: FONT.body },
+  composerRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: C.warmDivider,
+  },
+  composerInput: {
+    flex: 1,
+    borderWidth: 1.5,
+    borderColor: C.warmControlBorder,
+    borderRadius: RADIUS.lg,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    minHeight: 46,
+    maxHeight: 110,
+    fontSize: 14,
+    color: C.warmInk,
+    fontFamily: FONT.body,
+  },
+  composerSend: { backgroundColor: C.primary, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
+  composerSendText: { color: "#FFFFFF", fontSize: 16, fontWeight: "800" },
+  disabled: { opacity: 0.5 },
+
+  breakRoot: { flex: 1, backgroundColor: C.calmBg, alignItems: "center", justifyContent: "center", padding: 24, gap: 16 },
+  breakCircle: {
+    width: 130,
+    height: 130,
+    borderRadius: 65,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 2,
+    borderColor: C.calmBorder,
+    alignItems: "center",
+    justifyContent: "center",
+    ...shadow(8),
+  },
+  breakBreatheIn: { fontSize: 13, fontWeight: "800", color: C.calmFg, fontFamily: FONT.body },
+  breakBreatheOut: { fontSize: 12, fontWeight: "700", color: C.infoInkSky, fontFamily: FONT.body, marginTop: 2 },
+  breakTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 26, color: C.calmFg, textAlign: "center" },
+  breakBody: { fontSize: 15, fontWeight: "600", lineHeight: 24, color: C.infoInkSky, textAlign: "center", maxWidth: 400, fontFamily: FONT.body },
+  breakResume: {
+    backgroundColor: C.calmFg,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 28,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  breakResumeText: { color: "#FFFFFF", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  breakStop: {
+    borderWidth: 1.5,
+    borderColor: C.calmBorder,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
+  },
+  breakStopText: { color: C.calmFg, fontSize: 13.5, fontWeight: "800", fontFamily: FONT.body },
+
+  scratchSheet: {
+    backgroundColor: C.warmPage,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    maxHeight: "88%",
+    padding: 14,
+    gap: 10,
+  },
+  scratchHead: { flexDirection: "row", alignItems: "center", gap: 10 },
+  scratchTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.warmInk },
+  scratchHint: { fontSize: 12, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
+  scratchClear: {
+    borderWidth: 1.5,
+    borderColor: C.warmControlBorder,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
+  },
+  scratchClearText: { fontSize: 12.5, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  scratchCanvas: {
+    height: 320,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: C.warmStageIdle,
+    backgroundColor: "#FFFFFF",
+    overflow: "hidden",
+  },
+  scratchNote: { fontSize: 11.5, fontWeight: "700", color: C.warmInkFaint, fontFamily: FONT.body },
+  scratchDone: {
+    backgroundColor: C.primary,
+    borderRadius: RADIUS.pill,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  scratchDoneText: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "800", fontFamily: FONT.body },
+});

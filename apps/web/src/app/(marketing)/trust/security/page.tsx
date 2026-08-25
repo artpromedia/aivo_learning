@@ -2,25 +2,24 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
 import { AssuranceChip } from "@/components/marketing/primitives/StatusChip";
-import { flag } from "@/lib/marketing/flags";
+import { GovernedClaim } from "@/components/marketing/GovernedClaim";
+import { assuranceStatuses, ASSURANCE_CLAIM_IDS } from "@/lib/marketing/flags";
 
 export const generateMetadata = (): Promise<Metadata> =>
   gtmMetadata("trustSecurity", "/trust/security");
 
 /**
- * Security — assurance rows carry their honest status from the flag registry.
- * "SOC 2 complete" cannot render from this page: the chip has no such variant
- * short of `independently_verified`, which requires legal sign-off to flip.
+ * Security — assurance rows carry their honest status from the flag registry,
+ * and the claim TEXT renders verbatim from @aivo/public-claims-registry via
+ * GovernedClaim. This page cannot state an assurance more strongly than the
+ * registry does; ad-hoc wording here would fail the public-claims gate.
  */
 async function AssuranceRows() {
   const t = await getTranslations("marketing.gtm.trustSecurity");
-  const rows = t.raw("assurance") as { key: "soc2" | "pentest"; title: string; body: string }[];
-  const statuses = {
-    soc2: flag("trust.soc2.status"),
-    pentest: flag("trust.pentest.status"),
-  } as const;
+  const rows = t.raw("assurance") as { key: "securityExam" | "pentest"; title: string }[];
+  const statuses = assuranceStatuses();
   const details: Record<string, string | undefined> = {
-    soc2: t("soc2Detail"),
+    securityExam: t("assuranceDetail"),
   };
 
   return (
@@ -35,7 +34,10 @@ async function AssuranceRows() {
             >
               <div className="min-w-0 max-w-[520px]">
                 <h3 className="font-body text-[15px] font-extrabold text-ink">{row.title}</h3>
-                <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">{row.body}</p>
+                <GovernedClaim
+                  claimId={ASSURANCE_CLAIM_IDS[row.key]}
+                  className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong"
+                />
               </div>
               <AssuranceChip status={statuses[row.key]} detail={details[row.key]} />
             </div>

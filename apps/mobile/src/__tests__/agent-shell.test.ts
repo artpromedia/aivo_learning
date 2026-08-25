@@ -37,12 +37,12 @@ test("TutorStage wires all four offer answers to the hook's actions", () => {
   assert.match(stage, /session\.confirmAgentEndEarly\(\); exitAndSave\(\);/);
 });
 
-test("TutorStage renders the status line near the stage counter and the say bubble above the support bar", () => {
+test("TutorStage renders the status line near the roadmap and the say bubble at the column's end", () => {
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
-  // Status line sits in the chrome column right after the roadmap/counter row.
-  const counterIdx = stage.indexOf("<StageCounter stageIndex={session.stageIndex} />");
+  // Status line sits in the chrome column right after the W2 roadmap row.
+  const roadmapIdx = stage.indexOf('<StageRoadmap variant="top" stageIndex={session.stageIndex}');
   const statusIdx = stage.indexOf("<AgentStatusLine status={session.agentStatus} />");
-  assert.ok(counterIdx > -1 && statusIdx > counterIdx, "AgentStatusLine must render after the stage counter row");
+  assert.ok(roadmapIdx > -1 && statusIdx > roadmapIdx, "AgentStatusLine must render after the roadmap row");
   // Say bubble: full utterance channel, read aloud through the
   // accommodation-aware path, mounted for every non-welcome step kind.
   assert.match(stage, /<AgentSayBubble text=\{session\.agentSay\} tutor=\{shellTutor\} onSpeak=\{\(line\) => session\.readAloud\(line\)\} \/>/);
@@ -65,16 +65,20 @@ test("AgentOfferSheet: 56px button floor, safe-area padding, reduced-motion fade
   const shell = read("apps/mobile/src/components/lessonShell.tsx");
   assert.match(shell, /offerAcceptBtn: \{ minHeight: 56/);
   assert.match(shell, /offerKeepBtn: \{ minHeight: 56/);
-  // Safe-area padded bottom sheet (null-safe insets, PhoneFooterSlot pattern).
+  // Safe-area padded bottom sheet (null-safe insets, the SupportFabSlot pattern).
   assert.match(shell, /paddingBottom: Math\.max\(insets\?\.bottom \?\? 0, 26\)/);
   // Reduced motion (render profile OR the OS signal): slide-up becomes fade.
   assert.match(shell, /animationType=\{fade \? "fade" : "slide"\}/);
   assert.match(shell, /const fade = Boolean\(reducedMotion\) \|\| osReduced;/);
   // The Modal window occludes the root scan bar — the sheet hosts its own.
-  // lessonShell.tsx carries TWO in-modal hoists: the "⋯" supports sheet and
-  // the agent offer sheet (the chat sheet's lives in LessonChat.tsx).
+  // lessonShell.tsx carries ONE in-modal hoist (the agent offer sheet); the
+  // W2 Support sheet's lives in lessonShellW2.tsx and the chat sheet's in
+  // LessonChat.tsx.
   const hoists = shell.match(/<ScanControlBar inline \/>/g) ?? [];
-  assert.equal(hoists.length, 2, "both lessonShell sheets must host their own inline ScanControlBar");
+  assert.equal(hoists.length, 1, "the agent offer sheet must host its own inline ScanControlBar");
+  const shellW2 = read("apps/mobile/src/components/lessonShellW2.tsx");
+  const w2Hoists = shellW2.match(/<ScanControlBar inline \/>/g) ?? [];
+  assert.equal(w2Hoists.length, 1, "the W2 Support sheet must host its own inline ScanControlBar");
 });
 
 test("AgentStatusLine: approved sentences only, ~4s, single polite channel, never a spinner", () => {

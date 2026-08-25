@@ -32,5 +32,5 @@ tags:
 - extendedWaitUntil:
     visible: "End lesson & save"
     timeout: 30000
-# And we LEFT the learner home — its static quick card is gone.
-- assertNotVisible: "Calm Space"
+# And we LEFT the learner home — its mission card is gone.
+- assertNotVisible: "Choose something different"

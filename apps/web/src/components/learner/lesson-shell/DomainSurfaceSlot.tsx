@@ -31,7 +31,7 @@ import {
   type StageSurfaceResponse,
 } from "@/lib/tutor-stage/beatAdapter";
 import { TutorSurfaceRenderer } from "@/components/learner/TutorSurfaceRenderer";
-import { FOCUS_RING, ringStyle } from "./identity";
+import { FOCUS_RING, ringStyle, tutorInk } from "./identity";
 
 export interface DomainSurfaceSlotProps {
   /** The applied action's surface (guards already passed in the applier). */
@@ -135,7 +135,7 @@ export function DomainSurfaceSlot({
         >
           {tutor.emoji}
         </span>
-        <h2 className="min-w-0 flex-1 truncate font-heading text-[17px] font-bold" style={{ color: tutor.color }}>
+        <h2 className="min-w-0 flex-1 truncate font-heading text-[17px] font-bold" style={{ color: tutorInk(tutor) }}>
           {shellName}
         </h2>
         <button
@@ -145,7 +145,7 @@ export function DomainSurfaceSlot({
             "inline-flex min-h-[48px] min-w-[48px] items-center gap-1.5 rounded-pill px-4 text-[13px] font-extrabold",
             FOCUS_RING,
           )}
-          style={{ background: tutor.tint, color: tutor.color, ...ringStyle(tutor.color) }}
+          style={{ background: tutor.tint, color: tutorInk(tutor), ...ringStyle(tutor.color) }}
         >
           <X className="size-4" aria-hidden /> {t("surfaceBack")}
         </button>

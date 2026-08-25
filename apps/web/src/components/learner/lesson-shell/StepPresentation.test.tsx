@@ -54,7 +54,7 @@ vi.mock("@/lib/useSpeech", () => ({
   useSpeech: () => ({ speak: vi.fn(), cancel: vi.fn(), speaking: false, supported: false }),
   useSpeechRecognition: () => ({ start: vi.fn(), stop: vi.fn(), listening: false, supported: false }),
 }));
-vi.mock("@/hooks/useLearnerReadingPrefs", () => ({ useLearnerAccessibilityProfile: () => null }));
+vi.mock("@/hooks/useLearnerReadingPrefs", () => ({ useLearnerAccessibilityProfile: () => null, useLearnerReadingPrefs: () => ({}) }));
 vi.mock("@/lib/focus/useLearnerFocusSession", () => ({ useLearnerFocusSession: () => null }));
 vi.mock("@/lib/lesson-shell/useStageSound", () => ({
   useStageSound: () => ({
@@ -226,7 +226,7 @@ describe("step presentation rendering (applied switch_modality)", () => {
   it("baseline: the authored prompt renders, pictures after the prompt, no switch announcement", () => {
     render(makeView());
     expect(promptHeading()?.textContent).toContain(guided.prompt);
-    const visual = host.querySelector('[role="img"]')!;
+    const visual = host.querySelector('main [role="img"]')!;
     expect(visual).toBeTruthy();
     // Prompt precedes visual in DOM order.
     expect(
@@ -247,7 +247,7 @@ describe("step presentation rendering (applied switch_modality)", () => {
 
   it("visualsFirst: the authored visual reorders BEFORE the prompt bubble, announced as pictures", () => {
     render(makeView({ lesson: lessonPresenting({ modality: "visual", visualsFirst: true }) }));
-    const visual = host.querySelector('[role="img"]')!;
+    const visual = host.querySelector('main [role="img"]')!;
     const heading = promptHeading()!;
     // Visual precedes prompt in DOM order now.
     expect(visual.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -260,7 +260,7 @@ describe("step presentation rendering (applied switch_modality)", () => {
     expect(host.textContent).toContain("Same idea, new way to try it: listening");
   });
 
-  it("an agent-presented surface replaces the step area only — the support toolbar stays", () => {
+  it("an agent-presented surface replaces the step area only — the Support control stays", () => {
     render(
       makeView({
         agentSurface: {
@@ -272,7 +272,7 @@ describe("step presentation rendering (applied switch_modality)", () => {
     expect(host.querySelector('[data-testid="domain-surface-slot"]')).toBeTruthy();
     // The step's own activity is off stage while the surface is up…
     expect(host.textContent).not.toContain(guided.prompt);
-    // …but the support bar is untouched.
-    expect(host.textContent).toContain("I'm stuck");
+    // …but the consolidated Support control (W2 §4.7 tray FAB) is untouched.
+    expect(host.textContent).toContain("Support");
   });
 });

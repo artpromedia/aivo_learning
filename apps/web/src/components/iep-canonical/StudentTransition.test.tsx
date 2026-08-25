@@ -188,6 +188,6 @@ describe("StudentTransition — global states", () => {
       error: { code: "IEP_CANONICAL_NOT_ENABLED", message: "not enabled", ref: "x" },
     });
     await render(<StudentTransition learnerId={L1} />);
-    expect(text()).toMatch(/canonical iep plane not enabled/i);
+    expect(text()).toMatch(/isn't turned on here yet/i);
   });
 });

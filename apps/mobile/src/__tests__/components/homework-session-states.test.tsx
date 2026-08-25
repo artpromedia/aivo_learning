@@ -62,8 +62,21 @@ jest.mock("@/lib/api", () => {
   const ok = <T,>(data: T) => Promise.resolve({ status: "success" as const, data });
   return {
     listHomework: jest.fn(() => ok(mockAssignments)),
+    getLearner: jest.fn(() => ok({ id: "l-alpha", functioningLevel: 1 })),
     startHomeworkSession: jest.fn(() =>
-      ok({ sessionId: "hs-1", adaptedProblems: [{ problem: "3 + 4", problemNumber: 1 }] }),
+      ok({
+        sessionId: "hs-1",
+        assignmentId: "as-4",
+        tutorSku: "unknown-sku",
+        subject: "math",
+        adaptedProblems: [{ problem_text: "3 + 4", problem_number: 1 }],
+      }),
+    ),
+    // The shared W3 per-item store (useHomeworkItemProgress) hydrates and
+    // writes through these; empty rows = every chip starts "not_seen".
+    listHomeworkItemProgress: jest.fn(() => ok([])),
+    sendHomeworkItemEvent: jest.fn((_l: string, _a: string, itemIndex: number, event: { type: string }) =>
+      ok({ itemIndex, state: event.type === "opened" ? "seen" : "tried", hintStep: 0, updatedAt: "2026-08-20T00:00:00.000Z" }),
     ),
     sendHomeworkMessage: jest.fn(),
     completeHomeworkSession: jest.fn(),

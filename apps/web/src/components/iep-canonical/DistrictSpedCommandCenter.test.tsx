@@ -161,7 +161,7 @@ describe("DistrictSpedCommandCenter — recommendation pipeline drilldown fails 
   it("IEP_CANONICAL_NOT_ENABLED on the summary renders the honest not-enabled state, not an error or empty dashboard", async () => {
     getDistrictSpedSummary.mockResolvedValue({ status: "error", error: { code: "IEP_CANONICAL_NOT_ENABLED", message: "off" } });
     await render(<DistrictSpedCommandCenter districtId="d1" />);
-    expect(text()).toMatch(/not enabled/i);
+    expect(text()).toMatch(/isn't turned on here yet/i);
     expect(text()).not.toMatch(/\berror\b/i);
   });
 });

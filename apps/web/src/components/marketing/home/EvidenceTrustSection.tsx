@@ -2,7 +2,7 @@ import * as React from "react";
 import { getTranslations } from "next-intl/server";
 import { AssuranceChip, EvidenceChip, type EvidenceLevel } from "../primitives/StatusChip";
 import { Cta } from "../primitives/Cta";
-import { resolveFlags } from "@/lib/marketing/flags";
+import { assuranceStatuses } from "@/lib/marketing/flags";
 
 /**
  * Homepage section 6 — evidence and trust.
@@ -15,10 +15,10 @@ import { resolveFlags } from "@/lib/marketing/flags";
  *     it invites the reader to assume it exists.
  *
  *  2. Trust statuses come from flags whose defaults are the conservative value
- *     and whose flips require recorded legal sign-off. There is no code path
- *     that prints a completion badge for SOC 2, a penetration test, or an ACR
- *     while those flags sit at their defaults — which is why this section can
- *     be reviewed once rather than re-audited every release.
+ *     and whose flips require recorded legal sign-off. The section cannot
+ *     print a completion badge for any assurance while its flag sits at the
+ *     conservative default — which is why this section can be reviewed once
+ *     rather than re-audited every release.
  *
  * Claim TEXT is separately governed: anything stronger than the plain status
  * label belongs in @aivo/public-claims-registry and renders via GovernedClaim.
@@ -35,7 +35,7 @@ export async function EvidenceTrustSection() {
   const t = await getTranslations("marketing.home.evidence");
   const tt = await getTranslations("marketing.trust.items");
   const tc = await getTranslations("marketing.cta");
-  const flags = resolveFlags();
+  const assurance = assuranceStatuses();
 
   const trustRows = [
     { key: "noTraining", status: "contractual" as const },
@@ -43,8 +43,8 @@ export async function EvidenceTrustSection() {
     { key: "coppa", status: "contractual" as const },
     { key: "ferpa", status: "contractual" as const },
     { key: "wcag", status: "internally_tested" as const },
-    { key: "soc2", status: flags["trust.soc2.status"], detail: t("soc2Detail") },
-    { key: "pentest", status: flags["trust.pentest.status"] },
+    { key: "securityExam", status: assurance.securityExam, detail: t("assuranceDetail") },
+    { key: "pentest", status: assurance.pentest },
   ];
 
   return (

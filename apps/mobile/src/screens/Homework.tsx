@@ -1,257 +1,837 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, Pressable, TextInput, ActivityIndicator, Image, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/shared";
+import { getTutorShell } from "@aivo/lesson-shell";
+import type { TutorKey } from "@aivo/billing-entitlements";
+import { lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import {
+  homeworkCapturePresentation,
+  isOpenHomework,
+  SUPPORT_PROFILE_BY_LEVEL,
+  type LearnerSupportLevel,
+} from "@/components/home/contract";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
-import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
-import { Bob } from "@mobile/components/Bob";
-import { Icon } from "@mobile/icons";
 import { BackToHome } from "@mobile/components/LearnerBits";
+import { TutorTile } from "@mobile/components/TutorTile";
+import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJourney";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-// Subject → default tutor sku — mirrors apps/web/src/components/learner/HomeworkHelperClient.tsx
-// so the mobile homework flow opens the same kind of learning-svc session per detected subject.
-const SUBJECT_TUTOR: Record<string, string> = {
-  math: "nova",
-  ela: "sage",
-  reading: "sage",
-  writing: "muse",
-  science: "spark",
-  history: "chrono",
-  coding: "pixel",
-  social_studies: "atlas",
-  arts: "cadence",
-  speech: "echo",
-  general: "nova",
-};
-function tutorForSubject(subject?: string): string {
-  if (!subject) return "nova";
-  return SUBJECT_TUTOR[subject.toLowerCase()] ?? "nova";
-}
+/**
+ * Homework capture + review journey — the W3 intake (Aivo redesign
+ * docs/design-implementation/specs/w3-spec.md phases 1–3), mirroring
+ * apps/web/src/components/learner/HomeworkIntakeClient.tsx +
+ * homework-capture/screens.tsx over the REAL pipelines:
+ *
+ * · Photo / gallery (expo-image-picker, base64) → tutor-svc OCR/adapt
+ *   (api.uploadHomework) → the counts-only reading check (§5.7, over what
+ *   the wire really returns) → the assignment workspace (homework-session).
+ * · Typed / subject chip → the REAL local intake (lessonShellHomeworkIntake)
+ *   → the subject tutor's shell in homework mode (the same stage RouteIntent
+ *   a /learner/stage/<tutorId>?mode=homework deep link produces, ADR 0021).
+ * · Support-profile deltas (§10: short title, hidden subtitles, Non-Verbal's
+ *   capture-lanes-only trim) come from the SHARED contract resolver
+ *   (homeworkCapturePresentation), never per-screen hand-coding.
+ *
+ * Intentional differences from the web intake, mirrored honestly:
+ * · No PDF option — no document-picker module ships in this app, and a dead
+ *   option card is worse than a missing one. Photo/gallery/typed are the
+ *   REAL capture lanes.
+ * · No voice option — web renders voice ONLY where SpeechRecognition really
+ *   exists; no speech-recognition seam exists on this app, so it composes
+ *   out by the same rule (expo-speech is TTS, not recognition).
+ * · A refused camera/photo permission surfaces the OS's real answer as an
+ *   inline message + the other capture lanes (web can't even ask — its OS
+ *   picker owns the whole interaction).
+ * · No offline held-file screen: this screen has no durable offline path
+ *   today, so a failed upload says so and keeps the page for a real retry —
+ *   it never promises an auto-resend that doesn't exist.
+ */
+type Screen =
+  | { kind: "capture" }
+  | { kind: "processing" }
+  | { kind: "review"; assignment: HomeworkAssignment }
+  | { kind: "ocrError" }
+  | { kind: "unavailable" }
+  | { kind: "subLock"; detectedSubject: string | null };
+
+/** Wire error codes that mean "tutor-svc is absent", rendered truthfully. */
+const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
 
 /**
- * Homework Helper — REAL: a photo (camera/library, base64) or typed text is sent to
- * api.uploadHomework (tutor-svc OCR→adapt), which creates an assignment, then hands off
- * to the tutor stage in HOMEWORK mode. TutorStage runs the canonical Adaptive Lesson
- * Shell (ADR 0004): it prepares its own durable `lesson_sessions` session from the
- * route intent's mode — no session is (or may be) opened here; the retired beat
- * runner's api.startLessonSession pre-open would just leak an unconsumed session.
- * Recent assignments come from api.listHomework.
+ * tutor-svc's own gate map (SUBJECT_TO_SKU in routes/homework.ts) — the
+ * subjects the OCR pipeline can detect and the tutor each routes to. Mirrors
+ * web's DETECTED_SUBJECT_TO_TUTOR so the review chip and the upgrade request
+ * name the same tutor the server will use.
  */
+const DETECTED_SUBJECT_TO_TUTOR: Record<string, TutorKey> = {
+  MATH: "nova",
+  ELA: "sage",
+  SCIENCE: "spark",
+  HISTORY: "chrono",
+  CODING: "pixel",
+};
+
+const DETECTED_SUBJECT_LABEL_KEY: Record<string, string> = {
+  MATH: "subjectLabelMath",
+  ELA: "subjectLabelEla",
+  SCIENCE: "subjectLabelScience",
+  HISTORY: "subjectLabelHistory",
+  CODING: "subjectLabelCoding",
+};
+
+/** The existing REAL local intake's subject chips (chip pick → subject tutor). */
+const SUBJECT_CHIPS = [
+  { key: "math", emoji: "🔢", labelKey: "subjectMath" },
+  { key: "reading", emoji: "📚", labelKey: "subjectReading" },
+  { key: "science", emoji: "🔬", labelKey: "subjectScience" },
+  { key: "other", emoji: "✨", labelKey: "subjectOther" },
+] as const;
+
 export function Homework({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
-  const t = useTranslations("mobile.pages.homework");
-  const { theme, a11y } = useLearnerProfile();
+  const { t, msg } = useHomeworkMsg("learner.lesson.homework");
+  const tm = useTranslations("mobile.pages.homework");
   const learnerId = useSessionUserId();
-  const past = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
-  // Web parity (/parent/learners/[learnerId]/homework): the homework page also
-  // reads recent lesson runs so guardians see the lessons tied to homework.
-  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
-  // Web parity (HomeworkHelperClient): real star balance from family-svc
-  // engagement — only rendered once it loads, never a made-up number.
-  const eng = useData<LearnerEngagement | undefined>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
-  const [busy, setBusy] = React.useState(false);
-  const [typing, setTyping] = React.useState(false);
-  const [text, setText] = React.useState("");
-  const [error, setError] = React.useState<string | null>(null);
-  const secStyle = [s.secondary, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: a11y.hitTarget }];
 
-  // Hand off to the tutor stage in homework mode with the SAME RouteIntent a
-  // /learner/stage/<tutorId>?mode=homework deep link produces (ADR 0021) —
-  // TutorStage consumes intent.mode as its useLessonSession mode switch and
-  // prepares its own durable shell session (ADR 0004), so nothing is opened here.
-  const handoff = (assignment: HomeworkAssignment | undefined) => {
-    const tutorId = tutorForSubject(assignment?.detectedSubject ?? assignment?.subject);
-    setBusy(false);
-    setError(null);
-    navigate("stage", {
-      intent: navIntent({
-        canonicalPath: `/learner/stage/${tutorId}?mode=homework`,
-        role: "learner",
-        screen: "stage",
-        params: { tutorId },
-        query: { mode: "homework" },
-        mode: "homework",
-        parentDestination: "homework",
-      }),
-      stageTutor: tutorId,
-    });
-  };
-  const sendImage = async (base64?: string, mimeType?: string) => {
-    if (!base64) return;
-    setBusy(true); setError(null);
-    const r = await api.uploadHomework(learnerId, { imageBase64: base64, mimeType: mimeType ?? "image/jpeg" });
-    if (r.status !== "success") {
-      setBusy(false);
-      setError(t("genericError"));
-      return;
-    }
-    await handoff(r.data);
-  };
+  // §10 composition from the SHARED contract — the learner read degrades to
+  // the standard profile while loading/failed (same as web's intake).
+  const learner = useData(() => api.getLearner(learnerId), [learnerId], undefined as never);
+  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
+  const pres = homeworkCapturePresentation(SUPPORT_PROFILE_BY_LEVEL[level]);
+
+  const past = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
+  // Web parity (/parent/learners/[learnerId]/homework): the homework surface
+  // also reads recent lesson runs so guardians see the lessons tied to
+  // homework (reviewed divergence in the strict parity checker).
+  const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
+  // Real star balance from family-svc engagement — only rendered once it
+  // loads, never a made-up number.
+  const eng = useData<LearnerEngagement | undefined>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
+
+  const [screen, setScreen] = React.useState<Screen>({ kind: "capture" });
+  const [inlineError, setInlineError] = React.useState<string | null>(null);
+  const [text, setText] = React.useState("");
+  const [detecting, setDetecting] = React.useState(false);
+  const [detected, setDetected] = React.useState<HomeworkIntakeResult | null>(null);
+  /** The last picked page, retained in memory for an honest retry. */
+  const heldRef = React.useRef<{ base64: string; mimeType: string } | null>(null);
+  const busyRef = React.useRef(false);
+  const textRef = React.useRef<TextInput>(null);
+
+  /* ---------------- photo / gallery → tutor-svc OCR ---------------- */
+
+  /** One real upload attempt → the screen it truthfully lands on. */
+  const upload = React.useCallback(
+    async (held: { base64: string; mimeType: string }): Promise<Screen> => {
+      const res = await api.uploadHomework(learnerId, { imageBase64: held.base64, mimeType: held.mimeType });
+      if (res.status === "success") {
+        const assignment = res.data;
+        if (!assignment?.id || assignment.status === "FAILED" || (assignment.problemCount ?? 0) === 0) {
+          return { kind: "ocrError" };
+        }
+        heldRef.current = null;
+        return { kind: "review", assignment };
+      }
+      const code = res.error?.code ?? "";
+      const details = (res.error?.details ?? {}) as { locked?: boolean; detectedSubject?: string };
+      if (code === "SUBSCRIPTION_REQUIRED" || details.locked === true) {
+        return { kind: "subLock", detectedSubject: details.detectedSubject ?? null };
+      }
+      if (SERVICE_ABSENT.has(code)) return { kind: "unavailable" };
+      // tutor-svc's own 502 is "OCR processing failed" — a reading failure.
+      if (code === "SVC_502") return { kind: "ocrError" };
+      return { kind: "capture" };
+    },
+    [learnerId],
+  );
+
+  const sendImage = React.useCallback(
+    async (base64?: string, mimeType?: string) => {
+      if (!base64 || busyRef.current) return;
+      const held = { base64, mimeType: mimeType ?? "image/jpeg" };
+      heldRef.current = held;
+      setInlineError(null);
+      busyRef.current = true;
+      setScreen({ kind: "processing" });
+      const next = await upload(held);
+      busyRef.current = false;
+      if (next.kind === "capture") setInlineError(t("uploadError"));
+      setScreen(next);
+    },
+    [t, upload],
+  );
+
   const takePhoto = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) { setError(t("cameraAccess")); return; }
+    // 16a equivalent: the OS's real refusal, surfaced inline with the other
+    // capture lanes still live — never a dead end.
+    if (!perm.granted) { setInlineError(tm("cameraAccess")); return; }
     const res = await ImagePicker.launchCameraAsync({ base64: true, quality: 0.6 });
     if (!res.canceled) await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
   };
   const pickPhoto = async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!perm.granted) { setError(t("photoAccess")); return; }
+    if (!perm.granted) { setInlineError(tm("photoAccess")); return; }
     const res = await ImagePicker.launchImageLibraryAsync({ base64: true, quality: 0.6 });
     if (!res.canceled) await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
   };
-  const sendText = async () => {
-    if (!text.trim() || busy) return;
-    setBusy(true); setError(null);
-    const r = await api.uploadHomework(learnerId, { textInput: text.trim() });
-    if (r.status !== "success") {
-      setBusy(false);
-      setError(t("genericError"));
-      return;
+
+  /* ---------------- typed / subject chip → local intake ---------------- */
+
+  const detect = async (subject?: string) => {
+    if (detecting) return;
+    setDetecting(true);
+    setInlineError(null);
+    const result = await lessonShellHomeworkIntake({
+      learnerId,
+      ...(subject ? { subject } : {}),
+      ...(text.trim() ? { text: text.trim() } : {}),
+    });
+    setDetecting(false);
+    if (result.status === "success" && result.data) {
+      setDetected(result.data);
+      // Wherever the chip was pressed (capture or the review's subject fix),
+      // the one confirm surface lives on the capture screen.
+      setScreen({ kind: "capture" });
+    } else {
+      setInlineError(result.error?.message ?? t("uploadError"));
     }
-    await handoff(r.data);
+  };
+
+  const startShell = () => {
+    if (!detected) return;
+    // The SAME RouteIntent a /learner/stage/<tutorId>?mode=homework deep link
+    // produces (ADR 0021) — TutorStage consumes intent.mode and prepares its
+    // own durable shell session (ADR 0004); nothing is opened here.
+    navigate("stage", {
+      intent: navIntent({
+        canonicalPath: `/learner/stage/${detected.tutorSlug}?mode=homework`,
+        role: "learner",
+        screen: "stage",
+        params: { tutorId: detected.tutorSlug },
+        query: { mode: "homework" },
+        mode: "homework",
+        parentDestination: "homework",
+      }),
+      stageTutor: detected.tutorSlug,
+    });
+  };
+
+  const goCapture = () => {
+    setDetected(null);
+    setInlineError(null);
+    setScreen({ kind: "capture" });
+  };
+
+  const openWorkspace = (assignmentId: string) => {
+    // Open the assignment-SPECIFIC workspace with the same intent a
+    // /learner/homework/<id> deep link produces.
+    navigate("homework-session", {
+      intent: navIntent({
+        canonicalPath: `/learner/homework/${assignmentId}`,
+        role: "learner",
+        screen: "homework-session",
+        params: { assignmentId },
+        parentDestination: "homework",
+      }),
+    });
+  };
+
+  /* ---------------- capture options (order is the contract's) ---------------- */
+
+  const allOptions = [
+    { id: "photo", emoji: "📷", label: t("optPhoto"), sub: t("optPhotoSub"), onPress: () => void takePhoto() },
+    { id: "gallery", emoji: "🖼️", label: t("optGallery"), sub: t("optGallerySub"), onPress: () => void pickPhoto() },
+    ...(pres.showTypedPath
+      ? [{
+          id: "type",
+          emoji: "⌨️",
+          label: t("optType"),
+          sub: t("optTypeSub"),
+          onPress: () => {
+            setInlineError(null);
+            textRef.current?.focus();
+          },
+        }]
+      : []),
+  ];
+  const options = allOptions.slice(0, pres.maxOptions);
+  const phase = screen.kind === "review" || screen.kind === "ocrError" ? "review" : "capture";
+
+  const subjectLabel = (detectedSubject: string | null | undefined): string => {
+    const key = detectedSubject ? DETECTED_SUBJECT_LABEL_KEY[detectedSubject.toUpperCase()] : undefined;
+    return key ? t(key) : t("subjectLabelOther");
   };
 
   return (
     <View>
       <BackToHome />
-      <View style={s.center}>
-        <Bob source={CLOUD} size={tablet ? 130 : 104} />
-        {eng.data ? (
-          <View style={[s.starPill, { backgroundColor: theme.card, borderColor: theme.cardBorder }]} accessibilityLabel={t("starsLabel", { stars: eng.data.stars })}>
-            <Text style={{ fontSize: 15 }}>⭐</Text>
-            <Text style={[s.starPillText, { color: theme.text }]}>{eng.data.stars}</Text>
+      <View style={[s.page, tablet && { maxWidth: 640 }]}>
+        <View style={s.headRow}>
+          <Text style={{ fontSize: 30 }} accessibilityElementsHidden>🎒</Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={[s.title, tablet && { fontSize: 28 }]} accessibilityRole="header">{t("title")}</Text>
+            <Text style={s.promise}>{t("promise")}</Text>
+          </View>
+          {eng.data ? (
+            <View style={s.starPill} accessibilityLabel={tm("starsLabel", { stars: eng.data.stars })}>
+              <Text style={{ fontSize: 14 }}>⭐</Text>
+              <Text style={s.starPillText}>{eng.data.stars}</Text>
+            </View>
+          ) : null}
+        </View>
+
+        {/* §4.2 journey strip — hidden on the sub-lock screen, per spec. */}
+        {screen.kind !== "subLock" ? <HomeworkPhaseBar phase={phase} /> : null}
+
+        {screen.kind === "processing" ? (
+          <View style={[s.card, s.processing]} accessibilityLiveRegion="polite" testID="homework-processing">
+            <View style={s.processingThumb}>
+              <Text style={{ fontSize: 18 }}>📄</Text>
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[s.cardTitle, { fontSize: pres.vars.h2 - 3 }]}>{t("processingTitle")}</Text>
+              <Text style={s.cardBody}>{t("processingBody")}</Text>
+            </View>
+            <ActivityIndicator color={C.primary} />
           </View>
         ) : null}
-        <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>{t("title")}</Text>
-        <Text style={[s.body, { color: theme.textMuted }]}>{t("body")} 💜</Text>
 
-        {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+        {screen.kind === "review" ? (
+          <ReviewCheck
+            assignment={screen.assignment}
+            showTypedPath={pres.showTypedPath}
+            detecting={detecting}
+            errorText={inlineError}
+            vars={pres.vars}
+            subjectLabel={subjectLabel}
+            onConfirm={() => openWorkspace(screen.assignment.id)}
+            onRetake={() => void takePhoto()}
+            onTypeInstead={goCapture}
+            onPickSubject={(subject) => void detect(subject)}
+          />
+        ) : null}
 
-        {busy ? (
-          <View style={[s.primary, s.busy, shadowPurple(12)]}><ActivityIndicator color="#fff" /><Text style={s.primaryText}>  {t("working")}</Text></View>
-        ) : (
-          <Pressable onPress={takePhoto} accessibilityRole="button" style={[s.primary, shadowPurple(12)]}>
-            <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
-              <Icon name="calendar" size={18} color="#fff" />
-              <Text style={s.primaryText}>{t("takePhoto")}</Text>
-            </LinearGradient>
-          </Pressable>
-        )}
-
-        <Pressable onPress={pickPhoto} disabled={busy} accessibilityRole="button" style={secStyle}>
-          <Icon name="resources" size={17} color={theme.accent} />
-          <Text style={[s.secondaryText, { color: theme.accent }]}>{t("uploadDevice")}</Text>
-        </Pressable>
-        <Pressable onPress={() => setTyping((v) => !v)} disabled={busy} accessibilityRole="button" style={secStyle}>
-          <Icon name="notes" size={17} color={theme.accent} />
-          <Text style={[s.secondaryText, { color: theme.accent }]}>{t("typeInstead")}</Text>
-        </Pressable>
-
-        {typing ? (
-          <View style={{ width: "100%", marginTop: 4 }}>
-            <TextInput value={text} onChangeText={setText} editable={!busy} multiline placeholder={t("inputPlaceholder")}
-              placeholderTextColor={theme.textMuted} style={[s.input, { backgroundColor: theme.card, borderColor: theme.cardBorder, color: theme.text }]} />
-            <Pressable onPress={sendText} disabled={busy || !text.trim()} accessibilityRole="button" style={[s.primary, shadowPurple(12), (busy || !text.trim()) && { opacity: 0.6 }]}>
-              <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
-                <Text style={s.primaryText}>{t("workOnIt")}  →</Text>
+        {screen.kind === "ocrError" ? (
+          <View style={[s.card, s.centerCard, { borderRadius: pres.vars.radius }]} testID="homework-ocr-error">
+            <Image source={CLOUD} style={{ width: 90, height: 70, opacity: 0.9 }} resizeMode="contain" accessibilityElementsHidden />
+            <Text style={[s.cardTitle, { fontSize: pres.vars.h2, textAlign: "center" }]} accessibilityRole="header">{t("ocrErrTitle")}</Text>
+            <Text style={[s.cardBody, { textAlign: "center" }]}>{t("ocrErrBody")}</Text>
+            <Pressable onPress={() => void takePhoto()} accessibilityRole="button" style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }]}>
+              <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: pres.vars.ctaHeight }]}>
+                <Text style={[s.primaryText, { fontSize: pres.vars.ctaFont }]}>{t("ocrErrRetake")}</Text>
               </LinearGradient>
+            </Pressable>
+            <Pressable onPress={goCapture} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, alignSelf: "stretch" }]}>
+              <Text style={s.softBtnText}>{pres.showTypedPath ? t("ocrErrType") : t("ocrErrPick")}</Text>
             </Pressable>
           </View>
         ) : null}
 
-        <DataStateInline />
-      </View>
-    </View>
-  );
+        {screen.kind === "unavailable" ? (
+          <View style={[s.card, s.centerCard, { borderRadius: pres.vars.radius }]} testID="homework-unavailable">
+            <Text style={{ fontSize: 38 }} accessibilityElementsHidden>📷</Text>
+            <Text style={[s.cardTitle, { fontSize: pres.vars.h2, textAlign: "center" }]} accessibilityRole="header">{t("unavailableTitle")}</Text>
+            <Text style={[s.cardBody, { textAlign: "center" }]}>{t("unavailableBody")}</Text>
+            {heldRef.current ? (
+              <Pressable
+                onPress={() => {
+                  // Honest re-probe: the retry IS the real upload again.
+                  const held = heldRef.current;
+                  if (held) void sendImage(held.base64, held.mimeType);
+                }}
+                accessibilityRole="button"
+                style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }]}
+              >
+                <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: pres.vars.ctaHeight }]}>
+                  <Text style={[s.primaryText, { fontSize: pres.vars.ctaFont }]}>{t("unavailableRetry")}</Text>
+                </LinearGradient>
+              </Pressable>
+            ) : null}
+            <Pressable onPress={goCapture} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, alignSelf: "stretch" }]}>
+              <Text style={s.softBtnText}>{pres.showTypedPath ? t("unavailableAlt") : t("unavailableAltPick")}</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
-  function DataStateInline() {
-    const list = past.data ?? [];
-    const lessons = runs.data ?? [];
-    if (!list.length && !lessons.length) return null;
-    return (
-      <View style={{ width: "100%", marginTop: 22 }}>
-        {list.length ? (
+        {screen.kind === "subLock" ? (
+          <SubLockCard
+            learnerId={learnerId}
+            detectedSubject={screen.detectedSubject}
+            vars={pres.vars}
+            subjectLabel={subjectLabel}
+            onPickAnother={goCapture}
+          />
+        ) : null}
+
+        {screen.kind === "capture" ? (
           <>
-            <Text style={[s.recentHead, { color: theme.text }]}>{t("recentHomework")}</Text>
-            <View style={{ gap: 10 }}>
-              {list.slice(0, 5).map((a) => (
+            {/* §5.16 resume — REAL in-flight assignments continue first. The
+                list read degrades to [] when tutor-svc is absent, so this
+                section simply isn't there rather than promising work that
+                can't be reopened. */}
+            <ContinueAssignments
+              assignments={past.data ?? []}
+              ctaHeight={pres.vars.ctaHeight}
+              onOpen={openWorkspace}
+            />
+
+            {/* §5.1 capture choice — composition from the shared contract. */}
+            <Text style={[s.captureTitle, { fontSize: pres.vars.h2 }]} accessibilityRole="header">
+              {pres.shortTitle ? t("captureTitleShort") : t("captureTitle")}
+            </Text>
+            <View style={s.optionsGrid} accessibilityLabel={t("optionsAria")}>
+              {options.map((option) => (
                 <Pressable
-                  key={a.id}
-                  onPress={() =>
-                    // Open the assignment-SPECIFIC session screen with the same
-                    // intent a /learner/homework/<id> deep link produces.
-                    navigate("homework-session", {
-                      intent: navIntent({
-                        canonicalPath: `/learner/homework/${a.id}`,
-                        role: "learner",
-                        screen: "homework-session",
-                        params: { assignmentId: a.id },
-                        parentDestination: "homework",
-                      }),
-                    })
-                  }
+                  key={option.id}
+                  onPress={option.onPress}
+                  disabled={detecting}
                   accessibilityRole="button"
-                  accessibilityLabel={`${a.detectedSubject || a.subject} · ${t("problems", { count: a.problemCount })} · ${a.status}`}
-                  style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: a11y.hitTarget }]}
+                  testID={`homework-opt-${option.id}`}
+                  style={[s.optionCard, { borderRadius: pres.vars.radius }, detecting && s.dim]}
                 >
-                  <Text style={{ fontSize: 20 }}>📄</Text>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[s.recentTitle, { color: theme.text }]} numberOfLines={1}>{a.detectedSubject || a.subject} · {t("problems", { count: a.problemCount })}</Text>
-                    <Text style={[s.recentMeta, { color: theme.textMuted }]}>{new Date(a.createdAt).toDateString()}</Text>
-                  </View>
-                  <Text style={[s.recentStatus, { color: a.status === "READY" ? C.teal : theme.textMuted }]}>{a.status}</Text>
+                  <Text style={{ fontSize: 28 }} accessibilityElementsHidden>{option.emoji}</Text>
+                  <Text style={s.optionLabel}>{option.label}</Text>
+                  {pres.showOptionSubtitles ? <Text style={s.optionSub}>{option.sub}</Text> : null}
                 </Pressable>
               ))}
             </View>
-          </>
-        ) : null}
-        {lessons.length ? (
-          <>
-            <Text style={[s.recentHead, { color: theme.text, marginTop: list.length ? 18 : 0 }]}>{t("recentLessons")}</Text>
-            <View style={{ gap: 10 }}>
-              {lessons.slice(0, 5).map((run) => (
-                <View key={run.id} style={[s.recentRow, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-                  <Text style={{ fontSize: 20 }}>📚</Text>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[s.recentTitle, { color: theme.text }]} numberOfLines={1}>{run.title}</Text>
-                    <Text style={[s.recentMeta, { color: theme.textMuted }]}>{run.subject.toUpperCase()}</Text>
-                  </View>
-                  <Text style={[s.recentStatus, { color: run.status === "completed" ? C.teal : theme.textMuted }]}>{run.status.replace("_", " ")}</Text>
-                </View>
+
+            <Text style={s.orPick}>{t("orPickSubject")}</Text>
+            <View style={s.chipsGrid} accessibilityLabel={t("intakePrompt")}>
+              {SUBJECT_CHIPS.map((chip) => (
+                <Pressable
+                  key={chip.key}
+                  onPress={() => void detect(chip.key)}
+                  disabled={detecting}
+                  accessibilityRole="button"
+                  style={[s.subjectChip, { borderRadius: pres.vars.radius }, detecting && s.dim]}
+                >
+                  <Text style={{ fontSize: 19 }} accessibilityElementsHidden>{chip.emoji}</Text>
+                  <Text style={s.subjectChipText}>{t(chip.labelKey)}</Text>
+                </Pressable>
               ))}
             </View>
+
+            {pres.showTypedPath ? (
+              <View style={s.typedRow}>
+                <TextInput
+                  ref={textRef}
+                  value={text}
+                  onChangeText={setText}
+                  editable={!detecting}
+                  placeholder={t("describePlaceholder")}
+                  placeholderTextColor={C.warmInkFaint}
+                  accessibilityLabel={t("describePlaceholder")}
+                  style={s.typedInput}
+                  testID="homework-typed-intake"
+                />
+                <Pressable
+                  onPress={() => void detect()}
+                  disabled={detecting || !text.trim()}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("looksRight")}
+                  style={[s.typedSend, (detecting || !text.trim()) && s.dim]}
+                >
+                  <Text style={s.typedSendText}>→</Text>
+                </Pressable>
+              </View>
+            ) : null}
+
+            {detecting ? (
+              <View style={s.detecting}>
+                <ActivityIndicator color={C.primary} />
+                <Text style={s.cardBody}>{t("detecting")}</Text>
+              </View>
+            ) : null}
+
+            {inlineError ? (
+              <View style={s.inlineError} accessibilityLiveRegion="polite">
+                <Text style={s.inlineErrorText}>{inlineError}</Text>
+                {heldRef.current ? (
+                  <Pressable
+                    onPress={() => {
+                      const held = heldRef.current;
+                      if (held) void sendImage(held.base64, held.mimeType);
+                    }}
+                    accessibilityRole="button"
+                    style={[s.retryBtn, { minHeight: 44 }]}
+                  >
+                    <Text style={s.retryBtnText}>{t("tryUploadAgain")}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : null}
+
+            {/* Typed-path subject check (§5.7 register): the detected banner
+                IS the reading check for typed entry — nothing was OCR'd. */}
+            {detected && !detecting ? (
+              <View style={[s.card, s.detectedCard, { borderRadius: pres.vars.radius }]} accessibilityLiveRegion="polite" testID="homework-detected">
+                <Text style={s.eyebrow}>{t("detectedEyebrow")}</Text>
+                <View style={s.detectedRow}>
+                  <Text style={s.detectedText}>{t("detected", { banner: detected.banner })}</Text>
+                  {getTutorShell(detected.tutorSlug) ? (
+                    <View style={s.tutorChip}>
+                      <TutorTile tutorId={detected.tutorSlug} size={26} />
+                      <Text style={s.tutorChipText}>{getTutorShell(detected.tutorSlug)?.name}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Pressable onPress={startShell} accessibilityRole="button" testID="homework-detected-start" style={[s.primary, shadowPurple(10)]}>
+                  <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: pres.vars.ctaHeight }]}>
+                    <Text style={[s.primaryText, { fontSize: pres.vars.ctaFont }]}>{t("looksRight")}</Text>
+                  </LinearGradient>
+                </Pressable>
+                <Pressable onPress={() => setDetected(null)} accessibilityRole="button" style={[s.softBtn, { minHeight: 48 }]}>
+                  <Text style={s.softBtnText}>{t("startOver")}</Text>
+                </Pressable>
+              </View>
+            ) : null}
+
+            <RecentLessons runs={runs.data ?? []} />
           </>
         ) : null}
       </View>
-    );
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* §5.7 reading check — counts only, over what the wire really has     */
+/* ------------------------------------------------------------------ */
+
+function ReviewCheck({
+  assignment, showTypedPath, detecting, errorText, vars, subjectLabel, onConfirm, onRetake, onTypeInstead, onPickSubject,
+}: {
+  assignment: HomeworkAssignment;
+  showTypedPath: boolean;
+  detecting: boolean;
+  errorText: string | null;
+  vars: { radius: number; h2: number; ctaHeight: number; ctaFont: number };
+  subjectLabel: (detectedSubject: string | null | undefined) => string;
+  onConfirm: () => void;
+  onRetake: () => void;
+  onTypeInstead: () => void;
+  onPickSubject: (subject: string) => void;
+}) {
+  const { t } = useHomeworkMsg("learner.lesson.homework");
+  const [notRightOpen, setNotRightOpen] = React.useState(false);
+  const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
+  const label = subjectLabel(assignment.detectedSubject ?? assignment.subject);
+  const tutorKey = assignment.detectedSubject
+    ? DETECTED_SUBJECT_TO_TUTOR[assignment.detectedSubject.toUpperCase()]
+    : undefined;
+  const tutorName = tutorKey ? (getTutorShell(tutorKey)?.name ?? tutorKey) : null;
+
+  return (
+    <View style={[s.card, s.reviewCard, { borderRadius: vars.radius }]} testID="homework-review">
+      <Text style={s.eyebrow}>{t("reviewEyebrow")}</Text>
+      <View style={s.detectedRow}>
+        <Text style={[s.cardTitle, { fontSize: vars.h2 }]} accessibilityRole="header">
+          {t("reviewTitle", { subject: label })}
+        </Text>
+        {tutorKey && tutorName ? (
+          <View style={s.tutorChip}>
+            <TutorTile tutorId={tutorKey} size={26} />
+            <Text style={s.tutorChipText}>{t("reviewTutorChip", { subject: label, tutor: tutorName })}</Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={s.reviewCount}>{t("reviewProblems", { count: assignment.problemCount })}</Text>
+      <Text style={s.cardBody}>{t("reviewNote")}</Text>
+
+      <Pressable onPress={onConfirm} accessibilityRole="button" testID="homework-review-start" style={[s.primary, shadowPurple(10)]}>
+        <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
+          <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>{t("reviewStart")}</Text>
+        </LinearGradient>
+      </Pressable>
+      <View style={s.reviewBtnRow}>
+        <Pressable
+          onPress={() => setNotRightOpen((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: notRightOpen }}
+          style={[s.softBtn, { minHeight: 48, flex: 1 }]}
+        >
+          <Text style={s.softBtnText}>{t("reviewNotRight")}</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => setWrongSubjectOpen((v) => !v)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: wrongSubjectOpen }}
+          style={[s.linkBtn, { minHeight: 44 }]}
+        >
+          <Text style={s.linkBtnText}>{t("reviewWrongSubject")}</Text>
+        </Pressable>
+      </View>
+
+      {notRightOpen ? (
+        <View style={s.reviewBtnRow}>
+          <Pressable onPress={onRetake} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, flex: 1 }]}>
+            <Text style={s.softBtnText}>📷 {t("reviewRetake")}</Text>
+          </Pressable>
+          {showTypedPath ? (
+            <Pressable onPress={onTypeInstead} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, flex: 1 }]}>
+              <Text style={s.softBtnText}>⌨️ {t("reviewTypeInstead")}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
+
+      {errorText ? (
+        <View style={s.inlineError} accessibilityLiveRegion="polite">
+          <Text style={s.inlineErrorText}>{errorText}</Text>
+        </View>
+      ) : null}
+
+      {wrongSubjectOpen ? (
+        <View style={{ marginTop: 10 }}>
+          <Text style={s.cardBody}>{t("reviewPickSubject")}</Text>
+          <View style={s.chipsGrid}>
+            {SUBJECT_CHIPS.map((chip) => (
+              <Pressable
+                key={chip.key}
+                onPress={() => onPickSubject(chip.key)}
+                disabled={detecting}
+                accessibilityRole="button"
+                style={[s.subjectChip, { borderRadius: 16 }, detecting && s.dim]}
+              >
+                <Text style={{ fontSize: 17 }} accessibilityElementsHidden>{chip.emoji}</Text>
+                <Text style={s.subjectChipText}>{t(chip.labelKey)}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* §5.4 sub-lock — the REAL billing-svc ask-a-grown-up machine         */
+/* ------------------------------------------------------------------ */
+
+function SubLockCard({
+  learnerId, detectedSubject, vars, subjectLabel, onPickAnother,
+}: {
+  learnerId: string;
+  detectedSubject: string | null;
+  vars: { radius: number; h2: number; ctaHeight: number; ctaFont: number };
+  subjectLabel: (detectedSubject: string | null | undefined) => string;
+  onPickAnother: () => void;
+}) {
+  const { t } = useHomeworkMsg("learner.lesson.homework");
+  const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const tutorKey = detectedSubject ? DETECTED_SUBJECT_TO_TUTOR[detectedSubject.toUpperCase()] : undefined;
+  const label = subjectLabel(detectedSubject);
+
+  async function askGrownup() {
+    if (!tutorKey || askState === "sending") return;
+    setAskState("sending");
+    const res = await api.requestParentUpgrade(learnerId, { tutorKey });
+    // Server-confirmed only: "sent" never renders for a request that failed.
+    setAskState(res.status === "success" ? "sent" : "failed");
   }
+
+  return (
+    <View style={[s.card, s.centerCard, { borderRadius: vars.radius }]} testID="homework-sublock">
+      <View>
+        <Text style={{ fontSize: 42 }} accessibilityElementsHidden>📝</Text>
+        <Text style={s.lockBadge} accessibilityElementsHidden>🔒</Text>
+      </View>
+      {askState !== "sent" ? (
+        <>
+          <Text style={[s.cardTitle, { fontSize: vars.h2, textAlign: "center" }]} accessibilityRole="header">
+            {t("lockTitle", { subject: label })}
+          </Text>
+          <Text style={[s.cardBody, { textAlign: "center" }]}>{t("lockBody")}</Text>
+          {askState === "failed" ? (
+            <View style={s.inlineError} accessibilityLiveRegion="polite">
+              <Text style={s.inlineErrorText}>{t("lockFailedTitle")} {t("lockFailedBody")}</Text>
+            </View>
+          ) : null}
+          {tutorKey ? (
+            <Pressable
+              onPress={() => void askGrownup()}
+              disabled={askState === "sending"}
+              accessibilityRole="button"
+              accessibilityState={{ busy: askState === "sending" }}
+              testID="homework-sublock-ask"
+              style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }, askState === "sending" && s.dim]}
+            >
+              <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
+                <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>
+                  {askState === "sending" ? t("lockSending") : t("lockAsk")}
+                </Text>
+              </LinearGradient>
+            </Pressable>
+          ) : null}
+          <Pressable onPress={onPickAnother} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, alignSelf: "stretch" }]}>
+            <Text style={s.softBtnText}>{t("lockOther")}</Text>
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <Text style={[s.cardTitle, { fontSize: vars.h2, textAlign: "center", color: C.sessionSavedFg }]} accessibilityLiveRegion="polite" testID="homework-sublock-sent">
+            {t("lockSentTitle")} ✓
+          </Text>
+          <Text style={[s.cardBody, { textAlign: "center" }]}>{t("lockSentBody")}</Text>
+          <Pressable onPress={onPickAnother} accessibilityRole="button" style={[s.primary, shadowPurple(10), { alignSelf: "stretch" }]}>
+            <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
+              <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>{t("lockOther")}</Text>
+            </LinearGradient>
+          </Pressable>
+        </>
+      )}
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* §5.16 resume — REAL in-flight assignments (shared isOpenHomework)   */
+/* ------------------------------------------------------------------ */
+
+function ContinueAssignments({
+  assignments, ctaHeight, onOpen,
+}: {
+  assignments: HomeworkAssignment[];
+  ctaHeight: number;
+  onOpen: (assignmentId: string) => void;
+}) {
+  const { msg } = useHomeworkMsg("learner.lesson.homework");
+  const open = assignments.filter((a) => isOpenHomework(a.status));
+  if (open.length === 0) return null;
+  return (
+    <View style={s.continueSection} accessibilityLabel={msg("continueSection", "Continue where you left off")}>
+      <Text style={s.continueHead}>{msg("continueSection", "Continue where you left off")}</Text>
+      <View style={{ gap: 8, marginTop: 8 }}>
+        {open.map((a) => (
+          <Pressable
+            key={a.id}
+            onPress={() => onOpen(a.id)}
+            accessibilityRole="button"
+            testID={`homework-continue-${a.id}`}
+            style={[s.continueRow, { minHeight: ctaHeight }]}
+          >
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.continueTitle} numberOfLines={1}>
+                {msg("continueItem", "{subject} · {count} problems", { subject: a.detectedSubject || a.subject, count: a.problemCount })}
+              </Text>
+              <Text style={s.continueSub}>
+                {a.status === "IN_PROGRESS"
+                  ? msg("continueInProgress", "You started this one — pick it back up")
+                  : msg("continueReady", "Ready when you are")}
+              </Text>
+            </View>
+            <Text style={s.continueArrow} accessibilityElementsHidden>→</Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Recent lesson runs (guardian homework-page parity read, rendered honestly). */
+function RecentLessons({ runs }: { runs: LessonRun[] }) {
+  const tm = useTranslations("mobile.pages.homework");
+  if (runs.length === 0) return null;
+  return (
+    <View style={{ marginTop: 22 }}>
+      <Text style={s.recentHead}>{tm("recentLessons")}</Text>
+      <View style={{ gap: 10 }}>
+        {runs.slice(0, 5).map((run) => (
+          <View key={run.id} style={s.recentRow}>
+            <Text style={{ fontSize: 20 }} accessibilityElementsHidden>📚</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.recentTitle} numberOfLines={1}>{run.title}</Text>
+              <Text style={s.recentMeta}>{run.subject.toUpperCase()}</Text>
+            </View>
+            <Text style={[s.recentStatus, { color: run.status === "completed" ? C.teal : C.warmInkSoft }]}>
+              {run.status.replace("_", " ")}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
 }
 
 const s = StyleSheet.create({
-  center: { alignItems: "center", maxWidth: 460, width: "100%", alignSelf: "center" },
-  starPill: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 6, marginTop: 8 },
-  starPillText: { fontWeight: "800", fontSize: 14.5 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.ink, textAlign: "center", marginTop: 4 },
-  body: { fontSize: 14.5, color: C.ink2, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 21, fontFamily: FONT.body },
-  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginBottom: 12, textAlign: "center" },
-  primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden", marginBottom: 12 },
-  primaryGrad: { flexDirection: "row", gap: 10, height: 54, alignItems: "center", justifyContent: "center" },
-  busy: { flexDirection: "row", height: 54, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
-  primaryText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17 },
-  secondary: { width: "100%", flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", backgroundColor: "#fff", borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.lg, height: 52, marginBottom: 12 },
-  secondaryText: { color: C.primary, fontWeight: "800", fontSize: 15 },
-  input: { borderWidth: 1, borderRadius: RADIUS.lg, padding: 14, minHeight: 90, fontSize: 15, fontFamily: FONT.body, marginBottom: 12, textAlignVertical: "top" },
-  recentHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, marginBottom: 10 },
-  recentRow: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderRadius: RADIUS.lg, padding: 12, ...shadow(2) },
-  recentTitle: { fontWeight: "800", fontSize: 14 },
-  recentMeta: { fontSize: 12, marginTop: 1 },
-  recentStatus: { fontWeight: "800", fontSize: 11.5 },
+  page: { width: "100%", maxWidth: 460, alignSelf: "center" },
+  headRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.warmInk },
+  promise: { fontSize: 13, fontWeight: "700", color: C.teal, marginTop: 2, fontFamily: FONT.body },
+  starPill: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 5 },
+  starPillText: { fontWeight: "800", fontSize: 14, color: C.warmInk, fontFamily: FONT.body },
+
+  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.warmCardBorder },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk },
+  cardBody: { fontSize: 13.5, fontWeight: "600", lineHeight: 20, color: C.warmInkSoft, marginTop: 4, fontFamily: FONT.body },
+  centerCard: { alignItems: "center", gap: 10, padding: 22, marginTop: 16, ...shadow(3) },
+  processing: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 18, padding: 14, marginTop: 16 },
+  processingThumb: { width: 38, height: 50, borderRadius: 6, borderWidth: 1, borderColor: C.warmStageIdle, backgroundColor: C.warmSoftBg, alignItems: "center", justifyContent: "center" },
+
+  captureTitle: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk, marginTop: 18 },
+  optionsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 10 },
+  optionCard: { flexGrow: 1, flexBasis: "45%", minHeight: 104, borderWidth: 1.5, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", gap: 4, padding: 12 },
+  optionLabel: { fontSize: 14, fontWeight: "800", color: C.warmInk, textAlign: "center", fontFamily: FONT.body },
+  optionSub: { fontSize: 11.5, fontWeight: "600", color: C.warmInkSoft, textAlign: "center", fontFamily: FONT.body },
+
+  orPick: { fontSize: 13.5, fontWeight: "600", color: C.warmInkSoft, marginTop: 16, fontFamily: FONT.body },
+  chipsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  subjectChip: { flexGrow: 1, flexBasis: "45%", minHeight: 64, borderWidth: 1.5, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 10, paddingVertical: 8 },
+  subjectChipText: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+
+  typedRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
+  typedInput: { flex: 1, borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: RADIUS.pill, backgroundColor: "#FFFFFF", paddingHorizontal: 16, minHeight: 48, fontSize: 15, color: C.warmInk, fontFamily: FONT.body },
+  typedSend: { width: 48, height: 48, borderRadius: RADIUS.pill, backgroundColor: C.teal, alignItems: "center", justifyContent: "center" },
+  typedSendText: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
+
+  detecting: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
+  inlineError: { backgroundColor: C.warnWash, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginTop: 12, gap: 8 },
+  inlineErrorText: { fontSize: 13, fontWeight: "700", color: C.warnInkDeep, fontFamily: FONT.body },
+  retryBtn: { alignSelf: "flex-start", borderWidth: 2, borderColor: C.sessionOfflineBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.pill, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
+  retryBtnText: { fontSize: 13, fontWeight: "800", color: C.warnInkDeep, fontFamily: FONT.body },
+
+  detectedCard: { padding: 16, marginTop: 16, gap: 10 },
+  eyebrow: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.6, textTransform: "uppercase", color: C.warmInkSoft, fontFamily: FONT.body },
+  detectedRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
+  detectedText: { fontSize: 15, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  tutorChip: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.primaryWashDeep, borderRadius: RADIUS.pill, paddingLeft: 4, paddingRight: 10, paddingVertical: 3 },
+  tutorChipText: { fontSize: 13, fontWeight: "800", color: C.sessionCompleteFg, fontFamily: FONT.body },
+
+  reviewCard: { padding: 16, marginTop: 16, gap: 8 },
+  reviewCount: { fontSize: 13.5, fontWeight: "700", color: C.warmInkSoft, fontFamily: FONT.body },
+  reviewBtnRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  linkBtn: { paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
+  linkBtnText: { fontSize: 12.5, fontWeight: "800", color: C.primaryDeep, textDecorationLine: "underline", fontFamily: FONT.body },
+
+  lockBadge: { position: "absolute", right: -12, bottom: -4, fontSize: 15 },
+
+  continueSection: { marginTop: 16, backgroundColor: C.tealWash, borderWidth: 2, borderColor: C.successBorderTint, borderRadius: 18, padding: 13 },
+  continueHead: { fontSize: 12.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: C.successInkDeep, fontFamily: FONT.body },
+  continueRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.successBorderTint, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 9 },
+  continueTitle: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+  continueSub: { fontSize: 12, fontWeight: "700", color: C.successInkDeep, marginTop: 1, fontFamily: FONT.body },
+  continueArrow: { fontSize: 17, color: C.successInkDeep, fontWeight: "800" },
+
+  recentHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, marginBottom: 10, color: C.warmInk },
+  recentRow: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.lg, padding: 12, ...shadow(2) },
+  recentTitle: { fontWeight: "800", fontSize: 14, color: C.warmInk, fontFamily: FONT.body },
+  recentMeta: { fontSize: 12, marginTop: 1, color: C.warmInkSoft, fontFamily: FONT.body },
+  recentStatus: { fontWeight: "800", fontSize: 11.5, fontFamily: FONT.body },
+
+  softBtn: { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  softBtnText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
+  dim: { opacity: 0.55 },
+  primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden" },
+  primaryGrad: { flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  primaryText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
 });

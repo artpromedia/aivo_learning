@@ -61,13 +61,52 @@ export const orderItemSchema = z.object({
 });
 export type OrderItem = z.infer<typeof orderItemSchema>;
 
+/** Authored design literal (`#RRGGBB`); the renderer falls back to the tutor color. */
+const hexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/);
+
 export const visualSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("bars"),
     bars: z
-      .array(z.object({ den: z.number().int().min(1).max(24), fill: z.number().int().min(0), label: z.string() }))
+      .array(
+        z.object({
+          den: z.number().int().min(1).max(24),
+          fill: z.number().int().min(0),
+          label: z.string(),
+          /**
+           * Per-series color. Comparison steps read far better when the two
+           * quantities are visually distinct (design W2 §5.1 authors 3/4 in
+           * the Nova violet and 2/3 in the teal). Omitted → tutor color.
+           */
+          color: hexColor.optional(),
+        }),
+      )
       .min(1)
       .max(4),
+    /**
+     * The SAME quantities on a number line. When present the learner can
+     * switch representation in place ("show another way" — W2 §5.1) instead
+     * of being told a switch happened that never happens. Authored, never
+     * derived: the composer decides whether a number line is meaningful for
+     * the step's quantities.
+     */
+    numberline: z
+      .object({
+        fromLabel: z.string().min(1),
+        toLabel: z.string().min(1),
+        points: z
+          .array(
+            z.object({
+              /** Position as a 0–1 fraction of the line. */
+              at: z.number().min(0).max(1),
+              label: z.string().min(1),
+              color: hexColor.optional(),
+            }),
+          )
+          .min(1)
+          .max(4),
+      })
+      .optional(),
   }),
   z.object({
     type: z.literal("sentence"),
@@ -76,6 +115,26 @@ export const visualSchema = z.discriminatedUnion("type", [
     hot: z.array(z.number().int().min(0)).optional(),
     /** Indexes of clue words revealed on hint/answer. */
     clue: z.array(z.number().int().min(0)).optional(),
+  }),
+  /**
+   * Continuous reading passage (design W2 §5.2). Sentence-grained so the
+   * narrator-follow highlight lands on real authored boundaries rather than
+   * a guessed split, and so a screen reader still reads one flowing text.
+   */
+  z.object({
+    type: z.literal("passage"),
+    sentences: z.array(z.string().min(1)).min(1).max(8),
+    /**
+     * Indexes the narrator-follow highlight covers. Authored: the highlight
+     * marks where the read-aloud voice is, so it never claims to track audio
+     * the shell is not actually playing.
+     */
+    narrated: z.array(z.number().int().min(0)).optional(),
+    /** Glossed words surfaced as tap-to-hear chips beside the passage. */
+    terms: z
+      .array(z.object({ term: z.string().min(1), gloss: z.string().min(1) }))
+      .max(6)
+      .optional(),
   }),
   z.object({
     type: z.literal("scene"),
@@ -110,6 +169,21 @@ export const stepSchema = z.object({
   /** Speak steps: the modelled/expected utterance (used for gentle matching). */
   micSeed: z.string().optional(),
   micLabel: z.string().optional(),
+  /**
+   * Speech steps: how to make the sound with your mouth (design W2 §5.6).
+   * Articulation practice is unusable without the placement cue — the
+   * modelled audio alone excludes anyone who can't hear it clearly.
+   */
+  mouthCue: z
+    .object({
+      /** Decorative glyph for the cue card (aria-hidden; the tip carries the meaning). */
+      glyph: z.string().min(1),
+      /** The target sound as a learner reads it, e.g. "sh". */
+      sound: z.string().min(1),
+      /** Placement in child words, e.g. "Lips forward, quiet breath". */
+      tip: z.string().min(1),
+    })
+    .optional(),
   /** Move steps: target number of movements. Learner-paced — never a timer. */
   moves: z.number().int().min(1).max(20).optional(),
   /**

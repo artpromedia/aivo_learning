@@ -1,0 +1,300 @@
+/**
+ * Staff IEP (W4) — additional canonical-plane client calls.
+ *
+ * `@/lib/api/iepCanonical` is the shared typed client for the canonical
+ * plane; the routes below exist in `services/iep-svc` but have no function
+ * there yet (signature capture/list, the activation gate, consent request,
+ * plan lifecycle transition, and the draft-section authoring writes). They
+ * are kept HERE — in a directory owned by the W4 staff-IEP screens — so a
+ * parallel change to the shared client cannot conflict; the transport is an
+ * exact behavioral clone of `iepCanonical.ts`'s `callCanonical` (same
+ * dedicated proxy, same 410 handling, same error envelope discipline).
+ *
+ * Every function is a thin wrapper over a REAL iep-svc route:
+ *   - POST /versions/:id/signatures  (409 `version_hash_mismatch` when the
+ *     presented hash no longer matches `sped_iep_versions.content_hash`)
+ *   - GET  /versions/:id/signatures
+ *   - POST /plans/:id/activate       (dryRun:true = the activation-gate READ;
+ *     a blocked real activation returns the same full report, never a
+ *     silent failure)
+ *   - POST /learners/:id/consents    (staff REQUEST only — deciding stays
+ *     guardian-only server-side, `requireConsentDecisionAuthority`)
+ *   - POST /plans/:id/transition     (legal-transition whitelist server-side)
+ *   - present-level / goal draft writes (409 `version_not_draft` once the
+ *     version leaves draft — content is frozen)
+ */
+import type { Result } from "@/lib/contracts/types";
+import { apiUrl, authHeaders } from "@/lib/api/wire/base";
+import type {
+  CanonicalPlanWire,
+  CanonicalVersionSummaryWire,
+  ConsentWire,
+} from "@/lib/api/iepCanonical";
+
+const PROXY = "/api/iep-canonical";
+
+type Method = "GET" | "POST" | "PATCH";
+
+async function callCanonical<T>(path: string, init?: { method?: Method; body?: unknown }): Promise<Result<T>> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(`${PROXY}${path}`), {
+      method: init?.method ?? "GET",
+      headers: {
+        accept: "application/json",
+        ...(init?.body !== undefined ? { "content-type": "application/json" } : {}),
+        ...authHeaders(),
+      },
+      body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+  } catch {
+    return {
+      status: "error",
+      error: { code: "SERVICE_UNREACHABLE", message: "Could not reach the canonical IEP plane.", ref: "AIVO-IEP-CANONICAL-502" },
+    };
+  }
+
+  const raw = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (res.ok) return { status: "success", data: raw as T };
+
+  if (res.status === 410) {
+    const errObj = raw?.error;
+    const detail =
+      (typeof raw?.detail === "string" && raw.detail) ||
+      (typeof errObj === "string" && errObj) ||
+      "This canonical route has been retired.";
+    return {
+      status: "error",
+      error: { code: "IEP_CANONICAL_RETIRED", message: detail, ref: "AIVO-IEP-CANONICAL-410", details: raw ?? undefined },
+    };
+  }
+
+  const errField = raw?.error;
+  if (errField && typeof errField === "object") {
+    const e = errField as { code?: string; message?: string; ref?: string };
+    return {
+      status: "error",
+      error: {
+        code: e.code ?? `SVC_${res.status}`,
+        message: e.message ?? "Request failed",
+        ref: e.ref ?? `AIVO-IEP-CANONICAL-${res.status}`,
+      },
+    };
+  }
+
+  const message = typeof errField === "string" ? errField : "Request failed";
+  const code = typeof raw?.code === "string" ? raw.code : `SVC_${res.status}`;
+  return {
+    status: "error",
+    error: { code, message, ref: `AIVO-IEP-CANONICAL-${res.status}`, details: raw ?? undefined },
+  };
+}
+
+/**
+ * True for a REAL permission denial from the canonical plane (iep-svc 403
+ * `Forbidden` — which also emits the hash-chained `IEP_ACCESS_DENIED` audit
+ * event server-side — or the BFF's own permission gate). Distinct from
+ * `isCanonicalNotEnabled` (tenant not cut over), which is not a denial.
+ */
+export function isPermissionDenied(error: { code: string; ref?: string } | undefined): boolean {
+  if (!error) return false;
+  if (error.code === "IEP_CANONICAL_NOT_ENABLED") return false;
+  return error.code === "SVC_403" || error.code === "FORBIDDEN" || error.ref === "AIVO-IEP-CANONICAL-403";
+}
+
+/* ------------------------------- Signatures ------------------------------- */
+
+/** Raw `sped_signatures` row (`services/iep-svc/src/routes/signatures.ts`). ip/UA travel only as hashes and are not surfaced here. */
+export interface SignatureRowWire {
+  id: string;
+  versionId: string;
+  /** The exact content hash this signature bound to at signing time. */
+  versionHash: string;
+  signerPersonId: string;
+  signerRole: string;
+  authorityBasis: string;
+  intent: "agreement" | "attendance" | "receipt" | "consent" | string;
+  /** A signature is never consent unless the signed language says so — this flag is explicit, never inferred. */
+  consentEstablishing: boolean;
+  signedText: string;
+  signatureKind: "typed" | "drawn" | "external_esign" | string;
+  typedName: string | null;
+  signedAt: string;
+  validity: "valid" | "voided" | string;
+  stepUpVerified: boolean;
+}
+
+export function listVersionSignatures(versionId: string): Promise<Result<SignatureRowWire[]>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/signatures`);
+}
+
+export interface CreateSignatureInput {
+  signerRole: string;
+  intent: "agreement" | "attendance" | "receipt" | "consent";
+  /** Only true when the signed language itself establishes consent — never defaulted on. */
+  consentEstablishing?: boolean;
+  signedText: string;
+  signatureKind: "typed";
+  typedName: string;
+  /** MUST be the content hash the signer was shown; a stale hash is a 409 `version_hash_mismatch`, rendered verbatim. */
+  versionHash: string;
+}
+
+/**
+ * Captures the CALLER's own signature. Authority is resolved server-side
+ * (ACTIVE team membership matching `signerRole`, or the verified guardian
+ * relationship) — 403 `no_signing_authority` otherwise. Never call this on
+ * anyone else's behalf; staff cannot sign for a guardian.
+ */
+export function createVersionSignature(versionId: string, input: CreateSignatureInput): Promise<Result<SignatureRowWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/signatures`, { method: "POST", body: input });
+}
+
+/* ------------------------------- Activation ------------------------------- */
+
+/** One activation-gate check (`ComplianceFinding` from `domain/compliance/evaluate.ts`). */
+export interface ActivationCheckWire {
+  ruleId: string;
+  ruleLayer: string;
+  severity: "blocking" | "required" | "advisory" | string;
+  passed: boolean;
+  finding?: string;
+}
+
+export interface ActivationReportWire {
+  canActivate: boolean;
+  checks: ActivationCheckWire[];
+  plan: CanonicalPlanWire | null;
+  version: CanonicalVersionSummaryWire | null;
+}
+
+/**
+ * The activation-gate READ: `POST /plans/:id/activate` with `dryRun:true`
+ * returns the full check report and never activates anything.
+ */
+export function evaluateActivationGate(planId: string): Promise<Result<ActivationReportWire>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/activate`, { method: "POST", body: { dryRun: true } });
+}
+
+/**
+ * The ONLY draft → active path, human-triggered. A failing gate returns the
+ * full report with `canActivate:false` — the server never activates past a
+ * blocked check and this client never pretends it did.
+ */
+export function activatePlan(planId: string, meetingId?: string): Promise<Result<ActivationReportWire>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/activate`, {
+    method: "POST",
+    body: meetingId ? { meetingId } : {},
+  });
+}
+
+/* -------------------------------- Consents -------------------------------- */
+
+export interface RequestConsentInput {
+  kind:
+    | "initial_evaluation"
+    | "reevaluation"
+    | "initial_services"
+    | "amendment"
+    | "records_release"
+    | "excusal"
+    | "medicaid_billing";
+  /** The exact consent text the guardian will see and decide on — stored verbatim. */
+  consentText: string;
+  planId?: string;
+  versionId?: string;
+  language?: string;
+}
+
+/**
+ * Staff REQUEST a consent; only the guardian (or the eligible student after
+ * rights transfer) can decide it. There is no staff decide/override call in
+ * this module on purpose.
+ */
+export function requestConsent(learnerId: string, input: RequestConsentInput): Promise<Result<ConsentWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/consents`, { method: "POST", body: input });
+}
+
+/* --------------------------- Plan lifecycle -------------------------------- */
+
+export interface TransitionInput {
+  toState: string;
+  reason: string;
+  expectedFromState?: string;
+  versionId?: string;
+}
+
+/** `POST /plans/:id/transition` — validated against the server's legal-transition whitelist; an illegal move is rejected, never coerced. */
+export function transitionPlan(planId: string, input: TransitionInput): Promise<Result<CanonicalPlanWire>> {
+  return callCanonical(`/plans/${encodeURIComponent(planId)}/transition`, { method: "POST", body: input });
+}
+
+/* --------------------- Draft authoring: present levels --------------------- */
+
+/** Raw `sped_present_levels` row (`routes/version-sections.ts`). */
+export interface PresentLevelWire {
+  id: string;
+  versionId: string;
+  learnerId: string;
+  area: string;
+  narrative: string;
+  generalCurriculumImpact?: string | null;
+  strengths: string[];
+  needs: string[];
+  parentInput?: string | null;
+  learnerInput?: string | null;
+  evidence: unknown[];
+}
+
+export function listVersionPresentLevels(versionId: string): Promise<Result<PresentLevelWire[]>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/present-levels`);
+}
+
+export function createPresentLevel(
+  versionId: string,
+  input: { area: string; narrative: string },
+): Promise<Result<PresentLevelWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/present-levels`, { method: "POST", body: input });
+}
+
+/** 409 `version_not_draft` once the owning version leaves draft — rendered as the real read-only state, never retried silently. */
+export function updatePresentLevel(
+  id: string,
+  input: Partial<{ area: string; narrative: string }>,
+): Promise<Result<PresentLevelWire>> {
+  return callCanonical(`/present-levels/${encodeURIComponent(id)}`, { method: "PATCH", body: input });
+}
+
+/* -------------------------- Draft authoring: goals -------------------------- */
+
+/** Raw `sped_goals` row as returned by the version-scoped list (`routes/goals.ts`). */
+export interface VersionGoalWire {
+  id: string;
+  versionId: string;
+  learnerId: string;
+  statement: string;
+  domain: string;
+  baselineStatement: string;
+  targetStatement: string;
+  measurementPlanId: string | null;
+  objectivesRequired: boolean;
+}
+
+export function listVersionGoals(versionId: string): Promise<Result<VersionGoalWire[]>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/goals`);
+}
+
+export function createVersionGoal(
+  versionId: string,
+  input: { statement: string; domain: string; baselineStatement: string; targetStatement: string },
+): Promise<Result<VersionGoalWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/goals`, { method: "POST", body: input });
+}
+
+/** 409 `version_not_draft` once the owning version leaves draft. */
+export function updateVersionGoal(
+  goalId: string,
+  input: Partial<{ statement: string; domain: string; baselineStatement: string; targetStatement: string }>,
+): Promise<Result<VersionGoalWire>> {
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}`, { method: "PATCH", body: input });
+}

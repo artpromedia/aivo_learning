@@ -1,0 +1,171 @@
+import { test, expect, type BrowserContext } from "@playwright/test";
+import { mintCookie, type Role } from "../../utils/session";
+
+/**
+ * Aivo redesign W2 visual matrix — the adaptive lesson shell.
+ *
+ * Captures the REAL lesson shell (prepared session for the seeded learner)
+ * at the four W2 reference viewports. References from the prototype live in
+ * e2e/visual-references/aivo-redesign/references/w2. Gated on E2E_VISUAL=1
+ * like the other redesign goldens (linux-chromium).
+ */
+
+const visual = process.env.E2E_VISUAL === "1";
+
+const VIEWPORTS = [
+  { width: 1440, height: 900 },
+  { width: 1194, height: 834 },
+  { width: 834, height: 1100 },
+  { width: 390, height: 844 },
+];
+
+/**
+ * The three flagship workbenches captured at the W2 reference width, each as
+ * a learner really entitled to it: liam (Free) owns Nova and Sage; Echo is a
+ * paid tutor liam's plan truthfully locks (that lock IS his W1 story), so the
+ * Echo workbench captures through zoe, the seeded Premium learner.
+ */
+const WORKBENCHES = [
+  { tutorSlug: "nova", learnerId: "liam" },
+  { tutorSlug: "sage", learnerId: "liam" },
+  { tutorSlug: "echo", learnerId: "zoe" },
+] as const;
+
+test.beforeAll(async ({ request, baseURL }) => {
+  if (!visual) return;
+  // Idempotent: prepare resumes the existing in_progress session per tutor.
+  for (const { tutorSlug, learnerId } of WORKBENCHES) {
+    const [name, value] = mintCookie("learner", learnerId).split("=");
+    await request.post(`${baseURL}/api/lesson-shell/prepare`, {
+      headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
+      data: { learnerId, tutorSlug, mode: "lesson" },
+    });
+  }
+});
+
+async function signInAsLearner(
+  context: BrowserContext,
+  baseURL: string,
+  learnerId?: string,
+): Promise<void> {
+  const role: Role = "learner";
+  const [name, value] = mintCookie(role, learnerId).split("=");
+  await context.addCookies([
+    { name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const },
+  ]);
+}
+
+test.describe("aivo redesign W2 lesson shell", () => {
+  test.skip(!visual, "set E2E_VISUAL=1 where the goldens were produced");
+
+  for (const vp of VIEWPORTS) {
+    test(`nova shell @ ${vp.width}x${vp.height}`, async ({ browser, baseURL }) => {
+      const context = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        reducedMotion: "reduce",
+      });
+      await signInAsLearner(context, baseURL!);
+      const page = await context.newPage();
+      await page.goto("/learner/stage/nova");
+      // Resume gate may offer keep-going — take it (real resume flow).
+      const keepGoing = page.getByRole("button", { name: /keep going/i });
+      try {
+        await keepGoing.waitFor({ timeout: 8_000 });
+        await keepGoing.click();
+      } catch {
+        // No resume gate — the session opened directly.
+      }
+      // Settled: the shell header's session chip is the readiness signal.
+      await page.locator('header [role="status"]').first().waitFor({ timeout: 60_000 });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        // Deterministic pixels: every image fully loaded + decoded — <img>
+        // elements AND CSS background-image urls (TutorAvatar paints its PNG
+        // as a background, which document.images never covers).
+        const waits = Array.from(document.images).map((img) =>
+          img.complete ? img.decode().catch(() => {}) : new Promise((done) => { img.onload = img.onerror = done; }),
+        );
+        const bgUrls = new Set();
+        for (const el of document.querySelectorAll("*")) {
+          const bg = getComputedStyle(el).backgroundImage;
+          for (const m of bg.matchAll(/url\("?([^")]+)"?\)/g)) bgUrls.add(m[1]);
+        }
+        for (const url of bgUrls) {
+          waits.push(
+            new Promise((done) => {
+              const probe = new Image();
+              probe.onload = probe.onerror = done;
+              probe.src = url;
+              if (probe.complete) done(undefined);
+            }),
+          );
+        }
+        await Promise.all(waits);
+      });
+      await page.waitForTimeout(400);
+      await expect(page).toHaveScreenshot(`w2-nova-shell-${vp.width}.png`, {
+        fullPage: true,
+        animations: "disabled",
+        mask: [page.locator("[data-visual-mask]")],
+        maxDiffPixelRatio: 0.003,
+      });
+      await context.close();
+    });
+  }
+
+  // The three flagship workbenches differ below the shared shell chrome —
+  // Nova's bars/number line, Sage's passage and reading controls, Echo's
+  // mouth cue and speech controls. One capture each at the reference width.
+  for (const { tutorSlug, learnerId } of WORKBENCHES.filter((w) => w.tutorSlug !== "nova")) {
+    test(`${tutorSlug} workbench @ 1440x900`, async ({ browser, baseURL }) => {
+      const context = await browser.newContext({
+        viewport: { width: 1440, height: 900 },
+        reducedMotion: "reduce",
+      });
+      await signInAsLearner(context, baseURL!, learnerId);
+      const page = await context.newPage();
+      await page.goto(`/learner/stage/${tutorSlug}`);
+      const keepGoing = page.getByRole("button", { name: /keep going/i });
+      try {
+        await keepGoing.waitFor({ timeout: 8_000 });
+        await keepGoing.click();
+      } catch {
+        // No resume gate — the session opened directly.
+      }
+      await page.locator('header [role="status"]').first().waitFor({ timeout: 60_000 });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        // Deterministic pixels: every image fully loaded + decoded — <img>
+        // elements AND CSS background-image urls (TutorAvatar paints its PNG
+        // as a background, which document.images never covers).
+        const waits = Array.from(document.images).map((img) =>
+          img.complete ? img.decode().catch(() => {}) : new Promise((done) => { img.onload = img.onerror = done; }),
+        );
+        const bgUrls = new Set();
+        for (const el of document.querySelectorAll("*")) {
+          const bg = getComputedStyle(el).backgroundImage;
+          for (const m of bg.matchAll(/url\("?([^")]+)"?\)/g)) bgUrls.add(m[1]);
+        }
+        for (const url of bgUrls) {
+          waits.push(
+            new Promise((done) => {
+              const probe = new Image();
+              probe.onload = probe.onerror = done;
+              probe.src = url;
+              if (probe.complete) done(undefined);
+            }),
+          );
+        }
+        await Promise.all(waits);
+      });
+      await page.waitForTimeout(400);
+      await expect(page).toHaveScreenshot(`w2-${tutorSlug}-shell-1440.png`, {
+        fullPage: true,
+        animations: "disabled",
+        mask: [page.locator("[data-visual-mask]")],
+        maxDiffPixelRatio: 0.003,
+      });
+      await context.close();
+    });
+  }
+});

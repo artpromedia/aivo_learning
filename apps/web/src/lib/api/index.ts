@@ -65,6 +65,7 @@ import type {
   LearnerFocusSessionWire,
 } from "./wire/focus";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
+import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
 import { adaptLearners, buildIep, adaptTeamMembers, type ParentDashboardWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
@@ -473,10 +474,20 @@ export const getDistrictLearnerBrainStatus = (id: ID) =>
   call<DistrictLearnerBrainStatus | null>(`/api/admin/learners/${encodeURIComponent(id)}/brain-status`);
 
 // Flipped → family-svc lesson history (lesson_sessions → LessonRun[]).
-export const listLessonRuns = (id: ID) =>
-  degradeSetupToEmpty(viaService<LessonRun[], LessonRun[]>(
+// Self-contained topology: family-svc absent → the REAL web-local lesson-shell
+// session history (F-10 local-fallback pattern; Aivo redesign W1 — the home
+// mission must resume the real paused run, never a fixture).
+export const listLessonRuns = async (id: ID): Promise<Result<LessonRun[]>> => {
+  const res = await degradeSetupToEmpty(viaService<LessonRun[], LessonRun[]>(
     "family", `/api/family/learners/${encodeURIComponent(id)}/lesson-runs`,
-    (w) => w, () => resolve<LessonRun[]>([], [])), () => []);
+    (w) => w,
+    () => call<LessonRun[]>(`/api/learner/lesson-runs/${encodeURIComponent(id)}`)), () => []);
+  if (res.status === "success" && (res.data ?? []).length === 0) {
+    const local = await call<LessonRun[]>(`/api/learner/lesson-runs/${encodeURIComponent(id)}`);
+    if (local.status === "success" && (local.data ?? []).length > 0) return local;
+  }
+  return res;
+};
 // Composite dashboard read: engagement + mastery + lesson history in ONE call
 // (family-svc /dashboard), so the parent home makes a single round-trip instead
 // of three. Fallback composes the same fixtures the individual reads use.
@@ -688,6 +699,33 @@ export const completeHomeworkSession = (sessionId: ID, stats: { problemsAttempte
     "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/complete`, { method: "POST", body: stats },
     (w) => ({ status: w.status, xpEarned: w.xpEarned }),
     () => unavailable<{ status: string; xpEarned?: number }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+/**
+ * Per-item homework journey progress (Aivo redesign W3 §5.9/§5.10) — the
+ * web-local half of the planned tutor-svc item-state ledger, served by the
+ * first-party /api/homework routes over a REAL local store (F-10; shapes from
+ * @aivo/lesson-shell). Absent items are simply absent — the caller derives
+ * "not_seen"; nothing is fabricated.
+ */
+export const listHomeworkItemProgress = async (learnerId: ID, assignmentId: ID): Promise<Result<HomeworkItemProgress[]>> => {
+  const res = await call<{ items?: HomeworkItemProgress[] }>(
+    `/api/homework/assignments/${encodeURIComponent(assignmentId)}/items?learnerId=${encodeURIComponent(learnerId)}`);
+  if (res.status !== "success") return { status: "error", error: res.error };
+  return { status: "success", data: res.data?.items ?? [] };
+};
+/** Record one REAL per-item event — the SERVER applies the shared nextItemState reducer over the
+ * stored row (the client can never write a state); hintStep, when given, only ever raises the
+ * stored ladder height. Returns the updated row. Learner-self only. */
+export const sendHomeworkItemEvent = async (
+  learnerId: ID, assignmentId: ID, itemIndex: number, event: HomeworkItemEvent, hintStep?: number,
+): Promise<Result<HomeworkItemProgress>> => {
+  const res = await call<{ item: HomeworkItemProgress }>(
+    `/api/homework/assignments/${encodeURIComponent(assignmentId)}/items/${encodeURIComponent(String(itemIndex))}/events`,
+    { method: "POST", body: JSON.stringify({ learnerId, event, ...(hintStep !== undefined ? { hintStep } : {}) }) });
+  if (res.status !== "success") return { status: "error", error: res.error };
+  const item = res.data?.item;
+  if (!item) return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };
+  return { status: "success", data: item };
+};
 
 export const listQuestWorlds = () =>
   viaService<QuestWorld[], QuestWorld[]>("engagement", "/api/engagement/quests/worlds", (w) => (Array.isArray(w) ? w : []), () => ok<QuestWorld[]>([]));

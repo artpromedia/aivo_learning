@@ -1,0 +1,247 @@
+// @vitest-environment jsdom
+/**
+ * W5 §6.10 — signature binding truthfulness:
+ *   1. The capture call sends EXACTLY the displayed server-served hash, and
+ *      `consentEstablishing` is never sent (never true).
+ *   2. A 409 `version_hash_mismatch` renders the server's words verbatim
+ *      (message + code), the screen NEVER shows "signed", and the status is
+ *      re-read so the rendered hash is current.
+ *   3. When the status read is denied (staff-only today — the recorded
+ *      authorization gap), the screen renders the honest not-available
+ *      state with NO sign control at all.
+ *   4. Success is asserted only from the server response; the handoff to
+ *      the confirmation screen carries the response row untouched.
+ */
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { CanonicalFamilyOverview } from "@/lib/api/iepCanonical";
+import enMessages from "../../../../messages/en.json";
+
+vi.mock("next-intl", () => {
+  const lookup = (path: string): unknown =>
+    path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), enMessages as Record<string, unknown>);
+  return {
+    useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
+      const full = ns ? `${ns}.${key}` : key;
+      const raw = lookup(full);
+      if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
+      return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+    },
+  };
+});
+vi.mock("next/link", () => ({
+  default: ({ href, children }: { href: string; children: React.ReactNode }) => React.createElement("a", { href }, children),
+}));
+
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+const getCanonicalFamilyOverview = vi.fn();
+const listConsents = vi.fn();
+const getSignatureStatus = vi.fn();
+
+vi.mock("@/lib/api/iepCanonical", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/iepCanonical")>("@/lib/api/iepCanonical");
+  return {
+    ...actual,
+    getCanonicalFamilyOverview: (...a: unknown[]) => getCanonicalFamilyOverview(...a),
+    listConsents: (...a: unknown[]) => listConsents(...a),
+    getSignatureStatus: (...a: unknown[]) => getSignatureStatus(...a),
+  };
+});
+
+const createVersionSignature = vi.fn();
+vi.mock("@/components/staff-iep/decide/canonicalWire", async () => {
+  const actual = await vi.importActual<typeof import("@/components/staff-iep/decide/canonicalWire")>(
+    "@/components/staff-iep/decide/canonicalWire",
+  );
+  return {
+    ...actual,
+    createVersionSignature: (...a: unknown[]) => createVersionSignature(...a),
+  };
+});
+
+import { FamilySignature } from "./FamilySignature";
+import { signatureHandoffKey } from "./shared";
+
+const L1 = "11111111-1111-1111-1111-111111111111";
+const HASH = "abc123def4567890abc123def4567890";
+
+const OVERVIEW: CanonicalFamilyOverview = {
+  learnerId: L1,
+  learnerName: "Jordan Mills",
+  version: { id: "v1", versionNumber: 3, effectiveStart: "2026-01-01", effectiveEnd: null },
+  goals: [],
+  consentsPending: [],
+  notices: [],
+  meetings: [],
+};
+
+const STATUS = {
+  versionId: "v1",
+  contentHash: HASH,
+  required: [
+    { personId: "guardian-1", role: "parent_guardian", signed: false },
+    { personId: "staff-1", role: "case_manager", signed: false },
+  ],
+  complete: false,
+  collectedCount: 0,
+};
+
+const SIGNATURE_ROW = {
+  id: "sig1",
+  versionId: "v1",
+  versionHash: HASH,
+  signerPersonId: "guardian-1",
+  signerRole: "parent_guardian",
+  authorityBasis: "guardian_relationship",
+  intent: "agreement",
+  consentEstablishing: false,
+  signedText: "…",
+  signatureKind: "typed",
+  typedName: "Tanya Mills",
+  signedAt: "2026-08-25T16:41:00.000Z",
+  validity: "valid",
+  stepUpVerified: false,
+};
+
+let container: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  sessionStorage.clear();
+  push.mockReset();
+  getCanonicalFamilyOverview.mockResolvedValue({ status: "success", data: OVERVIEW });
+  listConsents.mockResolvedValue({ status: "success", data: [] });
+  getSignatureStatus.mockResolvedValue({ status: "success", data: STATUS });
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  vi.clearAllMocks();
+});
+
+async function render() {
+  await act(async () => {
+    root.render(<FamilySignature learnerId={L1} viewer={{ id: "guardian-1", name: "Tanya Mills" }} />);
+  });
+}
+
+const findButton = (label: string) =>
+  Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes(label));
+
+async function checkAffirmationsAndTypeName() {
+  const affButtons = Array.from(container.querySelectorAll("button[aria-pressed]"));
+  expect(affButtons).toHaveLength(3);
+  for (const b of affButtons) {
+    await act(async () => {
+      (b as HTMLButtonElement).click();
+    });
+  }
+  const nameInput = container.querySelector("input") as HTMLInputElement;
+  await act(async () => {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value")!.set!;
+    setter.call(nameInput, "Tanya Mills");
+    nameInput.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+describe("FamilySignature", () => {
+  it("gates the sign control behind the three affirmations and shows the served hash", async () => {
+    await render();
+    const text = container.textContent ?? "";
+    // The displayed binding comes from the signature-status read.
+    expect(text).toContain("abc123def456");
+    const sign = findButton("Sign my line")!;
+    expect(sign.disabled).toBe(true);
+    await checkAffirmationsAndTypeName();
+    expect(findButton("Sign my line")!.disabled).toBe(false);
+  });
+
+  it("signs bound to EXACTLY the displayed hash, never sending consentEstablishing, and hands off the response row", async () => {
+    createVersionSignature.mockResolvedValue({ status: "success", data: SIGNATURE_ROW });
+    await render();
+    await checkAffirmationsAndTypeName();
+    await act(async () => {
+      findButton("Sign my line")!.click();
+    });
+
+    expect(createVersionSignature).toHaveBeenCalledTimes(1);
+    const [versionId, input] = createVersionSignature.mock.calls[0] as [string, Record<string, unknown>];
+    expect(versionId).toBe("v1");
+    expect(input.versionHash).toBe(HASH);
+    expect(input.signerRole).toBe("parent_guardian");
+    expect(input.intent).toBe("agreement");
+    expect(input.signatureKind).toBe("typed");
+    expect(input.typedName).toBe("Tanya Mills");
+    // Never sent — not even as false-but-present-and-flippable.
+    expect("consentEstablishing" in input).toBe(false);
+
+    // Success asserted from the response: handoff carries the row untouched.
+    const handoff = JSON.parse(sessionStorage.getItem(signatureHandoffKey(L1))!) as { signature: typeof SIGNATURE_ROW };
+    expect(handoff.signature).toEqual(SIGNATURE_ROW);
+    expect(push).toHaveBeenCalledWith(`/family/${L1}/signature/done`);
+  });
+
+  it("renders a 409 version_hash_mismatch verbatim, never 'signed', and re-reads the status", async () => {
+    createVersionSignature.mockResolvedValue({
+      status: "error",
+      error: {
+        code: "version_hash_mismatch",
+        message: "The version's content has changed since it was presented for signature.",
+        ref: "AIVO-IEP-CANONICAL-409",
+      },
+    });
+    await render();
+    await checkAffirmationsAndTypeName();
+    const statusReadsBefore = getSignatureStatus.mock.calls.length;
+    await act(async () => {
+      findButton("Sign my line")!.click();
+    });
+
+    const text = container.textContent ?? "";
+    // The server's words, verbatim, with the code.
+    expect(text).toContain("The version's content has changed since it was presented for signature.");
+    expect(text).toContain("version_hash_mismatch");
+    // Never shown as signed, never navigated, nothing handed off.
+    expect(text).not.toContain("Signed and recorded");
+    expect(push).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(signatureHandoffKey(L1))).toBeNull();
+    // The status was re-read so the rendered hash is current.
+    expect(getSignatureStatus.mock.calls.length).toBeGreaterThan(statusReadsBefore);
+  });
+
+  it("renders the honest not-available state (no sign control) when the status read is staff-only denied", async () => {
+    getSignatureStatus.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_403", message: "Forbidden", ref: "AIVO-IEP-CANONICAL-403" },
+    });
+    await render();
+    const text = container.textContent ?? "";
+    expect(text).toContain("Your signature line can't be shown here yet");
+    // The server's own refusal is shown too.
+    expect(text).toContain("Forbidden");
+    // No sign affordance whatsoever without a server-served hash.
+    expect(findButton("Sign my line")).toBeUndefined();
+    expect(container.querySelector("input")).toBeNull();
+    expect(createVersionSignature).not.toHaveBeenCalled();
+  });
+
+  it("renders only the other-signer state when the viewer has no required line", async () => {
+    getSignatureStatus.mockResolvedValue({
+      status: "success",
+      data: { ...STATUS, required: [{ personId: "staff-1", role: "case_manager", signed: false }] },
+    });
+    await render();
+    expect(container.textContent).toContain("No signature is required from you on this version");
+    expect(findButton("Sign my line")).toBeUndefined();
+  });
+});

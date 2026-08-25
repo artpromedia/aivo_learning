@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+    body { margin: 0; background: #EEF1F6; font-family: 'Nunito', system-ui, sans-serif; color: #1F1B16; }
+    a { color: #6D28D9; } a:hover { color: #5B21B6; }
+    button { font-family: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #7C3AED; outline-offset: 2px; }
+    [data-rm="1"] * { animation: none !important; transition: none !important; }
+    [data-hc="1"] [data-el="card"] { border: 2px solid #1F1B16 !important; box-shadow: none !important; background: #FFFFFF !important; }
+    [data-hc="1"] [data-el="soft"] { background: #FFFFFF !important; border: 2px solid #1F1B16 !important; }
+    [data-hc="1"] [data-el="cta"] { background: #4C1D95 !important; box-shadow: none !important; text-decoration: underline; }
+    [data-ht="1"] [data-hit="1"] { outline: 2px dashed #E11D48 !important; outline-offset: 2px; }
+    .skel { background: linear-gradient(90deg, #EFEAE4 25%, #F8F4EF 50%, #EFEAE4 75%); background-size: 400px 100%; animation: shimmer 1.4s infinite linear; }
+  </style>
+</helmet>
+<div style="display:flex;height:100vh;overflow:hidden;font-family:'Inter',system-ui,sans-serif">
+  <aside style="width:264px;flex:none;background:#FFFFFF;border-right:1px solid #E2E8F0;display:flex;flex-direction:column;min-height:0">
+    <div style="padding:16px 16px 12px;border-bottom:1px solid #F1F5F9;display:flex;flex-direction:column;gap:7px">
+      <img src="apps/web/public/assets/aivo-logo-purple.png" alt="AIVO Learning" style="height:24px;width:auto;align-self:flex-start">
+      <div style="font-size:12px;font-weight:600;color:#64748B;line-height:1.4">W1 — Learner home &amp; tutor discovery</div>
+    </div>
+    <div style="flex:1;overflow:auto;padding:6px 10px 14px">
+      <sc-for list="{{groups}}" as="g">
+        <div style="padding:12px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">{{g.title}}</div>
+        <sc-for list="{{g.items}}" as="it" hint-placeholder-count="4">
+          <button onClick="{{it.go}}" style="{{it.st}}" style-hover="background:#F5F3FF">{{it.label}}</button>
+        </sc-for>
+      </sc-for>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Device</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{deviceChips}}" as="it" hint-placeholder-count="6"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Support profile</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{levelChips}}" as="it" hint-placeholder-count="5"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Age band</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{ageChips}}" as="it" hint-placeholder-count="4"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+      <div style="padding:14px 6px 5px;font-size:10.5px;font-weight:700;letter-spacing:0.08em;color:#94A3B8;text-transform:uppercase">Accessibility QA</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px">
+        <sc-for list="{{qaChips}}" as="it" hint-placeholder-count="3"><button onClick="{{it.go}}" style="{{it.st}}">{{it.label}}</button></sc-for>
+      </div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid #F1F5F9;font-size:11px;line-height:1.5;color:#94A3B8">Sample learner data for review. Spec &amp; handoff ship in the W1 companion doc.</div>
+  </aside>
+  <main style="flex:1;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:18px 26px 60px;background:#EEF1F6">
+    <div style="width:100%;max-width:1300px;display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12.5px;color:#64748B;flex-wrap:wrap">
+      <span style="font-weight:700;color:#334155">{{screenLabel}}</span>
+      <span aria-hidden="true">·</span><span>{{devLabel}}</span>
+      <span aria-hidden="true">·</span><span>{{lvLabel}}</span>
+      <span aria-hidden="true">·</span><span>{{ageLabel}}</span>
+      <span style="margin-left:auto;font-family:ui-monospace,monospace;font-size:11px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:999px;padding:4px 10px;color:#475569">{{routeLine}}</span>
+    </div>
+    <div style="{{outerStyle}}">
+      <div style="{{innerStyle}}">
+        <sc-if value="{{isWeb}}" hint-placeholder-val="{{ true }}">
+          <div style="height:40px;flex:none;background:#FFFFFF;border-bottom:1px solid #EDE7DF;display:flex;align-items:center;gap:10px;padding:0 14px">
+            <span style="display:flex;gap:6px" aria-hidden="true"><span style="width:10px;height:10px;border-radius:50%;background:#FCA5A5"></span><span style="width:10px;height:10px;border-radius:50%;background:#FDE68A"></span><span style="width:10px;height:10px;border-radius:50%;background:#86EFAC"></span></span>
+            <span style="flex:1;max-width:430px;margin:0 auto;background:#F5F2EE;border-radius:999px;padding:5px 14px;font-size:11.5px;color:#8A847C;text-align:center;font-family:ui-monospace,monospace">aivo.app{{routeLine}}</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{isPhone}}" hint-placeholder-val="{{ false }}">
+          <div style="height:26px;flex:none;background:#FAF7F4;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px;font-weight:700;color:#5E5750"><span>9:41</span><span aria-hidden="true">𝗹𝗹𝗹 ▮</span></div>
+        </sc-if>
+        <div data-el="screen" data-screen-label="{{screenLabel}}" data-rm="{{rmA}}" data-hc="{{hcA}}" data-ht="{{htA}}" style="{{screenVars}}">
+
+          <sc-if value="{{showSideNav}}" hint-placeholder-val="{{ true }}">
+            <nav aria-label="Learner navigation" style="width:88px;flex:none;background:#FFFFFF;border-right:1px solid #EDE7DF;display:flex;flex-direction:column;align-items:center;padding:12px 8px;gap:6px">
+              <sc-if value="{{showMascot}}" hint-placeholder-val="{{ true }}"><img src="apps/web/public/assets/cloud-coach.png" alt="" style="height:42px;width:auto;margin-bottom:4px"></sc-if>
+              <sc-for list="{{navItems}}" as="it" hint-placeholder-count="4">
+                <button data-hit="1" onClick="{{it.go}}" aria-current="{{it.cur}}" style="{{it.st}}"><span style="font-size:19px" aria-hidden="true">{{it.e}}</span><span style="font-size:10.5px;font-weight:700">{{it.label}}</span></button>
+              </sc-for>
+              <div style="flex:1"></div>
+              <button data-hit="1" onClick="{{onCalm}}" title="Calm corner" style="width:56px;height:56px;border-radius:18px;border:1.5px solid #BFE3E8;background:#EBF7F8;color:#0E7490;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:17px" aria-hidden="true">🫧</span>Calm</button>
+            </nav>
+          </sc-if>
+
+          <div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:auto">
+
+            <sc-if value="{{sOffline}}" hint-placeholder-val="{{ false }}">
+              <div data-el="soft" role="status" style="flex:none;margin:14px 20px 0;display:flex;align-items:center;gap:10px;background:#FFF7E6;border:1.5px solid #F4D9A6;border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;color:#8A5A00"><span aria-hidden="true">📴</span> You're offline. Your work saves on this device and syncs later.</div>
+            </sc-if>
+
+            <sc-if value="{{isHomeLike}}" hint-placeholder-val="{{ true }}">
+              <div style="flex:1;padding:var(--pad) var(--pad) 90px;display:flex;flex-direction:column;gap:var(--gap);max-width:920px;width:100%;margin:0 auto;box-sizing:border-box">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <span aria-hidden="true" style="{{kidAvStyle}}"></span>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h1);color:#1F1B16;line-height:1.15">{{greeting}}</div>
+                    <div style="font-size:var(--sub);color:#6B6459;font-weight:600;margin-top:2px">{{subGreeting}}</div>
+                  </div>
+                  <button data-hit="1" onClick="{{onReadAloud}}" aria-label="Read this page aloud" style="width:48px;height:48px;flex:none;border-radius:50%;border:1.5px solid #E4DCD2;background:#FFFFFF;font-size:19px">🔊</button>
+                </div>
+
+                <sc-if value="{{missionShow}}" hint-placeholder-val="{{ true }}">
+                  <section data-el="card" aria-label="Your next mission" style="background:#FFFFFF;border-radius:var(--rad);border:1px solid #EFE8DF;box-shadow:0 10px 28px rgba(124,58,237,0.10);padding:var(--cardpad);display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden">
+                    <div style="position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,#7C3AED,var(--tut));opacity:0.9"></div>
+                    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                      <span role="img" aria-label="{{missionTutor}}" style="{{missionAvStyle}}"></span>
+                      <div style="flex:1;min-width:180px">
+                        <div style="font-size:12.5px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--tut)">{{missionKicker}}</div>
+                        <h2 style="margin:3px 0 0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h2);line-height:1.15;color:#1F1B16">{{missionTitle}}</h2>
+                        <div style="margin-top:5px;font-size:var(--sub);color:#6B6459;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>{{missionMeta}}</span><sc-if value="{{missionSaved}}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;background:#ECFDF5;border:1px solid #A7F3D0;color:#047857;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700"><span aria-hidden="true">✓</span> Saved where you left off</span></sc-if></div>
+                      </div>
+                    </div>
+                    <sc-if value="{{missionSteps}}" hint-placeholder-val="{{ true }}">
+                      <div aria-label="{{stageAria}}" style="display:flex;align-items:center;gap:6px">
+                        <sc-for list="{{stageDots}}" as="d" hint-placeholder-count="5"><div title="{{d.name}}" style="{{d.st}}"></div></sc-for>
+                        <span style="font-size:12.5px;font-weight:700;color:#6B6459;margin-left:6px">{{stageText}}</span>
+                      </div>
+                    </sc-if>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+                      <button data-hit="1" data-el="cta" onClick="{{onMissionGo}}" style="min-height:var(--ctah);padding:0 26px;border:none;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#FFFFFF;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--ctafs);display:inline-flex;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(91,33,182,0.35)" style-hover="background:linear-gradient(135deg,#6D28D9,#5B21B6)" style-active="transform:scale(0.98)"><span aria-hidden="true">{{missionCtaIcon}}</span>{{missionCta}}</button>
+                      <button data-hit="1" onClick="{{goDisc}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;color:#5B4B8A;font-weight:800;font-size:14.5px" style-hover="border-color:#C4B5FD;background:#F8F5FF">{{tChoose}}</button>
+                    </div>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{sHomework}}" hint-placeholder-val="{{ false }}">
+                  <section data-el="card" aria-label="Homework" style="background:#FFFFFF;border-radius:var(--rad);border:1.5px solid #BAE6FD;padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                    <span style="width:44px;height:44px;flex:none;border-radius:14px;background:#E0F2FE;display:flex;align-items:center;justify-content:center;font-size:20px" aria-hidden="true">📝</span>
+                    <div style="flex:1;min-width:170px">
+                      <div style="font-weight:800;font-size:15.5px;color:#1F1B16">{{tHwOpen}}</div>
+                      <div style="font-size:13px;color:#6B6459;font-weight:600">Fractions worksheet · added by you, yesterday</div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                      <button data-hit="1" onClick="{{onHwOpen}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:none;background:#0891B2;color:#FFF;font-weight:800;font-size:14px" style-hover="background:#0E7490">{{tHwKeep}}</button>
+                      <button data-hit="1" onClick="{{onHwNew}}" style="min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid #BAE6FD;background:#F0F9FF;color:#0E7490;font-weight:800;font-size:14px">{{tHwNew}}</button>
+                    </div>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{recShow}}" hint-placeholder-val="{{ true }}">
+                  <section aria-label="Made for you">
+                    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px"><h3 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h3);color:#1F1B16">{{recHeading}}</h3><sc-if value="{{recWhyNote}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;font-weight:700;color:#8A5A00;background:#FFF7E6;border-radius:999px;padding:2px 10px">Updates when you're back online</span></sc-if></div>
+                    <div style="display:grid;grid-template-columns:{{recCols}};gap:12px">
+                      <sc-for list="{{recCards}}" as="r" hint-placeholder-count="3">
+                        <button data-hit="1" data-el="card" onClick="{{r.go}}" style="text-align:left;background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 2px 8px rgba(31,27,22,0.05)" style-hover="box-shadow:0 8px 22px rgba(31,27,22,0.10);border-color:#DDD2C4">
+                          <span aria-hidden="true" style="{{r.avSt}}"></span>
+                          <span style="min-width:0">
+                            <span style="display:block;font-weight:800;font-size:14.5px;color:#1F1B16">{{r.title}}</span>
+                            <span style="display:block;font-size:12.5px;font-weight:600;color:#6B6459;margin-top:2px">{{r.why}}</span>
+                            <span style="display:inline-flex;margin-top:7px;font-size:12.5px;font-weight:800;color:{{r.c}}">{{r.verb}} →</span>
+                          </span>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{journeyShow}}" hint-placeholder-val="{{ true }}">
+                  <section data-el="soft" aria-label="My journey" style="background:#F6F1EA;border:1px solid #EDE4D8;border-radius:var(--rad);padding:16px 18px">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><h3 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h3);color:#1F1B16">{{journeyTitle}}</h3><span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:#FFFFFF;border:1px solid #F1E4C8;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;color:#946300"><span aria-hidden="true">⭐</span>{{starText}}</span></div>
+                    <div style="display:flex;gap:8px;align-items:stretch;overflow-x:auto;padding-bottom:4px">
+                      <sc-for list="{{journey}}" as="j" hint-placeholder-count="5">
+                        <div title="{{j.name}}" style="{{j.st}}"><span style="font-size:15px" aria-hidden="true">{{j.icon}}</span><span style="font-size:11.5px;font-weight:700;line-height:1.2">{{j.name}}</span><span style="font-size:10.5px;font-weight:700;opacity:0.75">{{j.tag}}</span></div>
+                      </sc-for>
+                    </div>
+                  </section>
+                </sc-if>
+
+                <sc-if value="{{aacShow}}" hint-placeholder-val="{{ false }}">
+                  <div role="toolbar" aria-label="Quick words" style="position:sticky;bottom:0;display:flex;gap:10px;background:#FFFFFF;border:1.5px solid #E4DCD2;border-radius:20px;padding:10px;box-shadow:0 -4px 18px rgba(31,27,22,0.08)">
+                    <sc-for list="{{aacBtns}}" as="b" hint-placeholder-count="4">
+                      <button data-hit="1" onClick="{{b.go}}" style="flex:1;min-height:64px;border-radius:14px;border:1.5px solid {{b.bc}};background:{{b.bg}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:12.5px;color:#1F1B16"><span style="font-size:22px" aria-hidden="true">{{b.e}}</span>{{b.label}}</button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isPresym}}" hint-placeholder-val="{{ false }}">
+              <div style="flex:1;display:flex;flex-direction:column;padding:26px;gap:20px;background:#FAF7F4">
+                <div style="display:flex;align-items:center;gap:14px">
+                  <img src="apps/web/public/assets/avatar-ava.png" alt="" style="width:64px;height:64px;border-radius:50%;border:3px solid #FFFFFF;box-shadow:0 2px 10px rgba(31,27,22,0.14)">
+                  <div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:30px;color:#1F1B16">Hi, Ava</div>
+                  <button data-hit="1" onClick="{{onReadAloud}}" aria-label="Hear this page" style="margin-left:auto;width:64px;height:64px;border-radius:50%;border:2px solid #E4DCD2;background:#FFFFFF;font-size:26px">🔊</button>
+                </div>
+                <div aria-label="Today" style="display:flex;gap:12px;align-items:center;background:#FFFFFF;border:1px solid #EFE8DF;border-radius:24px;padding:14px 16px">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1"><div style="width:100%;aspect-ratio:1.5;border-radius:16px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:38px" aria-hidden="true">🔢</div><span style="font-size:15px;font-weight:800;color:#047857">✓ Done</span></div>
+                  <span style="font-size:26px;color:#B9AFA2" aria-hidden="true">→</span>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1"><div style="width:100%;aspect-ratio:1.5;border-radius:16px;background:#D1FAE5;border:3px solid #10B981;display:flex;align-items:center;justify-content:center;font-size:38px" aria-hidden="true">📚</div><span style="font-size:15px;font-weight:800;color:#1F1B16">Now</span></div>
+                  <span style="font-size:26px;color:#B9AFA2" aria-hidden="true">→</span>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;opacity:0.65"><div style="width:100%;aspect-ratio:1.5;border-radius:16px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;font-size:38px" aria-hidden="true">🫧</div><span style="font-size:15px;font-weight:800;color:#6B6459">Then</span></div>
+                </div>
+                <button data-hit="1" data-el="cta" onClick="{{onMissionGo}}" style="flex:1;min-height:180px;border:none;border-radius:28px;background:linear-gradient(150deg,#7C3AED,#6D28D9);color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 14px 34px rgba(91,33,182,0.35)" style-active="transform:scale(0.98)">
+                  <img src="packages/brand/assets/tutors/sage.png" alt="" style="width:96px;height:96px;border-radius:24%;background:rgba(255,255,255,0.2)">
+                  <span style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:34px">Play with Sage</span>
+                </button>
+                <div style="display:flex;gap:16px">
+                  <button data-hit="1" onClick="{{onHelp}}" style="flex:1;min-height:96px;border-radius:24px;border:2.5px solid #F4D9A6;background:#FFF7E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:19px;color:#8A5A00"><span style="font-size:32px" aria-hidden="true">🖐️</span>Help</button>
+                  <button data-hit="1" onClick="{{onCalm}}" style="flex:1;min-height:96px;border-radius:24px;border:2.5px solid #BFE3E8;background:#EBF7F8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:19px;color:#0E7490"><span style="font-size:32px" aria-hidden="true">🫧</span>Break</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isDisc}}" hint-placeholder-val="{{ false }}">
+              <div style="flex:1;padding:var(--pad) var(--pad) 90px;display:flex;flex-direction:column;gap:var(--gap);max-width:980px;width:100%;margin:0 auto;box-sizing:border-box">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <button data-hit="1" onClick="{{goHome}}" aria-label="Back to home" style="width:48px;height:48px;border-radius:50%;border:1.5px solid #E4DCD2;background:#FFFFFF;font-size:18px">←</button>
+                  <h2 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h2);color:#1F1B16">{{discTitle}}</h2>
+                  <button data-hit="1" onClick="{{onReadAloud}}" aria-label="Read this page aloud" style="margin-left:auto;width:48px;height:48px;border-radius:50%;border:1.5px solid #E4DCD2;background:#FFFFFF;font-size:18px">🔊</button>
+                </div>
+
+                <sc-if value="{{discLoading}}" hint-placeholder-val="{{ false }}">
+                  <div style="display:grid;grid-template-columns:{{recCols}};gap:12px" aria-label="Loading tutors" role="status">
+                    <sc-for list="{{skels}}" as="s" hint-placeholder-count="6"><div class="skel" style="height:104px;border-radius:var(--rad)"></div></sc-for>
+                  </div>
+                  <div style="font-size:13px;font-weight:700;color:#6B6459;text-align:center">Getting your tutors ready…</div>
+                </sc-if>
+
+                <sc-if value="{{discEmpty}}" hint-placeholder-val="{{ false }}">
+                  <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:34px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+                    <img src="apps/web/public/assets/cloud-coach.png" alt="" style="height:76px;width:auto;opacity:0.9">
+                    <div style="font-family:'Fredoka',sans-serif;font-weight:600;font-size:22px;color:#1F1B16">The tutors can't come out right now</div>
+                    <div style="font-size:14.5px;font-weight:600;color:#6B6459;max-width:380px;line-height:1.5">Something on our side isn't working. Your work is safe. Let's try again in a moment.</div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                      <button data-hit="1" data-el="cta" onClick="{{onRetryReg}}" style="min-height:48px;padding:0 22px;border:none;border-radius:999px;background:#7C3AED;color:#FFF;font-weight:800;font-size:14.5px" style-hover="background:#6D28D9">Try again</button>
+                      <button data-hit="1" onClick="{{onHelp}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14.5px;color:#5E5750">Tell my grown-up</button>
+                    </div>
+                    <div style="font-size:12px;font-weight:600;color:#989084">Last updated 9:32 AM · aivo status: tutors unavailable</div>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{discBody}}" hint-placeholder-val="{{ true }}">
+                  <sc-if value="{{contShow}}" hint-placeholder-val="{{ true }}">
+                    <section aria-label="Continue with">
+                      <h3 style="margin:0 0 10px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h3);color:#1F1B16">{{tContinueWith}}</h3>
+                      <button data-hit="1" data-el="card" onClick="{{onMissionGo}}" style="width:100%;text-align:left;background:#FFFFFF;border:1.5px solid #DDD1FB;border-radius:var(--rad);padding:16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 18px rgba(124,58,237,0.10)" style-hover="border-color:#C4B5FD">
+                        <img src="packages/brand/assets/tutors/nova.png" alt="" style="width:60px;height:60px;border-radius:24%;background:#EDE9FE;flex:none">
+                        <span style="flex:1;min-width:0">
+                          <span style="display:block;font-weight:800;font-size:16px;color:#1F1B16">Nova · Comparing fractions</span>
+                          <span style="display:block;font-size:13px;font-weight:600;color:#6B6459;margin-top:2px">Practice · step 3 of 5 · saved 20 min ago</span>
+                        </span>
+                        <span data-el="cta" style="min-height:48px;padding:0 20px;border-radius:999px;background:#7C3AED;color:#FFF;font-weight:800;font-size:14px;display:inline-flex;align-items:center">Continue</span>
+                      </button>
+                    </section>
+                  </sc-if>
+
+                  <section aria-label="Made for you today">
+                    <h3 style="margin:0 0 10px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h3);color:#1F1B16">{{tMadeForYou}}</h3>
+                    <div style="display:grid;grid-template-columns:{{recCols}};gap:12px">
+                      <sc-for list="{{madeCards}}" as="r" hint-placeholder-count="3">
+                        <button data-hit="1" data-el="card" onClick="{{r.go}}" style="text-align:left;background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:14px;display:flex;gap:12px;align-items:center" style-hover="box-shadow:0 8px 22px rgba(31,27,22,0.10)">
+                          <span aria-hidden="true" style="{{r.avSt}}"></span>
+                          <span style="min-width:0"><span style="display:block;font-weight:800;font-size:14.5px">{{r.title}}</span><span style="display:block;font-size:12.5px;font-weight:600;color:#6B6459;margin-top:2px">{{r.why}}</span><span style="display:inline-flex;margin-top:7px;font-size:12.5px;font-weight:800;color:{{r.c}}">{{r.verb}} →</span></span>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </section>
+
+                  <sc-if value="{{recentShow}}" hint-placeholder-val="{{ true }}">
+                    <section aria-label="Recently visited">
+                      <h3 style="margin:0 0 10px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h3);color:#1F1B16">{{tRecent}}</h3>
+                      <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px">
+                        <sc-for list="{{recentCards}}" as="r" hint-placeholder-count="3">
+                          <button data-hit="1" onClick="{{r.go}}" style="flex:none;display:flex;align-items:center;gap:9px;border:1.5px solid #EFE8DF;background:#FFFFFF;border-radius:999px;padding:8px 16px 8px 8px;font-weight:800;font-size:13.5px;color:#1F1B16" style-hover="border-color:#DDD2C4"><span aria-hidden="true" style="{{r.avSt}}"></span>{{r.title}}<span style="font-size:11.5px;font-weight:700;color:#989084">{{r.when}}</span></button>
+                        </sc-for>
+                      </div>
+                    </section>
+                  </sc-if>
+
+                  <sc-if value="{{intentShow}}" hint-placeholder-val="{{ true }}">
+                    <section aria-label="Explore by what I want to do">
+                      <h3 style="margin:0 0 10px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h3);color:#1F1B16">{{tWhatDo}}</h3>
+                      <div style="display:flex;flex-wrap:wrap;gap:10px">
+                        <sc-for list="{{intents}}" as="i" hint-placeholder-count="9">
+                          <button data-hit="1" onClick="{{i.go}}" style="min-height:48px;display:inline-flex;align-items:center;gap:8px;border:1.5px solid {{i.bc}};background:{{i.bg}};border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;color:#1F1B16" style-hover="transform:translateY(-1px)"><span style="font-size:17px" aria-hidden="true">{{i.e}}</span>{{i.label}}</button>
+                        </sc-for>
+                      </div>
+                    </section>
+                  </sc-if>
+
+                  <section aria-label="All tutors">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                      <h3 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:var(--h3);color:#1F1B16">{{tAllTutors}}</h3>
+                      <span style="font-size:12.5px;font-weight:700;color:#989084">14 tutors</span>
+                      <sc-if value="{{allCollapsed}}" hint-placeholder-val="{{ false }}">
+                        <button data-hit="1" onClick="{{onExpandAll}}" style="margin-left:auto;min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5B4B8A" style-hover="background:#F8F5FF">{{tShowAll}}</button>
+                      </sc-if>
+                    </div>
+                    <sc-if value="{{allOpen}}" hint-placeholder-val="{{ true }}">
+                      <div style="display:grid;grid-template-columns:{{tutCols}};gap:12px">
+                        <sc-for list="{{tutorCards}}" as="t" hint-placeholder-count="14">
+                          <button data-hit="1" data-el="card" onClick="{{t.go}}" aria-label="{{t.aria}}" style="{{t.st}}" style-hover="box-shadow:0 8px 22px rgba(31,27,22,0.10)">
+                            <span style="position:relative;flex:none"><span aria-hidden="true" style="{{t.avSt}}"></span><sc-if value="{{t.lock}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#FFF;border:1.5px solid #E4DCD2;display:flex;align-items:center;justify-content:center;font-size:11px" aria-hidden="true">🔒</span></sc-if></span>
+                            <span style="min-width:0;flex:1">
+                              <span style="display:flex;align-items:center;gap:7px"><span style="font-weight:800;font-size:15px;color:#1F1B16">{{t.name}}</span><sc-if value="{{t.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size:10.5px;font-weight:800;letter-spacing:0.04em;color:{{t.bcol}};background:{{t.bbg}};border-radius:999px;padding:2px 8px;text-transform:uppercase">{{t.badge}}</span></sc-if></span>
+                              <span style="display:block;font-size:12px;font-weight:700;color:{{t.c}};margin-top:1px">{{t.subject}}</span>
+                              <span style="display:block;font-size:12.5px;font-weight:600;color:#6B6459;margin-top:3px;line-height:1.35">{{t.promise}}</span>
+                              <span style="display:inline-flex;margin-top:7px;font-size:12.5px;font-weight:800;color:{{t.actc}}">{{t.verb}} →</span>
+                            </span>
+                          </button>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </section>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isPreview}}" hint-placeholder-val="{{ false }}">
+              <div style="flex:1;padding:var(--pad) var(--pad) 90px;display:flex;flex-direction:column;gap:16px;max-width:760px;width:100%;margin:0 auto;box-sizing:border-box">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <button data-hit="1" onClick="{{goDisc}}" aria-label="Back to tutors" style="width:48px;height:48px;border-radius:50%;border:1.5px solid #E4DCD2;background:#FFFFFF;font-size:18px">←</button>
+                  <span style="font-size:13px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#989084">Tutor preview</span>
+                </div>
+                <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);overflow:hidden">
+                  <div style="background:linear-gradient(140deg,#EDE9FE,#F5F3FF 60%,#FFFFFF);padding:26px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+                    <img src="packages/brand/assets/tutors/nova.png" alt="Nova" style="width:110px;height:110px;border-radius:26%;background:#EDE9FE;box-shadow:0 10px 26px rgba(124,58,237,0.25)">
+                    <div style="flex:1;min-width:200px">
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:32px;color:#1F1B16">Nova</h2><span style="font-size:12px;font-weight:800;color:#5B21B6;background:#EDE9FE;border-radius:999px;padding:4px 12px">MATHEMATICS</span></div>
+                      <div style="margin-top:6px;font-size:16.5px;font-weight:700;color:#5B4B8A">“Let's make numbers make sense.”</div>
+                      <div style="margin-top:6px;font-size:13px;font-weight:600;color:#6B6459">Recommended for you · you visited Nova yesterday</div>
+                    </div>
+                  </div>
+                  <div style="padding:20px 26px 26px;display:flex;flex-direction:column;gap:14px">
+                    <h3 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px;color:#1F1B16">What we can do together</h3>
+                    <div style="display:grid;grid-template-columns:{{prevCols}};gap:10px">
+                      <sc-for list="{{prevItems}}" as="p" hint-placeholder-count="3">
+                        <div data-el="soft" style="background:#FAF7F2;border:1px solid #F0E9DF;border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center"><span style="font-size:20px" aria-hidden="true">{{p.e}}</span><div><div style="font-weight:800;font-size:13.5px">{{p.t}}</div><div style="font-size:12px;font-weight:600;color:#6B6459">{{p.d}}</div></div></div>
+                      </sc-for>
+                    </div>
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:4px">
+                      <button data-hit="1" data-el="cta" onClick="{{onPreviewStart}}" style="min-height:56px;padding:0 26px;border:none;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#6D28D9);color:#FFF;font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px;box-shadow:0 8px 20px rgba(91,33,182,0.35)" style-hover="background:linear-gradient(135deg,#6D28D9,#5B21B6)">Start with Nova</button>
+                      <button data-hit="1" onClick="{{onReadAloud}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5E5750">🔊 Hear about Nova</button>
+                    </div>
+                    <div style="font-size:12.5px;font-weight:600;color:#989084">Picks up from your saved work when you start.</div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isLocked}}" hint-placeholder-val="{{ false }}">
+              <div style="flex:1;padding:var(--pad) var(--pad) 90px;display:flex;flex-direction:column;gap:16px;max-width:640px;width:100%;margin:0 auto;box-sizing:border-box">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <button data-hit="1" onClick="{{goDisc}}" aria-label="Back to tutors" style="width:48px;height:48px;border-radius:50%;border:1.5px solid #E4DCD2;background:#FFFFFF;font-size:18px">←</button>
+                  <span style="font-size:13px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#989084">Cadence · Music &amp; Rhythm</span>
+                </div>
+                <div data-el="card" style="background:#FFFFFF;border:1px solid #EFE8DF;border-radius:var(--rad);padding:30px 26px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+                  <span style="position:relative"><img src="packages/brand/assets/tutors/cadence.png" alt="Cadence" style="width:96px;height:96px;border-radius:26%;background:#FAE8FF;filter:grayscale(0.35) opacity(0.85)"><span style="position:absolute;right:-7px;bottom:-7px;width:32px;height:32px;border-radius:50%;background:#FFF;border:1.5px solid #E4DCD2;display:flex;align-items:center;justify-content:center;font-size:15px" aria-hidden="true">🔒</span></span>
+                  <sc-if value="{{lockIdle}}" hint-placeholder-val="{{ true }}">
+                    <h2 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:24px;color:#1F1B16">Cadence isn't in your plan yet</h2>
+                    <p style="margin:0;font-size:15px;font-weight:600;color:#6B6459;line-height:1.55;max-width:400px">Music with Cadence is part of the expansion pack. A grown-up on your account can turn it on. Want to ask them?</p>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                      <button data-hit="1" data-el="cta" onClick="{{onAskGrownup}}" style="min-height:52px;padding:0 24px;border:none;border-radius:999px;background:#7C3AED;color:#FFF;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16.5px" style-hover="background:#6D28D9">Ask my grown-up</button>
+                      <button data-hit="1" onClick="{{goDisc}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5E5750">Back to my tutors</button>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{lockSending}}" hint-placeholder-val="{{ false }}">
+                    <h2 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:24px;color:#1F1B16">Sending your note…</h2>
+                    <div class="skel" style="height:12px;width:180px;border-radius:999px"></div>
+                  </sc-if>
+                  <sc-if value="{{lockSent}}" hint-placeholder-val="{{ false }}">
+                    <h2 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:24px;color:#047857">Your note is on its way ✓</h2>
+                    <p style="margin:0;font-size:15px;font-weight:600;color:#6B6459;line-height:1.55;max-width:400px">We told your grown-up you'd like to try Cadence. You'll see Cadence light up here if they say yes.</p>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                      <button data-hit="1" data-el="cta" onClick="{{goDisc}}" style="min-height:52px;padding:0 24px;border:none;border-radius:999px;background:#7C3AED;color:#FFF;font-weight:800;font-size:15px">Keep exploring</button>
+                      <button data-hit="1" onClick="{{onMissionGo}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5E5750">Back to Nova</button>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{lockFailed}}" hint-placeholder-val="{{ false }}">
+                    <h2 style="margin:0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:24px;color:#B45309">Hmm, the note didn't send</h2>
+                    <p style="margin:0;font-size:15px;font-weight:600;color:#6B6459;line-height:1.55;max-width:400px">That's okay — nothing is lost. Check your internet, or try again.</p>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                      <button data-hit="1" data-el="cta" onClick="{{onAskGrownup}}" style="min-height:52px;padding:0 24px;border:none;border-radius:999px;background:#7C3AED;color:#FFF;font-weight:800;font-size:15px">Try again</button>
+                      <button data-hit="1" onClick="{{goDisc}}" style="min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid #E4DCD2;background:#FFFFFF;font-weight:800;font-size:14px;color:#5E5750">Back to my tutors</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{showBottomNav}}" hint-placeholder-val="{{ false }}">
+              <nav aria-label="Learner navigation" style="flex:none;position:sticky;bottom:0;background:#FFFFFF;border-top:1px solid #EDE7DF;display:flex;align-items:stretch;padding:6px 8px calc(6px + env(safe-area-inset-bottom));gap:4px">
+                <sc-for list="{{navItems}}" as="it" hint-placeholder-count="4">
+                  <button data-hit="1" onClick="{{it.go}}" aria-current="{{it.cur}}" style="{{it.stB}}"><span style="font-size:20px" aria-hidden="true">{{it.e}}</span><span style="font-size:10.5px;font-weight:800">{{it.label}}</span></button>
+                </sc-for>
+                <button data-hit="1" onClick="{{onCalm}}" aria-label="Calm corner" style="flex:none;width:52px;min-height:52px;border-radius:16px;border:1.5px solid #BFE3E8;background:#EBF7F8;font-size:19px;align-self:center">🫧</button>
+              </nav>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+    <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1A1A2E;color:#FFF;border-radius:999px;padding:11px 20px;font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(26,26,46,0.35);z-index:50;max-width:80vw">{{toast}}</div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1500, &quot;height&quot;: 940}}">
+class Component extends DCLogic {
+  state = { screen: "home", dev: "web1440", lv: "std", age: "g35", allOpen: false, lock: "idle", lang: "en", hc: false, rm: false, ht: false, toast: "", canvasW: 1100 };
+  componentDidMount() {
+    this._measure = () => { const el = document.querySelector("main"); if (el) this.setState({ canvasW: el.clientWidth - 60 }); };
+    this._measure(); window.addEventListener("resize", this._measure);
+  }
+  componentWillUnmount() { window.removeEventListener("resize", this._measure); clearTimeout(this._tt); clearTimeout(this._lk); }
+  say(t) { clearTimeout(this._tt); this.setState({ toast: t }); this._tt = setTimeout(() => this.setState({ toast: "" }), 3400); }
+  set(patch) { this.setState(patch); }
+  renderVals() {
+    const S = this.state;
+    const es = S.lang === "es";
+    const T = (en, sp) => es ? sp : en;
+    const DEV = {
+      web1440: { w: 1440, h: 900, label: "Web 1440", kind: "web" },
+      web1280: { w: 1280, h: 800, label: "Web 1280", kind: "web" },
+      tabL: { w: 1194, h: 834, label: "Tablet landscape", kind: "tab" },
+      tabP: { w: 834, h: 1100, label: "Tablet portrait", kind: "tab" },
+      ph390: { w: 390, h: 844, label: "Phone 390", kind: "ph" },
+      ph360: { w: 360, h: 800, label: "Phone 360", kind: "ph" }
+    };
+    const d = DEV[S.dev];
+    const isWeb = d.kind === "web", isPhone = d.kind === "ph";
+    const narrow = d.w < 700;
+    const showSideNav = (isWeb || S.dev === "tabL") && S.lv !== "presym" && S.lv !== "nonverbal";
+    const showBottomNav = !showSideNav && S.lv !== "presym" && S.lv !== "nonverbal";
+    const KIDS = { prek2: ["Ava", "avatar-ava"], g35: ["Jay", "avatar-jay"], g68: ["Maya", "avatar-maya"], g912: ["Noah", "avatar-noah"] };
+    const kid = KIDS[S.age];
+    const young = S.age === "prek2", hs = S.age === "g912";
+    const lv = S.lv;
+    const std = lv === "std", sup = lv === "supported", lowv = lv === "lowverbal", nonv = lv === "nonverbal", presym = lv === "presym";
+    const TUT = {
+      nova: ["Nova", "Mathematics", "#7C3AED", "#EDE9FE", "Let's make numbers make sense."],
+      sage: ["Sage", "Reading & Writing", "#10B981", "#D1FAE5", "Stories and words, together."],
+      spark: ["Spark", "Science", "#F59E0B", "#FEF3C7", "Wonder, test, discover."],
+      chrono: ["Chrono", "Social Studies", "#6366F1", "#E0E7FF", "Travel through time with me."],
+      pixel: ["Pixel", "Coding", "#06B6D4", "#CFFAFE", "Build things that think."],
+      echo: ["Echo", "Speech", "#EC4899", "#FCE7F3", "Find your voice."],
+      harmony: ["Harmony", "Social-Emotional", "#8B5CF6", "#EDE9FE", "Big feelings are okay here."],
+      atlas: ["Atlas", "Geography & Cultures", "#14B8A6", "#CCFBF1", "Explore our world."],
+      cadence: ["Cadence", "Music & Rhythm", "#D946EF", "#FAE8FF", "Feel the beat."],
+      vigor: ["Vigor", "PE & Health", "#22C55E", "#DCFCE7", "Move and feel strong."],
+      lingua: ["Lingua", "World Languages", "#0EA5E9", "#E0F2FE", "Say hello in new ways."],
+      forge: ["Forge", "Engineering", "#EF4444", "#FEE2E2", "Design it, build it, fix it."],
+      compass: ["Compass", "Life Skills", "#F97316", "#FFEDD5", "Plan it out, step by step."],
+      muse: ["Muse", "Art", "#A855F7", "#F3E8FF", "Make something only you can make."]
+    };
+    const av = k => "packages/brand/assets/tutors/" + k + ".png";
+    const SCREENS = {
+      home: ["Home — resume state", "/learner/home"],
+      homeEmpty: ["Home — no current lesson", "/learner/home"],
+      homeHw: ["Home — open homework", "/learner/home"],
+      homeOffline: ["Home — offline", "/learner/home"],
+      disc: ["Tutor discovery — personalized", "/learner/tutors"],
+      discAll: ["Tutor discovery — all tutors", "/learner/tutors?all=1"],
+      discLoading: ["Tutor discovery — loading", "/learner/tutors"],
+      discEmpty: ["Tutor registry unavailable", "/learner/tutors"],
+      preview: ["Tutor preview — Nova", "/learner/tutors/nova"],
+      locked: ["Locked tutor — Cadence", "/learner/tutors/cadence"]
+    };
+    const sc = SCREENS[S.screen] || SCREENS.home;
+    const isHome = S.screen.indexOf("home") === 0;
+    const isPresym = presym && isHome;
+    const isHomeLike = isHome && !presym;
+    const isDisc = S.screen.indexOf("disc") === 0;
+    const sHomework = S.screen === "homeHw";
+    const sOffline = S.screen === "homeOffline";
+    const sEmptyLesson = S.screen === "homeEmpty";
+    // scale to fit
+    const scale = Math.min(1, S.canvasW / d.w);
+    const outerStyle = "width:" + (d.w * scale) + "px;height:" + (d.h * scale) + "px;position:relative";
+    const innerStyle = "width:" + d.w + "px;height:" + d.h + "px;transform:scale(" + scale + ");transform-origin:top left;background:#FAF7F4;border-radius:" + (isPhone ? "34px" : "14px") + ";box-shadow:0 24px 60px rgba(26,26,46,0.16);overflow:hidden;display:flex;flex-direction:column;border:1px solid #E2E8F0";
+    // register vars
+    const rad = hs ? "16px" : young ? "28px" : "22px";
+    const h1 = (young ? 30 : hs ? 22 : 26) + (narrow ? -3 : 0);
+    const h2 = (young ? 26 : hs ? 20 : 23) + (narrow ? -2 : 0);
+    const screenVars = "flex:1;min-height:0;display:flex;background:#FAF7F4;position:relative;overflow:hidden;" +
+      "--rad:" + rad + ";--pad:" + (narrow ? "16px" : "26px") + ";--gap:" + (sup || lowv ? "20px" : "16px") +
+      ";--h1:" + h1 + "px;--h2:" + h2 + "px;--h3:" + (young ? 19 : 16.5) + "px;--sub:" + (sup ? 15 : 13.5) + "px" +
+      ";--avsz:" + (young ? 62 : 50) + "px;--tutsz:" + (young ? 84 : narrow ? 62 : 72) + "px" +
+      ";--ctah:" + (young || sup || lowv ? 64 : 56) + "px;--ctafs:" + (young ? 21 : 17.5) + "px" +
+      ";--cardpad:" + (narrow ? "16px" : "22px") + ";--tut:#7C3AED;--tutbg:#EDE9FE";
+    // greeting
+    const greeting = (presym ? T("Hi, ", "Hola, ") : hs ? T("Welcome back, ", "Hola de nuevo, ") : T("Good morning, ", "Buenos días, ")) + kid[0] + (young && !presym ? "!" : "");
+    const subGreeting = sOffline ? T("Working offline — everything still counts.", "Sin conexión — todo cuenta igual.") : sEmptyLesson ? T("Ready when you are. No rush.", "Cuando estés listo. Sin prisa.") : hs ? T("Picking up where you left off.", "Retomando donde quedaste.") : T("You're doing great this week.", "¡Vas muy bien esta semana!");
+    // mission
+    const missionShow = !nonv || true;
+    const mTitleByAge = { prek2: "Counting to 20", g35: "Comparing fractions", g68: "Ratios & proportions", g912: "Quadratic functions" };
+    const missionTitle = sEmptyLesson ? (hs ? "Start your next unit in Algebra II" : "Start something new with Nova") : mTitleByAge[S.age];
+    const missionKicker = sEmptyLesson ? T("Suggested next", "Sugerido para ti") : T("Continue your mission", "Continúa tu misión");
+    const missionCta = nonv ? T("Go", "Ir") : sEmptyLesson ? (hs ? T("Start unit", "Empezar unidad") : T("Start with Nova", "Empezar con Nova")) : hs ? T("Resume lesson", "Reanudar lección") : T("Continue with Nova", "Continuar con Nova");
+    const missionCtaIcon = sEmptyLesson ? "✦" : "▶";
+    const missionMeta = sEmptyLesson ? T("New lesson · Learn stage", "Lección nueva · etapa Aprender") : T("Practice · step 3 of 5 · about 10 min left", "Práctica · paso 3 de 5 · unos 10 min");
+    const missionSaved = !sEmptyLesson;
+    const missionSteps = !sEmptyLesson && !nonv && !lowv;
+    const STAGES = ["Get Ready", "Learn", "Try Together", "Practice", "Show What You Know", "Reflect"];
+    const stageDots = STAGES.map((n, i) => ({ name: n, st: "height:8px;border-radius:999px;flex:" + (i === 3 ? "2.2" : "1") + ";background:" + (i < 3 ? "#10B981" : i === 3 ? "#7C3AED" : "#E7DFD4") }));
+    const stageText = "Practice — 4 of 6 stages";
+    const stageAria = "Stage 4 of 6, Practice";
+    // recommendations
+    const recCount = std ? 3 : (sup || lowv) ? 2 : 0;
+    const recShow = isHomeLike && recCount > 0 && !sOffline;
+    const recWhyNote = false;
+    const recHeading = lowv ? T("For you", "Para ti") : T("Made for you", "Hecho para ti");
+    const recCols = narrow ? "1fr" : "repeat(" + Math.max(recCount, 2) + ",1fr)";
+    const REC = [
+      { k: "sage", title: lowv ? "Read with Sage" : "Reading: 'The Long Walk'", why: lowv ? "New story" : "Sage has a reading activity ready", verb: "Read" },
+      { k: "spark", title: lowv ? "Science with Spark" : "Sink or float?", why: lowv ? "Fun test" : "Because you loved last week's water lab", verb: "Explore" },
+      { k: "compass", title: "Plan my week", why: "A 5-minute check-in with Compass", verb: "Plan" }
+    ].slice(0, recCount);
+    const avSq = (k, sz) => "width:" + sz + "px;height:" + sz + "px;border-radius:24%;flex:none;background:" + TUT[k][3] + " url('" + av(k) + "') center/cover no-repeat";
+    const recCards = REC.map(r => ({ avSt: avSq(r.k, 52), c: TUT[r.k][2], title: r.title, why: r.why, verb: r.verb, go: () => this.set({ screen: "preview" }) }));
+    // journey
+    const journeyShow = isHomeLike && std && !nonv;
+    const journeyTitle = hs ? T("This unit", "Esta unidad") : T("My journey", "Mi camino");
+    const starText = hs ? "240 pts" : "12 stars";
+    const J = [["Equal parts", "✓", "done"], ["Halves & fourths", "✓", "done"], ["Comparing fractions", "●", "now"], ["Fractions on a line", "", "next"], ["Mixed numbers", "", "later"]];
+    const journey = J.map(j => ({
+      name: j[0], icon: j[2] === "done" ? "✅" : j[2] === "now" ? "🔵" : "⚪", tag: j[2] === "done" ? "Done" : j[2] === "now" ? "Now" : "Up next",
+      st: "flex:none;width:132px;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:14px;" + (j[2] === "now" ? "background:#FFFFFF;border:2px solid #7C3AED;color:#1F1B16" : j[2] === "done" ? "background:#FFFFFF;border:1px solid #E7DFD4;color:#1F1B16" : "background:transparent;border:1.5px dashed #DDD2C4;color:#6B6459")
+    }));
+    // AAC strip (non-verbal home)
+    const aacShow = nonv && isHome;
+    const aacBtns = [["✅", "Yes", "#DCFCE7", "#86EFAC"], ["❌", "No", "#FEE2E2", "#FCA5A5"], ["🖐️", "Help", "#FFF7E6", "#F4D9A6"], ["🫧", "Break", "#EBF7F8", "#BFE3E8"]].map(b => ({ e: b[0], label: b[1], bg: b[2], bc: b[3], go: () => this.say('AAC: "' + b[1] + '" spoken aloud') }));
+    // discovery
+    const discLoading = S.screen === "discLoading";
+    const discEmpty = S.screen === "discEmpty";
+    const discBody = isDisc && !discLoading && !discEmpty;
+    const discTitle = lowv || nonv ? T("Pick a friend", "Elige un amigo") : young ? T("Who do you want to learn with?", "¿Con quién quieres aprender?") : T("Choose a tutor", "Elige un tutor");
+    const contShow = discBody;
+    const recentShow = discBody && !young && !sup && !lowv;
+    const intentShow = discBody && (std || sup);
+    const intents = [["🔢", "Work with numbers", "nova"], ["📖", "Read or write", "sage"], ["🔬", "Explore science", "spark"], ["🛠️", "Make something", "forge"], ["🗣️", "Practice speaking", "echo"], ["💜", "Understand feelings", "harmony"], ["🗓️", "Plan my work", "compass"], ["🏃", "Move my body", "vigor"], ["🎨", "Create art or music", "muse"]].map(i => {
+      const t = TUT[i[2]];
+      return { e: i[0], label: i[1], bg: t[3], bc: t[2] + "55", go: () => this.set({ screen: "preview" }) };
+    });
+    const madeCards = recCards.length ? recCards : [{ avSt: avSq("sage", 52), c: TUT.sage[2], title: "Read with Sage", why: "New story today", verb: "Read", go: () => this.set({ screen: "preview" }) }];
+    const recentCards = [["nova", "Nova", "Yesterday"], ["sage", "Sage", "2 days ago"], ["harmony", "Harmony", "Last week"]].map(r => ({ avSt: "width:36px;height:36px;border-radius:50%;flex:none;background:" + TUT[r[0]][3] + " url('" + av(r[0]) + "') center/cover no-repeat", title: r[1], when: r[2], go: () => this.set({ screen: "preview" }) }));
+    const collapseAll = (young || sup || lowv || nonv) && S.screen !== "discAll";
+    const allCollapsed = discBody && collapseAll && !S.allOpen;
+    const allOpen = discBody && !allCollapsed;
+    const tutCols = narrow ? "1fr" : d.w < 1100 ? "1fr 1fr" : "1fr 1fr 1fr";
+    const LOCKED = { cadence: 1, lingua: 1, muse: 1 };
+    const UNAVAIL = { echo: 1 };
+    const RECOM = { nova: 1, sage: 1 };
+    const RECENT = { nova: 1, sage: 1, harmony: 1 };
+    const tutorCards = Object.keys(TUT).map(k => {
+      const t = TUT[k]; const lock = !!LOCKED[k]; const un = !!UNAVAIL[k];
+      const badge = un ? "Unavailable" : RECOM[k] ? "For you" : RECENT[k] ? "Recent" : lock ? "Ask to unlock" : "";
+      return {
+        name: t[0], subject: t[1], c: t[2], bg: t[3], promise: un ? "Echo is resting right now — check back soon." : t[4],
+        avSt: avSq(k, 56) + ";display:block" + ((lock || un) ? ";filter:grayscale(0.4) opacity(0.8)" : ""),
+        lock, badge, aria: t[0] + ", " + t[1] + (lock ? ", locked" : un ? ", unavailable" : ""),
+        bcol: un ? "#8A5A00" : lock ? "#6B6459" : "#5B21B6", bbg: un ? "#FFF7E6" : lock ? "#F1EBE2" : "#EDE9FE",
+        verb: un ? "Notify me" : lock ? "See why" : RECENT[k] ? "Jump back in" : "Meet " + t[0],
+        actc: un ? "#8A5A00" : lock ? "#6B6459" : t[2],
+        st: "text-align:left;background:#FFFFFF;border:1px solid " + (un ? "#F4D9A6" : "#EFE8DF") + ";border-radius:var(--rad);padding:14px;display:flex;gap:12px;align-items:flex-start;" + ((lock || un) ? "background:#FDFBF8" : ""),
+        go: () => this.set({ screen: lock ? "locked" : un ? "disc" : "preview", lock: "idle" })
+      };
+    });
+    const skels = [1, 2, 3, 4, 5, 6];
+    const prevCols = narrow ? "1fr" : "1fr 1fr 1fr";
+    const prevItems = [{ e: "🧮", t: "Fraction blocks", d: "See and move the pieces" }, { e: "✏️", t: "Scratchpad", d: "Work it out your way" }, { e: "💡", t: "Show another way", d: "New view when stuck" }];
+    // locked
+    const lockIdle = S.lock === "idle", lockSending = S.lock === "sending", lockSent = S.lock === "sent", lockFailed = S.lock === "failed";
+    // nav
+    const cur = isHome ? "home" : "learn";
+    const NAV = [["home", "🏠", T("Home", "Inicio")], ["learn", "🧭", T("Learn", "Aprender")], ["hw", "📝", T("Homework", "Tarea")], ["rew", "⭐", T("Rewards", "Premios")]];
+    const navItems = NAV.map(n => {
+      const active = n[0] === cur;
+      const base = "width:64px;min-height:60px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;";
+      const baseB = "flex:1;min-height:52px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:none;";
+      const on = "background:#EDE9FE;color:#5B21B6;", off = "background:transparent;color:#6B6459;";
+      return {
+        e: n[1], label: n[2], cur: active ? "page" : "false",
+        st: base + (active ? on : off), stB: baseB + (active ? on : off),
+        go: () => n[0] === "home" ? this.set({ screen: "home" }) : n[0] === "learn" ? this.set({ screen: "disc" }) : n[0] === "hw" ? (location.href = "W3 Homework Helper.dc.html") : this.say(T("Rewards live in your journey strip on Home", "Los premios viven en tu camino, en Inicio"))
+      };
+    });
+    // sidebar chrome
+    const item = (label, active) => "display:block;width:100%;text-align:left;border:none;background:" + (active ? "#EDE9FE" : "transparent") + ";color:" + (active ? "#5B21B6" : "#334155") + ";font-weight:" + (active ? "700" : "500") + ";font-size:13px;border-radius:9px;padding:7px 10px;margin:1px 0";
+    const chip = (label, active) => "border:1.5px solid " + (active ? "#7C3AED" : "#E2E8F0") + ";background:" + (active ? "#EDE9FE" : "#FFFFFF") + ";color:" + (active ? "#5B21B6" : "#475569") + ";font-weight:700;font-size:12px;border-radius:999px;padding:6px 11px";
+    const go = (patch) => () => this.set(patch);
+    const mk = (key, label, patch) => ({ label, st: item(label, this._active(key)), go: go(patch) });
+    this._active = (key) => {
+      const S2 = this.state;
+      if (key === "presym") return S2.lv === "presym" && S2.screen === "home";
+      if (key === "hs") return S2.age === "g912" && S2.screen === "home" && S2.lv === "std";
+      return S2.screen === key && S2.lv !== "presym";
+    };
+    const groups = [
+      { title: "Learner home", items: [
+        mk("home", "1 · Resume state", { screen: "home" }),
+        mk("homeEmpty", "2 · No current lesson", { screen: "homeEmpty" }),
+        mk("homeHw", "3 · Open homework", { screen: "homeHw" }),
+        mk("homeOffline", "4 · Offline", { screen: "homeOffline" }),
+        mk("presym", "11 · Pre-Symbolic home", { screen: "home", lv: "presym" }),
+        mk("hs", "12 · High-school home", { screen: "home", lv: "std", age: "g912" })
+      ]},
+      { title: "Tutor discovery", items: [
+        mk("disc", "5 · Personalized", { screen: "disc", allOpen: false }),
+        mk("discAll", "6 · All tutors", { screen: "discAll" }),
+        mk("discLoading", "Loading skeleton", { screen: "discLoading" }),
+        mk("discEmpty", "10 · Registry unavailable", { screen: "discEmpty" })
+      ]},
+      { title: "Detail & recovery", items: [
+        mk("preview", "7 · Tutor preview", { screen: "preview" }),
+        mk("locked", "8 · Locked tutor", { screen: "locked", lock: "idle" }),
+        { label: "9 · Parent request sent", st: item("9 · Parent request sent", S.screen === "locked" && S.lock === "sent"), go: go({ screen: "locked", lock: "sent" }) }
+      ]}
+    ];
+    const deviceChips = Object.keys(DEV).map(k => ({ label: DEV[k].label.replace("Tablet ", "Tab "), st: chip(k, S.dev === k), go: go({ dev: k }) }));
+    const LVS = [["std", "Standard"], ["supported", "Supported"], ["lowverbal", "Low Verbal"], ["nonverbal", "Non-Verbal"], ["presym", "Pre-Symbolic"]];
+    const levelChips = LVS.map(l => ({ label: l[1], st: chip(l[0], S.lv === l[0]), go: go({ lv: l[0] }) }));
+    const AGES = [["prek2", "Pre-K–2"], ["g35", "3–5"], ["g68", "6–8"], ["g912", "9–12"]];
+    const ageChips = AGES.map(a => ({ label: a[1], st: chip(a[0], S.age === a[0]), go: go({ age: a[0] }) }));
+    const qaChips = [
+      { label: "Español", st: chip(es), go: () => this.set({ lang: es ? "en" : "es" }) },
+      { label: "High contrast", st: chip("hc", S.hc), go: () => this.set({ hc: !S.hc }) },
+      { label: "Reduced motion", st: chip("rm", S.rm), go: () => this.set({ rm: !S.rm }) },
+      { label: "48px hit targets", st: chip("ht", S.ht), go: () => this.set({ ht: !S.ht }) }
+    ];
+    // actions
+    const onMissionGo = () => { location.href = "W2 Tutor Workspaces.dc.html"; };
+    const onPreviewStart = () => { location.href = "W2 Tutor Workspaces.dc.html"; };
+    const onHwOpen = () => { location.href = "W3 Homework Helper.dc.html"; };
+    const onHwNew = () => { location.href = "W3 Homework Helper.dc.html"; };
+    const onCalm = () => this.say("Calm corner opens: breathing, quiet sounds, no timers");
+    const onHelp = () => this.say("Help: notifies caregiver + shows AAC help board");
+    const onReadAloud = () => {
+      this.say("Reading this page aloud…");
+      try { const u = new SpeechSynthesisUtterance(greeting + ". " + (isDisc ? discTitle : missionTitle)); speechSynthesis.speak(u); } catch (e) {}
+    };
+    const onAskGrownup = () => {
+      this.set({ lock: "sending" }); clearTimeout(this._lk);
+      const fail = this._failNext; this._failNext = !fail;
+      this._lk = setTimeout(() => this.set({ lock: fail ? "failed" : "sent" }), 900);
+    };
+    const onRetryReg = () => { this.set({ screen: "discLoading" }); clearTimeout(this._lk); this._lk = setTimeout(() => this.set({ screen: "disc" }), 1400); };
+    return {
+      groups, deviceChips, levelChips, ageChips, qaChips,
+      screenLabel: presym && isHome ? "Home — Pre-Symbolic" : sc[0], routeLine: sc[1],
+      devLabel: DEV[S.dev].label + " · " + d.w + "×" + d.h, lvLabel: LVS.find(l => l[0] === lv)[1] + " profile", ageLabel: "Grades " + AGES.find(a => a[0] === S.age)[1],
+      outerStyle, innerStyle, isWeb, isPhone, screenVars,
+      rmA: S.rm ? "1" : "0", hcA: S.hc ? "1" : "0", htA: S.ht ? "1" : "0",
+      showSideNav, showBottomNav, showMascot: young || S.age === "g35", navItems, onCalm,
+      isHomeLike, isPresym, isDisc, isPreview: S.screen === "preview", isLocked: S.screen === "locked",
+      sOffline, sHomework,
+      kidAvStyle: "width:var(--avsz);height:var(--avsz);flex:none;border-radius:50%;border:2.5px solid #FFFFFF;box-shadow:0 2px 8px rgba(31,27,22,0.12);background:#EDE9FE url('apps/web/public/assets/" + kid[1] + ".png') center/cover no-repeat",
+      greeting, subGreeting,
+      missionShow, missionKicker, missionTitle, missionMeta, missionSaved, missionSteps, missionCta, missionCtaIcon,
+      missionTutor: "Nova",
+      missionAvStyle: "width:var(--tutsz);height:var(--tutsz);border-radius:24%;flex:none;background:var(--tutbg) url('" + av("nova") + "') center/cover no-repeat",
+      stageDots, stageText, stageAria,
+      recShow, recWhyNote, recHeading, recCols, recCards,
+      journeyShow, journeyTitle, starText, journey,
+      aacShow, aacBtns,
+      discTitle, discLoading, discEmpty, discBody, contShow, recentShow, intentShow, intents, madeCards, recentCards,
+      allCollapsed, allOpen, tutCols, tutorCards, skels,
+      onExpandAll: () => this.set({ allOpen: true }),
+      prevCols, prevItems,
+      lockIdle, lockSending, lockSent, lockFailed,
+      onMissionGo, onPreviewStart, onHwOpen, onHwNew, onHelp, onReadAloud, onAskGrownup, onRetryReg,
+      goDisc: go({ screen: "disc" }), goHome: go({ screen: "home" }),
+      tChoose: T("Choose something different", "Elegir algo diferente"), tContinueWith: T("Continue with…", "Continuar con…"), tMadeForYou: T("Made for you today", "Hecho para ti hoy"), tRecent: T("Recently visited", "Visitados hace poco"), tWhatDo: T("What do you want to do?", "¿Qué quieres hacer?"), tAllTutors: T("All tutors", "Todos los tutores"), tShowAll: T("Show all tutors", "Ver todos los tutores"), tHwOpen: T("1 homework assignment is open", "1 tarea está abierta"), tHwKeep: T("Keep going", "Seguir"), tHwNew: T("Get help with new homework", "Ayuda con tarea nueva"),
+      toast: S.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

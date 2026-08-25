@@ -7,6 +7,34 @@
  */
 import type { LessonTemplate } from "../types.js";
 
+/**
+ * The two compared series, W2 §5.1: the first quantity in the Nova violet,
+ * the second in the teal. Applied to EVERY step that puts two fractions
+ * side by side, so "the violet one" and "the teal one" mean the same thing
+ * on every screen of the lesson. A step showing a single quantity omits
+ * `color` and renders in the tutor color.
+ *
+ * On the teal, and why it is not the design's `#0891B2`:
+ *
+ * W2 §5.1 authors TWO colors per bar — the cells fill with `#0891B2` and
+ * the label above them is `#5B4B8A`. `StepVisualView` carries one token per
+ * bar and paints BOTH the cells and the 12.5px extrabold label with it, so
+ * `#0891B2` here would not reproduce the design: it would produce a label
+ * the design never specified, at 3.09–3.68:1 against the learner surfaces
+ * (white card, warm, and the `data-sensory="focus"` low-stimulation
+ * surface) — under the 4.5:1 floor for small text on every one of them.
+ *
+ * `#0F766E` is the same spec's teal for TEXT (W2 §5.8 uses it for exactly
+ * this: small bold labels), clears 4.5:1 on every learner surface
+ * (4.59:1 at worst), and holds a wider hue separation from the violet than
+ * the cyan does — which is what carries the pairing for a learner who does
+ * not read the two hues apart. Pinned by `tests/nova-visuals.test.ts`; if
+ * the renderer ever splits fill from label, the fill can go back to
+ * `#0891B2` and this comment is the reason it moved.
+ */
+export const SERIES_A = "#7C3AED";
+export const SERIES_B = "#0F766E";
+
 export const NOVA_TEMPLATES: LessonTemplate[] = [
   {
     id: "nova.comparing-fractions.v1",
@@ -35,7 +63,17 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           id: "n3", stage: "ready", kind: "mcq",
           prompt: "Warm-up: which bar shows 1/2 shaded?",
           simplePrompt: "Tap the bar that shows 1/2.",
-          visual: { type: "bars", bars: [{ den: 2, fill: 1, label: "A" }, { den: 4, fill: 1, label: "B" }] },
+          // Two bars to compare → the authored series colors. No number line
+          // here on purpose: the bars are deliberately labelled "A"/"B" so the
+          // learner has to read the pieces, and a number line would have to
+          // print "1/2" and "1/4" beside the markers — handing over the answer.
+          visual: {
+            type: "bars",
+            bars: [
+              { den: 2, fill: 1, label: "A", color: SERIES_A },
+              { den: 4, fill: 1, label: "B", color: SERIES_B },
+            ],
+          },
           choices: [{ t: "Bar A", correct: true }, { t: "Bar B" }],
           reduced: [0, 1],
           hints: ["1/2 means the whole is cut into 2 equal parts.", "Count the pieces in each bar. Which has just 2?"],
@@ -53,6 +91,10 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
             "More pieces means each piece is smaller. Cut a bar into 4, and each piece is smaller than if you cut it into 3.",
             "So 1/3 is bigger than 1/4 — thirds are bigger pieces than fourths!",
           ],
+          // Deliberately UNcolored: this is Nova explaining, not the learner
+          // comparing. Keeping violet/teal for the steps where the learner has
+          // to decide keeps the pair meaning one thing — "these two are your
+          // comparison" — instead of being decoration everywhere.
           visual: { type: "bars", bars: [{ den: 3, fill: 1, label: "1/3" }, { den: 4, fill: 1, label: "1/4" }] },
           readAloud:
             "When we compare fractions, both wholes must be the same size. More pieces means each piece is smaller. So one third is bigger than one fourth.",
@@ -64,7 +106,24 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           prompt:
             "Let's do one together. I'll start: 2/4 and 3/4 have the SAME size pieces — fourths. So I just count the shaded pieces. Your turn: which is bigger?",
           simplePrompt: "Same size pieces. Count the shaded ones. Which is bigger?",
-          visual: { type: "bars", bars: [{ den: 4, fill: 2, label: "2/4" }, { den: 4, fill: 3, label: "3/4" }] },
+          // Same denominator, so the number line reads cleanly: both markers
+          // sit on fourth-ticks and the bigger one is plainly further right.
+          // at = fill/den exactly: 2/4 = 0.5, 3/4 = 0.75.
+          visual: {
+            type: "bars",
+            bars: [
+              { den: 4, fill: 2, label: "2/4", color: SERIES_A },
+              { den: 4, fill: 3, label: "3/4", color: SERIES_B },
+            ],
+            numberline: {
+              fromLabel: "0",
+              toLabel: "1",
+              points: [
+                { at: 2 / 4, label: "2/4", color: SERIES_A },
+                { at: 3 / 4, label: "3/4", color: SERIES_B },
+              ],
+            },
+          },
           choices: [{ t: "2/4 is bigger" }, { t: "3/4 is bigger", correct: true }, { t: "They're equal" }],
           reduced: [0, 1],
           hints: ["The pieces are the same size, so count how many are shaded.", "3 shaded pieces or 2 shaded pieces — which is more?"],
@@ -76,7 +135,24 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           id: "n6", stage: "practice", kind: "mcq",
           prompt: "Your turn: compare 1/3 and 1/2. Which symbol makes it true?  1/3 ▢ 1/2",
           simplePrompt: "Which is bigger: 1/3 or 1/2?",
-          visual: { type: "bars", bars: [{ den: 3, fill: 1, label: "1/3" }, { den: 2, fill: 1, label: "1/2" }] },
+          // Different denominators: the bars make the PIECE size visible, the
+          // line makes the DISTANCE from 0 visible. Same two numbers, two ways
+          // in. at = fill/den exactly: 1/3 = 0.333…, 1/2 = 0.5.
+          visual: {
+            type: "bars",
+            bars: [
+              { den: 3, fill: 1, label: "1/3", color: SERIES_A },
+              { den: 2, fill: 1, label: "1/2", color: SERIES_B },
+            ],
+            numberline: {
+              fromLabel: "0",
+              toLabel: "1",
+              points: [
+                { at: 1 / 3, label: "1/3", color: SERIES_A },
+                { at: 1 / 2, label: "1/2", color: SERIES_B },
+              ],
+            },
+          },
           choices: [{ t: "1/3 > 1/2" }, { t: "1/3 < 1/2", correct: true }, { t: "1/3 = 1/2" }],
           reduced: [0, 1],
           hints: ["Look at the bars — which shaded piece is longer?", "Halves are bigger pieces than thirds. So 1/2 is…"],
@@ -89,7 +165,28 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           id: "n7", stage: "practice", kind: "mcq",
           prompt: "Tricky one: compare 3/6 and 1/2.",
           simplePrompt: "Is 3/6 the same as 1/2?",
-          visual: { type: "bars", bars: [{ den: 6, fill: 3, label: "3/6" }, { den: 2, fill: 1, label: "1/2" }] },
+          // The equal pair. 3/6 and 1/2 are the SAME position on the line —
+          // 3/6 = 0.5 = 1/2 — which is the whole idea of the step: different
+          // cuts, same distance from 0.
+          //
+          // Authored as ONE point naming both fractions rather than two
+          // points stacked on the same tick: the renderer places markers by
+          // `at`, so two coincident points would draw one marker on top of
+          // the other and print both labels in the same spot, unreadable.
+          // One marker at 0.5 labelled with both is the honest drawing of
+          // what is actually true here.
+          visual: {
+            type: "bars",
+            bars: [
+              { den: 6, fill: 3, label: "3/6", color: SERIES_A },
+              { den: 2, fill: 1, label: "1/2", color: SERIES_B },
+            ],
+            numberline: {
+              fromLabel: "0",
+              toLabel: "1",
+              points: [{ at: 3 / 6, label: "3/6 and 1/2", color: SERIES_A }],
+            },
+          },
           choices: [{ t: "3/6 > 1/2" }, { t: "3/6 < 1/2" }, { t: "3/6 = 1/2", correct: true }],
           reduced: [1, 2],
           hints: ["Look at where the shading ends on both bars.", "3 out of 6 is exactly half of the pieces…"],
@@ -103,7 +200,23 @@ export const NOVA_TEMPLATES: LessonTemplate[] = [
           id: "n8", stage: "show", kind: "mcq",
           prompt: "Show what you know (1 of 2): 2/3 ▢ 2/4",
           simplePrompt: "Which is bigger: 2/3 or 2/4?",
-          visual: { type: "bars", bars: [{ den: 3, fill: 2, label: "2/3" }, { den: 4, fill: 2, label: "2/4" }] },
+          // Same numerator, different pieces. On the line the gap is plain:
+          // at = fill/den exactly — 2/3 = 0.666…, 2/4 = 0.5.
+          visual: {
+            type: "bars",
+            bars: [
+              { den: 3, fill: 2, label: "2/3", color: SERIES_A },
+              { den: 4, fill: 2, label: "2/4", color: SERIES_B },
+            ],
+            numberline: {
+              fromLabel: "0",
+              toLabel: "1",
+              points: [
+                { at: 2 / 3, label: "2/3", color: SERIES_A },
+                { at: 2 / 4, label: "2/4", color: SERIES_B },
+              ],
+            },
+          },
           noHintPenalty: true,
           choices: [{ t: "2/3 > 2/4", correct: true }, { t: "2/3 < 2/4" }, { t: "2/3 = 2/4" }],
           reduced: [0, 1],

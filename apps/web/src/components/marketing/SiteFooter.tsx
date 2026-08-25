@@ -13,9 +13,10 @@ import { appHostUrl } from "@/lib/marketing-links";
  * drift — the pre-redesign footer kept its own literal list and did drift
  * (it led the Platform column with the device, and buried the Trust Center).
  *
- * The assurance line deliberately does NOT print bare compliance acronyms:
- * "SOC 2 · FERPA · COPPA" in a footer reads as three certifications. It links
- * to the page that says exactly what is verified, contractual, and underway.
+ * The assurance line deliberately does not print bare compliance acronyms —
+ * an acronym row in a footer reads as a wall of completed certifications. It
+ * links to the page that says exactly what is verified, contractual, and
+ * underway.
  *
  * `text-footer-fg` is the darker of the two candidate neutrals: 12px text needs
  * 4.5:1 on this near-white surface and the marketing axe scan asserts it.

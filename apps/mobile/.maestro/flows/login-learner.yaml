@@ -13,7 +13,8 @@ tags:
       PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
       PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
-# Learner home quick cards are static — the session landed in the kid space.
-- assertVisible: "Tutors"
+# W1 learner home: the registry tab bar (Stages/Rewards labels) plus the
+# mission card's secondary action prove the session landed in the kid space.
+- assertVisible: "Stages"
 - assertVisible: "Rewards"
-- assertVisible: "Calm Space"
+- assertVisible: "Choose something different"

@@ -1,0 +1,21 @@
+{
+  "workstream": "w2",
+  "prototype": "W2 Tutor Workspaces.dc.html",
+  "viewport": { "width": 1920, "height": 1400 },
+  "shots": [
+    { "name": "shell-nova-practice-web1440", "clicks": ["Nova", "Web 1440"] },
+    { "name": "shell-nova-ph390", "clicks": ["Nova", "Phone 390"] },
+    { "name": "shell-nova-tabp", "clicks": ["Nova", "Tab portrait"] },
+    { "name": "shell-sage-web1440", "clicks": ["Sage", "Web 1440"] },
+    { "name": "shell-echo-web1440", "clicks": ["Echo"] },
+    { "name": "shell-harmony-web1440", "clicks": ["Harmony"] },
+    { "name": "shell-nova-lowverbal", "clicks": ["Nova", "Low Verbal"] },
+    { "name": "shell-nova-nonverbal", "clicks": ["Nova", "Non-Verbal"] },
+    { "name": "shell-nova-presym", "clicks": ["Nova", "Pre-Symbolic"] },
+    { "name": "shell-nova-offline", "clicks": ["Nova", "Standard", "Offline"] },
+    { "name": "shell-nova-resumed", "clicks": ["Nova", "Resumed"] },
+    { "name": "shell-nova-complete", "clicks": ["Nova", "Complete"] },
+    { "name": "shell-nova-stage1", "clicks": ["Nova", "Saved", "1 Get"] },
+    { "name": "shell-nova-hs", "clicks": ["Nova", "4 Practice", "High school"] }
+  ]
+}

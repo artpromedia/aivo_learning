@@ -50,7 +50,7 @@ export function ErrorState({
         <AlertTriangle className="size-[30px] text-error" aria-hidden />
       </div>
       <h3 className="font-heading text-xl font-bold text-ink">{resolvedTitle}</h3>
-      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{resolvedBody}</p>
+      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-strong">{resolvedBody}</p>
       <div className="mt-5 flex justify-center gap-2.5">
         {onRetry && (
           <Button
@@ -66,7 +66,7 @@ export function ErrorState({
           {resolvedHelpLabel}
         </Button>
       </div>
-      {refText && <p className="mt-4 font-mono text-[11px] text-muted-faint">{refText}</p>}
+      {refText && <p className="mt-4 font-mono text-[11px] text-muted-strong">{refText}</p>}
     </div>
   );
 }

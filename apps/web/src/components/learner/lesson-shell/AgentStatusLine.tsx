@@ -22,6 +22,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { AGENT_ACTION_STATUS_KEYS, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
+import { tutorInk } from "./identity";
 
 /** How long the approved status sentence stays on stage. */
 export const AGENT_STATUS_VISIBLE_MS = 4000;
@@ -91,7 +92,7 @@ export function AgentSayBubble({ text, tutor }: AgentSayBubbleProps) {
           className="mt-4 max-w-prose rounded-[4px_16px_16px_16px] border bg-card px-4 py-2.5 text-[13.5px] font-bold leading-relaxed text-ink shadow-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
           style={{ borderColor: tutor.border, "--tw-ring-color": tutor.color } as React.CSSProperties}
         >
-          <span className="font-extrabold" style={{ color: tutor.color }}>
+          <span className="font-extrabold" style={{ color: tutorInk(tutor) }}>
             {t("sayPrefix", { tutor: tutor.name })}
           </span>{" "}
           {text}

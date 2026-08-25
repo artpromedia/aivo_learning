@@ -1,0 +1,22 @@
+{
+  "workstream": "w1",
+  "prototype": "W1 Learner Home & Tutor Discovery.dc.html",
+  "viewport": { "width": 1920, "height": 1400 },
+  "shots": [
+    { "name": "home-resume-web1440", "clicks": ["1 · Resume state", "Web 1440"] },
+    { "name": "home-empty-web1440", "clicks": ["2 · No current lesson"] },
+    { "name": "home-homework-web1440", "clicks": ["3 · Open homework"] },
+    { "name": "home-offline-web1440", "clicks": ["4 · Offline"] },
+    { "name": "home-presymbolic-web1440", "clicks": ["11 · Pre-Symbolic home"] },
+    { "name": "home-highschool-web1440", "clicks": ["12 · High-school home"] },
+    { "name": "discovery-personalized-web1440", "clicks": ["5 · Personalized"] },
+    { "name": "discovery-all-web1440", "clicks": ["6 · All tutors"] },
+    { "name": "discovery-registry-down-web1440", "clicks": ["10 · Registry unavailable"] },
+    { "name": "tutor-preview-web1440", "clicks": ["7 · Tutor preview"] },
+    { "name": "tutor-locked-web1440", "clicks": ["8 · Locked tutor"] },
+    { "name": "tutor-locked-sent-web1440", "clicks": ["9 · Parent request sent"] },
+    { "name": "home-resume-ph390", "clicks": ["1 · Resume state", "Phone 390"] },
+    { "name": "home-resume-tabp834", "clicks": ["1 · Resume state", "Tab portrait"] },
+    { "name": "discovery-personalized-ph390", "clicks": ["5 · Personalized", "Phone 390"] }
+  ]
+}

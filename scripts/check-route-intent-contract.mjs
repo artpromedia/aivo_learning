@@ -227,11 +227,15 @@ const CAPABILITY_EQUIVALENCE = [
   { id: "homework-session-start", route: "learner/homework/[assignmentId]",
     web: ["apps/web/src/components/learner/HomeworkSessionClient.tsx", "api.startHomeworkSession("],
     mobile: ["apps/mobile/src/screens/HomeworkSession.tsx", "api.startHomeworkSession("] },
+  // The W3 workspace (Aivo redesign) hosts the chat + completion writes:
+  // HomeworkSessionClient starts the session and renders homework/
+  // HomeworkWorkspace.tsx, where sendHomeworkMessage ("check my thinking" +
+  // contextual chat) and completeHomeworkSession live on web.
   { id: "homework-session-send", route: "learner/homework/[assignmentId]",
-    web: ["apps/web/src/components/learner/HomeworkSessionClient.tsx", "api.sendHomeworkMessage("],
+    web: ["apps/web/src/components/learner/homework/HomeworkWorkspace.tsx", "api.sendHomeworkMessage("],
     mobile: ["apps/mobile/src/screens/HomeworkSession.tsx", "api.sendHomeworkMessage("] },
   { id: "homework-session-complete", route: "learner/homework/[assignmentId]",
-    web: ["apps/web/src/components/learner/HomeworkSessionClient.tsx", "api.completeHomeworkSession("],
+    web: ["apps/web/src/components/learner/homework/HomeworkWorkspace.tsx", "api.completeHomeworkSession("],
     mobile: ["apps/mobile/src/screens/HomeworkSession.tsx", "api.completeHomeworkSession("] },
 
   // — Parent learner-profile write —

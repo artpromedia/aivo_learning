@@ -121,7 +121,7 @@ export function NavEntry({
 export function NavSectionHeading({ section }: { section: string }) {
   const t = useTranslations();
   return (
-    <div className="px-3 pb-1.5 pt-3 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-muted-faint">
+    <div className="px-3 pb-1.5 pt-3 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-muted-strong">
       {t(`nav.section.${section}`)}
     </div>
   );

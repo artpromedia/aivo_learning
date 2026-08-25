@@ -12,11 +12,11 @@
 import * as React from "react";
 import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
-import { ALL_TUTORS_STAGE_PLAN } from "@aivo/content-pack/lessons";
+import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell";
 import type { Lesson, PrepareLessonResponse, RenderProfile, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
@@ -26,69 +26,29 @@ import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
 import { useTranslations } from "@mobile/i18n";
 
 // ---------------------------------------------------------------------------
-// Roadmap + mastery
+// Primary CTA treatment (Aivo redesign W6 §1)
 // ---------------------------------------------------------------------------
 
-const STAGE_KEYS = ["ready", "learn", "guided", "practice", "show", "reflect"] as const;
-
-export function LessonRoadmap({ stageIndex }: { stageIndex: number }) {
-  const t = useTranslations("learner.lesson");
-  return (
-    <View style={s.roadmap} accessibilityLabel={t("a11y.roadmap")}>
-      {STAGE_KEYS.map((key, i) => {
-        const state = i < stageIndex ? "done" : i === stageIndex ? "current" : "todo";
-        return (
-          <View key={key} style={s.roadmapItem}>
-            <View
-              style={[
-                s.roadmapDot,
-                state === "done" && { backgroundColor: C.tealDot },
-                state === "current" && { backgroundColor: C.primary },
-                state === "todo" && { backgroundColor: C.primaryBorderSoft },
-              ]}
-              accessibilityLabel={t(state === "done" ? "a11y.stageDone" : state === "current" ? "a11y.stageCurrent" : "a11y.stageUpcoming", { stage: t(`stages.${key}`) })}
-            />
-            {i < STAGE_KEYS.length - 1 ? <View style={[s.roadmapConn, { backgroundColor: i < stageIndex ? C.tealDot : C.primaryBorderSoft }]} /> : null}
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 /**
- * Phone stage counter (Design: AIVO Learner Shell spec §2 — condensed lesson
- * chrome): one line — "Stage X of Y · <label>" — replacing the six-dot
- * roadmap on phones, where the dot row spent a full band of vertical space
- * saying the same thing. The FULL described roadmap moves into the "⋯"
- * supports sheet (PhoneSupportBar); tablets keep the inline LessonRoadmap.
+ * The system primary-action fill: every shell primary CTA — Start, Next,
+ * Check-style actions — is VIOLET (the ratified GRADIENT_CTA), mirroring
+ * web's PRIMARY_CTA_STYLE. Tutor identity colors are accents only and never
+ * color a primary action; workbench-internal transport controls (move
+ * button, hear-it, run) keep their own treatments per the W2 prototype.
+ * Callers wrap this in a Pressable styled `s.primaryBtn` (the clipping
+ * wrapper) so disabled opacity and scan targets stay at the call site.
  */
-export function StageCounter({ stageIndex }: { stageIndex: number }) {
-  const t = useTranslations("learner.lesson");
-  const clamped = Math.min(Math.max(stageIndex, 0), STAGE_KEYS.length - 1);
+export function PrimaryCtaLabel({ label }: { label: string }) {
   return (
-    <View style={s.stageCounter} accessibilityLabel={t("a11y.roadmap")}>
-      <Text style={s.stageCounterText}>
-        {t("stageOf", { current: clamped + 1, total: STAGE_KEYS.length })} · {t(`stages.${STAGE_KEYS[clamped]}`)}
-      </Text>
-    </View>
-  );
-}
-
-export function MasteryBar({ masteryStart, masteryEst, stars }: { masteryStart: number; masteryEst: number; stars: number }) {
-  const t = useTranslations("learner.lesson");
-  const up = Math.max(0, masteryEst - masteryStart);
-  return (
-    <View style={s.masteryRow}>
-      <View style={{ flex: 1 }}>
-        <Text style={s.masteryLabel}>{t("mastery")}</Text>
-        <View style={s.masteryTrack} accessibilityRole="progressbar" accessibilityLabel={t("a11y.progressMeter")} accessibilityValue={{ min: 0, max: 100, now: masteryEst }}>
-          <View style={[s.masteryFill, { width: `${Math.max(2, Math.min(100, masteryEst))}%` }]} />
-        </View>
-      </View>
-      {up > 0 ? <Text style={s.masteryUp}>{t("masteryUpToday", { points: up })}</Text> : null}
-      <Text style={s.stars} accessibilityLabel={t("starsLabel", { count: stars })}>⭐ {stars}</Text>
-    </View>
+    <LinearGradient
+      colors={GRADIENT_CTA}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={s.primaryBtnFill}
+      testID="primary-cta-gradient"
+    >
+      <Text style={s.primaryBtnText}>{label}</Text>
+    </LinearGradient>
   );
 }
 
@@ -116,6 +76,19 @@ export interface StepActivityProps {
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
   explainerSlot?: React.ReactNode;
+  /**
+   * W2 §4.4: when the shell renders the step's prompt in the PromptCard
+   * above this activity, pass false so the card doesn't repeat it. Workbench
+   * surfaces (stage scenes, rhythm pads, ink, code) keep their own prompt
+   * treatment and ignore this.
+   */
+  promptInCard?: boolean;
+}
+
+/** The card-internal prompt line, honoring the W2 PromptCard suppression. */
+function cardPrompt(props: StepActivityProps): string | null {
+  if (props.promptInCard === false) return null;
+  return promptFor(props.step, props.renderProfile);
 }
 
 export function StepActivity(props: StepActivityProps) {
@@ -240,7 +213,7 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
           testID="lesson-start"
           style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
         >
-          <Text style={s.primaryBtnText}>{t("startLesson")}</Text>
+          <PrimaryCtaLabel label={t("startLesson")} />
         </Pressable>
       </ScanTarget>
       <ScanTarget onActivate={onExit} label={t("notToday")} radius={RADIUS.md}>
@@ -252,13 +225,15 @@ function WelcomeCard({ lesson, renderProfile, awaitingNext, onAnswer, onNext, on
   );
 }
 
-function TeachCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivityProps) {
+function TeachCard(props: StepActivityProps) {
+  const { step, renderProfile, awaitingNext, onAnswer } = props;
   const t = useTranslations("learner.lesson");
   const chunks = step.chunks ?? [];
   const paged = Boolean(renderProfile?.chunking) && chunks.length > 1;
   const [page, setPage] = React.useState(0);
   const isLast = !paged || page >= chunks.length - 1;
   const large = Boolean(renderProfile?.largeText);
+  const prompt = cardPrompt(props);
   const advance = () => {
     if (awaitingNext) return;
     if (!isLast) { setPage((p) => p + 1); return; }
@@ -267,7 +242,7 @@ function TeachCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivity
   return (
     <View style={s.card}>
       {step.title ? <Text style={s.cardTitle}>{step.title}</Text> : null}
-      <Text style={[s.bodyLine, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      {prompt ? <Text style={[s.bodyLine, large && s.largeText]}>{prompt}</Text> : null}
       {paged ? (
         <>
           <Text style={s.smallStep}>{t("smallStep", { current: page + 1, total: chunks.length })}</Text>
@@ -290,14 +265,15 @@ function TeachCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivity
           testID="lesson-advance"
           style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
         >
-          <Text style={s.primaryBtnText}>{isLast ? t("gotItNext") : t("next")}</Text>
+          <PrimaryCtaLabel label={isLast ? t("gotItNext") : t("next")} />
         </Pressable>
       </ScanTarget>
     </View>
   );
 }
 
-function ChoiceList({ step, renderProfile, phase, awaitingNext, onAnswer, unscored }: StepActivityProps & { unscored?: boolean }) {
+function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
+  const { step, renderProfile, phase, awaitingNext, onAnswer, unscored } = props;
   const t = useTranslations("learner.lesson");
   const all = step.choices ?? [];
   const reducedOn = !unscored && Boolean(renderProfile?.reducedChoices);
@@ -305,9 +281,10 @@ function ChoiceList({ step, renderProfile, phase, awaitingNext, onAnswer, unscor
   const [picked, setPicked] = React.useState<number | null>(null);
   const large = Boolean(renderProfile?.largeText);
   const showVerdict = awaitingNext || phase === "wrong";
+  const prompt = cardPrompt(props);
   return (
     <View style={s.card}>
-      <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
       <StepVisualView step={step} />
       <View style={s.choiceWrap}>
         {indexes.map((i) => {
@@ -363,12 +340,14 @@ function ChoiceList({ step, renderProfile, phase, awaitingNext, onAnswer, unscor
  * counter and NEVER a timer. Star slots fill per tap; reaching the target
  * submits `{ count }` — movement has no failure state.
  */
-function MoveCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivityProps) {
+function MoveCard(props: StepActivityProps) {
+  const { step, renderProfile, awaitingNext, onAnswer } = props;
   const t = useTranslations("learner.lesson");
   const target = step.moves ?? 1;
   const [count, setCount] = React.useState(0);
   const submittedRef = React.useRef(false);
   const large = Boolean(renderProfile?.largeText);
+  const prompt = cardPrompt(props);
   const tap = () => {
     if (awaitingNext || submittedRef.current) return;
     const next = Math.min(target, count + 1);
@@ -380,7 +359,7 @@ function MoveCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivityP
   };
   return (
     <View style={s.card}>
-      <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
       <ScanTarget onActivate={tap} label={t("moveButton")} enabled={!awaitingNext}>
         <Pressable
           onPress={tap}
@@ -493,7 +472,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
                 accessibilityRole="button"
                 style={[s.primaryBtn, (entry === "" || awaitingNext) && s.btnDisabled]}
               >
-                <Text style={s.primaryBtnText}>{t("stage.check")}</Text>
+                <PrimaryCtaLabel label={t("stage.check")} />
               </Pressable>
             </ScanTarget>
           </>
@@ -519,7 +498,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
             accessibilityRole="button"
             style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
           >
-            <Text style={s.primaryBtnText}>{t("next")}</Text>
+            <PrimaryCtaLabel label={t("next")} />
           </Pressable>
         </ScanTarget>
       </View>
@@ -535,17 +514,19 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
   );
 }
 
-function OrderPicker({ step, renderProfile, awaitingNext, phase, onAnswer }: StepActivityProps) {
+function OrderPicker(props: StepActivityProps) {
+  const { step, renderProfile, awaitingNext, phase, onAnswer } = props;
   const t = useTranslations("learner.lesson");
   const items = step.items ?? [];
   const [picks, setPicks] = React.useState<number[]>([]);
   const large = Boolean(renderProfile?.largeText);
   const done = picks.length === items.length && items.length > 0;
+  const prompt = cardPrompt(props);
   const reset = () => { if (!awaitingNext) setPicks([]); };
   const submitOrder = () => { if (done && !awaitingNext) void onAnswer({ order: picks }, "tap"); };
   return (
     <View style={s.card}>
-      <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
       <Text style={s.smallStep}>{t("tapToPlace")}</Text>
       <View style={s.choiceWrap}>
         {items.map((item, i) => {
@@ -603,7 +584,7 @@ function OrderPicker({ step, renderProfile, awaitingNext, phase, onAnswer }: Ste
             accessibilityRole="button"
             style={[s.primaryBtn, { marginTop: 0 }, (!done || awaitingNext) && s.btnDisabled]}
           >
-            <Text style={s.primaryBtnText}>{t("next")}</Text>
+            <PrimaryCtaLabel label={t("next")} />
           </Pressable>
         </ScanTarget>
       </View>
@@ -622,12 +603,14 @@ function OrderPicker({ step, renderProfile, awaitingNext, phase, onAnswer }: Ste
  *     (once per step) so educators see a real modality substitution, not
  *     an automatic flag on every speak step.
  */
-function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsupported }: StepActivityProps) {
+function SpeakCard(props: StepActivityProps) {
+  const { step, renderProfile, awaitingNext, onAnswer, onVoiceUnsupported } = props;
   const t = useTranslations("learner.lesson");
   const [text, setText] = React.useState("");
   const large = Boolean(renderProfile?.largeText);
   const typedFlagged = React.useRef(false);
   const hearLine = step.micSeed ?? step.readAloud ?? promptFor(step, renderProfile);
+  const prompt = cardPrompt(props);
   const submitTyped = () => {
     const v = text.trim();
     if (!v || awaitingNext) return;
@@ -638,7 +621,21 @@ function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsuppo
   const attest = () => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); };
   return (
     <View style={s.card}>
-      <Text style={[s.cardPrompt, large && s.largeText]}>{promptFor(step, renderProfile)}</Text>
+      {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
+      {/* W2 §5.6 mouth cue — how to MAKE the sound, not just hear it: the
+          placement tip carries the meaning (modelled audio alone excludes
+          anyone who can't hear it clearly). Same authored data as web. */}
+      {step.mouthCue ? (
+        <View style={s.mouthCue} accessibilityRole="text">
+          <Text style={s.mouthCueGlyph} accessibilityElementsHidden importantForAccessibility="no">
+            {step.mouthCue.glyph}
+          </Text>
+          <Text style={s.mouthCueSound}>
+            {t("echo.mouthCueSound")} {step.mouthCue.sound}
+          </Text>
+          <Text style={s.mouthCueTip}>{step.mouthCue.tip}</Text>
+        </View>
+      ) : null}
       {/* Model first, always (design: hear-it before my-turn). */}
       <ScanTarget onActivate={hearIt} label={t("hearItFirst")} enabled={!awaitingNext} radius={RADIUS.pill}>
         <Pressable
@@ -662,7 +659,7 @@ function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsuppo
           testID="lesson-speak-attest"
           style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
         >
-          <Text style={s.primaryBtnText}>{t("speakFallback")}</Text>
+          <PrimaryCtaLabel label={t("speakFallback")} />
         </Pressable>
       </ScanTarget>
       {/* Equal-status type path (voice_fallback_used logs on actual use). */}
@@ -690,17 +687,19 @@ function SpeakCard({ step, renderProfile, awaitingNext, onAnswer, onVoiceUnsuppo
   );
 }
 
-function IntakeCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivityProps) {
+function IntakeCard(props: StepActivityProps) {
+  const { step, awaitingNext, onAnswer } = props;
   const t = useTranslations("learner.lesson");
   const [text, setText] = React.useState("");
   const subjects = step.subjects ?? [];
+  const prompt = cardPrompt(props);
   const sendTyped = () => {
     const v = text.trim();
     if (v && !awaitingNext) void onAnswer({ text: v }, "type");
   };
   return (
     <View style={s.card}>
-      <Text style={s.cardPrompt}>{promptFor(step, renderProfile)}</Text>
+      {prompt ? <Text style={s.cardPrompt}>{prompt}</Text> : null}
       <View style={s.chipRow}>
         {subjects.map((subject, i) => {
           const pick = () => { if (!awaitingNext) void onAnswer({ choiceIndex: i, subject: subject.t }, "tap"); };
@@ -734,16 +733,16 @@ function IntakeCard({ step, renderProfile, awaitingNext, onAnswer }: StepActivit
           accessibilityRole="button"
           style={[s.primaryBtn, (awaitingNext || !text.trim()) && s.btnDisabled]}
         >
-          <Text style={s.primaryBtnText}>{t("send")}</Text>
+          <PrimaryCtaLabel label={t("send")} />
         </Pressable>
       </ScanTarget>
     </View>
   );
 }
 
-/** Learner-safe step visuals (bars / highlighted sentence / emoji scene). */
+/** Learner-safe step visuals (bars/number line · passage · highlighted
+ *  sentence · emoji scene) — the native mirror of web's StepVisualView. */
 export function StepVisualView({ step }: { step: Step }) {
-  const t = useTranslations("learner.lesson");
   const visual = step.visual;
   if (!visual) return null;
   if (visual.type === "scene") {
@@ -765,19 +764,152 @@ export function StepVisualView({ step }: { step: Step }) {
       </Text>
     );
   }
-  // bars
+  if (visual.type === "passage") {
+    return <PassageVisualNative visual={visual} />;
+  }
+  return <BarsVisualNative visual={visual} />;
+}
+
+/**
+ * Fraction/quantity bars (design W2 §5.1): per-series colors, and when the
+ * step authors a number line for the SAME quantities, an in-place switch —
+ * "show me differently" kept literally, never a claim without a change.
+ */
+function BarsVisualNative({ visual }: { visual: Extract<NonNullable<Step["visual"]>, { type: "bars" }> }) {
+  const t = useTranslations("learner.lesson");
+  const [asLine, setAsLine] = React.useState(false);
+  const line = visual.numberline;
   return (
     <View style={{ gap: 8, marginBottom: 10 }}>
-      {visual.bars.map((bar) => (
-        <View key={bar.label} accessibilityLabel={t("a11y.visualBars", { label: bar.label, fill: bar.fill, den: bar.den })}>
-          <Text style={s.smallStep}>{bar.label}</Text>
-          <View style={s.barRow}>
-            {Array.from({ length: bar.den }, (_, i) => (
-              <View key={i} style={[s.barCell, i < bar.fill && s.barCellFill]} />
+      {asLine && line ? (
+        <View
+          accessibilityLabel={t("visual.numberLineAria", {
+            from: line.fromLabel,
+            to: line.toLabel,
+            points: line.points.map((p) => p.label).join(", "),
+          })}
+          style={s.numberLineRow}
+        >
+          <Text style={s.numberLineEnd}>{line.fromLabel}</Text>
+          <View style={s.numberLineTrackWrap}>
+            <View style={s.numberLineTrack} />
+            {line.points.map((point) => (
+              <View key={point.label} style={[s.numberLinePoint, { left: `${Math.max(0, Math.min(1, point.at)) * 100}%` }]}>
+                <View style={[s.numberLineMarker, { backgroundColor: point.color ?? C.primary }]} />
+                <Text style={[s.numberLinePointLabel, { color: point.color ?? C.primary }]}>{point.label}</Text>
+              </View>
             ))}
           </View>
+          <Text style={s.numberLineEnd}>{line.toLabel}</Text>
         </View>
-      ))}
+      ) : (
+        visual.bars.map((bar) => {
+          const color = bar.color ?? C.primary;
+          return (
+            <View key={bar.label} accessibilityLabel={t("a11y.visualBars", { label: bar.label, fill: bar.fill, den: bar.den })}>
+              <Text style={[s.smallStep, { color }]}>{bar.label}</Text>
+              <View style={s.barRow}>
+                {Array.from({ length: bar.den }, (_, i) => (
+                  <View
+                    key={i}
+                    style={[s.barCell, i < bar.fill && { backgroundColor: color, borderColor: color }]}
+                  />
+                ))}
+              </View>
+            </View>
+          );
+        })
+      )}
+      {line ? (
+        <ScanTarget
+          onActivate={() => setAsLine((on) => !on)}
+          label={asLine ? t("visual.showBars") : t("visual.showNumberLine")}
+          radius={RADIUS.pill}
+        >
+          <Pressable
+            onPress={() => setAsLine((on) => !on)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: asLine }}
+            style={s.visualToggle}
+          >
+            <Text style={s.visualToggleText}>🔁 {asLine ? t("visual.showBars") : t("visual.showNumberLine")}</Text>
+          </Pressable>
+        </ScanTarget>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Reading passage (design W2 §5.2): continuous prose. The highlight marks
+ * the sentences the lesson AUTHORED as narrated (never implying live audio
+ * tracking); the dyslexia control is a here-and-now reading change; glossed
+ * words are tap-to-hear chips through the real speech seam.
+ */
+function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["visual"]>, { type: "passage" }> }) {
+  const t = useTranslations("learner.lesson");
+  const [highlight, setHighlight] = React.useState(true);
+  const [dyslexia, setDyslexia] = React.useState(false);
+  const [openTerm, setOpenTerm] = React.useState<string | null>(null);
+  const narrated = new Set(visual.narrated ?? []);
+  const fullText = visual.sentences.join(" ");
+  const togglePill = (on: boolean, label: string, onPress: () => void) => (
+    <ScanTarget onActivate={onPress} label={label} radius={RADIUS.pill}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityState={{ selected: on }}
+        style={[s.visualToggle, on && s.visualToggleOn]}
+      >
+        <Text style={[s.visualToggleText, on && s.visualToggleTextOn]}>{label}</Text>
+      </Pressable>
+    </ScanTarget>
+  );
+  return (
+    <View style={{ gap: 8, marginBottom: 10 }}>
+      <View style={s.chipRow}>
+        {togglePill(highlight, t("visual.highlightWords"), () => setHighlight((v) => !v))}
+        {togglePill(dyslexia, t("visual.dyslexiaFriendly"), () => setDyslexia((v) => !v))}
+        <ScanTarget onActivate={() => speak(fullText)} label={t("visual.readAlong")} radius={RADIUS.pill}>
+          <Pressable onPress={() => speak(fullText)} accessibilityRole="button" style={s.visualToggle}>
+            <Text style={s.visualToggleText}>▶ {t("visual.readAlong")}</Text>
+          </Pressable>
+        </ScanTarget>
+      </View>
+      <Text accessibilityLabel={t("visual.passageAria")} style={[s.passageBody, dyslexia && s.passageBodyDyslexia]}>
+        {visual.sentences.map((sentence, i) => (
+          <Text key={i} style={highlight && narrated.has(i) ? s.hotWord : undefined}>
+            {sentence}{i < visual.sentences.length - 1 ? " " : ""}
+          </Text>
+        ))}
+      </Text>
+      {visual.terms?.length ? (
+        <View style={s.chipRow}>
+          {visual.terms.map((term) => {
+            const open = () => {
+              setOpenTerm((cur) => (cur === term.term ? null : term.term));
+              speak(`${term.term}. ${term.gloss}`);
+            };
+            return (
+              <ScanTarget key={term.term} onActivate={open} label={term.term} radius={RADIUS.pill}>
+                <Pressable
+                  onPress={open}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: openTerm === term.term }}
+                  style={s.termChip}
+                >
+                  <Text style={s.termChipText}>✨ {term.term}</Text>
+                </Pressable>
+              </ScanTarget>
+            );
+          })}
+        </View>
+      ) : null}
+      {openTerm ? (
+        <Text accessibilityLiveRegion="polite" style={s.termGloss}>
+          {visual.terms?.find((term) => term.term === openTerm)?.gloss}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -786,62 +918,76 @@ export function StepVisualView({ step }: { step: Step }) {
 // Feedback + supports
 // ---------------------------------------------------------------------------
 
-export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement }: {
+/**
+ * W2 §4.6 feedback cards: strengths-based ok (🌟 emerald, title + the
+ * SERVER's reasoning body) and gentle retry (💭 warm amber, gentle title +
+ * "Try a hint" wired to the REAL server ladder via onTryHint) — never red
+ * screens, never invented copy. `support` (solve-together) and `accepted`
+ * keep their calm treatments. Revealed hints / another-way / encouragement
+ * stay visible in the calm panel below, exactly as the server sent them.
+ */
+export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText, encouragement, onTryHint }: {
   phase: StepPhase;
   feedback: string | null;
   revealedHints: string[];
   anotherWayText: string | null;
   encouragement: string | null;
+  /** Retry-card action — advances the real hint ladder (session.stuck). */
+  onTryHint?: () => void;
 }) {
   const t = useTranslations("learner.lesson");
-  if (!feedback && revealedHints.length === 0 && !anotherWayText && !encouragement) return null;
-  const tone = phase === "right" ? s.bannerRight : phase === "wrong" ? s.bannerWrong : phase === "support" ? s.bannerSupport : s.bannerNeutral;
-  return (
-    <View style={[s.banner, tone]} accessibilityLiveRegion="polite">
-      {feedback ? <Text style={s.bannerText}>{feedback}</Text> : null}
-      {revealedHints.map((hint) => (
-        <Text key={hint} style={s.bannerHint}>💡 {t("hint")}: {hint}</Text>
-      ))}
-      {anotherWayText ? <Text style={s.bannerHint}>🔀 {t("anotherWay")}: {anotherWayText}</Text> : null}
-      {encouragement ? <Text style={s.bannerHint}>{encouragement}</Text> : null}
-    </View>
-  );
-}
+  const hasSupportPanel = revealedHints.length > 0 || Boolean(anotherWayText) || Boolean(encouragement);
+  if (!feedback && !hasSupportPanel) return null;
 
-/**
- * Tablet/Pad support toolbar. The Pad design's support pill carries FIVE
- * actions — I'm stuck · Another way · Read aloud · Break · 💬 Ask {tutor} —
- * so the chat affordance lives here on the rail (the phone reaches it from
- * the "⋯" sheet instead). `onAskTutor` is optional: surfaces without a live
- * chat (none today) simply render the original four chips.
- * Every chip is a switch-scan target (design §10).
- */
-export function SupportToolbar({ onStuck, onAnotherWay, onReadAloud, onBreak, onAskTutor, tutorName, disabled }: {
-  onStuck: () => void;
-  onAnotherWay: () => void;
-  onReadAloud: () => void;
-  onBreak: () => void;
-  onAskTutor?: () => void;
-  tutorName?: string;
-  disabled?: boolean;
-}) {
-  const t = useTranslations("learner.lesson");
-  const chip = (key: string, label: string, onPress: () => void, bg: string, color: string) => (
-    <ScanTarget key={key} onActivate={onPress} label={label} enabled={!disabled} radius={RADIUS.md}>
-      <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.supportChip, { backgroundColor: bg }, disabled && s.btnDisabled]}>
-        <Text style={[s.supportChipText, { color }]}>{label}</Text>
-      </Pressable>
-    </ScanTarget>
-  );
+  let card: React.ReactNode = null;
+  if (feedback && phase === "right") {
+    card = (
+      <View style={[s.banner, s.bannerRight, s.bannerRow]} accessibilityLiveRegion="polite" testID="feedback-ok">
+        <Text style={s.bannerEmoji} accessibilityElementsHidden>🌟</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[s.bannerTitle, { color: C.successInkDeepest }]}>{t("feedbackOkTitle")}</Text>
+          <Text style={[s.bannerBody, { color: C.successInkDeepest }]}>{feedback}</Text>
+        </View>
+      </View>
+    );
+  } else if (feedback && phase === "wrong") {
+    card = (
+      <View style={[s.banner, s.bannerWrong, s.bannerRow]} accessibilityLiveRegion="polite" testID="feedback-retry">
+        <Text style={s.bannerEmoji} accessibilityElementsHidden>💭</Text>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[s.bannerTitle, { color: C.warnInkBrown }]}>{t("feedbackRetryTitle")}</Text>
+          <Text style={[s.bannerBody, { color: C.warnInkBrown }]}>{feedback}</Text>
+        </View>
+        {onTryHint ? (
+          <ScanTarget onActivate={onTryHint} label={t("tryHint")} radius={RADIUS.pill}>
+            <Pressable onPress={onTryHint} accessibilityRole="button" testID="feedback-try-hint" style={s.tryHintBtn}>
+              <Text style={s.tryHintBtnText}>{t("tryHint")}</Text>
+            </Pressable>
+          </ScanTarget>
+        ) : null}
+      </View>
+    );
+  } else if (feedback) {
+    card = (
+      <View style={[s.banner, phase === "support" ? s.bannerSupport : s.bannerNeutral]} accessibilityLiveRegion="polite">
+        {phase === "support" ? <Text style={s.solveTogetherKicker}>{t("solveTogether")}</Text> : null}
+        <Text style={s.bannerText}>{feedback}</Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={s.chipRow}>
-      {chip("stuck", t("imStuck"), onStuck, C.warnWash, C.warnInkBrown)}
-      {chip("another", t("supportAnotherWay"), onAnotherWay, C.blueWash, C.blue)}
-      {chip("read", t("supportReadAloud"), onReadAloud, C.successWashCool, C.teal)}
-      {chip("break", t("takeBreak"), onBreak, C.primaryWash2, C.primary)}
-      {onAskTutor
-        ? chip("ask", `💬 ${t("askTutor", { tutor: tutorName ?? "" })}`, onAskTutor, C.primaryWash2, C.primary)
-        : null}
+    <View>
+      {card}
+      {hasSupportPanel ? (
+        <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite">
+          {revealedHints.map((hint) => (
+            <Text key={hint} style={s.bannerHint}>💡 {t("hint")}: {hint}</Text>
+          ))}
+          {anotherWayText ? <Text style={s.bannerHint}>🔀 {t("anotherWay")}: {anotherWayText}</Text> : null}
+          {encouragement ? <Text style={s.bannerHint}>{encouragement}</Text> : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -855,8 +1001,9 @@ export type AacKind = "help" | "again" | "did_it" | "break";
  * logged as a stage_help_request `{ aac: … }` event — the caller (TutorStage)
  * owns speech + actions so this stays a pure surface. On the Pad it sits in
  * the live rail (right-rail card); phones render the SAME card in the lesson
- * column (spec §5 — AAC is not a tablet privilege, so the old tablet-only
- * gate is gone). Every cell is a switch-scan target (design §5: all
+ * column. Which profiles see it comes from the SHARED presentation contract
+ * (lessonShellPresentation().showAacStrip — Non-Verbal, W2 §4.8/§7), never a
+ * per-screen rule. Every cell is a switch-scan target (design §5: all
  * actionable controls reachable).
  */
 export function AacQuickWords({ tutorName, disabled, onTap }: {
@@ -901,146 +1048,6 @@ export function AacQuickWords({ tutorName, disabled, onTap }: {
   );
 }
 
-/**
- * Phone bottom support bar (phone design): one pill bar — I'm stuck · 🔊 read
- * aloud · 🌤️ break · ⋯ more — where "⋯" opens a bottom sheet with the
- * remaining supports (another way / 💬 ask {tutor} / save & exit, "lesson waits
- * 7 days") plus the described Today's-plan roadmap (the phone's stage counter
- * links here for the full picture — spec §2). It REPLACES the inline
- * SupportToolbar on phone; the tablet layout keeps the toolbar in its rail.
- *
- * PINNED via the chrome-level footer slot this file's earlier revision asked
- * for: App.tsx's lesson-mode branch hands TutorStage the full flex column, and
- * TutorStage renders this bar in a non-scrolling footer below its own
- * ScrollView (with safe-area bottom padding) — so the supports stay reachable
- * however far the activity scrolls. All 46px pill targets were raised to the
- * 48px floor at the same time (spec §2 target sizes).
- *
- * The "⋯" sheet is a native Modal, whose window occludes the app-root scan
- * bar — so the sheet hosts its own `ScanControlBar` (see SwitchScan.tsx),
- * keeping the AIVO scanner's Move/Select operable while the sheet is open.
- */
-export function PhoneSupportBar({ tutor, disabled, stageIndex, onStuck, onReadAloud, onBreak, onAnotherWay, onAskTutor, onExit }: {
-  tutor: TutorShellIdentity;
-  disabled?: boolean;
-  /** Current six-stage roadmap position — drives the sheet's Today's-plan list. */
-  stageIndex?: number;
-  onStuck: () => void;
-  onReadAloud: () => void;
-  onBreak: () => void;
-  onAnotherWay: () => void;
-  /** Opens the in-lesson chat sheet — the phone design's "💬 Ask {tutor}" row. */
-  onAskTutor?: () => void;
-  onExit: () => void;
-}) {
-  const t = useTranslations("learner.lesson");
-  const [moreOpen, setMoreOpen] = React.useState(false);
-  const close = () => setMoreOpen(false);
-  const iconBtn = (emoji: string, label: string, onPress: () => void, extra?: object) => (
-    <ScanTarget onActivate={onPress} label={label} enabled={!disabled} radius={24}>
-      <Pressable
-        onPress={onPress}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        style={[s.supportBarIconBtn, extra, disabled && s.btnDisabled]}
-      >
-        <Text style={{ fontSize: 16 }} accessibilityElementsHidden>{emoji}</Text>
-      </Pressable>
-    </ScanTarget>
-  );
-  return (
-    <>
-      <View style={s.supportBar}>
-        <ScanTarget onActivate={onStuck} label={t("imStuck")} enabled={!disabled} radius={999} style={{ flex: 1 }}>
-          <Pressable
-            onPress={onStuck}
-            disabled={disabled}
-            accessibilityRole="button"
-            style={[s.supportBarStuck, { backgroundColor: tutor.tint }, disabled && s.btnDisabled]}
-          >
-            <Text style={[s.supportBarStuckText, { color: tutor.color }]}>💡 {t("imStuck")}</Text>
-          </Pressable>
-        </ScanTarget>
-        {iconBtn("🔊", t("supportReadAloud"), onReadAloud)}
-        {iconBtn("🌤️", t("takeBreak"), onBreak)}
-        {iconBtn("⋯", t("moreSupports"), () => setMoreOpen(true), s.supportBarMoreBtn)}
-      </View>
-      <Modal visible={moreOpen} transparent animationType="slide" onRequestClose={close}>
-        <View style={s.sheetWrap}>
-          {/* The scrim is this sheet's ONLY "leave without choosing" path, so
-              it has to be in the scan cycle too — otherwise a switch user who
-              opens "⋯" can only get out by taking one of the three actions. */}
-          <ScanTarget onActivate={close} label={t("breakNudgeDismiss")} radius={0} style={{ flex: 1 }}>
-            <Pressable style={{ flex: 1 }} onPress={close} accessibilityRole="button" accessibilityLabel={t("breakNudgeDismiss")} />
-          </ScanTarget>
-          <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("moreSupports")}>
-            <View style={s.sheetHandle} />
-            {/* Phone design row order: another way · ask {tutor} · save & exit. */}
-            <ScanTarget onActivate={() => { close(); onAnotherWay(); }} label={t("anotherWay")} radius={RADIUS.md}>
-              <Pressable
-                onPress={() => { close(); onAnotherWay(); }}
-                accessibilityRole="button"
-                style={s.sheetRow}
-              >
-                <Text style={s.sheetRowText}>🔄 {t("anotherWay")}</Text>
-              </Pressable>
-            </ScanTarget>
-            {onAskTutor ? (
-              <ScanTarget
-                onActivate={() => { close(); onAskTutor(); }}
-                label={t("a11y.openChat", { tutor: tutor.name })}
-                radius={RADIUS.md}
-              >
-                <Pressable
-                  onPress={() => { close(); onAskTutor(); }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("a11y.openChat", { tutor: tutor.name })}
-                  style={s.sheetRow}
-                >
-                  <Text style={s.sheetRowText}>💬 {t("askTutor", { tutor: tutor.name })}</Text>
-                </Pressable>
-              </ScanTarget>
-            ) : null}
-            <ScanTarget onActivate={() => { close(); onExit(); }} label={t("saveExitWaits")} radius={RADIUS.md}>
-              <Pressable
-                onPress={() => { close(); onExit(); }}
-                accessibilityRole="button"
-                style={s.sheetRow}
-              >
-                <Text style={s.sheetRowText}>🚪 {t("saveExitWaits")}</Text>
-              </Pressable>
-            </ScanTarget>
-            {/* Today's plan — the FULL described roadmap the phone's one-line
-                stage counter summarizes (spec §2). Same canonical stage
-                order + localized label/plan copy as the Pad live rail. */}
-            {typeof stageIndex === "number" ? (
-              <View style={s.sheetPlan}>
-                <Text style={s.sheetPlanEyebrow}>{t("todaysPlan")}</Text>
-                {ALL_TUTORS_STAGE_PLAN.map((entry, i) => {
-                  const here = i === stageIndex;
-                  return (
-                    <View key={entry.key} style={[s.sheetPlanRow, here && { backgroundColor: tutor.tint }]}>
-                      <Text style={[s.sheetPlanLabel, here && { color: tutor.color }]}>{t(`stages.${entry.key}`)}</Text>
-                      <Text style={s.sheetPlanCopy} numberOfLines={2}>
-                        {t(`stagePlan.${entry.key}`)}
-                        {here ? ` ${t("planHere")}` : ""}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
-            ) : null}
-            {/* The Modal window occludes the app-root scan bar — host the
-                Move/Select controls in here so switch users can operate the
-                sheet (spec §10). Renders nothing while scanning is off. */}
-            <ScanControlBar inline />
-          </View>
-        </View>
-      </Modal>
-    </>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Agent experience (Design: AIVO Learner Shell spec §2 — typed action states,
@@ -1281,12 +1288,12 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
       <Text style={s.cardTitle}>{t(copy.title, { tutor: tutorName })}</Text>
       <Text style={s.bodyLine}>{t(copy.sub, { tutor: tutorName })}</Text>
       {state === "weekly_limit_reached" && resetsAt && !Number.isNaN(resetsAt.getTime()) ? (
-        <Text style={s.masteryUp}>{t("states.weeklyLimitResets", { day: resetsAt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) })}</Text>
+        <Text style={s.resetsLine}>{t("states.weeklyLimitResets", { day: resetsAt.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) })}</Text>
       ) : null}
       {copy.retry ? (
         <ScanTarget onActivate={onRetry} label={t("states.unavailableCta")} radius={RADIUS.md}>
           <Pressable onPress={onRetry} accessibilityRole="button" style={s.primaryBtn}>
-            <Text style={s.primaryBtnText}>{t("states.unavailableCta")}</Text>
+            <PrimaryCtaLabel label={t("states.unavailableCta")} />
           </Pressable>
         </ScanTarget>
       ) : null}
@@ -1295,7 +1302,7 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
       {state === "baseline_required" && onStartBaseline ? (
         <ScanTarget onActivate={onStartBaseline} label={t("states.baselineCta")} radius={RADIUS.md}>
           <Pressable onPress={onStartBaseline} accessibilityRole="button" style={s.primaryBtn}>
-            <Text style={s.primaryBtnText}>{t("states.baselineCta")}</Text>
+            <PrimaryCtaLabel label={t("states.baselineCta")} />
           </Pressable>
         </ScanTarget>
       ) : null}
@@ -1320,7 +1327,7 @@ export function ResumeCard({ resume, onKeepGoing, onStartFresh }: {
       <Text style={s.bodyLine}>{t("resumeBody", { step: resume.stepIndex + 1, lesson: resume.lessonTitle })}</Text>
       <ScanTarget onActivate={onKeepGoing} label={t("resumeKeepGoing")} radius={RADIUS.md}>
         <Pressable onPress={onKeepGoing} accessibilityRole="button" style={s.primaryBtn}>
-          <Text style={s.primaryBtnText}>{t("resumeKeepGoing")}</Text>
+          <PrimaryCtaLabel label={t("resumeKeepGoing")} />
         </Pressable>
       </ScanTarget>
       <ScanTarget onActivate={onStartFresh} label={t("resumeStartFresh")} radius={RADIUS.md}>
@@ -1340,7 +1347,7 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
       <Text style={[s.bodyLine, { textAlign: "center" }]}>{t("breakBody")}</Text>
       <ScanTarget onActivate={onResume} label={t("breakResume")} radius={RADIUS.md}>
         <Pressable onPress={onResume} accessibilityRole="button" style={s.primaryBtn}>
-          <Text style={s.primaryBtnText}>{t("breakResume")}</Text>
+          <PrimaryCtaLabel label={t("breakResume")} />
         </Pressable>
       </ScanTarget>
       <ScanTarget onActivate={onExit} label={t("breakEndSave")} radius={RADIUS.md}>
@@ -1387,7 +1394,7 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
       ) : null}
       <ScanTarget onActivate={onDone} label={t("completeBack")} radius={RADIUS.md}>
         <Pressable onPress={onDone} accessibilityRole="button" testID="lesson-complete-done" style={s.primaryBtn}>
-          <Text style={s.primaryBtnText}>{t("completeBack")}</Text>
+          <PrimaryCtaLabel label={t("completeBack")} />
         </Pressable>
       </ScanTarget>
     </View>
@@ -1406,16 +1413,6 @@ function Stat({ label, value }: { label: string; value: string }) {
 // ---------------------------------------------------------------------------
 
 const s = StyleSheet.create({
-  roadmap: { flexDirection: "row", alignItems: "center", marginBottom: 12 },
-  roadmapItem: { flexDirection: "row", alignItems: "center", flex: 1 },
-  roadmapDot: { width: 14, height: 14, borderRadius: 7 },
-  roadmapConn: { flex: 1, height: 3, marginHorizontal: 2 },
-  masteryRow: { flexDirection: "row", alignItems: "flex-end", gap: 10, marginBottom: 14 },
-  masteryLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 4 },
-  masteryTrack: { height: 8, borderRadius: 4, backgroundColor: C.primarySurfaceAlt, overflow: "hidden" },
-  masteryFill: { height: 8, borderRadius: 4, backgroundColor: C.primary },
-  masteryUp: { fontSize: 12, fontWeight: "800", color: C.teal },
-  stars: { fontSize: 13, fontWeight: "800", color: C.ink },
   card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14, ...shadow(2) },
   cardTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, marginBottom: 8, lineHeight: 26 },
   cardPrompt: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, lineHeight: 24, marginBottom: 10 },
@@ -1443,7 +1440,8 @@ const s = StyleSheet.create({
   choiceWrong: { borderColor: C.amber, backgroundColor: C.warnWash },
   choiceText: { fontSize: 15, fontWeight: "700", color: C.ink },
   input: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, minHeight: 64, fontSize: 15, color: C.ink, fontFamily: FONT.body, marginBottom: 10, textAlignVertical: "top" },
-  primaryBtn: { marginTop: 12, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingVertical: 13, alignItems: "center" },
+  primaryBtn: { marginTop: 12, borderRadius: RADIUS.md, overflow: "hidden" },
+  primaryBtnFill: { minHeight: 48, paddingVertical: 13, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
   primaryBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
   ghostBtn: { marginTop: 8, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center" },
   ghostBtnText: { color: C.muted, fontWeight: "800", fontSize: 13.5 },
@@ -1454,9 +1452,14 @@ const s = StyleSheet.create({
   bannerSupport: { backgroundColor: C.blueWash, borderColor: C.infoBorderSoft },
   bannerNeutral: { backgroundColor: C.primaryWash2, borderColor: C.primaryBorderMuted },
   bannerText: { fontWeight: "800", fontSize: 14, color: C.ink },
+  bannerRow: { flexDirection: "row", alignItems: "center", gap: 10, flexWrap: "wrap" },
+  bannerEmoji: { fontSize: 22 },
+  bannerTitle: { fontSize: 14.5, fontWeight: "800", marginBottom: 2 },
+  bannerBody: { fontSize: 13, fontWeight: "600", lineHeight: 19, fontFamily: FONT.body },
+  tryHintBtn: { minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.warnInk, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+  tryHintBtnText: { color: "#fff", fontSize: 13.5, fontWeight: "800" },
+  solveTogetherKicker: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: C.cyanDeep, marginBottom: 4 },
   bannerHint: { marginTop: 6, fontSize: 13.5, color: C.ink2, fontFamily: FONT.body, lineHeight: 19 },
-  supportChip: { borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
-  supportChipText: { fontWeight: "700", fontSize: 13 },
   scene: { alignItems: "center", marginBottom: 10 },
   sceneEmoji: { fontSize: 44 },
   sceneCaption: { fontSize: 13.5, color: C.muted, fontWeight: "700", marginTop: 4 },
@@ -1464,7 +1467,25 @@ const s = StyleSheet.create({
   hotWord: { backgroundColor: C.warnWashAmber, fontWeight: "800" },
   barRow: { flexDirection: "row", gap: 3 },
   barCell: { flex: 1, height: 22, borderRadius: 4, backgroundColor: C.primarySurfaceAlt, borderWidth: 1, borderColor: C.primaryBorderSoft },
-  barCellFill: { backgroundColor: C.primary, borderColor: C.primary },
+  // Number-line representation of the same quantities (design W2 §5.1).
+  numberLineRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 18 },
+  numberLineEnd: { fontSize: 12.5, fontWeight: "800", color: C.muted },
+  numberLineTrackWrap: { flex: 1, justifyContent: "center", minHeight: 44 },
+  numberLineTrack: { height: 10, borderRadius: RADIUS.pill, backgroundColor: C.primarySurfaceAlt },
+  numberLinePoint: { position: "absolute", alignItems: "center", transform: [{ translateX: -7 }] },
+  numberLineMarker: { width: 14, height: 24, borderRadius: 6 },
+  numberLinePointLabel: { fontSize: 12, fontWeight: "800", marginTop: 2 },
+  // Reading-control pills + passage body (design W2 §5.2).
+  visualToggle: { minHeight: 44, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  visualToggleOn: { borderColor: C.green, backgroundColor: C.successWash },
+  visualToggleText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft },
+  visualToggleTextOn: { color: C.sessionSavedFg },
+  passageBody: { fontSize: 15.5, lineHeight: 26, fontWeight: "600", color: C.ink, fontFamily: FONT.body, backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: RADIUS.lg, paddingHorizontal: 14, paddingVertical: 12 },
+  passageBodyDyslexia: { fontSize: 17, lineHeight: 34, letterSpacing: 0.5 },
+  termChip: { minHeight: 44, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.successBorder, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
+  termChipText: { fontSize: 12.5, fontWeight: "800", color: C.sessionSavedFg },
+  termGloss: { fontSize: 13, fontWeight: "700", color: C.muted, fontFamily: FONT.body },
+  resetsLine: { fontSize: 12, fontWeight: "800", color: C.teal, marginTop: 6 },
   statRow: { flexDirection: "row", gap: 8, marginVertical: 10 },
   stat: { flex: 1, backgroundColor: C.primaryWash4, borderRadius: RADIUS.md, padding: 10, alignItems: "center" },
   statValue: { fontWeight: "800", fontSize: 15, color: C.ink },
@@ -1478,6 +1499,11 @@ const s = StyleSheet.create({
   hearItBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   hearItBtnText: { fontWeight: "800", fontSize: 14.5, color: C.primary },
   ccLine: { fontSize: 12, fontWeight: "800", color: C.muted, textAlign: "center", marginBottom: 8 },
+  // W2 §5.6 mouth cue card (speech steps).
+  mouthCue: { alignItems: "center", gap: 2, marginBottom: 10 },
+  mouthCueGlyph: { fontSize: 40 },
+  mouthCueSound: { fontFamily: FONT.headingMd, fontSize: 26, fontWeight: "600", color: C.dangerInkPink },
+  mouthCueTip: { fontSize: 13, fontWeight: "700", color: C.warmInkSoft, textAlign: "center" },
   ghostSendBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center" },
   ghostSendBtnText: { color: C.ink2, fontWeight: "800", fontSize: 13.5 },
 
@@ -1491,28 +1517,14 @@ const s = StyleSheet.create({
   aacNote: { marginTop: 8, fontSize: 10.5, color: C.muted, fontWeight: "700" },
 
   // Phone stage counter — the one-line roadmap summary (spec §2).
-  stageCounter: { marginBottom: 12 },
-  stageCounterText: { fontSize: 12.5, fontWeight: "800", color: C.muted },
 
   // Phone bottom support bar + "⋯" bottom sheet. Pill targets sit on the
   // 48px floor (spec §2 target sizes).
-  supportBar: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.pill, padding: 6, marginBottom: 12, ...shadow(6) },
-  supportBarStuck: { borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
-  supportBarStuckText: { fontSize: 13, fontWeight: "800" },
-  supportBarIconBtn: { width: 48, minHeight: 48, borderRadius: RADIUS.pill, alignItems: "center", justifyContent: "center" },
-  supportBarMoreBtn: { backgroundColor: C.divider },
   sheetWrap: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,.35)" },
   sheet: { backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 26, gap: 6, ...shadow(14) },
   sheetHandle: { width: 40, height: 4, borderRadius: RADIUS.pill, backgroundColor: C.border, alignSelf: "center", marginBottom: 14 },
-  sheetRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 14, minHeight: 50 },
-  sheetRowText: { fontSize: 14.5, fontWeight: "800", color: C.ink },
   // Described Today's-plan roadmap inside the "⋯" sheet (LessonLiveRail's
   // Today's-plan block, phone-sized).
-  sheetPlan: { marginTop: 8, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 12 },
-  sheetPlanEyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 0.9, textTransform: "uppercase", color: C.primary, marginBottom: 9 },
-  sheetPlanRow: { borderRadius: 9, paddingHorizontal: 8, paddingVertical: 5, marginBottom: 3 },
-  sheetPlanLabel: { fontSize: 12, fontWeight: "800", color: C.ink },
-  sheetPlanCopy: { fontSize: 11, fontWeight: "600", color: C.muted, lineHeight: 15, marginTop: 1 },
 
   // Agent status line (spec §2 typed action states): small, calm, near the
   // stage counter. Text only — never a spinner.
