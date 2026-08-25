@@ -41,7 +41,7 @@ Classification of every W6 §11 dependency:
 | Reading passage w/ narrator highlight + dyslexia mode + glossed words | `StepVisualView` sentence visual | **B (this branch)**: new `visualSchema.passage` (sentence-grained, authored `narrated` highlight, tap-to-hear `terms`); dyslexia control seeded from the saved accessibility profile (Phase 4, Sage) |
 | Rhythm sequencer + audio captions | `RhythmPads`, `PlaybackNonAudioTwin` | Cadence 2×8 grid + captions (Phase 5) |
 | Block editor w/ keyboard reorder; code runner | `CodeGrid`, `CodeCalcRunner` | Pixel run/step/reset console (Phase 5) |
-| Recording/playback + waveform | `SpeakPanel`, `RecordingConsent` | Echo waveform + mic states (Phase 4) |
+| Recording/playback + waveform | `SpeakPanel`, `RecordingConsent` | **Phase 4 outcome**: real mic-error surfacing + truthful denied state shipped; waveform and "Hear me" playback deliberately NOT shipped — `middleware.ts` sends `Permissions-Policy: microphone=()` (capture impossible at the app's own origin) and no consent record exists for retaining audio. **D — blocked on that header + a speech-capture consent flow** |
 | Paint canvas | `CanvasInk` (freehand ink exists) | Muse palette/inspiration composition (Phase 5) |
 | Interactive map layer (real geo) | none | **D — external**: licensed East Africa map layer not in handoff; asset contract + truthful alternate (Phase 5) |
 | Movement timer / demos | `MovePanel` | **D — external**: recorded standing/seated demo media not in handoff; media contract + truthful alternate (Phase 5) |

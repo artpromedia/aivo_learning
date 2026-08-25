@@ -144,7 +144,7 @@ attempt with the tutor rather than revealing an answer.
 **i18n**: the full Phase 3 key delta translated into all nine locales
 (35 keys × 9). i18n audit: 0 findings.
 
-### Phase 4 — flagship workbenches (in progress)
+### Phase 4 — flagship workbenches (Nova, Sage, Echo)
 
 **Shared visual layer** (landed ahead of the per-tutor work): the step visual
 union gained a per-series bar color, an authored number line over the same
@@ -152,15 +152,68 @@ quantities with an in-place representation switch, and a `passage` visual for
 continuous reading with narrator highlight, a dyslexia reading mode and
 tap-to-hear glossed words. Speech steps gained an authored mouth cue.
 
-Two decisions worth recording:
+**Nova (Mathematics).** The fraction-comparison steps author the design's
+two-series colors and exact number lines (`at` = fill/den, pinned by a test
+that re-derives every position from the step's own bars). Five new band
+lessons (`nova-band.ts`) make the already-built grade-band math tools —
+fraction line, balance algebra, angle tool, coordinate plane, function
+grapher — reachable through real lessons; a 33-test suite re-derives each
+authored answer from the activity's own geometry and proves it evaluates
+`correct` through the real scorer, so none of them is winnable only in
+theory.
+
+**Sage (Reading & Writing).** Words-of-the-day chips are tap-to-hear
+buttons wherever speech exists and stay plain text where it doesn't. New
+`sage.reading-for-meaning.v1` carries the design's fox passage verbatim
+(authored narration, child-voice glosses, the design's comprehension
+question as an equal-status say-or-type step); the existing context-clues
+lesson is untouched and still served first.
+
+**Echo (Speech).** The mic permission error is surfaced for real
+(`onerror` no longer swallowed); the mic-denied card is reachable only by a
+real denial and its CTA shows the actual grown-up steps. The speak steps
+carry the authored mouth cue, the no-timers reassurance renders only where
+the learner can actually try, and a Type/Say-it choice keeps the type path
+permanently mounted.
+
+**Decisions and refusals recorded** (ledger rows where applicable):
 
 - The prototype's "show another way" fired a message announcing that the
   fractions were now on a number line. Nothing changed on screen. The
   production version switches the representation for real, over the same
   authored quantities.
-- The prototype's number-line endpoint labels use `#989084` at 11px. That is
-  2.96:1 — below AA even for large text. They render in `#6B6459` (ink-soft),
-  consistent with the `ink-faint` ratification recorded in Phase 1.
+- The prototype's number-line endpoint labels use `#989084` at 11px —
+  2.96:1, below AA even for large text. They render in `#6B6459`.
+- The prototype's `demo: toggle mic permission` link, decorative sine
+  waveform ("your sound wave" drawn from `sin(i×1.7)`), and
+  first-record-press-counts-as-answered rule do not ship; the pre-existing
+  five-bar fake equaliser was deleted with them. A waveform returns only
+  when a real `AnalyserNode` can drive it.
+- "Hear me" playback is withheld: no consent record exists for retaining
+  audio, and `middleware.ts` sets `Permissions-Policy: microphone=()` on
+  every response, so the app's own origin cannot capture. **Production
+  finding:** real speech capture (`stageRealSpeechCapture`) cannot work
+  anywhere in the web app until that header is revisited.
+- Nova's second bar series uses `#0F766E` (the spec's teal *for text*) not
+  `#0891B2` (the spec's teal *for fills*): the renderer paints label and
+  cells with one token, and the fill teal is 3.09–3.68:1 as a label.
+- Echo's workbench evidence runs as zoe (seeded Premium learner — a real
+  `learner_plan_assignments` row) because liam's Free-plan Echo lock is
+  itself the design story the W1 goldens pin.
+
+**Evidence.** W2 a11y suite: 10/10 (axe serious/critical = 0 on all three
+shells against real sessions; landmarks/h1; named supports; disclosure
+semantics; keyboard + visible ring; text equivalents; nav absent
+in-session). Goldens: W1 12/12 and W2 6/6 (four Nova viewports + Sage +
+Echo), each verified deterministic across repeated runs after the
+CSS-background image-settle fix. Unit/integration: lesson-shell package
+18 files / 191 tests; web lesson-shell + lib 84 files / 940 tests; mobile
+730/730 with strict parity gates green. The suite also caught and fixed
+shell-chrome contrast debt (tutor-color-on-tint small text) that only
+showed on Sage/Echo hues — see commit "make the shell chrome pass its own
+accessibility bar".
+
+**i18n**: Phase 4 delta translated ×9 locales (24 keys); audit 0 findings.
 
 ## C. Screen/state parity
 
