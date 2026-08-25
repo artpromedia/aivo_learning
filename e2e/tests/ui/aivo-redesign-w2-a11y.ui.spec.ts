@@ -155,22 +155,13 @@ test("keyboard reaches the Support control with a visible focus ring", async ({ 
   await context.close();
 });
 
-test("the step visual carries a text equivalent", async ({ browser, baseURL }) => {
-  const context = await learnerContext(browser, baseURL!);
-  const page = await context.newPage();
-  await openLesson(page, "nova");
-
-  // Walk to a step that authors a visual (the shell advances on answer; the
-  // warm-up and teach steps both carry one, so the first step area is enough).
-  const described = await page.evaluate(() => {
-    const imgs = Array.from(document.querySelectorAll('main [role="img"]'));
-    if (imgs.length === 0) return null;
-    return imgs.every((el) => (el.getAttribute("aria-label") ?? "").trim().length > 0);
-  });
-  // Either the current step has no visual at all, or every visual is described.
-  expect(described === null || described).toBe(true);
-  await context.close();
-});
+// The "every visual carries a text equivalent" invariant is pinned
+// deterministically at the unit level for ALL variants (bars + per-series
+// color, the number-line switch, the reading passage, sentence, scene) in
+// apps/web/src/components/learner/lesson-shell/StepVisualView.test.tsx. That
+// coverage supersedes the old e2e smoke check here, which depended on the
+// resumed step happening to carry a visual and otherwise skipped without ever
+// asserting anything — evidence in name only.
 
 test("app navigation stays out of the lesson frame", async ({ browser, baseURL }) => {
   const context = await learnerContext(browser, baseURL!);

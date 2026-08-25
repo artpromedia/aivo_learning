@@ -52,6 +52,22 @@ Classification of every W6 §11 dependency:
 | Version-conflict merge view; import bulk-accept audit | iep-contracts conflict/versioning | Phase 7 UI |
 | Read-aloud (TTS) with word highlight; family translation | read-aloud present in stage runtime; i18n pipeline exists (`messages/`, crowdin) | family ES strings (Phase 8), word-highlight (Phase 3) |
 
+## Test-topology limitations (evidence scope, not production gaps)
+
+- **W4/W5 data-bearing pixel evidence** — the self-contained local topology
+  runs no iep-svc and leaves `iep_canonical_cutover` off, so every canonical
+  staff/family/student surface renders the shared not-enabled state. The
+  designed data-bearing layouts cannot be produced here, so the W4/W5 browser
+  goldens capture the not-enabled state ONLY (named `-notenabled-`, each
+  asserting the marker before snapshotting). Designed-content coverage is the
+  jsdom composition tests (`src/components/staff-iep/**`,
+  `src/components/family-iep/**`) against mocked canonical payloads;
+  prototype-fidelity pixel evidence for these surfaces requires the service
+  topology (iep-svc up + a cut-over tenant) and is out of scope for this
+  environment. W1/W2 are pixel-verified against committed prototype
+  references; W3 goldens are real-content self-snapshots (no W3 prototype
+  reference exists to diff against).
+
 ## External blockers (verbatim production behavior until supplied)
 
 1. **Atlas licensed map layer** — Explorer deck renders the region activity with the licensed-layer slot in `unavailable` state: branded truthful card ("The map for this lesson isn't ready yet") + fully functional non-map clue-matching alternative. No emoji/fake map.

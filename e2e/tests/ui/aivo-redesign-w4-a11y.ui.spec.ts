@@ -56,10 +56,21 @@ test.describe("axe-core scan — staff IEP surfaces", () => {
   }
 });
 
-test.describe("W4 staff goldens", () => {
+/**
+ * IMPORTANT — what these goldens capture (see the W5 suite for the fuller
+ * note). No iep-svc runs in the local topology and the canonical cutover flag
+ * is off, so each staff surface renders its own chrome (a distinct h1 per
+ * role) above the SHARED not-enabled card. These goldens therefore lock the
+ * honest not-enabled state per role home, NOT the data-bearing designed
+ * layouts — which are covered by the jsdom composition tests
+ * (src/components/staff-iep/**) against mocked canonical payloads. Each golden
+ * asserts the not-enabled marker first, so it can never drift into a
+ * mislabelled data-bearing screenshot.
+ */
+test.describe("W4 staff not-enabled-state goldens", () => {
   test.skip(!visual, "set E2E_VISUAL=1 where the goldens were produced");
   for (const screen of SCREENS) {
-    test(`${screen.name} @ 1440`, async ({ browser, baseURL }) => {
+    test(`${screen.name} (not-enabled) @ 1440`, async ({ browser, baseURL }) => {
       const context = await browser.newContext({
         viewport: { width: 1440, height: 900 },
         reducedMotion: "reduce",
@@ -70,9 +81,10 @@ test.describe("W4 staff goldens", () => {
       await page.goto(screen.path);
       await page.locator("h1").first().waitFor({ timeout: 60_000 });
       await page.waitForLoadState("networkidle").catch(() => {});
+      expect((await page.textContent("body")) ?? "").toMatch(/isn't turned on here yet/i);
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);
-      await expect(page).toHaveScreenshot(`w4-${screen.name}-1440.png`, {
+      await expect(page).toHaveScreenshot(`w4-${screen.name}-notenabled-1440.png`, {
         fullPage: true,
         animations: "disabled",
         mask: [page.locator("[data-visual-mask]"), page.locator("nextjs-portal")],

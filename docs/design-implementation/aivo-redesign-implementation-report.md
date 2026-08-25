@@ -330,13 +330,15 @@ guardian; consent has no staff override and decline renders same-weight;
 activation is gated by the server's dry-run; the version compare renders
 two real payloads field-by-field, never a summarized diff.
 
-**Evidence**: staff suites 36 tests + states/shell 47; route:audit 0,
-iep:canonical 0 P0, rbac:audit PASS, nav-registry 21/21 with mobile
-parity; browser: role-homes journey suite 7/7 live, the W4 a11y suite
-8/8 with deterministic 1440 goldens. In the self-contained topology the
-canonical plane is honestly not-enabled (iep-svc absent, cutover flag
-off), so local browser evidence covers the truthful states; data-bearing
-browser evidence belongs to the service topology. The scans forced real
+**Evidence**: staff suites 36 tests + states/shell 47 — these are the
+data-bearing coverage, mocking real canonical payloads and asserting the
+rendered content; route:audit 0, iep:canonical 0 P0, rbac:audit PASS,
+nav-registry 21/21 with mobile parity; browser: role-homes journey suite
+7/7 live, the W4 a11y suite green. The browser goldens capture the
+NOT-ENABLED state only (see §D): the self-contained topology has no
+iep-svc and the cutover flag is off, so the designed data-bearing layouts
+cannot render locally — that pixel evidence belongs to the service
+topology. The scans forced real
 fixes: shell-chrome contrast debt (sidebar group labels 2.58:1, topbar
 role label, shared ErrorState/PermissionDenied body inks) moved to
 compliant tokens, and every honest state now keeps the page's own h1 —
@@ -381,12 +383,14 @@ plan view composes strictly within the transition authority.
 vocabulary in UI, a hard failure. Rewritten everywhere as plain human
 copy; the family home keeps its own h1 above it.
 
-**Evidence**: family-iep suites 13 files / 59 tests; route:audit 0,
-iep:canonical 0 P0, rbac:audit PASS; browser: the W5 a11y suite 11/11
-across repeat runs (axe clean on seven surfaces as their real roles, the
-wrong-role honesty check, deterministic 1440 goldens), same topology
-scope note as W4. i18n: staff 490 keys ×9 + family 329 ×8 translated,
-audit 0 findings, coverage suites 91/91.
+**Evidence**: family-iep suites 13 files / 59 tests — the data-bearing
+coverage, mocking real overview payloads and asserting rendered
+goals/versions/consents; route:audit 0, iep:canonical 0 P0, rbac:audit
+PASS; browser: the W5 a11y suite green (axe clean on seven surfaces as
+their real roles, the wrong-role honesty check). Its single golden
+captures the not-enabled state only (see §D), same topology limit as W4 —
+not the designed screens. i18n: staff 490 keys ×9 + family 329 ×8
+translated, audit 0 findings, coverage suites 91/91.
 
 ## C. Screen/state parity
 
@@ -399,20 +403,48 @@ the two Permissions-Policy findings. Mobile parity is enforced by gate
 (mobile-web parity + strict parity, both green at final QA), with
 lesson content shared by construction through the template contract.
 
-## D. Visual evidence
+Read this section precisely — the goldens do not all prove the same
+thing, and it matters which is which.
 
-- 27 committed goldens across five suites: W1 home+discovery at six
-  viewports (12), W2 shell at four viewports + Sage/Echo workbenches
-  (6), W3 capture at 1440/390 (2), W4 staff surfaces at 1440 (4), W5
-  family surfaces at 1440 (3).
-- Every golden verified deterministic across repeated runs; image
-  settling covers fonts, <img> decode AND CSS background images; the
-  Next dev overlay is masked as non-app chrome.
-- Thresholds: maxDiffPixelRatio 0.003 desktop / 0.005 phone.
-- Prototype references: 29 captures under
-  e2e/visual-references/aivo-redesign/references/ (W1+W2), captured from
-  the frozen handoff prototypes with vendored CDN assets.
-- Final battery: all five evidence suites in one run — 66/66.
+**Pixel-verified against the frozen prototypes (W1, W2 only).** These are
+the workstreams with committed prototype reference captures
+(`e2e/visual-references/aivo-redesign/references/w1`, `.../w2`, 29
+captures with vendored CDN assets). 18 implementation goldens diff the
+real rendered surface at the reference viewports: W1 home + discovery at
+six viewports (12), W2 shell at four viewports + the Sage/Echo
+workbenches (6), at maxDiffPixelRatio 0.003 desktop / 0.005 phone.
+
+**Real-content self-goldens, no prototype reference (W3).** 2 goldens
+(homework capture at 1440/390) lock the real capture screen's rendered
+output, but there is no W3 prototype reference to diff against — so they
+guard against regression, they do not by themselves prove prototype
+fidelity.
+
+**Not-enabled-state goldens only (W4, W5).** This is the honest limit of
+the local topology: there is no iep-svc and the canonical cutover flag is
+off, so every staff/family/student surface renders the shared not-enabled
+state — the data-bearing designed layouts CANNOT be produced here. The 4
+W4 role-home goldens and the 1 W5 family-home golden therefore lock that
+honest not-enabled state (each asserts the not-enabled marker before
+snapshotting, so it can never silently drift into a mislabelled
+data-bearing shot). They are named `-notenabled-` to say so. Earlier this
+suite committed 3 W5 goldens; two of them were byte-identical renders of
+the same shared card under different screen names — removed, because a
+duplicate pixel of an empty state implies coverage that does not exist.
+The DESIGNED W4/W5 content is covered instead by the jsdom composition
+tests (`src/components/staff-iep/**`, `src/components/family-iep/**`),
+which mock real canonical payloads and assert the rendered
+versions/goals/consents/next-actions. Data-bearing pixel evidence for
+W4/W5 belongs to the service topology and is out of scope for this
+self-contained environment.
+
+- Image settling covers fonts, `<img>` decode AND CSS background images;
+  the Next dev overlay is masked as non-app chrome; every golden verified
+  deterministic across repeated runs.
+- Final battery: all five browser evidence suites in one run — green
+  (the W2 visual-equivalent smoke check moved to a deterministic unit
+  test, `StepVisualView.test.tsx`, that asserts the text equivalent for
+  every visual variant).
 
 ## E. Accessibility
 
@@ -485,15 +517,50 @@ lesson content shared by construction through the template contract.
 1. Atlas licensed East Africa map layer — truthful unavailable state ships (see ledger).
 2. Vigor recorded standing/seated movement media — truthful unavailable state ships (see ledger).
 
+## H2. Red-team self-review (post-completion)
+
+An adversarial pass over this branch's own claims, hunting the gap
+between what was reported and what the evidence proves. Findings and their
+resolution:
+
+1. **W4/W5 goldens overstated their coverage.** They capture only the
+   not-enabled state (no local iep-svc), and two W5 goldens were
+   byte-identical renders of the same shared card under different screen
+   names. Fixed: duplicates removed; the remaining not-enabled goldens
+   renamed `-notenabled-` and made self-documenting (each asserts the
+   not-enabled marker before snapshotting); §D rewritten to state exactly
+   which workstreams are pixel-verified against prototypes (W1/W2 only),
+   which are real-content self-goldens (W3), and which are not-enabled-only
+   (W4/W5), with the designed W4/W5 content covered by jsdom composition
+   tests. The earlier "27 goldens against the prototype-reference harness"
+   phrasing was wrong and is corrected.
+2. **The visual layer had no unit test.** The Phase-4 visual widening
+   (per-series bar color, the bars↔number-line switch, the reading
+   passage) shipped with no test asserting its text equivalents; the only
+   check was an e2e assertion that passed vacuously. Fixed:
+   `StepVisualView.test.tsx` added (6 tests) pinning a non-empty correct
+   aria-label for every variant, distinct per-series bar color, the
+   representation switch over the same quantities, and the passage's
+   tap-to-hear terms + dyslexia toggle; the vacuous e2e check retired.
+3. **Claims that held under scrutiny** (verified, not just asserted):
+   Echo's honesty (the fake sine-wave "sound wave" is gone; `useSpeech`
+   surfaces real `not-allowed` permission codes); the homework ladder is
+   answer-free by construction (test pins every rung kind ∈ {reread,
+   prompt, scaffold, review_chat} — no "answer" kind exists); the W2
+   Echo a11y test correctly runs through `zoe` (seeded Premium with Echo)
+   because liam's plan truthfully locks Echo; the W4/W5 jsdom tests do
+   exercise the data-bearing success paths, not only empty states.
+
 ## I. Changed files
 
-45 commits on `claude/implement-prompts-fb1u9u` from baseline
-`00e047dd`: 475 files changed, ~74,800 insertions / ~3,600 deletions.
-Grouped: design tokens + learner-ui primitives; the shared presentation
-contract; W1 learner home/discovery (web+mobile); the W2 shell
-recomposition (web+mobile) and its support surfaces; the widened visual
-layer; 14 tutor workbench lesson sets + 5 Nova band lessons + 3 authored
-scenes; the W3 homework journey (contract, persistence, capture,
-workspace, web+mobile); the W4 staff platform; the W5 family/student
-experience; ten full message catalogs; 27 goldens + 8 browser evidence
-suites; the control artifacts and specs under docs/design-implementation.
+46+ commits on `claude/implement-prompts-fb1u9u` from baseline
+`00e047dd`: ~475 files changed. Grouped: design tokens + learner-ui
+primitives; the shared presentation contract; W1 learner home/discovery
+(web+mobile); the W2 shell recomposition (web+mobile) and its support
+surfaces; the widened visual layer (+ its unit test); 14 tutor workbench
+lesson sets + 5 Nova band lessons + 3 authored scenes; the W3 homework
+journey (contract, persistence, capture, workspace, web+mobile); the W4
+staff platform; the W5 family/student experience; ten full message
+catalogs; the golden + browser-evidence suites (W1/W2 pixel-verified
+against prototypes, W3 real-content, W4/W5 not-enabled-state); the
+control artifacts and specs under docs/design-implementation.

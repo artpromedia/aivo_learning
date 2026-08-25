@@ -72,29 +72,45 @@ test("wrong role gets the honest denial, never a blank or a 404 crash", async ({
   await context.close();
 });
 
-test.describe("W5 family goldens", () => {
+/**
+ * IMPORTANT — what this golden actually captures.
+ *
+ * In the self-contained local topology there is no iep-svc and the canonical
+ * cutover flag is off, so every family/student surface renders the shared
+ * not-enabled state — the data-bearing designed screens cannot be produced
+ * here at all. So this is ONE golden of that honest not-enabled state (the
+ * real thing a family in a non-cutover district sees), not per-screen pixel
+ * coverage of the designed layouts. Snapshotting the same shared card under
+ * several screen names would be byte-identical noise implying coverage that
+ * does not exist; the designed W5 content is covered instead by the jsdom
+ * composition tests (src/components/family-iep/**), which mock real overview
+ * payloads and assert the rendered goals/versions/consents. Data-bearing
+ * pixel evidence belongs to the service topology.
+ */
+test.describe("W5 not-enabled-state golden", () => {
   test.skip(!visual, "set E2E_VISUAL=1 where the goldens were produced");
-  for (const screen of SCREENS.filter((s) => ["family-home", "family-request", "student-plan"].includes(s.name))) {
-    test(`${screen.name} @ 1440`, async ({ browser, baseURL }) => {
-      const context = await browser.newContext({
-        viewport: { width: 1440, height: 900 },
-        reducedMotion: "reduce",
-      });
-      const [name, value] = mintCookie(screen.role).split("=");
-      await context.addCookies([{ name, value, url: baseURL!, httpOnly: true, sameSite: "Lax" as const }]);
-      const page = await context.newPage();
-      await page.goto(screen.path);
-      await page.locator("h1, h2, h3").first().waitFor({ timeout: 60_000 });
-      await page.waitForLoadState("networkidle").catch(() => {});
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(400);
-      await expect(page).toHaveScreenshot(`w5-${screen.name}-1440.png`, {
-        fullPage: true,
-        animations: "disabled",
-        mask: [page.locator("[data-visual-mask]"), page.locator("nextjs-portal")],
-        maxDiffPixelRatio: 0.003,
-      });
-      await context.close();
+  test("family home renders the honest not-enabled state @ 1440", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: "reduce",
     });
-  }
+    const [name, value] = mintCookie("parent").split("=");
+    await context.addCookies([{ name, value, url: baseURL!, httpOnly: true, sameSite: "Lax" as const }]);
+    const page = await context.newPage();
+    await page.goto("/family/liam");
+    await page.locator("h1, h2, h3").first().waitFor({ timeout: 60_000 });
+    await page.waitForLoadState("networkidle").catch(() => {});
+    // Self-documenting: prove the golden IS the not-enabled state, so it can
+    // never silently drift into a mislabelled data-bearing screenshot.
+    expect((await page.textContent("body")) ?? "").toMatch(/isn't turned on here yet/i);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+    await expect(page).toHaveScreenshot("w5-family-home-notenabled-1440.png", {
+      fullPage: true,
+      animations: "disabled",
+      mask: [page.locator("[data-visual-mask]"), page.locator("nextjs-portal")],
+      maxDiffPixelRatio: 0.003,
+    });
+    await context.close();
+  });
 });
