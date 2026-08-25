@@ -26,6 +26,7 @@ that `uses:` a reusable workflow reports each called job as
 | 1 | `verify` | `.github/workflows/ci.yml` (CI) | Typecheck, lint, unit/contract/route tests, boundary + design gates, build |
 | 2 | `release-gate` | `.github/workflows/ci.yml` (CI) | Zero-tolerance auditor sweep (meta-tests first, every auditor blocks on P0–P3) |
 | 3 | `cross-platform-status` | `.github/workflows/ci.yml` (CI) | CI's gate job — asserts the Mobile workflow concluded green for the same head SHA |
+| 3a | `admin-svc-district-certification` | `.github/workflows/ci.yml` (CI) | District release certification: the full admin-svc suite against a real Postgres 16 (route-registration honesty, readiness migration floor, tenant + LKG-snapshot isolation, metrics label hygiene) — added 2026-08-25 after the district dashboard outage |
 | 4 | `migration-cycle / migration-cycle` | `.github/workflows/migrations.yml` (Database Migrations), called from ci.yml's `migration-cycle` job via `workflow_call` | Full migration lifecycle (up → verify → reviewed down → up) against real Postgres |
 | 5 | `validate` | `.github/workflows/mobile.yml` (Mobile) | Mobile static validation: typecheck, contract + persona tests, parity auditors, Metro export |
 | 6 | `android-e2e` | `.github/workflows/mobile-e2e.yml` (Mobile E2E) | EXECUTED Android device E2E — Maestro flows against an installed APK on an emulator |
@@ -65,56 +66,39 @@ reports a check run and satisfies the requirement.
 
 One repository ruleset on the default branch enforcing, exactly:
 
-- the ten required status checks above (strict / up-to-date-with-base policy),
+- the eleven required status checks above (strict / up-to-date-with-base
+  policy),
 - pull requests required with **≥ 1 approving review** and stale-review
   dismissal,
 - **no force pushes** (`non_fast_forward`),
-- no branch deletion.
+- **no branch deletion** (`deletion`),
+- **restricted bypass** (`bypass_actors: []` — nobody holds an "always"
+  bypass; repository/organization admins are the only tolerated
+  exception, and the verifier flags anything wider),
+- **signed commits where organization policy permits** — a second,
+  optional ruleset (`required_signatures`); its absence is an advisory
+  warning, never a silent gap.
+
+The executable documents live IN this repository and are the exact bodies
+the commands below apply:
+
+- `.github/rulesets/main-branch-protection.json` (mandatory)
+- `.github/rulesets/main-required-signatures.json` (where policy permits)
+
+The `Branch Governance Audit` workflow proves on every change to either
+file that they still satisfy the canonical contract — the applied ruleset
+can never drift from the verified one.
 
 ### Create (operator action)
 
 ```bash
 # From a clone of the repository (owner/repo resolved by gh). REVIEW BEFORE RUNNING.
-gh api "repos/{owner}/{repo}/rulesets" -X POST --input - <<'JSON'
-{
-  "name": "main-governance-aivo-dr-0021c",
-  "target": "branch",
-  "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
-  "rules": [
-    { "type": "deletion" },
-    { "type": "non_fast_forward" },
-    {
-      "type": "pull_request",
-      "parameters": {
-        "required_approving_review_count": 1,
-        "dismiss_stale_reviews_on_push": true,
-        "require_code_owner_review": false,
-        "require_last_push_approval": false,
-        "required_review_thread_resolution": true
-      }
-    },
-    {
-      "type": "required_status_checks",
-      "parameters": {
-        "strict_required_status_checks_policy": true,
-        "required_status_checks": [
-          { "context": "verify" },
-          { "context": "release-gate" },
-          { "context": "cross-platform-status" },
-          { "context": "migration-cycle / migration-cycle" },
-          { "context": "validate" },
-          { "context": "android-e2e" },
-          { "context": "api-e2e" },
-          { "context": "security-gate" },
-          { "context": "gitleaks" },
-          { "context": "scan" }
-        ]
-      }
-    }
-  ]
-}
-JSON
+gh api "repos/{owner}/{repo}/rulesets" -X POST \
+  --input .github/rulesets/main-branch-protection.json
+
+# Where organization policy permits commit signing:
+gh api "repos/{owner}/{repo}/rulesets" -X POST \
+  --input .github/rulesets/main-required-signatures.json
 ```
 
 ### Update (operator action)
@@ -122,10 +106,9 @@ JSON
 ```bash
 # Find the ruleset id, then PUT the corrected document over it.
 gh api "repos/{owner}/{repo}/rulesets" --jq '.[] | {id, name, enforcement}'
-gh api "repos/{owner}/{repo}/rulesets/<RULESET_ID>" -X PUT --input ruleset.json
+gh api "repos/{owner}/{repo}/rulesets/<RULESET_ID>" -X PUT \
+  --input .github/rulesets/main-branch-protection.json
 ```
-
-(`ruleset.json` is the same JSON body as the create command.)
 
 ## 3. Readback + verification (the only accepted proof)
 
@@ -145,9 +128,30 @@ gh api "repos/{owner}/{repo}/rules/branches/main" | node scripts/ci/check-branch
 ```
 
 `check-branch-protection.mjs` exits `1` listing every missing required
-context, a missing/insufficient PR-review rule, or a missing force-push
-block. `--print-expected` dumps the canonical expectation as JSON — that is
-the machine interface `scripts/ci/e2e-closure.mjs` mirrors.
+context, a missing/insufficient PR-review rule, a missing force-push or
+deletion block, or an unrestricted bypass actor. Bypass actors appear only
+on ruleset OBJECTS, so pass those too when you want the bypass audit
+(append each `gh api repos/{owner}/{repo}/rulesets/<id>` result to the
+readback array — the script accepts a mixed array of rule objects and
+ruleset objects). A missing `required_signatures` rule is an advisory
+`::warning`, honoring "signed commits where organization policy permits".
+`--print-expected` dumps the canonical expectation as JSON — that is the
+machine interface `scripts/ci/e2e-closure.mjs` mirrors.
+
+### Continuous verification (no operator memory required)
+
+Two workflows keep this contract honest without waiting for a human to
+re-run the commands:
+
+- **`.github/workflows/branch-governance-audit.yml`** — weekly + on every
+  change to the verifier or the ruleset files: self-consistency of the
+  committed rulesets on PRs, and the LIVE readback + verification on
+  schedule/dispatch/push (fails when protections are absent; uploads the
+  readback as evidence).
+- **`deploy-production.yml` → `verify-branch-governance`** — the same live
+  verification as a **promotion gate**: the `deploy` job `needs` it, so
+  production cannot promote while main-branch protection is missing or
+  weakened.
 
 The same-SHA closure aggregator **requires** this readback: run it as
 

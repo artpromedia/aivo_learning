@@ -85,6 +85,44 @@ jobs:
       PRODUCTION_KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       GHCR_PAT: ${{ secrets.GHCR_PAT }}
 
+  # ---------------------------------------------------------------------------
+  # verify-branch-governance (release certification WS-J): production never
+  # promotes while the main-branch protection contract is unenforced. Reads
+  # back the LIVE effective rules + ruleset objects and fails on any missing
+  # required check, missing PR-review rule, possible force push/deletion, or
+  # unrestricted bypass — the same verifier the Branch Governance Audit
+  # workflow runs on schedule (scripts/ci/check-branch-protection.mjs;
+  # operator commands: docs/ops/branch-protection.md).
+  # ---------------------------------------------------------------------------
+  verify-branch-governance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # gh CLI uses GH_TOKEN env, not git credentials
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+      - name: Read back + verify main-branch governance (fail closed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/rules/branches/main" > effective-rules.json
+          gh api "repos/${GITHUB_REPOSITORY}/rulesets" --jq '.[].id' | while read -r id; do
+            gh api "repos/${GITHUB_REPOSITORY}/rulesets/${id}" > "ruleset-${id}.json"
+          done
+          node -e '
+            const fs = require("node:fs");
+            const combined = JSON.parse(fs.readFileSync("effective-rules.json", "utf8"));
+            for (const f of fs.readdirSync(".").filter((n) => /^ruleset-\d+\.json$/.test(n))) {
+              combined.push(JSON.parse(fs.readFileSync(f, "utf8")));
+            }
+            fs.writeFileSync("governance-readback.json", JSON.stringify(combined, null, 2));
+          '
+          node scripts/ci/check-branch-protection.mjs --file governance-readback.json
+
   verify-promotion:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -610,7 +648,7 @@ jobs:
           echo "Sealed scorecard Secret published to aivo-prod." >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
-    needs: [verify-promotion, preflight, verify-certification, clerk-capability-gate]
+    needs: [verify-promotion, preflight, verify-certification, clerk-capability-gate, verify-branch-governance]
     uses: ./.github/workflows/reusable-deploy.yml
     with:
       environment: production
