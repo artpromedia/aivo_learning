@@ -46,8 +46,10 @@ const text = () => container!.textContent ?? "";
 describe("NotEnabledState", () => {
   it("names the real reason — the tenant hasn't cut over — never a generic failure", () => {
     render(<NotEnabledState />);
-    expect(text()).toMatch(/not enabled/i);
-    expect(text()).toMatch(/cut over/i);
+    expect(text()).toMatch(/isn't turned on here yet/i);
+    // The reason stays real — the district hasn't turned this on —
+    // said in human words (implementation vocabulary in UI is a hard failure).
+    expect(text()).toMatch(/hasn't switched this iep view on/i);
     expect(text()).not.toMatch(/error/i);
   });
 

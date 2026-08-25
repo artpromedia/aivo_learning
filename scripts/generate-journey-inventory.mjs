@@ -85,6 +85,9 @@ const SEGMENT_PERSONAS = {
   family: "parent",
   onboarding: "parent",
   caregiver: "caregiver",
+  // W5 student participation view (/student/[learnerId]/plan) — the eligible
+  // student's own-plan projection, scoped to the transition-authority reads.
+  student: "learner",
   teacher: "teacher",
   therapist: "therapist",
   assessment: "any_authenticated",

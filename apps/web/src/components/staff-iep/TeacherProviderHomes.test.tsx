@@ -169,6 +169,6 @@ describe("ProviderHome — composes the real /providers/me/services read", () =>
   it("IEP_CANONICAL_NOT_ENABLED renders the honest not-enabled state", async () => {
     getProviderServices.mockResolvedValue({ status: "error", error: { code: "IEP_CANONICAL_NOT_ENABLED", message: "off" } });
     await render(<ProviderHome />);
-    expect(text()).toMatch(/not enabled/i);
+    expect(text()).toMatch(/isn't turned on here yet/i);
   });
 });

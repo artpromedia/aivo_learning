@@ -19,6 +19,7 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { parseJson } from "@/server/core/validate";
 import { getDb } from "@/server/db/client";
 import { and, eq } from "drizzle-orm";
@@ -114,6 +115,20 @@ export async function POST(
         set: { state, hintStep, updatedAt: now },
       })
       .returning();
+
+    // FERPA: every child-record mutation is audited (same convention as the
+    // homework mastery write-back). The event type and resulting state are
+    // the facts; hintStep records how much help was really shown.
+    await appendAudit(db, {
+      tenantId: auth.actor.tenantId,
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: "homework_item_event",
+      resource: `homework/assignment/${assignmentId}/item/${itemIndex}`,
+      subjectId: body.learnerId,
+      outcome: "OK",
+      details: { event: body.event.type, state, hintStep },
+    });
 
     const item: HomeworkItemProgress = {
       itemIndex: row.itemIndex,

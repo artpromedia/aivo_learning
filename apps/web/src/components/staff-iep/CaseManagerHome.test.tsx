@@ -177,7 +177,7 @@ describe("CaseManagerHome — truthful error states (§3.4: banners only from re
     getStaffCaseload.mockResolvedValue({ status: "error", error: { code: "IEP_CANONICAL_NOT_ENABLED", message: "off" } });
     getStaffCaseloadActions.mockResolvedValue({ status: "error", error: { code: "IEP_CANONICAL_NOT_ENABLED", message: "off" } });
     await render(<CaseManagerHome />);
-    expect(text()).toMatch(/not enabled/i);
+    expect(text()).toMatch(/isn't turned on here yet/i);
   });
 });
 

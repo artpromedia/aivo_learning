@@ -665,6 +665,12 @@ function isPlayerLeafFile(rel) {
 
 function auditR3NoStart(file, rel, text) {
   if (!isPlayerLeafFile(rel)) return;
+  // Pure redirect route handlers (W6 §9 target-route aliases, e.g.
+  // /learner/tutors → /learner/stages) cannot open a session by definition:
+  // their only behavior is an HTTP redirect to the canonical surface, which
+  // is itself audited. Scoped tightly: a route.ts that redirects and renders
+  // nothing. Deleting the redirect still fails the alias e2e suite.
+  if (rel.endsWith("/route.ts") && /NextResponse\.redirect|\bredirect\s*\(/.test(text)) return;
   for (const re of START_PATTERNS) {
     if (re.test(text)) return;
   }

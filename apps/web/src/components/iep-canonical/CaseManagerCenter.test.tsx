@@ -187,6 +187,6 @@ describe("CaseManagerCenter — empty states", () => {
     getStaffCaseload.mockResolvedValue({ status: "error", error: { code: "IEP_CANONICAL_NOT_ENABLED", message: "off" } });
     getStaffCaseloadActions.mockResolvedValue({ status: "error", error: { code: "IEP_CANONICAL_NOT_ENABLED", message: "off" } });
     await render(<CaseManagerCenter />);
-    expect(text()).toMatch(/not enabled/i);
+    expect(text()).toMatch(/isn't turned on here yet/i);
   });
 });
