@@ -130,7 +130,7 @@ const FRACTIONS_ON_A_LINE = bandLesson({
       simplePrompt: "Have you used a number line?",
       choices: [{ t: "Lots", e: "😄" }, { t: "A little", e: "🙂" }, { t: "Not yet", e: "🤔" }],
       hints: [],
-      brainWhy: "Knowing where you're starting from tells me how much to show first.",
+      brainWhy: "Nothing here is marked. It's a place to say where you're starting from.",
     },
     {
       id: "nl2", stage: "ready", kind: "mcq",
@@ -142,7 +142,7 @@ const FRACTIONS_ON_A_LINE = bandLesson({
       hints: ["The bottom number counts the equal pieces in the whole."],
       anotherWay: "Four equal pieces, and you have one of them: one out of four, written 1/4.",
       feedbackRight: "Yes — one of four equal pieces is 1/4.",
-      brainWhy: "We start from the bar you already read, then stretch it into a line.",
+      brainWhy: "We start on a bar, because that's where fractions usually start. Then we stretch it into a line.",
     },
     {
       id: "nl3", stage: "learn", kind: "teach",
@@ -206,7 +206,7 @@ const FRACTIONS_ON_A_LINE = bandLesson({
       masteryDelta: 12,
       noHintPenalty: true,
       isCheck: true,
-      brainWhy: "Hints are free on this one. Take one if you want it.",
+      brainWhy: "The first hint costs you nothing here — asking is part of showing what you know.",
     },
     {
       id: "nl7", stage: "reflect", kind: "reflect",
@@ -317,7 +317,7 @@ const RIGHT_ANGLES = bandLesson({
       masteryDelta: 12,
       noHintPenalty: true,
       isCheck: true,
-      brainWhy: "Hints are free on this one. Take one if you want it.",
+      brainWhy: "The first hint costs you nothing here — asking is part of showing what you know.",
     },
     {
       id: "ra7", stage: "reflect", kind: "reflect",
@@ -424,7 +424,7 @@ const BALANCE_EQUATIONS = bandLesson({
       masteryDelta: 12,
       noHintPenalty: true,
       isCheck: true,
-      brainWhy: "Hints are free on this one. Take one if you want it.",
+      brainWhy: "The first hint costs you nothing here — asking is part of showing what you know.",
     },
     {
       id: "ba7", stage: "reflect", kind: "reflect",
@@ -470,7 +470,7 @@ const COORDINATE_PLANE = bandLesson({
       simplePrompt: "How do (x, y) pairs feel today?",
       choices: [{ t: "Comfortable", e: "😄" }, { t: "Half sure", e: "🙂" }, { t: "New to me", e: "🤔" }],
       hints: [],
-      brainWhy: "A quick check-in tells me how much of the setup to walk through.",
+      brainWhy: "No score on this one. Say it however it is.",
     },
     {
       id: "cp2", stage: "ready", kind: "mcq",
@@ -533,7 +533,7 @@ const COORDINATE_PLANE = bandLesson({
       masteryDelta: 12,
       noHintPenalty: true,
       isCheck: true,
-      brainWhy: "Hints are free on this one. Take one if you want it.",
+      brainWhy: "The first hint costs you nothing here — asking is part of showing what you know.",
     },
     {
       id: "cp7", stage: "reflect", kind: "reflect",
@@ -577,7 +577,7 @@ const LINEAR_FUNCTIONS = bandLesson({
       simplePrompt: "How is y = mx + b sitting with you?",
       choices: [{ t: "Solid", e: "😄" }, { t: "Rusty", e: "🙂" }, { t: "Just met it", e: "🤔" }],
       hints: [],
-      brainWhy: "Knowing where you're starting tells me how much of the form to unpack.",
+      brainWhy: "Nothing is marked here. \"Rusty\" is a perfectly good answer.",
     },
     {
       id: "lf2", stage: "ready", kind: "mcq",
@@ -640,7 +640,7 @@ const LINEAR_FUNCTIONS = bandLesson({
       masteryDelta: 12,
       noHintPenalty: true,
       isCheck: true,
-      brainWhy: "Hints are free on this one. Take one if you want it.",
+      brainWhy: "The first hint costs you nothing here — asking is part of showing what you know.",
     },
     {
       id: "lf7", stage: "reflect", kind: "reflect",
