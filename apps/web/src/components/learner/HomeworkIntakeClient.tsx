@@ -400,6 +400,12 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
 
         {screen.kind === "capture" && (
           <>
+            {/* §5.16 resume — REAL in-flight assignments continue first. The
+                list read degrades to [] when tutor-svc is absent, so this
+                section simply isn't there rather than promising work that
+                can't be reopened. */}
+            <ContinueAssignments learnerId={learnerId} vars={pres.vars} />
+
             {/* §5.1 capture choice — composition from the shared contract. */}
             <h2 className="mt-5 font-heading font-semibold text-ink" style={{ fontSize: pres.vars.h2 }}>
               {pres.shortTitle
@@ -578,5 +584,68 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * §5.16 resume, list side — REAL in-flight assignments from listHomework.
+ * The read truthfully returns [] when tutor-svc is absent, so the section
+ * renders nothing rather than a continue chip that can't reopen anything.
+ * Item-level progress rehydrates inside the workspace (the deep link is the
+ * whole contract here).
+ */
+function ContinueAssignments({
+  learnerId,
+  vars,
+}: {
+  learnerId: string;
+  vars: { ctaHeight: number; ctaFont: number };
+}) {
+  const { msg } = useHomeworkCopy();
+  const router = useRouter();
+  const list = useResult(() => api.listHomework(learnerId), [learnerId]);
+  const open =
+    list.status === "success"
+      ? (list.data ?? []).filter((a) => a.status === "IN_PROGRESS" || a.status === "READY")
+      : [];
+  if (open.length === 0) return null;
+  return (
+    <section
+      aria-label={msg("continueSection", "Continue where you left off")}
+      className="mt-5 rounded-[18px] border-2 border-teal-200 bg-teal-50/50 p-4"
+    >
+      <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-teal-800">
+        {msg("continueSection", "Continue where you left off")}
+      </h2>
+      <ul className="mt-2.5 flex flex-col gap-2">
+        {open.map((a) => (
+          <li key={a.id}>
+            <button
+              type="button"
+              onClick={() => router.push(`/learner/homework/${encodeURIComponent(a.id)}`)}
+              className={`flex w-full items-center justify-between gap-3 rounded-[14px] border border-teal-200 bg-white px-4 text-left hover:bg-teal-50 ${FOCUS_RING} focus-visible:ring-teal-500`}
+              style={{ minHeight: vars.ctaHeight }}
+            >
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] font-extrabold text-ink">
+                  {msg("continueItem", "{subject} · {count} problems", {
+                    subject: a.subject,
+                    count: a.problemCount,
+                  })}
+                </span>
+                <span className="block text-[12px] font-bold text-teal-800">
+                  {a.status === "IN_PROGRESS"
+                    ? msg("continueInProgress", "You started this one — pick it back up")
+                    : msg("continueReady", "Ready when you are")}
+                </span>
+              </span>
+              <span aria-hidden className="shrink-0 text-teal-700" style={{ fontSize: vars.ctaFont }}>
+                →
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

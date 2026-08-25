@@ -59,6 +59,8 @@ vi.mock("@/lib/api", () => ({
   getLearner: (...args: unknown[]) => getLearner(...args),
   uploadHomework: (...args: unknown[]) => uploadHomework(...args),
   requestParentUpgrade: (...args: unknown[]) => requestParentUpgrade(...args),
+  // §5.16 continue section: default = no in-flight assignments (renders nothing).
+  listHomework: () => Promise.resolve({ status: "success", data: [] }),
 }));
 
 const intake = vi.fn();
