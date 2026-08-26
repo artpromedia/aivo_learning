@@ -71,6 +71,8 @@ on:
       - "scripts/check-ux-parity.mjs"
       - "scripts/ci/check-ota-native-safety.mjs"
       - "scripts/ci/__tests__/check-ota-native-safety.test.mjs"
+      - "scripts/ci/__tests__/mobile-release-submit-contract.test.mjs"
+      - ".github/workflows/mobile-release.yml"
       - ".github/workflows/mobile.yml"
   pull_request:
     branches: [main]
@@ -99,6 +101,8 @@ on:
       - "scripts/check-ux-parity.mjs"
       - "scripts/ci/check-ota-native-safety.mjs"
       - "scripts/ci/__tests__/check-ota-native-safety.test.mjs"
+      - "scripts/ci/__tests__/mobile-release-submit-contract.test.mjs"
+      - ".github/workflows/mobile-release.yml"
       - ".github/workflows/mobile.yml"
   workflow_dispatch:
     inputs:
@@ -245,6 +249,16 @@ jobs:
       - name: OTA native-safety gate self-test (node:test)
         working-directory: ${{ github.workspace }}
         run: node --test scripts/ci/__tests__/check-ota-native-safety.test.mjs
+
+      # Store-submission seam of mobile-release.yml. Pins the defect that
+      # killed runs 30728559396 / 30746372442: `--json` passed to `eas submit`
+      # (a flag that command has never had), with the real error written to a
+      # stdout capture nothing printed. Static assertions, no device, no
+      # credentials — so the guard runs on every mobile-affecting PR rather
+      # than being discovered during a release.
+      - name: Mobile release submit-contract guard (node:test)
+        working-directory: ${{ github.workspace }}
+        run: node --test scripts/ci/__tests__/mobile-release-submit-contract.test.mjs
 
       - name: Bundle check (Metro export — proves the OTA payload builds)
         run: npx expo export --platform all --output-dir dist
