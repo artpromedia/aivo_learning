@@ -18,6 +18,7 @@ tags:
   - parent
   - billing
   - journey
+  - release-critical
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml

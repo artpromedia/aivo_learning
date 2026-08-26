@@ -11,35 +11,55 @@ import { test } from "node:test";
 import {
   plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS,
 } from "../../scripts/e2e-plan.mjs";
+// @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
+import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 
 /** Every first-release selection drops post-v1 flows on BOTH platforms —
  *  they exercise surfaces the shipping binary deliberately does not expose. */
 const POST_V1_ARM = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS].join(",")}`;
 
-test("pull_request → android-only deeplink subset (blocking, cheap)", () => {
+test("pull_request → android-only PR smoke (Prompt 4 WS2 level A: blocking, cheap)", () => {
   const p = plan({ event: "pull_request" });
-  assert.equal(p.suite, "deeplink");
+  assert.equal(p.suite, "smoke");
   assert.equal(p.runAndroid, true);
   assert.equal(p.runIos, false);
-  assert.equal(p.androidTags, `--include-tags deeplink ${POST_V1_ARM}`);
+  assert.equal(p.androidTags, `--include-tags smoke ${POST_V1_ARM}`);
+  // Level A floor: adult login, learner PIN login, one learner activity,
+  // core navigation, logout — via the tagged flows.
+  const flows = Object.keys(manifest({ suite: "smoke", platform: "android" }).flows);
+  for (const required of [
+    "login-parent.yaml", // adult login + sign-out
+    "login-learner.yaml", // learner PIN login
+    "learner-lesson-complete.yaml", // one learner activity
+    "android-back-navigation.yaml", // core navigation
+    "parent-learner-switch.yaml", // same-device learner handoff
+  ]) {
+    assert.ok(flows.includes(required), `PR smoke lost ${required}`);
+  }
 });
 
-test("push → both platforms, auth + deeplink (§08.5 post-merge re-proof)", () => {
+test("push → both platforms, release-critical (WS2 level B) — a STRICT SUPERSET of the old auth,deeplink lane", () => {
   const p = plan({ event: "push" });
-  assert.equal(p.suite, "auth,deeplink");
+  assert.equal(p.suite, "release-critical");
   assert.equal(p.runAndroid, true);
   assert.equal(p.runIos, true);
-  assert.equal(p.androidTags, `--include-tags login,clerk,deeplink ${POST_V1_ARM}`);
-  assert.match(p.iosTags, /^--include-tags login,clerk,deeplink --exclude-tags /);
+  assert.equal(p.androidTags, `--include-tags release-critical ${POST_V1_ARM}`);
+  assert.match(p.iosTags, /^--include-tags release-critical --exclude-tags /);
+  // Coverage never shrinks: everything the old post-deploy lane ran is
+  // still selected, on both platforms.
+  for (const platform of ["android", "ios"] as const) {
+    const oldLane = Object.keys(manifest({ suite: "auth,deeplink", platform }).flows);
+    const newLane = Object.keys(manifest({ suite: "release-critical", platform }).flows);
+    for (const f of oldLane) assert.ok(newLane.includes(f), `${platform} release-critical lost ${f}`);
+    assert.ok(newLane.length >= oldLane.length);
+  }
 });
 
-test("workflow_run (post-deploy lane, mobile E2E delta gap A) plans exactly like the old push lane", () => {
+test("workflow_run (post-deploy lane, mobile E2E delta gap A) plans exactly like the push lane", () => {
   const p = plan({ event: "workflow_run" });
-  assert.equal(p.suite, "auth,deeplink");
+  assert.equal(p.suite, "release-critical");
   assert.equal(p.runAndroid, true);
   assert.equal(p.runIos, true);
-  assert.equal(p.androidTags, `--include-tags login,clerk,deeplink ${POST_V1_ARM}`);
-  assert.match(p.iosTags, /^--include-tags login,clerk,deeplink --exclude-tags /);
   // The post-deploy lane must never silently fall into the full-suite
   // default reserved for unknown events.
   assert.deepEqual(plan({ event: "workflow_run" }), plan({ event: "push" }));
@@ -67,7 +87,7 @@ test("dispatched suite 'post-deploy' (exact-release lane, final delta gap D) pla
   // MANUAL deployment; the two post-deploy paths must never drift apart.
   const p = plan({ event: "workflow_dispatch", inputSuite: "post-deploy" });
   assert.deepEqual(p, plan({ event: "workflow_run" }));
-  assert.equal(p.suite, "auth,deeplink");
+  assert.equal(p.suite, "release-critical");
   assert.equal(p.runAndroid && p.runIos, true);
 });
 
@@ -140,6 +160,6 @@ test("the iOS deeplink suite runs the custom-scheme twins (nonzero, honest cover
 });
 
 test("unknown suites and platforms fail planning loudly", () => {
-  assert.throws(() => plan({ event: "workflow_dispatch", inputSuite: "smoke" }), /unknown suite/);
+  assert.throws(() => plan({ event: "workflow_dispatch", inputSuite: "everything" }), /unknown suite/);
   assert.throws(() => plan({ event: "workflow_dispatch", inputPlatform: "web" }), /unknown platform/);
 });

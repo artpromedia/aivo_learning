@@ -20,6 +20,8 @@ tags:
   - parent
   - journey
   - multi-learner
+  - release-critical
+  - smoke
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml

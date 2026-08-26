@@ -18,6 +18,8 @@ tags:
   - parent
   - navigation
   - android
+  - release-critical
+  - smoke
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml

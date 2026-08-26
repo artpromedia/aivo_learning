@@ -59,8 +59,11 @@ import {
   MANIFEST_RELPATH,
 } from "./journey-manifest-lib.mjs";
 
-const DEVICE_SUITE_CHECKS = new Set(["android-e2e", "ios-e2e"]);
-const FIXTURE_BOUND_CHECKS = new Set(["android-e2e", "ios-e2e", "api-e2e"]);
+// Both generations of device-lane contexts: the legacy monolithic job names
+// and the sharded lanes' stable certification fan-ins (Prompt 4 WS7 —
+// android-e2e-cert / ios-e2e-cert are what PROMOTE_WHEN_GREEN now names).
+const DEVICE_SUITE_CHECKS = new Set(["android-e2e", "ios-e2e", "android-e2e-cert", "ios-e2e-cert"]);
+const FIXTURE_BOUND_CHECKS = new Set(["android-e2e", "ios-e2e", "android-e2e-cert", "ios-e2e-cert", "api-e2e"]);
 const VALID_STATUSES = new Set(["passed", "failed", "skipped", "cancelled", "infrastructure_cancelled"]);
 
 function ownerFor(checkId) {
@@ -242,6 +245,28 @@ export function aggregateClosure({ sha, results, fixtureRevision, debts, branchP
 
   // ── any non-required result that failed is surfaced too (no silent extras) ─
   for (const r of byCheckId.values()) {
+    // The device lanes are deferred out of REQUIRED_CONTEXTS until their
+    // PROMOTE_WHEN_GREEN promotion, but a collected device result claiming
+    // "passed" with ZERO flows is the silent-green failure whether or not
+    // the context is required yet — refuse it now, not on promotion day.
+    if (
+      !REQUIRED_CONTEXTS.includes(r.checkId) &&
+      DEVICE_SUITE_CHECKS.has(r.checkId) &&
+      r.status === "passed" &&
+      (r.assertionCount ?? 0) === 0
+    ) {
+      block({
+        id: `zero-flows:${r.checkId}`,
+        checkId: r.checkId,
+        reason: `${r.checkId} passed with assertionCount 0 — the platform resolved to ZERO flows; an empty suite passing is the classic silent-green failure`,
+        owner: "e2e-platform",
+        evidence: `${r.evidenceArtifact ?? r.file}`,
+        repro: `inspect the junit report inside ${r.evidenceArtifact ?? "the evidence artifact"} — it will contain zero testcases`,
+        requiredRepair: "fix the tag plan / flow discovery so the suite selects the intended flows",
+        requiredRerun: `re-run ${r.checkId} against ${sha} and verify assertionCount > 0`,
+        exitCriterion: `${r.checkId} passes with assertionCount > 0`,
+      });
+    }
     if (!REQUIRED_CONTEXTS.includes(r.checkId) && r.status === "failed") {
       block({
         id: `failed-extra:${r.checkId}`,

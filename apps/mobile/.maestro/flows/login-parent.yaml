@@ -4,6 +4,8 @@ appId: com.aivo.mobile
 name: login-parent
 tags:
   - login
+  - release-critical
+  - smoke
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml

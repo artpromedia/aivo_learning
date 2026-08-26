@@ -26,6 +26,7 @@ name: clerk-identity-review
 tags:
   - clerk
   - login
+  - release-critical
 ---
 - launchApp:
     clearState: true

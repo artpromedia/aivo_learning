@@ -18,6 +18,8 @@
  *   node scripts/maestro-fixture-manifest.mjs --suite auth --platform ios
  *
  * Suites (mirror .github/workflows/mobile-e2e.yml's tag selection):
+ *   smoke            → flows tagged smoke (PR lane, Prompt 4 WS2 level A)
+ *   release-critical → flows tagged release-critical (WS2 level B)
  *   auth     → flows tagged login or clerk
  *   deeplink → flows tagged deeplink
  *   full     → every flow
@@ -83,6 +85,11 @@ function inSuite(tags, suite) {
   if (suite === "full") return true;
   if (suite === "auth") return tags.includes("login") || tags.includes("clerk");
   if (suite === "deeplink") return tags.includes("deeplink");
+  // Prompt 4 WS2 suite levels: PR smoke (level A) and release-critical
+  // (level B). Membership is a per-flow tag so the fixture preflight, the
+  // plan and the shard packer all read the SAME selection.
+  if (suite === "smoke") return tags.includes("smoke");
+  if (suite === "release-critical") return tags.includes("release-critical");
   throw new Error(`unknown suite: ${suite}`);
 }
 function onPlatform(tags, platform) {

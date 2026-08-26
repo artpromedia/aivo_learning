@@ -48,15 +48,19 @@ merge with either red even though neither has its own context string
 - **store-contract audit** (`mobile:store-identity`) — runs in `release-gate`;
   its drift-lock tests run in Mobile `validate`.
 
-The device-E2E lanes (`android-e2e`, `ios-e2e`, `mobile-e2e-verdict`) are the
+The device-E2E lanes (`android-e2e-cert`, `ios-e2e-cert`,
+`mobile-e2e-verdict`) are the
 `PROMOTE_WHEN_GREEN` list: `node scripts/ci/check-branch-protection.mjs
 --print-operator-commands` emits the verify/apply/promote commands, so
 promotion is one paste the day the lanes hold a green streak.
 
 ### Deliberately NOT a PR-required context
 
-- `android-e2e` — the executed Android device E2E (`mobile-e2e.yml`). The
-  device lane produced its FIRST Maestro executions on 2026-08-24 and has not
+- `android-e2e-cert` — the Android device-E2E certification fan-in
+  (`mobile-e2e.yml`; aggregates every `android-e2e (shard N)` journal into
+  the manifest — the shard contexts themselves vary with the matrix and are
+  never required directly). The device lane produced its FIRST Maestro
+  executions on 2026-08-24 and has not
   yet held a green streak; it is also path-filtered. Requiring a never-green,
   path-filtered check would freeze main the day the ruleset is applied.
   Mobile coverage is enforced transitively by `cross-platform-status`, and

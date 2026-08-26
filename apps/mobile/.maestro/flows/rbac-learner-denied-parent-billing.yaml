@@ -13,6 +13,7 @@ name: rbac-learner-denied-parent-billing
 tags:
   - rbac
   - negative
+  - release-critical
 ---
 - runFlow:
     file: ../helpers/learner-sign-in.yaml

@@ -8,6 +8,7 @@ tags:
   - flag-gated
   - parent
   - consent
+  - release-critical
 ---
 - launchApp:
     clearState: true

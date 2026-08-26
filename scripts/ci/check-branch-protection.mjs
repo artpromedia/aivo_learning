@@ -103,9 +103,13 @@ export const TRANSITIVE_MOBILE_ENFORCEMENT = [
  * by --print-operator-commands, so promotion is one paste, not archaeology.
  */
 export const PROMOTE_WHEN_GREEN = [
-  { context: "android-e2e", workflow: ".github/workflows/mobile-e2e.yml", why: "Android release-critical device E2E" },
-  { context: "ios-e2e", workflow: ".github/workflows/mobile-e2e.yml", why: "iOS release-critical device E2E" },
-  { context: "mobile-e2e-verdict", workflow: ".github/workflows/mobile-e2e.yml", why: "cross-platform E2E certification fan-in" },
+  // The shard jobs' check contexts vary with the matrix ("android-e2e
+  // (shard 2)"), so the STABLE per-platform contexts are the certification
+  // fan-ins: they aggregate every shard's journal into the manifest and are
+  // red whenever any shard is (Prompt 4 WS7).
+  { context: "android-e2e-cert", workflow: ".github/workflows/mobile-e2e.yml", why: "Android device E2E certification (aggregates all shards)" },
+  { context: "ios-e2e-cert", workflow: ".github/workflows/mobile-e2e.yml", why: "iOS device E2E certification (aggregates all shards)" },
+  { context: "mobile-e2e-verdict", workflow: ".github/workflows/mobile-e2e.yml", why: "cross-platform E2E certification fan-in (verifies the manifests for the exact SHA)" },
 ];
 
 export const EXPECTED = {

@@ -1,0 +1,326 @@
+#!/usr/bin/env node
+/**
+ * Per-flow Maestro runner (Prompt 4 WS1.4/WS3) — replaces the single
+ * suite-wide `maestro test .maestro` invocation whose evidence died with it
+ * on 2026-08-25 (run 32806966311: job-cap kill → NO JUnit, no per-flow
+ * timestamps, passed flows indistinguishable from never-run flows; see
+ * docs/mobile-app/25-e2e-incident-2026-08-25.md).
+ *
+ * Contract:
+ *  - ONE `maestro test <flow>` process per flow, with a hard per-flow
+ *    wall-clock cap (SIGTERM, then SIGKILL). A hung driver costs one flow's
+ *    budget, never the job's.
+ *  - The journal (JSONL) and the merged JUnit are rewritten after EVERY
+ *    flow — an external kill can no longer erase completed evidence.
+ *  - Per-flow start/end timestamps, duration, exit code, attempts and
+ *    classification are recorded for the certification manifest.
+ *  - AT MOST ONE retry, and ONLY for infrastructure-class failures: the
+ *    attempt produced NO test verdict (no JUnit, or a timeout/driver death
+ *    before any assertion evidence). A flow that produced an assertion
+ *    verdict is a PRODUCT failure and is never retried — a red flow stays
+ *    red (Prompt 4: "Product assertion failures must remain failures").
+ *  - Run-budget guard: when the remaining budget cannot fit another flow,
+ *    the rest are recorded as not-executed (a FAILURE in the merged JUnit —
+ *    a required flow that did not run is never green) and the runner exits
+ *    nonzero. Honest partial evidence beats a runner kill.
+ *  - Exit 0 iff every selected flow's final status is passed.
+ */
+import { execSync, spawn } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, createWriteStream } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
+
+/**
+ * Failure-log signatures that identify an INFRASTRUCTURE failure even when a
+ * (failure-free) JUnit was produced — the device or driver died, not an
+ * assertion. Grounded in observed failure classes: run #93's
+ * IOSDriverTimeoutException, adb device losses, install failures.
+ */
+export const INFRA_SIGNATURES = [
+  /IOSDriverTimeoutException/i,
+  /MaestroDriverStartupException/i,
+  /device .* not found/i,
+  /device offline/i,
+  /adb: no devices/i,
+  /Unable to launch app/i,
+  /Failed to install/i,
+  /UiAutomator .*(crash|died|not responding)/i,
+  /Connection (refused|reset)/i,
+  /No running emulator/i,
+];
+
+/**
+ * Classify one finished attempt.
+ *  - "passed"          exit 0 and a JUnit with no failure/error nodes.
+ *  - "product-failure" a JUnit with failure/error nodes exists — the flow
+ *    reached the app and an assertion said no. FINAL, never retried.
+ *  - "infrastructure"  no verdict was produced (missing/empty JUnit,
+ *    timeout kill before evidence, or an infra signature in the log).
+ */
+export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
+  const hasVerdict = typeof junitText === "string" && /<testcase[\s>]/.test(junitText);
+  const hasFailure = hasVerdict && /<(failure|error)[\s>/]/.test(junitText);
+  if (hasFailure) return "product-failure";
+  if (exitCode === 0 && hasVerdict && !timedOut) return "passed";
+  if (hasVerdict && exitCode === 0 && timedOut) return "infrastructure"; // killed while flushing
+  if (hasVerdict && exitCode !== 0) {
+    // Verdict says all green but the process failed → the harness, not the
+    // product (e.g. driver died after the last assertion).
+    return "infrastructure";
+  }
+  if (typeof logText === "string" && INFRA_SIGNATURES.some((re) => re.test(logText))) {
+    return "infrastructure";
+  }
+  return "infrastructure"; // no verdict of any kind → not a product signal
+}
+
+/** XML-escape for the merged JUnit. */
+const esc = (s) =>
+  String(s).replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c]);
+
+/** First failure/error message from a Maestro JUnit, for the merged report. */
+export function extractFailureMessage(junitText) {
+  if (typeof junitText !== "string") return null;
+  const m = junitText.match(/<(?:failure|error)[^>]*message="([^"]*)"/);
+  if (m) return m[1];
+  const body = junitText.match(/<(?:failure|error)[^>]*>([\s\S]*?)<\/(?:failure|error)>/);
+  return body ? body[1].trim().slice(0, 500) : null;
+}
+
+/**
+ * Render the merged JUnit from final per-flow records. not-executed flows are
+ * FAILURES: a required flow that never ran must not read as green to any
+ * consumer, JUnit-naive ones included.
+ */
+export function renderMergedJunit(records, { suiteName }) {
+  const cases = records
+    .map((r) => {
+      const time = (r.durationMs ?? 0) / 1000;
+      const open = `  <testcase name="${esc(r.flow)}" classname="${esc(suiteName)}" time="${time.toFixed(1)}"`;
+      if (r.status === "passed") return `${open}/>`;
+      const message =
+        r.status === "not-executed"
+          ? `not-executed: ${r.reason ?? "run budget exhausted"}`
+          : (r.failureMessage ?? `${r.classification} after ${r.attempts} attempt(s)`);
+      return `${open}>\n    <failure message="${esc(message)}"/>\n  </testcase>`;
+    })
+    .join("\n");
+  const failures = records.filter((r) => r.status !== "passed").length;
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<testsuite name="${esc(suiteName)}" tests="${records.length}" failures="${failures}">\n` +
+    `${cases}\n</testsuite>\n`
+  );
+}
+
+/** Spawn one maestro attempt with a hard wall-clock cap. */
+function runAttempt({ maestroBin, flowPath, junitPath, logPath, timeoutSeconds, extraArgs, env }) {
+  return new Promise((resolveAttempt) => {
+    const startedAt = new Date();
+    const log = createWriteStream(logPath);
+    const child = spawn(maestroBin, ["test", flowPath, "--format", "junit", "--output", junitPath, ...extraArgs], {
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+      detached: false,
+    });
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGTERM");
+      setTimeout(() => child.kill("SIGKILL"), 10_000).unref();
+    }, timeoutSeconds * 1000);
+    child.stdout.on("data", (d) => {
+      log.write(d);
+      process.stdout.write(d);
+    });
+    child.stderr.on("data", (d) => {
+      log.write(d);
+      process.stderr.write(d);
+    });
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      log.end();
+      resolveAttempt({
+        startedAt: startedAt.toISOString(),
+        finishedAt: new Date().toISOString(),
+        durationMs: Date.now() - startedAt.getTime(),
+        exitCode: code,
+        timedOut,
+      });
+    });
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      log.end(`spawn error: ${err.message}\n`);
+      resolveAttempt({
+        startedAt: startedAt.toISOString(),
+        finishedAt: new Date().toISOString(),
+        durationMs: Date.now() - startedAt.getTime(),
+        exitCode: -1,
+        timedOut,
+        spawnError: err.message,
+      });
+    });
+  });
+}
+
+export async function runFlows(opts) {
+  const {
+    flows, // ["a.yaml", …] in execution order
+    flowsDir,
+    reportDir,
+    journalPath,
+    mergedJunitPath,
+    suiteName,
+    maestroBin = "maestro",
+    perFlowTimeoutSeconds = DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
+    budgetSeconds = null,
+    recoverCmd = null,
+    extraArgs = [],
+    env = process.env,
+    log = console.error,
+  } = opts;
+
+  mkdirSync(reportDir, { recursive: true });
+  writeFileSync(journalPath, "");
+  const journal = (entry) => appendFileSync(journalPath, `${JSON.stringify(entry)}\n`);
+  const records = [];
+  const persist = () => writeFileSync(mergedJunitPath, renderMergedJunit(records, { suiteName }));
+  const runStart = Date.now();
+
+  journal({ kind: "run-start", suiteName, flows, perFlowTimeoutSeconds, budgetSeconds, at: new Date().toISOString() });
+
+  for (let i = 0; i < flows.length; i++) {
+    const flow = flows[i];
+    const remainingBudget = budgetSeconds === null ? Infinity : budgetSeconds - (Date.now() - runStart) / 1000;
+    if (remainingBudget < perFlowTimeoutSeconds) {
+      // Honest exhaustion: everything not yet run is recorded as a failure.
+      for (const skipped of flows.slice(i)) {
+        const rec = {
+          flow: skipped,
+          status: "not-executed",
+          reason: `run budget exhausted after ${Math.round((Date.now() - runStart) / 1000)}s (${i}/${flows.length} flows executed)`,
+          attempts: 0,
+          durationMs: 0,
+          classification: "not-executed",
+        };
+        records.push(rec);
+        journal({ kind: "flow-final", ...rec });
+      }
+      persist();
+      log(
+        `::error title=E2E run budget exhausted::${flows.length - i} flow(s) not executed — recorded as failures, never as green. Shard is over-packed or the device is slow; see the journal.`,
+      );
+      break;
+    }
+
+    const flowPath = join(flowsDir, flow);
+    const stem = basename(flow, ".yaml");
+    let final = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const junitPath = join(reportDir, `${stem}.attempt${attempt}.xml`);
+      const logPath = join(reportDir, `${stem}.attempt${attempt}.log`);
+      log(`── flow ${i + 1}/${flows.length}: ${flow} (attempt ${attempt}) ──`);
+      const res = await runAttempt({
+        maestroBin,
+        flowPath,
+        junitPath,
+        logPath,
+        timeoutSeconds: perFlowTimeoutSeconds,
+        extraArgs,
+        env,
+      });
+      const junitText = existsSync(junitPath) ? readFileSync(junitPath, "utf8") : null;
+      const logText = existsSync(logPath) ? readFileSync(logPath, "utf8") : "";
+      const classification = classifyAttempt({ ...res, junitText, logText });
+      journal({ kind: "attempt", flow, attempt, ...res, classification, junit: junitText ? junitPath : null });
+
+      if (classification === "passed") {
+        final = { flow, status: "passed", classification, attempts: attempt, ...res };
+        break;
+      }
+      if (classification === "product-failure") {
+        // An assertion verdict exists — final, NEVER retried.
+        final = {
+          flow,
+          status: "failed",
+          classification,
+          attempts: attempt,
+          failureMessage: extractFailureMessage(junitText),
+          ...res,
+        };
+        break;
+      }
+      // infrastructure-class: one diagnostic retry, then final.
+      if (attempt === 2) {
+        final = {
+          flow,
+          status: "failed",
+          classification,
+          attempts: attempt,
+          failureMessage: `infrastructure failure persisted across ${attempt} attempts (exit ${res.exitCode}${res.timedOut ? ", timed out" : ""})`,
+          ...res,
+        };
+      } else {
+        log(`::warning title=Infrastructure-class failure on ${flow}::no test verdict was produced (exit ${res.exitCode}${res.timedOut ? ", timed out" : ""}) — ONE diagnostic retry.`);
+        if (recoverCmd) {
+          // Device recovery between attempts (e.g. simulator reboot for the
+          // run-#93 XCUITest-driver death class). Recovery failing is itself
+          // an infra signal — logged, and attempt 2 renders the verdict.
+          try {
+            execSync(recoverCmd, { stdio: "inherit", timeout: 180_000 });
+            journal({ kind: "recovery", flow, cmd: recoverCmd, ok: true, at: new Date().toISOString() });
+          } catch (err) {
+            journal({ kind: "recovery", flow, cmd: recoverCmd, ok: false, error: String(err).slice(0, 300), at: new Date().toISOString() });
+            log(`::warning title=Recovery command failed::${String(err).slice(0, 200)}`);
+          }
+        }
+      }
+    }
+    records.push(final);
+    journal({ kind: "flow-final", ...final });
+    persist(); // evidence survives an external kill from here on
+  }
+
+  const passed = records.filter((r) => r.status === "passed").length;
+  const failed = records.filter((r) => r.status === "failed").length;
+  const notExecuted = records.filter((r) => r.status === "not-executed").length;
+  journal({ kind: "run-end", passed, failed, notExecuted, at: new Date().toISOString() });
+  persist();
+  log(`per-flow runner: ${passed} passed, ${failed} failed, ${notExecuted} not-executed (of ${flows.length})`);
+  return { records, passed, failed, notExecuted, ok: failed === 0 && notExecuted === 0 && passed === flows.length };
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const arg = (name, dflt) => {
+    const i = process.argv.indexOf(`--${name}`);
+    return i >= 0 ? process.argv[i + 1] : dflt;
+  };
+  const flows = (arg("flows", "") ?? "").split(/[\s,]+/).filter(Boolean);
+  if (flows.length === 0) {
+    console.error("::error title=run-maestro-flows::--flows is empty — a runner invoked with no flows must never report green.");
+    process.exit(1);
+  }
+  const reportDir = arg("report-dir", "maestro-report");
+  const budget = arg("budget-seconds", "");
+  runFlows({
+    flows,
+    flowsDir: arg("flows-dir", ".maestro/flows"),
+    reportDir,
+    journalPath: arg("journal", join(reportDir, "journal.jsonl")),
+    mergedJunitPath: arg("merged-junit", join(reportDir, "report.xml")),
+    suiteName: arg("suite-name", "maestro"),
+    maestroBin: arg("maestro-bin", "maestro"),
+    perFlowTimeoutSeconds: Number(arg("per-flow-timeout", String(DEFAULT_PER_FLOW_TIMEOUT_SECONDS))),
+    budgetSeconds: budget === "" ? null : Number(budget),
+    recoverCmd: arg("recover-cmd", "") || null,
+  }).then(
+    (r) => process.exit(r.ok ? 0 : 1),
+    (err) => {
+      console.error(`::error title=run-maestro-flows crashed::${err.stack ?? err}`);
+      process.exit(1);
+    },
+  );
+}
