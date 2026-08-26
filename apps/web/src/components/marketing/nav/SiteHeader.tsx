@@ -33,7 +33,7 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
           compact ? "h-header-h-compact" : "h-header-h"
         }`}
       >
-        <Link href="/" className="shrink-0" aria-label={t("home")}>
+        <Link href="/" className="flex min-h-11 shrink-0 items-center" aria-label={t("home")}>
           <Image
             src="/assets/aivo-logo-purple.png"
             alt="Aivo Learning"

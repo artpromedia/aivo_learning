@@ -86,6 +86,28 @@ describe("useFocusTrap", () => {
     outside.remove();
   });
 
+  it("does NOT steal focus back when the app parked it elsewhere before close", () => {
+    // The teacher-quizzes delete flow: a successful delete focuses the page
+    // H1 and removes the opener's row. Restoring to the opener would first
+    // undo the deliberate move, then collapse to <body> when the row goes.
+    const outside = document.createElement("button");
+    outside.textContent = "outside";
+    document.body.appendChild(outside);
+    const heading = document.createElement("h1");
+    heading.tabIndex = -1;
+    document.body.appendChild(heading);
+    outside.focus();
+
+    const { rerender, getByText } = render(<Dialog open onClose={() => {}} />);
+    expect(document.activeElement).toBe(getByText("first"));
+
+    heading.focus(); // the app's deliberate post-action focus target
+    rerender(<Dialog open={false} onClose={() => {}} />);
+    expect(document.activeElement).toBe(heading);
+    outside.remove();
+    heading.remove();
+  });
+
   it("honors initialFocus when it points inside the container", () => {
     const { getByText } = render(<Dialog open onClose={() => {}} withInitialFocus />);
     expect(document.activeElement).toBe(getByText("second"));

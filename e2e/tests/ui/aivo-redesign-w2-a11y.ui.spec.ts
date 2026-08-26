@@ -86,7 +86,16 @@ test.describe("axe-core scan — lesson shell workbenches", () => {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
       const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      expect(serious.map((v) => `${v.id}: ${v.nodes.length} node(s) — ${v.help}`)).toEqual([]);
+      // Node selectors ride the failure message: environment-sensitive rules
+      // (target-size under a different Chromium's font metrics) are only
+      // fixable when the red run names the exact elements.
+      expect(
+        serious.map(
+          (v) =>
+            `${v.id}: ${v.nodes.length} node(s) — ${v.help} — ` +
+            v.nodes.map((n) => n.target.join(" ")).join(" | "),
+        ),
+      ).toEqual([]);
       await context.close();
     });
 

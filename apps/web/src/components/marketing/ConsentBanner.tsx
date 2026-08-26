@@ -81,7 +81,7 @@ export function ReopenConsentButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event("aivo:consent-reopen"))}
-      className="font-body text-xs text-footer-fg underline-offset-2 hover:underline"
+      className="inline-flex min-h-11 min-w-11 items-center font-body text-xs text-footer-fg underline-offset-2 hover:underline"
     >
       {label}
     </button>

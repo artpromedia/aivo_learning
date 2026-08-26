@@ -183,6 +183,14 @@ test.describe("homepage — accessibility", () => {
       // affordances — pointer target-size rules do not apply to them.
       const isSrOnly = await el.evaluate((node) => node.classList.contains("sr-only"));
       if (isSrOnly) continue;
+      // The Next dev-server overlay (dev-tools launcher) is dev chrome, not
+      // product UI — it never renders in a production build.
+      const isDevOverlay = await el.evaluate(
+        (node) =>
+          !!(node as HTMLElement).closest("nextjs-portal") ||
+          (node as HTMLElement).hasAttribute("data-nextjs-dev-tools-button"),
+      );
+      if (isDevOverlay) continue;
       expect(Math.min(box.width, box.height), `target too small: ${await el.innerText()}`).toBeGreaterThanOrEqual(44);
     }
   });
