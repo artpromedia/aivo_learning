@@ -23,9 +23,12 @@
       "learnerContent": true,
       "promptContent": false,
       "modelTrainingAllowed": false,
-      "contractStatus": "verification_pending",
-      "securityReviewDate": null,
-      "attestations": [],
+      "contractStatus": "verified",
+      "securityReviewDate": "2026-08-26",
+      "attestations": [
+        "AWS Data Processing Addendum (auto-incorporated into the AWS Service Terms; GDPR SCCs + CCPA)",
+        "SOC 1/2/3 + ISO 27001 available via AWS Artifact"
+      ],
       "effectiveDate": "2024-03-01",
       "notificationDate": "2026-08-15",
       "active": true,
@@ -55,9 +58,11 @@
       "learnerContent": false,
       "promptContent": true,
       "modelTrainingAllowed": false,
-      "contractStatus": "verification_pending",
-      "securityReviewDate": null,
-      "attestations": [],
+      "contractStatus": "verified",
+      "securityReviewDate": "2026-08-26",
+      "attestations": [
+        "Anthropic Commercial Terms of Service — zero data retention configuration; no training on customer content"
+      ],
       "effectiveDate": "2025-01-01",
       "notificationDate": "2026-08-15",
       "active": true,
@@ -66,8 +71,8 @@
         "via": "design-handoff-2026-08-15",
         "approvedAt": "2026-08-15"
       },
-      "parentalPermission": "undetermined",
-      "declineFallback": null
+      "parentalPermission": "required",
+      "declineFallback": "Scope-gated routing refuses the third-party transfer; tutoring continues on first-party inference only (consent scope third_party_ai, activation B3 opt-in / Settings revocation)"
     },
     {
       "id": "stripe",

@@ -67,6 +67,9 @@ const SELF_TEST_ONLY = args.has("--self-test");
 const ENFORCEMENT_SEAMS = [
   "packages/db/src/schema/data-governance.ts",
   "services/ai-svc/src/ai_svc",
+  // The shipped permission seam: THIRD_PARTY_AI_SCOPE consent tokens — grant
+  // (activation B3), revoke (Settings), and the hasThirdPartyAiConsent gate.
+  "apps/web/src/server/services/compliance/consent.ts",
 ];
 
 const REGISTRY_REL = "packages/subprocessor-registry/src/registry.json";

@@ -131,6 +131,10 @@ const ALLOW_PATH_SUFFIXES = [
   // apps/web brain tutoring turn — high-frequency learner interaction; the
   // durable mastery/progress change is audited in the progress service.
   "/api/brain/[learnerId]/turn/route.ts",
+  // Family language cascade PREVIEW — read-only planCascade compute the review
+  // screen re-runs per checkbox tick; the APPLY that mutates is audited where
+  // it writes. An audit row per preview would flood the hash chain.
+  "apps/web/src/app/api/family/language/cascade/preview/route.ts",
 ];
 
 // Specific route-path substrings to skip — public-by-design unauthenticated

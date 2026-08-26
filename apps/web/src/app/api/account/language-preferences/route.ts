@@ -18,6 +18,7 @@
 import { NextResponse } from "next/server";
 import { guard, getActor } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
+import { appendAudit } from "@/server/core/audit";
 import { getSession } from "@/lib/auth/session";
 import {
   resolveUserLanguageRepository,
@@ -178,6 +179,16 @@ export async function PATCH(req: Request) {
       }
       throw err;
     }
+
+    // Hash-chained audit row for the durable preference change. Locale codes
+    // only — no free text travels into the chain.
+    await appendAudit(await getDb(), {
+      tenantId: ctx.actor.tenantId,
+      actorId: ctx.actor.id,
+      action: "account_language_preferences_updated",
+      resource: "account/language-preferences",
+      details: { fields: Object.keys(parsed.data), source: patch.source },
+    });
 
     const data = body(state);
     const res = NextResponse.json({ status: "ok", data });
