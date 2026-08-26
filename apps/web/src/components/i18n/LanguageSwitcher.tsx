@@ -5,7 +5,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
 import { Globe, Check, ChevronDown, Search } from "lucide-react";
 import { localePath, stripLocalePrefix, LOCALE_COOKIE, type Locale } from "@/i18n/config";
-import { LOCALE_COOKIE_MAX_AGE, isSupportedLocale, type LocaleOption } from "@aivo/i18n-contract";
+import {
+  LOCALE_COOKIE_MAX_AGE,
+  LOCALE_NATIVE_NAMES,
+  isSupportedLocale,
+  type LocaleOption,
+} from "@aivo/i18n-contract";
 import { LocaleStatusChip } from "./LocaleStatusChip";
 import {
   useLocalePreferences,
@@ -78,7 +83,16 @@ export function LanguageSwitcher({
 
   const options = prefs.data?.options ?? [];
   const current = options.find((o) => o.tag === active) ?? options.find((o) => o.tag === "en");
-  const currentName = current?.nativeName ?? active;
+  // The trigger's label comes from the STATIC locale registry, never from the
+  // async preferences fetch. Reading `current?.nativeName` first meant the
+  // trigger rendered the raw tag ("en") until that fetch resolved and then
+  // swapped to the endonym ("English") — a ~32px reflow of the whole header on
+  // hydration, which tipped the admin topbar past the viewport at 320px and
+  // made the unmasked dashboard goldens a coin flip between the two labels.
+  // The preferences API serves these names from this same registry, so the
+  // label is identical before and after the fetch; the fetch still owns the
+  // dropdown's options, readiness and org availability.
+  const currentName = LOCALE_NATIVE_NAMES[active] ?? current?.nativeName ?? active;
   const showSearch = options.length >= SEARCH_THRESHOLD;
 
   const filtered = React.useMemo(() => {
