@@ -1,0 +1,29 @@
+/**
+ * Signed-out entry for activation v2: the A1 welcome screen wrapping the
+ * EXISTING Login surface (which owns adult auth — Clerk + legacy — and the
+ * learner PIN door). Welcome only routes; auth is never reimplemented.
+ * Rendered by App.tsx instead of Login when EXPO_PUBLIC_ACTIVATION_V2 is on;
+ * the legacy path is byte-identical when it is off.
+ */
+import * as React from "react";
+import { Linking } from "react-native";
+import { Login } from "@mobile/screens/Login";
+import { WelcomeScreen } from "./screens/WelcomeScreen";
+
+/** The published privacy policy — the same document the stores list. */
+const PRIVACY_URL = "https://app.aivolearning.com/privacy";
+
+export function ActivationWelcome() {
+  const [phase, setPhase] = React.useState<"welcome" | "auth">("welcome");
+  if (phase === "auth") return <Login />;
+  return (
+    <WelcomeScreen
+      onGetStarted={() => setPhase("auth")}
+      onSignIn={() => setPhase("auth")}
+      onLearnerPin={() => setPhase("auth")}
+      onPrivacy={() => {
+        void Linking.openURL(PRIVACY_URL);
+      }}
+    />
+  );
+}

@@ -57,7 +57,10 @@ const FLOW_SCREENS: Partial<Record<Role, readonly string[]>> = {
   learner: ["stage", "tutor", "complete", "tasks", "play", "badges", "gradebook", "link-recovery"],
   // "parent-focus" moved OUT of this list: the Focus Center is a declared nav
   // destination now (registry row parent/focus), not a deep-link-only flow.
-  parent: ["onboarding", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery"],
+  // "activation" is the activation-v2 flow screen (flag-gated in App.tsx —
+  // an OFF build renders the unknown-screen surface for it, same as any
+  // unregistered id, so listing it here leaks nothing).
+  parent: ["onboarding", "activation", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery"],
   caregiver: ["assessment", "learner-detail", "brain", "change-password", "link-recovery"],
   teacher: [
     "assessment", "learner-detail", "learner-work", "adaptive", "provision",

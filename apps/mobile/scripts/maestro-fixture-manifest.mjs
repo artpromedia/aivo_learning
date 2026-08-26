@@ -74,6 +74,9 @@ const IOS_EXCLUDED = new Set(["android", "android-only", "universal-link", "real
 // release are dropped on EVERY platform, not just iOS: the shipping binary
 // does not expose those surfaces at all, so the flows cannot pass against it.
 const POST_V1_EXCLUDED = new Set(["post-v1"]);
+// Mirror of e2e-plan.mjs FLAG_GATED_TAGS — features dark behind a build
+// flag; their flows run only on the flagged lane.
+const FLAG_GATED = new Set(["flag-gated"]);
 function inSuite(tags, suite) {
   // Comma-joined suites union their members (push runs auth,deeplink).
   if (suite.includes(",")) return suite.split(",").some((s) => inSuite(tags, s.trim()));
@@ -84,6 +87,7 @@ function inSuite(tags, suite) {
 }
 function onPlatform(tags, platform) {
   if (tags.some((t) => POST_V1_EXCLUDED.has(t))) return false;
+  if (tags.some((t) => FLAG_GATED.has(t))) return false;
   if (platform === "ios") return !tags.some((t) => IOS_EXCLUDED.has(t));
   return true; // android runs everything today
 }

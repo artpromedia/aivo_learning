@@ -1,0 +1,233 @@
+/**
+ * bindRealApi — the activation-v2 ↔ production-contract seam.
+ *
+ * What MUST hold (and what each test pins):
+ *   1. CONSENT ORDER: createConsentedLearner calls the real createLearner and
+ *      then the real grantConsent — one logical operation — and the grant
+ *      carries the `third_party_ai` scope token ONLY when the adult opted in.
+ *   2. RETRY IDEMPOTENCY: a failed grant retried does NOT mint a second
+ *      learner; it finishes the grant on the one already created.
+ *   3. DUPLICATE GUARD: an existing same-named learner on the real roster
+ *      short-circuits to duplicateOf — no create call at all.
+ *   4. HONEST PREVIEW: an empty derived profile keeps "generating"; a profile
+ *      with content maps superpowers/supports verbatim; transport-class
+ *      errors poll on, hard errors fail.
+ *   5. SNAPSHOT WRITES land on the canonical `${section}.${field}` key.
+ */
+import { bindRealActivationApi } from "@mobile/features/activation-v2/api/bindRealApi";
+import { api } from "@mobile/shared";
+
+jest.mock("@mobile/shared", () => ({
+  api: {
+    listLearnersForParent: jest.fn(),
+    createLearner: jest.fn(),
+    grantConsent: jest.fn(),
+    patchAssessmentSection: jest.fn(),
+    submitAssessment: jest.fn(),
+    getBrainProfile: jest.fn(),
+    activateFreePlan: jest.fn(),
+    getLearnerPlan: jest.fn(),
+  },
+}));
+
+const mocked = api as jest.Mocked<typeof api>;
+
+const AFFIRMATION = {
+  affirmationId: "affirmation-test-1",
+  policyVersion: "August 26, 2026",
+  coppaVersion: "August 15, 2026",
+  authority: "parent" as const,
+  aiProcessingAllowed: false,
+  affirmedAt: "2026-08-26T00:00:00.000Z",
+};
+
+function bind() {
+  return bindRealActivationApi({ tenantId: "t-1", userId: "u-1" });
+}
+
+beforeEach(() => {
+  jest.resetAllMocks();
+  (mocked.listLearnersForParent as jest.Mock).mockResolvedValue({ status: "success", data: [] });
+});
+
+describe("createConsentedLearner", () => {
+  it("creates then grants as one operation, with the base scope when AI was declined", async () => {
+    (mocked.createLearner as jest.Mock).mockResolvedValue({ status: "success", data: { id: "l-1" } });
+    (mocked.grantConsent as jest.Mock).mockResolvedValue({ status: "success", data: { id: "c-1", status: "active" } });
+
+    const res = await bind().createConsentedLearner({
+      nickname: "Alex",
+      gradeBand: "g3_5",
+      affirmation: AFFIRMATION,
+    });
+
+    expect(res).toEqual({ learnerId: "l-1", consentRowId: "c-1" });
+    expect(mocked.createLearner).toHaveBeenCalledWith({ firstName: "Alex", grade: "g3_5" });
+    const [learnerId, guardianId, method, opts] = (mocked.grantConsent as jest.Mock).mock.calls[0];
+    expect(learnerId).toBe("l-1");
+    expect(guardianId).toBeUndefined();
+    expect(method).toBe("signed_form");
+    expect(opts.scope).toBe("ai_tutoring,data_processing");
+    expect(opts.scope).not.toContain("third_party_ai");
+    // The evidence reference binds the row to the exact policy the adult saw.
+    expect(opts.evidenceRef).toContain("activation-v2:affirmation-test-1");
+    expect(opts.evidenceRef).toContain("coppa=August 15, 2026");
+  });
+
+  it("adds the third_party_ai scope token ONLY when the adult opted in", async () => {
+    (mocked.createLearner as jest.Mock).mockResolvedValue({ status: "success", data: { id: "l-1" } });
+    (mocked.grantConsent as jest.Mock).mockResolvedValue({ status: "success", data: { id: "c-1", status: "active" } });
+
+    await bind().createConsentedLearner({
+      nickname: "Alex",
+      gradeBand: "g3_5",
+      affirmation: { ...AFFIRMATION, aiProcessingAllowed: true },
+    });
+
+    const opts = (mocked.grantConsent as jest.Mock).mock.calls[0][3];
+    expect(opts.scope).toBe("ai_tutoring,data_processing,third_party_ai");
+  });
+
+  it("retries a failed grant WITHOUT minting a second learner", async () => {
+    (mocked.createLearner as jest.Mock).mockResolvedValue({ status: "success", data: { id: "l-1" } });
+    (mocked.grantConsent as jest.Mock)
+      .mockResolvedValueOnce({ status: "error", error: { code: "NETWORK", message: "offline" } })
+      .mockResolvedValueOnce({ status: "success", data: { id: "c-2", status: "active" } });
+
+    const bound = bind();
+    await expect(
+      bound.createConsentedLearner({ nickname: "Alex", gradeBand: "g3_5", affirmation: AFFIRMATION }),
+    ).rejects.toThrow(/grantConsent/);
+
+    const res = await bound.createConsentedLearner({
+      nickname: "Alex",
+      gradeBand: "g3_5",
+      affirmation: AFFIRMATION,
+    });
+
+    expect(res).toEqual({ learnerId: "l-1", consentRowId: "c-2" });
+    expect(mocked.createLearner).toHaveBeenCalledTimes(1); // never a duplicate
+    expect(mocked.grantConsent).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports an existing same-named learner as duplicateOf without creating", async () => {
+    (mocked.listLearnersForParent as jest.Mock).mockResolvedValue({
+      status: "success",
+      data: [{ id: "l-existing", firstName: "alex", lastName: "R" }],
+    });
+
+    const res = await bind().createConsentedLearner({
+      nickname: "Alex",
+      gradeBand: "g3_5",
+      affirmation: AFFIRMATION,
+    });
+
+    expect(res.duplicateOf).toBe("l-existing");
+    expect(mocked.createLearner).not.toHaveBeenCalled();
+    expect(mocked.grantConsent).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when creation fails — no grant call, error surfaces", async () => {
+    (mocked.createLearner as jest.Mock).mockResolvedValue({
+      status: "error",
+      error: { code: "VALIDATION", message: "bad" },
+    });
+    await expect(
+      bind().createConsentedLearner({ nickname: "Alex", gradeBand: "g3_5", affirmation: AFFIRMATION }),
+    ).rejects.toThrow(/createLearner/);
+    expect(mocked.grantConsent).not.toHaveBeenCalled();
+  });
+});
+
+describe("starter preview (getBrainProfile mapping)", () => {
+  it("keeps generating while the derived profile is empty (never fake-ready)", async () => {
+    (mocked.getBrainProfile as jest.Mock).mockResolvedValue({
+      status: "success",
+      data: { superpowers: [], supports: [], tutorPersona: "" },
+    });
+    const res = await bind().getStarterPreview("l-1");
+    expect(res).toEqual({ status: "generating" });
+  });
+
+  it("maps server strengths/supports verbatim when ready", async () => {
+    (mocked.getBrainProfile as jest.Mock).mockResolvedValue({
+      status: "success",
+      data: { superpowers: ["Pattern spotting"], supports: ["read_aloud"], tutorPersona: "nova" },
+    });
+    const res = await bind().getStarterPreview("l-1");
+    expect(res.status).toBe("ready");
+    if (res.status === "ready") {
+      expect(res.preview.strengths).toEqual(["Pattern spotting"]);
+      expect(res.preview.supports).toEqual(["read_aloud"]);
+      expect(res.preview.firstActivity.tutorKey).toBe("nova");
+      expect(res.preview.provisional).toBe(true);
+    }
+  });
+
+  it("polls on for transport-class errors, fails for hard errors", async () => {
+    (mocked.getBrainProfile as jest.Mock).mockResolvedValueOnce({
+      status: "error",
+      error: { code: "FAMILY_SERVICE_UNREACHABLE", message: "down" },
+    });
+    expect((await bind().getStarterPreview("l-1")).status).toBe("generating");
+
+    (mocked.getBrainProfile as jest.Mock).mockResolvedValueOnce({
+      status: "error",
+      error: { code: "FORBIDDEN", message: "no" },
+    });
+    expect((await bind().getStarterPreview("l-1")).status).toBe("failed");
+  });
+});
+
+describe("assessment writes", () => {
+  it("snapshot answers land on the canonical section/field", async () => {
+    (mocked.patchAssessmentSection as jest.Mock).mockResolvedValue({ status: "success", data: { saved: true } });
+    await bind().submitSnapshotAnswer({
+      learnerId: "l-1",
+      section: "comfort",
+      field: "reading_comfort",
+      value: "buildingLevel",
+    });
+    expect(mocked.patchAssessmentSection).toHaveBeenCalledWith("l-1", "comfort", {
+      reading_comfort: "buildingLevel",
+    });
+  });
+
+  it("access prefs map to canonical accommodation option ids", async () => {
+    (mocked.patchAssessmentSection as jest.Mock).mockResolvedValue({ status: "success", data: { saved: true } });
+    await bind().setLearnerAccessPrefs("l-1", {
+      reducedMotion: true,
+      readAloud: true,
+      softAudio: false,
+      extraTime: true,
+    });
+    expect(mocked.patchAssessmentSection).toHaveBeenCalledWith("l-1", "accommodations", {
+      known: ["read_aloud", "visual_supports", "extended_time"],
+    });
+  });
+});
+
+describe("plan truth", () => {
+  it("an explicit entitlement resolves the plan; source none does not", async () => {
+    (mocked.getLearnerPlan as jest.Mock).mockResolvedValueOnce({
+      status: "success",
+      data: { planId: "premium", source: "assignment" },
+    });
+    expect(await bind().getResolvedPlan("l-1")).toBe("premium");
+
+    (mocked.getLearnerPlan as jest.Mock).mockResolvedValueOnce({
+      status: "success",
+      data: { planId: "free", source: "none" },
+    });
+    expect(await bind().getResolvedPlan("l-1")).toBeNull();
+  });
+
+  it("activateFree surfaces server failure — never a synthesized ok", async () => {
+    (mocked.activateFreePlan as jest.Mock).mockResolvedValue({
+      status: "error",
+      error: { code: "BILLING_SERVICE_UNCONFIGURED", message: "down" },
+    });
+    await expect(bind().activateFree()).rejects.toThrow(/activateFreePlan/);
+    expect(mocked.activateFreePlan).toHaveBeenCalledWith("t-1");
+  });
+});
