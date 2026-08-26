@@ -10,6 +10,9 @@ import { useTranslations } from "@mobile/i18n";
 import { useData, present } from "@mobile/useData";
 import { DataState, Skeleton, ErrorState } from "@mobile/components/StateKit";
 import { Card, GradientButton, Tag } from "@mobile/components/ui";
+import { LanguageSettings } from "@mobile/components/LanguageSettings";
+import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
+import * as SecureStore from "expo-secure-store";
 import { Icon } from "@mobile/icons";
 
 type Prefs = {
@@ -24,6 +27,17 @@ const titleFor = (role: string) => role.charAt(0).toUpperCase() + role.slice(1).
 const displayName = (userId?: string) => (userId ? userId.replace(/[._-]+/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()) : "AIVO user");
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "AU";
 const fmtDate = (iso?: string) => (iso ? new Date(iso).toDateString() : "Unknown");
+
+/**
+ * Mirror the chosen locale into SecureStore.
+ *
+ * A cache, not the record: it exists so a cold or offline launch opens in the right language
+ * before the network answers. It is written only AFTER the account write has succeeded, so it
+ * can never hold a language the account does not have.
+ */
+const cacheLocale = async (locale: SupportedLocale) => {
+  await SecureStore.setItemAsync(LOCALE_STORAGE_KEY, locale);
+};
 
 export function Settings({ tablet }: { tablet?: boolean }) {
   const { role, currentUser, setScreen, navigate, logout } = useApp();
@@ -174,6 +188,15 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               onValueChange={(v) => void persistPush({ sessionReminders: v })}
             />
           </Card>
+
+          {/* Language & region. Reads the SAME account-scoped record the web writes, so a
+              parent who chose Spanish on one surface finds Spanish here without choosing
+              again. SecureStore below is only the offline cache. */}
+          <LanguageSettings
+            userId={userId}
+            canSetFamilyLanguage={role === "parent"}
+            cacheLocale={cacheLocale}
+          />
         </View>
 
         <View style={[tablet && { flex: 1, minWidth: 0 }]}>

@@ -39,8 +39,8 @@
     "prepare": "tsc",
     "test": "vitest run",
     "api:dump": "node scripts/dump-openapi.mjs",
-    "api:generate": "pnpm run api:dump && openapi-typescript openapi/iep-svc.json -o src/iep-svc.ts",
-    "api:check": "pnpm run api:generate && git diff --exit-code -- openapi src/iep-svc.ts"
+    "api:generate": "pnpm run api:dump && openapi-typescript openapi/iep-svc.json -o src/iep-svc.ts && openapi-typescript openapi/identity-svc.json -o src/identity-svc.ts && openapi-typescript openapi/family-svc.json -o src/family-svc.ts",
+    "api:check": "pnpm run api:generate && git diff --exit-code -- openapi src/iep-svc.ts src/identity-svc.ts src/family-svc.ts"
   },
   "dependencies": {
     "zod": "^3.24.1"

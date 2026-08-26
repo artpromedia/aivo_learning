@@ -300,6 +300,46 @@ export function coerceToSupported(raw: string | null | undefined): SupportedLoca
   return normalizeToSupported(raw) ?? DEFAULT_LOCALE;
 }
 
+/**
+ * Language NAME (English name, endonym, or a common alias) → base code.
+ *
+ * Built from the registry so it cannot drift from {@link LOCALES}, plus the handful of aliases
+ * real data actually contains.
+ */
+const LANGUAGE_NAME_TO_LOCALE: Readonly<Record<string, SupportedLocale>> = Object.freeze({
+  ...Object.fromEntries(SUPPORTED_LOCALES.map((id) => [LOCALES[id].englishName.toLowerCase(), id])),
+  ...Object.fromEntries(SUPPORTED_LOCALES.map((id) => [LOCALES[id].nativeName.toLowerCase(), id])),
+  chinese: "zh",
+  mandarin: "zh",
+  "simplified chinese": "zh",
+  "brazilian portuguese": "pt",
+  "portuguese (brazil)": "pt",
+  castilian: "es",
+  arabic: "ar",
+});
+
+/**
+ * Read a locale from LEGACY data that may hold a language NAME rather than a tag.
+ *
+ * Deliberately separate from {@link normalizeToSupported}, and deliberately not a relaxation
+ * of it. An API boundary must keep rejecting "German" as a locale — accepting prose on the
+ * write path is how a column that is supposed to hold BCP-47 came to hold prose in the first
+ * place. But the rows already in the database DO hold prose, because the pre-cascade write
+ * path stored whatever it was given, and a reader that dropped those values to null would
+ * report a learner as inheriting and let the next cascade overwrite the very language this
+ * compatibility path exists to protect.
+ *
+ * So: strict on write, tolerant on read, in two clearly-named functions.
+ */
+export function normalizeLegacyLocale(raw: string | null | undefined): SupportedLocale | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+  const asTag = normalizeToSupported(trimmed);
+  if (asTag) return asTag;
+  return LANGUAGE_NAME_TO_LOCALE[trimmed.toLowerCase()] ?? null;
+}
+
 /* ============================================================================
  * 3. Persistence + negotiation
  * ==========================================================================*/
@@ -446,6 +486,12 @@ export const TTS_BCP47: Readonly<Record<SupportedLocale, string>> = Object.freez
 /** Top-level message namespaces in the shared web catalog (apps/web/messages/*.json). */
 export const WEB_NAMESPACES = [
   "common",
+  // The language surface itself: the switcher, the three preference rows, the family
+  // cascade, per-learner axes, and the localized rendering of every stable error code the
+  // language APIs return. It is listed here because it is tone-critical in a way the others
+  // are not — a mistranslation in this namespace is the one a user meets while trying to
+  // fix their language, in a language they have already told us they cannot read.
+  "language",
   "auth",
   "onboarding",
   "parent",
@@ -478,6 +524,7 @@ export type HelpCenterNamespace = (typeof HELP_CENTER_NAMESPACES)[number];
 /** Tone-critical, human-facing namespaces — read by children or the public brand voice.
  *  The translation pipeline routes these to the strongest model and prioritizes human review. */
 export const TONE_CRITICAL_NAMESPACES: ReadonlySet<string> = new Set([
+  "language",
   "learner",
   "marketing",
   "mobile",
@@ -1044,6 +1091,386 @@ export interface LanguageProvenance {
   translationApplied: boolean;
   model?: string;
   promptVersion?: string;
+}
+
+/* ============================================================================
+ * 10. The seven language scopes
+ * ==========================================================================*/
+
+/**
+ * Language is not one field and it is not one owner. Three scopes belong to the USER
+ * (they follow the account across every device); four belong to the LEARNER (they follow
+ * the child, and a guardian sets them). §7 above lists the twelve *contexts* the platform
+ * distinguishes; these seven are the ones a human actually chooses in a control.
+ *
+ * Resolution order (implemented by {@link EffectiveLanguageResolver} in `./resolver`):
+ *
+ *   learner override → family default → organization default → device hint → English
+ *
+ * A learner axis that inherits is stored as `null`, NEVER as a copy of the family value.
+ * That is the whole reason a cascade can prove it preserved an override: "has its own
+ * language" is `value !== null`, not a string comparison against the family default.
+ */
+export const LANGUAGE_SCOPES = [
+  "interface",
+  "notification",
+  "content",
+  "instructional",
+  "communication",
+  "assessment",
+  "curriculum",
+] as const;
+export type LanguageScope = (typeof LANGUAGE_SCOPES)[number];
+
+/** The three scopes a user owns for themselves, on their own account. */
+export const USER_LANGUAGE_SCOPES = ["interface", "notification", "content"] as const;
+export type UserLanguageScope = (typeof USER_LANGUAGE_SCOPES)[number];
+
+/** The four scopes a learner owns. Each is nullable; `null` means "inherit". */
+export const LEARNER_LANGUAGE_SCOPES = [
+  "instructional",
+  "communication",
+  "assessment",
+  "curriculum",
+] as const;
+export type LearnerLanguageScope = (typeof LEARNER_LANGUAGE_SCOPES)[number];
+
+export function isUserLanguageScope(value: unknown): value is UserLanguageScope {
+  return typeof value === "string" && (USER_LANGUAGE_SCOPES as readonly string[]).includes(value);
+}
+
+export function isLearnerLanguageScope(value: unknown): value is LearnerLanguageScope {
+  return (
+    typeof value === "string" && (LEARNER_LANGUAGE_SCOPES as readonly string[]).includes(value)
+  );
+}
+
+/**
+ * Scope id → persisted field name on {@link UserLanguagePreferencesRecord}.
+ *
+ * The two vocabularies are deliberate and both are load-bearing: the SCOPE id is what a
+ * cascade request, a lock key and the design copy speak ("interface"), while the FIELD name
+ * is what the column and the API payload use ("uiLocale"). Mapping them here once is what
+ * stops a third spelling appearing at a call site.
+ */
+export const USER_SCOPE_FIELD = Object.freeze({
+  interface: "uiLocale",
+  notification: "notificationLocale",
+  content: "preferredContentLocale",
+} as const satisfies Record<UserLanguageScope, string>);
+
+export type UserLanguageField = (typeof USER_SCOPE_FIELD)[UserLanguageScope];
+
+/** Scope id → persisted field name on {@link LearnerLanguageAxes}. */
+export const LEARNER_SCOPE_FIELD = Object.freeze({
+  instructional: "instructionalLocale",
+  communication: "communicationLocale",
+  assessment: "assessmentLocale",
+  curriculum: "curriculumLocale",
+} as const satisfies Record<LearnerLanguageScope, string>);
+
+export type LearnerLanguageField = (typeof LEARNER_SCOPE_FIELD)[LearnerLanguageScope];
+
+/* ============================================================================
+ * 11. Readiness, provenance and the persisted preference records
+ * ==========================================================================*/
+
+/**
+ * How ready a locale is *as a product*, per scope class. Distinct from
+ * {@link LocaleAvailability} (is it offered at all) and from per-key
+ * {@link TranslationReviewStatus} (is this string reviewed).
+ */
+export const LOCALE_READINESS = [
+  /** Every scope usable, assessments included. */
+  "certified",
+  /** Interface, lessons and messages — but not a scored assessment. */
+  "lessons_only",
+  /** Catalogs incomplete; not offered to families. */
+  "in_preparation",
+  /** Was certified, then a source string changed after approval. Findings are open. */
+  "certified_open_findings",
+] as const;
+export type LocaleReadiness = (typeof LOCALE_READINESS)[number];
+
+/**
+ * Readiness levels a SCORED ASSESSMENT may be administered in.
+ *
+ * Deliberately narrower than "looks certified": `certified_open_findings` means a source
+ * string changed after approval, so the translation a learner would be scored on is not the
+ * one that was reviewed. That is precisely the case where falling back is correct, and it is
+ * why {@link EffectiveLanguageResolver.forAssessment} constrains rather than trusts.
+ */
+export const ASSESSMENT_READY_READINESS: ReadonlySet<LocaleReadiness> = new Set(["certified"]);
+
+/**
+ * The readiness AIVO can currently claim for a locale, derived from data the repository
+ * actually holds — never asserted.
+ *
+ * Two facts drive it. First, English is the AUTHORED SOURCE: there is no translation to
+ * certify, so it is certified by construction. Second, `docs/i18n/i18n-release-certification.md`
+ * records that "runtime English fallback = 0 on certified journeys" is NOT yet met for any
+ * translated locale, and that assessment translations "must not" be auto-translated without
+ * linguistic validation. A shipped locale is therefore `lessons_only` — good for chrome,
+ * lessons and messages, not for a scored assessment — until a certification run says otherwise.
+ *
+ * This function is the ONE place that mapping lives. When the translation engine and the
+ * certification gate land, they replace this body with a lookup against real per-locale
+ * coverage; every caller keeps working. Returning an optimistic `certified` here instead
+ * would have made {@link EffectiveLanguageResolver.forAssessment}'s gate a no-op and let a
+ * learner be scored against an unreviewed translation.
+ */
+export function readinessForLocale(locale: SupportedLocale): LocaleReadiness {
+  if (locale === DEFAULT_LOCALE) return "certified";
+  return LOCALES[locale].translationStatus === "active" ? "lessons_only" : "in_preparation";
+}
+
+/** Readiness for every supported locale, as the switcher renders it. */
+export function readinessByLocale(): Record<SupportedLocale, LocaleReadiness> {
+  return Object.fromEntries(
+    SUPPORTED_LOCALES.map((id) => [id, readinessForLocale(id)]),
+  ) as Record<SupportedLocale, LocaleReadiness>;
+}
+
+/** Where a stored preference came from. Persisted, so an audit can answer "who chose this". */
+export const PREFERENCE_SOURCES = [
+  /** The subject chose it themselves. */
+  "self",
+  /** Written by a guardian's family cascade. */
+  "cascade",
+  /** Applied by an organization language policy. */
+  "org_policy",
+  /** Seeded from the device/browser on first run. Never counts as an explicit choice. */
+  "device_hint",
+  /** Backfilled from a legacy store by a migration. Never counts as an explicit choice. */
+  "migration",
+] as const;
+export type PreferenceSource = (typeof PREFERENCE_SOURCES)[number];
+
+/** Sources that represent a real human choice — the ones an org default must not overwrite. */
+export const EXPLICIT_PREFERENCE_SOURCES: ReadonlySet<PreferenceSource> = new Set([
+  "self",
+  "cascade",
+]);
+
+/** One row of `user_language_preferences`. The authoritative, account-scoped UI language. */
+export interface UserLanguagePreferencesRecord {
+  userId: string;
+  /** Required. The chrome the user reads. */
+  uiLocale: SupportedLocale;
+  /** Email / SMS / push. `null` = follow `uiLocale` (see {@link notificationLocaleFor}). */
+  notificationLocale: SupportedLocale | null;
+  /** Which translation to show first. `null` = follow `uiLocale`. */
+  preferredContentLocale: SupportedLocale | null;
+  source: PreferenceSource;
+  /**
+   * Whether the user actually chose this, as opposed to it being seeded from a device hint
+   * or a migration. An organization default fills a gap only where `explicit` is false —
+   * this flag is what makes "the org default never overrides a user choice" enforceable
+   * rather than aspirational.
+   */
+  explicit: boolean;
+  updatedAt: string;
+}
+
+/** The four nullable learner axes. `null` means inherit — never a copy of the family value. */
+export interface LearnerLanguageAxes {
+  instructionalLocale: SupportedLocale | null;
+  communicationLocale: SupportedLocale | null;
+  assessmentLocale: SupportedLocale | null;
+  curriculumLocale: SupportedLocale | null;
+}
+
+/** An empty axis set — every axis inheriting. */
+export const INHERITED_LEARNER_AXES: Readonly<LearnerLanguageAxes> = Object.freeze({
+  instructionalLocale: null,
+  communicationLocale: null,
+  assessmentLocale: null,
+  curriculumLocale: null,
+});
+
+/** Does this learner carry a choice a cascade must not overwrite? */
+export function hasLearnerOverride(axes: LearnerLanguageAxes | null | undefined): boolean {
+  if (!axes) return false;
+  return LEARNER_LANGUAGE_SCOPES.some((scope) => axes[LEARNER_SCOPE_FIELD[scope]] !== null);
+}
+
+/** Who set a preference, for the audit line the UI renders. Never carries learner free text. */
+export interface PreferenceActor {
+  actorId: string;
+  actorName: string;
+  actorRole: string;
+}
+
+/**
+ * The canonical learner language record. The first six fields are the family-svc
+ * `language_profiles` contract and are preserved verbatim — they are a clinical profile
+ * (dominance, processing speed, code-switching), not a UI preference, and nothing here
+ * may flatten them into one "language" field.
+ */
+export interface LearnerLanguageRecord extends LearnerLanguageAxes {
+  learnerId: string;
+  primaryLanguage: string | null;
+  secondaryLanguages: string[];
+  dominanceByDomain: Record<string, unknown>;
+  processingSpeed: Record<string, unknown>;
+  codeSwitchingFrequency: number | null;
+  /** When true the four axes read through to the family default and are stored as `null`. */
+  followFamilyDefault: boolean;
+  setBy: PreferenceActor | null;
+  setAt: string | null;
+  updatedAt: string;
+}
+
+/** An organization's language policy, as stored. */
+export interface OrganizationLanguagePolicyRecord extends OrganizationLanguagePolicy {
+  organizationId: string;
+  updatedAt: string;
+}
+
+/** One row in the language switcher. `nativeName` is never localized; `displayName` always is. */
+export interface LocaleOption {
+  tag: SupportedLocale;
+  nativeName: string;
+  displayName: string;
+  direction: Direction;
+  readiness: LocaleReadiness;
+  /** False when the organization has not enabled it — render a reasoned row, not a hidden one. */
+  enabledForOrg: boolean;
+}
+
+/* ============================================================================
+ * 12. Stable error codes
+ * ==========================================================================*/
+
+/**
+ * Every language write answers with one of these on failure. They are stable identifiers,
+ * not prose: the client maps a code to a localized message from its own catalog, so a
+ * Spanish parent never reads an English error explaining why their Spanish did not save.
+ */
+export const LOCALE_ERROR_CODES = [
+  /** The value is not a locale AIVO ships. */
+  "LOCALE_UNSUPPORTED",
+  /** Supported by AIVO, not enabled by this organization's policy. */
+  "LOCALE_NOT_ENABLED_FOR_ORG",
+  /** Enabled, but not certified for the scope being written (assessments). */
+  "LOCALE_NOT_CERTIFIED_FOR_SCOPE",
+  /** An organization policy owns this scope; the write is refused with the lock attached. */
+  "LOCKED_BY_ORG_POLICY",
+  /** No preference row for this subject yet. */
+  "LANGUAGE_PREFERENCES_NOT_FOUND",
+  /** The undo window closed. */
+  "CASCADE_UNDO_EXPIRED",
+  "CASCADE_BATCH_NOT_FOUND",
+  /** The learner is not in the caller's family. */
+  "LEARNER_NOT_IN_FAMILY",
+  /** defaultLocale/fallbackLocale outside allowedLocales, or an empty allow list. */
+  "ORG_POLICY_INVALID",
+  /** The caller may not write this subject's language. */
+  "LANGUAGE_PREFERENCE_FORBIDDEN",
+] as const;
+export type LocaleErrorCode = (typeof LOCALE_ERROR_CODES)[number];
+
+export function isLocaleErrorCode(value: unknown): value is LocaleErrorCode {
+  return typeof value === "string" && (LOCALE_ERROR_CODES as readonly string[]).includes(value);
+}
+
+/* ============================================================================
+ * 13. The learner-language repository seam
+ * ==========================================================================*/
+
+/**
+ * AIVO runs two topologies that both store a learner's language: the microservice estate
+ * (family-svc, `language_profiles`) and the in-app web backend (`learners.preferred_language`
+ * + `language_locked`). They are separate databases, not two writers of one table — so the
+ * fix is not a shared table, it is a shared INTERFACE that each topology implements once.
+ *
+ * Both implementations must honour the same two invariants:
+ *   1. an inheriting axis reads and writes as `null`;
+ *   2. {@link applyFamilyCascade} writes an axis only where the stored value is `null`, or
+ *      where the learner id was explicitly named in `overrideLearnerIds`.
+ */
+export interface LearnerLanguageRepository {
+  /** The learner's stored record, or null when none exists yet. */
+  get(learnerId: string): Promise<LearnerLanguageRecord | null>;
+  /** Every learner in a guardian's family, for the cascade preview. */
+  listForFamily(guardianId: string): Promise<LearnerLanguageRecord[]>;
+  /** Write one or more axes. `null` clears an axis back to inherit. */
+  setAxes(
+    learnerId: string,
+    axes: Partial<LearnerLanguageAxes>,
+    actor: PreferenceActor,
+  ): Promise<LearnerLanguageRecord>;
+  /** Clear all four axes (audit retains the previous values). */
+  followFamily(learnerId: string, actor: PreferenceActor): Promise<LearnerLanguageRecord>;
+}
+
+/**
+ * What a cascade would do to one learner, computed from stored state alone.
+ *
+ * Three outcomes, not two, because preservation is decided PER SCOPE. A child who chose
+ * English lessons but has never had a read-aloud language set is neither "changing" nor
+ * "preserved" — a cascade moves their voice to Spanish and leaves their lessons in English.
+ * Collapsing that into either bucket would make the review screen lie in one direction or the
+ * other: "Mateo keeps English" hides that his AAC board is about to change, and "Mateo will
+ * change to Spanish" hides that his lessons will not.
+ */
+export interface CascadeOutcome {
+  learnerId: string;
+  /**
+   * `will_change` — every requested scope is inheriting and will be written.
+   * `preserved` — the learner carries their own value for every requested scope.
+   * `partially_preserved` — some of each; both lists below are non-empty.
+   */
+  outcome: "will_change" | "preserved" | "partially_preserved";
+  /** Scopes the cascade would write. */
+  changingScopes: LearnerLanguageScope[];
+  /** Scopes that stay because the learner carries their own value. */
+  preservedScopes: LearnerLanguageScope[];
+}
+
+/**
+ * The cascade decision, as a pure function of stored state — no I/O, no clock, no locale
+ * strings. Both topologies and the preview endpoint call THIS, which is what makes
+ * "preview and apply agree" a property rather than a hope.
+ */
+export function planCascadeForLearner(
+  record: Pick<LearnerLanguageRecord, "learnerId"> & LearnerLanguageAxes,
+  scopes: readonly LearnerLanguageScope[],
+  override: boolean,
+): CascadeOutcome {
+  const changingScopes: LearnerLanguageScope[] = [];
+  const preservedScopes: LearnerLanguageScope[] = [];
+  for (const scope of scopes) {
+    const stored = record[LEARNER_SCOPE_FIELD[scope]];
+    if (stored === null || override) changingScopes.push(scope);
+    else preservedScopes.push(scope);
+  }
+  const outcome =
+    changingScopes.length === 0
+      ? "preserved"
+      : preservedScopes.length === 0
+        ? "will_change"
+        : "partially_preserved";
+  return { learnerId: record.learnerId, outcome, changingScopes, preservedScopes };
+}
+
+/**
+ * The whole cascade decision for a family, as a pure function of stored state.
+ *
+ * Preview and apply BOTH call this. That is not a tidiness preference: a preview computed by
+ * one code path and an apply performed by another is exactly how a parent comes to be shown
+ * "Mateo keeps English" and then finds Mateo in Spanish. Sharing the planner makes
+ * "preview and apply agree" a property of the code rather than a promise in a document.
+ */
+export function planCascade(
+  learners: readonly (Pick<LearnerLanguageRecord, "learnerId"> & LearnerLanguageAxes)[],
+  scopes: readonly LearnerLanguageScope[],
+  overrideLearnerIds: readonly string[] = [],
+): CascadeOutcome[] {
+  const overrides = new Set(overrideLearnerIds);
+  return learners.map((record) =>
+    planCascadeForLearner(record, scopes, overrides.has(record.learnerId)),
+  );
 }
 
 /* ============================================================================

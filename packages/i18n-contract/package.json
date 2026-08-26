@@ -2,7 +2,7 @@
   "name": "@aivo/i18n-contract",
   "version": "0.1.0",
   "private": true,
-  "description": "Canonical, single-source internationalization contract for AIVO Learning. Declares the supported-locale registry (ids, native names, writing direction, BCP-47 normalization, fallback hierarchy), locale negotiation/persistence keys, the namespace manifest, approved non-translatable terminology, the distinct language-context model, and shared Intl formatting contracts — ONCE. Every app (apps/web, apps/help-center, apps/mobile), every service, and the build-time translation tooling consume this instead of hardcoding their own locale arrays. The `index` entry is zero-dependency (safe for React Native and Node services); `./format` adds Intl formatting helpers; `./schema` adds Zod validation for BFFs. `locales.json` mirrors the registry for non-TypeScript consumers (e.g. the Python ai-svc).",
+  "description": "Canonical, single-source internationalization contract for AIVO Learning. Declares the supported-locale registry (ids, native names, writing direction, BCP-47 normalization, fallback hierarchy), locale negotiation/persistence keys, the namespace manifest, approved non-translatable terminology, the distinct language-context model, and shared Intl formatting contracts \u2014 ONCE. Every app (apps/web, apps/help-center, apps/mobile), every service, and the build-time translation tooling consume this instead of hardcoding their own locale arrays. The `index` entry is zero-dependency (safe for React Native and Node services); `./format` adds Intl formatting helpers; `./schema` adds Zod validation for BFFs. `locales.json` mirrors the registry for non-TypeScript consumers (e.g. the Python ai-svc).",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -11,6 +11,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
+    },
+    "./resolver": {
+      "types": "./dist/resolver.d.ts",
+      "import": "./dist/resolver.js",
+      "default": "./dist/resolver.js"
     },
     "./format": {
       "types": "./dist/format.d.ts",
