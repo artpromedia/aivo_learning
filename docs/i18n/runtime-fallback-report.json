@@ -8,55 +8,55 @@
       "locales": {
         "es": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 2,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "fr": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 1,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "de": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 1,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "pt": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 2,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "zh": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 40,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "ja": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "ko": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 1,
           "englishSeeded": false,
           "classification": "partially localized"
         },
         "ar": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "hi": {
           "present": true,
-          "fallbackKeys": 282,
+          "fallbackKeys": 2,
           "englishSeeded": false,
           "classification": "partially localized"
         }
