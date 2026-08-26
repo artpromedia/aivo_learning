@@ -995,14 +995,37 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     try {
       let configured = await api.pin.configured(session, alphaId);
       let action: FixtureEntry["action"] = "reused";
-      if (!configured && mutating && pin && sel("learner.pin")) {
+      // Write on EVERY converge, not only when no PIN exists at all. `configured`
+      // is a PRESENCE read (200 vs 409 PIN_REQUIRED) and cannot see WHICH pin is
+      // stored, so a learner whose PIN had drifted from MAESTRO_LEARNER_PIN
+      // converged to "verified" while every real sign-in 401'd — and convergence
+      // could never heal it, because the one branch that writes the secret was
+      // gated on the PIN being absent. mobile-e2e run #222 died on exactly that:
+      // "learner PIN mints a session — HTTP 401 — server said: Invalid PIN",
+      // with this fixture reported healthy. The guardian route upserts the
+      // credential and resets the lockout counters, so the write is idempotent
+      // and spends none of identity-svc's brute-force budget.
+      if (mutating && pin && sel("learner.pin")) {
+        const existed = configured;
         await api.pin.set(session, alphaId, pin);
         configured = await api.pin.configured(session, alphaId);
-        action = "created";
-        log("[learner.pin] provisioned via guardian PIN route (no sign-in attempted)");
+        action = existed ? "repaired" : "created";
+        log(
+          `[learner.pin] ${existed ? "reset to the configured PIN" : "provisioned"} via guardian PIN route (no sign-in attempted)`,
+        );
       }
       if (configured) {
-        put("learner.pin", action, verified("PIN configured — confirmed by the learner-profiles config read (no sign-in attempt)"), { learnerId: alphaId }, { pinConfigured: true });
+        put(
+          "learner.pin",
+          action,
+          verified(
+            action === "reused"
+              ? "PIN configured — confirmed by the learner-profiles config read (presence only: this run did not write, so the stored VALUE is unverified)"
+              : "PIN set to the configured secret this run, presence confirmed by the learner-profiles config read (no sign-in attempt)",
+          ),
+          { learnerId: alphaId },
+          { pinConfigured: true },
+        );
       } else {
         put(
           "learner.pin",
