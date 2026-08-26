@@ -35,7 +35,7 @@ export async function ChoosePathSection() {
           <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-start gap-[18px]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] items-start gap-[18px]">
           {/* Families — catalog-driven */}
           <div className="rounded-card border border-subtle bg-card p-[22px] shadow-sm">
             <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">

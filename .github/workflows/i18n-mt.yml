@@ -78,6 +78,13 @@ jobs:
           # shellcheck disable=SC2086  # intentional word-splitting: $ARGS is a built-up flag list
           pnpm --filter @aivo/web i18n:mt -- $ARGS
 
+      - name: Refresh the i18n ratchet baseline
+        if: steps.guard.outputs.configured == 'true'
+        # MT legitimately shrinks "missing" and grows "EN-identical" (brand
+        # names, acronyms) — the PR must carry the matching baseline or the
+        # ratchet fires P1 regressions on merge.
+        run: node scripts/i18n-audit.mjs --update-baseline --quiet
+
       - name: Open a backfill PR
         if: steps.guard.outputs.configured == 'true'
         uses: peter-evans/create-pull-request@v6

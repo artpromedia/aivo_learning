@@ -36,7 +36,8 @@ export async function HeroSection() {
         className="pointer-events-none absolute -bottom-[140px] -end-[60px] size-[460px] rounded-full bg-hero-glow-cyan blur-[70px]"
       />
 
-      <div className="relative mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-center gap-[clamp(28px,4cqw,56px)] px-6 py-hero-y">
+      {/* min(300px,100%): a fixed 300px floor overflows the 272px content box at 320px (WCAG 1.4.10). */}
+      <div className="relative mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-center gap-[clamp(28px,4cqw,56px)] px-6 py-hero-y">
         <div className="max-w-[640px]">
           <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary-light">
             {t("eyebrow")}

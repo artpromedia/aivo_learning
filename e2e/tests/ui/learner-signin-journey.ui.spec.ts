@@ -26,6 +26,11 @@ import { provisionLearnerForUiLogin, hasSessionCookie, UI_LEARNER } from "../../
  */
 
 test.describe("learner PIN login journey (real browser)", () => {
+  // Dev-server cold compiles (pin route, profile chooser, /signin/learner,
+  // /learner) can each take 10-15s on CI — the default 60s test budget is
+  // spent before the final assertion gets its turn (runs #1852/#1856).
+  test.setTimeout(150_000);
+
   test.beforeEach(async ({ context, baseURL }) => {
     await provisionLearnerForUiLogin(context, baseURL!);
   });
