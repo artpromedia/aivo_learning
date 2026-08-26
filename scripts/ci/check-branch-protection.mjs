@@ -23,6 +23,11 @@
 //   --file <path>       read the JSON from a file (default: stdin)
 //   --print-expected    dump the canonical expectation as JSON (consumed by
 //                       scripts/ci/e2e-closure.mjs) and exit 0
+//   --print-operator-commands
+//                       emit the exact gh api commands that (a) read the live
+//                       ruleset for verification and (b) apply the required
+//                       checks — for the operator, since CI never mutates
+//                       repository settings
 // =============================================================================
 
 import fs from "node:fs";
@@ -61,6 +66,47 @@ export const REQUIRED_CHECKS = [
 ];
 
 export const REQUIRED_CONTEXTS = REQUIRED_CHECKS.map((c) => c.context);
+
+/**
+ * MOBILE RELEASE PROTECTION — where each check the store-remediation brief
+ * names is actually enforced for a release SHA. Two of them are TRANSITIVE:
+ * they run inside jobs that are already required above, so a PR cannot merge
+ * with either red even though neither has its own context string. Stated here
+ * so "is the release-scope audit required?" has a machine-readable answer
+ * instead of an inference.
+ *
+ *   release-scope audit    → runs in mobile.yml `validate` (per-PR, no
+ *                            prebuild) AND in ci.yml `release-gate` via
+ *                            run-all-audits (audit:release-scope); the release
+ *                            workflow additionally runs it --prebuild
+ *                            --require-native before any build.
+ *   store-contract audit   → mobile:store-identity runs in `release-gate`;
+ *                            the drift-lock tests run in mobile.yml `validate`.
+ *   accessibility          → mobile.yml `validate` (component + a11y suites).
+ *   native Android build   → mobile-build.yml `native-build`; runs only on
+ *                            non-PR events (a per-PR requirement would hang as
+ *                            "expected" forever), so it protects the RELEASE
+ *                            SHA through the certification manifest, not the
+ *                            merge queue.
+ *   native iOS build       → macOS lanes only (mobile-e2e.yml ios-e2e);
+ *                            same posture as Android.
+ */
+export const TRANSITIVE_MOBILE_ENFORCEMENT = [
+  { audit: "audit:release-scope", via: ["validate", "release-gate"] },
+  { audit: "mobile:store-identity", via: ["validate", "release-gate"] },
+];
+
+/**
+ * Checks to PROMOTE into REQUIRED_CHECKS the day their lane holds a green
+ * streak (see the DEFERRED note above — requiring a never-green, path-filtered
+ * check would freeze main). The operator command for each promotion is emitted
+ * by --print-operator-commands, so promotion is one paste, not archaeology.
+ */
+export const PROMOTE_WHEN_GREEN = [
+  { context: "android-e2e", workflow: ".github/workflows/mobile-e2e.yml", why: "Android release-critical device E2E" },
+  { context: "ios-e2e", workflow: ".github/workflows/mobile-e2e.yml", why: "iOS release-critical device E2E" },
+  { context: "mobile-e2e-verdict", workflow: ".github/workflows/mobile-e2e.yml", why: "cross-platform E2E certification fan-in" },
+];
 
 export const EXPECTED = {
   branch: "main",
@@ -211,6 +257,39 @@ function main(argv) {
 
   if (args.includes("--print-expected")) {
     process.stdout.write(`${JSON.stringify(EXPECTED, null, 2)}\n`);
+    return 0;
+  }
+
+  if (args.includes("--print-operator-commands")) {
+    // CI never mutates repository settings; the operator does, with exactly
+    // these commands. VERIFY reads back the effective rules for this script;
+    // APPLY updates the required-status-checks rule of the main ruleset.
+    // PROMOTE adds the E2E lanes once green (PROMOTE_WHEN_GREEN).
+    const all = REQUIRED_CONTEXTS;
+    const promoted = [...all, ...PROMOTE_WHEN_GREEN.map((c) => c.context)];
+    const checksJson = (list) =>
+      JSON.stringify(list.map((context) => ({ context })));
+    process.stdout.write(
+      [
+        "# 1. VERIFY — read the effective rules for main and run this script over them:",
+        "gh api repos/{owner}/{repo}/rules/branches/main > governance-readback.json",
+        "node scripts/ci/check-branch-protection.mjs --file governance-readback.json",
+        "",
+        "# 2. APPLY — set the required status checks on the main ruleset (find <ruleset-id> via `gh api repos/{owner}/{repo}/rulesets`):",
+        "gh api -X PUT repos/{owner}/{repo}/rulesets/<ruleset-id> \\",
+        "  -F 'rules[][type]=required_status_checks' \\",
+        `  -F 'rules[][parameters][required_status_checks]=${checksJson(all)}' \\`,
+        "  -F 'rules[][parameters][strict_required_status_checks_policy]=true'",
+        "",
+        "# 3. PROMOTE (only after the device-E2E lanes hold a green streak — see PROMOTE_WHEN_GREEN):",
+        `#    required contexts become: ${promoted.join(", ")}`,
+        "",
+        "# The mobile release-scope and store-contract audits are enforced TRANSITIVELY:",
+        ...TRANSITIVE_MOBILE_ENFORCEMENT.map(
+          (t) => `#   ${t.audit} runs inside required check(s): ${t.via.join(", ")}`,
+        ),
+      ].join("\n") + "\n",
+    );
     return 0;
   }
 
