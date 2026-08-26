@@ -18,6 +18,7 @@ import type {
   SupportStatus,
   SupportPriority,
 } from "@/lib/platform-api/types";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
@@ -170,6 +171,7 @@ function NewCaseDialog({ onClose, onCreated }: { onClose: () => void; onCreated:
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]" onClick={onClose} />
       <div role="dialog" aria-modal="true" aria-label="New support case" className="relative z-[1] w-full max-w-[520px] rounded-2xl bg-white p-6 shadow-2xl">
+        <DialogTrap onClose={onClose} />
         <h2 className="font-heading text-lg font-bold text-ink">New support case</h2>
         <p className="mt-0.5 text-[13px] text-slate-500">Opens a durable case in the platform queue.</p>
 

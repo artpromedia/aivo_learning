@@ -7875,7 +7875,15 @@
           "accepted": "Accepted",
           "expired": "Expired",
           "revoked": "Revoked"
-        }
+        },
+        "staffAnnounceCount": "{count, plural, one {# teacher} other {# teachers}} found",
+        "staffRange": "{from}–{to} of {total}",
+        "staffPagerLabel": "Staff pages",
+        "importAnnounceValidated": "Validation complete: {valid, plural, one {# valid row} other {# valid rows}}, {errors, plural, one {# error} other {# errors}}, {warnings, plural, one {# warning} other {# warnings}}.",
+        "importProgressLabel": "Import progress",
+        "importProgress": "{done} of {total} rows processed",
+        "importAnnounceDone": "Import complete: {created} created, {updated} updated, {skipped} skipped.",
+        "importAnnounceFailed": "Import failed. Review the errors and try again."
       },
       "scopeName": "School workspace",
       "scopeNameSped": "School workspace · SPED",
@@ -9410,6 +9418,25 @@
       "permissionBody": "Your session no longer holds learner read access for this campus.",
       "supportReference": "Support reference {reference}",
       "retry": "Retry"
+    },
+    "savedViews": {
+      "button": "Saved views",
+      "dialogTitle": "Saved views",
+      "dialogDescription": "Named filters for this directory, saved to your account — they follow you across devices and sessions. Shared views appear for every administrator of this campus.",
+      "loading": "Loading saved views…",
+      "empty": "No saved views yet. Save the current view below.",
+      "applyAria": "Apply view {label}",
+      "sharedBadge": "Shared",
+      "sharedBy": "Shared by {name}",
+      "deleteAria": "Delete view {label}",
+      "saveHeading": "Save current view",
+      "labelLabel": "View name",
+      "labelPlaceholder": "e.g. Missing baselines",
+      "shareLabel": "Share with all administrators of this campus",
+      "save": "Save view",
+      "savedAnnounce": "View “{label}” saved",
+      "deletedAnnounce": "View “{label}” deleted",
+      "errorGeneric": "Something went wrong. Try again."
     }
   },
   "marketing": {

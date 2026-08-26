@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/primitives";
 import { cn } from "@/lib/cn";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 /**
  * Blast-radius-before-commitment confirm (design principle 8 + the confirm
@@ -74,6 +75,7 @@ export function IntelConfirmDialog({
         aria-modal="true"
         aria-label={config.title}
       >
+        <DialogTrap onClose={onClose} />
         <div className="flex items-start gap-3">
           <span
             className={cn(

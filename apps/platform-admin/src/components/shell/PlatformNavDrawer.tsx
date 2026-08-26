@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 import type { SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 import type { PlatformRole } from "@/lib/rbac/roles";
 import { PlatformSidebar } from "./PlatformSidebar";
@@ -11,7 +12,10 @@ import { PlatformSidebar } from "./PlatformSidebar";
  * <1024px (and desktop at 200% zoom): the full sidebar moves behind a labeled
  * menu button (doc 11; D4 fix). The internal banner and the environment chip
  * are NOT in here — they render in PlatformShell/Topbar and never collapse.
- * Esc closes and focus returns to the button; the drawer closes on navigation.
+ * Overlay behaviour rides the shared primitive (@aivo/overlay-kit): focus is
+ * captured into the drawer, trapped while open, and restored to the menu
+ * button on close; Escape closes; the page behind is scroll-locked and inert.
+ * The drawer closes on navigation.
  */
 export function PlatformNavDrawer({
   groups,
@@ -25,19 +29,9 @@ export function PlatformNavDrawer({
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useFocusTrap<HTMLDivElement>({ active: open, onClose: () => setOpen(false) });
 
   useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
 
   return (
     <div className="plane-rail:hidden">
@@ -53,13 +47,13 @@ export function PlatformNavDrawer({
         Menu
       </button>
       {open ? (
-        <div role="dialog" aria-modal="true" aria-label="Navigation" className="fixed inset-0 z-[115]">
+        <div ref={drawerRef} role="dialog" aria-modal="true" aria-label="Navigation" className="fixed inset-0 z-[115]">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 flex max-w-[85vw]">
             <PlatformSidebar groups={groups} role={role} operator={operator} drawer />
             <button
               type="button"
-              onClick={() => { setOpen(false); buttonRef.current?.focus(); }}
+              onClick={() => setOpen(false)}
               aria-label="Close navigation"
               className="m-2 grid h-9 w-9 shrink-0 place-items-center self-start rounded-full bg-white text-slate-600 shadow-md"
             >

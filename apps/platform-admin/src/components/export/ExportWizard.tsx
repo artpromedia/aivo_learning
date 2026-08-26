@@ -7,6 +7,7 @@ import {
 } from "@aivo/admin-contracts/export-policy";
 import { COPY } from "@/copy";
 import { cn } from "@/lib/cn";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 /**
  * ExportWizard (admin design doc 10, gap D; board 1d).
@@ -158,6 +159,7 @@ export function ExportWizard({
 
   return (
     <div role="dialog" aria-modal="true" aria-label={COPY.export.title} className="fixed inset-0 z-[120] flex items-center justify-center">
+      <DialogTrap onClose={onClose} />
       <div className="absolute inset-0 bg-ink/40" onClick={jobId ? onClose : undefined} />
       <div className="relative m-4 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-plane-200 bg-white shadow-xl">
         <header className="border-b border-plane-100 px-5 py-3.5">

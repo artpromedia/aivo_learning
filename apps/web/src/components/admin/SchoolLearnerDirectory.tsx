@@ -31,6 +31,7 @@ import {
   type SchoolLearnerQuery,
   type SchoolLearnerView,
 } from "@/lib/api/school-learners";
+import { SavedViewsMenu } from "@/components/admin/SavedViewsMenu";
 import { cn } from "@/lib/cn";
 
 const VIEWS: readonly SchoolLearnerView[] = ["all", "needsBaseline", "services"];
@@ -115,8 +116,38 @@ export function SchoolLearnerDirectory({
     router.replace(`/admin/school/learners${paramsFromQuery(merged, schoolId)}`, { scroll: false });
   };
 
+  // Type-ahead: typing narrows the directory after a 300ms pause — no Enter
+  // required (the submit button still works for keyboard users who prefer it).
+  // `push` closes over the current query and is recreated each render, so the
+  // timer reads the latest one through a ref rather than resetting on renders
+  // unrelated to the draft text.
+  const pushRef = React.useRef(push);
+  pushRef.current = push;
+  React.useEffect(() => {
+    if (draft === query.search) return;
+    const timer = window.setTimeout(() => pushRef.current({ search: draft }), 300);
+    return () => window.clearTimeout(timer);
+  }, [draft, query.search]);
+
   const toggleSort = (key: "name" | "gradeLevel") =>
     push({ sort: { key, dir: query.sort.key === key && query.sort.dir === "asc" ? "desc" : "asc" } });
+
+  // Saved views speak the directory's URL-param language: saving captures
+  // the current params (minus school + page — a view names a QUERY, and it
+  // always opens on page 1); applying replays stored params through
+  // queryFromParams, so a stale stored view degrades to defaults exactly
+  // like a mangled URL would.
+  const savedViewQuery = React.useMemo(() => {
+    const params = new URLSearchParams(paramsFromQuery(query, null));
+    params.delete("page");
+    return Object.fromEntries(params.entries());
+  }, [query]);
+  const applySavedView = (stored: Record<string, string>) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(stored)) params.set(key, value);
+    const next = queryFromParams(params);
+    push({ search: next.search, view: next.view, sort: next.sort, page: 1 });
+  };
 
   const rows = page?.rows ?? [];
   const filtered = query.search.length > 0 || query.view !== "all";
@@ -155,6 +186,13 @@ export function SchoolLearnerDirectory({
             );
           })}
         </div>
+
+        <SavedViewsMenu
+          schoolId={schoolId}
+          surface="school-learners"
+          currentQuery={savedViewQuery}
+          onApply={applySavedView}
+        />
 
         <form
           className="ml-auto flex items-center gap-2"

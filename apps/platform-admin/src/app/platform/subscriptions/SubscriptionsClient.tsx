@@ -7,6 +7,7 @@ import { useStepUp, type Operator, type StepUpRun } from "@/components/auth/useS
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { createSubscription } from "@/lib/platform-api";
 import type { BillingRow, Result, TenantRow } from "@/lib/platform-api/types";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 /** The grid contract requires a stable per-row id; BillingRow carries none. */
 type SubscriptionRow = BillingRow & { id: string };
@@ -74,6 +75,7 @@ function ProvisionDialog({
         className="w-[min(480px,100%)] rounded-3xl bg-white p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
+        <DialogTrap onClose={onCancel} />
         <h2 className="font-heading text-lg font-semibold text-ink">Provision subscription</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">
           Sets the tenant&apos;s licensing tier and seat cap, and activates an entitlement. Routes

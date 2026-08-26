@@ -12,6 +12,7 @@ import {
   type TutorOpsRow,
 } from "@/lib/platform-api/tutor-ops-shared";
 import { cn } from "@/lib/cn";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 /**
  * Guarded-action confirm for the tutor-agent ops surface — switch flips
@@ -266,6 +267,7 @@ export function TutorControlConfirm({
         aria-modal="true"
         aria-label={copy.title(tutor.name)}
       >
+        <DialogTrap onClose={onClose} />
         <div className="flex items-start gap-3">
           <span
             className={cn(

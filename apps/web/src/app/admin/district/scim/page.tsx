@@ -14,6 +14,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 import { cn } from "@/lib/cn";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 /**
  * ★SCIM console (admin design doc 09; packet A8; journey DA-05; board 1f).
@@ -363,6 +364,7 @@ function IssueTokenDialog({
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t("issueToken")} className="fixed inset-0 z-[120] flex items-center justify-center">
+      <DialogTrap onClose={onClose} />
       <div className="absolute inset-0 bg-ink/40" onClick={onClose} />
       <div className="relative m-4 w-full max-w-md rounded-card border border-default bg-card p-5 shadow-modal">
         <h2 className="text-[15px] font-extrabold text-ink">{t("issueToken")}</h2>

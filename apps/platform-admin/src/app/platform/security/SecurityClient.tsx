@@ -9,6 +9,7 @@ import { cursorFetcher } from "@/lib/platform-api/grid";
 import { createIncident, resolveIncident } from "@/lib/platform-api";
 import { useCreateIntent } from "@/lib/use-create-intent";
 import type { Result, SecurityIncidentRow } from "@/lib/platform-api/types";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 const severityTone = (s: SecurityIncidentRow["severity"]) =>
   s === "critical" || s === "high" ? "danger" : s === "medium" ? "warn" : "neutral";
@@ -70,6 +71,7 @@ function NewIncidentDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
       <div role="dialog" aria-modal="true" aria-label="Open security incident" className="w-[min(480px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <DialogTrap onClose={onCancel} />
         <h2 className="font-heading text-lg font-semibold text-ink">Open security incident</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">Creates a persisted incident record and audits the creation.</p>
         <label className="mt-4 block text-xs font-bold text-slate-600">Title

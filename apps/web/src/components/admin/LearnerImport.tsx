@@ -27,6 +27,37 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
   const [job, setJob] = React.useState<LearnerImportJob | null>(null);
   const [running, setRunning] = React.useState(false);
 
+  // Screen-reader narration of the bulk-operation lifecycle (Prompt 5,
+  // item 9): validation outcome, import start, coarse progress milestones
+  // (quarters — a 1.2s poll must not turn into a live-region firehose) and
+  // the terminal result all land in one polite status region.
+  const live = React.useRef<HTMLDivElement>(null);
+  const lastMilestone = React.useRef(-1);
+  const announce = React.useCallback((text: string) => {
+    if (live.current) live.current.textContent = text;
+  }, []);
+  React.useEffect(() => {
+    if (!job) return;
+    if (job.status === "running") {
+      const { done, total } = job.progress;
+      const milestone = total > 0 ? Math.floor((done / total) * 4) : 0;
+      if (milestone > lastMilestone.current) {
+        lastMilestone.current = milestone;
+        announce(t("importProgress", { done, total }));
+      }
+    } else if (job.status === "done") {
+      announce(
+        t("importAnnounceDone", {
+          created: job.progress.created,
+          updated: job.progress.updated,
+          skipped: job.progress.skipped,
+        }),
+      );
+    } else if (job.status === "failed") {
+      announce(t("importAnnounceFailed"));
+    }
+  }, [job, t, announce]);
+
   function resetDownstream() {
     setValidation(null);
     setValError(false);
@@ -49,6 +80,13 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
     if (r.status === "success" && r.data) {
       setValidation(r.data);
       setValError(false);
+      announce(
+        t("importAnnounceValidated", {
+          valid: r.data.summary.validRows,
+          errors: r.data.summary.errorRows,
+          warnings: r.data.summary.warningRows,
+        }),
+      );
     } else {
       setValidation(null);
       setValError(true);
@@ -59,6 +97,7 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
   async function run() {
     if (!schoolId || !csvText.trim()) return;
     setRunning(true);
+    lastMilestone.current = -1;
     const r = await api.runLearnerImport(schoolId, csvText);
     if (r.status === "success" && r.data) setJob(r.data);
     setRunning(false);
@@ -104,17 +143,21 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
       <h1 className="font-heading text-[28px] font-bold text-ink">{t("importTitle")}</h1>
       <p className="mb-5 text-sm text-muted-faint">{t("importSub")}</p>
 
+      <div ref={live} role="status" aria-live="polite" className="sr-only" />
+
       {/* input */}
       <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <label className="text-xs font-extrabold text-muted">{t("chooseFile")}</label>
+        <label htmlFor="learner-import-file" className="text-xs font-extrabold text-muted">{t("chooseFile")}</label>
         <input
+          id="learner-import-file"
           type="file"
           accept=".csv,text/csv"
           onChange={onFile}
           className="mt-1 block w-full text-[13px] text-muted-strong file:mr-3 file:rounded-[10px] file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-[13px] file:font-extrabold file:text-primary hover:file:bg-primary/15"
         />
-        <div className="mt-3 text-xs font-extrabold text-muted">{t("orPaste")}</div>
+        <label htmlFor="learner-import-csv" className="mt-3 block text-xs font-extrabold text-muted">{t("orPaste")}</label>
         <textarea
+          id="learner-import-csv"
           value={csvText}
           onChange={(e) => {
             setCsvText(e.target.value);
@@ -172,13 +215,13 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
             <p className="mt-1 text-[13px] text-emerald-600">{t("noIssues")}</p>
           ) : (
             <div className="mt-2 overflow-x-auto">
-              <table className="w-full min-w-[640px] border-collapse text-[13px]">
+              <table aria-label={t("issuesTitle")} className="w-full min-w-[640px] border-collapse text-[13px]">
                 <thead>
                   <tr className="border-b border-subtle text-left text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                    <th className="py-2.5 pr-4">{t("rowCol")}</th>
-                    <th className="py-2.5 pr-4">{t("fieldCol")}</th>
-                    <th className="py-2.5 pr-4">{t("levelCol")}</th>
-                    <th className="py-2.5 pr-4">{t("messageCol")}</th>
+                    <th scope="col" className="py-2.5 pr-4">{t("rowCol")}</th>
+                    <th scope="col" className="py-2.5 pr-4">{t("fieldCol")}</th>
+                    <th scope="col" className="py-2.5 pr-4">{t("levelCol")}</th>
+                    <th scope="col" className="py-2.5 pr-4">{t("messageCol")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -231,7 +274,7 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
 
       {/* job progress / result */}
       {job && (
-        <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div aria-busy={job.status === "running"} className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           {job.status === "failed" ? (
             <>
               <div className="font-heading text-base font-bold text-red-600">{t("importFailed")}</div>
@@ -244,6 +287,31 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
               <div className="font-heading text-base font-bold text-ink">
                 {job.status === "done" ? t("importDoneTitle") : t("importing")}
               </div>
+              {job.status === "running" && (
+                <div className="mt-3">
+                  <div
+                    role="progressbar"
+                    aria-label={t("importProgressLabel")}
+                    aria-valuemin={0}
+                    aria-valuemax={job.progress.total}
+                    aria-valuenow={job.progress.done}
+                    className="h-2 w-full overflow-hidden rounded-full bg-surface"
+                  >
+                    <div
+                      className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+                      style={{
+                        width:
+                          job.progress.total > 0
+                            ? `${Math.min(100, (job.progress.done / job.progress.total) * 100)}%`
+                            : "0%",
+                      }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[12.5px] font-bold text-muted-strong">
+                    {t("importProgress", { done: job.progress.done, total: job.progress.total })}
+                  </p>
+                </div>
+              )}
               <div className="mt-3 grid gap-3.5 sm:grid-cols-3">
                 <ResultStat label={t("created")} value={job.progress.created} tone="text-emerald-600" />
                 <ResultStat label={t("updated")} value={job.progress.updated} tone="text-sky-600" />

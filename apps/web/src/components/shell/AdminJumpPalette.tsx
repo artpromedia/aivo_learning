@@ -169,14 +169,15 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
       }
 
       // School-scoped roles. Learners go through the directory adapter (one
-      // place to change when contract C-1 lands); staff stay on the existing
-      // read because there is no /admin/school/staff/[id] to open.
+      // place to change when contract C-1 lands); staff use the PAGED
+      // server search — at 5,000-staff scale the palette asks for its
+      // handful of hits, never the roster (Prompt 5 performance target).
       const needle = query.trim();
       const [learners, staff] = await Promise.all([
         canSearchLearners
           ? listSchoolLearners(schoolId, { ...EMPTY_LEARNER_QUERY, search: needle, pageSize: SEARCH_LIMIT })
           : null,
-        canSearchStaff ? api.listSchoolTeachers(schoolId) : null,
+        canSearchStaff ? api.fetchSchoolStaffPage(schoolId, { q: needle, limit: SEARCH_LIMIT }) : null,
       ]);
       if (seq !== searchSeq.current) return;
 
@@ -199,17 +200,11 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
         );
       }
       if (staff) {
-        const lower = needle.toLowerCase();
         setStaffSection(
           staff.status === "success"
             ? {
                 kind: "ready",
-                hits: (staff.data?.teachers ?? [])
-                  .filter(
-                    (row) =>
-                      (row.name ?? "").toLowerCase().includes(lower) ||
-                      (row.email ?? "").toLowerCase().includes(lower),
-                  )
+                hits: (staff.data?.rows ?? [])
                   .slice(0, SEARCH_LIMIT)
                   .map((row) => ({
                     id: row.id,

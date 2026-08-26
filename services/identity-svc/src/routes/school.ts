@@ -23,6 +23,7 @@ import {
   iepProfiles,
   languageProfiles,
   districtAdminInvites,
+  adminSavedViews,
   adaptiveEventOutbox,
   appendAudit,
   adminAuditLog,
@@ -187,6 +188,31 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
   }
 
   // --- LIST teachers + pending teacher invites for the school -------
+  //
+  // Two response shapes from one route, mirroring the learner directory
+  // (contract C-1): any of ?q= ?limit= ?cursor= ?sort= present → the PAGED
+  // staff envelope (rows/total/asOf/nextCursor/prevCursor +
+  // serverSearched:true) with search, sort and pagination all in SQL, so a
+  // 5,000-staff district never downloads its full staff list for a
+  // directory page or a command-palette search (Prompt 5 performance
+  // target). No directory params → the legacy full shape, unchanged for
+  // existing consumers. Pending invites (small, bounded) ride the FIRST
+  // page of the paged shape and the legacy shape.
+  const STAFF_PAGE_LIMIT_MAX = 100;
+  const STAFF_PAGE_LIMIT_DEFAULT = 50;
+  const staffDecodeCursor = (raw: string | undefined): number => {
+    if (!raw) return 0;
+    try {
+      const parsed = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { o?: unknown };
+      const offset = Number(parsed?.o);
+      return Number.isFinite(offset) && offset >= 0 ? Math.floor(offset) : 0;
+    } catch {
+      return 0;
+    }
+  };
+  const staffEncodeCursor = (offset: number): string =>
+    Buffer.from(JSON.stringify({ o: offset }), "utf8").toString("base64url");
+
   app.get(
     "/api/school/teachers",
     { preHandler: requireSchoolAdmin },
@@ -194,6 +220,113 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       if (!(await ensureSchoolPermission(req, reply, Permission.StaffRead))) return;
       const school = await resolveSchool(req, reply);
       if (!school) return;
+
+      const qp = req.query as {
+        q?: string;
+        limit?: string;
+        cursor?: string;
+        sort?: string;
+        dir?: string;
+      };
+      const paged =
+        qp.q !== undefined || qp.limit !== undefined || qp.cursor !== undefined || qp.sort !== undefined;
+
+      if (paged) {
+        const limit = Math.min(
+          Math.max(Number.parseInt(qp.limit ?? "", 10) || STAFF_PAGE_LIMIT_DEFAULT, 1),
+          STAFF_PAGE_LIMIT_MAX,
+        );
+        const offset = staffDecodeCursor(qp.cursor);
+        const conds = [eq(users.schoolId, school.id), eq(users.role, "TEACHER")] as any[];
+        const needle = (qp.q ?? "").trim();
+        if (needle.length > 0) {
+          const escaped = needle.replace(/[%_\\]/g, (c) => `\\${c}`);
+          conds.push(
+            sql`(${ilike(users.name, `%${escaped}%`)} OR ${ilike(users.email, `%${escaped}%`)})`,
+          );
+        }
+        const where = and(...conds);
+        const sortKey = qp.sort === "lastLoginAt" || qp.sort === "createdAt" ? qp.sort : "name";
+        const desc = qp.dir === "desc";
+        const orderCol =
+          sortKey === "lastLoginAt" ? users.lastLoginAt : sortKey === "createdAt" ? users.createdAt : users.name;
+        const orderExpr = desc ? sql`${orderCol} DESC NULLS LAST` : sql`${orderCol} ASC NULLS LAST`;
+
+        const [rows, [{ value: total }]] = await Promise.all([
+          db
+            .select({
+              id: users.id,
+              email: users.email,
+              name: users.name,
+              deactivatedAt: users.deactivatedAt,
+              lastLoginAt: users.lastLoginAt,
+              createdAt: users.createdAt,
+            })
+            .from(users)
+            .where(where)
+            .orderBy(orderExpr, sql`${users.id} ASC`)
+            .limit(limit)
+            .offset(offset),
+          db.select({ value: count() }).from(users).where(where),
+        ]);
+
+        // Pending invites ride the first page only — they are their own
+        // bounded panel, not part of the paged staff grid.
+        let pendingInvites: unknown[] | undefined;
+        if (offset === 0) {
+          const pendingInviteRows = await db
+            .select({
+              id: districtAdminInvites.id,
+              email: districtAdminInvites.email,
+              name: districtAdminInvites.name,
+              expiresAt: districtAdminInvites.expiresAt,
+              createdAt: districtAdminInvites.createdAt,
+            })
+            .from(districtAdminInvites)
+            .where(
+              and(
+                eq(districtAdminInvites.schoolId, school.id),
+                eq(districtAdminInvites.role, "TEACHER"),
+                isNull(districtAdminInvites.acceptedAt),
+                isNull(districtAdminInvites.revokedAt),
+              ),
+            )
+            .orderBy(districtAdminInvites.createdAt);
+          const snapshots = await inviteDeliverySnapshots(
+            db,
+            pendingInviteRows.map((i: { id: string }) => i.id),
+          );
+          pendingInvites = pendingInviteRows.map(
+            (i: { id: string; expiresAt: Date | null; [k: string]: unknown }) => {
+              const delivery = snapshots.get(i.id) ?? null;
+              return {
+                ...i,
+                delivery,
+                state: deriveInvitationState({
+                  acceptedAt: null,
+                  revokedAt: null,
+                  expiresAt: i.expiresAt ? new Date(i.expiresAt).toISOString() : null,
+                  delivery,
+                }),
+              };
+            },
+          );
+        }
+
+        const totalNum = Number(total);
+        return {
+          school: { id: school.id, name: school.name },
+          rows,
+          total: totalNum,
+          /** 0-based index of the first row (for "51–100 of N" ranges). */
+          offset,
+          asOf: new Date().toISOString(),
+          nextCursor: offset + rows.length < totalNum ? staffEncodeCursor(offset + limit) : null,
+          prevCursor: offset > 0 ? staffEncodeCursor(Math.max(0, offset - limit)) : null,
+          serverSearched: true,
+          ...(pendingInvites !== undefined ? { pendingInvites } : {}),
+        };
+      }
 
       const teachers = await db
         .select({
@@ -1052,6 +1185,252 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         })),
         primarySchoolId: (req.user?.schoolId as string | undefined) ?? null,
       };
+    },
+  );
+
+  // --- DURABLE SAVED DIRECTORY VIEWS (Prompt 5, item 8) ---------------
+  //
+  // A saved view is a NAMED QUERY over one campus directory surface —
+  // persisted server-side (admin_saved_views) so it survives logout/login
+  // and follows the administrator across devices. `query` stores the
+  // surface's URL-PARAM representation (string → string): applying a view
+  // replays those params through the surface's existing validator, so a
+  // stale row can never crash a directory.
+  //
+  // Personal views are plain owner-pinned CRUD — they are UI state, not an
+  // administrative mutation, so they do not ride the runAdminOperation
+  // lifecycle. SHARED views are different: publishing a view to (or
+  // withdrawing one from) every administrator of the campus is a management
+  // act, so any transition that touches `shared` is UserManage-gated.
+  const SAVED_VIEW_SURFACES = new Set(["school-learners", "school-staff"]);
+  const SAVED_VIEWS_PER_SURFACE_MAX = 50;
+
+  /** Bounded, string-only URL-param bag — anything else is refused. */
+  function sanitizeViewQuery(raw: unknown): Record<string, string> | null {
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
+    const entries = Object.entries(raw as Record<string, unknown>);
+    if (entries.length > 24) return null;
+    const out: Record<string, string> = {};
+    for (const [key, value] of entries) {
+      if (typeof value !== "string") return null;
+      if (key.length === 0 || key.length > 64 || value.length > 200) return null;
+      out[key] = value;
+    }
+    if (JSON.stringify(out).length > 4096) return null;
+    return out;
+  }
+
+  const savedViewWire = (
+    row: {
+      id: string;
+      surface: string;
+      label: string;
+      query: unknown;
+      shared: boolean;
+      ownerId: string;
+      updatedAt: Date;
+    },
+    callerId: string,
+    ownerName?: string | null,
+  ) => ({
+    id: row.id,
+    surface: row.surface,
+    label: row.label,
+    query: row.query as Record<string, string>,
+    shared: row.shared,
+    own: row.ownerId === callerId,
+    // Owner identity only travels on shared views — a personal view is
+    // always the caller's own.
+    ownerName: row.shared && row.ownerId !== callerId ? (ownerName ?? null) : null,
+    updatedAt: row.updatedAt.toISOString(),
+  });
+
+  // LIST: the caller's personal views + the campus's shared views for one
+  // surface. No extra permission gate — a view's query is UI state, and the
+  // rows are already scoped to a school the caller passed requireSchoolAdmin
+  // for (same rationale as /api/school/assignments).
+  app.get(
+    "/api/school/views",
+    { preHandler: requireSchoolAdmin },
+    async (req: any, reply: any) => {
+      const school = await resolveSchool(req, reply);
+      if (!school) return;
+      const surface = String((req.query as { surface?: string }).surface ?? "");
+      if (!SAVED_VIEW_SURFACES.has(surface)) {
+        return reply.status(400).send({ error: "Unknown surface" });
+      }
+      const callerId = req.user.sub as string;
+      const rows = await db
+        .select({
+          id: adminSavedViews.id,
+          surface: adminSavedViews.surface,
+          label: adminSavedViews.label,
+          query: adminSavedViews.query,
+          shared: adminSavedViews.shared,
+          ownerId: adminSavedViews.ownerId,
+          updatedAt: adminSavedViews.updatedAt,
+          ownerName: users.name,
+        })
+        .from(adminSavedViews)
+        .leftJoin(users, eq(users.id, adminSavedViews.ownerId))
+        .where(
+          and(
+            eq(adminSavedViews.tenantId, req.tenantId),
+            eq(adminSavedViews.schoolId, school.id),
+            eq(adminSavedViews.surface, surface),
+            sql`(${adminSavedViews.ownerId} = ${callerId} OR ${adminSavedViews.shared} = true)`,
+          ),
+        )
+        .orderBy(adminSavedViews.shared, adminSavedViews.label);
+      return {
+        views: rows.map((row: any) => savedViewWire(row, callerId, row.ownerName)),
+      };
+    },
+  );
+
+  // SAVE (upsert by label): saving under one of your existing labels
+  // updates that view — "save current view as Overdue baselines" always
+  // means the latest query wins. Creating/keeping/withdrawing a SHARED view
+  // is UserManage-gated; the personal path is owner-pinned and ungated.
+  app.post(
+    "/api/school/views",
+    { preHandler: requireSchoolAdmin },
+    async (req: any, reply: any) => {
+      const school = await resolveSchool(req, reply);
+      if (!school) return;
+      const body = (req.body ?? {}) as {
+        surface?: string;
+        label?: string;
+        query?: unknown;
+        shared?: boolean;
+      };
+      const surface = String(body.surface ?? "");
+      if (!SAVED_VIEW_SURFACES.has(surface)) {
+        return reply.status(400).send({ error: "Unknown surface" });
+      }
+      const label = typeof body.label === "string" ? body.label.trim() : "";
+      if (label.length === 0 || label.length > 80) {
+        return reply.status(400).send({ error: "Label must be 1–80 characters" });
+      }
+      const query = sanitizeViewQuery(body.query);
+      if (!query) {
+        return reply.status(400).send({ error: "Invalid view query" });
+      }
+      const shared = body.shared === true;
+      const callerId = req.user.sub as string;
+
+      const [existing] = await db
+        .select()
+        .from(adminSavedViews)
+        .where(
+          and(
+            eq(adminSavedViews.ownerId, callerId),
+            eq(adminSavedViews.schoolId, school.id),
+            eq(adminSavedViews.surface, surface),
+            eq(adminSavedViews.label, label),
+          ),
+        )
+        .limit(1);
+
+      // Publishing, keeping published, or withdrawing — every transition
+      // that involves `shared` on either side is a management act.
+      if ((shared || existing?.shared) &&
+        !(await ensureSchoolPermission(req, reply, Permission.UserManage))) {
+        return;
+      }
+
+      if (existing) {
+        const [updated] = await db
+          .update(adminSavedViews)
+          .set({ query, shared, updatedAt: new Date() })
+          .where(eq(adminSavedViews.id, existing.id))
+          .returning();
+        return { view: savedViewWire(updated, callerId) };
+      }
+
+      const [{ value: ownedCount }] = await db
+        .select({ value: count() })
+        .from(adminSavedViews)
+        .where(
+          and(
+            eq(adminSavedViews.ownerId, callerId),
+            eq(adminSavedViews.schoolId, school.id),
+            eq(adminSavedViews.surface, surface),
+          ),
+        );
+      if (Number(ownedCount) >= SAVED_VIEWS_PER_SURFACE_MAX) {
+        return reply.status(400).send({ error: "Saved view limit reached for this directory" });
+      }
+
+      try {
+        const [created] = await db
+          .insert(adminSavedViews)
+          .values({
+            tenantId: req.tenantId,
+            schoolId: school.id,
+            ownerId: callerId,
+            surface,
+            label,
+            query,
+            shared,
+          })
+          .returning();
+        return reply.status(201).send({ view: savedViewWire(created, callerId) });
+      } catch (err: any) {
+        // Concurrent save under the same label: the unique index wins the
+        // race — settle it as the update the caller meant.
+        if (err?.code === "23505") {
+          const [updated] = await db
+            .update(adminSavedViews)
+            .set({ query, shared, updatedAt: new Date() })
+            .where(
+              and(
+                eq(adminSavedViews.ownerId, callerId),
+                eq(adminSavedViews.schoolId, school.id),
+                eq(adminSavedViews.surface, surface),
+                eq(adminSavedViews.label, label),
+              ),
+            )
+            .returning();
+          if (updated) return { view: savedViewWire(updated, callerId) };
+        }
+        throw err;
+      }
+    },
+  );
+
+  // DELETE: owners remove their own views freely; removing a SHARED view
+  // (your own or a colleague's) withdraws it from the whole campus and is
+  // UserManage-gated. Another owner's PERSONAL view is invisible here —
+  // 404, never 403, so this route is not an existence oracle.
+  app.delete(
+    "/api/school/views/:id",
+    { preHandler: requireSchoolAdmin },
+    async (req: any, reply: any) => {
+      const school = await resolveSchool(req, reply);
+      if (!school) return;
+      const { id } = req.params as { id: string };
+      const callerId = req.user.sub as string;
+      const [view] = await db
+        .select()
+        .from(adminSavedViews)
+        .where(
+          and(
+            eq(adminSavedViews.id, id),
+            eq(adminSavedViews.tenantId, req.tenantId),
+            eq(adminSavedViews.schoolId, school.id),
+          ),
+        )
+        .limit(1);
+      if (!view || (!view.shared && view.ownerId !== callerId)) {
+        return reply.status(404).send({ error: "View not found" });
+      }
+      if (view.shared &&
+        !(await ensureSchoolPermission(req, reply, Permission.UserManage))) {
+        return;
+      }
+      await db.delete(adminSavedViews).where(eq(adminSavedViews.id, view.id));
+      return { ok: true };
     },
   );
 }

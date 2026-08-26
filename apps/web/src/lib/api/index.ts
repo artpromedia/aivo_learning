@@ -4129,6 +4129,93 @@ export const listSchoolTeachers = (schoolId?: string | null) =>
     (w) => w,
     identityBackendUnavailable,
   );
+/** One PAGE of the staff directory (server-searched, cursor-paginated —
+ *  mirrors the learner directory contract). At 5,000-staff scale the
+ *  browser never downloads the full staff list: the palette asks for its
+ *  8 hits and the directory for one page. Pending invites ride the first
+ *  page only. */
+export interface SchoolStaffPageWire {
+  school: { id: string; name: string };
+  rows: SchoolTeacherRow[];
+  total: number;
+  /** 0-based index of the first row (for "51–100 of N" ranges). */
+  offset: number;
+  asOf: string;
+  nextCursor: string | null;
+  prevCursor: string | null;
+  serverSearched: true;
+  pendingInvites?: SchoolPendingInvite[];
+}
+export const fetchSchoolStaffPage = (
+  schoolId: string | null | undefined,
+  opts: { q?: string; cursor?: string | null; limit?: number; sort?: string; dir?: "asc" | "desc" } = {},
+) => {
+  const params = new URLSearchParams();
+  if (schoolId) params.set("schoolId", schoolId);
+  params.set("limit", String(opts.limit ?? 50));
+  if (opts.q) params.set("q", opts.q);
+  if (opts.cursor) params.set("cursor", opts.cursor);
+  if (opts.sort) params.set("sort", opts.sort);
+  if (opts.dir) params.set("dir", opts.dir);
+  return viaService<SchoolStaffPageWire, SchoolStaffPageWire>(
+    "identity",
+    `/api/school/teachers?${params.toString()}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+};
+
+/** Durable saved directory views (Prompt 5, item 8). A view's `query` is
+ *  the surface's URL-PARAM representation (string → string): applying one
+ *  replays those params through the surface's own validator, so a stale
+ *  stored view degrades to defaults instead of crashing the directory.
+ *  Rows live server-side (admin_saved_views) — they survive logout/login
+ *  and follow the administrator across devices by construction. */
+export type SchoolSavedViewSurface = "school-learners" | "school-staff";
+export interface SchoolSavedViewWire {
+  id: string;
+  surface: string;
+  label: string;
+  query: Record<string, string>;
+  shared: boolean;
+  /** True when the caller owns this view (owners may delete personal views). */
+  own: boolean;
+  /** Set only on shared views owned by a colleague. */
+  ownerName: string | null;
+  updatedAt: string;
+}
+export const fetchSchoolSavedViews = (
+  schoolId: string | null | undefined,
+  surface: SchoolSavedViewSurface,
+) => {
+  const params = new URLSearchParams({ surface });
+  if (schoolId) params.set("schoolId", schoolId);
+  return viaService<{ views: SchoolSavedViewWire[] }, SchoolSavedViewWire[]>(
+    "identity",
+    `/api/school/views?${params.toString()}`,
+    (w) => w.views ?? [],
+    identityBackendUnavailable,
+  );
+};
+export const saveSchoolSavedView = (
+  schoolId: string | null | undefined,
+  view: { surface: SchoolSavedViewSurface; label: string; query: Record<string, string>; shared?: boolean },
+) =>
+  viaServiceWrite<{ view: SchoolSavedViewWire }, SchoolSavedViewWire>(
+    "identity",
+    `/api/school/views${schoolStaffQs(schoolId)}`,
+    { method: "POST", body: view },
+    (w) => w.view,
+    identityBackendUnavailable,
+  );
+export const deleteSchoolSavedView = (viewId: string, schoolId?: string | null) =>
+  viaServiceWrite<{ ok: boolean }, { ok: boolean }>(
+    "identity",
+    `/api/school/views/${encodeURIComponent(viewId)}${schoolStaffQs(schoolId)}`,
+    { method: "DELETE" },
+    (w) => ({ ok: Boolean(w.ok) }),
+    identityBackendUnavailable,
+  );
 export interface SchoolTeacherInvite {
   invite: {
     id: string;

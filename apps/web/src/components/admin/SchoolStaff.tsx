@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Mail, UserPlus, Trash2, Clock, Check, Copy, RefreshCw, ShieldCheck } from "lucide-react";
 import * as api from "@/lib/api";
-import type { SchoolInviteState, SchoolPendingInvite, SchoolStaffResponse } from "@/lib/api";
+import type { SchoolInviteState, SchoolPendingInvite } from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";
-import { useResult } from "@/lib/api/useResult";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
+import { SavedViewsMenu } from "@/components/admin/SavedViewsMenu";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -83,21 +83,54 @@ export function SchoolStaff({
   const tc = useTranslations("common");
   const { toast } = useToast();
 
-  const res = useResult<SchoolStaffResponse>(
-    () =>
-      schoolId
-        ? api.listSchoolTeachers(schoolId)
-        : api.listSchoolTeachers(),
-    [schoolId],
-  );
+  // Server-driven staff directory (Prompt 5 directory hardening): search is
+  // DEBOUNCED and executed in SQL, pages ride opaque cursors, and a
+  // monotonic sequence drops stale responses — a slow page 1 can never
+  // overwrite the page 2 the administrator has already moved to. At
+  // 5,000-staff scale the browser holds one page, never the roster.
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [revokeId, setRevokeId] = React.useState<string | null>(null);
   const [query, setQuery] = React.useState(initialQuery ?? "");
-  const needle = query.trim().toLowerCase();
-  const matchesQuery = (u: { name: string | null; email: string | null }) =>
-    !needle ||
-    (u.name ?? "").toLowerCase().includes(needle) ||
-    (u.email ?? "").toLowerCase().includes(needle);
+  const [debouncedQ, setDebouncedQ] = React.useState(query.trim());
+  React.useEffect(() => {
+    const handle = setTimeout(() => setDebouncedQ(query.trim()), 300);
+    return () => clearTimeout(handle);
+  }, [query]);
+  const [cursor, setCursor] = React.useState<string | null>(null);
+  React.useEffect(() => setCursor(null), [debouncedQ, schoolId]);
+  const [page, setPage] = React.useState<api.SchoolStaffPageWire | null>(null);
+  const [invites, setInvites] = React.useState<SchoolPendingInvite[]>([]);
+  const [status, setStatus] = React.useState<"loading" | "ready" | "error">("loading");
+  const seq = React.useRef(0);
+  const live = React.useRef<HTMLDivElement>(null);
+
+  const load = React.useCallback(() => {
+    const mine = ++seq.current;
+    setStatus((s) => (s === "ready" ? s : "loading"));
+    api
+      .fetchSchoolStaffPage(schoolId, { q: debouncedQ || undefined, cursor, limit: 50 })
+      .then((read) => {
+        if (mine !== seq.current) return; // a newer request superseded this one
+        if (read.status !== "success" || !read.data) {
+          setStatus("error");
+          return;
+        }
+        setPage(read.data);
+        if (read.data.pendingInvites) setInvites(read.data.pendingInvites);
+        setStatus("ready");
+        if (live.current) {
+          live.current.textContent = t("staffAnnounceCount", { count: read.data.total });
+        }
+      });
+  }, [schoolId, debouncedQ, cursor, t]);
+  React.useEffect(() => {
+    load();
+  }, [load]);
+  // Mutations refresh from the FIRST page (that's where invites ride).
+  const refresh = React.useCallback(() => {
+    if (cursor !== null) setCursor(null);
+    else load();
+  }, [cursor, load]);
 
   return (
     <div>
@@ -115,43 +148,57 @@ export function SchoolStaff({
         </Button>
       </div>
 
-      {res.status === "loading" && (
+      <div ref={live} aria-live="polite" className="sr-only" />
+
+      {status === "loading" && !page && (
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <Loading label={tc("states.loading")} card={false} />
         </div>
       )}
-      {res.status === "error" && (
+      {status === "error" && (
         <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
           <ErrorState
-            onRetry={res.reload}
+            onRetry={load}
             retryLabel={tc("actions.tryAgain")}
             helpLabel={tc("actions.getHelp")}
           />
         </div>
       )}
 
-      {res.status === "success" && res.data && (
+      {page && status !== "error" && (
         <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
-          <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+          <section aria-busy={status === "loading"} className="rounded-[18px] border border-default bg-card p-5 shadow-card">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div className="font-heading text-base font-bold text-ink">
                 {t("activeTeachers")}{" "}
                 <span className="text-muted-faint">
-                  ({res.data.teachers.filter(matchesQuery).length}/{res.data.teachers.length})
+                  ({t("staffRange", {
+                    from: page.rows.length === 0 ? 0 : page.offset + 1,
+                    to: page.offset + page.rows.length,
+                    total: page.total,
+                  })})
                 </span>
               </div>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                aria-label={tj("searchLabel")}
-                placeholder={tj("searchPlaceholder")}
-                className="min-h-[38px] w-[200px] rounded-input border border-default bg-surface px-3 text-[13px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <SavedViewsMenu
+                  schoolId={schoolId}
+                  surface="school-staff"
+                  currentQuery={debouncedQ ? { q: debouncedQ } : {}}
+                  onApply={(stored) => setQuery(stored.q ?? "")}
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  aria-label={tj("searchLabel")}
+                  placeholder={tj("searchPlaceholder")}
+                  className="min-h-[38px] w-[200px] rounded-input border border-default bg-surface px-3 text-[13px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                />
+              </div>
             </div>
-            {res.data.teachers.length === 0 ? (
+            {page.total === 0 && !debouncedQ ? (
               <EmptyState title={t("activeTeachers")} body={t("noTeachersYet")} />
-            ) : res.data.teachers.filter(matchesQuery).length === 0 ? (
+            ) : page.rows.length === 0 ? (
               <div className="py-6 text-center">
                 <p className="text-[13.5px] font-extrabold text-ink">{tj("noResultsTitle")}</p>
                 <button
@@ -164,59 +211,88 @@ export function SchoolStaff({
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-[1.6fr_1.8fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                {/* ≥sm: grid rows. <sm: stacked cards — the shared responsive
+                    directory model; core phone workflows never scroll
+                    sideways. */}
+                <div className="hidden sm:grid grid-cols-[1.6fr_1.8fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
                   <span>{t("name")}</span>
                   <span>{t("email")}</span>
                   <span>{t("statusCol")}</span>
                   <span>{t("lastSeen")}</span>
                 </div>
-                {res.data.teachers.filter(matchesQuery).map((u) => {
-                  const deactivated = !!u.deactivatedAt;
-                  return (
-                    <div
-                      key={u.id}
-                      className="grid grid-cols-[1.6fr_1.8fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-3 last:border-0"
+                <ul className="divide-y divide-subtle">
+                  {page.rows.map((u) => {
+                    const deactivated = !!u.deactivatedAt;
+                    const statusChip = deactivated ? (
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-slate-100 px-2 py-0.5 text-[10.5px] font-extrabold text-muted-strong">
+                        <Clock className="size-3" aria-hidden /> {t("deactivated")}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700">
+                        <Check className="size-3" aria-hidden /> {t("active")}
+                      </span>
+                    );
+                    return (
+                      <li key={u.id} className="py-3">
+                        <div className="hidden sm:grid grid-cols-[1.6fr_1.8fr_1fr_1fr] items-center gap-2.5">
+                          <span className="truncate text-[13.5px] font-extrabold text-ink">{u.name ?? "—"}</span>
+                          <span className="truncate text-[13px] text-muted-strong">{u.email ?? "—"}</span>
+                          <span>{statusChip}</span>
+                          <span className="text-[12.5px] text-muted-strong">{fmtDate(u.lastLoginAt)}</span>
+                        </div>
+                        <div className="sm:hidden">
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="min-w-0 truncate text-[13.5px] font-extrabold text-ink">{u.name ?? "—"}</span>
+                            {statusChip}
+                          </div>
+                          <div className="truncate text-[12.5px] text-muted-strong">{u.email ?? "—"}</div>
+                          <div className="text-[12px] text-muted-faint">
+                            {t("lastSeen")}: {fmtDate(u.lastLoginAt)}
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {(page.prevCursor || page.nextCursor) && (
+                  <nav aria-label={t("staffPagerLabel")} className="mt-3 flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={!page.prevCursor || status === "loading"}
+                      onClick={() => setCursor(page.prevCursor)}
+                      className="min-h-[40px] rounded-pill border border-default px-4 text-[12.5px] font-extrabold text-primary disabled:opacity-40 hover:bg-surface"
                     >
-                      <span className="truncate text-[13.5px] font-extrabold text-ink">
-                        {u.name ?? "—"}
-                      </span>
-                      <span className="truncate text-[13px] text-muted-strong">
-                        {u.email ?? "—"}
-                      </span>
-                      <span>
-                        {deactivated ? (
-                          <span className="rounded-pill bg-slate-100 px-2 py-0.5 text-[10.5px] font-extrabold text-muted-strong">
-                            {t("deactivated")}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-pill bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700">
-                            <Check className="size-3" aria-hidden /> {t("active")}
-                          </span>
-                        )}
-                      </span>
-                      <span className="text-[12.5px] text-muted-strong">{fmtDate(u.lastLoginAt)}</span>
-                    </div>
-                  );
-                })}
+                      {tj("previous")}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!page.nextCursor || status === "loading"}
+                      onClick={() => setCursor(page.nextCursor)}
+                      className="min-h-[40px] rounded-pill border border-default px-4 text-[12.5px] font-extrabold text-primary disabled:opacity-40 hover:bg-surface"
+                    >
+                      {tj("next")}
+                    </button>
+                  </nav>
+                )}
               </>
             )}
           </section>
 
           <aside className="rounded-[18px] border border-default bg-card p-5 shadow-card">
             <div className="mb-3 font-heading text-base font-bold text-ink">
-              {t("pendingInvites")} <span className="text-muted-faint">({res.data.pendingInvites.length})</span>
+              {t("pendingInvites")} <span className="text-muted-faint">({invites.length})</span>
             </div>
-            {res.data.pendingInvites.length === 0 ? (
+            {invites.length === 0 ? (
               <p className="py-6 text-center text-[13px] text-muted-faint">{t("noPending")}</p>
             ) : (
               <ul className="flex flex-col gap-3">
-                {res.data.pendingInvites.map((inv) => (
+                {invites.map((inv) => (
                   <PendingInviteRow
                     key={inv.id}
                     invite={inv}
                     schoolId={schoolId}
                     onRevoke={() => setRevokeId(inv.id)}
-                    onChanged={res.reload}
+                    onChanged={refresh}
                   />
                 ))}
               </ul>
@@ -229,7 +305,7 @@ export function SchoolStaff({
         open={inviteOpen}
         onClose={(created) => {
           setInviteOpen(false);
-          if (created) res.reload();
+          if (created) refresh();
         }}
         schoolId={schoolId}
         onError={(message) => toast(message, { tone: "error" })}
@@ -241,7 +317,7 @@ export function SchoolStaff({
         onRevoked={() => {
           toast(t("inviteRevoked"), { tone: "success" });
           setRevokeId(null);
-          res.reload();
+          refresh();
         }}
         onError={(message) => toast(message, { tone: "error" })}
       />
