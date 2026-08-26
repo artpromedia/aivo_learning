@@ -252,8 +252,20 @@ export function activateOverlayTrap(
     // silently swallow the focus() call.
     releaseInert?.();
     releaseScroll?.();
-    // 4) Restore focus to where it was before the trap opened.
-    if (previouslyFocused && typeof previouslyFocused.focus === "function" && document.contains(previouslyFocused)) {
+    // 4) Restore focus to where it was before the trap opened — but ONLY if
+    // the app has not already moved it somewhere deliberate. A success
+    // handler that focuses a heading before unmounting the dialog (teacher
+    // quiz delete → h1, AC-05) must win over the trap's restore; stomping it
+    // strands focus on a row control the refresh is about to remove → body.
+    const current = document.activeElement;
+    const appMovedFocus =
+      current && current !== document.body && !container.contains(current);
+    if (
+      !appMovedFocus &&
+      previouslyFocused &&
+      typeof previouslyFocused.focus === "function" &&
+      document.contains(previouslyFocused)
+    ) {
       previouslyFocused.focus();
     }
   };
