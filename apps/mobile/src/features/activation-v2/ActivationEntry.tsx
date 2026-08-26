@@ -22,6 +22,8 @@ import { APPLE_SKU, GOOGLE_SKU } from "@mobile/lib/storeIdentity";
 import type { IapProduct } from "@mobile/lib/iap";
 import { AccessibilityInfo } from "react-native";
 import { ActivationFlow, secureProgressStore, SNAPSHOT_ANSWER_KEYS } from "./ActivationFlow";
+import { setActivationEventSink } from "./analytics/events.ts";
+import { bridgeActivationEvent } from "@mobile/analytics/funnelBridge";
 import { bindRealActivationApi } from "./api/bindRealApi";
 import type { ActivationApiClient } from "./api/activationApi";
 import type { ActivationServerTruth } from "./state/activationProgress";
@@ -133,6 +135,14 @@ export function ActivationEntry() {
     return () => {
       live = false;
     };
+  }, []);
+
+  // First-party funnel: bridge the code-owned activation ring into the
+  // bounded analytics client for the lifetime of this mount. The ring stays
+  // the source of truth; a broken pipeline detaches itself, never the flow.
+  React.useEffect(() => {
+    setActivationEventSink(bridgeActivationEvent);
+    return () => setActivationEventSink(null);
   }, []);
 
   // Store-localized prices — the SAME reads the Billing screen performs.

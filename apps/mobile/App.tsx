@@ -34,6 +34,14 @@ import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import { ActivationEntry } from "@mobile/features/activation-v2/ActivationEntry";
 import { ActivationWelcome } from "@mobile/features/activation-v2/ActivationWelcome";
+import { collectBuildInfo } from "@mobile/buildInfo";
+import { Platform } from "react-native";
+import {
+  emitReturnMarks,
+  flushProductAnalytics,
+  initProductAnalytics,
+  trackFunnelEvent,
+} from "@mobile/analytics/productAnalytics";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail, LearnerTabBar } from "@mobile/components/navchrome";
 import { api } from "@mobile/shared";
@@ -709,6 +717,39 @@ function Shell() {
   // or permission is unavailable). Notification taps deep-link via the handler above.
   React.useEffect(() => {
     if (authRole) void registerForPush();
+  }, [authRole]);
+
+  // First-party funnel (privacy pack: docs/privacy/product-analytics.md):
+  // bounded, anonymous-session, closed-vocabulary telemetry. app_opened once
+  // per cold start; day-1/7/30 return marks from the local activation stamp.
+  // Every call is fire-and-forget — analytics never block the product.
+  React.useEffect(() => {
+    void (async () => {
+      const info = collectBuildInfo();
+      // The stored preference is the same source LocaleProvider hydrates from;
+      // absent/unreadable → the contract default, never a guess.
+      const locale = await getStoredLocale().catch(() => null);
+      initProductAnalytics({
+        platform: Platform.OS === "ios" ? "ios" : "android",
+        appVersion: info.appVersion,
+        buildNumber: info.nativeBuildNumber,
+        locale: locale ?? "en",
+      });
+      trackFunnelEvent("app_opened");
+      void emitReturnMarks();
+      void flushProductAnalytics();
+    })();
+  }, []);
+
+  // adult_auth_completed: the null→adult transition IS the funnel milestone,
+  // whatever provider produced it (Clerk or legacy). Learner PIN sessions are
+  // never analytics subjects.
+  const prevAuthRole = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (!prevAuthRole.current && authRole && authRole !== "learner") {
+      trackFunnelEvent("adult_auth_completed");
+    }
+    prevAuthRole.current = authRole;
   }, [authRole]);
 
   if (!booted) {
