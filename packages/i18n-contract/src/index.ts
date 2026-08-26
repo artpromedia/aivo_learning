@@ -300,6 +300,46 @@ export function coerceToSupported(raw: string | null | undefined): SupportedLoca
   return normalizeToSupported(raw) ?? DEFAULT_LOCALE;
 }
 
+/**
+ * Language NAME (English name, endonym, or a common alias) → base code.
+ *
+ * Built from the registry so it cannot drift from {@link LOCALES}, plus the handful of aliases
+ * real data actually contains.
+ */
+const LANGUAGE_NAME_TO_LOCALE: Readonly<Record<string, SupportedLocale>> = Object.freeze({
+  ...Object.fromEntries(SUPPORTED_LOCALES.map((id) => [LOCALES[id].englishName.toLowerCase(), id])),
+  ...Object.fromEntries(SUPPORTED_LOCALES.map((id) => [LOCALES[id].nativeName.toLowerCase(), id])),
+  chinese: "zh",
+  mandarin: "zh",
+  "simplified chinese": "zh",
+  "brazilian portuguese": "pt",
+  "portuguese (brazil)": "pt",
+  castilian: "es",
+  arabic: "ar",
+});
+
+/**
+ * Read a locale from LEGACY data that may hold a language NAME rather than a tag.
+ *
+ * Deliberately separate from {@link normalizeToSupported}, and deliberately not a relaxation
+ * of it. An API boundary must keep rejecting "German" as a locale — accepting prose on the
+ * write path is how a column that is supposed to hold BCP-47 came to hold prose in the first
+ * place. But the rows already in the database DO hold prose, because the pre-cascade write
+ * path stored whatever it was given, and a reader that dropped those values to null would
+ * report a learner as inheriting and let the next cascade overwrite the very language this
+ * compatibility path exists to protect.
+ *
+ * So: strict on write, tolerant on read, in two clearly-named functions.
+ */
+export function normalizeLegacyLocale(raw: string | null | undefined): SupportedLocale | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (trimmed === "") return null;
+  const asTag = normalizeToSupported(trimmed);
+  if (asTag) return asTag;
+  return LANGUAGE_NAME_TO_LOCALE[trimmed.toLowerCase()] ?? null;
+}
+
 /* ============================================================================
  * 3. Persistence + negotiation
  * ==========================================================================*/
