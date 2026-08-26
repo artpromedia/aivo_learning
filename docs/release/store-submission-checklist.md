@@ -71,6 +71,28 @@ platform data model. Full mapping tables + rationale:
 | Play Data Safety form | Play Console → App content → Data safety | Release manager + privacy owner | PENDING-OPERATOR | Enter the derived matrix from `21-store-review-package.md` §2.3 (Personal info, Photos, Health info, App activity, Purchase history, Device ids=push token; **App info and performance → Crash logs = collected, not shared** — first-party `/api/client-errors`, no third-party SDK; **Personal info → Phone number = collected** (adult SMS sign-in via Clerk, production-enabled; Clerk is a service provider → still NOT "sharing"); encrypted in transit; deletion path: declare "users can request deletion" with URL `https://app.aivolearning.com/delete-account` — in-app flow DERIVED, see §4). **Rejected 2026-08-19 ("Invalid Data safety form") for missing exactly these deltas — remediation playbook: `docs/mobile-app/24-play-rejection-2026-08-19.md`** |
 | RECORD_AUDIO permission justification | Play Console → App content → Permissions declaration (+ Data safety audio row) | Mobile lead | DERIVED | RESOLVED: the unused `android.permission.RECORD_AUDIO` was removed from `apps/mobile/app.json` (no audio-recording API exists in source; `expo-speech` is TTS-only). Data Safety audio row = No collection; no Play permissions declaration needed |
 
+### 2a. Third-party AI disclosure and permission
+
+Derived from `packages/subprocessor-registry` (the governed register) and
+enforced by `pnpm audit:ai-permission`
+(`scripts/ci/check-ai-processor-permission.mjs`), which is a release gate.
+
+**Inference is NOT all first-party.** `allInferenceIsFirstParty()` returns
+false: `anthropic` is an ACTIVE processor with `promptContent: true` ("AI
+lesson generation and tutor dialogue"). A prompt assembled from a learner's
+work is learner-derived even when it carries no name, so the simplified
+"all AIVO-hosted" disclosure the brief allows is **not** available for this
+release.
+
+| Item | Console location | Owner role | Status | Evidence / value (source) |
+|---|---|---|---|---|
+| Adult permission requirement for third-party AI | n/a — product + legal decision, recorded in the register | Product + legal | BLOCKER | `anthropic` carries `parentalPermission: "undetermined"`. Whether pseudonymized prompt context requires a separate versioned guardian permission before transfer is a legal determination; the audit reports it and deliberately does NOT decide it, because a default either way has real consequences. Record `"required"` (with a `declineFallback` naming the first-party or reduced-functionality path) or `"not_required"` (with the basis in the record `note`). Until then the store declarations cannot be certified as matching runtime behaviour |
+| Versioned adult permission record + enforcement | n/a — repo evidence | Backend + mobile | BLOCKER | No permission gate exists in the enforcement seams (`packages/db/src/schema/data-governance.ts`, `services/ai-svc/src/ai_svc`) — `permissionEnforcementExists()` reports ABSENT. If the decision above is `"required"`, this must be built before submission: affirmative unchecked control, links to disclosure, revocable in Settings, blocks future transfers after revocation, never exposed to a learner PIN session |
+| Anthropic DPA / zero-retention terms on file | vendor contract repository | Legal | PENDING-OPERATOR | `anthropic` has `contractStatus: "verification_pending"`, `securityReviewDate: null`, `attestations: []`. The register CLAIMS "Zero-retention API terms" as the retention basis; that claim needs an executed agreement behind it before the privacy disclosure can rely on it |
+| AWS DPA / attestations on file | vendor contract repository | Legal | PENDING-OPERATOR | `aws` is ACTIVE with `learnerContent: true` and the same unverified contract state (`verification_pending`, no security review date, no attestations) |
+| Processor register completeness | n/a — repo evidence | Privacy owner | DERIVED | Each record carries processor, service category, data categories, data subjects, region, transfer mechanism, retention, model-training status, contract status, and now the parental-permission requirement + decline fallback (`packages/subprocessor-registry/src/index.ts`) |
+
+
 ## 3. Target audience, age rating, families policy
 
 | Item | Console location | Owner role | Status | Evidence / value (source) |

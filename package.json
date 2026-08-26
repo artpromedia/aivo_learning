@@ -1,7 +1,7 @@
 {
   "name": "aivo-platform",
   "private": true,
-  "description": "AIVO Learning — rebuilt frontend (apps/web) + migrated backend (services/*, packages/*). pnpm/turbo monorepo.",
+  "description": "AIVO Learning \u2014 rebuilt frontend (apps/web) + migrated backend (services/*, packages/*). pnpm/turbo monorepo.",
   "packageManager": "pnpm@10.26.1",
   "engines": {
     "node": ">=22"
@@ -88,6 +88,8 @@
     "audit:focus-truth": "node scripts/ci/check-focus-truth.mjs",
     "audit:release-scope": "node scripts/ci/check-release-scope.mjs",
     "audit:release-scope:selftest": "node scripts/ci/check-release-scope.mjs --self-test",
+    "audit:ai-permission": "node scripts/ci/check-ai-processor-permission.mjs",
+    "audit:ai-permission:selftest": "node scripts/ci/check-ai-processor-permission.mjs --self-test",
     "agent:eval:guard": "node scripts/agent-eval.mjs --guard-only",
     "agent:eval": "node scripts/agent-eval.mjs",
     "reports:production-source-wiring": "node scripts/check-reports-source-wiring.mjs",
