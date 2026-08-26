@@ -40,6 +40,7 @@ function receipt(over: Partial<OperationReceipt> = {}): OperationReceipt {
     result: "ok",
     at: "2026-07-25T00:00:00.000Z",
     auditStatus: "confirmed",
+    delivery: { queued: 0, accepted: 0, failed: 0, retryable: false },
     auditRef: "aud_1",
     jobId: null,
     followUp: null,

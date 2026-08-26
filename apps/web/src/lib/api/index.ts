@@ -4195,9 +4195,10 @@ export const listMySchoolAssignments = () =>
     identityBackendUnavailable,
   );
 
-/** Full school learner directory (identity-svc, LearnerRead-gated). The
- *  endpoint is unpaginated by design (school-sized lists); the palette
- *  filters client-side over these REAL rows — never fixtures. */
+/** Full school learner directory (identity-svc, LearnerRead-gated). LEGACY
+ *  shape: the endpoint answers the unpaginated roster when called without
+ *  directory params. Kept until every caller migrates to
+ *  `fetchSchoolLearnerPage` (contract C-1) below. */
 export interface SchoolLearnerDirectoryRow {
   id: string;
   userId: string | null;
@@ -4212,6 +4213,55 @@ export const listSchoolLearnersDirectory = (schoolId?: string | null) =>
     (w) => (Array.isArray(w?.learners) ? w.learners : []),
     identityBackendUnavailable,
   );
+
+/**
+ * Paged, SERVER-searched school learner directory (contract C-1). The same
+ * identity-svc route answers a GridPage-shaped envelope when directory
+ * params are present: search, sort, view filters and pagination all run in
+ * SQL, so the browser never downloads a full roster to filter it. `baseline`
+ * comes from the real learner_profiles table; `enrollment` has no
+ * source-of-record column anywhere and is null + named in `missingSources`
+ * — never fabricated.
+ */
+export interface SchoolLearnerPageRowWire {
+  id: string;
+  userId: string | null;
+  name: string;
+  gradeLevel: string | null;
+  schoolId: string | null;
+  enrollment: string | null;
+  baseline: string | null;
+}
+export interface SchoolLearnerPageWire {
+  school?: { id: string; name: string };
+  rows: SchoolLearnerPageRowWire[];
+  total: number;
+  asOf: string;
+  nextCursor: string | null;
+  prevCursor: string | null;
+  serverSearched: boolean;
+  missingSources: string[];
+  hiddenColumns: { key: string; label: string; reason: string }[];
+}
+export const fetchSchoolLearnerPage = (
+  schoolId: string | null | undefined,
+  params: { q?: string; cursor?: string; limit?: number; sort?: string; dir?: string; view?: string },
+) => {
+  const qs = new URLSearchParams();
+  if (schoolId) qs.set("schoolId", schoolId);
+  qs.set("limit", String(params.limit ?? 50));
+  if (params.q) qs.set("q", params.q);
+  if (params.cursor) qs.set("cursor", params.cursor);
+  if (params.sort) qs.set("sort", params.sort);
+  if (params.dir) qs.set("dir", params.dir);
+  if (params.view && params.view !== "all") qs.set("view", params.view);
+  return viaService<SchoolLearnerPageWire, SchoolLearnerPageWire>(
+    "identity",
+    `/api/school/learners?${qs.toString()}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+};
 
 /** Roster mutation behind the "resolve roster conflict" work-queue action.
  *  The response is the server's read-back of the changed roster — the UI

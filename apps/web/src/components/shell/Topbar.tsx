@@ -9,6 +9,8 @@ import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { isCustomerAdminRole } from "@/lib/admin/access";
+import { getSession } from "@/lib/auth/session";
+import { selectSchoolForScope } from "@aivo/admin-contracts";
 import { AdminJumpPalette } from "./AdminJumpPalette";
 import { AdminNotificationsBell } from "@/components/admin/AdminNotificationsBell";
 import { AdminScopeSwitcher } from "@/components/admin/AdminScopeSwitcher";
@@ -29,6 +31,24 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
   const t = await getTranslations();
   const roleLabel = t(roleLabelKey(user.role));
 
+  // The jump palette's school-scoped entity search needs the session's
+  // CURRENT campus (canonical selection: primary claim → sole assignment →
+  // legacy tenant alias). The server still authorizes every read regardless
+  // — this is about searching the right campus, never authorization.
+  let paletteSchoolId: string | null = null;
+  if (isCustomerAdminRole(user.role)) {
+    const session = await getSession();
+    if (session?.tenantId) {
+      const selection = selectSchoolForScope({
+        primarySchoolId: session.schoolId ?? null,
+        availableSchoolIds: session.availableSchoolIds ?? null,
+        tenantId: session.tenantId,
+        allowLegacyTenantAlias: true,
+      });
+      if (selection.ok) paletteSchoolId = selection.schoolId;
+    }
+  }
+
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-default bg-card/85 px-4 backdrop-blur sm:px-6">
       <span className="truncate font-heading text-lg font-bold text-ink">{areaLabel}</span>
@@ -39,7 +59,7 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
         {isCustomerAdminRole(user.role) ? (
           <>
             <AdminScopeSwitcher />
-            <AdminJumpPalette role={user.role} />
+            <AdminJumpPalette role={user.role} schoolId={paletteSchoolId} />
             <AdminNotificationsBell />
           </>
         ) : null}
@@ -58,6 +78,10 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
         <form action={signOutAction}>
           <button
             type="submit"
+            // Below `sm` the label collapses to the icon alone — the
+            // accessible name must survive the collapse (axe button-name,
+            // WCAG 4.1.2).
+            aria-label={t("auth.shell.signOut")}
             className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <LogOut className="size-4" aria-hidden />

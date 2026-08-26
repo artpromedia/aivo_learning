@@ -45,8 +45,18 @@ const fmtExpiresIn = (iso: string): { label: string; tone: "ok" | "warn" | "expi
  * DISTRICT_ADMIN, and PLATFORM_ADMIN but NOT SPED_LEAD. The UX-layer nav also
  * hides this from SPED leads (section 5 / ROLE_PERMS in the admin-review plan).
  */
-export function SchoolStaff({ schoolId }: { schoolId: string | null }) {
+export function SchoolStaff({
+  schoolId,
+  initialQuery = null,
+}: {
+  schoolId: string | null;
+  /** `?q=` from the URL — the jump palette's staff hits open this
+   *  directory PRE-FILTERED to the person they named (no staff detail
+   *  route exists). A promise the component must keep, not decoration. */
+  initialQuery?: string | null;
+}) {
   const t = useTranslations("admin.school.pages");
+  const tj = useTranslations("admin.schoolLearners");
   const tc = useTranslations("common");
   const { toast } = useToast();
 
@@ -59,6 +69,12 @@ export function SchoolStaff({ schoolId }: { schoolId: string | null }) {
   );
   const [inviteOpen, setInviteOpen] = React.useState(false);
   const [revokeId, setRevokeId] = React.useState<string | null>(null);
+  const [query, setQuery] = React.useState(initialQuery ?? "");
+  const needle = query.trim().toLowerCase();
+  const matchesQuery = (u: { name: string | null; email: string | null }) =>
+    !needle ||
+    (u.name ?? "").toLowerCase().includes(needle) ||
+    (u.email ?? "").toLowerCase().includes(needle);
 
   return (
     <div>
@@ -94,11 +110,35 @@ export function SchoolStaff({ schoolId }: { schoolId: string | null }) {
       {res.status === "success" && res.data && (
         <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
           <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-            <div className="mb-3 font-heading text-base font-bold text-ink">
-              {t("activeTeachers")} <span className="text-muted-faint">({res.data.teachers.length})</span>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="font-heading text-base font-bold text-ink">
+                {t("activeTeachers")}{" "}
+                <span className="text-muted-faint">
+                  ({res.data.teachers.filter(matchesQuery).length}/{res.data.teachers.length})
+                </span>
+              </div>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                aria-label={tj("searchLabel")}
+                placeholder={tj("searchPlaceholder")}
+                className="min-h-[38px] w-[200px] rounded-input border border-default bg-surface px-3 text-[13px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              />
             </div>
             {res.data.teachers.length === 0 ? (
               <EmptyState title={t("activeTeachers")} body={t("noTeachersYet")} />
+            ) : res.data.teachers.filter(matchesQuery).length === 0 ? (
+              <div className="py-6 text-center">
+                <p className="text-[13.5px] font-extrabold text-ink">{tj("noResultsTitle")}</p>
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="mt-2 min-h-[40px] rounded-pill border border-default px-4 text-[12.5px] font-extrabold text-primary hover:bg-surface"
+                >
+                  {tj("clearFilters")}
+                </button>
+              </div>
             ) : (
               <>
                 <div className="grid grid-cols-[1.6fr_1.8fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
@@ -107,7 +147,7 @@ export function SchoolStaff({ schoolId }: { schoolId: string | null }) {
                   <span>{t("statusCol")}</span>
                   <span>{t("lastSeen")}</span>
                 </div>
-                {res.data.teachers.map((u) => {
+                {res.data.teachers.filter(matchesQuery).map((u) => {
                   const deactivated = !!u.deactivatedAt;
                   return (
                     <div

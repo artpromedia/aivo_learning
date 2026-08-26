@@ -1,0 +1,176 @@
+import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
+import { getSchoolLearner, type SchoolLearnerSection } from "@/lib/admin-dashboard/sources/school-learner";
+import { SectionRetry } from "@/components/admin/SectionRetry";
+
+/**
+ * School learner detail — /admin/school/learners/[learnerId].
+ *
+ * Authorized drilldown: six sections, each separately authorized and each
+ * reporting its own state. Three rules the page exists to enforce:
+ *
+ *   1. Permission is evaluated BEFORE any read is attempted. A principal
+ *      asking for the IEP section is told the section needs the SPED Lead role
+ *      — not that an endpoint is missing, which would disclose whether
+ *      special-education data exists for this learner.
+ *   2. A section with no data distinguishes a FAILED READ (transport class +
+ *      support reference + retry when retryable) from a CONTRACT GAP (a named
+ *      endpoint nobody has built). Retrying the second is pointless and the
+ *      page does not pretend otherwise.
+ *   3. A learner outside the caller's campus scope is not found, not
+ *      forbidden. A 403 would confirm the learner exists in another school.
+ *
+ * Campus comes from the canonical school-scope resolution
+ * (resolveSchoolPageScope); reads go through readService
+ * (lib/admin-dashboard/sources/*), not @/lib/api — this is a server
+ * component, and @/lib/api is the browser transport.
+ */
+export default async function SchoolLearnerPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ learnerId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ learnerId }, scope] = await Promise.all([
+    params,
+    resolveSchoolPageScope(searchParams),
+  ]);
+  const { session, schoolId } = scope;
+  const t = await getTranslations("admin.schoolLearner");
+
+  // The layout gates the console by role; an absent session here means the
+  // cookie expired between the layout and this read.
+  if (!session) redirect("/signin");
+
+  const read = await getSchoolLearner(session, schoolId, learnerId, session.role ?? "school_admin");
+
+  if (read.status === "notFound") notFound();
+
+  if (read.status === "failed") {
+    // permission_limited from the read means the caller lost LearnerRead
+    // mid-session; everything else is an outage the operator can report.
+    const isPermission = read.state === "permission_limited";
+    return (
+      <div className="mx-auto max-w-lg py-10 text-center">
+        <p className="text-[15px] font-extrabold text-ink">
+          {isPermission ? t("permissionTitle") : t("unavailableTitle")}
+        </p>
+        <p className="mt-2 text-[13px] text-muted">
+          {isPermission ? t("permissionBody") : t("unavailableBody")}
+        </p>
+        <p className="mt-2 font-mono text-[11px] text-muted">{read.reasonCode}</p>
+        {read.supportReference ? (
+          <p className="mt-1 text-[12px] font-bold text-muted">
+            {t("supportReference", { reference: read.supportReference })}
+          </p>
+        ) : null}
+        {read.retryable ? <SectionRetry className="mt-4" /> : null}
+      </div>
+    );
+  }
+
+  const learner = read.data;
+  // Campus-aware back link: the selected campus survives the round trip.
+  const backHref = schoolId
+    ? `/admin/school/learners?school=${encodeURIComponent(schoolId)}`
+    : "/admin/school/learners";
+
+  return (
+    <>
+      <nav aria-label={t("breadcrumb")} className="mb-3 text-[12px] font-bold text-muted">
+        <a href={backHref} className="text-primary underline-offset-2 hover:underline">
+          {t("backToDirectory")}
+        </a>
+      </nav>
+
+      <header className="mb-4">
+        <h1 className="font-heading text-[24px] font-bold leading-tight text-ink">{learner.name}</h1>
+        <p className="mt-1.5 font-mono text-[12px] text-muted">
+          {learner.id}
+          {learner.gradeLevel ? ` · ${learner.gradeLevel}` : ""}
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+        {learner.sections.map((section) => (
+          <LearnerSection key={section.key} section={section} title={t(`sections.${section.key}`)} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+async function LearnerSection({ section, title }: { section: SchoolLearnerSection; title: string }) {
+  const t = await getTranslations("admin.schoolLearner");
+  const { availability } = section;
+
+  // Registered state ids only (@aivo/state-contract): a role-gated section
+  // is narrowed permission; an unserved one is unavailable data.
+  const stateId: import("@aivo/state-contract").AdminStateId | undefined =
+    availability.kind === "restricted"
+      ? "perm.narrowed"
+      : availability.kind === "unavailable" || availability.kind === "notContracted"
+        ? "data.unavailable"
+        : undefined;
+
+  return (
+    <section
+      aria-labelledby={`section-${section.key}`}
+      data-state-id={stateId}
+      className="overflow-hidden rounded-card border border-default bg-card"
+    >
+      <header className="flex items-center justify-between gap-2 border-b border-subtle bg-surface px-4 py-2.5">
+        <h2 id={`section-${section.key}`} className="text-[13px] font-extrabold text-ink">{title}</h2>
+        {availability.kind === "restricted" ? (
+          <span className="rounded-pill bg-primary/10 px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-primary">
+            {t("roleNeeded")}
+          </span>
+        ) : availability.kind === "unavailable" || availability.kind === "notContracted" ? (
+          <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-amber-800">
+            {t("noData")}
+          </span>
+        ) : null}
+      </header>
+
+      {availability.kind === "ready" ? (
+        <dl className="px-4 py-3">
+          {section.rows.map((row) => (
+            <div key={row.key} className="flex gap-3 border-b border-subtle py-2 last:border-b-0">
+              <dt className="w-28 shrink-0 text-[10.5px] font-extrabold uppercase tracking-[0.07em] leading-[1.5] text-muted">
+                {t(`fields.${row.key}`)}
+              </dt>
+              <dd className="min-w-0 flex-1 text-[13px] font-bold text-ink-2">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : availability.kind === "restricted" ? (
+        <div className="px-4 py-4">
+          <p className="text-[12.5px] font-bold leading-relaxed text-ink-2">
+            {t("restrictedBody", { role: t(`roles.${availability.requiredRole}`) })}
+          </p>
+        </div>
+      ) : availability.kind === "notContracted" ? (
+        <div className="px-4 py-4">
+          {/* A contract gap, not an incident: retry would be theatre. */}
+          <p className="text-[12.5px] font-bold leading-relaxed text-ink-2">{t("notContractedBody")}</p>
+          <p className="mt-2 font-mono text-[10.5px] leading-relaxed text-muted">
+            {availability.contractId} · {availability.endpoint}
+          </p>
+        </div>
+      ) : (
+        <div className="px-4 py-4">
+          <p className="text-[12.5px] font-bold leading-relaxed text-ink-2">{t("unavailableSection")}</p>
+          <p className="mt-2 font-mono text-[10.5px] leading-relaxed text-muted">{availability.reasonCode}</p>
+          {availability.supportReference ? (
+            <p className="mt-1 text-[11.5px] font-bold text-muted">
+              {t("supportReference", { reference: availability.supportReference })}
+            </p>
+          ) : null}
+          {availability.retryable ? <SectionRetry className="mt-3" /> : null}
+        </div>
+      )}
+    </section>
+  );
+}

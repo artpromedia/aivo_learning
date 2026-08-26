@@ -91,7 +91,6 @@ const MATRIX: Record<string, Partial<Record<PlatformRole, "R" | "M">>> = {
   "intel-sources": { super: "M", devops: "R", security: "R", engineering: "R" },
   "intel-sync": { super: "M", devops: "R", security: "R", engineering: "R" },
   "intel-review": { super: "M", devops: "R", security: "R", engineering: "R" },
-  "intel-coverage": { super: "M", devops: "R", security: "R", engineering: "R" },
   "intel-licenses": { super: "M", devops: "R", security: "M", engineering: "R" },
   "intel-datasets": { super: "M", devops: "R", security: "R", engineering: "R" },
   "intel-campaigns": { super: "M", devops: "R", security: "R", engineering: "R" },

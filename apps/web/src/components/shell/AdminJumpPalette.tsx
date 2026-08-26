@@ -1,36 +1,58 @@
 "use client";
 
 /**
- * "Jump to…" command palette (SPEC §14, Round 2). Two result kinds, both
- * real:
- *  - navigation from the role-filtered registry (as before), and
- *  - role-scoped LEARNER / STAFF search over the real directory endpoints:
- *    district admins hit the paginated `/api/district/learners|staff`
- *    server search; school admins search the school directory reads
- *    (`/api/school/learners`, `/api/school/teachers`) client-side; SPED
- *    leads search learners only (LearnerRead is the only directory
- *    permission their role holds — StaffRead is deliberately absent).
- *  An unreadable directory renders an explicit "search unavailable" line
- *  in that section — never an empty pretend-result.
- * Keyboard: Ctrl/⌘+K opens, arrows move, Enter goes, Escape closes.
+ * "Jump to…" command palette. Two result kinds, both real:
+ *  - navigation from the role-filtered registry, and
+ *  - role-scoped LEARNER / STAFF search over the real directory endpoints.
+ *
+ * ── What changed in the admin-estate pass ─────────────────────────────────
+ * 1. ENTITY RESULTS OPEN THE ENTITY. Every hit was built from `row.id` and
+ *    then handed a collection href, so search could find a record but never
+ *    open one. Hits now carry their own destination, and a result kind with no
+ *    detail route is not offered as an entity at all (school staff opens the
+ *    directory pre-filtered, and says so).
+ * 2. THE TRIGGER EXISTS ON PHONES. It was `hidden … sm:inline-flex`, so below
+ *    640px there was no way to open search. It is now a 44×44 icon button that
+ *    grows into the labelled pill at sm.
+ * 3. FOCUS IS TRAPPED. The dialog handled Escape, arrows and focus restore but
+ *    never trapped Tab — while `useFocusTrap` already existed in this repo and
+ *    is used by StepUpDialog.
+ * 4. SCHOOL SEARCH IS NOT A FULL-ROSTER DOWNLOAD. It went through
+ *    `listSchoolLearnersDirectory()` and filtered in the browser; it now goes
+ *    through the directory adapter, which is the single place that changes when
+ *    the paginated endpoint (contract C-1) lands.
+ * 5. RECENT DESTINATIONS, WITHOUT A PRIVACY PROBLEM. Recents hold NAVIGATION
+ *    only — never a learner or staff hit. Caching "Imani B." in web storage
+ *    would put a named learner in a shared browser for the next person to open
+ *    the palette, which is not a trade we make for a convenience feature.
+ *
+ * Keyboard: Ctrl/⌘+K opens, arrows move, Enter goes, Escape closes and returns
+ * focus to the trigger, Tab is trapped.
  */
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Search, GraduationCap, UserRound } from "lucide-react";
+import { Search, GraduationCap, UserRound, Clock3 } from "lucide-react";
 import * as api from "@/lib/api";
+import { listSchoolLearners, EMPTY_LEARNER_QUERY } from "@/lib/api/school-learners";
+import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
 import type { Role } from "@/lib/contracts/types";
 import { navItemsForRole, type NavItem } from "./nav-config";
 
 const SEARCH_MIN_CHARS = 2;
 const SEARCH_LIMIT = 5;
 const SEARCH_DEBOUNCE_MS = 250;
+const RECENTS_KEY = "aivo.admin.jump.recents";
+const RECENTS_MAX = 3;
 
 interface EntityHit {
   id: string;
   name: string;
   caption: string | null;
   href: string;
+  /** True when the destination is a filtered collection, not the record. The
+   *  UI says so rather than implying a record page exists. */
+  collection?: boolean;
 }
 type SectionState =
   | { kind: "idle" }
@@ -40,9 +62,37 @@ type SectionState =
 
 type PaletteEntry =
   | { type: "nav"; item: NavItem; label: string }
+  | { type: "recent"; href: string; label: string }
   | { type: "learner" | "staff"; hit: EntityHit };
 
-export function AdminJumpPalette({ role }: { role: Role }) {
+/** Navigation-only recents. Never entity hits — see the header note. */
+function readRecents(): { href: string; key: string }[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(RECENTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((e): e is { href: string; key: string } =>
+        typeof e === "object" && e !== null && typeof (e as { href?: unknown }).href === "string")
+      .slice(0, RECENTS_MAX);
+  } catch {
+    return [];
+  }
+}
+
+function pushRecent(entry: { href: string; key: string }) {
+  if (typeof window === "undefined") return;
+  try {
+    const next = [entry, ...readRecents().filter((e) => e.href !== entry.href)].slice(0, RECENTS_MAX);
+    window.sessionStorage.setItem(RECENTS_KEY, JSON.stringify(next));
+  } catch {
+    /* storage disabled or full — recents are a convenience, never a dependency */
+  }
+}
+
+export function AdminJumpPalette({ role, schoolId = null }: { role: Role; schoolId?: string | null }) {
   const t = useTranslations();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -50,9 +100,17 @@ export function AdminJumpPalette({ role }: { role: Role }) {
   const [cursor, setCursor] = React.useState(0);
   const [learnerSection, setLearnerSection] = React.useState<SectionState>({ kind: "idle" });
   const [staffSection, setStaffSection] = React.useState<SectionState>({ kind: "idle" });
+  const [recents, setRecents] = React.useState<{ href: string; key: string }[]>([]);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const searchSeq = React.useRef(0);
+
+  const close = React.useCallback(() => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }, []);
+  // The repo's own focus trap — restores focus to the opener on close.
+  const panelRef = useFocusTrap<HTMLDivElement>({ active: open, onClose: close });
 
   const items = React.useMemo(() => navItemsForRole("admin", role), [role]);
   const labelled = items.map((item) => ({ item, label: t(item.key) }));
@@ -88,7 +146,8 @@ export function AdminJumpPalette({ role }: { role: Role }) {
                   id: row.id,
                   name: row.name,
                   caption: row.school?.name ?? row.gradeLevel,
-                  href: "/admin/district/learners",
+                  // The detail route has existed all along.
+                  href: `/admin/district/learners/${encodeURIComponent(row.id)}`,
                 })),
               }
             : { kind: "unavailable" },
@@ -101,39 +160,46 @@ export function AdminJumpPalette({ role }: { role: Role }) {
                   id: row.id,
                   name: row.name,
                   caption: row.email || row.role,
-                  href: "/admin/district/staff",
+                  href: `/admin/district/staff/${encodeURIComponent(row.id)}`,
                 })),
               }
             : { kind: "unavailable" },
         );
         return;
       }
-      // School-scoped roles: filter the REAL directory reads client-side
-      // (the school endpoints are full-list by design).
-      const needle = query.trim().toLowerCase();
-      const learnerPromise = canSearchLearners ? api.listSchoolLearnersDirectory() : null;
-      const staffPromise = canSearchStaff ? api.listSchoolTeachers() : null;
-      const [learners, staff] = await Promise.all([learnerPromise, staffPromise]);
+
+      // School-scoped roles. Learners go through the directory adapter (one
+      // place to change when contract C-1 lands); staff stay on the existing
+      // read because there is no /admin/school/staff/[id] to open.
+      const needle = query.trim();
+      const [learners, staff] = await Promise.all([
+        canSearchLearners
+          ? listSchoolLearners(schoolId, { ...EMPTY_LEARNER_QUERY, search: needle, pageSize: SEARCH_LIMIT })
+          : null,
+        canSearchStaff ? api.listSchoolTeachers(schoolId) : null,
+      ]);
       if (seq !== searchSeq.current) return;
+
       if (learners) {
+        const campusQs = schoolId ? `?school=${encodeURIComponent(schoolId)}` : "";
         setLearnerSection(
           learners.status === "success"
             ? {
                 kind: "ready",
-                hits: (learners.data ?? [])
-                  .filter((row) => row.name.toLowerCase().includes(needle))
-                  .slice(0, SEARCH_LIMIT)
-                  .map((row) => ({
-                    id: row.id,
-                    name: row.name,
-                    caption: row.gradeLevel,
-                    href: "/admin/school/learners",
-                  })),
+                hits: learners.data.rows.slice(0, SEARCH_LIMIT).map((row) => ({
+                  id: row.id,
+                  name: row.name,
+                  caption: row.gradeLevel,
+                  // Campus-aware URL: the destination resolves the SAME
+                  // campus this search ran in.
+                  href: `/admin/school/learners/${encodeURIComponent(row.id)}${campusQs}`,
+                })),
               }
             : { kind: "unavailable" },
         );
       }
       if (staff) {
+        const lower = needle.toLowerCase();
         setStaffSection(
           staff.status === "success"
             ? {
@@ -141,15 +207,21 @@ export function AdminJumpPalette({ role }: { role: Role }) {
                 hits: (staff.data?.teachers ?? [])
                   .filter(
                     (row) =>
-                      (row.name ?? "").toLowerCase().includes(needle) ||
-                      (row.email ?? "").toLowerCase().includes(needle),
+                      (row.name ?? "").toLowerCase().includes(lower) ||
+                      (row.email ?? "").toLowerCase().includes(lower),
                   )
                   .slice(0, SEARCH_LIMIT)
                   .map((row) => ({
                     id: row.id,
                     name: row.name || row.email || row.id,
                     caption: row.email,
-                    href: "/admin/school/staff",
+                    // No school staff detail route exists. Rather than fake an
+                    // entity destination, open the directory filtered to them,
+                    // in the campus this search ran in.
+                    href: `/admin/school/staff?q=${encodeURIComponent(row.name || row.email || row.id)}${
+                      schoolId ? `&school=${encodeURIComponent(schoolId)}` : ""
+                    }`,
+                    collection: true,
                   })),
               }
             : { kind: "unavailable" },
@@ -158,17 +230,24 @@ export function AdminJumpPalette({ role }: { role: Role }) {
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(handle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, query, role]);
+  }, [open, query, role, schoolId]);
 
   // One flat, ordered entry list drives keyboard navigation.
+  const recentEntries: PaletteEntry[] =
+    !searching && recents.length > 0
+      ? recents
+          .map((r) => {
+            const item = items.find((i) => i.href === r.href);
+            return item ? { type: "recent" as const, href: r.href, label: t(item.key) } : null;
+          })
+          .filter((e): e is { type: "recent"; href: string; label: string } => e !== null)
+      : [];
+
   const entries: PaletteEntry[] = [
+    ...recentEntries,
     ...navMatches.map(({ item, label }) => ({ type: "nav" as const, item, label })),
-    ...(learnerSection.kind === "ready"
-      ? learnerSection.hits.map((hit) => ({ type: "learner" as const, hit }))
-      : []),
-    ...(staffSection.kind === "ready"
-      ? staffSection.hits.map((hit) => ({ type: "staff" as const, hit }))
-      : []),
+    ...(learnerSection.kind === "ready" ? learnerSection.hits.map((hit) => ({ type: "learner" as const, hit })) : []),
+    ...(staffSection.kind === "ready" ? staffSection.hits.map((hit) => ({ type: "staff" as const, hit })) : []),
   ];
 
   React.useEffect(() => {
@@ -186,30 +265,61 @@ export function AdminJumpPalette({ role }: { role: Role }) {
     if (open) {
       setQuery("");
       setCursor(0);
-      // Focus lands in the input as soon as the dialog paints.
+      setRecents(readRecents());
       requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
 
-  const close = () => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  };
-
   const go = (entry: PaletteEntry) => {
     close();
-    router.push(entry.type === "nav" ? entry.item.href : entry.hit.href);
+    if (entry.type === "nav") {
+      pushRecent({ href: entry.item.href, key: entry.item.key });
+      router.push(entry.item.href);
+      return;
+    }
+    if (entry.type === "recent") {
+      router.push(entry.href);
+      return;
+    }
+    // Entity hits are deliberately NOT recorded: recents must not cache a
+    // learner's name in a browser other people use.
+    router.push(entry.hit.href);
   };
 
-  const entryIndexOffsetLearners = navMatches.length;
-  const entryIndexOffsetStaff =
-    entryIndexOffsetLearners + (learnerSection.kind === "ready" ? learnerSection.hits.length : 0);
+  const offsetNav = recentEntries.length;
+  const offsetLearners = offsetNav + navMatches.length;
+  const offsetStaff = offsetLearners + (learnerSection.kind === "ready" ? learnerSection.hits.length : 0);
 
   const sectionStatus = (state: SectionState): string | null => {
     if (state.kind === "loading") return t("admin.jump.searching");
     if (state.kind === "unavailable") return t("admin.jump.searchUnavailable");
     if (state.kind === "ready" && state.hits.length === 0) return t("admin.jump.noResults");
     return null;
+  };
+
+  const renderHit = (hit: EntityHit, index: number, type: "learner" | "staff") => {
+    const Icon = type === "learner" ? GraduationCap : UserRound;
+    return (
+      <li key={`${type}-${hit.id}`} role="option" id={`admin-jump-${index}`} aria-selected={index === cursor}>
+        <button
+          type="button"
+          onClick={() => go({ type, hit })}
+          onMouseEnter={() => setCursor(index)}
+          className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
+            index === cursor ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-ink"
+          }`}
+        >
+          <Icon className="size-[18px] shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1 truncate">{hit.name}</span>
+          {hit.collection ? (
+            <span className="shrink-0 rounded-pill bg-surface px-1.5 text-[10px] font-extrabold uppercase tracking-[0.06em] text-muted">
+              {t("admin.jump.inDirectory")}
+            </span>
+          ) : null}
+          {hit.caption ? <span className="shrink-0 text-xs font-medium text-muted">{hit.caption}</span> : null}
+        </button>
+      </li>
+    );
   };
 
   return (
@@ -220,36 +330,39 @@ export function AdminJumpPalette({ role }: { role: Role }) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="hidden items-center gap-2 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:inline-flex"
+        aria-label={t("admin.jump.trigger")}
+        className="inline-flex size-11 items-center justify-center gap-2 rounded-pill border border-default bg-card text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:size-auto sm:px-3 sm:py-2"
       >
         <Search className="size-4" aria-hidden />
-        {t("admin.jump.trigger")}
-        <kbd className="rounded border border-default bg-surface px-1 text-[10px] font-semibold text-muted">⌘K</kbd>
+        <span className="hidden sm:inline">{t("admin.jump.trigger")}</span>
+        <kbd className="hidden rounded border border-default bg-surface px-1 text-[10px] font-semibold text-muted sm:inline">
+          ⌘K
+        </kbd>
       </button>
       {open ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("admin.jump.dialogLabel")}
-          className="fixed inset-0 z-[110]"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") close();
-            if (event.key === "ArrowDown") {
-              event.preventDefault();
-              setCursor((c) => Math.min(c + 1, entries.length - 1));
-            }
-            if (event.key === "ArrowUp") {
-              event.preventDefault();
-              setCursor((c) => Math.max(c - 1, 0));
-            }
-            if (event.key === "Enter" && entries[cursor]) {
-              event.preventDefault();
-              go(entries[cursor]);
-            }
-          }}
-        >
+        <div role="presentation" className="fixed inset-0 z-[110]">
           <div className="absolute inset-0 bg-ink/40" onClick={close} />
-          <div className="absolute inset-x-4 top-[15vh] mx-auto max-w-lg rounded-card border border-default bg-card p-3 shadow-card">
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("admin.jump.dialogLabel")}
+            className="absolute inset-x-4 top-[15vh] mx-auto max-w-lg rounded-card border border-default bg-card p-3 shadow-card"
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setCursor((c) => Math.min(c + 1, entries.length - 1));
+              }
+              if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setCursor((c) => Math.max(c - 1, 0));
+              }
+              if (event.key === "Enter" && entries[cursor]) {
+                event.preventDefault();
+                go(entries[cursor]);
+              }
+            }}
+          >
             <input
               ref={inputRef}
               type="text"
@@ -270,15 +383,40 @@ export function AdminJumpPalette({ role }: { role: Role }) {
               {entries.length === 0 && !searching ? (
                 <li className="px-3 py-4 text-center text-sm text-muted">{t("admin.jump.noMatches")}</li>
               ) : null}
-              {navMatches.map(({ item, label }, index) => {
+
+              {recentEntries.length > 0 ? (
+                <li role="presentation">
+                  <span className="block px-3 pb-1 pt-2 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                    {t("admin.jump.sectionRecent")}
+                  </span>
+                </li>
+              ) : null}
+              {recentEntries.map((entry, i) => (
+                <li key={`recent-${entry.type === "recent" ? entry.href : i}`} role="option" id={`admin-jump-${i}`} aria-selected={i === cursor}>
+                  <button
+                    type="button"
+                    onClick={() => go(entry)}
+                    onMouseEnter={() => setCursor(i)}
+                    className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
+                      i === cursor ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-ink"
+                    }`}
+                  >
+                    <Clock3 className="size-[18px] shrink-0" aria-hidden />
+                    {entry.type === "recent" ? entry.label : null}
+                  </button>
+                </li>
+              ))}
+
+              {navMatches.map(({ item, label }, i) => {
                 const Icon = item.icon;
+                const index = offsetNav + i;
                 return (
                   <li key={item.href} role="option" id={`admin-jump-${index}`} aria-selected={index === cursor}>
                     <button
                       type="button"
                       onClick={() => go({ type: "nav", item, label })}
                       onMouseEnter={() => setCursor(index)}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
+                      className={`flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
                         index === cursor ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-ink"
                       }`}
                     >
@@ -288,6 +426,7 @@ export function AdminJumpPalette({ role }: { role: Role }) {
                   </li>
                 );
               })}
+
               {searching && canSearchLearners ? (
                 <li role="presentation">
                   <span className="block px-3 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
@@ -301,26 +440,9 @@ export function AdminJumpPalette({ role }: { role: Role }) {
                 </li>
               ) : null}
               {learnerSection.kind === "ready"
-                ? learnerSection.hits.map((hit, i) => {
-                    const index = entryIndexOffsetLearners + i;
-                    return (
-                      <li key={`learner-${hit.id}`} role="option" id={`admin-jump-${index}`} aria-selected={index === cursor}>
-                        <button
-                          type="button"
-                          onClick={() => go({ type: "learner", hit })}
-                          onMouseEnter={() => setCursor(index)}
-                          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
-                            index === cursor ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-ink"
-                          }`}
-                        >
-                          <GraduationCap className="size-[18px] shrink-0" aria-hidden />
-                          <span className="min-w-0 flex-1 truncate">{hit.name}</span>
-                          {hit.caption ? <span className="shrink-0 text-xs font-medium text-muted">{hit.caption}</span> : null}
-                        </button>
-                      </li>
-                    );
-                  })
+                ? learnerSection.hits.map((hit, i) => renderHit(hit, offsetLearners + i, "learner"))
                 : null}
+
               {searching && canSearchStaff ? (
                 <li role="presentation">
                   <span className="block px-3 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
@@ -334,25 +456,7 @@ export function AdminJumpPalette({ role }: { role: Role }) {
                 </li>
               ) : null}
               {staffSection.kind === "ready"
-                ? staffSection.hits.map((hit, i) => {
-                    const index = entryIndexOffsetStaff + i;
-                    return (
-                      <li key={`staff-${hit.id}`} role="option" id={`admin-jump-${index}`} aria-selected={index === cursor}>
-                        <button
-                          type="button"
-                          onClick={() => go({ type: "staff", hit })}
-                          onMouseEnter={() => setCursor(index)}
-                          className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${
-                            index === cursor ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-ink"
-                          }`}
-                        >
-                          <UserRound className="size-[18px] shrink-0" aria-hidden />
-                          <span className="min-w-0 flex-1 truncate">{hit.name}</span>
-                          {hit.caption ? <span className="shrink-0 text-xs font-medium text-muted">{hit.caption}</span> : null}
-                        </button>
-                      </li>
-                    );
-                  })
+                ? staffSection.hits.map((hit, i) => renderHit(hit, offsetStaff + i, "staff"))
                 : null}
             </ul>
           </div>

@@ -99,7 +99,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // (who may publish vs approve datasets vs throw the kill switch) live in
     // lib/rbac/intel.ts, not in this coarse console map.
     "intel-overview": "manage", "intel-sources": "manage", "intel-sync": "manage",
-    "intel-review": "manage", "intel-coverage": "manage", "intel-licenses": "manage",
+    "intel-review": "manage", "intel-licenses": "manage",
     "intel-datasets": "manage", "intel-campaigns": "manage", "intel-evals": "manage",
     "intel-deployments": "manage", "intel-policy": "manage", "intel-alerts": "manage",
   },
@@ -112,7 +112,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "focus-ops": "read", integrations: "read",
     // Intel consoles: Auditor seat — sees everything, mutates nothing.
     "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
-    "intel-review": "read", "intel-coverage": "read", "intel-licenses": "read",
+    "intel-review": "read", "intel-licenses": "read",
     "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
     "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "read",
   },
@@ -142,7 +142,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     // already manages compliance + audit. Manage is scoped to the licence and
     // alerts/audit consoles; everything else is read.
     "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
-    "intel-review": "read", "intel-coverage": "read", "intel-licenses": "manage",
+    "intel-review": "read", "intel-licenses": "manage",
     "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
     "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "manage",
   },
@@ -161,7 +161,7 @@ export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLeve
     "focus-ops": "read", integrations: "read",
     // Intel consoles: Auditor seat — read everything, mutate nothing.
     "intel-overview": "read", "intel-sources": "read", "intel-sync": "read",
-    "intel-review": "read", "intel-coverage": "read", "intel-licenses": "read",
+    "intel-review": "read", "intel-licenses": "read",
     "intel-datasets": "read", "intel-campaigns": "read", "intel-evals": "read",
     "intel-deployments": "read", "intel-policy": "read", "intel-alerts": "read",
   },
@@ -259,7 +259,7 @@ export const CAP_AREAS: { label: string; keys: string[] }[] = [
   {
     label: "Intelligence Operations",
     keys: [
-      "intel-overview", "intel-sources", "intel-sync", "intel-review", "intel-coverage",
+      "intel-overview", "intel-sources", "intel-sync", "intel-review",
       "intel-licenses", "intel-datasets", "intel-campaigns", "intel-evals",
       "intel-deployments", "intel-policy", "intel-alerts",
     ],
@@ -339,7 +339,6 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   "intel-sources": Permission.PlatformRead,
   "intel-sync": Permission.PlatformRead,
   "intel-review": Permission.PlatformRead,
-  "intel-coverage": Permission.PlatformRead,
   "intel-licenses": Permission.PlatformRead,
   "intel-datasets": Permission.PlatformRead,
   "intel-campaigns": Permission.PlatformRead,

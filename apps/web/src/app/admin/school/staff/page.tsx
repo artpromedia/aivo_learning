@@ -1,6 +1,5 @@
 import { getTranslations } from "next-intl/server";
 import { SchoolStaff } from "@/components/admin/SchoolStaff";
-import { SchoolCampusScope } from "@/components/admin/SchoolCampusScope";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
 
@@ -19,15 +18,24 @@ import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
  * `schoolId` + durable `availableSchoolIds`), with `?school=` honored only
  * as a member of that set (an unlisted id fails closed, never silently
  * swapped) — and identity-svc re-verifies via hasSchoolAssignment anyway.
- * Single-assignment admins now resolve their REAL campus id too, instead of
- * falling back to the tenant id.
+ * The campus scope BAR is not mounted here: app/admin/school/layout.tsx
+ * renders it once for every school console (admin-estate pass), which is
+ * what makes campus survive navigation between learners, staff and SPED.
  */
 export default async function SchoolStaffPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { session, schoolId, availableSchoolIds } = await resolveSchoolPageScope(searchParams);
+  const [{ session, schoolId }, params] = await Promise.all([
+    resolveSchoolPageScope(searchParams),
+    searchParams,
+  ]);
+  // The jump palette's staff hits open this directory pre-filtered
+  // (?q=<name>) because no staff detail route exists — the chip in the
+  // palette says "in directory", and the directory keeps that promise.
+  const rawQ = params.q;
+  const initialQuery = typeof rawQ === "string" ? rawQ : Array.isArray(rawQ) ? (rawQ[0] ?? null) : null;
   if (session?.role === "sped_lead") {
     const t = await getTranslations("admin");
     return (
@@ -36,11 +44,5 @@ export default async function SchoolStaffPage({
       </div>
     );
   }
-  const showSwitcher = availableSchoolIds.length >= 2 && schoolId;
-  return (
-    <>
-      {showSwitcher ? <SchoolCampusScope basePath="/admin/school/staff" current={schoolId} /> : null}
-      <SchoolStaff schoolId={schoolId} />
-    </>
-  );
+  return <SchoolStaff schoolId={schoolId} initialQuery={initialQuery} />;
 }

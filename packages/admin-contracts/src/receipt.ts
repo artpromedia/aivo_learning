@@ -55,6 +55,15 @@ export interface OperationReceipt {
   result: ReceiptResult;
   at: string;
   auditStatus: AuditStatus;
+  /**
+   * DELIVERY truth, independent of persistence and audit (admin-estate
+   * findings 6/7): a successful database write is NOT proof that the emails
+   * went out. `queued` counts hand-offs accepted by the delivery pipeline,
+   * `accepted` confirmed deliveries, `failed` known failures; `retryable`
+   * says whether a resend can act on the failures. A receipt whose delivery
+   * is behind its persistence renders as PARTIAL — never as success.
+   */
+  delivery: { queued: number; accepted: number; failed: number; retryable: boolean };
   /** Audit-service reference once confirmed. */
   auditRef: string | null;
   /** Related background job, when the op accepted rather than completed. */

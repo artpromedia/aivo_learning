@@ -19,12 +19,14 @@ import {
   users,
   schools,
   learners,
+  learnerProfiles,
+  iepProfiles,
   languageProfiles,
   districtAdminInvites,
   appendAudit,
   adminAuditLog,
 } from "@aivo/db";
-import { eq, and, isNull, inArray } from "drizzle-orm";
+import { eq, and, isNull, inArray, ilike, exists, notExists, count, sql } from "drizzle-orm";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { Permission } from "@aivo/security";
@@ -340,6 +342,44 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
     },
   );
 
+  // ------------------------------------------------------------------
+  // Learner directory (contract C-1 + the legacy roster shape).
+  //
+  // Two response shapes from one route, chosen by the REQUEST:
+  //   - Any of ?q= ?limit= ?cursor= ?sort= ?view= present → the PAGED
+  //     directory envelope (GridPage-shaped: rows/total/asOf/nextCursor/
+  //     prevCursor/missingSources/hiddenColumns + serverSearched:true).
+  //     Search, sort, view filters and pagination all run in SQL, so a
+  //     3,000-learner secondary school never downloads its full roster
+  //     for a directory page or a command-palette search.
+  //   - No directory params → the legacy `{ school, learners }` roster,
+  //     unchanged for existing consumers.
+  //
+  // What the paged rows serve is only what identity-svc can serve
+  // TRUTHFULLY:
+  //   - `baseline` from learner_profiles (one row per learner, written
+  //     when the adaptive baseline finalises): "complete" | "notStarted".
+  //   - the `services` view from finalised iep_profiles rows.
+  //   - `enrollment` has no source-of-record column anywhere, so it is
+  //     null and NAMED in missingSources — never fabricated.
+  // ------------------------------------------------------------------
+  const LEARNER_PAGE_LIMIT_MAX = 100;
+  const LEARNER_PAGE_LIMIT_DEFAULT = 50;
+  const LEARNER_VIEWS = new Set(["all", "needsBaseline", "services"]);
+
+  const decodeCursor = (raw: string | undefined): number => {
+    if (!raw) return 0;
+    try {
+      const parsed = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { o?: unknown };
+      const offset = Number(parsed?.o);
+      return Number.isFinite(offset) && offset >= 0 ? Math.floor(offset) : 0;
+    } catch {
+      return 0;
+    }
+  };
+  const encodeCursor = (offset: number): string =>
+    Buffer.from(JSON.stringify({ o: offset }), "utf8").toString("base64url");
+
   app.get(
     "/api/school/learners",
     { preHandler: requireSchoolAdmin },
@@ -348,24 +388,149 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       const school = await resolveSchool(req, reply);
       if (!school) return;
 
-      const rows = await db
-        .select({
-          id: learners.id,
-          userId: learners.userId,
-          parentId: learners.parentId,
-          name: learners.name,
-          gradeLevel: learners.gradeLevel,
-          functioningLevel: learners.functioningLevel,
-          schoolId: learners.schoolId,
-          createdAt: learners.createdAt,
-        })
-        .from(learners)
-        .where(and(eq(learners.schoolId, school.id), eq(learners.tenantId, req.tenantId)))
-        .orderBy(learners.createdAt);
+      const query = (req.query ?? {}) as {
+        q?: string;
+        limit?: string;
+        cursor?: string;
+        sort?: string;
+        dir?: string;
+        view?: string;
+      };
+      const paged =
+        query.q !== undefined ||
+        query.limit !== undefined ||
+        query.cursor !== undefined ||
+        query.sort !== undefined ||
+        query.view !== undefined;
 
+      if (!paged) {
+        const rows = await db
+          .select({
+            id: learners.id,
+            userId: learners.userId,
+            parentId: learners.parentId,
+            name: learners.name,
+            gradeLevel: learners.gradeLevel,
+            functioningLevel: learners.functioningLevel,
+            schoolId: learners.schoolId,
+            createdAt: learners.createdAt,
+          })
+          .from(learners)
+          .where(and(eq(learners.schoolId, school.id), eq(learners.tenantId, req.tenantId)))
+          .orderBy(learners.createdAt);
+
+        return {
+          school,
+          learners: rows,
+        };
+      }
+
+      // ---- Contract C-1: paged, server-searched directory ----
+      const needle = String(query.q ?? "").trim();
+      const view = LEARNER_VIEWS.has(String(query.view ?? "")) ? String(query.view) : "all";
+      const limit = Math.min(
+        LEARNER_PAGE_LIMIT_MAX,
+        Math.max(1, Number.parseInt(query.limit ?? "", 10) || LEARNER_PAGE_LIMIT_DEFAULT),
+      );
+      const offset = decodeCursor(query.cursor);
+      const sortKey = query.sort === "gradeLevel" ? "gradeLevel" : "name";
+      const desc_ = query.dir === "desc";
+
+      const conditions = [
+        eq(learners.schoolId, school.id),
+        eq(learners.tenantId, req.tenantId),
+      ];
+      if (needle) {
+        conditions.push(ilike(learners.name, `%${needle.replace(/[%_\\]/g, "\\$&")}%`));
+      }
+      if (view === "needsBaseline") {
+        // No finalised baseline profile: the adaptive baseline writes ONE
+        // learner_profiles row per learner when it completes.
+        conditions.push(
+          notExists(
+            db
+              .select({ one: learnerProfiles.id })
+              .from(learnerProfiles)
+              .where(eq(learnerProfiles.learnerId, learners.id)),
+          ),
+        );
+      }
+      if (view === "services") {
+        conditions.push(
+          exists(
+            db
+              .select({ one: iepProfiles.id })
+              .from(iepProfiles)
+              .where(
+                and(
+                  eq(iepProfiles.learnerId, learners.id),
+                  eq(iepProfiles.lifecycleState, "finalised"),
+                ),
+              ),
+          ),
+        );
+      }
+      const where = and(...conditions);
+
+      // Grade levels are strings ("K", "1"…"12"): length-then-value keeps
+      // 2 before 10 without pretending the column is numeric.
+      const gradeOrder = sql`length(coalesce(${learners.gradeLevel}, '')), coalesce(${learners.gradeLevel}, '')`;
+      const orderBy =
+        sortKey === "gradeLevel"
+          ? desc_
+            ? sql`length(coalesce(${learners.gradeLevel}, '')) DESC, coalesce(${learners.gradeLevel}, '') DESC, ${learners.name} ASC`
+            : sql`${gradeOrder}, ${learners.name} ASC`
+          : desc_
+            ? sql`${learners.name} DESC`
+            : sql`${learners.name} ASC`;
+
+      const [rows, [totalRow]] = await Promise.all([
+        db
+          .select({
+            id: learners.id,
+            userId: learners.userId,
+            name: learners.name,
+            gradeLevel: learners.gradeLevel,
+            schoolId: learners.schoolId,
+            baselineCompletedAt: learnerProfiles.baselineCompletedAt,
+          })
+          .from(learners)
+          .leftJoin(learnerProfiles, eq(learnerProfiles.learnerId, learners.id))
+          .where(where)
+          .orderBy(orderBy)
+          .limit(limit)
+          .offset(offset),
+        db.select({ count: count() }).from(learners).where(where),
+      ]);
+
+      const total = Number(totalRow?.count ?? 0);
       return {
         school,
-        learners: rows,
+        rows: (rows as Array<{
+          id: string;
+          userId: string | null;
+          name: string;
+          gradeLevel: string | null;
+          schoolId: string | null;
+          baselineCompletedAt: Date | string | null;
+        }>).map((row) => ({
+          id: row.id,
+          userId: row.userId,
+          name: row.name,
+          gradeLevel: row.gradeLevel,
+          schoolId: row.schoolId,
+          // No source-of-record enrollment column exists anywhere — null,
+          // and named in missingSources below. Never fabricated.
+          enrollment: null,
+          baseline: row.baselineCompletedAt ? "complete" : "notStarted",
+        })),
+        total,
+        asOf: new Date().toISOString(),
+        nextCursor: offset + limit < total ? encodeCursor(offset + limit) : null,
+        prevCursor: offset > 0 ? encodeCursor(Math.max(0, offset - limit)) : null,
+        serverSearched: true,
+        missingSources: ["enrollment"],
+        hiddenColumns: [],
       };
     },
   );

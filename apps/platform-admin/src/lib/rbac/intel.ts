@@ -97,13 +97,14 @@ export function requiresCaption(capability: IntelCapability): string {
     .join(", ")}`;
 }
 
-/** The 12 intel console navKeys, in sidebar order. */
+/** The 11 intel console navKeys, in sidebar order. "intel-coverage" was
+ *  removed with its permanent-404 sidebar item (admin-estate finding 12):
+ *  either the console exists or the key does not. */
 export const INTEL_NAV_KEYS = [
   "intel-overview",
   "intel-sources",
   "intel-sync",
   "intel-review",
-  "intel-coverage",
   "intel-licenses",
   "intel-datasets",
   "intel-campaigns",

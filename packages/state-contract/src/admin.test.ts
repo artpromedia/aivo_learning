@@ -18,7 +18,7 @@ describe("admin state extension (admin design doc 12)", () => {
 
   it("covers the five state families the admin surfaces add", () => {
     const families = {
-      permission: ["perm.readOnly", "perm.narrowed", "grant.revoked", "perm.changedWhileOpen", "env.wrong", "impersonating", "breakGlass"],
+      permission: ["perm.readOnly", "perm.narrowed", "grant.revoked", "perm.changedWhileOpen", "perm.wrongScope", "env.wrong", "impersonating", "breakGlass"],
       stepUp: ["stepup.required", "stepup.active", "stepup.expired"],
       dataHonesty: ["data.live", "data.stale", "data.partial", "data.estimated", "data.unavailable"],
       lifecycle: ["mutation.accepted", "mutation.backgroundProcessing", "mutation.timedOut", "mutation.rolledBack"],
