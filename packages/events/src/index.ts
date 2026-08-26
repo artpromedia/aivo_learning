@@ -2,6 +2,7 @@ export * from "./envelope.js";
 export * from "./learning-events.js";
 export * from "./problem-session-events.js";
 export * from "./scratch-pad-events.js";
+export * from "./language-events.js";
 
 export const EVENTS = {
   ASSESSMENT_COMPLETED: "assessment.completed",
@@ -146,6 +147,14 @@ export const EVENTS = {
   IEP_MIGRATION_RUN_COMPLETED: "iep.migration_run.completed",
   IEP_AGENT_TURN_COMPLETED: "iep.agent_turn.completed",
   IEP_AGENT_REFUSAL_RECORDED: "iep.agent_refusal.recorded",
+  // Language preference authority (WS1). identity-svc publishes the user and
+  // organization events after a committed write; family-svc publishes the learner
+  // event once per learner a cascade or a per-learner write actually changed.
+  // Payloads carry ids, scope names and BCP-47 base codes ONLY — never a learner's
+  // name, a message body, or any other free text (see LanguagePreferencesUpdated).
+  USER_LANGUAGE_PREFERENCES_UPDATED: "user.language_preferences.updated",
+  LEARNER_LANGUAGE_CONTEXT_UPDATED: "learner.language_context.updated",
+  ORGANIZATION_LANGUAGE_POLICY_UPDATED: "organization.language_policy.updated",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
