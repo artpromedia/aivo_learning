@@ -1325,6 +1325,24 @@
       "statusCheckFailed": "目前无法检查课程连接。您可以随时在“课程”标签页中查看。",
       "statusActionsHint": "您可以在“课程”标签页中申请学区课程、邀请教师或上传教学计划。",
       "statusContinue": "继续"
+    },
+    "officialRecord": {
+      "title": "添加正式记录",
+      "subtitle": "如果{name}有IEP或504计划，添加它可以完善学习档案。此步骤为可选。",
+      "optionalTitle": "可选——但很有帮助",
+      "optionalBody": "正式记录（IEP或504）会把目标、服务和便利措施作为已审核的依据纳入，这样{name}的计划就能从学校已掌握的信息开始。",
+      "neverAutoTitle": "文档绝不会自动更改安置",
+      "neverAutoBody": "AIVO只会提取信息供您审核。每一项内容都由您接受、编辑或拒绝——安置取决于您孩子所展示的能力，任何文档都无法自行更改它。",
+      "loading": "正在查看已有记录…",
+      "skip": "我没有 / 暂时跳过",
+      "continue": "继续",
+      "onFileTitle": "已存档的正式记录",
+      "onFileCounts": "已将{accepted}条接受和{rejected}条拒绝的信息记录为已审核的依据。",
+      "onFileEvidence": "正式记录中有{count}条已审核的项目作为依据存档。",
+      "onFileGeneric": "正式记录中已审核的项目作为依据存档。",
+      "onFileNote": "此依据将为{name}的学习档案提供参考。它绝不会自行更改安置——安置始终以实测为准。",
+      "addAnother": "添加另一份文档",
+      "inReviewNote": "您之前上传的一份文档仍在等待信息审核。再次选择它可立即查看其详情，或跳过稍后完成。"
     }
   },
   "learner": {
@@ -1870,7 +1888,11 @@
         "entitlementSub": "请大人在家庭套餐里解锁{tutor}。",
         "weeklyLimitTitle": "这一周的学习你全部完成啦！",
         "weeklyLimitSub": "休息的时候，你的大脑也在长大哦。",
-        "emptyCurriculumTitle": "你的课程正在安排中"
+        "emptyCurriculumTitle": "你的课程正在安排中",
+        "variantPreparingTitle": "你的课程正在准备中",
+        "variantPreparingSub": "{tutor} 正在为你整理一个刚好适合你的版本。什么都不会丢——过一会儿再来看看吧！",
+        "variantPreparingCta": "再试一次",
+        "variantPreparingCta2": "回到我的老师们"
       },
       "unavailable": {
         "padTitle": "保存功能现在还没准备好",
@@ -2909,7 +2931,8 @@
         "team": "团队",
         "work": "作品",
         "readiness": "就绪情况",
-        "classwork": "课堂作业"
+        "classwork": "课堂作业",
+        "learningProfile": "学习档案"
       },
       "team": {
         "empty": "暂无团队成员",
@@ -3113,7 +3136,12 @@
       "amendedConfirmation": "已批准并附改动——正在应用您的版本。",
       "receipt": "回执：{event} · {actor} · {time}",
       "receiptYou": "您",
-      "receiptJustNow": "刚刚"
+      "receiptJustNow": "刚刚",
+      "unavailableTitle": "无法加载建议审批",
+      "unavailableBody": "AIVO 暂时无法加载待审批内容。请放心，数据不会丢失——网络恢复后即可查看。",
+      "conflictAlreadyDecided": "护理团队中已有成员对此作出了决定。",
+      "conflictStale": "存在更新的学习者档案——请在作出决定前重新审阅此建议。",
+      "schoolGoverned": "此项由学校依据学区政策决定。一旦决定作出，您将在此处看到结果。"
     },
     "tutorMemories": {
       "title": "导师记住了什么",
@@ -3951,7 +3979,8 @@
         "role": {
           "caregiver": "照护者",
           "teacher": "教师",
-          "therapist": "治疗师"
+          "therapist": "治疗师",
+          "parent": "其他父母或监护人"
         },
         "status": {
           "accepted": "已加入团队",
@@ -4383,7 +4412,16 @@
         "invitePartial": "邀请已创建，但有一个步骤未完成。请重试以完成——不会产生重复。",
         "skip": "暂时跳过",
         "continue": "继续",
-        "continueBlocked": "请先发送或清空邀请表单"
+        "continueBlocked": "请先发送或清空邀请表单",
+        "roleParent": "其他父母或监护人",
+        "parentAccess": "监护人 · 完全访问权限",
+        "parentDistinct": "此角色不是照护者。监护人将进行独立的家长评估，并在审批事项中享有同等地位。",
+        "relationshipLabel": "关系",
+        "relationshipParent": "父母",
+        "relationshipLegalGuardian": "法定监护人",
+        "relationshipStepParent": "继父母",
+        "relationshipGrandparent": "祖父母／外祖父母",
+        "parentRequiredConsequence": "AIVO 将等待此监护人完成其家长评估后，再开始 {name} 的基线测评。"
       }
     },
     "focus": {
@@ -4719,6 +4757,74 @@
       "emptyTitle": "还没有课堂作业",
       "emptyBody": "学校课堂布置的作业会显示在这里。",
       "untitled": "课堂作业"
+    },
+    "learningProfile": {
+      "subtitle": "{learner} 的学习安置情况，以及与当前档案版本相关的审阅记录。",
+      "unavailableTitle": "无法加载学习档案",
+      "unavailableBody": "档案存在，但目前无法加载。请几分钟后再试。",
+      "emptyTitle": "暂无学习档案",
+      "emptyBody": "{name} 尚未生成正式的学习档案版本。基线测评完成后将自动创建。",
+      "headerTitle": "{name} 的学习档案",
+      "revisionChip": "版本 {version}",
+      "effectiveAt": "自 {time} 起生效",
+      "enrolledGrade": "就读年级",
+      "assessmentBand": "评估区间",
+      "targetCurriculumGrade": "目标课程年级",
+      "notSet": "未设置",
+      "sourceReviewedBank": "已审核题库",
+      "sourceAiPersonalized": "AI 个性化",
+      "sourceOther": "来源：{mode}",
+      "placementsTitle": "各科目安置情况",
+      "noPlacements": "此版本暂无科目安置记录。",
+      "bandChip": "区间",
+      "targetGrade": "目标年级",
+      "currentIndependentLevel": "当前独立水平",
+      "bandLevel": "{band} 年级（区间）",
+      "levelUnknown": "尚未测量",
+      "bandExplainer": "此科目以工作区间而非精确年级来衡量。独立完成的练习越多，区间范围越窄。",
+      "newerPendingBanner": "更新的档案版本（v{version}）正在等待专业审阅。您当前查看的是正在指导学习的版本。",
+      "approvalKinds": {
+        "title": "三种不同的内容，分别独立保存",
+        "measuredTitle": "测评定级",
+        "measuredBody": "仅来源于您孩子在评估中的实际表现。任何人均无法在此处编辑，包括您本人，上传文件也不会改变此结果。",
+        "guardianTitle": "您的确认",
+        "guardianBody": "您的审阅记录将与当前档案版本（v{version}）精确绑定。如出现新版本，将另行请求您进行审阅。",
+        "professionalTitle": "专业审核",
+        "professionalBody": "由具备资质的工作人员在必要时进行独立的专项审核。此审核既不取代您的确认，也不影响测评定级。"
+      },
+      "ackTitle": "您对此版本的审阅",
+      "ackBody": "确认即表示您已查看第 {version} 版。请求更改将向团队记录您的意见——两者均不会修改测评定级。",
+      "ackReceipt": "已记录：{decision} · {time}",
+      "ackDoneApproved": "已确认——已针对此版本留存记录。",
+      "ackDoneChanges": "已请求更改——已针对此版本留存记录。",
+      "ackSuperseded": "已存在更新的档案版本，此版本无法再进行确认。页面已刷新至当前版本。",
+      "ackSeatDenied": "仅家长或监护人席位可确认此档案。您的权限允许您查看此档案。",
+      "ackFailed": "保存失败，请重试。",
+      "noteLabel": "添加备注（请求更改时必填）",
+      "noteHint": "请描述哪些内容有误或遗漏？",
+      "ackApprove": "确认此版本",
+      "ackRequestChanges": "请求更改",
+      "requestChangesNeedsNote": "请求更改时需填写备注，以便团队了解需要关注的问题。",
+      "guardianStatus": {
+        "pending": "等待您的审阅",
+        "acknowledged": "监护人已确认",
+        "changesRequested": "已请求更改"
+      },
+      "professionalStatus": {
+        "notRequired": "无需专业审核",
+        "pending": "专业审核待进行",
+        "approved": "已通过专业审核",
+        "rejected": "专业审核：需要修改",
+        "superseded": "专业审核已被新版本取代"
+      },
+      "subjects": {
+        "math": "数学",
+        "ela": "英语语言艺术",
+        "reading": "阅读",
+        "writing": "写作",
+        "science": "科学",
+        "socialStudies": "社会研究"
+      }
     }
   },
   "teacher": {
@@ -5378,7 +5484,61 @@
       "login": "登录",
       "getStarted": "免费试用",
       "aivoPad": "AIVO Pad",
-      "newBadge": "新"
+      "newBadge": "新",
+      "home": "AIVO Learning 首页",
+      "primaryLabel": "主菜单",
+      "openMenu": "打开菜单",
+      "closeMenu": "关闭菜单",
+      "language": "语言",
+      "groups": {
+        "platform": "平台",
+        "families": "家庭",
+        "institutions": "机构",
+        "trust": "信任",
+        "partners": "合作伙伴"
+      },
+      "notes": {
+        "readinessGated": "按准备情况开放",
+        "device": "设备"
+      },
+      "items": {
+        "howItWorks": "AIVO 的运作方式",
+        "learnerProfile": "AIVO 自适应学习者档案",
+        "tutors": "AIVO 导师",
+        "teams": "AIVO 团队",
+        "insights": "AIVO 洞察",
+        "iepSupport": "AIVO IEP 支持",
+        "focus": "AIVO Focus",
+        "aivoPad": "AIVO Pad",
+        "whyAivo": "为什么选择 AIVO",
+        "iepNeurodiverse": "面向 IEP 和神经多元家庭",
+        "homeschool": "面向在家上学的家庭",
+        "familyPricing": "家庭定价",
+        "getStarted": "如何开始",
+        "schoolsDistricts": "学校和学区",
+        "specialEducation": "特殊教育与 MTSS",
+        "providers": "服务提供者和倡导组织",
+        "pilots": "付费试点",
+        "implementation": "实施",
+        "trustCenter": "信任中心",
+        "privacyChildData": "隐私与儿童数据",
+        "security": "安全",
+        "accessibility": "无障碍",
+        "aiGovernance": "AI 治理",
+        "evidence": "证据与成效",
+        "foundations": "基金会与赞助方",
+        "referral": "推荐与倡导合作伙伴",
+        "research": "研究合作伙伴",
+        "government": "政府与战略合作伙伴",
+        "pricing": "价格",
+        "contact": "联系我们",
+        "logIn": "登录",
+        "helpCenter": "帮助中心",
+        "privacy": "隐私",
+        "terms": "条款",
+        "coppa": "COPPA 声明",
+        "ferpa": "FERPA 声明"
+      }
     },
     "hero": {
       "badge": "为神经多样性学习者打造",
@@ -5453,7 +5613,9 @@
         "trust": "信任中心",
         "helpCenter": "帮助中心",
         "aivoPad": "AIVO Pad"
-      }
+      },
+      "more": "更多",
+      "cookiePreferences": "Cookie 偏好设置"
     },
     "finalCta": {
       "title": "准备好以更温和的方式学习了吗？",
@@ -5830,7 +5992,10 @@
       "iepAligned": "与 IEP 对齐",
       "tutorTeamPanel": "你学习者的导师团队",
       "sessionAdaptsPanel": "一次学习如何自适应",
-      "legalTransparency": "本页面仅出于透明目的提供，不构成法律建议。有疑问？请发邮件至 <legal>legal@aivolearning.com</legal>（隐私事宜：<privacy>privacy@aivolearning.com</privacy>）。"
+      "legalTransparency": "本页面仅出于透明目的提供，不构成法律建议。有疑问？请发邮件至 <legal>legal@aivolearning.com</legal>（隐私事宜：<privacy>privacy@aivolearning.com</privacy>）。",
+      "synthetic": "合成示例",
+      "syntheticShort": "合成",
+      "notYetMeasured": "尚未测量"
     },
     "pricing": {
       "meta": {
@@ -9009,6 +9174,916 @@
         "point2": "教师与家长解锁密码",
         "point3": "候补名单免费开放 · 可选可退还订金"
       }
+    },
+    "cta": {
+      "startFree": "免费开始",
+      "startFreeForMyLearner": "为我的孩子免费开始",
+      "bookDiscoveryCall": "预约咨询通话",
+      "explorePartnership": "探索合作机会",
+      "seeFirstJourney": "了解首次 Aivo 学习旅程",
+      "seeFamilyPricing": "查看家庭价格",
+      "familyPricing": "家庭价格",
+      "reviewPilotOptions": "查看试点方案",
+      "visitTrustCenter": "访问信任中心",
+      "logIn": "登录"
+    },
+    "consent": {
+      "regionLabel": "Cookie 选择",
+      "title": "坦诚说说 Cookie",
+      "body": "必要 Cookie 用于运行本网站。分析 Cookie 为可选项，在您选择之前一直保持关闭。我们绝不追踪学习者。",
+      "essentialOnly": "仅必要 Cookie",
+      "allowAnalytics": "允许分析",
+      "settings": "设置"
+    },
+    "trust": {
+      "status": {
+        "independently_verified": "已独立验证",
+        "internally_tested": "已内部测试",
+        "contractual": "合同约定",
+        "self_assessed": "自我评估",
+        "in_progress": "进行中",
+        "planned": "已计划",
+        "not_disclosed": "未公开披露"
+      },
+      "items": {
+        "noTraining": "不使用学习者数据训练模型",
+        "humanAuthority": "人工决策权：由成人审批各项支持",
+        "coppa": "COPPA 实践：13 岁以下账户以同意为先",
+        "ferpa": "FERPA 实践：学区数据始终由学区掌控",
+        "wcag": "WCAG 2.2 AA 无障碍标准",
+        "securityExam": "独立安全审查",
+        "pentest": "独立渗透测试"
+      }
+    },
+    "evidence": {
+      "level": {
+        "capability": "能力证据",
+        "customer_observation": "客户观察",
+        "pilot_finding": "试点发现",
+        "independent_evaluation": "独立评估",
+        "causal_result": "因果结果"
+      }
+    },
+    "home": {
+      "meta": {
+        "title": "Aivo Learning — 神经多样性优先的自适应学习与学习者支持",
+        "description": "Aivo 为在传统教学中遇到困难的学习者提供个性化的每日支持，让家庭与教育者保持一致，并将学习活动转化为成年人可据以行动的进步证据。",
+        "keywords": "自适应学习, 神经多样性学习者, IEP 支持, 特殊教育, MTSS, 学习者档案"
+      },
+      "hero": {
+        "eyebrow": "神经多样性优先的自适应学习与学习者支持",
+        "headline": "理解每一位学习者。适配每一节课程。协同每一位成年人。",
+        "body": "Aivo 为在传统教学中遇到困难的学习者提供个性化的每日支持，让家庭与教育者保持一致，并将学习活动转化为成年人可据以行动的进步证据。",
+        "card": {
+          "title": "Maya 今天的计划",
+          "subtitle": "来自她的学习者档案 · 每次学习后更新",
+          "lessonTitle": "与 Nova 一起做分数热身",
+          "lessonMeta": "15 分钟 · 短时段节奏 · 已开启音频支持",
+          "start": "开始",
+          "whyLabel": "为什么是这个，为什么是现在",
+          "why": "Maya 在周二混淆了 3/4 和 4/3。Nova 会先用可视化分数条重新讲解，再进入新内容。",
+          "transparency": "成年人也能看到这些推理过程。没有任何黑箱。"
+        }
+      },
+      "audience": {
+        "eyebrow": "您在支持谁？",
+        "title": "三种入口。选择您需要完成的任务",
+        "routes": {
+          "family": {
+            "title": "家庭",
+            "job": "“用适合我孩子的方式帮助他学习，并向我展示有意义的进步。”",
+            "cta": "为我的学习者免费开始"
+          },
+          "institution": {
+            "title": "学校与机构",
+            "job": "“为特定的学习者群体提供每日支持，并向我的董事会呈现实施证据。”",
+            "cta": "预约探索通话"
+          },
+          "partner": {
+            "title": "服务方与战略合作伙伴",
+            "job": "“为我的组织所服务的学习者带来自适应的每日支持：赞助、推荐或研究。”",
+            "cta": "探索合作机会"
+          }
+        }
+      },
+      "firstOutcome": {
+        "eyebrow": "第一个显而易见的成果",
+        "title": "从“我们很吃力”到第一周内可见的进步",
+        "body": "五个步骤，毫无谜团。以下界面使用带标注的合成数据；经批准后将替换为真实产品截图。",
+        "steps": {
+          "profile": {
+            "title": "建立初始学习者档案",
+            "body": "10 分钟的引导式设置：优势、偏好，以及学习在哪里遇到瓶颈。",
+            "tags": {
+              "audio": "音频支持",
+              "shortSessions": "短时段",
+              "fractions": "接下来学分数"
+            }
+          },
+          "recommendation": {
+            "title": "获取第一条建议",
+            "body": "一个清晰的下一步行动，并向家长展示推荐理由。",
+            "preview": "分数热身 · 15 分钟"
+          },
+          "session": {
+            "title": "开始第一次辅导课程",
+            "body": "课程实时调整：节奏、方式和支持。",
+            "quote": "\"Maya，让我们用分数条按你的节奏一起搭出 3/4 吧。\""
+          },
+          "threeSessions": {
+            "title": "完成三次引导式课程",
+            "body": "引导式初期价值序列：简短、可完成、稳定。",
+            "mon": "周一 · 与 Nova 学分数",
+            "tue": "周二 · 与 Sage 一起跟读",
+            "thu": "周四 · 分数，第 2 步"
+          },
+          "summary": {
+            "title": "查看第一份家长总结",
+            "body": "用通俗语言呈现进步、下一步，以及一件可在家尝试的事。",
+            "engagement": "参与度",
+            "solo": "分数 · 独立练习",
+            "writing": "写作耐力"
+          }
+        }
+      },
+      "difference": {
+        "eyebrow": "Aivo 为何与众不同",
+        "title": "不是聊天机器人。不是练习应用。而是一套学习者支持系统。",
+        "body": "与通用方法的类别对比。没有竞争对手名称，也没有我们无法证实的优越性主张。",
+        "tableLabel": "类别对比",
+        "tableCaption": "Aivo 在六个维度上与通用方法的对比",
+        "dimensionHeader": "维度",
+        "footnote": "各列描述刻画的是产品类别，而非具名竞争对手。",
+        "columns": {
+          "chatbot": "通用 AI 聊天机器人",
+          "practice": "练习应用",
+          "singleSubject": "单科工具",
+          "aivo": "Aivo：自适应学习与学习者支持"
+        },
+        "rows": {
+          "understanding": {
+            "label": "对学习者的了解",
+            "chatbot": "每次聊天都从头开始",
+            "practice": "分数历史记录",
+            "singleSubject": "深入一门学科",
+            "aivo": "持续更新的学习者档案"
+          },
+          "adaptation": {
+            "label": "自适应教学",
+            "chatbot": "只给答案，不做教学",
+            "practice": "固定的顺序",
+            "singleSubject": "局限于一门学科",
+            "aivo": "每节课都会调整：节奏、方式、支持"
+          },
+          "alignment": {
+            "label": "与成人的协同",
+            "chatbot": "没有共享视图",
+            "practice": "家长成绩单",
+            "singleSubject": "仅限单科视图",
+            "aivo": "Aivo Teams 让家长、老师和治疗师保持一致"
+          },
+          "evidence": {
+            "label": "学习进度依据",
+            "chatbot": "仅有对话记录",
+            "practice": "积分与连续记录",
+            "singleSubject": "单科报告",
+            "aivo": "Aivo Insights：成人可据以行动的依据"
+          },
+          "iep": {
+            "label": "IEP 与目标支持",
+            "chatbot": "并非为此设计",
+            "practice": "并非为此设计",
+            "singleSubject": "很少",
+            "aivo": "内置目标可视化与文档支持"
+          },
+          "authority": {
+            "label": "人工决策权",
+            "chatbot": "没有成人控制",
+            "practice": "设置有限",
+            "singleSubject": "视情况而定",
+            "aivo": "合格的成人批准支持措施并保留决策权"
+          }
+        }
+      },
+      "wedge": {
+        "eyebrow": "Aivo Learning · 一个平台",
+        "title": "从切入点开始，拓展成完整平台。",
+        "body": "家庭和机构从一件事开始：个性化的每日支持。其余一切都由此层层积累。",
+        "wedgeBadge": "从这里开始：切入点",
+        "wedgeTitle": "个性化的每日支持",
+        "wedgeBody": "Aivo 自适应学习者档案了解您的孩子如何学习。Aivo Tutors 是横跨学术与发展领域的专家，他们把这份了解转化为每天最合适的下一节课。",
+        "moreSpecialists": "另有 {count} 位专家",
+        "expansion": {
+          "teams": {
+            "title": "Aivo Teams",
+            "body": "家长、老师、看护者与治疗师，同处一个协同视图。"
+          },
+          "insights": {
+            "title": "Aivo Insights",
+            "body": "进度、参与度、干预与成效报告。"
+          },
+          "iep": {
+            "title": "Aivo IEP Support",
+            "body": "目标支持、文档记录与进度可视化。由成人决定。"
+          }
+        },
+        "focus": {
+          "title": "Aivo Focus",
+          "body": "在恰当时机减少干扰、进行受监督的学习。",
+          "gated": "可选 · 视准备情况开放",
+          "available": "可选附加功能"
+        },
+        "pad": {
+          "title": "Aivo Pad",
+          "body": "专为此打造，Aivo 从首次使用起即已集成。",
+          "status": {
+            "verify": "预订验证",
+            "field": "实地测试中",
+            "fulfill": "正在履行预订",
+            "bundles": "名额有限",
+            "general": "可用"
+          }
+        }
+      },
+      "evidence": {
+        "eyebrow": "证据与信任",
+        "title": "我们为证据和承诺明确标注",
+        "body": "四个层级的证据，绝不混为一谈。信任承诺以其真实状态呈现；绝不将未来的里程碑说成已经完成。",
+        "trustTitle": "信任承诺：当前状态",
+        "assuranceDetail": "报告预计于 2026 年第四季度发布",
+        "items": {
+          "capability": {
+            "title": "能力证据",
+            "body": "经过验证的产品演示：适应性调整、报告以及团队协同，你可以从头到尾完整观看。"
+          },
+          "observation": {
+            "title": "客户观察",
+            "body": "来自早期群组的家庭反馈体验，仅在获得同意和批准后发布。"
+          },
+          "pilot": {
+            "title": "试点发现",
+            "body": "准备度与成效试点产出可供机构审查的实施与参与度发现。"
+          },
+          "causal": {
+            "title": "因果证据",
+            "body": "独立评估合作关系。在因果性学习成效尚未确立之前，我们绝不做出此类声称。"
+          }
+        }
+      },
+      "paths": {
+        "eyebrow": "选择一条路径",
+        "title": "三条路径，诚实定价",
+        "families": {
+          "label": "家庭 · 每位学习者",
+          "mostChosen": "多数家庭的选择",
+          "degraded": "套餐详情正在加载中。请查看定价页面了解当前的套餐和条款。",
+          "trial": "{days} 天免费试用 · 无需信用卡即可开始 · 随时取消",
+          "annualPending": "此处显示月度定价。年度定价将在年度结账全流程上线后显示。",
+          "inclusions": {
+            "free": "{tutors} 位导师 · 每周 {minutes} 分钟活跃时长 · 1 个家长账户",
+            "pro": "阅读 + 数学，外加你自选的 {selectable} 门学科 · 无限时长 · {seats} 人关护团队",
+            "premium": "全部 {tutors} 位导师、每门学科（含言语与社会情感学习）· 更大规模关护团队"
+          }
+        },
+        "institutions": {
+          "label": "机构 · 证据优先",
+          "pricingGated": "试点定价将在你的探索通话中确定范围。",
+          "pricingPublic": "已按学习者规模区间显示已批准的试点定价范围。",
+          "readiness": {
+            "title": "准备度试点",
+            "duration": "4 周",
+            "body": "配置部署、基线完成、教育者培训、安全与集成审查"
+          },
+          "outcomes": {
+            "title": "成效试点",
+            "duration": "一个学期或 9 个月",
+            "body": "从基线到终线的测量、实施支持、面向管理层的证据审查"
+          },
+          "annual": {
+            "title": "年度部署",
+            "body": "将经过验证的试点成果转化为年度或多年协议"
+          }
+        },
+        "partners": {
+          "label": "合作伙伴 · 共同使命",
+          "sponsored": {
+            "title": "赞助式家庭访问",
+            "body": "为你所服务的家庭资助访问权限"
+          },
+          "referral": {
+            "title": "推荐合作伙伴关系",
+            "body": "通过合作伙伴落地页进行归因的推荐"
+          },
+          "hosting": {
+            "title": "试点托管",
+            "body": "为您所支持的学习者主办一次试点"
+          },
+          "research": {
+            "title": "研究合作",
+            "body": "与我们一起构建因果证据基础"
+          }
+        }
+      },
+      "finalCta": {
+        "unselected": {
+          "title": "选择最适合您支持学习者方式的路径。",
+          "body": "家庭可在几分钟内免费开始。机构可制定付费试点方案，并预先设定成功衡量指标。合作伙伴将 Aivo 带给他们服务的学习者。"
+        },
+        "family": {
+          "title": "让您的学习者免费体验前三次学习。",
+          "body": "从免费版开始，或试用 Pro 版。无需信用卡，可随时取消。您学习者的第一份家长摘要将在第一周内送达。"
+        },
+        "institution": {
+          "title": "为您的干预群体带来付费试点。",
+          "body": "为期 4 周的准备度试点，或一个学期的成效试点，在实施前定义成功标准，并与您的高层发起人一起审阅证据。"
+        },
+        "partner": {
+          "title": "赞助访问、主办试点或合作研究。",
+          "body": "基金会、倡导组织、服务提供商和教育主管部门与 Aivo 合作，触及最需要日常支持的学习者。"
+        }
+      }
+    },
+    "gtm": {
+      "platform": {
+        "meta": {
+          "title": "Aivo 如何运作——自适应学习平台 | Aivo Learning",
+          "description": "一份学习者档案、十四位专业导师，以及为每位成人提供的共享可见性。了解 Aivo 的各个部分如何协同，从日常支持到 IEP 对齐。"
+        },
+        "breadcrumb": "平台",
+        "hero": {
+          "eyebrow": "平台概览",
+          "title": "一个平台，围绕您学习者真实的学习方式打造",
+          "lede": "Aivo 从为难以适应传统教学的学习者提供个性化日常支持开始，然后通过诚实的进步证据让身边的每位成人保持一致。",
+          "note": "免费开始。开始时无需信用卡。"
+        },
+        "faq": {
+          "title": "平台问题"
+        },
+        "close": {
+          "title": "在您的学习者身边体验它",
+          "body": "免费开始，观看最初几次学习的自适应过程，或带上您的问题参加发现电话会议。"
+        }
+      },
+      "learnerProfile": {
+        "meta": {
+          "title": "Aivo 自适应学习者档案 | Aivo Learning",
+          "description": "一份关于您学习者如何学得最好的受管理记录：节奏、方式、感官需求和功能水平。由家庭掌控、透明，是每节自适应课程背后的引擎。"
+        },
+        "breadcrumb": "学习者档案",
+        "hero": {
+          "eyebrow": "Aivo 自适应学习者档案",
+          "title": "每一次自适应都始于对您学习者的理解",
+          "lede": "学习者档案是一份关于您学习者如何学得最好的受管理记录。它驱动每一节导师课程，且负责该学习者的成人可掌控其中的内容。"
+        },
+        "faq": {
+          "title": "学习者档案问题"
+        },
+        "close": {
+          "title": "了解档案的实际运作",
+          "body": "免费开始：基线学习将在第一次学习中开始构建您学习者的档案。"
+        }
+      },
+      "teams": {
+        "meta": {
+          "title": "Aivo Teams——每位成人保持一致 | Aivo Learning",
+          "description": "家长、教师、照护者和治疗师共享同一份关于学习者的诚实画面，并具有符合各自角色的视图。既保持一致又不过度分享。"
+        },
+        "breadcrumb": "团队",
+        "hero": {
+          "eyebrow": "Aivo Teams",
+          "title": "学习者身边的每位成人，终于步调一致",
+          "lede": "学习支持往往在成人之间的空隙中瓦解。Aivo Teams 为家长、教师、照护者和治疗师提供关于同一学习者的、符合各自角色的共享画面。"
+        },
+        "close": {
+          "title": "让您学习者身边的成人齐心协力",
+          "body": "免费开始，然后邀请重要的成人加入。一致从第一份共享摘要开始。"
+        }
+      },
+      "insights": {
+        "meta": {
+          "title": "Aivo Insights — 真实的进步报告 | Aivo Learning",
+          "description": "让成年人可以据此采取行动的进度、参与度和干预报告。独立完成与协助完成的成果绝不会混为一个分数。"
+        },
+        "breadcrumb": "洞察",
+        "hero": {
+          "eyebrow": "Aivo Insights",
+          "title": "成年人真正可以据此行动的进步证据",
+          "lede": "Aivo Insights 将学习活动转化为真实的报告：哪些在进步、哪些遇到瓶颈，以及数据目前还无法说明的部分。"
+        },
+        "close": {
+          "title": "看看真实的报告是什么样子",
+          "body": "免费开始，看着第一批摘要生成，或带上您的报告需求参加一次探索性沟通。"
+        }
+      },
+      "iepSupport": {
+        "meta": {
+          "title": "Aivo IEP Support — 目标、文档记录、由人做决定 | Aivo Learning",
+          "description": "目标追踪、进度文档记录，以及可直接用于会议的摘要，确保每一项决定都由人掌控。Aivo 绝不会替您撰写 IEP。"
+        },
+        "breadcrumb": "IEP Support",
+        "hero": {
+          "eyebrow": "Aivo IEP Support",
+          "title": "每日支持 IEP 目标，决定仍由人来做",
+          "lede": "Aivo 将每日学习与学习者计划中的目标相连接，并保持文档记录的更新，让会议从证据出发，而不是凭记忆。"
+        },
+        "faq": {
+          "title": "IEP Support 常见问题"
+        },
+        "close": {
+          "title": "带上最新证据参加下一次会议",
+          "body": "作为家庭免费开始，或与我们聊聊学校团队如何使用与目标对齐的报告。"
+        }
+      },
+      "tour": {
+        "meta": {
+          "title": "产品导览 — 第一次 Aivo 学习之旅 | Aivo Learning",
+          "description": "跟随一位学习者在 Aivo 上的第一周，从基线评估到首次自适应学习，再到第一份家长摘要。逐步了解，无需注册。"
+        },
+        "breadcrumb": "产品导览",
+        "hero": {
+          "eyebrow": "产品导览",
+          "title": "第一次 Aivo 学习之旅，逐步呈现",
+          "lede": "这就是学习者第一周真正会发生的事：没有剪辑拼接，没有虚构界面，只有家庭们真实经历的流程。"
+        },
+        "close": {
+          "title": "最好的导览就是亲身体验",
+          "body": "基线评估一次即可完成，并开始建立档案。免费开始，与您自己的学习者一起体验第一周。"
+        }
+      },
+      "whyAivo": {
+        "meta": {
+          "title": "为什么选择 Aivo — 每位学习者都被理解 | Aivo Learning",
+          "description": "我们为什么打造一个以神经多样性为先的自适应学习平台：那些被传统教学忽略的学习者，以及我们绝不妥协的原则。"
+        },
+        "breadcrumb": "为什么选择 Aivo",
+        "hero": {
+          "eyebrow": "为什么选择 Aivo",
+          "title": "为被传统教学忽略的学习者而打造",
+          "lede": "每位学习者都被理解。每节课都为其调整。每位成年人都协调一致。三句话讲清整个公司，而这个页面正是它们的含义所在。"
+        },
+        "close": {
+          "title": "用您孩子的第一周来评判我们",
+          "body": "免费开始，看着课程逐步适应，并将每一项决定牢牢掌握在自己手中。"
+        }
+      },
+      "families": {
+        "meta": {
+          "title": "Aivo 为家庭 | Aivo Learning",
+          "description": "为您的孩子提供个性化的每日学习支持，无论您正在应对 IEP 还是主导家庭教育。免费开始，无需信用卡。"
+        },
+        "breadcrumb": "家庭",
+        "hero": {
+          "eyebrow": "为家庭",
+          "title": "用适合孩子的方式帮助他们学习",
+          "lede": "Aivo 为您的学习者提供个性化的每日支持，也让您获得真实、可行动的进步图景，并可与提供帮助的成年人分享。",
+          "note": "免费开始。起步无需信用卡。"
+        },
+        "close": {
+          "title": "见证真实有意义的进步",
+          "body": "为您的孩子免费开始。基线评估会在一次学习中就开始构建他们的学习档案。"
+        }
+      },
+      "iepNeurodiverse": {
+        "meta": {
+          "title": "Aivo 助力 IEP 与神经多样性家庭 | Aivo Learning",
+          "description": "与孩子 IEP 目标对齐的每日练习、真实可靠的进步记录，让每一位成年人都能了解同样的情况。免费开始。"
+        },
+        "breadcrumb": "IEP 与神经多样性家庭",
+        "hero": {
+          "eyebrow": "为 IEP 与神经多样性家庭打造",
+          "title": "认真对待孩子学习计划的每日支持",
+          "lede": "帮助孩子用最适合自己的方式学习，见证真实有意义的进步。Aivo 让每日学习与他们的目标对齐，并为每次会议保持记录的最新状态。",
+          "note": "免费开始。无需绑定银行卡即可开始使用。"
+        },
+        "faq": {
+          "title": "IEP 家庭常见问题"
+        },
+        "close": {
+          "title": "为下次会议带上证据",
+          "body": "为您的孩子免费开始，看看首批与目标对齐的学习如何构建出您的团队一直缺少的记录。"
+        }
+      },
+      "homeschool": {
+        "meta": {
+          "title": "Aivo 助力在家教育家庭 | Aivo Learning",
+          "description": "一套个性化系统，帮助您教学、保持灵活，并清楚下一步该怎么走。自适应的每日学习，配合真实可靠的进步记录。"
+        },
+        "breadcrumb": "在家教育家庭",
+        "hero": {
+          "eyebrow": "为在家教育家庭打造",
+          "title": "您主导学习，Aivo 让它始终贴合个人需求。",
+          "lede": "一套个性化系统，帮助您教学、保持灵活，并清楚下一步该怎么走，同时不会把您的在家教育压缩成别人的课程模板。",
+          "note": "免费开始。无需绑定银行卡即可开始使用。"
+        },
+        "faq": {
+          "title": "在家教育家庭常见问题"
+        },
+        "close": {
+          "title": "有一套系统为您的教学撑腰",
+          "body": "免费开始，看看自适应学习与自动生成的记录如何改变您的每一周。"
+        }
+      },
+      "familyPricing": {
+        "meta": {
+          "title": "家庭定价 | Aivo Learning",
+          "description": "免费开始，值得时再升级。Aivo 家庭方案条款诚实透明：价格和试用详情均直接来自实时方案目录。"
+        },
+        "breadcrumb": "家庭定价",
+        "hero": {
+          "eyebrow": "家庭定价",
+          "title": "免费开始。值得时再升级。",
+          "lede": "每个家庭都从免费方案开始，在任何付费讨论之前先体验真实的学习。以下价格来自实时方案目录，绝非营销文案。",
+          "note": "月度方案。随时可取消。"
+        },
+        "degraded": "方案详情暂时无法显示。您的账户没有任何问题——只是我们此刻无法读取方案目录，与其显示错误的数字，我们宁愿什么都不显示。",
+        "degradedCta": "向我们咨询方案",
+        "mostChosen": "最多人选择",
+        "tryFree": "免费试用 {name} {days} 天",
+        "startOn": "从 {name} 开始",
+        "cardRequired": "开始试用需绑定银行卡。随时可取消。",
+        "noCardRequired": "无需绑定银行卡。",
+        "sibling": {
+          "title": "多子女优惠",
+          "body": "结账时可享受经审核的多子女优惠。具体条款会在您订阅的页面直接标明，并来自促销来源本身。"
+        },
+        "scholarship": {
+          "title": "基于需求的资助名额",
+          "body": "一项资助访问计划正在开放申请。评审结果将按公布的时间表进行，申请绝不会影响您的免费方案。"
+        },
+        "catalogNote": "价格与试用条款来自套餐目录版本 {version}。如果本页面与结账页面出现不一致，请以结账页面为准。",
+        "close": {
+          "title": "从每个家庭的起点开始",
+          "body": "免费开始，配有真实的学习者档案和真实的学习课程。等您亲眼见证效果后，再决定是否升级。"
+        }
+      },
+      "getStarted": {
+        "meta": {
+          "title": "开始使用 Aivo | Aivo Learning",
+          "description": "点击「免费开始」后会发生什么：创建账户、设置学习者、进行基线评估，以及首次自适应课程。四个步骤，一次完成。"
+        },
+        "breadcrumb": "开始使用",
+        "hero": {
+          "eyebrow": "开始使用",
+          "title": "只需四步，即可进入首次自适应课程",
+          "lede": "注册在 Aivo 应用中完成。以下是您可以预期的具体流程，让首次使用更顺畅。"
+        },
+        "continueCta": "继续注册",
+        "handoffNote": "注册和登录在 Aivo 应用主机上进行。您在本页面的进度不会丢失——上面的四个步骤都在应用中完成。",
+        "close": {
+          "title": "一次完成，即可拥有可用的档案",
+          "body": "基线评估是一切的起点。完成之后，就是您学习者的首次自适应课程。"
+        }
+      },
+      "welcomeBack": {
+        "meta": {
+          "title": "欢迎回来 | Aivo Learning",
+          "description": "从您学习者上次停下的地方继续。重新登录，应用便会精确恢复到暂停时的进度。"
+        },
+        "hero": {
+          "eyebrow": "欢迎回来",
+          "title": "您学习者的学习旅程正停在您离开的地方",
+          "lede": "即使生活忙碌，档案、进度和团队连接也不会过期。重新登录，应用会带您进入正确的下一步。"
+        },
+        "continueCta": "在应用中继续",
+        "note": "登录后，应用会恢复您的具体情况——本页面无法查看您的账户，这是特意设计的。",
+        "pathsTitle": "继续时会是什么样子",
+        "recoveryPointer": "被锁定或发现异常？",
+        "recoveryLink": "前往服务恢复"
+      },
+      "recover": {
+        "meta": {
+          "title": "恢复您的访问 | Aivo Learning",
+          "description": "被锁定或发现故障？逐步恢复您的 Aivo 访问权限，并查看实时系统状态。"
+        },
+        "hero": {
+          "eyebrow": "服务恢复",
+          "title": "让我们帮您重新恢复访问",
+          "lede": "当访问出现问题时，修复它就是唯一的任务。本页面没有套餐、没有优惠、没有任何需要购买的内容——只有重新进入的方法。"
+        },
+        "recoverCta": "恢复我的访问",
+        "statusCta": "查看系统状态",
+        "stepsTitle": "恢复步骤",
+        "supportNote": "访问恢复后，一切都会从暂停处继续。恢复过程中，您学习者的学习旅程不会有任何丢失。"
+      },
+      "institutions": {
+        "meta": {
+          "title": "Aivo 机构版 | Aivo Learning",
+          "description": "学校、学区、特殊教育团队和服务提供者：结构化的付费试点，先确定成功标准，提供真实证据和实施支持。"
+        },
+        "breadcrumb": "机构",
+        "hero": {
+          "eyebrow": "面向机构",
+          "title": "以证据为先的自适应支持，服务最需要帮助的学习者",
+          "lede": "Aivo 通过结构化的付费试点与学校、学区和服务提供者合作：在实施前商定成功标准，并全程提供真实证据。"
+        },
+        "close": {
+          "title": "从一次可用的课程开始",
+          "body": "带来您的学习者群体和您面临的挑战。我们带来证据模型和坦诚的限制说明。"
+        }
+      },
+      "schoolsDistricts": {
+        "meta": {
+          "title": "Aivo 助力学校与学区 | Aivo Learning",
+          "description": "全学区范围的自适应学习支持，配备真实可信的实施证据、可直接用于采购的信任文档，以及先行明确成功标准的试点项目。"
+        },
+        "breadcrumb": "学校与学区",
+        "hero": {
+          "eyebrow": "学校与学区",
+          "title": "学区级规模的自适应支持，配备领导者能够有力捍卫的证据",
+          "lede": "Aivo 为传统教学未能顾及的学习者提供个性化的每日支持，并为学区领导者提供在董事会会议上经得起推敲的实施证据。"
+        },
+        "faq": {
+          "title": "学区常见问题"
+        },
+        "close": {
+          "title": "围绕您的学区量身规划",
+          "body": "探索会谈是一次实务工作会议：探讨您的服务群体、您的挑战、您的成功标准。"
+        }
+      },
+      "specialEducation": {
+        "meta": {
+          "title": "Aivo 助力特殊教育与 MTSS | Aivo Learning",
+          "description": "与目标对齐的每日练习、自动生成的文档，以及为 IEP 团队和分层支持模式提供的真实进度证据。"
+        },
+        "breadcrumb": "特殊教育与 MTSS",
+        "hero": {
+          "eyebrow": "特殊教育与 MTSS",
+          "title": "您的 IEP 与 MTSS 工作一直缺少的每日环节",
+          "lede": "Aivo 将每日自适应练习与 IEP 目标和分层干预对齐，并将练习转化为标注日期、条理清晰的文档，让您的团队充满底气。"
+        },
+        "close": {
+          "title": "为您的团队补上每日环节",
+          "body": "带上整个个案量的问题参加探索会谈，或与我们一起规划一个由您的团队定义成功标准的试点项目。"
+        }
+      },
+      "providers": {
+        "meta": {
+          "title": "Aivo 助力服务机构与倡导组织 | Aivo Learning",
+          "description": "学习中心、治疗机构、辅导组织和倡导团体：通过自适应的每日支持，将您的影响力延伸到每次访问之间。"
+        },
+        "breadcrumb": "服务机构与倡导组织",
+        "hero": {
+          "eyebrow": "服务机构与倡导组织",
+          "title": "将您的影响力延伸到每次访问之间的日子里",
+          "lede": "您的会谈只有一小时；而学习发生在每一天。Aivo 将您的目标带入每日自适应练习，并将真实的观察反馈给您。"
+        },
+        "close": {
+          "title": "聊聊您的服务模式",
+          "body": "各家服务机构的模式各不相同。探索会谈会诚实地将 Aivo 与您的模式对接，包括它不适用的地方。"
+        }
+      },
+      "pilots": {
+        "meta": {
+          "title": "付费试点——成功标准先行 | Aivo Learning",
+          "description": "面向学校、学区和服务机构的就绪度试点与成果试点。实施前先商定成功标准；结果如实标注。"
+        },
+        "breadcrumb": "付费试点",
+        "hero": {
+          "eyebrow": "付费试点",
+          "title": "在启动前就定义成功的试点项目",
+          "lede": "每个 Aivo 试点都以商定的成功标准开始，并以按其真正支持的证据级别如实标注的结果结束。付费、明确范围，双向诚实。"
+        },
+        "scopeCta": "规划一个{type}",
+        "pricingGatedNote": "试点定价将在探索阶段告知，并根据您的学习者年龄段和站点范围量身确定。",
+        "close": {
+          "title": "先定义成功，再启动",
+          "body": "带上您的标准参加探索会谈，或让我们根据与您类似的试点提出一套初始标准。"
+        }
+      },
+      "implementation": {
+        "meta": {
+          "title": "实施——推广究竟包含哪些工作 | Aivo Learning",
+          "description": "将 Aivo 引入学校、学区或服务机构所涉及的培训、花名册管理、集成，以及真实的时间安排。"
+        },
+        "breadcrumb": "实施",
+        "hero": {
+          "eyebrow": "实施",
+          "title": "引入 Aivo 究竟包含哪些工作",
+          "lede": "没有哪次实施是完美无缺的，假装如此只会消耗员工的耐心。以下是部署过程真实的样貌。"
+        },
+        "close": {
+          "title": "规划您的部署",
+          "body": "将您环境的具体情况带到咨询电话中，离开时获得一份您可以在内部有力捍卫的时间表。"
+        }
+      },
+      "discovery": {
+        "meta": {
+          "title": "预约咨询电话 | Aivo Learning",
+          "description": "这是一次工作会谈，而非推销：您的学习者群体、您的挑战、您的成功标准。我们将在一个工作日内回复。"
+        },
+        "breadcrumb": "咨询",
+        "hero": {
+          "eyebrow": "咨询",
+          "title": "这是一次工作会谈，而非推销",
+          "lede": "咨询电话是您的挑战与我们坦诚的实际限制相遇的地方。请带上您的群体和标准；离开时获得一个明确界定的下一步，有时这一步是“暂时不适合”。"
+        },
+        "stepLabel": "第 {n} 步",
+        "step1": {
+          "title": "您是谁"
+        },
+        "step2": {
+          "title": "您要解决什么"
+        },
+        "bookTitle": "您准备好我们就开始",
+        "bookBody": "把第 1 步和第 2 步的详情（或您已有的尽可能多的信息）发邮件给我们，我们将在一个工作日内回复可用时间和工作议程。",
+        "bookCta": "发邮件预约咨询电话",
+        "fallbackNote": "提交详情会开启一次对话。这并不意味着资格认定、试用或任何一方的承诺。",
+        "emailSubject": "咨询电话预约请求",
+        "close": {
+          "title": "带上那些棘手的问题",
+          "body": "最好的咨询电话往往从您最存疑的那件事开始。"
+        }
+      },
+      "partners": {
+        "meta": {
+          "title": "与 Aivo 合作 | Aivo Learning",
+          "description": "基金会、推荐合作伙伴、研究协作方以及战略合作伙伴。每一段合作都始于一次对话，绝不是一张注册表单。"
+        },
+        "breadcrumb": "合作伙伴",
+        "hero": {
+          "eyebrow": "合作伙伴",
+          "title": "与志同道合的伙伴一起，扩大有效之举",
+          "lede": "家庭至上，始终以证据为本。合作伙伴延伸了这份影响力：提供资金渠道、推荐家庭、承办试点，并研究真正有帮助的方法。"
+        },
+        "close": {
+          "title": "开启对话",
+          "body": "告诉我们您服务的对象，以及成功对您的机构意味着什么。"
+        }
+      },
+      "foundations": {
+        "meta": {
+          "title": "基金会与赞助方 | Aivo Learning",
+          "description": "通过赞助项目资助家庭获得自适应学习支持，并提供真实的使用与进展报告。"
+        },
+        "breadcrumb": "基金会与赞助方",
+        "hero": {
+          "eyebrow": "基金会与赞助方",
+          "title": "为最需要的家庭提供访问资金支持",
+          "lede": "赞助访问项目让那些原本无法触及的家庭用上 Aivo，并通过报告向赞助方展示真实发生的成效。"
+        },
+        "close": {
+          "title": "规划赞助项目",
+          "body": "请带上您的群体和报告需求；我们会带来启用路径和坦诚的证据模型。"
+        }
+      },
+      "referral": {
+        "meta": {
+          "title": "推荐与倡导合作伙伴 | Aivo Learning",
+          "description": "向您服务的家庭推荐 Aivo，配有归因追踪、真实的资料，以及一个让家庭始终掌控的平台。"
+        },
+        "breadcrumb": "推荐与倡导",
+        "hero": {
+          "eyebrow": "推荐与倡导合作伙伴",
+          "title": "满怀信心地推荐，绝不夸大其词",
+          "lede": "倡导者和社区组织之所以将家庭推荐给 Aivo，是因为该平台如实记录并让家庭掌握主动权。我们的材料正是为了保持这一点而设计的。"
+        },
+        "close": {
+          "title": "推荐您所负责的家庭",
+          "body": "告诉我们您服务的对象，我们将建立符合您标准的归因机制和材料。"
+        }
+      },
+      "research": {
+        "meta": {
+          "title": "研究合作伙伴 | Aivo Learning",
+          "description": "以真正严谨的态度研究自适应学习支持：在治理框架下访问数据、方法上的独立性，以及发表零结果的自由。"
+        },
+        "breadcrumb": "研究合作伙伴",
+        "hero": {
+          "eyebrow": "研究合作伙伴",
+          "title": "帮助我们发现真正有效的方法",
+          "lede": "Aivo 的证据模型以独立评估为最高标准，而我们无法独自达到这一目标。研究合作旨在诚实地检验我们的成效，包括其可能小于我们所期望的这种可能性。"
+        },
+        "close": {
+          "title": "带上您的研究问题",
+          "body": "告诉我们您想研究什么，以及您需要平台提供什么才能妥善开展研究。"
+        }
+      },
+      "government": {
+        "meta": {
+          "title": "政府与战略合作伙伴 | Aivo Learning",
+          "description": "系统级和区域性合作，经审慎考量后建立，由本地合作伙伴主导，且绝不在成真之前对外宣布。"
+        },
+        "breadcrumb": "政府与战略",
+        "hero": {
+          "eyebrow": "政府与战略合作伙伴",
+          "title": "系统级合作，审慎建立",
+          "lede": "区域性和全国性项目能够触及家庭无法独自触及的学习者规模。我们审慎地参与其中，由本地合作伙伴主导，且绝不暗示不存在的合作关系。"
+        },
+        "close": {
+          "title": "开展系统级对话",
+          "body": "如果您代表某个部委、机构或区域性项目，请开启对话，我们将安排合适的人员参与。"
+        }
+      },
+      "enquiry": {
+        "meta": {
+          "title": "合作伙伴咨询 | Aivo Learning",
+          "description": "与 Aivo 开启合作对话。我们将在一个工作日内回复；出于设计考量，不提供自助注册。"
+        },
+        "breadcrumb": "合作伙伴咨询",
+        "hero": {
+          "eyebrow": "合作伙伴咨询",
+          "title": "告诉我们您服务的对象",
+          "lede": "每一段 Aivo 合作关系都始于一次对话。请提交以下详细信息，合作团队将在一个工作日内回复。"
+        },
+        "fieldsTitle": "需要提供的内容",
+        "emailCta": "发邮件给合作团队",
+        "confirmationNote": "咨询只是开启一次对话，并不意味着任何一方的合作关系、认可或项目批准。",
+        "emailSubject": "合作咨询",
+        "close": {
+          "title": "一次对话，诚实界定范围",
+          "body": "请带上您所期望的以及您所担忧的。两者都应在首次通话中提出。"
+        }
+      },
+      "privacyChildData": {
+        "meta": {
+          "title": "隐私与儿童数据 | Aivo Learning",
+          "description": "Aivo 如何保护学习者数据：COPPA 与 FERPA 承诺、监护人同意、永不用于广告，以及由家庭掌控的共享方式。"
+        },
+        "breadcrumb": "隐私与儿童数据",
+        "hero": {
+          "eyebrow": "隐私与儿童数据",
+          "title": "孩子的数据是一份责任，而非一项资产",
+          "lede": "Aivo 服务的学习者，其记录属于家庭所持有的最敏感的信息之一。以下用通俗的语言说明我们如何对待这些数据，并附上一键即可查看的法律文件。"
+        },
+        "close": {
+          "title": "阅读完整立场",
+          "body": "信任中心清楚说明哪些已经过验证、哪些属于合同约定、哪些仍在进行中，绝不将三者混为一谈。"
+        }
+      },
+      "trustSecurity": {
+        "meta": {
+          "title": "安全 | Aivo Learning — 信任中心",
+          "description": "Aivo 的安全状况，如实说明：哪些经过独立验证、哪些经过内部测试、哪些仍在进行中。"
+        },
+        "breadcrumb": "安全",
+        "hero": {
+          "eyebrow": "信任中心 · 安全",
+          "title": "我们的安全状况，不作表演",
+          "lede": "安全页面往往喜欢展示看似已完成的徽章。而我们如实说明每项保障的真实状态，包括那些仍在进行中的。"
+        },
+        "assuranceTitle": "保障状态",
+        "assuranceDetail": "报告预计于 2026 年第四季度发布",
+        "close": {
+          "title": "欢迎提出安全问题",
+          "body": "机构在进行安全审查时，可通过预约沟通会索取我们当前的文档。"
+        }
+      },
+      "trustAccessibility": {
+        "meta": {
+          "title": "无障碍 | Aivo Learning — 信任中心",
+          "description": "对于一个神经多样性优先的平台，无障碍就是产品本身。WCAG 2.2 AA 已完成内部测试；外部 ACR 已在规划中。"
+        },
+        "breadcrumb": "无障碍",
+        "hero": {
+          "eyebrow": "信任中心 · 无障碍",
+          "title": "对这个平台而言，无障碍就是产品本身",
+          "lede": "一个神经多样性优先的平台如果无法被无障碍地使用，就是彻底的失败。以下是我们无障碍工作的真实进展，如实说明。"
+        },
+        "wcagTitle": "WCAG 2.2 AA 合规",
+        "wcagBody": "本平台按照 WCAG 2.2 AA 标准构建并测试：键盘操作路径、屏幕阅读器支持、对比度、内容重排以及减少动效的预算，都经过自动化和人工测试的检验。",
+        "acrTitle": "无障碍合规报告（ACR）",
+        "acrBody": "我们计划由独立的外部机构审查并出具 ACR。在此之前，我们的合规声明标注为内部测试，因为事实就是如此。",
+        "close": {
+          "title": "无障碍反馈会直达真人",
+          "body": "如果 Aivo 中的某项功能无法配合您的辅助技术使用，请告诉我们，它将被视为缺陷，而非建议。"
+        }
+      },
+      "aiGovernance": {
+        "meta": {
+          "title": "AI 治理 | Aivo Learning — 信任中心",
+          "description": "Aivo 如何治理其 AI：对每一项输出设有防护措施、由人类掌握决策权、不作诊断，并如实说明局限。"
+        },
+        "breadcrumb": "AI 治理",
+        "hero": {
+          "eyebrow": "信任中心 · AI 治理",
+          "title": "AI 有防护，决策权在人",
+          "lede": "Aivo 使用 AI 来调整教学，并以严肃的态度对其进行治理：对输出进行评估、采用保守的默认设置，并在人类决策处划定明确底线。"
+        },
+        "close": {
+          "title": "欢迎提出治理问题",
+          "body": "机构可在任何预约沟通会中审阅我们的 AI 治理文档。"
+        }
+      },
+      "trustEvidence": {
+        "meta": {
+          "title": "证据与成效 | Aivo Learning — 信任中心",
+          "description": "Aivo 的五级证据模型：每一项主张都按其证据所能支持的级别标注，未达标者则标为“尚未测量”。"
+        },
+        "breadcrumb": "证据与成效",
+        "hero": {
+          "eyebrow": "信任中心 · 证据与成效",
+          "title": "每一项主张都标注其证据级别",
+          "lede": "教育产品往往喜欢罗列未标注来源的成功数据。Aivo 将每一项主张标注为五个证据级别之一，并会明确说出“尚未测量”。"
+        },
+        "modelTitle": "五个级别",
+        "modelBody": "一项主张只能以其底层证据所能支持的级别呈现。这些级别是有次序的；较低级别的内容不得借用较高级别的表述。",
+        "areasTitle": "我们的证据现状",
+        "honestyNote": "在这里，“尚未测量”是一个完整的句子。独立完成的成果与在协助下完成的成果绝不会被混为一个分数，任何数据都不会在缺少时间范围和来源的情况下呈现。",
+        "close": {
+          "title": "帮助我们提升级别",
+          "body": "成果试点和研究合作是让这些数据真实提升的方式。两者都始于一次对话。"
+        }
+      }
     }
   },
   "team": {
@@ -9164,7 +10239,8 @@
     "roleDesc": {
       "caregiver": "家庭成员或助理",
       "teacher": "课堂 + 作业",
-      "therapist": "言语、职能治疗、心理辅导"
+      "therapist": "言语、职能治疗、心理辅导",
+      "parent": "监护人 · 完全访问权限"
     },
     "roles": {
       "caregiver": "照护者",
@@ -14190,7 +15266,22 @@
         "stepProgress": "第 {current}/{total} 步：{label}",
         "continueToSchool": "继续：学校与课程",
         "continueToContributors": "继续",
-        "resuming": "从上次中断的地方继续…"
+        "resuming": "从上次中断的地方继续…",
+        "stepOfficialRecord": "官方记录",
+        "officialRecord": {
+          "title": "官方记录（IEP/504）",
+          "sub": "可选项——如果{who}有 IEP 或 504 计划，能让学习档案更完善。",
+          "optionalNote": "添加后，可将目标、服务和便利措施作为经审核的依据纳入{who}的档案。跳过也完全没问题。",
+          "neverAuto": "文档绝不会自动更改安置方案。每一项提取出的内容都会先经监护人审核。",
+          "checking": "正在查看已存档的记录……",
+          "checkError": "目前无法查看记录状态。您可以继续——此步骤为可选项。",
+          "statusOnFile": "已存档官方记录——已记录 {count} 项经审核内容作为依据。",
+          "statusInReview": "已上传一份文档，正在等待内容审核。",
+          "statusNone": "尚未添加任何官方记录。",
+          "webHint": "如需上传文档并审核其内容，请在网页端打开 AIVO，前往“入门引导 → 官方记录”。审核完成后本页面会自动更新。",
+          "continue": "继续",
+          "skip": "我没有 / 暂时跳过"
+        }
       },
       "homework": {
         "genericError": "嗯,好像不太顺利——我们再试一次吧。",
@@ -14323,7 +15414,13 @@
         "learnerFallback": "你的孩子",
         "mismatchTitle": "此邀请属于另一个账户",
         "mismatchBody": "它发给了 {maskedEmail}，而您当前以 {currentEmail} 登录。只能使用受邀账户接受。",
-        "switchAccount": "切换账户"
+        "switchAccount": "切换账户",
+        "roleParent": "其他父母或监护人",
+        "guardianScope": "您与他人共同承担对该学习者的抚养责任——拥有自己的家长评估，并在审批中享有同等地位。您不是以照护者身份被添加的。",
+        "permParentAssessment": "您自己的家长评估",
+        "permParentApprovals": "审批与同意，享有同等地位",
+        "guardianAcceptedBody": "您现在拥有共同的家长访问权限。接下来，请提供您自己的家长评估——它与第一位家长的评估同样重要。",
+        "guardianStartAssessment": "开始您的家长评估"
       },
       "therapistSessions": {
         "saveError": "无法保存该笔记。",
@@ -16291,6 +17388,21 @@
         "pastePlaceholder": "在这里粘贴 IEP 文本……",
         "pasteToggle": "或粘贴文档文本",
         "secure": "文档已加密、租户隔离，并记入审计追踪。AIVO 绝不会最终确定导入的 IEP——提取的条目会以草稿形式呈现，供你审核。"
+      },
+      "reject": {
+        "emptyFile": "该文件为空。请选择有内容的文件，或直接粘贴文本。",
+        "fileTooLarge": "该文件超过 10 MB。请导出较小的版本，或直接粘贴文本。",
+        "unsupportedType": "不支持该文件类型。请使用 PDF、JPG、PNG、WEBP 或 TXT 格式。",
+        "mimeMismatch": "文件声明的类型与其扩展名不符。请重新导出文档后再试。",
+        "magicMismatch": "文件内容与其扩展名不符，因此未被接受。请重新导出文档后再试。",
+        "notAPdf": "该文件不是有效的 PDF。请重新导出后再试。",
+        "pdfEncrypted": "该 PDF 已设置密码保护。请移除密码后重新上传，或直接粘贴文本。",
+        "pdfActiveContent": "该 PDF 包含活动内容（脚本或嵌入文件），因此未被接受。请将其打印或导出为普通 PDF 后再试。",
+        "textTooLong": "粘贴的文本过长。请仅粘贴相关部分。",
+        "avInfected": "安全扫描标记了此文件，因此未予存储。请从可信来源重新导出文档后再试。",
+        "avUnavailable": "安全扫描程序暂时不可用，上传已被暂停——未存储任何内容。请几分钟后再试。",
+        "storageUnavailable": "文档存储目前不可用。请几分钟后再试。",
+        "pasteHint": "您可以直接粘贴文档文本——内容审核的方式完全相同。"
       }
     },
     "meetings": {

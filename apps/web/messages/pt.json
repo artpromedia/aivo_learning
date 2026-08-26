@@ -1325,6 +1325,24 @@
       "statusCheckFailed": "Não foi possível verificar a conexão do currículo agora. Você pode vê-la a qualquer momento na aba Currículo.",
       "statusActionsHint": "Você pode solicitar o currículo do distrito, convidar um professor ou enviar um plano de conteúdos na aba Currículo.",
       "statusContinue": "Continuar"
+    },
+    "officialRecord": {
+      "title": "Adicionar um registro oficial",
+      "subtitle": "Se {name} tem um IEP ou plano 504, adicioná-lo fortalece o perfil de aprendizagem. Esta etapa é opcional.",
+      "optionalTitle": "Opcional — mas ajuda",
+      "optionalBody": "Um registro oficial (IEP ou 504) traz metas, serviços e adaptações como evidências revisadas, para que o plano de {name} comece a partir do que a escola já sabe.",
+      "neverAutoTitle": "Um documento nunca altera o posicionamento automaticamente",
+      "neverAutoBody": "O AIVO apenas extrai afirmações para você revisar. Você aceita, edita ou rejeita cada item — o posicionamento vem do que sua criança demonstra, e nada em um documento pode alterá-lo por conta própria.",
+      "loading": "Verificando o que está registrado…",
+      "skip": "Não tenho um / pular por agora",
+      "continue": "Continuar",
+      "onFileTitle": "Registro oficial arquivado",
+      "onFileCounts": "{accepted} afirmações aceitas e {rejected} rejeitadas foram registradas como evidências revisadas.",
+      "onFileEvidence": "{count} itens revisados do registro oficial estão arquivados como evidências.",
+      "onFileGeneric": "Itens revisados do registro oficial estão arquivados como evidências.",
+      "onFileNote": "Estas evidências informam o perfil de aprendizagem de {name}. Elas nunca alteram o posicionamento por si só — o posicionamento continua sendo medido.",
+      "addAnother": "Adicionar outro documento",
+      "inReviewNote": "Um documento que você enviou anteriormente ainda aguarda a revisão das afirmações. Escolha-o novamente para revisar seus detalhes agora, ou pule e conclua mais tarde."
     }
   },
   "learner": {
@@ -1870,7 +1888,11 @@
         "entitlementSub": "Peça a um adulto para desbloquear {tutor} no plano da sua família.",
         "weeklyLimitTitle": "Você aprendeu TUDO esta semana!",
         "weeklyLimitSub": "Seu cérebro também cresce enquanto você descansa.",
-        "emptyCurriculumTitle": "Suas lições estão sendo planejadas"
+        "emptyCurriculumTitle": "Suas lições estão sendo planejadas",
+        "variantPreparingTitle": "Sua lição está sendo preparada",
+        "variantPreparingSub": "{tutor} está montando uma versão que combina certinho com você. Nada foi perdido — volte já já!",
+        "variantPreparingCta": "Tentar de novo",
+        "variantPreparingCta2": "Voltar aos meus tutores"
       },
       "unavailable": {
         "padTitle": "Salvar não está pronto agora",
@@ -2909,7 +2931,8 @@
         "team": "Equipe",
         "work": "Trabalhos",
         "readiness": "Prontidão",
-        "classwork": "Atividades"
+        "classwork": "Atividades",
+        "learningProfile": "Perfil de aprendizagem"
       },
       "team": {
         "empty": "Ainda não há membros na equipe",
@@ -3113,7 +3136,12 @@
       "amendedConfirmation": "Aprovado com ajuste — a sua versão está sendo aplicada.",
       "receipt": "Recibo: {event} · {actor} · {time}",
       "receiptYou": "você",
-      "receiptJustNow": "agora mesmo"
+      "receiptJustNow": "agora mesmo",
+      "unavailableTitle": "As recomendações não estão acessíveis",
+      "unavailableBody": "AIVO não conseguiu carregar as aprovações pendentes agora. Nada foi perdido — elas estarão aqui quando a conexão retornar.",
+      "conflictAlreadyDecided": "Isso já foi decidido por alguém da equipe de cuidados.",
+      "conflictStale": "Existe uma versão mais recente do perfil do aprendiz — esta sugestão precisa ser reavaliada antes de uma decisão.",
+      "schoolGoverned": "Sua escola decide isso conforme a política do distrito. Você verá o resultado aqui assim que for decidido."
     },
     "tutorMemories": {
       "title": "O que os tutores lembram",
@@ -3987,7 +4015,8 @@
         "role": {
           "caregiver": "Cuidador",
           "teacher": "Professor",
-          "therapist": "Terapeuta"
+          "therapist": "Terapeuta",
+          "parent": "Outro pai ou responsável"
         },
         "status": {
           "accepted": "Na equipe",
@@ -4383,7 +4412,16 @@
         "invitePartial": "O convite foi criado, mas uma etapa não terminou. Tente novamente para concluir — nada é duplicado.",
         "skip": "Pular por enquanto",
         "continue": "Continuar",
-        "continueBlocked": "Envie ou limpe o formulário de convite primeiro"
+        "continueBlocked": "Envie ou limpe o formulário de convite primeiro",
+        "roleParent": "Outro pai ou responsável",
+        "parentAccess": "Responsável · acesso total",
+        "parentDistinct": "Esta pessoa não é um cuidador. Um responsável recebe sua própria avaliação parental e tem participação igual nas aprovações.",
+        "relationshipLabel": "Relação",
+        "relationshipParent": "Pai/Mãe",
+        "relationshipLegalGuardian": "Tutor legal",
+        "relationshipStepParent": "Padrasto/Madrasta",
+        "relationshipGrandparent": "Avô/Avó",
+        "parentRequiredConsequence": "AIVO aguardará a avaliação parental deste responsável antes de iniciar a linha de base de {name}."
       }
     },
     "focus": {
@@ -4719,6 +4757,74 @@
       "emptyTitle": "Ainda sem atividades",
       "emptyBody": "O trabalho passado na sala de aula aparecerá aqui.",
       "untitled": "Atividade"
+    },
+    "learningProfile": {
+      "subtitle": "Como {learner} está posicionado para a aprendizagem e as revisões vinculadas a esta versão exata do perfil.",
+      "unavailableTitle": "O perfil de aprendizagem não está acessível",
+      "unavailableBody": "O perfil existe, mas não pode ser carregado agora. Tente novamente em alguns minutos.",
+      "emptyTitle": "Nenhum perfil de aprendizagem ainda",
+      "emptyBody": "{name} ainda não tem uma versão canônica do perfil de aprendizagem. Uma será criada quando a linha de base for finalizada.",
+      "headerTitle": "Perfil de aprendizagem de {name}",
+      "revisionChip": "Versão {version}",
+      "effectiveAt": "Em vigor desde {time}",
+      "enrolledGrade": "Ano matriculado",
+      "assessmentBand": "Faixa de avaliação",
+      "targetCurriculumGrade": "Ano-alvo do currículo",
+      "notSet": "Não definido",
+      "sourceReviewedBank": "Banco de itens revisados",
+      "sourceAiPersonalized": "Personalizado por IA",
+      "sourceOther": "Fonte: {mode}",
+      "placementsTitle": "Posicionamento por disciplina",
+      "noPlacements": "Nenhum posicionamento por disciplina está registrado nesta versão.",
+      "bandChip": "Intervalo",
+      "targetGrade": "Ano-alvo",
+      "currentIndependentLevel": "Nível independente atual",
+      "bandLevel": "Anos {band} (intervalo)",
+      "levelUnknown": "Ainda não medido",
+      "bandExplainer": "Esta disciplina é medida como um intervalo de trabalho, não um ano exato. Mais trabalho independente o estreita.",
+      "newerPendingBanner": "Uma versão mais recente do perfil (v{version}) está aguardando revisão profissional. Você está visualizando a versão que rege a aprendizagem atualmente.",
+      "approvalKinds": {
+        "title": "Três coisas diferentes, mantidas separadas",
+        "measuredTitle": "Colocação medida",
+        "measuredBody": "Vem apenas do que seu filho demonstra na avaliação. Ninguém pode editá-la aqui — inclusive você — e o envio de um documento nunca a altera.",
+        "guardianTitle": "Seu reconhecimento",
+        "guardianBody": "O registro da sua revisão fica vinculado exatamente a esta versão do perfil (v{version}). Se uma versão mais recente aparecer, ela solicitará sua própria revisão.",
+        "professionalTitle": "Revisão profissional",
+        "professionalBody": "Uma verificação separada e independente por profissionais qualificados, quando necessário. Ela não substitui o seu reconhecimento nem altera a colocação medida."
+      },
+      "ackTitle": "Sua revisão desta versão",
+      "ackBody": "Reconhecer registra que você visualizou a versão {version}. Solicitar alterações registra sua preocupação para a equipe — nenhuma das opções edita a colocação medida.",
+      "ackReceipt": "Registrado: {decision} · {time}",
+      "ackDoneApproved": "Reconhecido — registrado para esta versão exata.",
+      "ackDoneChanges": "Alterações solicitadas — registradas para esta versão exata.",
+      "ackSuperseded": "Existe uma versão mais recente do perfil, portanto esta não pode mais ser reconhecida. A página foi atualizada para a versão atual.",
+      "ackSeatDenied": "Somente um responsável ou guardião pode reconhecer este perfil. Seu acesso permite visualizá-lo.",
+      "ackFailed": "Não foi possível salvar. Tente novamente.",
+      "noteLabel": "Adicionar uma observação (obrigatória para solicitar alterações)",
+      "noteHint": "O que parece estar errado ou faltando?",
+      "ackApprove": "Reconhecer esta versão",
+      "ackRequestChanges": "Solicitar alterações",
+      "requestChangesNeedsNote": "Para solicitar alterações, é necessário adicionar uma observação para que a equipe saiba o que verificar.",
+      "guardianStatus": {
+        "pending": "Aguardando sua revisão",
+        "acknowledged": "Reconhecido pelo responsável",
+        "changesRequested": "Alterações solicitadas"
+      },
+      "professionalStatus": {
+        "notRequired": "Revisão profissional não necessária",
+        "pending": "Revisão profissional pendente",
+        "approved": "Revisado por profissional",
+        "rejected": "Revisão profissional: alterações necessárias",
+        "superseded": "Revisão profissional substituída"
+      },
+      "subjects": {
+        "math": "Matemática",
+        "ela": "Língua e Literatura",
+        "reading": "Leitura",
+        "writing": "Escrita",
+        "science": "Ciências",
+        "socialStudies": "Estudos Sociais"
+      }
     }
   },
   "teacher": {
@@ -5378,7 +5484,61 @@
       "login": "Entrar",
       "getStarted": "Teste grátis",
       "aivoPad": "AIVO Pad",
-      "newBadge": "Novo"
+      "newBadge": "Novo",
+      "home": "Página inicial da Aivo Learning",
+      "primaryLabel": "Principal",
+      "openMenu": "Abrir menu",
+      "closeMenu": "Fechar menu",
+      "language": "Idioma",
+      "groups": {
+        "platform": "Plataforma",
+        "families": "Famílias",
+        "institutions": "Instituições",
+        "trust": "Confiança",
+        "partners": "Parceiros"
+      },
+      "notes": {
+        "readinessGated": "Condicionado à prontidão",
+        "device": "Dispositivo"
+      },
+      "items": {
+        "howItWorks": "Como a Aivo funciona",
+        "learnerProfile": "Aivo Adaptive Learner Profile",
+        "tutors": "Aivo Tutors",
+        "teams": "Aivo Teams",
+        "insights": "Aivo Insights",
+        "iepSupport": "Aivo IEP Support",
+        "focus": "Aivo Focus",
+        "aivoPad": "Aivo Pad",
+        "whyAivo": "Por que a Aivo",
+        "iepNeurodiverse": "Para famílias com IEP e neurodiversas",
+        "homeschool": "Para famílias de ensino domiciliar",
+        "familyPricing": "Preços para famílias",
+        "getStarted": "Como começar",
+        "schoolsDistricts": "Escolas e distritos",
+        "specialEducation": "Educação especial e MTSS",
+        "providers": "Prestadores e organizações de defesa",
+        "pilots": "Pilotos pagos",
+        "implementation": "Implementação",
+        "trustCenter": "Central de Confiança",
+        "privacyChildData": "Privacidade e dados de crianças",
+        "security": "Segurança",
+        "accessibility": "Acessibilidade",
+        "aiGovernance": "Governança de IA",
+        "evidence": "Evidências e resultados",
+        "foundations": "Fundações e patrocinadores",
+        "referral": "Parceiros de indicação e advocacia",
+        "research": "Parceiros de pesquisa",
+        "government": "Parcerias governamentais e estratégicas",
+        "pricing": "Preços",
+        "contact": "Contato",
+        "logIn": "Entrar",
+        "helpCenter": "Central de Ajuda",
+        "privacy": "Privacidade",
+        "terms": "Termos",
+        "coppa": "Aviso COPPA",
+        "ferpa": "Aviso FERPA"
+      }
     },
     "hero": {
       "badge": "Feito para mentes neurodivergentes",
@@ -5453,7 +5613,9 @@
         "aivoPad": "AIVO Pad"
       },
       "assurance": "As declarações de garantia são rotuladas com honestidade —",
-      "assuranceLink": "veja o que está verificado e o que está em andamento"
+      "assuranceLink": "veja o que está verificado e o que está em andamento",
+      "more": "Mais",
+      "cookiePreferences": "Preferências de cookies"
     },
     "finalCta": {
       "title": "Pronto para um jeito mais gentil de aprender?",
@@ -5830,7 +5992,10 @@
       "iepAligned": "Alinhado ao IEP",
       "tutorTeamPanel": "A equipe de tutores do seu aluno",
       "sessionAdaptsPanel": "Como uma sessão se adapta",
-      "legalTransparency": "Esta página é fornecida por transparência e não constitui aconselhamento jurídico. Dúvidas? Escreva para <legal>legal@aivolearning.com</legal> (privacidade: <privacy>privacy@aivolearning.com</privacy>)."
+      "legalTransparency": "Esta página é fornecida por transparência e não constitui aconselhamento jurídico. Dúvidas? Escreva para <legal>legal@aivolearning.com</legal> (privacidade: <privacy>privacy@aivolearning.com</privacy>).",
+      "synthetic": "Exemplo sintético",
+      "syntheticShort": "Sintético",
+      "notYetMeasured": "Ainda não medido"
     },
     "pricing": {
       "meta": {
@@ -9009,6 +9174,916 @@
         "point2": "Senha de destravamento para professores e responsáveis",
         "point3": "Lista de espera gratuita aberta · depósito reembolsável opcional"
       }
+    },
+    "cta": {
+      "startFree": "Comece grátis",
+      "startFreeForMyLearner": "Comece grátis para meu aluno",
+      "bookDiscoveryCall": "Agende uma conversa de descoberta",
+      "explorePartnership": "Explore uma parceria",
+      "seeFirstJourney": "Veja a primeira jornada de aprendizado Aivo",
+      "seeFamilyPricing": "Veja os preços para famílias",
+      "familyPricing": "Preços para famílias",
+      "reviewPilotOptions": "Analise as opções de piloto",
+      "visitTrustCenter": "Visite a Central de Confiança",
+      "logIn": "Entrar"
+    },
+    "consent": {
+      "regionLabel": "Escolhas de cookies",
+      "title": "Cookies, com sinceridade",
+      "body": "Os cookies essenciais fazem o site funcionar. Os cookies de análise são opcionais e ficam desativados até você escolher. Nunca rastreamos os alunos.",
+      "essentialOnly": "Apenas essenciais",
+      "allowAnalytics": "Permitir análise",
+      "settings": "Configurações"
+    },
+    "trust": {
+      "status": {
+        "independently_verified": "Verificado de forma independente",
+        "internally_tested": "Testado internamente",
+        "contractual": "Contratual",
+        "self_assessed": "Autoavaliado",
+        "in_progress": "Em andamento",
+        "planned": "Planejado",
+        "not_disclosed": "Não divulgado publicamente"
+      },
+      "items": {
+        "noTraining": "Nenhum treinamento de modelo com dados de alunos",
+        "humanAuthority": "Autoridade de decisão humana: adultos aprovam os apoios",
+        "coppa": "Práticas COPPA: contas de menores de 13 anos com consentimento em primeiro lugar",
+        "ferpa": "Práticas FERPA: os dados do distrito permanecem sob controle do distrito",
+        "wcag": "Acessibilidade WCAG 2.2 AA",
+        "securityExam": "Exame de segurança independente",
+        "pentest": "Teste de penetração independente"
+      }
+    },
+    "evidence": {
+      "level": {
+        "capability": "Evidência de capacidade",
+        "customer_observation": "Observação do cliente",
+        "pilot_finding": "Resultado de projeto-piloto",
+        "independent_evaluation": "Avaliação independente",
+        "causal_result": "Resultado causal"
+      }
+    },
+    "home": {
+      "meta": {
+        "title": "Aivo Learning — aprendizagem adaptativa e apoio ao aluno com foco na neurodiversidade",
+        "description": "A Aivo oferece a alunos que enfrentam dificuldades com o ensino convencional um apoio diário personalizado, mantém famílias e educadores alinhados e transforma a atividade de aprendizagem em evidências de progresso sobre as quais os adultos podem agir.",
+        "keywords": "aprendizagem adaptativa, alunos neurodiversos, apoio IEP, educação especial, MTSS, perfil do aluno"
+      },
+      "hero": {
+        "eyebrow": "Aprendizagem adaptativa e apoio ao aluno com foco na neurodiversidade",
+        "headline": "Cada aluno compreendido. Cada lição adaptada. Cada adulto alinhado.",
+        "body": "A Aivo oferece a alunos que enfrentam dificuldades com o ensino convencional um apoio diário personalizado, mantém famílias e educadores alinhados e transforma a atividade de aprendizagem em evidências de progresso sobre as quais os adultos podem agir.",
+        "card": {
+          "title": "Plano de hoje para Maya",
+          "subtitle": "Do Perfil do Aluno dela · atualizado após cada sessão",
+          "lessonTitle": "Aquecimento de frações com Nova",
+          "lessonMeta": "15 min · ritmo de sessão curta · apoio de áudio ativado",
+          "start": "Começar",
+          "whyLabel": "Por que isto, por que agora",
+          "why": "Maya confundiu 3/4 e 4/3 na terça-feira. Nova reensina com barras visuais de frações antes de apresentar material novo.",
+          "transparency": "Os adultos também veem esse raciocínio. Nada é uma caixa-preta."
+        }
+      },
+      "audience": {
+        "eyebrow": "Quem você está apoiando?",
+        "title": "Três formas de começar. Escolha a tarefa que você precisa realizar",
+        "routes": {
+          "family": {
+            "title": "Famílias",
+            "job": "\"Ajude meu filho a aprender de uma forma que funcione para ele e me mostre um progresso significativo.\"",
+            "cta": "Começar grátis para meu aluno"
+          },
+          "institution": {
+            "title": "Escolas e instituições",
+            "job": "\"Ofereça apoio diário a uma população definida de alunos e leve evidências de implementação ao meu conselho.\"",
+            "cta": "Agendar uma chamada de descoberta"
+          },
+          "partner": {
+            "title": "Fornecedores e parceiros estratégicos",
+            "job": "\"Leve apoio diário adaptativo aos alunos que minha organização atende: patrocinados, indicados ou pesquisados.\"",
+            "cta": "Explorar uma parceria"
+          }
+        }
+      },
+      "firstOutcome": {
+        "eyebrow": "O primeiro resultado inconfundível",
+        "title": "De \"estamos com dificuldades\" a um progresso visível na primeira semana",
+        "body": "Cinco passos, sem mistério. As telas abaixo usam dados sintéticos rotulados; capturas reais do produto as substituem conforme aprovadas.",
+        "steps": {
+          "profile": {
+            "title": "Criar o Perfil do Aluno inicial",
+            "body": "Uma configuração guiada de 10 minutos: pontos fortes, preferências e onde a aprendizagem falha.",
+            "tags": {
+              "audio": "Apoio de áudio",
+              "shortSessions": "Sessões curtas",
+              "fractions": "Frações a seguir"
+            }
+          },
+          "recommendation": {
+            "title": "Receba a primeira recomendação",
+            "body": "Uma próxima ação clara, com o raciocínio mostrado aos adultos.",
+            "preview": "Aquecimento de frações · 15 min"
+          },
+          "session": {
+            "title": "Comece a primeira sessão de tutoria",
+            "body": "A sessão se adapta ao vivo: ritmo, modalidade e apoios.",
+            "quote": "\"Vamos construir 3/4 com barras de frações, no seu ritmo, Maya.\""
+          },
+          "threeSessions": {
+            "title": "Conclua três sessões guiadas",
+            "body": "Sequência guiada de primeiro valor: curta, alcançável, consistente.",
+            "mon": "Seg · Frações com Nova",
+            "tue": "Ter · Leitura acompanhada com Sage",
+            "thu": "Qui · Frações, passo 2"
+          },
+          "summary": {
+            "title": "Veja o primeiro resumo para pais",
+            "body": "Conquistas em linguagem simples, o que vem a seguir e uma coisa para experimentar em casa.",
+            "engagement": "Envolvimento",
+            "solo": "Frações · trabalho individual",
+            "writing": "Resistência na escrita"
+          }
+        }
+      },
+      "difference": {
+        "eyebrow": "Por que a Aivo é diferente",
+        "title": "Não é um chatbot. Não é um aplicativo de prática. É um sistema de apoio ao aluno.",
+        "body": "Uma comparação de categorias com abordagens genéricas. Sem nomes de concorrentes, sem alegações de superioridade que não possamos comprovar.",
+        "tableLabel": "Comparação de categorias",
+        "tableCaption": "Como a Aivo se compara com abordagens genéricas em seis dimensões",
+        "dimensionHeader": "Dimensão",
+        "footnote": "As descrições das colunas caracterizam categorias de produtos, não concorrentes nomeados.",
+        "columns": {
+          "chatbot": "Chatbot de IA genérico",
+          "practice": "Aplicativo de prática",
+          "singleSubject": "Ferramenta de matéria única",
+          "aivo": "Aivo: aprendizagem adaptativa e apoio ao aluno"
+        },
+        "rows": {
+          "understanding": {
+            "label": "Compreensão do aluno",
+            "chatbot": "Recomeça a cada conversa",
+            "practice": "Histórico de pontuações",
+            "singleSubject": "Uma matéria em profundidade",
+            "aivo": "Um Perfil do Aluno continuamente atualizado"
+          },
+          "adaptation": {
+            "label": "Instrução adaptativa",
+            "chatbot": "Respostas, não instrução",
+            "practice": "Sequências fixas",
+            "singleSubject": "Dentro de uma matéria",
+            "aivo": "Cada lição se adapta: ritmo, modalidade, apoios"
+          },
+          "alignment": {
+            "label": "Alinhamento com os adultos",
+            "chatbot": "Sem visão compartilhada",
+            "practice": "Boletim para os pais",
+            "singleSubject": "Visão só por matéria",
+            "aivo": "O Aivo Teams mantém pais, professores e terapeutas alinhados"
+          },
+          "evidence": {
+            "label": "Evidências de progresso",
+            "chatbot": "Apenas transcrição",
+            "practice": "Pontos e sequências",
+            "singleSubject": "Relatórios por matéria",
+            "aivo": "Aivo Insights: evidências sobre as quais os adultos podem agir"
+          },
+          "iep": {
+            "label": "Apoio a IEP e metas",
+            "chatbot": "Não foi feito para isso",
+            "practice": "Não foi feito para isso",
+            "singleSubject": "Raramente",
+            "aivo": "Visibilidade de metas e apoio à documentação já incluídos"
+          },
+          "authority": {
+            "label": "Autoridade de decisão humana",
+            "chatbot": "Sem controles para adultos",
+            "practice": "Configurações limitadas",
+            "singleSubject": "Varia",
+            "aivo": "Adultos qualificados aprovam os apoios e mantêm a autoridade de decisão"
+          }
+        }
+      },
+      "wedge": {
+        "eyebrow": "Aivo Learning · uma plataforma",
+        "title": "Comece pela porta de entrada. Expanda para a plataforma.",
+        "body": "Famílias e instituições começam com uma coisa: apoio diário personalizado. Todo o resto se soma a partir daí.",
+        "wedgeBadge": "Comece aqui: a porta de entrada",
+        "wedgeTitle": "Apoio diário personalizado",
+        "wedgeBody": "O Aivo Adaptive Learner Profile entende como o seu aluno aprende. Os Aivo Tutors, especialistas em domínios acadêmicos e de desenvolvimento, transformam esse entendimento na próxima lição certa, todos os dias.",
+        "moreSpecialists": "+{count} mais especialistas",
+        "expansion": {
+          "teams": {
+            "title": "Aivo Teams",
+            "body": "Pais, professores, cuidadores e terapeutas em uma única visão alinhada."
+          },
+          "insights": {
+            "title": "Aivo Insights",
+            "body": "Relatórios de progresso, engajamento, intervenção e resultados."
+          },
+          "iep": {
+            "title": "Aivo IEP Support",
+            "body": "Apoio a metas, documentação e visibilidade do progresso. Os adultos decidem."
+          }
+        },
+        "focus": {
+          "title": "Aivo Focus",
+          "body": "Redução de distrações e aprendizado supervisionado, quando faz sentido.",
+          "gated": "Opcional · liberado conforme a prontidão",
+          "available": "Complemento opcional"
+        },
+        "pad": {
+          "title": "Aivo Pad",
+          "body": "Feito sob medida, com o Aivo integrado desde o primeiro uso.",
+          "status": {
+            "verify": "Verificação de reserva",
+            "field": "Em testes de campo",
+            "fulfill": "Atendendo reservas",
+            "bundles": "Disponibilidade limitada",
+            "general": "Disponível"
+          }
+        }
+      },
+      "evidence": {
+        "eyebrow": "Evidências e confiança",
+        "title": "Rotulamos nossas evidências e nossas promessas",
+        "body": "Quatro níveis de evidência, nunca misturados. Compromissos de confiança apresentados com seu status real; nunca um marco futuro exibido como concluído.",
+        "trustTitle": "Compromissos de confiança: status atual",
+        "assuranceDetail": "relatório previsto para o 4º trimestre de 2026",
+        "items": {
+          "capability": {
+            "title": "Evidência de capacidade",
+            "body": "Demonstrações de produto verificadas: adaptação, relatórios e alinhamento de equipe que você pode acompanhar de ponta a ponta."
+          },
+          "observation": {
+            "title": "Observação de clientes",
+            "body": "Experiência relatada por famílias dos grupos iniciais, publicada apenas com consentimento e aprovação."
+          },
+          "pilot": {
+            "title": "Resultados de pilotos",
+            "body": "Pilotos de prontidão e resultados geram descobertas de implementação e engajamento que as instituições podem inspecionar."
+          },
+          "causal": {
+            "title": "Evidência causal",
+            "body": "Parcerias de avaliação independente. Não afirmaremos ganhos causais de aprendizagem antes que eles existam."
+          }
+        }
+      },
+      "paths": {
+        "eyebrow": "Escolha um caminho",
+        "title": "Três rotas, com preços honestos",
+        "families": {
+          "label": "Famílias · por aluno",
+          "mostChosen": "A escolha da maioria das famílias",
+          "degraded": "Os detalhes do plano estão carregando. Consulte a página de preços para ver os planos e termos atuais.",
+          "trial": "Teste gratuito de {days} dias · sem cartão para começar · cancele quando quiser",
+          "annualPending": "Preço mensal exibido. O preço anual aparecerá quando o checkout anual estiver disponível de ponta a ponta.",
+          "inclusions": {
+            "free": "{tutors} tutores · {minutes} minutos ativos por semana · 1 conta de responsável",
+            "pro": "Leitura + matemática, além de {selectable} matérias à sua escolha · tempo ilimitado · equipe de apoio de {seats}",
+            "premium": "Todos os {tutors} tutores, todas as matérias, incl. fala e SEL · equipe de apoio maior"
+          }
+        },
+        "institutions": {
+          "label": "Instituições · evidência em primeiro lugar",
+          "pricingGated": "O preço do piloto é definido na sua ligação de descoberta.",
+          "pricingPublic": "As faixas de preço aprovadas para pilotos são mostradas por grupo de alunos.",
+          "readiness": {
+            "title": "Piloto de prontidão",
+            "duration": "4 semanas",
+            "body": "Provisionamento, conclusão da linha de base, treinamento de educadores, revisão de segurança e integração"
+          },
+          "outcomes": {
+            "title": "Piloto de resultados",
+            "duration": "Semestre ou 9 meses",
+            "body": "Medição da linha de base ao ponto final, suporte à implementação, revisões de evidências executivas"
+          },
+          "annual": {
+            "title": "Implantação anual",
+            "body": "Converta resultados de pilotos verificados em um acordo anual ou plurianual"
+          }
+        },
+        "partners": {
+          "label": "Parceiros · missão compartilhada",
+          "sponsored": {
+            "title": "Acesso familiar patrocinado",
+            "body": "Financie o acesso para as famílias que você atende"
+          },
+          "referral": {
+            "title": "Parceria de indicação",
+            "body": "Indicações atribuídas com páginas de destino de parceiros"
+          },
+          "hosting": {
+            "title": "Hospedagem de piloto",
+            "body": "Hospede um piloto com os alunos que você apoia"
+          },
+          "research": {
+            "title": "Colaboração em pesquisa",
+            "body": "Construa a base de evidências causais conosco"
+          }
+        }
+      },
+      "finalCta": {
+        "unselected": {
+          "title": "Escolha o caminho que combina com a forma como você apoia os alunos.",
+          "body": "As famílias começam gratuitamente em minutos. As instituições definem o escopo de um piloto pago com medidas de sucesso estabelecidas de início. Os parceiros levam a Aivo aos alunos que atendem."
+        },
+        "family": {
+          "title": "Ofereça ao seu aluno as três primeiras sessões, gratuitamente.",
+          "body": "Comece no plano Gratuito ou experimente o teste Pro. Sem cartão, cancele quando quiser. O primeiro resumo para pais do seu aluno chega na primeira semana."
+        },
+        "institution": {
+          "title": "Traga um piloto pago para sua população de intervenção.",
+          "body": "Um piloto de prontidão de 4 semanas ou um piloto de resultados de um semestre, com critérios de sucesso definidos antes da implementação e evidências revisadas com seu patrocinador executivo."
+        },
+        "partner": {
+          "title": "Patrocine o acesso, hospede um piloto ou colabore em pesquisas.",
+          "body": "Fundações, organizações de defesa, prestadores de serviços e autoridades educacionais fazem parceria com a Aivo para alcançar os alunos que mais precisam de apoio diário."
+        }
+      }
+    },
+    "gtm": {
+      "platform": {
+        "meta": {
+          "title": "Como a Aivo funciona — a plataforma de aprendizado adaptativo | Aivo Learning",
+          "description": "Um perfil de aluno, quatorze tutores especialistas e visibilidade compartilhada para cada adulto. Veja como as peças da Aivo se encaixam, do apoio diário ao alinhamento com o IEP."
+        },
+        "breadcrumb": "Plataforma",
+        "hero": {
+          "eyebrow": "Visão geral da plataforma",
+          "title": "Uma plataforma, construída em torno de como seu aluno realmente aprende",
+          "lede": "A Aivo começa com apoio diário personalizado para alunos que têm dificuldade com o ensino convencional e, então, mantém todos os adultos ao seu redor alinhados com evidências honestas de progresso.",
+          "note": "Comece gratuitamente. Sem necessidade de cartão para começar."
+        },
+        "faq": {
+          "title": "Perguntas sobre a plataforma"
+        },
+        "close": {
+          "title": "Veja em ação com seu aluno",
+          "body": "Comece gratuitamente e veja as primeiras sessões se adaptarem, ou traga suas perguntas para uma chamada de descoberta."
+        }
+      },
+      "learnerProfile": {
+        "meta": {
+          "title": "Perfil de Aluno Adaptativo da Aivo | Aivo Learning",
+          "description": "Um registro controlado de como seu aluno trabalha melhor: ritmo, modalidade, necessidades sensoriais e níveis de funcionamento. Controlado pela família, transparente e o motor por trás de cada lição adaptada."
+        },
+        "breadcrumb": "Perfil do Aluno",
+        "hero": {
+          "eyebrow": "Perfil de Aluno Adaptativo da Aivo",
+          "title": "Cada adaptação começa com a compreensão do seu aluno",
+          "lede": "O Perfil do Aluno é um registro controlado de como seu aluno trabalha melhor. Ele impulsiona cada sessão com o tutor, e os adultos responsáveis pelo aluno controlam o que ele contém."
+        },
+        "faq": {
+          "title": "Perguntas sobre o Perfil do Aluno"
+        },
+        "close": {
+          "title": "Conheça o perfil em ação",
+          "body": "Comece gratuitamente: a sessão de base começa a construir o perfil do seu aluno já na primeira vez."
+        }
+      },
+      "teams": {
+        "meta": {
+          "title": "Aivo Teams — todos os adultos alinhados | Aivo Learning",
+          "description": "Pais, professores, cuidadores e terapeutas compartilham uma visão honesta do aluno, com visualizações adequadas a cada função. Alinhamento sem compartilhar demais."
+        },
+        "breadcrumb": "Teams",
+        "hero": {
+          "eyebrow": "Aivo Teams",
+          "title": "Cada adulto ao redor do aluno, finalmente na mesma página",
+          "lede": "O apoio ao aprendizado se desfaz nas lacunas entre os adultos. O Aivo Teams oferece a pais, professores, cuidadores e terapeutas uma visão compartilhada e adequada a cada função do mesmo aluno."
+        },
+        "close": {
+          "title": "Reúna os adultos do seu aluno",
+          "body": "Comece gratuitamente e depois convide os adultos que importam. O alinhamento começa com o primeiro resumo compartilhado."
+        }
+      },
+      "insights": {
+        "meta": {
+          "title": "Aivo Insights — relatórios de progresso honestos | Aivo Learning",
+          "description": "Relatórios de progresso, engajamento e intervenção sobre os quais os adultos podem agir. O trabalho individual e o assistido nunca se misturam em uma única nota."
+        },
+        "breadcrumb": "Insights",
+        "hero": {
+          "eyebrow": "Aivo Insights",
+          "title": "Evidências de progresso sobre as quais os adultos podem realmente agir",
+          "lede": "O Aivo Insights transforma a atividade de aprendizagem em relatórios honestos: o que está melhorando, o que está travado e o que os dados ainda não conseguem dizer."
+        },
+        "close": {
+          "title": "Veja como são relatórios honestos",
+          "body": "Comece grátis e acompanhe a chegada dos primeiros resumos, ou traga seus requisitos de relatório para uma conversa de descoberta."
+        }
+      },
+      "iepSupport": {
+        "meta": {
+          "title": "Aivo IEP Support — metas, documentação, decisões humanas | Aivo Learning",
+          "description": "Acompanhamento de metas, documentação de progresso e resumos prontos para reuniões que mantêm os humanos no comando de cada decisão. O Aivo nunca escreve um IEP."
+        },
+        "breadcrumb": "IEP Support",
+        "hero": {
+          "eyebrow": "Aivo IEP Support",
+          "title": "Metas do IEP apoiadas diariamente, decisões mantidas humanas",
+          "lede": "O Aivo conecta a aprendizagem diária às metas do plano de um aluno e mantém a documentação atualizada, para que as reuniões comecem a partir de evidências em vez de memória."
+        },
+        "faq": {
+          "title": "Perguntas sobre o IEP Support"
+        },
+        "close": {
+          "title": "Leve evidências atualizadas à próxima reunião",
+          "body": "Comece grátis como família, ou fale conosco sobre como as equipes escolares usam relatórios alinhados às metas."
+        }
+      },
+      "tour": {
+        "meta": {
+          "title": "Tour do produto — a primeira jornada de aprendizagem Aivo | Aivo Learning",
+          "description": "Percorra a primeira semana de um aluno no Aivo, desde a avaliação inicial até as primeiras sessões adaptadas e o primeiro resumo para os pais. Passo a passo, sem precisar de cadastro."
+        },
+        "breadcrumb": "Tour do produto",
+        "hero": {
+          "eyebrow": "Tour do produto",
+          "title": "A primeira jornada de aprendizagem Aivo, passo a passo",
+          "lede": "É isto que realmente acontece na primeira semana de um aluno: sem montagens, sem telas inventadas, apenas a sequência que as famílias vivenciam."
+        },
+        "close": {
+          "title": "O melhor tour é a experiência real",
+          "body": "A sessão de avaliação inicial leva uma sessão e começa o perfil. Comece grátis e veja a primeira semana com o seu próprio aluno."
+        }
+      },
+      "whyAivo": {
+        "meta": {
+          "title": "Por que Aivo — cada aluno compreendido | Aivo Learning",
+          "description": "Por que construímos uma plataforma de aprendizagem adaptativa que prioriza a neurodiversidade: os alunos que o ensino convencional deixa passar e os princípios que nos recusamos a abrir mão."
+        },
+        "breadcrumb": "Por que Aivo",
+        "hero": {
+          "eyebrow": "Por que Aivo",
+          "title": "Feito para os alunos que o ensino convencional deixa passar",
+          "lede": "Cada aluno compreendido. Cada lição adaptada. Cada adulto alinhado. Essa é a empresa inteira em três frases, e esta página é o que elas significam."
+        },
+        "close": {
+          "title": "Julgue-nos pela primeira semana do seu aluno",
+          "body": "Comece grátis, acompanhe as sessões se adaptarem e mantenha cada decisão em suas mãos."
+        }
+      },
+      "families": {
+        "meta": {
+          "title": "Aivo para famílias | Aivo Learning",
+          "description": "Apoio de aprendizagem diário e personalizado para o seu filho, esteja você navegando por um IEP ou liderando um ensino domiciliar. Grátis para começar, sem cartão necessário."
+        },
+        "breadcrumb": "Famílias",
+        "hero": {
+          "eyebrow": "Para famílias",
+          "title": "Ajude seu filho a aprender de um jeito que funciona para ele",
+          "lede": "O Aivo dá ao seu aluno apoio diário personalizado e oferece a você um retrato honesto do progresso sobre o qual você pode agir, e compartilhar com os adultos que ajudam.",
+          "note": "Grátis para começar. Sem cartão necessário para iniciar."
+        },
+        "close": {
+          "title": "Veja um progresso significativo",
+          "body": "Comece grátis para o seu aprendiz. A sessão de base começa a construir o perfil dele numa única vez."
+        }
+      },
+      "iepNeurodiverse": {
+        "meta": {
+          "title": "Aivo para IEP e famílias neurodivergentes | Aivo Learning",
+          "description": "Prática diária alinhada às metas do IEP do seu filho, documentação honesta do progresso e todos os adultos em sintonia. Grátis para começar."
+        },
+        "breadcrumb": "IEP e famílias neurodivergentes",
+        "hero": {
+          "eyebrow": "Para IEP e famílias neurodivergentes",
+          "title": "Apoio diário que leva a sério o plano do seu filho",
+          "lede": "Ajude o seu filho a aprender de uma forma que funciona para ele e veja um progresso significativo. A Aivo alinha as sessões diárias às metas dele e mantém a documentação atualizada para cada reunião.",
+          "note": "Grátis para começar. Sem cartão para iniciar."
+        },
+        "faq": {
+          "title": "Perguntas de famílias com IEP"
+        },
+        "close": {
+          "title": "Leve provas à próxima reunião",
+          "body": "Comece grátis para o seu aprendiz e veja as primeiras sessões alinhadas às metas construírem o registo que a sua equipa vinha a perder."
+        }
+      },
+      "homeschool": {
+        "meta": {
+          "title": "Aivo para famílias de ensino doméstico | Aivo Learning",
+          "description": "Um sistema personalizado que o ajuda a ensinar, a manter-se flexível e a saber o que vem a seguir. Sessões diárias adaptativas com registos honestos de progresso."
+        },
+        "breadcrumb": "Famílias de ensino doméstico",
+        "hero": {
+          "eyebrow": "Para famílias de ensino doméstico",
+          "title": "Você lidera a aprendizagem. A Aivo mantém-na pessoal.",
+          "lede": "Um sistema personalizado que o ajuda a ensinar, a manter-se flexível e a saber o que vem a seguir, sem reduzir o seu ensino doméstico ao currículo de outra pessoa.",
+          "note": "Grátis para começar. Sem cartão para iniciar."
+        },
+        "faq": {
+          "title": "Perguntas de famílias de ensino doméstico"
+        },
+        "close": {
+          "title": "Ensine com um sistema a apoiá-lo",
+          "body": "Comece grátis e veja como as sessões adaptativas e os registos que se escrevem sozinhos transformam a sua semana."
+        }
+      },
+      "familyPricing": {
+        "meta": {
+          "title": "Preços para famílias | Aivo Learning",
+          "description": "Comece grátis, faça o upgrade quando valer a pena. Planos familiares da Aivo com termos honestos: os preços e os detalhes do período de teste vêm diretamente do catálogo de planos ativo."
+        },
+        "breadcrumb": "Preços para famílias",
+        "hero": {
+          "eyebrow": "Preços para famílias",
+          "title": "Comece grátis. Faça o upgrade só quando valer a pena.",
+          "lede": "Todas as famílias começam no plano gratuito e veem sessões reais antes de qualquer conversa sobre pagamento. Os preços abaixo vêm do catálogo de planos ativo, nunca de texto de marketing.",
+          "note": "Planos mensais. Cancele quando quiser."
+        },
+        "degraded": "Os detalhes do plano estão temporariamente indisponíveis. Não há nada de errado com a sua conta — o catálogo não pôde ser lido neste momento, e preferimos não mostrar nada a mostrar um número errado.",
+        "degradedCta": "Pergunte-nos sobre os planos",
+        "mostChosen": "Mais escolhido",
+        "tryFree": "Experimente o {name} grátis durante {days} dias",
+        "startOn": "Comece no {name}",
+        "cardRequired": "Cartão necessário para iniciar o período de teste. Cancele quando quiser.",
+        "noCardRequired": "Sem cartão necessário.",
+        "sibling": {
+          "title": "Desconto para irmãos",
+          "body": "Está disponível um desconto aprovado para irmãos no checkout. Os termos exatos são indicados no local onde subscreve, diretamente da fonte da promoção."
+        },
+        "scholarship": {
+          "title": "Acesso baseado em necessidade",
+          "body": "Está aberto um programa de acesso financiado para candidaturas. As decisões seguem o calendário publicado, e a candidatura nunca afeta o seu plano gratuito."
+        },
+        "catalogNote": "Os preços e as condições de avaliação são exibidos a partir da versão {version} do catálogo de planos. Se esta página e o checkout divergirem, o checkout está correto.",
+        "close": {
+          "title": "Comece por onde toda família começa",
+          "body": "Gratuitamente, com um perfil de aprendiz real e sessões reais. Decida sobre o upgrade depois de ver funcionar."
+        }
+      },
+      "getStarted": {
+        "meta": {
+          "title": "Comece com a Aivo | Aivo Learning",
+          "description": "O que acontece depois de tocar em Começar grátis: conta, configuração do aprendiz, avaliação inicial e a primeira sessão adaptada. Quatro passos, de uma só vez."
+        },
+        "breadcrumb": "Comece agora",
+        "hero": {
+          "eyebrow": "Comece agora",
+          "title": "Quatro passos entre aqui e a primeira sessão adaptada",
+          "lede": "O cadastro acontece no app da Aivo. Veja exatamente o que esperar, para que a primeira etapa corra bem."
+        },
+        "continueCta": "Continuar para o cadastro",
+        "handoffNote": "O cadastro e o login acontecem no host do app da Aivo. Não há nada a perder do seu progresso nesta página — os quatro passos acima ficam no app.",
+        "close": {
+          "title": "De uma só vez, um perfil funcional",
+          "body": "A avaliação inicial começa tudo. A primeira sessão adaptada do seu aprendiz está logo depois dela."
+        }
+      },
+      "welcomeBack": {
+        "meta": {
+          "title": "Bem-vindo de volta | Aivo Learning",
+          "description": "Retome de onde seu aprendiz parou. Entre novamente e o app retoma sua jornada exatamente onde ela pausou."
+        },
+        "hero": {
+          "eyebrow": "Bem-vindo de volta",
+          "title": "A jornada do seu aprendiz está exatamente onde você a deixou",
+          "lede": "Perfis, progresso e conexões de equipe não expiram quando a vida fica corrida. Entre novamente e o app leva você ao próximo passo certo."
+        },
+        "continueCta": "Continuar no app",
+        "note": "O app retoma sua situação específica após o login — esta página não consegue ver sua conta, e isso é intencional.",
+        "pathsTitle": "Como é retomar",
+        "recoveryPointer": "Sem acesso ou algo parece errado?",
+        "recoveryLink": "Ir para a recuperação de serviço"
+      },
+      "recover": {
+        "meta": {
+          "title": "Recupere seu acesso | Aivo Learning",
+          "description": "Sem acesso ou algo parece quebrado? Recupere seu acesso à Aivo passo a passo e verifique o status do sistema ao vivo."
+        },
+        "hero": {
+          "eyebrow": "Recuperação de serviço",
+          "title": "Vamos fazer seu acesso funcionar novamente",
+          "lede": "Quando o acesso falha, resolvê-lo é a única tarefa. Sem planos, sem ofertas, nada a comprar nesta página — apenas o caminho de volta."
+        },
+        "recoverCta": "Recuperar meu acesso",
+        "statusCta": "Verificar status do sistema",
+        "stepsTitle": "O caminho da recuperação",
+        "supportNote": "Assim que seu acesso for recuperado, tudo retoma de onde pausou. Nada da jornada do seu aprendiz se perde durante a recuperação."
+      },
+      "institutions": {
+        "meta": {
+          "title": "Aivo para instituições | Aivo Learning",
+          "description": "Escolas, distritos, equipes de educação especial e provedores: pilotos pagos estruturados com critérios de sucesso definidos primeiro, evidências honestas e suporte de implementação."
+        },
+        "breadcrumb": "Instituições",
+        "hero": {
+          "eyebrow": "Para instituições",
+          "title": "Suporte adaptativo baseado em evidências para os aprendizes que mais precisam",
+          "lede": "A Aivo trabalha com escolas, distritos e provedores por meio de pilotos pagos estruturados: critérios de sucesso acordados antes da implementação e evidências honestas em todo o processo."
+        },
+        "close": {
+          "title": "Comece com uma sessão funcional",
+          "body": "Traga sua população de aprendizes e seu desafio. Trazemos o modelo de evidências e as restrições honestas."
+        }
+      },
+      "schoolsDistricts": {
+        "meta": {
+          "title": "Aivo para escolas e distritos | Aivo Learning",
+          "description": "Apoio à aprendizagem adaptativa em toda a rede, com evidências honestas de implementação, documentação de confiança pronta para aquisições e projetos-piloto que definem o sucesso primeiro."
+        },
+        "breadcrumb": "Escolas e distritos",
+        "hero": {
+          "eyebrow": "Escolas e distritos",
+          "title": "Apoio adaptativo em escala distrital, com evidências que os líderes podem defender",
+          "lede": "A Aivo oferece aos alunos que o ensino convencional deixa para trás um apoio diário personalizado, e dá aos líderes distritais evidências de implementação que se sustentam numa reunião do conselho."
+        },
+        "faq": {
+          "title": "Perguntas dos distritos"
+        },
+        "close": {
+          "title": "Defina o âmbito para o seu distrito",
+          "body": "Uma chamada de descoberta é uma sessão de trabalho: a sua população, o seu desafio, os seus critérios de sucesso."
+        }
+      },
+      "specialEducation": {
+        "meta": {
+          "title": "Aivo para educação especial e MTSS | Aivo Learning",
+          "description": "Prática diária alinhada a objetivos, documentação que se escreve sozinha e evidências honestas de progresso para equipas de IEP e modelos de apoio em níveis."
+        },
+        "breadcrumb": "Educação especial e MTSS",
+        "hero": {
+          "eyebrow": "Educação especial e MTSS",
+          "title": "A camada diária que faltava ao seu trabalho de IEP e MTSS",
+          "lede": "A Aivo alinha a prática adaptativa diária aos objetivos do IEP e às intervenções por níveis, e transforma a prática em documentação datada e organizada que a sua equipa pode defender."
+        },
+        "close": {
+          "title": "Dê à sua equipa a camada diária",
+          "body": "Traga as perguntas de toda uma carga de casos para uma chamada de descoberta, ou defina o âmbito de um piloto com critérios de sucesso definidos pela sua equipa."
+        }
+      },
+      "providers": {
+        "meta": {
+          "title": "Aivo para prestadores e organizações de defesa | Aivo Learning",
+          "description": "Centros de aprendizagem, consultórios de terapia, organizações de explicações e grupos de defesa: amplie o seu impacto entre visitas com apoio adaptativo diário."
+        },
+        "breadcrumb": "Prestadores e defesa",
+        "hero": {
+          "eyebrow": "Prestadores e organizações de defesa",
+          "title": "Amplie o seu impacto para os dias entre as visitas",
+          "lede": "A sua sessão dura uma hora; a aprendizagem é todos os dias. A Aivo leva os seus objetivos para a prática adaptativa diária e traz observações honestas de volta para si."
+        },
+        "close": {
+          "title": "Converse sobre o seu modelo",
+          "body": "Os modelos dos prestadores diferem. Uma chamada de descoberta mapeia a Aivo sobre o seu de forma honesta, incluindo onde não se encaixa."
+        }
+      },
+      "pilots": {
+        "meta": {
+          "title": "Pilotos pagos — critérios de sucesso primeiro | Aivo Learning",
+          "description": "Pilotos de preparação e pilotos de resultados para escolas, distritos e prestadores. Critérios de sucesso acordados antes da implementação; conclusões classificadas com honestidade."
+        },
+        "breadcrumb": "Pilotos pagos",
+        "hero": {
+          "eyebrow": "Pilotos pagos",
+          "title": "Pilotos que definem o sucesso antes de começarem",
+          "lede": "Todos os pilotos da Aivo começam com critérios de sucesso acordados e terminam com conclusões classificadas ao nível de evidência que realmente sustentam. Pagos, delimitados e honestos em ambas as direções."
+        },
+        "scopeCta": "Definir o âmbito de um {type}",
+        "pricingGatedNote": "Os preços do piloto são partilhados durante a descoberta, delimitados às suas faixas de alunos e locais.",
+        "close": {
+          "title": "Defina o sucesso e depois comece",
+          "body": "Traga os seus critérios para uma chamada de descoberta, ou deixe-nos propor um conjunto inicial a partir de pilotos como o seu."
+        }
+      },
+      "implementation": {
+        "meta": {
+          "title": "Implementação — o que a implantação realmente envolve | Aivo Learning",
+          "description": "Formação, gestão de turmas, integrações e o cronograma honesto para trazer a Aivo para uma escola, distrito ou organização prestadora."
+        },
+        "breadcrumb": "Implementação",
+        "hero": {
+          "eyebrow": "Implementação",
+          "title": "O que trazer a Aivo realmente envolve",
+          "lede": "Nenhuma implementação ocorre perfeitamente, e fingir o contrário desperdiça a paciência da sua equipe. Aqui está o formato honesto de uma implantação."
+        },
+        "close": {
+          "title": "Mapeie sua implantação",
+          "body": "Traga as especificidades do seu ambiente para uma chamada de descoberta e saia com um cronograma que você pode defender internamente."
+        }
+      },
+      "discovery": {
+        "meta": {
+          "title": "Agende uma chamada de descoberta | Aivo Learning",
+          "description": "Uma sessão de trabalho, não uma apresentação de vendas: sua população de estudantes, seu desafio, seus critérios de sucesso. Respondemos em um dia útil."
+        },
+        "breadcrumb": "Descoberta",
+        "hero": {
+          "eyebrow": "Descoberta",
+          "title": "Uma sessão de trabalho, não uma apresentação de vendas",
+          "lede": "A chamada de descoberta é onde seu desafio encontra nossas restrições honestas. Venha com sua população e seus critérios; saia com um próximo passo delimitado, que às vezes é \"ainda não\"."
+        },
+        "stepLabel": "Passo {n}",
+        "step1": {
+          "title": "Quem você é"
+        },
+        "step2": {
+          "title": "O que você está resolvendo"
+        },
+        "bookTitle": "Prontos quando você estiver",
+        "bookBody": "Envie-nos por e-mail os detalhes do passo 1 e do passo 2 (ou quantos você tiver) e respondemos em um dia útil com horários e uma agenda de trabalho.",
+        "bookCta": "Enviar e-mail para agendar uma chamada de descoberta",
+        "fallbackNote": "Enviar detalhes inicia uma conversa. Isso não implica qualificação, um piloto ou um compromisso de nenhuma das partes.",
+        "emailSubject": "Solicitação de chamada de descoberta",
+        "close": {
+          "title": "Traga as perguntas difíceis",
+          "body": "As melhores chamadas de descoberta começam com aquilo sobre o qual você está cético."
+        }
+      },
+      "partners": {
+        "meta": {
+          "title": "Torne-se parceiro da Aivo | Aivo Learning",
+          "description": "Fundações, parceiros de indicação, colaboradores de pesquisa e parcerias estratégicas. Toda parceria começa com uma conversa, nunca com um formulário de cadastro."
+        },
+        "breadcrumb": "Parceiros",
+        "hero": {
+          "eyebrow": "Parceiros",
+          "title": "Amplie o que funciona, com parceiros que compartilham a missão",
+          "lede": "As famílias em primeiro lugar, evidências sempre. Os parceiros ampliam esse alcance: acesso a financiamento, indicação de famílias, hospedagem de pilotos e o estudo do que realmente ajuda."
+        },
+        "close": {
+          "title": "Inicie a conversa",
+          "body": "Conte-nos quem você atende e o que significa sucesso para a sua organização."
+        }
+      },
+      "foundations": {
+        "meta": {
+          "title": "Fundações e patrocinadores | Aivo Learning",
+          "description": "Financie o acesso das famílias ao apoio de aprendizagem adaptativa por meio de programas patrocinados, com relatórios honestos de uso e progresso."
+        },
+        "breadcrumb": "Fundações e patrocinadores",
+        "hero": {
+          "eyebrow": "Fundações e patrocinadores",
+          "title": "Financie o acesso para as famílias que mais precisam",
+          "lede": "Os programas de acesso patrocinado colocam a Aivo nas mãos de famílias que de outra forma não conseguiriam alcançá-la, com relatórios que mostram aos patrocinadores o que realmente aconteceu."
+        },
+        "close": {
+          "title": "Delimite um programa patrocinado",
+          "body": "Traga seu grupo e suas necessidades de relatórios; nós trazemos o caminho de ativação e o modelo honesto de evidências."
+        }
+      },
+      "referral": {
+        "meta": {
+          "title": "Parceiros de indicação e defesa | Aivo Learning",
+          "description": "Recomende a Aivo às famílias que você atende, com atribuição, materiais honestos e uma plataforma que mantém as famílias no controle."
+        },
+        "breadcrumb": "Indicação e defesa",
+        "hero": {
+          "eyebrow": "Parceiros de indicação e defesa",
+          "title": "Recomende com confiança, e sem exagerar",
+          "lede": "Defensores e organizações comunitárias recomendam a Aivo às famílias porque a plataforma documenta com honestidade e mantém as famílias no controle. Nossos materiais são feitos para que continue assim."
+        },
+        "close": {
+          "title": "Recomende famílias pelas quais você é responsável",
+          "body": "Conte-nos quem você atende e configuraremos atribuição e materiais que atendam aos seus padrões."
+        }
+      },
+      "research": {
+        "meta": {
+          "title": "Parceiros de pesquisa | Aivo Learning",
+          "description": "Estude o apoio à aprendizagem adaptativa com rigor de verdade: acesso a dados sob governança, independência metodológica e a liberdade de publicar resultados nulos."
+        },
+        "breadcrumb": "Parceiros de pesquisa",
+        "hero": {
+          "eyebrow": "Parceiros de pesquisa",
+          "title": "Ajude-nos a descobrir o que realmente funciona",
+          "lede": "O modelo de evidências da Aivo culmina na avaliação independente, e não conseguimos chegar lá sozinhos. As parcerias de pesquisa existem para testar nosso efeito com honestidade, incluindo a possibilidade de que ele seja menor do que esperamos."
+        },
+        "close": {
+          "title": "Traga sua pergunta de pesquisa",
+          "body": "Conte-nos o que você quer estudar e do que precisa da plataforma para estudá-lo adequadamente."
+        }
+      },
+      "government": {
+        "meta": {
+          "title": "Parcerias governamentais e estratégicas | Aivo Learning",
+          "description": "Parcerias regionais e de nível sistêmico, firmadas de forma deliberada, lideradas por parceiros locais e nunca anunciadas antes de serem reais."
+        },
+        "breadcrumb": "Governamental e estratégico",
+        "hero": {
+          "eyebrow": "Parcerias governamentais e estratégicas",
+          "title": "Parcerias de nível sistêmico, firmadas de forma deliberada",
+          "lede": "Programas regionais e nacionais alcançam estudantes em uma escala que as famílias não conseguem alcançar sozinhas. Nós os firmamos com cuidado, liderados por parceiros locais, e nunca sugerimos uma relação que não existe."
+        },
+        "close": {
+          "title": "Para conversas de nível sistêmico",
+          "body": "Se você representa um ministério, órgão ou programa regional, inicie a conversa e traremos as pessoas certas."
+        }
+      },
+      "enquiry": {
+        "meta": {
+          "title": "Consulta de parceria | Aivo Learning",
+          "description": "Inicie uma conversa de parceria com a Aivo. Respondemos em até um dia útil; sem cadastro automático, por definição."
+        },
+        "breadcrumb": "Consulta de parceria",
+        "hero": {
+          "eyebrow": "Consulta de parceria",
+          "title": "Conte-nos quem você atende",
+          "lede": "Toda parceria com a Aivo começa com uma conversa. Envie os detalhes abaixo e a equipe de parcerias responderá em até um dia útil."
+        },
+        "fieldsTitle": "O que incluir",
+        "emailCta": "Envie um e-mail à equipe de parcerias",
+        "confirmationNote": "Uma consulta inicia uma conversa. Ela não implica parceria, endosso ou aprovação de programa por nenhuma das partes.",
+        "emailSubject": "Consulta de parceria",
+        "close": {
+          "title": "Uma conversa, com escopo honesto",
+          "body": "Traga o que você espera e o que te preocupa. Ambos têm lugar na primeira conversa."
+        }
+      },
+      "privacyChildData": {
+        "meta": {
+          "title": "Privacidade e dados de crianças | Aivo Learning",
+          "description": "Como a Aivo protege os dados dos estudantes: compromissos com COPPA e FERPA, consentimento dos responsáveis, nenhuma publicidade jamais e compartilhamento controlado pela família."
+        },
+        "breadcrumb": "Privacidade e dados de crianças",
+        "hero": {
+          "eyebrow": "Privacidade e dados de crianças",
+          "title": "Os dados de uma criança são uma responsabilidade, não um ativo",
+          "lede": "A Aivo existe para estudantes cujos registros estão entre os mais sensíveis que uma família possui. Veja como tratamos isso, em linguagem simples, com os documentos legais a um clique de distância."
+        },
+        "close": {
+          "title": "Leia a postura completa",
+          "body": "A Central de Confiança informa o que é verificado, o que é contratual e o que ainda está em andamento, sem misturar os três."
+        }
+      },
+      "trustSecurity": {
+        "meta": {
+          "title": "Segurança | Aivo Learning — Central de Confiança",
+          "description": "A postura de segurança da Aivo, declarada com honestidade: o que é verificado de forma independente, o que é testado internamente e o que ainda está em andamento."
+        },
+        "breadcrumb": "Segurança",
+        "hero": {
+          "eyebrow": "Central de Confiança · Segurança",
+          "title": "Nossa postura de segurança, sem encenação",
+          "lede": "Páginas de segurança adoram selos com aparência de concluídos. A nossa declara o status honesto de cada garantia, incluindo as que ainda estão em andamento."
+        },
+        "assuranceTitle": "Status das garantias",
+        "assuranceDetail": "relatório previsto para o 4º trimestre de 2026",
+        "close": {
+          "title": "Perguntas sobre segurança são bem-vindas",
+          "body": "Avaliações de segurança institucionais podem solicitar nossa documentação atual por meio de uma reunião de descoberta."
+        }
+      },
+      "trustAccessibility": {
+        "meta": {
+          "title": "Acessibilidade | Aivo Learning — Central de Confiança",
+          "description": "A acessibilidade é o produto de uma plataforma centrada na neurodiversidade. WCAG 2.2 AA testado internamente; ACR externo planejado."
+        },
+        "breadcrumb": "Acessibilidade",
+        "hero": {
+          "eyebrow": "Central de Confiança · Acessibilidade",
+          "title": "Para esta plataforma, a acessibilidade é o produto",
+          "lede": "Uma plataforma centrada na neurodiversidade que falha no uso acessível falhou por completo. Aqui está o ponto em que está nosso trabalho de acessibilidade, declarado com honestidade."
+        },
+        "wcagTitle": "Conformidade com WCAG 2.2 AA",
+        "wcagBody": "A plataforma é construída e testada de acordo com o WCAG 2.2 AA: caminhos por teclado, suporte a leitores de tela, contraste, redimensionamento e limites de movimento reduzido são exercitados em verificações automatizadas e manuais.",
+        "acrTitle": "Relatório de Conformidade de Acessibilidade (ACR)",
+        "acrBody": "Um ACR de uma avaliação externa independente está planejado. Até que ele exista, nossas declarações de conformidade são rotuladas como testadas internamente, porque é isso que elas são.",
+        "close": {
+          "title": "O feedback de acessibilidade chega a pessoas reais",
+          "body": "Se algo na Aivo não funcionar com sua tecnologia assistiva, avise-nos e isso passa a ser um defeito, não uma sugestão."
+        }
+      },
+      "aiGovernance": {
+        "meta": {
+          "title": "Governança de IA | Aivo Learning — Central de Confiança",
+          "description": "Como a Aivo governa sua IA: proteções em cada resultado, autoridade de decisão humana, sem diagnósticos e limites honestos."
+        },
+        "breadcrumb": "Governança de IA",
+        "hero": {
+          "eyebrow": "Central de Confiança · Governança de IA",
+          "title": "IA com proteções, humanos com autoridade",
+          "lede": "A Aivo usa IA para adaptar o ensino e a governa como algo que importa: resultados avaliados, padrões conservadores e uma linha rígida nas decisões humanas."
+        },
+        "close": {
+          "title": "Perguntas sobre governança são bem-vindas",
+          "body": "As instituições podem revisar nossa documentação de governança de IA como parte de qualquer conversa de descoberta."
+        }
+      },
+      "trustEvidence": {
+        "meta": {
+          "title": "Evidências e resultados | Aivo Learning — Central de Confiança",
+          "description": "O modelo de evidências de cinco níveis da Aivo: cada afirmação rotulada no nível que suas evidências sustentam, e 'Ainda não medido' onde não sustentam."
+        },
+        "breadcrumb": "Evidências e resultados",
+        "hero": {
+          "eyebrow": "Central de Confiança · Evidências e resultados",
+          "title": "Cada afirmação carrega o nível de sua evidência",
+          "lede": "Produtos educacionais adoram estatísticas de sucesso sem rótulo. A Aivo rotula cada afirmação em um de cinco níveis de evidência, e diz \"Ainda não medido\" em voz alta."
+        },
+        "modelTitle": "Os cinco níveis",
+        "modelBody": "Uma afirmação só pode ser exibida no nível que sua evidência subjacente sustenta. Os níveis são ordenados; nada em um nível inferior pode tomar emprestada a linguagem de um nível superior.",
+        "areasTitle": "Onde estão nossas evidências",
+        "honestyNote": "\"Ainda não medido\" é uma frase completa aqui. Trabalho feito sozinho e trabalho feito com ajuda nunca são combinados em uma única pontuação, e nenhum número é exibido sem sua janela e fonte.",
+        "close": {
+          "title": "Ajude-nos a elevar o nível",
+          "body": "Pilotos de resultados e parcerias de pesquisa são a forma como essas linhas avançam de maneira honesta. Ambos começam com uma conversa."
+        }
+      }
     }
   },
   "team": {
@@ -9164,7 +10239,8 @@
     "roleDesc": {
       "caregiver": "Familiar ou auxiliar",
       "teacher": "Sala de aula + tarefas",
-      "therapist": "Fala, TO, aconselhamento"
+      "therapist": "Fala, TO, aconselhamento",
+      "parent": "Responsável · acesso total"
     },
     "roles": {
       "caregiver": "Cuidador",
@@ -14190,7 +15266,22 @@
         "stepProgress": "Etapa {current} de {total}: {label}",
         "continueToSchool": "Continuar para escola e currículo",
         "continueToContributors": "Continuar",
-        "resuming": "Continuando de onde você parou…"
+        "resuming": "Continuando de onde você parou…",
+        "stepOfficialRecord": "Registro oficial",
+        "officialRecord": {
+          "title": "Registro oficial (IEP/504)",
+          "sub": "Opcional — se {who} tiver um plano IEP ou 504, isso fortalece o perfil de aprendizagem.",
+          "optionalNote": "Adicioná-lo traz metas, serviços e adaptações como evidências revisadas para {who}. Pular também está totalmente bem.",
+          "neverAuto": "Um documento nunca altera o posicionamento automaticamente. Um responsável revisa cada informação extraída primeiro.",
+          "checking": "Verificando o que está registrado…",
+          "checkError": "Não é possível verificar o status do registro agora. Você pode continuar — esta etapa é opcional.",
+          "statusOnFile": "Registro oficial arquivado — {count} itens revisados registrados como evidência.",
+          "statusInReview": "Um documento foi enviado e está aguardando a revisão das informações.",
+          "statusNone": "Nenhum registro oficial foi adicionado ainda.",
+          "webHint": "Para enviar o documento e revisar suas informações, abra o AIVO na web e acesse Integração → Registro oficial. Esta tela será atualizada assim que a revisão for feita.",
+          "continue": "Continuar",
+          "skip": "Não tenho um / pular por enquanto"
+        }
       },
       "homework": {
         "genericError": "Hmm, isso não funcionou — vamos tentar de novo.",
@@ -14323,7 +15414,13 @@
         "learnerFallback": "seu aluno",
         "mismatchTitle": "Este convite é para outra conta",
         "mismatchBody": "Ele foi enviado para {maskedEmail}, mas você está conectado como {currentEmail}. Só é possível aceitar com a conta convidada.",
-        "switchAccount": "Trocar de conta"
+        "switchAccount": "Trocar de conta",
+        "roleParent": "Outro pai, mãe ou responsável",
+        "guardianScope": "Você compartilha a responsabilidade parental por este aluno — sua própria avaliação de responsável e igualdade de condições nas aprovações. Você não está sendo adicionado como cuidador.",
+        "permParentAssessment": "Sua própria avaliação de responsável",
+        "permParentApprovals": "Aprovações e consentimentos, com igualdade de condições",
+        "guardianAcceptedBody": "Agora você compartilha o acesso parental. A seguir, faça a sua própria avaliação de responsável — ela tem o mesmo peso que a do primeiro responsável.",
+        "guardianStartAssessment": "Iniciar sua avaliação de responsável"
       },
       "therapistSessions": {
         "saveError": "Não foi possível salvar a nota.",
@@ -15768,7 +16865,11 @@
         "reviewInCurriculum": "Revisar no Currículo",
         "dismissedSuppressed": "Agora não — a AIVO não vai sugerir de novo por 2 semanas.",
         "dismissedRecorded": "Agora não — sua decisão foi registrada e esta sugestão está encerrada.",
-        "footer": "Sua decisão é registrada com o seu nome e com as evidências por trás da sugestão."
+        "footer": "Sua decisão é registrada com o seu nome e com as evidências por trás da sugestão.",
+        "unavailableTitle": "Não foi possível carregar as recomendações",
+        "unavailableBody": "O AIVO não conseguiu carregar as sugestões pendentes agora. Nada foi perdido — elas estarão aqui quando a conexão voltar.",
+        "conflictAlreadyDecided": "Isso já foi decidido por alguém da equipe de cuidados.",
+        "conflictStale": "Existe um perfil de aprendiz mais recente — esta sugestão precisa ser revisada antes de uma decisão."
       }
     },
     "therapist": {
@@ -15819,6 +16920,21 @@
         "rebaselines": "Novas avaliações solicitadas",
         "modelCoverage": "Cobertura do modelo"
       }
+    },
+    "careTeamRecommendations": {
+      "title": "Recomendações · compartilhadas com você",
+      "noteCaregiver": "Compartilhado para conhecimento. As decisões cabem ao responsável — ou à escola quando um distrito as governa.",
+      "noteTherapist": "Compartilhado para conhecimento no âmbito do seu relacionamento de cuidado. As decisões cabem à família — ou à escola quando um distrito as governa.",
+      "unavailableTitle": "Não foi possível carregar as recomendações",
+      "unavailableBody": "As recomendações existem, mas não podem ser carregadas agora. Tente novamente em alguns minutos.",
+      "schoolGovernedChip": "A escola decide",
+      "schoolGovernedBody": "Esta é decidida pela escola conforme a política do distrito.",
+      "markSeen": "Marcar como visto",
+      "seenDone": "Visto",
+      "markDiscussed": "Discutido com a família",
+      "discussedDone": "Discutido",
+      "discussedReceiptBody": "Discutido com a família/equipe de cuidados.",
+      "footer": "Marcar como visto ou discutido registra um recibo para a equipe de cuidados. Isso nunca aceita, recusa ou altera uma recomendação."
     }
   },
   "caregiver": {
@@ -16291,6 +17407,21 @@
         "pastePlaceholder": "Cole o texto do IEP aqui…",
         "pasteToggle": "ou cole o texto do documento",
         "secure": "O documento é criptografado, isolado por locatário e registrado na trilha de auditoria. A AIVO nunca finaliza um IEP importado — os itens extraídos chegam como rascunho para sua revisão."
+      },
+      "reject": {
+        "emptyFile": "Esse arquivo está vazio. Escolha um arquivo com conteúdo ou cole o texto diretamente.",
+        "fileTooLarge": "Esse arquivo tem mais de 10 MB. Exporte uma versão menor ou cole o texto diretamente.",
+        "unsupportedType": "Esse tipo de arquivo não é compatível. Use PDF, JPG, PNG, WEBP ou TXT.",
+        "mimeMismatch": "O tipo declarado do arquivo não corresponde à sua extensão. Exporte o documento novamente e tente outra vez.",
+        "magicMismatch": "O conteúdo do arquivo não corresponde à sua extensão, por isso ele não foi aceito. Exporte o documento novamente e tente outra vez.",
+        "notAPdf": "Esse arquivo não é um PDF válido. Exporte-o novamente e tente outra vez.",
+        "pdfEncrypted": "Esse PDF está protegido por senha. Remova a senha e faça o upload novamente, ou cole o texto diretamente.",
+        "pdfActiveContent": "Esse PDF contém conteúdo ativo (scripts ou arquivos incorporados), por isso não foi aceito. Imprima-o ou exporte-o como PDF simples e tente outra vez.",
+        "textTooLong": "O texto colado é muito longo. Cole apenas as seções relevantes.",
+        "avInfected": "A verificação de segurança sinalizou este arquivo, por isso ele não foi armazenado. Exporte o documento de uma fonte confiável e tente outra vez.",
+        "avUnavailable": "O verificador de segurança está temporariamente indisponível, por isso o upload foi retido — nada foi armazenado. Tente novamente em alguns minutos.",
+        "storageUnavailable": "O armazenamento de documentos está indisponível no momento. Tente novamente em alguns minutos.",
+        "pasteHint": "Você pode colar o texto do documento diretamente — a revisão de informações funciona da mesma forma."
       }
     },
     "meetings": {
