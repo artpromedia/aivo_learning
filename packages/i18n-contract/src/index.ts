@@ -446,6 +446,12 @@ export const TTS_BCP47: Readonly<Record<SupportedLocale, string>> = Object.freez
 /** Top-level message namespaces in the shared web catalog (apps/web/messages/*.json). */
 export const WEB_NAMESPACES = [
   "common",
+  // The language surface itself: the switcher, the three preference rows, the family
+  // cascade, per-learner axes, and the localized rendering of every stable error code the
+  // language APIs return. It is listed here because it is tone-critical in a way the others
+  // are not — a mistranslation in this namespace is the one a user meets while trying to
+  // fix their language, in a language they have already told us they cannot read.
+  "language",
   "auth",
   "onboarding",
   "parent",
@@ -478,6 +484,7 @@ export type HelpCenterNamespace = (typeof HELP_CENTER_NAMESPACES)[number];
 /** Tone-critical, human-facing namespaces — read by children or the public brand voice.
  *  The translation pipeline routes these to the strongest model and prioritizes human review. */
 export const TONE_CRITICAL_NAMESPACES: ReadonlySet<string> = new Set([
+  "language",
   "learner",
   "marketing",
   "mobile",

@@ -11,16 +11,22 @@
  * Scope: a parent/caregiver cascades to THEIR OWN family (guardianId = actor.id); the
  * per-learner setter is guarded by assertCanReadLearner. Every write is audit-logged.
  *
- * (family-svc `language_profiles` remains the system of record for the microservice
- * surfaces, e.g. mobile; this is the live web app's learner store.)
+ * family-svc `language_profiles` remains the system of record for the microservice surfaces;
+ * this is the live web app's learner store. The two are separate databases, so they are
+ * reconciled by a shared INTERFACE rather than a shared table: both implement
+ * `LearnerLanguageRepository` from `@aivo/i18n-contract`, and the cascade's preservation rule
+ * is decided by `planCascade` in the contract rather than re-derived here. Every write below
+ * goes through the repository — leaving a second, direct write path is exactly how the two
+ * topologies drifted in the first place.
  */
-import { and, eq, arrayContains } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { learners } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { resolveLocaleOpt, type LanguageProfile } from "../../brain/language";
+import { WebLearnerLanguageRepository } from "./learner-language-repository";
 
 export interface CascadeResult {
   locale: string;
@@ -34,33 +40,33 @@ export interface CascadeResult {
  * Apply a family-wide language to every learner the caller guards, EXCEPT learners
  * with a per-learner override. Returns which learners changed and which were preserved.
  */
-export async function setFamilyLanguage(db: Db, actor: Actor, language: string): Promise<CascadeResult> {
+export async function setFamilyLanguage(
+  db: Db,
+  actor: Actor,
+  language: string,
+  /**
+   * Learners whose own choice the guardian has explicitly elected to replace, having seen
+   * them named on the review screen. There is no "override everyone" flag: a parent has to
+   * see whose choice they are replacing before they can replace it.
+   */
+  overrideLearnerIds: readonly string[] = [],
+): Promise<CascadeResult> {
   const locale = resolveLocaleOpt(language);
   if (!locale) throw new Error("unsupported_language");
   const guardianId = actor.id;
 
-  const family = await db
-    .select({ id: learners.id, locked: learners.languageLocked })
-    .from(learners)
-    .where(and(eq(learners.tenantId, actor.tenantId), arrayContains(learners.guardianIds, [guardianId])));
-
-  const preserved = family.filter((l) => l.locked).map((l) => l.id);
-
-  const updatedRows = await db
-    .update(learners)
-    .set({ preferredLanguage: locale, updatedAt: new Date() })
-    .where(and(
-      eq(learners.tenantId, actor.tenantId),
-      arrayContains(learners.guardianIds, [guardianId]),
-      eq(learners.languageLocked, false),
-    ))
-    .returning({ id: learners.id });
-  const updated = updatedRows.map((r) => r.id);
+  const repo = new WebLearnerLanguageRepository({ db, tenantId: actor.tenantId });
+  const { updated, preserved } = await repo.cascade(
+    guardianId,
+    locale as never,
+    overrideLearnerIds,
+  );
 
   await appendAudit(db, {
     tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role,
     action: "set_family_language", resource: `family/${guardianId}`, subjectId: guardianId,
-    details: { locale, updated, preserved },
+    // Ids and a base code. A language audit row must never carry learner text.
+    details: { locale, updated, preserved, overridden: [...overrideLearnerIds] },
   });
   return { locale, updated, preserved };
 }
@@ -77,10 +83,22 @@ export async function setLearnerLanguage(
   const locale = resolveLocaleOpt(language);
   if (!locale) throw new Error("unsupported_language");
 
-  await db
-    .update(learners)
-    .set({ preferredLanguage: locale, languageLocked: lock, updatedAt: new Date() })
-    .where(and(eq(learners.tenantId, actor.tenantId), eq(learners.id, learnerId)));
+  // `lock: false` clears the override so the learner follows future cascades again. The
+  // repository expresses that as writing the axis back to null, which is the same statement
+  // family-svc makes about the same learner in the other topology.
+  const repo = new WebLearnerLanguageRepository({ db, tenantId: actor.tenantId });
+  if (lock) {
+    await repo.setAxes(
+      learnerId,
+      { instructionalLocale: locale as never },
+      { actorId: actor.id, actorName: "", actorRole: actor.role },
+    );
+  } else {
+    await db
+      .update(learners)
+      .set({ preferredLanguage: locale, languageLocked: false, updatedAt: new Date() })
+      .where(and(eq(learners.tenantId, actor.tenantId), eq(learners.id, learnerId)));
+  }
 
   await appendAudit(db, {
     tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role,
