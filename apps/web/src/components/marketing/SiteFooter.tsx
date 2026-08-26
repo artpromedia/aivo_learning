@@ -38,11 +38,11 @@ export async function SiteFooter() {
 
         {NAV.map((group) => (
           <div key={group.id}>
-            <h2 className="mb-2.5 font-body text-xs font-extrabold text-ink">{t(`groups.${group.key}`)}</h2>
-            <ul className="flex flex-col gap-[7px]">
+            <h2 className="mb-1 font-body text-xs font-extrabold text-ink">{t(`groups.${group.key}`)}</h2>
+            <ul className="flex flex-col">
               {group.items.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="font-body text-[13px] text-muted transition hover:text-primary">
+                  <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-[13px] text-muted transition hover:text-primary">
                     {t(`items.${item.key}`)}
                   </Link>
                 </li>
@@ -52,11 +52,11 @@ export async function SiteFooter() {
         ))}
 
         <div>
-          <h2 className="mb-2.5 font-body text-xs font-extrabold text-ink">{tf("more")}</h2>
-          <ul className="flex flex-col gap-[7px]">
+          <h2 className="mb-1 font-body text-xs font-extrabold text-ink">{tf("more")}</h2>
+          <ul className="flex flex-col">
             {FOOTER_EXTRA.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="font-body text-[13px] text-muted transition hover:text-primary">
+                <Link href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-[13px] text-muted transition hover:text-primary">
                   {t(`items.${item.key}`)}
                 </Link>
               </li>
@@ -64,7 +64,7 @@ export async function SiteFooter() {
             <li>
               <a
                 href={appHostUrl("/signin")}
-                className="font-body text-[13px] text-muted transition hover:text-primary"
+                className="inline-flex min-h-11 min-w-11 items-center font-body text-[13px] text-muted transition hover:text-primary"
               >
                 {t("items.logIn")}
               </a>
@@ -74,7 +74,7 @@ export async function SiteFooter() {
                 href="https://help.aivolearning.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-body text-[13px] text-muted transition hover:text-primary"
+                className="inline-flex min-h-11 min-w-11 items-center font-body text-[13px] text-muted transition hover:text-primary"
               >
                 {t("items.helpCenter")}
               </a>
@@ -87,13 +87,13 @@ export async function SiteFooter() {
         <div className="mx-auto flex max-w-marketing-home flex-wrap items-center justify-between gap-2 px-6 py-4">
           <span className="font-body text-xs text-footer-fg">
             {tf("rights", { year })} · {tf("assurance")}{" "}
-            <Link href="/trust" className="font-semibold text-primary hover:underline">
+            <Link href="/trust" className="inline-flex min-h-11 min-w-11 items-center font-semibold text-primary hover:underline">
               {tf("assuranceLink")}
             </Link>
           </span>
           <span className="flex flex-wrap items-center gap-3">
             {FOOTER_LEGAL.map((item) => (
-              <Link key={item.href} href={item.href} className="font-body text-xs text-footer-fg hover:text-primary">
+              <Link key={item.href} href={item.href} className="inline-flex min-h-11 min-w-11 items-center font-body text-xs text-footer-fg hover:text-primary">
                 {t(`items.${item.key}`)}
               </Link>
             ))}

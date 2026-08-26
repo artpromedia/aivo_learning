@@ -183,15 +183,17 @@ test.describe("homepage — accessibility", () => {
       // affordances — pointer target-size rules do not apply to them.
       const isSrOnly = await el.evaluate((node) => node.classList.contains("sr-only"));
       if (isSrOnly) continue;
-      // Footer text rows (links + the cookie-preferences button) meet WCAG
-      // 2.5.8 AA via line spacing — the axe sweep's target-size rule governs
-      // them; the 44px bar here is the marketing spec's bar for CONTROLS.
-      // Next's dev-tools button lives in a shadow root only under `next dev`
-      // — framework chrome, not ours.
-      const isSpacedTextLink = await el.evaluate((node) => !!node.closest("footer"));
-      if (isSpacedTextLink) continue;
-      const inShadowChrome = await el.evaluate((node) => node.getRootNode() !== document);
-      if (inShadowChrome) continue;
+      // The Next dev-server overlay (dev-tools launcher) is dev chrome, not
+      // product UI — it never renders in a production build. It mounts in a
+      // shadow root under `next dev`, so also skip anything not rooted in the
+      // document (closest() cannot cross the shadow boundary).
+      const isDevOverlay = await el.evaluate(
+        (node) =>
+          !!(node as HTMLElement).closest("nextjs-portal") ||
+          (node as HTMLElement).hasAttribute("data-nextjs-dev-tools-button") ||
+          node.getRootNode() !== document,
+      );
+      if (isDevOverlay) continue;
       expect(Math.min(box.width, box.height), `target too small: ${await el.innerText()}`).toBeGreaterThanOrEqual(44);
     }
   });
