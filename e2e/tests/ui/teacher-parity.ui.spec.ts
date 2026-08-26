@@ -435,13 +435,27 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
     await page.getByRole("button", { name: "Edit Midterm" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    // Sheet: anchored to the bottom edge, full width. The sheet slides up and
+    // scales in, and `toBeVisible()` resolves on its FIRST frame — measuring
+    // straight away reads a mid-animation box, which is what made this flaky
+    // (sampled 385px and 2.66px bottom gaps on consecutive attempts, from a
+    // sheet that settles on exactly 844). Poll until the geometry stops
+    // moving, which makes the anchor assertion EXACT instead of a tolerance.
+    await expect
+      .poll(
+        async () => {
+          const b = await dialog.boundingBox();
+          return b ? Math.round(b.y + b.height) : null;
+        },
+        { message: "the sheet must settle anchored to the viewport bottom" },
+      )
+      .toBe(844);
     const box = await dialog.boundingBox();
     expect(box, "dialog must lay out").toBeTruthy();
-    // Sheet: anchored to the bottom edge, full width. The width tolerance is
-    // 4px, not 2: runners rasterize at sub-pixel offsets, and main run
-    // #1608 (2026-08-20) measured 387.497 for a visually full-bleed sheet —
-    // the horizontal-overflow assertion below is the real usability gate.
-    expect(Math.abs(box!.y + box!.height - 844)).toBeLessThanOrEqual(2);
+    // The width tolerance stays 4px, not 2: runners rasterize at sub-pixel
+    // offsets, and main run #1608 (2026-08-20) measured 387.497 for a
+    // visually full-bleed sheet — the horizontal-overflow assertion below is
+    // the real usability gate.
     expect(box!.width).toBeGreaterThanOrEqual(390 - 4);
     // All functions keyboard-reachable inside the sheet: the modal's focus
     // trap owns Tab, and the primary/secondary actions are visible.
