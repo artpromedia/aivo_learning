@@ -212,8 +212,9 @@ async function translateLocale(
   return result;
 }
 
-/** One retry on transport/parse failures — a single malformed response must
- *  not strand a chunk for a whole run (zh/brain, run round 2). */
+/** Retry with binary SPLIT on failure: a truncated/malformed response for a
+ *  large chunk (zh/brain, rounds 2-3) succeeds as two smaller requests; a
+ *  single stubborn entry is retried once, then rethrown for "next run". */
 async function translateChunkWithRetry(
   deps: Parameters<typeof translateChunk>[0],
   locale: string,
@@ -221,8 +222,20 @@ async function translateChunkWithRetry(
 ): Promise<Record<string, string>> {
   try {
     return await translateChunk(deps, locale, entries);
-  } catch {
-    return await translateChunk(deps, locale, entries);
+  } catch (err) {
+    if (entries.length <= 1) {
+      try {
+        return await translateChunk(deps, locale, entries);
+      } catch {
+        throw err;
+      }
+    }
+    const mid = Math.ceil(entries.length / 2);
+    const [a, b] = await Promise.all([
+      translateChunkWithRetry(deps, locale, entries.slice(0, mid)),
+      translateChunkWithRetry(deps, locale, entries.slice(mid)),
+    ]);
+    return { ...a, ...b };
   }
 }
 
