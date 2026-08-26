@@ -505,8 +505,8 @@
     "start": {
       "title": "Bei Aivo Learning anmelden",
       "subtitle": "Neu hier? Mit denselben Schritten erstellen Sie Ihr Konto als Elternteil, Lehrkraft oder Betreuungsperson.",
-      "titleSignup": "Erstellen Sie Ihr Aivo-Learning-Konto",
-      "subtitleSignup": "Eltern und Betreuende starten hier — und mit denselben Schritten melden Sie sich an, wenn Sie bereits ein Konto haben.",
+      "titleSignup": "Erstellen Sie Ihr Familienkonto",
+      "subtitleSignup": "Ein Konto für Sie — Ihr Kind meldet sich sicher mit einer PIN an, nie mit einer E-Mail.",
       "google": "Weiter mit Google",
       "apple": "Weiter mit Apple",
       "microsoft": "Weiter mit Microsoft",
@@ -21876,7 +21876,7 @@
     "plan": {
       "title": "Wie möchtest du weitermachen?",
       "sub": "{name}s Startprofil und erste Aktivität sind in jedem Fall dabei.",
-      "freeName": "Free",
+      "freeName": "Kostenlos",
       "freePrice": "$0",
       "freeFeatures": "Alle 7 Kern-Tutoren · 60 Lernminuten pro Woche · Startprofil & Fortschrittsansicht. Keine Kreditkarte, niemals.",
       "freeCta": "Mit Free weitermachen",

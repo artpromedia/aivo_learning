@@ -505,8 +505,8 @@
     "start": {
       "title": "Entre no Aivo Learning",
       "subtitle": "Primeira vez aqui? Os mesmos passos criam sua conta de responsável, professor ou cuidador.",
-      "titleSignup": "Crie sua conta Aivo Learning",
-      "subtitleSignup": "Pais e cuidadores começam aqui — e os mesmos passos fazem seu login se você já tiver uma conta.",
+      "titleSignup": "Crie sua conta da família",
+      "subtitleSignup": "Uma conta para você — seu filho entra com segurança usando um PIN, nunca um e-mail.",
       "google": "Continuar com Google",
       "apple": "Continuar com Apple",
       "microsoft": "Continuar com Microsoft",
@@ -21870,7 +21870,8 @@
       "failedTitle": "Não conseguimos criar agora",
       "failedBody": "Suas respostas estão salvas. Tente novamente ou comece com os padrões da turma — o perfil será atualizado em breve.",
       "failedRetry": "Tentar novamente",
-      "failedDefaults": "Usar padrões"
+      "failedDefaults": "Usar padrões",
+      "warmupTitle": "Um breve aquecimento no seu nível — cerca de {minutes} minutos"
     },
     "plan": {
       "title": "Como você gostaria de continuar?",

@@ -505,8 +505,8 @@
     "start": {
       "title": "Connectez-vous à Aivo Learning",
       "subtitle": "Nouveau ici ? Les mêmes étapes créent votre compte parent, enseignant ou aidant.",
-      "titleSignup": "Créez votre compte Aivo Learning",
-      "subtitleSignup": "Les parents et les aidants commencent ici — et les mêmes étapes vous connectent si vous avez déjà un compte.",
+      "titleSignup": "Créez votre compte famille",
+      "subtitleSignup": "Un compte pour vous — votre enfant se connecte en toute sécurité avec un PIN, jamais avec un e-mail.",
       "google": "Continuer avec Google",
       "apple": "Continuer avec Apple",
       "microsoft": "Continuer avec Microsoft",

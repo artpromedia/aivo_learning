@@ -511,7 +511,8 @@
     "Actions",
     "{start} – {end}",
     "{learner} — {requirement}",
-    "Campus"
+    "Campus",
+    "~{minutes} min"
   ],
   "tutorNames": [
     "Nova",

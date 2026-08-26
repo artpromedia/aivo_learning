@@ -505,8 +505,8 @@
     "start": {
       "title": "Aivo Learning にサインイン",
       "subtitle": "初めてですか？同じ手順で保護者・教師・ケア提供者のアカウントを作成できます。",
-      "titleSignup": "Aivo Learning アカウントを作成",
-      "subtitleSignup": "保護者・ケアギバーの方はこちらから。すでにアカウントをお持ちの場合も、同じ手順でサインインできます。",
+      "titleSignup": "ファミリーアカウントを作成",
+      "subtitleSignup": "アカウントは保護者の方のひとつだけ。お子様はメールアドレスではなくPINで安全にサインインします。",
       "google": "Google で続行",
       "apple": "Apple で続行",
       "microsoft": "Microsoft で続行",
