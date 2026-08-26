@@ -73,16 +73,26 @@ test("a single-ruleset-object shape (GET /rulesets/<id>) also passes", () => {
 });
 
 test("a missing required context fails listing exactly that context", () => {
+  // Probe with a context DERIVED from the canonical list, so this test can
+  // never rot the way it did when `android-e2e` was demoted out of
+  // REQUIRED_CHECKS and the hardcoded probe kept naming it: the fixture no
+  // longer contained the deleted context, nothing was missing, and the
+  // "detects a gap" test silently stopped detecting anything.
+  const probe = REQUIRED_CONTEXTS[REQUIRED_CONTEXTS.length - 1];
+  const survivor = REQUIRED_CONTEXTS[0];
   const rules = completeRules();
   const scRule = rules.find((r) => r.type === "required_status_checks");
   scRule.parameters.required_status_checks = scRule.parameters.required_status_checks.filter(
-    (c) => c.context !== "android-e2e",
+    (c) => c.context !== probe,
   );
   const { code, out } = run(rules);
   assert.equal(code, 1, out);
-  assert.match(out, /required status check not enforced on main: "android-e2e"/);
+  assert.match(out, new RegExp(`required status check not enforced on main: "${probe}"`));
   // Nothing else is falsely reported missing.
-  assert.doesNotMatch(out, /"api-e2e"/);
+  assert.ok(
+    !out.includes(`"${survivor}"`),
+    `context "${survivor}" was falsely reported missing:\n${out}`,
+  );
 });
 
 test("a missing pull_request rule fails", () => {
@@ -127,13 +137,35 @@ test("--print-expected dumps the canonical machine contract", () => {
   assert.equal(expected.blockForcePushes, true);
 });
 
-test("docs/ops/branch-protection.md names every required context (doc/script parity)", () => {
+test("doc, script and the APPLIED ruleset file agree on every context (three-way parity)", () => {
+  // The doc no longer inlines the ruleset JSON — the operator applies the
+  // committed .github/rulesets/main-branch-protection.json via `--input`, and
+  // the old assertion (a JSON blob inside the markdown) went permanently red
+  // the day that move happened. The applied DOCUMENT is the artifact that
+  // must carry every context; the doc must still NAME each one.
   const doc = fs.readFileSync(DOC, "utf8");
+  const applied = JSON.parse(
+    fs.readFileSync(path.join(REPO_ROOT, ".github", "rulesets", "main-branch-protection.json"), "utf8"),
+  );
+  const appliedContexts = applied.rules
+    .filter((r) => r.type === "required_status_checks")
+    .flatMap((r) => r.parameters.required_status_checks.map((c) => c.context));
   for (const context of REQUIRED_CONTEXTS) {
     assert.ok(doc.includes(`\`${context}\``), `doc is missing required context \`${context}\``);
     assert.ok(
-      doc.includes(`{ "context": "${context}" }`),
-      `doc's gh api ruleset body is missing {"context": "${context}"}`,
+      appliedContexts.includes(context),
+      `.github/rulesets/main-branch-protection.json is missing required context "${context}" — ` +
+        "the applied ruleset would enforce less than the verified contract",
+    );
+  }
+  // …and the applied file must not require anything the contract does not:
+  // an extra context in the ruleset is a check the contract never promised,
+  // which freezes main the moment that check stops running.
+  for (const context of appliedContexts) {
+    assert.ok(
+      REQUIRED_CONTEXTS.includes(context),
+      `.github/rulesets/main-branch-protection.json requires "${context}", which is not in ` +
+        "REQUIRED_CHECKS — the applied ruleset and the verified contract have drifted",
     );
   }
 });

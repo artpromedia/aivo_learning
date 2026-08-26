@@ -102,7 +102,11 @@ const CHECKLIST_PATH = "docs/release/store-submission-checklist.md";
 // counted separately so the totals still add up — a status this parser did not
 // recognise would drop the row from `total` entirely, quietly shrinking the
 // checklist instead of reporting it.
-const CHECKLIST_STATUSES = ["DERIVED", "PENDING-OPERATOR", "BLOCKER", "POST-V1"];
+// OPERATOR-VERIFIED closes a PENDING-OPERATOR row: the console/provisioning
+// action was EXECUTED and the row cites dated, machine-checkable evidence of
+// the live state (e.g. the production app-links smoke). It is the only way a
+// console action leaves the open count — never by deleting the row.
+const CHECKLIST_STATUSES = ["DERIVED", "PENDING-OPERATOR", "BLOCKER", "POST-V1", "OPERATOR-VERIFIED"];
 function readChecklistCounts() {
   let text;
   try {
@@ -449,6 +453,9 @@ if (checklist && checklist.total > 0) {
   // "these rows are out of scope for this release".
   lines.push(
     `| POST-V1 | ${checklist.counts["POST-V1"]} | console step for a feature the FIRST release does not ship — not a pass, and not an action for this submission |`,
+  );
+  lines.push(
+    `| OPERATOR-VERIFIED | ${checklist.counts["OPERATOR-VERIFIED"]} | console/provisioning action executed AND verified live, with dated evidence cited in the row |`,
   );
   lines.push("");
   const open = checklist.counts["PENDING-OPERATOR"] + checklist.counts["BLOCKER"];

@@ -34,6 +34,25 @@ that `uses:` a reusable workflow reports each called job as
 | 8 | `gitleaks` | `.github/workflows/security.yml` (Security & Supply-Chain) | Secret scan (job inside the security workflow) |
 | 9 | `scan` | `.github/workflows/gitleaks.yml` (gitleaks) | Standalone gitleaks workflow (runs on every push/PR without path filters) |
 
+### Transitive mobile enforcement + promotion list
+
+Two audits the store-remediation brief names as "required checks" are enforced
+TRANSITIVELY — they run inside jobs that are already required, so a PR cannot
+merge with either red even though neither has its own context string
+(machine-readable mirror: `TRANSITIVE_MOBILE_ENFORCEMENT` in
+`scripts/ci/check-branch-protection.mjs`):
+
+- **release-scope audit** (`audit:release-scope`) — runs in Mobile `validate`
+  (per-PR) and in CI `release-gate`; the release workflow additionally runs it
+  `--prebuild --require-native` before any build.
+- **store-contract audit** (`mobile:store-identity`) — runs in `release-gate`;
+  its drift-lock tests run in Mobile `validate`.
+
+The device-E2E lanes (`android-e2e`, `ios-e2e`, `mobile-e2e-verdict`) are the
+`PROMOTE_WHEN_GREEN` list: `node scripts/ci/check-branch-protection.mjs
+--print-operator-commands` emits the verify/apply/promote commands, so
+promotion is one paste the day the lanes hold a green streak.
+
 ### Deliberately NOT a PR-required context
 
 - `android-e2e` — the executed Android device E2E (`mobile-e2e.yml`). The
