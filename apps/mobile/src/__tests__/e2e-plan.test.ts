@@ -9,12 +9,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import {
-  plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS,
+  plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS,
 } from "../../scripts/e2e-plan.mjs";
 
 /** Every first-release selection drops post-v1 flows on BOTH platforms —
  *  they exercise surfaces the shipping binary deliberately does not expose. */
-const POST_V1_ARM = `--exclude-tags ${POST_V1_EXCLUDED_TAGS.join(",")}`;
+const POST_V1_ARM = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS].join(",")}`;
 
 test("pull_request → android-only deeplink subset (blocking, cheap)", () => {
   const p = plan({ event: "pull_request" });
@@ -74,6 +74,7 @@ test("dispatched suite 'post-deploy' (exact-release lane, final delta gap D) pla
 test("iOS excludes EXACTLY the five documented tags plus post-v1 — and never `deeplink` (#7/#8)", () => {
   assert.deepEqual(IOS_EXCLUDED_TAGS, ["android", "android-only", "universal-link", "real-device", "clerk-live-network"]);
   assert.deepEqual(POST_V1_EXCLUDED_TAGS, ["post-v1"]);
+  assert.deepEqual(FLAG_GATED_TAGS, ["flag-gated"]);
   for (const event of ["pull_request", "push", "workflow_run", "schedule"]) {
     const p = plan({ event });
     const excludeArm = /--exclude-tags (\S+)/.exec(p.iosTags);
@@ -84,7 +85,7 @@ test("iOS excludes EXACTLY the five documented tags plus post-v1 — and never `
     // quietly restore whichever exclusion was written earlier.
     assert.deepEqual(
       excluded,
-      [...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS],
+      [...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS],
       `iOS exclusion drifted (${event})`,
     );
     assert.equal(

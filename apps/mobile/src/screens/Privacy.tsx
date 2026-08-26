@@ -6,6 +6,7 @@ import type { Learner } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import { Card, Tag } from "@mobile/components/ui";
 
 type Policy = { name: string; desc: string; version: string };
@@ -48,6 +49,12 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
   const onGrant = (id: string) => run(`grant:${id}`, () => api.grantConsent(id, parentId, "signed_form"));
   const onRevoke = (id: string) => run(`revoke:${id}`, () => api.revokeConsent(id));
   const onExport = (id: string) => run(`export:${id}`, () => api.exportLearnerData(id));
+  // Activation-v2 (WS6): narrow/extend ONLY the third-party-AI scope token —
+  // the base COPPA grant is untouched, so revoking partner AI never lapses
+  // the learner's consent mid-flight. Server-side the replacement row drops
+  // the `third_party_ai` token, which scope-gated routing enforces.
+  const onAiProcessing = (id: string, allowed: boolean) =>
+    run(`ai:${id}`, () => api.setAiProcessingConsent(id, allowed));
 
   return (
     <View>
@@ -98,6 +105,30 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
                     <Text style={s.smallBtnPrimaryText}>{busy === `export:${l.id}` ? t("exporting") : t("exportNow")}</Text>
                   </Pressable>
                 </View>
+                {activationV2Enabled() ? (
+                  <View style={s.actionRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityHint={t("aiProcessingHint")}
+                      disabled={busy === `ai:${l.id}`}
+                      onPress={() => void onAiProcessing(l.id, false)}
+                      style={[s.smallBtn, s.smallBtnGhost]}
+                      testID={`privacy-ai-revoke-${l.id}`}
+                    >
+                      <Text style={s.smallBtnGhostText}>{t("aiProcessingRevoke")}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityHint={t("aiProcessingHint")}
+                      disabled={busy === `ai:${l.id}`}
+                      onPress={() => void onAiProcessing(l.id, true)}
+                      style={[s.smallBtn, s.smallBtnGhost]}
+                      testID={`privacy-ai-allow-${l.id}`}
+                    >
+                      <Text style={s.smallBtnGhostText}>{t("aiProcessingAllow")}</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
               </View>
             );
           })

@@ -1,0 +1,76 @@
+# Activation v2 — kill mid-snapshot, relaunch, resume at the SERVER-confirmed
+# question. The stored cursor is a hint; revalidation against the real
+# assessment answers decides the re-entry point (fail-closed).
+appId: com.aivo.mobile
+name: activation-resume-after-kill
+tags:
+  - activation-v2
+  - flag-gated
+  - parent
+  - resume
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "act-welcome-screen"
+- tapOn:
+    id: "act-welcome-get-started"
+- runFlow:
+    file: ../helpers/adult-sign-in-in-place.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_ACTIVATION_EMAIL}
+      PASSWORD: ${MAESTRO_ACTIVATION_PASSWORD}
+- tapOn:
+    id: "act-authority-parent"
+- tapOn:
+    id: "act-authority-confirm"
+- tapOn:
+    id: "act-coppa-checkbox"
+- tapOn:
+    id: "act-coppa-agree"
+- tapOn:
+    id: "act-ai-save"
+- tapOn:
+    id: "act-ai-declined-continue"
+- tapOn:
+    id: "act-receipt-continue"
+- tapOn:
+    id: "act-basics-nickname"
+- inputText: "Alex"
+- hideKeyboard
+- tapOn:
+    id: "act-basics-band-g3_5"
+- tapOn:
+    id: "act-basics-continue"
+- tapOn:
+    id: "act-priority-readingConfidence"
+- tapOn:
+    id: "act-priorities-continue"
+- tapOn:
+    id: "act-sensory-continue"
+# Answer THREE of six snapshot questions, then kill the app.
+- assertVisible:
+    id: "act-snapshot-screen"
+- tapOn:
+    id: "act-snapshot-option-buildingLevel"
+- tapOn:
+    id: "act-snapshot-next"
+- tapOn:
+    id: "act-snapshot-option-buildingLevel"
+- tapOn:
+    id: "act-snapshot-next"
+- tapOn:
+    id: "act-snapshot-option-shortTasks"
+- tapOn:
+    id: "act-snapshot-next"
+- stopApp
+- launchApp
+# NO clearState — the flow must resume signed-in at the snapshot with the
+# server-confirmed answer count (three answered → question 4).
+- extendedWaitUntil:
+    visible:
+      id: "act-snapshot-screen"
+    timeout: 30000
+- assertVisible: "4 of 6.*"

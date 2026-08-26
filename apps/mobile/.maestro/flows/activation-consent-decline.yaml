@@ -1,0 +1,35 @@
+# Activation v2 — consent decline paths. COPPA decline exits clean (to the
+# parent home — nothing stored, no learner exists); partner-AI decline keeps
+# the FULL first-party experience and the receipt records the choice.
+appId: com.aivo.mobile
+name: activation-consent-decline
+tags:
+  - activation-v2
+  - flag-gated
+  - parent
+  - consent
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "act-welcome-screen"
+- tapOn:
+    id: "act-welcome-get-started"
+- runFlow:
+    file: ../helpers/adult-sign-in-in-place.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_ACTIVATION_EMAIL}
+      PASSWORD: ${MAESTRO_ACTIVATION_PASSWORD}
+- assertVisible:
+    id: "act-authority-screen"
+- tapOn:
+    id: "act-authority-parent"
+- tapOn:
+    id: "act-authority-confirm"
+# Decline COPPA → the signed-in home, with NOTHING stored (no learner row).
+- tapOn:
+    id: "act-coppa-decline"
+- assertVisible:
+    id: "auth-signed-in-root"

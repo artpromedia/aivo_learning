@@ -445,6 +445,11 @@ jobs:
           RUN_IOS: ${{ needs.plan.outputs.run_ios }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          # Activation-v2 lane (flag-gated flows): a FRESH parent with NO
+          # learners — reusing the seeded family would route past the quick
+          # start via the roster duplicate guard and assert the wrong journey.
+          MAESTRO_ACTIVATION_EMAIL: ${{ secrets.MAESTRO_ACTIVATION_EMAIL }}
+          MAESTRO_ACTIVATION_PASSWORD: ${{ secrets.MAESTRO_ACTIVATION_PASSWORD }}
           MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
           MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
           MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}

@@ -15,7 +15,8 @@
         "AIVO_FOCUS_IOS": "1",
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ",
-        "EXPO_PUBLIC_FOCUS_ENABLED": "true"
+        "EXPO_PUBLIC_FOCUS_ENABLED": "true",
+        "EXPO_PUBLIC_ACTIVATION_V2": "true"
       }
     },
     "preview": {
@@ -27,7 +28,8 @@
         "EXPO_PUBLIC_DISTRIBUTION": "play",
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ",
-        "EXPO_PUBLIC_FOCUS_ENABLED": "false"
+        "EXPO_PUBLIC_FOCUS_ENABLED": "false",
+        "EXPO_PUBLIC_ACTIVATION_V2": "false"
       }
     },
     "production": {
@@ -40,7 +42,8 @@
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
         "EXPO_PUBLIC_CLERK_SMS_ENABLED": "true",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuYWl2b2xlYXJuaW5nLmNvbSQ",
-        "EXPO_PUBLIC_FOCUS_ENABLED": "false"
+        "EXPO_PUBLIC_FOCUS_ENABLED": "false",
+        "EXPO_PUBLIC_ACTIVATION_V2": "false"
       }
     },
     "production-focus-future": {
@@ -53,7 +56,8 @@
         "EXPO_PUBLIC_CLERK_SMS_ENABLED": "true",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuYWl2b2xlYXJuaW5nLmNvbSQ",
         "EXPO_PUBLIC_FOCUS_ENABLED": "true",
-        "AIVO_FOCUS_IOS": "1"
+        "AIVO_FOCUS_IOS": "1",
+        "EXPO_PUBLIC_ACTIVATION_V2": "false"
       }
     }
   },

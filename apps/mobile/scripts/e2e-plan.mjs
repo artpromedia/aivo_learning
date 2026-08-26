@@ -41,11 +41,19 @@ export const IOS_EXCLUDED_TAGS = ["android", "android-only", "universal-link", "
  */
 export const POST_V1_EXCLUDED_TAGS = ["post-v1"];
 
+/**
+ * Flows for features that ship IN this release but dark, behind a build-time
+ * flag (EXPO_PUBLIC_ACTIVATION_V2). A default build does not render their
+ * surfaces, so the default lanes exclude them; the flagged lane includes them
+ * by building with the flag and passing --include-tags flag-gated explicitly.
+ */
+export const FLAG_GATED_TAGS = ["flag-gated"];
+
 /** One --exclude-tags flag per platform: Maestro takes a single comma list,
  *  so the post-v1 tags MERGE into the iOS list rather than adding a second
  *  flag (a second flag silently overrides the first). */
-const ANDROID_EXCLUDE_ARG = `--exclude-tags ${POST_V1_EXCLUDED_TAGS.join(",")}`;
-const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS].join(",")}`;
+const ANDROID_EXCLUDE_ARG = `--exclude-tags ${[...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS].join(",")}`;
+const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS, ...FLAG_GATED_TAGS].join(",")}`;
 
 const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink"]);
 

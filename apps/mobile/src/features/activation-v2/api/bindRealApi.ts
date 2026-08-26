@@ -1,0 +1,209 @@
+/**
+ * The ONE place the activation-v2 interface binds to the app's real API
+ * client. Every call here reaches a production contract that exists today —
+ * no invented endpoints, no synthesized success. See activationApi.ts for the
+ * two documented adaptations (consent order, no session wrappers).
+ *
+ * REAL BINDINGS:
+ *   policy versions   → the shipped legal publication registry (@/content/legal)
+ *   learner + consent → api.createLearner + api.grantConsent(learnerId,
+ *                       "signed_form", {scope, evidenceRef}) — the same pair
+ *                       the legacy flow calls, ordered as one retry-idempotent
+ *                       operation; `third_party_ai` scope iff the adult opted in
+ *   priorities        → patchAssessmentSection(learnerId, "goals", …)   — real section
+ *   access prefs      → patchAssessmentSection(learnerId, "accommodations", …)
+ *   snapshot answers  → patchAssessmentSection per canonical `${section}.${field}`
+ *   preview           → api.getBrainProfile — the server-derived profile that
+ *                       exists for brand-new learners (superpowers/supports)
+ *   free plan         → api.activateFreePlan (billing-svc, server-confirmed)
+ *   resolved plan     → api.getLearnerPlan (entitlement truth, journey-4 guard)
+ */
+import { api } from "@mobile/shared";
+import { LEGAL_PUBLICATION } from "@/content/legal/publication";
+import type {
+  ActivationApiClient,
+  ConsentAffirmation,
+  StarterPreview,
+} from "./activationApi";
+
+/** Consent scope tokens (server default + the activation-v2 addition). */
+const BASE_CONSENT_SCOPE = "ai_tutoring,data_processing";
+const THIRD_PARTY_AI_SCOPE = "third_party_ai";
+
+function throwResult(where: string, error?: { code: string; message: string }): never {
+  const code = error?.code ?? "UNKNOWN";
+  const err = new Error(`${where}: ${error?.message ?? "request failed"}`);
+  (err as Error & { code: string }).code = code;
+  throw err;
+}
+
+/** Local id for affirmation correlation — explicitly NOT a server row id. */
+function affirmationId(): string {
+  return `affirmation-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export interface BindDeps {
+  /** The signed-in tenant id (useSessionTenantId) — activateFreePlan needs it. */
+  tenantId: string;
+  /** The signed-in adult's user id — the roster read is scoped to it. */
+  userId: string;
+}
+
+export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
+  // Retry idempotency for createConsentedLearner: when creation succeeded but
+  // the consent grant failed, the retry must finish the GRANT, never mint a
+  // second learner. Keyed by normalized nickname so a genuinely different
+  // learner still creates fresh.
+  let pendingCreated: { key: string; learnerId: string } | null = null;
+
+  return {
+    async getCurrentPolicyVersions() {
+      // Real data: the publication registry ships in the binary and states the
+      // revision date of each legal document the flow links to.
+      return {
+        privacy: LEGAL_PUBLICATION.privacy.lastUpdated,
+        coppa: LEGAL_PUBLICATION.coppa.lastUpdated,
+      };
+    },
+
+    async recordConsentAffirmation({ authority, aiProcessingAllowed }) {
+      return {
+        affirmationId: affirmationId(),
+        policyVersion: LEGAL_PUBLICATION.privacy.lastUpdated,
+        coppaVersion: LEGAL_PUBLICATION.coppa.lastUpdated,
+        authority,
+        aiProcessingAllowed,
+        affirmedAt: new Date().toISOString(),
+      } satisfies ConsentAffirmation;
+    },
+
+    async createConsentedLearner({ nickname, gradeBand, affirmation }) {
+      const key = nickname.trim().toLowerCase();
+
+      // G2 duplicate guard — the platform has no server-side duplicate
+      // detection on create, so check the real roster first. Only when no
+      // creation is already pending (a retry must not re-ask).
+      if (!pendingCreated || pendingCreated.key !== key) {
+        const roster = await api.listLearnersForParent(deps.userId);
+        if (roster.status === "success") {
+          const existing = (roster.data ?? []).find(
+            (l) => `${l.firstName ?? ""}`.trim().toLowerCase() === key,
+          );
+          if (existing) {
+            return { learnerId: existing.id, consentRowId: "", duplicateOf: existing.id };
+          }
+        }
+        // Roster read failure is NOT fatal: creation itself is still safe, and
+        // failing the whole step on a listing hiccup would block activation on
+        // a read the flow only uses as a courtesy check.
+      }
+
+      let learnerId: string;
+      if (pendingCreated && pendingCreated.key === key) {
+        learnerId = pendingCreated.learnerId; // finish the grant, don't re-create
+      } else {
+        const created = await api.createLearner({
+          firstName: nickname.trim(),
+          grade: gradeBand,
+        });
+        if (created.status !== "success" || !created.data) {
+          throwResult("createLearner", created.error);
+        }
+        learnerId = created.data.id;
+        pendingCreated = { key, learnerId };
+      }
+
+      const scope = affirmation.aiProcessingAllowed
+        ? `${BASE_CONSENT_SCOPE},${THIRD_PARTY_AI_SCOPE}`
+        : BASE_CONSENT_SCOPE;
+      // The guardian's on-screen affirmative check IS the verifiable-consent
+      // action (signed_form) — the same method the legacy flow records.
+      // evidenceRef binds the row to the exact policy revision the adult saw.
+      const granted = await api.grantConsent(learnerId, undefined, "signed_form", {
+        scope,
+        evidenceRef: `activation-v2:${affirmation.affirmationId}:coppa=${affirmation.coppaVersion}`,
+      });
+      if (granted.status !== "success" || !granted.data) {
+        // Learner exists but is INERT: the orchestrator refuses tutoring
+        // without an active consent row, so nothing can touch the child's
+        // data. The retry path above finishes the grant.
+        throwResult("grantConsent", granted.error);
+      }
+      pendingCreated = null;
+      return { learnerId, consentRowId: granted.data.id };
+    },
+
+    async setLearnerPriorities(learnerId, goalIds) {
+      const res = await api.patchAssessmentSection(learnerId, "goals", { goals: goalIds });
+      if (res.status !== "success") throwResult("setLearnerPriorities", res.error);
+    },
+
+    async setLearnerAccessPrefs(learnerId, prefs) {
+      // Canonical `accommodations.known` option ids (assessment instrument).
+      const known: string[] = [];
+      if (prefs.readAloud) known.push("read_aloud");
+      if (prefs.reducedMotion) known.push("visual_supports");
+      if (prefs.softAudio) known.push("quiet_space");
+      if (prefs.extraTime) known.push("extended_time");
+      const res = await api.patchAssessmentSection(learnerId, "accommodations", { known });
+      if (res.status !== "success") throwResult("setLearnerAccessPrefs", res.error);
+    },
+
+    async submitSnapshotAnswer({ learnerId, section, field, value }) {
+      const res = await api.patchAssessmentSection(learnerId, section, { [field]: value });
+      if (res.status !== "success") throwResult("submitSnapshotAnswer", res.error);
+    },
+
+    async requestStarterPreview(learnerId) {
+      // The profile derive reads the SAVED answers; submit is what marks the
+      // instrument's snapshot subset complete and triggers the canonical sync.
+      // A submit failure is not fatal to the preview (the derive also reads
+      // draft answers) — the poll below decides ready/failed from the READ.
+      await api.submitAssessment(learnerId, { relationship: "parent" }).catch(() => undefined);
+    },
+
+    async getStarterPreview(learnerId) {
+      const res = await api.getBrainProfile(learnerId);
+      if (res.status === "error") {
+        // Transient/unconfigured reads poll again; a hard error is failed.
+        const code = res.error?.code ?? "";
+        if (code === "NETWORK" || code.endsWith("_UNCONFIGURED") || code.endsWith("_UNREACHABLE")) {
+          return { status: "generating" };
+        }
+        return { status: "failed" };
+      }
+      const p = res.data;
+      if (!p) return { status: "generating" };
+      // Honest readiness: a derive with no content yet keeps generating.
+      if ((p.superpowers?.length ?? 0) === 0 && (p.supports?.length ?? 0) === 0) {
+        return { status: "generating" };
+      }
+      const preview: StarterPreview = {
+        strengths: p.superpowers ?? [],
+        supports: p.supports ?? [],
+        // The first activity IS the existing adaptive warm-up runner; the
+        // tutor persona names who hosts it. estMinutes mirrors the runner's
+        // design budget — it is a UI hint, not a server claim.
+        firstActivity: { id: "adaptive-warmup", tutorKey: p.tutorPersona || "nova", estMinutes: 5 },
+        provisional: true,
+      };
+      return { status: "ready", preview };
+    },
+
+    async activateFree() {
+      const res = await api.activateFreePlan(deps.tenantId);
+      if (res.status !== "success") throwResult("activateFreePlan", res.error);
+    },
+
+    async getResolvedPlan(learnerId) {
+      const res = await api.getLearnerPlan(learnerId);
+      if (res.status !== "success" || !res.data) return null;
+      const id = res.data.planId;
+      if (id === "free" || id === "pro" || id === "premium" || id === "enterprise") {
+        // "none" source = no explicit choice yet — plan step still needed.
+        return res.data.source === "none" ? null : id;
+      }
+      return null;
+    },
+  };
+}

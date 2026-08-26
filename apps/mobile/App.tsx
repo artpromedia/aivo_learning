@@ -31,6 +31,9 @@ import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
 import { FocusDeviceAgentProvider } from "@mobile/focus/FocusDeviceAgentProvider";
 import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
+import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
+import { ActivationEntry } from "@mobile/features/activation-v2/ActivationEntry";
+import { ActivationWelcome } from "@mobile/features/activation-v2/ActivationWelcome";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail, LearnerTabBar } from "@mobile/components/navchrome";
 import { api } from "@mobile/shared";
@@ -343,6 +346,18 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     return (
       <ScreenBody screen={screen}>
         <Assessment />
+      </ScreenBody>
+    );
+  }
+  // Activation v2 (behind EXPO_PUBLIC_ACTIVATION_V2): the redesigned parent
+  // activation journey — consent → learner quick start → starter profile →
+  // first activity → plans AFTER the preview. The legacy Onboarding screen
+  // below stays registered and reachable; the rollback is the flag alone
+  // (MIGRATION.md). Own chrome, screen-scoped boundary, same as onboarding.
+  if (role === "parent" && screen === "activation" && activationV2Enabled()) {
+    return (
+      <ScreenBody screen={screen}>
+        <ActivationEntry />
       </ScreenBody>
     );
   }
@@ -709,7 +724,10 @@ function Shell() {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1 }}>
-          <Login />
+          {/* Activation v2 (A1): a value-first welcome ahead of the auth
+              surfaces. Login itself — Clerk, legacy, learner PIN — is reused
+              verbatim behind it; flag OFF renders Login directly, unchanged. */}
+          {activationV2Enabled() ? <ActivationWelcome /> : <Login />}
         </SafeAreaView>
       </View>
     );

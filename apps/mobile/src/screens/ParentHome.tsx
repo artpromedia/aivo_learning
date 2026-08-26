@@ -9,6 +9,9 @@ import { listAdaptationExplainability, type AdaptationExplainabilityEvent } from
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import type { DetailRef } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
+import { SetupChecklist, type ChecklistItemId } from "@mobile/features/activation-v2/components/home/SetupChecklist";
+import { useSetupChecklist } from "@mobile/features/activation-v2/components/home/useSetupChecklist";
 import { useTranslations, type TFn } from "@mobile/i18n";
 import { DataState } from "@mobile/components/StateKit";
 import { Avatar, Tag, Card } from "@mobile/components/ui";
@@ -450,6 +453,29 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
             onAct={() => navigate(primary.screen, primary.withDetail ? { detail: activeDetail } : undefined)}
             reassurance={primary.reassurance}
           />
+
+          {/* Activation v2 (F2): the progressive Brain Clone setup checklist —
+              the full methodology as invitations after first value, replacing
+              the nine-station blocking wizard. Flag-gated; every status is a
+              real read (useSetupChecklist) and item routes are existing
+              destinations. */}
+          {activationV2Enabled() ? (
+            <HomeMobileSection>
+              <ActivationSetupChecklist
+                learnerId={active.id}
+                learnerName={name}
+                userId={parentId}
+                onOpen={(id: ChecklistItemId) => {
+                  if (id === "assessment") navigate("assessment", { detail: activeDetail });
+                  else if (id === "baseline") navigate("readiness", { detail: activeDetail });
+                  else if (id === "careTeam" || id === "secondParent") navigate("care-team", { detail: activeDetail });
+                  else if (id === "iep") navigate("iep-review", { detail: activeDetail });
+                  else if (id === "review") navigate("brain", { detail: activeDetail });
+                  else navigate("onboarding", { detail: activeDetail }); // pin: the PinStep lives in the wizard
+                }}
+              />
+            </HomeMobileSection>
+          ) : null}
 
           <HomeMobileSection>
             <PriorityInbox
@@ -913,3 +939,27 @@ const s = StyleSheet.create({
   insightText: { fontFamily: FONT.adult, fontSize: 13, color: C.ink, lineHeight: 19 },
   insightLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.primary, marginTop: 6 },
 });
+
+
+/** Flag-gated F2 checklist wrapper — real-read statuses via useSetupChecklist. */
+function ActivationSetupChecklist({
+  learnerId,
+  learnerName,
+  userId,
+  onOpen,
+}: {
+  learnerId: string;
+  learnerName: string;
+  userId: string;
+  onOpen: (id: ChecklistItemId) => void;
+}) {
+  const { items, snapshotAnswerCount } = useSetupChecklist(learnerId, userId);
+  return (
+    <SetupChecklist
+      learnerName={learnerName}
+      items={items}
+      snapshotAnswerCount={snapshotAnswerCount}
+      onOpen={onOpen}
+    />
+  );
+}

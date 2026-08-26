@@ -192,6 +192,11 @@ export const NATIVE_TOKENS = {
     sessionCompleteFg: "#5B21B6",
     sessionCompleteBg: "#F5F3FF",
     sessionCompleteBorder: "#DDD6FE",
+    onDarkText: "#FFFFFFD9",
+    onDarkTextSoft: "#FFFFFFA6",
+    onDarkTextFaint: "#FFFFFF73",
+    onDarkWash: "#FFFFFF1F",
+    onDarkBorder: "#FFFFFF2E",
   },
   gradient: {
     brand: [
