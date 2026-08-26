@@ -56,10 +56,28 @@ export interface ActivationEvent {
 const RING_MAX = 100;
 const ring: ActivationEvent[] = [];
 
+/**
+ * Optional sink for the first-party funnel pipeline. The ring itself stays
+ * pure and node-testable; the app wires this to the product-analytics bridge
+ * (analytics/funnelBridge.ts) at mount. A sink that throws is detached — the
+ * ring must never depend on the pipeline's health.
+ */
+let sink: ((e: ActivationEvent) => void) | null = null;
+export function setActivationEventSink(fn: ((e: ActivationEvent) => void) | null): void {
+  sink = fn;
+}
+
 export function emitActivationEvent(name: ActivationEventName, data: ActivationEventData = {}): void {
   const evt: ActivationEvent = { name, data, at: new Date().toISOString() };
   ring.push(evt);
   if (ring.length > RING_MAX) ring.shift();
+  if (sink) {
+    try {
+      sink(evt);
+    } catch {
+      sink = null; // a broken pipeline never breaks the flow
+    }
+  }
   if (typeof __DEV__ !== "undefined" && __DEV__) {
     console.log(`[activation] ${name}`, data);
   }

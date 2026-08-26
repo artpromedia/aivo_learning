@@ -22,6 +22,7 @@ import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { type Actor, isReadScopedRole } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
+import { purgeUserLinkage } from "../analytics/productAnalytics";
 
 const OPEN_STATUSES = ["pending", "processing"] as const;
 
@@ -114,6 +115,14 @@ export async function createDeletionRequest(
     .insert(s.accountDeletionRequests)
     .values({ tenantId: actor.tenantId, userId: actor.id, scope: "account", reason, notes })
     .returning();
+  // PRODUCT ANALYTICS: de-link IMMEDIATELY at request time — not at the
+  // 30-day execution. Unlike education records (which carry FERPA/tenant
+  // governance and wait for the admin-gated erasure), funnel telemetry has no
+  // retention obligation, so the privacy-maximizing move is available now:
+  // every event row tied to this account has its user linkage NULLed
+  // irreversibly (the session id was random; nothing can re-associate it).
+  // Cancelling the request does not restore the linkage — by design.
+  const analytics = await purgeUserLinkage(db, actor.id);
   await appendAudit(db, {
     tenantId: actor.tenantId,
     actorId: actor.id,
@@ -121,7 +130,12 @@ export async function createDeletionRequest(
     action: "account_deletion_requested",
     resource: "account/deletion-request",
     subjectId: actor.id,
-    details: { requestId: row.id, scope: "account", learnerCount: learners.length },
+    details: {
+      requestId: row.id,
+      scope: "account",
+      learnerCount: learners.length,
+      analyticsDeLinked: analytics.deLinked,
+    },
   });
   return toView(row, false);
 }

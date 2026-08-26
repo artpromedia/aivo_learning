@@ -9,18 +9,23 @@ import * as React from "react";
 import { Linking } from "react-native";
 import { Login } from "@mobile/screens/Login";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
+import { trackFunnelEvent } from "@mobile/analytics/productAnalytics";
 
 /** The published privacy policy — the same document the stores list. */
 const PRIVACY_URL = "https://app.aivolearning.com/privacy";
 
 export function ActivationWelcome() {
   const [phase, setPhase] = React.useState<"welcome" | "auth">("welcome");
+  const toAuth = React.useCallback(() => {
+    trackFunnelEvent("adult_auth_started");
+    setPhase("auth");
+  }, []);
   if (phase === "auth") return <Login />;
   return (
     <WelcomeScreen
-      onGetStarted={() => setPhase("auth")}
-      onSignIn={() => setPhase("auth")}
-      onLearnerPin={() => setPhase("auth")}
+      onGetStarted={toAuth}
+      onSignIn={toAuth}
+      onLearnerPin={toAuth}
       onPrivacy={() => {
         void Linking.openURL(PRIVACY_URL);
       }}
