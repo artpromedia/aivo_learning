@@ -59,7 +59,8 @@ export async function ChoosePathSection() {
                           {t("families.mostChosen")}
                         </span>
                       ) : null}
-                      <div className="flex items-baseline justify-between gap-2">
+                      {/* flex-wrap: name + price exceed the card at 320px \u2014 the price drops below instead of overflowing. */}
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="font-body text-[15px] font-extrabold text-ink">{plan.name}</span>
                         <span className="font-heading text-lg font-semibold text-ink">{plan.price}</span>
                       </div>

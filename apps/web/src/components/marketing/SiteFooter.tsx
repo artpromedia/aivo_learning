@@ -28,8 +28,10 @@ export async function SiteFooter() {
 
   return (
     <footer className="border-t border-subtle bg-footer">
-      <div className="mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-7 px-6 pb-5 pt-12">
-        <div className="min-w-[200px]">
+      {/* xl pins brand + 6 groups to ONE row inside the 1200px container —
+          auto-fit alone wraps "More" onto a second line; min() keeps 320px clean. */}
+      <div className="mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(160px,100%),1fr))] gap-x-5 gap-y-7 px-6 pb-5 pt-12 xl:grid-cols-[1.4fr_repeat(6,1fr)]">
+        <div className="min-w-0">
           <Image src="/assets/aivo-logo-purple.png" alt="Aivo Learning" width={104} height={26} className="h-[26px] w-auto" />
           <p className="mt-3 max-w-[240px] font-body text-[13px] leading-relaxed text-muted">{tf("tagline")}</p>
         </div>
