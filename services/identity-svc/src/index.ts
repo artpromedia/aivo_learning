@@ -27,6 +27,7 @@ import { bootEnvContract } from "./boot-env.js";
 import { registerAuthRoutes } from "./routes/auth.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerUserRoutes } from "./routes/users.js";
+import { registerLanguagePreferenceRoutes } from "./routes/language-preferences.js";
 import { registerUserRoleRoutes } from "./routes/user-roles.js";
 import { registerAdminGrantRoutes } from "./routes/admin-grants.js";
 import { registerHealthRoutes } from "./routes/health.js";
@@ -460,6 +461,7 @@ export async function buildApp() {
   await registerClerkReviewRoutes(app);
   await registerClerkWebhookRoutes(app);
   await registerUserRoutes(app);
+  await registerLanguagePreferenceRoutes(app);
   await registerUserRoleRoutes(app);
   await registerAdminGrantRoutes(app);
   await registerConsentRoutes(app);

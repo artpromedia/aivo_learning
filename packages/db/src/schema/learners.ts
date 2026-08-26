@@ -7,6 +7,7 @@ import {
   jsonb,
   text,
   real,
+  boolean,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { functioningLevelEnum } from "./enums.js";
@@ -295,6 +296,21 @@ export const transitionPlans = pgTable("transition_plans", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+/**
+ * The canonical learner-language store for the microservice topology.
+ *
+ * Two kinds of field live here and they must not be conflated. The first six are a CLINICAL
+ * PROFILE — which languages a child actually has, how dominance splits by domain, how fast
+ * they process each, how often they code-switch. A speech-language pathologist writes those
+ * and nothing may flatten them into "the learner's language".
+ *
+ * The four `*_locale` axes added below are PREFERENCES: which language we teach, speak,
+ * assess and source curriculum in. Each is nullable, and `null` means INHERIT — never a copy
+ * of the family default. That distinction is the whole basis of the cascade's preservation
+ * guarantee: "this child has their own language" is `value !== null`, which survives the
+ * family later switching to the same language. Copying the value down would make the two
+ * states indistinguishable the moment they happened to agree.
+ */
 export const languageProfiles = pgTable("language_profiles", {
   id: uuid("id").defaultRandom().primaryKey(),
   learnerId: uuid("learner_id")
@@ -305,7 +321,28 @@ export const languageProfiles = pgTable("language_profiles", {
   dominanceByDomain: jsonb("dominance_by_domain").default({}),
   processingSpeed: jsonb("processing_speed").default({}),
   codeSwitchingFrequency: real("code_switching_frequency"),
+  /**
+   * The instructional axis. Kept under its original name because it is the field the tutor
+   * hot path, the AAC board builder and the brain directive layer already read — renaming it
+   * would have been a migration of every consumer for no gain.
+   */
   preferredInstructionLanguage: varchar("preferred_instruction_language", { length: 50 }),
+  /** Speech, AAC symbol labels and the read-aloud voice. Null = inherit. */
+  communicationLanguage: varchar("communication_language", { length: 8 }),
+  /** Scored assessments and benchmarks — certified locales only. Null = inherit. */
+  assessmentLanguage: varchar("assessment_language", { length: 8 }),
+  /** Which localized edition of the course graph. Null = inherit. */
+  curriculumLanguage: varchar("curriculum_language", { length: 8 }),
+  /**
+   * True when this learner reads through to the family default. Turning it on CLEARS the four
+   * axes to null; the previous values survive in the cascade batch record, which is what lets
+   * the parent undo it.
+   */
+  followFamilyDefault: boolean("follow_family_default").notNull().default(true),
+  /** Who last set an axis, for the audit line the UI shows. Ids and roles only, no free text. */
+  setByUserId: uuid("set_by_user_id"),
+  setByRole: varchar("set_by_role", { length: 32 }),
+  setAt: timestamp("set_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
