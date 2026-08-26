@@ -1,79 +1,365 @@
 "use client";
 
 import * as React from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
-import { Globe, Check, ChevronDown } from "lucide-react";
-import { locales, localeNames, localePath, stripLocalePrefix, LOCALE_COOKIE, type Locale } from "@/i18n/config";
+import { Globe, Check, ChevronDown, Search } from "lucide-react";
+import { localePath, stripLocalePrefix, LOCALE_COOKIE, type Locale } from "@/i18n/config";
+import { LOCALE_COOKIE_MAX_AGE, isSupportedLocale, type LocaleOption } from "@aivo/i18n-contract";
+import { LocaleStatusChip } from "./LocaleStatusChip";
+import {
+  useLocalePreferences,
+  useLocaleErrorMessage,
+  applyDocumentLocale,
+} from "@/hooks/useLocalePreferences";
+import { FamilyCascadeDialog } from "./FamilyCascadeDialog";
 
-const ONE_YEAR = 60 * 60 * 24 * 365;
+/** Search appears once the list is long enough that scanning it stops being quicker. */
+const SEARCH_THRESHOLD = 8;
+
+/** Diacritic- and case-insensitive fold, so "espanol" finds "Español" and "العربية" matches
+ *  with or without tashkeel. */
+const fold = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ًͯ-ْ]/g, "")
+    .toLowerCase();
 
 /**
- * Language selector. Navigates to the chosen locale's URL ("/es/…", default locale unprefixed) and
- * pins the choice to the aivo_locale cookie so later unprefixed navigation stays in-language.
+ * The global language switcher.
+ *
+ * What changed, and why it matters: this used to write a cookie and navigate. That made a
+ * language a property of one browser — signing out lost it, and a second device never learned
+ * it. An authenticated change now calls the account preference API FIRST and only updates the
+ * cookie and the route once the write has actually succeeded. A failed write reverts and says
+ * so, in the language still in effect.
+ *
+ * Accessibility contract (APG combobox/listbox hybrid):
+ *   • the trigger's accessible name NAMES THE CURRENT LANGUAGE and is localized — the old
+ *     hardcoded `aria-label="Change language"` was the one English string a Spanish parent
+ *     would hear on every screen;
+ *   • DOM focus stays in the search input; the active option travels via `aria-activedescendant`;
+ *   • Escape closes without changing anything and restores focus to the trigger BY IDENTITY,
+ *     never by DOM index — the header's DOM order differs between languages;
+ *   • exactly one polite announcement per change, authored in the new language (the hook owns
+ *     the live region, so there is never a toast AND an announcement for the same event).
  */
-export function LanguageSwitcher({ variant = "light" }: { variant?: "light" | "ghost" }) {
+export function LanguageSwitcher({
+  variant = "light",
+  /** Icon-only trigger for narrow headers; the current language moves into the accessible name. */
+  compact = false,
+}: {
+  variant?: "light" | "ghost" | "glass";
+  compact?: boolean;
+}) {
+  const t = useTranslations("language");
   const active = useLocale() as Locale;
   const router = useRouter();
   const pathname = usePathname();
+
+  const prefs = useLocalePreferences();
+  const errorMessage = useLocaleErrorMessage();
+
   const [open, setOpen] = React.useState(false);
-  const ref = React.useRef<HTMLDivElement>(null);
+  const [query, setQuery] = React.useState("");
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const [failedTag, setFailedTag] = React.useState<string | null>(null);
+  const [cascadeFor, setCascadeFor] = React.useState<LocaleOption | null>(null);
+
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const listId = React.useId();
+
+  const options = prefs.data?.options ?? [];
+  const current = options.find((o) => o.tag === active) ?? options.find((o) => o.tag === "en");
+  const currentName = current?.nativeName ?? active;
+  const showSearch = options.length >= SEARCH_THRESHOLD;
+
+  const filtered = React.useMemo(() => {
+    if (!query) return options;
+    const q = fold(query);
+    return options.filter(
+      (o) =>
+        fold(o.nativeName).includes(q) ||
+        fold(o.displayName).includes(q) ||
+        o.tag.toLowerCase().includes(q),
+    );
+  }, [options, query]);
+
+  React.useEffect(() => setActiveIndex(0), [query]);
 
   React.useEffect(() => {
-    const onClick = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, []);
+    if (!open) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) close(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
-  function choose(l: Locale) {
-    document.cookie = `${LOCALE_COOKIE}=${l}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+  React.useEffect(() => {
+    if (open && showSearch) inputRef.current?.focus();
+  }, [open, showSearch]);
+
+  function close(restoreFocus = true) {
     setOpen(false);
-    if (l === active) return;
-    const { path: logical } = stripLocalePrefix(pathname || "/");
-    router.push(localePath(l, logical));
+    setQuery("");
+    // By identity. Re-finding the trigger by position would land on a different control once
+    // the header re-flows for a longer language name.
+    if (restoreFocus) triggerRef.current?.focus();
   }
 
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label="Change language"
-        className={`inline-flex items-center gap-1.5 rounded-pill px-3 py-2 text-sm font-bold transition ${
-          variant === "ghost" ? "text-[#5B5470] hover:text-primary" : "border border-[#ECE7F6] bg-white text-[#5B5470] hover:text-primary"
-        }`}
-      >
-        <Globe className="size-[16px]" aria-hidden />
-        <span className="uppercase">{active}</span>
-        <ChevronDown className={`size-3.5 transition ${open ? "rotate-180" : ""}`} aria-hidden />
-      </button>
+  /**
+   * Commit a language.
+   *
+   * Signed in: the account write is authoritative and happens first. Signed out: there is no
+   * account to write to, so the cookie is the only store available — and the preferences panel
+   * says as much rather than pretending the choice is durable.
+   */
+  async function commit(option: LocaleOption) {
+    if (!option.enabledForOrg) return;
+    setFailedTag(null);
 
-      {open ? (
-        <ul
-          role="listbox"
-          className="absolute end-0 top-full z-50 mt-1.5 max-h-[60vh] w-44 overflow-auto rounded-[14px] border border-[#ECE7F6] bg-white py-1.5 shadow-[0_18px_40px_-18px_rgba(124,58,237,0.4)]"
+    if (option.tag === active && prefs.data?.stored) {
+      close();
+      return;
+    }
+
+    if (prefs.data) {
+      const saved = await prefs.save("uiLocale", option.tag);
+      if (!saved) {
+        // Stay open, on the row they tried, with the reason. Closing here would leave them
+        // looking at an unchanged page with no explanation.
+        setFailedTag(option.tag);
+        return;
+      }
+    } else {
+      // Signed out. Cookie only — and applied to the document immediately so the switch is
+      // not silently deferred to the next navigation.
+      applyDocumentLocale(option.tag);
+    }
+
+    document.cookie = `${LOCALE_COOKIE}=${option.tag}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
+    close();
+
+    const { path: logical } = stripLocalePrefix(pathname || "/");
+    router.push(localePath(option.tag, logical));
+    router.refresh();
+
+    // A guardian who just switched their own chrome is OFFERED the family cascade. It is
+    // never automatic: changing what language a child is taught in is a different decision
+    // from changing the language of your own menus.
+    if (prefs.data && option.tag !== "en") setCascadeFor(option);
+  }
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (filtered.length === 0) return;
+      const dir = e.key === "ArrowDown" ? 1 : -1;
+      setActiveIndex((i) => (i + dir + filtered.length) % filtered.length);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActiveIndex(Math.max(0, filtered.length - 1));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const option = filtered[activeIndex];
+      if (option) void commit(option);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+    } else if (e.key === "Tab") {
+      // A desktop popover is not a focus trap — Tab continues into the page.
+      close(false);
+    }
+  }
+
+  const triggerClass =
+    variant === "glass"
+      ? "border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20"
+      : variant === "ghost"
+        ? "border-transparent text-[#5B5470] hover:text-primary"
+        : "border-[#ECE7F6] bg-white text-[#5B5470] hover:border-[#CBD5E1]";
+
+  return (
+    <>
+      <div ref={rootRef} className="relative">
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          // Localized AND naming the current language, so a screen-reader user knows what it
+          // is before opening it.
+          aria-label={t("switcher.triggerLabel", { locale: currentName })}
+          aria-busy={prefs.savingField === "uiLocale"}
+          onClick={() => setOpen((o) => !o)}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-pill border px-3.5 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2 ${triggerClass}`}
         >
-          {locales.map((l) => (
-            <li key={l}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={l === active}
-                onClick={() => choose(l)}
-                className={`flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-sm transition hover:bg-[#FBFAFE] ${
-                  l === active ? "font-bold text-primary" : "text-[#3A3553]"
-                }`}
-              >
-                <span className="w-6 text-[11px] font-extrabold uppercase text-[#A8A2BC]">{l}</span>
-                <span className="flex-1">{localeNames[l]}</span>
-                {l === active ? <Check className="size-4 text-primary" aria-hidden /> : null}
-              </button>
-            </li>
-          ))}
-        </ul>
+          <Globe className="size-[18px]" aria-hidden />
+          {!compact && (
+            <span>
+              {prefs.savingField === "uiLocale" ? t("switcher.applying") : currentName}
+            </span>
+          )}
+          {!compact && (
+            <ChevronDown
+              className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+              aria-hidden
+            />
+          )}
+        </button>
+
+        {open ? (
+          <div
+            role="dialog"
+            aria-label={t("switcher.title")}
+            onKeyDown={onKeyDown}
+            className="absolute end-0 top-full z-50 mt-2 w-[380px] max-w-[92vw] overflow-hidden rounded-[20px] border border-[#ECE7F6] bg-white shadow-xl"
+          >
+            <div className="border-b border-slate-100 p-4">
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <h2 className="font-heading text-[17px] font-bold text-slate-900">
+                  {t("switcher.title")}
+                </h2>
+                <span className="text-xs text-slate-500">
+                  {t("switcher.count", { count: options.length })}
+                </span>
+              </div>
+              {showSearch ? (
+                <div className="flex h-11 items-center gap-2 rounded-2xl border border-slate-300 bg-slate-50 px-3 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/25">
+                  <Search className="size-[17px] text-slate-500" aria-hidden />
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    role="combobox"
+                    aria-expanded="true"
+                    aria-controls={listId}
+                    aria-autocomplete="list"
+                    aria-activedescendant={
+                      filtered[activeIndex] ? `${listId}-${filtered[activeIndex].tag}` : undefined
+                    }
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={t("switcher.searchPlaceholder")}
+                    className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+                  />
+                </div>
+              ) : null}
+            </div>
+
+            <ul
+              id={listId}
+              role="listbox"
+              aria-label={t("switcher.title")}
+              className="max-h-[330px] overflow-y-auto p-2"
+            >
+              {filtered.map((option, i) => {
+                const selected = option.tag === active;
+                const isActive = i === activeIndex;
+                const statusId = `${listId}-status-${option.tag}`;
+                return (
+                  <li key={option.tag}>
+                    <button
+                      type="button"
+                      id={`${listId}-${option.tag}`}
+                      role="option"
+                      aria-selected={selected}
+                      aria-describedby={statusId}
+                      disabled={!option.enabledForOrg}
+                      lang={option.tag}
+                      onClick={() => void commit(option)}
+                      onMouseEnter={() => setActiveIndex(i)}
+                      className={`flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-start transition-colors ${
+                        selected ? "border border-violet-200 bg-violet-50" : ""
+                      } ${!selected && isActive ? "ring-[3px] ring-primary/45" : ""} ${
+                        !selected && !isActive ? "hover:bg-slate-50" : ""
+                      } ${!option.enabledForOrg ? "cursor-not-allowed border border-dashed border-slate-300 opacity-90" : ""}`}
+                    >
+                      <span className="w-[18px] shrink-0 text-primary">
+                        {selected ? <Check className="size-[18px]" aria-hidden /> : null}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        {/* Native name is the primary label and is never localized. No flags:
+                            languages are not countries. */}
+                        <span className="block text-[15px] font-bold text-slate-900">
+                          {option.nativeName}
+                        </span>
+                        {/* The English/reader-language name and BCP-47 tag stay LTR even in an
+                            RTL panel — a Latin tag mirrored is unreadable. */}
+                        <span className="block text-[12.5px] text-slate-500" dir="ltr">
+                          {option.displayName} · {option.tag}
+                        </span>
+                      </span>
+                      {selected ? (
+                        <LocaleStatusChip
+                          variant="current"
+                          label={t("switcher.current")}
+                          id={statusId}
+                        />
+                      ) : option.enabledForOrg ? (
+                        <LocaleStatusChip variant={option.readiness} id={statusId} />
+                      ) : (
+                        <LocaleStatusChip variant="unavailable" id={statusId} />
+                      )}
+                    </button>
+
+                    {failedTag === option.tag ? (
+                      <p
+                        role="alert"
+                        className="mx-1 mt-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-900"
+                      >
+                        {/* Names the language STILL in effect, so the user knows where they
+                            actually are — not just that something failed. */}
+                        {errorMessage(prefs.errorCode ?? "UNKNOWN", currentName)}{" "}
+                        <button
+                          type="button"
+                          onClick={() => void commit(option)}
+                          className="font-bold underline"
+                        >
+                          {t("switcher.retry")}
+                        </button>
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
+
+              {filtered.length === 0 ? (
+                <li className="rounded-xl bg-slate-50 p-4 text-center">
+                  <p className="text-sm font-bold text-slate-800">
+                    {t("switcher.emptyTitle", { query })}
+                  </p>
+                  <p className="mt-1 text-[12.5px] text-slate-600">{t("switcher.emptyHelp")}</p>
+                </li>
+              ) : null}
+            </ul>
+
+            {/* Sets expectations BEFORE the choice: this control changes chrome, not lessons. */}
+            <p className="border-t border-slate-100 bg-slate-50 px-4 py-3 text-[12.5px] leading-relaxed text-slate-600">
+              {t("switcher.footer")}
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      {cascadeFor ? (
+        <FamilyCascadeDialog
+          locale={cascadeFor.tag}
+          localeName={cascadeFor.nativeName}
+          onClose={() => setCascadeFor(null)}
+        />
       ) : null}
-    </div>
+    </>
   );
 }
+
+export default LanguageSwitcher;
+
+/** Re-exported so callers can narrow an option without importing the contract directly. */
+export const isLocale = isSupportedLocale;
