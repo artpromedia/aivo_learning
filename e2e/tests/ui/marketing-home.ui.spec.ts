@@ -179,6 +179,10 @@ test.describe("homepage — accessibility", () => {
         (node) => node.tagName === "A" && !!node.closest("p"),
       );
       if (isInlineLink) continue;
+      // Visually-hidden-until-focus targets (the skip link) are keyboard-only
+      // affordances — pointer target-size rules do not apply to them.
+      const isSrOnly = await el.evaluate((node) => node.classList.contains("sr-only"));
+      if (isSrOnly) continue;
       expect(Math.min(box.width, box.height), `target too small: ${await el.innerText()}`).toBeGreaterThanOrEqual(44);
     }
   });

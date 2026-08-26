@@ -179,6 +179,10 @@ export default defineConfig({
           ...(process.env as Record<string, string>),
           PORT: String(PORT),
           PGLITE_DATA_DIR: path.join(__dirname, ".aivo-e2e-data"),
+          // Next dev restarts itself near the heap cap ("approaching the used
+          // memory threshold") — mid-restart requests killed learner journeys
+          // with ERR_EMPTY_RESPONSE (run #1852). Give the dev server headroom.
+          NODE_OPTIONS: "--max-old-space-size=6144",
         },
       },
 });

@@ -82,7 +82,9 @@ export async function EvidenceTrustSection() {
               {trustRows.map((row, i) => (
                 <li
                   key={row.key}
-                  className={`flex items-center justify-between gap-2.5 py-2.5 ${
+                  // flex-wrap: the widest chip (in-progress + expected-quarter
+                  // detail) must drop below its label at 320px, not overflow.
+                  className={`flex flex-wrap items-center justify-between gap-2.5 py-2.5 ${
                     i < trustRows.length - 1 ? "border-b border-subtle" : ""
                   }`}
                 >

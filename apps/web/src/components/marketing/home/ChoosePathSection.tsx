@@ -38,7 +38,7 @@ export async function ChoosePathSection() {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-start gap-[18px]">
           {/* Families — catalog-driven */}
           <div className="rounded-card border border-subtle bg-card p-[22px] shadow-sm">
-            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
               {t("families.label")}
             </h3>
             {pricing.degraded ? (
@@ -87,13 +87,13 @@ export async function ChoosePathSection() {
             ) : null}
             {/* Annual is not merely hidden — we say why, so the absence is not read as a missing feature. */}
             {!pricing.annualAvailable ? (
-              <p className="mt-1 font-body text-[11px] text-muted-faint">{t("families.annualPending")}</p>
+              <p className="mt-1 font-body text-[11px] text-muted">{t("families.annualPending")}</p>
             ) : null}
           </div>
 
           {/* Institutions — approval-gated pricing */}
           <div className="rounded-card border border-subtle bg-card p-[22px] shadow-sm">
-            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
               {t("institutions.label")}
             </h3>
             <ul className="flex flex-col gap-2.5">
@@ -124,7 +124,7 @@ export async function ChoosePathSection() {
 
           {/* Partners — discussion CTA only, never self-serve signup */}
           <div className="rounded-card border border-subtle bg-card p-[22px] shadow-sm">
-            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
               {t("partners.label")}
             </h3>
             <ul className="flex flex-col gap-2">

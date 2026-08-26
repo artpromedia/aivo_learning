@@ -89,7 +89,8 @@ export async function HeroSection() {
               />
               <div className="flex-1">
                 <p className="font-body text-sm font-extrabold text-ink">{t("card.lessonTitle")}</p>
-                <p className="font-body text-xs font-semibold text-muted">{t("card.lessonMeta")}</p>
+                {/* muted-strong: plain muted is 4.33 on the violet-50 tile — under AA. */}
+                <p className="font-body text-xs font-semibold text-muted-strong">{t("card.lessonMeta")}</p>
               </div>
               <span className="rounded-pill bg-gradient-primary-br px-3.5 py-2 font-body text-xs font-extrabold text-ink-inverse">
                 {t("card.start")}
@@ -99,7 +100,7 @@ export async function HeroSection() {
             <div className="mt-2.5 flex flex-col gap-1.5">
               <p className="font-body text-xs font-bold text-muted">{t("card.whyLabel")}</p>
               <p className="font-body text-[13px] leading-relaxed text-ink-2">{t("card.why")}</p>
-              <p className="mt-1 font-body text-[11px] font-bold text-muted-faint">{t("card.transparency")}</p>
+              <p className="mt-1 font-body text-[11px] font-bold text-muted">{t("card.transparency")}</p>
             </div>
           </div>
         </div>

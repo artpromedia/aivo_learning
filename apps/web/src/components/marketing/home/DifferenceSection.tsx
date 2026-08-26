@@ -86,7 +86,7 @@ export async function DifferenceSection() {
           </table>
         </div>
 
-        <p className="mt-2.5 font-body text-xs font-semibold text-muted-faint">{t("footnote")}</p>
+        <p className="mt-2.5 font-body text-xs font-semibold text-muted">{t("footnote")}</p>
       </div>
     </section>
   );
