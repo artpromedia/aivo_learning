@@ -3,6 +3,7 @@ appId: com.aivo.mobile
 name: login-teacher
 tags:
   - login
+  - release-critical
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml

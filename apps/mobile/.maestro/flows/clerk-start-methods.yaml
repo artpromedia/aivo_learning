@@ -18,6 +18,7 @@ name: clerk-start-methods
 tags:
   - clerk
   - login
+  - release-critical
 ---
 - launchApp:
     clearState: true

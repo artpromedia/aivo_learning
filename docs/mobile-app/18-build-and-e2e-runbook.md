@@ -137,6 +137,31 @@ What changed is that execution no longer depends on someone following this
 runbook by hand: **`.github/workflows/mobile-e2e.yml` runs the flows on real
 emulators in CI.**
 
+> **Architecture note (Prompt 4, post-incident 2026-08-25 — see
+> `25-e2e-incident-2026-08-25.md`):** the single build-then-run job described
+> below was restructured after run 32806966311's 90-minute job-cap kill
+> destroyed all evidence. The workflow now separates `android-build` /
+> `ios-build` (the native binaries, built once, SHA-256-hashed into the
+> certification manifest) from the sharded `android-e2e (shard N)` /
+> `ios-e2e (shard N)` device jobs, which execute their journey-group shard
+> (`apps/mobile/scripts/e2e-journey-groups.mjs` — deterministic packing that
+> never splits a fixture-mutation domain) through the per-flow runner
+> (`apps/mobile/scripts/run-maestro-flows.mjs`: one maestro process per flow,
+> hard per-flow cap, journal + JUnit rewritten after every flow, ONE
+> infrastructure-class retry, product assertion failures final, run-budget
+> guard). Suite levels: PR = `smoke`, post-deploy = `release-critical`
+> (a strict superset of the old auth+deeplink lane), nightly = `full` plus
+> the WS5 device matrix (`android-device-e2e` / `ios-device-e2e`: small
+> phone @ API 30 with large-font + reduced-motion a11y smoke, tablet, small
+> iPhone, iPad). `android-e2e-cert` / `ios-e2e-cert` merge the shard
+> journals into the machine-readable certification manifest
+> (`scripts/ci/generate-e2e-certification.mjs`), `mobile-e2e-verdict`
+> verifies the manifests for the exact release SHA
+> (`scripts/ci/verify-e2e-certification.mjs`), and `mobile-release.yml`
+> refuses to build or submit a SHA without a verified manifest set. The
+> prose below describes the per-job mechanics that survived the
+> restructure (KVM, prebuild flags, emulator options, scrubbing).
+
 - **`android-e2e` — blocking on pull requests.** ubuntu-latest with KVM
   enabled (the documented udev-rule step), `expo prebuild --platform android`
   + `gradlew :app:assembleRelease` (debug-signed by the Expo template, so no

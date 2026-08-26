@@ -1,0 +1,262 @@
+#!/usr/bin/env node
+/**
+ * Deterministic journey groups + shard packing for Mobile E2E (Prompt 4 WS3).
+ *
+ * WHY: the 2026-08-25 scheduled run (32806966311) proved a single serial
+ * `maestro test .maestro` of the full suite cannot fit the 90-minute job —
+ * the runner killed it mid-flow with no JUnit written (see
+ * docs/mobile-app/25-e2e-incident-2026-08-25.md). Sharding fixes capacity,
+ * but only if it can never split fixture-mutation domains across parallel
+ * emulators: two shards mutating the SAME staging learner concurrently would
+ * trade one deterministic failure for a flaky one.
+ *
+ * Every flow is therefore EXPLICITLY mapped to a journey group, and each
+ * group declares the staging fixture domains its flows MUTATE (write, not
+ * read). The packer:
+ *   - never splits a group across shards;
+ *   - MERGES groups whose mutation domains overlap (they must share an
+ *     emulator, where Maestro runs them serially);
+ *   - packs the resulting units into N shards by estimated duration,
+ *     deterministically (sorted greedy, name tie-break) — the same inputs
+ *     always produce the same shards, so a re-run reproduces the schedule.
+ *
+ * FAIL-CLOSED: a flow file with no mapping fails planning. Adding a flow
+ * forces its author to declare where it runs and what it mutates.
+ */
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const FLOWS_DIR = join(ROOT, ".maestro", "flows");
+
+/**
+ * group    — the deterministic scheduling unit (never split across shards).
+ * mutates  — staging fixture domains the group's flows WRITE. Groups with
+ *            overlapping domains are merged into one shard unit. An empty
+ *            list means read-only against fixtures (session/device records,
+ *            which are append-only and concurrency-safe, do not count).
+ * seconds  — per-flow runtime estimate used for shard balancing (measured
+ *            from the 2026-08-25 evidence where available: a full-journey
+ *            flow with clear-state relaunch + sign-in runs ~90–180 s).
+ *            Balancing-only: a wrong estimate skews balance, never
+ *            correctness.
+ */
+export const JOURNEY_GROUPS = {
+  "auth-doors": {
+    mutates: [],
+    flows: {
+      "login-parent": 120,
+      "login-learner": 120,
+      "login-caregiver": 120,
+      "login-teacher": 120,
+      "login-therapist": 120,
+      "clerk-adult-signin": 150,
+      "clerk-email-wrong-code": 120,
+      "clerk-identity-review": 120,
+      "clerk-learner-toggle": 120,
+      "clerk-navigation-back": 120,
+      "clerk-password-escape": 120,
+      "clerk-start-methods": 120,
+    },
+  },
+  "parent-navigation": {
+    mutates: [],
+    flows: {
+      "android-back-navigation": 150,
+      "parent-learner-switch": 150,
+      "deeplink-back-restores-context": 150,
+      "deeplink-held-through-relaunch": 150,
+      "deeplink-held-through-signin": 150,
+      "deeplink-multichild-pin-handoff": 180,
+      "deeplink-parent-curriculum-tab": 120,
+      "deeplink-parent-edit-form": 120,
+      "deeplink-resource-slug": 120,
+      "push-deeplink-open": 150,
+    },
+  },
+  billing: {
+    // Plan/billing surfaces of the canonical parent — store sheets, plan
+    // tiles, restore. Serialized within one shard.
+    mutates: ["parent.billing"],
+    flows: {
+      "billing-play-lifecycle": 180,
+      "billing-play-no-stripe": 150,
+      "billing-restore-empty": 150,
+      "parent-pro-subject-selection": 180,
+      "deeplink-billing-upgrade-context": 150,
+    },
+  },
+  "learner-work": {
+    // Learner alpha's lesson/homework/quiz progress.
+    mutates: ["learner.alpha.progress"],
+    flows: {
+      "learner-lesson-complete": 240,
+      "learner-lesson-lock": 180,
+      "lesson-explainer-preview": 150,
+      "deeplink-homework-assignment": 150,
+      "deeplink-homework-assignment-scheme": 150,
+      "deeplink-learner-quiz-cold": 150,
+      "deeplink-learner-quiz-cold-scheme": 150,
+      "deeplink-learner-quiz-warm": 150,
+      "deeplink-stage-homework-mode": 150,
+      "offline-resume": 240,
+    },
+  },
+  "role-journeys": {
+    mutates: [],
+    flows: {
+      "caregiver-journey": 240,
+      "caregiver-restricted-section": 150,
+      "teacher-journey": 240,
+      "therapist-journey": 240,
+      "cross-tenant-denial": 120,
+      "rbac-learner-denied-parent-billing": 150,
+      "deeplink-wrong-role-recovery": 150,
+    },
+  },
+  onboarding: {
+    // Writes the canonical parent's school affiliation.
+    mutates: ["parent.school-affiliation"],
+    flows: {
+      "onboarding-school-district-control": 240,
+      "onboarding-school-external-only": 240,
+    },
+  },
+  activation: {
+    // Creates learners on the activation fixture parent (flag-gated lane).
+    mutates: ["parent.roster"],
+    flows: {
+      "activation-happy-path": 300,
+      "activation-consent-decline": 180,
+      "activation-plan-free-one-tap": 240,
+      "activation-resume-after-kill": 240,
+    },
+  },
+  focus: {
+    // post-v1: excluded from first-release lanes; runs on the
+    // production-focus-future profile lane.
+    mutates: ["parent.focus-pairing"],
+    flows: {
+      "parent-focus-center": 180,
+    },
+  },
+};
+
+/** flow name → group name (derived; single source is JOURNEY_GROUPS). */
+export function groupOf(flowName) {
+  for (const [group, def] of Object.entries(JOURNEY_GROUPS)) {
+    if (flowName in def.flows) return group;
+  }
+  return null;
+}
+
+/**
+ * FAIL-CLOSED coverage check: every flow file on disk must be mapped, and
+ * every mapped flow must exist on disk (a stale mapping is drift too).
+ * Returns { unmapped, stale } — both empty when healthy.
+ */
+export function coverage() {
+  const onDisk = new Set(
+    readdirSync(FLOWS_DIR)
+      .filter((f) => f.endsWith(".yaml"))
+      .map((f) => f.replace(/\.yaml$/, "")),
+  );
+  const mapped = new Set(Object.values(JOURNEY_GROUPS).flatMap((g) => Object.keys(g.flows)));
+  return {
+    unmapped: [...onDisk].filter((f) => !mapped.has(f)).sort(),
+    stale: [...mapped].filter((f) => !onDisk.has(f)).sort(),
+  };
+}
+
+/** Per-flow duration estimate (seconds); balancing input only. */
+export function estimateSeconds(flowName) {
+  for (const def of Object.values(JOURNEY_GROUPS)) {
+    if (flowName in def.flows) return def.flows[flowName];
+  }
+  return 180; // unmapped flows fail planning before this matters
+}
+
+/**
+ * Pack the SELECTED flows (already filtered by suite/platform) into at most
+ * `maxShards` shards.
+ *
+ * Deterministic: groups (merged by overlapping mutation domains) are sorted
+ * by estimated duration descending with a name tie-break, then greedy-packed
+ * into the least-loaded shard (index tie-break). Same input → same output.
+ *
+ * Returns [{ id, flows: [names…], estimatedSeconds, groups: [names…] }, …]
+ * with 1-based contiguous ids and no empty shards.
+ */
+export function packShards(selectedFlowNames, maxShards) {
+  if (!Number.isInteger(maxShards) || maxShards < 1) {
+    throw new Error(`maxShards must be a positive integer, got ${maxShards}`);
+  }
+  const { unmapped } = coverage();
+  const unknown = selectedFlowNames.filter((f) => groupOf(f) === null);
+  if (unknown.length > 0) {
+    throw new Error(
+      `unmapped flows (declare a journey group + mutation domains in e2e-journey-groups.mjs): ${unknown.join(", ")}` +
+        (unmapped.length ? ` (on-disk unmapped: ${unmapped.join(", ")})` : ""),
+    );
+  }
+
+  // Group the selection.
+  const byGroup = new Map();
+  for (const f of [...selectedFlowNames].sort()) {
+    const g = groupOf(f);
+    if (!byGroup.has(g)) byGroup.set(g, []);
+    byGroup.get(g).push(f);
+  }
+
+  // Merge groups whose mutation domains overlap (union-find over domains).
+  const units = []; // { name, groups:[..], flows:[..], seconds, domains:Set }
+  for (const [group, flows] of [...byGroup.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const domains = new Set(JOURNEY_GROUPS[group].mutates);
+    const seconds = flows.reduce((s, f) => s + estimateSeconds(f), 0);
+    const overlapping = units.filter((u) => [...domains].some((d) => u.domains.has(d)));
+    if (overlapping.length > 0) {
+      const target = overlapping[0];
+      target.groups.push(group);
+      target.flows.push(...flows);
+      target.seconds += seconds;
+      for (const d of domains) target.domains.add(d);
+    } else {
+      units.push({ name: group, groups: [group], flows: [...flows], seconds, domains });
+    }
+  }
+
+  // Deterministic greedy bin-packing.
+  const shardCount = Math.min(maxShards, units.length) || 1;
+  const shards = Array.from({ length: shardCount }, () => ({ flows: [], groups: [], seconds: 0 }));
+  const ordered = [...units].sort((a, b) => b.seconds - a.seconds || a.name.localeCompare(b.name));
+  for (const unit of ordered) {
+    let best = 0;
+    for (let i = 1; i < shards.length; i++) {
+      if (shards[i].seconds < shards[best].seconds) best = i;
+    }
+    shards[best].flows.push(...unit.flows);
+    shards[best].groups.push(...unit.groups);
+    shards[best].seconds += unit.seconds;
+  }
+
+  return shards
+    .filter((s) => s.flows.length > 0)
+    .map((s, i) => ({
+      id: i + 1,
+      flows: [...s.flows].sort(),
+      groups: [...s.groups].sort(),
+      estimatedSeconds: s.seconds,
+    }));
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const cov = coverage();
+  if (cov.unmapped.length || cov.stale.length) {
+    if (cov.unmapped.length) console.error(`UNMAPPED flows: ${cov.unmapped.join(", ")}`);
+    if (cov.stale.length) console.error(`STALE mappings: ${cov.stale.join(", ")}`);
+    process.exit(1);
+  }
+  console.log("journey-group coverage OK: every flow mapped, no stale mappings");
+}

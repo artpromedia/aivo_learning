@@ -47,7 +47,7 @@ after(() => {
 // Fixture builders
 // ---------------------------------------------------------------------------
 
-const FIXTURE_BOUND = new Set(["android-e2e", "ios-e2e", "api-e2e"]);
+const FIXTURE_BOUND = new Set(["android-e2e", "ios-e2e", "android-e2e-cert", "ios-e2e-cert", "api-e2e"]);
 
 function greenResult(checkId, i) {
   return {
@@ -210,14 +210,19 @@ test("a result produced against a foreign SHA → NOT_READY", () => {
 });
 
 test("a passed device suite with assertionCount 0 (platform resolved to zero flows) → NOT_READY", () => {
+  // APPENDED, not mutated-in-place: the device lanes are deferred out of
+  // REQUIRED_CONTEXTS (PROMOTE_WHEN_GREEN), so no green fixture row carries
+  // a device checkId — the old find("android-e2e") probe rotted to a
+  // TypeError the day the context was demoted, exactly the class the
+  // branch-protection probe test documents.
   const { code, report } = runAggregator({
     mutate: (results) => {
-      results.find((x) => x.checkId === "android-e2e").assertionCount = 0;
+      results.push({ ...greenResult("android-e2e-cert", results.length), assertionCount: 0 });
     },
   });
   assert.equal(code, 1);
-  const item = report.blocking.find((b) => b.id === "zero-flows:android-e2e");
-  assert.ok(item);
+  const item = report.blocking.find((b) => b.id === "zero-flows:android-e2e-cert");
+  assert.ok(item, JSON.stringify(report.blocking));
   assert.match(item.reason, /ZERO flows/);
 });
 

@@ -9,6 +9,7 @@ tags:
   - flag-gated
   - parent
   - billing
+  - release-critical
 ---
 - runFlow:
     file: activation-happy-path.yaml

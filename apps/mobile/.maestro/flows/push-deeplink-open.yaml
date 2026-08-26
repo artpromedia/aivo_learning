@@ -23,6 +23,7 @@ tags:
   - deeplink
   - custom-scheme
   - push-routing
+  - release-critical
 ---
 - launchApp:
     clearState: true

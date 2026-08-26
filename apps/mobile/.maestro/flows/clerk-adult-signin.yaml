@@ -26,6 +26,7 @@ tags:
   - clerk
   - clerk-live-network
   - login
+  - release-critical
 ---
 - launchApp:
     clearState: true

@@ -8,6 +8,7 @@ tags:
   - flag-gated
   - parent
   - resume
+  - release-critical
 ---
 - launchApp:
     clearState: true

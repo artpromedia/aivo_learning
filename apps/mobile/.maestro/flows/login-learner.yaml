@@ -4,6 +4,8 @@ appId: com.aivo.mobile
 name: login-learner
 tags:
   - login
+  - release-critical
+  - smoke
 ---
 - runFlow:
     file: ../helpers/learner-sign-in.yaml
