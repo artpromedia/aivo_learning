@@ -3,73 +3,73 @@
   "counts": {
     "apps/web:es": {
       "present": true,
-      "missing": 427,
+      "missing": 0,
       "empty": 0,
-      "identical": 17,
+      "identical": 23,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:fr": {
       "present": true,
-      "missing": 427,
+      "missing": 0,
       "empty": 0,
-      "identical": 18,
+      "identical": 22,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:de": {
       "present": true,
-      "missing": 427,
+      "missing": 0,
       "empty": 0,
-      "identical": 21,
+      "identical": 28,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:pt": {
       "present": true,
-      "missing": 427,
+      "missing": 0,
       "empty": 0,
-      "identical": 17,
+      "identical": 20,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:zh": {
       "present": true,
-      "missing": 444,
-      "empty": 0,
-      "identical": 9,
-      "placeholder": 0,
-      "seeded": 0
-    },
-    "apps/web:ja": {
-      "present": true,
-      "missing": 427,
-      "empty": 0,
-      "identical": 16,
-      "placeholder": 0,
-      "seeded": 0
-    },
-    "apps/web:ko": {
-      "present": true,
-      "missing": 427,
-      "empty": 0,
-      "identical": 12,
-      "placeholder": 0,
-      "seeded": 0
-    },
-    "apps/web:ar": {
-      "present": true,
-      "missing": 427,
+      "missing": 17,
       "empty": 0,
       "identical": 10,
       "placeholder": 0,
       "seeded": 0
     },
+    "apps/web:ja": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 17,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:ko": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 13,
+      "placeholder": 0,
+      "seeded": 0
+    },
+    "apps/web:ar": {
+      "present": true,
+      "missing": 0,
+      "empty": 0,
+      "identical": 11,
+      "placeholder": 0,
+      "seeded": 0
+    },
     "apps/web:hi": {
       "present": true,
-      "missing": 427,
+      "missing": 0,
       "empty": 0,
-      "identical": 15,
+      "identical": 16,
       "placeholder": 0,
       "seeded": 0
     },

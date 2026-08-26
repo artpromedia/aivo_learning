@@ -9517,12 +9517,99 @@
           "note": "Gratis para empezar. No se necesita tarjeta para comenzar."
         },
         "faq": {
-          "title": "Preguntas sobre la plataforma"
+          "title": "Preguntas sobre la plataforma",
+          "items": [
+            {
+              "q": "¿Aivo reemplaza a los maestros o terapeutas?",
+              "a": "No. Aivo es un sistema de apoyo. Cada decisión importante, desde las metas hasta las ubicaciones, sigue en manos de las personas que conocen al estudiante."
+            },
+            {
+              "q": "¿Mi estudiante necesita un dispositivo especial?",
+              "a": "No. Aivo funciona en el navegador y en tabletas y computadoras comunes. La Aivo Pad es un dispositivo opcional, diseñado para este fin, nunca un requisito."
+            },
+            {
+              "q": "¿Qué significa \"neurodiversidad primero\" en la práctica?",
+              "a": "La plataforma está diseñada desde el perfil hacia arriba para estudiantes cuyas necesidades pasa por alto la enseñanza convencional: ritmo, carga sensorial, modalidad y niveles de funcionamiento planteados en torno al crecimiento."
+            }
+          ]
         },
         "close": {
           "title": "Míralo en torno a tu estudiante",
           "body": "Comienza gratis y observa cómo se adaptan las primeras sesiones, o lleva tus preguntas a una llamada de descubrimiento."
-        }
+        },
+        "sections": [
+          {
+            "title": "Comienza con la comprensión, no con el contenido",
+            "body": "Cada recorrido con Aivo comienza con el Perfil Adaptativo del Estudiante de Aivo: un registro controlado de cómo tu estudiante aprende mejor, creado a partir de una sesión inicial y perfeccionado con cada lección. Los tutores se adaptan al perfil; el perfil nunca deja de aprender.",
+            "items": [
+              {
+                "title": "Perfil Adaptativo del Estudiante de Aivo",
+                "body": "Cómo aprende tu estudiante, en un solo registro controlado: ritmo, modalidad, necesidades sensoriales y niveles de funcionamiento planteados en torno al crecimiento."
+              },
+              {
+                "title": "Tutores de Aivo",
+                "body": "Catorce especialistas que adaptan cada lección al perfil en tiempo real, una materia a la vez."
+              }
+            ]
+          },
+          {
+            "title": "Después se extiende a cada adulto involucrado",
+            "body": "El aprendizaje perdura cuando los adultos se mantienen alineados. El nivel de expansión convierte la actividad de aprendizaje en evidencia compartida y honesta.",
+            "items": [
+              {
+                "title": "Aivo Teams",
+                "body": "Padres, maestros, cuidadores y terapeutas ven al mismo estudiante, con vistas y permisos adecuados según su rol."
+              },
+              {
+                "title": "Aivo Insights",
+                "body": "Informes de progreso, participación e intervención. El trabajo autónomo y el trabajo con ayuda nunca se combinan en una sola puntuación."
+              },
+              {
+                "title": "Soporte de IEP de Aivo",
+                "body": "Seguimiento de objetivos y apoyo en la documentación que mantiene a las personas al mando de cada decisión."
+              },
+              {
+                "title": "Aivo Focus",
+                "body": "Un complemento opcional de supervisión para el tiempo de aprendizaje estructurado.",
+                "chip": "Sujeto a preparación"
+              },
+              {
+                "title": "Aivo Pad",
+                "body": "Un dispositivo de aprendizaje diseñado a propósito, con menos distracciones y con Aivo integrado desde el primer uso.",
+                "chip": "Dispositivo"
+              }
+            ]
+          },
+          {
+            "title": "Explora cada parte",
+            "items": [
+              {
+                "title": "Perfil del Estudiante",
+                "body": "El registro controlado que impulsa cada adaptación. Descubre qué contiene y quién lo controla."
+              },
+              {
+                "title": "Tutores",
+                "body": "Conoce a los catorce especialistas y cómo transcurre realmente una sesión."
+              },
+              {
+                "title": "Teams",
+                "body": "Cómo los adultos comparten una misma imagen del estudiante sin compartirlo todo."
+              },
+              {
+                "title": "Insights",
+                "body": "Los informes sobre los que actúan las familias y las instituciones, y lo que nos negamos a combinar."
+              },
+              {
+                "title": "Soporte de IEP",
+                "body": "Dónde Aivo ayuda con los objetivos y la documentación, y dónde se detiene de forma deliberada."
+              },
+              {
+                "title": "Recorrido del producto",
+                "body": "Un recorrido guiado por el primer viaje de aprendizaje, paso a paso."
+              }
+            ]
+          }
+        ]
       },
       "learnerProfile": {
         "meta": {
@@ -9536,12 +9623,57 @@
           "lede": "El Perfil del Estudiante es un registro gestionado de cómo trabaja mejor tu estudiante. Impulsa cada sesión de tutoría, y los adultos responsables del estudiante controlan lo que contiene."
         },
         "faq": {
-          "title": "Preguntas sobre el Perfil del Estudiante"
+          "title": "Preguntas sobre el Perfil del Estudiante",
+          "items": [
+            {
+              "q": "¿Puedo ver y corregir lo que dice el perfil?",
+              "a": "Sí. Los tutores pueden revisar el perfil, y las correcciones forman parte del diseño: el perfil es un registro de trabajo, no un veredicto."
+            },
+            {
+              "q": "¿El perfil es un diagnóstico?",
+              "a": "No. AIVO no diagnostica. El perfil describe cómo aprende mejor tu estudiante; las decisiones clínicas corresponden a los profesionales clínicos."
+            },
+            {
+              "q": "¿Quién puede leer el perfil?",
+              "a": "Solo los adultos conectados con el estudiante a través de AIVO Teams, cada uno con un acceso adecuado a su función. No se comparte nada fuera de ese equipo."
+            }
+          ]
         },
         "close": {
           "title": "Conoce el perfil en acción",
           "body": "Comienza gratis: la sesión de referencia empieza a construir el perfil de tu estudiante en el primer momento."
-        }
+        },
+        "sections": [
+          {
+            "title": "Qué contiene el perfil",
+            "items": [
+              {
+                "title": "Ritmo y modalidad de aprendizaje",
+                "body": "Con qué rapidez se asimilan los conceptos, y si se aprenden mejor viéndolos, escuchándolos o trabajándolos con las manos."
+              },
+              {
+                "title": "Niveles de funcionamiento",
+                "body": "Dónde está hoy el estudiante en las áreas clave de habilidades, enfocado en el crecimiento y no en las carencias."
+              },
+              {
+                "title": "Necesidades sensoriales y de atención",
+                "body": "Los ajustes del entorno que hacen viable una sesión: límites de movimiento, pausas de ritmo, reducción de estímulos."
+              },
+              {
+                "title": "Historial de progreso",
+                "body": "Qué se intentó, qué funcionó y sobre qué debería construir la próxima sesión."
+              }
+            ]
+          },
+          {
+            "title": "Cómo se mantiene bajo control",
+            "body": "El perfil pertenece al estudiante y a los adultos responsables de él. Cada lectura y escritura está autorizada según el rol, los tutores legales pueden revisar lo que contiene, y nunca se vende ni se usa para publicidad. El Centro de Confianza documenta los controles en lenguaje claro."
+          },
+          {
+            "title": "Cómo lo usan los tutores",
+            "body": "Cada sesión comienza desde el perfil: el tutor retoma el ritmo, la modalidad y el último punto de parada, adapta la lección en vivo y registra observaciones honestas. El perfil se vuelve más útil con cada sesión, y acompaña al estudiante a través de las materias."
+          }
+        ]
       },
       "teams": {
         "meta": {
@@ -9557,7 +9689,30 @@
         "close": {
           "title": "Reúne a los adultos de tu estudiante",
           "body": "Comienza gratis y luego invita a los adultos que importan. La alineación empieza con el primer resumen compartido."
-        }
+        },
+        "sections": [
+          {
+            "title": "Un solo estudiante, vistas adaptadas a cada rol",
+            "items": [
+              {
+                "title": "Padres y cuidadores",
+                "body": "Resúmenes diarios en lenguaje claro: qué se trabajó, qué ayudó y qué probar en casa."
+              },
+              {
+                "title": "Docentes",
+                "body": "Progreso relevante para el aula y las adaptaciones que realmente funcionan, sin tener que mantener un segundo cuaderno de calificaciones."
+              },
+              {
+                "title": "Terapeutas y especialistas",
+                "body": "Las observaciones que importan para su práctica, conectadas con los objetivos de los que se encargan."
+              }
+            ]
+          },
+          {
+            "title": "Coordinación sin compartir de más",
+            "body": "Cada rol ve lo que necesita y nada más. Las invitaciones son explícitas, el acceso es revocable y la vista de cada adulto se limita según su relación con el estudiante, para que las familias mantengan el control del círculo."
+          }
+        ]
       },
       "insights": {
         "meta": {
@@ -9573,7 +9728,34 @@
         "close": {
           "title": "Descubre cómo son los informes honestos",
           "body": "Empieza gratis y observa cómo llegan los primeros resúmenes, o trae tus requisitos de informes a una llamada de descubrimiento."
-        }
+        },
+        "sections": [
+          {
+            "title": "Informes que respetan la diferencia",
+            "items": [
+              {
+                "title": "Progreso",
+                "body": "Evolución de las habilidades a lo largo del tiempo, indicando la ventana de observación para que una semana tranquila sea una laguna, nunca un cero inventado."
+              },
+              {
+                "title": "Participación",
+                "body": "Patrones de participación e independencia en las sesiones. El trabajo autónomo y el trabajo con ayuda nunca se mezclan en una sola puntuación."
+              },
+              {
+                "title": "Intervención",
+                "body": "Qué se cambió, cuándo y qué ocurrió después, para que los adultos puedan ver si un apoyo está justificando su lugar."
+              },
+              {
+                "title": "Implementación",
+                "body": "Para instituciones: adopción y uso en las aulas, con honestidad sobre dónde aún no ha llegado la implementación."
+              }
+            ]
+          },
+          {
+            "title": "Honestos por diseño",
+            "body": "Las áreas no medidas indican \"Aún no medido\". Los gráficos incluyen su alternativa en tabla. Las cifras vienen con su ventana y su fuente. Si la evidencia no está, el informe lo dice en lugar de disimularlo."
+          }
+        ]
       },
       "iepSupport": {
         "meta": {
@@ -9587,12 +9769,45 @@
           "lede": "Aivo conecta el aprendizaje diario con los objetivos del plan de un estudiante y mantiene la documentación al día, para que las reuniones partan de la evidencia y no de la memoria."
         },
         "faq": {
-          "title": "Preguntas sobre IEP Support"
+          "title": "Preguntas sobre IEP Support",
+          "items": [
+            {
+              "q": "¿Aivo genera documentos del IEP?",
+              "a": "No. Aivo apoya a las personas que redactan y son responsables del plan con evidencia y documentación. No genera ni aprueba los IEP."
+            },
+            {
+              "q": "¿Pueden usarlo tanto los equipos escolares como las familias?",
+              "a": "Sí. El apoyo para el IEP funciona en todos los Aivo Teams, de modo que las familias y el personal escolar ven el mismo progreso de los objetivos con un acceso adecuado a cada rol."
+            }
+          ]
         },
         "close": {
           "title": "Lleva evidencia actualizada a la próxima reunión",
           "body": "Empieza gratis como familia, o habla con nosotros sobre cómo los equipos escolares usan informes alineados con los objetivos."
-        }
+        },
+        "sections": [
+          {
+            "title": "Qué hace Aivo IEP Support",
+            "items": [
+              {
+                "title": "Práctica alineada con los objetivos",
+                "body": "Las sesiones diarias se ajustan a los objetivos activos del estudiante, para que el tiempo de práctica sirva al plan."
+              },
+              {
+                "title": "Documentación del progreso",
+                "body": "Las observaciones se acumulan para cada objetivo con fechas y contexto, listas para cuando el equipo las necesite."
+              },
+              {
+                "title": "Resúmenes listos para la reunión",
+                "body": "Imágenes del progreso en lenguaje sencillo que todo el equipo puede leer antes de la reunión, no durante ella."
+              }
+            ]
+          },
+          {
+            "title": "Lo que deliberadamente no hace",
+            "body": "Aivo nunca redacta un IEP, nunca recomienda ubicaciones y nunca automatiza un juicio de cumplimiento. El plan pertenece al equipo; el trabajo de Aivo es que la evidencia del equipo sea honesta y actual."
+          }
+        ]
       },
       "tour": {
         "meta": {
@@ -9608,7 +9823,38 @@
         "close": {
           "title": "El mejor recorrido es el real",
           "body": "La sesión de evaluación inicial se hace de una sola vez y arranca el perfil. Empieza gratis y vive la primera semana con tu propio estudiante."
-        }
+        },
+        "sections": [
+          {
+            "title": "La primera semana, tal como transcurre en realidad",
+            "items": [
+              {
+                "title": "1 · Sesión de referencia",
+                "body": "Una primera sesión sin presión que inicia el Perfil del Estudiante: ritmo, modalidad y el estado actual de las habilidades."
+              },
+              {
+                "title": "2 · Revisión del perfil",
+                "body": "Ves lo que observó la sesión de referencia y ajustas cualquier cosa que no encaje con tu estudiante. Tú sigues teniendo la última palabra."
+              },
+              {
+                "title": "3 · Primeras sesiones adaptadas",
+                "body": "Las sesiones con el tutor se abren desde el perfil y se adaptan en tiempo real: pausas de ritmo, cambios de modalidad y una dificultad que sigue al estudiante."
+              },
+              {
+                "title": "4 · Primer resumen para las familias",
+                "body": "Una imagen en lenguaje sencillo de lo que se trabajó y lo que ayudó, con el trabajo autónomo y el asistido separados con honestidad."
+              },
+              {
+                "title": "5 · El ciclo continúa",
+                "body": "Cada sesión refina el perfil. Los adultos que invites ven el mismo recorrido a través de la vista de su propio rol."
+              }
+            ]
+          },
+          {
+            "title": "Por qué aún no hay un video aquí",
+            "body": "Publicamos grabaciones reales del producto con subtítulos y transcripción, no pantallas sintéticas. Hasta que exista una grabación aprobada, este recorrido escrito es la visita guiada, y todo lo que describe es el producto que ya está disponible."
+          }
+        ]
       },
       "whyAivo": {
         "meta": {
@@ -9624,7 +9870,38 @@
         "close": {
           "title": "Júzganos por la primera semana de tu estudiante",
           "body": "Empieza gratis, observa cómo se adaptan las sesiones y mantén cada decisión en tus manos."
-        }
+        },
+        "sections": [
+          {
+            "title": "El problema que nos negamos a aceptar",
+            "body": "Para millones de estudiantes, la lección estándar nunca iba a funcionar: el ritmo es incorrecto, la modalidad es incorrecta, la carga sensorial es incorrecta. Los estudiantes no están rotos. La enseñanza es la que no se ajusta. Aivo existe para ajustar la enseñanza a cada estudiante, día a día, a un costo que las familias pueden alcanzar."
+          },
+          {
+            "title": "Los principios con los que construimos",
+            "items": [
+              {
+                "title": "Neurodiversidad primero, no una adaptación posterior",
+                "body": "La adaptación es el diseño central, no un parche de accesibilidad sobre un producto convencional."
+              },
+              {
+                "title": "Las personas deciden",
+                "body": "Aivo informa y apoya. Los docentes, las familias y los profesionales clínicos deciden. Sin excepciones."
+              },
+              {
+                "title": "Evidencia honesta",
+                "body": "Publicamos lo que se mide, señalamos lo que no, y nunca mezclamos cifras para vernos mejor."
+              },
+              {
+                "title": "Las familias primero, las instituciones después",
+                "body": "Nos ganamos la confianza de una familia a la vez, y dejamos que los resultados presenten el caso institucional."
+              }
+            ]
+          },
+          {
+            "title": "Dónde estamos hoy",
+            "body": "Aivo está disponible para las familias, con catorce tutores especialistas, apoyo alineado con el IEP y un Centro de Confianza que expone nuestra postura de garantía con honestidad, incluyendo lo que aún está en progreso. Las instituciones realizan pilotos pagados y estructurados, con criterios de éxito acordados desde el principio."
+          }
+        ]
       },
       "families": {
         "meta": {
@@ -9641,7 +9918,39 @@
         "close": {
           "title": "Observa un progreso significativo",
           "body": "Empieza gratis para tu estudiante. La sesión inicial comienza a crear su perfil en un solo momento."
-        }
+        },
+        "sections": [
+          {
+            "title": "¿Qué tipo de familia eres?",
+            "items": [
+              {
+                "title": "Familias con IEP y neurodivergentes",
+                "body": "Tu hijo tiene un IEP, un 504 o aprende de forma diferente, y el apoyo escolar por sí solo no basta. Aivo alinea la práctica diaria con sus objetivos y mantiene a todo el equipo comprometido."
+              },
+              {
+                "title": "Familias que educan en casa",
+                "body": "Tú diriges el aprendizaje. Aivo es el sistema personalizado que te ayuda a enseñar, mantener la flexibilidad y saber qué viene después."
+              }
+            ]
+          },
+          {
+            "title": "Lo que recibe cada familia",
+            "items": [
+              {
+                "title": "Un estudiante que se siente comprendido",
+                "body": "El Perfil del Estudiante capta cómo trabaja mejor tu hijo y adapta cada sesión a ello."
+              },
+              {
+                "title": "Un progreso en el que puedes confiar",
+                "body": "Resúmenes en lenguaje sencillo que separan con honestidad el trabajo autónomo del trabajo con ayuda, e indican \"Aún no medido\" cuando faltan evidencias."
+              },
+              {
+                "title": "Adultos siempre informados",
+                "body": "Invita a docentes, cuidadores y terapeutas a seguir el mismo camino mediante vistas adaptadas a cada rol."
+              }
+            ]
+          }
+        ]
       },
       "iepNeurodiverse": {
         "meta": {
@@ -9656,12 +9965,50 @@
           "note": "Gratis para empezar. No se requiere tarjeta para comenzar."
         },
         "faq": {
-          "title": "Preguntas de familias con IEP"
+          "title": "Preguntas de familias con IEP",
+          "items": [
+            {
+              "q": "¿Esto reemplazará los servicios de mi hijo?",
+              "a": "No, y no debería hacerlo. Aivo apoya el plan con práctica diaria y documentación honesta. Los servicios y las decisiones siguen en manos de tu equipo."
+            },
+            {
+              "q": "Mi hijo se abruma con facilidad. ¿Cómo lo maneja Aivo?",
+              "a": "El Perfil del Estudiante recoge las necesidades sensoriales y de ritmo, y las sesiones las respetan: menos estímulos, pausas para moverse y una dificultad que sigue el ritmo de tu hijo en lugar del calendario."
+            },
+            {
+              "q": "¿El personal de la escuela puede ver todo?",
+              "a": "No. Cada adulto ve una vista adecuada a su rol que tú controlas. No se comparte nada más allá del equipo que tú formes."
+            }
+          ]
         },
         "close": {
           "title": "Lleva evidencia a la próxima reunión",
           "body": "Empieza gratis para tu estudiante y observa cómo las primeras sesiones alineadas con las metas construyen el registro que le faltaba a tu equipo."
-        }
+        },
+        "sections": [
+          {
+            "title": "El progreso vive entre reunión y reunión",
+            "body": "Una reunión de IEP ocurre unas pocas veces al año; el aprendizaje ocurre cada día. Aivo llena ese espacio intermedio: práctica alineada con los objetivos, observaciones que se acumulan con fechas y contexto, y resúmenes que todo el equipo puede leer antes de la próxima reunión.",
+            "items": [
+              {
+                "title": "Sesiones diarias alineadas con los objetivos",
+                "body": "El tiempo de práctica se ajusta a los objetivos del plan de tu hijo/a, adaptado a la forma en que realmente aprende."
+              },
+              {
+                "title": "Documentación sin la carpeta",
+                "body": "La evidencia del progreso se acumula automáticamente, con fecha y en contexto, lista cuando el equipo la necesite."
+              },
+              {
+                "title": "Todo el equipo, una sola imagen",
+                "body": "Docentes, terapeutas y cuidadores ven el mismo progreso a través de vistas adecuadas para cada rol."
+              }
+            ]
+          },
+          {
+            "title": "Lo que sigue en tus manos",
+            "body": "Aivo nunca escribe el IEP, nunca recomienda ubicaciones y nunca habla con la escuela sin ti. Tú controlas el perfil, el equipo y lo que se comparte. El plan es tuyo; la evidencia por fin está organizada."
+          }
+        ]
       },
       "homeschool": {
         "meta": {
@@ -9676,12 +10023,45 @@
           "note": "Gratis para empezar. No se requiere tarjeta para comenzar."
         },
         "faq": {
-          "title": "Preguntas de familias que educan en casa"
+          "title": "Preguntas de familias que educan en casa",
+          "items": [
+            {
+              "q": "¿Aivo reemplaza mi currículo?",
+              "a": "No. Aivo ofrece práctica adaptativa y evidencia del progreso junto al currículo que tú dirijas. Tú decides qué se enseña; Aivo ayuda a que se afiance."
+            },
+            {
+              "q": "¿Puedo usarlo con más de un hijo?",
+              "a": "Sí. Cada estudiante recibe su propio perfil y sus propias sesiones adaptadas, y tú ves cada recorrido por separado."
+            }
+          ]
         },
         "close": {
           "title": "Enseña con un sistema que te respalda",
           "body": "Empieza gratis y descubre cómo las sesiones adaptativas y los registros que se escriben solos transforman tu semana."
-        }
+        },
+        "sections": [
+          {
+            "title": "Diseñado para cómo funciona realmente la educación en casa",
+            "items": [
+              {
+                "title": "Tu horario, respetado",
+                "body": "Las sesiones se adaptan a tu ritmo: por la mañana, por la tarde, semanas de cuatro días. El perfil mantiene la continuidad sin importar la frecuencia que elijas."
+              },
+              {
+                "title": "Sabe qué viene después",
+                "body": "Cada sesión termina con un siguiente paso claro, así planear el día siguiente toma minutos en lugar de noches enteras."
+              },
+              {
+                "title": "Registros que se escriben solos",
+                "body": "La documentación del progreso se acumula a medida que tu estudiante trabaja: con fecha, organizada y lista para exportar cuando necesites mostrarla."
+              }
+            ]
+          },
+          {
+            "title": "Tú sigues siendo el maestro",
+            "body": "Los tutores de Aivo se encargan de la práctica adaptada; tú marcas la dirección, el ritmo y los valores. La plataforma te rinde cuentas a ti, y no al revés."
+          }
+        ]
       },
       "familyPricing": {
         "meta": {
@@ -9714,7 +10094,52 @@
         "close": {
           "title": "Empieza donde empiezan todas las familias",
           "body": "Gratis, con un perfil de estudiante real y sesiones reales. Decide sobre la mejora después de haber visto que funciona."
-        }
+        },
+        "plans": {
+          "free": {
+            "points": [
+              "Sesiones adaptativas con las materias principales",
+              "El Perfil de Aprendizaje Adaptativo de Aivo completo",
+              "Resúmenes de progreso en lenguaje sencillo",
+              "Invitaciones de equipo para los adultos que ayudan"
+            ]
+          },
+          "pro": {
+            "points": [
+              "Más tiempo de instrucción semanal",
+              "Materias adicionales de tu elección",
+              "Práctica y documentación IEP alineadas con los objetivos",
+              "Informes completos con exportación"
+            ]
+          },
+          "premium": {
+            "points": [
+              "Todo el tiempo de instrucción incluido de Aivo",
+              "Todas las materias y todos los tutores",
+              "El conjunto completo de espacios de colaboración",
+              "Soporte prioritario"
+            ]
+          }
+        },
+        "sections": [
+          {
+            "title": "Condiciones honestas, en lenguaje claro",
+            "items": [
+              {
+                "title": "Gratis significa gratis",
+                "body": "El plan gratuito es un plan de verdad, no un temporizador. Las familias pueden seguir usándolo mientras les resulte útil."
+              },
+              {
+                "title": "Sin mejoras sorpresa",
+                "body": "Nunca se te cambiará de plan automáticamente, y ninguna oferta aparecerá antes de que tu estudiante haya obtenido un valor real."
+              },
+              {
+                "title": "Precios fieles al catálogo",
+                "body": "Cada cifra de esta página se genera a partir del mismo catálogo que usa el proceso de pago. No escribimos los precios a mano en las páginas de marketing."
+              }
+            ]
+          }
+        ]
       },
       "getStarted": {
         "meta": {
@@ -9732,7 +10157,26 @@
         "close": {
           "title": "De una sola vez a un perfil funcional",
           "body": "La evaluación inicial lo pone todo en marcha. La primera sesión adaptada de tu estudiante está al otro lado de ella."
-        }
+        },
+        "steps": [
+          {
+            "title": "Crea tu cuenta",
+            "body": "Una cuenta de padre, madre o tutor. Verifica tu correo electrónico y ya estás dentro."
+          },
+          {
+            "title": "Añade a tu estudiante",
+            "body": "Nombre, rango de edad y todo lo que quieras que los tutores sepan desde el primer día. Puedes ajustar todo más adelante."
+          },
+          {
+            "title": "Realiza la evaluación inicial",
+            "body": "Una primera sesión sin presión que inicia el Perfil del Estudiante. En una sola sentada, sin necesidad de preparación."
+          },
+          {
+            "title": "Descubre la primera sesión adaptada",
+            "body": "La primera lección real se abre a partir del perfil recién creado, y tu primer resumen en lenguaje sencillo llega justo después."
+          }
+        ],
+        "sections": []
       },
       "welcomeBack": {
         "meta": {
@@ -9748,7 +10192,21 @@
         "note": "La aplicación reanuda tu situación específica tras iniciar sesión: esta página no puede ver tu cuenta, y eso es intencional.",
         "pathsTitle": "Cómo es retomar el recorrido",
         "recoveryPointer": "¿Sin acceso o algo parece estar mal?",
-        "recoveryLink": "Ir a recuperación del servicio"
+        "recoveryLink": "Ir a recuperación del servicio",
+        "paths": [
+          {
+            "title": "Estabas a mitad del camino",
+            "body": "La recomendación de hoy te está esperando, creada a partir de todo lo que tu estudiante hizo antes de la pausa."
+          },
+          {
+            "title": "No terminaste la configuración",
+            "body": "La configuración se reanuda en el paso exacto donde te detuviste, y te dice cuánto falta."
+          },
+          {
+            "title": "Algo salió mal",
+            "body": "Si el acceso o la facturación fallaron, la aplicación te lleva primero a la recuperación, antes que nada."
+          }
+        ]
       },
       "recover": {
         "meta": {
@@ -9763,7 +10221,25 @@
         "recoverCta": "Recuperar mi acceso",
         "statusCta": "Consultar estado del sistema",
         "stepsTitle": "El camino de recuperación",
-        "supportNote": "Una vez recuperado tu acceso, todo se reanuda donde se pausó. Nada del recorrido de tu estudiante se pierde durante la recuperación."
+        "supportNote": "Una vez recuperado tu acceso, todo se reanuda donde se pausó. Nada del recorrido de tu estudiante se pierde durante la recuperación.",
+        "steps": [
+          {
+            "title": "Primero, revisa el estado del sistema",
+            "body": "Si Aivo tiene problemas, la página de estado lo indicará, y no habrá nada que arreglar por tu parte."
+          },
+          {
+            "title": "Inicia sesión para activar la recuperación",
+            "body": "El flujo de inicio de sesión detecta estados dañados —sesiones caducadas, retenciones de facturación, cambios sin verificar— y te dirige a la solución específica."
+          },
+          {
+            "title": "Sigue la solución guiada",
+            "body": "Cada ruta de recuperación es una secuencia guiada breve. El perfil y el historial de tu estudiante están seguros en todo momento."
+          },
+          {
+            "title": "¿Sigues atascado? El soporte toma el control",
+            "body": "Si la ruta guiada no puede resolverlo, el soporte continúa con todo el contexto. No tendrás que explicarlo todo desde cero."
+          }
+        ]
       },
       "institutions": {
         "meta": {
@@ -9779,7 +10255,38 @@
         "close": {
           "title": "Empieza con una sesión funcional",
           "body": "Trae tu población de estudiantes y tu desafío. Nosotros aportamos el modelo de evidencia y las limitaciones honestas."
-        }
+        },
+        "sections": [
+          {
+            "title": "Por dónde empiezan las instituciones",
+            "items": [
+              {
+                "title": "Escuelas y distritos",
+                "body": "Apoyo adaptativo en todo el distrito con informes de implementación en los que los líderes pueden confiar."
+              },
+              {
+                "title": "Educación especial y MTSS",
+                "body": "Práctica alineada con objetivos y documentación al servicio de los equipos de IEP y de los modelos de apoyo por niveles."
+              },
+              {
+                "title": "Proveedores y organizaciones de defensa",
+                "body": "Centros de aprendizaje, consultas de terapia y grupos de defensa que amplían su impacto entre visitas."
+              },
+              {
+                "title": "Programas piloto pagados",
+                "body": "Programas piloto de preparación y resultados con criterios de éxito definidos antes de que el primer estudiante inicie sesión."
+              },
+              {
+                "title": "Implementación",
+                "body": "Lo que realmente implica el despliegue: capacitación, organización de listas, integraciones y un cronograma honesto."
+              }
+            ]
+          },
+          {
+            "title": "Cómo trabajamos con las instituciones",
+            "body": "La llamada de descubrimiento va primero, y es una sesión de trabajo: su población, su desafío, sus criterios de éxito. Los programas piloto se definen a partir de esa conversación, y nada en el proceso implica una calificación antes de que ambas partes acuerden que hay una buena compatibilidad."
+          }
+        ]
       },
       "schoolsDistricts": {
         "meta": {
@@ -9793,12 +10300,49 @@
           "lede": "Aivo brinda a los estudiantes que la instrucción convencional pasa por alto un apoyo diario personalizado, y ofrece a los líderes del distrito evidencia de implementación que resiste una reunión de la junta directiva."
         },
         "faq": {
-          "title": "Preguntas del distrito"
+          "title": "Preguntas del distrito",
+          "items": [
+            {
+              "q": "¿Cómo funciona la gestión de listas de estudiantes?",
+              "a": "Se admiten integraciones estándar de gestión de listas de estudiantes e importación por CSV, definidas durante la fase de descubrimiento para que el cronograma de implementación sea realista según tu entorno."
+            },
+            {
+              "q": "¿Qué afirma Aivo sobre los resultados?",
+              "a": "Solo lo que respalda el nivel de evidencia. La evidencia de capacidad, las observaciones de clientes y los hallazgos de pruebas piloto se etiquetan exactamente como tales. Las afirmaciones causales requieren una evaluación independiente, y todavía no contamos con una."
+            }
+          ]
         },
         "close": {
           "title": "Adáptelo a su distrito",
           "body": "Una llamada de descubrimiento es una sesión de trabajo: su población, su desafío, sus criterios de éxito."
-        }
+        },
+        "sections": [
+          {
+            "title": "Lo que reciben los distritos",
+            "items": [
+              {
+                "title": "Adaptación a nivel del estudiante",
+                "body": "Cada estudiante inscrito obtiene un perfil y sesiones adaptadas a él, no una licencia única para todos."
+              },
+              {
+                "title": "Informes de implementación",
+                "body": "Adopción, uso y progreso por escuela, con honestidad sobre dónde aún no ha llegado la implementación."
+              },
+              {
+                "title": "Postura de confianza lista para adquisiciones",
+                "body": "Compromisos con COPPA y FERPA, documentación de seguridad y una página de estado de garantía que nunca exagera."
+              },
+              {
+                "title": "Alineación con IEP y MTSS",
+                "body": "La misma práctica y documentación alineadas con objetivos que usan los equipos de educación especial, a escala de distrito."
+              }
+            ]
+          },
+          {
+            "title": "La ruta del piloto",
+            "body": "Los distritos comienzan con un piloto de preparación (ajuste de implementación) o un piloto de resultados (criterios de éxito acordados durante un período definido). Los criterios de éxito se establecen antes de la implementación, y los hallazgos del piloto se etiquetan como hallazgos del piloto, nunca inflados en afirmaciones causales."
+          }
+        ]
       },
       "specialEducation": {
         "meta": {
@@ -9814,7 +10358,38 @@
         "close": {
           "title": "Dele a su equipo la capa diaria",
           "body": "Traiga todas las preguntas de una carga de casos a una llamada de descubrimiento, o defina un proyecto piloto con los criterios de éxito que su equipo determine."
-        }
+        },
+        "sections": [
+          {
+            "title": "Para los equipos que hacen el trabajo",
+            "items": [
+              {
+                "title": "Coordinadores de casos",
+                "body": "El progreso hacia las metas se acumula con fechas y contexto. Preparar una reunión se convierte en leer, no en arqueología."
+              },
+              {
+                "title": "Especialistas en intervención",
+                "body": "La práctica de Nivel 2 y 3 se adapta al perfil de cada estudiante, y los datos de respuesta son honestos sobre la autonomía."
+              },
+              {
+                "title": "Proveedores de servicios relacionados",
+                "body": "Los terapeutas ven las observaciones relevantes para su práctica, conectadas con las metas que les corresponden."
+              },
+              {
+                "title": "Administradores",
+                "body": "Visibilidad a nivel de toda la carga de casos sin reducir a los estudiantes a una sola puntuación."
+              }
+            ]
+          },
+          {
+            "title": "Niveles de funcionamiento, enfocados en el crecimiento",
+            "body": "Aivo describe a los estudiantes por niveles de funcionamiento en distintas áreas de habilidad, siempre enfocado en el crecimiento y nunca como un techo. El perfil orienta la adaptación; nunca etiqueta a un niño."
+          },
+          {
+            "title": "Las decisiones quedan en manos del equipo",
+            "body": "Aivo nunca redacta IEP, nunca recomienda ubicaciones y nunca automatiza la elegibilidad. Mantiene la evidencia del equipo actualizada y honesta, y ahí se detiene."
+          }
+        ]
       },
       "providers": {
         "meta": {
@@ -9830,7 +10405,34 @@
         "close": {
           "title": "Analicemos su modelo",
           "body": "Los modelos de proveedores difieren. Una llamada de descubrimiento adapta Aivo al suyo con honestidad, incluyendo dónde no encaja."
-        }
+        },
+        "sections": [
+          {
+            "title": "A quiénes ayuda",
+            "items": [
+              {
+                "title": "Centros de aprendizaje y organizaciones de tutoría",
+                "body": "Práctica adaptativa entre sesiones, alineada con tu plan de enseñanza, con avances que puedes mostrar a las familias."
+              },
+              {
+                "title": "Consultas de terapia",
+                "body": "Objetivos de práctica conectados con tus metas y observaciones acotadas a tu área de práctica."
+              },
+              {
+                "title": "Organizaciones de defensa",
+                "body": "Una plataforma que puedes recomendar y que documenta con honestidad, mantiene a las familias al mando y nunca exagera sus promesas."
+              },
+              {
+                "title": "Programas de acceso patrocinado",
+                "body": "Las fundaciones y los patrocinadores pueden financiar el acceso de las familias a través de un programa de socios, con informes honestos sobre el uso."
+              }
+            ]
+          },
+          {
+            "title": "Cómo se conectan los proveedores",
+            "body": "Los proveedores se unen al equipo de un estudiante mediante la invitación de la familia, ven los avances según su rol y conectan sus metas con la práctica diaria. La familia mantiene el control del círculo; tú mantienes el control de tu práctica."
+          }
+        ]
       },
       "pilots": {
         "meta": {
@@ -9848,7 +10450,48 @@
         "close": {
           "title": "Defina el éxito, luego comience",
           "body": "Traiga sus criterios a una llamada de descubrimiento, o permítanos proponer un conjunto inicial a partir de proyectos piloto como el suyo."
-        }
+        },
+        "types": [
+          {
+            "title": "Piloto de preparación",
+            "body": "Responde a una sola pregunta: ¿Aivo se adapta a tu entorno? Implementación, gestión de listas, adopción y experiencia del personal durante un periodo definido.",
+            "points": [
+              "Ajuste de la implementación en tus aulas reales",
+              "Evidencia de adopción y uso por centro",
+              "Experiencia del personal y las familias, recogida con honestidad",
+              "Una conclusión clara de seguir / no seguir según criterios acordados"
+            ]
+          },
+          {
+            "title": "Piloto de resultados",
+            "body": "Responde a la pregunta más difícil: ¿está ayudando a tus estudiantes? Medidas de resultados acordadas durante un periodo definido, reportadas con el nivel de evidencia honesto.",
+            "points": [
+              "Criterios de éxito y medidas acordados desde el principio",
+              "Evidencia de progreso con periodos de observación indicados",
+              "Hallazgos etiquetados como hallazgos de piloto, nunca exagerados",
+              "Una conclusión que tu consejo pueda examinar a fondo"
+            ]
+          }
+        ],
+        "sections": [
+          {
+            "title": "Lo que incluye cada programa piloto",
+            "items": [
+              {
+                "title": "Un responsable de implementación asignado",
+                "body": "Una persona de nuestro equipo que conoce tu programa piloto, tus sedes y tus criterios."
+              },
+              {
+                "title": "Capacitación real, no un PDF",
+                "body": "Sesiones de incorporación para el personal y horas de consulta durante todo el periodo del programa piloto."
+              },
+              {
+                "title": "Informes intermedios honestos",
+                "body": "Ves la misma evidencia que nosotros, incluyendo dónde la adopción va rezagada."
+              }
+            ]
+          }
+        ]
       },
       "implementation": {
         "meta": {
@@ -9864,7 +10507,34 @@
         "close": {
           "title": "Traza tu despliegue",
           "body": "Comparte los detalles de tu entorno en una llamada de descubrimiento y sal con un cronograma que puedas defender internamente."
-        }
+        },
+        "sections": [
+          {
+            "title": "Los cuatro ejes de trabajo",
+            "items": [
+              {
+                "title": "Acceso y creación de listas",
+                "body": "Cuentas de estudiantes y personal a través de tu fuente de listas o mediante CSV, definidas en la fase de descubrimiento para que el cronograma sea realista."
+              },
+              {
+                "title": "Preparación del personal",
+                "body": "Sesiones de formación adaptadas a cada rol: lo que los docentes usan a diario, lo que los coordinadores de casos necesitan y lo que leen los administradores."
+              },
+              {
+                "title": "Activación de las familias",
+                "body": "Materiales de incorporación dirigidos a las familias y un proceso de consentimiento para tutores que respeta tus políticas."
+              },
+              {
+                "title": "Ritmo de los informes",
+                "body": "Quién ve cada informe y cuándo, acordado antes del lanzamiento para que el flujo de evidencia comience desde el primer día."
+              }
+            ]
+          },
+          {
+            "title": "El cronograma honesto",
+            "body": "Los centros pequeños pueden estar operativos en cuestión de semanas; las implementaciones a nivel de distrito se distribuyen a lo largo de varios periodos. La llamada de descubrimiento adapta tu entorno a un cronograma realista, y la estructura del programa piloto mantiene honesta la primera fase."
+          }
+        ]
       },
       "discovery": {
         "meta": {
@@ -9879,10 +10549,24 @@
         },
         "stepLabel": "Paso {n}",
         "step1": {
-          "title": "Quién eres"
+          "title": "Quién eres",
+          "fields": [
+            "Tu nombre y correo electrónico de trabajo",
+            "Rol y organización",
+            "Tipo de organización (distrito, escuela, proveedor, defensa)",
+            "Número aproximado de estudiantes"
+          ]
         },
         "step2": {
-          "title": "Qué estás resolviendo"
+          "title": "Qué estás resolviendo",
+          "fields": [
+            "Población de estudiantes objetivo",
+            "Desafío principal y caso de uso",
+            "Estado del patrocinador ejecutivo",
+            "Vía presupuestaria y cronograma de adquisición",
+            "Tipo de piloto preferido e inicio previsto",
+            "Integraciones requeridas"
+          ]
         },
         "bookTitle": "Listos cuando tú lo estés",
         "bookBody": "Envíanos por correo los detalles del paso 1 y el paso 2 (o cuantos tengas) y te respondemos en un día hábil con horarios y una agenda de trabajo.",
@@ -9892,7 +10576,26 @@
         "close": {
           "title": "Trae las preguntas difíciles",
           "body": "Las mejores llamadas de descubrimiento empiezan con aquello de lo que dudas."
-        }
+        },
+        "sections": [
+          {
+            "title": "Qué pasa después de que nos contactes",
+            "items": [
+              {
+                "title": "En un día hábil",
+                "body": "Una respuesta real con horarios propuestos, del equipo que llevaría a cabo tu sesión de descubrimiento."
+              },
+              {
+                "title": "La llamada en sí",
+                "body": "Cuarenta y cinco minutos: primero tu población y tu desafío, y luego un mapa honesto de compatibilidad, limitaciones y opciones de programa piloto."
+              },
+              {
+                "title": "Después de la llamada",
+                "body": "Un resumen por escrito de lo conversado y, cuando hay compatibilidad, una propuesta de programa piloto con alcance definido y criterios de éxito."
+              }
+            ]
+          }
+        ]
       },
       "partners": {
         "meta": {
@@ -9908,7 +10611,58 @@
         "close": {
           "title": "Inicia la conversación",
           "body": "Cuéntanos a quién sirves y qué significa el éxito para tu organización."
-        }
+        },
+        "roles": [
+          {
+            "title": "Fundaciones y patrocinadores",
+            "body": "Financia el acceso familiar mediante programas patrocinados con informes de uso honestos.",
+            "href": "/partners/foundations"
+          },
+          {
+            "title": "Socios de recomendación y defensa",
+            "body": "Recomienda Aivo a las familias que atiendes, con atribución y materiales que nunca exageran.",
+            "href": "/partners/referral"
+          },
+          {
+            "title": "Socios de investigación",
+            "body": "Estudia el efecto de la plataforma con verdadero rigor, incluida la libertad de publicar resultados nulos.",
+            "href": "/partners/research"
+          },
+          {
+            "title": "Gobierno y estratégico",
+            "body": "Alianzas regionales y a nivel de sistema, establecidas con cuidado y lideradas por socios locales.",
+            "href": "/partners/government"
+          },
+          {
+            "title": "Anfitriones de pilotos",
+            "body": "Instituciones que alojan pilotos estructurados con criterios de éxito acordados.",
+            "href": "/institutions/pilots"
+          },
+          {
+            "title": "Acceso patrocinado",
+            "body": "Organizaciones que activan grupos de familias financiados a través de un programa de socios.",
+            "href": "/partners/foundations"
+          }
+        ],
+        "sections": [
+          {
+            "title": "Cómo funcionan las alianzas aquí",
+            "items": [
+              {
+                "title": "Primero la conversación",
+                "body": "Toda alianza comienza con una conversación sobre la compatibilidad. No hay registro de socios por autoservicio, y así lo diseñamos a propósito."
+              },
+              {
+                "title": "Nombradas con honestidad",
+                "body": "Solo nombramos públicamente las relaciones con socios cuando existe un acuerdo formal y un permiso de mención por escrito."
+              },
+              {
+                "title": "Reportadas con honestidad",
+                "body": "Los informes sobre socios usan los mismos estándares de evidencia que todo lo demás: niveles etiquetados, periodos declarados y sin exageraciones."
+              }
+            ]
+          }
+        ]
       },
       "foundations": {
         "meta": {
@@ -9924,7 +10678,30 @@
         "close": {
           "title": "Define un programa patrocinado",
           "body": "Trae tu grupo y tus necesidades de informes; nosotros traemos la ruta de activación y el modelo de evidencia honesto."
-        }
+        },
+        "sections": [
+          {
+            "title": "Cómo funciona el acceso patrocinado",
+            "items": [
+              {
+                "title": "Definir el grupo",
+                "body": "Por geografía, población o referencia de un socio: la definición del grupo es tuya, delimitada en conjunto."
+              },
+              {
+                "title": "Las familias se activan de forma sencilla",
+                "body": "Las familias patrocinadas obtienen una ruta de activación clara, sin ninguna interfaz de facturación."
+              },
+              {
+                "title": "Informes sin vigilancia",
+                "body": "Los patrocinadores ven la activación, el uso y la evidencia de progreso a nivel de grupo. Los datos a nivel de estudiante permanecen con las familias."
+              }
+            ]
+          },
+          {
+            "title": "Lo que pedimos a los patrocinadores",
+            "body": "Paciencia para obtener cifras honestas. Los grupos patrocinados informan con los mismos estándares de evidencia que todo lo demás, lo que significa que los primeros informes dicen \"activado y aprendiendo\" mucho antes de poder decir más."
+          }
+        ]
       },
       "referral": {
         "meta": {
@@ -9940,7 +10717,26 @@
         "close": {
           "title": "Refiera a las familias de las que es responsable",
           "body": "Díganos a quién atiende y prepararemos la atribución y los materiales que se ajusten a sus estándares."
-        }
+        },
+        "sections": [
+          {
+            "title": "Lo que reciben los socios de referidos",
+            "items": [
+              {
+                "title": "Materiales que nunca exageran",
+                "body": "Explicaciones dirigidas a las familias que dicen lo que Aivo hace, lo que no hace y lo que aún no se mide."
+              },
+              {
+                "title": "Atribución que respeta la privacidad",
+                "body": "La atribución de referidos viaja como un identificador opaco. Ninguna información personal (PII) de las familias regresa al socio."
+              },
+              {
+                "title": "Una plataforma gratuita primero para respaldar",
+                "body": "Las familias que refieras comienzan gratis, sin tarjeta y sin mecánicas de presión después."
+              }
+            ]
+          }
+        ]
       },
       "research": {
         "meta": {
@@ -9956,7 +10752,30 @@
         "close": {
           "title": "Traiga su pregunta de investigación",
           "body": "Díganos qué quiere estudiar y qué necesita de la plataforma para estudiarlo debidamente."
-        }
+        },
+        "sections": [
+          {
+            "title": "Lo que ofrecemos a los investigadores",
+            "items": [
+              {
+                "title": "Acceso a datos con gobernanza",
+                "body": "Datos anonimizados y con consentimiento, bajo un acuerdo de gobernanza que su comité de ética (IRB) puede revisar."
+              },
+              {
+                "title": "Independencia metodológica",
+                "body": "Su diseño, su análisis, sus conclusiones. No revisamos los resultados para verificar si nos favorecen."
+              },
+              {
+                "title": "Libertad de publicación",
+                "body": "Los resultados nulos y los hallazgos negativos se publican en las mismas condiciones que los positivos. De eso se trata."
+              }
+            ]
+          },
+          {
+            "title": "Lo que buscamos",
+            "body": "Socios que estudien la enseñanza adaptativa para estudiantes neurodivergentes, los efectos de la práctica alineada con el IEP y la coordinación entre familia y equipo. Si su pregunta puede elevar honestamente nuestro nivel de evidencia en cualquier dirección, queremos conversar."
+          }
+        ]
       },
       "government": {
         "meta": {
@@ -9972,7 +10791,26 @@
         "close": {
           "title": "Para conversaciones de nivel sistémico",
           "body": "Si representa a un ministerio, una agencia o un programa regional, inicie la conversación y convocaremos a las personas adecuadas."
-        }
+        },
+        "sections": [
+          {
+            "title": "Cómo abordamos las alianzas con los sistemas",
+            "items": [
+              {
+                "title": "Liderado por socios locales",
+                "body": "La entrada regional se realiza a través de socios locales que conocen el sistema, el idioma y a las familias."
+              },
+              {
+                "title": "Anunciado solo cuando es real",
+                "body": "Sin relaciones gubernamentales insinuadas, sin muros de logotipos, sin \"en conversaciones con\". Los acuerdos se hacen públicos cuando están firmados."
+              },
+              {
+                "title": "Localizado correctamente",
+                "body": "Los lanzamientos en nuevos idiomas se publican solo después de completar la traducción y la revisión legal, con paridad de accesibilidad desde el primer día."
+              }
+            ]
+          }
+        ]
       },
       "enquiry": {
         "meta": {
@@ -9992,7 +10830,15 @@
         "close": {
           "title": "Una conversación, con un alcance honesto",
           "body": "Traiga lo que espera y lo que le preocupa. Ambos tienen lugar en la primera llamada."
-        }
+        },
+        "fields": [
+          "Nombre y tipo de organización",
+          "Nombre de contacto y correo electrónico laboral",
+          "Región en la que opera",
+          "Rol previsto: patrocinador, referido, investigación, anfitrión de piloto o estratégico",
+          "Cómo sería el éxito para su organización"
+        ],
+        "sections": []
       },
       "privacyChildData": {
         "meta": {
@@ -10008,7 +10854,34 @@
         "close": {
           "title": "Lea la postura completa",
           "body": "El Centro de Confianza indica qué está verificado, qué es contractual y qué sigue en curso, sin mezclar las tres cosas."
-        }
+        },
+        "sections": [
+          {
+            "title": "Los compromisos",
+            "items": [
+              {
+                "title": "Nunca vendidos, nunca publicitados",
+                "body": "Los datos del estudiante nunca se venden ni se usan para publicidad. No hay ningún espacio publicitario dentro del producto que alimentar."
+              },
+              {
+                "title": "Consentimiento del tutor, respetado",
+                "body": "Las cuentas cubiertas por COPPA requieren el consentimiento verificable del tutor, y los tutores pueden revisar y eliminar lo que se conserva."
+              },
+              {
+                "title": "Registros educativos, respetados",
+                "body": "Las implementaciones institucionales gestionan los registros educativos conforme a acuerdos alineados con FERPA firmados con la institución."
+              },
+              {
+                "title": "Compartir controlado por la familia",
+                "body": "Cada adulto que ve los datos del estudiante está ahí porque la familia lo invitó, con acceso limitado según su rol."
+              }
+            ]
+          },
+          {
+            "title": "Los documentos detrás del lenguaje claro",
+            "body": "La política de privacidad, el aviso de COPPA y los compromisos de FERPA se publican íntegramente en la sección legal, y el Centro de Confianza registra con honestidad el estado de garantía de cada afirmación."
+          }
+        ]
       },
       "trustSecurity": {
         "meta": {
@@ -10026,7 +10899,40 @@
         "close": {
           "title": "Las preguntas sobre seguridad son bienvenidas",
           "body": "Las revisiones de seguridad institucionales pueden solicitar nuestra documentación actual mediante una llamada de descubrimiento."
-        }
+        },
+        "assurance": [
+          {
+            "key": "securityExam",
+            "title": "Examen de seguridad independiente"
+          },
+          {
+            "key": "pentest",
+            "title": "Prueba de penetración independiente"
+          }
+        ],
+        "sections": [
+          {
+            "title": "Lo que ya está implementado",
+            "items": [
+              {
+                "title": "Protección en tránsito y almacenamiento",
+                "body": "Las conexiones a los servicios de AIVO usan TLS, con redirección de las conexiones inseguras, y los documentos y archivos adjuntos de los estudiantes se almacenan con cifrado del lado del servidor AES-256."
+              },
+              {
+                "title": "Acceso limitado por rol",
+                "body": "Cada lectura de datos del estudiante está delimitada por la relación de quien lee con el estudiante, y se aplica del lado del servidor."
+              },
+              {
+                "title": "Operaciones con privilegios mínimos",
+                "body": "El acceso a producción es limitado, se registra y se revisa. Los flujos de trabajo de soporte nunca requieren un acceso amplio a los datos."
+              },
+              {
+                "title": "Análisis continuo de dependencias",
+                "body": "La cadena de suministro se analiza de forma continua, con controles de seguridad en el flujo de publicación."
+              }
+            ]
+          }
+        ]
       },
       "trustAccessibility": {
         "meta": {
@@ -10046,7 +10952,26 @@
         "close": {
           "title": "Los comentarios sobre accesibilidad llegan a personas",
           "body": "Si algo en Aivo no funciona con tu tecnología de asistencia, dínoslo y se convierte en un defecto, no en una sugerencia."
-        }
+        },
+        "sections": [
+          {
+            "title": "Accesibilidad dentro de la experiencia de aprendizaje",
+            "items": [
+              {
+                "title": "Límites de movimiento por perfil",
+                "body": "Los perfiles sensoriales de los estudiantes establecen límites estrictos sobre el movimiento simultáneo, hasta llegar a cero para quienes necesitan quietud."
+              },
+              {
+                "title": "Elección de modalidad",
+                "body": "El contenido se adapta entre rutas de ver, escuchar y trabajar con las manos como parte de la adaptación habitual."
+              },
+              {
+                "title": "Disciplina en la carga cognitiva",
+                "body": "Una acción principal por pantalla, lenguaje sencillo y una estructura predecible en todo el producto."
+              }
+            ]
+          }
+        ]
       },
       "aiGovernance": {
         "meta": {
@@ -10062,7 +10987,34 @@
         "close": {
           "title": "Las preguntas sobre gobernanza son bienvenidas",
           "body": "Las instituciones pueden revisar nuestra documentación de gobernanza de la IA como parte de cualquier conversación de descubrimiento."
-        }
+        },
+        "sections": [
+          {
+            "title": "El modelo de gobernanza",
+            "items": [
+              {
+                "title": "Cada respuesta evaluada",
+                "body": "Las respuestas del tutor pasan por una evaluación de IA responsable antes de llegar a un estudiante, con bloqueo obligatorio en producción."
+              },
+              {
+                "title": "Las decisiones son de las personas",
+                "body": "Las metas, ubicaciones, diagnósticos y planes pertenecen a las personas. La IA informa; nunca decide."
+              },
+              {
+                "title": "Nunca un diagnóstico",
+                "body": "Aivo describe cómo aprende mejor cada estudiante. No diagnostica condiciones, y su lenguaje está diseñado para nunca dar a entender que lo hace."
+              },
+              {
+                "title": "Conservador por defecto",
+                "body": "Las capacidades restringidas fallan de forma cerrada. Un error de configuración oculta una función en lugar de habilitarla."
+              }
+            ]
+          },
+          {
+            "title": "Lo que les decimos a las familias sobre la IA",
+            "body": "Con claridad: las sesiones de tutoría se adaptan con IA, los adultos pueden revisar lo que ocurrió en ellas, y el perfil que impulsa la adaptación es legible y corregible por la familia. Sin inferencias ocultas, sin uso publicitario, sin sorpresas."
+          }
+        ]
       },
       "trustEvidence": {
         "meta": {
@@ -10082,7 +11034,57 @@
         "close": {
           "title": "Ayúdanos a subir el nivel",
           "body": "Los pilotos de resultados y las alianzas de investigación son la forma en que estas filas avanzan con honestidad. Ambos comienzan con una conversación."
-        }
+        },
+        "model": [
+          {
+            "title": "Evidencia de capacidad",
+            "body": "El producto hace esto de forma demostrable. Verificable al usar la plataforma."
+          },
+          {
+            "title": "Observación del cliente",
+            "body": "Las familias o el personal informan de esto. Real, atribuido y etiquetado como observación."
+          },
+          {
+            "title": "Hallazgo de piloto",
+            "body": "Medido en un piloto estructurado con criterios acordados. Etiquetado con su periodo y alcance."
+          },
+          {
+            "title": "Evaluación independiente",
+            "body": "Medido por un evaluador externo con independencia metodológica."
+          },
+          {
+            "title": "Resultado causal",
+            "body": "Un efecto causal establecido mediante evaluación independiente. Aivo no hace afirmaciones causales en la actualidad."
+          }
+        ],
+        "areas": [
+          {
+            "title": "Instrucción adaptativa",
+            "body": "Las sesiones adaptan el ritmo, la modalidad y la dificultad al perfil individual de cada estudiante en tiempo real.",
+            "level": "capability"
+          },
+          {
+            "title": "Práctica alineada con el IEP",
+            "body": "La práctica diaria se corresponde con los objetivos activos del IEP, con documentación de progreso fechada.",
+            "level": "capability"
+          },
+          {
+            "title": "Alineación entre familia y equipo",
+            "body": "Los adultos vinculados a un estudiante comparten una misma visión del progreso ajustada a cada rol.",
+            "level": "capability"
+          },
+          {
+            "title": "Participación del estudiante a lo largo del tiempo",
+            "body": "Patrones de participación sostenida para estudiantes neurodivergentes.",
+            "level": "capability"
+          },
+          {
+            "title": "Efectos en los resultados académicos",
+            "body": "El efecto de Aivo en los resultados académicos. Aún no medido: esto es lo que los programas piloto y las colaboraciones de investigación buscan establecer con honestidad.",
+            "level": "capability"
+          }
+        ],
+        "sections": []
       }
     }
   },
