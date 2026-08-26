@@ -35,7 +35,7 @@
     },
     "apps/web:zh": {
       "present": true,
-      "missing": 17,
+      "missing": 0,
       "empty": 0,
       "identical": 0,
       "placeholder": 0,

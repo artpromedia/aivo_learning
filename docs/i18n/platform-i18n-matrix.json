@@ -176,12 +176,12 @@
         "zh": {
           "present": true,
           "totalKeys": 15673,
-          "missingKeys": 17,
+          "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
           "placeholderMismatch": 0,
-          "translatedPct": 99.9,
-          "classification": "partially localized"
+          "translatedPct": 100,
+          "classification": "fully localized"
         },
         "ja": {
           "present": true,
@@ -377,16 +377,16 @@
     }
   ],
   "backlog": {
-    "missingKeys": 17,
+    "missingKeys": 0,
     "emptyValues": 0,
     "englishIdentical": 0,
     "englishSeededServerMaps": 0
   },
   "summary": {
-    "total": 1,
+    "total": 0,
     "p0": 0,
     "p1": 0,
-    "p2": 1,
+    "p2": 0,
     "p3": 0
   }
 }

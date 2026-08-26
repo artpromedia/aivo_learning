@@ -17867,7 +17867,11 @@
         "reviewInCurriculum": "在“课程”中查看",
         "dismissedSuppressed": "暂不采纳 — AIVO 在 2 周内不会再次建议。",
         "dismissedRecorded": "暂不采纳 — 您的决定已记录，此建议已关闭。",
-        "footer": "您的决定会连同您的姓名和该建议所依据的证据一并记录。"
+        "footer": "您的决定会连同您的姓名和该建议所依据的证据一并记录。",
+        "unavailableTitle": "推荐内容暂时无法访问",
+        "unavailableBody": "AIVO 目前无法加载待处理的建议。请放心，内容不会丢失——网络恢复后即可查看。",
+        "conflictAlreadyDecided": "此项已由护理团队中的某位成员做出决定。",
+        "conflictStale": "学习者档案已有更新版本——请在做决定前重新审阅此建议。"
       }
     },
     "therapist": {
@@ -17918,6 +17922,21 @@
         "rebaselines": "已请求的复查",
         "modelCoverage": "模型覆盖率"
       }
+    },
+    "careTeamRecommendations": {
+      "title": "推荐内容 · 与您共享",
+      "noteCaregiver": "仅供参考。决定权归家长所有——或在学区管辖范围内归学校所有。",
+      "noteTherapist": "在您的护理关系范围内仅供参考。决定权归家庭所有——或在学区管辖范围内归学校所有。",
+      "unavailableTitle": "推荐内容暂时无法访问",
+      "unavailableBody": "推荐内容存在，但目前无法加载。请几分钟后重试。",
+      "schoolGovernedChip": "由学校决定",
+      "schoolGovernedBody": "此项依据学区政策由学校决定。",
+      "markSeen": "标记为已查看",
+      "seenDone": "已查看",
+      "markDiscussed": "已与家庭讨论",
+      "discussedDone": "已讨论",
+      "discussedReceiptBody": "已与家庭/护理团队讨论。",
+      "footer": "标记已查看或已讨论会为护理团队生成一条记录，不代表接受、拒绝或更改任何推荐建议。"
     }
   },
   "caregiver": {
