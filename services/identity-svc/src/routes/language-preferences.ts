@@ -255,9 +255,13 @@ export async function registerLanguagePreferenceRoutes(app: FastifyInstance) {
           additionalProperties: false,
           minProperties: 1,
           properties: {
-            uiLocale: { type: "string", minLength: 2, maxLength: 32 },
-            notificationLocale: { type: ["string", "null"], minLength: 2, maxLength: 32 },
-            preferredContentLocale: { type: ["string", "null"], minLength: 2, maxLength: 32 },
+            // Type and length only. `minLength` is deliberately ABSENT: a value Fastify
+            // rejects never reaches the contract, so it comes back as FST_ERR_VALIDATION —
+            // an English sentence with no stable code, which is precisely what a client
+            // cannot localize. Locale semantics belong to @aivo/i18n-contract/schema below.
+            uiLocale: { type: "string", maxLength: 32 },
+            notificationLocale: { type: ["string", "null"], maxLength: 32 },
+            preferredContentLocale: { type: ["string", "null"], maxLength: 32 },
             // Lets a client record that a value came from the device rather than from a
             // deliberate choice, so a first-run hint never outranks an organization policy.
             source: { type: "string", enum: ["self", "device_hint"] },
@@ -459,14 +463,15 @@ export async function registerLanguagePreferenceRoutes(app: FastifyInstance) {
           required: ["defaultLocale", "allowedLocales", "fallbackLocale"],
           additionalProperties: false,
           properties: {
-            defaultLocale: { type: "string", minLength: 2, maxLength: 32 },
+            // As above: shape only, so every failure answers with ORG_POLICY_INVALID rather
+            // than a Fastify validation string the console cannot translate.
+            defaultLocale: { type: "string", maxLength: 32 },
             allowedLocales: {
               type: "array",
-              minItems: 1,
               maxItems: 64,
-              items: { type: "string", minLength: 2, maxLength: 32 },
+              items: { type: "string", maxLength: 32 },
             },
-            fallbackLocale: { type: "string", minLength: 2, maxLength: 32 },
+            fallbackLocale: { type: "string", maxLength: 32 },
           },
         },
       },
