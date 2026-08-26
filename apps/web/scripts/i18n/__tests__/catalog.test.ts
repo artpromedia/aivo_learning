@@ -25,7 +25,7 @@ describe("catalog — atomic array pass", () => {
   });
 
   it("extracts indexed string leaves for translation", () => {
-    expect(arrayLeafEntries("parent.rows", en.parent!["rows"] as unknown[])).toEqual([
+    expect(arrayLeafEntries("parent.rows", (en.parent as Catalog)["rows"] as unknown[])).toEqual([
       { key: "parent.rows[0].label", source: "Focus" },
       { key: "parent.rows[0].note", source: "Daily" },
     ]);

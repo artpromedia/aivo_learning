@@ -12563,7 +12563,8 @@
       "exports": "التقارير والتصدير",
       "sso": "الدخول الموحّد (SSO)",
       "scim": "التزويد عبر SCIM",
-      "baselinePolicies": "سياسات خط الأساس"
+      "baselinePolicies": "سياسات خط الأساس",
+      "schoolLearners": "المتعلمون"
     },
     "overview": {
       "activeLearners": "المتعلّمون النشطون",
@@ -12885,7 +12886,41 @@
         "directoryUnavailable": "دليل المتعلمين غير متاح في الوقت الحالي.",
         "noUnassignedLearners": "كل متعلم في الدليل مدرج بالفعل في هذه القائمة.",
         "spedReviewsActionsCol": "الإجراءات",
-        "spedCaseloadRosterActionsCol": "الإجراءات"
+        "spedCaseloadRosterActionsCol": "الإجراءات",
+        "inviteRecordedTitle": "تم حفظ الدعوة",
+        "inviteRecordedDesc": "دعوة {email} مسجَّلة ومدقَّقة. يجري إرسال البريد الإلكتروني على حدة — وتظهر حالته المباشرة ضمن الدعوات المعلّقة.",
+        "inviteStatusPersisted": "تم حفظ سجل الدعوة",
+        "inviteStatusAudit": "تم تأكيد سجل التدقيق",
+        "inviteStatusAuditPending": "سجل التدقيق قيد الانتظار",
+        "inviteStatusEmailQueued": "بريد الدعوة في قائمة انتظار الإرسال",
+        "inviteStatusEmailNote": "الانتظار في القائمة لا يعني التسليم: تعرض قائمة الدعوات المعلّقة متى سُلِّم البريد فعليًا أو إن فشل — مع إعادة الإرسال بنقرة واحدة.",
+        "viewReceipt": "عرض إيصال العملية",
+        "doneAction": "تم",
+        "copyInviteLink": "نسخ رابط الدعوة",
+        "copyLinkRotates": "ينشئ رابطًا جديدًا ويعطّل الروابط السابقة.",
+        "linkCopied": "نُسخ رابط الدعوة إلى الحافظة. الروابط السابقة لم تعد تعمل.",
+        "linkCopyManually": "أُنشئ رابط جديد لكنه لم يصل إلى الحافظة — حاول مرة أخرى.",
+        "resendInvite": "إعادة الإرسال",
+        "inviteRequeued": "بريد دعوة جديد لـ {email} في قائمة الانتظار. الرابط السابق لم يعد يعمل.",
+        "resendFailed": "تعذّرت إعادة بريد الدعوة إلى قائمة الانتظار.",
+        "copyLinkFailed": "تعذّر إنشاء رابط دعوة جديد.",
+        "inviteState": {
+          "persisted": "محفوظة — لم تُرسل بالبريد",
+          "email_queued": "البريد في قائمة الانتظار",
+          "email_delivered": "تم تسليم البريد",
+          "email_failed": "فشل البريد",
+          "accepted": "مقبولة",
+          "expired": "منتهية الصلاحية",
+          "revoked": "ملغاة"
+        },
+        "staffAnnounceCount": "{count, plural, one {عُثر على معلّم واحد} other {عُثر على # معلّمين}}",
+        "staffRange": "{from}–{to} من {total}",
+        "staffPagerLabel": "صفحات الطاقم",
+        "importAnnounceValidated": "اكتمل التحقق: {valid, plural, one {صف صالح واحد} other {# صفوف صالحة}}، {errors, plural, one {خطأ واحد} other {# أخطاء}}، {warnings, plural, one {تحذير واحد} other {# تحذيرات}}.",
+        "importProgressLabel": "تقدّم الاستيراد",
+        "importProgress": "تمت معالجة {done} من {total} صفًا",
+        "importAnnounceDone": "اكتمل الاستيراد: {created} أُنشئت، {updated} حُدّثت، {skipped} تم تخطّيها.",
+        "importAnnounceFailed": "فشل الاستيراد. راجع الأخطاء وحاول مرة أخرى."
       },
       "scopeName": "مساحة عمل المدرسة",
       "scopeNameSped": "مساحة عمل المدرسة · التربية الخاصة",
@@ -12966,7 +13001,14 @@
     "scope": {
       "district": "المنطقة التعليمية",
       "platform": "المنصة",
-      "school": "المدرسة"
+      "school": "المدرسة",
+      "barLabel": "النطاق",
+      "organization": "المؤسسة",
+      "campus": "الحرم المدرسي",
+      "selectCampus": "اختر حرمًا مدرسيًا",
+      "singleCampus": "حرم مدرسي واحد",
+      "organizationUnavailable": "اسم المؤسسة غير متاح",
+      "organizationUnavailableHint": "تعذّرت قراءة الاسم المعروض للمؤسسة. لا يزال نطاقك مطبَّقًا على جانب الخادم."
     },
     "status": {
       "active": "نشط",
@@ -13085,7 +13127,10 @@
       "changedBody": "رفض الخادم إجراءً كانت هذه الصفحة قد أتاحته من قبل. عناصر التحكم معطّلة حتى تعيد التحميل بوصولك الحالي.",
       "changedAction": "إعادة التحميل بالوصول الحالي",
       "deniedRole": "هذه المنطقة تخص دور {role}، ودورك لا يشملها.",
-      "askContact": "اسأل {name}"
+      "askContact": "اسأل {name}",
+      "wrongScopeTitle": "هذا السجل في {campus}",
+      "wrongScopeBody": "{record} يتبع {campus} — وهو ضمن مجموعة تكليفاتك، لكنه ليس الحرم المدرسي المحدد في النطاق حاليًا.",
+      "wrongScopeAction": "التبديل إلى {campus}"
     },
     "freshness": {
       "live": "مباشر",
@@ -13141,7 +13186,12 @@
       "auditPending": "جارٍ التسجيل…",
       "auditConfirmed": "تم التسجيل · {ref}",
       "auditDelayed": "سُجّلت محليًا؛ تأخّر التسليم إلى سجلّ التدقيق وستُعاد المحاولة.",
-      "auditFailed": "فشل التسجيل — تواصل مع الدعم قبل تكرار هذا الإجراء."
+      "auditFailed": "فشل التسجيل — تواصل مع الدعم قبل تكرار هذا الإجراء.",
+      "breadcrumb": "الإيصال",
+      "backToActivity": "العودة إلى النشاط",
+      "unavailableTitle": "تعذّر عرض هذا الإيصال حاليًا",
+      "unavailableBody": "مخزن الإيصالات لم يستجب. العملية نفسها غير متأثرة — هذه الصفحة تعرض سجلها الدائم فقط.",
+      "supportReference": "مرجع الدعم {reference}"
     },
     "export": {
       "title": "تصدير البيانات",
@@ -14001,7 +14051,9 @@
       "searchUnavailable": "البحث غير متاح في الوقت الحالي.",
       "noResults": "لا توجد نتائج مطابقة.",
       "sectionLearners": "المتعلمون",
-      "sectionStaff": "الموظفون"
+      "sectionStaff": "الموظفون",
+      "sectionRecent": "الأحدث",
+      "inDirectory": "في الدليل"
     },
     "bell": {
       "open": "الإشعارات",
@@ -14101,6 +14153,100 @@
       "denied": "تم رفض الاستثناء.",
       "decisionFailed": "تعذّر تسجيل القرار.",
       "stepUpAction": "الموافقة على استثناء من السياسة"
+    },
+    "schoolLearners": {
+      "heading": "المتعلمون",
+      "count": "{count, plural, one {متعلّم واحد} other {# متعلّمين}}",
+      "announceCount": "{count, plural, one {يُعرض متعلّم واحد} other {يُعرض # متعلّمين}}",
+      "viewsLabel": "طرق العرض",
+      "views": {
+        "all": "كل المتعلمين",
+        "needsBaseline": "بحاجة إلى خط الأساس",
+        "services": "يتلقّون خدمات"
+      },
+      "searchLabel": "البحث عن متعلمين",
+      "searchPlaceholder": "البحث بالاسم",
+      "searchSubmit": "بحث",
+      "columns": {
+        "name": "الاسم",
+        "id": "معرّف المتعلّم",
+        "gradeLevel": "الصف",
+        "enrollment": "التسجيل",
+        "baseline": "خط الأساس",
+        "open": "فتح"
+      },
+      "tableCaption": "دليل متعلمي المدرسة",
+      "openLearner": "فتح المتعلّم",
+      "openNamed": "فتح {name}",
+      "clientNarrowed": "تم التضييق في هذا المتصفح — {count, plural, one {تطابق واحد} other {# تطابقات}}. الخادم لم ينفّذ هذا البحث.",
+      "notServed": "لا مصدر بيانات",
+      "notServedHint": "لا يوجد بعد مصدر بيانات يدعم هذا الحقل. وهو غير محجوب بسبب الأذونات.",
+      "emptyTitle": "لا متعلمين بعد",
+      "emptyBody": "يظهر المتعلمون هنا بعد تسجيلهم في هذا الحرم المدرسي.",
+      "noResultsTitle": "لا تطابقات",
+      "noResultsBody": "لا يطابق أي متعلّم البحث وطريقة العرض الحاليين.",
+      "clearFilters": "مسح عوامل التصفية",
+      "unavailableTitle": "دليل المتعلمين لم يستجب",
+      "unavailableBody": "فشلت قراءة الدليل. لا مشكلة في صلاحيتك — أعد المحاولة أو أبلغ عن المرجع أدناه.",
+      "retry": "إعادة المحاولة",
+      "loading": "جارٍ تحميل المتعلمين",
+      "pagination": "صفحات الدليل",
+      "pageOf": "الصفحة {page} من {pageCount}",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "schoolLearner": {
+      "breadcrumb": "المتعلّم",
+      "backToDirectory": "العودة إلى المتعلمين",
+      "sections": {
+        "summary": "الهوية",
+        "enrollment": "التسجيل",
+        "profile": "ملف التعلّم",
+        "services": "الخدمات والتسهيلات",
+        "iep": "ملخّص IEP",
+        "activity": "النشاط الأخير"
+      },
+      "fields": {
+        "learnerId": "معرّف المتعلّم",
+        "grade": "الصف",
+        "campus": "الحرم المدرسي",
+        "state": "الحالة",
+        "since": "منذ",
+        "homeroom": "الفصل الرئيسي"
+      },
+      "roles": {
+        "sped_lead": "مسؤول التربية الخاصة (SPED)"
+      },
+      "roleNeeded": "الدور مطلوب",
+      "noData": "لا بيانات",
+      "restrictedBody": "يتطلب هذا القسم دور {role}. الوصول يتبع الحاجة التعليمية.",
+      "notContractedBody": "لا يخدم هذا القسمَ أي مصدر بيانات بعد. هذه فجوة معروفة في المنصة — ليست عطلًا ولا حدًّا في الأذونات.",
+      "unavailableSection": "فشلت قراءة هذا القسم.",
+      "unavailableTitle": "تعذّر عرض سجل هذا المتعلّم حاليًا",
+      "unavailableBody": "فشلت قراءة الدليل. أعد المحاولة أو أبلغ عن المرجع أدناه.",
+      "permissionTitle": "تغيّرت صلاحيتك",
+      "permissionBody": "لم تعد جلستك تملك صلاحية قراءة المتعلمين في هذا الحرم المدرسي.",
+      "supportReference": "مرجع الدعم {reference}",
+      "retry": "إعادة المحاولة"
+    },
+    "savedViews": {
+      "button": "طرق العرض المحفوظة",
+      "dialogTitle": "طرق العرض المحفوظة",
+      "dialogDescription": "عوامل تصفية مسماة لهذا الدليل، محفوظة في حسابك — ترافقك عبر الأجهزة والجلسات. تظهر طرق العرض المشتركة لكل مسؤولي هذا الحرم المدرسي.",
+      "loading": "جارٍ تحميل طرق العرض المحفوظة…",
+      "empty": "لا توجد طرق عرض محفوظة بعد. احفظ طريقة العرض الحالية أدناه.",
+      "applyAria": "تطبيق طريقة العرض {label}",
+      "sharedBadge": "مشتركة",
+      "sharedBy": "شاركها {name}",
+      "deleteAria": "حذف طريقة العرض {label}",
+      "saveHeading": "حفظ طريقة العرض الحالية",
+      "labelLabel": "اسم طريقة العرض",
+      "labelPlaceholder": "مثال: بحاجة إلى خط الأساس",
+      "shareLabel": "المشاركة مع كل مسؤولي هذا الحرم المدرسي",
+      "save": "حفظ طريقة العرض",
+      "savedAnnounce": "حُفظت طريقة العرض «{label}»",
+      "deletedAnnounce": "حُذفت طريقة العرض «{label}»",
+      "errorGeneric": "حدث خطأ ما. حاول مرة أخرى."
     }
   },
   "mobile": {
@@ -18733,7 +18879,7 @@
       "nameUnavailable": "الاسم غير متاح",
       "notEnabled": {
         "title": "هذا الجزء من AIVO غير مُفعّل هنا بعد",
-        "body": "لم تقم منطقتكم التعليمية بتفعيل عرض الخطة التعليمية الفردية هذا بعد. وبمجرد أن يفعّله مسؤول المنطقة، سيظهر سجل الخطة هنا."
+        "body": "لم تقم منطقتكم التعليمية بتفعيل عرض الخطة التعليمية الفردية (IEP) هذا بعد. وبمجرد أن يفعّله مسؤول المنطقة، سيظهر سجل الخطة (IEP) هنا."
       },
       "freshness": {
         "refreshed": "تم التحديث في {time}",

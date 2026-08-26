@@ -12563,7 +12563,8 @@
       "exports": "Informes y exportaciones",
       "sso": "Inicio de sesión único",
       "scim": "Aprovisionamiento SCIM",
-      "baselinePolicies": "Políticas de línea base"
+      "baselinePolicies": "Políticas de línea base",
+      "schoolLearners": "Estudiantes"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -12885,7 +12886,41 @@
         "directoryUnavailable": "El directorio de estudiantes no está disponible en este momento.",
         "noUnassignedLearners": "Todos los estudiantes del directorio ya están en esta lista.",
         "spedReviewsActionsCol": "Acciones",
-        "spedCaseloadRosterActionsCol": "Acciones"
+        "spedCaseloadRosterActionsCol": "Acciones",
+        "inviteRecordedTitle": "Invitación guardada",
+        "inviteRecordedDesc": "La invitación para {email} está registrada y auditada. El envío del correo se ejecuta por separado — su estado en vivo aparece en Invitaciones pendientes.",
+        "inviteStatusPersisted": "Registro de la invitación guardado",
+        "inviteStatusAudit": "Pista de auditoría confirmada",
+        "inviteStatusAuditPending": "Pista de auditoría pendiente",
+        "inviteStatusEmailQueued": "Correo de invitación en cola para su envío",
+        "inviteStatusEmailNote": "En cola no significa entregado: la lista de pendientes muestra cuándo se entrega realmente el correo, o si falla — con el reenvío a un clic.",
+        "viewReceipt": "Ver recibo de la operación",
+        "doneAction": "Listo",
+        "copyInviteLink": "Copiar enlace de invitación",
+        "copyLinkRotates": "Crea un enlace nuevo y desactiva los anteriores.",
+        "linkCopied": "Enlace de invitación copiado a tu portapapeles. Los enlaces anteriores ya no funcionan.",
+        "linkCopyManually": "Se creó un enlace nuevo pero no llegó a tu portapapeles — inténtalo de nuevo.",
+        "resendInvite": "Reenviar",
+        "inviteRequeued": "Un nuevo correo de invitación para {email} está en cola. El enlace anterior ya no funciona.",
+        "resendFailed": "No se pudo volver a poner en cola el correo de invitación.",
+        "copyLinkFailed": "No se pudo crear un nuevo enlace de invitación.",
+        "inviteState": {
+          "persisted": "Guardada — sin enviar por correo",
+          "email_queued": "Correo en cola",
+          "email_delivered": "Correo entregado",
+          "email_failed": "Correo fallido",
+          "accepted": "Aceptada",
+          "expired": "Caducada",
+          "revoked": "Revocada"
+        },
+        "staffAnnounceCount": "{count, plural, one {# docente encontrado} other {# docentes encontrados}}",
+        "staffRange": "{from}–{to} de {total}",
+        "staffPagerLabel": "Páginas del personal",
+        "importAnnounceValidated": "Validación completa: {valid, plural, one {# fila válida} other {# filas válidas}}, {errors, plural, one {# error} other {# errores}}, {warnings, plural, one {# aviso} other {# avisos}}.",
+        "importProgressLabel": "Progreso de la importación",
+        "importProgress": "{done} de {total} filas procesadas",
+        "importAnnounceDone": "Importación completa: {created} creadas, {updated} actualizadas, {skipped} omitidas.",
+        "importAnnounceFailed": "La importación falló. Revisa los errores e inténtalo de nuevo."
       },
       "scopeName": "Espacio de trabajo de la escuela",
       "scopeNameSped": "Espacio de trabajo de la escuela · SPED",
@@ -12966,7 +13001,14 @@
     "scope": {
       "district": "DISTRITO",
       "platform": "PLATAFORMA",
-      "school": "ESCUELA"
+      "school": "ESCUELA",
+      "barLabel": "Ámbito",
+      "organization": "Organización",
+      "campus": "Campus",
+      "selectCampus": "Selecciona un campus",
+      "singleCampus": "Campus único",
+      "organizationUnavailable": "Nombre de la organización no disponible",
+      "organizationUnavailableHint": "No se pudo leer el nombre visible de la organización. Tu ámbito sigue aplicándose en el servidor."
     },
     "status": {
       "active": "Activo",
@@ -13085,7 +13127,10 @@
       "changedBody": "El servidor rechazó una acción que esta página ya había ofrecido. Los controles quedan desactivados hasta que recargues con tu acceso actual.",
       "changedAction": "Recargar con el acceso actual",
       "deniedRole": "Esta área corresponde a {role}. Tu rol no la incluye.",
-      "askContact": "Preguntar a {name}"
+      "askContact": "Preguntar a {name}",
+      "wrongScopeTitle": "Este registro está en {campus}",
+      "wrongScopeBody": "{record} pertenece a {campus} — un campus de tu conjunto de asignaciones, pero no el que está actualmente en el ámbito.",
+      "wrongScopeAction": "Cambiar a {campus}"
     },
     "freshness": {
       "live": "En vivo",
@@ -13141,7 +13186,12 @@
       "auditPending": "Registrando…",
       "auditConfirmed": "Registrada · {ref}",
       "auditDelayed": "Registrada localmente; la entrega al registro de auditoría se ha retrasado y se reintentará.",
-      "auditFailed": "El registro falló — contacta con soporte antes de repetir esta acción."
+      "auditFailed": "El registro falló — contacta con soporte antes de repetir esta acción.",
+      "breadcrumb": "Recibo",
+      "backToActivity": "Volver a la actividad",
+      "unavailableTitle": "Este recibo no se puede mostrar ahora mismo",
+      "unavailableBody": "El almacén de recibos no respondió. La operación en sí no está afectada — esta página solo muestra su registro duradero.",
+      "supportReference": "Referencia de soporte {reference}"
     },
     "export": {
       "title": "Exportar datos",
@@ -14001,7 +14051,9 @@
       "searchUnavailable": "La búsqueda no está disponible en este momento.",
       "noResults": "Sin coincidencias.",
       "sectionLearners": "Estudiantes",
-      "sectionStaff": "Personal"
+      "sectionStaff": "Personal",
+      "sectionRecent": "Recientes",
+      "inDirectory": "En el directorio"
     },
     "bell": {
       "open": "Notificaciones",
@@ -14101,6 +14153,100 @@
       "denied": "Excepción denegada.",
       "decisionFailed": "No se pudo registrar la decisión.",
       "stepUpAction": "Aprobar una excepción de política"
+    },
+    "schoolLearners": {
+      "heading": "Estudiantes",
+      "count": "{count, plural, one {# estudiante} other {# estudiantes}}",
+      "announceCount": "{count, plural, one {# estudiante mostrado} other {# estudiantes mostrados}}",
+      "viewsLabel": "Vistas",
+      "views": {
+        "all": "Todos los estudiantes",
+        "needsBaseline": "Sin punto de partida",
+        "services": "Con servicios"
+      },
+      "searchLabel": "Buscar estudiantes",
+      "searchPlaceholder": "Buscar por nombre",
+      "searchSubmit": "Buscar",
+      "columns": {
+        "name": "Nombre",
+        "id": "ID del estudiante",
+        "gradeLevel": "Grado",
+        "enrollment": "Inscripción",
+        "baseline": "Punto de partida",
+        "open": "Abrir"
+      },
+      "tableCaption": "Directorio de estudiantes de la escuela",
+      "openLearner": "Abrir estudiante",
+      "openNamed": "Abrir a {name}",
+      "clientNarrowed": "Filtrado en este navegador — {count, plural, one {# coincidencia} other {# coincidencias}}. El servidor no ejecutó esta búsqueda.",
+      "notServed": "Sin origen de datos",
+      "notServedHint": "Este campo aún no tiene un origen de datos que lo respalde. No está oculto por permisos.",
+      "emptyTitle": "Aún no hay estudiantes",
+      "emptyBody": "Los estudiantes aparecerán aquí cuando se inscriban en este campus.",
+      "noResultsTitle": "Sin coincidencias",
+      "noResultsBody": "Ningún estudiante coincide con la búsqueda y la vista actuales.",
+      "clearFilters": "Limpiar filtros",
+      "unavailableTitle": "El directorio de estudiantes no respondió",
+      "unavailableBody": "La lectura del directorio falló. Tu acceso está bien — reintenta o informa la referencia de abajo.",
+      "retry": "Reintentar",
+      "loading": "Cargando estudiantes",
+      "pagination": "Páginas del directorio",
+      "pageOf": "Página {page} de {pageCount}",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "schoolLearner": {
+      "breadcrumb": "Estudiante",
+      "backToDirectory": "Volver a estudiantes",
+      "sections": {
+        "summary": "Identidad",
+        "enrollment": "Inscripción",
+        "profile": "Perfil de aprendizaje",
+        "services": "Servicios y adaptaciones",
+        "iep": "Resumen del IEP",
+        "activity": "Actividad reciente"
+      },
+      "fields": {
+        "learnerId": "ID del estudiante",
+        "grade": "Grado",
+        "campus": "Campus",
+        "state": "Estado",
+        "since": "Desde",
+        "homeroom": "Aula principal"
+      },
+      "roles": {
+        "sped_lead": "Responsable de SPED"
+      },
+      "roleNeeded": "Rol necesario",
+      "noData": "Sin datos",
+      "restrictedBody": "Esta sección requiere el rol {role}. El acceso sigue la necesidad educativa.",
+      "notContractedBody": "Ningún origen de datos sirve esta sección todavía. Es una carencia conocida de la plataforma — no una avería ni un límite de permisos.",
+      "unavailableSection": "La lectura de esta sección falló.",
+      "unavailableTitle": "Este registro del estudiante no se puede mostrar ahora mismo",
+      "unavailableBody": "La lectura del directorio falló. Reintenta o informa la referencia de abajo.",
+      "permissionTitle": "Tu acceso cambió",
+      "permissionBody": "Tu sesión ya no tiene acceso de lectura de estudiantes para este campus.",
+      "supportReference": "Referencia de soporte {reference}",
+      "retry": "Reintentar"
+    },
+    "savedViews": {
+      "button": "Vistas guardadas",
+      "dialogTitle": "Vistas guardadas",
+      "dialogDescription": "Filtros con nombre para este directorio, guardados en tu cuenta — te siguen entre dispositivos y sesiones. Las vistas compartidas aparecen para cada administrador de este campus.",
+      "loading": "Cargando vistas guardadas…",
+      "empty": "Aún no hay vistas guardadas. Guarda la vista actual abajo.",
+      "applyAria": "Aplicar la vista {label}",
+      "sharedBadge": "Compartida",
+      "sharedBy": "Compartida por {name}",
+      "deleteAria": "Eliminar la vista {label}",
+      "saveHeading": "Guardar la vista actual",
+      "labelLabel": "Nombre de la vista",
+      "labelPlaceholder": "p. ej. Sin punto de partida",
+      "shareLabel": "Compartir con todos los administradores de este campus",
+      "save": "Guardar vista",
+      "savedAnnounce": "Vista «{label}» guardada",
+      "deletedAnnounce": "Vista «{label}» eliminada",
+      "errorGeneric": "Algo salió mal. Inténtalo de nuevo."
     }
   },
   "mobile": {

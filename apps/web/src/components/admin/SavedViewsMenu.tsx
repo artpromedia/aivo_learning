@@ -76,20 +76,27 @@ export function SavedViewsMenu({
     if (!trimmed || busy) return;
     setBusy(true);
     setFeedback(null);
-    const res = await api.saveSchoolSavedView(schoolId, {
-      surface,
-      label: trimmed,
-      query: currentQuery,
-      shared,
-    });
-    setBusy(false);
-    if (res.status === "success") {
-      setLabel("");
-      setShared(false);
-      setFeedback(t("savedAnnounce", { label: trimmed }));
-      refresh();
-    } else {
-      setFeedback(res.error?.message || t("errorGeneric"));
+    // try/finally: a thrown rejection (network drop) must not strand the
+    // form with busy=true and no message — the live region always reports.
+    try {
+      const res = await api.saveSchoolSavedView(schoolId, {
+        surface,
+        label: trimmed,
+        query: currentQuery,
+        shared,
+      });
+      if (res.status === "success") {
+        setLabel("");
+        setShared(false);
+        setFeedback(t("savedAnnounce", { label: trimmed }));
+        refresh();
+      } else {
+        setFeedback(res.error?.message || t("errorGeneric"));
+      }
+    } catch {
+      setFeedback(t("errorGeneric"));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -97,13 +104,18 @@ export function SavedViewsMenu({
     if (busy) return;
     setBusy(true);
     setFeedback(null);
-    const res = await api.deleteSchoolSavedView(view.id, schoolId);
-    setBusy(false);
-    if (res.status === "success") {
-      setFeedback(t("deletedAnnounce", { label: view.label }));
-      refresh();
-    } else {
-      setFeedback(res.error?.message || t("errorGeneric"));
+    try {
+      const res = await api.deleteSchoolSavedView(view.id, schoolId);
+      if (res.status === "success") {
+        setFeedback(t("deletedAnnounce", { label: view.label }));
+        refresh();
+      } else {
+        setFeedback(res.error?.message || t("errorGeneric"));
+      }
+    } catch {
+      setFeedback(t("errorGeneric"));
+    } finally {
+      setBusy(false);
     }
   };
 

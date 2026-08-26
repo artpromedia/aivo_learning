@@ -669,7 +669,14 @@ const AUDIT_EMIT_PATTERNS = [
   //   recordProviderEvent, logAuditEvent, logActivity, publishAudit,
   //   trackAuditEvent, enqueueAudit.
   // The leading word-boundary keeps `logger.info` and similar prose out.
-  /\b(?:emit|append|record|log|track|publish|enqueue)[A-Z]\w*(?:Audit|Event|Trail|Log|Activity)\s*\(/,
+  // `write` joined the verb list for writeAdminAudit (@aivo/db) — the
+  // transactional admin_audit_log appender used by admin-svc receipts/retry.
+  /\b(?:emit|append|record|log|track|publish|enqueue|write)[A-Z]\w*(?:Audit|Event|Trail|Log|Activity)\s*\(/,
+  // Durable-operation lifecycle (@aivo/db admin-operations): one transaction
+  // commits the mutation, its admin_audit_log row AND the operation receipt
+  // together — an audit failure rolls the mutation back. Strictly stronger
+  // than a post-hoc emit; callers pass an optional result type argument.
+  /\brunAdminOperation\s*(?:<[^(]*>)?\s*\(/,
   // Bare `emitAudit(...)` / `appendAudit(...)` etc — already covered above
   // but kept explicit for readability.
   /\bemitAudit\w*\s*\(/,

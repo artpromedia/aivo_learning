@@ -3,13 +3,18 @@
 -- columns (and every row's original subset) are untouched, so audit-svc's
 -- receipt store keeps working after the down.
 
--- Restore the on_behalf_of_id FK. NOT VALID: rows written while the
--- constraint was absent may reference non-user principals; the down must
--- restore the constraint's existence without inventing a way to make those
--- rows retroactively valid (the ledger is append-only).
+-- Restore the on_behalf_of_id FK exactly as the previous release had it:
+-- VALIDATED. Two steps — ADD … NOT VALID takes only a brief lock, then
+-- VALIDATE CONSTRAINT scans without blocking writes. Rows written while the
+-- constraint was absent that reference a non-user principal make VALIDATE
+-- fail LOUDLY, and the operator resolves them explicitly; the down must not
+-- silently leave the schema diverged from the release being restored
+-- (migration-cycle gate: rolled-back schema must equal the baseline).
 ALTER TABLE "admin_audit_log"
   ADD CONSTRAINT "admin_audit_log_on_behalf_of_id_fkey"
   FOREIGN KEY ("on_behalf_of_id") REFERENCES "users"("id") NOT VALID;
+ALTER TABLE "admin_audit_log"
+  VALIDATE CONSTRAINT "admin_audit_log_on_behalf_of_id_fkey";
 
 DROP INDEX IF EXISTS "idx_operation_receipts_correlation";
 DROP INDEX IF EXISTS "idx_operation_receipts_resource";

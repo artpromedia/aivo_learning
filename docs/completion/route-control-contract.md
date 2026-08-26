@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 301 | 231 | 642 |
+| apps/web | 304 | 231 | 649 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 80 (80 registered) | — | 310 |
-| **Repo** | **368 + 80 screens** | **255** | **1477** |
+| **Repo** | **371 + 80 screens** | **255** | **1484** |
 
 ## apps/web
 
@@ -61,12 +61,15 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/district/staff/[id]` | district_admin | getDistrictStaffMember (service → services/identity-svc) |
 | `/admin/district/teachers/import` | district_admin | — |
 | `/admin/district/usage` | district_admin | getDistrictUsage (service → services/identity-svc)<br>listSeatRequests (service → services/identity-svc)<br>requestSeats (service → services/identity-svc) |
+| `/admin/receipts/[operationId]` | org_admin | — |
 | `/admin/safety` | org_admin | getTrustSafety (next-local → web-bff)<br>resolveSafetyReview (next-local → web-bff) |
 | `/admin/school/[schoolId]/sped` | school_admin | — |
 | `/admin/school/classes` | school_admin | listSchoolClassrooms (service → services/admin-svc) |
 | `/admin/school/classes/[id]` | school_admin | getSchoolClassroomRoster (service → services/admin-svc)<br>listSchoolLearnersDirectory (service → services/identity-svc)<br>updateSchoolClassroomRoster (service → services/admin-svc) |
 | `/admin/school/import` | school_admin | getLearnerImportJob (service → services/admin-svc)<br>runLearnerImport (service → services/admin-svc)<br>validateLearnerImport (service → services/admin-svc) |
 | `/admin/school/integrations` | school_admin | getIntegrations (next-local → web-bff)<br>getSchoolClassroomRoster (service → services/admin-svc)<br>listSchoolClassrooms (service → services/admin-svc)<br>listSchoolTeachers (service → services/identity-svc) |
+| `/admin/school/learners` | school_admin | deleteSchoolSavedView (service → services/identity-svc)<br>fetchSchoolSavedViews (service → services/identity-svc)<br>saveSchoolSavedView (service → services/identity-svc) |
+| `/admin/school/learners/[learnerId]` | school_admin | — |
 | `/admin/school/learners/provision` | school_admin | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/admin/school/notifications` | school_admin | getSchoolNotifications (service → services/admin-svc)<br>saveSchoolNotifications (service → services/admin-svc) |
 | `/admin/school/reports` | school_admin | getSchoolReports (service → services/admin-svc)<br>runSchoolReport (service → services/admin-svc) |
@@ -74,7 +77,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/sped/caseload` | school_admin | escalateIepDeadline (service → services/admin-svc)<br>getBaselinePolicyLocks (service → services/assessment-svc)<br>getSchoolOverview (service → services/admin-svc)<br>getSchoolTherapistCaseload (service → services/admin-svc)<br>listSchoolTherapists (service → services/identity-svc)<br>reassignCaseload (service → services/family-svc)<br>requestPolicyException (service → services/assessment-svc)<br>resendConsentRequest (service → services/admin-svc) |
 | `/admin/school/sped/interventions` | school_admin | escalateIepDeadline (service → services/admin-svc)<br>getBaselinePolicyLocks (service → services/assessment-svc)<br>getSchoolOverview (service → services/admin-svc)<br>getSchoolTherapistCaseload (service → services/admin-svc)<br>listSchoolTherapists (service → services/identity-svc)<br>reassignCaseload (service → services/family-svc)<br>requestPolicyException (service → services/assessment-svc)<br>resendConsentRequest (service → services/admin-svc) |
 | `/admin/school/sped/reviews` | school_admin | escalateIepDeadline (service → services/admin-svc)<br>getBaselinePolicyLocks (service → services/assessment-svc)<br>getSchoolOverview (service → services/admin-svc)<br>getSchoolTherapistCaseload (service → services/admin-svc)<br>listSchoolTherapists (service → services/identity-svc)<br>reassignCaseload (service → services/family-svc)<br>requestPolicyException (service → services/assessment-svc)<br>resendConsentRequest (service → services/admin-svc) |
-| `/admin/school/staff` | school_admin | inviteSchoolTeacher (service → services/identity-svc)<br>listSchoolTeachers (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc) |
+| `/admin/school/staff` | school_admin | createSchoolTeacherInviteLink (service → services/identity-svc)<br>deleteSchoolSavedView (service → services/identity-svc)<br>fetchSchoolSavedViews (service → services/identity-svc)<br>inviteSchoolTeacher (service → services/identity-svc)<br>resendSchoolTeacherInvite (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc)<br>saveSchoolSavedView (service → services/identity-svc) |
 | `/admin/settings` | org_admin | getAdminSettings (service → services/admin-svc)<br>getAdminSystemHealth (service → services/admin-svc)<br>getAdminTenant (service → services/admin-svc)<br>setAdminMfaRequired (service → services/admin-svc)<br>updateProfile (service → services/identity-svc) |
 | `/aivo-pad` | public | — |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |

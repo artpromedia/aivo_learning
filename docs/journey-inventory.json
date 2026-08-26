@@ -2,31 +2,31 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 301,
+    "routes": 304,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
       "district_admin": 34,
       "internal": 1,
       "learner": 19,
-      "org_admin": 5,
+      "org_admin": 6,
       "parent": 63,
       "public": 92,
-      "school_admin": 13,
+      "school_admin": 15,
       "staff": 30,
       "teacher": 16,
       "therapist": 11
     },
-    "controls": 642,
-    "serviceWired": 435,
+    "controls": 649,
+    "serviceWired": 442,
     "nextLocal": 207,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 301,
+        "routes": 304,
         "apis": 231,
-        "controls": 642
+        "controls": 649
       },
       "platform-admin": {
         "routes": 53,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 368,
+      "routes": 371,
       "apis": 255,
       "screens": 80,
-      "controls": 1477
+      "controls": 1484
     }
   },
   "routes": [
@@ -843,6 +843,12 @@
       ]
     },
     {
+      "route": "/admin/receipts/[operationId]",
+      "file": "apps/web/src/app/admin/receipts/[operationId]/page.tsx",
+      "persona": "org_admin",
+      "controls": []
+    },
+    {
       "route": "/admin/safety",
       "file": "apps/web/src/app/admin/safety/page.tsx",
       "persona": "org_admin",
@@ -973,6 +979,40 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/school/learners",
+      "file": "apps/web/src/app/admin/school/learners/page.tsx",
+      "persona": "school_admin",
+      "controls": [
+        {
+          "name": "deleteSchoolSavedView",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/views/${encodeURIComponent(viewId)}${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "fetchSchoolSavedViews",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/views?${params.toString()}",
+          "auditWired": null
+        },
+        {
+          "name": "saveSchoolSavedView",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/views${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/school/learners/[learnerId]",
+      "file": "apps/web/src/app/admin/school/learners/[learnerId]/page.tsx",
+      "persona": "school_admin",
+      "controls": []
     },
     {
       "route": "/admin/school/learners/provision",
@@ -1302,6 +1342,27 @@
       "persona": "school_admin",
       "controls": [
         {
+          "name": "createSchoolTeacherInviteLink",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/teachers/invites/${encodeURIComponent(inviteId)}/link${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "deleteSchoolSavedView",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/views/${encodeURIComponent(viewId)}${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "fetchSchoolSavedViews",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/views?${params.toString()}",
+          "auditWired": null
+        },
+        {
           "name": "inviteSchoolTeacher",
           "wire": "service",
           "store": "services/identity-svc",
@@ -1309,10 +1370,10 @@
           "auditWired": null
         },
         {
-          "name": "listSchoolTeachers",
+          "name": "resendSchoolTeacherInvite",
           "wire": "service",
           "store": "services/identity-svc",
-          "path": "/api/school/teachers${schoolStaffQs(schoolId)}",
+          "path": "/api/school/teachers/invites/${encodeURIComponent(inviteId)}/resend${schoolStaffQs(schoolId)}",
           "auditWired": null
         },
         {
@@ -1320,6 +1381,13 @@
           "wire": "service",
           "store": "services/identity-svc",
           "path": "/api/school/teachers/invites/${encodeURIComponent(inviteId)}${schoolStaffQs(schoolId)}",
+          "auditWired": null
+        },
+        {
+          "name": "saveSchoolSavedView",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/school/views${schoolStaffQs(schoolId)}",
           "auditWired": null
         }
       ]

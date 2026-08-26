@@ -12563,7 +12563,8 @@
       "exports": "रिपोर्ट और निर्यात",
       "sso": "सिंगल साइन-ऑन",
       "scim": "SCIM प्रोविज़निंग",
-      "baselinePolicies": "बेसलाइन नीतियाँ"
+      "baselinePolicies": "बेसलाइन नीतियाँ",
+      "schoolLearners": "शिक्षार्थी"
     },
     "overview": {
       "activeLearners": "सक्रिय लर्नर",
@@ -12885,7 +12886,41 @@
         "directoryUnavailable": "शिक्षार्थी निर्देशिका अभी उपलब्ध नहीं है।",
         "noUnassignedLearners": "निर्देशिका के सभी शिक्षार्थी पहले से इस सूची में हैं।",
         "spedReviewsActionsCol": "कार्रवाइयाँ",
-        "spedCaseloadRosterActionsCol": "कार्रवाइयाँ"
+        "spedCaseloadRosterActionsCol": "कार्रवाइयाँ",
+        "inviteRecordedTitle": "आमंत्रण सहेजा गया",
+        "inviteRecordedDesc": "{email} के लिए आमंत्रण दर्ज और ऑडिट हो चुका है। ईमेल भेजना अलग से चलता है — इसकी लाइव स्थिति लंबित आमंत्रणों में दिखती है।",
+        "inviteStatusPersisted": "आमंत्रण रिकॉर्ड सहेजा गया",
+        "inviteStatusAudit": "ऑडिट ट्रेल की पुष्टि हुई",
+        "inviteStatusAuditPending": "ऑडिट ट्रेल लंबित",
+        "inviteStatusEmailQueued": "आमंत्रण ईमेल भेजने की कतार में",
+        "inviteStatusEmailNote": "कतार में होना डिलीवर होना नहीं है: लंबित सूची दिखाती है कि ईमेल वास्तव में कब पहुँचा, या विफल हुआ — एक क्लिक में फिर से भेजने के विकल्प के साथ।",
+        "viewReceipt": "ऑपरेशन रसीद देखें",
+        "doneAction": "हो गया",
+        "copyInviteLink": "आमंत्रण लिंक कॉपी करें",
+        "copyLinkRotates": "नया लिंक बनाता है और पुराने निष्क्रिय कर देता है।",
+        "linkCopied": "आमंत्रण लिंक क्लिपबोर्ड पर कॉपी हो गया। पुराने लिंक अब काम नहीं करते।",
+        "linkCopyManually": "नया लिंक बना लेकिन क्लिपबोर्ड तक नहीं पहुँचा — फिर से आज़माएँ।",
+        "resendInvite": "फिर से भेजें",
+        "inviteRequeued": "{email} के लिए नया आमंत्रण ईमेल कतार में है। पुराना लिंक अब काम नहीं करता।",
+        "resendFailed": "आमंत्रण ईमेल फिर से कतार में नहीं जोड़ा जा सका।",
+        "copyLinkFailed": "नया आमंत्रण लिंक नहीं बनाया जा सका।",
+        "inviteState": {
+          "persisted": "सहेजा गया — ईमेल नहीं भेजा गया",
+          "email_queued": "ईमेल कतार में",
+          "email_delivered": "ईमेल डिलीवर हुआ",
+          "email_failed": "ईमेल विफल",
+          "accepted": "स्वीकृत",
+          "expired": "समाप्त",
+          "revoked": "रद्द"
+        },
+        "staffAnnounceCount": "{count, plural, one {# शिक्षक मिला} other {# शिक्षक मिले}}",
+        "staffRange": "{total} में से {from}–{to}",
+        "staffPagerLabel": "स्टाफ़ पृष्ठ",
+        "importAnnounceValidated": "सत्यापन पूर्ण: {valid, plural, one {# मान्य पंक्ति} other {# मान्य पंक्तियाँ}}, {errors, plural, one {# त्रुटि} other {# त्रुटियाँ}}, {warnings, plural, one {# चेतावनी} other {# चेतावनियाँ}}।",
+        "importProgressLabel": "आयात की प्रगति",
+        "importProgress": "{total} में से {done} पंक्तियाँ संसाधित",
+        "importAnnounceDone": "आयात पूर्ण: {created} बनीं, {updated} अद्यतन हुईं, {skipped} छोड़ी गईं।",
+        "importAnnounceFailed": "आयात विफल रहा। त्रुटियाँ देखें और फिर से आज़माएँ।"
       },
       "scopeName": "स्कूल कार्यक्षेत्र",
       "scopeNameSped": "स्कूल कार्यक्षेत्र · SPED",
@@ -12966,7 +13001,14 @@
     "scope": {
       "district": "जिला",
       "platform": "प्लेटफ़ॉर्म",
-      "school": "स्कूल"
+      "school": "स्कूल",
+      "barLabel": "दायरा",
+      "organization": "संगठन",
+      "campus": "कैंपस",
+      "selectCampus": "कैंपस चुनें",
+      "singleCampus": "एकल कैंपस",
+      "organizationUnavailable": "संगठन का नाम उपलब्ध नहीं",
+      "organizationUnavailableHint": "संगठन का प्रदर्शित नाम पढ़ा नहीं जा सका। आपका दायरा सर्वर की ओर से अब भी लागू है।"
     },
     "status": {
       "active": "सक्रिय",
@@ -13085,7 +13127,10 @@
       "changedBody": "सर्वर ने एक ऐसी कार्रवाई अस्वीकार कर दी जो यह पृष्ठ पहले ही प्रस्तुत कर चुका था। जब तक आप अपनी वर्तमान पहुँच के साथ पुनः लोड नहीं करते, नियंत्रण अक्षम रहेंगे।",
       "changedAction": "वर्तमान पहुँच के साथ पुनः लोड करें",
       "deniedRole": "यह क्षेत्र {role} का है। आपकी भूमिका में यह शामिल नहीं है।",
-      "askContact": "{name} से पूछें"
+      "askContact": "{name} से पूछें",
+      "wrongScopeTitle": "यह रिकॉर्ड {campus} में है",
+      "wrongScopeBody": "{record} {campus} का है — यह आपके असाइनमेंट में शामिल कैंपस है, पर अभी दायरे में चुना हुआ कैंपस नहीं।",
+      "wrongScopeAction": "{campus} पर जाएँ"
     },
     "freshness": {
       "live": "लाइव",
@@ -13141,7 +13186,12 @@
       "auditPending": "रिकॉर्ड किया जा रहा है…",
       "auditConfirmed": "रिकॉर्ड किया गया · {ref}",
       "auditDelayed": "स्थानीय रूप से रिकॉर्ड किया गया; ऑडिट लॉग तक पहुँचाने में देरी हो रही है और पुनः प्रयास किया जाएगा।",
-      "auditFailed": "रिकॉर्डिंग विफल रही — यह कार्रवाई दोहराने से पहले सहायता टीम से संपर्क करें।"
+      "auditFailed": "रिकॉर्डिंग विफल रही — यह कार्रवाई दोहराने से पहले सहायता टीम से संपर्क करें।",
+      "breadcrumb": "रसीद",
+      "backToActivity": "गतिविधि पर वापस जाएँ",
+      "unavailableTitle": "यह रसीद अभी नहीं दिखाई जा सकती",
+      "unavailableBody": "रसीद स्टोर ने जवाब नहीं दिया। ऑपरेशन पर कोई असर नहीं — यह पृष्ठ केवल उसका स्थायी रिकॉर्ड दिखाता है।",
+      "supportReference": "सहायता संदर्भ {reference}"
     },
     "export": {
       "title": "डेटा निर्यात करें",
@@ -14001,7 +14051,9 @@
       "searchUnavailable": "खोज अभी उपलब्ध नहीं है।",
       "noResults": "कोई मेल नहीं।",
       "sectionLearners": "लर्नर",
-      "sectionStaff": "स्टाफ"
+      "sectionStaff": "स्टाफ",
+      "sectionRecent": "हाल के",
+      "inDirectory": "निर्देशिका में"
     },
     "bell": {
       "open": "सूचनाएं",
@@ -14101,6 +14153,100 @@
       "denied": "अपवाद अस्वीकृत।",
       "decisionFailed": "निर्णय दर्ज नहीं किया जा सका।",
       "stepUpAction": "नीति अपवाद मंज़ूर करें"
+    },
+    "schoolLearners": {
+      "heading": "शिक्षार्थी",
+      "count": "{count, plural, one {# शिक्षार्थी} other {# शिक्षार्थी}}",
+      "announceCount": "{count, plural, one {# शिक्षार्थी दिखाया गया} other {# शिक्षार्थी दिखाए गए}}",
+      "viewsLabel": "दृश्य",
+      "views": {
+        "all": "सभी शिक्षार्थी",
+        "needsBaseline": "आधार रेखा चाहिए",
+        "services": "सेवाएँ प्राप्त कर रहे"
+      },
+      "searchLabel": "शिक्षार्थी खोजें",
+      "searchPlaceholder": "नाम से खोजें",
+      "searchSubmit": "खोजें",
+      "columns": {
+        "name": "नाम",
+        "id": "शिक्षार्थी ID",
+        "gradeLevel": "ग्रेड",
+        "enrollment": "नामांकन",
+        "baseline": "आधार रेखा",
+        "open": "खोलें"
+      },
+      "tableCaption": "स्कूल शिक्षार्थी निर्देशिका",
+      "openLearner": "शिक्षार्थी खोलें",
+      "openNamed": "{name} को खोलें",
+      "clientNarrowed": "इस ब्राउज़र में सीमित किया गया — {count, plural, one {# मिलान} other {# मिलान}}। सर्वर ने यह खोज नहीं चलाई।",
+      "notServed": "डेटा स्रोत नहीं",
+      "notServedHint": "इस फ़ील्ड के पीछे अभी कोई डेटा स्रोत नहीं है। इसे अनुमति के कारण छिपाया नहीं गया है।",
+      "emptyTitle": "अभी कोई शिक्षार्थी नहीं",
+      "emptyBody": "इस कैंपस में नामांकित होते ही शिक्षार्थी यहाँ दिखेंगे।",
+      "noResultsTitle": "कोई मिलान नहीं",
+      "noResultsBody": "मौजूदा खोज और दृश्य से कोई शिक्षार्थी मेल नहीं खाता।",
+      "clearFilters": "फ़िल्टर साफ़ करें",
+      "unavailableTitle": "शिक्षार्थी निर्देशिका ने जवाब नहीं दिया",
+      "unavailableBody": "निर्देशिका पढ़ी नहीं जा सकी। आपकी पहुँच ठीक है — फिर से आज़माएँ, या नीचे दिया संदर्भ बताएँ।",
+      "retry": "पुनः प्रयास करें",
+      "loading": "शिक्षार्थी लोड हो रहे हैं",
+      "pagination": "निर्देशिका पृष्ठ",
+      "pageOf": "{pageCount} में से पृष्ठ {page}",
+      "previous": "पिछला",
+      "next": "अगला"
+    },
+    "schoolLearner": {
+      "breadcrumb": "शिक्षार्थी",
+      "backToDirectory": "शिक्षार्थियों पर वापस जाएँ",
+      "sections": {
+        "summary": "पहचान",
+        "enrollment": "नामांकन",
+        "profile": "लर्निंग प्रोफ़ाइल",
+        "services": "सेवाएँ और सुविधाएँ",
+        "iep": "IEP सारांश",
+        "activity": "हाल की गतिविधि"
+      },
+      "fields": {
+        "learnerId": "शिक्षार्थी ID",
+        "grade": "ग्रेड",
+        "campus": "कैंपस",
+        "state": "स्थिति",
+        "since": "कब से",
+        "homeroom": "होमरूम"
+      },
+      "roles": {
+        "sped_lead": "SPED प्रमुख"
+      },
+      "roleNeeded": "भूमिका आवश्यक",
+      "noData": "कोई डेटा नहीं",
+      "restrictedBody": "इस अनुभाग के लिए {role} भूमिका चाहिए। पहुँच शैक्षिक आवश्यकता के अनुसार मिलती है।",
+      "notContractedBody": "इस अनुभाग के लिए अभी कोई डेटा स्रोत नहीं है। यह प्लेटफ़ॉर्म की एक ज्ञात कमी है — न कोई खराबी, न अनुमति की सीमा।",
+      "unavailableSection": "यह अनुभाग पढ़ा नहीं जा सका।",
+      "unavailableTitle": "यह शिक्षार्थी रिकॉर्ड अभी नहीं दिखाया जा सकता",
+      "unavailableBody": "निर्देशिका पढ़ी नहीं जा सकी। फिर से आज़माएँ, या नीचे दिया संदर्भ बताएँ।",
+      "permissionTitle": "आपकी पहुँच बदल गई",
+      "permissionBody": "आपके सत्र के पास अब इस कैंपस के शिक्षार्थियों को पढ़ने की पहुँच नहीं है।",
+      "supportReference": "सहायता संदर्भ {reference}",
+      "retry": "पुनः प्रयास करें"
+    },
+    "savedViews": {
+      "button": "सहेजे गए दृश्य",
+      "dialogTitle": "सहेजे गए दृश्य",
+      "dialogDescription": "इस निर्देशिका के लिए नाम वाले फ़िल्टर, आपके खाते में सहेजे गए — ये डिवाइस और सत्र बदलने पर भी साथ रहते हैं। साझा दृश्य इस कैंपस के हर व्यवस्थापक को दिखते हैं।",
+      "loading": "सहेजे गए दृश्य लोड हो रहे हैं…",
+      "empty": "अभी कोई सहेजा गया दृश्य नहीं। नीचे मौजूदा दृश्य सहेजें।",
+      "applyAria": "दृश्य {label} लागू करें",
+      "sharedBadge": "साझा",
+      "sharedBy": "{name} द्वारा साझा",
+      "deleteAria": "दृश्य {label} हटाएँ",
+      "saveHeading": "मौजूदा दृश्य सहेजें",
+      "labelLabel": "दृश्य का नाम",
+      "labelPlaceholder": "जैसे: आधार रेखा नहीं",
+      "shareLabel": "इस कैंपस के सभी व्यवस्थापकों के साथ साझा करें",
+      "save": "दृश्य सहेजें",
+      "savedAnnounce": "दृश्य “{label}” सहेजा गया",
+      "deletedAnnounce": "दृश्य “{label}” हटाया गया",
+      "errorGeneric": "कुछ गड़बड़ हो गई। फिर से आज़माएँ।"
     }
   },
   "mobile": {

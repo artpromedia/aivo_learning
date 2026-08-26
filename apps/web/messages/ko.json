@@ -12563,7 +12563,8 @@
       "exports": "보고서 및 내보내기",
       "sso": "싱글 사인온",
       "scim": "SCIM 프로비저닝",
-      "baselinePolicies": "기초 평가 정책"
+      "baselinePolicies": "기초 평가 정책",
+      "schoolLearners": "학습자"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -12885,7 +12886,41 @@
         "directoryUnavailable": "지금은 학습자 디렉터리를 사용할 수 없습니다.",
         "noUnassignedLearners": "디렉터리의 모든 학습자가 이미 이 명단에 있습니다.",
         "spedReviewsActionsCol": "작업",
-        "spedCaseloadRosterActionsCol": "작업"
+        "spedCaseloadRosterActionsCol": "작업",
+        "inviteRecordedTitle": "초대 저장됨",
+        "inviteRecordedDesc": "{email} 님에 대한 초대가 확정되고 감사 기록에 남았습니다. 이메일 발송은 별도로 진행되며, 실시간 상태는 대기 중인 초대에서 확인할 수 있습니다.",
+        "inviteStatusPersisted": "초대 기록 저장됨",
+        "inviteStatusAudit": "감사 추적 확인됨",
+        "inviteStatusAuditPending": "감사 추적 대기 중",
+        "inviteStatusEmailQueued": "초대 이메일이 발송 대기열에 추가됨",
+        "inviteStatusEmailNote": "대기열 추가가 곧 전달을 뜻하지는 않습니다. 대기 목록에서 이메일이 실제로 전달된 시점이나 실패 여부를 보여주며, 재발송은 클릭 한 번이면 됩니다.",
+        "viewReceipt": "작업 영수증 보기",
+        "doneAction": "완료",
+        "copyInviteLink": "초대 링크 복사",
+        "copyLinkRotates": "새 링크를 만들고 이전 링크를 비활성화합니다.",
+        "linkCopied": "초대 링크가 클립보드에 복사되었습니다. 이전 링크는 더 이상 작동하지 않습니다.",
+        "linkCopyManually": "새 링크가 생성되었지만 클립보드에 복사되지 않았습니다. 다시 시도하세요.",
+        "resendInvite": "재발송",
+        "inviteRequeued": "{email} 님에 대한 새 초대 이메일이 대기열에 추가되었습니다. 이전 링크는 더 이상 작동하지 않습니다.",
+        "resendFailed": "초대 이메일을 대기열에 다시 추가하지 못했습니다.",
+        "copyLinkFailed": "새 초대 링크를 만들지 못했습니다.",
+        "inviteState": {
+          "persisted": "저장됨 — 이메일 미발송",
+          "email_queued": "이메일 대기 중",
+          "email_delivered": "이메일 전달됨",
+          "email_failed": "이메일 실패",
+          "accepted": "수락됨",
+          "expired": "만료됨",
+          "revoked": "철회됨"
+        },
+        "staffAnnounceCount": "{count, plural, one {교사 #명 찾음} other {교사 #명 찾음}}",
+        "staffRange": "전체 {total}명 중 {from}–{to}",
+        "staffPagerLabel": "교직원 페이지",
+        "importAnnounceValidated": "검증 완료: {valid, plural, one {유효한 행 #개} other {유효한 행 #개}}, {errors, plural, one {오류 #개} other {오류 #개}}, {warnings, plural, one {경고 #개} other {경고 #개}}.",
+        "importProgressLabel": "가져오기 진행률",
+        "importProgress": "{total}개 행 중 {done}개 처리됨",
+        "importAnnounceDone": "가져오기 완료: 생성 {created}, 업데이트 {updated}, 건너뜀 {skipped}.",
+        "importAnnounceFailed": "가져오기에 실패했습니다. 오류를 확인한 뒤 다시 시도하세요."
       },
       "scopeName": "학교 작업 공간",
       "scopeNameSped": "학교 작업 공간 · SPED",
@@ -12966,7 +13001,14 @@
     "scope": {
       "district": "교육구",
       "platform": "플랫폼",
-      "school": "학교"
+      "school": "학교",
+      "barLabel": "범위",
+      "organization": "조직",
+      "campus": "캠퍼스",
+      "selectCampus": "캠퍼스 선택",
+      "singleCampus": "단일 캠퍼스",
+      "organizationUnavailable": "조직 이름을 불러올 수 없음",
+      "organizationUnavailableHint": "조직의 표시 이름을 읽을 수 없었습니다. 범위는 계속 서버에서 적용됩니다."
     },
     "status": {
       "active": "활성",
@@ -13085,7 +13127,10 @@
       "changedBody": "이 페이지에서 이미 제공된 작업을 서버가 거부했습니다. 현재 권한으로 다시 불러올 때까지 컨트롤이 비활성화됩니다.",
       "changedAction": "현재 권한으로 다시 불러오기",
       "deniedRole": "이 영역은 {role} 역할의 공간입니다. 회원님의 역할에는 포함되어 있지 않습니다.",
-      "askContact": "{name}님에게 문의"
+      "askContact": "{name}님에게 문의",
+      "wrongScopeTitle": "이 기록은 {campus}에 있습니다",
+      "wrongScopeBody": "{record}은(는) {campus} 소속입니다. 배정된 캠퍼스 중 하나지만, 현재 범위로 선택된 캠퍼스는 아닙니다.",
+      "wrongScopeAction": "{campus}(으)로 전환"
     },
     "freshness": {
       "live": "실시간",
@@ -13141,7 +13186,12 @@
       "auditPending": "기록 중…",
       "auditConfirmed": "기록됨 · {ref}",
       "auditDelayed": "로컬에 기록되었습니다. 감사 로그로의 전송이 지연되고 있으며 다시 시도됩니다.",
-      "auditFailed": "기록에 실패했습니다 — 이 작업을 반복하기 전에 지원팀에 문의하세요."
+      "auditFailed": "기록에 실패했습니다 — 이 작업을 반복하기 전에 지원팀에 문의하세요.",
+      "breadcrumb": "영수증",
+      "backToActivity": "활동으로 돌아가기",
+      "unavailableTitle": "지금은 이 영수증을 표시할 수 없습니다",
+      "unavailableBody": "영수증 저장소가 응답하지 않았습니다. 작업 자체에는 영향이 없습니다. 이 페이지는 영구 기록을 표시할 뿐입니다.",
+      "supportReference": "지원 참조 번호 {reference}"
     },
     "export": {
       "title": "데이터 내보내기",
@@ -14001,7 +14051,9 @@
       "searchUnavailable": "지금은 검색을 사용할 수 없습니다.",
       "noResults": "일치하는 항목이 없습니다.",
       "sectionLearners": "학습자",
-      "sectionStaff": "교직원"
+      "sectionStaff": "교직원",
+      "sectionRecent": "최근",
+      "inDirectory": "디렉터리 내"
     },
     "bell": {
       "open": "알림",
@@ -14101,6 +14153,100 @@
       "denied": "예외가 거부되었습니다.",
       "decisionFailed": "결정을 기록할 수 없습니다.",
       "stepUpAction": "정책 예외 승인"
+    },
+    "schoolLearners": {
+      "heading": "학습자",
+      "count": "{count, plural, one {학습자 #명} other {학습자 #명}}",
+      "announceCount": "{count, plural, one {학습자 #명 표시됨} other {학습자 #명 표시됨}}",
+      "viewsLabel": "보기",
+      "views": {
+        "all": "전체 학습자",
+        "needsBaseline": "기준선 필요",
+        "services": "서비스 이용 중"
+      },
+      "searchLabel": "학습자 검색",
+      "searchPlaceholder": "이름으로 검색",
+      "searchSubmit": "검색",
+      "columns": {
+        "name": "이름",
+        "id": "학습자 ID",
+        "gradeLevel": "학년",
+        "enrollment": "등록",
+        "baseline": "기준선",
+        "open": "열기"
+      },
+      "tableCaption": "학교 학습자 디렉터리",
+      "openLearner": "학습자 열기",
+      "openNamed": "{name} 열기",
+      "clientNarrowed": "이 브라우저에서 좁혀진 결과 — {count, plural, one {#건 일치} other {#건 일치}}. 서버는 이 검색을 실행하지 않았습니다.",
+      "notServed": "데이터 소스 없음",
+      "notServedHint": "이 필드에는 아직 데이터를 제공하는 소스가 없습니다. 권한 때문에 숨겨진 것이 아닙니다.",
+      "emptyTitle": "아직 학습자가 없습니다",
+      "emptyBody": "학습자가 이 캠퍼스에 등록되면 여기에 표시됩니다.",
+      "noResultsTitle": "일치 항목 없음",
+      "noResultsBody": "현재 검색과 보기에 일치하는 학습자가 없습니다.",
+      "clearFilters": "필터 지우기",
+      "unavailableTitle": "학습자 디렉터리가 응답하지 않았습니다",
+      "unavailableBody": "디렉터리 읽기에 실패했습니다. 접근 권한에는 문제가 없습니다. 다시 시도하거나 아래 참조 번호를 알려주세요.",
+      "retry": "다시 시도",
+      "loading": "학습자 불러오는 중",
+      "pagination": "디렉터리 페이지",
+      "pageOf": "{pageCount}페이지 중 {page}페이지",
+      "previous": "이전",
+      "next": "다음"
+    },
+    "schoolLearner": {
+      "breadcrumb": "학습자",
+      "backToDirectory": "학습자 목록으로 돌아가기",
+      "sections": {
+        "summary": "기본 정보",
+        "enrollment": "등록",
+        "profile": "학습 프로필",
+        "services": "서비스 및 편의 지원",
+        "iep": "IEP 요약",
+        "activity": "최근 활동"
+      },
+      "fields": {
+        "learnerId": "학습자 ID",
+        "grade": "학년",
+        "campus": "캠퍼스",
+        "state": "상태",
+        "since": "시작일",
+        "homeroom": "담임 학급"
+      },
+      "roles": {
+        "sped_lead": "SPED 리더"
+      },
+      "roleNeeded": "필요한 역할",
+      "noData": "데이터 없음",
+      "restrictedBody": "이 섹션에는 {role} 역할이 필요합니다. 접근은 교육적 필요에 따릅니다.",
+      "notContractedBody": "이 섹션에 데이터를 제공하는 소스가 아직 없습니다. 알려진 플랫폼 공백으로, 장애도 권한 제한도 아닙니다.",
+      "unavailableSection": "이 섹션을 읽지 못했습니다.",
+      "unavailableTitle": "지금은 이 학습자 기록을 표시할 수 없습니다",
+      "unavailableBody": "디렉터리 읽기에 실패했습니다. 다시 시도하거나 아래 참조 번호를 알려주세요.",
+      "permissionTitle": "접근 권한이 변경되었습니다",
+      "permissionBody": "이 세션에는 더 이상 이 캠퍼스의 학습자 읽기 권한이 없습니다.",
+      "supportReference": "지원 참조 번호 {reference}",
+      "retry": "다시 시도"
+    },
+    "savedViews": {
+      "button": "저장된 보기",
+      "dialogTitle": "저장된 보기",
+      "dialogDescription": "이 디렉터리를 위한 이름 있는 필터로, 계정에 저장되어 기기와 세션을 넘나들며 따라옵니다. 공유된 보기는 이 캠퍼스의 모든 관리자에게 표시됩니다.",
+      "loading": "저장된 보기 불러오는 중…",
+      "empty": "저장된 보기가 아직 없습니다. 아래에서 현재 보기를 저장하세요.",
+      "applyAria": "{label} 보기 적용",
+      "sharedBadge": "공유됨",
+      "sharedBy": "{name} 님이 공유",
+      "deleteAria": "{label} 보기 삭제",
+      "saveHeading": "현재 보기 저장",
+      "labelLabel": "보기 이름",
+      "labelPlaceholder": "예: 기준선 필요",
+      "shareLabel": "이 캠퍼스의 모든 관리자와 공유",
+      "save": "보기 저장",
+      "savedAnnounce": "보기 “{label}” 저장됨",
+      "deletedAnnounce": "보기 “{label}” 삭제됨",
+      "errorGeneric": "문제가 발생했습니다. 다시 시도하세요."
     }
   },
   "mobile": {
@@ -18732,7 +18878,7 @@
     "canonical": {
       "nameUnavailable": "이름을 확인할 수 없음",
       "notEnabled": {
-        "title": "이 기능은 아직 여기에서 켜져 있지 않습니다",
+        "title": "AIVO의 이 기능은 아직 여기에서 켜져 있지 않습니다",
         "body": "교육구에서 아직 이 IEP 화면을 켜지 않았습니다. 교육구 관리자가 켜면 IEP 기록이 여기에 표시됩니다."
       },
       "freshness": {

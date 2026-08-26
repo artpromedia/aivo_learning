@@ -7,8 +7,10 @@
  * durable-operation lifecycle (transactional audit + operation receipt,
  * admin-estate Prompt 4) run against the real test database when
  * DATABASE_URL is set — mutations now genuinely commit audit rows, so a
- * fake db is no longer enough for them; read-only tests still tolerate the
- * fake. The Postgres store variants are covered by their own integration
+ * fake db is no longer enough for them, so the MUTATION tests skip
+ * without DATABASE_URL (CI's verify job runs db-less; the real path is
+ * covered by the integration + full-stack certification suites); read-only
+ * tests still tolerate the fake. The Postgres store variants are covered by their own integration
  * tests.
  */
 import { test } from "node:test";
@@ -82,7 +84,7 @@ async function scopeDb(): Promise<any> {
 
 // --- classrooms ------------------------------------------------------------
 
-test("classroom CRUD + roster persists through the injected store", async () => {
+test("classroom CRUD + roster persists through the injected store", { skip: !process.env.DATABASE_URL && "mutations commit real audit+receipt rows (Prompt 4) — DATABASE_URL required" }, async () => {
   const store = new InMemoryClassroomStore();
   const app = Fastify({ logger: false });
   registerClassroomRoutes(app, await scopeDb(), store);
@@ -254,7 +256,7 @@ test("classroom routes refuse a SCHOOL_ADMIN from another school (403 IDOR guard
 
 // --- notifications ---------------------------------------------------------
 
-test("notification matrix seeds a default then persists an update", async () => {
+test("notification matrix seeds a default then persists an update", { skip: !process.env.DATABASE_URL && "mutations commit real audit+receipt rows (Prompt 4) — DATABASE_URL required" }, async () => {
   const store = new InMemoryNotificationStore();
   const app = Fastify({ logger: false });
   registerNotificationRoutes(app, await scopeDb(), store);

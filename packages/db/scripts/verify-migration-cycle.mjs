@@ -151,6 +151,34 @@ async function main() {
     log("NOTE: pg_dump not found — schema-restore verification uses the catalog snapshot only");
   }
 
+  // Documented data-shaping migrations. When one of these tags is inside the
+  // upgrade window, the named seeded table is EXPECTED to change — by exactly
+  // the amount the baseline probe measures, corroborated by the migration's
+  // own ledger after the upgrade. Any other delta on any seeded table is
+  // still a failure, so an accidental insert cannot hide behind a declaration.
+  const DECLARED_SEEDED_DELTAS = {
+    "0234_school_scope_canonicalization": {
+      schools: {
+        why: "backfill 2a creates one canonical schools row per B2B_SCHOOL tenant that has none",
+        probe:
+          "SELECT count(*)::int AS n FROM tenants t WHERE t.type::text = 'B2B_SCHOOL' " +
+          "AND NOT EXISTS (SELECT 1 FROM schools s WHERE s.tenant_id = t.id)",
+        corroborate:
+          "SELECT count(*)::int AS n FROM school_tenant_aliases WHERE created_school",
+      },
+    },
+  };
+  /** table -> { delta, tag, corroborate } for tags inside this run's window. */
+  const declaredDeltas = {};
+  for (const tag of plan.newTags) {
+    for (const [tbl, decl] of Object.entries(DECLARED_SEEDED_DELTAS[tag] ?? {})) {
+      const rows = await adapter.query(decl.probe);
+      const delta = Number(rows?.[0]?.n ?? 0);
+      declaredDeltas[tbl] = { delta, tag, corroborate: decl.corroborate };
+      log(`stage a: ${tag} declares ${tbl} +${delta} during upgrade (${decl.why})`);
+    }
+  }
+
   // ---- (b) upgrade to HEAD --------------------------------------------------
   if (args.pglite) {
     await applyJournalRange(adapter, sys.journalDir, plan.baseline, plan.total);
@@ -163,15 +191,31 @@ async function main() {
   const headSnap = await snapshotSchema(adapter);
 
   // ---- (c) data + constraint verification at HEAD ---------------------------
+  let rowCountFailures = 0;
   for (const [tbl, countAtBaseline] of Object.entries(baselineSnap.rowCounts)) {
     const after = headSnap.rowCounts[tbl];
+    // Number(): the postgres adapter returns count(*) as a string.
+    const expected = Number(countAtBaseline) + (declaredDeltas[tbl]?.delta ?? 0);
     if (after === undefined) {
+      rowCountFailures++;
       fail(`stage c: table ${tbl} disappeared during upgrade`);
-    } else if (after !== countAtBaseline && seeded[tbl] !== undefined) {
-      fail(`stage c: seeded table ${tbl} row count changed during upgrade: ${countAtBaseline} -> ${after}`);
+    } else if (Number(after) !== expected && seeded[tbl] !== undefined) {
+      rowCountFailures++;
+      const declared = declaredDeltas[tbl]
+        ? ` (${declaredDeltas[tbl].tag} declared +${declaredDeltas[tbl].delta})`
+        : "";
+      fail(`stage c: seeded table ${tbl} row count changed during upgrade: ${countAtBaseline} -> ${after}${declared}`);
     }
   }
-  pass("stage c: seeded row counts preserved through the upgrade");
+  for (const [tbl, { delta, tag, corroborate }] of Object.entries(declaredDeltas)) {
+    const rows = await adapter.query(corroborate);
+    const ledger = Number(rows?.[0]?.n ?? -1);
+    if (ledger !== delta) {
+      rowCountFailures++;
+      fail(`stage c: ${tag} ledger reports ${ledger} created ${tbl} row(s), expected exactly ${delta}`);
+    }
+  }
+  if (rowCountFailures === 0) pass("stage c: seeded row counts preserved through the upgrade (declared backfill deltas verified)");
   const readFailures = await verifyFixturesReadable(adapter, fixtures, seeded);
   if (readFailures.length) for (const f of readFailures) fail(`stage c: ${f}`);
   else pass("stage c: every sanitized row is present and readable at HEAD");
