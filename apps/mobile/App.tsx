@@ -30,6 +30,7 @@ import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfil
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
 import { FocusDeviceAgentProvider } from "@mobile/focus/FocusDeviceAgentProvider";
+import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail, LearnerTabBar } from "@mobile/components/navchrome";
 import { api } from "@mobile/shared";
@@ -382,7 +383,14 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "billing" ? <Billing tablet={tablet} /> :
     // Parent Focus Center (board 1c) — guardian roles only; the learner shell
     // never routes here (the Focus Guard would rightly block it mid-session).
-    (role === "parent" || role === "caregiver") && screen === "parent-focus" ? <ParentFocus tablet={tablet} /> :
+    // ALSO release-scoped: the first store release excludes AIVO Focus, so the
+    // screen is unreachable there. destinations.ts already drops it from both
+    // navigable sets, which is what a deep link resolves against; this second
+    // gate is the render-time backstop, so no restored history, role switch or
+    // future call site can mount a paywall for a product the release does not
+    // sell. (Falling through here lands on the shell's unknown-screen branch —
+    // the same honest surface any out-of-scope screen id gets.)
+    focusReleaseEnabled() && (role === "parent" || role === "caregiver") && screen === "parent-focus" ? <ParentFocus tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     screen === "settings" ? <Settings tablet={tablet} /> :
     screen === "messages" ? <Messages /> :

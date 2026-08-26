@@ -180,6 +180,26 @@ jobs:
           node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submit-config.mjs" \
             --eas-json eas.json --profile "${TRACK}" --platform "${PLATFORM}"
 
+      - name: Preflight — first-release scope audit (fail closed, before build)
+        if: inputs.track == 'production'
+        env:
+          EXPO_PUBLIC_FOCUS_ENABLED: "false"
+          AIVO_FOCUS_IOS: ""
+        run: |
+          set -euo pipefail
+          # Proves the SUBMITTED ARTIFACT excludes AIVO Focus, not just that the
+          # config says so: --prebuild generates ios/ under the initial-release
+          # scope and --require-native makes a missing native project a FAILURE
+          # rather than a skipped check. Catches a committed
+          # modules/aivo-focus/expo-module.config.json (which would autolink the
+          # FamilyControls/ManagedSettings/DeviceActivity module into every
+          # archive), a store profile that enables Focus, Focus entitlements or
+          # extension targets in the generated project, and Focus copy in store
+          # metadata. Runs BEFORE the build so a scope violation costs no build
+          # minutes. The generated ios/ is gitignored and not reused by EAS,
+          # which prebuilds on its own workers.
+          node "${GITHUB_WORKSPACE}/scripts/ci/check-release-scope.mjs" --prebuild --require-native
+
       - name: Manage runtimeVersion / build number
         id: ver
         run: |

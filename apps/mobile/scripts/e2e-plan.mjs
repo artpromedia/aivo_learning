@@ -28,7 +28,24 @@ import { manifest } from "./maestro-fixture-manifest.mjs";
 /** Exactly what the unsigned iOS simulator lane cannot honestly run. */
 export const IOS_EXCLUDED_TAGS = ["android", "android-only", "universal-link", "real-device", "clerk-live-network"];
 
-const IOS_EXCLUDE_ARG = `--exclude-tags ${IOS_EXCLUDED_TAGS.join(",")}`;
+/**
+ * Features that are NOT in the first store release (packages/mobile-store-contract
+ * MOBILE_RELEASE_PROFILES). Their flows exercise surfaces the shipping binary
+ * deliberately does not expose — AIVO Focus has no nav entry, is not navigable
+ * and sells no store product there — so running them against a release build
+ * asserts on screens that cannot open.
+ *
+ * EXCLUDED, NOT DELETED: the flows stay in the tree and run against the
+ * `production-focus-future` profile, matching how the feature itself is
+ * preserved. Deleting them would mean rewriting the coverage when Focus ships.
+ */
+export const POST_V1_EXCLUDED_TAGS = ["post-v1"];
+
+/** One --exclude-tags flag per platform: Maestro takes a single comma list,
+ *  so the post-v1 tags MERGE into the iOS list rather than adding a second
+ *  flag (a second flag silently overrides the first). */
+const ANDROID_EXCLUDE_ARG = `--exclude-tags ${POST_V1_EXCLUDED_TAGS.join(",")}`;
+const IOS_EXCLUDE_ARG = `--exclude-tags ${[...IOS_EXCLUDED_TAGS, ...POST_V1_EXCLUDED_TAGS].join(",")}`;
 
 const SUITES = new Set(["full", "deeplink", "auth", "auth,deeplink"]);
 
@@ -85,10 +102,10 @@ export function plan({ event, inputSuite = "", inputPlatform = "" } = {}) {
   if (!["both", "android", "ios"].includes(platform)) throw new Error(`unknown platform: ${platform}`);
 
   const androidTags =
-    suite === "deeplink" ? "--include-tags deeplink"
-    : suite === "auth" ? "--include-tags login,clerk"
-    : suite === "auth,deeplink" ? "--include-tags login,clerk,deeplink"
-    : "";
+    suite === "deeplink" ? `--include-tags deeplink ${ANDROID_EXCLUDE_ARG}`
+    : suite === "auth" ? `--include-tags login,clerk ${ANDROID_EXCLUDE_ARG}`
+    : suite === "auth,deeplink" ? `--include-tags login,clerk,deeplink ${ANDROID_EXCLUDE_ARG}`
+    : ANDROID_EXCLUDE_ARG;
   const iosTags =
     suite === "deeplink" ? `--include-tags deeplink ${IOS_EXCLUDE_ARG}`
     : suite === "auth" ? `--include-tags login,clerk ${IOS_EXCLUDE_ARG}`

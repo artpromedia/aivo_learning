@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- FIXTURE (planted violation): a first-release archive must never carry the
+     Family Controls entitlement or the Focus App Group. -->
+<plist version="1.0">
+  <dict>
+    <key>aps-environment</key>
+    <string>production</string>
+    <key>com.apple.developer.family-controls</key>
+    <true/>
+    <key>com.apple.security.application-groups</key>
+    <array>
+      <string>group.com.aivolearning.aivo.focus</string>
+    </array>
+  </dict>
+</plist>

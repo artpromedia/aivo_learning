@@ -27,8 +27,32 @@
  * Apple's Family Controls distribution-entitlement approval for the main
  * app AND all three extensions — see docs/mobile-app/22-ios-family-controls.md.
  * Nothing in this plugin may be read as that approval existing.
+ *
+ * RELEASE SCOPE (packages/mobile-store-contract MOBILE_RELEASE_PROFILES): the
+ * FIRST store release is the "initial" profile — Core AIVO Learning without
+ * AIVO Focus. Two things make that provable rather than hoped for:
+ *
+ *  1. ENTITLEMENTS + EXTENSIONS are added only when AIVO_FOCUS_IOS=1 (below).
+ *  2. THE NATIVE MODULE ITSELF is un-autolinked by default. Expo autolinking
+ *     discovers a local module by the presence of `expo-module.config.json`
+ *     (expo-modules-autolinking EXPO_MODULE_CONFIG_FILENAMES), so the
+ *     committed file is `expo-module.config.future.json` and this plugin
+ *     MATERIALIZES the real name at prebuild only for a Focus-enabled
+ *     profile. Without that step `modules/aivo-focus/ios/*.swift` — which
+ *     `import FamilyControls`, `ManagedSettings` and `DeviceActivity` — is
+ *     never compiled into the archive at all.
+ *
+ *     Gating only the entitlements would have left the whole Family Controls
+ *     stack linked into a binary no screen can reach: exactly the "dormant
+ *     native functionality" the first-release scope forbids, and a far worse
+ *     review risk than a missing entitlement (the frameworks are visible to
+ *     static analysis whether or not an entitlement authorizes them).
+ *
+ * The two flags must AGREE. A half-configured build (native on, JS off, or the
+ * reverse) is refused by assertReleaseScopeEnv rather than silently resolved —
+ * see the scope check in the plugin body.
  */
-const { withEntitlementsPlist, withXcodeProject } = require("expo/config-plugins");
+const { withDangerousMod, withEntitlementsPlist, withXcodeProject } = require("expo/config-plugins");
 const fs = require("fs");
 const path = require("path");
 
@@ -201,16 +225,66 @@ function addExtensionTarget(proj, target, appBundleId, marketingVersion) {
   }
 }
 
+/** Module-config filenames: the committed future name, and the name Expo
+ * autolinking actually discovers. Kept here so the audit can assert both. */
+const MODULE_CONFIG_FUTURE = "expo-module.config.future.json";
+const MODULE_CONFIG_ACTIVE = "expo-module.config.json";
+
+/**
+ * Refuse the inconsistent flag states rather than picking a winner.
+ *
+ * Mirrors assertReleaseScopeEnv in @aivo/mobile-store-contract (this plugin is
+ * plain CommonJS run by the Expo CLI and cannot import the TS package; the
+ * contract test pins the two implementations to the same rules).
+ */
+function assertScopeFlags(env) {
+  const js = (env.EXPO_PUBLIC_FOCUS_ENABLED ?? "").trim();
+  const native = (env.AIVO_FOCUS_IOS ?? "").trim();
+  if (js !== "" && js !== "true" && js !== "false") {
+    throw new Error(
+      `withAivoFocus: EXPO_PUBLIC_FOCUS_ENABLED must be exactly "true" or "false" (got "${js}") — ` +
+        "release scope is never inferred from loose truthiness.",
+    );
+  }
+  if (native !== "" && native !== "1" && native !== "0") {
+    throw new Error(
+      `withAivoFocus: AIVO_FOCUS_IOS must be exactly "1" or "0" (got "${native}") — ` +
+        "the prebuild gate is not a truthiness test.",
+    );
+  }
+  const jsOn = js === "true";
+  const nativeOn = native === "1";
+  if (nativeOn && !jsOn) {
+    throw new Error(
+      "withAivoFocus: AIVO_FOCUS_IOS=1 with EXPO_PUBLIC_FOCUS_ENABLED!=true would ship Family " +
+        "Controls entitlements, three Focus app-extension targets and the FamilyControls/" +
+        "ManagedSettings/DeviceActivity native module for a feature no screen can reach. " +
+        "Dormant native functionality is refused by the first-release scope — set both flags or neither " +
+        "(build profile `production-focus-future` in eas.json sets both).",
+    );
+  }
+  if (jsOn && !nativeOn) {
+    throw new Error(
+      "withAivoFocus: EXPO_PUBLIC_FOCUS_ENABLED=true with AIVO_FOCUS_IOS!=1 would ship a reachable " +
+        "iOS Focus Center whose device controls cannot work, plus a paywall for a store product with " +
+        "no App Store Connect record. Set both flags or neither.",
+    );
+  }
+  return jsOn && nativeOn;
+}
+
 module.exports = function withAivoFocus(config) {
-  // RELEASE GATE (docs/mobile-app/22-ios-family-controls.md): store-distribution
-  // signing fails until Apple grants the Family Controls distribution
-  // entitlement, so the entitlements + extension targets are added only when
-  // AIVO_FOCUS_IOS=1 (set in eas.json for development builds). Flip the flag
-  // on for all profiles once the grant is recorded.
-  if (process.env.AIVO_FOCUS_IOS !== "1") {
+  // RELEASE GATE (docs/mobile-app/22-ios-family-controls.md + the release-scope
+  // note in this file's header): store-distribution signing fails until Apple
+  // grants the Family Controls distribution entitlement, AND the first store
+  // release deliberately excludes Focus entirely. Entitlements, extension
+  // targets and the native module are added only when the profile opts in with
+  // BOTH flags.
+  if (!assertScopeFlags(process.env)) {
     console.warn(
-      "withAivoFocus: skipped (AIVO_FOCUS_IOS != 1) — iOS ships without Focus " +
-        "entitlements/extensions until the Family Controls distribution grant.",
+      "withAivoFocus: skipped (initial release scope) — iOS ships without Focus " +
+        "entitlements, extension targets or the FamilyControls native module. " +
+        "Build profile `production-focus-future` enables them.",
     );
     return config;
   }
@@ -229,6 +303,33 @@ module.exports = function withAivoFocus(config) {
   // documented in docs/mobile-app/22-ios-family-controls.md alongside the
   // Family Controls distribution-entitlement request.
   config.ios = config.ios || {};
+
+  // Materialize the Expo module config so autolinking discovers the native
+  // module. This runs during prebuild's dangerous-mod phase, i.e. BEFORE
+  // `pod install` resolves modules, which is the only window where writing the
+  // file still changes what gets compiled. The written file is gitignored:
+  // expo-module.config.future.json is the committed source of truth.
+  config = withDangerousMod(config, [
+    "ios",
+    (cfg) => {
+      const moduleDir = path.join(cfg.modRequest.projectRoot, "modules", "aivo-focus");
+      const future = path.join(moduleDir, MODULE_CONFIG_FUTURE);
+      const active = path.join(moduleDir, MODULE_CONFIG_ACTIVE);
+      if (!fs.existsSync(future)) {
+        throw new Error(
+          `withAivoFocus: missing ${future}. The Focus native module cannot be linked without ` +
+            "its committed module config; restore it from git rather than hand-writing one.",
+        );
+      }
+      fs.copyFileSync(future, active);
+      console.warn(
+        "withAivoFocus: materialized modules/aivo-focus/expo-module.config.json — this build " +
+          "LINKS FamilyControls/ManagedSettings/DeviceActivity. Never use this profile for the " +
+          "first store release.",
+      );
+      return cfg;
+    },
+  ]);
 
   // Main target entitlements — additive only; associated domains, push and
   // any other existing entitlements pass through untouched.

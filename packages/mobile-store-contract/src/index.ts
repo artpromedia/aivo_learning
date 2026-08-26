@@ -372,3 +372,246 @@ export function googleProductIdForAddOn(
 ): string {
   return env[STORE_ENV_VARS.googleProductFocus]?.trim() || GOOGLE_ADDON_PRODUCT_IDS[addOn];
 }
+
+/* --------------------------- release scope (v1) --------------------------- */
+
+/**
+ * THE authoritative first-release scope for the mobile store submission.
+ *
+ * Why this lives here: bundle ids, product ids and release scope are the same
+ * question — "what identity does the submitted artifact claim?" — and the
+ * store-identity drift audit (scripts/check-mobile-store-identity.mjs) already
+ * treats this file as the single source of truth. A second scope registry
+ * elsewhere would be a second thing to forget.
+ *
+ * INITIAL RELEASE ("initial"): Core AIVO Learning — Free / Pro / Premium,
+ * parent + learner + teacher + caregiver + therapist access, adaptive
+ * learning, assessment, learning profile, tutors, progress, privacy and
+ * account management. AIVO Focus is NOT part of it: no navigation entry, no
+ * paywall, no store product, no iOS extension target, no FamilyControls /
+ * DeviceActivity / ManagedSettings linkage, and no dormant native module in
+ * the archive (the local Expo module is un-autolinked by renaming its
+ * `expo-module.config.json` — see apps/mobile/plugins/withAivoFocus.js).
+ *
+ * FUTURE RELEASE ("focus-future"): the same binary plus AIVO Focus. The
+ * implementation is preserved, never deleted; it is reachable only from a
+ * build profile that explicitly opts in, and `assertReleaseScopeEnv` refuses
+ * the half-configured states that would let it leak into a store build.
+ */
+export const MOBILE_RELEASE_PROFILES = ["initial", "focus-future"] as const;
+export type MobileReleaseProfile = (typeof MOBILE_RELEASE_PROFILES)[number];
+
+/** The release profile the first store submission ships. */
+export const FIRST_RELEASE_PROFILE: MobileReleaseProfile = "initial";
+
+/** Add-ons excluded from the first release (preserved, not deleted). */
+export const FIRST_RELEASE_EXCLUDED_ADDON_IDS: readonly StoreAddOnId[] = [FOCUS_ADDON_ID];
+
+/** Name of the client flag that carries the release scope into the JS bundle. */
+export const FOCUS_ENABLED_ENV = "EXPO_PUBLIC_FOCUS_ENABLED" as const;
+
+/** Name of the prebuild flag that adds the iOS Focus entitlements/extensions. */
+export const FOCUS_IOS_NATIVE_ENV = "AIVO_FOCUS_IOS" as const;
+
+/** Add-on ids that a given release profile may sell. */
+export function addOnIdsForRelease(
+  profile: MobileReleaseProfile,
+): readonly StoreAddOnId[] {
+  if (profile === "initial") {
+    return STORE_ADDON_IDS.filter((id) => !FIRST_RELEASE_EXCLUDED_ADDON_IDS.includes(id));
+  }
+  return STORE_ADDON_IDS;
+}
+
+/** Whether a release profile ships a given add-on. */
+export function releaseIncludesAddOn(
+  profile: MobileReleaseProfile,
+  addOn: StoreAddOnId,
+): boolean {
+  return addOnIdsForRelease(profile).includes(addOn);
+}
+
+/**
+ * Store product ids a release profile may reference. A product id outside this
+ * set must not appear in the artifact: for the initial release
+ * `aivo.focus.monthly` has no App Store Connect / Play record, so requesting it
+ * fails at runtime and declaring it is a metadata mismatch.
+ */
+export function storeProductIdsForRelease(profile: MobileReleaseProfile): readonly string[] {
+  const ids: string[] = [];
+  for (const plan of STORE_PLAN_IDS) {
+    ids.push(APPLE_PRODUCT_IDS[plan]);
+    if (GOOGLE_PRODUCT_IDS[plan] !== APPLE_PRODUCT_IDS[plan]) ids.push(GOOGLE_PRODUCT_IDS[plan]);
+  }
+  for (const addOn of addOnIdsForRelease(profile)) {
+    ids.push(APPLE_ADDON_PRODUCT_IDS[addOn]);
+    if (GOOGLE_ADDON_PRODUCT_IDS[addOn] !== APPLE_ADDON_PRODUCT_IDS[addOn]) {
+      ids.push(GOOGLE_ADDON_PRODUCT_IDS[addOn]);
+    }
+  }
+  return ids;
+}
+
+/**
+ * Tokens that must NOT appear in an initial-release production artifact.
+ *
+ * `kind` tells the auditor where to look, because the same rule cannot be
+ * applied to every artifact: `native` tokens are iOS entitlement keys, linked
+ * frameworks and generated Xcode target names (scanned in the prebuilt ios/
+ * project), and `metadata` tokens are copy that must not reach store listings,
+ * screenshots or reviewer notes.
+ *
+ * DELIBERATELY NOT A RULE: "the string `aivo.focus.monthly` must not appear in
+ * the JS bundle". A product id sitting unreferenced in a bundle is not a store
+ * violation — the violation is OFFERING a product with no store record. Making
+ * literal absence the gate would fail on the drift-locked store-identity mirror
+ * and on the route-parity table (both of which must keep naming Focus, because
+ * the web product still has it), and the only way to pass would be to weaken
+ * the gate. What is enforced instead is REACHABILITY — no nav entry, not
+ * navigable for any role, and `focusAddOnSkus()` returning null so no store
+ * product request for Focus can even be constructed. That is the behaviour
+ * Apple and Google actually review, and it is asserted directly against the
+ * shipping modules by the release-scope audit and its unit tests.
+ *
+ * Consumed by scripts/ci/check-release-scope.mjs.
+ */
+export const FIRST_RELEASE_FORBIDDEN_TOKENS: readonly {
+  readonly token: string;
+  readonly kind: "native" | "metadata";
+  readonly why: string;
+}[] = [
+  {
+    token: "com.apple.developer.family-controls",
+    kind: "native",
+    why: "Family Controls entitlement — requires Apple's distribution grant and is out of first-release scope",
+  },
+  {
+    token: "FamilyControls",
+    kind: "native",
+    why: "FamilyControls framework linkage — dormant native Focus functionality in the archive",
+  },
+  {
+    token: "ManagedSettings",
+    kind: "native",
+    why: "ManagedSettings framework linkage — dormant native Focus functionality in the archive",
+  },
+  {
+    token: "DeviceActivity",
+    kind: "native",
+    why: "DeviceActivity framework linkage — dormant native Focus functionality in the archive",
+  },
+  {
+    token: "AivoFocusDeviceActivityMonitor",
+    kind: "native",
+    why: "Focus app-extension target must not exist in the submitted Xcode project",
+  },
+  {
+    token: "AivoFocusShieldConfiguration",
+    kind: "native",
+    why: "Focus app-extension target must not exist in the submitted Xcode project",
+  },
+  {
+    token: "AivoFocusShieldAction",
+    kind: "native",
+    why: "Focus app-extension target must not exist in the submitted Xcode project",
+  },
+  {
+    token: "group.com.aivolearning.aivo.focus",
+    kind: "native",
+    why: "Focus App Group entitlement — only the extension stack uses it",
+  },
+  {
+    token: "AIVO Focus",
+    kind: "metadata",
+    why: "Focus marketing copy must not appear in first-release store listings, screenshots or reviewer notes",
+  },
+  {
+    token: "Focus Center",
+    kind: "metadata",
+    why: "Focus marketing copy must not appear in first-release store listings, screenshots or reviewer notes",
+  },
+];
+
+/** A release-scope configuration problem. */
+export interface ReleaseScopeIssue {
+  readonly field: string;
+  readonly value: string;
+  readonly problem: string;
+}
+
+/**
+ * Fail-closed validation of the two flags that decide release scope.
+ *
+ * The dangerous states are the INCONSISTENT ones, and each is refused by name:
+ *
+ *  - native Focus ON while the JS flag is off → the archive carries Family
+ *    Controls entitlements and extension targets for a feature no screen can
+ *    reach. That is precisely the "dormant native functionality" App Review
+ *    rejects and the first-release scope forbids.
+ *  - JS Focus ON while native is off (iOS) → a reachable Focus Center whose
+ *    device controls cannot work, and a paywall for a product with no store
+ *    record.
+ *  - either flag set to anything but "true"/"false" → unparsed truthiness
+ *    deciding what ships. Refused rather than coerced.
+ *
+ * `platform` is needed because Android has no Family Controls stack at all:
+ * there the native flag is irrelevant and only the JS flag decides scope.
+ */
+export function assertReleaseScopeEnv(
+  env: Readonly<Record<string, string | undefined>>,
+  platform: "ios" | "android" | "any" = "any",
+): ReleaseScopeIssue[] {
+  const issues: ReleaseScopeIssue[] = [];
+  const raw = (name: string): string | undefined => {
+    const v = env[name];
+    return v === undefined ? undefined : v.trim();
+  };
+  const parseFlag = (name: string, fallback: boolean): boolean | null => {
+    const v = raw(name);
+    if (v === undefined || v === "") return fallback;
+    if (v === "true") return true;
+    if (v === "false") return false;
+    issues.push({
+      field: name,
+      value: v,
+      problem: 'must be exactly "true" or "false" — release scope is never inferred from loose truthiness',
+    });
+    return null;
+  };
+
+  // Default OFF: an unset flag ships the initial release, never Focus.
+  const jsFocus = parseFlag(FOCUS_ENABLED_ENV, false);
+  const nativeRaw = raw(FOCUS_IOS_NATIVE_ENV);
+  const nativeFocus = nativeRaw === undefined || nativeRaw === "" ? false : nativeRaw === "1";
+  if (nativeRaw !== undefined && nativeRaw !== "" && nativeRaw !== "1" && nativeRaw !== "0") {
+    issues.push({
+      field: FOCUS_IOS_NATIVE_ENV,
+      value: nativeRaw,
+      problem: 'must be exactly "1" or "0" (or unset) — the prebuild gate is not a truthiness test',
+    });
+  }
+  if (jsFocus === null) return issues;
+
+  if (nativeFocus && !jsFocus) {
+    issues.push({
+      field: FOCUS_IOS_NATIVE_ENV,
+      value: nativeRaw ?? "",
+      problem: `${FOCUS_IOS_NATIVE_ENV}=1 with ${FOCUS_ENABLED_ENV}!=true would ship Family Controls entitlements and Focus extension targets for a feature no screen can reach — dormant native functionality is refused`,
+    });
+  }
+  if (jsFocus && !nativeFocus && platform !== "android") {
+    issues.push({
+      field: FOCUS_ENABLED_ENV,
+      value: "true",
+      problem: `${FOCUS_ENABLED_ENV}=true with ${FOCUS_IOS_NATIVE_ENV}!=1 would ship a reachable iOS Focus Center whose device controls cannot work; set both or neither`,
+    });
+  }
+  return issues;
+}
+
+/** The release profile the given environment resolves to (fail-closed). */
+export function releaseProfileForEnv(
+  env: Readonly<Record<string, string | undefined>>,
+): MobileReleaseProfile {
+  return (env[FOCUS_ENABLED_ENV] ?? "").trim() === "true" ? "focus-future" : "initial";
+}

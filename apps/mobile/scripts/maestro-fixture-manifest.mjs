@@ -69,6 +69,11 @@ function varsOf(file, seen = new Set()) {
 //   real-device         — AASA verification, notification taps, biometrics
 //   clerk-live-network  — QUIC-only Clerk connections on the macOS runners
 const IOS_EXCLUDED = new Set(["android", "android-only", "universal-link", "real-device", "clerk-live-network"]);
+// Mirror of e2e-plan.mjs POST_V1_EXCLUDED_TAGS — keep in lockstep (asserted by
+// src/__tests__/e2e-plan.test.ts). Flows for features outside the first store
+// release are dropped on EVERY platform, not just iOS: the shipping binary
+// does not expose those surfaces at all, so the flows cannot pass against it.
+const POST_V1_EXCLUDED = new Set(["post-v1"]);
 function inSuite(tags, suite) {
   // Comma-joined suites union their members (push runs auth,deeplink).
   if (suite.includes(",")) return suite.split(",").some((s) => inSuite(tags, s.trim()));
@@ -78,6 +83,7 @@ function inSuite(tags, suite) {
   throw new Error(`unknown suite: ${suite}`);
 }
 function onPlatform(tags, platform) {
+  if (tags.some((t) => POST_V1_EXCLUDED.has(t))) return false;
   if (platform === "ios") return !tags.some((t) => IOS_EXCLUDED.has(t));
   return true; // android runs everything today
 }
