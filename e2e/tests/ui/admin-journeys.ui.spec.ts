@@ -81,7 +81,12 @@ test.describe("ANAV-01 — admin navigation at every width", () => {
         }
 
         // No horizontal scroll of the chrome (doc 11): the document is never
-        // wider than the viewport at any ladder width.
+        // wider than the viewport at any ladder width. Measured on the SETTLED
+        // chrome: topbar controls resolve their labels from client data after
+        // hydration, so measuring mid-flight reads the narrower pre-hydration
+        // widths and passes over a real overflow — which is how a 320px one
+        // reached main.
+        await page.waitForLoadState("networkidle").catch(() => {});
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );

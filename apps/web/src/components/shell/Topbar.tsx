@@ -63,7 +63,9 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
             <AdminNotificationsBell />
           </>
         ) : null}
-        <LanguageSwitcher variant="light" />
+        {/* Icon-only below `sm`, like the jump palette beside it: at 320px this row has ~288px
+            to spend and the full trigger takes 126px of it. */}
+        <LanguageSwitcher variant="light" compact="belowSm" />
         <div className="hidden text-end sm:block">
           <div className="text-sm font-extrabold leading-tight text-ink">{user.name}</div>
           <div className="text-xs font-semibold text-muted-strong">{roleLabel}</div>
