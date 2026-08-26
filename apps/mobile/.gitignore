@@ -22,3 +22,10 @@ credentials.json
 *.keystore
 *.jks
 
+
+# Release scope (see plugins/withAivoFocus.js): the AIVO Focus native module is
+# un-autolinked by default so the FIRST store release cannot carry dormant
+# FamilyControls/DeviceActivity/ManagedSettings code. The committed source of
+# truth is expo-module.config.future.json; the plugin MATERIALIZES this file at
+# prebuild only for a Focus-enabled profile, so it is build output, not source.
+/modules/aivo-focus/expo-module.config.json

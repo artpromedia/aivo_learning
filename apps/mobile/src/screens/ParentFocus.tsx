@@ -22,6 +22,7 @@ import {
   openPlaySubscriptions, defaultOfferFor, type PlaySubscriptionProduct,
 } from "@mobile/lib/googlePlayBilling";
 import { APPLE_ADDON_SKU, GOOGLE_ADDON_SKU, GOOGLE_BASE_PLAN_ID } from "@mobile/lib/storeIdentity";
+import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
 import {
   capabilityMayClaimDeviceLock, capabilityTruthTier, isFocusCapability,
   type FocusCapability,
@@ -137,11 +138,22 @@ function EntitlementCard({
   const granted = Boolean(ent?.resolution.granted);
   const source = ent?.resolution.source ?? "none";
   const storeRail = Platform.OS === "ios" ? iapSupported() : playBillingSupported();
+  // false when this build's release profile excludes the Focus add-on.
+  // A plain boolean (not the SKU object) so it is referentially stable and
+  // can sit in the effect's dependency array without re-running every render.
+  const focusInRelease = focusReleaseEnabled();
 
   // Load the STORE's localized price — never a hardcoded currency on mobile.
+  //
+  // RELEASE SCOPE: `focusReleaseEnabled()` is false in the first release, which has no
+  // App Store Connect / Play record for the Focus product. Asking the store for
+  // an id it does not know returns an empty result on iOS and an error on Play,
+  // so the request is not made at all. This screen is already unreachable there
+  // (nav.ts, destinations.ts and App.tsx all gate it); this is the last line of
+  // defence — the paywall cannot transact even if something mounts it.
   React.useEffect(() => {
     let alive = true;
-    if (granted || !storeRail) return;
+    if (granted || !storeRail || !focusInRelease) return;
     if (Platform.OS === "ios") {
       void getProducts([APPLE_ADDON_SKU.focus]).then((r) => {
         if (alive && r.ok) setAppleProduct(r.value.find((p) => p.sku === APPLE_ADDON_SKU.focus) ?? null);
@@ -152,7 +164,7 @@ function EntitlementCard({
       });
     }
     return () => { alive = false; };
-  }, [granted, storeRail]);
+  }, [granted, storeRail, focusInRelease]);
 
   /** Success screens re-read the SERVER entitlement before claiming activation. */
   const confirmActivation = React.useCallback(async (): Promise<boolean> => {
@@ -175,6 +187,7 @@ function EntitlementCard({
     setBusy("purchase"); setError(null); setNotice(null);
     try {
       if (Platform.OS === "ios") {
+        if (!focusInRelease) return;
         const p = await requestPurchase(APPLE_ADDON_SKU.focus);
         if (!p.ok) { if (p.code !== "E_USER_CANCELLED") setError(tm("purchaseFailed")); return; }
         const verify = await api.verifyAppleAddonPurchase(tid, "focus", learner.id, p.value.signedTransaction);
@@ -182,6 +195,7 @@ function EntitlementCard({
         await finishTransaction(p.value);
       } else {
         const offer = playProduct ? defaultOfferFor(playProduct, GOOGLE_BASE_PLAN_ID) : null;
+        if (!focusInRelease) return;
         const p = await launchPurchase(GOOGLE_ADDON_SKU.focus, offer?.offerToken);
         if (!p.ok) { if (p.code !== "E_USER_CANCELLED") setError(tm("purchaseFailed")); return; }
         const verify = await api.verifyGoogleAddonPurchase(
