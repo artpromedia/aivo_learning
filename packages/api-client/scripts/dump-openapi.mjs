@@ -42,6 +42,18 @@ const SERVICES = [
     // real plugins").
     modulePath: path.join(REPO_ROOT, "services", "iep-svc", "dist", "index.js"),
   },
+  // Onboarded with the language-preference workstream, so the documents that back
+  // `src/identity-svc.ts` / `src/family-svc.ts` are GENERATED from the routes rather than
+  // hand-edited to match them. A hand-edited spec is one that can silently disagree with the
+  // service it claims to describe — which is precisely what a generated client must not do.
+  {
+    name: "identity-svc",
+    modulePath: path.join(REPO_ROOT, "services", "identity-svc", "dist", "index.js"),
+  },
+  {
+    name: "family-svc",
+    modulePath: path.join(REPO_ROOT, "services", "family-svc", "dist", "index.js"),
+  },
 ];
 
 async function main() {
