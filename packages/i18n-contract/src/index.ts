@@ -1357,10 +1357,24 @@ export interface LearnerLanguageRepository {
   followFamily(learnerId: string, actor: PreferenceActor): Promise<LearnerLanguageRecord>;
 }
 
-/** What a cascade would do to one learner, computed from stored state alone. */
+/**
+ * What a cascade would do to one learner, computed from stored state alone.
+ *
+ * Three outcomes, not two, because preservation is decided PER SCOPE. A child who chose
+ * English lessons but has never had a read-aloud language set is neither "changing" nor
+ * "preserved" — a cascade moves their voice to Spanish and leaves their lessons in English.
+ * Collapsing that into either bucket would make the review screen lie in one direction or the
+ * other: "Mateo keeps English" hides that his AAC board is about to change, and "Mateo will
+ * change to Spanish" hides that his lessons will not.
+ */
 export interface CascadeOutcome {
   learnerId: string;
-  outcome: "will_change" | "preserved";
+  /**
+   * `will_change` — every requested scope is inheriting and will be written.
+   * `preserved` — the learner carries their own value for every requested scope.
+   * `partially_preserved` — some of each; both lists below are non-empty.
+   */
+  outcome: "will_change" | "preserved" | "partially_preserved";
   /** Scopes the cascade would write. */
   changingScopes: LearnerLanguageScope[];
   /** Scopes that stay because the learner carries their own value. */
@@ -1384,12 +1398,32 @@ export function planCascadeForLearner(
     if (stored === null || override) changingScopes.push(scope);
     else preservedScopes.push(scope);
   }
-  return {
-    learnerId: record.learnerId,
-    outcome: changingScopes.length > 0 ? "will_change" : "preserved",
-    changingScopes,
-    preservedScopes,
-  };
+  const outcome =
+    changingScopes.length === 0
+      ? "preserved"
+      : preservedScopes.length === 0
+        ? "will_change"
+        : "partially_preserved";
+  return { learnerId: record.learnerId, outcome, changingScopes, preservedScopes };
+}
+
+/**
+ * The whole cascade decision for a family, as a pure function of stored state.
+ *
+ * Preview and apply BOTH call this. That is not a tidiness preference: a preview computed by
+ * one code path and an apply performed by another is exactly how a parent comes to be shown
+ * "Mateo keeps English" and then finds Mateo in Spanish. Sharing the planner makes
+ * "preview and apply agree" a property of the code rather than a promise in a document.
+ */
+export function planCascade(
+  learners: readonly (Pick<LearnerLanguageRecord, "learnerId"> & LearnerLanguageAxes)[],
+  scopes: readonly LearnerLanguageScope[],
+  overrideLearnerIds: readonly string[] = [],
+): CascadeOutcome[] {
+  const overrides = new Set(overrideLearnerIds);
+  return learners.map((record) =>
+    planCascadeForLearner(record, scopes, overrides.has(record.learnerId)),
+  );
 }
 
 /* ============================================================================

@@ -303,13 +303,14 @@ describe("cascade planning — null means inherit", () => {
     expect(plan.preservedScopes).toEqual(["instructional", "communication"]);
   });
 
-  it("preserves per SCOPE, not per learner — a partly-set learner keeps only what they set", () => {
+  it("reports partial preservation per SCOPE — a partly-set learner is neither bucket", () => {
+    // The review screen must be able to say "keeps English lessons, voice moves to Spanish".
     const plan = planCascadeForLearner(
       { learnerId: "c", ...axes({ instructionalLocale: "en" }) },
       scopes,
       false,
     );
-    expect(plan.outcome).toBe("will_change");
+    expect(plan.outcome).toBe("partially_preserved");
     expect(plan.changingScopes).toEqual(["communication"]);
     expect(plan.preservedScopes).toEqual(["instructional"]);
   });
