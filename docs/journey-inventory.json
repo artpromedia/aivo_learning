@@ -25,7 +25,7 @@
     "perApp": {
       "web": {
         "routes": 301,
-        "apis": 231,
+        "apis": 234,
         "controls": 642
       },
       "platform-admin": {
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 80,
         "registered": 80,
-        "controls": 310
+        "controls": 311
       }
     },
     "repo": {
       "routes": 368,
-      "apis": 255,
+      "apis": 258,
       "screens": 80,
-      "controls": 1477
+      "controls": 1478
     }
   },
   "routes": [
@@ -12863,6 +12863,12 @@
           },
           {
             "name": "revokeConsent",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/compliance/consent"
+          },
+          {
+            "name": "setAiProcessingConsent",
             "wire": "next-local",
             "store": "web-bff",
             "path": "/api/compliance/consent"

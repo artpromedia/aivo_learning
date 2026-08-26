@@ -94,6 +94,7 @@ export type ActivationEvent =
   | { type: "HANDOFF_ADVANCE" }
   | { type: "HANDOFF_SKIPPED" } // "Do this later" → home; recap stays honest-empty
   | { type: "GATE_PASSED" }
+  | { type: "GATE_FAILED" } // fails CLOSED: back to the learner-safe intro, never parent content
   | { type: "RECAP_DONE" }
   | { type: "OFFLINE"; offline: boolean }
   | { type: "CONSENT_VERSION_CHANGED" }
@@ -191,6 +192,11 @@ export function activationReducer(s: ActivationState, e: ActivationEvent): Activ
       }
       if (e.type === "GATE_PASSED" && s.handoffPhase === "gate")
         return { ...s, handoffPhase: "recap" };
+      if (e.type === "GATE_FAILED" && s.handoffPhase === "gate")
+        // Fail CLOSED to learner mode (design E4): whoever failed the adult
+        // gate stays on the learner-safe surface; the recap and every parent
+        // surface stay behind the gate.
+        return { ...s, handoffPhase: "learnerIntro" };
       if (e.type === "RECAP_DONE" && s.handoffPhase === "recap") return { ...s, step: "home" };
       return s;
     }

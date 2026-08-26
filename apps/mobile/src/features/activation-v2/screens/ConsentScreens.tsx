@@ -133,7 +133,7 @@ export function CoppaConsentScreen(p: {
 }
 
 /** B3 — separate third-party AI processing disclosure (toggle OFF by default). */
-export function AiDisclosureScreen(p: { onDecided: (allowed: boolean) => void; onBack: () => void }) {
+export function AiDisclosureScreen(p: { onDecided: (allowed: boolean) => void; onBack?: () => void }) {
   const t = useTranslations("activation.ai");
   const [allowed, setAllowed] = React.useState(false);
   React.useEffect(() => emitActivationEvent("activation_step_viewed", { step: "aiDisclosure" }), []);
