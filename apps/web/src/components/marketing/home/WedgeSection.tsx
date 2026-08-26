@@ -42,7 +42,7 @@ export async function WedgeSection() {
           <p className="mt-2.5 font-body text-base leading-relaxed text-glass-fg-muted">{t("body")}</p>
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-stretch gap-[18px]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-stretch gap-[18px]">
           {/* The wedge — visually dominant by design */}
           <div className="rounded-card border border-glass bg-glass p-[26px] backdrop-blur-sm">
             <span className="rounded-pill bg-accent px-2.5 py-1 font-body text-[10px] font-extrabold uppercase tracking-[0.1em] text-hero">

@@ -1,5 +1,53 @@
 import { describe, it, expect } from "vitest";
-import { flatten, missingKeys, setDeep, namespaceOf, loadCatalog, countArrayPaths, type Catalog } from "../catalog";
+import {
+  flatten,
+  missingKeys,
+  setDeep,
+  namespaceOf,
+  loadCatalog,
+  countArrayPaths,
+  missingArrayPaths,
+  arrayLeafEntries,
+  rebuildArray,
+  setDeepArray,
+  type Catalog,
+} from "../catalog";
+
+describe("catalog — atomic array pass", () => {
+  const en: Catalog = {
+    parent: { weekdays: ["Mon", "Tue"], rows: [{ label: "Focus", note: "Daily" }], s: "x" },
+    marketing: { faq: { items: [{ q: "Why?", a: "Because." }] } },
+  };
+
+  it("finds array paths absent in the target — additive-only (existing arrays untouched)", () => {
+    const target: Catalog = { parent: { weekdays: ["Lun", "Mar"] } };
+    expect(missingArrayPaths(en, target).sort()).toEqual(["marketing.faq.items", "parent.rows"]);
+  });
+
+  it("extracts indexed string leaves for translation", () => {
+    expect(arrayLeafEntries("parent.rows", en.parent!["rows"] as unknown[])).toEqual([
+      { key: "parent.rows[0].label", source: "Focus" },
+      { key: "parent.rows[0].note", source: "Daily" },
+    ]);
+  });
+
+  it("rebuilds the array only when EVERY leaf translated (atomic)", () => {
+    const rows = (en.parent as Catalog)["rows"] as unknown[];
+    const full = new Map([
+      ["parent.rows[0].label", "Fokus"],
+      ["parent.rows[0].note", "Täglich"],
+    ]);
+    expect(rebuildArray("parent.rows", rows, full)).toEqual([{ label: "Fokus", note: "Täglich" }]);
+    const partial = new Map([["parent.rows[0].label", "Fokus"]]);
+    expect(rebuildArray("parent.rows", rows, partial)).toBeNull();
+  });
+
+  it("writes the rebuilt array wholesale at the object path", () => {
+    const cat: Catalog = {};
+    setDeepArray(cat, "parent.weekdays", ["Lun", "Mar"]);
+    expect(cat).toEqual({ parent: { weekdays: ["Lun", "Mar"] } });
+  });
+});
 
 describe("catalog — flatten", () => {
   it("flattens nested keys, skips _meta, and ignores non-string leaves", () => {

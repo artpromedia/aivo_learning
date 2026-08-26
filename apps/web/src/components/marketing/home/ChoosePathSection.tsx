@@ -35,10 +35,10 @@ export async function ChoosePathSection() {
           <h2 className="mt-2.5 font-heading text-section-h2 font-bold text-ink">{t("title")}</h2>
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-start gap-[18px]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(280px,100%),1fr))] items-start gap-[18px]">
           {/* Families — catalog-driven */}
           <div className="rounded-card border border-subtle bg-card p-[22px] shadow-sm">
-            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
               {t("families.label")}
             </h3>
             {pricing.degraded ? (
@@ -59,7 +59,8 @@ export async function ChoosePathSection() {
                           {t("families.mostChosen")}
                         </span>
                       ) : null}
-                      <div className="flex items-baseline justify-between gap-2">
+                      {/* flex-wrap: name + price exceed the card at 320px \u2014 the price drops below instead of overflowing. */}
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
                         <span className="font-body text-[15px] font-extrabold text-ink">{plan.name}</span>
                         <span className="font-heading text-lg font-semibold text-ink">{plan.price}</span>
                       </div>
@@ -87,13 +88,13 @@ export async function ChoosePathSection() {
             ) : null}
             {/* Annual is not merely hidden — we say why, so the absence is not read as a missing feature. */}
             {!pricing.annualAvailable ? (
-              <p className="mt-1 font-body text-[11px] text-muted-faint">{t("families.annualPending")}</p>
+              <p className="mt-1 font-body text-[11px] text-muted">{t("families.annualPending")}</p>
             ) : null}
           </div>
 
           {/* Institutions — approval-gated pricing */}
           <div className="rounded-card border border-subtle bg-card p-[22px] shadow-sm">
-            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
               {t("institutions.label")}
             </h3>
             <ul className="flex flex-col gap-2.5">
@@ -124,7 +125,7 @@ export async function ChoosePathSection() {
 
           {/* Partners — discussion CTA only, never self-serve signup */}
           <div className="rounded-card border border-subtle bg-card p-[22px] shadow-sm">
-            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
+            <h3 className="mb-3 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
               {t("partners.label")}
             </h3>
             <ul className="flex flex-col gap-2">

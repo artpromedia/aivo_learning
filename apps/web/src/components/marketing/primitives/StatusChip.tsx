@@ -21,8 +21,9 @@ const ASSURANCE_CLASSES: Record<AssuranceStatus, string> = {
   contractual: "text-violet-800 bg-violet-50 border-violet-200",
   self_assessed: "text-slate-600 bg-card border-default",
   in_progress: "text-amber-700 bg-amber-50 border-amber-200",
-  planned: "text-slate-500 bg-slate-100 border-default",
-  not_disclosed: "text-slate-500 bg-card border-dashed border-slate-300",
+  // slate-600: slate-500 on slate-100 is 4.34 — under the 4.5 AA floor.
+  planned: "text-slate-600 bg-slate-100 border-default",
+  not_disclosed: "text-slate-600 bg-card border-dashed border-slate-300",
 };
 
 const CHIP =
@@ -40,7 +41,8 @@ export async function AssuranceChip({
   return (
     <span className={`${CHIP} ${ASSURANCE_CLASSES[status]}`}>
       {t(status)}
-      {detail ? <span className="ms-1 font-bold opacity-90">· {detail}</span> : null}
+      {/* No opacity here: 0.9 blends amber-700 below the 4.5 AA contrast floor. */}
+      {detail ? <span className="ms-1 font-bold">· {detail}</span> : null}
     </span>
   );
 }
@@ -62,7 +64,7 @@ const EVIDENCE_CLASSES: Record<EvidenceLevel, string> = {
   customer_observation: "text-cyan-700 bg-cyan-50 border-cyan-200",
   pilot_finding: "text-amber-700 bg-amber-50 border-amber-200",
   independent_evaluation: "text-violet-800 bg-violet-50 border-violet-200",
-  causal_result: "text-slate-500 bg-slate-100 border-default",
+  causal_result: "text-slate-600 bg-slate-100 border-default",
 };
 
 export async function EvidenceChip({ level }: { level: EvidenceLevel }) {
@@ -90,7 +92,7 @@ export async function SyntheticBadge({ compact = false }: { compact?: boolean })
 export async function NotYetMeasured() {
   const t = await getTranslations("marketing.common");
   return (
-    <span className="inline-flex items-center whitespace-nowrap rounded-pill bg-slate-100 px-2 py-0.5 text-[10px] font-body font-extrabold text-slate-500">
+    <span className="inline-flex items-center whitespace-nowrap rounded-pill bg-slate-100 px-2 py-0.5 text-[10px] font-body font-extrabold text-slate-600">
       {t("notYetMeasured")}
     </span>
   );

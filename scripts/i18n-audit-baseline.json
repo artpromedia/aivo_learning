@@ -3,73 +3,73 @@
   "counts": {
     "apps/web:es": {
       "present": true,
-      "missing": 1132,
+      "missing": 0,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:fr": {
       "present": true,
-      "missing": 1132,
+      "missing": 0,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:de": {
       "present": true,
-      "missing": 1132,
+      "missing": 0,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:pt": {
       "present": true,
-      "missing": 1132,
+      "missing": 0,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:zh": {
       "present": true,
-      "missing": 1132,
+      "missing": 17,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:ja": {
       "present": true,
-      "missing": 1132,
+      "missing": 0,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:ko": {
       "present": true,
-      "missing": 1132,
+      "missing": 0,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:ar": {
       "present": true,
-      "missing": 1132,
+      "missing": 0,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },
     "apps/web:hi": {
       "present": true,
-      "missing": 1132,
+      "missing": 0,
       "empty": 0,
-      "identical": 1,
+      "identical": 0,
       "placeholder": 0,
       "seeded": 0
     },

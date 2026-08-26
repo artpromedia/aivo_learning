@@ -1488,8 +1488,13 @@ jobs:
 
   ios-e2e:
     # Scheduled/dispatch only — never PR-blocking. A SIMULATOR build needs no
-    # Apple credentials: xcodebuild against the iphonesimulator SDK with code
-    # signing disabled produces an installable .app.
+    # Apple credentials: xcodebuild against the iphonesimulator SDK with AD-HOC
+    # signing (CODE_SIGN_IDENTITY="-") produces an installable .app WITH its
+    # application-identifier entitlement. Fully-disabled signing is NOT enough:
+    # securityd refuses every Keychain call from an entitlement-less binary
+    # (errSecMissingEntitlement, -34018), so expo-secure-store persists nothing
+    # — run #209's cold-relaunch flow relaunched into the signed-out door
+    # because the learner session had never actually been written.
     #
     # Honest remaining constraints on the simulator:
     #   • https universal links cannot verify: an UNSIGNED simulator build has
@@ -1639,7 +1644,7 @@ jobs:
       - name: Generate the native iOS project (expo prebuild)
         run: npx expo prebuild --platform ios
 
-      - name: Build for the iOS simulator (no code signing)
+      - name: Build for the iOS simulator (ad-hoc signed — Keychain needs the entitlement)
         run: |
           WORKSPACE=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
           if [ -z "$WORKSPACE" ]; then
@@ -1650,7 +1655,9 @@ jobs:
           xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
             -configuration Release -sdk iphonesimulator \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
             build
 
       - name: Install Maestro CLI (pinned)

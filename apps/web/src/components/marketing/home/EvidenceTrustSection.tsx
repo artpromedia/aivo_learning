@@ -58,7 +58,7 @@ export async function EvidenceTrustSection() {
           <p className="mt-2.5 font-body text-base leading-relaxed text-muted">{t("body")}</p>
         </div>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-6">
           <ul className="flex flex-col gap-2.5">
             {EVIDENCE_ITEMS.map(({ key, level }) => (
               <li
@@ -82,7 +82,9 @@ export async function EvidenceTrustSection() {
               {trustRows.map((row, i) => (
                 <li
                   key={row.key}
-                  className={`flex items-center justify-between gap-2.5 py-2.5 ${
+                  // flex-wrap: the widest chip (in-progress + expected-quarter
+                  // detail) must drop below its label at 320px, not overflow.
+                  className={`flex flex-wrap items-center justify-between gap-2.5 py-2.5 ${
                     i < trustRows.length - 1 ? "border-b border-subtle" : ""
                   }`}
                 >

@@ -16,11 +16,11 @@ const META_KEY = "_meta";
 /**
  * Flatten to dotted-key → string. Skips the top-level `_meta` note and non-string leaves.
  *
- * Arrays are intentionally NOT descended into. The runtime fallback (src/i18n/request.ts
- * `deepMerge`) replaces arrays *wholesale*, so a partially machine-translated array would
- * corrupt it. Array/list messages (lists, tables, weekday names) are therefore TMS-owned —
- * Crowdin translates the string values inside JSON arrays/objects while preserving structure.
- * `countArrayPaths()` surfaces how many are excluded so the boundary stays visible.
+ * Arrays are intentionally NOT descended into here: the runtime fallback
+ * (src/i18n/request.ts `deepMerge`) replaces arrays *wholesale*, so array
+ * messages travel through the ATOMIC array pass below (`missingArrayPaths` →
+ * `arrayLeafEntries` → `rebuildArray`) instead of the per-key flat pass.
+ * `countArrayPaths()` keeps the boundary visible in reports.
  */
 export function flatten(obj: Catalog, prefix = ""): FlatEntries {
   const out: FlatEntries = new Map();
@@ -85,3 +85,89 @@ export function setDeep(catalog: Catalog, dottedKey: string, value: string): voi
 
 /** Top-level namespace of a dotted key (drives per-namespace model selection). */
 export const namespaceOf = (dottedKey: string): string => dottedKey.split(".")[0];
+
+/* ----------------------------- array messages ------------------------------ */
+
+/**
+ * Array messages (lists, tables, weekday names) are translated ATOMICALLY:
+ * every string leaf of the array must validate, or the whole array is left
+ * absent for the next run. That preserves the runtime `deepMerge` invariant
+ * (arrays replace wholesale — a partial array would corrupt it) while closing
+ * the audit's missing-key remainder that the flat pass cannot reach.
+ * Additive-only still holds: an array the TMS already translated is skipped.
+ */
+
+/** Dotted OBJECT paths whose EN value is an array but is absent in the target. */
+export function missingArrayPaths(source: Catalog, target: Catalog): string[] {
+  const out: string[] = [];
+  const walk = (node: unknown, tgt: unknown, prefix: string): void => {
+    if (!node || typeof node !== "object" || Array.isArray(node)) return;
+    for (const [k, v] of Object.entries(node as Catalog)) {
+      if (prefix === "" && k === META_KEY) continue;
+      const key = prefix ? `${prefix}.${k}` : k;
+      const t = tgt && typeof tgt === "object" && !Array.isArray(tgt) ? (tgt as Catalog)[k] : undefined;
+      if (Array.isArray(v)) {
+        if (!Array.isArray(t)) out.push(key);
+      } else {
+        walk(v, t, key);
+      }
+    }
+  };
+  walk(source, target, "");
+  return out;
+}
+
+/** String leaves of an array value as translatable entries ("path[0].title" → text). */
+export function arrayLeafEntries(arrayPath: string, value: unknown[]): { key: string; source: string }[] {
+  const out: { key: string; source: string }[] = [];
+  const walk = (node: unknown, prefix: string): void => {
+    if (typeof node === "string") {
+      out.push({ key: prefix, source: node });
+    } else if (Array.isArray(node)) {
+      node.forEach((v, i) => walk(v, `${prefix}[${i}]`));
+    } else if (node && typeof node === "object") {
+      for (const [k, v] of Object.entries(node as Catalog)) walk(v, `${prefix}.${k}`);
+    }
+  };
+  value.forEach((v, i) => walk(v, `${arrayPath}[${i}]`));
+  return out;
+}
+
+/** Rebuild the EN array with every string leaf swapped for its translation.
+ *  Returns null if ANY leaf is missing — the caller must then skip the array. */
+export function rebuildArray(
+  arrayPath: string,
+  value: unknown[],
+  translations: ReadonlyMap<string, string>,
+): unknown[] | null {
+  let complete = true;
+  const walk = (node: unknown, prefix: string): unknown => {
+    if (typeof node === "string") {
+      const t = translations.get(prefix);
+      if (t === undefined) { complete = false; return node; }
+      return t;
+    }
+    if (Array.isArray(node)) return node.map((v, i) => walk(v, `${prefix}[${i}]`));
+    if (node && typeof node === "object") {
+      const out: Catalog = {};
+      for (const [k, v] of Object.entries(node as Catalog)) out[k] = walk(v, `${prefix}.${k}`);
+      return out;
+    }
+    return node; // numbers/booleans/null copy through untranslated
+  };
+  const rebuilt = value.map((v, i) => walk(v, `${arrayPath}[${i}]`)) as unknown[];
+  return complete ? rebuilt : null;
+}
+
+/** Set an array value at a dotted OBJECT path (no [i] segments — arrays replace wholesale). */
+export function setDeepArray(catalog: Catalog, dottedKey: string, value: unknown[]): void {
+  const parts = dottedKey.split(".");
+  let node: Record<string, unknown> = catalog;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const p = parts[i];
+    const next = node[p];
+    if (typeof next !== "object" || next === null || Array.isArray(next)) node[p] = {};
+    node = node[p] as Record<string, unknown>;
+  }
+  node[parts[parts.length - 1]] = value;
+}

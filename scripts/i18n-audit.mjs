@@ -173,7 +173,9 @@ function allowedIdentical(value) {
   // ("/signup?plan=free") and lowercase identifier slugs ("free", "pro") that
   // code — not the reader — consumes.
   if (/^\/[\w\-/?#=&.]*$/.test(v)) return true;
-  if (/^[a-z][a-z0-9_-]*$/.test(v) && !v.includes(" ")) return true;
+  // Identifier slugs code consumes — lowercase start blocks English words
+  // ("Champion"), the camelCase tail admits keys like "securityExam".
+  if (/^[a-z][a-zA-Z0-9_-]*$/.test(v) && !v.includes(" ")) return true;
   if (DNT.has(v)) return true; // a single approved brand/acronym
   // A value built only of approved tokens (e.g. "AIVO" / "IEP / 504").
   const tokens = v.split(/[\s/|,.:–—-]+/).filter(Boolean);

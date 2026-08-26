@@ -36,7 +36,8 @@ export async function HeroSection() {
         className="pointer-events-none absolute -bottom-[140px] -end-[60px] size-[460px] rounded-full bg-hero-glow-cyan blur-[70px]"
       />
 
-      <div className="relative mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-center gap-[clamp(28px,4cqw,56px)] px-6 py-hero-y">
+      {/* min(300px,100%): a fixed 300px floor overflows the 272px content box at 320px (WCAG 1.4.10). */}
+      <div className="relative mx-auto grid max-w-marketing-home grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-center gap-[clamp(28px,4cqw,56px)] px-6 py-hero-y">
         <div className="max-w-[640px]">
           <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary-light">
             {t("eyebrow")}
@@ -89,7 +90,8 @@ export async function HeroSection() {
               />
               <div className="flex-1">
                 <p className="font-body text-sm font-extrabold text-ink">{t("card.lessonTitle")}</p>
-                <p className="font-body text-xs font-semibold text-muted">{t("card.lessonMeta")}</p>
+                {/* muted-strong: plain muted is 4.33 on the violet-50 tile — under AA. */}
+                <p className="font-body text-xs font-semibold text-muted-strong">{t("card.lessonMeta")}</p>
               </div>
               <span className="rounded-pill bg-gradient-primary-br px-3.5 py-2 font-body text-xs font-extrabold text-ink-inverse">
                 {t("card.start")}
@@ -99,7 +101,7 @@ export async function HeroSection() {
             <div className="mt-2.5 flex flex-col gap-1.5">
               <p className="font-body text-xs font-bold text-muted">{t("card.whyLabel")}</p>
               <p className="font-body text-[13px] leading-relaxed text-ink-2">{t("card.why")}</p>
-              <p className="mt-1 font-body text-[11px] font-bold text-muted-faint">{t("card.transparency")}</p>
+              <p className="mt-1 font-body text-[11px] font-bold text-muted">{t("card.transparency")}</p>
             </div>
           </div>
         </div>

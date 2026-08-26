@@ -87,25 +87,47 @@ test.describe("keyboard-only navigation", () => {
     expect(await page.locator("main#main").count()).toBe(1);
   });
 
-  test("every primary-nav link is reachable by Tab alone", async ({ page }) => {
+  test("every primary-nav entry is reachable by Tab alone", async ({ page }) => {
     await page.goto("/");
-    const navLinks = page.locator("header nav a");
-    const expected = new Set(
-      (await navLinks.evaluateAll((els) => els.map((el) => el.getAttribute("href")))).filter(
-        (href): href is string => href !== null,
-      ),
-    );
-    expect(expected.size).toBeGreaterThanOrEqual(5);
+    // GTM IA: the header nav is five audience MENU BUTTONS plus direct links
+    // (Pricing) — reachability means every top-level entry takes keyboard
+    // focus, and an opened menu exposes its item links to Tab.
+    const entries = page.locator("header nav > a[href], header nav > button");
+    const expectedCount = await entries.count();
+    expect(expectedCount).toBeGreaterThanOrEqual(5);
 
     const reached = new Set<string>();
     // Tab through the header; bounded so a keyboard trap fails loudly instead
     // of hanging.
-    for (let presses = 0; presses < 40 && reached.size < expected.size; presses++) {
+    for (let presses = 0; presses < 40 && reached.size < expectedCount; presses++) {
       await page.keyboard.press("Tab");
-      const href = await focusedHeaderNavHref(page);
-      if (href && expected.has(href)) reached.add(href);
+      const id = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        if (!el || !el.closest("header nav")) return null;
+        if (el.tagName === "A") return `a:${el.getAttribute("href")}`;
+        if (el.tagName === "BUTTON") return `b:${el.textContent?.trim()}`;
+        return null;
+      });
+      if (id) reached.add(id);
     }
-    expect([...reached].sort()).toEqual([...expected].sort());
+    expect(reached.size).toBe(expectedCount);
+
+    // A menu opened from the keyboard exposes its links to Tab.
+    await page.locator("header nav > button").first().focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#marketing-megamenu")).toBeVisible();
+    const panelReached = new Set<string>();
+    for (let presses = 0; presses < 30; presses++) {
+      await page.keyboard.press("Tab");
+      const href = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        return el && el.tagName === "A" && el.closest("#marketing-megamenu")
+          ? el.getAttribute("href")
+          : null;
+      });
+      if (href) panelReached.add(href);
+    }
+    expect(panelReached.size).toBeGreaterThanOrEqual(3);
   });
 
   test("keyboard focus draws the visible focus ring on nav links", async ({ page }) => {
@@ -137,12 +159,24 @@ test.describe("prefers-reduced-motion", () => {
     });
   }
 
-  test("decorative animations are actually disabled (motion-reduce:animate-none)", async ({ page }) => {
+  test("decorative animations are actually disabled under reduced motion", async ({ page }) => {
     await page.goto("/");
-    const animated = page.locator('[class*="motion-reduce:animate-none"]').first();
-    await expect(animated).toBeAttached();
-    const animationName = await animated.evaluate((el) => getComputedStyle(el).animationName);
-    expect(animationName).toBe("none");
+    // The global kill switch (globals.css @media prefers-reduced-motion) clamps
+    // every animation to ~0ms. Sweep the WHOLE page for an effectively-running
+    // animation instead of anchoring on one hand-picked class — the anchored
+    // version went stale the first time the homepage was recomposed.
+    const running = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("*")]
+        .filter((el) => {
+          const cs = getComputedStyle(el);
+          if (cs.animationName === "none") return false;
+          const first = cs.animationDuration.split(",")[0].trim();
+          const ms = parseFloat(first) * (first.endsWith("ms") ? 1 : 1000);
+          return ms > 100;
+        })
+        .map((el) => `${el.tagName.toLowerCase()}.${String(el.className)}`),
+    );
+    expect(running).toEqual([]);
   });
 });
 

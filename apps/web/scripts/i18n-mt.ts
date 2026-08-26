@@ -31,6 +31,10 @@ import {
   setDeep,
   namespaceOf,
   countArrayPaths,
+  missingArrayPaths,
+  arrayLeafEntries,
+  rebuildArray,
+  setDeepArray,
   type Catalog,
   type FlatEntries,
 } from "./i18n/catalog";
@@ -111,7 +115,7 @@ function runCheck(args: Args): number {
   return issues;
 }
 
-type LocaleResult = { translated: number; rejected: number; missing: number };
+type LocaleResult = { translated: number; rejected: number; missing: number; arrays: number; arraysSkipped: number };
 
 /** Build the per-locale list of {key, source} to translate. */
 function pendingEntries(enFlat: FlatEntries, target: FlatEntries, args: Args): Entry[] {
@@ -132,8 +136,7 @@ async function translateLocale(
   const catalog: Catalog = catalogExists(locale) ? loadCatalog(locale) : {};
   const target = flatten(catalog);
   const entries = pendingEntries(enFlat, target, args);
-  const result: LocaleResult = { translated: 0, rejected: 0, missing: entries.length };
-  if (entries.length === 0) return result;
+  const result: LocaleResult = { translated: 0, rejected: 0, missing: entries.length, arrays: 0, arraysSkipped: 0 };
 
   // Group by namespace so each chunk uses the right model, then slice into chunks.
   const byNamespace = new Map<string, Entry[]>();
@@ -150,7 +153,7 @@ async function translateLocale(
       const chunk = nsEntries.slice(i, i + args.chunk);
       let candidates: Record<string, string>;
       try {
-        candidates = await translateChunk({ client, model }, locale, chunk);
+        candidates = await translateChunkWithRetry({ client, model }, locale, chunk);
       } catch (err) {
         console.warn(`  [${locale}/${ns}] chunk failed (${(err as Error).message}) — left for next run`);
         continue;
@@ -170,24 +173,87 @@ async function translateLocale(
     }
   }
 
-  if (!args.dryRun && result.translated > 0) saveCatalog(locale, catalog);
+  // Array messages — atomic per array: all leaves validate or none land
+  // (deepMerge replaces arrays wholesale, so a partial array would corrupt).
+  const enCatalog = loadCatalog(SOURCE_LOCALE);
+  const arrayPaths = missingArrayPaths(enCatalog, catalog).filter((p) => inNamespaces(p, args.namespaces));
+  for (const arrayPath of arrayPaths) {
+    const enValue = arrayPath.split(".").reduce<unknown>((o, k) => (o as Catalog)?.[k], enCatalog);
+    if (!Array.isArray(enValue)) continue;
+    const leaves = arrayLeafEntries(arrayPath, enValue);
+    if (leaves.length === 0) { setDeepArray(catalog, arrayPath, enValue); result.arrays++; continue; }
+    const model = modelForNamespace(namespaceOf(arrayPath), args.model);
+    const translated = new Map<string, string>();
+    let ok = true;
+    for (let i = 0; i < leaves.length && ok; i += args.chunk) {
+      const chunk = leaves.slice(i, i + args.chunk);
+      try {
+        const candidates = await translateChunkWithRetry({ client, model }, locale, chunk);
+        for (const leaf of chunk) {
+          const candidate = candidates[leaf.key];
+          if (candidate === undefined || !validateTranslation(leaf.source, candidate).ok) { ok = false; break; }
+          translated.set(leaf.key, candidate);
+        }
+      } catch {
+        ok = false;
+      }
+    }
+    const rebuilt = ok ? rebuildArray(arrayPath, enValue, translated) : null;
+    if (rebuilt) {
+      setDeepArray(catalog, arrayPath, rebuilt);
+      result.arrays++;
+    } else {
+      result.arraysSkipped++;
+      console.warn(`  [${locale}] array ${arrayPath} incomplete — left for next run (atomic)`);
+    }
+  }
+
+  if (!args.dryRun && (result.translated > 0 || result.arrays > 0)) saveCatalog(locale, catalog);
   return result;
+}
+
+/** Retry with binary SPLIT on failure: a truncated/malformed response for a
+ *  large chunk (zh/brain, rounds 2-3) succeeds as two smaller requests; a
+ *  single stubborn entry is retried once, then rethrown for "next run". */
+async function translateChunkWithRetry(
+  deps: Parameters<typeof translateChunk>[0],
+  locale: string,
+  entries: Entry[],
+): Promise<Record<string, string>> {
+  try {
+    return await translateChunk(deps, locale, entries);
+  } catch (err) {
+    if (entries.length <= 1) {
+      try {
+        return await translateChunk(deps, locale, entries);
+      } catch {
+        throw err;
+      }
+    }
+    const mid = Math.ceil(entries.length / 2);
+    const [a, b] = await Promise.all([
+      translateChunkWithRetry(deps, locale, entries.slice(0, mid)),
+      translateChunkWithRetry(deps, locale, entries.slice(mid)),
+    ]);
+    return { ...a, ...b };
+  }
 }
 
 async function runTranslate(args: Args): Promise<void> {
   const enFlat = flatten(loadCatalog(SOURCE_LOCALE));
 
   if (args.dryRun) {
-    const arrayPaths = countArrayPaths(loadCatalog(SOURCE_LOCALE));
     console.log("dry-run — reporting the translation delta (no API calls, no writes).");
-    console.log(`Flat string surface only; ${arrayPaths} array/list path(s) are TMS-owned and excluded.\n`);
+    const enCatalog = loadCatalog(SOURCE_LOCALE);
     for (const locale of args.locales) {
-      const target = catalogExists(locale) ? flatten(loadCatalog(locale)) : new Map<string, string>();
+      const catalog = catalogExists(locale) ? loadCatalog(locale) : {};
+      const target = flatten(catalog);
       const entries = pendingEntries(enFlat, target, args);
+      const arrays = missingArrayPaths(enCatalog, catalog).filter((p) => inNamespaces(p, args.namespaces));
       const perNs = new Map<string, number>();
       for (const e of entries) perNs.set(namespaceOf(e.key), (perNs.get(namespaceOf(e.key)) ?? 0) + 1);
       const breakdown = [...perNs.entries()].sort((a, b) => b[1] - a[1]).map(([ns, n]) => `${ns}:${n}`).join("  ");
-      console.log(`${locale}: ${entries.length} key(s) to translate${breakdown ? `  (${breakdown})` : ""}`);
+      console.log(`${locale}: ${entries.length} key(s) + ${arrays.length} array(s) to translate${breakdown ? `  (${breakdown})` : ""}`);
     }
     return;
   }
@@ -195,7 +261,10 @@ async function runTranslate(args: Args): Promise<void> {
   const client = makeClient();
   for (const locale of args.locales) {
     const r = await translateLocale(client, locale, enFlat, args);
-    console.log(`${locale}: +${r.translated} translated, ${r.rejected} rejected (→ English), of ${r.missing} pending`);
+    console.log(
+      `${locale}: +${r.translated} translated, ${r.rejected} rejected (→ English), of ${r.missing} pending; ` +
+        `+${r.arrays} array(s), ${r.arraysSkipped} array(s) deferred`,
+    );
   }
 }
 
