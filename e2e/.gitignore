@@ -9,3 +9,10 @@ blob-report/
 # artifact, never committed.
 journey-results.json
 artifacts/
+# Release-certification per-run evidence (asserted by assert-journeys-ran +
+# consumed by generate-enterprise-release-evidence.mjs) — never committed.
+fullstack-journey-results.json
+a11y-journey-results.json
+plane-journey-results.json
+visual-journey-results.json
+.fullstack/

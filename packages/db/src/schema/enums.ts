@@ -31,6 +31,12 @@ export const userRoleEnum = pgEnum("user_role", [
   "FINANCE",
   "DEVOPS",
   "ENGINEERING",
+  // Security operations (platform plane). @aivo/security has granted this
+  // role capabilities (incident response, impersonation.start) since the
+  // capability policy landed, but the DB enum never carried it, so no user
+  // row could actually HOLD the role — caught by the release-certification
+  // identity matrix (Prompt 6). Added by migration 0237.
+  "SECURITY",
 ]);
 
 export const tenantTypeEnum = pgEnum("tenant_type", [

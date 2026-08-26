@@ -82,6 +82,36 @@ export async function inviteDeliverySnapshots(
     } else snap.queued += n; // pending | failed(retrying) | delivering
     map.set(row.inviteId, snap);
   }
+
+  // Recency truth: a resend ROTATES the invite token, voiding every earlier
+  // email — so the LATEST email's outcome is the invite's state. Without
+  // this, one dead-lettered first send pinned "email_failed" forever, even
+  // after a later resend delivered (caught by the release-certification
+  // invitation journey).
+  const latestRows: Array<{ inviteId: string | null; status: string }> = await db
+    .selectDistinctOn([sql`${adaptiveEventOutbox.payload} ->> 'inviteId'`], {
+      inviteId: sql<string | null>`${adaptiveEventOutbox.payload} ->> 'inviteId'`,
+      status: adaptiveEventOutbox.status,
+    })
+    .from(adaptiveEventOutbox)
+    .where(
+      and(
+        eq(adaptiveEventOutbox.eventType, INVITE_EMAIL_EVENT),
+        inArray(sql`${adaptiveEventOutbox.payload} ->> 'inviteId'`, [...inviteIds]),
+      ),
+    )
+    .orderBy(
+      sql`${adaptiveEventOutbox.payload} ->> 'inviteId'`,
+      sql`${adaptiveEventOutbox.createdAt} DESC`,
+      sql`${adaptiveEventOutbox.id} DESC`,
+    );
+  for (const row of latestRows) {
+    if (!row.inviteId) continue;
+    const snap = map.get(row.inviteId);
+    if (!snap) continue;
+    snap.latest =
+      row.status === "delivered" ? "delivered" : row.status === "dead_letter" ? "failed" : "queued";
+  }
   return map;
 }
 

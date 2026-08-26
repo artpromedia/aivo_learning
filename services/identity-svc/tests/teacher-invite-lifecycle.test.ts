@@ -161,7 +161,13 @@ test("invite → queued → delivered lifecycle, with idempotent create", { skip
     });
     const invite2 = (list2.json() as any).pendingInvites.find((i: any) => i.email === email);
     assert.equal(invite2.state, "email_delivered");
-    assert.deepEqual(invite2.delivery, { queued: 0, accepted: 1, failed: 0, retryable: false });
+    assert.deepEqual(invite2.delivery, {
+      queued: 0,
+      accepted: 1,
+      failed: 0,
+      retryable: false,
+      latest: "delivered",
+    });
 
     const [outboxRow] = await b.db
       .select()
@@ -266,10 +272,14 @@ test("failed delivery → email_failed → resend rotates and recovers", { skip:
       headers: b.headers,
     });
     const afterRow = (after.json() as any).pendingInvites.find((i: any) => i.id === inviteId);
-    // Worst-known-truth: the dead-lettered original still shows until an
-    // operator clears it — but the delivered resend counts too.
+    // Recency truth (release-certification fix): the resend ROTATED the
+    // token, voiding the dead-lettered original — the LATEST email
+    // delivered, so the invite is delivered. The historical failure stays
+    // countable in the snapshot without pinning the state.
     assert.equal(afterRow.delivery.accepted, 1);
-    assert.equal(afterRow.state, "email_failed");
+    assert.equal(afterRow.delivery.failed, 1);
+    assert.equal(afterRow.delivery.latest, "delivered");
+    assert.equal(afterRow.state, "email_delivered");
   } finally {
     await b.app.close();
   }

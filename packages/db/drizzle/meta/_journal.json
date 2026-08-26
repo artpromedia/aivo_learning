@@ -1660,6 +1660,13 @@
       "when": 1788000200002,
       "tag": "0236_admin_saved_views",
       "breakpoints": true
+    },
+    {
+      "idx": 235,
+      "version": "7",
+      "when": 1788000200003,
+      "tag": "0237_user_role_security",
+      "breakpoints": true
     }
   ]
 }

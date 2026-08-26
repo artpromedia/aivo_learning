@@ -146,11 +146,38 @@ export async function loadSchoolAssignments(
       && roles.includes(String(pin.role))
       && !byId.has(pin.schoolId)
     ) {
-      byId.set(pin.schoolId, {
-        schoolId: pin.schoolId,
-        role: String(pin.role),
-        source: "users.school_id",
-      });
+      // An EXPLICIT revocation beats the implicit legacy pin: when a
+      // durable assignment row for this exact campus exists but was
+      // soft-removed, the stale `users.school_id` pin must not resurrect
+      // the access (release-certification stale-role finding — the pin
+      // fallback exists only for admins who predate the assignments
+      // table, i.e. who have NO row for the campus at all).
+      let explicitlyRevoked = false;
+      try {
+        const [revoked] = await db
+          .select({ id: schoolAdminAssignments.id })
+          .from(schoolAdminAssignments)
+          .where(
+            and(
+              eq(schoolAdminAssignments.userId, userId),
+              eq(schoolAdminAssignments.tenantId, tenantId),
+              eq(schoolAdminAssignments.schoolId, pin.schoolId),
+              isNotNull(schoolAdminAssignments.removedAt),
+            ),
+          )
+          .limit(1);
+        explicitlyRevoked = !!revoked;
+      } catch {
+        // Assignments table missing (pre-migration) — no revocation can
+        // exist, the pin stands.
+      }
+      if (!explicitlyRevoked) {
+        byId.set(pin.schoolId, {
+          schoolId: pin.schoolId,
+          role: String(pin.role),
+          source: "users.school_id",
+        });
+      }
     }
   } catch {
     // No-op — the durable-row path may still have populated the map.

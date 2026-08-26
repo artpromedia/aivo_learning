@@ -35,7 +35,7 @@ interface ReceiptActor extends SchoolScopeActorClaims {
   tenantId?: string;
 }
 
-function receiptActor(req: FastifyRequest, reply: FastifyReply): ReceiptActor | null {
+function requireReceiptActor(req: FastifyRequest, reply: FastifyReply): ReceiptActor | null {
   // The enterprise namespace guard verified the JWT and stashed the payload.
   const payload = (req as FastifyRequest & { user?: ReceiptActor }).user;
   if (!payload?.sub || !RECEIPT_ROLES.has(payload.role)) {
@@ -54,7 +54,7 @@ export function registerReceiptRoutes(app: FastifyInstance, db: unknown): void {
     "/admin/receipts/:operationId",
     { schema: getAdminReceiptSchema },
     async (req, reply) => {
-      const actor = receiptActor(req, reply);
+      const actor = requireReceiptActor(req, reply);
       if (!actor) return;
       if (!db) return reply.code(503).send({ error: "database_unavailable" });
 
@@ -79,7 +79,7 @@ export function registerReceiptRoutes(app: FastifyInstance, db: unknown): void {
     "/admin/receipts/:operationId/retry",
     { schema: postAdminReceiptRetrySchema },
     async (req, reply) => {
-      const actor = receiptActor(req, reply);
+      const actor = requireReceiptActor(req, reply);
       if (!actor) return;
       if (!db) return reply.code(503).send({ error: "database_unavailable" });
 

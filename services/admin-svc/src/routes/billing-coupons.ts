@@ -49,7 +49,12 @@ async function proxyToBilling(
       method,
       headers: {
         authorization: (req.headers.authorization as string) ?? "",
-        "content-type": "application/json",
+        // Only claim a JSON body when one is actually sent: Fastify parses
+        // DELETE bodies whenever content-type is set, so a body-less DELETE
+        // with this header is rejected as FST_ERR_CTP_EMPTY_JSON_BODY —
+        // which made the coupon-disable proxy path unusable (caught by the
+        // release-certification billing journey).
+        ...(body !== undefined ? { "content-type": "application/json" } : {}),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(8000),

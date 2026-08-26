@@ -132,6 +132,17 @@ export interface InvitationDeliverySnapshot {
   /** Entries dead-lettered. */
   failed: number;
   retryable: boolean;
+  /**
+   * Outcome of the MOST RECENT email for this invitation, when the reader
+   * can supply it. One invite accumulates several emails across resends,
+   * and a resend ROTATES the token — voiding every earlier email — so the
+   * latest email's outcome is the state truth: a dead-lettered first send
+   * must not pin "email_failed" after a later resend delivered (and a
+   * delivered first send must not claim "delivered" after a later resend
+   * died). Optional for wire compatibility; absent falls back to the
+   * aggregate-count precedence.
+   */
+  latest?: "queued" | "delivered" | "failed" | null;
 }
 
 /**
@@ -153,6 +164,11 @@ export function deriveInvitationState(input: {
   if (input.expiresAt && new Date(input.expiresAt).getTime() < now.getTime()) return "expired";
   const d = input.delivery;
   if (!d) return "persisted";
+  // Recency wins when known: the latest email is the only one whose token
+  // is still valid (resend rotates), so its outcome IS the invite's state.
+  if (d.latest === "failed") return "email_failed";
+  if (d.latest === "queued") return "email_queued";
+  if (d.latest === "delivered") return "email_delivered";
   if (d.failed > 0) return "email_failed";
   if (d.queued > 0) return "email_queued";
   if (d.accepted > 0) return "email_delivered";

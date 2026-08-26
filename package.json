@@ -1,7 +1,7 @@
 {
   "name": "aivo-platform",
   "private": true,
-  "description": "AIVO Learning \u2014 rebuilt frontend (apps/web) + migrated backend (services/*, packages/*). pnpm/turbo monorepo.",
+  "description": "AIVO Learning — rebuilt frontend (apps/web) + migrated backend (services/*, packages/*). pnpm/turbo monorepo.",
   "packageManager": "pnpm@10.26.1",
   "engines": {
     "node": ">=22"
@@ -58,6 +58,7 @@
     "persistence:stubs": "node scripts/check-persistence-stubs.mjs",
     "curriculum:state-claims": "node scripts/check-curriculum-state-claims.mjs",
     "route:audit": "node scripts/check-route-audit.mjs",
+    "destinations:audit": "node scripts/check-destination-audit.mjs",
     "admin:separation": "node scripts/check-admin-separation.mjs",
     "admin:platform-scope": "node scripts/check-admin-platform-scope.mjs",
     "rbac:audit": "node scripts/check-rbac-audit.mjs",
@@ -97,6 +98,7 @@
     "i18n:contract:test": "pnpm --filter @aivo/i18n-contract test",
     "i18n:all": "pnpm i18n:audit && pnpm i18n:contract:test",
     "release:gate": "pnpm release-gate:selftest && node scripts/run-all-audits.mjs",
+    "release:evidence": "node scripts/ci/generate-enterprise-release-evidence.mjs",
     "release-gate:selftest": "node --test scripts/release-gate/__tests__/release-gate.test.mjs",
     "release:gate:meta": "node --test \"scripts/__tests__/*.test.mjs\" \"scripts/ci/__tests__/write-kubeconfig.test.mjs\" \"scripts/smoke/__tests__/smoke-app-links.test.mjs\"",
     "audit:mutation": "node --test scripts/__tests__/auditor-mutation.test.mjs",
@@ -123,7 +125,9 @@
     "lesson:eval:test": "pnpm --filter @aivo/learning-svc lesson:eval:test",
     "assessment:eval": "cd services/ai-svc && python3 -m pytest tests/baseline_presentation_eval -q -rA",
     "auth:migrate:clerk": "pnpm --filter @aivo/identity-svc run auth:migrate:clerk --",
-    "e2e:golden-journey": "bash e2e/golden-journey/scripts/run.sh"
+    "e2e:golden-journey": "bash e2e/golden-journey/scripts/run.sh",
+    "e2e:fullstack": "bash e2e/fullstack/run.sh",
+    "e2e:plane": "cd e2e && npx playwright test --config playwright.plane.config.ts"
   },
   "devDependencies": {
     "turbo": "^2.5.0",
