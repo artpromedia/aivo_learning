@@ -86,9 +86,18 @@ test.describe("axe-core scan — lesson shell workbenches", () => {
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();
       const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-      // Node selectors ride the failure message: environment-sensitive rules
-      // (target-size under a different Chromium's font metrics) are only
-      // fixable when the red run names the exact elements.
+      // Print each offending node IMMEDIATELY: the line reporter only prints
+      // assertion detail in the end-of-run block, and runner-infrastructure
+      // deaths have swallowed that block twice — the inline log is the only
+      // record that survives a killed run.
+      for (const v of serious) {
+        for (const n of v.nodes) {
+          console.log(`[axe:${tutorSlug}] ${v.id} :: ${n.target.join(" ")} :: ${n.html.slice(0, 200)}`);
+        }
+      }
+      // Node selectors also ride the failure message: environment-sensitive
+      // rules (target-size under a different Chromium's font metrics) are
+      // only fixable when the red run names the exact elements.
       expect(
         serious.map(
           (v) =>
