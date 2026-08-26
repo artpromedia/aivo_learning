@@ -226,6 +226,7 @@
       "successDone": "완료",
       "successOpen": "열기",
       "retryLearner": "다시 시도",
+      "nameUnavailable": "이름을 확인할 수 없음",
       "announceApplied": "가족에게 {locale}이(가) 적용되었습니다. {updated, plural, other {학습자 #명 업데이트}}. {preserved, plural, other {학습자 #명은 기존 언어를 유지}}.",
       "announceUndone": "가족 언어 변경을 되돌렸습니다.",
       "scopeUpdated": "현재 {locale}",

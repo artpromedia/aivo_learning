@@ -226,6 +226,7 @@
       "successDone": "Listo",
       "successOpen": "Abrir",
       "retryLearner": "Reintentar",
+      "nameUnavailable": "Nombre no disponible",
       "announceApplied": "{locale} está activo para tu familia. {updated, plural, one {# estudiante actualizado} other {# estudiantes actualizados}}. {preserved, plural, one {# estudiante mantuvo su idioma} other {# estudiantes mantuvieron su idioma}}.",
       "announceUndone": "Se ha deshecho el cambio de idioma de la familia.",
       "scopeUpdated": "Ahora en {locale}",

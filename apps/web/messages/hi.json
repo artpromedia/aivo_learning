@@ -226,6 +226,7 @@
       "successDone": "हो गया",
       "successOpen": "खोलें",
       "retryLearner": "फिर कोशिश करें",
+      "nameUnavailable": "नाम उपलब्ध नहीं",
       "announceApplied": "आपके परिवार के लिए {locale} चालू है। {updated, plural, one {# शिक्षार्थी अपडेट हुआ} other {# शिक्षार्थी अपडेट हुए}}। {preserved, plural, one {# शिक्षार्थी ने अपनी भाषा रखी} other {# शिक्षार्थियों ने अपनी भाषा रखी}}।",
       "announceUndone": "परिवार की भाषा का बदलाव पहले जैसा कर दिया गया।",
       "scopeUpdated": "अब {locale} में",

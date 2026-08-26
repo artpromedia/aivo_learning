@@ -226,6 +226,7 @@
       "successDone": "完了",
       "successOpen": "開く",
       "retryLearner": "再試行",
+      "nameUnavailable": "名前を取得できません",
       "announceApplied": "ご家族に {locale} を適用しました。{updated, plural, other {# 人を更新しました}}。{preserved, plural, other {# 人は元の言語のままです}}。",
       "announceUndone": "家族の言語変更を元に戻しました。",
       "scopeUpdated": "現在 {locale}",

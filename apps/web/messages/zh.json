@@ -226,6 +226,7 @@
       "successDone": "完成",
       "successOpen": "打开",
       "retryLearner": "重试",
+      "nameUnavailable": "姓名不可用",
       "announceApplied": "{locale} 已为您的家庭启用。{updated, plural, other {已更新 # 名学习者}}。{preserved, plural, other {# 名学习者保留了自己的语言}}。",
       "announceUndone": "家庭语言更改已撤销。",
       "scopeUpdated": "现已使用 {locale}",

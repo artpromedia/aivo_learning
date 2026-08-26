@@ -103,7 +103,9 @@ export function FamilyCascadeDialog({
     if (step === "done") headingRef.current?.focus();
   }, [step]);
 
-  const nameOf = (learnerId: string) => learnerNames[learnerId] ?? learnerId.slice(0, 8);
+  // An id is not a name: when the roster lookup has no entry, say so in the
+  // user's language rather than exposing a truncated identifier.
+  const nameOf = (learnerId: string) => learnerNames[learnerId] ?? t("nameUnavailable");
 
   async function runPreview() {
     setBusy(true);

@@ -226,6 +226,7 @@
       "successDone": "Fertig",
       "successOpen": "Öffnen",
       "retryLearner": "Erneut versuchen",
+      "nameUnavailable": "Name nicht verfügbar",
       "announceApplied": "{locale} ist für Ihre Familie aktiv. {updated, plural, one {# Lernende:r aktualisiert} other {# Lernende aktualisiert}}. {preserved, plural, one {# Lernende:r hat die eigene Sprache behalten} other {# Lernende haben ihre eigene Sprache behalten}}.",
       "announceUndone": "Die Sprachänderung für die Familie wurde rückgängig gemacht.",
       "scopeUpdated": "Jetzt auf {locale}",

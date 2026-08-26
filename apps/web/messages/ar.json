@@ -226,6 +226,7 @@
       "successDone": "تم",
       "successOpen": "فتح",
       "retryLearner": "أعد المحاولة",
+      "nameUnavailable": "الاسم غير متوفر",
       "announceApplied": "{locale} مفعّلة لأسرتك. {updated, plural, zero {لم يُحدَّث أحد} one {تم تحديث متعلّم واحد} two {تم تحديث متعلّمين} few {تم تحديث # متعلّمين} many {تم تحديث # متعلّماً} other {تم تحديث # متعلّم}}. {preserved, plural, zero {لم يحتفظ أحد بلغته} one {احتفظ متعلّم واحد بلغته} two {احتفظ متعلّمان بلغتهما} few {احتفظ # متعلّمين بلغتهم} many {احتفظ # متعلّماً بلغتهم} other {احتفظ # متعلّم بلغته}}.",
       "announceUndone": "تم التراجع عن تغيير لغة الأسرة.",
       "scopeUpdated": "الآن بلغة {locale}",
