@@ -20,7 +20,7 @@
         },
         "de": {
           "present": true,
-          "fallbackKeys": 482,
+          "fallbackKeys": 448,
           "englishSeeded": false,
           "classification": "partially localized"
         },
