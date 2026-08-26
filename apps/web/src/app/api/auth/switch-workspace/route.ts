@@ -16,6 +16,7 @@
 import { NextResponse } from "next/server";
 import { serviceBaseUrl } from "@/lib/services/registry";
 import { getSession, writeSession } from "@/lib/auth/session";
+import { extractSchoolScopeClaims } from "@/lib/auth/identity";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import type { Role } from "@/lib/contracts/types";
@@ -101,6 +102,13 @@ export async function POST(req: Request) {
     ? ((claims as { permissions: unknown[] }).permissions).filter((p): p is string => typeof p === "string")
     : undefined;
 
+  // School-scope claims must be RE-DERIVED from the NEW token — carrying the
+  // old workspace's schoolId/availableSchoolIds across tenants would scope a
+  // session to another tenant's campuses, and dropping them (the previous
+  // behavior) silently broke the campus switcher after every re-scope
+  // (school-scope canonicalization).
+  const schoolClaims = extractSchoolScopeClaims(body.token);
+
   // Re-scope the session to the new workspace. This OVERWRITES the cookie (no
   // impersonator carry-through — this is the same user in a different tenant).
   // Preserve the user's email/name; refresh role/tenant/token/permissions.
@@ -109,6 +117,10 @@ export async function POST(req: Request) {
     role: newRole,
     accessToken: body.token,
     tenantId: newTenantId,
+    ...(schoolClaims.schoolId ? { schoolId: schoolClaims.schoolId } : {}),
+    ...(schoolClaims.availableSchoolIds
+      ? { availableSchoolIds: schoolClaims.availableSchoolIds }
+      : {}),
     ...(session.email ? { email: session.email } : typeof claims.email === "string" ? { email: claims.email } : {}),
     ...(session.name ? { name: session.name } : typeof claims.name === "string" ? { name: claims.name } : {}),
     ...(permissions != null ? { permissions } : {}),

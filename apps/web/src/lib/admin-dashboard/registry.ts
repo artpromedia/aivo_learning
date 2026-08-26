@@ -79,6 +79,12 @@ export function sourcesForRoleAndScope(
   };
   if (scope.kind !== expected[role]) return [];
   if (!scope.tenantId) return [];
+  // School-scoped compositions require a RESOLVED campus (school-scope
+  // canonicalization): a school/caseload scope whose campus failed to
+  // resolve (denied selection, missing claims) reads NOTHING — never a
+  // downgraded tenant-wide set, never the tenant id standing in for a
+  // school.
+  if ((scope.kind === "school" || scope.kind === "caseload") && !scope.schoolId) return [];
   return ROLE_SOURCES[role];
 }
 

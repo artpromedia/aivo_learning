@@ -1,23 +1,30 @@
-import { getSession } from "@/lib/auth/session";
+import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
 import { SchoolSpedWorkspace } from "@/components/admin/SchoolSpedWorkspace";
 
 /**
  * SPED workspace landing — SCHOOL-SPED-001.
  *
  * Reachable by SCHOOL_ADMIN (principals) and SPED_LEAD (school-scoped
- * special-education administrators). The `/admin/school` layout already
- * gates the section; the backend re-checks role + tenant. SPED_LEAD is
- * admitted on the `/admin/schools/:id/overview` admin-svc route as of
- * Inc 25 — same shape, same security boundary.
+ * special-education administrators). The `/admin/school` layout gates the
+ * section; the backend re-authorizes role + ORGANIZATION + SCHOOL
+ * independently on the shared `/admin/schools/:id/overview` read model.
  *
- * The caller's `session.tenantId` IS their school id in this codebase's
- * convention (SCHOOL_ADMIN and SPED_LEAD are pinned to their school's
- * tenant), so we forward that as the schoolId. Multi-school admins
- * default to their primary school via the JWT's `schoolId` claim
- * (additive `availableSchoolIds` claim from Inc 23 will drive a
- * switcher in a later increment).
+ * The campus comes from the canonical school-scope resolution (verified
+ * session claims — primary `schoolId` + durable `availableSchoolIds`;
+ * `?school=` validated against that set) — never from the tenant id
+ * (school-scope canonicalization).
  */
-export default async function SchoolSpedPage() {
-  const session = await getSession();
-  return <SchoolSpedWorkspace schoolId={session?.tenantId ?? null} viewerRole={session?.role === "school_admin" ? "school_admin" : "sped_lead"} section="overview" />;
+export default async function SchoolSpedPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { session, schoolId } = await resolveSchoolPageScope(searchParams);
+  return (
+    <SchoolSpedWorkspace
+      schoolId={schoolId}
+      viewerRole={session?.role === "school_admin" ? "school_admin" : "sped_lead"}
+      section="overview"
+    />
+  );
 }

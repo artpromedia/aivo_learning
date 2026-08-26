@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
-import { getSession } from "@/lib/auth/session";
 import { SchoolStaff } from "@/components/admin/SchoolStaff";
 import { SchoolCampusScope } from "@/components/admin/SchoolCampusScope";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
 
 /**
  * School staff (teachers) page. Principal-only by design — the backend gate
@@ -14,16 +14,20 @@ import { PermissionDenied } from "@/components/states/PermissionDenied";
  * if one navigates directly we render permission-denied instead of a
  * misleading empty list.
  *
- * Campus scoping (Round 3): multi-school admins get the campus scope bar;
- * everyone else keeps the original single-school behavior (school id pinned
- * from the verified session).
+ * Campus scoping (Round 3, canonicalized): the campus comes from the ONE
+ * shared school-scope resolution — verified session claims (primary
+ * `schoolId` + durable `availableSchoolIds`), with `?school=` honored only
+ * as a member of that set (an unlisted id fails closed, never silently
+ * swapped) — and identity-svc re-verifies via hasSchoolAssignment anyway.
+ * Single-assignment admins now resolve their REAL campus id too, instead of
+ * falling back to the tenant id.
  */
 export default async function SchoolStaffPage({
   searchParams,
 }: {
-  searchParams: Promise<{ school?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const session = await getSession();
+  const { session, schoolId, availableSchoolIds } = await resolveSchoolPageScope(searchParams);
   if (session?.role === "sped_lead") {
     const t = await getTranslations("admin");
     return (
@@ -32,26 +36,11 @@ export default async function SchoolStaffPage({
       </div>
     );
   }
-  // Campus scope (Round 3): a multi-school admin's VERIFIED assignment set
-  // lives on the session (identity token `availableSchoolIds`). The URL's
-  // `?school=` is honored only when the session's set contains it — and
-  // identity-svc re-verifies the override via hasSchoolAssignment anyway.
-  // Single-assignment admins keep the original behavior untouched.
-  const available = session?.availableSchoolIds ?? [];
-  let campus: string | null = null;
-  if (available.length >= 2) {
-    const requested = (await searchParams).school;
-    campus =
-      requested && available.includes(requested)
-        ? requested
-        : session?.schoolId && available.includes(session.schoolId)
-          ? session.schoolId
-          : available[0];
-  }
+  const showSwitcher = availableSchoolIds.length >= 2 && schoolId;
   return (
     <>
-      {campus ? <SchoolCampusScope basePath="/admin/school/staff" current={campus} /> : null}
-      <SchoolStaff schoolId={campus ?? session?.tenantId ?? null} />
+      {showSwitcher ? <SchoolCampusScope basePath="/admin/school/staff" current={schoolId} /> : null}
+      <SchoolStaff schoolId={schoolId} />
     </>
   );
 }

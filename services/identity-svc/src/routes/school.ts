@@ -105,23 +105,30 @@ async function emailTeacherInvite(opts: {
 export async function registerSchoolRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
-  // Resolve + verify the target school for this request. SCHOOL_ADMIN tokens
-  // pin schoolId; DISTRICT/PLATFORM admins pass it and we confirm ownership.
+  // Resolve + verify the target school for this request. `requireSchoolAdmin`
+  // already resolved and AUTHORIZED the school (schools table / legacy alias
+  // mapping, tenant ownership, durable assignment) into `req.schoolScope` —
+  // this helper just surfaces it, and 400s routes that need a school when a
+  // DISTRICT_ADMIN addressed none. The former PLATFORM_ADMIN any-school
+  // branch is gone (P0-4: the hook never admits that role; operators arrive
+  // via audited impersonation carrying a customer role, and dead permissive
+  // code must not outlive its gate).
   async function resolveSchool(req: any, reply: any): Promise<{ id: string; name: string } | null> {
     const sid = req.schoolId as string | undefined;
     if (!sid) {
       reply.status(400).send({ error: "schoolId is required" });
       return null;
     }
-    // PLATFORM_ADMIN may target any school; everyone else is tenant-scoped.
-    const where =
-      req.user?.role === "PLATFORM_ADMIN"
-        ? eq(schools.id, sid)
-        : and(eq(schools.id, sid), eq(schools.tenantId, req.tenantId));
+    const scope = req.schoolScope as { schoolId: string; schoolName: string | null } | null;
+    if (scope && scope.schoolId === sid) {
+      return { id: scope.schoolId, name: scope.schoolName ?? "" };
+    }
+    // Defensive re-read (hook contract regression): tenant-scoped, no
+    // role-based widening.
     const [school] = await db
       .select({ id: schools.id, name: schools.name })
       .from(schools)
-      .where(where)
+      .where(and(eq(schools.id, sid), eq(schools.tenantId, req.tenantId)))
       .limit(1);
     if (!school) {
       reply.status(404).send({ error: "School not found in your scope" });

@@ -77,6 +77,7 @@ export * from "./audit-events-v2.js";
 export * from "./impersonation.js";
 export * from "./school-admin.js";
 export * from "./school-admin-assignments.js";
+export * from "./school-tenant-aliases.js";
 export * from "./tenant-memberships.js";
 export * from "./teacher_insights.js";
 export * from "./security.js";

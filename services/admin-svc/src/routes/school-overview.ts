@@ -18,12 +18,13 @@ import {
   caseloadAssignments,
   interventions,
   consentRecords,
-  tenants,
   adminAuditLog,
   appendAudit,
+  campusKeyFilter,
+  tenantCampusFilter,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
-import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, notExists, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, notExists, or, sql } from "drizzle-orm";
+import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
 import { utcDayKey } from "../lib/usage-trends.js";
 import { attempt, envelopeOf, type SourceEnvelope } from "../lib/source-read.js";
 import { resolvePeriodWindow } from "../lib/period-window.js";
@@ -77,20 +78,22 @@ const CASELOAD_HARD_CAP = 500;
 /** Cap on the number of recent acknowledgments surfaced in the preview list. */
 const CONSENT_RECENT_LIMIT = 10;
 
-const ALLOWED_ROLES = new Set([
+const ALLOWED_ROLES = [
   "SCHOOL_ADMIN",
   // SPED leads (school-scoped special-education administrators) consume the
   // same school-overview read model to power the SPED workspace
   // (`/admin/school/sped`, SCHOOL-SPED-001). Read-only — every mutation
   // route in admin-svc still admits SCHOOL_ADMIN-only.
   "SPED_LEAD",
-  // DISTRICT_ADMIN is admitted by ROLE but never by role alone: the tenant
-  // pin below still requires payload.tenantId === :schoolId (the school IS
-  // a tenant), i.e. an explicit identity relationship — a district admin
-  // whose organization tenant is not this school's tenant is refused. No
-  // separate name-based cross-tenant path exists (redesign Phase 2).
+  // DISTRICT_ADMIN is admitted by ROLE but never by role alone: the shared
+  // school-scope guard requires the requested school to BELONG TO the
+  // caller's tenant (schools.tenant_id / the legacy alias mapping) — a
+  // district admin whose organization does not own this school is refused
+  // school_not_in_tenant. The former payload.tenantId === :schoolId pin
+  // (the "school IS a tenant" equality) is gone (school-scope
+  // canonicalization).
   "DISTRICT_ADMIN",
-]);
+] as const;
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): this is a CUSTOMER
 // read model carrying learner names and parent contact PII. Platform
 // operators enter only through audited impersonation, whose token carries
@@ -108,46 +111,6 @@ const FUNCTIONING_LEVELS: Array<{ key: string; label: string }> = [
   { key: "NON_VERBAL", label: "Non-verbal" },
   { key: "PRE_SYMBOLIC", label: "Pre-symbolic" },
 ];
-
-/**
- * RBAC: allowed for SCHOOL_ADMIN, SPED_LEAD (read model only), DISTRICT_ADMIN.
- *
- * Tenant ownership: the web-admin BFF only ever calls this with the caller's
- * own `session.tenantId` as `:schoolId`, so EVERY caller is pinned to their
- * own tenant — requesting any other `:schoolId` is refused (closes the IDOR).
- * There is no cross-tenant path: platform operators arrive exclusively via
- * audited impersonation tokens that carry the customer role + tenant +
- * `impersonatedBy` attribution (redesign P0-4).
- */
-async function requireSchoolAdmin(req: any, reply: any, schoolId: string) {
-  const auth = req.headers.authorization as string | undefined;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "missing_bearer_token" });
-    return null;
-  }
-  try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as {
-      sub: string;
-      role: string;
-      tenantId: string;
-      email?: string;
-      /** Set when this token is an impersonation token (Sprint 9). */
-      impersonatedBy?: string;
-    };
-    if (!ALLOWED_ROLES.has(payload.role)) {
-      reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
-      return null;
-    }
-    if (payload.tenantId !== schoolId) {
-      reply.code(403).send({ error: "forbidden_cross_tenant" });
-      return null;
-    }
-    return payload;
-  } catch {
-    reply.code(401).send({ error: "invalid_token" });
-    return null;
-  }
-}
 
 /** Class health from its strongest available signal (mastery, then completion). */
 function classStatus(metric: number | null): "on_track" | "at_risk" | "needs_support" | "no_data" {
@@ -176,7 +139,7 @@ async function auditSpedRead(
   actor: {
     sub: string;
     role: string;
-    tenantId: string;
+    tenantId?: string;
     email?: string;
     impersonatedBy?: string;
   },
@@ -206,14 +169,18 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
   app.get<{ Params: { schoolId: string }; Querystring: { period?: string } }>(
     "/admin/schools/:schoolId/overview",
     async (req, reply) => {
-      const { schoolId } = req.params;
-      const actor = await requireSchoolAdmin(req, reply, schoolId);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
+      const actor = ctx.payload;
+      // The CANONICAL campus id — echoed in the response and used for every
+      // campus-keyed read. The raw path param may have been a legacy alias.
+      const schoolId = ctx.schoolId;
       const now = new Date();
       const readAt = now.toISOString();
       const periodResolution = await resolvePeriodWindow(
         db,
-        schoolId,
+        // The school-calendar terms are tenant records.
+        ctx.tenantId,
         req.query?.period,
         TERM_WINDOW_DAYS,
         now,
@@ -249,13 +216,9 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         consentRead,
         auditRead,
       ] = await Promise.all([
-        attempt(() =>
-          db
-            .select({ name: tenants.name })
-            .from(tenants)
-            .where(eq(tenants.id, schoolId))
-            .limit(1),
-        ),
+        // The school's display name was resolved (schools table / legacy
+        // alias mapping) by the scope guard — one authoritative read.
+        attempt(async () => (ctx.schoolName ? [{ name: ctx.schoolName }] : [])),
         attempt(() =>
           db
             .select({
@@ -264,7 +227,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               createdAt: learners.createdAt,
             })
             .from(learners)
-            .where(eq(learners.tenantId, schoolId)),
+            .where(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId)),
         ),
         attempt(() =>
           db
@@ -272,7 +235,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             .from(users)
             .where(
               and(
-                eq(users.tenantId, schoolId),
+                tenantCampusFilter(ctx, users.tenantId, users.schoolId),
                 eq(users.role, "TEACHER"),
                 isNull(users.deactivatedAt),
               ),
@@ -289,24 +252,47 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               createdAt: adminClassrooms.createdAt,
             })
             .from(adminClassrooms)
-            .where(eq(adminClassrooms.schoolId, schoolId)),
+            .where(campusKeyFilter(ctx, adminClassrooms.schoolId)),
         ),
-        attempt(() =>
-          db
+        attempt(() => {
+          const base = db
             .select({
               learnerId: lessonSessions.learnerId,
               status: lessonSessions.status,
               startedAt: lessonSessions.startedAt,
             })
-            .from(lessonSessions)
-            .where(and(eq(lessonSessions.tenantId, schoolId), gte(lessonSessions.startedAt, termSince))),
-        ),
-        attempt(() =>
-          db
+            .from(lessonSessions);
+          // Sessions are tenant-keyed; a multi-campus tenant narrows them to
+          // this campus through learner membership.
+          return ctx.singleCampusTenant
+            ? base.where(
+                and(eq(lessonSessions.tenantId, ctx.tenantId), gte(lessonSessions.startedAt, termSince)),
+              )
+            : base
+                .innerJoin(learners, eq(lessonSessions.learnerId, learners.id))
+                .where(
+                  and(
+                    eq(lessonSessions.tenantId, ctx.tenantId),
+                    gte(lessonSessions.startedAt, termSince),
+                    campusKeyFilter(ctx, learners.schoolId),
+                  ),
+                );
+        }),
+        attempt(() => {
+          const base = db
             .select({ learnerId: gradebookEntries.learnerId, masteryScore: gradebookEntries.masteryScore })
-            .from(gradebookEntries)
-            .where(eq(gradebookEntries.tenantId, schoolId)),
-        ),
+            .from(gradebookEntries);
+          return ctx.singleCampusTenant
+            ? base.where(eq(gradebookEntries.tenantId, ctx.tenantId))
+            : base
+                .innerJoin(learners, eq(gradebookEntries.learnerId, learners.id))
+                .where(
+                  and(
+                    eq(gradebookEntries.tenantId, ctx.tenantId),
+                    campusKeyFilter(ctx, learners.schoolId),
+                  ),
+                );
+        }),
         // IEP read model: learners-with-IEPs + active goal count + the
         // upcoming review deadlines + REAL window counts (redesign Phase 8:
         // SPED KPIs must come from unbounded COUNTs, never derived from the
@@ -327,12 +313,12 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .select({ learnerId: iepProfiles.learnerId })
               .from(iepProfiles)
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
-              .where(eq(learners.tenantId, schoolId)),
+              .where(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId)),
             db
               .select({ count: count() })
               .from(iepGoals)
               .innerJoin(learners, eq(iepGoals.learnerId, learners.id))
-              .where(and(eq(learners.tenantId, schoolId), eq(iepGoals.status, "active"))),
+              .where(and(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId), eq(iepGoals.status, "active"))),
             db
               .select({
                 learnerId: iepProfiles.learnerId,
@@ -344,7 +330,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, new Date(now.getTime() - 365 * DAY_MS)),
@@ -360,7 +346,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                   eq(iepProfiles.lifecycleState, "finalised"),
                 ),
               ),
@@ -371,7 +357,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, new Date(now.getTime() - 365 * DAY_MS)),
@@ -385,7 +371,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, now),
@@ -399,7 +385,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, now),
@@ -413,7 +399,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
               .where(
                 and(
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                   isNotNull(iepProfiles.reviewDate),
                   eq(iepProfiles.lifecycleState, "finalised"),
                   gte(iepProfiles.reviewDate, now),
@@ -444,7 +430,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             .from(teacherLessonAssignments)
             .where(
               and(
-                eq(teacherLessonAssignments.tenantId, schoolId),
+                eq(teacherLessonAssignments.tenantId, ctx.tenantId),
                 eq(teacherLessonAssignments.status, "active"),
               ),
             ),
@@ -459,7 +445,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               createdAt: learnerImportJobs.createdAt,
             })
             .from(learnerImportJobs)
-            .where(eq(learnerImportJobs.schoolId, schoolId))
+            .where(campusKeyFilter(ctx, learnerImportJobs.schoolId))
             .orderBy(desc(learnerImportJobs.createdAt))
             .limit(6),
         ),
@@ -479,10 +465,10 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(caseloadAssignments.learnerId, learners.id))
               .where(
                 and(
-                  eq(caseloadAssignments.tenantId, schoolId),
+                  eq(caseloadAssignments.tenantId, ctx.tenantId),
                   eq(caseloadAssignments.status, "active"),
                   isNull(users.deactivatedAt),
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                 ),
               )
               .orderBy(asc(users.name), asc(learners.name))
@@ -492,7 +478,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .from(caseloadAssignments)
               .where(
                 and(
-                  eq(caseloadAssignments.tenantId, schoolId),
+                  eq(caseloadAssignments.tenantId, ctx.tenantId),
                   eq(caseloadAssignments.status, "active"),
                 ),
               ),
@@ -517,7 +503,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(interventions.learnerId, learners.id))
               .where(
                 and(
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                   eq(interventions.status, "active"),
                 ),
               )
@@ -529,7 +515,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .innerJoin(learners, eq(interventions.learnerId, learners.id))
               .where(
                 and(
-                  eq(learners.tenantId, schoolId),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
                   eq(interventions.status, "active"),
                 ),
               ),
@@ -544,7 +530,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           // Reused twice below: once counted (unbounded), once previewed
           // (bounded list the resend-consent action needs REAL ids from).
           const consentGapWhere = and(
-            eq(learners.tenantId, schoolId),
+            tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
             eq(iepProfiles.lifecycleState, "finalised"),
             isNotNull(learners.userId),
             notExists(
@@ -574,7 +560,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .from(consentRecords)
               .innerJoin(users, eq(consentRecords.childId, users.id))
               .innerJoin(learners, eq(learners.userId, users.id))
-              .where(eq(learners.tenantId, schoolId))
+              .where(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId))
               .orderBy(desc(consentRecords.grantedAt))
               .limit(CONSENT_ROW_LIMIT),
             // Consent GAPS (redesign follow-up): real unbounded COUNT of
@@ -611,7 +597,17 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         // "audited activity — own actions") — the school-wide feed names
         // other staff and is a principal surface.
         attempt(() => {
-          const base = eq(adminAuditLog.tenantId, schoolId);
+          // The hash-chained audit log is tenant-keyed. A multi-campus
+          // tenant narrows the school feed to rows stamped with this campus
+          // (details.schoolId) — rows without a campus stamp stay in the
+          // DISTRICT feed, never leak into a school console.
+          const tenantScoped = eq(adminAuditLog.tenantId, ctx.tenantId);
+          const base = ctx.singleCampusTenant
+            ? tenantScoped
+            : and(
+                tenantScoped,
+                inArray(sql`${adminAuditLog.details} ->> 'schoolId'`, [...ctx.campusKeys]),
+              );
           const scoped =
             actor.role === "SPED_LEAD"
               ? and(
@@ -1314,9 +1310,9 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
   // Per-therapist caseload drilldown (SCHOOL-SPED-002 / Inc 34c). The
   // SPED workspace's caseload table caps the per-therapist preview at
   // 5 learners; this endpoint returns the full active roster for a
-  // single therapist, scoped to the same school's tenant. Same auth
+  // single therapist, scoped to the owning tenant + campus. Same auth
   // gate as the school-overview parent route — SCHOOL_ADMIN / SPED_LEAD
-  // / DISTRICT / PLATFORM.
+  // / DISTRICT (no direct PLATFORM path; impersonation only).
   // --------------------------------------------------------------------
   app.get<{
     Params: { schoolId: string; therapistId: string };
@@ -1324,9 +1320,11 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
   }>(
     "/admin/schools/:schoolId/caseload/:therapistId",
     async (req, reply) => {
-      const { schoolId, therapistId } = req.params;
-      const actor = await requireSchoolAdmin(req, reply, schoolId);
-      if (!actor) return;
+      const { therapistId } = req.params;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
+      const actor = ctx.payload;
+      const schoolId = ctx.schoolId;
       // Pagination (Inc 39c / Phase 5 hardening). Default page=1 with
       // a 25-row window keeps the modal fast; the client can request
       // a larger page (capped) for an "export-style" view. Bounds:
@@ -1352,8 +1350,11 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             eq(users.id, therapistId),
             // The therapist must belong to the same tenant — a SPED
             // lead in tenant A can't peek at tenant B's therapist
-            // roster even if they correctly guess a uuid.
-            eq(users.tenantId, schoolId),
+            // roster even if they correctly guess a uuid. Therapists
+            // serve at TENANT level (they cross campuses), so this is a
+            // tenant pin, not a campus pin — the CASELOAD below is what
+            // narrows to this campus's learners.
+            eq(users.tenantId, ctx.tenantId),
             isNull(users.deactivatedAt),
           ),
         )
@@ -1367,10 +1368,10 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
       // are more pages. Single COUNT query is cheap vs. fetching the
       // bounded list separately for the count.
       const baseConditions = and(
-        eq(caseloadAssignments.tenantId, schoolId),
+        eq(caseloadAssignments.tenantId, ctx.tenantId),
         eq(caseloadAssignments.therapistUserId, therapistId),
         eq(caseloadAssignments.status, "active"),
-        eq(learners.tenantId, schoolId),
+        tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
       );
       const [totalRow] = await db
         .select({ count: count() })

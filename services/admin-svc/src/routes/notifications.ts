@@ -6,13 +6,17 @@
  * in-memory for tests / local dev) following the dpa-store precedent in
  * data-governance-svc. The matrix survives restart and is auditable.
  *
- * RBAC: allowed for DISTRICT_ADMIN and SCHOOL_ADMIN (customer roles only —
- * platform operators use audited impersonation, redesign P0-4).
- * Note: finer school-ownership scoping is enforced at the BFF/identity layer.
+ * RBAC + scope (school-scope canonicalization): allowed for DISTRICT_ADMIN
+ * and SCHOOL_ADMIN (customer roles only — platform operators use audited
+ * impersonation, redesign P0-4). The shared `requireSchoolScope` guard
+ * authorizes the ORGANIZATION and the SCHOOL independently — the requested
+ * `:schoolId` must be a school of the caller's tenant (and, for
+ * SCHOOL_ADMIN, an assigned one); the former `payload.tenantId === schoolId`
+ * equality is gone. The matrix keys on the CANONICAL school id.
  */
 import type { FastifyInstance } from "fastify";
-import { verifyJWT } from "@aivo/security";
 import { logAuditEvent } from "./audit.js";
+import { requireSchoolScope } from "../lib/school-scope.js";
 import {
   type NotificationMatrix,
   type NotificationStore,
@@ -27,51 +31,10 @@ import {
 
 export type { NotificationMatrix };
 
-// ---------------------------------------------------------------------------
-// RBAC helper
-// ---------------------------------------------------------------------------
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
 // console routes. Platform operators enter only through audited impersonation,
 // whose token carries the customer role + tenant + impersonatedBy attribution.
-const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
-
-async function requireSchoolAdmin(
-  req: any,
-  reply: any,
-): Promise<{ sub: string; role: string; email?: string } | null> {
-  const auth = req.headers.authorization as string | undefined;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "missing_bearer_token" });
-    return null;
-  }
-  try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as {
-      sub: string;
-      role: string;
-      email?: string;
-      tenantId?: string;
-    };
-    if (!ALLOWED_ROLES.has(payload.role)) {
-      reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
-      return null;
-    }
-    // Tenant/school scoping (closes IDOR S-04): EVERY caller is pinned to
-    // their own school — the `:schoolId` path param must equal the caller's
-    // tenantId (the school IS a tenant). No role name bypasses the pin;
-    // impersonation tokens carry the customer tenant so they pin the same
-    // way. Mirrors school-overview.ts so every school-scoped admin route
-    // enforces the same boundary.
-    const scopedSchoolId = (req.params as { schoolId?: string } | undefined)?.schoolId;
-    if (scopedSchoolId && payload.tenantId !== scopedSchoolId) {
-      reply.code(403).send({ error: "forbidden_cross_tenant" });
-      return null;
-    }
-    return payload;
-  } catch {
-    reply.code(401).send({ error: "invalid_token" });
-    return null;
-  }
-}
+const ALLOWED_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN"] as const;
 
 // Test-only handle to the in-memory store, set when registerNotificationRoutes
 // selects it (non-production, no DATABASE_URL).
@@ -97,10 +60,12 @@ export function registerNotificationRoutes(
     "/admin/schools/:schoolId/notifications",
     { schema: getAdminSchoolsNotificationsSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId } = req.params;
+      // The matrix keys on the CANONICAL school id (legacy rows were
+      // rewritten by migration 0234).
+      const schoolId = ctx.schoolId;
       const matrix = await store.get(schoolId);
       return { schoolId, matrix, eventTypes: Object.keys(matrix), staffRoles: DEFAULT_STAFF_ROLES };
     },
@@ -114,10 +79,11 @@ export function registerNotificationRoutes(
     "/admin/schools/:schoolId/notifications",
     { schema: putAdminSchoolsNotificationsSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
+      const actor = ctx.payload;
 
-      const { schoolId } = req.params;
+      const schoolId = ctx.schoolId;
       const { matrix } = req.body ?? {};
 
       if (!matrix || typeof matrix !== "object") {
@@ -134,9 +100,10 @@ export function registerNotificationRoutes(
         actorRole: actor.role,
         resourceType: "notification_preferences",
         resourceId: schoolId,
-        // The school IS a tenant (route pin) — stamping it makes the write
-        // visible to the school-scoped audited activity feed.
-        tenantId: schoolId,
+        // Stamped with the OWNING TENANT (resolved by the scope guard) so
+        // the school-scoped audited activity feed sees the write; the
+        // campus travels in details.schoolId.
+        tenantId: ctx.tenantId,
         details: {
           schoolId,
           eventTypeCount: Object.keys(matrix).length,

@@ -577,6 +577,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@aivo/admin-contracts':
+        specifier: workspace:*
+        version: link:../admin-contracts
       '@aivo/security':
         specifier: workspace:*
         version: link:../security

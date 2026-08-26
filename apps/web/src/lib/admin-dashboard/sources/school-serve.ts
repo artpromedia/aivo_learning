@@ -69,17 +69,31 @@ function failed<T>(
 
 /**
  * Read both school serve sources. Never throws: a failing read degrades its
- * own card. `schoolId` is the verified school tenant (a school IS a tenant in
- * this deployment model — see admin-dashboard/scope.ts).
+ * own card.
+ *
+ * Scope identity (school-scope canonicalization): `tenantId` is the
+ * verified ORGANIZATION from the session and is what keys the two reads —
+ * `web_lesson_shell_summaries` and `brain_states` carry a tenant column,
+ * not a campus column. `schoolId` is the resolved campus, carried on the
+ * envelope for attribution. For a single-campus tenant the tenant read IS
+ * the campus read; a multi-campus tenant sees its organization-wide serve
+ * posture on these two cards until those tables grow a campus key (the
+ * limitation is structural, and narrowing by a column that does not exist
+ * would just fabricate emptiness).
  */
 export async function readSchoolServeSources(
-  schoolId: string,
+  scopeIds: { tenantId: string; schoolId: string | null },
   now: Date = new Date(),
 ): Promise<SchoolServeSourceBag> {
   const readAt = now.toISOString();
-  const scope: AdminSourceScope = { tenantId: schoolId, schoolId, kind: "school" };
+  const tenantId = scopeIds.tenantId;
+  const scope: AdminSourceScope = {
+    tenantId,
+    ...(scopeIds.schoolId ? { schoolId: scopeIds.schoolId } : {}),
+    kind: "school",
+  };
   const bag: SchoolServeSourceBag = {};
-  if (!schoolId) return bag;
+  if (!tenantId) return bag;
 
   // The store is imported lazily so a module-load failure degrades these two
   // cards instead of the whole console.
@@ -106,7 +120,7 @@ export async function readSchoolServeSources(
       .from(schema.webLessonShellSummaries)
       .where(
         and(
-          eq(schema.webLessonShellSummaries.tenantId, schoolId),
+          eq(schema.webLessonShellSummaries.tenantId, tenantId),
           gte(schema.webLessonShellSummaries.createdAt, since),
         ),
       );
@@ -131,7 +145,7 @@ export async function readSchoolServeSources(
     const rows = await db
       .select({ approvalStatus: schema.brainStates.approvalStatus })
       .from(schema.brainStates)
-      .where(eq(schema.brainStates.tenantId, schoolId));
+      .where(eq(schema.brainStates.tenantId, tenantId));
     bag.personalizationConsent = {
       state: rows.length === 0 ? "empty" : "ok",
       data: tallyApprovalStatus(rows),

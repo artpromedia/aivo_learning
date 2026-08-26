@@ -9,6 +9,7 @@ import {
   adminAuditLog,
   appendAudit,
   districtAdminInvites,
+  loadSchoolAssignments,
 } from "@aivo/db";
 import { signJWT, verifyJWT } from "@aivo/security";
 import {
@@ -816,6 +817,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           name: users.name,
           role: users.role,
           tenantId: users.tenantId,
+          schoolId: users.schoolId,
         })
         .from(users)
         .where(eq(users.id, userId))
@@ -825,6 +827,28 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         return reply.status(404).send({ error: "User not found" });
       }
 
+      // School-scope canonicalization: the impersonation token must carry
+      // the SUBJECT's school claims (primary + durable assignment set) so
+      // an impersonated SCHOOL_ADMIN / SPED_LEAD session passes the same
+      // school-scope gates the customer's own staff does — while the
+      // `impersonatedBy` attribution below keeps every audit row naming
+      // the operator. Assignments are the durable table's truth at mint
+      // time, never client input.
+      let targetSchoolIds: string[] | undefined;
+      if (
+        targetUser.tenantId
+        && ["SCHOOL_ADMIN", "SPED_LEAD"].includes(String(targetUser.role))
+      ) {
+        const assignments = await loadSchoolAssignments(
+          db,
+          targetUser.id,
+          targetUser.tenantId,
+        );
+        if (assignments.length > 0) {
+          targetSchoolIds = assignments.map((a) => a.schoolId);
+        }
+      }
+
       const startedAt = Date.now();
       const impersonatedToken = await signJWT({
         sub: targetUser.id,
@@ -832,6 +856,10 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         role: targetUser.role,
         email: targetUser.email || "",
         name: targetUser.name,
+        ...(targetUser.schoolId ? { schoolId: targetUser.schoolId } : {}),
+        ...(targetSchoolIds && targetSchoolIds.length > 0
+          ? { availableSchoolIds: targetSchoolIds }
+          : {}),
         impersonatedBy: adminUser.sub,
         impersonationStartedAt: startedAt,
       });

@@ -30,10 +30,13 @@ const orgScope: CustomerAdminScope = {
   orgKind: "district",
   displayName: "Riverside USD",
 };
+// DELIBERATELY different ids for tenant and school (school-scope
+// canonicalization) — the equality was the defect, so no fixture may
+// reintroduce it.
 const schoolScope: CustomerAdminScope = {
   kind: "school",
-  tenantId: "school-1",
-  schoolId: "school-1",
+  tenantId: "tenant-1",
+  schoolId: "school-77",
   orgKind: "district",
   displayName: "Hillcrest Elementary",
 };

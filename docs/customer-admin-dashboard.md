@@ -341,13 +341,19 @@ As built today:
 Layered, session-derived, verified at every hop:
 
 1. **Session-derived scope.** `resolveCustomerAdmin`
-   (`apps/web/src/lib/admin-dashboard/scope.ts:27`) derives role + scope
-   exclusively from the verified session — never from query params, request
-   bodies, or component props. district_admin → organization scope;
-   school_admin → school scope (the school IS a tenant in this deployment
-   model); sped_lead → caseload scope. Non-customer roles get `null` and the
-   page redirects; a customer session without a tenant claim renders
-   `PermissionChangedState` with nothing fetched.
+   (`apps/web/src/lib/admin-dashboard/scope.ts`) derives role + scope
+   exclusively from the verified session. district_admin → organization
+   scope; school_admin → school scope; sped_lead → caseload scope. The
+   CAMPUS comes from the session's verified school claims (primary
+   `schoolId` + durable `availableSchoolIds`) via the canonical
+   `selectSchoolForScope` — `?school=` is a validated preference that fails
+   closed on anything outside the assignment set, and legacy sessions
+   without school claims fall back to the tenant id as an EXPLICIT alias
+   the services map through `school_tenant_aliases`
+   (docs/school-scope-canonicalization.md); tenantId and schoolId are never
+   assumed equal. Non-customer roles get `null` and the page redirects; a
+   customer session without a tenant claim renders `PermissionChangedState`
+   with nothing fetched.
 2. **Registry intent ∩ verified scope.** `sourcesForRoleAndScope`
    (`registry.ts:57-69`): scope-kind mismatch or missing tenant → **no
    sources** (never a downgraded set). Registry intent never grants access.
@@ -360,11 +366,17 @@ Layered, session-derived, verified at every hop:
    `requirePlatformActor` admits only platform roles;
    `requireEnterpriseActor` admits only org-admin roles. **PLATFORM_ADMIN is
    deliberately NOT admitted to the enterprise namespace** (redesign P0-4).
-5. **Route-level tenant pin.** The district overview admits
+5. **Route-level scope.** The district overview admits
    DISTRICT_ADMIN/NONPROFIT_ADMIN/FOUNDATION_ADMIN only and requires
-   `payload.tenantId === :districtId` (`district-overview.ts:65-109`); the
-   school overview admits SCHOOL_ADMIN/SPED_LEAD/DISTRICT_ADMIN with the same
-   tenant pin (`school-overview.ts:71-141`). No cross-tenant path exists.
+   `payload.tenantId === :districtId` (a tenant-to-tenant pin); every
+   school-scoped admin-svc route authorizes the ORGANIZATION and the SCHOOL
+   independently through the shared `requireSchoolScope` guard over
+   `resolveSchoolAccessContext` in @aivo/db — the requested school must
+   belong to the caller's tenant (schools.tenant_id / the
+   school_tenant_aliases mapping), and school-scoped roles must hold an
+   active durable assignment. The former `payload.tenantId === :schoolId`
+   equality is gone (docs/school-scope-canonicalization.md). No
+   cross-tenant path exists.
 6. **identity-svc hooks.** `require-district-admin.ts` no longer admits
    PLATFORM_ADMIN and the former `?tenantId=` **query override is gone** —
    tenant scope comes exclusively from the verified token

@@ -8,15 +8,21 @@
  * in-memory for tests / local dev) following the dpa-store precedent in
  * data-governance-svc. State survives restart and scales horizontally.
  *
- * RBAC: allowed for DISTRICT_ADMIN and SCHOOL_ADMIN (customer roles only —
- * platform operators use audited impersonation, redesign P0-4).
- * Note: finer school-ownership scoping is enforced at the BFF/identity layer.
+ * RBAC + scope (school-scope canonicalization): allowed for DISTRICT_ADMIN
+ * and SCHOOL_ADMIN (customer roles only — platform operators use audited
+ * impersonation, redesign P0-4). The shared `requireSchoolScope` guard
+ * authorizes the ORGANIZATION and the SCHOOL independently — the requested
+ * `:schoolId` must be a school of the caller's tenant (and, for
+ * SCHOOL_ADMIN, an assigned one); the former `payload.tenantId === schoolId`
+ * equality is gone. Every query is scoped through the resolved context:
+ * classroom rows via `ctx.campusKeys` (canonical schools.id + legacy alias),
+ * learner/staff lookups via the tenant + campus filters.
  */
 import type { FastifyInstance } from "fastify";
-import { verifyJWT } from "@aivo/security";
-import { learners, users } from "@aivo/db";
+import { learners, users, tenantCampusFilter } from "@aivo/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { logAuditEvent } from "./audit.js";
+import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
 import {
   type Classroom,
   type ClassroomStore,
@@ -35,54 +41,18 @@ import {
 
 export type { Classroom };
 
-// ---------------------------------------------------------------------------
-// RBAC helper
-// ---------------------------------------------------------------------------
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
 // console routes. Platform operators enter only through audited impersonation,
 // whose token carries the customer role + tenant + impersonatedBy attribution.
-const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
-
-async function requireSchoolAdmin(
-  req: any,
-  reply: any,
-): Promise<{ sub: string; role: string; email?: string } | null> {
-  const auth = req.headers.authorization as string | undefined;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "missing_bearer_token" });
-    return null;
-  }
-  try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as {
-      sub: string;
-      role: string;
-      email?: string;
-      tenantId?: string;
-    };
-    if (!ALLOWED_ROLES.has(payload.role)) {
-      reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
-      return null;
-    }
-    // Tenant/school scoping (closes IDOR S-04): EVERY caller is pinned to
-    // their own school — the `:schoolId` path param must equal the caller's
-    // tenantId (the school IS a tenant). No role name bypasses the pin;
-    // impersonation tokens carry the customer tenant so they pin the same
-    // way. Mirrors school-overview.ts so every school-scoped admin route
-    // enforces the same boundary.
-    const scopedSchoolId = (req.params as { schoolId?: string } | undefined)?.schoolId;
-    if (scopedSchoolId && payload.tenantId !== scopedSchoolId) {
-      reply.code(403).send({ error: "forbidden_cross_tenant" });
-      return null;
-    }
-    return payload;
-  } catch {
-    reply.code(401).send({ error: "invalid_token" });
-    return null;
-  }
-}
+const ALLOWED_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN"] as const;
 
 function generateId(): string {
   return `cls_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+}
+
+/** A classroom row belongs to the resolved campus under ANY of its keys. */
+function inCampus(ctx: SchoolAccessContext, classroom: Classroom): boolean {
+  return ctx.campusKeys.includes(classroom.schoolId);
 }
 
 // Test-only handle to the in-memory store, set when registerClassroomRoutes
@@ -110,13 +80,11 @@ export function registerClassroomRoutes(
     "/admin/schools/:schoolId/classrooms",
     { schema: getAdminSchoolsClassroomsSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId } = req.params;
       const { grade, teacherId } = req.query;
-
-      const classrooms = await store.list(schoolId, { grade, teacherId });
+      const classrooms = await store.list(ctx.campusKeys, { grade, teacherId });
       return { classrooms, total: classrooms.length };
     },
   );
@@ -131,10 +99,9 @@ export function registerClassroomRoutes(
     "/admin/schools/:schoolId/classrooms",
     { schema: postAdminSchoolsClassroomsSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId } = req.params;
       const { name, grade, teacherIds } = req.body ?? {};
 
       if (!name) {
@@ -144,7 +111,9 @@ export function registerClassroomRoutes(
       const now = new Date().toISOString();
       const classroom: Classroom = {
         id: generateId(),
-        schoolId,
+        // Writes always key on the CANONICAL school id — never the raw
+        // path param, which may have been a legacy alias.
+        schoolId: ctx.schoolId,
         name,
         grade: grade ?? null,
         teacherIds: teacherIds ?? [],
@@ -157,15 +126,16 @@ export function registerClassroomRoutes(
 
       void logAuditEvent(db, {
         action: "classroom_created",
-        actorId: actor.sub,
-        actorEmail: actor.email ?? "unknown",
-        actorRole: actor.role,
+        actorId: ctx.payload.sub,
+        actorEmail: ctx.payload.email ?? "unknown",
+        actorRole: ctx.payload.role,
         resourceType: "classroom",
         resourceId: classroom.id,
-        // The school IS a tenant (route pin) — stamping it makes the write
-        // visible to the school-scoped audited activity feed.
-        tenantId: schoolId,
-        details: { schoolId, name, grade },
+        // Audit rows are stamped with the OWNING TENANT (the school-scoped
+        // audited-activity feed reads by tenant); the campus travels in
+        // details.schoolId.
+        tenantId: ctx.tenantId,
+        details: { schoolId: ctx.schoolId, name, grade },
       }).catch(() => {});
 
       return reply.code(201).send(classroom);
@@ -179,12 +149,12 @@ export function registerClassroomRoutes(
     "/admin/schools/:schoolId/classrooms/:id",
     { schema: getAdminSchoolsClassroomByIdSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId, id } = req.params;
+      const { id } = req.params;
       const classroom = await store.get(id);
-      if (!classroom || classroom.schoolId !== schoolId) {
+      if (!classroom || !inCampus(ctx, classroom)) {
         return reply.code(404).send({ error: "classroom_not_found", id });
       }
       return classroom;
@@ -199,33 +169,43 @@ export function registerClassroomRoutes(
     "/admin/schools/:schoolId/classrooms/:id/roster",
     { schema: getAdminSchoolsClassroomRosterSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId, id } = req.params;
+      const { id } = req.params;
       const classroom = await store.get(id);
-      if (!classroom || classroom.schoolId !== schoolId) {
+      if (!classroom || !inCampus(ctx, classroom)) {
         return reply.code(404).send({ error: "classroom_not_found", id });
       }
 
-      // Resolve learner names, pinned to this school (defence in depth).
+      // Resolve learner names, pinned to this tenant + campus (defence in
+      // depth). The former filter compared learners.school_id against the
+      // raw path param — which held a TENANT id, so names silently resolved
+      // to null; the context's tenant/campus filter matches the real rows.
       const learnerRows: Array<{ id: string; name: string | null; gradeLevel: string | null }> =
         classroom.learnerIds.length
           ? await db
               .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel })
               .from(learners)
-              .where(and(inArray(learners.id, classroom.learnerIds), eq(learners.schoolId, schoolId)))
+              .where(
+                and(
+                  inArray(learners.id, classroom.learnerIds),
+                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                ),
+              )
           : [];
       const learnerById = new Map(learnerRows.map((l) => [l.id, l]));
 
-      // Resolve teacher + co-teacher names by id.
+      // Resolve teacher + co-teacher names by id — tenant-pinned so a
+      // cross-tenant id planted in the stored arrays can never resolve a
+      // foreign user's name or email.
       const staffIds = [...classroom.teacherIds, ...classroom.coTeacherIds];
       const staffRows: Array<{ id: string; name: string | null; email: string | null }> =
         staffIds.length
           ? await db
               .select({ id: users.id, name: users.name, email: users.email })
               .from(users)
-              .where(inArray(users.id, staffIds))
+              .where(and(inArray(users.id, staffIds), eq(users.tenantId, ctx.tenantId)))
           : [];
       const staffById = new Map(staffRows.map((u) => [u.id, u]));
       const resolveStaff = (sid: string, role: string) => ({
@@ -264,12 +244,12 @@ export function registerClassroomRoutes(
     "/admin/schools/:schoolId/classrooms/:id",
     { schema: patchAdminSchoolsClassroomByIdSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId, id } = req.params;
+      const { id } = req.params;
       const classroom = await store.get(id);
-      if (!classroom || classroom.schoolId !== schoolId) {
+      if (!classroom || !inCampus(ctx, classroom)) {
         return reply.code(404).send({ error: "classroom_not_found", id });
       }
 
@@ -285,14 +265,14 @@ export function registerClassroomRoutes(
 
       void logAuditEvent(db, {
         action: "classroom_updated",
-        actorId: actor.sub,
-        actorEmail: actor.email ?? "unknown",
-        actorRole: actor.role,
+        actorId: ctx.payload.sub,
+        actorEmail: ctx.payload.email ?? "unknown",
+        actorRole: ctx.payload.role,
         resourceType: "classroom",
         resourceId: id,
-        tenantId: schoolId,
+        tenantId: ctx.tenantId,
         details: {
-          schoolId,
+          schoolId: ctx.schoolId,
           before: { name: before.name, grade: before.grade },
           after: { name: classroom.name, grade: classroom.grade },
         },
@@ -309,25 +289,25 @@ export function registerClassroomRoutes(
     "/admin/schools/:schoolId/classrooms/:id",
     { schema: deleteAdminSchoolsClassroomByIdSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId, id } = req.params;
+      const { id } = req.params;
       const classroom = await store.get(id);
-      if (!classroom || classroom.schoolId !== schoolId) {
+      if (!classroom || !inCampus(ctx, classroom)) {
         return reply.code(404).send({ error: "classroom_not_found", id });
       }
       await store.remove(id);
 
       void logAuditEvent(db, {
         action: "classroom_deleted",
-        actorId: actor.sub,
-        actorEmail: actor.email ?? "unknown",
-        actorRole: actor.role,
+        actorId: ctx.payload.sub,
+        actorEmail: ctx.payload.email ?? "unknown",
+        actorRole: ctx.payload.role,
         resourceType: "classroom",
         resourceId: id,
-        tenantId: schoolId,
-        details: { schoolId, name: classroom.name },
+        tenantId: ctx.tenantId,
+        details: { schoolId: ctx.schoolId, name: classroom.name },
       }).catch(() => {});
 
       return { ok: true, id };
@@ -350,12 +330,12 @@ export function registerClassroomRoutes(
     "/admin/schools/:schoolId/classrooms/:id/roster",
     { schema: postAdminSchoolsClassroomRosterSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId, id } = req.params;
+      const { id } = req.params;
       const classroom = await store.get(id);
-      if (!classroom || classroom.schoolId !== schoolId) {
+      if (!classroom || !inCampus(ctx, classroom)) {
         return reply.code(404).send({ error: "classroom_not_found", id });
       }
 
@@ -382,14 +362,14 @@ export function registerClassroomRoutes(
 
       void logAuditEvent(db, {
         action: "classroom_roster_changed",
-        actorId: actor.sub,
-        actorEmail: actor.email ?? "unknown",
-        actorRole: actor.role,
+        actorId: ctx.payload.sub,
+        actorEmail: ctx.payload.email ?? "unknown",
+        actorRole: ctx.payload.role,
         resourceType: "classroom",
         resourceId: id,
-        tenantId: schoolId,
+        tenantId: ctx.tenantId,
         details: {
-          schoolId,
+          schoolId: ctx.schoolId,
           addLearnerIds,
           removeLearnerIds,
           addCoTeacherIds,

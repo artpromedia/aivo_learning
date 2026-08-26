@@ -46,9 +46,22 @@ export interface IntlText {
 /** The verified scope a dashboard is built for. Derived from the session, never the request. */
 export interface CustomerAdminScope {
   kind: "organization" | "school" | "caseload";
+  /** The customer ORGANIZATION (tenants.id) — never a school id. */
   tenantId: string;
-  /** Present for school-scoped roles (the school IS a tenant in this deployment model). */
+  /**
+   * The selected CAMPUS (schools.id) for school-scoped roles, resolved from
+   * the session's verified school claims — or the legacy tenant alias when
+   * `schoolIdSource === "legacy_tenant_alias"` (single-school deployments
+   * whose sessions predate school claims; services map the alias through
+   * `school_tenant_aliases`). Never assumed equal to `tenantId`. Absent
+   * when campus resolution failed closed (campusDenial set on the
+   * resolution) — source gating then yields nothing.
+   */
   schoolId?: string;
+  /** Durable in-tenant assignment set from the verified session claims. */
+  availableSchoolIds?: readonly string[];
+  /** How `schoolId` was chosen (selected / primary / sole / legacy alias). */
+  schoolIdSource?: import("@aivo/admin-contracts").SchoolIdSource | null;
   /** Organization terminology family; defaults to "district" until the org read resolves. */
   orgKind: OrgKind;
   /** Real display name of the org/school when the summary source resolved. */

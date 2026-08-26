@@ -1,22 +1,26 @@
-import { getSession } from "@/lib/auth/session";
+import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
 import { SchoolReports } from "@/components/admin/SchoolReports";
 import { SchoolServePosture } from "./SchoolServePosture";
 
 /**
- * School reports page. A school admin's tenantId IS their school id; pass it to
- * the school-scoped reports endpoints (the backend pins non-platform admins to
- * their own school).
+ * School reports page. The campus comes from the canonical school-scope
+ * resolution (verified session claims; `?school=` validated against the
+ * durable assignment set) — never from the tenant id.
  *
- * The serve-posture cards (per-tutor readiness + personalization consent) are
- * server-rendered above the reports console: they read the school's own
- * stores directly, so they carry their own provenance and read states.
+ * The serve-posture cards (per-tutor readiness + personalization consent)
+ * are server-rendered above the reports console: they read tenant-keyed
+ * stores directly (see readSchoolServeSources), so they take the verified
+ * organization id alongside the campus for attribution.
  */
-export default async function SchoolReportsPage() {
-  const session = await getSession();
-  const schoolId = session?.tenantId ?? null;
+export default async function SchoolReportsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { tenantId, schoolId } = await resolveSchoolPageScope(searchParams);
   return (
     <>
-      <SchoolServePosture schoolId={schoolId} />
+      <SchoolServePosture tenantId={tenantId} schoolId={schoolId} />
       <SchoolReports schoolId={schoolId} />
     </>
   );

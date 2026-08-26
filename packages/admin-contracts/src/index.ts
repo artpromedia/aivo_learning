@@ -10,6 +10,7 @@
  * chrome but never in semantics.
  */
 export * from "./grid.js";
+export * from "./scope.js";
 export * from "./export-policy.js";
 export * from "./receipt.js";
 export * from "./compliance.js";

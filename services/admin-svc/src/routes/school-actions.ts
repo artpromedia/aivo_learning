@@ -1,9 +1,11 @@
 /**
  * School console ACTIONS (Round 2 of the customer-admin redesign) — the two
  * work-queue mutations the dashboard could not render before because no
- * backing endpoint existed. Both are tenant-pinned (the school IS a tenant),
+ * backing endpoint existed. Both authorize organization and school
+ * INDEPENDENTLY through the shared school-scope guard (school-scope
+ * canonicalization — the former "the school IS a tenant" pin is gone),
  * verify the claimed condition against the real rows before acting, append a
- * hash-chained audit record with the school tenantId, and answer with a
+ * hash-chained audit record with the owning tenantId, and answer with a
  * server read-back — never an optimistic echo.
  *
  *   POST /admin/schools/:schoolId/iep/:learnerId/escalate
@@ -33,11 +35,12 @@ import {
   consentRecords,
   iepProfiles,
   learners,
+  tenantCampusFilter,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
 import { notifyTenantAdmins } from "../lib/admin-notify.js";
+import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
 
-const ALLOWED_ROLES = new Set(["SCHOOL_ADMIN", "SPED_LEAD"]);
+const ALLOWED_ROLES = ["SCHOOL_ADMIN", "SPED_LEAD"] as const;
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const RESEND_COOLDOWN_MS = 24 * 60 * 60 * 1000;
@@ -45,43 +48,20 @@ const RESEND_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 interface Actor {
   sub: string;
   role: string;
-  tenantId: string;
+  tenantId?: string;
   email?: string;
   impersonatedBy?: string;
-}
-
-/** Same tenant-pin contract as school-overview.ts: token tenant === :schoolId. */
-async function requireSchoolActor(req: any, reply: any, schoolId: string): Promise<Actor | null> {
-  const auth = req.headers.authorization as string | undefined;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "missing_bearer_token" });
-    return null;
-  }
-  try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as Actor;
-    if (!ALLOWED_ROLES.has(payload.role)) {
-      reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
-      return null;
-    }
-    if (payload.tenantId !== schoolId) {
-      reply.code(403).send({ error: "forbidden_cross_tenant" });
-      return null;
-    }
-    return payload;
-  } catch {
-    reply.code(401).send({ error: "invalid_token" });
-    return null;
-  }
 }
 
 /** Hash-chained audit append; impersonation maps to actor + onBehalfOf. */
 async function auditSchoolAction(
   db: any,
-  actor: Actor,
+  ctx: SchoolAccessContext & { payload: Actor },
   action: string,
   resource: { type: string; id: string },
   details: Record<string, unknown>,
 ): Promise<void> {
+  const actor = ctx.payload;
   await appendAudit(db, "admin_audit_log", adminAuditLog, {
     action,
     actorId: actor.impersonatedBy || actor.sub,
@@ -93,7 +73,9 @@ async function auditSchoolAction(
     details,
     ipAddress: null,
     userAgent: null,
-    tenantId: actor.tenantId,
+    // The OWNING TENANT resolved by the scope guard — never the raw path
+    // param.
+    tenantId: ctx.tenantId,
   });
 }
 
@@ -104,10 +86,10 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
   app.post<{ Params: { schoolId: string; learnerId: string }; Body: { note?: string } }>(
     "/admin/schools/:schoolId/iep/:learnerId/escalate",
     async (req, reply) => {
-      const { schoolId, learnerId } = req.params;
-      const actor = await requireSchoolActor(req, reply, schoolId);
-      if (!actor) return;
-      if (!db) return reply.code(503).send({ error: "database_unavailable" });
+      const { learnerId } = req.params;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
+      const schoolId = ctx.schoolId;
 
       const note = typeof req.body?.note === "string" ? req.body.note.slice(0, 500) : null;
 
@@ -125,7 +107,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
         .where(
           and(
             eq(learners.id, learnerId),
-            eq(learners.tenantId, schoolId),
+            tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
             eq(iepProfiles.lifecycleState, "finalised"),
           ),
         )
@@ -135,9 +117,9 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
       }
 
       const reviewDay = new Date(profile.reviewDate).toISOString().slice(0, 10);
-      const escalatedBy = actor.email || actor.sub;
+      const escalatedBy = ctx.payload.email || ctx.payload.sub;
       const result = await notifyTenantAdmins(db, {
-        tenantId: schoolId,
+        tenantId: ctx.tenantId,
         roles: ["SCHOOL_ADMIN"],
         kind: "iep_deadline_escalated",
         title: `IEP review deadline escalated: ${profile.learnerName}`,
@@ -155,7 +137,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
         return reply.code(422).send({ error: "no_school_admin_recipients" });
       }
 
-      await auditSchoolAction(db, actor, "iep_deadline_escalated", { type: "iep_profile", id: learnerId }, {
+      await auditSchoolAction(db, ctx, "iep_deadline_escalated", { type: "iep_profile", id: learnerId }, {
         schoolId,
         reviewDate: reviewDay,
         note,
@@ -180,15 +162,15 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
   app.post<{ Params: { schoolId: string; learnerId: string } }>(
     "/admin/schools/:schoolId/consent/:learnerId/resend",
     async (req, reply) => {
-      const { schoolId, learnerId } = req.params;
-      const actor = await requireSchoolActor(req, reply, schoolId);
-      if (!actor) return;
-      if (!db) return reply.code(503).send({ error: "database_unavailable" });
+      const { learnerId } = req.params;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
+      const schoolId = ctx.schoolId;
 
       const [learner] = await db
         .select({ id: learners.id, name: learners.name, userId: learners.userId, parentId: learners.parentId })
         .from(learners)
-        .where(and(eq(learners.id, learnerId), eq(learners.tenantId, schoolId)))
+        .where(and(eq(learners.id, learnerId), tenantCampusFilter(ctx, learners.tenantId, learners.schoolId)))
         .limit(1);
       if (!learner) return reply.code(404).send({ error: "learner_not_found" });
       if (!learner.parentId) return reply.code(422).send({ error: "no_parent_on_record" });
@@ -213,7 +195,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
         .where(
           and(
             eq(adminAuditLog.action, "consent_request_resent"),
-            eq(adminAuditLog.tenantId, schoolId),
+            eq(adminAuditLog.tenantId, ctx.tenantId),
             eq(adminAuditLog.resourceId, learnerId),
             gte(adminAuditLog.createdAt, cutoff),
           ),
@@ -266,7 +248,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
         return reply.code(502).send({ error: "comms_unreachable" });
       }
 
-      await auditSchoolAction(db, actor, "consent_request_resent", { type: "consent_request", id: learnerId }, {
+      await auditSchoolAction(db, ctx, "consent_request_resent", { type: "consent_request", id: learnerId }, {
         schoolId,
         parentId: learner.parentId,
         commsNotificationId,

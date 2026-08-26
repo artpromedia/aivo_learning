@@ -1,17 +1,22 @@
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { getSession } from "@/lib/auth/session";
+import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
 import { LearnerImport } from "@/components/admin/LearnerImport";
 
 /**
- * School learner-import page. A school admin's tenantId IS their school id; pass
- * it to the school-scoped import endpoints (the backend pins non-platform admins
- * to their own school). A single-learner provisioning wizard (with guardian
- * onboarding) sits alongside the CSV bulk import.
+ * School learner-import page. The campus comes from the canonical
+ * school-scope resolution (verified session claims; `?school=` validated
+ * against the durable assignment set) — never from the tenant id. A
+ * single-learner provisioning wizard (with guardian onboarding) sits
+ * alongside the CSV bulk import.
  */
-export default async function SchoolLearnerImportPage() {
-  const session = await getSession();
+export default async function SchoolLearnerImportPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { schoolId } = await resolveSchoolPageScope(searchParams);
   const t = await getTranslations();
   return (
     <div>
@@ -23,7 +28,7 @@ export default async function SchoolLearnerImportPage() {
           <UserPlus className="size-4" aria-hidden /> {t("admin.dashboard.action.provisionLearner")}
         </Link>
       </div>
-      <LearnerImport schoolId={session?.tenantId ?? null} />
+      <LearnerImport schoolId={schoolId} />
     </div>
   );
 }

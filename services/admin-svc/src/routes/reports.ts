@@ -9,59 +9,22 @@
  * authoritative. Real analytical queries are wired in per report as the
  * backing tables land (see ADR backlog "Durable Admin Data Layer").
  *
- * RBAC: allowed for DISTRICT_ADMIN and SCHOOL_ADMIN (customer roles only —
- * platform operators use audited impersonation, redesign P0-4).
- * Note: finer school-ownership scoping is enforced at the BFF/identity layer.
+ * RBAC + scope (school-scope canonicalization): allowed for DISTRICT_ADMIN
+ * and SCHOOL_ADMIN (customer roles only — platform operators use audited
+ * impersonation, redesign P0-4). The shared `requireSchoolScope` guard
+ * authorizes the ORGANIZATION and the SCHOOL independently — the requested
+ * `:schoolId` must be a school of the caller's tenant (and, for
+ * SCHOOL_ADMIN, an assigned one); the former `payload.tenantId === schoolId`
+ * equality is gone.
  */
 import type { FastifyInstance } from "fastify";
-import { verifyJWT } from "@aivo/security";
 import { getAdminSchoolsReportsSchema, postAdminSchoolsReportRunSchema } from "./schemas.js";
+import { requireSchoolScope } from "../lib/school-scope.js";
 
-// ---------------------------------------------------------------------------
-// RBAC helper
-// ---------------------------------------------------------------------------
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
 // console routes. Platform operators enter only through audited impersonation,
 // whose token carries the customer role + tenant + impersonatedBy attribution.
-const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
-
-async function requireSchoolAdmin(
-  req: any,
-  reply: any,
-): Promise<{ sub: string; role: string; email?: string } | null> {
-  const auth = req.headers.authorization as string | undefined;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "missing_bearer_token" });
-    return null;
-  }
-  try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as {
-      sub: string;
-      role: string;
-      email?: string;
-      tenantId?: string;
-    };
-    if (!ALLOWED_ROLES.has(payload.role)) {
-      reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
-      return null;
-    }
-    // Tenant/school scoping (closes IDOR S-04): EVERY caller is pinned to
-    // their own school — the `:schoolId` path param must equal the caller's
-    // tenantId (the school IS a tenant). No role name bypasses the pin;
-    // impersonation tokens carry the customer tenant so they pin the same
-    // way. Mirrors school-overview.ts so every school-scoped admin route
-    // enforces the same boundary.
-    const scopedSchoolId = (req.params as { schoolId?: string } | undefined)?.schoolId;
-    if (scopedSchoolId && payload.tenantId !== scopedSchoolId) {
-      reply.code(403).send({ error: "forbidden_cross_tenant" });
-      return null;
-    }
-    return payload;
-  } catch {
-    reply.code(401).send({ error: "invalid_token" });
-    return null;
-  }
-}
+const ALLOWED_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN"] as const;
 
 // ---------------------------------------------------------------------------
 // Report registry
@@ -348,7 +311,7 @@ function toCsvString(columns: string[], rows: Record<string, unknown>[]): string
 // ---------------------------------------------------------------------------
 // Route registration
 // ---------------------------------------------------------------------------
-export function registerReportRoutes(app: FastifyInstance, _db: any): void {
+export function registerReportRoutes(app: FastifyInstance, db: any): void {
   // ------------------------------------------------------------------
   // GET /admin/schools/:schoolId/reports
   // ------------------------------------------------------------------
@@ -356,8 +319,8 @@ export function registerReportRoutes(app: FastifyInstance, _db: any): void {
     "/admin/schools/:schoolId/reports",
     { schema: getAdminSchoolsReportsSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
       return { reports: REPORT_REGISTRY };
     },
   );
@@ -373,10 +336,13 @@ export function registerReportRoutes(app: FastifyInstance, _db: any): void {
     "/admin/schools/:schoolId/reports/:reportId/run",
     { schema: postAdminSchoolsReportRunSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId, reportId } = req.params;
+      const { reportId } = req.params;
+      // Deterministic estimates are seeded by the CANONICAL school id so a
+      // legacy-alias request and a canonical request produce one series.
+      const schoolId = ctx.schoolId;
       const format = (req.query as any).format as string | undefined;
 
       const report = REPORT_REGISTRY.find((r) => r.id === reportId);

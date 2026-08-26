@@ -46,6 +46,15 @@ export interface JWTPayload {
    * scope. Absent / empty for users with no school assignments.
    */
   availableSchoolIds?: string[];
+  /**
+   * The primary SCHOOL RECORD id (`schools.id`, minted from
+   * `users.school_id`) for school-scoped roles. This is a CAMPUS identity,
+   * never the tenant: `tenantId` names the customer organization and the
+   * two must never be assumed equal (school-scope canonicalization —
+   * docs/school-scope-canonicalization.md). Consumers that act on a school
+   * id still re-verify against the durable assignments server-side.
+   */
+  schoolId?: string;
   email?: string;
   name?: string;
   /**

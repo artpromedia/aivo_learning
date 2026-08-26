@@ -48,10 +48,20 @@ function logDiagnostics(vm: CustomerAdminDashboardViewModel): void {
 export async function buildCustomerAdminDashboard(
   session: SessionData,
   period: AcademicPeriod,
+  options?: {
+    /** Client-selected campus (`?school=`) — validated by the resolver
+     *  against the session's durable assignment set, never trusted. */
+    requestedSchoolId?: string | null;
+  },
 ): Promise<CustomerAdminDashboardViewModel | null> {
-  const resolved = resolveCustomerAdmin(session);
+  const resolved = resolveCustomerAdmin(session, {
+    requestedSchoolId: options?.requestedSchoolId ?? null,
+  });
   if (!resolved) return null;
   const { role, scope } = resolved;
+  // A denied campus selection reads NOTHING (sourcesForRoleAndScope yields
+  // no keys for a school/caseload scope without a resolved schoolId) — the
+  // dashboard renders its degraded state rather than another campus's data.
   const keys = sourcesForRoleAndScope(role, scope);
   const readAt = new Date().toISOString();
 
@@ -79,7 +89,11 @@ export async function buildCustomerAdminDashboard(
     const [bag, identity] = await Promise.all([
       readSchoolSources(
         session,
-        scope.schoolId ?? scope.tenantId,
+        // The RESOLVED campus only — the registry gate above yields no keys
+        // when the campus is unresolved, so the empty-string guard in the
+        // reader never fires on a legitimate flow. The tenant id never
+        // stands in for a school (school-scope canonicalization).
+        scope.schoolId ?? "",
         keys as readonly SchoolSourceKey[],
         "school",
         period,
@@ -96,7 +110,7 @@ export async function buildCustomerAdminDashboard(
     return vm;
   }
   const [bag, identity] = await Promise.all([
-    readSpedSources(session, scope.schoolId ?? scope.tenantId, keys as readonly SpedSourceKey[], period),
+    readSpedSources(session, scope.schoolId ?? "", keys as readonly SpedSourceKey[], period),
     readVerifiedTenantIdentity(session, scope.tenantId),
   ]);
   const refined = identity

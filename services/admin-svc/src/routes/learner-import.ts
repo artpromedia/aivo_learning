@@ -8,9 +8,13 @@
  * Jobs survive restart and learner rows upsert idempotently on
  * (schoolId, external_id).
  *
- * RBAC: allowed for DISTRICT_ADMIN and SCHOOL_ADMIN (customer roles only —
- * platform operators use audited impersonation, redesign P0-4).
- * Note: finer school-ownership scoping is enforced at the BFF/identity layer.
+ * RBAC + scope (school-scope canonicalization): allowed for DISTRICT_ADMIN
+ * and SCHOOL_ADMIN (customer roles only — platform operators use audited
+ * impersonation, redesign P0-4). The shared `requireSchoolScope` guard
+ * authorizes the ORGANIZATION and the SCHOOL independently — the requested
+ * `:schoolId` must be a school of the caller's tenant (and, for
+ * SCHOOL_ADMIN, an assigned one); the former `payload.tenantId === schoolId`
+ * equality is gone. Job/staging rows key on the CANONICAL school id.
  */
 import type { FastifyInstance } from "fastify";
 import {
@@ -37,53 +41,12 @@ import {
   getAdminSchoolsLearnerImportJobSchema,
   getAdminSchoolsLearnerImportTemplateSchema,
 } from "./schemas.js";
-import { verifyJWT } from "@aivo/security";
+import { requireSchoolScope } from "../lib/school-scope.js";
 
-// ---------------------------------------------------------------------------
-// RBAC helper
-// ---------------------------------------------------------------------------
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
 // console routes. Platform operators enter only through audited impersonation,
 // whose token carries the customer role + tenant + impersonatedBy attribution.
-const ALLOWED_ROLES = new Set(["DISTRICT_ADMIN", "SCHOOL_ADMIN"]);
-
-async function requireSchoolAdmin(
-  req: any,
-  reply: any,
-): Promise<{ sub: string; role: string; email?: string } | null> {
-  const auth = req.headers.authorization as string | undefined;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "missing_bearer_token" });
-    return null;
-  }
-  try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as {
-      sub: string;
-      role: string;
-      email?: string;
-      tenantId?: string;
-    };
-    if (!ALLOWED_ROLES.has(payload.role)) {
-      reply.code(403).send({ error: "forbidden", required_roles: [...ALLOWED_ROLES] });
-      return null;
-    }
-    // Tenant/school scoping (closes IDOR S-04): EVERY caller is pinned to
-    // their own school — the `:schoolId` path param must equal the caller's
-    // tenantId (the school IS a tenant). No role name bypasses the pin;
-    // impersonation tokens carry the customer tenant so they pin the same
-    // way. Mirrors school-overview.ts so every school-scoped admin route
-    // enforces the same boundary.
-    const scopedSchoolId = (req.params as { schoolId?: string } | undefined)?.schoolId;
-    if (scopedSchoolId && payload.tenantId !== scopedSchoolId) {
-      reply.code(403).send({ error: "forbidden_cross_tenant" });
-      return null;
-    }
-    return payload;
-  } catch {
-    reply.code(401).send({ error: "invalid_token" });
-    return null;
-  }
-}
+const ALLOWED_ROLES = ["DISTRICT_ADMIN", "SCHOOL_ADMIN"] as const;
 
 function generateJobId(): string {
   return `job_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
@@ -131,8 +94,8 @@ export function registerLearnerImportRoutes(
     "/admin/schools/:schoolId/learners/import/validate",
     { schema: postAdminSchoolsLearnerImportValidateSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
       const { csvText, mapping } = req.body ?? {};
       if (!csvText) {
@@ -162,10 +125,13 @@ export function registerLearnerImportRoutes(
     "/admin/schools/:schoolId/learners/import/run",
     { schema: postAdminSchoolsLearnerImportRunSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
+      const actor = ctx.payload;
 
-      const { schoolId } = req.params;
+      // Job/staging rows key on the CANONICAL school id — never the raw
+      // path param, which may have been a legacy alias.
+      const schoolId = ctx.schoolId;
       const { csvText, mapping, dryRun, jobId: providedJobId } = req.body ?? {};
 
       if (!csvText) {
@@ -200,7 +166,7 @@ export function registerLearnerImportRoutes(
       if (providedJobId) {
         const existing = await store.getJob(providedJobId);
         if (existing) {
-          if (existing.schoolId !== schoolId) {
+          if (!ctx.campusKeys.includes(existing.schoolId)) {
             return reply.code(404).send({ error: "job_not_found" });
           }
           // Resume from the stored cursor.
@@ -278,9 +244,10 @@ export function registerLearnerImportRoutes(
             job.errors = promotionErrors.length ? promotionErrors : null;
             await store.saveJob(job);
 
-            // Emit audit event upon completion. tenantId = the school tenant
-            // (verified via the route pin) so the school-scoped audited
-            // activity feed sees the import — a NULL tenant hid it before.
+            // Emit audit event upon completion. tenantId = the OWNING
+            // TENANT (resolved by the scope guard) so the school-scoped
+            // audited activity feed sees the import — a NULL tenant hid it
+            // before; the campus travels in details.schoolId.
             void logAuditEvent(db, {
               action: "learner_import_completed",
               actorId: actor.sub,
@@ -288,7 +255,7 @@ export function registerLearnerImportRoutes(
               actorRole: actor.role,
               resourceType: "learner_import",
               resourceId: job.jobId,
-              tenantId: schoolId,
+              tenantId: ctx.tenantId,
               details: {
                 schoolId,
                 ...finalProgress,
@@ -305,7 +272,7 @@ export function registerLearnerImportRoutes(
             // notification_tasks rows the topbar bell reads). Best-effort:
             // a notify outage never fails the finished import.
             void notifyTenantAdmins(db, {
-              tenantId: schoolId,
+              tenantId: ctx.tenantId,
               roles: ["SCHOOL_ADMIN"],
               kind: "learner_import_completed",
               title:
@@ -350,8 +317,8 @@ export function registerLearnerImportRoutes(
     "/admin/schools/:schoolId/learners/import/template",
     { schema: getAdminSchoolsLearnerImportTemplateSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
       const csv = templateCsv();
       reply.header("content-type", "text/csv; charset=utf-8");
@@ -367,12 +334,12 @@ export function registerLearnerImportRoutes(
     "/admin/schools/:schoolId/learners/import/:jobId",
     { schema: getAdminSchoolsLearnerImportJobSchema },
     async (req, reply) => {
-      const actor = await requireSchoolAdmin(req, reply);
-      if (!actor) return;
+      const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
+      if (!ctx) return;
 
-      const { schoolId, jobId } = req.params;
+      const { jobId } = req.params;
       const job = await store.getJob(jobId);
-      if (!job || job.schoolId !== schoolId) {
+      if (!job || !ctx.campusKeys.includes(job.schoolId)) {
         return reply.code(404).send({ error: "job_not_found", jobId });
       }
 

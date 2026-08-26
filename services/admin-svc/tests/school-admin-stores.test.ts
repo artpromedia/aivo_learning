@@ -11,6 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
+import { createSchoolScopeFakeDb } from "@aivo/db";
 import { templateCsv } from "@aivo/learner-import";
 import { registerClassroomRoutes } from "../src/routes/classrooms.js";
 import { registerNotificationRoutes } from "../src/routes/notifications.js";
@@ -19,29 +20,45 @@ import { InMemoryClassroomStore, selectClassroomStore } from "../src/stores/clas
 import { InMemoryNotificationStore } from "../src/stores/notification-store.js";
 import { InMemoryLearnerImportStore } from "../src/stores/learner-import-store.js";
 
-const SCHOOL = "school-1";
+// DELIBERATELY DIFFERENT ids for the tenant and its school (school-scope
+// canonicalization): the routes authorize the organization and the school
+// independently through the shared resolver — the former
+// payload.tenantId === :schoolId equality is the defect these fixtures
+// must never reintroduce.
+const TENANT = "aaaa0000-1111-4000-8000-0000000000aa";
+const SCHOOL = "bbbb0000-2222-4000-8000-0000000000bb";
+const OTHER_TENANT = "cccc0000-3333-4000-8000-0000000000cc";
 
 async function adminAuth() {
   const token = await signJWT({
     sub: "00000000-0000-0000-0000-000000000001",
     role: "SCHOOL_ADMIN",
     email: "admin@aivo.dev",
-    // A school admin's tenantId IS their school id; the school-scoped routes
-    // pin SCHOOL_ADMIN to their own school (IDOR guard, S-04).
-    tenantId: SCHOOL,
+    tenantId: TENANT,
     name: "Test Admin",
   } as any);
   return { Authorization: `Bearer ${token}` };
 }
 
-const noopDb = {}; // audit logging is fire-and-forget and tolerates any db.
+// Fixture db for the scope guard: one single-campus (B2B_SCHOOL) tenant
+// whose canonical school record is SCHOOL. Audit logging is fire-and-forget
+// and tolerates this db too.
+function scopeDb() {
+  return createSchoolScopeFakeDb({
+    tenants: [
+      { id: TENANT, type: "B2B_SCHOOL", name: "Store-Test School" },
+      { id: OTHER_TENANT, type: "B2B_SCHOOL", name: "Other School" },
+    ],
+    schools: [{ id: SCHOOL, tenantId: TENANT, name: "Store-Test Campus" }],
+  });
+}
 
 // --- classrooms ------------------------------------------------------------
 
 test("classroom CRUD + roster persists through the injected store", async () => {
   const store = new InMemoryClassroomStore();
   const app = Fastify({ logger: false });
-  registerClassroomRoutes(app, noopDb, store);
+  registerClassroomRoutes(app, scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {
@@ -106,7 +123,7 @@ test("classroom roster GET resolves names + counts (empty roster, no db)", async
     updatedAt: new Date().toISOString(),
   });
   const app = Fastify({ logger: false });
-  registerClassroomRoutes(app, noopDb, store);
+  registerClassroomRoutes(app, scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {
@@ -168,7 +185,7 @@ test("classroom routes reject a cross-school id with 404", async () => {
     updatedAt: new Date().toISOString(),
   });
   const app = Fastify({ logger: false });
-  registerClassroomRoutes(app, noopDb, store);
+  registerClassroomRoutes(app, scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {
@@ -186,14 +203,14 @@ test("classroom routes reject a cross-school id with 404", async () => {
 test("classroom routes refuse a SCHOOL_ADMIN from another school (403 IDOR guard, S-04)", async () => {
   const store = new InMemoryClassroomStore();
   const app = Fastify({ logger: false });
-  registerClassroomRoutes(app, noopDb, store);
+  registerClassroomRoutes(app, scopeDb(), store);
   await app.ready();
-  // Token scoped to a DIFFERENT school than the one in the URL.
+  // Token scoped to a DIFFERENT tenant than the school in the URL.
   const otherToken = await signJWT({
     sub: "00000000-0000-0000-0000-000000000002",
     role: "SCHOOL_ADMIN",
     email: "other@aivo.dev",
-    tenantId: "other-school",
+    tenantId: OTHER_TENANT,
   } as any);
   try {
     const res = await app.inject({
@@ -202,7 +219,7 @@ test("classroom routes refuse a SCHOOL_ADMIN from another school (403 IDOR guard
       headers: { Authorization: `Bearer ${otherToken}` },
     });
     assert.equal(res.statusCode, 403);
-    assert.equal((res.json() as any).error, "forbidden_cross_tenant");
+    assert.equal((res.json() as any).error, "school_not_in_tenant");
   } finally {
     await app.close();
   }
@@ -213,7 +230,7 @@ test("classroom routes refuse a SCHOOL_ADMIN from another school (403 IDOR guard
 test("notification matrix seeds a default then persists an update", async () => {
   const store = new InMemoryNotificationStore();
   const app = Fastify({ logger: false });
-  registerNotificationRoutes(app, noopDb, store);
+  registerNotificationRoutes(app, scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {
@@ -265,7 +282,7 @@ async function waitForJob(
 test("learner import runs, persists rows, and is idempotent on re-run", async () => {
   const store = new InMemoryLearnerImportStore();
   const app = Fastify({ logger: false });
-  registerLearnerImportRoutes(app, noopDb, store);
+  registerLearnerImportRoutes(app, scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   const csvText = templateCsv();
@@ -358,7 +375,7 @@ test("bulk import enforces the tenant seat cap (F-21b): overflow rows are reject
   const store = new InMemoryLearnerImportStore();
   store.seatLimit = 1;
   const app = Fastify({ logger: false });
-  registerLearnerImportRoutes(app, noopDb, store);
+  registerLearnerImportRoutes(app, scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {

@@ -20,11 +20,13 @@ import {
   aiUsageLog,
   learners,
   lessonRuns,
+  schools,
+  schoolTenantAliases,
   subscriptions,
   tenants,
   users,
 } from "@aivo/db";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 const MARKER = "e2e-metrics";
 
@@ -90,6 +92,27 @@ export function registerAdminTestHelperRoutes(app: FastifyInstance, db: any) {
     if (!tenant) return reply.status(404).send({ error: "tenant not found" });
     const now = new Date();
 
+    // School-scope canonicalization: seed a CANONICAL schools row (its own
+    // uuid — deliberately different from the tenant id) plus the explicit
+    // legacy-alias mapping, exactly as migration 0234 does for real
+    // single-school tenants. Campus-keyed rows below key on the canonical
+    // id; specs may address the console by either id.
+    let [school] = await db
+      .select()
+      .from(schools)
+      .where(eq(schools.tenantId, tenantId))
+      .limit(1);
+    if (!school) {
+      [school] = await db
+        .insert(schools)
+        .values({ tenantId, name: `${tenant.name} Campus` })
+        .returning();
+    }
+    await db
+      .insert(schoolTenantAliases)
+      .values({ legacyTenantId: tenantId, schoolId: school.id, tenantId, createdSchool: false })
+      .onConflictDoNothing();
+
     const teacherIds: string[] = [];
     for (let i = 0; i < teachers; i += 1) {
       const email = `roster-teacher-${i}@${tenantId.slice(0, 8)}.e2e.test`;
@@ -139,6 +162,7 @@ export function registerAdminTestHelperRoutes(app: FastifyInstance, db: any) {
               tenantId,
               userId: learnerUser.id,
               parentId: learnerUser.id,
+              schoolId: school.id,
               name: learnerName,
               gradeLevel: cls.grade,
             })
@@ -154,7 +178,7 @@ export function registerAdminTestHelperRoutes(app: FastifyInstance, db: any) {
       if (existingClass.length === 0) {
         await db.insert(adminClassrooms).values({
           id: classId,
-          schoolId: tenantId,
+          schoolId: school.id,
           name: cls.name,
           grade: cls.grade,
           teacherIds: [teacherIds[createdClasses.length % teacherIds.length] ?? teacherIds[0]].filter(
@@ -187,6 +211,7 @@ export function registerAdminTestHelperRoutes(app: FastifyInstance, db: any) {
     return {
       ok: true,
       tenantId,
+      schoolId: school.id,
       teachers: teacherIds.length,
       classes: createdClasses,
     };

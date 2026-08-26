@@ -91,3 +91,165 @@ export async function provisionTestDatabase(
     teardown: () => closeDb(db),
   };
 }
+
+// ---------------------------------------------------------------------------
+// School-scope fake db (school-scope canonicalization test support)
+// ---------------------------------------------------------------------------
+
+/**
+ * Fixture rows for `createSchoolScopeFakeDb`. Every id is expected to be a
+ * DISTINCT value — school-scope tests deliberately never reuse a tenant id
+ * as a school id (that equality is the defect the resolver exists to
+ * eliminate).
+ */
+export interface SchoolScopeFixtures {
+  schools?: Array<{ id: string; tenantId: string; name?: string | null }>;
+  tenants?: Array<{ id: string; name?: string | null; type?: string }>;
+  aliases?: Array<{
+    legacyTenantId: string;
+    schoolId: string;
+    tenantId: string;
+    createdSchool?: boolean;
+  }>;
+  assignments?: Array<{
+    userId: string;
+    tenantId: string;
+    schoolId: string;
+    role: string;
+    removedAt?: Date | null;
+  }>;
+  users?: Array<{
+    id: string;
+    tenantId: string;
+    schoolId?: string | null;
+    role?: string;
+  }>;
+}
+
+function extractParamValues(node: unknown, out: unknown[] = []): unknown[] {
+  if (!node || typeof node !== "object") return out;
+  const anyNode = node as Record<string, unknown>;
+  if ("encoder" in anyNode && "value" in anyNode) {
+    const v = anyNode.value;
+    if (Array.isArray(v)) out.push(...v);
+    else out.push(v);
+    return out;
+  }
+  if (Array.isArray(anyNode.queryChunks)) {
+    for (const c of anyNode.queryChunks as unknown[]) extractParamValues(c, out);
+  }
+  return out;
+}
+
+/**
+ * A minimal drizzle-shaped fake database understanding EXACTLY the queries
+ * the shared school-scope resolver (`resolveSchoolAccessContext`,
+ * `loadSchoolAssignments`, `hasRevokedSchoolAssignment`) issues — so
+ * services can unit-test their scope gates without Postgres. Matching is
+ * per-table with knowledge of the resolver's fixed query shapes; it is NOT
+ * a general query engine.
+ */
+export function createSchoolScopeFakeDb(fixtures: SchoolScopeFixtures) {
+  const schoolsRows = (fixtures.schools ?? []).map((s) => ({ name: null, ...s }));
+  const tenantRows = (fixtures.tenants ?? []).map((t) => ({ name: null, type: "B2B_SCHOOL", ...t }));
+  const aliasRows = (fixtures.aliases ?? []).map((a) => ({ createdSchool: false, ...a }));
+  const assignmentRows = (fixtures.assignments ?? []).map((a) => ({ removedAt: null, ...a, id: `${a.userId}:${a.schoolId}:${a.role}` }));
+  const userRows = (fixtures.users ?? []).map((u) => ({ schoolId: null, role: "SCHOOL_ADMIN", ...u }));
+
+  function rowsFor(table: unknown, where: unknown): Array<Record<string, unknown>> {
+    const params = extractParamValues(where);
+    const tableName: string =
+      (table as { [key: symbol]: unknown; _?: unknown } & Record<string, unknown>) &&
+      ((): string => {
+        // drizzle tables expose their SQL name via the Table.Symbol registry;
+        // fall back to matching known columns.
+        const sym = Object.getOwnPropertySymbols(table as object).find(
+          (s) => s.description === "drizzle:Name",
+        );
+        return sym ? String((table as Record<symbol, unknown>)[sym]) : "";
+      })();
+
+    if (tableName === "schools") {
+      return schoolsRows.filter((r) => params.includes(r.id));
+    }
+    if (tableName === "tenants") {
+      const typed = params.includes("B2B_SCHOOL");
+      return tenantRows.filter(
+        (r) => params.includes(r.id) && (!typed || r.type === "B2B_SCHOOL"),
+      );
+    }
+    if (tableName === "school_tenant_aliases") {
+      return aliasRows.filter(
+        (r) => params.includes(r.legacyTenantId) || params.includes(r.schoolId),
+      );
+    }
+    if (tableName === "school_admin_assignments") {
+      const roleParams: unknown[] = params.filter(
+        (p) => p === "SCHOOL_ADMIN" || p === "SPED_LEAD",
+      );
+      if (roleParams.length > 0) {
+        // Active-assignments query (loadSchoolAssignments).
+        return assignmentRows.filter(
+          (r) =>
+            params.includes(r.userId) &&
+            params.includes(r.tenantId) &&
+            roleParams.includes(r.role) &&
+            r.removedAt == null,
+        );
+      }
+      // Revoked-assignment probe (hasRevokedSchoolAssignment).
+      return assignmentRows.filter(
+        (r) =>
+          params.includes(r.userId) &&
+          params.includes(r.tenantId) &&
+          params.includes(r.schoolId) &&
+          r.removedAt != null,
+      );
+    }
+    if (tableName === "users") {
+      return userRows.filter((r) => params.includes(r.id));
+    }
+    return [];
+  }
+
+  function makeBuilder(): Record<string, unknown> {
+    let table: unknown = null;
+    let whereClause: unknown = null;
+    const api: Record<string, unknown> = {
+      from(t: unknown) {
+        table = t;
+        return api;
+      },
+      where(w: unknown) {
+        whereClause = w;
+        return api;
+      },
+      innerJoin() {
+        return api;
+      },
+      orderBy() {
+        return api;
+      },
+      limit() {
+        return api;
+      },
+      offset() {
+        return api;
+      },
+      then(resolve: (rows: unknown[]) => void, reject?: (err: unknown) => void) {
+        try {
+          resolve(rowsFor(table, whereClause));
+        } catch (err) {
+          reject?.(err);
+        }
+      },
+    };
+    return api;
+  }
+
+  return {
+    select() {
+      return makeBuilder();
+    },
+  };
+}

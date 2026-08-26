@@ -120,7 +120,19 @@ export async function readSchoolSources(
   const bag: SchoolSourceBag = {};
   const want = new Set(keys);
   if (want.size === 0) return bag;
-  const scope: AdminSourceScope = { tenantId: schoolId, schoolId, kind: scopeKind };
+  // Fail closed: no resolved campus, no read. The registry gate already
+  // yields no keys for an unresolved campus; this guard makes the reader
+  // itself refuse rather than fetch with an empty path segment.
+  if (!schoolId) return bag;
+  // Scope identity (school-scope canonicalization): the ORGANIZATION is the
+  // session's verified tenant; the campus is the resolved school id. The
+  // former `tenantId: schoolId` conflation is gone — admin-svc resolves the
+  // path id through the schools table / legacy alias mapping server-side.
+  const scope: AdminSourceScope = {
+    tenantId: session.tenantId ?? schoolId,
+    schoolId,
+    kind: scopeKind,
+  };
 
   const read = await readService<SchoolOverview>(
     "admin",
