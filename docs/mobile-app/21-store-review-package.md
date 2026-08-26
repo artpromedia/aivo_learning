@@ -8,10 +8,46 @@ generator (`scripts/ci/generate-operational-readiness-report.mjs`) counts its
 `DERIVED` / `PENDING-OPERATOR` / `BLOCKER` rows into the readiness report, and
 pending items are never reported as passes.
 
+## 0. FIRST-RELEASE SCOPE — read before using any row below
+
+The initial store submission ships the **`initial`** release profile
+(`packages/mobile-store-contract` `MOBILE_RELEASE_PROFILES`): Core AIVO
+Learning — Free / Pro / Premium, parent, learner, teacher, caregiver and
+therapist access, adaptive learning, assessment, learning profile, tutors,
+progress, privacy and account management.
+
+**AIVO Focus is NOT in this release.** In the submitted binary it has no
+navigation entry, is not navigable (a `/parent/focus` deep link resolves to
+the recovery surface), sells no store product, and links no
+FamilyControls / ManagedSettings / DeviceActivity code — the native module is
+un-autolinked and the config plugin refuses an incoherent build. Enforced by
+`scripts/ci/check-release-scope.mjs` (which inspects the PREBUILT `ios/`
+project, not just the config) and by
+`apps/mobile/src/__tests__/release-scope.test.ts` +
+`src/__tests__/components/release-scope-nav.test.tsx`.
+
+Consequences for the rows below, each marked **[post-v1]** where it applies:
+
+- Do **not** create the `aivo.focus.monthly` product in either console for
+  this release (§4). A product the binary never requests is a metadata
+  mismatch under guideline 2.3.
+- Answer Apple's **Parental Controls = None** (§3.1a). The 2.3.6 rejection was
+  for declaring controls the reviewer could not find; an undeclared absent
+  feature is the compliant pairing, and the declaration returns with the
+  feature.
+- The Focus deltas in the §2 data tables describe **no collection** in this
+  release — the code paths that would produce those records are unreachable.
+- Reviewer notes (§5) must not mention Focus, "Focus & devices", or the add-on
+  price.
+
+Focus is preserved, not deleted: it ships from the
+`production-focus-future` EAS profile, and every row marked [post-v1] becomes
+live again with it.
+
 Identities: `packages/mobile-store-contract/src/index.ts` is the only source
 (iOS `com.aivolearning.aivo`, Android `com.aivo.mobile`, products
-`aivo.pro.monthly` / `aivo.premium.monthly` plus the AIVO Focus add-on
-`aivo.focus.monthly`, app-links host
+`aivo.pro.monthly` / `aivo.premium.monthly` plus the **[post-v1]** AIVO
+Focus add-on `aivo.focus.monthly` (not in the first release — §0), app-links host
 `app.aivolearning.com`). The app-links serving contract is release-gated:
 `scripts/smoke/smoke-host-routing.sh` (app-links section, runs in the
 production smoke chain via `reusable-smoke.yml` and in `pnpm smoke:staging` /
@@ -31,10 +67,12 @@ Premium) are per-learner subscriptions purchasable in-app through the
 platform-native rails (StoreKit on iOS, Play Billing on Play-distributed
 Android — `EXPO_PUBLIC_DISTRIBUTION=play`) with **server-side verification
 before any entitlement is granted** (`services/billing-svc`
-`/api/billing/apple/verify`, `/api/billing/google/verify`). One optional
-add-on exists: **AIVO Focus** (`aivo.focus.monthly`), an independent
-per-learner subscription for distraction-free AIVO learning — see §5a for the
-reviewer-facing description.
+`/api/billing/apple/verify`, `/api/billing/google/verify`). **[post-v1]** One optional add-on exists in the product but **not in this
+release**: AIVO Focus (`aivo.focus.monthly`), an independent per-learner
+subscription for distraction-free AIVO learning. It is unreachable in the
+submitted binary (§0), so it must not appear in reviewer context fields, the
+listing, or the age-rating answers for this submission. §5a holds the
+reviewer-facing description for when it ships.
 
 ## 2. Data collection inventory → store declarations
 
@@ -111,10 +149,10 @@ tracking").
 | Purchases → Purchase History | Yes | Subscription state (server-verified StoreKit/Play receipts; no card data in the app) |
 | Identifiers → User ID | Yes | Account identifiers (AIVO user UUID; Clerk user id linked via `external_id`) — any account-based app collects these; omitting them is a classic follow-up citation |
 | Identifiers → Device ID | Yes | APNs/FCM push token (app-scoped, deleted on sign-out) |
-| Usage Data → Product Interaction | Yes | Lesson/mastery/progress records powering the adaptive engine and parent reports. **Focus delta:** Focus session records (session type, protection tier, start/end timestamps, outcome) — AIVO sessions only, never third-party app usage (`docs/focus/privacy.md` §4) |
+| Usage Data → Product Interaction | Yes | Lesson/mastery/progress records powering the adaptive engine and parent reports. **[post-v1] Focus delta — NO collection in the first release** (the feature is unreachable, §0): when Focus ships, Focus session records (session type, protection tier, start/end timestamps, outcome) — AIVO sessions only, never third-party app usage (`docs/focus/privacy.md` §4) |
 | Diagnostics → Crash Data | Yes — **NOT linked to identity** | First-party crash reports (`crashReport.ts` → `/api/client-errors`): error name/message/stack, screen id, role label, platform/OS, OTA bundle id. Anonymous by construction (no user/tenant id, no auth header — test-enforced); declare under "Data not linked to you", never under tracking |
 | Location, Contacts, Browsing History, Financial Info, Search History, Other Diagnostics (performance/energy) | No | No source of these exists in the dependency list or permissions |
-| Screen Time / Family Controls data (AIVO Focus) | **No** | Parent-picked shielded apps/categories/websites persist ONLY in on-device App Group storage; the server receives `{apps, categories, domains}` **counts** (`FocusCapabilityReport.iosSelection`, test-enforced — `docs/mobile-app/22-ios-family-controls.md`). Do not declare Screen Time collection; state the counts-only design in review notes |
+| Screen Time / Family Controls data (AIVO Focus) **[post-v1]** | **No** (and the frameworks are not even linked in the first release, §0) | Parent-picked shielded apps/categories/websites persist ONLY in on-device App Group storage; the server receives `{apps, categories, domains}` **counts** (`FocusCapabilityReport.iosSelection`, test-enforced — `docs/mobile-app/22-ios-family-controls.md`). Do not declare Screen Time collection; state the counts-only design in review notes |
 
 ### 2.3 Google Play Data Safety (Play Console → App content) — derived matrix
 
@@ -133,11 +171,11 @@ real (see §4) so "users can request deletion" is answered YES.
 | Messages → Other in-app messages | Yes | Care-team messaging |
 | Files and docs | Yes | IEP document import (teacher/therapist `IepImport`) |
 | App activity → Other user-generated content | Yes | Tutor/homework conversations, quiz + assessment responses |
-| App activity → App interactions | Yes | Learning progress/mastery. **Focus delta:** Focus session records (type, tier, timestamps, outcome) — AIVO sessions only |
+| App activity → App interactions | Yes | Learning progress/mastery. **[post-v1] Focus delta — NO collection in the first release** (§0): when Focus ships, Focus session records (type, tier, timestamps, outcome) — AIVO sessions only |
 | App activity → Installed apps | No | **Focus does not change this**: pinning/lock-task manage the AIVO app itself; the device's app list is never read or transmitted (`docs/focus/privacy.md` §5) |
 | App info and performance → Crash logs | Yes | First-party, anonymous crash reports (`/api/client-errors`; no third-party SDK). Purpose "App functionality"; collected, NOT shared, not linked to identity; ephemeral processing = No (server logs retain them) |
-| Device or other IDs | Yes | Push token (app-scoped); **Focus delta:** opaque learner-device link id for Focus device management |
-| Financial info → Purchase history | Yes | Subscription state incl. the Focus add-on (`aivo.focus.monthly`); payments handled by Play/App Store/Stripe, never card data in-app |
+| Device or other IDs | Yes | Push token (app-scoped); **[post-v1] Focus delta — NOT collected in the first release** (§0): when Focus ships, an opaque learner-device link id for Focus device management |
+| Financial info → Purchase history | Yes | Subscription state for the plans (`aivo.pro.monthly` / `aivo.premium.monthly`); **[post-v1]** the Focus add-on is not sold in the first release (§0). Payments handled by Play/App Store/Stripe, never card data in-app |
 | Audio → Voice or sound recordings | No | Nothing records audio; the unused `RECORD_AUDIO` permission was removed from `app.json` (resolved BLOCKER) |
 
 ### 2.4 Apple privacy manifests (facts, verified in `apps/mobile/node_modules`)
@@ -175,19 +213,26 @@ mechanism. The truthful answers for this app:
   sweep). The onboarding grade band ("K–2 (5–7)" …) is a parent-declared
   learning level used for theming/content targeting — it is not asked of the
   child, never verified, and gates nothing. Do not declare it.
-- **Parental Controls → declare ONLY with the Focus Center reachable.** The
-  substance exists and is parent-gated: the **Focus Center**
+- **Parental Controls → "None" for THIS release. [post-v1]** The Focus Center
   (`apps/mobile/src/screens/ParentFocus.tsx` — parent-consented device
-  pairing, remote release of a locked session, per-device restriction
-  levels), the **parent-set learner PIN** (onboarding PinStep →
-  `setLearnerPin`), the **Privacy center** (COPPA consent grant/revoke, data
-  export), and **care-team access management**. As of the nav-registry
-  `parent/focus` row it is listed in the parent's More menu ("Focus &
-  devices") and Settings → "Parental controls & focus" — it was previously
-  deep-link-only, which is exactly what the reviewer reproduced. Declaring
-  "Parental Controls" is defensible only while that entry ships in the
-  reviewed binary/OTA; when in doubt, "None" for both is the low-risk
-  posture (the declarations are feature disclosures, not rating inputs).
+  pairing, remote release of a locked session, per-device restriction levels)
+  is the feature this declaration described, and it is **not in the first
+  release** (§0): no More-menu entry, no Settings row, not navigable. The
+  2.3.6 rejection (submission af0f8ba7-0d57-4613-a0d0-ff172d2fc0be) was for
+  declaring controls the reviewer could not find — declaring them again while
+  the surface is deliberately absent would repeat that rejection exactly.
+
+  The other parent-gated controls DO ship — the **parent-set learner PIN**
+  (onboarding PinStep → `setLearnerPin`), the **Privacy center** (COPPA
+  consent grant/revoke, data export) and **care-team access management** — but
+  they govern AIVO's own experience rather than device usage, and the
+  questionnaire item is a feature disclosure, not a rating input. "None" is
+  both accurate and the low-risk posture here.
+
+  When the `production-focus-future` profile ships, the Focus Center returns
+  to the More menu ("Focus & devices") and Settings ("Parental controls &
+  focus") together with this declaration — the row and the feature move as a
+  pair, which is the invariant the 2.3.6 rejection taught.
 - Note the distinction §5a already draws: marketing/listing copy must still
   never call AIVO "a parental-control app" (it does not manage other apps'
   screen time). That rule is about the app's category claim, not about the
@@ -279,7 +324,14 @@ signed-out email path (`privacy@aivolearning.com`, verified-requester)
 remains for users who cannot sign in. The Play data-deletion declaration can
 honestly claim a working in-app deletion flow (checklist §4, `DERIVED`).
 
-## 5.0 Paste-ready console notes (updated 2026-08-20 — Clerk + Focus + crash-fix wave)
+## 5.0 Paste-ready console notes (updated for the FIRST RELEASE — `initial` scope, §0)
+
+These blocks are the submitted text. They describe **only** what the
+first-release binary does: every walkthrough step below must be
+reproducible by a reviewer on the submitted build. AIVO Focus is absent
+(§0), so no block may mention Focus, "Focus & devices", focus protection
+or the add-on price — that is precisely the class of claim that produced
+the 2.3.6 rejection.
 
 ### Apple — ASC → App Review Information → Notes
 
@@ -299,11 +351,11 @@ honestly claim a working in-app deletion flow (checklist §4, `DERIVED`).
 > - Adult sign-in options: email + password, email code, phone (SMS code),
 >   or SSO including Sign in with Apple (also Google/Microsoft). Phone
 >   numbers are collected from adults only, never children.
-> - Parental controls in navigation: More → "Focus & devices" (parent
->   pairs the child's device with explicit consent, sets focus protection,
->   remotely releases an active session) and Settings → "Parental controls
->   & focus". Related parent surfaces: More → Privacy (consent management +
->   data export), More → Care team (grant/revoke access to the child).
+> - Parent controls over the child's AIVO experience: Settings → Learner
+>   PIN (the parent sets and changes it), More → Privacy (consent
+>   management + data export, including revoking consent), More → Care team
+>   (grant/revoke another adult's access to the child). AIVO does not
+>   manage other apps or device screen time.
 > - Reliability: the post-sign-in error from the previous review is fixed;
 >   an issue on one screen no longer blocks the rest of the app. Anonymous
 >   first-party crash diagnostics added — no third-party SDKs; crash data
@@ -311,9 +363,8 @@ honestly claim a working in-app deletion flow (checklist §4, `DERIVED`).
 >
 > PURCHASES
 > - Parent → Billing: AIVO Pro $39.99 / AIVO Premium $59.99 per learner
->   per month (14-day trial) + optional AIVO Focus add-on $9.99 (its own
->   subscription group — never an upgrade/downgrade of the plans). All
->   purchases verified server-side; "Restore purchases" on the same
+>   per month (14-day trial). One subscription covers exactly one learner.
+>   All purchases verified server-side; "Restore purchases" on the same
 >   screen. The review account already has Premium, so purchasing can be
 >   tested with a sandbox account without affecting access.
 >
@@ -334,9 +385,10 @@ honestly claim a working in-app deletion flow (checklist §4, `DERIVED`).
 > Sign out on this device → "I'm a learner" → "Alex Review" → the PIN
 > provided. Children sign in by profile + PIN only (parent-consented; no
 > email/phone collected from children).
-> Parental controls: More → "Focus & devices". Privacy/consent: More →
-> Privacy. Purchases ride Play Billing: parent → Billing; the review
-> account already has Premium; "Restore purchases" re-verifies.
+> Parent controls over the child's AIVO experience: Settings → Learner PIN,
+> Privacy/consent: More → Privacy, care-team access: More → Care team.
+> Purchases ride Play Billing: parent → Billing; the review account already
+> has Premium; "Restore purchases" re-verifies.
 > Adult sign-in also offers phone (SMS code) and Google sign-in — both
 > optional, adults only.
 
@@ -344,9 +396,8 @@ honestly claim a working in-app deletion flow (checklist §4, `DERIVED`).
 
 > - New ways for parents & educators to sign in: email code, phone (SMS
 >   code), or Apple/Google/Microsoft — alongside email + password
-> - Parental controls one tap away: "Focus & devices" in the parent menu —
->   pair your child's device, set focus protection, release a session
->   remotely
+> - Parent controls in one place: set your child's PIN, manage consent and
+>   data export in Privacy, and grant or revoke care-team access
 > - Fixed a sign-in error some users saw; if one screen hits a problem,
 >   the rest of the app keeps working
 > - Reliability improvements + anonymous crash diagnostics (never linked
@@ -372,15 +423,19 @@ mobile app mirrors them via `packages/nav-registry`):
    watch (mobile screens `ParentBrain`, `BrainCloneWatch`; parent web
    progress `/parent/progress`). The brain visual explains the learner
    personalization; approval actions are parent-gated.
-1a. **Parental controls (In-App Controls / age-rating evidence)**: as the
-   parent, open **More → Focus & devices** (web `/parent/focus`; mobile
-   screen `ParentFocus`, also Settings → "Parental controls & focus"):
-   parent-consented device pairing, remote release of an active locked
-   session, and per-device restriction levels. Further parent controls:
+1a. **Parent controls over the child's AIVO experience**: as the parent,
    **More → Privacy** (COPPA consent grant/revoke + data export), **More →
-   Care team** (invite/revoke access to the child), and the **parent-set
-   learner PIN** (created in onboarding; the child cannot enter their space
-   without it).
+   Care team** (invite/revoke another adult's access to the child), and the
+   **parent-set learner PIN** (created in onboarding; the child cannot enter
+   their space without it). AIVO does not manage other apps or device screen
+   time.
+
+   **[post-v1]** The Focus Center (More → "Focus & devices", web
+   `/parent/focus`, mobile screen `ParentFocus`) is NOT in the first release
+   (§0) — it has no menu entry and is not navigable in the submitted binary.
+   Do not cite it as In-App-Controls evidence and answer Apple's Parental
+   Controls item "None" (§3.1a); sending a reviewer to a screen that does not
+   open is what produced the 2.3.6 rejection.
 2. **Learner + assessments**: sign out → learner sign-in (`/signin/learner`
    on web; "I'm a learner" on mobile) → pick "Alex Review" → PIN. Home
    `/learner`, tutors `/learner/stages`, quizzes `/learner/quizzes`,
@@ -411,9 +466,15 @@ mobile app mirrors them via `packages/nav-registry`):
    open the app (Universal Links / App Links; association files served at
    `/.well-known/`).
 
-## 5a. AIVO Focus add-on (`aivo.focus.monthly`) — reviewer notes
+## 5a. AIVO Focus add-on (`aivo.focus.monthly`) — reviewer notes  **[post-v1]**
 
-What the reviewer sees: an **optional, per-learner add-on** presented as
+> **NOT FOR THIS SUBMISSION.** AIVO Focus is excluded from the first release
+> (§0): the product is not created in either console, the screen is
+> unreachable, and none of the copy below may appear in the listing, the
+> screenshots or the reviewer notes. This section is retained for the
+> `production-focus-future` release, where it becomes live again unchanged.
+
+What the reviewer sees (when Focus ships): an **optional, per-learner add-on** presented as
 "AIVO Focus — distraction-free learning". It renders as an add-on card
 separate from the plan tiers (never a fourth plan), priced from the store's
 localized price on the store rails (catalog source of truth:
