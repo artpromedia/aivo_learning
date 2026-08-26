@@ -1676,6 +1676,9 @@ jobs:
         run: |
           CERT="$RUNNER_TEMP/e2e-certification-android.json"
           if [ ! -f "$CERT" ]; then echo "no manifest generated" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          # The ${...} below are JS template literals that node expands —
+          # the single quotes are intentional.
+          # shellcheck disable=SC2016
           node -e '
             const c = require(process.env.RUNNER_TEMP + "/e2e-certification-android.json");
             const lines = [
@@ -2169,9 +2172,11 @@ jobs:
           NAME=$(printf '%s' "$PICK" | cut -f2)
           RUNTIME=$(printf '%s' "$PICK" | cut -f3)
           echo "Selected simulator: $NAME ($RUNTIME) $UDID"
-          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
-          echo "SIM_NAME=$NAME" >> "$GITHUB_ENV"
-          echo "SIM_RUNTIME=$RUNTIME" >> "$GITHUB_ENV"
+          {
+            echo "SIM_UDID=$UDID"
+            echo "SIM_NAME=$NAME"
+            echo "SIM_RUNTIME=$RUNTIME"
+          } >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           unzip -q "$RUNNER_TEMP/app/ios-simulator-app.zip" -d "$RUNNER_TEMP/app-unpacked"
@@ -2566,6 +2571,9 @@ jobs:
         run: |
           CERT="$RUNNER_TEMP/e2e-certification-ios.json"
           if [ ! -f "$CERT" ]; then echo "no manifest generated" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          # The ${...} below are JS template literals that node expands —
+          # the single quotes are intentional.
+          # shellcheck disable=SC2016
           node -e '
             const c = require(process.env.RUNNER_TEMP + "/e2e-certification-ios.json");
             const lines = [
