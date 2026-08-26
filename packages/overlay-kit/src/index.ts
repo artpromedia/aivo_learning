@@ -252,8 +252,22 @@ export function activateOverlayTrap(
     // silently swallow the focus() call.
     releaseInert?.();
     releaseScroll?.();
-    // 4) Restore focus to where it was before the trap opened.
-    if (previouslyFocused && typeof previouslyFocused.focus === "function" && document.contains(previouslyFocused)) {
+    // 4) Restore focus to where it was before the trap opened — but only
+    //    when focus is still inside the trap (or already lost to body). If
+    //    the app deliberately parked focus elsewhere before closing (the
+    //    post-delete heading focus on the teacher quizzes page, a
+    //    navigation), stealing it back would undo that move — and when the
+    //    opener is about to leave the DOM (its row was just deleted) the
+    //    stolen focus then collapses to <body>.
+    const nowFocused = document.activeElement;
+    const focusStillOurs =
+      !nowFocused || nowFocused === document.body || container.contains(nowFocused);
+    if (
+      focusStillOurs &&
+      previouslyFocused &&
+      typeof previouslyFocused.focus === "function" &&
+      document.contains(previouslyFocused)
+    ) {
       previouslyFocused.focus();
     }
   };

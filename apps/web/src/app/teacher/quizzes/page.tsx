@@ -42,7 +42,13 @@ export default function TeacherQuizzesPage() {
   // on THIS page or one carried over from the workspace page (F1).
   const showDeletedBanner = React.useCallback((quizTitle: string) => {
     setDeletedBanner(quizTitle);
-    headingRef.current?.focus();
+    // Deferred: when called from the delete dialog's success handler the
+    // page (this heading included) is still `inert` under the open overlay,
+    // so a synchronous focus() is silently ignored — and the trap's own
+    // close-time restore would then land on the opener inside the row the
+    // reload is about to remove. After the frame the dialog has unmounted
+    // and inertness is released, so the heading focus sticks.
+    requestAnimationFrame(() => headingRef.current?.focus());
     if (bannerTimer.current) clearTimeout(bannerTimer.current);
     bannerTimer.current = setTimeout(() => setDeletedBanner(null), 5000);
   }, []);
