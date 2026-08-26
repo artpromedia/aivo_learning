@@ -21871,7 +21871,8 @@
       "failedTitle": "Não conseguimos criar agora",
       "failedBody": "Suas respostas estão salvas. Tente novamente ou comece com os padrões da turma — o perfil será atualizado em breve.",
       "failedRetry": "Tentar novamente",
-      "failedDefaults": "Usar padrões"
+      "failedDefaults": "Usar padrões",
+      "warmupTitle": "Um breve aquecimento no nível deles — cerca de {minutes} minutos"
     },
     "plan": {
       "title": "Como você gostaria de continuar?",

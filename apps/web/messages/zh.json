@@ -21770,7 +21770,17 @@
       "whoValue": "经过审核的大型语言模型服务商（详见 设置 → 隐私）",
       "what": "内容",
       "whatValue": "课程问题与答案——从不包含您孩子的姓名或联系方式",
-      "why": "原因"
+      "why": "原因",
+      "whyValue": "更丰富的讲解和更自然的辅导对话",
+      "kept": "保留情况",
+      "keptValue": "仅处理、不存储——合作方将在 30 天内删除",
+      "undo": "撤销",
+      "undoValue": "可随时在“设置 → 隐私”中关闭——立即生效",
+      "toggle": "允许合作方 AI 处理",
+      "save": "保存我的选择",
+      "declinedTitle": "没问题——这意味着什么",
+      "declinedBody": "{name} 仍可获得完整体验——所有导师、活动和虚拟大脑——仅在 Aivo 自有模型上运行。您可以稍后在“设置 → 隐私”中允许合作方 AI。",
+      "declinedCta": "知道了——继续"
     },
     "priorities": {
       "goal_readingConfidence": "阅读自信心",
@@ -21778,7 +21788,9 @@
       "goal_enjoyingMath": "享受数学",
       "goal_writingSpelling": "写作与拼写",
       "goal_makingFriends": "结交朋友",
-      "goal_independence": "独立自主"
+      "goal_independence": "独立自主",
+      "title": "现在最重要的是什么？",
+      "sub": "最多选三项——这将决定 {name} 最初几周的学习方向。"
     },
     "sensory": {
       "title": "{name} 喜欢什么样的方式？",
@@ -21996,6 +22008,38 @@
       "pace_slow": "慢而稳",
       "pace_steady": "不快不慢，稳步前行",
       "pace_fast": "快一点——保持流畅"
+    },
+    "receipt": {
+      "title": "您的同意记录",
+      "saved": "已保存",
+      "policyVersion": "政策版本",
+      "granted": "授权时间",
+      "partnerAi": "合作方 AI",
+      "allowed": "已允许",
+      "notAllowed": "未允许",
+      "revokeNote": "可随时在“设置 → 隐私”中查看或撤销",
+      "continue": "继续",
+      "bindingNote": "此选择会在您孩子的档案创建时立即保存到其记录中——您随时可以在“隐私”中查看。"
+    },
+    "basics": {
+      "eyebrow": "关于您的学习者",
+      "nameTitle": "我们该怎么称呼他们？",
+      "nameSub": "昵称就很好——无需全名。",
+      "namePlaceholder": "昵称",
+      "bandTitle": "年级或学习阶段",
+      "bandHelp": "不确定——帮帮我",
+      "continue": "继续",
+      "duplicateTitle": "{name} 似乎已经设置过了",
+      "duplicateBody": "您的家庭中已有一位名为 {name}（{band}）的学习者——由 {inviter} 添加。",
+      "duplicateUseExisting": "就是他们——继续使用现有档案",
+      "duplicateUseExistingSub": "您的快照答案将合并到他们的档案中",
+      "duplicateCreateNew": "是另一个孩子——创建新的学习者",
+      "band_preK_k": "学前班–幼儿园",
+      "band_g1_2": "1–2 年级",
+      "band_g3_5": "3–5 年级",
+      "band_g6_8": "6–8 年级",
+      "band_g9_12": "9–12 年级",
+      "band_unsure": "不确定——帮我选择"
     }
   }
 }
