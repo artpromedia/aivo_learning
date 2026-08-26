@@ -1,0 +1,27 @@
+{
+  "script": "check-prod-no-demo",
+  "ran_at": null,
+  "findings": [
+    {
+      "severity": "P1",
+      "file": "apps/web/src/app/api/__mutation_probe__.ts",
+      "line": 3,
+      "message": "production code embeds a demo email address",
+      "evidence": "const seededUser = { name: \"John Doe\", email: \"demo@aivolearning.com\" };"
+    },
+    {
+      "severity": "P1",
+      "file": "apps/web/src/app/api/__mutation_probe__.ts",
+      "line": 3,
+      "message": "production code embeds placeholder identity \"John Doe\"",
+      "evidence": "const seededUser = { name: \"John Doe\", email: \"demo@aivolearning.com\" };"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "p0": 0,
+    "p1": 2,
+    "p2": 0,
+    "p3": 0
+  }
+}

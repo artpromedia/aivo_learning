@@ -18,6 +18,8 @@
  *   node scripts/maestro-fixture-manifest.mjs --suite auth --platform ios
  *
  * Suites (mirror .github/workflows/mobile-e2e.yml's tag selection):
+ *   smoke            → flows tagged smoke (PR lane, Prompt 4 WS2 level A)
+ *   release-critical → flows tagged release-critical (WS2 level B)
  *   auth     → flows tagged login or clerk
  *   deeplink → flows tagged deeplink
  *   full     → every flow
@@ -69,15 +71,30 @@ function varsOf(file, seen = new Set()) {
 //   real-device         — AASA verification, notification taps, biometrics
 //   clerk-live-network  — QUIC-only Clerk connections on the macOS runners
 const IOS_EXCLUDED = new Set(["android", "android-only", "universal-link", "real-device", "clerk-live-network"]);
+// Mirror of e2e-plan.mjs POST_V1_EXCLUDED_TAGS — keep in lockstep (asserted by
+// src/__tests__/e2e-plan.test.ts). Flows for features outside the first store
+// release are dropped on EVERY platform, not just iOS: the shipping binary
+// does not expose those surfaces at all, so the flows cannot pass against it.
+const POST_V1_EXCLUDED = new Set(["post-v1"]);
+// Mirror of e2e-plan.mjs FLAG_GATED_TAGS — features dark behind a build
+// flag; their flows run only on the flagged lane.
+const FLAG_GATED = new Set(["flag-gated"]);
 function inSuite(tags, suite) {
   // Comma-joined suites union their members (push runs auth,deeplink).
   if (suite.includes(",")) return suite.split(",").some((s) => inSuite(tags, s.trim()));
   if (suite === "full") return true;
   if (suite === "auth") return tags.includes("login") || tags.includes("clerk");
   if (suite === "deeplink") return tags.includes("deeplink");
+  // Prompt 4 WS2 suite levels: PR smoke (level A) and release-critical
+  // (level B). Membership is a per-flow tag so the fixture preflight, the
+  // plan and the shard packer all read the SAME selection.
+  if (suite === "smoke") return tags.includes("smoke");
+  if (suite === "release-critical") return tags.includes("release-critical");
   throw new Error(`unknown suite: ${suite}`);
 }
 function onPlatform(tags, platform) {
+  if (tags.some((t) => POST_V1_EXCLUDED.has(t))) return false;
+  if (tags.some((t) => FLAG_GATED.has(t))) return false;
   if (platform === "ios") return !tags.some((t) => IOS_EXCLUDED.has(t));
   return true; // android runs everything today
 }

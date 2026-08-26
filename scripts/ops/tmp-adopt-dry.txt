@@ -1,0 +1,587 @@
+﻿Clerk migration (production, dry-run)	Set up job	∩╗┐2026-08-24T13:29:00.1061829Z Current runner version: '2.336.0'
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1141563Z ##[group]Runner Image Provisioner
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1143208Z Hosted Compute Agent
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1144244Z Version: 20260729.566
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1145495Z Commit: cf7153fe6e25b664e8693c24944bf2b00355d109
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1146784Z Build Date: 2026-07-29T19:17:02Z
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1148026Z Worker ID: {5c10aed2-d887-4ed0-beea-e28e21b46099}
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1149278Z Azure Region: centralus
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1150284Z ##[endgroup]
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1172952Z ##[group]Operating System
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1174269Z Ubuntu
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1175181Z 24.04.4
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1176076Z LTS
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1177150Z ##[endgroup]
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1178129Z ##[group]Runner Image
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1179261Z Image: ubuntu-24.04
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1180264Z Version: 20260816.277.1
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1182392Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260816.277/images/ubuntu/Ubuntu2404-Readme.md
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1185413Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260816.277
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1187351Z ##[endgroup]
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1189331Z ##[group]GITHUB_TOKEN Permissions
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1212864Z Contents: read
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1213976Z Metadata: read
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1214980Z ##[endgroup]
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1218030Z Secret source: Actions
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.1220436Z Prepare workflow directory
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.2322576Z Prepare all required actions
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.2391921Z Getting action download info
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.5560484Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:00.6829558Z Download action repository 'pnpm/action-setup@v4' (SHA:b906affcce14559ad1aafd4ab0e942779e9f58b1)
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:01.2314534Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:01.3391067Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Clerk migration (production, dry-run)	Set up job	2026-08-24T13:29:01.5536080Z Complete job name: Clerk migration (production, dry-run)
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	∩╗┐2026-08-24T13:29:01.6179138Z ##[group]Run set -euo pipefail
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6179934Z ^[[36;1mset -euo pipefail^[[0m
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6180482Z ^[[36;1mfail=0^[[0m
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6181595Z ^[[36;1m[ -z "${DATABASE_URL}" ] && { echo "::error title=Missing DATABASE_URL::the ${TARGET_ENVIRONMENT} environment needs its DATABASE_URL secret."; fail=1; }^[[0m
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6183619Z ^[[36;1m[ -z "${KUBE_CONFIG}" ] && { echo "::error title=Missing kubeconfig::the ${TARGET_ENVIRONMENT} environment needs its KUBE_CONFIG secret (relay tunnel)."; fail=1; }^[[0m
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6185892Z ^[[36;1m[ -z "${CLERK_SECRET_KEY}" ] && { echo "::error title=Missing CLERK_SECRET_KEY::required for --apply and adoption (dry-run of the full cohort tolerates it, but this workflow requires it so a dry-run report reflects reality)."; fail=1; }^[[0m
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6188013Z ^[[36;1m[ -z "${CLERK_PUBLISHABLE_KEY}" ] && { echo "::error title=Missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY::needed to derive CLERK_ISSUER."; fail=1; }^[[0m
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6189200Z ^[[36;1m[ "${fail}" -eq 0 ] || exit 1^[[0m
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6234116Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6234984Z env:
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6235477Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6236061Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6237405Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6414442Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6415200Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6415879Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Preflight ΓÇö required credentials (fail closed, names only)	2026-08-24T13:29:01.6416408Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	∩╗┐2026-08-24T13:29:01.6780618Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6789338Z ##[group]Run actions/checkout@v4
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6789979Z with:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6790454Z   persist-credentials: false
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6791131Z   repository: artpromedia/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6795525Z   token: ***
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6796011Z   ssh-strict: true
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6796488Z   ssh-user: git
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6796957Z   clean: true
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6797454Z   sparse-checkout-cone-mode: true
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6798042Z   fetch-depth: 1
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6798503Z   fetch-tags: false
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6798985Z   show-progress: true
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6799456Z   lfs: false
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6799904Z   submodules: false
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6800580Z   set-safe-directory: true
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6801125Z   allow-unsafe-pr-checkout: false
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6801681Z env:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6802275Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6887233Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.6889331Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.7067293Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.7068103Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.7068783Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.7069313Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8223728Z Syncing repository: artpromedia/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8226633Z ##[group]Getting Git version info
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8228351Z Working directory is '/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY'
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8231083Z [command]/usr/bin/git version
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8311307Z git version 2.55.0
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8336072Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8349440Z Temporarily overriding HOME='/home/runner/work/_temp/3c7f0f2d-4726-4216-81f5-efd5c27b788d' before making global git config changes
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8352454Z Adding repository directory to the temporary git global config as a safe directory
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8359144Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8413444Z Deleting the contents of '/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY'
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8418380Z ##[group]Initializing the repository
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8424301Z [command]/usr/bin/git init /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8530691Z hint: Using 'master' as the name for the initial branch. This default branch name
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8533079Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8534915Z hint: to use in all of your new repositories, which will suppress this warning,
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8536439Z hint: call:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8537263Z hint:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8538375Z hint: 	git config --global init.defaultBranch <name>
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8539675Z hint:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8540926Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8543066Z hint: 'development'. The just-created branch can be renamed via this command:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8544672Z hint:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8545591Z hint: 	git branch -m <name>
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8546575Z hint:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8547760Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8550532Z Initialized empty Git repository in /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/.git/
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8555021Z [command]/usr/bin/git remote add origin https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8604673Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8606144Z ##[group]Disabling automatic garbage collection
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8609181Z [command]/usr/bin/git config --local gc.auto 0
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8654984Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8657996Z ##[group]Setting up auth
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8659663Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.8695528Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.9093363Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.9133338Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.9389629Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.9426878Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.9683681Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.9725170Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.9727421Z ##[group]Fetching the repository
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:01.9736768Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +07c58f0fd4cc28cad4b529319ae18a531a7728c4:refs/remotes/origin/main
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6668435Z From https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6683035Z  * [new ref]         07c58f0fd4cc28cad4b529319ae18a531a7728c4 -> origin/main
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6694697Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6695717Z ##[group]Determining the checkout info
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6696815Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6697627Z [command]/usr/bin/git sparse-checkout disable
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6747968Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6781810Z ##[group]Checking out the ref
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:04.6786068Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.0613938Z Updating files:  67% (5270/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.0654539Z Updating files:  68% (5290/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.0704153Z Updating files:  69% (5368/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.0748899Z Updating files:  70% (5446/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.0841806Z Updating files:  71% (5524/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.0914792Z Updating files:  72% (5601/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.0986632Z Updating files:  73% (5679/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1050043Z Updating files:  74% (5757/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1109189Z Updating files:  75% (5835/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1166131Z Updating files:  76% (5913/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1230806Z Updating files:  77% (5990/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1310319Z Updating files:  78% (6068/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1363528Z Updating files:  79% (6146/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1430014Z Updating files:  80% (6224/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1510083Z Updating files:  81% (6301/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1620637Z Updating files:  82% (6379/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1701205Z Updating files:  83% (6457/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1777272Z Updating files:  84% (6535/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1837846Z Updating files:  85% (6613/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1897036Z Updating files:  86% (6690/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.1979030Z Updating files:  87% (6768/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2058028Z Updating files:  88% (6846/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2131270Z Updating files:  89% (6924/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2190158Z Updating files:  90% (7002/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2248502Z Updating files:  91% (7079/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2314005Z Updating files:  92% (7157/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2353044Z Updating files:  93% (7235/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2408353Z Updating files:  94% (7313/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2453858Z Updating files:  95% (7391/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2498484Z Updating files:  96% (7468/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2539579Z Updating files:  97% (7546/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2609260Z Updating files:  98% (7624/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2669205Z Updating files:  99% (7702/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2670714Z Updating files: 100% (7779/7779)
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2671920Z Updating files: 100% (7779/7779), done.
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2772425Z Switched to a new branch 'main'
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2792764Z branch 'main' set up to track 'origin/main'.
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2804813Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2855451Z [command]/usr/bin/git log -1 --format=%H
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2883752Z 07c58f0fd4cc28cad4b529319ae18a531a7728c4
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2893161Z ##[group]Removing auth
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2900969Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.2934157Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.3210889Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.3240153Z http.https://github.com/.extraheader
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.3259520Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.3294145Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.3555097Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.3587980Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Clerk migration (production, dry-run)	Run actions/checkout@v4	2026-08-24T13:29:06.3844369Z ##[endgroup]
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	∩╗┐2026-08-24T13:29:06.4023271Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4024755Z ##[group]Run pnpm/action-setup@v4
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4025064Z with:
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4025279Z   version: 10.26.1
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4025522Z   dest: ~/setup-pnpm
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4025760Z   run_install: null
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4025990Z   cache: false
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4026236Z   cache_dependency_path: pnpm-lock.yaml
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4026561Z   package_json_file: package.json
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4026843Z   standalone: false
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4027073Z env:
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4027309Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4027583Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4028459Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4168135Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4168585Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4168965Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.4169234Z ##[endgroup]
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:06.5891666Z ##[group]Running self-installer...
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.0471612Z (node:2178) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.0473943Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.2593086Z Progress: resolved 1, reused 0, downloaded 0, added 0
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.2702869Z Packages: +1
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.2732789Z +
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.7853822Z Progress: resolved 1, reused 0, downloaded 1, added 1, done
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.8225830Z 
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.8232929Z dependencies:
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.8233706Z + pnpm 10.26.1 (11.23.0 is available)
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.8234884Z 
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.8373794Z Done in 1s
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.8495351Z ##[endgroup]
+Clerk migration (production, dry-run)	Run pnpm/action-setup@v4	2026-08-24T13:29:07.8496280Z Installation Completed!
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	∩╗┐2026-08-24T13:29:07.8709509Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8711028Z ##[group]Run actions/setup-node@v4
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8711347Z with:
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8711599Z   node-version-file: .nvmrc
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8711899Z   cache: pnpm
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8712467Z   always-auth: false
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8712744Z   check-latest: false
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8715244Z   token: ***
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8715495Z env:
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8715737Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8716067Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8716745Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8856397Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8856851Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8857229Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8857670Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:07.8858050Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:08.0468965Z Node version file is not JSON file
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:08.0471128Z Resolved .nvmrc as 22.22.1
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:08.0503162Z Attempting to download 22.22.1...
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:08.0609136Z (node:2191) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:08.0611367Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:08.7929374Z Acquiring 22.22.1 - x64 from https://github.com/actions/node-versions/releases/download/22.22.1-22746712011/node-22.22.1-linux-x64.tar.gz
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:09.5155978Z Extracting ...
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:09.5325830Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/7bd6c28b-0cff-459a-93d6-84d67e4cd58b -f /home/runner/work/_temp/deeb7749-59d0-43bc-9bc1-f531f689131d
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:11.4033556Z Adding to the cache ...
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.1236500Z ##[group]Environment details
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.3902424Z node: v22.22.1
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.3903176Z npm: 10.9.4
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.3903624Z yarn: 1.22.22
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.3904527Z ##[endgroup]
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.3924644Z [command]/home/runner/setup-pnpm/node_modules/.bin/pnpm store path --silent
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.7533165Z /home/runner/setup-pnpm/node_modules/.bin/store/v10
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.9065829Z Cache hit for: node-cache-Linux-x64-pnpm-279c771c9117c77d5e93a8aea48214c46479159780d0c8fe8f9248e4070e2f95
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:14.9189471Z (node:2191) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:16.1053629Z Received 79691776 of 321275093 (24.8%), 75.8 MBs/sec
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:17.1062709Z Received 234881024 of 321275093 (73.1%), 111.7 MBs/sec
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:18.0049968Z Received 321275093 of 321275093 (100.0%), 105.5 MBs/sec
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:18.0050873Z Cache Size: ~306 MB (321275093 B)
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:18.0258867Z [command]/usr/bin/tar -xf /home/runner/work/_temp/ace803e6-f713-4e40-8781-fd93352068c5/cache.tzst -P -C /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY --use-compress-program unzstd
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:23.2960969Z Cache restored successfully
+Clerk migration (production, dry-run)	Run actions/setup-node@v4	2026-08-24T13:29:23.3142638Z Cache restored from key: node-cache-Linux-x64-pnpm-279c771c9117c77d5e93a8aea48214c46479159780d0c8fe8f9248e4070e2f95
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	∩╗┐2026-08-24T13:29:23.3425533Z ##[group]Run pnpm install --frozen-lockfile
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3425950Z ^[[36;1mpnpm install --frozen-lockfile^[[0m
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3469420Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3469724Z env:
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3469971Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3470273Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3471071Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3655178Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3655630Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3655994Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3656335Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.3656675Z ##[endgroup]
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.8381056Z Scope: all 87 workspace projects
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:23.9858067Z Lockfile is up to date, resolution step is skipped
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:24.1413555Z Progress: resolved 1, reused 0, downloaded 0, added 0
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:24.3293798Z Packages: +1121
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:24.3295792Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:25.1378992Z Progress: resolved 1121, reused 658, downloaded 0, added 0
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:26.1384943Z Progress: resolved 1121, reused 1114, downloaded 0, added 45
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:27.1423882Z Progress: resolved 1121, reused 1114, downloaded 0, added 532
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:28.1593748Z Progress: resolved 1121, reused 1114, downloaded 0, added 845
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:28.9348230Z Progress: resolved 1121, reused 1114, downloaded 0, added 1121, done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:31.4139308Z ΓÇëWARNΓÇë Failed to create bin at /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/assessment-svc/node_modules/.bin/item-bank-import. ENOENT: no such file or directory, open '/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/packages/item-bank/dist/cli/bin.js'
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:31.4163251Z ΓÇëWARNΓÇë Failed to create bin at /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/tutor-svc/node_modules/.bin/item-bank-import. ENOENT: no such file or directory, open '/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/packages/item-bank/dist/cli/bin.js'
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:31.9985886Z 
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0018974Z devDependencies:
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0046248Z + turbo 2.9.18
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0062835Z + vite 7.3.5
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0067357Z 
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0118155Z packages/accessibility-evidence prepare$ tsc && node scripts/copy-data.mjs
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0142878Z packages/admin-contracts prepare$ tsc -p tsconfig.build.json
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0143743Z packages/accessibility-contract prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0144386Z packages/aac-bridge prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:32.0145033Z packages/adaptive-baseline prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:36.1383645Z packages/accessibility-evidence prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:36.2043034Z packages/api-client prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:37.8343626Z packages/admin-contracts prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:37.8580021Z packages/aivo-intelligence-contracts prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:39.0123434Z packages/adaptive-baseline prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:39.0504130Z packages/brand prepare$ node ./scripts/build-tokens.mjs && tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:39.5175366Z packages/brand prepare: Brand tokens built.
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:39.5213728Z packages/brand prepare: Tier-theme TypeScript generated from tokens/modes/tier-themes.json.
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:39.6164857Z packages/brand prepare: Steady Signal TypeScript generated from tokens/steady-signal.json.
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:39.6213573Z packages/brand prepare: Admin console tokens generated from tokens/semantic/admin.json.
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:39.9478323Z packages/accessibility-contract prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:39.9493690Z packages/curriculum-source-contract prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:45.0453425Z packages/brand prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:45.0959088Z packages/design-tokens prepare$ node ./scripts/build-tokens.mjs
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:45.3331140Z packages/aac-bridge prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:45.3643034Z packages/enterprise-core prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:45.4104568Z packages/design-tokens prepare: Γ£ô src/generated/tokens.css
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:45.4163298Z packages/design-tokens prepare: Γ£ô src/generated/tokens.ts
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:45.4373880Z packages/design-tokens prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:45.4823390Z packages/events prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:49.6151101Z packages/curriculum-source-contract prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:49.6513263Z packages/executive-function prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:50.6985713Z packages/events prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:50.7273052Z packages/feature-flags prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:54.4482143Z packages/aivo-intelligence-contracts prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:54.4739426Z packages/i18n-contract prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:55.8674473Z packages/executive-function prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:55.9403313Z packages/iep-contracts prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:56.1357536Z packages/enterprise-core prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:56.1643450Z packages/item-bank prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:57.5735471Z packages/feature-flags prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:57.5793515Z packages/api-client prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:57.6120105Z packages/learner-import prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:29:57.6333950Z packages/lesson-media prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:03.5505716Z packages/i18n-contract prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:03.5833373Z packages/learner-ui prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:04.3273365Z packages/learner-import prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:04.3675571Z packages/observability prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:09.8543476Z packages/item-bank prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:09.8703273Z packages/lesson-media prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:09.8842840Z packages/pedagogy prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:09.9064639Z packages/public-claims-contract prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:12.2688861Z packages/public-claims-contract prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:12.3923428Z packages/rate-limit prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:12.5664005Z packages/observability prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:12.6012341Z packages/mobile-store-contract prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:16.3314730Z packages/pedagogy prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:16.3869551Z packages/scoring prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:17.4543731Z packages/iep-contracts prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:17.4693322Z packages/scratch-pad prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:17.9203550Z packages/learner-ui prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:17.9385356Z packages/security prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:18.6497109Z packages/mobile-store-contract prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:18.6654924Z packages/special-interest-engine prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:20.8946248Z packages/rate-limit prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:20.9193583Z packages/subprocessor-registry prepare$ tsc && node scripts/copy-data.mjs
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:23.3134084Z packages/scoring prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:23.3533426Z packages/tutor-surface-protocol prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:23.7773534Z packages/special-interest-engine prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:23.9303556Z packages/subprocessor-registry prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:24.8768620Z packages/scratch-pad prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:26.4523374Z packages/tutor-surface-protocol prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:27.0890148Z packages/security prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:27.1744003Z packages/billing-entitlements prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:27.1762989Z packages/audit-client prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:27.1882868Z packages/ops-alerts prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:27.1895303Z packages/db prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:27.2167259Z packages/otel-bootstrap prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:33.2753445Z packages/otel-bootstrap prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:33.2843368Z packages/public-claims-registry prepare$ tsc && node scripts/copy-data.mjs
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:34.0553511Z packages/billing-entitlements prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:34.0866775Z packages/public-terminology prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:36.5594411Z packages/ops-alerts prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:36.5823444Z packages/public-claims-registry prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:36.6061821Z packages/skill-graphs prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:36.6414189Z packages/sso prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:37.0747497Z packages/public-terminology prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:37.1319956Z packages/stage-ui prepare$ tsc --noCheck
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:37.1525863Z packages/audit-client prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:42.4558539Z packages/sso prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:42.8485720Z packages/skill-graphs prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:30:44.0163498Z packages/stage-ui prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:00.9708115Z packages/db prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:01.0069252Z packages/curriculum-sync prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:01.0070845Z packages/content-pack prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:01.0071880Z packages/entitlement-runtime prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:01.0074337Z packages/focus-contract prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:01.0753456Z packages/scheduling prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:04.0555947Z packages/focus-contract prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:04.0943355Z packages/stage-runtime prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:11.3963336Z packages/stage-runtime prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:11.5438177Z packages/tutor-sdk prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:13.8683510Z packages/entitlement-runtime prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:14.3523356Z packages/scheduling prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:15.8690961Z packages/tutor-sdk prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:16.4943423Z packages/curriculum-sync prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:16.7920136Z packages/content-pack prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:16.8089474Z packages/lesson-shell prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:16.8093481Z packages/stage-engine prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:16.8103022Z packages/level-transforms prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:20.7741462Z packages/stage-engine prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:20.9330110Z packages/level-transforms prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:22.8260627Z packages/lesson-shell prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:22.9004401Z packages/tutor-runtime prepare$ tsc
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.1951640Z packages/tutor-runtime prepare: Done
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2083725Z Γò¡ Warning ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓò«
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2103114Z Γöé                                                                              Γöé
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2117391Z Γöé   Ignored build scripts: cpu-features@0.0.10, msgpackr-extract@3.0.4,        Γöé
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2119042Z Γöé   protobufjs@7.6.4, ssh2@1.17.0, unrs-resolver@1.12.2.                       Γöé
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2120461Z Γöé   Run "pnpm approve-builds" to pick which dependencies should be allowed     Γöé
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2121780Z Γöé   to run scripts.                                                            Γöé
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2123739Z Γöé                                                                              Γöé
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2124980Z Γò░ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓò»
+Clerk migration (production, dry-run)	Install (clean, lockfile-pinned)	2026-08-24T13:31:24.2202982Z Done in 2m 0.7s using pnpm v10.26.1
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	∩╗┐2026-08-24T13:31:24.2404600Z ##[group]Run set -euo pipefail
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2404993Z ^[[36;1mset -euo pipefail^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2405281Z ^[[36;1mhost="$(python3 - <<'PY'^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2405589Z ^[[36;1mimport base64, os, re, sys^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2405940Z ^[[36;1mpk = os.environ["CLERK_PUBLISHABLE_KEY"].strip()^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2406337Z ^[[36;1mpayload = re.sub(r"^pk_(test|live)_", "", pk)^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2406690Z ^[[36;1mpayload += "=" * (-len(payload) % 4)^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2407014Z ^[[36;1mtry:^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2407345Z ^[[36;1m    host = base64.b64decode(payload).decode("ascii").rstrip("$")^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2407736Z ^[[36;1mexcept Exception:^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2408005Z ^[[36;1m    sys.exit(1)^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2408300Z ^[[36;1mif not re.fullmatch(r"[A-Za-z0-9.-]+", host):^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2408626Z ^[[36;1m    sys.exit(1)^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2408893Z ^[[36;1mprint(host)^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2409123Z ^[[36;1mPY^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2409344Z ^[[36;1m)" || {^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2409897Z ^[[36;1m  echo "::error title=Cannot derive issuer::NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY does not decode to a Frontend API host."^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2410455Z ^[[36;1m  exit 1^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2410680Z ^[[36;1m}^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2410985Z ^[[36;1mecho "CLERK_ISSUER=https://${host}" >> "${GITHUB_ENV}"^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2411392Z ^[[36;1mecho "Derived issuer host: ${host}"^[[0m
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2453625Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2453917Z env:
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2454164Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2454471Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2455214Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2595467Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2595861Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2596234Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2596852Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2597190Z ##[endgroup]
+Clerk migration (production, dry-run)	Derive CLERK_ISSUER from the publishable key	2026-08-24T13:31:24.2891249Z Derived issuer host: clerk.aivolearning.com
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	∩╗┐2026-08-24T13:31:24.2920845Z ##[group]Run bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.2921316Z ^[[36;1mbash scripts/ci/write-kubeconfig.sh KUBE_CONFIG^[[0m
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.2958864Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.2959153Z env:
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.2959396Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.2959692Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.2960365Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.3125854Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.3126265Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.3126625Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.3126957Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.3127377Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.3127705Z ##[endgroup]
+Clerk migration (production, dry-run)	Write kubeconfig (fail closed if empty)	2026-08-24T13:31:24.3421067Z kubeconfig written to /home/runner/.kube/config from $KUBE_CONFIG (mode 0600).
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	∩╗┐2026-08-24T13:31:24.3455125Z ##[group]Run bash scripts/ops/db-cluster-tunnel.sh up
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3455553Z ^[[36;1mbash scripts/ops/db-cluster-tunnel.sh up^[[0m
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3494035Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3494328Z env:
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3494562Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3494861Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3495519Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3635497Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3635892Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3636361Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3636742Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3637129Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3637452Z   GITHUB_RUN_ID: 32732931519
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:24.3637712Z ##[endgroup]
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:26.7954132Z pod/db-relay-32732931519 created
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:28.1819981Z pod/db-relay-32732931519 condition met
+Clerk migration (production, dry-run)	Tunnel to the database through the cluster (relay pod)	2026-08-24T13:31:33.7416649Z tunnel ready: 127.0.0.1:6432 -> db-relay-32732931519 -> database endpoint (postgres handshake verified)
+Clerk migration (production, dry-run)	Run the migration CLI	∩╗┐2026-08-24T13:31:33.7458317Z ##[group]Run set -euo pipefail
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7458682Z ^[[36;1mset -euo pipefail^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7459096Z ^[[36;1m# Compose flags from the dispatch inputs. Values are validated here^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7459650Z ^[[36;1m# (uuid / user_ΓÇª / integer shapes) so nothing arbitrary reaches argv.^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7460108Z ^[[36;1margs=(--out=./migration-reports)^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7460442Z ^[[36;1mif [ -n "${TARGET_USER}" ]; then^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7460996Z ^[[36;1m  [[ "${TARGET_USER}" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "::error title=Bad user input::user must be an AIVO UUID."; exit 1; }^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7461560Z ^[[36;1m  args+=("--user=${TARGET_USER}")^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7461861Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7462356Z ^[[36;1mif [ -n "${ADOPT}" ]; then^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7462963Z ^[[36;1m  [[ "${ADOPT}" =~ ^user_[A-Za-z0-9]+$ ]] || { echo "::error title=Bad adopt input::adopt_clerk_user must be a Clerk user id (user_ΓÇª)."; exit 1; }^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7463637Z ^[[36;1m  args+=("--adopt-clerk-user=${ADOPT}")^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7463998Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7464253Z ^[[36;1mif [ -n "${EVIDENCE}" ]; then^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7464614Z ^[[36;1m  args+=("--privileged-evidence=${EVIDENCE}")^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7464951Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7465184Z ^[[36;1mif [ -n "${LIMIT}" ]; then^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7465668Z ^[[36;1m  [[ "${LIMIT}" =~ ^[0-9]+$ ]] || { echo "::error title=Bad limit input::limit must be an integer."; exit 1; }^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7466160Z ^[[36;1m  args+=("--limit=${LIMIT}")^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7466456Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7466704Z ^[[36;1mif [ -n "${CHECKPOINT}" ]; then^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7467047Z ^[[36;1m  args+=("--checkpoint=${CHECKPOINT}")^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7467366Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7467627Z ^[[36;1m[ "${FORCE}" = "true" ] && args+=(--force)^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7468180Z ^[[36;1m[ "${APPLY}" = "true" ] && args+=(--apply)^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7468547Z ^[[36;1mecho "Running: auth:migrate:clerk ${args[*]}"^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7469026Z ^[[36;1mpnpm --filter @aivo/identity-svc run auth:migrate:clerk -- "${args[@]}"^[[0m
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7509838Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7510170Z env:
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7510429Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7510741Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7511558Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7652134Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7652559Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7652940Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7653288Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7653688Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7654056Z   RELAY_POD: db-relay-32732931519
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7654356Z   APPLY: false
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7654635Z   TARGET_USER: 5f9533df-c316-490c-95d2-bc7122ae0993
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7655012Z   ADOPT: user_3I79Isc9oGD2Rf3Gaj9l3GdD332
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7655322Z   EVIDENCE: 
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7655551Z   LIMIT: 
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7655776Z   CHECKPOINT: 
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7656011Z   FORCE: false
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7656240Z ##[endgroup]
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:33.7723265Z Running: auth:migrate:clerk --out=./migration-reports --user=5f9533df-c316-490c-95d2-bc7122ae0993 --adopt-clerk-user=user_3I79Isc9oGD2Rf3Gaj9l3GdD332
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:34.1482654Z 
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:34.1520846Z > @aivo/identity-svc@1.0.0 auth:migrate:clerk /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/identity-svc
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:34.1523377Z > tsx scripts/clerk-migrate.ts -- --out=./migration-reports --user=5f9533df-c316-490c-95d2-bc7122ae0993 --adopt-clerk-user=user_3I79Isc9oGD2Rf3Gaj9l3GdD332
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:34.1527551Z 
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0122662Z 
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0123688Z === operator adoption (dry-run) runId=adopt-1787578295751-010920 ===
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0124646Z aivo user:  5f9533df-c316-490c-95d2-bc7122ae0993 (PARENT) o***@gmail.com
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0125918Z clerk user: user_3I79Isc9oGD2Rf3Gaj9l3GdD332
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0126570Z issuer:     https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0127191Z identifier verified via email: o***@gmail.com
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0128166Z would: set Clerk externalId ΓåÉ 5f9533df-c316-490c-95d2-bc7122ae0993
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0129357Z would: insert identity_links (provider=clerk, issuer=https://clerk.aivolearning.com, migration_source=migration)
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0133338Z would: upsert clerk_migration_ledger ΓåÆ linked (runId=adopt-1787578295751-010920)
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0134434Z would: append audit event CLERK_MIGRATION_ADOPTED
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0134920Z 
+Clerk migration (production, dry-run)	Run the migration CLI	2026-08-24T13:31:39.0135402Z dry-run: nothing written anywhere. Re-run with --apply to execute.
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	∩╗┐2026-08-24T13:31:39.2141340Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2142889Z ##[group]Run actions/upload-artifact@v4
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2143203Z with:
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2143500Z   name: clerk-migration-report-production-32732931519
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2143903Z   path: services/identity-svc/migration-reports/
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2144242Z   if-no-files-found: ignore
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2144516Z   retention-days: 90
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2144766Z   compression-level: 6
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2145031Z   overwrite: false
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2145287Z   include-hidden-files: false
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2145551Z env:
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2145789Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2146085Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2146815Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2288800Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2289468Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2289866Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2290215Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2290615Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2290964Z   RELAY_POD: db-relay-32732931519
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.2291244Z ##[endgroup]
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.4048252Z (node:3109) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.4049982Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Clerk migration (production, dry-run)	Upload the migration report (PII-minimized by the CLI)	2026-08-24T13:31:39.4066680Z No files were found with the provided path: services/identity-svc/migration-reports/. No artifacts will be uploaded.
+Clerk migration (production, dry-run)	Tear down the relay pod	∩╗┐2026-08-24T13:31:39.4303239Z ##[group]Run bash scripts/ops/db-cluster-tunnel.sh down
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4303803Z ^[[36;1mbash scripts/ops/db-cluster-tunnel.sh down^[[0m
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4344650Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4344940Z env:
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4345209Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4345513Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4346278Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4487699Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4488122Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4488493Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4488829Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4489224Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4489569Z   RELAY_POD: db-relay-32732931519
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:39.4489853Z ##[endgroup]
+Clerk migration (production, dry-run)	Tear down the relay pod	2026-08-24T13:31:40.1353883Z pod "db-relay-32732931519" deleted from aivo-prod namespace
+Clerk migration (production, dry-run)	Post Run actions/setup-node@v4	∩╗┐2026-08-24T13:31:40.1453830Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	Post Run actions/setup-node@v4	2026-08-24T13:31:40.1455102Z Post job cleanup.
+Clerk migration (production, dry-run)	Post Run actions/setup-node@v4	2026-08-24T13:31:40.2749560Z (node:3130) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Clerk migration (production, dry-run)	Post Run actions/setup-node@v4	2026-08-24T13:31:40.2751396Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Clerk migration (production, dry-run)	Post Run actions/setup-node@v4	2026-08-24T13:31:40.2754733Z Cache hit occurred on the primary key node-cache-Linux-x64-pnpm-279c771c9117c77d5e93a8aea48214c46479159780d0c8fe8f9248e4070e2f95, not saving cache.
+Clerk migration (production, dry-run)	Post Run pnpm/action-setup@v4	∩╗┐2026-08-24T13:31:40.2885670Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	Post Run pnpm/action-setup@v4	2026-08-24T13:31:40.2886925Z Post job cleanup.
+Clerk migration (production, dry-run)	Post Run pnpm/action-setup@v4	2026-08-24T13:31:40.4797889Z Pruning is unnecessary.
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	∩╗┐2026-08-24T13:31:40.4997369Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.5000309Z Post job cleanup.
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.6470954Z [command]/usr/bin/git version
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.6542444Z git version 2.55.0
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.6633644Z Temporarily overriding HOME='/home/runner/work/_temp/bd383682-a878-4a07-969e-5f620fefe95b' before making global git config changes
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.6635504Z Adding repository directory to the temporary git global config as a safe directory
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.6653581Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.6693122Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.6911298Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.7117497Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.7150904Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.7423716Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Clerk migration (production, dry-run)	Post Run actions/checkout@v4	2026-08-24T13:31:40.7464485Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Clerk migration (production, dry-run)	Complete job	∩╗┐2026-08-24T13:31:40.7921350Z Cleaning up orphan processes
+Clerk migration (production, dry-run)	Complete job	2026-08-24T13:31:40.8366720Z Terminate orphan process: pid (3033) (kubectl)
+Clerk migration (production, dry-run)	Complete job	2026-08-24T13:31:40.8395085Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,0 +1,10 @@
+﻿Committed flags (production): AUTH_PROVIDER=dual CLERK_SMS_ENABLED=true CLERK_SOCIAL_ENABLED=true
+::warning title=Clerk instance-coherence UNPROVEN::no seeded-instance identity to certify against: the clerk-method-capabilities-production artifact (published by seed-clerk-vault.yml after its authenticated key-coherence and capability checks pass) was not found ΓÇö instance coherence is UNPROVEN for this promotion. Today's cause: Vault is ClusterIP-only, so the seed workflow cannot reach it from a GitHub runner. Give Vault a runner-reachable endpoint, run 'Seed Clerk secrets to Vault' (mode=check suffices), then make the missing manifest fail closed here.
+Method capabilities:
+  email_code: ok
+  phone_code: ok
+  password: ok
+  google: ok
+  apple: ok
+  microsoft: ok
+OK ΓÇö every surfaced method is served by the live Clerk instance.

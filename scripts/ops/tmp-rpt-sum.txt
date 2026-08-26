@@ -1,0 +1,4 @@
+﻿top keys: runId,mode,generatedAt,options,report,entries
+rows: 0
+by plan: {}
+collisions: 0

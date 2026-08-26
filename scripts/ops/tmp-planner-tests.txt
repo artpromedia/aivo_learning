@@ -1,0 +1,478 @@
+﻿TAP version 13
+# Subtest: classifyPasswordHash: argon2id by exact prefix
+ok 1 - classifyPasswordHash: argon2id by exact prefix
+  ---
+  duration_ms: 0.8313
+  type: 'test'
+  ...
+# Subtest: classifyPasswordHash: bcrypt variants $2a$/$2b$/$2y$
+ok 2 - classifyPasswordHash: bcrypt variants $2a$/$2b$/$2y$
+  ---
+  duration_ms: 0.1639
+  type: 'test'
+  ...
+# Subtest: classifyPasswordHash: scrypt prefixes
+ok 3 - classifyPasswordHash: scrypt prefixes
+  ---
+  duration_ms: 0.0675
+  type: 'test'
+  ...
+# Subtest: classifyPasswordHash: none for null/empty/whitespace
+ok 4 - classifyPasswordHash: none for null/empty/whitespace
+  ---
+  duration_ms: 0.067
+  type: 'test'
+  ...
+# Subtest: classifyPasswordHash: unknown for malformed or unrecognized formats
+ok 5 - classifyPasswordHash: unknown for malformed or unrecognized formats
+  ---
+  duration_ms: 0.1064
+  type: 'test'
+  ...
+# Subtest: isClerkSupportedScheme: only argon2id and bcrypt
+ok 6 - isClerkSupportedScheme: only argon2id and bcrypt
+  ---
+  duration_ms: 0.0616
+  type: 'test'
+  ...
+# Subtest: verifyPasswordDigestFormat: accepts well-formed argon2id
+ok 7 - verifyPasswordDigestFormat: accepts well-formed argon2id
+  ---
+  duration_ms: 0.1173
+  type: 'test'
+  ...
+# Subtest: verifyPasswordDigestFormat: rejects malformed argon2id
+ok 8 - verifyPasswordDigestFormat: rejects malformed argon2id
+  ---
+  duration_ms: 0.0906
+  type: 'test'
+  ...
+# Subtest: verifyPasswordDigestFormat: accepts well-formed bcrypt and enforces cost bounds
+ok 9 - verifyPasswordDigestFormat: accepts well-formed bcrypt and enforces cost bounds
+  ---
+  duration_ms: 0.1946
+  type: 'test'
+  ...
+# Subtest: verifyPasswordDigestFormat: rejects wrong-length or truncated bcrypt
+ok 10 - verifyPasswordDigestFormat: rejects wrong-length or truncated bcrypt
+  ---
+  duration_ms: 0.2254
+  type: 'test'
+  ...
+# Subtest: verifyPasswordDigestFormat: never passes unsupported schemes or junk
+ok 11 - verifyPasswordDigestFormat: never passes unsupported schemes or junk
+  ---
+  duration_ms: 0.0593
+  type: 'test'
+  ...
+# Subtest: normalizeEmail lowercases and trims
+ok 12 - normalizeEmail lowercases and trims
+  ---
+  duration_ms: 0.0449
+  type: 'test'
+  ...
+# Subtest: normalizePhone keeps a single leading + and digits
+ok 13 - normalizePhone keeps a single leading + and digits
+  ---
+  duration_ms: 0.0774
+  type: 'test'
+  ...
+# Subtest: maskEmail keeps first character of local part and full domain only
+ok 14 - maskEmail keeps first character of local part and full domain only
+  ---
+  duration_ms: 0.057
+  type: 'test'
+  ...
+# Subtest: maskPhone exposes at most the last two digits
+ok 15 - maskPhone exposes at most the last two digits
+  ---
+  duration_ms: 0.0495
+  type: 'test'
+  ...
+# Subtest: fixtureExclusionReason: seed provisioned_by values
+ok 16 - fixtureExclusionReason: seed provisioned_by values
+  ---
+  duration_ms: 0.0662
+  type: 'test'
+  ...
+# Subtest: fixtureExclusionReason: generic test-email markers
+ok 17 - fixtureExclusionReason: generic test-email markers
+  ---
+  duration_ms: 0.0359
+  type: 'test'
+  ...
+# Subtest: fixtureExclusionReason: seed fixture domains from packages/db/src/seed*.ts
+ok 18 - fixtureExclusionReason: seed fixture domains from packages/db/src/seed*.ts
+  ---
+  duration_ms: 0.0388
+  type: 'test'
+  ...
+# Subtest: fixtureExclusionReason: real users pass through
+ok 19 - fixtureExclusionReason: real users pass through
+  ---
+  duration_ms: 0.0341
+  type: 'test'
+  ...
+# Subtest: planUser: verified argon2id digest ΓåÆ create_with_password
+ok 20 - planUser: verified argon2id digest ΓåÆ create_with_password
+  ---
+  duration_ms: 0.1981
+  type: 'test'
+  ...
+# Subtest: planUser: bcrypt digest ΓåÆ create_with_password
+ok 21 - planUser: bcrypt digest ΓåÆ create_with_password
+  ---
+  duration_ms: 0.0623
+  type: 'test'
+  ...
+# Subtest: planUser: supported scheme but MALFORMED digest ΓåÆ create_without_password
+ok 22 - planUser: supported scheme but MALFORMED digest ΓåÆ create_without_password
+  ---
+  duration_ms: 0.0542
+  type: 'test'
+  ...
+# Subtest: planUser: scrypt/unknown/none hashes ΓåÆ create_without_password (recovery flow)
+ok 23 - planUser: scrypt/unknown/none hashes ΓåÆ create_without_password (recovery flow)
+  ---
+  duration_ms: 0.3311
+  type: 'test'
+  ...
+# Subtest: planUser: active clerk link or linked ledger ΓåÆ skip_already_linked
+ok 24 - planUser: active clerk link or linked ledger ΓåÆ skip_already_linked
+  ---
+  duration_ms: 0.1405
+  type: 'test'
+  ...
+# Subtest: planUser: ledger collision or stray clerkUserId ΓåÆ review_collision
+ok 25 - planUser: ledger collision or stray clerkUserId ΓåÆ review_collision
+  ---
+  duration_ms: 0.134
+  type: 'test'
+  ...
+# Subtest: planUser: created/failed ledger rows WITH a clerkUserId are resumable, not collisions
+ok 26 - planUser: created/failed ledger rows WITH a clerkUserId are resumable, not collisions
+  ---
+  duration_ms: 0.0712
+  type: 'test'
+  ...
+# Subtest: planUser: deactivated honors include-deactivated mode
+ok 27 - planUser: deactivated honors include-deactivated mode
+  ---
+  duration_ms: 0.0504
+  type: 'test'
+  ...
+# Subtest: planUser: no email and no phone ΓåÆ skip_no_identifier
+ok 28 - planUser: no email and no phone ΓåÆ skip_no_identifier
+  ---
+  duration_ms: 0.04
+  type: 'test'
+  ...
+# Subtest: planUser: duplicate email or phone ΓåÆ review_duplicate_identifier
+ok 29 - planUser: duplicate email or phone ΓåÆ review_duplicate_identifier
+  ---
+  duration_ms: 0.0829
+  type: 'test'
+  ...
+# Subtest: planUser: phone-only user is creatable and sms-eligible
+ok 30 - planUser: phone-only user is creatable and sms-eligible
+  ---
+  duration_ms: 0.0409
+  type: 'test'
+  ...
+# Subtest: planUser: no recoverable sign-in method detection
+ok 31 - planUser: no recoverable sign-in method detection
+  ---
+  duration_ms: 0.4512
+  type: 'test'
+  ...
+# Subtest: planUser: social providers merge identity_links and legacy id columns
+ok 32 - planUser: social providers merge identity_links and legacy id columns
+  ---
+  duration_ms: 0.062
+  type: 'test'
+  ...
+# Subtest: planUser output never contains a raw hash or unmasked identifiers
+ok 33 - planUser output never contains a raw hash or unmasked identifiers
+  ---
+  duration_ms: 0.0813
+  type: 'test'
+  ...
+# Subtest: findDuplicates: only values seen more than once, empty ignored
+ok 34 - findDuplicates: only values seen more than once, empty ignored
+  ---
+  duration_ms: 0.0614
+  type: 'test'
+  ...
+# Subtest: buildPlanReport aggregates counts and masks duplicate groups
+ok 35 - buildPlanReport aggregates counts and masks duplicate groups
+  ---
+  duration_ms: 0.3663
+  type: 'test'
+  ...
+# Subtest: csvEscape quotes commas, quotes, and newlines
+ok 36 - csvEscape quotes commas, quotes, and newlines
+  ---
+  duration_ms: 0.0997
+  type: 'test'
+  ...
+# Subtest: toCsv + planEntryCsvRow produce aligned, masked rows
+ok 37 - toCsv + planEntryCsvRow produce aligned, masked rows
+  ---
+  duration_ms: 0.1231
+  type: 'test'
+  ...
+# Subtest: classifyClerkApiError: identifier-exists codes ΓåÆ collision
+ok 38 - classifyClerkApiError: identifier-exists codes ΓåÆ collision
+  ---
+  duration_ms: 0.1719
+  type: 'test'
+  ...
+# Subtest: classifyClerkApiError: 429 and 5xx are retryable
+ok 39 - classifyClerkApiError: 429 and 5xx are retryable
+  ---
+  duration_ms: 0.0719
+  type: 'test'
+  ...
+# Subtest: classifyClerkApiError: everything else is fatal
+ok 40 - classifyClerkApiError: everything else is fatal
+  ---
+  duration_ms: 0.0545
+  type: 'test'
+  ...
+# Subtest: redactError: keeps status/codes, drops messages (no identifiers leak)
+ok 41 - redactError: keeps status/codes, drops messages (no identifiers leak)
+  ---
+  duration_ms: 0.0786
+  type: 'test'
+  ...
+# Subtest: redactError: plain errors reduce to name/code only
+ok 42 - redactError: plain errors reduce to name/code only
+  ---
+  duration_ms: 0.0616
+  type: 'test'
+  ...
+# Subtest: redactError output is bounded to the 512-char ledger column
+ok 43 - redactError output is bounded to the 512-char ledger column
+  ---
+  duration_ms: 0.1151
+  type: 'test'
+  ...
+# Subtest: ledger: happy path pending ΓåÆ created ΓåÆ linked
+ok 44 - ledger: happy path pending ΓåÆ created ΓåÆ linked
+  ---
+  duration_ms: 0.0532
+  type: 'test'
+  ...
+# Subtest: ledger: failure/skip branches
+ok 45 - ledger: failure/skip branches
+  ---
+  duration_ms: 0.0385
+  type: 'test'
+  ...
+# Subtest: ledger: linked is terminal without force
+ok 46 - ledger: linked is terminal without force
+  ---
+  duration_ms: 0.0477
+  type: 'test'
+  ...
+# Subtest: ledger: no row can only open as pending/skipped/quarantined
+ok 47 - ledger: no row can only open as pending/skipped/quarantined
+  ---
+  duration_ms: 0.0306
+  type: 'test'
+  ...
+# Subtest: ledger: same-state rewrite is idempotent
+ok 48 - ledger: same-state rewrite is idempotent
+  ---
+  duration_ms: 0.0333
+  type: 'test'
+  ...
+# Subtest: backoffDelayMs grows exponentially and caps (deterministic with zero jitter)
+ok 49 - backoffDelayMs grows exponentially and caps (deterministic with zero jitter)
+  ---
+  duration_ms: 0.0688
+  type: 'test'
+  ...
+# Subtest: splitName splits first token from the rest
+ok 50 - splitName splits first token from the rest
+  ---
+  duration_ms: 0.1976
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: defaults are a dry run
+ok 51 - parseCliArgs: defaults are a dry run
+  ---
+  duration_ms: 0.1482
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: full apply invocation
+ok 52 - parseCliArgs: full apply invocation
+  ---
+  duration_ms: 0.0744
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: validation failures
+ok 53 - parseCliArgs: validation failures
+  ---
+  duration_ms: 0.1905
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: bare -- separators from pnpm pass-through are ignored
+ok 54 - parseCliArgs: bare -- separators from pnpm pass-through are ignored
+  ---
+  duration_ms: 0.0479
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: --user accepts and lowercases a UUID; --force allowed with it
+ok 55 - parseCliArgs: --user accepts and lowercases a UUID; --force allowed with it
+  ---
+  duration_ms: 0.0629
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: adoption happy path (dry-run and apply)
+ok 56 - parseCliArgs: adoption happy path (dry-run and apply)
+  ---
+  duration_ms: 0.0913
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: --adopt-clerk-user without --user is an argument error
+ok 57 - parseCliArgs: --adopt-clerk-user without --user is an argument error
+  ---
+  duration_ms: 0.0368
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: --adopt-clerk-user validates the Clerk user id shape
+ok 58 - parseCliArgs: --adopt-clerk-user validates the Clerk user id shape
+  ---
+  duration_ms: 0.0504
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: --privileged-evidence requires --adopt-clerk-user and a sane shape
+ok 59 - parseCliArgs: --privileged-evidence requires --adopt-clerk-user and a sane shape
+  ---
+  duration_ms: 0.0542
+  type: 'test'
+  ...
+# Subtest: parseCliArgs: adoption refuses batch-mode flags
+ok 60 - parseCliArgs: adoption refuses batch-mode flags
+  ---
+  duration_ms: 0.0414
+  type: 'test'
+  ...
+# Subtest: adoptionClerkView keeps only VERIFIED identifiers, normalized
+ok 61 - adoptionClerkView keeps only VERIFIED identifiers, normalized
+  ---
+  duration_ms: 0.7997
+  type: 'test'
+  ...
+# Subtest: planAdoption: PARENT with verified email match adopts and sets externalId
+ok 62 - planAdoption: PARENT with verified email match adopts and sets externalId
+  ---
+  duration_ms: 0.2377
+  type: 'test'
+  ...
+# Subtest: planAdoption: externalId already carrying the AIVO uuid needs no Clerk write
+ok 63 - planAdoption: externalId already carrying the AIVO uuid needs no Clerk write
+  ---
+  duration_ms: 0.0974
+  type: 'test'
+  ...
+# Subtest: planAdoption: externalId set to a DIFFERENT value refuses
+ok 64 - planAdoption: externalId set to a DIFFERENT value refuses
+  ---
+  duration_ms: 0.0477
+  type: 'test'
+  ...
+# Subtest: planAdoption: verified phone via user_contact_methods matches across formatting
+ok 65 - planAdoption: verified phone via user_contact_methods matches across formatting
+  ---
+  duration_ms: 0.0656
+  type: 'test'
+  ...
+# Subtest: planAdoption: no verified identifier overlap refuses (unverified never counts)
+ok 66 - planAdoption: no verified identifier overlap refuses (unverified never counts)
+  ---
+  duration_ms: 0.0431
+  type: 'test'
+  ...
+# Subtest: planAdoption: contact-method email counts as an AIVO-side identifier
+ok 67 - planAdoption: contact-method email counts as an AIVO-side identifier
+  ---
+  duration_ms: 0.0443
+  type: 'test'
+  ...
+# Subtest: planAdoption: subject already linked to a DIFFERENT AIVO user refuses
+ok 68 - planAdoption: subject already linked to a DIFFERENT AIVO user refuses
+  ---
+  duration_ms: 0.0379
+  type: 'test'
+  ...
+# Subtest: planAdoption: subject claimed in the ledger for a DIFFERENT user refuses
+ok 69 - planAdoption: subject claimed in the ledger for a DIFFERENT user refuses
+  ---
+  duration_ms: 0.0361
+  type: 'test'
+  ...
+# Subtest: planAdoption: user holding an ACTIVE clerk link to another subject refuses
+ok 70 - planAdoption: user holding an ACTIVE clerk link to another subject refuses
+  ---
+  duration_ms: 0.0426
+  type: 'test'
+  ...
+# Subtest: planAdoption: a dormant (non-active) clerk link blocks adoption for manual repair
+ok 71 - planAdoption: a dormant (non-active) clerk link blocks adoption for manual repair
+  ---
+  duration_ms: 0.0979
+  type: 'test'
+  ...
+# Subtest: planAdoption: user ledger already linked to a different Clerk user refuses
+ok 72 - planAdoption: user ledger already linked to a different Clerk user refuses
+  ---
+  duration_ms: 0.0545
+  type: 'test'
+  ...
+# Subtest: planAdoption: non-linked ledger states do not block adoption
+ok 73 - planAdoption: non-linked ledger states do not block adoption
+  ---
+  duration_ms: 0.0627
+  type: 'test'
+  ...
+# Subtest: planAdoption: same pair already linked is idempotent ΓÇö even for privileged roles
+ok 74 - planAdoption: same pair already linked is idempotent ΓÇö even for privileged roles
+  ---
+  duration_ms: 0.0482
+  type: 'test'
+  ...
+# Subtest: planAdoption: only PARENT adopts on identifier evidence alone
+ok 75 - planAdoption: only PARENT adopts on identifier evidence alone
+  ---
+  duration_ms: 0.0446
+  type: 'test'
+  ...
+# Subtest: planAdoption: a platform-plane role NEVER adopts ΓÇö evidence does not apply (red-team round 3)
+ok 76 - planAdoption: a platform-plane role NEVER adopts ΓÇö evidence does not apply (red-team round 3)
+  ---
+  duration_ms: 0.0562
+  type: 'test'
+  ...
+# Subtest: planAdoption: privileged evidence authorizes but NEVER replaces the identifier check
+ok 77 - planAdoption: privileged evidence authorizes but NEVER replaces the identifier check
+  ---
+  duration_ms: 0.0529
+  type: 'test'
+  ...
+# Subtest: planAdoption: learners, fixtures, and deactivated users always refuse
+ok 78 - planAdoption: learners, fixtures, and deactivated users always refuse
+  ---
+  duration_ms: 0.0486
+  type: 'test'
+  ...
+1..78
+# tests 78
+# suites 0
+# pass 78
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2682.8913

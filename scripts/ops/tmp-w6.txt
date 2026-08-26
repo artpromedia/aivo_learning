@@ -1,0 +1,17 @@
+﻿
+packages\design-tokens\package.json
+packages\design-tokens\tokens.json
+packages\design-tokens\tsconfig.json
+packages\design-tokens\vitest.config.ts
+packages\design-tokens\scripts\build-tokens.mjs
+packages\design-tokens\src\admin-tokens.test.ts
+packages\design-tokens\src\index.ts
+packages\design-tokens\src\tokens.test.ts
+packages\design-tokens\src\types.ts
+packages\design-tokens\src\generated\tokens.css
+packages\design-tokens\src\generated\tokens.ts
+
+
+tailwind.config.ts
+top keys: $comment,root,selectors,native,breakpoints
+color keys sample: 

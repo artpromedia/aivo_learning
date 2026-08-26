@@ -1,0 +1,15 @@
+﻿{"c":"skipped","id":32861218808,"sha":"9d4e2f20","w":"Mobile E2E"}
+{"c":"skipped","id":32857574025,"sha":"9d4e2f20","w":"Mobile E2E"}
+{"c":"failure","id":32856258669,"sha":"9d4e2f20","w":"Deploy ΓÇö Staging"}
+{"c":"failure","id":32853581216,"sha":"9d4e2f20","w":"Deploy ΓÇö Staging"}
+{"c":"success","id":32853493651,"sha":"9d4e2f20","w":"E2E real-infra (NATS/JetStream) + k6"}
+{"c":"failure","id":32853493719,"sha":"9d4e2f20","w":"Security \u0026 Supply-Chain"}
+{"c":"failure","id":32853494337,"sha":"9d4e2f20","w":"CI"}
+{"c":"success","id":32853493653,"sha":"9d4e2f20","w":"Branch Governance Audit"}
+{"c":"success","id":32853493687,"sha":"9d4e2f20","w":"sbom-sign"}
+{"c":"success","id":32853493765,"sha":"9d4e2f20","w":"gitleaks"}
+{"c":"failure","id":32853493665,"sha":"9d4e2f20","w":"E2E (API + UI journeys)"}
+{"c":"success","id":32853494033,"sha":"9d4e2f20","w":"Build \u0026 Publish Artifacts"}
+{"c":"success","id":32850978365,"sha":"9388861c","w":"sbom-sign"}
+{"c":"success","id":32850978224,"sha":"9388861c","w":"Crowdin Sync"}
+{"c":"failure","id":32850978287,"sha":"9388861c","w":"Branch Governance Audit"}

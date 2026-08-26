@@ -1,0 +1,259 @@
+﻿diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index a15f5e44..59358620 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -199,6 +199,30 @@ jobs:
+       - name: Web feature-flag ConfigMap reachability gate
+         run: pnpm ci:web-feature-flags
+ 
++      # Shared web+backend capabilities must resolve identically on both
++      # sides: values declared in both ConfigMaps must agree, shared flags
++      # (districtEnterpriseMode) must be PRESENT in both, and every value
++      # must be a valid boolean. The 2026-08 /admin outage was exactly this
++      # split brain: web said district=true, admin-svc pods never saw the
++      # flag at all.
++      - name: Web/backend feature-flag parity gate
++        run: pnpm ci:flag-parity
++
++      # Release gate: helm-render the admin-svc Deployment for production
++      # AND staging and prove the pods mount aivo-enterprise-flags
++      # non-optionally, probe /ready, and would resolve a valid, enabled
++      # district flag. Only the rendered manifest shows this class of
++      # outage ΓÇö source, tests, and each ConfigMap looked correct alone.
++      - name: admin-svc rendered-deployment gate
++        run: pnpm ci:admin-svc-render
++
++      # Self-test for the gate above: analyzer + overlay-drift comparator
++      # fixtures (missing refs, optional:true, probe drift). Keeps the gate
++      # itself honest ΓÇö a gate that silently stops parsing is worse than no
++      # gate.
++      - name: admin-svc render gate self-test
++        run: node --test scripts/ci/__tests__/check-admin-svc-helm-render.test.mjs
++
+       # Item-bank contract: structure, answer keys, K-12 coverage floors
+       # (mirroring the runtime adequacy gate), answer-letter balance, the
+       # difficulty ladder, and REVIEW HONESTY ΓÇö a bank containing any
+@@ -800,8 +824,60 @@ jobs:
+   #   * concluded anything else ΓåÆ FAIL;
+   #   * still queued/in-progress ΓåÆ poll (Mobile's jobs cap at 20 min), then
+   #     FAIL ΓÇö never skip ΓÇö if it has not concluded inside the wait budget.
++  # ---------------------------------------------------------------------------
++  # admin-svc district certification (district dashboard outage class):
++  # the admin-svc suite is DATABASE_URL-gated and previously skipped silently
++  # in CI ΓÇö the exact "required test that never ran" failure mode release
++  # certification forbids. A real Postgres 16 + the full migration journal
++  # makes every district gate run on every PR: route-registration honesty
++  # (401-not-404, typed 503 disable), tenant/authz isolation, readiness
++  # (migration floor 0231, schema, capability), bounded reads, LKG snapshot
++  # tenant isolation, compliance lifecycle, audit queue, metrics hygiene.
++  # ---------------------------------------------------------------------------
++  admin-svc-district-certification:
++    runs-on: ubuntu-latest
++    timeout-minutes: 25
++    services:
++      postgres:
++        image: postgres:16-alpine
++        env:
++          POSTGRES_USER: postgres
++          POSTGRES_PASSWORD: postgres
++          POSTGRES_DB: aivo_admin_cert
++        ports:
++          - 5432:5432
++        options: >-
++          --health-cmd "pg_isready -U postgres -d aivo_admin_cert"
++          --health-interval 5s
++          --health-timeout 3s
++          --health-retries 20
++    env:
++      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_admin_cert
++    steps:
++      - uses: actions/checkout@v4
++        with:
++          persist-credentials: false
++
++      - uses: pnpm/action-setup@v4
++        with:
++          version: "10.26.1"
++
++      - uses: actions/setup-node@v4
++        with:
++          node-version-file: ".nvmrc"
++          cache: pnpm
++
++      - name: Install (clean, lockfile-pinned)
++        run: pnpm install --frozen-lockfile
++
++      - name: Migrate the certification DB (full journal)
++        run: pnpm --filter @aivo/db run db:migrate
++
++      - name: admin-svc full suite (real Postgres ΓÇö nothing skips)
++        run: pnpm --filter @aivo/admin-svc test
++
+   cross-platform-status:
+-    needs: [verify, release-gate]
++    needs: [verify, release-gate, admin-svc-district-certification]
+     runs-on: ubuntu-latest
+     timeout-minutes: 25
+     permissions:
+diff --git a/.github/workflows/e2e.yml b/.github/workflows/e2e.yml
+index 2afe7cb2..ef3fe91a 100644
+--- a/.github/workflows/e2e.yml
++++ b/.github/workflows/e2e.yml
+@@ -140,6 +140,37 @@ jobs:
+         working-directory: e2e
+         run: npx playwright test --project=ui-chromium
+ 
++      # District dashboard RELEASE CERTIFICATION (2026-08 outage class):
++      # the 14-step district-admin journey, the 13-scenario fault-injection
++      # matrix, and the WS-G accessibility gates run against the REAL web
++      # server with the spec's scenario-controlled upstream. These specs
++      # self-skip without this env, so this DEDICATED step exists precisely
++      # so they can never skip out of the release gate. The ephemeral RS256
++      # key only lets the web server mint its service token ΓÇö the stub never
++      # verifies it; no real secret is involved.
++      - name: District dashboard certification journeys (blocking)
++        working-directory: e2e
++        env:
++          E2E_PORT: "3100"
++          ADMIN_SVC_URL: http://127.0.0.1:4610
++          IDENTITY_SVC_URL: http://127.0.0.1:4610
++          COMMS_SVC_URL: http://127.0.0.1:4610
++        run: |
++          set -euo pipefail
++          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /tmp/e2e-cert-jwt.pem
++          JWT_PRIVATE_KEY="$(cat /tmp/e2e-cert-jwt.pem)" npx playwright test \
++            tests/ui/district-certification.ui.spec.ts \
++            tests/ui/district-failure-model.ui.spec.ts \
++            --project=ui-chromium | tee /tmp/district-cert.log
++          # A skipped certification is a failed certification: the specs
++          # self-skip without the stub env, so demand real executions here
++          # (journey + 14 fault rows + a11y + the failure-model suite).
++          passed="$(grep -oE '[0-9]+ passed' /tmp/district-cert.log | tail -1 | grep -oE '[0-9]+' || echo 0)"
++          if [ "${passed}" -lt 20 ]; then
++            echo "::error title=Certification did not execute::only ${passed} passing district-certification tests ran (expected >= 20) ΓÇö the stub env failed to arm. Refusing to certify."
++            exit 1
++          fi
++
+       # Evidence survives EVERY outcome, cancellation included (Prompt 2):
+       # partial reports/traces from an interrupted run are exactly what a
+       # cancellation post-mortem needs, and a report step is never skipped
+diff --git a/.github/workflows/reusable-smoke.yml b/.github/workflows/reusable-smoke.yml
+index 7eb3f4a5..8f6f3731 100644
+--- a/.github/workflows/reusable-smoke.yml
++++ b/.github/workflows/reusable-smoke.yml
+@@ -7,6 +7,13 @@ name: reusable-smoke
+ #   - scripts/smoke/smoke-all.sh
+ #   - scripts/smoke/smoke-host-routing.sh
+ #
++# In-cluster smoke-all REQUIRES (fail closed, beyond shallow /health 200s)
++# the deep readiness rails it documents in its header ΓÇö including
++# admin-svc GET /ready (DB + district-overview schema/migration floor +
++# district capability consistency + enterprise-flags ConfigMap mount).
++# A deployment whose district reporting suite cannot serve fails this gate
++# even though every liveness probe is green (2026-08 outage lesson).
++#
+ # Contract:
+ #   - Fail closed: a failing smoke check fails the job. No continue-on-error,
+ #     no `|| true`.
+@@ -34,6 +41,17 @@ on:
+         type: string
+         required: false
+         default: ""
++      expect-district-enabled:
++        description: >-
++          Release certification expects the district enterprise capability
++          ENABLED in this environment (admin-svc /ready district_capability +
++          the unauthenticated route probe must prove it). Set false ONLY for
++          an environment where the customer district console is deliberately
++          dark ΓÇö a disabled or missing capability then still requires the
++          typed 503 disable, never a 404.
++        type: boolean
++        required: false
++        default: true
+       allow-degraded-postmark:
+         description: >-
+           TEMPORARY escape hatch: waive ONLY the `postmark` credential
+@@ -98,6 +116,7 @@ jobs:
+           BASE_URL: ${{ inputs.base-url }}
+           MANIFEST_ARTIFACT: ${{ inputs.manifest-artifact }}
+           SMOKE_ALLOW_DEGRADED_POSTMARK: ${{ inputs.allow-degraded-postmark && '1' || '0' }}
++          SMOKE_EXPECT_DISTRICT_ENABLED: ${{ inputs.expect-district-enabled && '1' || '0' }}
+         run: |
+           set -euo pipefail
+           # Three modes, fail closed if none is possible:
+@@ -137,7 +156,7 @@ jobs:
+           kubectl -n "${NAMESPACE}" run "${POD}" --rm -i --restart=Never \
+             --image=alpine:3.20 --pod-running-timeout=3m \
+             --override-type=json \
+-            --overrides='[{"op":"replace","path":"/spec/containers","value":[{"name":"smoke","image":"alpine:3.20","stdin":true,"stdinOnce":true,"command":["sh","-c","apk add -q --no-cache bash curl jq >/dev/null 2>&1 && mkdir -p /w && tar -xf - -C /w && cd /w && bash scripts/smoke/smoke-all.sh --manifest release/release-manifest.json --env \"$SMOKE_ENV\""],"env":[{"name":"SMOKE_ENV","value":"'"${ENVIRONMENT}"'"},{"name":"SMOKE_ALLOW_DEGRADED_POSTMARK","value":"'"${SMOKE_ALLOW_DEGRADED_POSTMARK}"'"}]}]}]' \
++            --overrides='[{"op":"replace","path":"/spec/containers","value":[{"name":"smoke","image":"alpine:3.20","stdin":true,"stdinOnce":true,"command":["sh","-c","apk add -q --no-cache bash curl jq >/dev/null 2>&1 && mkdir -p /w && tar -xf - -C /w && cd /w && bash scripts/smoke/smoke-all.sh --manifest release/release-manifest.json --env \"$SMOKE_ENV\""],"env":[{"name":"SMOKE_ENV","value":"'"${ENVIRONMENT}"'"},{"name":"SMOKE_ALLOW_DEGRADED_POSTMARK","value":"'"${SMOKE_ALLOW_DEGRADED_POSTMARK}"'"},{"name":"SMOKE_EXPECT_DISTRICT_ENABLED","value":"'"${SMOKE_EXPECT_DISTRICT_ENABLED}"'"}]}]}]' \
+             < smoke-ctx.tar
+ 
+       # Scoped by `if:` rather than continue-on-error: the step probes the
+diff --git a/infra/k8s/base/enterprise/feature-flags-configmap.yaml b/infra/k8s/base/enterprise/feature-flags-configmap.yaml
+index 0fb964fc..8cd393ba 100644
+--- a/infra/k8s/base/enterprise/feature-flags-configmap.yaml
++++ b/infra/k8s/base/enterprise/feature-flags-configmap.yaml
+@@ -26,9 +26,16 @@ metadata:
+ #     text (web rendering handles both).
+ #   - PROFILE_RECOMMENDATIONS_V2: ON ΓÇö signal emitters + recommendation-svc
+ #     candidate/approval pipeline + parent approval UI; OFF: emitters no-op.
+-#   - DISTRICT_ENTERPRISE_MODE: ON ΓÇö the /api/districts lifecycle surface in
+-#     tenant-svc; OFF answers 409 feature_disabled (kill-switch; districts
+-#     are GA).
++#   - DISTRICT_ENTERPRISE_MODE: ON ΓÇö the district lifecycle surface in
++#     tenant-svc (OFF answers 409 feature_disabled) and the admin-svc
++#     district/school reporting suite (OFF answers a typed 503
++#     feature_disabled; routes stay registered). KILL SWITCH; districts are
++#     GA: ABSENT resolves enabled, an INVALID value fails admin-svc
++#     readiness closed. This key must stay declared here ΓÇö admin-svc /ready
++#     treats its presence as proof this map actually mounted (the 2026-08
++#     /admin outage was this map never reaching the Helm-deployed admin-svc
++#     pods). Keep in lockstep with infra/k8s/web/base/feature-flags-
++#     configmap.yaml (scripts/ci/check-flag-parity.mjs enforces it).
+ #   - DELEGATED_ADMIN_RBAC_V2: ON ΓÇö normalized scoped grants + static role
+ #     matrix union enforced in identity-svc; OFF preserves coarse role
+ #     gating (both paths tested).
+diff --git a/packages/feature-flags/src/index.ts b/packages/feature-flags/src/index.ts
+index 000f4764..ce6a2ce0 100644
+--- a/packages/feature-flags/src/index.ts
++++ b/packages/feature-flags/src/index.ts
+@@ -1,6 +1,8 @@
+ export { booleanFromEnv, readBooleanFromSource } from "./enterprise-flags.js";
+ export {
+   districtEnterpriseModeEnabled,
++  resolveDistrictEnterpriseMode,
++  type DistrictEnterpriseModeResolution,
+   enterpriseFeatureFlags,
+   resolveEnterpriseFlags,
+   type EnterpriseFeatureFlags,
+diff --git a/scripts/deploy/deploy-from-manifest.sh b/scripts/deploy/deploy-from-manifest.sh
+index 7a9398c4..afc9478e 100644
+--- a/scripts/deploy/deploy-from-manifest.sh
++++ b/scripts/deploy/deploy-from-manifest.sh
+@@ -373,6 +373,25 @@ diagnose_service() { # k8sDeployment name
+ IMAGE_PREFIX="$(jq -r '.imagePrefix' "${COMPONENTS_JSON}")"
+ [ -n "${IMAGE_PREFIX}" ] && [ "${IMAGE_PREFIX}" != "null" ] || die "no imagePrefix in components.json"
+ 
++# -----------------------------------------------------------------------------
++# Bootstrap ordering (2026-08 district dashboard outage): the enterprise
++# feature-flags ConfigMap must exist in the namespace BEFORE any Helm service
++# that mounts it. admin-svc envFroms aivo-enterprise-flags NON-OPTIONALLY
++# (values-<env>-admin-svc.yaml) ΓÇö its pods refuse to start without the map,
++# which is the intended fail-closed behavior, so the deploy applies the map
++# first. Idempotent (kubectl apply); FAIL-CLOSED on error: proceeding without
++# it would either wedge the rollout (non-optional mount) or, worse, ship pods
++# that silently miss the platform's flag record. Skipped in dry-run (no
++# cluster access) ΓÇö the render check still proves the reference.
++# -----------------------------------------------------------------------------
++ENTERPRISE_FLAGS_CM="${REPO_ROOT}/infra/k8s/base/enterprise/feature-flags-configmap.yaml"
++if [ "${DRY_RUN}" -eq 0 ]; then
++  [ -f "${ENTERPRISE_FLAGS_CM}" ] || die "enterprise flags ConfigMap not found: ${ENTERPRISE_FLAGS_CM}"
++  echo ">>> applying aivo-enterprise-flags ConfigMap to ${NAMESPACE} (pre-Helm bootstrap)"
++  kubectl apply -n "${NAMESPACE}" -f "${ENTERPRISE_FLAGS_CM}" \
++    || die "failed to apply aivo-enterprise-flags to ${NAMESPACE} ΓÇö refusing to deploy services that mount it non-optionally"
++fi
++
+ for name in "${IMAGE_NAMES[@]}"; do
+   # --only accepts component NAMES and/or KINDS (node-service | python-service |
+   # webapp). deploy-staging passes kinds ("node-service,python-service") to deploy

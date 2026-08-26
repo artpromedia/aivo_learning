@@ -1,0 +1,21 @@
+﻿npx.cmd : [33mThe CJS build of Vite's Node API is deprecated. See 
+https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for 
+more details.[39m
+At line:1 char:14
++ ... d apps\web; npx.cmd vitest run src/components/auth/clerk/PhoneVerify. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33mThe CJS bu...e details.[39m 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/ofema/AIVO-LEARNING-ENTERPRISE-READY/apps/web[39m
+
+ [32mΓ£ô[39m src/components/auth/clerk/EmailVerify.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 84[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/PhoneVerify.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 83[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 15:43:49
+[2m   Duration [22m 16.03s[2m (transform 471ms, setup 0ms, collect 1.85s, tests 167ms, environment 3.67s, prepare 285ms)[22m
+

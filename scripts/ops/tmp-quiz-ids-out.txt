@@ -1,0 +1,12 @@
+﻿== alpha learner row (new parent a334d583) ==
+  learners.id=ad333ca4-9b34-4eaa-b029-5a0d377158c1 user_id=c71bcc98-8064-45d7-94f7-70039d3291e5 E2E Beta
+  learners.id=d1a156d2-38e2-4cf8-9ed4-25e550665793 user_id=47c01e93-7ecf-456a-a0d3-e625c185b70d E2E Alpha
+  learners.id=0269d1a0-a0da-4545-a79a-2897f7571275 user_id=b0f13b8a-bb10-4c0e-aad1-ffa265a04e10 Leo
+  learners.id=c1247c99-a7b9-4c37-9dc8-bafe79c183eb user_id=cbcff2c3-c52f-4010-8c36-6112373c5891 Mia
+== learner_teachers rows for those learners (either keying) ==
+  lt: learner_id=d1a156d2-38e2-4cf8-9ed4-25e550665793 teacher=62fa3448 ACCEPTED
+  lt: learner_id=c1247c99-a7b9-4c37-9dc8-bafe79c183eb teacher=62fa3448 ACCEPTED
+== quiz b54d1da9 ==
+  {"id":"b54d1da9-4f54-402f-87fa-f08517782243","teacher_user_id":"62fa3448-5a52-47eb-ac6a-668b90bf836b","status":"published","title":"E2E Fixture Quiz"}
+== OLD provisioner learner (historically working flow) ==
+  {"id":"fd5edd90-5dfd-4a68-9794-963ecf623b3b","user_id":"472f3d9d-a832-4b32-b6c1-4a5ad1722369"}

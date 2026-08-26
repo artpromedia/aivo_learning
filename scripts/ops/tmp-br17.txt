@@ -1,0 +1,6 @@
+﻿packages/level-transforms prepare: Done
+packages/stage-engine prepare: Done
+packages/lesson-shell prepare: Done
+packages/tutor-runtime prepare$ tsc
+packages/tutor-runtime prepare: Done
+Done in 45.2s using pnpm v10.26.1

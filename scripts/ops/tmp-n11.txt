@@ -1,0 +1,4 @@
+﻿apps/web/src/content/legal/publication.ts:84:    claimIds: ["soc2-status", "penetration-testing", "encryption", "mfa", "rbac", "backups", "restore-testing", "no-third-party-model-training", "model-disclosure"],
+apps/web/src/content/legal/publication.ts:90:    claimIds: ["soc2-status", "penetration-testing", "wcag-target", "acr-vpat", "coppa-practices", "ferpa-practices", "subprocessors", "no-third-party-model-training", "no-emotion-inference", "virtual-brain-governance", "model-disclosure", "research-relationships"],
+apps/web/src/app/(marketing)/how-it-works/page.tsx:254:            <GovernedClaim claimId="model-disclosure" className="text-[14px] leading-relaxed text-white/80" />
+apps/web/src/app/(marketing)/how-it-works/page.tsx:255:            <GovernedClaim claimId="no-emotion-inference" className="mt-3 text-[14px] leading-relaxed text-white/80" />

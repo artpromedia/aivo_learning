@@ -1,0 +1,9 @@
+﻿ssh : ERR column "created_at" does not exist
+At line:1 char:50
++ ... y.sh -Raw | ssh -o BatchMode=yes root@95.216.245.40 "tr -d '\r' | bas ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERR column "created_at" does not  
+   exist:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+command terminated with exit code 1

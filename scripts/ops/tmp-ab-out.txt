@@ -1,0 +1,12 @@
+﻿== 1. seed throwaway parent ==
+userId=d8b94768-d51e-40f5-b8fd-0a05f45a883c tenant=85bfa028-e7d6-4a6a-95d3-e487918cd498 token_len=768
+== 2. seed learner ==
+learnerId=facc053e-69a7-4d5f-b36c-95e9cc772ef5
+== 3. detail via PUBLIC BFF ==
+HTTP 200
+{"id":"facc053e-69a7-4d5f-b36c-95e9cc772ef5","firstName":"E2E","lastName":"Learner d8b94768","age":0,"gradeBand":"Grade 5","functioningLevel":1,"status":"active","streakDays":0,"hasIep":false,"guardianIds":["d8b94768-d51
+== 4. detail DIRECT to family-svc in-cluster ==
+{"id":"facc053e-69a7-4d5f-b36c-95e9cc772ef5","firstName":"E2E","lastName":"Learner d8b94768","age":0,"gradeBand":"Grade 5","functioningLevel":1,"status":"active","streakDays":0,"hasIep":false,"guardianIds":["d8b94768-d51
+direct_rc=0
+== 5. same reads for the MAESTRO learner under ITS parent claims are NOT probed (no creds) ??? compare shapes above ==
+== 6. ingress bff mapping ==

@@ -1,0 +1,6 @@
+﻿yaml ok: .github/workflows/deploy-production.yml
+yaml ok: .github/workflows/deploy-staging.yml
+yaml ok: .github/workflows/ci.yml
+yaml ok: .github/workflows/e2e.yml
+yaml ok: .github/workflows/perf-district-overview.yml
+yaml ok: .github/workflows/branch-governance-audit.yml

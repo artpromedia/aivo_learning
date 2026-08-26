@@ -1,0 +1,21 @@
+﻿AIVO platform i18n audit
+[P2] (aggregate)  apps/web/es: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P2] (aggregate)  apps/web/fr: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P2] (aggregate)  apps/web/de: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P2] (aggregate)  apps/web/pt: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P2] (aggregate)  apps/web/zh: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P2] (aggregate)  apps/web/ja: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P2] (aggregate)  apps/web/ko: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P2] (aggregate)  apps/web/ar: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P2] (aggregate)  apps/web/hi: untranslated backlog ΓÇö 9 missing, 0 empty, 0 English-identical
+[P1] (aggregate)  REGRESSION apps/web:es: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[P1] (aggregate)  REGRESSION apps/web:fr: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[P1] (aggregate)  REGRESSION apps/web:de: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[P1] (aggregate)  REGRESSION apps/web:pt: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[P1] (aggregate)  REGRESSION apps/web:zh: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[P1] (aggregate)  REGRESSION apps/web:ja: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[P1] (aggregate)  REGRESSION apps/web:ko: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[P1] (aggregate)  REGRESSION apps/web:ar: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[P1] (aggregate)  REGRESSION apps/web:hi: missing rose 0 ΓåÆ 9 (i18n backlog may only shrink)
+[FAIL] i18n audit: 18 findings (P0=0 P1=9 P2=9 P3=0) ┬╖ backlog: 81 missing, 0 empty, 0 EN-identical, 0 EN-seeded server maps
+matrix ΓåÆ docs/i18n/platform-i18n-matrix.json ┬╖ fallback ΓåÆ docs/i18n/runtime-fallback-report.json

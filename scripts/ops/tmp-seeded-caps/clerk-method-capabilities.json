@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-08-24T11:58:22.918026Z",
+  "frontendApi": "clerk.aivolearning.com",
+  "methods": {
+    "email_code": "ok",
+    "phone_code": "ok",
+    "password": "ok",
+    "passkey": "ok",
+    "google": "ok",
+    "apple": "ok",
+    "microsoft": "ok",
+    "enterprise_sso": "ok"
+  }
+}

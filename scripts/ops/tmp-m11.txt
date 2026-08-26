@@ -1,0 +1,12 @@
+﻿plan
+seed-preflight
+android-e2e
+ios-e2e
+mobile-e2e-verdict
+maestro-ios-debug-00e047dd37adc0c45109534601114d8ea3538c0e
+maestro-ios-simlog-00e047dd37adc0c45109534601114d8ea3538c0e-1
+maestro-ios-results-00e047dd37adc0c45109534601114d8ea3538c0e-1
+maestro-android-debug-00e047dd37adc0c45109534601114d8ea3538c0e
+maestro-android-logcat-00e047dd37adc0c45109534601114d8ea3538c0e-1
+maestro-android-results-00e047dd37adc0c45109534601114d8ea3538c0e-1
+journey-fixture-manifest-32802530399-1

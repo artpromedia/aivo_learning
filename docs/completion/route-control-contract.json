@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 304,
-        "apis": 231,
+        "apis": 237,
         "controls": 649
       },
       "platform-admin": {
@@ -21,14 +21,14 @@
       "mobile": {
         "screens": 80,
         "registered": 80,
-        "controls": 310
+        "controls": 311
       }
     },
     "repo": {
       "routes": 371,
-      "apis": 255,
+      "apis": 261,
       "screens": 80,
-      "controls": 1484
+      "controls": 1485
     }
   },
   "apps": {
@@ -6571,6 +6571,13 @@
           ]
         },
         {
+          "route": "/api/account/language-preferences",
+          "methods": [
+            "GET",
+            "PATCH"
+          ]
+        },
+        {
           "route": "/api/admin/baseline-policies",
           "methods": [
             "GET",
@@ -7071,6 +7078,18 @@
         },
         {
           "route": "/api/family/language",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/family/language/cascade",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/family/language/cascade/preview",
           "methods": [
             "POST"
           ]
@@ -7744,6 +7763,24 @@
         },
         {
           "route": "/api/parent/tasks",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/product-analytics",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/product-analytics/experiment",
+          "methods": [
+            "POST"
+          ]
+        },
+        {
+          "route": "/api/product-analytics/funnel",
           "methods": [
             "GET"
           ]
@@ -14327,6 +14364,12 @@
             },
             {
               "name": "revokeConsent",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/compliance/consent"
+            },
+            {
+              "name": "setAiProcessingConsent",
               "wire": "next-local",
               "store": "web-bff",
               "path": "/api/compliance/consent"

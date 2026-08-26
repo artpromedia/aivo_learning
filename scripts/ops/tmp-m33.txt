@@ -1,0 +1,18 @@
+﻿apps/web/src/components/learner/HomeworkSessionClient.tsx:9: * adapted problems to the HomeworkWorkspace (components/learner/homework):
+apps/web/src/components/learner/HomeworkSessionClient.tsx:36:import { HomeworkWorkspace } from "./homework/HomeworkWorkspace";
+apps/web/src/components/learner/HomeworkSessionClient.tsx:125:        <HomeworkWorkspace
+apps/web/src/components/learner/homework/HomeworkWorkspace.test.tsx:3: * HomeworkWorkspace ΓÇö the W3 one-problem workspace over the real session.
+apps/web/src/components/learner/homework/HomeworkWorkspace.test.tsx:90:import { HomeworkWorkspace, type HomeworkWorkspaceProps } from "./HomeworkWorkspace";
+apps/web/src/components/learner/homework/HomeworkWorkspace.test.tsx:122:async function render(props: Partial<HomeworkWorkspaceProps> = {}) {
+apps/web/src/components/learner/homework/HomeworkWorkspace.test.tsx:126:  const merged: HomeworkWorkspaceProps = {
+apps/web/src/components/learner/homework/HomeworkWorkspace.test.tsx:135:  await act(async () => root!.render(<HomeworkWorkspace {...merged} />));
+apps/web/src/components/learner/homework/HomeworkWorkspace.test.tsx:172:describe("HomeworkWorkspace", () => {
+apps/web/src/components/learner/homework/HomeworkWorkspace.tsx:76:export interface HomeworkWorkspaceProps {
+apps/web/src/components/learner/homework/HomeworkWorkspace.tsx:87:export function HomeworkWorkspace({
+apps/web/src/components/learner/homework/HomeworkWorkspace.tsx:94:}: HomeworkWorkspaceProps) {
+9: * adapted problems to the HomeworkWorkspace (components/learner/homework):
+36: import { HomeworkWorkspace } from "./homework/HomeworkWorkspace";
+38: function problemText(p: HomeworkProblem): string {
+41: if (typeof p === "string") return p;
+80: () => (session.status === "success" ? (session.data?.adaptedProblems ?? []) : []).filter((p) => problemText(p)),
+125: <HomeworkWorkspace

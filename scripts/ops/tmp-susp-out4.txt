@@ -1,0 +1,5 @@
+﻿PGMOD=/app/node_modules/.pnpm/postgres@3.4.9/node_modules/postgres
+== non-active tenants: 0
+== fixture users: 2
+  PARENT  iamofemeofem@gmail.com  tenant=95ed32af-7e43-4e07-b53e-2f96889afc7b [active] E2E Parent's Family
+  PARENT  e2e-clerk-j13-deact+clerk_test@aivolearn  tenant=fd0c970b-beea-429f-8805-bf03c862e2b0 [active] E2E Family e2e-clerk-j13-deact+clerk_test@aivolear

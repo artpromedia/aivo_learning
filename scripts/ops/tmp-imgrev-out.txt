@@ -1,0 +1,9 @@
+﻿== family-svc: ghcr.io/artpromedia/aivo-family-svc@sha256:b6ba1c3e59d96cf8a221cabf2754e89f36aadf0b7d7546389ada3afdca0e7cfe
+   deployment.kubernetes.io/revision = 385
+7c32d6e7f6083815c7b9803a3abe11a6276fae06
+== tutor-svc: ghcr.io/artpromedia/aivo-tutor-svc@sha256:f41e80293ec742dd322440b381c5563499c2a6555fef98790622db5b2da2888a
+   deployment.kubernetes.io/revision = 265
+72f6a277cbe9ae5845abdee3b00d416193b5def6
+== identity-svc: ghcr.io/artpromedia/aivo-identity-svc@sha256:059f8f814ae2769e020949b76811809f933e79f65cbb65fbc06b6420ec86ed96
+   deployment.kubernetes.io/revision = 348
+7c32d6e7f6083815c7b9803a3abe11a6276fae06

@@ -4,19 +4,32 @@ name: Mobile E2E
 # Maestro flows against an installed binary, which `mobile.yml`'s static gates
 # (audit:e2e copy-drift, coverage floor) deliberately do not claim to do.
 #
-#   android-e2e — BLOCKING on pull requests. Builds a debug-signed release APK
-#                 (expo prebuild + gradle :app:assembleRelease, JS bundled at
-#                 build time against the staging API), boots an x86_64 API-36
-#                 emulator under KVM, installs the APK and runs
-#                 `maestro test .maestro`. PRs run the deeplink-tagged critical
-#                 subset; the nightly schedule and workflow_dispatch (suite:
-#                 full) run EVERY flow, including the android-only resilience
-#                 flows (setAirplaneMode, hardware back).
-#   ios-e2e     — scheduled/dispatch only (never PR-blocking). Simulator build
-#                 via `expo prebuild --platform ios` + xcodebuild against the
-#                 iphonesimulator SDK with code signing disabled — NO Apple
-#                 credentials are needed for a simulator binary. Honest
-#                 remaining constraints are documented on the job itself.
+# Deterministic, sharded, certificate-producing architecture (Prompt 4 —
+# rebuilt after run 32806966311's 90-minute job-cap kill destroyed all
+# evidence; see docs/mobile-app/25-e2e-incident-2026-08-25.md):
+#
+#   android-build — builds the debug-signed release APK ONCE (expo prebuild +
+#                 gradle, JS bundled against staging); shards download it.
+#   android-e2e (shard N) — BLOCKING on pull requests. Boots an x86_64 API-36
+#                 pixel_7 emulator under KVM and runs its journey-group shard
+#                 through the PER-FLOW runner (one maestro process per flow,
+#                 hard per-flow cap, journal + JUnit written after every flow,
+#                 ONE infra-class retry, product failures final). PRs run the
+#                 smoke suite (WS2 level A); post-deploy lanes run
+#                 release-critical (level B); the nightly runs EVERY flow.
+#   android-e2e-cert / ios-e2e-cert — STABLE required-check contexts: merge
+#                 the shard journals into one certification manifest bound to
+#                 the exact SHA + binary hash, judged against the PLAN.
+#   android-device-e2e / ios-device-e2e — WS5 device matrix on the nightly:
+#                 small phone (API-30 floor, a11y large-font + reduced-motion
+#                 smoke) and tablet / small iPhone and iPad.
+#   ios-build   — simulator build in PARALLEL with the whole Android pipeline
+#                 (no Apple credentials needed). ios-e2e shards follow,
+#                 sequenced after android-e2e's flows ONLY because both
+#                 platforms share the staging fixture identities today —
+#                 never conditional on Android's SUCCESS (always()).
+#   mobile-e2e-verdict — the honest aggregate: job results AND verified
+#                 certification manifests for the exact release SHA.
 #
 # ── Required repository SECRETS (Settings → Secrets and variables → Actions) ──
 #   MAESTRO_PARENT_EMAIL / MAESTRO_PARENT_PASSWORD       seeded parent (two learners, see vars below)
@@ -127,7 +140,7 @@ on: # zizmor: ignore[dangerous-triggers]
       suite:
         description: "Which flow set to run (post-deploy = the auth+deeplink post-deploy scope)"
         type: choice
-        options: [full, deeplink, auth, post-deploy]
+        options: [full, deeplink, auth, post-deploy, smoke, release-critical]
         default: full
       platform:
         description: "Which device platform(s) to run"
@@ -213,6 +226,19 @@ jobs:
       ios_tags: ${{ steps.plan.outputs.ios_tags }}
       android_flows: ${{ steps.plan.outputs.android_flows }}
       ios_flows: ${{ steps.plan.outputs.ios_flows }}
+      # Deterministic shard matrices (Prompt 4 WS3) + the WS5 device matrix,
+      # computed by the SAME unit-tested plan module. Shard packing never
+      # splits a journey group or a fixture-mutation domain
+      # (apps/mobile/scripts/e2e-journey-groups.mjs).
+      android_shards: ${{ steps.plan.outputs.android_shards }}
+      ios_shards: ${{ steps.plan.outputs.ios_shards }}
+      android_shard_count: ${{ steps.plan.outputs.android_shard_count }}
+      ios_shard_count: ${{ steps.plan.outputs.ios_shard_count }}
+      device_matrix: ${{ steps.plan.outputs.device_matrix }}
+      android_devices: ${{ steps.plan.outputs.android_devices }}
+      ios_devices: ${{ steps.plan.outputs.ios_devices }}
+      android_smoke_flows: ${{ steps.plan.outputs.android_smoke_flows }}
+      ios_smoke_flows: ${{ steps.plan.outputs.ios_smoke_flows }}
       # The release under test (final delta gap D): the EXACT SHA the deploy
       # resolved and verified — from the deploy run's release-manifest
       # artifact on the workflow_run lane, from the release_sha dispatch
@@ -445,6 +471,11 @@ jobs:
           RUN_IOS: ${{ needs.plan.outputs.run_ios }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          # Activation-v2 lane (flag-gated flows): a FRESH parent with NO
+          # learners — reusing the seeded family would route past the quick
+          # start via the roster duplicate guard and assert the wrong journey.
+          MAESTRO_ACTIVATION_EMAIL: ${{ secrets.MAESTRO_ACTIVATION_EMAIL }}
+          MAESTRO_ACTIVATION_PASSWORD: ${{ secrets.MAESTRO_ACTIVATION_PASSWORD }}
           MAESTRO_CAREGIVER_EMAIL: ${{ secrets.MAESTRO_CAREGIVER_EMAIL }}
           MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
           MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
@@ -785,20 +816,18 @@ jobs:
           MAESTRO_CLERK_OTP: "424242"
         run: node scripts/e2e/staging-fixture-health.mjs
 
-  android-e2e:
+  # ── Android build (Prompt 4 WS3: the 16-minute APK build no longer spends
+  # the device jobs' budget) ──────────────────────────────────────────────────
+  # Run 32806966311 (2026-08-25 schedule) proved the old single job could not
+  # fit build + boot + the full suite inside 90 minutes: the runner killed
+  # Maestro mid-flow with no JUnit written. The build now happens ONCE here;
+  # every shard and device job downloads the identical APK, whose SHA-256 the
+  # certification manifest records (WS6: evidence binds to the exact binary).
+  android-build:
     needs: [plan, seed-preflight]
-    # Skipped — NOT passed — when the event's plan excludes android or a fork
-    # PR has no secrets; a same-repo run with missing fixtures FAILS in
-    # seed-preflight instead (see its policy comment).
     if: needs.seed-preflight.outputs.run_android == 'true'
     runs-on: ubuntu-latest
-    # 90 (was 60): the nightly runs EVERY flow, and the first green build on
-    # main must also pay a cold Gradle cache. The PR deeplink subset finishes
-    # far inside this — the cap only bounds the worst case.
-    timeout-minutes: 90
-    # BLOCKING on PRs — a red device run must not merge. (false is the default;
-    # stated explicitly because this job exists to gate, not to advise.)
-    continue-on-error: false
+    timeout-minutes: 50
     env:
       # Baked into the JS bundle at build time (gradle runs the Metro export),
       # so the flows drive the app against the STAGING seed the MAESTRO_* vars
@@ -809,6 +838,264 @@ jobs:
       # addresses on the dev instance.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The exact release under test (the deploy's RESOLVED SHA from the
+          # plan job) — never a branch tip that may have moved.
+          ref: ${{ needs.plan.outputs.release_sha }}
+          persist-credentials: false # no git operations after checkout
+
+      # Gradle + R8 spend ~6 GB of intermediates; evict toolchains this job
+      # never touches — NEVER /usr/local/lib/android (that IS the SDK).
+      - name: Free runner disk space (Gradle/R8 need headroom)
+        working-directory: ${{ github.workspace }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift \
+            /usr/local/.ghcup /opt/ghc /usr/local/share/powershell /usr/local/share/boost || true
+          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
+          df -h /
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      # The mobile app is outside the pnpm workspace but imports the web app's
+      # shared data layer via the `@/*` alias — the root workspace must be
+      # installed first or the Metro bundle inside gradle fails (same reasons
+      # as mobile.yml's validate job).
+      - name: Install web workspace (shared data layer)
+        working-directory: ${{ github.workspace }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      # Static gates FIRST: copy drift / credential / appId audit, the
+      # coverage floor, the journey-group + mandatory-journey registers and
+      # the closure's regression suites cost seconds — a drifted assertion
+      # must fail here, not 25 minutes later as an emulator timeout.
+      - name: E2E flow audit (copy drift, credentials, app id, transport tags)
+        run: npm run audit:e2e
+      - name: E2E coverage floor (appId + name + journey depth)
+        run: node --experimental-strip-types --test src/__tests__/e2e-coverage.test.ts
+      - name: Journey-group + mandatory-journey registers (fail-closed)
+        run: |
+          node scripts/e2e-journey-groups.mjs
+          node scripts/e2e-journey-coverage.mjs
+      - name: Route-intent, invitation, presentation, plan and parity unit suites
+        run: |
+          node --experimental-strip-types --test \
+            src/__tests__/route-intent-lifecycle.test.ts \
+            src/__tests__/route-command.test.ts \
+            src/__tests__/invite-gate-reasons.test.ts \
+            src/__tests__/presentation.test.ts \
+            src/__tests__/recovery-kind-parity.test.ts \
+            src/__tests__/e2e-plan.test.ts \
+            src/__tests__/e2e-journey-groups.test.ts \
+            src/__tests__/run-maestro-flows.test.ts
+
+      # Maestro is installed here ONLY to syntax-check every flow before the
+      # ~16-minute native build (a malformed flow must fail in seconds). The
+      # version is PINNED — the shard jobs install the same pin to run flows.
+      - name: Install Maestro CLI (pinned)
+        working-directory: ${{ github.workspace }}
+        env:
+          MAESTRO_VERSION: "2.8.0"
+        # Static $HOME-derived path appended to GITHUB_PATH — no external
+        # data (see the `on:` note).
+        run: | # zizmor: ignore[github-env]
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Maestro syntax check (all flows + helpers)
+        working-directory: ${{ github.workspace }}
+        run: |
+          fail=0
+          for f in apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml; do
+            out=$(maestro check-syntax "$f" 2>&1 | tail -1)
+            if [ "$out" != "OK" ]; then fail=1; echo "::error file=$f::maestro check-syntax failed: $out"; fi
+          done
+          exit $fail
+
+      # Toolchain manifest (directive Phase 5.2) — shipped with the APK
+      # artifact and embedded in the certification manifest, so a future
+      # failure names its environment without a log dig.
+      - name: Record toolchain manifest
+        working-directory: ${{ github.workspace }}
+        env:
+          PLAN_SUITE: ${{ needs.plan.outputs.suite }}
+          PLAN_TAGS: ${{ needs.plan.outputs.android_tags }}
+        run: |
+          {
+            echo "platform: android-e2e"
+            echo "maestro: $(maestro --version 2>/dev/null | tail -1)"
+            echo "node: $(node --version)"
+            echo "npm: $(npm --version)"
+            echo "pnpm: $(pnpm --version)"
+            echo "expo: $(cd apps/mobile && node -p "require('expo/package.json').version")"
+            echo "java: $(java -version 2>&1 | head -1)"
+            echo "gradle-wrapper: pinned by expo prebuild template"
+            echo "emulator: pixel_7 api-36 x86_64 google_apis (primary; device matrix adds small/tablet)"
+            echo "suite: $PLAN_SUITE"
+            echo "tags: $PLAN_TAGS"
+          } | tee "$RUNNER_TEMP/toolchain-android.txt"
+
+      - name: Generate the native Android project (expo prebuild)
+        run: npx expo prebuild --platform android --no-install
+
+      # Prove the packaging exclusion REACHED the generated project before
+      # Gradle spends 25 minutes discovering it didn't (directive Phase 1.5).
+      # expo-build-properties routes packagingOptions through
+      # gradle.properties; app/build.gradle applies those keys.
+      - name: Assert generated packaging exclusion (fail fast, actionable)
+        run: |
+          if ! grep -q 'android.packagingOptions.excludes=.*META-INF/versions/\*/OSGI-INF/MANIFEST.MF' android/gradle.properties; then
+            echo "::error title=Packaging exclusion missing::android/gradle.properties lacks the META-INF/versions/*/OSGI-INF/MANIFEST.MF exclude. app.json → expo-build-properties → android.packagingOptions.exclude was lost (plugin renamed the key or prebuild changed routing). :app:mergeReleaseJavaResource will fail on the okhttp/jspecify duplicate. Fix app.json or this assertion together."
+            grep -n "packagingOptions" android/gradle.properties || true
+            exit 1
+          fi
+          echo "Packaging exclusion present in android/gradle.properties."
+
+      # Expo's generated gradle.properties caps the build JVM at
+      # -Xmx2048m -XX:MaxMetaspaceSize=512m. With R8 minify + shrinkResources
+      # enabled (app.json expo-build-properties) that Metaspace ceiling is not
+      # survivable on the 4-core/16 GB runner: every nightly died here with
+      # repeated "Metaspace" worker crashes, thrashing until the job timeout —
+      # the emulator step never ran once. Appended keys win (last occurrence
+      # takes precedence), so this raises ONLY the CI build's memory without
+      # forking the Expo template.
+      - name: Raise Gradle build memory (R8/Kotlin need more Metaspace)
+        working-directory: apps/mobile/android
+        run: |
+          {
+            echo ""
+            echo "# CI override — see 'Raise Gradle build memory' step in mobile-e2e.yml"
+            echo "org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1536m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
+            echo "kotlin.daemon.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1024m"
+          } >> gradle.properties
+          tail -4 gradle.properties
+
+      - name: Set up Gradle (with caching)
+        uses: gradle/actions/setup-gradle@v4
+
+      # Release variant = production-shaped Hermes bundle, debug-signed by the
+      # Expo template so it installs on an emulator with no keystore secrets.
+      # JAVA_TOOL_OPTIONS is cleared: AGP misreads its "Picked up …" stderr
+      # line as a prefab failure (runbook section: CXX1210).
+      #
+      # This build is a TEST FIXTURE for the x86_64 emulator jobs downstream —
+      # never a shipped artifact — so it drops work that only matters for a
+      # store binary (nightlies #69/#70, 2026-08-18, blew the 90-min job
+      # budget inside this step and the runner was reclaimed mid-build):
+      #   • x86_64 only: the other three ABIs cost the native-module
+      #     CMake/NDK matrix (nitro-modules per-ABI configure+build) and can
+      #     never be installed on this emulator. Same sources, same JS
+      #     bundle — behavior coverage is unchanged.
+      #   • lintVital* excluded: measured as the largest single time sinks
+      #     (…:lesson-lock:lintVitalAnalyzeRelease alone ~5 min; both dead
+      #     runs died inside a lintVital task). It exists to stop a BROKEN
+      #     RELEASE reaching a store; the store pipeline (eas build via
+      #     mobile.yml) still runs it — nothing shipped loses the check.
+      - name: Build release APK
+        working-directory: apps/mobile/android
+        run: |
+          set -uo pipefail
+          # Retry ONLY dependency-resolution flakes. Run #84 died in 40s with
+          # "Could not GET .../gson-2.x.jar. Received status code 429 from
+          # server: Too Many Requests" — Maven Central rate-limiting, the
+          # third registry flake of the day after codeload and GHCR. A real
+          # compile/lint/R8 failure has none of these signatures and fails on
+          # the first attempt, so the build stays a genuine gate.
+          BUILD_LOG="$RUNNER_TEMP/gradle-build.log"
+          for attempt in 1 2 3; do
+            rc=0
+            env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon \
+              -PreactNativeArchitectures=x86_64 \
+              -x lintVitalRelease -x lintVitalReportRelease -x lintVitalAnalyzeRelease \
+              2>&1 | tee "$BUILD_LOG" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              exit 0
+            fi
+            if grep -qE "Too Many Requests|status code 4(29|03) from server|Could not (GET|download|resolve all artifacts)|Connection reset|Read timed out|Premature end of Content-Length" "$BUILD_LOG"; then
+              if [ "$attempt" -lt 3 ]; then
+                echo "::warning::dependency download failed (attempt ${attempt}/3) — backing off before retry"
+                sleep $((45 * attempt))
+                continue
+              fi
+              echo "::error title=Dependency mirror unavailable::Gradle could not download dependencies after 3 attempts — registry-side rate limiting or outage, NOT a code failure."
+            fi
+            exit "$rc"
+          done
+
+      # Factual build identity for the certification manifest (WS6): the
+      # values the generated project ACTUALLY carries — expo prebuild writes
+      # versionName from app.json and the template's versionCode — read from
+      # the generated build.gradle, never invented.
+      - name: Record build identity (versionName/versionCode from the generated project)
+        run: |
+          node -e '
+            const { readFileSync, writeFileSync } = require("node:fs");
+            const gradle = readFileSync("android/app/build.gradle", "utf8");
+            const name = gradle.match(/versionName\s+"([^"]+)"/);
+            const code = gradle.match(/versionCode\s+(\d+)/);
+            if (!name || !code) { console.error("versionName/versionCode not found in generated build.gradle"); process.exit(1); }
+            writeFileSync(process.env.RUNNER_TEMP + "/build-info-android.json",
+              JSON.stringify({ appVersion: name[1], buildNumber: code[1], source: "expo-prebuild android/app/build.gradle" }, null, 2));
+            console.log("appVersion=" + name[1] + " buildNumber=" + code[1]);
+          '
+
+      # Stage FLAT: multi-root upload paths reproduce the directory tree up
+      # to the least common ancestor, which would bury the APK four levels
+      # deep in every consumer. One flat dir → one flat artifact.
+      - name: Stage the artifact (flat)
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-artifact"
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/android-artifact/"
+          cp "$RUNNER_TEMP/build-info-android.json" "$RUNNER_TEMP/toolchain-android.txt" "$RUNNER_TEMP/android-artifact/"
+          ls -la "$RUNNER_TEMP/android-artifact"
+
+      - name: Upload the APK + build identity + toolchain (consumed by every device job)
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/android-artifact
+          retention-days: 30
+          if-no-files-found: error
+
+  android-e2e:
+    needs: [plan, seed-preflight, android-build]
+    # Skipped — NOT passed — when the event's plan excludes android or a fork
+    # PR has no secrets; a same-repo run with missing fixtures FAILS in
+    # seed-preflight instead (see its policy comment).
+    if: needs.seed-preflight.outputs.run_android == 'true'
+    runs-on: ubuntu-latest
+    # Sharded (Prompt 4 WS3): each shard is a deterministic journey-group
+    # pack (~35 min of flow time) from the unit-tested plan module. The
+    # per-flow runner inside enforces a hard per-flow cap and an overall
+    # run budget, so this job cap is a backstop, not the executioner the
+    # 2026-08-25 run met.
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.android_shards) }}
+    name: android-e2e (shard ${{ matrix.shard.id }})
+    # BLOCKING on PRs — a red device run must not merge. (false is the default;
+    # stated explicitly because this job exists to gate, not to advise.)
+    continue-on-error: false
+    env:
       MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_ANDROID_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
       MAESTRO_CLERK_OTP: "424242"
     steps:
@@ -855,14 +1142,19 @@ jobs:
           SCHOOL_ZIP: ${{ vars.MAESTRO_SCHOOL_ZIP }}
           SCHOOL_DISTRICT: ${{ vars.MAESTRO_SCHOOL_DISTRICT }}
           EXTERNAL_SCHOOL: ${{ vars.MAESTRO_EXTERNAL_SCHOOL }}
-        # Repo VARIABLES (operator-set) + run number only — never fork data.
+          SHARD_ID: ${{ matrix.shard.id }}
+        # Repo VARIABLES (operator-set) + run number + shard index only —
+        # never fork data. The minted learner names carry the shard index so
+        # parallel shards can never collide on the onboarding journeys'
+        # per-run learners (WS4: parallel runs must not mutate the same
+        # learner).
         run: | # zizmor: ignore[github-env]
           {
             echo "MAESTRO_SCHOOL_ZIP=${SCHOOL_ZIP:-76063}"
             echo "MAESTRO_SCHOOL_DISTRICT=${SCHOOL_DISTRICT:-Mansfield ISD}"
             echo "MAESTRO_EXTERNAL_SCHOOL=${EXTERNAL_SCHOOL:-Collin Powell Elementary}"
-            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}"
-            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}"
+            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}s${SHARD_ID}"
+            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}s${SHARD_ID}"
           } >> "$GITHUB_ENV"
           echo "School-affiliation journey fixtures derived."
 
@@ -871,8 +1163,8 @@ jobs:
       # INDEPENDENTLY from the seed-preflight artifact: every alias the
       # selected suite reads is re-verified (a failed/unresolved alias blocks
       # device execution here too), and the manifest's safe resolvedEnv is
-      # exported into the job env. Fails in seconds — before the ~25-minute
-      # native build — and there is NO static-ID fallback on this lane.
+      # exported into the job env. Fails in seconds — before the emulator
+      # boots — and there is NO static-ID fallback on this lane.
       - name: Download the journey-fixture manifest (canonical authority)
         if: github.event_name != 'pull_request'
         uses: actions/download-artifact@v4
@@ -923,26 +1215,18 @@ jobs:
           done
           echo "PR-lane identifiers exported from repository variables."
 
-      # The stock ubuntu runner leaves ~20 GB free, and this job spends it
-      # all: Gradle + R8 build (~6 GB of intermediates) BEFORE the emulator
-      # action even downloads the API-36 system image (~2 GB packed, ~3 GB
-      # installed) and provisions AVD userdata. Run 2026-08-07 died exactly
-      # there: "Google APIs Intel x86_64 Atom System Image: No space left on
-      # device", so the AVD never launched. Evict the toolchains this job
-      # never touches — NEVER /usr/local/lib/android, that IS the SDK the
+      # The stock ubuntu runner leaves ~20 GB free; the emulator action
+      # downloads the API-36 system image (~2 GB packed, ~3 GB installed)
+      # and provisions AVD userdata. Evict the toolchains this job never
+      # touches — NEVER /usr/local/lib/android, that IS the SDK the
       # emulator action uses.
       - name: Free runner disk space (emulator system image needs headroom)
         working-directory: ${{ github.workspace }}
         run: |
-          echo "::group::df before"
-          df -h /
-          echo "::endgroup::"
           sudo rm -rf /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift \
             /usr/local/.ghcup /opt/ghc /usr/local/share/powershell /usr/local/share/boost || true
           sudo docker system prune -af --volumes >/dev/null 2>&1 || true
-          echo "::group::df after"
           df -h /
-          echo "::endgroup::"
 
       # KVM for a usable emulator on the ubuntu runner (the documented
       # android-emulator-runner setup — without this the AVD is unusably slow).
@@ -953,56 +1237,13 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # Maestro runs on the JVM; the shard needs Java even though Gradle
+      # never runs here.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: "10.26.1"
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: ".nvmrc"
-          cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
-
-      # The mobile app is outside the pnpm workspace but imports the web app's
-      # shared data layer via the `@/*` alias — the root workspace must be
-      # installed first or the Metro bundle inside gradle fails (same reasons
-      # as mobile.yml's validate job).
-      - name: Install web workspace (shared data layer)
-        working-directory: ${{ github.workspace }}
-        run: pnpm install --frozen-lockfile
-
-      - name: Install (clean, lockfile-pinned)
-        run: npm ci
-
-      # Static gates FIRST: copy drift / credential / appId audit and the
-      # coverage floor cost seconds — a drifted assertion must fail here, not
-      # 25 minutes later as an emulator timeout.
-      - name: E2E flow audit (copy drift, credentials, app id, transport tags)
-        run: npm run audit:e2e
-      - name: E2E coverage floor (appId + name + journey depth)
-        run: node --experimental-strip-types --test src/__tests__/e2e-coverage.test.ts
-      # Handoff §08.4: the closure's regression suites run in seconds, before
-      # the ~25-minute native build — a logic regression fails HERE.
-      - name: Route-intent, invitation, presentation, plan and parity unit suites
-        run: |
-          node --experimental-strip-types --test \
-            src/__tests__/route-intent-lifecycle.test.ts \
-            src/__tests__/route-command.test.ts \
-            src/__tests__/invite-gate-reasons.test.ts \
-            src/__tests__/presentation.test.ts \
-            src/__tests__/recovery-kind-parity.test.ts \
-            src/__tests__/e2e-plan.test.ts
-
-      # Maestro is installed and every selected flow syntax-checked BEFORE the
-      # ~25-minute native build (directive Phase 5.3): a malformed flow must
-      # fail in seconds, not after Gradle. The version is PINNED — a silent
-      # CLI upgrade changing command semantics mid-nightly is exactly the
-      # kind of drift this workflow exists to rule out.
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
         env:
@@ -1013,152 +1254,26 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Maestro syntax check (all flows + helpers)
-        working-directory: ${{ github.workspace }}
-        run: |
-          fail=0
-          for f in apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml; do
-            out=$(maestro check-syntax "$f" 2>&1 | tail -1)
-            if [ "$out" != "OK" ]; then fail=1; echo "::error file=$f::maestro check-syntax failed: $out"; fi
-          done
-          exit $fail
+      - name: Download the built APK (exact binary, hashed into the certification)
+        uses: actions/download-artifact@v4
+        with:
+          name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app
 
-      # Toolchain manifest (directive Phase 5.2) — uploaded with the results
-      # so a future failure names its environment without a log dig.
-      - name: Record toolchain manifest
-        working-directory: ${{ github.workspace }}
-        # Plan values arrive via env, never inline ${{ }} in the script —
-        # zizmor template-injection hygiene (expressions expanded into shell
-        # are code; env vars are data).
-        env:
-          PLAN_SUITE: ${{ needs.plan.outputs.suite }}
-          PLAN_TAGS: ${{ needs.plan.outputs.android_tags }}
-        run: |
-          {
-            echo "platform: android-e2e"
-            echo "maestro: $(maestro --version 2>/dev/null | tail -1)"
-            echo "node: $(node --version)"
-            echo "npm: $(npm --version)"
-            echo "pnpm: $(pnpm --version)"
-            echo "expo: $(cd apps/mobile && node -p "require('expo/package.json').version")"
-            echo "java: $(java -version 2>&1 | head -1)"
-            echo "gradle-wrapper: pinned by expo prebuild template"
-            echo "emulator: pixel_7 api-36 x86_64 google_apis"
-            echo "suite: $PLAN_SUITE"
-            echo "tags: $PLAN_TAGS"
-          } | tee "$RUNNER_TEMP/toolchain-android.txt"
-
-      - name: Generate the native Android project (expo prebuild)
-        run: npx expo prebuild --platform android --no-install
-
-      # Prove the packaging exclusion REACHED the generated project before
-      # Gradle spends 25 minutes discovering it didn't (directive Phase 1.5).
-      # expo-build-properties routes packagingOptions through
-      # gradle.properties; app/build.gradle applies those keys.
-      - name: Assert generated packaging exclusion (fail fast, actionable)
-        run: |
-          if ! grep -q 'android.packagingOptions.excludes=.*META-INF/versions/\*/OSGI-INF/MANIFEST.MF' android/gradle.properties; then
-            echo "::error title=Packaging exclusion missing::android/gradle.properties lacks the META-INF/versions/*/OSGI-INF/MANIFEST.MF exclude. app.json → expo-build-properties → android.packagingOptions.exclude was lost (plugin renamed the key or prebuild changed routing). :app:mergeReleaseJavaResource will fail on the okhttp/jspecify duplicate. Fix app.json or this assertion together."
-            grep -n "packagingOptions" android/gradle.properties || true
-            exit 1
-          fi
-          echo "Packaging exclusion present in android/gradle.properties."
-
-      # Expo's generated gradle.properties caps the build JVM at
-      # -Xmx2048m -XX:MaxMetaspaceSize=512m. With R8 minify + shrinkResources
-      # enabled (app.json expo-build-properties) that Metaspace ceiling is not
-      # survivable on the 4-core/16 GB runner: every nightly died here with
-      # repeated "Metaspace" worker crashes, thrashing until the job timeout —
-      # the emulator step never ran once. Appended keys win (last occurrence
-      # takes precedence), so this raises ONLY the CI build's memory without
-      # forking the Expo template.
-      - name: Raise Gradle build memory (R8/Kotlin need more Metaspace)
-        working-directory: apps/mobile/android
-        run: |
-          {
-            echo ""
-            echo "# CI override — see 'Raise Gradle build memory' step in mobile-e2e.yml"
-            echo "org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1536m -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8"
-            echo "kotlin.daemon.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=1024m"
-          } >> gradle.properties
-          tail -4 gradle.properties
-
-      - name: Set up Gradle (with caching)
-        uses: gradle/actions/setup-gradle@v4
-
-      # Release variant = production-shaped Hermes bundle, debug-signed by the
-      # Expo template so it installs on an emulator with no keystore secrets.
-      # JAVA_TOOL_OPTIONS is cleared: AGP misreads its "Picked up …" stderr
-      # line as a prefab failure (runbook section: CXX1210).
-      #
-      # This build is a TEST FIXTURE for the x86_64 emulator two steps down —
-      # never a shipped artifact — so it drops work that only matters for a
-      # store binary (nightlies #69/#70, 2026-08-18, blew the 90-min job
-      # budget inside this step and the runner was reclaimed mid-build):
-      #   • x86_64 only: the other three ABIs cost the native-module
-      #     CMake/NDK matrix (nitro-modules per-ABI configure+build) and can
-      #     never be installed on this emulator. Same sources, same JS
-      #     bundle — behavior coverage is unchanged.
-      #   • lintVital* excluded: measured as the largest single time sinks
-      #     (…:lesson-lock:lintVitalAnalyzeRelease alone ~5 min; both dead
-      #     runs died inside a lintVital task). It exists to stop a BROKEN
-      #     RELEASE reaching a store; the store pipeline (eas build via
-      #     mobile.yml) still runs it — nothing shipped loses the check.
-      - name: Build release APK
-        working-directory: apps/mobile/android
-        run: |
-          set -uo pipefail
-          # Retry ONLY dependency-resolution flakes. Run #84 died in 40s with
-          # "Could not GET .../gson-2.x.jar. Received status code 429 from
-          # server: Too Many Requests" — Maven Central rate-limiting, the
-          # third registry flake of the day after codeload and GHCR. A real
-          # compile/lint/R8 failure has none of these signatures and fails on
-          # the first attempt, so the build stays a genuine gate.
-          BUILD_LOG="$RUNNER_TEMP/gradle-build.log"
-          for attempt in 1 2 3; do
-            rc=0
-            env -u JAVA_TOOL_OPTIONS ./gradlew :app:assembleRelease --no-daemon \
-              -PreactNativeArchitectures=x86_64 \
-              -x lintVitalRelease -x lintVitalReportRelease -x lintVitalAnalyzeRelease \
-              2>&1 | tee "$BUILD_LOG" || rc=$?
-            if [ "$rc" -eq 0 ]; then
-              exit 0
-            fi
-            if grep -qE "Too Many Requests|status code 4(29|03) from server|Could not (GET|download|resolve all artifacts)|Connection reset|Read timed out|Premature end of Content-Length" "$BUILD_LOG"; then
-              if [ "$attempt" -lt 3 ]; then
-                echo "::warning::dependency download failed (attempt ${attempt}/3) — backing off before retry"
-                sleep $((45 * attempt))
-                continue
-              fi
-              echo "::error title=Dependency mirror unavailable::Gradle could not download dependencies after 3 attempts — registry-side rate limiting or outage, NOT a code failure."
-            fi
-            exit "$rc"
-          done
-
-      # The emulator step still ahead needs the freed space (system image +
-      # AVD userdata); only the APK under app/build/outputs is consumed from
-      # here on. R8/AGP intermediates are several GB of pure leftovers.
-      - name: Drop build intermediates (keep the APK)
-        working-directory: apps/mobile/android
-        run: |
-          df -h /
-          rm -rf app/build/intermediates app/build/tmp app/.cxx
-          du -h app/build/outputs/apk/release/app-release.apk
-          df -h /
-
-      # Lease THIS job's invite tokens right before the flows run (the 30-min
-      # invite TTL must not be spent on the Gradle build). Tokens never cross
-      # job boundaries: each platform job mints its own, masked, job-local
-      # lease via `renew` — which remains invitation-lease-ONLY (gap C); the
-      # convergence already happened in seed-preflight. The PR lane leases
-      # too (identity-svc caps minted invitations at 60 minutes, so the
-      # static secret cannot stay valid) — but IDENTITY invite only:
-      # mint-invite is additive, while the collab lease ROTATES (revokes
-      # pending invitations), which must stay exclusive to the serialized
-      # non-PR lanes. Missing FIXTURE_AUTH_TOKEN: PR falls back to the
-      # static-secret bootstrap with a notice; non-PR fails loudly (the
-      # diagnose gate fails first in practice).
-      - name: Lease run-scoped invite tokens (masked, job-local)
+      # Lease THIS shard's invite tokens right before the flows run (the
+      # 30-min invite TTL must not be spent on setup). Tokens never cross job
+      # boundaries: each SHARD mints its own, masked, job-local lease via
+      # `renew` — which remains invitation-lease-ONLY (gap C) — under a
+      # shard-scoped namespace, so parallel shards can never consume each
+      # other's invitations (Prompt 4 WS4: lease fixtures per run AND shard).
+      # The PR lane leases too (identity-svc caps minted invitations at 60
+      # minutes, so the static secret cannot stay valid) — but IDENTITY
+      # invite only: mint-invite is additive, while the collab lease ROTATES
+      # (revokes pending invitations), which must stay exclusive to ONE
+      # shard: the plan packs every invite-consuming flow into the shard that
+      # carries its journey group, and the rotation happens in that shard's
+      # lease alone (parent-navigation group ⊇ push-deeplink-open).
+      - name: Lease run-scoped invite tokens (masked, shard-local)
         working-directory: ${{ github.workspace }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
@@ -1170,10 +1285,18 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
         # Values written to GITHUB_ENV come from THIS job's controller lease
         # file (mode 600), masked first — never fork data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
+          # Only the shard that actually carries an invite-consuming flow
+          # leases (and only IT may rotate the collaboration invite).
+          case " $SHARD_FLOWS " in
+            *" push-deeplink-open.yaml "*) ;;
+            *) echo "No invite-consuming flow in this shard — no lease needed."; exit 0 ;;
+          esac
           ONLY="invite.identity_new_account,invite.collaboration_existing_account"
           if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             ONLY="invite.identity_new_account"
@@ -1188,7 +1311,7 @@ jobs:
           set +e
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
             --base "$FIXTURE_BASE" \
-            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
             --platform android \
             --only "$ONLY" \
             --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
@@ -1207,13 +1330,12 @@ jobs:
             echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
           done < "$SEC"
 
-      - name: Android emulator — install APK and run Maestro flows
+      - name: Android emulator — install APK and run this shard's flows (per-flow runner)
         uses: reactivecircus/android-emulator-runner@v2
         env:
-          # Word-split deliberately in the script line ($PLAN_TAGS carries
-          # zero or more --include/--exclude-tags arguments from the plan).
-          PLAN_TAGS: ${{ needs.plan.outputs.android_tags }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
           # Seed identities — mirrored into the flows' ${MAESTRO_*} placeholders
           # (Maestro injects MAESTRO_-prefixed environment variables).
           # ONLY credentials are declared here. The PIN digits and every
@@ -1242,7 +1364,9 @@ jobs:
           # the e-mail field sat below the fold, so all 11 helper-driven
           # flows died at "Enter your email address". pixel_7 (1080x2400
           # @420dpi) is the phone class the app actually targets — and the
-          # class the iOS job already simulates.
+          # class the iOS job already simulates. The WS5 device matrix
+          # (android-device-e2e below) covers the small-phone and tablet
+          # classes on the scheduled lane.
           profile: pixel_7
           api-level: 36
           arch: x86_64
@@ -1263,7 +1387,7 @@ jobs:
             # error dialogs so a wedged SystemUI can't blanket the app under
             # test; the app's own health is still asserted by the flows.
             adb shell settings put global hide_error_dialogs 1
-            for attempt in 1 2 3; do adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk && break; if [ "$attempt" = 3 ]; then echo "::error::APK install failed after 3 attempts"; exit 1; fi; echo "::warning::APK install attempt $attempt failed — waiting 10 s before retry"; sleep 10; done
+            for attempt in 1 2 3; do adb install -r "$RUNNER_TEMP/app/app-release.apk" && break; if [ "$attempt" = 3 ]; then echo "::error::APK install failed after 3 attempts"; exit 1; fi; echo "::warning::APK install attempt $attempt failed — waiting 10 s before retry"; sleep 10; done
             # Android 12+ hands https VIEW intents straight to the default
             # browser unless the domain is VERIFIED (production assetlinks —
             # unreachable from an emulator) or user-approved. Maestro's
@@ -1296,27 +1420,27 @@ jobs:
             # first-flow death at ~18:54Z was already gone from an 19:05Z
             # dump, so the kill could only be inferred from a later one.
             adb logcat -G 16M || true
-            # The maestro run, the logcat capture, and the exit must share ONE
-            # line: each line runs in its own /usr/bin/sh, so an exit code held
-            # in a variable does not survive a line break — a separate
-            # `exit $MRC` would see MRC unset and exit 0, reporting success
-            # even when flows failed. That shell is POSIX sh (dash), not bash,
-            # so no arrays/herestrings here; `set -- $PLAN_TAGS` splits the
-            # zero-or-more tag arguments on purpose and yields nothing when
-            # the plan sets no tags.
-            MRC=0; set -- $PLAN_TAGS; maestro test apps/mobile/.maestro --format junit --output "$RUNNER_TEMP/maestro-android-report.xml" "$@" || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+            # Per-flow runner (Prompt 4 WS1.4/WS3): one maestro process per
+            # flow, hard per-flow cap, journal + merged JUnit rewritten after
+            # EVERY flow (a kill can no longer erase completed evidence), at
+            # most ONE retry and only for infrastructure-class failures —
+            # product assertion failures are final. The run budget stops
+            # launching new flows before the job cap can kill mid-flow.
+            # The runner, the logcat capture, and the exit share ONE line:
+            # each script line runs in its own /usr/bin/sh (see NOTE above).
+            MRC=0; node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --budget-seconds 3300 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
-      # Machine-readable results + toolchain manifest on EVERY run, pass or
-      # fail (directive Phase 6.2) — a green run with no evidence is not
-      # evidence.
-      - name: Upload run results (JUnit + toolchain manifest)
+      # Machine-readable results on EVERY run, pass or fail (directive Phase
+      # 6.2) — a green run with no evidence is not evidence. The journal +
+      # per-flow JUnit/logs feed the certification manifest (WS6).
+      - name: Upload shard results (journal + per-flow JUnit + merged report)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-android-results-${{ github.sha }}-${{ github.run_attempt }}
+          name: maestro-android-shard${{ matrix.shard.id }}-${{ github.run_attempt }}
           path: |
+            ${{ runner.temp }}/maestro-report
             ${{ runner.temp }}/maestro-android-report.xml
-            ${{ runner.temp }}/toolchain-android.txt
           retention-days: 30
           if-no-files-found: warn
 
@@ -1326,7 +1450,7 @@ jobs:
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-android-logcat-${{ github.sha }}-${{ github.run_attempt }}
+          name: maestro-android-logcat-shard${{ matrix.shard.id }}-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/logcat.txt
           retention-days: 7
           if-no-files-found: ignore
@@ -1363,9 +1487,12 @@ jobs:
           python3 - <<'EOF'
           import os, pathlib
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
-          root = pathlib.Path.home() / ".maestro" / "tests"
+          roots = [pathlib.Path.home() / ".maestro" / "tests",
+                   pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
-          if root.is_dir():
+          for root in roots:
+              if not root.is_dir():
+                  continue
               for f in root.rglob("*"):
                   if not f.is_file() or f.suffix in {".png", ".mp4"}:
                       continue
@@ -1391,7 +1518,7 @@ jobs:
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-android-debug-${{ github.sha }}
+          name: maestro-android-debug-shard${{ matrix.shard.id }}-${{ github.sha }}
           path: ~/.maestro/tests
           retention-days: 7
           if-no-files-found: ignore
@@ -1417,6 +1544,9 @@ jobs:
             grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
             echo "::endgroup::"
           fi
+          echo "::group::per-flow journal (the shard's own verdict record)"
+          cat "$RUNNER_TEMP/maestro-report/journal.jsonl" 2>/dev/null || echo "no journal written"
+          echo "::endgroup::"
           echo "::group::screen hierarchies at failure (text digest)"
           find "$ROOT" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
           import json, sys
@@ -1448,55 +1578,413 @@ jobs:
               walk(d)
           '
           echo "::endgroup::"
-          # A failed flow that produced NO screen hierarchy never reached an
-          # assertion at all — the app or the device died under it. Run #95's
-          # login-parent failed in 12 s with no hierarchy, wedged between the
-          # emulator's own "Failed to find ColorBuffer: 66" and a VkInstance
-          # teardown; calling that a product regression would have been wrong,
-          # and the only way to tell was reading adjacent emulator noise. Say
-          # it outright instead.
-          echo "::group::failed flows with no assertion evidence (device, not app)"
-          REPORT=$(find "$RUNNER_TEMP" -maxdepth 1 -name 'maestro-*-report.xml' -type f | head -1)
-          python3 - "${REPORT:-}" "$ROOT" <<'PY'
-          import os, sys, xml.etree.ElementTree as ET
-          report, root = (sys.argv[1] if len(sys.argv) > 1 else ""), (sys.argv[2] if len(sys.argv) > 2 else "")
-          if not report or not os.path.isfile(report):
-              print("  no JUnit report to read")
-              raise SystemExit
-          try:
-              cases = list(ET.parse(report).iter("testcase"))
-          except Exception as exc:
-              print("  unreadable JUnit report:", exc)
-              raise SystemExit
-          failed = [c for c in cases if c.find("failure") is not None or c.find("error") is not None]
-          if not failed:
-              print("  none — every flow that ran produced a verdict")
-          for case in failed:
-              name = case.get("name") or "(unnamed)"
-              d = os.path.join(root, name)
-              seen = os.path.isdir(d) and any(
-                  "screen-hierarchy" in dirpath for dirpath, _, _ in os.walk(d)
-              )
-              verdict = (
-                  "assertion evidence present — read the hierarchy above"
-                  if seen
-                  else "NO hierarchy: never reached an assertion (device/environment, not the app)"
-              )
-              print(f"  {name}: {verdict}")
-          PY
-          echo "::endgroup::"
+
+  # ── Android certification fan-in (Prompt 4 WS6/WS7) ───────────────────────
+  # STABLE required-check context: "android-e2e-cert". Merges every shard's
+  # per-flow journal into ONE machine-readable certification manifest bound
+  # to the exact SHA and APK hash, judged against the PLANNED flow list — a
+  # cancelled shard, a missing verdict, or a red flow makes it incomplete and
+  # this job red. Branch protection promotes THIS context (shard job names
+  # vary with the matrix; this one never does).
+  android-e2e-cert:
+    needs: [plan, seed-preflight, android-e2e]
+    if: >-
+      always() && needs.plan.result == 'success' &&
+      needs.seed-preflight.outputs.run_android == 'true' &&
+      needs.android-e2e.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.release_sha }}
+          persist-credentials: false
+
+      - name: Download shard journals
+        uses: actions/download-artifact@v4
+        with:
+          pattern: maestro-android-shard*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/shards
+
+      - name: Download the built APK (hash target)
+        uses: actions/download-artifact@v4
+        with:
+          name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app
+
+      - name: Download the journey-fixture manifest (fixture version evidence)
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fixture-manifest
+
+      - name: Generate + validate the certification manifest
+        env:
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          SUITE: ${{ needs.plan.outputs.suite }}
+          SHARDS_JSON: ${{ needs.plan.outputs.android_shards }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          # One journal dir: journal-shard<i>.jsonl per shard.
+          mkdir -p "$RUNNER_TEMP/journals"
+          found=0
+          for d in "$RUNNER_TEMP"/shards/maestro-android-shard*/; do
+            [ -d "$d" ] || continue
+            sid=$(basename "$d" | sed -E 's/^maestro-android-shard([0-9]+).*/\1/')
+            J=$(find "$d" -name 'journal.jsonl' | head -1)
+            if [ -n "$J" ]; then cp "$J" "$RUNNER_TEMP/journals/journal-shard${sid}.jsonl"; found=$((found+1)); fi
+          done
+          echo "journals collected: $found"
+          PLANNED=$(node -e 'const s=JSON.parse(process.env.SHARDS_JSON);console.log(s.flatMap(x=>x.flows.split(" ").filter(Boolean)).join(" "))')
+          FIX="$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json"
+          [ -f "$FIX" ] || FIX=""
+          BUILD_INFO=$(find "$RUNNER_TEMP/app" -name 'build-info-android.json' | head -1)
+          APK=$(find "$RUNNER_TEMP/app" -name 'app-release.apk' | head -1)
+          TOOLCHAIN=$(find "$RUNNER_TEMP/app" -name 'toolchain-android.txt' | head -1)
+          APP_VERSION=$(node -p "require('$BUILD_INFO').appVersion")
+          BUILD_NUMBER=$(node -p "require('$BUILD_INFO').buildNumber")
+          node scripts/ci/generate-e2e-certification.mjs \
+            --journals "$RUNNER_TEMP/journals" \
+            --planned-flows "$PLANNED" \
+            --sha "$RELEASE_SHA" --run-id "$RUN_ID" --run-attempt "$RUN_ATTEMPT" \
+            --platform android --suite "$SUITE" \
+            --app-version "$APP_VERSION" --build-number "$BUILD_NUMBER" \
+            --artifact "$APK" \
+            --device-json '{"profile":"pixel_7","apiLevel":36,"arch":"x86_64","target":"google_apis","label":"primary"}' \
+            ${FIX:+--fixture-manifest "$FIX"} \
+            ${TOOLCHAIN:+--toolchain "$TOOLCHAIN"} \
+            --out "$RUNNER_TEMP/e2e-certification-android.json"
+
+      - name: Upload certification manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-certification-android
+          path: ${{ runner.temp }}/e2e-certification-android.json
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Render the human-readable summary
+        if: always()
+        run: |
+          CERT="$RUNNER_TEMP/e2e-certification-android.json"
+          if [ ! -f "$CERT" ]; then echo "no manifest generated" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          node -e '
+            const c = require(process.env.RUNNER_TEMP + "/e2e-certification-android.json");
+            const lines = [
+              `## Android E2E certification — ${c.complete ? "COMPLETE ✅" : "INCOMPLETE ❌"}`,
+              "",
+              `SHA \`${c.sha}\` · suite ${c.suite} · app ${c.appVersion} (${c.buildNumber}) · APK sha256 \`${c.artifact.sha256.slice(0, 16)}…\``,
+              `${c.counts.passed}/${c.counts.planned} passed, ${c.counts.failed} failed, ${c.counts.notExecuted} not-executed, ${c.counts.missing} missing`,
+              "",
+              "| flow | status | attempts | duration |",
+              "|---|---|---|---|",
+              ...c.flows.map((f) => `| ${f.flow} | ${f.status} | ${f.attempts ?? "—"} | ${f.durationMs ? Math.round(f.durationMs / 1000) + "s" : "—"} |`),
+            ];
+            require("node:fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          '
+
+  # ── Android device matrix (Prompt 4 WS5, scheduled full lane) ─────────────
+  # Certifies the small-phone (older-OS floor) and tablet form factors with
+  # the smoke suite; the a11y device re-runs it under large font + reduced
+  # motion (the per-release accessibility smoke). Each device generates its
+  # own certification manifest in-job.
+  android-device-e2e:
+    needs: [plan, seed-preflight, android-build]
+    if: >-
+      needs.plan.outputs.device_matrix == 'true' &&
+      needs.seed-preflight.outputs.run_android == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON(needs.plan.outputs.android_devices) }}
+    name: android-device-e2e (${{ matrix.device.label }})
+    env:
+      MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_ANDROID_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
+      MAESTRO_CLERK_OTP: "424242"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.release_sha }}
+          persist-credentials: false
+
+      - name: Derive PIN digits from the single MAESTRO_LEARNER_PIN secret
+        working-directory: ${{ github.workspace }}
+        env:
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
+        run: |
+          if [ -z "$MAESTRO_LEARNER_PIN" ]; then
+            echo "::notice title=MAESTRO_LEARNER_PIN not provisioned::PIN-dependent flows will fail with an honest missing-fixture symptom until it is set."
+            exit 0
+          fi
+          case "$MAESTRO_LEARNER_PIN" in
+            [0-9][0-9][0-9][0-9]) ;;
+            *) echo "::error title=MAESTRO_LEARNER_PIN malformed::the secret must be exactly four digits."; exit 1 ;;
+          esac
+          echo "::add-mask::$MAESTRO_LEARNER_PIN"
+          {
+            echo "MAESTRO_LEARNER_PIN=$MAESTRO_LEARNER_PIN"
+            echo "MAESTRO_LEARNER_PIN_D1=${MAESTRO_LEARNER_PIN:0:1}"
+            echo "MAESTRO_LEARNER_PIN_D2=${MAESTRO_LEARNER_PIN:1:1}"
+            echo "MAESTRO_LEARNER_PIN_D3=${MAESTRO_LEARNER_PIN:2:1}"
+            echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
+          } >> "$GITHUB_ENV"
+          echo "PIN derived and split (values masked, never printed)."
+
+      # The device lane runs on the scheduled (non-PR) lane only, so the
+      # canonical manifest is always the identifier source.
+      - name: Download the journey-fixture manifest (canonical authority)
+        uses: actions/download-artifact@v4
+        with:
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fixture-manifest
+      - name: Adopt the manifest (re-verify aliases, export resolved env)
+        working-directory: ${{ github.workspace }}
+        env:
+          SUITE: smoke
+        run: |
+          node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
+            --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
+            --suite "$SUITE" --platform android
+
+      - name: Free runner disk space (emulator system image needs headroom)
+        working-directory: ${{ github.workspace }}
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/hostedtoolcache/CodeQL /usr/share/swift \
+            /usr/local/.ghcup /opt/ghc /usr/local/share/powershell /usr/local/share/boost || true
+          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
+          df -h /
+
+      - name: Enable KVM group perms
+        working-directory: ${{ github.workspace }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Maestro CLI (pinned)
+        working-directory: ${{ github.workspace }}
+        env:
+          MAESTRO_VERSION: "2.8.0"
+        run: | # zizmor: ignore[github-env]
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Download the built APK (identical binary to the primary lane)
+        uses: actions/download-artifact@v4
+        with:
+          name: android-app-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app
+
+      - name: Emulator (${{ matrix.device.label }}) — smoke suite via the per-flow runner
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: "1"
+          DEVICE_LABEL: ${{ matrix.device.label }}
+          DEVICE_A11Y: ${{ matrix.device.a11y }}
+          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+        with:
+          profile: ${{ matrix.device.profile }}
+          api-level: ${{ matrix.device.apiLevel }}
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            for attempt in 1 2 3; do adb install -r "$RUNNER_TEMP/app/app-release.apk" && break; if [ "$attempt" = 3 ]; then echo "::error::APK install failed after 3 attempts"; exit 1; fi; echo "::warning::APK install attempt $attempt failed — waiting 10 s before retry"; sleep 10; done
+            # Accessibility smoke (WS5): large font on the a11y device. The
+            # emulator-runner's disable-animations already zeroes the three
+            # animation scales — that IS reduced motion on Android. Applying
+            # the font scale must SUCCEED on the a11y device or the job fails:
+            # a silently-ignored setting would fake the a11y certification.
+            if [ "$DEVICE_A11Y" = "true" ]; then adb shell settings put system font_scale 1.3 && [ "$(adb shell settings get system font_scale | tr -d '[:space:]')" = "1.3" ] || { echo "::error::font_scale 1.3 did not apply — a11y certification would be a lie"; exit 1; }; fi
+            adb shell monkey -p "$(node -p "require('./apps/mobile/app.json').expo.android.package")" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+            sleep 15
+            adb shell am force-stop "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
+            adb logcat -G 16M || true
+            MRC=0; node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SMOKE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --budget-seconds 2400 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+
+      - name: Generate + validate the device certification manifest
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+          DEVICE_JSON: ${{ toJSON(matrix.device) }}
+          DEVICE_LABEL: ${{ matrix.device.label }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || { echo "::error::no journal — the emulator step never ran the runner"; exit 1; }
+          BUILD_INFO=$(find "$RUNNER_TEMP/app" -name 'build-info-android.json' | head -1)
+          APK=$(find "$RUNNER_TEMP/app" -name 'app-release.apk' | head -1)
+          node scripts/ci/generate-e2e-certification.mjs \
+            --journals "$RUNNER_TEMP/maestro-report" \
+            --planned-flows "$SMOKE_FLOWS" \
+            --sha "$RELEASE_SHA" --run-id "$RUN_ID" --run-attempt "$RUN_ATTEMPT" \
+            --platform android --suite smoke \
+            --app-version "$(node -p "require('$BUILD_INFO').appVersion")" \
+            --build-number "$(node -p "require('$BUILD_INFO').buildNumber")" \
+            --artifact "$APK" \
+            --device-json "$DEVICE_JSON" \
+            --fixture-manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
+            --out "$RUNNER_TEMP/e2e-certification-android-device-$DEVICE_LABEL.json"
+
+      - name: Upload device certification + evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-certification-android-device-${{ matrix.device.label }}
+          path: |
+            ${{ runner.temp }}/e2e-certification-android-device-${{ matrix.device.label }}.json
+            ${{ runner.temp }}/maestro-report
+          retention-days: 90
+          if-no-files-found: warn
+
+  # ── iOS simulator build (Prompt 4 WS3) ─────────────────────────────────────
+  # Starts at t≈0, in PARALLEL with the whole Android pipeline — the 2026-08-25
+  # run paid this ~26-minute xcodebuild INSIDE the serialized test job, which
+  # is half of why the second 90-minute cap was structurally unreachable. A
+  # SIMULATOR build needs no Apple credentials: xcodebuild against the
+  # iphonesimulator SDK with AD-HOC signing (CODE_SIGN_IDENTITY="-") produces
+  # an installable .app WITH its application-identifier entitlement. Fully-
+  # disabled signing is NOT enough: securityd refuses every Keychain call
+  # from an entitlement-less binary (errSecMissingEntitlement, -34018), so
+  # expo-secure-store persists nothing — run #209's cold-relaunch flow
+  # relaunched into the signed-out door because the learner session had never
+  # actually been written.
+  ios-build:
+    needs: [plan, seed-preflight]
+    if: >-
+      needs.seed-preflight.result == 'success' &&
+      needs.seed-preflight.outputs.run_ios == 'true' &&
+      github.event_name != 'pull_request'
+    # Pinned image (was macos-latest): when the floating label rolled to a
+    # newer image, its default clang broke the Pods `fmt` target — FMT_STRING's
+    # consteval check ("call to consteval function ... is not a constant
+    # expression" in format-inl.h) fails under the stricter C++20 constant
+    # evaluation, so xcodebuild exited 65 on every nightly before a single
+    # flow ran. RN 0.81's blessed toolchain is Xcode 16.x; pin the image AND
+    # select the newest 16.x explicitly below so image drift becomes a loud,
+    # attributable failure instead of a silent compiler swap.
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+      # Clerk dual mode (ADR 0022) — same staging-instance wiring as android-build.
+      EXPO_PUBLIC_AUTH_PROVIDER: dual
+      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The exact release under test — same pin as the android jobs.
+          ref: ${{ needs.plan.outputs.release_sha }}
+          persist-credentials: false
+
+      - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
+        working-directory: ${{ github.workspace }}
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_16.*.app' 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then
+            echo "::error title=No Xcode 16.x on runner::This image ships no Xcode 16.x. RN 0.81's Pods (fmt) do not compile under newer clang's consteval rules — update the pin here deliberately alongside a React Native upgrade, not by letting the image float."
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install web workspace (shared data layer)
+        working-directory: ${{ github.workspace }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Install (clean, lockfile-pinned)
+        run: npm ci
+
+      # Generates ios/ AND runs `pod install` (CocoaPods ships on the macOS
+      # runner image).
+      - name: Generate the native iOS project (expo prebuild)
+        run: npx expo prebuild --platform ios
+
+      - name: Build for the iOS simulator (ad-hoc signed — Keychain needs the entitlement)
+        run: |
+          WORKSPACE=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
+          if [ -z "$WORKSPACE" ]; then
+            echo "::error::expo prebuild produced no .xcworkspace under ios/"
+            exit 1
+          fi
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
+            -configuration Release -sdk iphonesimulator \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+            build
+
+      # Factual build identity for the certification manifest (WS6), read
+      # from the built product's own Info.plist — never invented.
+      - name: Package the .app + record build identity
+        run: |
+          set -euo pipefail
+          APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          [ -n "$APP" ] || { echo "::error::no .app produced"; exit 1; }
+          PLIST="$APP/Info.plist"
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$PLIST")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$PLIST")
+          node -e "require('node:fs').writeFileSync(process.env.RUNNER_TEMP + '/build-info-ios.json', JSON.stringify({ appVersion: '$VERSION', buildNumber: '$BUILD', source: 'built .app Info.plist' }, null, 2))"
+          echo "appVersion=$VERSION buildNumber=$BUILD"
+          # ditto preserves the bundle's extended attributes; a plain zip can
+          # produce an .app simctl refuses to install.
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$RUNNER_TEMP/ios-simulator-app.zip"
+          {
+            echo "platform: ios-e2e"
+            echo "node: $(node --version)"
+            echo "xcode: $(xcodebuild -version | tr '\n' ' ')"
+            echo "app: $(basename "$APP") $VERSION ($BUILD)"
+          } | tee "$RUNNER_TEMP/toolchain-ios.txt"
+
+      - name: Upload the simulator app + build identity + toolchain
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-app-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/ios-simulator-app.zip
+            ${{ runner.temp }}/build-info-ios.json
+            ${{ runner.temp }}/toolchain-ios.txt
+          retention-days: 30
+          if-no-files-found: error
 
   ios-e2e:
-    # Scheduled/dispatch only — never PR-blocking. A SIMULATOR build needs no
-    # Apple credentials: xcodebuild against the iphonesimulator SDK with AD-HOC
-    # signing (CODE_SIGN_IDENTITY="-") produces an installable .app WITH its
-    # application-identifier entitlement. Fully-disabled signing is NOT enough:
-    # securityd refuses every Keychain call from an entitlement-less binary
-    # (errSecMissingEntitlement, -34018), so expo-secure-store persists nothing
-    # — run #209's cold-relaunch flow relaunched into the signed-out door
-    # because the learner session had never actually been written.
-    #
-    # Honest remaining constraints on the simulator:
+    # Scheduled/dispatch only — never PR-blocking. Honest remaining
+    # constraints on the simulator:
     #   • https universal links cannot verify: an UNSIGNED simulator build has
     #     no team identifier, so apple-app-site-association validation for
     #     app.aivolearning.com can never attach — https links open Safari, not
@@ -1511,43 +1999,42 @@ jobs:
     #   • Push-notification taps and StoreKit purchases are not exercisable on
     #     a simulator; the flows already avoid depending on them.
     #
-    # needs android-e2e + always(): SERIALIZED after Android (directive
-    # Phase 3 fallback — both platforms sign in with the same mutable staging
-    # identities until per-platform MAESTRO_IOS_* secrets exist), but iOS
-    # must still run when Android FAILS so both failure reports exist —
-    # always() + an explicit plan gate, never a bare `needs` (which would
-    # skip iOS on an Android red and destroy its evidence).
-    needs: [plan, seed-preflight, android-e2e]
+    # needs android-e2e + always(): SEQUENCED after Android's device flows
+    # (directive Phase 3 fallback — both platforms sign in with the same
+    # mutable staging identities until per-platform MAESTRO_IOS_* /
+    # MAESTRO_ANDROID_* secrets are provisioned; the env blocks already
+    # prefer them). iOS is NOT conditional on Android success (Prompt 4
+    # WS3): always() + explicit gates mean iOS runs — and reports — when
+    # Android FAILS; only the ORDERING protects the shared fixtures. The
+    # expensive build no longer waits: ios-build runs in parallel with the
+    # whole Android pipeline, so this sequencing costs flow-time only.
+    # The moment per-platform fixture identities exist, drop android-e2e
+    # from `needs` to run the platforms fully in parallel.
+    needs: [plan, seed-preflight, ios-build, android-e2e]
     if: >-
       always() &&
       needs.seed-preflight.result == 'success' &&
       needs.seed-preflight.outputs.run_ios == 'true' &&
+      needs.ios-build.result == 'success' &&
       github.event_name != 'pull_request'
-    # Pinned image (was macos-latest): when the floating label rolled to a
-    # newer image, its default clang broke the Pods `fmt` target — FMT_STRING's
-    # consteval check ("call to consteval function ... is not a constant
-    # expression" in format-inl.h) fails under the stricter C++20 constant
-    # evaluation, so xcodebuild exited 65 on every nightly before a single
-    # flow ran. RN 0.81's blessed toolchain is Xcode 16.x; pin the image AND
-    # select the newest 16.x explicitly below so image drift becomes a loud,
-    # attributable failure instead of a silent compiler swap.
     runs-on: macos-15
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.ios_shards) }}
+    name: ios-e2e (shard ${{ matrix.shard.id }})
     env:
-      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-      # Clerk dual mode (ADR 0022) — same staging-instance wiring as android-e2e.
-      EXPO_PUBLIC_AUTH_PROVIDER: dual
-      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
       MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_IOS_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
       MAESTRO_CLERK_OTP: "424242"
     steps:
       - uses: actions/checkout@v4
         with:
-          # The exact release under test — same pin as the android job.
+          # The exact release under test — same pin as the android jobs.
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false
 
-      # Same single-secret PIN derivation as the android job (gap F).
+      # Same single-secret PIN derivation as the android jobs (gap F).
       - name: Derive PIN digits from the single MAESTRO_LEARNER_PIN secret
         working-directory: ${{ github.workspace }}
         env:
@@ -1580,14 +2067,17 @@ jobs:
           SCHOOL_ZIP: ${{ vars.MAESTRO_SCHOOL_ZIP }}
           SCHOOL_DISTRICT: ${{ vars.MAESTRO_SCHOOL_DISTRICT }}
           EXTERNAL_SCHOOL: ${{ vars.MAESTRO_EXTERNAL_SCHOOL }}
-        # Repo VARIABLES (operator-set) + run number only — never fork data.
+          SHARD_ID: ${{ matrix.shard.id }}
+        # Repo VARIABLES (operator-set) + run number + shard index only —
+        # never fork data. iOS mints i<shard> names so the two platforms'
+        # per-run onboarding learners can never collide either (WS4).
         run: | # zizmor: ignore[github-env]
           {
             echo "MAESTRO_SCHOOL_ZIP=${SCHOOL_ZIP:-76063}"
             echo "MAESTRO_SCHOOL_DISTRICT=${SCHOOL_DISTRICT:-Mansfield ISD}"
             echo "MAESTRO_EXTERNAL_SCHOOL=${EXTERNAL_SCHOOL:-Collin Powell Elementary}"
-            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}"
-            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}"
+            echo "MAESTRO_NEW_LEARNER_NAME=Ext${GITHUB_RUN_NUMBER}i${SHARD_ID}"
+            echo "MAESTRO_CONTROL_LEARNER_NAME=Ctl${GITHUB_RUN_NUMBER}i${SHARD_ID}"
           } >> "$GITHUB_ENV"
           echo "School-affiliation journey fixtures derived."
 
@@ -1596,28 +2086,19 @@ jobs:
         run: |
           XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_16.*.app' 2>/dev/null | sort -V | tail -1)
           if [ -z "$XCODE" ]; then
-            echo "::error title=No Xcode 16.x on runner::This image ships no Xcode 16.x. RN 0.81's Pods (fmt) do not compile under newer clang's consteval rules — update the pin here deliberately alongside a React Native upgrade, not by letting the image float."
+            echo "::error title=No Xcode 16.x on runner::This image ships no Xcode 16.x — see ios-build."
             exit 1
           fi
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: "10.26.1"
-
       - uses: actions/setup-node@v4
         with:
           node-version-file: ".nvmrc"
-          cache: npm
-          cache-dependency-path: apps/mobile/package-lock.json
 
-      # Same canonical-manifest adoption as the android job (gap D): this job
-      # never runs on the PR lane, so the manifest is ALWAYS the identifier
-      # source here — no repo-var fallback exists on this path. Runs after
-      # setup-node (the adoption chain is dependency-free but needs the
-      # pinned Node for --experimental-strip-types) and BEFORE the expensive
-      # xcodebuild: a broken authority fails in seconds.
+      # Same canonical-manifest adoption as the android shards (gap D): this
+      # job never runs on the PR lane, so the manifest is ALWAYS the
+      # identifier source here — no repo-var fallback exists on this path.
       - name: Download the journey-fixture manifest (canonical authority)
         uses: actions/download-artifact@v4
         with:
@@ -1632,34 +2113,6 @@ jobs:
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
             --suite "$SUITE" --platform ios
 
-      - name: Install web workspace (shared data layer)
-        working-directory: ${{ github.workspace }}
-        run: pnpm install --frozen-lockfile
-
-      - name: Install (clean, lockfile-pinned)
-        run: npm ci
-
-      # Generates ios/ AND runs `pod install` (CocoaPods ships on the macOS
-      # runner image).
-      - name: Generate the native iOS project (expo prebuild)
-        run: npx expo prebuild --platform ios
-
-      - name: Build for the iOS simulator (ad-hoc signed — Keychain needs the entitlement)
-        run: |
-          WORKSPACE=$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)
-          if [ -z "$WORKSPACE" ]; then
-            echo "::error::expo prebuild produced no .xcworkspace under ios/"
-            exit 1
-          fi
-          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
-          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" \
-            -configuration Release -sdk iphonesimulator \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="-" AD_HOC_CODE_SIGNING_ALLOWED=YES \
-            DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
-            build
-
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
         env:
@@ -1670,24 +2123,17 @@ jobs:
           curl -Ls "https://get.maestro.mobile.dev" | bash
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
-      - name: Maestro syntax check (all flows + helpers)
-        working-directory: ${{ github.workspace }}
-        run: |
-          fail=0
-          for f in apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml; do
-            out=$(maestro check-syntax "$f" 2>&1 | tail -1)
-            if [ "$out" != "OK" ]; then fail=1; echo "::error file=$f::maestro check-syntax failed: $out"; fi
-          done
-          exit $fail
+      - name: Download the built simulator app (exact binary, hashed into the certification)
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-app-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app
 
       # Deterministic device selection (directive Phase 5.5): newest iPhone of
-      # the newest iOS runtime, by explicit sort — never "first device simctl
-      # happens to return". The choice is printed and recorded in the
-      # toolchain manifest so two runs are comparable.
+      # the SDK-matched iOS runtime, by explicit sort — never "first device
+      # simctl happens to return". The choice is printed and recorded so two
+      # runs are comparable.
       - name: Boot simulator (deterministic pick) and install the app
-        env:
-          PLAN_SUITE: ${{ needs.plan.outputs.suite }}
-          PLAN_TAGS: ${{ needs.plan.outputs.ios_tags }}
         # SIM_UDID (a simctl-reported device id from this runner) is the only
         # GITHUB_ENV write — no external data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
@@ -1724,18 +2170,12 @@ jobs:
           RUNTIME=$(printf '%s' "$PICK" | cut -f3)
           echo "Selected simulator: $NAME ($RUNTIME) $UDID"
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
-          {
-            echo "platform: ios-e2e"
-            echo "maestro: $(maestro --version 2>/dev/null | tail -1)"
-            echo "node: $(node --version)"
-            echo "xcode: $(xcodebuild -version | tr '\n' ' ')"
-            echo "simulator: $NAME ($RUNTIME)"
-            echo "suite: $PLAN_SUITE"
-            echo "tags: $PLAN_TAGS"
-          } | tee "$RUNNER_TEMP/toolchain-ios.txt"
+          echo "SIM_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "SIM_RUNTIME=$RUNTIME" >> "$GITHUB_ENV"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
-          APP=$(find build/Build/Products/Release-iphonesimulator -maxdepth 1 -name '*.app' | head -1)
+          unzip -q "$RUNNER_TEMP/app/ios-simulator-app.zip" -d "$RUNNER_TEMP/app-unpacked"
+          APP=$(find "$RUNNER_TEMP/app-unpacked" -maxdepth 1 -name '*.app' | head -1)
           xcrun simctl install "$UDID" "$APP"
 
       # Android and iOS deliberately ship under DIFFERENT application ids
@@ -1767,9 +2207,6 @@ jobs:
       # instead of waiting out a half-dead QUIC handshake. This changes the
       # RUNNER, not the app — real devices on real networks keep h3 — and it
       # covers clerk.accounts.dev, which no dashboard toggle of ours can.
-      # If the Clerk flows STILL stall with QUIC unreachable, QUIC is
-      # exonerated and the next suspect is server-side treatment of
-      # datacenter clients; the log line below says which world a run was in.
       - name: Force h2/TCP for HTTPS egress (QUIC falsification)
         run: |
           printf 'block return out quick proto udp from any to any port 443\n' > /tmp/pf-quic.conf
@@ -1787,12 +2224,11 @@ jobs:
             echo "::warning title=QUIC block not applied::pfctl refused the rule — this run does NOT test the h3 hypothesis."
           fi
 
-      # Same job-local invite-token lease as android-e2e (30-min TTL is minted
-      # after the build so it covers the flows; tokens never cross jobs).
-      # `renew` remains invitation-lease-ONLY (gap C); no static-token
-      # fallback on this lane.
-      - name: Lease run-scoped invite tokens (masked, job-local)
-        if: github.event_name != 'pull_request'
+      # Same shard-local invite-token lease as the android shards (30-min TTL
+      # minted right before the flows; tokens never cross jobs). `renew`
+      # remains invitation-lease-ONLY (gap C); no static-token fallback on
+      # this lane. Only the shard carrying an invite-consuming flow leases.
+      - name: Lease run-scoped invite tokens (masked, shard-local)
         working-directory: ${{ github.workspace }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
@@ -1804,10 +2240,16 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
         # Values written to GITHUB_ENV come from THIS job's controller lease
         # file (mode 600), masked first — never fork data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
+          case " $SHARD_FLOWS " in
+            *" push-deeplink-open.yaml "*) ;;
+            *) echo "No invite-consuming flow in this shard — no lease needed."; exit 0 ;;
+          esac
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::error title=FIXTURE_AUTH_TOKEN required::non-PR lanes lease per-job invite tokens (gap C) — there is no static-token fallback. Provision the secret (docs/ops/staging-fixture-routes.md)."
             exit 1
@@ -1815,7 +2257,7 @@ jobs:
           set +e
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
             --base "$FIXTURE_BASE" \
-            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
             --platform ios \
             --only invite.identity_new_account,invite.collaboration_existing_account \
             --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
@@ -1834,21 +2276,18 @@ jobs:
             echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
           done < "$SEC"
 
-      - name: Run Maestro flows (iOS-safe subset)
+      - name: Run this shard's flows (per-flow runner, iOS-safe subset)
         env:
-          # Word-split deliberately ($PLAN_TAGS = the plan's tag arguments).
-          PLAN_TAGS: ${{ needs.plan.outputs.ios_tags }}
           MAESTRO_CLI_NO_ANALYTICS: "1"
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
           # The XCUITest driver install + handshake routinely outruns Maestro's
           # default startup timeout on macOS runners: in run #82 all six flows
-          # died with "Device became unreachable during deviceInfo", and the
-          # simulator log shows the driver still being INSTALLED at 20:29:35
-          # — after the first flow had already given up. The simulator itself
-          # was healthy (SDK-matched iOS 18.6 runtime, app launched, flows ran
-          # 5.5 min), so this is a patience problem, not a stability one.
-          # 180s carried runs #87/#90/#91; #93 still lost the whole suite to
-          # IOSDriverTimeoutException with ZERO flows executed, so patience is
-          # necessary and not sufficient — hence the bounded retry below.
+          # died with "Device became unreachable during deviceInfo" while the
+          # driver was still being INSTALLED. 240s carried every run since;
+          # the per-flow runner's infra classification + single retry (with a
+          # simulator reboot in between) covers the residual #93 class where
+          # the driver never comes up at all.
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
@@ -1866,59 +2305,17 @@ jobs:
           # silently shadow the canonical manifest value (gap D). This job
           # never runs on the PR lane, so the manifest is the only source.
         run: |
-          # Explicit split: PLAN_TAGS carries zero or more --include/--exclude
-          # arguments; an array keeps the word-splitting intentional (satisfies
-          # SC2086) and expands to nothing when empty.
-          read -ra TAG_ARGS <<< "$PLAN_TAGS"
-          LOG="$RUNNER_TEMP/maestro-ios.log"
           MRC=0
-          for attempt in 1 2; do
-            MRC=0
-            maestro test .maestro --format junit \
-              --output "$RUNNER_TEMP/maestro-ios-report.xml" "${TAG_ARGS[@]}" \
-              > "$LOG" 2>&1 || MRC=$?
-            # The run's own output still belongs in the job log, pass or fail.
-            cat "$LOG"
-            if [ "$MRC" -eq 0 ]; then
-              break
-            fi
-            # ONE bounded retry, and ONLY for the XCUITest driver never coming
-            # up. Run #93 lost the entire iOS suite to
-            # IOSDriverTimeoutException after the simulator had booted clean —
-            # zero flows ran, so there was no product signal in the job at all,
-            # just a 30 MB simulator log. That is infrastructure, not a
-            # regression, and it is worth one reboot.
-            #
-            # The second condition is what keeps this honest: if ANY flow
-            # produced a verdict, this was a real run and its result stands.
-            # A genuine test failure therefore still fails on attempt 1, with
-            # no retry and no masking.
-            if [ "$attempt" -eq 1 ] \
-               && grep -q "IOSDriverTimeoutException" "$LOG" \
-               && ! grep -qE "\[Passed\]|\[Failed\]" "$LOG"; then
-              echo "::warning title=XCUITest driver did not start::No flow executed; rebooting the simulator and retrying once."
-              xcrun simctl shutdown "$SIM_UDID" >/dev/null 2>&1 || true
-              xcrun simctl boot "$SIM_UDID" >/dev/null 2>&1 || true
-              xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null 2>&1 || true
-              continue
-            # Second infra signature (run #193): the driver's transport DIED
-            # MID-SUITE ("Transport unreachable … latching") — the runner
-            # process vanished under one flow, Maestro latched the transport,
-            # and every later flow "failed" in ~12 s at setPermissions without
-            # ever reaching an assertion (the debug step proves it: NO
-            # hierarchy for any of them). Those are not flow verdicts; the
-            # honesty rule above does not protect them. One reboot + full
-            # rerun — a genuine product failure will fail again on attempt 2.
-            elif [ "$attempt" -eq 1 ] \
-               && grep -qE "Transport unreachable while processing .*, latching|Device unreachable while processing" "$LOG"; then
-              echo "::warning title=XCUITest transport died mid-suite::Driver latched unreachable; post-latch verdicts are junk. Rebooting the simulator and retrying the suite once."
-              xcrun simctl shutdown "$SIM_UDID" >/dev/null 2>&1 || true
-              xcrun simctl boot "$SIM_UDID" >/dev/null 2>&1 || true
-              xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null 2>&1 || true
-              continue
-            fi
-            break
-          done
+          node scripts/run-maestro-flows.mjs \
+            --flows "$SHARD_FLOWS" \
+            --flows-dir .maestro/flows \
+            --report-dir "$RUNNER_TEMP/maestro-report" \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --merged-junit "$RUNNER_TEMP/maestro-ios-report.xml" \
+            --suite-name "ios-shard$SHARD_ID" \
+            --per-flow-timeout 480 --budget-seconds 2700 \
+            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl boot $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
+            || MRC=$?
           if [ "$MRC" -ne 0 ]; then
             # Simulator system+app log for the failure window (directive
             # Phase 6.3) — best-effort, never masks the real exit code.
@@ -1926,14 +2323,14 @@ jobs:
           fi
           exit $MRC
 
-      - name: Upload run results (JUnit + toolchain manifest)
+      - name: Upload shard results (journal + per-flow JUnit + merged report)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-ios-results-${{ github.sha }}-${{ github.run_attempt }}
+          name: maestro-ios-shard${{ matrix.shard.id }}-${{ github.run_attempt }}
           path: |
+            ${{ runner.temp }}/maestro-report
             ${{ runner.temp }}/maestro-ios-report.xml
-            ${{ runner.temp }}/toolchain-ios.txt
           retention-days: 30
           if-no-files-found: warn
 
@@ -1943,7 +2340,7 @@ jobs:
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-ios-simlog-${{ github.sha }}-${{ github.run_attempt }}
+          name: maestro-ios-simlog-shard${{ matrix.shard.id }}-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/simulator-log.txt
           retention-days: 7
           if-no-files-found: ignore
@@ -1980,9 +2377,12 @@ jobs:
           python3 - <<'EOF'
           import os, pathlib
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
-          root = pathlib.Path.home() / ".maestro" / "tests"
+          roots = [pathlib.Path.home() / ".maestro" / "tests",
+                   pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
-          if root.is_dir():
+          for root in roots:
+              if not root.is_dir():
+                  continue
               for f in root.rglob("*"):
                   if not f.is_file() or f.suffix in {".png", ".mp4"}:
                       continue
@@ -2006,20 +2406,15 @@ jobs:
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-ios-debug-${{ github.sha }}
+          name: maestro-ios-debug-shard${{ matrix.shard.id }}-${{ github.sha }}
           path: ~/.maestro/tests
           retention-days: 7
           if-no-files-found: ignore
 
       - name: Surface Maestro failure evidence in the job log
-        # The iOS twin of the Android step. Its absence is why every iOS
-        # failure so far has been read by inference: the job log carries a
-        # 30 MB simulator log and no hierarchy at all, so run #90's
-        # clerk-adult-signin ("auth-clerk-code-screen is visible" is false)
-        # could not be told apart from a CTA that never fired. Android dumped
-        # the same class of failure with the answer in it — the code screen,
-        # six digits, the CTA reading "busy" and auth-error-code-…. Same
-        # digest, same scrubbed source, after the upload.
+        # The iOS twin of the Android step — same digest, same scrubbed
+        # source, after the upload; plus the simulator log's network-error
+        # distillation (the QUIC investigation's channel).
         # cancelled() too: externally cancelled runs (#76/#78) keep the partial
         # per-flow debug evidence Maestro wrote before the kill.
         if: failure() || cancelled()
@@ -2033,6 +2428,9 @@ jobs:
             grep -E "Running flow|onCommandStart|onCommandFinished|Tapping on element|Launching app" "$LOG" | grep -v "Inputting text" | tail -400
             echo "::endgroup::"
           fi
+          echo "::group::per-flow journal (the shard's own verdict record)"
+          cat "$RUNNER_TEMP/maestro-report/journal.jsonl" 2>/dev/null || echo "no journal written"
+          echo "::endgroup::"
           echo "::group::screen hierarchies at failure (text digest)"
           find "$ROOT" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
           import json, sys
@@ -2046,14 +2444,9 @@ jobs:
               def walk(n, depth=0):
                   a = n.get("attributes", {})
                   t = a.get("text") or a.get("accessibilityText") or a.get("hintText") or ""
-                  # IDENTIFIERS TOO, not just copy. Android surfaces a testID as
-                  # accessibilityText so it landed in this digest by luck; iOS
-                  # maps it to accessibilityIdentifier/resource-id, which this
-                  # printed nothing for — so every id-carrying diagnostic
-                  # (auth-learner-empty-<outcome>, auth-exchange-back-to-start-
-                  # <reason>, auth-error-code-<code>) was invisible on the one
-                  # platform still being diagnosed. Run #96 lost the learner
-                  # verdict exactly that way.
+                  # IDENTIFIERS TOO, not just copy — iOS maps a testID to
+                  # accessibilityIdentifier/resource-id (run #96 lost the
+                  # learner verdict when only copy was printed).
                   ident = a.get("resource-id") or a.get("accessibilityIdentifier") or ""
                   if ident and not ident.startswith("com."):
                       t = f"{t} #{ident}" if t else f"#{ident}"
@@ -2064,20 +2457,6 @@ jobs:
               walk(d)
           '
           echo "::endgroup::"
-          # iOS ONLY: distill the simulator log's network errors inline. The
-          # QUIC falsification (#103) proved the Clerk send-code hang is
-          # transport-independent — same 'busy' CTA with h3 verified
-          # unreachable — which leaves the SERVER'S answer as the open
-          # question, and that answer is in the 2.3 GB simulator log nobody
-          # can download. Print just the lines that matter: Clerk-host
-          # traffic and URLSession failures. Tokens are scrubbed (the dev
-          # instance carries __clerk_db_jwt in query strings).
-          # Two channels, not one mixed tail: #105's single tail-60 was 90%
-          # contactsd/SpringBoard NSOSStatusErrorDomain noise, and the seven
-          # lines that decided the whole investigation (every app connection
-          # to the Clerk host was quic-connection; no tcp sibling ever
-          # appeared) only just fit. The transport word in each connection
-          # line — quic-connection vs tcp-connection — IS the finding.
           echo "::group::app connections to the Clerk host (transport + lifecycle)"
           SIMLOG="$RUNNER_TEMP/simulator-log.txt"
           if [ -f "$SIMLOG" ]; then
@@ -2095,80 +2474,375 @@ jobs:
               | tail -25 || true
           fi
           echo "::endgroup::"
-          # A failed flow that produced NO screen hierarchy never reached an
-          # assertion at all — the app or the device died under it. Run #95's
-          # login-parent failed in 12 s with no hierarchy, wedged between the
-          # emulator's own "Failed to find ColorBuffer: 66" and a VkInstance
-          # teardown; calling that a product regression would have been wrong,
-          # and the only way to tell was reading adjacent emulator noise. Say
-          # it outright instead.
-          echo "::group::failed flows with no assertion evidence (device, not app)"
-          REPORT=$(find "$RUNNER_TEMP" -maxdepth 1 -name 'maestro-*-report.xml' -type f | head -1)
-          python3 - "${REPORT:-}" "$ROOT" <<'PY'
-          import os, sys, xml.etree.ElementTree as ET
-          report, root = (sys.argv[1] if len(sys.argv) > 1 else ""), (sys.argv[2] if len(sys.argv) > 2 else "")
-          if not report or not os.path.isfile(report):
-              print("  no JUnit report to read")
-              raise SystemExit
-          try:
-              cases = list(ET.parse(report).iter("testcase"))
-          except Exception as exc:
-              print("  unreadable JUnit report:", exc)
-              raise SystemExit
-          failed = [c for c in cases if c.find("failure") is not None or c.find("error") is not None]
-          if not failed:
-              print("  none — every flow that ran produced a verdict")
-          for case in failed:
-              name = case.get("name") or "(unnamed)"
-              d = os.path.join(root, name)
-              seen = os.path.isdir(d) and any(
-                  "screen-hierarchy" in dirpath for dirpath, _, _ in os.walk(d)
-              )
-              verdict = (
-                  "assertion evidence present — read the hierarchy above"
-                  if seen
-                  else "NO hierarchy: never reached an assertion (device/environment, not the app)"
-              )
-              print(f"  {name}: {verdict}")
-          PY
-          echo "::endgroup::"
 
+  # ── iOS certification fan-in (Prompt 4 WS6/WS7) ────────────────────────────
+  # STABLE required-check context: "ios-e2e-cert" — the iOS twin of
+  # android-e2e-cert.
+  ios-e2e-cert:
+    needs: [plan, seed-preflight, ios-e2e]
+    if: >-
+      always() && needs.plan.result == 'success' &&
+      needs.seed-preflight.outputs.run_ios == 'true' &&
+      github.event_name != 'pull_request' &&
+      needs.ios-e2e.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.release_sha }}
+          persist-credentials: false
 
-  # ── Honest aggregate (Prompt 2 corrections #11/#12) ────────────────────────
+      - name: Download shard journals
+        uses: actions/download-artifact@v4
+        with:
+          pattern: maestro-ios-shard*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/shards
+
+      - name: Download the built app (hash target)
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-app-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app
+
+      - name: Download the journey-fixture manifest (fixture version evidence)
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fixture-manifest
+
+      - name: Generate + validate the certification manifest
+        env:
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          SUITE: ${{ needs.plan.outputs.suite }}
+          SHARDS_JSON: ${{ needs.plan.outputs.ios_shards }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/journals"
+          found=0
+          for d in "$RUNNER_TEMP"/shards/maestro-ios-shard*/; do
+            [ -d "$d" ] || continue
+            sid=$(basename "$d" | sed -E 's/^maestro-ios-shard([0-9]+).*/\1/')
+            J=$(find "$d" -name 'journal.jsonl' | head -1)
+            if [ -n "$J" ]; then cp "$J" "$RUNNER_TEMP/journals/journal-shard${sid}.jsonl"; found=$((found+1)); fi
+          done
+          echo "journals collected: $found"
+          PLANNED=$(node -e 'const s=JSON.parse(process.env.SHARDS_JSON);console.log(s.flatMap(x=>x.flows.split(" ").filter(Boolean)).join(" "))')
+          FIX="$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json"
+          [ -f "$FIX" ] || FIX=""
+          BUILD_INFO=$(find "$RUNNER_TEMP/app" -name 'build-info-ios.json' | head -1)
+          APPZIP=$(find "$RUNNER_TEMP/app" -name 'ios-simulator-app.zip' | head -1)
+          TOOLCHAIN=$(find "$RUNNER_TEMP/app" -name 'toolchain-ios.txt' | head -1)
+          node scripts/ci/generate-e2e-certification.mjs \
+            --journals "$RUNNER_TEMP/journals" \
+            --planned-flows "$PLANNED" \
+            --sha "$RELEASE_SHA" --run-id "$RUN_ID" --run-attempt "$RUN_ATTEMPT" \
+            --platform ios --suite "$SUITE" \
+            --app-version "$(node -p "require('$BUILD_INFO').appVersion")" \
+            --build-number "$(node -p "require('$BUILD_INFO').buildNumber")" \
+            --artifact "$APPZIP" \
+            --device-json '{"device":"sdk-matched newest iPhone (deterministic pick — see the shard logs)","label":"primary"}' \
+            ${FIX:+--fixture-manifest "$FIX"} \
+            ${TOOLCHAIN:+--toolchain "$TOOLCHAIN"} \
+            --out "$RUNNER_TEMP/e2e-certification-ios.json"
+
+      - name: Upload certification manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-certification-ios
+          path: ${{ runner.temp }}/e2e-certification-ios.json
+          retention-days: 90
+          if-no-files-found: warn
+
+      - name: Render the human-readable summary
+        if: always()
+        run: |
+          CERT="$RUNNER_TEMP/e2e-certification-ios.json"
+          if [ ! -f "$CERT" ]; then echo "no manifest generated" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          node -e '
+            const c = require(process.env.RUNNER_TEMP + "/e2e-certification-ios.json");
+            const lines = [
+              `## iOS E2E certification — ${c.complete ? "COMPLETE ✅" : "INCOMPLETE ❌"}`,
+              "",
+              `SHA \`${c.sha}\` · suite ${c.suite} · app ${c.appVersion} (${c.buildNumber}) · app sha256 \`${c.artifact.sha256.slice(0, 16)}…\``,
+              `${c.counts.passed}/${c.counts.planned} passed, ${c.counts.failed} failed, ${c.counts.notExecuted} not-executed, ${c.counts.missing} missing`,
+              "",
+              "| flow | status | attempts | duration |",
+              "|---|---|---|---|",
+              ...c.flows.map((f) => `| ${f.flow} | ${f.status} | ${f.attempts ?? "—"} | ${f.durationMs ? Math.round(f.durationMs / 1000) + "s" : "—"} |`),
+            ];
+            require("node:fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          '
+
+  # ── iOS device matrix (Prompt 4 WS5, scheduled full lane) ─────────────────
+  # Small iPhone + iPad (app.json ios.supportsTablet: true) run the smoke
+  # suite; the a11y device re-runs it under accessibility text size + reduced
+  # motion. Sequenced after the primary iOS shards (same shared fixture
+  # identities — see the ios-e2e needs comment).
+  ios-device-e2e:
+    needs: [plan, seed-preflight, ios-build, ios-e2e]
+    if: >-
+      always() &&
+      needs.plan.outputs.device_matrix == 'true' &&
+      needs.seed-preflight.result == 'success' &&
+      needs.seed-preflight.outputs.run_ios == 'true' &&
+      needs.ios-build.result == 'success'
+    runs-on: macos-15
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON(needs.plan.outputs.ios_devices) }}
+    name: ios-device-e2e (${{ matrix.device.label }})
+    env:
+      MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_IOS_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
+      MAESTRO_CLERK_OTP: "424242"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.release_sha }}
+          persist-credentials: false
+
+      - name: Derive PIN digits from the single MAESTRO_LEARNER_PIN secret
+        working-directory: ${{ github.workspace }}
+        env:
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
+        run: |
+          if [ -z "$MAESTRO_LEARNER_PIN" ]; then
+            echo "::notice title=MAESTRO_LEARNER_PIN not provisioned::PIN-dependent flows will fail with an honest missing-fixture symptom until it is set."
+            exit 0
+          fi
+          case "$MAESTRO_LEARNER_PIN" in
+            [0-9][0-9][0-9][0-9]) ;;
+            *) echo "::error title=MAESTRO_LEARNER_PIN malformed::the secret must be exactly four digits."; exit 1 ;;
+          esac
+          echo "::add-mask::$MAESTRO_LEARNER_PIN"
+          {
+            echo "MAESTRO_LEARNER_PIN=$MAESTRO_LEARNER_PIN"
+            echo "MAESTRO_LEARNER_PIN_D1=${MAESTRO_LEARNER_PIN:0:1}"
+            echo "MAESTRO_LEARNER_PIN_D2=${MAESTRO_LEARNER_PIN:1:1}"
+            echo "MAESTRO_LEARNER_PIN_D3=${MAESTRO_LEARNER_PIN:2:1}"
+            echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
+          } >> "$GITHUB_ENV"
+          echo "PIN derived and split (values masked, never printed)."
+
+      - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
+        working-directory: ${{ github.workspace }}
+        run: |
+          XCODE=$(find /Applications -maxdepth 1 -type d -name 'Xcode_16.*.app' 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then
+            echo "::error title=No Xcode 16.x on runner::see ios-build."
+            exit 1
+          fi
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Download the journey-fixture manifest (canonical authority)
+        uses: actions/download-artifact@v4
+        with:
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/fixture-manifest
+      - name: Adopt the manifest (re-verify aliases, export resolved env)
+        working-directory: ${{ github.workspace }}
+        env:
+          SUITE: smoke
+        run: |
+          node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
+            --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
+            --suite "$SUITE" --platform ios
+
+      - name: Install Maestro CLI (pinned)
+        working-directory: ${{ github.workspace }}
+        env:
+          MAESTRO_VERSION: "2.8.0"
+        run: | # zizmor: ignore[github-env]
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Download the built simulator app
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-app-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/app
+
+      - name: Boot the matrix device, apply a11y settings, install the app
+        env:
+          DEVICE_NAME: ${{ matrix.device.device }}
+          DEVICE_A11Y: ${{ matrix.device.a11y }}
+        # SIM_UDID (a simctl-reported device id from this runner) is the only
+        # GITHUB_ENV write — no external data (see the `on:` note).
+        run: | # zizmor: ignore[github-env]
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available -j | DEVICE_NAME="$DEVICE_NAME" python3 -c "
+          import json, os, sys
+          name = os.environ['DEVICE_NAME']
+          devices = json.load(sys.stdin)['devices']
+          matches = []
+          for runtime, devs in devices.items():
+              if 'iOS' not in runtime: continue
+              for d in devs:
+                  if d.get('isAvailable') and d['name'] == name:
+                      matches.append((runtime, d['udid']))
+          if not matches: raise SystemExit(f'no available simulator named {name!r}')
+          print(max(matches)[1])")
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          if [ "$DEVICE_A11Y" = "true" ]; then
+            # Accessibility smoke (WS5): large Dynamic Type + reduced motion.
+            # These must SUCCEED — a silently-ignored setting would fake the
+            # a11y certification.
+            xcrun simctl ui "$UDID" content-size accessibility-medium
+            xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+            echo "a11y applied: content-size accessibility-medium + ReduceMotionEnabled"
+          fi
+          unzip -q "$RUNNER_TEMP/app/ios-simulator-app.zip" -d "$RUNNER_TEMP/app-unpacked"
+          APP=$(find "$RUNNER_TEMP/app-unpacked" -maxdepth 1 -name '*.app' | head -1)
+          xcrun simctl install "$UDID" "$APP"
+
+      - name: Point Maestro flows at the iOS bundle id
+        run: |
+          ANDROID_PACKAGE=$(node -p "require('./app.json').expo.android.package")
+          IOS_BUNDLE_ID=$(node -p "require('./app.json').expo.ios.bundleIdentifier")
+          if [ "$ANDROID_PACKAGE" != "$IOS_BUNDLE_ID" ]; then
+            find .maestro -name '*.yaml' -print0 |
+              xargs -0 sed -i '' "s/^appId: ${ANDROID_PACKAGE}\$/appId: ${IOS_BUNDLE_ID}/"
+          fi
+
+      - name: Force h2/TCP for HTTPS egress (QUIC falsification)
+        run: |
+          printf 'block return out quick proto udp from any to any port 443\n' > /tmp/pf-quic.conf
+          sudo pfctl -f /tmp/pf-quic.conf 2>/dev/null || true
+          sudo pfctl -E 2>/dev/null || true
+          sudo pfctl -s rules 2>/dev/null | grep -q "udp from any to any port = 443" \
+            && echo "UDP/443 egress: BLOCKED at the packet filter" \
+            || echo "::warning title=QUIC block not applied::pfctl refused the rule."
+
+      - name: Run the smoke suite (per-flow runner)
+        env:
+          MAESTRO_CLI_NO_ANALYTICS: "1"
+          MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
+          DEVICE_LABEL: ${{ matrix.device.label }}
+          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+        run: |
+          MRC=0
+          node scripts/run-maestro-flows.mjs \
+            --flows "$SMOKE_FLOWS" \
+            --flows-dir .maestro/flows \
+            --report-dir "$RUNNER_TEMP/maestro-report" \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --merged-junit "$RUNNER_TEMP/maestro-ios-device-report.xml" \
+            --suite-name "ios-device-$DEVICE_LABEL" \
+            --per-flow-timeout 480 --budget-seconds 2100 \
+            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl boot $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
+            || MRC=$?
+          exit $MRC
+
+      - name: Generate + validate the device certification manifest
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+          DEVICE_JSON: ${{ toJSON(matrix.device) }}
+          DEVICE_LABEL: ${{ matrix.device.label }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          [ -f "$RUNNER_TEMP/maestro-report/journal.jsonl" ] || { echo "::error::no journal — the runner never executed"; exit 1; }
+          BUILD_INFO=$(find "$RUNNER_TEMP/app" -name 'build-info-ios.json' | head -1)
+          APPZIP=$(find "$RUNNER_TEMP/app" -name 'ios-simulator-app.zip' | head -1)
+          node scripts/ci/generate-e2e-certification.mjs \
+            --journals "$RUNNER_TEMP/maestro-report" \
+            --planned-flows "$SMOKE_FLOWS" \
+            --sha "$RELEASE_SHA" --run-id "$RUN_ID" --run-attempt "$RUN_ATTEMPT" \
+            --platform ios --suite smoke \
+            --app-version "$(node -p "require('$BUILD_INFO').appVersion")" \
+            --build-number "$(node -p "require('$BUILD_INFO').buildNumber")" \
+            --artifact "$APPZIP" \
+            --device-json "$DEVICE_JSON" \
+            --fixture-manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
+            --out "$RUNNER_TEMP/e2e-certification-ios-device-$DEVICE_LABEL.json"
+
+      - name: Upload device certification + evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-certification-ios-device-${{ matrix.device.label }}
+          path: |
+            ${{ runner.temp }}/e2e-certification-ios-device-${{ matrix.device.label }}.json
+            ${{ runner.temp }}/maestro-report
+          retention-days: 90
+          if-no-files-found: warn
+
+  # ── Honest aggregate + certification fan-in (Prompt 4 WS6/WS7) ─────────────
   # ONE terminal status for the whole run, computed from what actually
-  # EXECUTED — never from what merely didn't fail. Distinguishes:
-  #   assertion_failed         — a device suite ran and produced a red verdict
-  #   infrastructure_cancelled — a required job was cancelled (re-run, not a
-  #                              product failure)
-  #   not_executed             — a required platform was skipped (fork PR
-  #                              without secrets, plan override) — NEVER green
-  #   passed                   — every planned platform executed green
-  # Branch protection requires THIS check ("mobile-e2e-verdict"), so a merge
-  # can only happen when every required platform genuinely executed.
+  # EXECUTED — never from what merely didn't fail — and now ALSO from the
+  # machine-readable certification manifests: the verdict is green only when
+  # every required platform's manifest is COMPLETE for the exact release SHA
+  # and covers the planned suite. A cancelled shard, a missing verdict, a
+  # red flow, or a manifest for a different commit each make this red.
+  # Branch protection requires THIS check ("mobile-e2e-verdict") plus the
+  # per-platform certification contexts (android-e2e-cert / ios-e2e-cert).
   mobile-e2e-verdict:
-    needs: [plan, seed-preflight, android-e2e, ios-e2e]
+    needs:
+      - plan
+      - seed-preflight
+      - android-build
+      - android-e2e
+      - android-e2e-cert
+      - ios-build
+      - ios-e2e
+      - ios-e2e-cert
+      - android-device-e2e
+      - ios-device-e2e
     # A deliberately skipped lane (workflow_run for a failed, non-main, or
     # MANUAL deploy — the plan job's gate; manual deploys get their own
     # dispatched exact-release lane) skips the verdict with it: a lane that
     # owed no evidence is not a red lane. Every other run always reports.
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: .
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.release_sha }}
+          persist-credentials: false
+
       - name: Compute the honest terminal status per platform
         env:
           PREFLIGHT: ${{ needs.seed-preflight.result }}
+          ANDROID_BUILD: ${{ needs.android-build.result }}
           ANDROID: ${{ needs.android-e2e.result }}
+          ANDROID_CERT: ${{ needs.android-e2e-cert.result }}
+          IOS_BUILD: ${{ needs.ios-build.result }}
           IOS: ${{ needs.ios-e2e.result }}
+          IOS_CERT: ${{ needs.ios-e2e-cert.result }}
+          ANDROID_DEVICES: ${{ needs.android-device-e2e.result }}
+          IOS_DEVICES: ${{ needs.ios-device-e2e.result }}
           # Planning metadata comes from the SECRETLESS plan job (gap B) —
           # its outputs can never be suppressed by secret masking.
           PLANNED_ANDROID: ${{ needs.plan.outputs.run_android }}
           PLANNED_IOS: ${{ needs.plan.outputs.run_ios }}
           ANDROID_FLOWS: ${{ needs.plan.outputs.android_flows }}
           IOS_FLOWS: ${{ needs.plan.outputs.ios_flows }}
+          DEVICE_MATRIX: ${{ needs.plan.outputs.device_matrix }}
           EVENT: ${{ github.event_name }}
           PLAN: ${{ needs.plan.result }}
         run: |
@@ -2196,7 +2870,7 @@ jobs:
           {
             echo "## Mobile E2E verdict"
             echo ""
-            echo "| platform | job result | selected flows | terminal status |"
+            echo "| stage | job result | selected flows | terminal status |"
             echo "|---|---|---|---|"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$PREFLIGHT" != "success" ]; then
@@ -2208,11 +2882,84 @@ jobs:
           # here so a PR run doesn't demand evidence the plan never owed.
           ios_planned="$PLANNED_IOS"
           [ "$EVENT" = "pull_request" ] && ios_planned=false
-          classify "$ANDROID" "$PLANNED_ANDROID" "android" "$ANDROID_FLOWS"
-          classify "$IOS" "$ios_planned" "ios" "$IOS_FLOWS"
+          classify "$ANDROID_BUILD" "$PLANNED_ANDROID" "android-build" "—"
+          classify "$ANDROID" "$PLANNED_ANDROID" "android-e2e (all shards)" "$ANDROID_FLOWS"
+          classify "$ANDROID_CERT" "$PLANNED_ANDROID" "android-e2e-cert" "—"
+          classify "$IOS_BUILD" "$ios_planned" "ios-build" "—"
+          classify "$IOS" "$ios_planned" "ios-e2e (all shards)" "$IOS_FLOWS"
+          classify "$IOS_CERT" "$ios_planned" "ios-e2e-cert" "—"
+          if [ "$DEVICE_MATRIX" = "true" ]; then
+            classify "$ANDROID_DEVICES" "$PLANNED_ANDROID" "android-device-e2e (matrix)" "—"
+            classify "$IOS_DEVICES" "$ios_planned" "ios-device-e2e (matrix)" "—"
+          fi
           if [ "$fail" -ne 0 ]; then
-            echo "::error title=Mobile E2E verdict::a required platform did not execute green — see the summary table. A skipped or cancelled required suite is never reported as passed."
+            echo "::error title=Mobile E2E verdict::a required stage did not execute green — see the summary table. A skipped or cancelled required suite is never reported as passed."
             exit 1
           fi
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Every planned platform executed green with a nonzero flow selection." >> "$GITHUB_STEP_SUMMARY"
+          echo "Every planned stage executed green with a nonzero flow selection." >> "$GITHUB_STEP_SUMMARY"
+
+      # ── Certification fan-in: the manifests are the evidence of record ────
+      # Job results say "the jobs ran"; the manifests prove WHAT ran, on
+      # WHICH binary, for WHICH commit. verify-e2e-certification re-derives
+      # completeness from the per-flow records (a hand-edited complete:true
+      # is caught) and refuses a manifest for any other SHA.
+      - name: Download certification manifests
+        uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-certification-*
+          path: ${{ runner.temp }}/certs
+
+      - name: Verify certification (platforms + suite coverage, fail closed)
+        env:
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
+          SUITE: ${{ needs.plan.outputs.suite }}
+          PLANNED_ANDROID: ${{ needs.plan.outputs.run_android }}
+          PLANNED_IOS: ${{ needs.plan.outputs.run_ios }}
+          DEVICE_MATRIX: ${{ needs.plan.outputs.device_matrix }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          # Primary per-platform manifests in one dir; each device manifest
+          # verified in its own dir (same platform value — a shared dir would
+          # trip the deliberate duplicate-manifest refusal).
+          mkdir -p "$RUNNER_TEMP/primary"
+          [ -f "$RUNNER_TEMP/certs/e2e-certification-android/e2e-certification-android.json" ] && \
+            cp "$RUNNER_TEMP/certs/e2e-certification-android/e2e-certification-android.json" "$RUNNER_TEMP/primary/"
+          [ -f "$RUNNER_TEMP/certs/e2e-certification-ios/e2e-certification-ios.json" ] && \
+            cp "$RUNNER_TEMP/certs/e2e-certification-ios/e2e-certification-ios.json" "$RUNNER_TEMP/primary/"
+          PLATFORMS=""
+          [ "$PLANNED_ANDROID" = "true" ] && PLATFORMS="android"
+          ios_planned="$PLANNED_IOS"
+          [ "$EVENT" = "pull_request" ] && ios_planned=false
+          [ "$ios_planned" = "true" ] && PLATFORMS="${PLATFORMS:+$PLATFORMS,}ios"
+          node scripts/ci/verify-e2e-certification.mjs \
+            --dir "$RUNNER_TEMP/primary" \
+            --sha "$RELEASE_SHA" \
+            --require-platforms "$PLATFORMS" \
+            --require-suite "$SUITE"
+          if [ "$DEVICE_MATRIX" = "true" ]; then
+            missing=0
+            for d in "$RUNNER_TEMP"/certs/e2e-certification-*-device-*/; do
+              [ -d "$d" ] || continue
+              CERT=$(find "$d" -name '*.json' | head -1)
+              [ -n "$CERT" ] || { echo "::error::device certification artifact $(basename "$d") carries no manifest"; missing=1; continue; }
+              PLATFORM=$(node -p "require('$CERT').platform")
+              mkdir -p "$RUNNER_TEMP/device-$(basename "$d")"
+              cp "$CERT" "$RUNNER_TEMP/device-$(basename "$d")/"
+              node scripts/ci/verify-e2e-certification.mjs \
+                --dir "$RUNNER_TEMP/device-$(basename "$d")" \
+                --sha "$RELEASE_SHA" \
+                --require-platforms "$PLATFORM" \
+                --require-suite smoke
+            done
+            # The WS5 floor: every planned device-matrix entry must have
+            # produced a manifest at all (a vanished device job must not
+            # pass silently — its job result is also classified above).
+            android_devices=$(find "$RUNNER_TEMP/certs" -maxdepth 1 -type d -name 'e2e-certification-android-device-*' | wc -l)
+            ios_devices=$(find "$RUNNER_TEMP/certs" -maxdepth 1 -type d -name 'e2e-certification-ios-device-*' | wc -l)
+            [ "$PLANNED_ANDROID" = "true" ] && [ "$android_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $android_devices/2 android device manifests"; missing=1; }
+            [ "$ios_planned" = "true" ] && [ "$ios_devices" -lt 2 ] && { echo "::error::device matrix incomplete: $ios_devices/2 ios device manifests"; missing=1; }
+            [ "$missing" -eq 0 ] || exit 1
+          fi
+          echo "Certification verified for $RELEASE_SHA (platforms: $PLATFORMS, suite: $SUITE)." | tee -a "$GITHUB_STEP_SUMMARY"

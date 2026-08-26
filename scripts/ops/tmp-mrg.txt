@@ -1,0 +1,15 @@
+﻿Auto-merging apps/web/src/components/learner/HomeworkSessionClient.tsx
+CONFLICT (content): Merge conflict in apps/web/src/components/learner/HomeworkSessionClient.tsx
+Auto-merging apps/web/src/lib/api/index.ts
+Auto-merging docs/completion/route-control-contract.json
+CONFLICT (content): Merge conflict in docs/completion/route-control-contract.json
+Auto-merging docs/completion/route-control-contract.md
+CONFLICT (content): Merge conflict in docs/completion/route-control-contract.md
+Auto-merging docs/i18n/platform-i18n-matrix.json
+CONFLICT (content): Merge conflict in docs/i18n/platform-i18n-matrix.json
+Auto-merging docs/journey-inventory.json
+CONFLICT (content): Merge conflict in docs/journey-inventory.json
+Auto-merging packages/design-tokens/src/generated/tokens.css
+Auto-merging packages/design-tokens/src/generated/tokens.ts
+Auto-merging packages/design-tokens/tokens.json
+Automatic merge failed; fix conflicts and then commit the result.

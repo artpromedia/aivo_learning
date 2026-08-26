@@ -101,6 +101,15 @@ const ALLOW_PATH_SUFFIXES = [
   // circular (every emitAuditEvent() ultimately POSTs here).
   "services/audit-svc/src/routes/audit-events.ts",
   "services/audit-svc/src/routes/events.ts",
+  // First-party product analytics (docs/privacy/product-analytics.md):
+  // telemetry INGESTION, not a user-visible state mutation. The subject is
+  // an anonymous session; rows are aggregate-only, idempotent, and hold no
+  // admin-actionable state — an audit event per batch would build a SECOND
+  // event log about the event log. The one privacy-relevant transition
+  // (de-linking a user's rows on account deletion) IS audited, in
+  // accountDeletion.ts (details.analyticsDeLinked).
+  "apps/web/src/app/api/product-analytics/route.ts",
+  "apps/web/src/app/api/product-analytics/experiment/route.ts",
   // Stateless compute / inference RPCs — recognize/analyze/evaluate return a
   // computed result and persist no durable record of their own.
   "services/math-recognizer-svc/src/routes/recognize.ts",

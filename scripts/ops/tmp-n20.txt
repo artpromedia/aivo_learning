@@ -1,0 +1,3 @@
+﻿src/components/learner/lesson-shell/LessonStateScreen.test.tsx(87,3): error TS2353: Object literal may only specify known properties, and 'content_variant_unavailable' does not exist in type 'Record<LessonStateScreenState, string>'.
+src/components/learner/lesson-shell/LessonStateScreen.tsx(28,3): error TS2353: Object literal may only specify known properties, and 'content_variant_unavailable' does not exist in type 'Record<LessonStateScreenState, string>'.
+src/components/learner/lesson-shell/LessonStateScreen.tsx(144,10): error TS2678: Type '"content_variant_unavailable"' is not comparable to type 'LessonStateScreenState'.

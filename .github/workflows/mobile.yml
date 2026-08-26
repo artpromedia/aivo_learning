@@ -71,6 +71,8 @@ on:
       - "scripts/check-ux-parity.mjs"
       - "scripts/ci/check-ota-native-safety.mjs"
       - "scripts/ci/__tests__/check-ota-native-safety.test.mjs"
+      - "scripts/ci/__tests__/mobile-release-submit-contract.test.mjs"
+      - ".github/workflows/mobile-release.yml"
       - ".github/workflows/mobile.yml"
   pull_request:
     branches: [main]
@@ -99,6 +101,8 @@ on:
       - "scripts/check-ux-parity.mjs"
       - "scripts/ci/check-ota-native-safety.mjs"
       - "scripts/ci/__tests__/check-ota-native-safety.test.mjs"
+      - "scripts/ci/__tests__/mobile-release-submit-contract.test.mjs"
+      - ".github/workflows/mobile-release.yml"
       - ".github/workflows/mobile.yml"
   workflow_dispatch:
     inputs:
@@ -213,6 +217,18 @@ jobs:
       - name: E2E flow audit (copy drift, credentials, app id)
         run: npm run audit:e2e
 
+      # FIRST-RELEASE SCOPE: AIVO Focus must stay out of the initial store
+      # submission. Runs here WITHOUT --require-native (a PR job has no
+      # prebuilt native project; the check reports the native phase as skipped
+      # rather than passing it silently) so a committed Focus module config, a
+      # store profile that enables Focus, or Focus copy in store metadata fails
+      # in the PR that introduces it. The mobile-release workflow runs the same
+      # script with --prebuild --require-native, where the submitted artifact
+      # itself is inspected.
+      - name: First-release scope audit (Focus exclusion)
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/check-release-scope.mjs
+
       # Cross-platform parity gates: the same four auditors release
       # certification runs via scripts/run-all-audits.mjs (check:mobile-web-parity,
       # mobile:parity:strict, mobile:role-audit, ux:parity), executed here on
@@ -233,6 +249,16 @@ jobs:
       - name: OTA native-safety gate self-test (node:test)
         working-directory: ${{ github.workspace }}
         run: node --test scripts/ci/__tests__/check-ota-native-safety.test.mjs
+
+      # Store-submission seam of mobile-release.yml. Pins the defect that
+      # killed runs 30728559396 / 30746372442: `--json` passed to `eas submit`
+      # (a flag that command has never had), with the real error written to a
+      # stdout capture nothing printed. Static assertions, no device, no
+      # credentials — so the guard runs on every mobile-affecting PR rather
+      # than being discovered during a release.
+      - name: Mobile release submit-contract guard (node:test)
+        working-directory: ${{ github.workspace }}
+        run: node --test scripts/ci/__tests__/mobile-release-submit-contract.test.mjs
 
       - name: Bundle check (Metro export — proves the OTA payload builds)
         run: npx expo export --platform all --output-dir dist

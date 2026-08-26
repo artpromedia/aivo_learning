@@ -1,0 +1,10 @@
+﻿== 12 reads of the same detail ==
+200 200 200 200 200 200 200 200 200 200 200 200 
+== family-svc pods (age, image, restarts) ==
+family-svc-77fddc5d6-2r2nr  img=ghcr.io/artpromedia/aivo-family-svc@sha256:5dcc9c78221403e9774f710b11c1e641d8541430e818fee12c28c58c5c7095d2  started=2026-08-24T15:17:01Z
+family-svc-77fddc5d6-6kj94  img=ghcr.io/artpromedia/aivo-family-svc@sha256:5dcc9c78221403e9774f710b11c1e641d8541430e818fee12c28c58c5c7095d2  started=2026-08-24T15:16:30Z
+== per-pod 403/detail lines (6h) ==
+--- pod/family-svc-77fddc5d6-2r2nr
+0
+--- pod/family-svc-77fddc5d6-6kj94
+0

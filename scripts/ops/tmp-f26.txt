@@ -1,0 +1,16 @@
+﻿cta: {
+ "startFree": "Start free",
+ "startFreeForMyLearner": "Start free for my learner",
+ "bookDiscoveryCall": "Book a discovery call",
+ "explorePartnership": "Explore a partnership",
+ "seeFirstJourney": "See the first Aivo learning journey",
+ "seeFamilyPricing": "See family pricing",
+ "familyPricing": "Family pricing",
+ "reviewPilotOptions": "Review pilot options",
+ "visitTrustCenter": "Visit the Trust Center",
+ "logIn": "Log in"
+}
+navitems: howItWorks,learnerProfile,tutors,teams,insights,iepSupport,focus,aivoPad,whyAivo,iepNeurodiverse,homeschool,familyPricing,getStarted,schoolsDistricts,specialEducation,providers,pilots,implementation,trustCenter,privacyChildData,security,accessibility,aiGovernance,evidence,foundations,referral,research,government,pricing,contact,logIn,helpCenter,privacy,terms,coppa,ferpa
+navgroups: platform,families,institutions,trust,partners
+trust: status,items
+evidence: level

@@ -1,0 +1,4 @@
+﻿packages/lesson-shell build$ tsc
+packages/learner-ui build$ tsc
+packages/learner-ui build: Done
+packages/lesson-shell build: Done

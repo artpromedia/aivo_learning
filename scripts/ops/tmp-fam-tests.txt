@@ -1,0 +1,9 @@
+﻿npx.cmd : 'vitest' is not recognized as an internal or external command,
+At line:1 char:25
++ ... family-svc; npx.cmd vitest run test/learner-access.test.ts test/quiz- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ('vitest' is not...ternal command, 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+operable program or batch file.

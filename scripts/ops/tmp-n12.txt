@@ -1,0 +1,27 @@
+﻿ *   P0 — SOC 2 wording drift: any public line mentioning SOC 2 must either be
+ *        prohibitedAlternatives (fabricated capability, retired terminology,
+ *        overclaimed certifications, contradicted pricing)
+ *        a registry-approved rendering (localizedText) or an explicit denial
+ *   P0 — emotion-inference / meltdown-prediction / diagnostic capability
+ *        claims stated positively
+ *   P0 — learner-count caps ("up to N learners") contradicting the
+ *        per-learner subscription rule, in any locale
+ *   P1 — trial-length drift (a 30-day trial claim while the plan catalog says
+ *   P1 — unavailable-report claims (a pen-test/VPAT/ACR/SOC 2 report described
+ *   P1 — "certified" / "audited" / "compliant" / "certification" used
+ *        affirmatively outside an approved rendering or denial
+ *        as available when none exists)
+ *
+ * There is NO allowlist for defects. The only pass conditions are: the exact
+ * approved renderings in the registry, explicit denial phrasing, and
+ * structural exclusions (tests, build output, this gate, the registry that
+ * defines the vocabulary).
+const REPORT_SUBJECT_RE = /(penetration|pen[- ]test|VPAT|\bACR\b|SOC\s*2)/i;
+
+const REPORT_AVAILABLE_RE = /\b(available|erhältlich|disponible|disponível|利用可能)\b/i;
+const FUTURE_RE = /\b(will be|after|once|when|planned|expected|upon completion|only after)\b/i;
+
+const SOC2_RE = /SOC\s*2/i;
+
+// Approved renderings across all records/locales (exempt a line from claim rules).
+const APPROVED_TEXTS = [];

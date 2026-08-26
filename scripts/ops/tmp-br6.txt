@@ -1,0 +1,10 @@
+﻿8ccafb6ace9538abfce50ac1c2b635509e2577f3
+8ccafb6a feat(auth): SMS sign-up pivot dead-end steers to the email door instead of stranding a disabled input
+git : Automatic merge went well; stopped before committing as requested
+At line:1 char:268
++ ... mp-br6.txt; git merge --no-commit --no-ff origin/claude/district-admi ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Automatic merge...ng as requested 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

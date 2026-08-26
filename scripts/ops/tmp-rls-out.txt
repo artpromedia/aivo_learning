@@ -1,0 +1,14 @@
+﻿== whoami ==
+[{"current_user":"aivo_app","su":"off"}]
+== learners policies ==
+  learners_collaboration_read: (id IN ( SELECT learner_teachers.learner_id
+   FROM learner_teachers
+  WHERE ((learner_teachers.teacher_user_id = (NULLIF(current_setting('app.user_id'::text, true), ''::text))::uuid) AND ((learner_teachers.status)::text = 'ACCEPTED'::text))
+UNION
+ SELECT learner_caregivers.learner_id
+   FROM learne
+  learners_tenant_isolation: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::uuid)
+== enum leftovers ==
+[{"typname":"_ai_tenant_budget_ledger"},{"typname":"_sandbox_tenants"},{"typname":"_tenant_audit_events"},{"typname":"_tenant_configs"},{"typname":"_tenant_custom_domains"},{"typname":"_tenant_data_export_status"},{"typname":"_tenant_data_exports"},{"typname":"_tenant_domain_verifications"},{"typname":"_tenant_feature_flags"},{"typname":"_tenant_memberships"},{"typname":"_tenant_provisioning_jobs"},{"typname":"_tenant_roster_enrollments"},{"typname":"_tenant_roster_students"},{"typname":"_tenant_roster_teachers"},{"typname":"_tenant_service_classes"},{"typname":"_tenant_service_districts"},{"typname":"_tenant_service_schools"},{"typname":"_tenant_type"},{"typname":"_tenant_usages"},{"typname":"_tenants"},{"typname":"_web_tenant_settings"},{"typname":"ai_tenant_budget_ledger"},{"typname":"sandbox_tenants"},{"typname":"tenant_audit_events"},{"typname":"tenant_configs"},{"typname":"tenant_custom_domains"},{"typname":"tenant_data_export_status"},{"typname":"tenant_data_exports"},{"typname":"tenant_domain_verifications"},{"typname":"tenant_feature_flags"},{"typname":"tenant_memberships"},{"typname":"tenant_provisioning_jobs"},{"typname":"tenant_roster_enrollments"},{"typname":"tenant_roster_students"},{"typname":"tenant_roster_teachers"},{"typname":"tenant_service_classes"},{"typname":"tenant_service_districts"},{"typname":"tenant_service_schools"},{"typname":"tenant_type"},{"typname":"tenant_usages"},{"typname":"tenants"},{"typname":"web_tenant_settings"}]
+== the exact ownership read under RLS ==
+RLS read OK, rows=1

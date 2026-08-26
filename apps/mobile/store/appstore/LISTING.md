@@ -12,8 +12,14 @@ Compliance guardrails baked into this copy (do not "improve" them away):
 - Subscription section states name, per-learner price, 14-day trial,
   auto-renew and cancel mechanics + Terms/Privacy links (guideline 3.1.2).
 - No references to other mobile platforms or stores (2.3.10); "web" is fine.
-- AIVO Focus is described as distraction-free learning for AIVO sessions —
-  NEVER "parental control app", never "locks any device" (§5a rule).
+- AIVO Focus is NOT in this release (release-scope:post-v1) and must not
+  appear in this listing at all — no feature bullet, no add-on price, no
+  screenshot. The first release ships the "initial" scope
+  (packages/mobile-store-contract MOBILE_RELEASE_PROFILES): the Focus product
+  has no App Store Connect record, so naming it breaks guideline 2.3 (accurate
+  metadata) and would advertise a purchase the binary cannot complete. When
+  Focus does ship, the copy rule is: distraction-free learning for AIVO
+  sessions — NEVER "parental control app", never "locks any device" (§5a).
 - No medical/diagnostic claims: the app supports IEP goals and therapy
   coordination; it never diagnoses (mirrors the privacy stance).
 - Family-managed framing, not "for kids" marketing — the app is
@@ -103,8 +109,7 @@ SUBSCRIPTIONS
 Some features require an eligible subscription or organization-provided
 access; available features vary by role, plan, and region. Optional
 per-learner plans: AIVO Pro (USD $39.99/learner/month) and AIVO Premium
-(USD $59.99/learner/month), each with a 14-day free trial, plus the
-optional AIVO Focus add-on (USD $9.99/learner/month, no trial). One
+(USD $59.99/learner/month), each with a 14-day free trial. One
 subscription covers exactly one learner. Payment is charged to your Apple
 Account at confirmation of purchase, or at the end of the free trial.
 Subscriptions renew automatically unless cancelled at least 24 hours before

@@ -21,6 +21,23 @@
 import { nativeDestinations, type NavRole } from "@aivo/nav-registry";
 import type { Role } from "@mobile/shared";
 import { WEB_TO_MOBILE_ROUTE_PARITY } from "@mobile/routeParity";
+import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
+
+/**
+ * Screen ids this BINARY excludes by release scope, whatever the registry and
+ * the parity table say about the product as a whole.
+ *
+ * `parent-focus` is out of the FIRST store release (packages/mobile-store-contract
+ * MOBILE_RELEASE_PROFILES). It must leave BOTH sets, not just `topLevel`:
+ * `contextual` is derived from the route-parity table, which correctly still
+ * carries the web `/parent/focus` row, so dropping the destination alone would
+ * quietly re-admit the screen as a deep-link target. Out of both sets,
+ * `isNavigable` is false and the deep link resolves to the named recovery
+ * surface (ADR 0021) instead of a screen the release does not ship.
+ */
+function outOfReleaseScope(screen: string): boolean {
+  return screen === "parent-focus" && !focusReleaseEnabled();
+}
 
 const NAV_ROLES: NavRole[] = ["learner", "parent", "teacher", "therapist", "caregiver"];
 
@@ -40,7 +57,10 @@ const FLOW_SCREENS: Partial<Record<Role, readonly string[]>> = {
   learner: ["stage", "tutor", "complete", "tasks", "play", "badges", "gradebook", "link-recovery"],
   // "parent-focus" moved OUT of this list: the Focus Center is a declared nav
   // destination now (registry row parent/focus), not a deep-link-only flow.
-  parent: ["onboarding", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery"],
+  // "activation" is the activation-v2 flow screen (flag-gated in App.tsx —
+  // an OFF build renders the unknown-screen surface for it, same as any
+  // unregistered id, so listing it here leaks nothing).
+  parent: ["onboarding", "activation", "assessment", "learner-detail", "brain-clone-watch", "brain", "change-password", "billing", "link-recovery"],
   caregiver: ["assessment", "learner-detail", "brain", "change-password", "link-recovery"],
   teacher: [
     "assessment", "learner-detail", "learner-work", "adaptive", "provision",
@@ -75,16 +95,22 @@ function resolve(role: Role) {
   if (hit) return hit;
 
   const navRole = asNavRole(role);
-  const topLevel = new Set(nativeDestinations(navRole).map((d) => d.mobileScreen));
+  const topLevel = new Set(
+    nativeDestinations(navRole)
+      .map((d) => d.mobileScreen)
+      .filter((screen) => !outOfReleaseScope(screen)),
+  );
 
   const contextual = new Set<string>();
   const parity = WEB_TO_MOBILE_ROUTE_PARITY[navRole as keyof typeof WEB_TO_MOBILE_ROUTE_PARITY];
   if (parity) {
     for (const row of Object.values(parity)) {
+      if (outOfReleaseScope(row.mobileScreen)) continue;
       if (!topLevel.has(row.mobileScreen)) contextual.add(row.mobileScreen);
     }
   }
   for (const screen of FLOW_SCREENS[role] ?? []) {
+    if (outOfReleaseScope(screen)) continue;
     if (!topLevel.has(screen)) contextual.add(screen);
   }
 

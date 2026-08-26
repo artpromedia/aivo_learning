@@ -1,0 +1,127 @@
+# Activation v2 — happy path: welcome → auth → consent → learner quick start →
+# snapshot → starter profile → plan (Free) reachability. Convention-matched to
+# clerk-adult-signin.yaml (testID selectors; copy canaries only where the copy
+# is contractual).
+#
+# FLAG-GATED (EXPO_PUBLIC_ACTIVATION_V2=true builds only): on a default build
+# the welcome screen does not exist, so this flow is excluded from the default
+# suites via the flag-gated tag (e2e-plan.mjs) and runs on the flagged lane.
+#
+# FIXTURE: a FRESH parent account (no learners) — MAESTRO_ACTIVATION_EMAIL /
+# MAESTRO_ACTIVATION_PASSWORD. Reusing a seeded family here would route past
+# the quick start (the roster duplicate guard) and assert the wrong journey.
+appId: com.aivo.mobile
+name: activation-happy-path
+tags:
+  - activation-v2
+  - flag-gated
+  - parent
+  - release-critical
+---
+- launchApp:
+    clearState: true
+# A1 welcome — value first, auth second.
+- assertVisible:
+    id: "act-welcome-screen"
+- assertVisible: "Get started"
+- tapOn:
+    id: "act-welcome-get-started"
+# Existing auth surfaces (Login owns Clerk + legacy + learner PIN).
+- runFlow:
+    file: ../helpers/adult-sign-in-in-place.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_ACTIVATION_EMAIL}
+      PASSWORD: ${MAESTRO_ACTIVATION_PASSWORD}
+# B1 authority — a brand-new parent lands here (parentOnboarding → activation).
+- assertVisible:
+    id: "act-authority-screen"
+- tapOn:
+    id: "act-authority-parent"
+- tapOn:
+    id: "act-authority-confirm"
+# B2 COPPA — the CTA is inert until the affirmative checkbox is checked.
+- assertVisible:
+    id: "act-coppa-screen"
+- tapOn:
+    id: "act-coppa-agree"
+- assertVisible:
+    id: "act-coppa-screen"
+- tapOn:
+    id: "act-coppa-checkbox"
+- tapOn:
+    id: "act-coppa-agree"
+# B3 partner-AI disclosure — allow (the decline path is its own flow).
+- assertVisible:
+    id: "act-ai-screen"
+- tapOn:
+    id: "act-ai-toggle"
+- tapOn:
+    id: "act-ai-save"
+# B5 receipt.
+- assertVisible:
+    id: "act-receipt-card"
+- tapOn:
+    id: "act-receipt-continue"
+# C1 basics — the FIRST learner write (learner + consent grant, one operation).
+- assertVisible:
+    id: "act-basics-screen"
+- tapOn:
+    id: "act-basics-nickname"
+- inputText: "Alex"
+- hideKeyboard
+- tapOn:
+    id: "act-basics-band-g3_5"
+- tapOn:
+    id: "act-basics-continue"
+# C2 priorities → C3 sensory.
+- assertVisible:
+    id: "act-priorities-screen"
+- tapOn:
+    id: "act-priority-readingConfidence"
+- tapOn:
+    id: "act-priorities-continue"
+- assertVisible:
+    id: "act-sensory-screen"
+- tapOn:
+    id: "act-sensory-continue"
+# C4 snapshot — six questions, one tap each (option ids are canonical).
+- assertVisible:
+    id: "act-snapshot-screen"
+- tapOn:
+    id: "act-snapshot-option-buildingLevel"
+- tapOn:
+    id: "act-snapshot-next"
+- tapOn:
+    id: "act-snapshot-option-buildingLevel"
+- tapOn:
+    id: "act-snapshot-next"
+- tapOn:
+    id: "act-snapshot-option-shortTasks"
+- tapOn:
+    id: "act-snapshot-next"
+- tapOn:
+    id: "act-snapshot-option-headsUp"
+- tapOn:
+    id: "act-snapshot-next"
+- tapOn:
+    id: "act-snapshot-option-hard_tasks"
+- tapOn:
+    id: "act-snapshot-next"
+- tapOn:
+    id: "act-snapshot-option-steady"
+- tapOn:
+    id: "act-snapshot-next"
+# D — starter profile (honest pipeline; ready may take the poll budget).
+- extendedWaitUntil:
+    visible:
+      id: "act-preview-ready"
+    timeout: 60000
+- tapOn:
+    id: "act-preview-continue"
+# F1 — plans appear ONLY now, after personalized value.
+- assertVisible:
+    id: "act-plan-screen"
+- assertVisible:
+    id: "plan-free-continue"

@@ -1,0 +1,4 @@
+﻿root keys: brand,aivo,slate,fg,border,role,status,tutor,dataviz,admin,font,fs,radius,s,shadow,ease,dur,card,canvas,canvas-cool,grad-primary-from,grad-primary-to,auth-glow-violet,auth-glow-amber,parent-hero-glow,parent-hero-from,parent-hero-to,parent-hero-border,nav,focus,mask-stencil,explainer
+color: []
+shadow: ["sm","md","lg","xl","2xl","purple","purple-lg","card","card-warm","card-cool","modal","auth"]
+type? false space? false size? false container? false

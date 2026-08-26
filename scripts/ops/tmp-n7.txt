@@ -1,0 +1,5 @@
+﻿check-route-audit ΓÇö web pages=299 apis=229 ┬╖ platform-admin pages=53 apis=14 ┬╖ help-center pages=14 apis=10 ┬╖ mobile screens=248
+PASS: total=0 P0=0 P1=0 P2=0 P3=0
+    > claimIds: ["soc2-status", "penetration-testing", "wcag-target", "acr-vpat", "coppa-practices", "ferpa-practices", "subprocessors", "no-third-party-model-training", "no-emotion-inference", "virtual-brain-governance", "mod
+FAIL ΓÇö 16 findings (P0:16 P1:0 P2:0 P3:0)
+tsc=0

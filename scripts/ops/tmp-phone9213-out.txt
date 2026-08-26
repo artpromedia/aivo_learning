@@ -1,0 +1,32 @@
+﻿pod=identity-svc-5c579d9ccf-92nts
+false
+ssh : node:fs:440
+At line:1 char:49
++ ... 3.sh -Raw | ssh -o BatchMode=yes root@95.216.245.40 "tr -d '\r' | bas ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:fs:440:String) [], RemoteExc 
+   eption
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/proc/305/fd/pipe:[2401503757]'
+    at Object.readFileSync (node:fs:440:20)
+    at defaultLoadImpl (node:internal/modules/cjs/loader:1122:17)
+    at loadSource (node:internal/modules/cjs/loader:1808:20)
+    at Object..js (node:internal/modules/cjs/loader:1906:44)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] 
+(node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/proc/305/fd/pipe:[2401503757]'
+}
+
+Node.js v22.23.2
+command terminated with exit code 1

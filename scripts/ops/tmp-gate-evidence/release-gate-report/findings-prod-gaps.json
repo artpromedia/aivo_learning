@@ -1,0 +1,34 @@
+{
+  "script": "check-prod-gaps",
+  "ran_at": null,
+  "findings": [
+    {
+      "severity": "P2",
+      "file": "apps/web/src/app/api/e2e-fixtures/learner-readiness/route.ts",
+      "line": 1,
+      "message": "API route /api/e2e-fixtures/learner-readiness is defined but no source file references \"/api/e2e-fixtures/learner-readiness\"",
+      "evidence": "no caller in apps/web/src, apps/mobile/src, or services/*/src"
+    },
+    {
+      "severity": "P2",
+      "file": "apps/web/src/app/api/e2e-fixtures/pro-entitlement/route.ts",
+      "line": 1,
+      "message": "API route /api/e2e-fixtures/pro-entitlement is defined but no source file references \"/api/e2e-fixtures/pro-entitlement\"",
+      "evidence": "no caller in apps/web/src, apps/mobile/src, or services/*/src"
+    },
+    {
+      "severity": "P2",
+      "file": "apps/web/src/app/api/e2e-fixtures/status/route.ts",
+      "line": 1,
+      "message": "API route /api/e2e-fixtures/status is defined but no source file references \"/api/e2e-fixtures/status\"",
+      "evidence": "no caller in apps/web/src, apps/mobile/src, or services/*/src"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "p0": 0,
+    "p1": 0,
+    "p2": 3,
+    "p3": 0
+  }
+}

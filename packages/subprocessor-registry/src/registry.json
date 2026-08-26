@@ -7,9 +7,17 @@
       "id": "aws",
       "legalName": "Amazon Web Services, Inc.",
       "service": "Cloud hosting and storage",
-      "dataCategories": ["All service data (encrypted)"],
-      "dataSubjects": ["Learners", "Parents", "Staff"],
-      "regions": ["United States (us-east-1, us-west-2)"],
+      "dataCategories": [
+        "All service data (encrypted)"
+      ],
+      "dataSubjects": [
+        "Learners",
+        "Parents",
+        "Staff"
+      ],
+      "regions": [
+        "United States (us-east-1, us-west-2)"
+      ],
       "transferMechanism": "No offshore transfer",
       "retention": "Life of contract plus 30-day deletion",
       "learnerContent": true,
@@ -21,15 +29,27 @@
       "effectiveDate": "2024-03-01",
       "notificationDate": "2026-08-15",
       "active": true,
-      "approval": { "status": "approved", "via": "design-handoff-2026-08-15", "approvedAt": "2026-08-15" }
+      "approval": {
+        "status": "approved",
+        "via": "design-handoff-2026-08-15",
+        "approvedAt": "2026-08-15"
+      },
+      "parentalPermission": "not_required",
+      "declineFallback": null
     },
     {
       "id": "anthropic",
       "legalName": "Anthropic, PBC",
       "service": "AI lesson generation and tutor dialogue",
-      "dataCategories": ["Pseudonymized lesson context, no learner names"],
-      "dataSubjects": ["Learners (pseudonymized)"],
-      "regions": ["United States"],
+      "dataCategories": [
+        "Pseudonymized lesson context, no learner names"
+      ],
+      "dataSubjects": [
+        "Learners (pseudonymized)"
+      ],
+      "regions": [
+        "United States"
+      ],
       "transferMechanism": "No offshore transfer",
       "retention": "Zero-retention API terms",
       "learnerContent": false,
@@ -41,15 +61,29 @@
       "effectiveDate": "2025-01-01",
       "notificationDate": "2026-08-15",
       "active": true,
-      "approval": { "status": "approved", "via": "design-handoff-2026-08-15", "approvedAt": "2026-08-15" }
+      "approval": {
+        "status": "approved",
+        "via": "design-handoff-2026-08-15",
+        "approvedAt": "2026-08-15"
+      },
+      "parentalPermission": "undetermined",
+      "declineFallback": null
     },
     {
       "id": "stripe",
       "legalName": "Stripe, Inc.",
       "service": "Payment processing",
-      "dataCategories": ["Payment details", "Billing contact"],
-      "dataSubjects": ["Parents", "Districts"],
-      "regions": ["United States"],
+      "dataCategories": [
+        "Payment details",
+        "Billing contact"
+      ],
+      "dataSubjects": [
+        "Parents",
+        "Districts"
+      ],
+      "regions": [
+        "United States"
+      ],
       "transferMechanism": "PCI DSS Level 1 environment",
       "retention": "Per financial regulation",
       "learnerContent": false,
@@ -57,19 +91,35 @@
       "modelTrainingAllowed": false,
       "contractStatus": "verification_pending",
       "securityReviewDate": null,
-      "attestations": ["PCI DSS Level 1 (Stripe's own attestation)"],
+      "attestations": [
+        "PCI DSS Level 1 (Stripe's own attestation)"
+      ],
       "effectiveDate": "2024-03-01",
       "notificationDate": "2026-08-15",
       "active": true,
-      "approval": { "status": "approved", "via": "design-handoff-2026-08-15", "approvedAt": "2026-08-15" }
+      "approval": {
+        "status": "approved",
+        "via": "design-handoff-2026-08-15",
+        "approvedAt": "2026-08-15"
+      },
+      "parentalPermission": "not_required",
+      "declineFallback": null
     },
     {
       "id": "twilio-sendgrid",
       "legalName": "Twilio Inc. (SendGrid)",
       "service": "Transactional email (pending activation)",
-      "dataCategories": ["Email address", "Message content"],
-      "dataSubjects": ["Parents", "Staff"],
-      "regions": ["United States"],
+      "dataCategories": [
+        "Email address",
+        "Message content"
+      ],
+      "dataSubjects": [
+        "Parents",
+        "Staff"
+      ],
+      "regions": [
+        "United States"
+      ],
       "transferMechanism": "No offshore transfer",
       "retention": "30 days of logs",
       "learnerContent": false,
@@ -81,16 +131,28 @@
       "effectiveDate": "2026-09-15",
       "notificationDate": "2026-08-15",
       "active": false,
-      "approval": { "status": "approved", "via": "design-handoff-2026-08-15", "approvedAt": "2026-08-15" },
-      "note": "Listed as pending per the approved register. KNOWN DISCREPANCY: services/comms-svc currently integrates Postmark (src/lib/postmark.ts); the operator must either verify and add a Postmark row or complete the SendGrid migration before activating this row. Tracked in docs/compliance/external-blockers.md row 6."
+      "approval": {
+        "status": "approved",
+        "via": "design-handoff-2026-08-15",
+        "approvedAt": "2026-08-15"
+      },
+      "note": "Listed as pending per the approved register. KNOWN DISCREPANCY: services/comms-svc currently integrates Postmark (src/lib/postmark.ts); the operator must either verify and add a Postmark row or complete the SendGrid migration before activating this row. Tracked in docs/compliance/external-blockers.md row 6.",
+      "parentalPermission": "not_required",
+      "declineFallback": null
     },
     {
       "id": "sentry",
       "legalName": "Functional Software, Inc. (Sentry)",
       "service": "Error monitoring",
-      "dataCategories": ["Diagnostics with personal information scrubbed before send"],
-      "dataSubjects": ["None (pseudonymous)"],
-      "regions": ["United States"],
+      "dataCategories": [
+        "Diagnostics with personal information scrubbed before send"
+      ],
+      "dataSubjects": [
+        "None (pseudonymous)"
+      ],
+      "regions": [
+        "United States"
+      ],
       "transferMechanism": "No offshore transfer",
       "retention": "90 days",
       "learnerContent": false,
@@ -102,15 +164,29 @@
       "effectiveDate": "2024-06-01",
       "notificationDate": "2026-08-15",
       "active": true,
-      "approval": { "status": "approved", "via": "design-handoff-2026-08-15", "approvedAt": "2026-08-15" }
+      "approval": {
+        "status": "approved",
+        "via": "design-handoff-2026-08-15",
+        "approvedAt": "2026-08-15"
+      },
+      "parentalPermission": "not_required",
+      "declineFallback": null
     },
     {
       "id": "expo",
       "legalName": "Expo (650 Industries, Inc.)",
       "service": "Mobile push notification delivery",
-      "dataCategories": ["Device push tokens"],
-      "dataSubjects": ["Parents", "Staff", "Learners"],
-      "regions": ["United States"],
+      "dataCategories": [
+        "Device push tokens"
+      ],
+      "dataSubjects": [
+        "Parents",
+        "Staff",
+        "Learners"
+      ],
+      "regions": [
+        "United States"
+      ],
       "transferMechanism": "No offshore transfer",
       "retention": "Until the device unregisters",
       "learnerContent": false,
@@ -122,7 +198,13 @@
       "effectiveDate": "2024-11-01",
       "notificationDate": "2026-08-15",
       "active": true,
-      "approval": { "status": "approved", "via": "design-handoff-2026-08-15", "approvedAt": "2026-08-15" }
+      "approval": {
+        "status": "approved",
+        "via": "design-handoff-2026-08-15",
+        "approvedAt": "2026-08-15"
+      },
+      "parentalPermission": "not_required",
+      "declineFallback": null
     }
   ],
   "history": [

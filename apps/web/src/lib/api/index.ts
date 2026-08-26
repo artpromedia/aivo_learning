@@ -5331,8 +5331,30 @@ export const getTransitionCompliance = () => call<TransitionComplianceRollup>(`/
  * `guardianId` is optional: when a parent/caregiver grants for their own learner the
  * server records the signed-in actor as the guardian of record (onboarding path).
  */
-export const grantConsent = (learnerId: ID, guardianId?: ID, method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority") =>
-  call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, ...(guardianId ? { guardianId } : {}), method }) });
+export const grantConsent = (
+  learnerId: ID,
+  guardianId?: ID,
+  method: "signed_form" | "credit_card" | "gov_id" | "district_authority" = "district_authority",
+  // Optional consent SCOPE tokens (comma-separated) — the route already
+  // accepts them; the server defaults to "ai_tutoring,data_processing" when
+  // absent. Activation v2 passes "third_party_ai" here iff the adult
+  // affirmatively opted in on the AI-disclosure step (B3), following the same
+  // per-scope structural-gate pattern as `speech_capture`
+  // (apps/web/src/server/services/compliance/consent.ts). `evidenceRef`
+  // carries the versioned affirmation reference (policy revision + surface),
+  // so the row records WHICH policy text the adult saw.
+  opts?: { scope?: string; evidenceRef?: string },
+) =>
+  call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, ...(guardianId ? { guardianId } : {}), method, ...(opts?.scope ? { scope: opts.scope } : {}), ...(opts?.evidenceRef ? { evidenceRef: opts.evidenceRef } : {}) }) });
+/** Narrow/extend ONLY the third-party-AI permission (base COPPA grant untouched).
+ * The Settings revocation path WS6 requires: after `allowed=false`, no active
+ * consent row carries the `third_party_ai` scope token, so scope-gated
+ * routing refuses future third-party transfers. */
+export const setAiProcessingConsent = (learnerId: ID, allowed: boolean) =>
+  call<{ updated: boolean; id?: string; allowed?: boolean }>(`/api/compliance/consent`, {
+    method: "POST",
+    body: JSON.stringify({ action: "set_ai_processing", learnerId, allowed }),
+  });
 export const revokeConsent = (learnerId: ID) =>
   call<{ revoked: boolean }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "revoke", learnerId }) });
 /** FERPA data-subject rights: export / correct / erase a learner's education record. */

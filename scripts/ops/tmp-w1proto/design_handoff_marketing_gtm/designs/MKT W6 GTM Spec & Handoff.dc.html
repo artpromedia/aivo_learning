@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: #F1F5F9; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; }
+  </style>
+</helmet>
+<div style="min-height:100vh;font-family:var(--font-body);color:var(--fg-2)">
+
+  <header style="background:#0F172A;padding:22px 28px;position:sticky;top:0;z-index:80;box-shadow:0 8px 24px rgba(15,23,42,.28)">
+    <div style="max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:14px">
+      <img src="apps/web/public/assets/aivo-logo-white.png" alt="Aivo Learning" style="height:24px;width:auto">
+      <div style="border-inline-start:1px solid #334155;padding-inline-start:14px">
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:#fff">MW6 · GTM spec &amp; engineering handoff</div>
+        <div style="font-size:12px;color:#94A3B8;font-weight:600">Marketing frontend redesign · 24 deliverables · <span style="font-family:var(--font-mono);font-size:11px">docs/design/marketing-gtm-aligned-v2.md</span></div>
+      </div>
+      <div style="margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:6px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="8">
+          <button onClick="{{ t.onClick }}" style="{{ t.style }}">{{ t.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+  </header>
+
+  <div style="max-width:1320px;margin:0 auto;padding:26px 28px 72px">
+
+    <sc-if value="{{ isAlign }}" hint-placeholder-val="{{ true }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">GTM-to-website alignment matrix</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Every controlling GTM element, where the site expresses it, and the guardrail that keeps it honest. Confidential operating targets, forecasts, pipeline counts, and unapproved pricing appear nowhere public.</p>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 1.5fr .8fr 1.4fr;background:var(--slate-50);border-bottom:1px solid var(--slate-200);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-4)">
+          <div style="padding:12px 16px">GTM element</div><div style="padding:12px 14px">Site expression</div><div style="padding:12px 14px">Where</div><div style="padding:12px 14px">Guardrail</div>
+        </div>
+        <sc-for list="{{ alignRows }}" as="r" hint-placeholder-count="14">
+          <div style="display:grid;grid-template-columns:1fr 1.5fr .8fr 1.4fr;border-bottom:1px solid var(--slate-100);font-size:13px">
+            <div style="padding:13px 16px;font-weight:800;color:var(--fg-1)">{{ r.a }}</div>
+            <div style="padding:13px 14px;color:var(--fg-2);line-height:1.55">{{ r.b }}</div>
+            <div style="padding:13px 14px"><span style="font-family:var(--font-mono);font-size:11px;font-weight:700;color:#5B21B6;background:#F5F3FF;border-radius:6px;padding:2px 7px">{{ r.c }}</span></div>
+            <div style="padding:13px 14px;color:var(--fg-3);line-height:1.55">{{ r.d }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTerms }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">Terminology: audit, retired terms, glossary</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Ten findings against <span style="font-family:var(--font-mono);font-size:12px">main</span>, the terms that leave public copy, and the approved public vocabulary.</p>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;overflow:hidden;margin-bottom:20px">
+        <div style="display:grid;grid-template-columns:32px 1.2fr 1.2fr 1.3fr;background:var(--slate-50);border-bottom:1px solid var(--slate-200);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-4)">
+          <div style="padding:12px 0 12px 16px">#</div><div style="padding:12px 14px">Current state</div><div style="padding:12px 14px">Location</div><div style="padding:12px 14px">Action</div>
+        </div>
+        <sc-for list="{{ auditRows }}" as="r" hint-placeholder-count="10">
+          <div style="display:grid;grid-template-columns:32px 1.2fr 1.2fr 1.3fr;border-bottom:1px solid var(--slate-100);font-size:13px">
+            <div style="padding:12px 0 12px 16px;font-weight:800;color:var(--fg-4)">{{ r.n }}</div>
+            <div style="padding:12px 14px;font-weight:700;color:var(--fg-1);line-height:1.5">{{ r.cur }}</div>
+            <div style="padding:12px 14px"><span style="font-family:var(--font-mono);font-size:11px;color:var(--fg-3);line-height:1.5">{{ r.loc }}</span></div>
+            <div style="padding:12px 14px;color:var(--fg-2);line-height:1.5">{{ r.act }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+        <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:18px;padding:20px">
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#991B1B;margin-bottom:4px">Retired from public marketing</div>
+          <div style="font-size:12.5px;color:#B91C1C;margin-bottom:12px;font-weight:700">Never a public product, category, or capability name.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ retired }}" as="x" hint-placeholder-count="11">
+              <span style="font-size:12px;font-weight:800;color:#991B1B;background:#fff;border:1px solid #FECACA;border-radius:99px;padding:5px 11px">{{ x }}</span>
+            </sc-for>
+          </div>
+          <div style="font-size:12px;color:#B91C1C;line-height:1.6;margin-top:12px"><strong>Brain Clone</strong> survives only in explicitly internal research materials. <strong>Calm Space</strong> stays a verified learner-experience capability but is not one of the eight commercial components and never appears in navigation.</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:20px">
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin-bottom:12px">Approved public glossary</div>
+          <sc-for list="{{ glossary }}" as="g" hint-placeholder-count="12">
+            <div style="display:grid;grid-template-columns:minmax(140px,.9fr) 1.4fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--slate-100);font-size:12.5px">
+              <div style="font-weight:800;color:var(--fg-1)">{{ g.t }}</div>
+              <div style="color:var(--fg-3);line-height:1.5">{{ g.d }}</div>
+            </div>
+          </sc-for>
+          <div style="font-size:12px;color:var(--fg-3);line-height:1.6;margin-top:10px">Casing: sentence case for headings <em>and</em> buttons; title case only for product names. <strong>Aivo</strong> in prose; the logo asset controls its own casing.</div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isMap }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">Sitemap &amp; funnel maps</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Five nav groups, auth on the app host only, partner and Arabic routes shipped unpublished until approved.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px">
+        <sc-for list="{{ siteGroups }}" as="g" hint-placeholder-count="6">
+          <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:18px">
+            <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1);margin-bottom:2px">{{ g.label }}</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:#5B21B6;margin-bottom:10px">{{ g.root }}</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <sc-for list="{{ g.items }}" as="i" hint-placeholder-count="6">
+                <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:12.5px">
+                  <span style="font-family:var(--font-mono);font-size:11px;color:var(--fg-2);font-weight:600">{{ i.path }}</span>
+                  <span style="color:var(--fg-4)">{{ i.name }}</span>
+                  <sc-if value="{{ i.note }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size:9.5px;font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:99px;padding:1px 7px">{{ i.note }}</span>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{ funnels }}" as="f" hint-placeholder-count="4">
+          <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:18px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <span style="width:9px;height:9px;border-radius:99px;background:{{ f.color }}"></span>
+              <span style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1)">{{ f.label }}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+              <sc-for list="{{ f.steps }}" as="st" hint-placeholder-count="8">
+                <span style="font-size:12px;font-weight:700;color:var(--fg-2);background:var(--slate-50);border:1px solid var(--slate-200);border-radius:8px;padding:5px 10px">{{ st }}</span>
+              </sc-for>
+            </div>
+            <div style="font-size:12px;color:var(--fg-3);line-height:1.55;margin-top:10px">{{ f.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCta }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">CTA matrix by route and audience</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Never three equally dominant CTAs in one header state. Suppression rules are as binding as the CTAs themselves.</p>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1.2fr;background:var(--slate-50);border-bottom:1px solid var(--slate-200);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-4)">
+          <div style="padding:12px 16px">Route / state</div><div style="padding:12px 14px">Primary</div><div style="padding:12px 14px">Secondary</div><div style="padding:12px 14px">Tertiary / suppression</div>
+        </div>
+        <sc-for list="{{ ctaRows }}" as="r" hint-placeholder-count="18">
+          <div style="display:grid;grid-template-columns:1.1fr 1.1fr 1fr 1.2fr;border-bottom:1px solid var(--slate-100);font-size:12.5px">
+            <div style="padding:11px 16px;font-weight:800;color:var(--fg-1)">{{ r.route }}</div>
+            <div style="padding:11px 14px;color:var(--fg-2);font-weight:700">{{ r.p }}</div>
+            <div style="padding:11px 14px;color:var(--fg-3)">{{ r.s }}</div>
+            <div style="padding:11px 14px"><span style="{{ r.tStyle }}">{{ r.t }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isForms }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">Form spec &amp; analytics annotation map</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Progressive disclosure, accessible error handling, and a fully annotated funnel with no PII anywhere in it.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px">
+        <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:20px">
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin-bottom:10px">Institutional discovery form</div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5B21B6;margin-bottom:6px">Step 1 · basics</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px">
+            <sc-for list="{{ formStep1 }}" as="f" hint-placeholder-count="6">
+              <span style="font-size:11.5px;font-weight:700;color:var(--fg-2);background:var(--slate-50);border:1px solid var(--slate-200);border-radius:8px;padding:4px 9px">{{ f }}</span>
+            </sc-for>
+          </div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#5B21B6;margin-bottom:6px">Step 2 · fit &amp; timeline</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            <sc-for list="{{ formStep2 }}" as="f" hint-placeholder-count="12">
+              <span style="font-size:11.5px;font-weight:700;color:var(--fg-2);background:var(--slate-50);border:1px solid var(--slate-200);border-radius:8px;padding:4px 9px">{{ f }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:20px">
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin-bottom:10px">Validation &amp; submission rules</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ formRules }}" as="r" hint-placeholder-count="7">
+              <div style="display:flex;gap:8px;font-size:12.5px;color:var(--fg-2);line-height:1.55"><span style="color:#10B981;font-weight:800">✓</span><span>{{ r }}</span></div>
+            </sc-for>
+          </div>
+          <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:12px;margin-top:12px;font-size:12px;color:#991B1B;line-height:1.55"><strong>Never:</strong> imply the account is qualified or the pilot approved; imply a partnership, endorsement, or program approval; clear typed values on error.</div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:20px">
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin-bottom:12px">Analytics events</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+          <sc-for list="{{ analytics }}" as="a" hint-placeholder-count="4">
+            <div>
+              <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:{{ a.color }};margin-bottom:8px">{{ a.group }}</div>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <sc-for list="{{ a.events }}" as="e" hint-placeholder-count="8">
+                  <span style="font-family:var(--font-mono);font-size:11px;color:var(--fg-2);background:var(--slate-50);border-radius:6px;padding:3px 8px">{{ e }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background:#F5F3FF;border:1px solid #DDD6FE;border-radius:12px;padding:12px;margin-top:16px;font-size:12.5px;color:#5B21B6;line-height:1.6"><strong>Rules:</strong> no PII in any property · events fire only after consent opt-in · learner-level identifiers never leave the app host · campaign and partner attribution travel through the signup handoff as opaque IDs.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isGates }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">Approval-state specifications</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Pricing, claims, trust, and hardware readiness. Every gated surface defaults to its most conservative state.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+        <sc-for list="{{ gateCards }}" as="g" hint-placeholder-count="4">
+          <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:20px">
+            <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin-bottom:4px">{{ g.title }}</div>
+            <div style="font-size:12.5px;color:var(--fg-3);line-height:1.55;margin-bottom:12px">{{ g.sub }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px">
+              <sc-for list="{{ g.states }}" as="st" hint-placeholder-count="5">
+                <span style="font-size:11px;font-weight:800;color:#5B21B6;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:99px;padding:4px 10px">{{ st }}</span>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px">
+              <sc-for list="{{ g.rules }}" as="r" hint-placeholder-count="4">
+                <div style="display:flex;gap:8px;font-size:12.5px;color:var(--fg-2);line-height:1.55"><span style="color:#10B981;font-weight:800">✓</span><span>{{ r }}</span></div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;overflow:hidden;margin-top:20px">
+        <div style="padding:16px 18px;border-bottom:1px solid var(--slate-200)"><span style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1)">Trust-status matrix</span> <span style="font-size:12px;color:var(--fg-3);font-weight:700">· mirrors trust.md v3.0</span></div>
+        <sc-for list="{{ trustMatrix }}" as="t" hint-placeholder-count="6">
+          <div style="display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:12px;padding:12px 18px;border-bottom:1px solid var(--slate-100);align-items:center">
+            <div><div style="font-weight:800;font-size:13.5px;color:var(--fg-1)">{{ t.item }}</div><div style="font-size:12px;color:var(--fg-3);line-height:1.5">{{ t.note }}</div></div>
+            <span style="{{ t.chip }}">{{ t.status }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isFlags }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">Approval-flag registry</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Fourteen flags, each with a named decision owner and unblock criteria. Every flag fails closed: a missing or unreadable value resolves to the conservative default.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+        <sc-for list="{{ flagFilters }}" as="f" hint-placeholder-count="4">
+          <button onClick="{{ f.onClick }}" style="{{ f.style }}">{{ f.label }}</button>
+        </sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1.1fr 1fr .8fr .9fr 1.3fr;background:var(--slate-50);border-bottom:1px solid var(--slate-200);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-4)">
+          <div style="padding:12px 16px">Flag</div><div style="padding:12px 14px">Surface</div><div style="padding:12px 14px">Default</div><div style="padding:12px 14px">Owner</div><div style="padding:12px 14px">Unblock criteria</div>
+        </div>
+        <sc-for list="{{ flagRows }}" as="r" hint-placeholder-count="14">
+          <div style="display:grid;grid-template-columns:1.1fr 1fr .8fr .9fr 1.3fr;border-bottom:1px solid var(--slate-100);font-size:12.5px">
+            <div style="padding:12px 16px"><span style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:#5B21B6;line-height:1.4">{{ r.key }}</span></div>
+            <div style="padding:12px 14px;color:var(--fg-2);line-height:1.5">{{ r.surface }}</div>
+            <div style="padding:12px 14px"><span style="{{ r.chip }}">{{ r.def }}</span></div>
+            <div style="padding:12px 14px;font-weight:700;color:var(--fg-1);line-height:1.45">{{ r.owner }}</div>
+            <div style="padding:12px 14px;color:var(--fg-3);line-height:1.5">{{ r.unblock }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px">
+        <div style="background:#0F172A;border-radius:18px;padding:20px">
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#fff;margin-bottom:8px">CI enforcement</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,.68);line-height:1.6;margin-bottom:12px">The build fails when a gated string appears in markup instead of behind its flag:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            <sc-for list="{{ ciGuards }}" as="g" hint-placeholder-count="7">
+              <span style="font-size:11.5px;font-weight:700;color:#FCA5A5;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.28);border-radius:8px;padding:4px 9px">{{ g }}</span>
+            </sc-for>
+          </div>
+          <div style="font-size:12px;color:rgba(255,255,255,.5);line-height:1.55;margin-top:12px">Flag defaults are asserted by a test, so a config regression cannot silently open a gate.</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:20px">
+          <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin-bottom:8px">Escalation path</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ escalation }}" as="e" hint-placeholder-count="4">
+              <div style="display:flex;gap:8px;font-size:12.5px;color:var(--fg-2);line-height:1.55"><span style="color:#10B981;font-weight:800">{{ e.n }}</span><span>{{ e.t }}</span></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:18px;padding:20px;margin-top:16px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
+          <span style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#92400E">trust.md copy change</span>
+          <span style="font-size:10px;font-weight:800;color:#92400E;background:#fff;border:1px solid #FDE68A;border-radius:99px;padding:3px 10px">Legal review required</span>
+        </div>
+        <div style="font-size:13px;color:#92400E;line-height:1.6;margin-bottom:14px;max-width:80ch">Audit finding 2 touches a published assurance document. Substance is unchanged: only the retired product name is replaced, and the revision bumps to v3.1 with a new "Last updated" date. Full before and after, companion file changes, and acceptance criteria live in <span style="font-family:var(--font-mono);font-size:12px">docs/design/trust-md-copy-change.md</span></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
+          <div style="background:#fff;border:1px solid #FECACA;border-radius:14px;padding:14px">
+            <div style="font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#991B1B;margin-bottom:6px">Before</div>
+            <div style="font-size:12.5px;color:var(--fg-2);line-height:1.6">"<strong style="background:#FEE2E2">The Virtual Brain</strong> is <strong style="background:#FEE2E2">a governed learner profile</strong> your family reviews, corrects, exports, and can delete."</div>
+          </div>
+          <div style="background:#fff;border:1px solid #A7F3D0;border-radius:14px;padding:14px">
+            <div style="font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#047857;margin-bottom:6px">After</div>
+            <div style="font-size:12.5px;color:var(--fg-2);line-height:1.6">"<strong style="background:#D1FAE5">The Aivo Adaptive Learner Profile</strong> is <strong style="background:#D1FAE5">a governed record</strong> your family reviews, corrects, exports, and can delete."</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#92400E;line-height:1.55;margin-top:12px">The second noun becomes "record" only to avoid "profile" twice in one sentence. The anchor id, heading, and all four commitments are untouched.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isComp }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">Component inventory &amp; accessibility annotations</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Every gated surface takes an approval-state prop instead of hardcoding availability.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px">
+        <sc-for list="{{ compGroups }}" as="c" hint-placeholder-count="3">
+          <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:18px">
+            <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1);margin-bottom:10px">{{ c.label }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px">
+              <sc-for list="{{ c.items }}" as="i" hint-placeholder-count="10">
+                <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--fg-2);background:var(--slate-50);border:1px solid var(--slate-200);border-radius:7px;padding:4px 8px">{{ i }}</span>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:minmax(170px,.8fr) 1.6fr;background:var(--slate-50);border-bottom:1px solid var(--slate-200);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-4)">
+          <div style="padding:12px 16px">Area</div><div style="padding:12px 14px">Contract</div>
+        </div>
+        <sc-for list="{{ a11yRows }}" as="r" hint-placeholder-count="12">
+          <div style="display:grid;grid-template-columns:minmax(170px,.8fr) 1.6fr;border-bottom:1px solid var(--slate-100);font-size:12.5px">
+            <div style="padding:11px 16px;font-weight:800;color:var(--fg-1)">{{ r.area }}</div>
+            <div style="padding:11px 14px;color:var(--fg-2);line-height:1.6">{{ r.rule }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:18px;margin-top:16px">
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1);margin-bottom:10px">Responsive coverage designed</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{ breakpoints }}" as="b" hint-placeholder-count="10">
+            <span style="font-size:12px;font-weight:800;color:#047857;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:99px;padding:5px 11px">{{ b }}</span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isHandoff }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">Engineering handoff</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">Six PRs in order, with the hard failures that should block a merge. Full spec: <span style="font-family:var(--font-mono);font-size:12px">docs/design/marketing-gtm-aligned-v2.md</span></p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">
+        <sc-for list="{{ prs }}" as="p" hint-placeholder-count="6">
+          <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:18px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start">
+            <span style="width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#7C3AED,#9333EA);color:#fff;font-family:var(--font-heading);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center">{{ p.n }}</span>
+            <div>
+              <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin-bottom:4px">{{ p.title }}</div>
+              <div style="font-size:13px;color:var(--fg-3);line-height:1.6;margin-bottom:8px">{{ p.body }}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px">
+                <sc-for list="{{ p.files }}" as="f" hint-placeholder-count="3">
+                  <span style="font-family:var(--font-mono);font-size:10.5px;color:#5B21B6;background:#F5F3FF;border-radius:6px;padding:3px 8px">{{ f }}</span>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#0F172A;border-radius:18px;padding:22px;margin-bottom:20px">
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:18px;color:#fff;margin-bottom:4px">Hard failures</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:14px">Any one of these should block a merge.</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px">
+          <sc-for list="{{ hardFails }}" as="h" hint-placeholder-count="9">
+            <div style="display:flex;gap:8px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.28);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#FCA5A5;line-height:1.5"><span style="font-weight:800">✕</span><span>{{ h }}</span></div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;padding:20px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+          <div>
+            <div style="font-family:var(--font-heading);font-weight:600;font-size:18px;color:var(--fg-1)">Design acceptance checklist</div>
+            <div style="font-size:12.5px;color:var(--fg-3);font-weight:700">{{ checkedCount }} of {{ checkTotal }} confirmed</div>
+          </div>
+          <button onClick="{{ resetChecks }}" style="cursor:pointer;white-space:nowrap;border-radius:999px;border:1.5px solid var(--slate-300);background:#fff;padding:9px 16px;font-size:12.5px;font-weight:800;color:var(--fg-1);font-family:var(--font-body)">Reset</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <sc-for list="{{ checks }}" as="c" hint-placeholder-count="18">
+            <button onClick="{{ c.onClick }}" style="{{ c.style }}">
+              <span style="{{ c.box }}">{{ c.mark }}</span>
+              <span style="text-align:start;line-height:1.5">{{ c.label }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDeliv }}" hint-placeholder-val="{{ false }}">
+      <div style="margin-bottom:18px">
+        <h1 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:var(--fg-1);margin:0 0 6px">Deliverables register</h1>
+        <p style="font-size:14px;color:var(--fg-3);margin:0;max-width:80ch">The 22 requested deliverables plus the two implemented flag items, with where each one lives.</p>
+      </div>
+      <div style="background:#fff;border:1px solid var(--slate-200);border-radius:18px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:32px 1.3fr 1.5fr;background:var(--slate-50);border-bottom:1px solid var(--slate-200);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-4)">
+          <div style="padding:12px 0 12px 16px">#</div><div style="padding:12px 14px">Deliverable</div><div style="padding:12px 14px">Where it lives</div>
+        </div>
+        <sc-for list="{{ deliverables }}" as="d" hint-placeholder-count="22">
+          <div style="display:grid;grid-template-columns:32px 1.3fr 1.5fr;border-bottom:1px solid var(--slate-100);font-size:12.5px;align-items:center">
+            <div style="padding:10px 0 10px 16px;font-weight:800;color:var(--fg-4)">{{ d.n }}</div>
+            <div style="padding:10px 14px;font-weight:700;color:var(--fg-1)">{{ d.name }}</div>
+            <div style="padding:10px 14px"><span style="font-family:var(--font-mono);font-size:11px;color:#5B21B6;background:#F5F3FF;border-radius:6px;padding:3px 8px">{{ d.where }}</span></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:18px;padding:20px;margin-top:16px">
+        <div style="font-family:var(--font-heading);font-weight:600;font-size:17px;color:#047857;margin-bottom:6px">Design files in this project</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{ designFiles }}" as="f" hint-placeholder-count="6">
+            <span style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;color:#047857;background:#fff;border:1px solid #A7F3D0;border-radius:8px;padding:5px 10px">{{ f }}</span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;section&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;align&quot;, &quot;terms&quot;, &quot;map&quot;, &quot;cta&quot;, &quot;forms&quot;, &quot;gates&quot;, &quot;flags&quot;, &quot;comp&quot;, &quot;handoff&quot;, &quot;deliv&quot;], &quot;default&quot;: &quot;align&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;State&quot;}}">
+class Component extends DCLogic {
+  state = { tab: (this.props && this.props.section) || "align", checked: {}, flagFilter: "all" };
+  renderVals() {
+    const s = this.state;
+    const set = (p) => () => this.setState(p);
+    const tabDefs = [["align", "Alignment"], ["terms", "Terminology"], ["map", "Sitemap & funnels"], ["cta", "CTA matrix"], ["forms", "Forms & analytics"], ["gates", "Approval states"], ["flags", "Flag registry"], ["comp", "Components & a11y"], ["handoff", "Handoff"], ["deliv", "Deliverables"]];
+    const tabs = tabDefs.map(([id, label]) => ({
+      label,
+      style: { padding: "7px 13px", borderRadius: "999px", fontSize: "12.5px", fontWeight: 800, fontFamily: "Nunito, sans-serif", whiteSpace: "nowrap", cursor: "pointer", border: "1px solid " + (s.tab === id ? "#7C3AED" : "#334155"), background: s.tab === id ? "#7C3AED" : "transparent", color: s.tab === id ? "#fff" : "#94A3B8" },
+      onClick: set({ tab: id }),
+    }));
+    const alignRows = [
+      { a: "Public category", b: "Hero eyebrow plus the category comparison table", c: "MW1 §1, §4", d: "\"AI tutor\" only as a functional descriptor, never the corporate category" },
+      { a: "Positioning line", b: "Page H1, verbatim", c: "MW1 §1", d: "One H1 per page; line never paraphrased" },
+      { a: "Market wedge", b: "Hero support copy plus the first-unmistakable-outcome sequence", c: "MW1 §1, §3", d: "Never lead with tutor count, hardware, or product inventory" },
+      { a: "Family growth engine", b: "Families branch, two audience pages, pricing, handoff, six return cohorts, recovery", c: "MW2", d: "Free-first; no upgrade offer before first value" },
+      { a: "Institutional evidence engine", b: "Districts, SPED & MTSS, Providers, Paid Pilots, two-step discovery form", c: "MW3", d: "Success criteria before implementation; no qualification implied at submit" },
+      { a: "Partner engine", b: "Providers page with six roles, strategic partner route, enquiry form", c: "MW3, MW4", d: "Discussion CTA only, never self-service signup" },
+      { a: "Product architecture", b: "Wedge first, then Teams, Insights, IEP Support, Focus, Pad", c: "MW1 §5, MW4", d: "Not equal hierarchy; Focus readiness-gated; Pad never in the hero" },
+      { a: "Evidence strategy", b: "Five evidence areas by five levels, each labeled", c: "MW5", d: "No causal claim before independent evaluation exists" },
+      { a: "Trust strategy", b: "Trust Center with seven statuses", c: "MW5", d: "A future milestone never renders as complete" },
+      { a: "Pricing direction", b: "Family plans from the live catalog; pilot pricing approval-gated", c: "MW2, MW3", d: "Annual hidden until annual checkout ships end to end" },
+      { a: "Hardware posture", b: "Aivo Pad across five readiness states", c: "MW5", d: "No broad Buy now before GA; no speculative dates" },
+      { a: "Geographic priority", b: "US-first acquisition; GCC partner-led with noindex routes", c: "MW1, MW4", d: "No implied government relationships or approved contracts" },
+      { a: "Launch gates", b: "Approval-state prop on every gated surface", c: "all", d: "Default is always the most conservative state" },
+      { a: "Founder story channel", b: "Why Aivo page with an approved-material-only slot", c: "MW4", d: "No invented biography, endorsement, or customer outcome" },
+    ];
+    const auditRows = [
+      { n: 1, cur: "/virtual-brain route with footer key brainClone", loc: "(marketing)/layout.tsx · virtual-brain/page.tsx", act: "Retire route; 301 to /platform/learner-profile" },
+      { n: 2, cur: "\"The Virtual Brain is a governed learner profile…\"", loc: "content/legal/trust.md §your-controls", act: "Rewrite to \"The Learner Profile is a governed record…\"" },
+      { n: 3, cur: "AIVO Pad leads the Platform footer column", loc: "layout.tsx FOOTER.platform", act: "Reorder: How Aivo Works, Learner Profile, Tutors, Teams, Insights, IEP Support, Focus, Pad" },
+      { n: 4, cur: "Mixed casing: AIVO Learning, AIVO Pad, AIVO Free/Pro/Premium", loc: "logo alt · plans.ts displayName · messages/en.json", act: "Prose casing is Aivo; plan display names become Aivo Free/Pro/Premium" },
+      { n: 5, cur: "Nav and footer label \"AI Tutors\"", loc: "layout.tsx nav · FOOTER.platform", act: "Rename to Aivo Tutors" },
+      { n: 6, cur: "Generic /features route", loc: "(marketing)/features/page.tsx", act: "Replace with the /platform overview" },
+      { n: 7, cur: "/functioning-levels as a standalone marketing page", loc: "(marketing)/functioning-levels/page.tsx", act: "Fold into Special Education & MTSS and Tutors" },
+      { n: 8, cur: "\"Brain Clone technology\", Cloud Coach mascot asset", loc: "design-system guide · public/assets/cloud-coach.png", act: "Internal research materials only; not public marketing names" },
+      { n: 9, cur: "Trust page reachable only from the footer", loc: "layout.tsx FOOTER.legal", act: "Promote to a top-level Trust nav group" },
+      { n: 10, cur: "Three separate institutional solution routes", loc: "for-schools · for-districts · for-special-education", act: "Consolidate under /institutions/*" },
+    ];
+    const retired = ["Brain Clone", "Virtual Brain", "Cloud Coach", "AIVO Coach (platform-level)", "AI tutor as the company category", "IEP generator", "Automatic compliant IEP", "Diagnostic platform", "Clinical diagnosis", "Guaranteed outcomes", "Replacement for teachers or licensed professionals"];
+    const glossary = [
+      { t: "Aivo", d: "Company and platform in prose. Not AIVO, Aivo AI, or Aivo Learning Platform in body copy." },
+      { t: "Aivo Learning", d: "Master platform and corporate product. Full legal name only in legal contexts." },
+      { t: "Aivo Adaptive Learner Profile", d: "First reference; Learner Profile afterwards. Shorthand, not a second product." },
+      { t: "Aivo Tutors", d: "The fourteen specialists. Tutor names always capitalized." },
+      { t: "Aivo Teams", d: "Collaboration among parents, teachers, caregivers, therapists, authorized adults." },
+      { t: "Aivo Insights", d: "Progress, engagement, intervention, implementation, outcome reporting." },
+      { t: "Aivo IEP Support", d: "Goal support and documentation. Always paired with human decision authority." },
+      { t: "Aivo Focus", d: "Optional add-on. Always described as optional and readiness-gated." },
+      { t: "Aivo Pad", d: "Purpose-built, distraction-reduced learning device with Aivo integrated from first use." },
+      { t: "AI tutor", d: "Functional descriptor only. Never the corporate category." },
+      { t: "Functioning levels", d: "Levels 1 to 5 by name, growth framing. Never \"low-functioning\"." },
+      { t: "Learner", d: "Default noun for the child; \"your child\" when addressing a parent directly." },
+    ];
+    const siteGroups = [
+      { label: "Platform", root: "/platform", items: [{ path: "/platform", name: "How Aivo works" }, { path: "/learner-profile", name: "Learner Profile", note: "301 from /virtual-brain" }, { path: "/tutors", name: "Aivo Tutors" }, { path: "/teams", name: "Aivo Teams" }, { path: "/insights", name: "Aivo Insights" }, { path: "/iep-support", name: "Aivo IEP Support" }, { path: "/focus", name: "Aivo Focus", note: "Readiness-gated" }, { path: "/tour", name: "Product tour" }] },
+      { label: "Families", root: "/families", items: [{ path: "/iep-neurodiverse", name: "IEP & neurodiverse" }, { path: "/homeschool", name: "Homeschool" }, { path: "/pricing", name: "Family pricing" }, { path: "/get-started", name: "Signup handoff" }, { path: "/welcome-back", name: "Cohorts A to F", note: "Authenticated" }, { path: "/recover", name: "Service recovery" }] },
+      { label: "Institutions", root: "/institutions", items: [{ path: "/schools-districts", name: "Schools & districts" }, { path: "/special-education", name: "Special education & MTSS" }, { path: "/providers", name: "Providers & advocacy" }, { path: "/pilots", name: "Paid pilots" }, { path: "/implementation", name: "Implementation" }, { path: "/discovery", name: "Discovery form" }] },
+      { label: "Trust", root: "/trust", items: [{ path: "/trust", name: "Trust Center" }, { path: "/privacy-child-data", name: "Privacy & child data" }, { path: "/security", name: "Security" }, { path: "/accessibility", name: "Accessibility" }, { path: "/ai-governance", name: "AI governance" }, { path: "/evidence", name: "Evidence & outcomes" }] },
+      { label: "Partners", root: "/partners", items: [{ path: "/foundations", name: "Foundations & sponsors" }, { path: "/referral", name: "Referral & advocacy" }, { path: "/research", name: "Research partners" }, { path: "/government", name: "Government & strategic" }, { path: "/enquiry", name: "Partner enquiry" }] },
+      { label: "Standalone", root: "/", items: [{ path: "/pricing", name: "Pricing hub" }, { path: "/why-aivo", name: "Why Aivo" }, { path: "/aivo-pad", name: "Aivo Pad", note: "5 readiness states" }, { path: "/contact", name: "Contact" }, { path: "/legal/*", name: "Legal notices" }, { path: "/p/[partner]", name: "Partner landing", note: "noindex until approved" }, { path: "/ar/*", name: "Arabic routes", note: "Unpublished until approved" }] },
+    ];
+    const funnels = [
+      { label: "Family funnel", color: "#7C3AED", note: "Everything after the handoff happens on the app host; attribution travels as an opaque ID.", steps: ["Landing", "Audience: family", "Family page", "Pricing", "Signup handoff", "Verified", "Baseline", "First recommendation", "Session 1", "Session 3", "First summary", "Referral"] },
+      { label: "Institutional funnel", color: "#06B6D4", note: "Pilot CTA prefills the preferred-pilot field. Confirmation never implies qualification.", steps: ["Landing", "Audience: institution", "Institution page", "Paid pilots", "Pilot type selected", "Form step 1", "Form step 2", "Submitted", "Discovery scheduled", "Trust docs", "Readiness pilot", "Outcomes pilot", "Annual", "Expansion"] },
+      { label: "Partner funnel", color: "#F59E0B", note: "No self-service signup anywhere on this path.", steps: ["Landing or partner referral", "Partners page", "Role identified", "Partner enquiry", "Intro call", "Program design", "Sponsored access / hosted pilot / research"] },
+      { label: "Return & recovery funnel", color: "#10B981", note: "One primary action per cohort. Cohort F suppresses every offer until recovery succeeds; extensions come from backend eligibility only.", steps: ["Authenticated return", "Cohort resolved", "A resume", "B first-value sequence", "C resume setup", "D reservation", "E sponsored activation", "F recovery", "Recovered", "Normal CTAs return"] },
+    ];
+    const supp = { fontSize: "11.5px", fontWeight: 800, color: "#991B1B", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "99px", padding: "3px 9px" };
+    const plain = { fontSize: "12px", color: "#64748B" };
+    const ctaRows = [
+      { route: "Homepage · no path", p: "Start free", s: "Book a discovery call", t: "—", tStyle: plain },
+      { route: "Homepage · family", p: "Start free for my learner", s: "See family pricing", t: "—", tStyle: plain },
+      { route: "Homepage · institution", p: "Book a discovery call", s: "Start free", t: "—", tStyle: plain },
+      { route: "Homepage · partner", p: "Explore a partnership", s: "Book a discovery call", t: "—", tStyle: plain },
+      { route: "Family pages", p: "Start free for my learner", s: "See family pricing", t: "—", tStyle: plain },
+      { route: "Family pricing", p: "Try Pro free for 14 days", s: "Start on Free", t: "Try Premium", tStyle: plain },
+      { route: "Signup handoff", p: "Continue to signup (app host)", s: "Log in", t: "—", tStyle: plain },
+      { route: "Cohort A · baseline done", p: "See today's recommendation", s: "Resume learning", t: "Annual offer gated", tStyle: plain },
+      { route: "Cohort B · no first outcome", p: "Start session 1 of 3", s: "—", t: "No upgrade offers", tStyle: supp },
+      { route: "Cohort C · never activated", p: "Resume setup", s: "Barrier question", t: "—", tStyle: plain },
+      { route: "Cohort D · Pad depositor", p: "Continue on your current device", s: "Verify reservation details", t: "Premium suppressed by default", tStyle: supp },
+      { route: "Cohort E · sponsored", p: "Activate sponsored access", s: "—", t: "No billing CTAs", tStyle: supp },
+      { route: "Cohort F · login failure", p: "Recover my access", s: "Check system status", t: "No offers until recovered", tStyle: supp },
+      { route: "Institutional pages", p: "Book a discovery call", s: "See paid pilots", t: "Request trust documents", tStyle: plain },
+      { route: "Paid pilots", p: "Scope a readiness pilot", s: "Scope an outcomes pilot", t: "—", tStyle: plain },
+      { route: "Discovery success", p: "Pick a time", s: "Request trust & procurement docs", t: "1-business-day fallback", tStyle: plain },
+      { route: "Partner pages", p: "Explore a partnership", s: "—", t: "Never self-service signup", tStyle: supp },
+      { route: "Aivo Pad", p: "Per readiness state", s: "Continue on your current device", t: "No purchase CTA before GA", tStyle: supp },
+    ];
+    const formStep1 = ["Full name *", "Work email *", "Role", "Organization", "Organization type", "Approximate learner count"];
+    const formStep2 = ["Target learner population (multi)", "Primary challenge", "SPED / MTSS / inclusion / intervention", "Executive sponsor status", "Budget path", "Procurement timeline", "Preferred pilot (prefilled)", "Target start date", "Required integrations (multi)", "Country & region", "Optional message", "Privacy acknowledgement *"];
+    const formRules = [
+      "Progressive disclosure: two steps, never one overwhelming form",
+      "Inline validation on blur plus a role=\"alert\" error summary above the form",
+      "Each message associated with its field via aria-describedby; focus moves to the first invalid field",
+      "Typed values are never cleared on error",
+      "Submit disabled only while in flight, never as the sole error signal",
+      "Success state confirms receipt, explains the discovery stage, offers scheduling",
+      "Scheduling unavailable falls back to a stated one-business-day reply",
+    ];
+    const analytics = [
+      { group: "Acquisition", color: "#5B21B6", events: ["landing_page_viewed", "audience_selected", "campaign_source", "partner_referral_source", "product_tour_opened", "tour_step_viewed", "pricing_viewed", "plan_selected", "institutional_pilot_viewed", "partner_page_viewed"] },
+      { group: "Family conversion", color: "#0E7490", events: ["family_signup_started", "signup_handoff_completed", "account_verified", "learner_setup_started", "baseline_completed", "first_recommendation_viewed", "first_tutor_session_completed", "third_tutor_session_completed", "first_parent_progress_summary_viewed", "annual_plan_selected", "referral_shared", "referral_converted"] },
+      { group: "Institutional conversion", color: "#B45309", events: ["institutional_form_started", "form_step_completed", "form_submitted", "discovery_scheduled", "pilot_type_selected", "trust_document_requested"] },
+      { group: "Service recovery", color: "#047857", events: ["recovery_page_viewed", "access_recovery_started", "access_recovered", "recovery_failed", "trial_extension_confirmed"] },
+    ];
+    const gateCards = [
+      { title: "Pricing", sub: "Family amounts, trial length, card policy, inclusions, and seat limits render from GET /api/billing/plans, backed by PLAN_CATALOG v2026-08-15.1.", states: ["monthly: public", "annual: hidden", "sibling: pending | approved", "pilot: public | gated | hidden", "Focus: readiness-gated"], rules: ["No plan value typed into markup", "Annual hidden until annual checkout works end to end", "No discount computed in static copy", "No invented sibling percentage; no implied permanent discounting"] },
+      { title: "Claims & evidence", sub: "Five levels, applied per item. Only approved items render publicly.", states: ["capability", "customer observation", "pilot finding", "independent evaluation", "causal result"], rules: ["Pending areas show framework, sample reports, or methodology", "No empty coming-soon sections", "No causal claim before independent evaluation", "Null results publish too"] },
+      { title: "Trust status", sub: "Seven statuses, mirroring trust.md v3.0 exactly.", states: ["independently verified", "internally tested", "contractual", "self-assessed", "in progress", "planned", "not publicly disclosed"], rules: ["A future milestone never renders as complete", "SOC 2 stated as in progress with the expected quarter", "Penetration test and ACR stated as planned", "Words change the day the facts change"] },
+      { title: "Aivo Pad readiness", sub: "Five states drive hero copy, CTA presence, and bundle visibility.", states: ["verification", "field testing", "fulfillment", "limited bundles", "general availability"], rules: ["Deposit holders always have a dedicated path", "No broad Buy now before general availability", "No speculative dates or reservation counts", "Institutional device programs require contract-backed status"] },
+    ];
+    const CH = {
+      progress: { flex: "none", fontSize: "10.5px", fontWeight: 800, color: "#B45309", background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: "99px", padding: "4px 11px", whiteSpace: "nowrap" },
+      planned: { flex: "none", fontSize: "10.5px", fontWeight: 800, color: "#64748B", background: "#F1F5F9", border: "1px solid #E2E8F0", borderRadius: "99px", padding: "4px 11px", whiteSpace: "nowrap" },
+      tested: { flex: "none", fontSize: "10.5px", fontWeight: 800, color: "#0E7490", background: "#ECFEFF", border: "1px solid #A5F3FC", borderRadius: "99px", padding: "4px 11px", whiteSpace: "nowrap" },
+      contractual: { flex: "none", fontSize: "10.5px", fontWeight: 800, color: "#5B21B6", background: "#F5F3FF", border: "1px solid #DDD6FE", borderRadius: "99px", padding: "4px 11px", whiteSpace: "nowrap" },
+    };
+    const trustMatrix = [
+      { item: "SOC 2 Type II", status: "In progress", chip: CH.progress, note: "Observation window underway; report expected Q4 2026. No completed report exists today." },
+      { item: "Independent penetration test", status: "Planned", chip: CH.planned, note: "Summary available to schools under NDA after completion. Not claimed today." },
+      { item: "WCAG 2.2 AA", status: "Internally tested", chip: CH.tested, note: "Tested AT combinations and known limitations published." },
+      { item: "Accessibility Conformance Report", status: "Planned", chip: CH.planned, note: "Published after an external audit. None available today." },
+      { item: "COPPA practices", status: "Contractual + self-assessed", chip: CH.contractual, note: "Consent-first under-13 accounts. No safe-harbor certification claimed." },
+      { item: "FERPA practices", status: "Contractual + self-assessed", chip: CH.contractual, note: "District data stays district-controlled under district agreements." },
+    ];
+    const compGroups = [
+      { label: "Shell", items: ["SiteHeader", "MegaMenu", "MobileNavDrawer", "SkipLink", "SiteFooter", "ConsentBanner", "LanguageSwitcher"] },
+      { label: "Content", items: ["PageHero", "SectionHead", "AudienceRouteCard", "JourneyStepCard", "CategoryComparisonTable", "PlatformPieceCard", "TutorChip", "TutorGrid", "EvidenceLevelRow", "TrustStatusRow", "StatusChip", "SyntheticDataBadge", "ApprovalGateSlot", "PricingPlanCard", "PlanComparisonTable", "OfferStateCard", "ProductTourPlayer", "PadReadinessMeter", "RoleSelector", "CohortPanel", "SystemStatePanel"] },
+      { label: "Forms", items: ["ProgressiveForm", "FormField", "ChipMultiSelect", "ErrorSummary", "PrivacyAcknowledgement", "SchedulingPicker", "SubmitConfirmation"] },
+    ];
+    const a11yRows = [
+      { area: "Landmarks", rule: "One header[role=banner], nav[aria-label] per menu, main#main, footer[role=contentinfo]. Skip link is the first tab stop." },
+      { area: "Headings", rule: "Exactly one h1 per page, no skipped levels." },
+      { area: "Drawer & dialogs", rule: "Focus trapped, Esc closes, focus restored to the trigger, body scroll locked, aria-modal set." },
+      { area: "Forms", rule: "Programmatic labels, aria-describedby hints, role=\"alert\" error summary, focus to the first error." },
+      { area: "Touch targets", rule: "44 by 44 CSS px minimum on every interactive element, including mobile nav rows and language toggles." },
+      { area: "Contrast", rule: "Body text at least 4.5:1. Twelve-pixel footer text uses #6B6383 on #FBFAFE, asserted by the marketing axe scan." },
+      { area: "Motion", rule: "prefers-reduced-motion disables tour autoplay and transitions; per-level motion budget honored (Standard 8, Pre-Symbolic 0)." },
+      { area: "Reflow", rule: "320px single column with no horizontal scroll. 200% and 400% zoom verified. Wide tables scroll in a labeled region." },
+      { area: "RTL", rule: "Full mirroring with logical properties. Arabic routes noindex until approved." },
+      { area: "Media", rule: "Tour has captions, transcript, pause, keyboard control, and a static alternative." },
+      { area: "Cognitive load", rule: "One primary action per screen, plain language, synthetic data always labeled." },
+      { area: "Sensory-safe", rule: "Reduced-stimulation variants available for learner-facing surfaces; no autoplaying audio anywhere public." },
+    ];
+    const breakpoints = ["1440 desktop", "1280 desktop", "1024 tablet landscape", "768 tablet portrait", "390 mobile", "320 mobile", "RTL desktop", "RTL mobile", "200% zoom", "400% zoom"];
+    const prs = [
+      { n: 1, title: "Terminology and routes", body: "Apply the audit: retire /virtual-brain with a 301, rewrite the trust.md Your controls paragraph, rename i18n keys, fix casing across en.json and plan display names, reorder the footer Platform column. Drift tests stay green.", files: ["layout.tsx", "trust.md", "messages/en.json", "plans.ts"] },
+      { n: 2, title: "Global chrome", body: "Audience-aware header CTA state, five-group mega menu, accessible mobile drawer, Trust promoted to top level, consent banner with equal-weight choices and analytics off until opt-in.", files: ["(marketing)/layout.tsx", "components/marketing/*"] },
+      { n: 3, title: "Homepage and platform pages", body: "Eight homepage sections, /platform overview, six product pages, product tour as a page rather than a modal.", files: ["(marketing)/page.tsx", "platform/*"] },
+      { n: 4, title: "Family funnel", body: "Two audience pages, pricing from the live catalog, signup handoff, authenticated cohort router A to F, recovery flow.", files: ["families/*", "api/billing/plans"] },
+      { n: 5, title: "Institutional and partner funnels", body: "Four institutional pages, two-step discovery form with scheduling and fallback, partner routes, partner enquiry, partner landing template with attribution.", files: ["institutions/*", "partners/*", "p/[partner]"] },
+      { n: 6, title: "Trust, evidence, Pad, system states", body: "Trust Center with the seven-status component, Evidence page with the five-level model, Pad readiness state machine, and every error, outage, offline, validation, and rate-limit state.", files: ["trust/*", "aivo-pad", "error states"] },
+    ];
+    const hardFails = [
+      "A hardcoded price, trial length, or seat limit",
+      "Any annual price before annual checkout ships",
+      "A completed-status badge for SOC 2, penetration testing, or an ACR",
+      "Brain Clone, Virtual Brain, or Cloud Coach in public copy",
+      "A 0% where a measure does not exist yet",
+      "An upgrade offer on a cohort-F or sponsored-access surface",
+      "A Pad purchase CTA before general availability",
+      "PII in any analytics property",
+      "A synthetic screenshot without its label",
+    ];
+    const CHECKS = [
+      "Hero copy verbatim; no Pad and no tutor count in the hero",
+      "Header never shows three equally dominant CTAs; CTA adapts per path",
+      "Mobile drawer: focus trap, Esc, focus restore, scroll lock, 44px rows, language toggle",
+      "Eight homepage sections present, in order, wedge visually dominant",
+      "All synthetic examples labeled; no fabricated product screens",
+      "Category comparison names no competitor and claims no unsupported superiority",
+      "Prices, trial terms, and seat limits come from the catalog API at runtime",
+      "Annual hidden; sibling, scholarship, partner, founding-family, and Focus states render from approval flags",
+      "Every trust item shows one of the seven statuses; nothing future reads as done",
+      "Every evidence item shows its level; pending areas show framework, samples, or methodology",
+      "Institutional form is two steps with an accessible error summary; confirmation implies no approval",
+      "Partner routes use a discussion CTA only; no implied endorsement, exclusivity, or procurement",
+      "Pad renders correctly in all five readiness states; no dates, no pre-GA purchase CTA",
+      "Cohorts A to F each show exactly one primary action; F suppresses offers until recovery",
+      "Analytics events named per the map; none carry PII; none fire before consent",
+      "1440 / 1280 / 1024 / 768 / 390 / 320 verified; RTL desktop and mobile verified",
+      "200% and 400% zoom verified with no loss of content or function",
+      "axe scan clean on every new route; contrast verified on 12px footer text",
+    ];
+    const checks = CHECKS.map((label, i) => {
+      const on = !!s.checked[i];
+      return {
+        label, mark: on ? "✓" : "",
+        style: { display: "flex", gap: "10px", alignItems: "flex-start", width: "100%", textAlign: "start", cursor: "pointer", fontFamily: "Nunito, sans-serif", fontSize: "13px", fontWeight: 600, color: on ? "#047857" : "#334155", background: on ? "#F0FDF4" : "transparent", border: "none", borderRadius: "10px", padding: "9px 10px" },
+        box: { flex: "none", width: "18px", height: "18px", borderRadius: "5px", border: on ? "none" : "1.5px solid #CBD5E1", background: on ? "#10B981" : "#fff", color: "#fff", fontSize: "11px", fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", marginTop: "1px" },
+        onClick: () => this.setState((st) => ({ checked: Object.assign({}, st.checked, { [i]: !st.checked[i] }) })),
+      };
+    });
+    const deliverables = [
+      ["GTM-to-website alignment matrix", "MW6 · Alignment"], ["Current-state terminology audit", "MW6 · Terminology"],
+      ["Retired-terms inventory", "MW6 · Terminology"], ["Approved public terminology glossary", "MW6 · Terminology"],
+      ["Revised sitemap", "MW6 · Sitemap"], ["Family funnel map", "MW6 · Funnels"],
+      ["Institutional funnel map", "MW6 · Funnels"], ["Partner funnel map", "MW6 · Funnels"],
+      ["Returning-family & recovery funnel map", "MW6 · Funnels"], ["High-fidelity responsive screens", "MW1 to MW5"],
+      ["Component inventory", "MW6 · Components"], ["Complete copy deck", "MW1 to MW5 + spec §8"],
+      ["CTA matrix by route and audience", "MW6 · CTA matrix"], ["Form and validation specification", "MW6 · Forms"],
+      ["Pricing approval-state specification", "MW6 · Approval states"], ["Claims and evidence-state matrix", "MW5 + MW6"],
+      ["Trust-status matrix", "MW5 + MW6"], ["Aivo Pad readiness-state design", "MW5 · Pad"],
+      ["Analytics annotation map", "MW6 · Analytics"], ["Accessibility annotations", "MW6 · a11y + in-design layer"],
+      ["Engineering handoff", "MW6 · Handoff + spec doc"], ["Design acceptance checklist", "MW6 · Handoff"],
+      ["Approval-flag registry (14 flags + owners)", "MW6 · Flag registry"], ["trust.md copy change (legal review)", "docs/design/trust-md-copy-change.md"],
+    ].map((d, i) => ({ n: i + 1, name: d[0], where: d[1] }));
+    const FLAGDEF = { off: { fontSize: "11px", fontWeight: 800, color: "#991B1B", background: "#FEF2F2", border: "1px solid #FECACA", borderRadius: "99px", padding: "3px 9px", whiteSpace: "nowrap" }, enumc: { fontSize: "11px", fontWeight: 800, color: "#B45309", background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: "99px", padding: "3px 9px", whiteSpace: "nowrap" } };
+    const FLAGS = [
+      { g: "pricing", key: "pricing.annual.enabled", surface: "Family pricing annual tab, Cohort A annual offer", def: "false", chip: FLAGDEF.off, owner: "Billing eng + Finance", unblock: "Annual Stripe prices live, annual checkout passes end-to-end, proration verified" },
+      { g: "pricing", key: "pricing.sibling.state", surface: "Family pricing sibling card", def: "pending", chip: FLAGDEF.enumc, owner: "Pricing & promotion owner", unblock: "Promotion approved in the promotion source with an expiry date and a stated percentage" },
+      { g: "pricing", key: "pricing.scholarship.enabled", surface: "Family pricing scholarship card", def: "false", chip: FLAGDEF.off, owner: "Partnerships + Finance", unblock: "Funded pool exists, application flow live, decision SLA published" },
+      { g: "pricing", key: "pricing.pilot.state", surface: "Paid pilots price lines", def: "gated", chip: FLAGDEF.enumc, owner: "Sales leadership", unblock: "Approved public ranges per learner band, legal review of published commercial terms" },
+      { g: "product", key: "focus.readiness", surface: "Aivo Focus page, pricing add-on card", def: "false", chip: FLAGDEF.off, owner: "Product + Trust", unblock: "Supervision controls shipped, billing add-on operational, safety review signed" },
+      { g: "hardware", key: "pad.readiness", surface: "Aivo Pad page, Cohort D", def: "field", chip: FLAGDEF.enumc, owner: "Hardware program lead", unblock: "Stage gate signed, fulfillment data verifiable, no date published without a confirmed one" },
+      { g: "hardware", key: "pad.bundles.approved", surface: "Pad bundle card", def: "false", chip: FLAGDEF.off, owner: "Hardware + Finance", unblock: "Premium and Focus both approved and operational, inventory counted" },
+      { g: "hardware", key: "pad.institutional.contractBacked", surface: "Institutional device program CTA", def: "false", chip: FLAGDEF.off, owner: "Sales + Legal", unblock: "Executed agreement on file for the requesting organization" },
+      { g: "trust", key: "trust.soc2.status", surface: "Trust Center assurance row", def: "in_progress", chip: FLAGDEF.enumc, owner: "Security + Compliance", unblock: "Auditor report issued, and only then independently verified" },
+      { g: "trust", key: "trust.pentest.status", surface: "Trust Center assurance row", def: "planned", chip: FLAGDEF.enumc, owner: "Security", unblock: "Test complete and NDA summary available" },
+      { g: "trust", key: "trust.acr.status", surface: "Trust Center, Accessibility page", def: "planned", chip: FLAGDEF.enumc, owner: "Accessibility lead", unblock: "External audit complete, ACR published" },
+      { g: "trust", key: "evidence.<item>.level", surface: "Evidence and outcomes rows", def: "lowest supportable", chip: FLAGDEF.enumc, owner: "Research lead", unblock: "Evidence exists at the claimed level, including null results" },
+      { g: "partners", key: "partners.namedRelationships.enabled", surface: "Partner logos, named relationships", def: "false", chip: FLAGDEF.off, owner: "Legal + Partnerships", unblock: "Formal agreement plus written naming permission" },
+      { g: "partners", key: "locale.ar.published", surface: "Arabic routes, RTL entry points", def: "false", chip: FLAGDEF.off, owner: "Regional partnerships", unblock: "Partner launch approved, translation and legal review complete" },
+    ];
+    const filterDefs = [["all", "All 14"], ["pricing", "Pricing"], ["product", "Product"], ["hardware", "Hardware"], ["trust", "Trust & evidence"], ["partners", "Partners & locale"]];
+    const flagFilters = filterDefs.map(([id, label]) => ({
+      label,
+      style: { padding: "7px 14px", borderRadius: "999px", fontSize: "12.5px", fontWeight: 800, fontFamily: "Nunito, sans-serif", whiteSpace: "nowrap", cursor: "pointer", border: s.flagFilter === id ? "2px solid #7C3AED" : "1px solid #E2E8F0", background: s.flagFilter === id ? "#F5F3FF" : "#fff", color: s.flagFilter === id ? "#5B21B6" : "#475569" },
+      onClick: set({ flagFilter: id }),
+    }));
+    const flagRows = FLAGS.filter((f) => s.flagFilter === "all" || f.g === s.flagFilter);
+    const ciGuards = ["Hardcoded price", "Trial length", "Seat limit", "Pilot range", "Delivery date", "Assurance-complete language", "Named partner relationship"];
+    const escalation = [
+      { n: "1", t: "The named owner approves the flip in the config change." },
+      { n: "2", t: "trust.* and partners.namedRelationships also require legal sign-off recorded in the change." },
+      { n: "3", t: "Flips are logged with actor and timestamp." },
+      { n: "4", t: "Any trust.* change updates the Trust Center Last updated date." },
+    ];
+    const designFiles = ["MKT W1 Homepage & Global Chrome.dc.html", "MKT W2 Family Funnel.dc.html", "MKT W3 Institutional Funnel.dc.html", "MKT W4 Platform & Partners.dc.html", "MKT W5 Trust Evidence Pad & States.dc.html", "MKT W6 GTM Spec & Handoff.dc.html", "docs/design/marketing-gtm-aligned-v2.md"];
+    return {
+      tabs, alignRows, auditRows, retired, glossary, siteGroups, funnels, ctaRows,
+      formStep1, formStep2, formRules, analytics, gateCards, trustMatrix,
+      compGroups, a11yRows, breakpoints, prs, hardFails, checks, deliverables, designFiles,
+      isAlign: s.tab === "align", isTerms: s.tab === "terms", isMap: s.tab === "map", isCta: s.tab === "cta",
+      isForms: s.tab === "forms", isGates: s.tab === "gates", isComp: s.tab === "comp", isFlags: s.tab === "flags",
+      flagFilters, flagRows, ciGuards, escalation,
+      isHandoff: s.tab === "handoff", isDeliv: s.tab === "deliv",
+      checkedCount: Object.keys(s.checked).filter((k) => s.checked[k]).length, checkTotal: CHECKS.length,
+      resetChecks: set({ checked: {} }),
+    };
+  }
+}
+</script>
+</body>
+</html>

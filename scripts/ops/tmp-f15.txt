@@ -1,0 +1,16 @@
+﻿(node:2516) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+# Subtest: firstDumpDifference: locates the first differing line
+ok 10 - firstDumpDifference: locates the first differing line
+[cycle] schema diff baseline vs rolled-back: 1 differences
+[cycle] FAIL: stage e: rolled-back schema differs from baseline (1 differences)
+[cycle] FAIL: stage e: pg_dump --schema-only differs from baseline at line 10075:
+[cycle] PASS: stage e: sanitized data survived the rollback and is readable
+[cycle] schema diff post-upgrade vs post-re-upgrade: 2 differences
+[cycle] FAIL: stage f: re-upgraded schema differs from the first upgrade (2 differences)
+[cycle] PASS: stage f: sanitized data intact after upgrade-again
+[cycle] PASS: stage f: every FK is VALIDATED and holds at runtime
+[cycle] PASS: stage f: NOT NULL + CHECK constraints hold on all rows
+  Γ£û stage e: rolled-back schema differs from baseline (1 differences)
+  Γ£û stage e: pg_dump --schema-only differs from baseline at line 10075:
+  Γ£û stage f: re-upgraded schema differs from the first upgrade (2 differences)
+(node:4041) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.

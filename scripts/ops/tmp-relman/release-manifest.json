@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "commit": "d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+  "ref": "refs/heads/main",
+  "runId": "32784938107",
+  "registry": "ghcr.io",
+  "builtAt": "2026-08-24T22:57:32.340Z",
+  "images": {
+    "admin-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-admin-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:05813afd7e213fcf213083f9915d6f8cdf11b36aebfa2df07d8082ddfba63c5b",
+      "kind": "node-service"
+    },
+    "alerts-proxy-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-alerts-proxy-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:74c3cf808439665b7ade408a9354d28e0f4e62dcd2fc53ea887884513f4581f8",
+      "kind": "node-service"
+    },
+    "assessment-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-assessment-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:076a3264c01fe564da9af48f224d7915fba3711daa05203a0691ac55f8e79df3",
+      "kind": "node-service"
+    },
+    "audit-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-audit-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:30df8ddc6a8f3be17c0cc59d13854dd63f5668d0e05aad1fa6a6f6bdc30926d7",
+      "kind": "node-service"
+    },
+    "billing-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-billing-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:e13a9bc07eb971ae80fa8635a206a930afcfc0d5ec7ff3960676ddba48107ce9",
+      "kind": "node-service"
+    },
+    "comms-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-comms-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:bdd537a613676415f239ec38e38f2ab5b319cce19c8703ebd35b7bf2b3558a50",
+      "kind": "node-service"
+    },
+    "data-governance-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-data-governance-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:684c43ad7ade03e87318d9821a288abd403a2fb18da5db7819a6f87f5b5e0f04",
+      "kind": "node-service"
+    },
+    "engagement-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-engagement-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:32e6a34b9e901e6899b51d5d187c99b55e17fbb45b5f9bc0b4ba40a90bb2affd",
+      "kind": "node-service"
+    },
+    "family-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-family-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:2670ccc22311acf45752879b3eebaf5d583360f6d524900fccf0b492477c70b6",
+      "kind": "node-service"
+    },
+    "homework-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-homework-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:fc59bfaf5bae82bd8dd05aef1c5d891a6e0c64b5e485088f7a07b8caa9898a4b",
+      "kind": "node-service"
+    },
+    "i18n-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-i18n-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:2257d42b25050ed041d8557568f889015a1b576c0ea351f722591690675964fe",
+      "kind": "node-service"
+    },
+    "identity-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-identity-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:f09c7e2a9d50b50c3619c35c6d8a960cc3a218bb0fe22137f49685d54e573cfb",
+      "kind": "node-service"
+    },
+    "iep-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-iep-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:3cf5b986bbad250ec112b8dd2a641c30383ece18fafece995e5833cf21ced770",
+      "kind": "node-service"
+    },
+    "integration-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-integration-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:828011dc44b54aae3513ec1925580de9596a2da1c8423c44356de811101f3933",
+      "kind": "node-service"
+    },
+    "learning-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-learning-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:0ffaf431929f2e8aea7a3be5bba473e1939e7374de7c246327b40d679ee09fd9",
+      "kind": "node-service"
+    },
+    "math-recognizer-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-math-recognizer-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:05bcf046f102c5c20532a9d193fccaf822116af5334569ac9865b3d8019716c1",
+      "kind": "node-service"
+    },
+    "problem-session-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-problem-session-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:8bde62075b4d7d96d00532aa8e17994c112eea6240ad3d9611526c8e32261cb4",
+      "kind": "node-service"
+    },
+    "recommendation-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-recommendation-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:be5ae0429b1a7c4d2a20ed7c20b84c2c6738a5337573fa47b2bb2db4629fba38",
+      "kind": "node-service"
+    },
+    "reports-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-reports-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:07d5e72e3e3cb3961525a78a6f6ead65a38784efd3fd817c8ff38e4c44a029b6",
+      "kind": "node-service"
+    },
+    "research-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-research-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:45c2ab154e97c30354820c33fa451abe130ff55ec3b3c47199ec465e7ea0f2b0",
+      "kind": "node-service"
+    },
+    "responsible-ai-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-responsible-ai-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:ab7ccd9c0bbfba8d8b605ac9b371ef0af5efe09e8109a6bef57ffe62d8ca1672",
+      "kind": "node-service"
+    },
+    "science-solver-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-science-solver-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:a742cc7b576a11c8b3b8b572f3d23fe314109ba4574ddc24907cf6f0305d035a",
+      "kind": "node-service"
+    },
+    "speech-eval-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-speech-eval-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:784a8f70f3139ea8c064366d22ea3fbb735e40c0af8e20ae6e739baf525b5407",
+      "kind": "node-service"
+    },
+    "status-page-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-status-page-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:6718188a319b66a5b6ebdd1f3350d6ee90e4308c24ed5fa5a93a6d580b6cfd55",
+      "kind": "node-service"
+    },
+    "subject-brain-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-subject-brain-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:840d0eeb995bb4d7c7e8c0dfebf30358a5d96f420f0767af05ee7c3c2447c8ac",
+      "kind": "node-service"
+    },
+    "tenant-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-tenant-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:b1dd3773a74cff5bf34e3882ddd7b87ca5b8cf6699d5a9165c9148986d6087cc",
+      "kind": "node-service"
+    },
+    "tutor-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-tutor-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:2e8d643ee09b57e8831006dd447ef758a795efae54f92d8424363e1eeb691841",
+      "kind": "node-service"
+    },
+    "ai-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-ai-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:5929d45a6819c7bd43eaea46e3481901afd206a017c96cbc7241d2aed3485d7a",
+      "kind": "python-service"
+    },
+    "brain-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-brain-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:5a4ee8f594ca7c43649611ca4f674a2e202ccdc69cdfe881ba95e43d88e91682",
+      "kind": "python-service"
+    },
+    "curriculum-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-curriculum-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:8277c57e833aa20bd3eb50b165ea88d7481948708adb294dd6e9e96d6bb624a4",
+      "kind": "python-service"
+    },
+    "mastery-svc": {
+      "repository": "ghcr.io/artpromedia/aivo-mastery-svc",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:0419f8f2b354cc617add9700dca15ca6530a322ed8851690fc095cf7404c80ee",
+      "kind": "python-service"
+    },
+    "web-learner": {
+      "repository": "ghcr.io/artpromedia/aivo-web-learner",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:57e5ea1ececd97a1231528f6ede2a762c91e90ae2291f61a7dafa9f88b9ff3fd",
+      "kind": "webapp"
+    },
+    "web-help-center": {
+      "repository": "ghcr.io/artpromedia/aivo-help-center",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:862262467323dc0e5e129c3af8be5d2794dec4b776152bc482f6115afc0b7298",
+      "kind": "webapp"
+    },
+    "web-platform-admin": {
+      "repository": "ghcr.io/artpromedia/aivo-web-platform-admin",
+      "tag": "sha-d8bf3e34e2197149e32ac9c92bdfa6048a213b81",
+      "digest": "sha256:c7fce254926796dfac6bd1803653db3aa5e2b074ab65949e1aa71449ebd1317a",
+      "kind": "webapp"
+    }
+  },
+  "agentCertification": {
+    "scorecardSha256": "294bab8f7cbba5e4f559fef8ce8134672be46900aed0fc54a7df911a3f5de6ba",
+    "evidenceManifestSha256": "78dae7792a68717f7d56d22723fd8525e66bc4d16abe93441621fe0e77351fa5",
+    "provider": {
+      "name": "gemini",
+      "model": "gemini/gemini-3.1-flash-lite"
+    },
+    "executionMode": "post-image-http",
+    "workflowRunId": "32784938107",
+    "aiSvcImageDigest": "sha256:5929d45a6819c7bd43eaea46e3481901afd206a017c96cbc7241d2aed3485d7a",
+    "tutorSvcImageDigest": "sha256:2e8d643ee09b57e8831006dd447ef758a795efae54f92d8424363e1eeb691841"
+  }
+}

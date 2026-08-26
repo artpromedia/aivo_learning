@@ -21,6 +21,7 @@ import {
   type NavState,
 } from "@mobile/navigation/navState";
 import { contextualScreens, topLevelScreens } from "@mobile/navigation/destinations";
+import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import type { RouteIntent, RouteIntentSource } from "@mobile/routeParity";
 import { commandLedger } from "@mobile/routeCommand";
 import {
@@ -549,9 +550,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // starts before any navigation runs.
         void rememberDeviceFamily(user.userId);
         // A brand-new parent (identity-svc onboarding.state="parent_onboarding")
-        // goes straight into adding their learner — same surface the invite
-        // acceptance path uses.
-        if (opts?.parentOnboarding) navigate("onboarding");
+        // goes straight into adding their learner. Behind the activation_v2
+        // flag that is the redesigned activation journey (consent → quick
+        // start → starter profile → first activity → plans AFTER the
+        // preview); the legacy wizard remains the default and the rollback.
+        if (opts?.parentOnboarding) navigate(activationV2Enabled() ? "activation" : "onboarding");
       }
     },
     [resetNav, navigate],

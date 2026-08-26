@@ -1,0 +1,85 @@
+﻿seed-preflight	Diagnose fixture***route availability (all four fixture services)	∩╗┐2026-08-24T03:23:23.4835220Z ##[group]Run node scripts/e2e/fixture***route***diagnose.mjs
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4835668Z ^[[36;1mnode scripts/e2e/fixture***route***diagnose.mjs^[[0m
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4854438Z shell: /usr/bin/bash ***e {0}
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4854743Z env:
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4855058Z   MAESTRO_LEARNER_PIN: ***
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4855354Z   MAESTRO_LEARNER_PIN_D1: 1
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4855632Z   MAESTRO_LEARNER_PIN_D2: 6
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4855889Z   MAESTRO_LEARNER_PIN_D3: 4
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4856178Z   MAESTRO_LEARNER_PIN_D4: 2
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4856429Z   MAESTRO_SCHOOL_ZIP: 76063
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4856716Z   MAESTRO_SCHOOL_DISTRICT: Mansfield ISD
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4857051Z   MAESTRO_EXTERNAL_SCHOOL: Collin Powell Elementary
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4857408Z   MAESTRO_NEW_LEARNER_NAME: Ext160
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4857724Z   MAESTRO_CONTROL_LEARNER_NAME: Ctl160
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4858081Z   BASE: https://staging.aivolearning.com
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4858411Z   EXPECTED_SHA: 909274208c24b7eb4a063b8495a676342be4858d
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4858827Z   FIXTURE_AUTH_TOKEN: ***
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:23.4859202Z ##[endgroup]
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:24.2261333Z   identity***svc  Γ£ù FIXTURE_AUTH_TOKEN mismatch ΓÇö identity***svc runs in test mode but refuses this run's token (rotate/align the repo secret with the service's Vault***delivered FIXTURE_AUTH_TOKEN)
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:24.8414854Z   family***svc    Γ£ù FIXTURE_AUTH_TOKEN mismatch ΓÇö family***svc runs in test mode but refuses this run's token (rotate/align the repo secret with the service's Vault***delivered FIXTURE_AUTH_TOKEN)
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:25.1607842Z   tutor***svc     Γ£ù FIXTURE_AUTH_TOKEN mismatch ΓÇö tutor***svc runs in test mode but refuses this run's token (rotate/align the repo secret with the service's Vault***delivered FIXTURE_AUTH_TOKEN)
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:25.4899307Z   learning***svc  Γ£ù FIXTURE_AUTH_TOKEN mismatch ΓÇö learning***svc runs in test mode but refuses this run's token (rotate/align the repo secret with the service's Vault***delivered FIXTURE_AUTH_TOKEN)
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:26.3443025Z 
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:26.3445026Z   web           Γ£ù WEB_TEST_MODE disabled ΓÇö the deployed release matches but the fixture surface is dark; enable WEB_TEST_MODE=1 (+ FIXTURE_AUTH_TOKEN) in infra/k8s/web/overlays/staging (aivo***web***flags)
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:26.3446591Z Γ£ù 5 fixture surface(s) are not converge***ready ΓÇö convergence would fail with misleading per***alias symptoms, so this run stops here with the real causes above.
+seed-preflight	Diagnose fixture***route availability (all four fixture services)	2026-08-24T03:23:26.3488766Z ##[error]Process completed with exit code 1.
+mobile-e2e-verdict	Compute the honest terminal status per platform	∩╗┐2026-08-24T03:27:00.2277548Z ##[group]Run fail=0
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2278915Z ^[[36;1mfail=0^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2280024Z ^[[36;1mif [ "$PLAN" != "success" ]; then^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2282208Z ^[[36;1m  echo "::error title=Mobile E2E verdict::the plan job did not succeed ($PLAN) ΓÇö no suite was ever selected (a zero-flow selection fails planning by design)."^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2284543Z ^[[36;1m  exit 1^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2285587Z ^[[36;1mfi^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2286836Z ^[[36;1mclassify() { # $1 job-result  $2 planned  $3 label  $4 flows^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2288350Z ^[[36;1m  local result="$1" planned="$2" label="$3" flows="$4" status^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2290036Z ^[[36;1m  if [ "$planned" != "true" ]; then^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2291189Z ^[[36;1m    status="not_required"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2292323Z ^[[36;1m  elif [ "$result" = "success" ]; then^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2294070Z ^[[36;1m    if [ "${flows:-0}" -gt 0 ] 2>/dev/null; then status="passed"; else status="zero_flows"; fail=1; fi^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2295902Z ^[[36;1m  elif [ "$result" = "cancelled" ]; then^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2297312Z ^[[36;1m    status="infrastructure_cancelled"; fail=1^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2298527Z ^[[36;1m  elif [ "$result" = "skipped" ]; then^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2300046Z ^[[36;1m    status="not_executed"; fail=1^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2301139Z ^[[36;1m  else^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2302133Z ^[[36;1m    status="assertion_or_infra_failed"; fail=1^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2303506Z ^[[36;1m  fi^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2304651Z ^[[36;1m  echo "| $label | $result | ${flows:-ΓÇö} | $status |" >> "$GITHUB_STEP_SUMMARY"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2306023Z ^[[36;1m  echo "$label=$status"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2307146Z ^[[36;1m}^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2307979Z ^[[36;1m{^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2309038Z ^[[36;1m  echo "## Mobile E2E verdict"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2310353Z ^[[36;1m  echo ""^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2311589Z ^[[36;1m  echo "| platform | job result | selected flows | terminal status |"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2313096Z ^[[36;1m  echo "|---|---|---|---|"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2314149Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2315442Z ^[[36;1mif [ "$PREFLIGHT" != "success" ]; then^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2317212Z ^[[36;1m  echo "| seed-preflight | $PREFLIGHT | ΓÇö | fixture_or_plan_failed |" >> "$GITHUB_STEP_SUMMARY"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2319799Z ^[[36;1m  echo "::error title=Mobile E2E verdict::seed-preflight did not succeed ($PREFLIGHT) ΓÇö no device evidence exists for this run."^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2322253Z ^[[36;1m  exit 1^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2323125Z ^[[36;1mfi^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2324410Z ^[[36;1m# iOS is planned for non-PR events only (its job gate); reflect that^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2326028Z ^[[36;1m# here so a PR run doesn't demand evidence the plan never owed.^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2327416Z ^[[36;1mios_planned="$PLANNED_IOS"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2328636Z ^[[36;1m[ "$EVENT" = "pull_request" ] && ios_planned=false^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2330469Z ^[[36;1mclassify "$ANDROID" "$PLANNED_ANDROID" "android" "$ANDROID_FLOWS"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2332242Z ^[[36;1mclassify "$IOS" "$ios_planned" "ios" "$IOS_FLOWS"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2333457Z ^[[36;1mif [ "$fail" -ne 0 ]; then^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2336145Z ^[[36;1m  echo "::error title=Mobile E2E verdict::a required platform did not execute green ΓÇö see the summary table. A skipped or cancelled required suite is never reported as passed."^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2338507Z ^[[36;1m  exit 1^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2339619Z ^[[36;1mfi^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2340605Z ^[[36;1mecho "" >> "$GITHUB_STEP_SUMMARY"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2342317Z ^[[36;1mecho "Every planned platform executed green with a nonzero flow selection." >> "$GITHUB_STEP_SUMMARY"^[[0m
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2878757Z shell: /usr/bin/bash -e {0}
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2880869Z env:
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2881800Z   PREFLIGHT: failure
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2882816Z   ANDROID: skipped
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2883755Z   IOS: skipped
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2884676Z   PLANNED_ANDROID: true
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2885713Z   PLANNED_IOS: true
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2887004Z   ANDROID_FLOWS: 28
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2887975Z   IOS_FLOWS: 13
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2888881Z   EVENT: workflow_run
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2890054Z   PLAN: success
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.2891004Z ##[endgroup]
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.3492127Z ##[error]seed-preflight did not succeed (failure) ΓÇö no device evidence exists for this run.
+mobile-e2e-verdict	Compute the honest terminal status per platform	2026-08-24T03:27:00.3518085Z ##[error]Process completed with exit code 1.

@@ -22,6 +22,7 @@ tags:
   - learner
   - deeplink
   - universal-link
+  - release-critical
 ---
 - runFlow:
     file: ../helpers/learner-sign-in.yaml

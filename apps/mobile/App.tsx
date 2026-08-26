@@ -30,6 +30,18 @@ import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfil
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
 import { LessonLockProvider } from "@mobile/lessonLock/LessonLockProvider";
 import { FocusDeviceAgentProvider } from "@mobile/focus/FocusDeviceAgentProvider";
+import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
+import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
+import { ActivationEntry } from "@mobile/features/activation-v2/ActivationEntry";
+import { ActivationWelcome } from "@mobile/features/activation-v2/ActivationWelcome";
+import { collectBuildInfo } from "@mobile/buildInfo";
+import { Platform } from "react-native";
+import {
+  emitReturnMarks,
+  flushProductAnalytics,
+  initProductAnalytics,
+  trackFunnelEvent,
+} from "@mobile/analytics/productAnalytics";
 import { RoleBadge } from "@mobile/components/chrome";
 import { BottomTabs, NavSheet, NavRail, LearnerTabBar } from "@mobile/components/navchrome";
 import { api } from "@mobile/shared";
@@ -345,6 +357,18 @@ function AdultApp({ tablet }: { tablet: boolean }) {
       </ScreenBody>
     );
   }
+  // Activation v2 (behind EXPO_PUBLIC_ACTIVATION_V2): the redesigned parent
+  // activation journey — consent → learner quick start → starter profile →
+  // first activity → plans AFTER the preview. The legacy Onboarding screen
+  // below stays registered and reachable; the rollback is the flag alone
+  // (MIGRATION.md). Own chrome, screen-scoped boundary, same as onboarding.
+  if (role === "parent" && screen === "activation" && activationV2Enabled()) {
+    return (
+      <ScreenBody screen={screen}>
+        <ActivationEntry />
+      </ScreenBody>
+    );
+  }
   if (role === "parent" && screen === "onboarding") {
     return (
       <ScreenBody screen={screen}>
@@ -382,7 +406,14 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     screen === "billing" ? <Billing tablet={tablet} /> :
     // Parent Focus Center (board 1c) — guardian roles only; the learner shell
     // never routes here (the Focus Guard would rightly block it mid-session).
-    (role === "parent" || role === "caregiver") && screen === "parent-focus" ? <ParentFocus tablet={tablet} /> :
+    // ALSO release-scoped: the first store release excludes AIVO Focus, so the
+    // screen is unreachable there. destinations.ts already drops it from both
+    // navigable sets, which is what a deep link resolves against; this second
+    // gate is the render-time backstop, so no restored history, role switch or
+    // future call site can mount a paywall for a product the release does not
+    // sell. (Falling through here lands on the shell's unknown-screen branch —
+    // the same honest surface any out-of-scope screen id gets.)
+    focusReleaseEnabled() && (role === "parent" || role === "caregiver") && screen === "parent-focus" ? <ParentFocus tablet={tablet} /> :
     screen === "change-password" ? <ChangePassword tablet={tablet} /> :
     screen === "settings" ? <Settings tablet={tablet} /> :
     screen === "messages" ? <Messages /> :
@@ -688,6 +719,39 @@ function Shell() {
     if (authRole) void registerForPush();
   }, [authRole]);
 
+  // First-party funnel (privacy pack: docs/privacy/product-analytics.md):
+  // bounded, anonymous-session, closed-vocabulary telemetry. app_opened once
+  // per cold start; day-1/7/30 return marks from the local activation stamp.
+  // Every call is fire-and-forget — analytics never block the product.
+  React.useEffect(() => {
+    void (async () => {
+      const info = collectBuildInfo();
+      // The stored preference is the same source LocaleProvider hydrates from;
+      // absent/unreadable → the contract default, never a guess.
+      const locale = await getStoredLocale().catch(() => null);
+      initProductAnalytics({
+        platform: Platform.OS === "ios" ? "ios" : "android",
+        appVersion: info.appVersion,
+        buildNumber: info.nativeBuildNumber,
+        locale: locale ?? "en",
+      });
+      trackFunnelEvent("app_opened");
+      void emitReturnMarks();
+      void flushProductAnalytics();
+    })();
+  }, []);
+
+  // adult_auth_completed: the null→adult transition IS the funnel milestone,
+  // whatever provider produced it (Clerk or legacy). Learner PIN sessions are
+  // never analytics subjects.
+  const prevAuthRole = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (!prevAuthRole.current && authRole && authRole !== "learner") {
+      trackFunnelEvent("adult_auth_completed");
+    }
+    prevAuthRole.current = authRole;
+  }, [authRole]);
+
   if (!booted) {
     return (
       <View style={{ flex: 1 }}>
@@ -701,7 +765,10 @@ function Shell() {
     return (
       <View style={{ flex: 1, backgroundColor: C.bg }}>
         <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1 }}>
-          <Login />
+          {/* Activation v2 (A1): a value-first welcome ahead of the auth
+              surfaces. Login itself — Clerk, legacy, learner PIN — is reused
+              verbatim behind it; flag OFF renders Login directly, unchanged. */}
+          {activationV2Enabled() ? <ActivationWelcome /> : <Login />}
         </SafeAreaView>
       </View>
     );

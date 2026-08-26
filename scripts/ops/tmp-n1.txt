@@ -1,0 +1,15 @@
+﻿^[[36;1m  fail=1^[[0m
+^[[36;1m[ "${fail}" -eq 0 ] || exit 1^[[0m
+##[group]Run set -euo pipefail
+^[[36;1mset -euo pipefail^[[0m
+(node:2480) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Us
+(node:2493) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Us
+##[group]Run set -euo pipefail
+^[[36;1mset -euo pipefail^[[0m
+##[group]Run set -euo pipefail
+^[[36;1mset -euo pipefail^[[0m
+ERROR: drift check FAILED
+##[error]Process completed with exit code 1.
+E0825 18:20:24.257039    2645 portforward.go:398] error copying from local connection to remote stream: writeto tcp4 127.0.0.1:6432->127.0.0
+  if-no-files-found: error
+(node:2796) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Us

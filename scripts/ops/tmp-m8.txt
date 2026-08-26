@@ -1,0 +1,90 @@
+﻿  MAESTRO_LEARNER_A_NAME: Alpha
+  MAESTRO_LEARNER_NAME: Alpha
+  MAESTRO_LEARNER2_ID: 88ee033d-bbe0-49f0-b746-42e20d69ed60
+  MAESTRO_LEARNER_B_NAME: Beta
+  MAESTRO_QUIZ_ID: b54d1da9-4f54-402f-87fa-f08517782243
+  MAESTRO_ASSIGNMENT_ID: b4b8f134-a9c1-4a8a-98b2-88dbb7ba5d04
+  MAESTRO_RESOURCE_SLUG: building-reading-stamina-at-home
+  MAESTRO_PRO_SUBJECT: Science
+  SIM_UDID: 702203A1-30CD-4646-AB47-0B8AF33E7664
+  LEASED_MAESTRO_COLLAB_INVITE_TOKEN: ***
+  LEASED_MAESTRO_INVITE_TOKEN: ***
+##[endgroup]
+##[group]maestro.log command trail (inputs excluded)
+04:24:03.828 [ INFO] maestro.cli.runner.TestSuiteInteractor.runFlow:  Running flow login-therapist
+04:24:04.468 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+04:24:04.472 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+04:24:04.473 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+04:24:04.473 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+04:24:04.489 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run ../helpers/adult-sign-in.yaml RUNNING
+04:24:04.491 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Define variables RUNNING
+04:24:06.846 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Define variables COMPLETED
+04:24:06.847 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+04:24:06.847 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+04:24:06.849 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Launch app "com.aivolearning.aivo" with clear state RUNNING
+04:24:17.712 [ INFO] maestro.Maestro.launchApp$lambda$5: Launching app com.aivolearning.aivo
+04:24:25.424 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Launch app "com.aivolearning.aivo" with clear state COMPLETED
+04:24:25.590 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when Platform is IOS and "Open in .*AIVO.*" is visible RUNNING
+04:24:34.365 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when Platform is IOS and "Open in .*AIVO.*" is visible SKIPPED
+04:24:34.365 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run legacy-door.yaml RUNNING
+04:24:34.384 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Apply configuration RUNNING
+04:24:34.384 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Apply configuration COMPLETED
+04:24:34.385 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that id: auth-signed-out-root is visible RUNNING
+04:24:34.631 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that id: auth-signed-out-root is visible COMPLETED
+04:24:34.650 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open aivo://signin?method=legacy RUNNING
+04:24:39.431 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open aivo://signin?method=legacy COMPLETED
+04:24:39.438 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when Platform is IOS RUNNING
+04:24:39.439 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Repeat 4 times RUNNING
+04:24:39.462 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Open in .*AIVO.*" is visible RUNNING
+04:24:39.833 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on "Open" RUNNING
+04:24:40.215 [ INFO] maestro.Maestro.tap-HgV9Ck0: Tapping on element:  UiElement(treeNode=TreeNode(attributes={accessibilityText=Open, title=, value=,
+04:24:42.281 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Tap on "Open" COMPLETED
+04:24:42.281 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Open in .*AIVO.*" is visible COMPLETED
+04:24:42.281 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+04:24:44.740 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+04:24:44.742 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Open in .*AIVO.*" is visible RUNNING
+04:24:52.104 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Open in .*AIVO.*" is visible SKIPPED
+04:24:52.104 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+04:24:55.574 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+04:24:55.575 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Open in .*AIVO.*" is visible RUNNING
+04:25:02.854 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Open in .*AIVO.*" is visible SKIPPED
+04:25:02.854 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+04:25:04.245 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+04:25:04.245 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Open in .*AIVO.*" is visible RUNNING
+04:25:11.476 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Open in .*AIVO.*" is visible SKIPPED
+04:25:11.477 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+04:25:12.576 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+04:25:12.577 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Repeat 4 times COMPLETED
+04:25:12.577 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when Platform is IOS COMPLETED
+04:25:12.577 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 5000 ms RUNNING
+04:25:13.617 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 5000 ms COMPLETED
+04:25:13.617 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when id: auth-legacy-screen is not visible RUNNING
+04:25:14.264 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Open aivo://signin?method=legacy RUNNING
+04:25:17.688 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Open aivo://signin?method=legacy COMPLETED
+04:25:17.689 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when Platform is IOS RUNNING
+04:25:17.689 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Repeat 4 times RUNNING
+04:25:17.690 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Open in .*AIVO.*" is visible RUNNING
+04:25:24.967 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Open in .*AIVO.*" is visible SKIPPED
+04:25:24.967 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+04:25:26.267 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+04:25:26.269 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Open in .*AIVO.*" is visible RUNNING
+04:25:33.420 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Open in .*AIVO.*" is visible SKIPPED
+04:25:33.420 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+04:25:34.786 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+04:25:34.803 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Open in .*AIVO.*" is visible RUNNING
+04:25:42.087 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Open in .*AIVO.*" is visible SKIPPED
+04:25:42.087 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+04:25:44.077 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+04:25:44.088 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Run flow when "Open in .*AIVO.*" is visible RUNNING
+04:25:51.445 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when "Open in .*AIVO.*" is visible SKIPPED
+04:25:51.445 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Wait for animation to end within 3000 ms RUNNING
+04:25:52.438 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Wait for animation to end within 3000 ms COMPLETED
+04:25:52.439 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Repeat 4 times COMPLETED
+04:25:52.439 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when Platform is IOS COMPLETED
+04:25:52.441 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run flow when id: auth-legacy-screen is not visible COMPLETED
+04:25:52.444 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that id: auth-legacy-screen is visible RUNNING
+04:25:52.625 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that id: auth-legacy-screen is visible COMPLETED
+04:25:52.625 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Assert that "Welcome back" is visible RUNNING
+04:25:52.797 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Assert that "Welcome back" is visible COMPLETED
+04:25:52.797 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandFinished: Run legacy-door.yaml COMPLETED
+04:25:52.797 [ INFO] maestro.cli.runner.CliConsoleListener.onCommandStart: Tap on id: ${ROLE_ID} RUNNING

@@ -1,0 +1,15 @@
+﻿ .github/rulesets/main-branch-protection.json       |  40 +++
+ .github/rulesets/main-required-signatures.json     |   8 +
+ .github/workflows/branch-governance-audit.yml      | 109 +++++++
+ .github/workflows/ci.yml                           |  78 ++++-
+ .github/workflows/deploy-production.yml            |  40 ++-
+ .github/workflows/deploy-staging.yml               |  50 +++
+ .github/workflows/e2e.yml                          |  31 ++
+ .github/workflows/perf-district-overview.yml       | 129 ++++++++
+ .github/workflows/reusable-smoke.yml               |  21 +-
+ infra/grafana/district-overview.json               | 343 +++++++++++++++++++++
+ .../aivo-service/values-production-admin-svc.yaml  |  50 +++
+ .../aivo-service/values-staging-admin-svc.yaml     |  26 ++
+ .../base/enterprise/feature-flags-configmap.yaml   |  13 +-
+ infra/prometheus/district-overview-alerts.yaml     | 175 +++++++++++
+ 14 files changed, 1107 insertions(+), 6 deletions(-)

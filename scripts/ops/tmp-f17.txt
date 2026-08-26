@@ -1,0 +1,13 @@
+﻿{"c":"success","id":97833184946,"n":"resolve"}
+{"c":"success","id":97833281673,"n":"verify-certification"}
+{"c":"success","id":97833281685,"n":"clerk-capability-gate"}
+{"c":"success","id":97833281941,"n":"preflight / Validate required secrets (staging)"}
+{"c":"success","id":97833282057,"n":"verify-identity-schema / migrate"}
+{"c":"success","id":97833706364,"n":"publish-scorecard-secret"}
+{"c":"success","id":97833706434,"n":"deploy / deploy"}
+{"c":"failure","id":97834223370,"n":"deploy-backend / deploy"}
+{"c":"skipped","id":97845381116,"n":"smoke-backend"}
+{"c":"skipped","id":97845381266,"n":"journey-evidence"}
+{"c":"skipped","id":97845381592,"n":"district-fixture-probe"}
+{"c":"skipped","id":97845382528,"n":"certify"}
+{"c":"skipped","id":97845382729,"n":"dispatch-mobile-e2e"}

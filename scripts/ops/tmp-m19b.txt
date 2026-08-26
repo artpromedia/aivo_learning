@@ -1,0 +1,13 @@
+﻿# suites 1
+# pass 728
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34752.3487
+ΓÇëELIFECYCLEΓÇë Test failed. See above for more details.
+
+not ok 143 - auth.ts wires the review intake over the SAME transport (apiUrl + 
+fetch thunk)
+
+

@@ -1,0 +1,19 @@
+﻿// recognized internal-token gate (requireServiceToken / requireInternalToken /
+// an inline x-service-token / x-internal-key / x-aivo-internal-secret check),
+// we treat the route as exempt from `missing_actor_reference` and
+// `missing_scope` — the body legitimately has no caller-actor and tenant
+// scoping is delegated to the calling peer.
+const INTERNAL_ROUTE_PATH_SUBSTRINGS = [
+  "/internal/",                           // /api/<svc>/internal/*, /internal/jobs/*, /internal/roster/*
+  "/api/comms/internal/",                 // comms-svc internal email/sms/push surfaces
+  "/api/admin-svc/internal/",             // admin-svc internal moderation/jobs surfaces
+];
+
+// ---------------------------------------------------------------------------
+// Scope.
+// ---------------------------------------------------------------------------
+const SCAN_ROUTE_ROOTS = [
+  { kind: "service-route", root: "services", patternMatch: /\/services\/[^/]+\/src\/(?:[^/]+\/)*routes\/[^/]+\.ts$/ },
+  { kind: "next-route", root: "apps/web/src/app/api", patternMatch: /\/apps\/web\/src\/app\/api\/.+\/route\.ts$/ },
+];
+

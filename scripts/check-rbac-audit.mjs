@@ -151,6 +151,15 @@ const PUBLIC_ROUTE_SUBSTRINGS = [
   // the whole point is that no AIVO session exists yet.
   "/api/auth/clerk/review",
   "/api/auth/clerk/webhooks",
+  // First-party product analytics (docs/privacy/product-analytics.md): the
+  // subject is the ANONYMOUS activation-session id — the funnel starts
+  // signed-out, so these surfaces are pre-session by design. Both POST
+  // routes are IP-rate-limited with closed-vocabulary validation; identity
+  // linkage happens ONLY server-side from a verified session (getActor in
+  // the ingest handler), never from the payload; the funnel GET is
+  // authorize("audit:read")-guarded and is not covered by this entry's
+  // rationale (it would pass the auth check on its own).
+  "/api/product-analytics",
   "/api/auth/register",                   // self-registration
   "/api/auth/forgot-password",            // password reset request
   "/api/auth/reset-password",             // password reset confirm

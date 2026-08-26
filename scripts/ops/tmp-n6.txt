@@ -1,0 +1,6 @@
+﻿apps/web/src/components/marketing/LegalPage.tsx:10:  findLegalContentViolations,
+apps/web/src/components/marketing/LegalPage.tsx:86:  const violations = findLegalContentViolations(md);
+apps/web/src/content/legal/publication.ts:6: * `published` AND the markdown itself passes `findLegalContentViolations`
+apps/web/src/content/legal/publication.ts:106:const DRAFT_MARKERS: { re: RegExp; label: string }[] = [
+apps/web/src/content/legal/publication.ts:124:export function findLegalContentViolations(md: string): string[] {
+apps/web/src/content/legal/publication.ts:126:  for (const { re, label } of DRAFT_MARKERS) {

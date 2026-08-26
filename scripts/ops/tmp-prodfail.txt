@@ -1,0 +1,98 @@
+﻿verify-promotion	Verify staging certification (fail closed)	∩╗┐2026-08-24T02:53:54.1487565Z ##[group]Run set -euo pipefail
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1488021Z ^[[36;1mset -euo pipefail^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1488392Z ^[[36;1mif [ "${ACCEPT_CLERK_WAIVER}" = "true" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1488794Z ^[[36;1m  if [ -z "${CLERK_WAIVER_TICKET// /}" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1489663Z ^[[36;1m    echo "::error title=Waiver ticket required::accept_clerk_waiver=true needs clerk_waiver_ticket (the incident/approval reference for promoting without Clerk-matrix evidence). Refusing to promote." >&2^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1490797Z ^[[36;1m    exit 1^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1491066Z ^[[36;1m  fi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1491529Z ^[[36;1m  if ! [[ "${CLERK_WAIVER_EXPIRY}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || ! date -ud "${CLERK_WAIVER_EXPIRY}" >/dev/null 2>&1; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1492397Z ^[[36;1m    echo "::error title=Waiver expiry required::accept_clerk_waiver=true needs clerk_waiver_expiry as a valid UTC date (YYYY-MM-DD). Refusing to promote." >&2^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1493045Z ^[[36;1m    exit 1^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1493318Z ^[[36;1m  fi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1493571Z ^[[36;1m  TODAY="$(date -u +%F)"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1493893Z ^[[36;1m  if [[ "${TODAY}" > "${CLERK_WAIVER_EXPIRY}" ]]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1494883Z ^[[36;1m    echo "::error title=Waiver expired::clerk_waiver_expiry=${CLERK_WAIVER_EXPIRY} is in the past (today is ${TODAY} UTC). The approval has lapsed ΓÇö obtain a fresh ticket and expiry, or re-run staging with the Clerk matrix provisioned." >&2^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1495833Z ^[[36;1m    exit 1^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1496057Z ^[[36;1m  fi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1496258Z ^[[36;1mfi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1496464Z ^[[36;1mdigest_of() {^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1496958Z ^[[36;1m  docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1497460Z ^[[36;1m}^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1497781Z ^[[36;1m# For each image present for this commit, the build digest and the^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1498277Z ^[[36;1m# certification marker digest must both exist and be identical.^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1499340Z ^[[36;1m# A clean staging-certified-<sha> marker always promotes. The^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1500068Z ^[[36;1m# DISTINCT staging-certified-with-clerk-waiver-<sha> marker (the^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1500944Z ^[[36;1m# staging Clerk matrix did NOT run ΓÇö red-team round 3) promotes^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1501652Z ^[[36;1m# ONLY under an explicit accept_clerk_waiver=true dispatch with a^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1502240Z ^[[36;1m# recorded ticket.^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1502677Z ^[[36;1mgate_image() {^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1503071Z ^[[36;1m  local image="$1"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1503514Z ^[[36;1m  local build certified marker^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1504051Z ^[[36;1m  build="$(digest_of "${REGISTRY}/${image}:sha-${SHA}")"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1504809Z ^[[36;1m  [ -z "${build}" ] && { echo ""; return 0; } # image not built for this commit -> skip^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1505429Z ^[[36;1m  marker="staging-certified-${SHA}"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1505873Z ^[[36;1m  certified="$(digest_of "${REGISTRY}/${image}:${marker}")"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1506519Z ^[[36;1m  if [ -z "${certified}" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1506811Z ^[[36;1m    local waiver^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1507246Z ^[[36;1m    waiver="$(digest_of "${REGISTRY}/${image}:staging-certified-with-clerk-waiver-${SHA}")"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1507734Z ^[[36;1m    if [ -n "${waiver}" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1508067Z ^[[36;1m      if [ "${ACCEPT_CLERK_WAIVER}" != "true" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1509415Z ^[[36;1m        echo "::error title=Only waiver-certified::${image}:sha-${SHA} carries ONLY staging-certified-with-clerk-waiver-${SHA} ΓÇö the staging Clerk journey matrix did not run against this build. Re-run Deploy ΓÇö Staging with the matrix provisioned, or re-dispatch with accept_clerk_waiver=true and a clerk_waiver_ticket to promote anyway." >&2^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1511056Z ^[[36;1m        exit 1^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1511295Z ^[[36;1m      fi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1511804Z ^[[36;1m      marker="staging-certified-with-clerk-waiver-${SHA}"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1512201Z ^[[36;1m      certified="${waiver}"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1512467Z ^[[36;1m    else^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1513053Z ^[[36;1m      echo "::error title=Not staging-certified::${image}:sha-${SHA} has no staging-certified-${SHA} (or waiver) marker. Run Deploy ΓÇö Staging first." >&2^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1513693Z ^[[36;1m      exit 1^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1513931Z ^[[36;1m    fi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1514147Z ^[[36;1m  fi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1514406Z ^[[36;1m  if [ "${build}" != "${certified}" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1514965Z ^[[36;1m    echo "::error title=Digest mismatch::${image} build (${build}) != ${marker} (${certified}). Refusing to promote." >&2^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1515497Z ^[[36;1m    exit 1^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1515719Z ^[[36;1m  fi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1515956Z ^[[36;1m  echo "${REGISTRY}/${image}@${build}"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1516258Z ^[[36;1m}^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1516502Z ^[[36;1mweb="$(gate_image "${WEB_IMAGE}")"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1516821Z ^[[36;1mhelp="$(gate_image "${HELP_IMAGE}")"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1517147Z ^[[36;1madmin="$(gate_image "${ADMIN_IMAGE}")"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1517519Z ^[[36;1mif [ -z "${web}" ] && [ -z "${help}" ] && [ -z "${admin}" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1518358Z ^[[36;1m  echo "::error title=Nothing certified::No staging-certified image found for ${SHA}." >&2^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1518875Z ^[[36;1m  exit 1^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1519090Z ^[[36;1mfi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1519414Z ^[[36;1m# Record every image that promotes under the waiver marker ΓÇö the^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1519901Z ^[[36;1m# summary is the durable trail alongside the dispatch inputs.^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1520317Z ^[[36;1mif [ "${ACCEPT_CLERK_WAIVER}" = "true" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1520889Z ^[[36;1m  {^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1521225Z ^[[36;1m    echo "### ΓÜá∩╕Å Promotion dispatched with accept_clerk_waiver=true"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1521607Z ^[[36;1m    echo ""^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1521928Z ^[[36;1m    echo "Approval/ticket: ${CLERK_WAIVER_TICKET}"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1522360Z ^[[36;1m    echo "Waiver expires: ${CLERK_WAIVER_EXPIRY} (UTC)"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1522701Z ^[[36;1m    echo ""^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1523022Z ^[[36;1m    for image in "${WEB_IMAGE}" "${HELP_IMAGE}" "${ADMIN_IMAGE}"; do^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1523569Z ^[[36;1m      w="$(digest_of "${REGISTRY}/${image}:staging-certified-with-clerk-waiver-${SHA}")"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1524122Z ^[[36;1m      c="$(digest_of "${REGISTRY}/${image}:staging-certified-${SHA}")"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1524539Z ^[[36;1m      if [ -n "${w}" ] && [ -z "${c}" ]; then^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1525182Z ^[[36;1m        echo "- ${image}: promoted under staging-certified-with-clerk-waiver-${SHA} ΓÇö the Clerk matrix was NOT executed against it."^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1525794Z ^[[36;1m      fi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1526011Z ^[[36;1m    done^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1526245Z ^[[36;1m  } >> "$GITHUB_STEP_SUMMARY"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1526529Z ^[[36;1mfi^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1526741Z ^[[36;1m{^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1527214Z ^[[36;1m  echo "web=${web}"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1527486Z ^[[36;1m  echo "help=${help}"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1527757Z ^[[36;1m  echo "admin=${admin}"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1528029Z ^[[36;1m} >> "$GITHUB_OUTPUT"^[[0m
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1579020Z shell: /usr/bin/bash -e {0}
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1579334Z env:
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1579555Z   REGISTRY: ghcr.io
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1579835Z   WEB_IMAGE: artpromedia/aivo-web-learner
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1580181Z   HELP_IMAGE: artpromedia/aivo-help-center
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1581010Z   ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1581379Z   SHA: 61449c4dbd97a43e3858ee0465929b0db056e377
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1581690Z   ACCEPT_CLERK_WAIVER: false
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1581960Z   CLERK_WAIVER_TICKET: 
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1582203Z   CLERK_WAIVER_EXPIRY: 
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:54.1582448Z ##[endgroup]
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:56.7201703Z ##[error]artpromedia/aivo-web-learner:sha-61449c4dbd97a43e3858ee0465929b0db056e377 carries ONLY staging-certified-with-clerk-waiver-61449c4dbd97a43e3858ee0465929b0db056e377 ΓÇö the staging Clerk journey matrix did not run against this build. Re-run Deploy ΓÇö Staging with the matrix provisioned, or re-dispatch with accept_clerk_waiver=true and a clerk_waiver_ticket to promote anyway.
+verify-promotion	Verify staging certification (fail closed)	2026-08-24T02:53:56.7215412Z ##[error]Process completed with exit code 1.

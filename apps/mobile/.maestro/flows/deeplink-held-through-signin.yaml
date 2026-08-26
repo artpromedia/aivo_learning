@@ -17,6 +17,7 @@ tags:
   - parent
   - deeplink
   - universal-link
+  - release-critical
 ---
 - launchApp:
     clearState: true

@@ -1,0 +1,49 @@
+﻿ M .github/workflows/deploy-staging.yml
+ M .github/workflows/e2e.yml
+ M apps/web/messages/ar.json
+ M apps/web/messages/de.json
+ M apps/web/messages/en.json
+ M apps/web/messages/es.json
+ M apps/web/messages/fr.json
+ M apps/web/messages/hi.json
+ M apps/web/messages/ja.json
+ M apps/web/messages/ko.json
+ M apps/web/messages/pt.json
+ M apps/web/messages/zh.json
+ M apps/web/next.config.mjs
+ M apps/web/src/app/(marketing)/layout.tsx
+ M apps/web/src/app/(marketing)/page.tsx
+ M apps/web/tailwind.config.ts
+ M docs/completion/route-control-contract.json
+ M docs/completion/route-control-contract.md
+ M docs/i18n/platform-i18n-matrix.json
+ M docs/i18n/runtime-fallback-report.json
+ M docs/journey-inventory.json
+ M e2e/tests/ui/district-certification.ui.spec.ts
+ M e2e/tests/ui/district-failure-model.ui.spec.ts
+ M packages/db/drizzle/0231_district_overview_scale.sql
+ M packages/db/drizzle/down/0231_district_overview_scale.down.sql
+ M packages/db/scripts/generate-down-migrations.mjs
+ M packages/design-tokens/src/generated/tokens.css
+ M packages/design-tokens/src/generated/tokens.ts
+ M packages/design-tokens/tokens.json
+ M scripts/i18n-audit-baseline.json
+?? apps/web/public/assets/tutors/
+?? apps/web/src/app/(marketing)/families/
+?? apps/web/src/app/(marketing)/institutions/
+?? apps/web/src/app/(marketing)/partners/
+?? apps/web/src/app/(marketing)/platform/
+?? apps/web/src/app/(marketing)/trust/accessibility/
+?? apps/web/src/app/(marketing)/trust/ai-governance/
+?? apps/web/src/app/(marketing)/trust/evidence/
+?? apps/web/src/app/(marketing)/trust/privacy-child-data/
+?? apps/web/src/app/(marketing)/trust/security/
+?? apps/web/src/app/(marketing)/why-aivo/
+?? apps/web/src/components/marketing/ConsentBanner.tsx
+?? apps/web/src/components/marketing/SiteFooter.tsx
+?? apps/web/src/components/marketing/gtm/
+?? apps/web/src/components/marketing/home/
+?? apps/web/src/components/marketing/nav/
+?? apps/web/src/components/marketing/primitives/
+?? apps/web/src/lib/marketing/
+?? e2e/tests/ui/marketing-home.ui.spec.ts

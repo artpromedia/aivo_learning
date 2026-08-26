@@ -24,6 +24,8 @@ name: learner-lesson-complete
 tags:
   - learner
   - journey
+  - release-critical
+  - smoke
 ---
 - runFlow:
     file: ../helpers/learner-sign-in.yaml

@@ -1,0 +1,203 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+/**
+ * Marketing homepage — GTM guardrails and accessibility.
+ *
+ * These are not smoke tests. Each one asserts a rule from
+ * docs/design/marketing-gtm-aligned-v2.md that a well-meaning future edit could
+ * break without breaking anything else: the hero leading with the wrong thing,
+ * three equal CTAs, an unlabelled synthetic example, an analytics event before
+ * consent, a completion badge for an assurance we do not hold.
+ *
+ * Extends the existing e2e/tests/ui/a11y-marketing.ui.spec.ts conventions.
+ */
+
+const VIEWPORTS = [
+  { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "tablet-768", width: 768, height: 1024 },
+  { name: "mobile-390", width: 390, height: 844 },
+  { name: "mobile-320", width: 320, height: 800 },
+] as const;
+
+async function dismissConsent(page: Page) {
+  const banner = page.getByRole("complementary", { name: /cookie/i });
+  if (await banner.isVisible().catch(() => false)) {
+    await banner.getByRole("button", { name: /essential only/i }).click();
+  }
+}
+
+test.describe("homepage — GTM guardrails", () => {
+  test("hero states the category, not the tutor count, and excludes Aivo Pad", async ({ page }) => {
+    await page.goto("/");
+    const hero = page.locator("section").first();
+
+    // Positioning line is the page's only h1.
+    const h1 = page.locator("h1");
+    await expect(h1).toHaveCount(1);
+    await expect(h1).toHaveText(/every learner understood/i);
+
+    // Category eyebrow present.
+    await expect(hero).toContainText(/neurodiverse-first adaptive learning/i);
+
+    // Hard failures: hero must not lead with hardware or a tutor count.
+    await expect(hero).not.toContainText(/aivo pad/i);
+    await expect(hero).not.toContainText(/\b14 (ai )?tutors\b/i);
+  });
+
+  test("header never shows three equally dominant CTAs", async ({ page }) => {
+    await page.goto("/");
+    const header = page.getByRole("banner");
+    // Exactly one gradient/primary CTA in the header at any path state.
+    const primaries = header.locator('[class*="bg-gradient-primary"]');
+    await expect(primaries).toHaveCount(1);
+  });
+
+  test("selecting an audience path re-weights the header and final CTA", async ({ page }) => {
+    await page.goto("/");
+    await dismissConsent(page);
+
+    const header = page.getByRole("banner");
+    await expect(header).toContainText(/start free/i);
+
+    await page.getByRole("button", { name: /schools & institutions|schools and institutions/i }).click();
+    await page.waitForURL(/institutions/);
+    await page.goBack();
+
+    // Institution path promotes the discovery call to primary.
+    await expect(header.locator('[class*="bg-gradient-primary"]')).toContainText(/discovery call/i);
+  });
+
+  test("every synthetic example carries its label", async ({ page }) => {
+    await page.goto("/");
+    // Any card showing fabricated learner data must be badged. If a card is
+    // added without a badge this count drops below the number of preview cards.
+    const badges = page.getByText(/synthetic/i);
+    expect(await badges.count()).toBeGreaterThanOrEqual(6);
+  });
+
+  test("no assurance renders as complete while flags sit at defaults", async ({ page }) => {
+    await page.goto("/");
+    const trust = page.getByRole("heading", { name: /trust commitments/i }).locator("..");
+    await expect(trust).toContainText(/in progress/i);
+    await expect(trust).toContainText(/planned/i);
+    // A completion word must not appear next to SOC 2 or the penetration test.
+    await expect(trust).not.toContainText(/soc 2[^.]{0,40}(certified|complete|achieved)/i);
+  });
+
+  test("no measure renders as 0%", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText(/\b0\s?%/)).toHaveCount(0);
+    await expect(page.getByText(/not yet measured/i).first()).toBeVisible();
+  });
+
+  test("retired terminology is absent from the rendered page", async ({ page }) => {
+    await page.goto("/");
+    const body = await page.locator("body").innerText();
+    for (const term of ["brain clone", "virtual brain", "cloud coach", "iep generator"]) {
+      expect(body.toLowerCase(), `retired term present: ${term}`).not.toContain(term);
+    }
+  });
+
+  test("no analytics event fires before consent opt-in", async ({ page }) => {
+    const calls: string[] = [];
+    await page.route("**/*", (route) => {
+      const url = route.request().url();
+      if (/analytics|collect|track|segment|posthog|amplitude/i.test(url)) calls.push(url);
+      return route.continue();
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: /schools & institutions|schools and institutions/i }).click({ trial: true });
+    expect(calls, `analytics fired before consent: ${calls.join(", ")}`).toHaveLength(0);
+  });
+});
+
+test.describe("homepage — accessibility", () => {
+  for (const vp of VIEWPORTS) {
+    test(`axe clean at ${vp.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto("/");
+      await dismissConsent(page);
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+    });
+  }
+
+  test("skip link is the first tab stop and reaches main", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+    const focused = page.locator(":focus");
+    await expect(focused).toHaveText(/skip/i);
+    await focused.press("Enter");
+    await expect(page.locator("#main")).toBeVisible();
+  });
+
+  test("mobile drawer traps focus, closes on Escape, and restores focus", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await dismissConsent(page);
+
+    const trigger = page.getByRole("button", { name: /open menu/i });
+    await trigger.click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    // Focus starts inside and stays inside across a full cycle.
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press("Tab");
+      const insideDialog = await dialog.evaluate(
+        (el, ) => el.contains(document.activeElement),
+      );
+      expect(insideDialog, `focus escaped the drawer after ${i + 1} tabs`).toBe(true);
+    }
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("body scroll is locked while the drawer is open", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: /open menu/i }).click();
+    await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  });
+
+  test("every interactive target meets the 44px minimum", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const targets = page.locator("a[href], button");
+    const count = await targets.count();
+    for (let i = 0; i < count; i++) {
+      const el = targets.nth(i);
+      if (!(await el.isVisible())) continue;
+      const box = await el.boundingBox();
+      if (!box) continue;
+      // Inline text links inside a paragraph are exempt (WCAG 2.5.8 exception).
+      const isInlineLink = await el.evaluate(
+        (node) => node.tagName === "A" && !!node.closest("p"),
+      );
+      if (isInlineLink) continue;
+      expect(Math.min(box.width, box.height), `target too small: ${await el.innerText()}`).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test("reflows at 320px with no horizontal scroll", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, "page scrolls horizontally at 320px").toBeLessThanOrEqual(1);
+  });
+
+  test("RTL mirrors without breaking layout", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, "RTL introduces horizontal scroll").toBeLessThanOrEqual(1);
+  });
+});

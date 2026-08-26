@@ -1,0 +1,11 @@
+﻿node : ::warning::no required_signatures rule on main ΓÇö apply 
+.github/rulesets/main-required-signatures.json where organization policy 
+permits commit signing
+At line:1 char:390
++ ... ify(eff))"; node scripts/ci/check-branch-protection.mjs --file script ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (::warning::no r... commit signing 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+OK: all 10 required status checks, the PR-review requirement, the force-push block and the deletion block are enforced on main (1 advisory warning(s) above).

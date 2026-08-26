@@ -1,0 +1,33 @@
+﻿M  apps/mobile/.maestro/flows/deeplink-stage-homework-mode.yaml
+M  apps/mobile/.maestro/flows/learner-lesson-complete.yaml
+M  apps/mobile/.maestro/flows/learner-lesson-lock.yaml
+M  apps/mobile/.maestro/flows/lesson-explainer-preview.yaml
+M  apps/mobile/.maestro/flows/login-learner.yaml
+M  apps/mobile/.maestro/flows/rbac-learner-denied-parent-billing.yaml
+M  apps/mobile/.maestro/helpers/learner-sign-in.yaml
+M  apps/mobile/App.tsx
+M  apps/mobile/src/__tests__/agent-shell.test.ts
+M  apps/mobile/src/__tests__/components/homework-session-states.test.tsx
+A  apps/mobile/src/__tests__/components/homework-workspace-w3.test.tsx
+A  apps/mobile/src/__tests__/components/learner-home-w1.test.tsx
+A  apps/mobile/src/__tests__/components/learner-tabbar-w1.test.tsx
+M  apps/mobile/src/__tests__/components/lesson-chrome.test.tsx
+A  apps/mobile/src/__tests__/components/lesson-shell-w2.test.tsx
+A  apps/mobile/src/__tests__/components/tutor-discovery-w1.test.tsx
+A  apps/mobile/src/__tests__/components/tutor-preview-locked.test.tsx
+A  apps/mobile/src/__tests__/homework-w3-journey.test.ts
+M  apps/mobile/src/__tests__/lesson-chrome.test.ts
+M  apps/mobile/src/components/LessonLiveRail.tsx
+A  apps/mobile/src/components/TutorTile.tsx
+A  apps/mobile/src/components/homeworkJourney.tsx
+M  apps/mobile/src/components/lessonShell.tsx
+A  apps/mobile/src/components/lessonShellW2.tsx
+M  apps/mobile/src/components/navchrome.tsx
+M  apps/mobile/src/nav.ts
+M  apps/mobile/src/navigation/destinationContracts.ts
+M  apps/mobile/src/presentation.ts
+M  apps/mobile/src/routeParity.ts
+M  apps/mobile/src/screens/Homework.tsx
+8d4b4714 feat(marketing): GTM-aligned frontend - shared nav model chrome, eight-section ho
+16959856 fix(ci): four-run repair - zizmor artipacked on the district probe checkout; e2e 
+9d4e2f20 fix(ci): actionlint SC2016 - JS template literals in the governance self-check ar

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- FIXTURE (clean control): exactly what an initial-release archive carries. -->
+<plist version="1.0">
+  <dict>
+    <key>aps-environment</key>
+    <string>production</string>
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+      <string>applinks:app.aivolearning.com</string>
+    </array>
+  </dict>
+</plist>

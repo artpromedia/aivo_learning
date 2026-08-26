@@ -110,6 +110,29 @@ export const GATES = [
   // import, P0 stale com.aivo.pad.app bundle id. Self-tests its own
   // detection power against scripts/ci/__fixtures__/focus-truth on every run.
   { key: "audit:focus-truth",      findings: ".sweep/findings-focus-truth.json" },
+  // FIRST-RELEASE SCOPE: AIVO Focus is excluded from the initial store
+  // submission (packages/mobile-store-contract MOBILE_RELEASE_PROFILES). P0 on
+  // a committed Focus module config (which would autolink the FamilyControls /
+  // ManagedSettings / DeviceActivity native module into every archive), on a
+  // store build profile that enables Focus, on native Focus tokens found in a
+  // prebuilt ios/ project, and on Focus copy in store metadata. Self-tests its
+  // detection power against scripts/ci/__fixtures__/release-scope every run.
+  //
+  // Runs WITHOUT --require-native here: this aggregate gate has no prebuilt
+  // native project, and a check that cannot inspect the artifact says so
+  // rather than passing quietly. The mobile release workflow runs the same
+  // script with --prebuild --require-native, where the artifact does exist and
+  // its absence is a failure.
+  { key: "audit:release-scope",    findings: ".sweep/findings-release-scope.json" },
+  // THIRD-PARTY AI DISCLOSURE + PERMISSION (store-remediation WS6). For every
+  // processor receiving learner-derived data — promptContent counts, a prompt
+  // built from a learner's work is learner-derived even without a name — has a
+  // human recorded whether adult permission is required, is it enforced, and
+  // is there a contractual basis on file? The gate REPORTS the determination;
+  // it never makes it, because "does pseudonymized prompt context need a
+  // guardian permission" is a product + legal question and a default either
+  // way has real consequences. Self-tests its detection power every run.
+  { key: "audit:ai-permission",    findings: ".sweep/findings-ai-processor-permission.json" },
   // Public surfaces may state only registry-approved claims: no draft markers,
   // no prohibited wordings, no SOC 2 drift, no expired claims, in any locale.
   { key: "audit:public-claims",    findings: ".sweep/findings-check-public-claims.json" },

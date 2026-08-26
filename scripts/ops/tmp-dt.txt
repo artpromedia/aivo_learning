@@ -1,0 +1,35 @@
+﻿Γ£ô every adult surface uses the adult typeface
+node : 
+At line:1 char:17
++ cd apps\mobile; node scripts/audit-design-tokens.mjs 2>&1 | Out-File  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Γ£ù 21 raw colour literal(s) across 1 file(s):
+
+  src\tierTheme.ts:28  #FFFAEF
+  src\tierTheme.ts:28  #FBF1D9
+  src\tierTheme.ts:28  #FFFCF4
+  src\tierTheme.ts:28  #F0E7D0
+  src\tierTheme.ts:29  #2A2433
+  src\tierTheme.ts:29  #8A7F6B
+  src\tierTheme.ts:29  #FFB700
+  src\tierTheme.ts:33  #1F1535
+  src\tierTheme.ts:33  #2A1F4D
+  src\tierTheme.ts:33  #2A1F4D
+  src\tierTheme.ts:33  #3C2F62
+  src\tierTheme.ts:34  #F4F1FB
+  src\tierTheme.ts:34  #B7AED4
+  src\tierTheme.ts:34  #FFB700
+  src\tierTheme.ts:38  #F4EFE6
+  src\tierTheme.ts:38  #EBE2D2
+  src\tierTheme.ts:38  #FAF6EE
+  src\tierTheme.ts:38  #E5DCC9
+  src\tierTheme.ts:39  #2A2433
+  src\tierTheme.ts:39  #7A7290
+  src\tierTheme.ts:39  #7C3AED
+
+Add it to packages/design-tokens/tokens.json (native.color for a semantic role,
+native.illustration when the colour IS the artwork), then
+`pnpm --filter @aivo/design-tokens build` and use C.<token> / ART.<token>.

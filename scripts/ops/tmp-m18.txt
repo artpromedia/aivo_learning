@@ -1,0 +1,15 @@
+﻿  ΓêÜ READY renders the session (problems + save-exit) under the assignment's 
+root (1558 ms)
+  ΓêÜ PROCESSING renders the polite processing state ΓÇö not a generic error 
+(1992 ms)
+  ΓêÜ FAILED ingestion renders its OWN named state, distinct from not-found 
+(61 ms)
+  ΓêÜ an absent/foreign assignment renders not-found ΓÇö NEVER a substituted 
+one (58 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       4 passed, 4 total
+Snapshots:   0 total
+Time:        16.723 s
+Ran all test suites matching 
+/src\\__tests__\\components\\homework-session-states.test.tsx/i.

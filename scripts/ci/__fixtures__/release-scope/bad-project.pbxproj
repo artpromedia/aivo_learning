@@ -1,0 +1,10 @@
+// FIXTURE (planted violation): generated Xcode project carrying the three
+// Focus app-extension targets plus FamilyControls framework linkage.
+/* Begin PBXNativeTarget section */
+    A1F0C0050000000000000001 /* AivoFocusDeviceActivityMonitor */ = {
+        isa = PBXNativeTarget;
+        name = AivoFocusShieldConfiguration;
+        productName = AivoFocusShieldAction;
+    };
+    OTHER_LDFLAGS = "-framework FamilyControls -framework ManagedSettings -framework DeviceActivity";
+/* End PBXNativeTarget section */

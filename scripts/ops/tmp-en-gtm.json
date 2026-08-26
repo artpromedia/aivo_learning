@@ -1,0 +1,1122 @@
+{
+  "marketing": {
+    "gtm": {
+      "platform": {
+        "meta": {
+          "title": "How Aivo works — the adaptive learning platform | Aivo Learning",
+          "description": "One learner profile, fourteen specialist tutors, and shared visibility for every adult. See how Aivo's pieces fit together, from daily support to IEP alignment."
+        },
+        "breadcrumb": "Platform",
+        "hero": {
+          "eyebrow": "Platform overview",
+          "title": "One platform, built around how your learner actually learns",
+          "lede": "Aivo starts with personalized daily support for learners who struggle with conventional instruction, then keeps every adult around them aligned with honest progress evidence.",
+          "note": "Free to start. No card required to begin."
+        },
+        "sections": [
+          {
+            "title": "It starts with understanding, not content",
+            "body": "Every Aivo journey begins with the Aivo Adaptive Learner Profile: a governed record of how your learner works best, built from a baseline session and refined by every lesson. Tutors adapt to the profile; the profile never stops learning.",
+            "items": [
+              { "title": "Aivo Adaptive Learner Profile", "body": "How your learner learns, in one governed record: pace, modality, sensory needs, and functioning levels framed around growth." },
+              { "title": "Aivo Tutors", "body": "Fourteen specialists that adapt each lesson to the profile in real time, one subject at a time." }
+            ]
+          },
+          {
+            "title": "Then it expands to every adult in the loop",
+            "body": "Learning sticks when the adults stay aligned. The expansion tier turns learning activity into shared, honest evidence.",
+            "items": [
+              { "title": "Aivo Teams", "body": "Parents, teachers, caregivers, and therapists see the same learner, with role-appropriate views and permissions." },
+              { "title": "Aivo Insights", "body": "Progress, engagement, and intervention reporting. Solo work and helped work are never blended into one score." },
+              { "title": "Aivo IEP Support", "body": "Goal tracking and documentation support that keeps humans in charge of every decision." },
+              { "title": "Aivo Focus", "body": "An optional supervision add-on for structured learning time.", "chip": "Readiness-gated" },
+              { "title": "Aivo Pad", "body": "A purpose-built, distraction-reduced learning device with Aivo integrated from first use.", "chip": "Device" }
+            ]
+          },
+          {
+            "title": "Explore each piece",
+            "items": [
+              { "title": "Learner Profile", "body": "The governed record that powers every adaptation. See what it holds and who controls it." },
+              { "title": "Tutors", "body": "Meet the fourteen specialists and how a session actually runs." },
+              { "title": "Teams", "body": "How adults share one picture of the learner without sharing everything." },
+              { "title": "Insights", "body": "The reports families and institutions act on, and what we refuse to blend." },
+              { "title": "IEP Support", "body": "Where Aivo helps with goals and documentation, and where it deliberately stops." },
+              { "title": "Product tour", "body": "A guided walkthrough of the first learning journey, step by step." }
+            ]
+          }
+        ],
+        "faq": {
+          "title": "Platform questions",
+          "items": [
+            { "q": "Is Aivo a replacement for teachers or therapists?", "a": "No. Aivo is a support system. Every consequential decision, from goals to placements, stays with the humans who know the learner." },
+            { "q": "Does my learner need a special device?", "a": "No. Aivo runs in the browser and on ordinary tablets and computers. The Aivo Pad is an optional, purpose-built device, never a requirement." },
+            { "q": "What does \"neurodiverse-first\" mean in practice?", "a": "The platform is designed from the profile up for learners whose needs conventional instruction misses: pacing, sensory load, modality, and functioning levels framed around growth." }
+          ]
+        },
+        "close": {
+          "title": "See it around your learner",
+          "body": "Start free and watch the first sessions adapt, or bring your questions to a discovery call."
+        }
+      },
+      "learnerProfile": {
+        "meta": {
+          "title": "Aivo Adaptive Learner Profile | Aivo Learning",
+          "description": "A governed record of how your learner works best: pace, modality, sensory needs, and functioning levels. Family-controlled, transparent, and the engine behind every adapted lesson."
+        },
+        "breadcrumb": "Learner Profile",
+        "hero": {
+          "eyebrow": "Aivo Adaptive Learner Profile",
+          "title": "Every adaptation starts with understanding your learner",
+          "lede": "The Learner Profile is a governed record of how your learner works best. It powers every tutor session, and the adults who are responsible for the learner control what it holds."
+        },
+        "sections": [
+          {
+            "title": "What the profile holds",
+            "items": [
+              { "title": "Learning pace and modality", "body": "How quickly concepts land, and whether they land better seen, heard, or worked through by hand." },
+              { "title": "Functioning levels", "body": "Where the learner is today across key skill areas, framed around growth rather than deficit." },
+              { "title": "Sensory and attention needs", "body": "The environmental adjustments that keep a session workable: motion budgets, pacing breaks, reduced stimulus." },
+              { "title": "Progress history", "body": "What was tried, what worked, and what the next session should build on." }
+            ]
+          },
+          {
+            "title": "How it stays governed",
+            "body": "The profile belongs to the learner and the adults responsible for them. Every read and write is permissioned by role, guardians can review what it holds, and it is never sold or used to advertise. The Trust Center documents the controls in plain language."
+          },
+          {
+            "title": "How tutors use it",
+            "body": "Each session opens from the profile: the tutor picks up pace, modality, and the last stopping point, adapts the lesson live, and writes honest observations back. The profile gets more useful with every session, and it moves with the learner across subjects."
+          }
+        ],
+        "faq": {
+          "title": "Learner Profile questions",
+          "items": [
+            { "q": "Can I see and correct what the profile says?", "a": "Yes. Guardians can review the profile, and corrections are part of the design: the profile is a working record, not a verdict." },
+            { "q": "Is the profile a diagnosis?", "a": "No. Aivo does not diagnose. The profile describes how learning works best for your learner; clinical decisions belong to clinicians." },
+            { "q": "Who can read the profile?", "a": "Only the adults connected to the learner through Aivo Teams, each with role-appropriate access. Nothing is shared beyond that team." }
+          ]
+        },
+        "close": {
+          "title": "Meet the profile in action",
+          "body": "Start free: the baseline session begins building your learner's profile in the first sitting."
+        }
+      },
+      "teams": {
+        "meta": {
+          "title": "Aivo Teams — every adult aligned | Aivo Learning",
+          "description": "Parents, teachers, caregivers, and therapists share one honest picture of the learner, with role-appropriate views. Alignment without oversharing."
+        },
+        "breadcrumb": "Teams",
+        "hero": {
+          "eyebrow": "Aivo Teams",
+          "title": "Every adult around the learner, finally on the same page",
+          "lede": "Learning support falls apart in the gaps between adults. Aivo Teams gives parents, teachers, caregivers, and therapists one shared, role-aware picture of the same learner."
+        },
+        "sections": [
+          {
+            "title": "One learner, role-appropriate views",
+            "items": [
+              { "title": "Parents and caregivers", "body": "Daily summaries in plain language: what was worked on, what helped, what to try at home." },
+              { "title": "Teachers", "body": "Classroom-relevant progress and the accommodations that are actually working, without a second gradebook to maintain." },
+              { "title": "Therapists and specialists", "body": "The observations that matter to their practice, connected to the goals they own." }
+            ]
+          },
+          {
+            "title": "Alignment without oversharing",
+            "body": "Each role sees what it needs and no more. Invitations are explicit, access is revocable, and every adult's view is scoped by their relationship to the learner, so families stay in control of the circle."
+          }
+        ],
+        "close": {
+          "title": "Bring your learner's adults together",
+          "body": "Start free, then invite the adults who matter. Alignment starts with the first shared summary."
+        }
+      },
+      "insights": {
+        "meta": {
+          "title": "Aivo Insights — honest progress reporting | Aivo Learning",
+          "description": "Progress, engagement, and intervention reporting that adults can act on. Solo and helped work never blend into one score."
+        },
+        "breadcrumb": "Insights",
+        "hero": {
+          "eyebrow": "Aivo Insights",
+          "title": "Progress evidence adults can actually act on",
+          "lede": "Aivo Insights turns learning activity into honest reporting: what is improving, what is stuck, and what the data cannot yet say."
+        },
+        "sections": [
+          {
+            "title": "Reporting that respects the difference",
+            "items": [
+              { "title": "Progress", "body": "Skill movement over time, with the observation window stated so a quiet week is a gap, never an invented zero." },
+              { "title": "Engagement", "body": "Session participation and independence patterns. Solo work and helped work are never blended into one score." },
+              { "title": "Intervention", "body": "What was changed, when, and what happened after, so adults can see whether a support is earning its place." },
+              { "title": "Implementation", "body": "For institutions: adoption and usage across classrooms, honest about where rollout has not reached yet." }
+            ]
+          },
+          {
+            "title": "Honest by construction",
+            "body": "Unmeasured areas say \"Not yet measured\". Charts carry their table alternative. Figures come with their window and their source. If the evidence is not there, the report says so instead of smoothing over it."
+          }
+        ],
+        "close": {
+          "title": "See what honest reporting looks like",
+          "body": "Start free and watch the first summaries arrive, or bring your reporting requirements to a discovery call."
+        }
+      },
+      "iepSupport": {
+        "meta": {
+          "title": "Aivo IEP Support — goals, documentation, human decisions | Aivo Learning",
+          "description": "Goal tracking, progress documentation, and meeting-ready summaries that keep humans in charge of every decision. Aivo never writes an IEP."
+        },
+        "breadcrumb": "IEP Support",
+        "hero": {
+          "eyebrow": "Aivo IEP Support",
+          "title": "IEP goals supported daily, decisions kept human",
+          "lede": "Aivo connects daily learning to the goals in a learner's plan and keeps the documentation current, so meetings start from evidence instead of memory."
+        },
+        "sections": [
+          {
+            "title": "What Aivo IEP Support does",
+            "items": [
+              { "title": "Goal-aligned practice", "body": "Daily sessions map to the learner's active goals, so practice time serves the plan." },
+              { "title": "Progress documentation", "body": "Observations accumulate against each goal with dates and context, ready when the team needs them." },
+              { "title": "Meeting-ready summaries", "body": "Plain-language progress pictures the whole team can read before the meeting, not during it." }
+            ]
+          },
+          {
+            "title": "What it deliberately does not do",
+            "body": "Aivo never writes an IEP, never recommends placements, and never automates a compliance judgment. The plan belongs to the team; Aivo's job is to make the team's evidence honest and current."
+          }
+        ],
+        "faq": {
+          "title": "IEP Support questions",
+          "items": [
+            { "q": "Does Aivo generate IEP documents?", "a": "No. Aivo supports the humans who write and own the plan with evidence and documentation. It does not generate or approve IEPs." },
+            { "q": "Can school teams and families both use it?", "a": "Yes. IEP Support works across Aivo Teams, so families and school staff see the same goal progress with role-appropriate access." }
+          ]
+        },
+        "close": {
+          "title": "Bring current evidence to the next meeting",
+          "body": "Start free as a family, or talk to us about how school teams use goal-aligned reporting."
+        }
+      },
+      "tour": {
+        "meta": {
+          "title": "Product tour — the first Aivo learning journey | Aivo Learning",
+          "description": "Walk through a learner's first week on Aivo, from baseline to first adapted sessions to the first parent summary. Step-by-step, no signup needed."
+        },
+        "breadcrumb": "Product tour",
+        "hero": {
+          "eyebrow": "Product tour",
+          "title": "The first Aivo learning journey, step by step",
+          "lede": "This is what actually happens in a learner's first week: no montage, no invented screens, just the sequence families experience."
+        },
+        "sections": [
+          {
+            "title": "Week one, as it actually runs",
+            "items": [
+              { "title": "1 · Baseline session", "body": "A low-pressure first sitting that starts the Learner Profile: pace, modality, and where skills stand today." },
+              { "title": "2 · Profile review", "body": "You see what the baseline observed and adjust anything that does not sound like your learner. You stay the authority." },
+              { "title": "3 · First adapted sessions", "body": "Tutor sessions open from the profile and adapt live: pacing breaks, modality shifts, and difficulty that follows the learner." },
+              { "title": "4 · First parent summary", "body": "A plain-language picture of what was worked on and what helped, with solo and helped work kept honestly apart." },
+              { "title": "5 · The loop continues", "body": "Every session refines the profile. Adults you invite see the same journey through their own role's view." }
+            ]
+          },
+          {
+            "title": "Why there is no video here yet",
+            "body": "We publish real product footage with captions and a transcript, not synthetic screens. Until an approved recording exists, this written walkthrough is the tour, and everything it describes is the shipping product."
+          }
+        ],
+        "close": {
+          "title": "The best tour is the real thing",
+          "body": "The baseline session takes one sitting and starts the profile. Start free and see week one with your own learner."
+        }
+      },
+      "whyAivo": {
+        "meta": {
+          "title": "Why Aivo — every learner understood | Aivo Learning",
+          "description": "Why we build a neurodiverse-first adaptive learning platform: the learners conventional instruction misses, and the principles we refuse to trade away."
+        },
+        "breadcrumb": "Why Aivo",
+        "hero": {
+          "eyebrow": "Why Aivo",
+          "title": "Built for the learners conventional instruction misses",
+          "lede": "Every learner understood. Every lesson adapted. Every adult aligned. That is the whole company in three sentences, and this page is what they mean."
+        },
+        "sections": [
+          {
+            "title": "The problem we refuse to accept",
+            "body": "For millions of learners, the standard lesson was never going to work: the pace is wrong, the modality is wrong, the sensory load is wrong. The learners are not broken. The instruction is unfitted. Aivo exists to fit the instruction to the learner, daily, at a cost families can reach."
+          },
+          {
+            "title": "The principles we build by",
+            "items": [
+              { "title": "Neurodiverse-first, not retrofitted", "body": "Adaptation is the core design, not an accessibility patch on a mainstream product." },
+              { "title": "Humans decide", "body": "Aivo informs and supports. Teachers, families, and clinicians decide. No exceptions." },
+              { "title": "Honest evidence", "body": "We publish what is measured, label what is not, and never blend numbers to look better." },
+              { "title": "Families first, institutions next", "body": "We earn trust one family at a time, and let the outcomes make the institutional case." }
+            ]
+          },
+          {
+            "title": "Where we are today",
+            "body": "Aivo is live for families, with fourteen specialist tutors, IEP-aligned support, and a Trust Center that states our assurance posture honestly, including what is still in progress. Institutions run structured paid pilots with success criteria agreed up front."
+          }
+        ],
+        "close": {
+          "title": "Judge us by your learner's first week",
+          "body": "Start free, watch the sessions adapt, and keep every decision in your hands."
+        }
+      },
+      "families": {
+        "meta": {
+          "title": "Aivo for families | Aivo Learning",
+          "description": "Personalized daily learning support for your child, whether you are navigating an IEP or leading a homeschool. Free to start, no card required."
+        },
+        "breadcrumb": "Families",
+        "hero": {
+          "eyebrow": "For families",
+          "title": "Help your child learn in a way that works for them",
+          "lede": "Aivo gives your learner personalized daily support, and gives you an honest picture of progress you can act on, and share with the adults who help.",
+          "note": "Free to start. No card required to begin."
+        },
+        "sections": [
+          {
+            "title": "Which family are you?",
+            "items": [
+              { "title": "IEP and neurodiverse families", "body": "Your child has an IEP, a 504, or learns differently, and school support alone is not enough. Aivo aligns daily practice to their goals and keeps the whole team honest." },
+              { "title": "Homeschool families", "body": "You lead the learning. Aivo is the personalized system that helps you teach, stay flexible, and know what comes next." }
+            ]
+          },
+          {
+            "title": "What every family gets",
+            "items": [
+              { "title": "A learner who is understood", "body": "The Learner Profile captures how your child works best and adapts every session to it." },
+              { "title": "Progress you can trust", "body": "Plain-language summaries with solo and helped work kept honestly apart, and \"Not yet measured\" where evidence is thin." },
+              { "title": "Adults in the loop", "body": "Invite teachers, caregivers, and therapists to see the same journey through role-appropriate views." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "See meaningful progress",
+          "body": "Start free for your learner. The baseline session starts building their profile in one sitting."
+        }
+      },
+      "iepNeurodiverse": {
+        "meta": {
+          "title": "Aivo for IEP and neurodiverse families | Aivo Learning",
+          "description": "Daily practice aligned to your child's IEP goals, honest progress documentation, and every adult on the same page. Free to start."
+        },
+        "breadcrumb": "IEP & neurodiverse families",
+        "hero": {
+          "eyebrow": "For IEP & neurodiverse families",
+          "title": "Daily support that takes your child's plan seriously",
+          "lede": "Help your child learn in a way that works for them, and see meaningful progress. Aivo aligns daily sessions to their goals and keeps the documentation current for every meeting.",
+          "note": "Free to start. No card required to begin."
+        },
+        "sections": [
+          {
+            "title": "Between meetings is where progress lives",
+            "body": "An IEP meeting happens a few times a year; learning happens every day. Aivo fills the space between: goal-aligned practice, observations that accumulate with dates and context, and summaries the whole team can read before the next meeting.",
+            "items": [
+              { "title": "Goal-aligned daily sessions", "body": "Practice time maps to the goals in your child's plan, adapted to how they actually learn." },
+              { "title": "Documentation without the binder", "body": "Progress evidence accumulates automatically, dated and in context, ready when the team needs it." },
+              { "title": "The whole team, one picture", "body": "Teachers, therapists, and caregivers see the same progress through role-appropriate views." }
+            ]
+          },
+          {
+            "title": "What stays in your hands",
+            "body": "Aivo never writes the IEP, never recommends placements, and never talks to the school without you. You control the profile, the team, and the sharing. The plan is yours; the evidence is finally organized."
+          }
+        ],
+        "faq": {
+          "title": "Questions from IEP families",
+          "items": [
+            { "q": "Will this replace my child's services?", "a": "No, and it should not. Aivo supports the plan with daily practice and honest documentation. Services and decisions stay with your team." },
+            { "q": "My child is easily overwhelmed. How does Aivo handle that?", "a": "The Learner Profile carries sensory and pacing needs, and sessions honor them: reduced stimulus, movement breaks, and difficulty that follows your child rather than the calendar." },
+            { "q": "Can school staff see everything?", "a": "No. Each adult sees a role-appropriate view that you control. Nothing is shared beyond the team you build." }
+          ]
+        },
+        "close": {
+          "title": "Bring evidence to the next meeting",
+          "body": "Start free for your learner and watch the first goal-aligned sessions build the record your team has been missing."
+        }
+      },
+      "homeschool": {
+        "meta": {
+          "title": "Aivo for homeschool families | Aivo Learning",
+          "description": "A personalized system that helps you teach, stay flexible, and know what comes next. Adaptive daily sessions with honest progress records."
+        },
+        "breadcrumb": "Homeschool families",
+        "hero": {
+          "eyebrow": "For homeschool families",
+          "title": "You lead the learning. Aivo keeps it personal.",
+          "lede": "A personalized system that helps you teach, stay flexible, and know what comes next, without flattening your homeschool into someone else's curriculum.",
+          "note": "Free to start. No card required to begin."
+        },
+        "sections": [
+          {
+            "title": "Built for how homeschools actually run",
+            "items": [
+              { "title": "Your schedule, honored", "body": "Sessions fit your rhythm: mornings, afternoons, four-day weeks. The profile keeps continuity across whatever cadence you choose." },
+              { "title": "Know what comes next", "body": "Every session ends with a clear next step, so planning tomorrow takes minutes instead of evenings." },
+              { "title": "Records that write themselves", "body": "Progress documentation accumulates as your learner works: dated, organized, and exportable when you need to show it." }
+            ]
+          },
+          {
+            "title": "You stay the teacher",
+            "body": "Aivo's tutors handle adapted practice; you set direction, pace, and values. The platform reports to you, not the other way around."
+          }
+        ],
+        "faq": {
+          "title": "Questions from homeschool families",
+          "items": [
+            { "q": "Does Aivo replace my curriculum?", "a": "No. Aivo provides adaptive practice and progress evidence alongside whatever curriculum you lead. You decide what is taught; Aivo helps it stick." },
+            { "q": "Can I use it for more than one child?", "a": "Yes. Each learner gets their own profile and their own adapted sessions, and you see each journey separately." }
+          ]
+        },
+        "close": {
+          "title": "Teach with a system behind you",
+          "body": "Start free and see how adaptive sessions and self-writing records change your week."
+        }
+      },
+      "familyPricing": {
+        "meta": {
+          "title": "Family pricing | Aivo Learning",
+          "description": "Start free, upgrade when it earns it. Aivo family plans with honest terms: prices and trial details come straight from the live plan catalog."
+        },
+        "breadcrumb": "Family pricing",
+        "hero": {
+          "eyebrow": "Family pricing",
+          "title": "Start free. Upgrade only when it earns it.",
+          "lede": "Every family starts on the free plan and sees real sessions before any payment conversation. Prices below come from the live plan catalog, never from marketing copy.",
+          "note": "Monthly plans. Cancel anytime."
+        },
+        "degraded": "Plan details are temporarily unavailable. Nothing is wrong with your account — the catalog could not be read just now, and we would rather show nothing than a wrong number.",
+        "degradedCta": "Ask us about plans",
+        "mostChosen": "Most chosen",
+        "tryFree": "Try {name} free for {days} days",
+        "startOn": "Start on {name}",
+        "cardRequired": "Card required to start the trial. Cancel anytime.",
+        "noCardRequired": "No card required.",
+        "sibling": {
+          "title": "Sibling discount",
+          "body": "An approved sibling discount is available at checkout. The exact terms are stated where you subscribe, from the promotion source directly."
+        },
+        "scholarship": {
+          "title": "Need-based access",
+          "body": "A funded access program is open for applications. Decisions follow the published timeline, and the application never affects your free plan."
+        },
+        "catalogNote": "Prices and trial terms render from plan catalog version {version}. If this page and checkout ever disagree, checkout is correct.",
+        "plans": {
+          "free": {
+            "points": [
+              "Adaptive sessions with the core subjects",
+              "The full Aivo Adaptive Learner Profile",
+              "Plain-language progress summaries",
+              "Team invitations for the adults who help"
+            ]
+          },
+          "pro": {
+            "points": [
+              "More weekly instruction time",
+              "Additional subjects of your choice",
+              "Goal-aligned IEP practice and documentation",
+              "Full reporting with export"
+            ]
+          },
+          "premium": {
+            "points": [
+              "Aivo's full instruction time allowance",
+              "Every subject and every tutor",
+              "The complete collaboration seat set",
+              "Priority support"
+            ]
+          }
+        },
+        "sections": [
+          {
+            "title": "Honest terms, in plain language",
+            "items": [
+              { "title": "Free means free", "body": "The free plan is a real plan, not a timer. Families can stay on it as long as it serves them." },
+              { "title": "No surprise upgrades", "body": "You will never be upgraded automatically, and no offer appears before your learner has had real value." },
+              { "title": "Catalog-true prices", "body": "Every figure on this page renders from the same catalog checkout uses. We do not hand-type prices into marketing pages." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "Start where every family starts",
+          "body": "Free, with a real learner profile and real sessions. Decide about upgrading after you have seen it work."
+        }
+      },
+      "getStarted": {
+        "meta": {
+          "title": "Get started with Aivo | Aivo Learning",
+          "description": "What happens after you tap Start free: account, learner setup, baseline, and the first adapted session. Four steps, one sitting."
+        },
+        "breadcrumb": "Get started",
+        "hero": {
+          "eyebrow": "Get started",
+          "title": "Four steps between here and the first adapted session",
+          "lede": "Signup happens in the Aivo app. Here is exactly what to expect, so the first sitting goes smoothly."
+        },
+        "steps": [
+          { "title": "Create your account", "body": "One parent or guardian account. Verify your email and you are in." },
+          { "title": "Add your learner", "body": "Name, age band, and anything you want the tutors to know from day one. You can refine everything later." },
+          { "title": "Run the baseline", "body": "A low-pressure first session that starts the Learner Profile. One sitting, no preparation needed." },
+          { "title": "See the first adapted session", "body": "The first real lesson opens from the fresh profile, and your first plain-language summary follows it." }
+        ],
+        "continueCta": "Continue to signup",
+        "handoffNote": "Signup and sign-in happen on the Aivo app host. Your progress on this page is nothing to lose — the four steps above live in the app.",
+        "sections": [],
+        "close": {
+          "title": "One sitting to a working profile",
+          "body": "The baseline starts everything. Your learner's first adapted session is on the other side of it."
+        }
+      },
+      "welcomeBack": {
+        "meta": {
+          "title": "Welcome back | Aivo Learning",
+          "description": "Pick up where your learner left off. Sign back in and the app resumes your journey exactly where it paused."
+        },
+        "hero": {
+          "eyebrow": "Welcome back",
+          "title": "Your learner's journey is exactly where you left it",
+          "lede": "Profiles, progress, and team connections do not expire when life gets busy. Sign back in and the app takes you to the right next step."
+        },
+        "continueCta": "Continue in the app",
+        "note": "The app resumes your specific situation after sign-in — this page cannot see your account, and that is by design.",
+        "pathsTitle": "What resuming looks like",
+        "paths": [
+          { "title": "You were mid-journey", "body": "Today's recommendation is waiting, built on everything your learner did before the pause." },
+          { "title": "You never finished setup", "body": "Setup resumes at the exact step you stopped, and it tells you how much is left." },
+          { "title": "Something went wrong", "body": "If access or billing broke, the app routes you to recovery first, before anything else." }
+        ],
+        "recoveryPointer": "Locked out or something looks wrong?",
+        "recoveryLink": "Go to service recovery"
+      },
+      "recover": {
+        "meta": {
+          "title": "Recover your access | Aivo Learning",
+          "description": "Locked out or something looks broken? Recover your Aivo access step by step, and check live system status."
+        },
+        "hero": {
+          "eyebrow": "Service recovery",
+          "title": "Let's get your access working again",
+          "lede": "When access breaks, fixing it is the only job. No plans, no offers, nothing to buy on this page — just the way back in."
+        },
+        "recoverCta": "Recover my access",
+        "statusCta": "Check system status",
+        "stepsTitle": "The recovery path",
+        "steps": [
+          { "title": "Check system status first", "body": "If Aivo itself is having trouble, the status page says so, and nothing on your side needs fixing." },
+          { "title": "Sign in to trigger recovery", "body": "The sign-in flow detects broken states — expired sessions, billing holds, unverified changes — and routes you to the specific fix." },
+          { "title": "Follow the guided fix", "body": "Each recovery path is a short guided sequence. Your learner's profile and history are safe throughout." },
+          { "title": "Still stuck? Support takes over", "body": "If the guided path cannot fix it, support picks up with full context. You will not re-explain from zero." }
+        ],
+        "supportNote": "Once your access is recovered, everything resumes where it paused. Nothing about your learner's journey is lost during recovery."
+      },
+      "institutions": {
+        "meta": {
+          "title": "Aivo for institutions | Aivo Learning",
+          "description": "Schools, districts, special education teams, and providers: structured paid pilots with success criteria first, honest evidence, and implementation support."
+        },
+        "breadcrumb": "Institutions",
+        "hero": {
+          "eyebrow": "For institutions",
+          "title": "Evidence-first adaptive support for the learners who need it most",
+          "lede": "Aivo works with schools, districts, and providers through structured paid pilots: success criteria agreed before implementation, and honest evidence throughout."
+        },
+        "sections": [
+          {
+            "title": "Where institutions start",
+            "items": [
+              { "title": "Schools & districts", "body": "District-wide adaptive support with implementation reporting leaders can trust." },
+              { "title": "Special education & MTSS", "body": "Goal-aligned practice and documentation that serves IEP teams and tiered support models." },
+              { "title": "Providers & advocacy organizations", "body": "Learning centers, therapy practices, and advocacy groups extending their impact between visits." },
+              { "title": "Paid pilots", "body": "Readiness and outcomes pilots with success criteria defined before the first learner signs in." },
+              { "title": "Implementation", "body": "What rollout actually involves: training, rostering, integrations, and the honest timeline." }
+            ]
+          },
+          {
+            "title": "How we work with institutions",
+            "body": "The discovery call comes first, and it is a working session: your population, your challenge, your success criteria. Pilots are scoped from that conversation, and nothing in the process implies qualification before both sides agree it is a fit."
+          }
+        ],
+        "close": {
+          "title": "Start with a working session",
+          "body": "Bring your learner population and your challenge. We bring the evidence model and the honest constraints."
+        }
+      },
+      "schoolsDistricts": {
+        "meta": {
+          "title": "Aivo for schools & districts | Aivo Learning",
+          "description": "District-wide adaptive learning support with honest implementation evidence, procurement-ready trust documentation, and pilots that define success first."
+        },
+        "breadcrumb": "Schools & districts",
+        "hero": {
+          "eyebrow": "Schools & districts",
+          "title": "Adaptive support at district scale, with evidence leaders can defend",
+          "lede": "Aivo gives the learners conventional instruction misses personalized daily support, and gives district leaders implementation evidence that holds up in a board meeting."
+        },
+        "sections": [
+          {
+            "title": "What districts get",
+            "items": [
+              { "title": "Learner-level adaptation", "body": "Every enrolled learner gets a profile and sessions adapted to it, not a one-size license." },
+              { "title": "Implementation reporting", "body": "Adoption, usage, and progress by school, honest about where rollout has not reached yet." },
+              { "title": "Procurement-ready trust posture", "body": "COPPA and FERPA commitments, security documentation, and an assurance status page that never overstates." },
+              { "title": "IEP and MTSS alignment", "body": "The same goal-aligned practice and documentation special education teams use, at district scale." }
+            ]
+          },
+          {
+            "title": "The pilot path",
+            "body": "Districts start with a readiness pilot (implementation fit) or an outcomes pilot (agreed success criteria over a defined window). Success criteria come before implementation, and pilot findings are labeled as pilot findings, never inflated into causal claims."
+          }
+        ],
+        "faq": {
+          "title": "District questions",
+          "items": [
+            { "q": "How does rostering work?", "a": "Standard rostering integrations and CSV import are supported, scoped during discovery so the implementation timeline is honest for your environment." },
+            { "q": "What does Aivo claim about outcomes?", "a": "Only what the evidence level supports. Capability evidence, customer observations, and pilot findings are labeled as exactly that. Causal claims require independent evaluation, and we do not have one yet." }
+          ]
+        },
+        "close": {
+          "title": "Scope it around your district",
+          "body": "A discovery call is a working session: your population, your challenge, your success criteria."
+        }
+      },
+      "specialEducation": {
+        "meta": {
+          "title": "Aivo for special education & MTSS | Aivo Learning",
+          "description": "Goal-aligned daily practice, documentation that writes itself, and honest progress evidence for IEP teams and tiered support models."
+        },
+        "breadcrumb": "Special education & MTSS",
+        "hero": {
+          "eyebrow": "Special education & MTSS",
+          "title": "The daily layer your IEP and MTSS work has been missing",
+          "lede": "Aivo aligns daily adaptive practice to IEP goals and tier interventions, and turns the practice into dated, organized documentation your team can stand behind."
+        },
+        "sections": [
+          {
+            "title": "For the teams doing the work",
+            "items": [
+              { "title": "Case managers", "body": "Goal progress accumulates with dates and context. Meeting prep becomes reading, not archaeology." },
+              { "title": "Interventionists", "body": "Tier 2 and 3 practice adapts to each learner's profile, and the response data is honest about independence." },
+              { "title": "Related service providers", "body": "Therapists see the observations relevant to their practice, connected to the goals they own." },
+              { "title": "Administrators", "body": "Caseload-level visibility without flattening learners into a single score." }
+            ]
+          },
+          {
+            "title": "Functioning levels, framed for growth",
+            "body": "Aivo describes learners by functioning levels across skill areas, always framed around growth and never as a ceiling. The profile informs adaptation; it never labels a child."
+          },
+          {
+            "title": "Decisions stay with the team",
+            "body": "Aivo never writes IEPs, never recommends placements, and never automates eligibility. It makes the team's evidence current and honest, and stops there."
+          }
+        ],
+        "close": {
+          "title": "Give your team the daily layer",
+          "body": "Bring a caseload's worth of questions to a discovery call, or scope a pilot with success criteria your team defines."
+        }
+      },
+      "providers": {
+        "meta": {
+          "title": "Aivo for providers & advocacy organizations | Aivo Learning",
+          "description": "Learning centers, therapy practices, tutoring organizations, and advocacy groups: extend your impact between visits with adaptive daily support."
+        },
+        "breadcrumb": "Providers & advocacy",
+        "hero": {
+          "eyebrow": "Providers & advocacy organizations",
+          "title": "Extend your impact into the days between visits",
+          "lede": "Your session is an hour; learning is every day. Aivo carries your goals into daily adaptive practice and brings honest observations back to you."
+        },
+        "sections": [
+          {
+            "title": "Who this serves",
+            "items": [
+              { "title": "Learning centers & tutoring organizations", "body": "Adaptive practice between sessions, aligned to your instructional plan, with progress you can show families." },
+              { "title": "Therapy practices", "body": "Practice targets connected to your goals, and observations scoped to your practice area." },
+              { "title": "Advocacy organizations", "body": "A platform you can recommend that documents honestly, keeps families in control, and never oversells." },
+              { "title": "Sponsored access programs", "body": "Foundations and sponsors can fund family access through a partner program with honest reporting on usage." }
+            ]
+          },
+          {
+            "title": "How providers connect",
+            "body": "Providers join a learner's team through the family's invitation, see role-appropriate progress, and connect their goals to daily practice. The family stays in control of the circle; you stay in control of your practice."
+          }
+        ],
+        "close": {
+          "title": "Talk through your model",
+          "body": "Provider models differ. A discovery call maps Aivo onto yours honestly, including where it does not fit."
+        }
+      },
+      "pilots": {
+        "meta": {
+          "title": "Paid pilots — success criteria first | Aivo Learning",
+          "description": "Readiness pilots and outcomes pilots for schools, districts, and providers. Success criteria agreed before implementation; findings labeled honestly."
+        },
+        "breadcrumb": "Paid pilots",
+        "hero": {
+          "eyebrow": "Paid pilots",
+          "title": "Pilots that define success before they start",
+          "lede": "Every Aivo pilot begins with agreed success criteria, and ends with findings labeled at the evidence level they actually support. Paid, scoped, and honest in both directions."
+        },
+        "types": [
+          {
+            "title": "Readiness pilot",
+            "body": "Answers one question: does Aivo fit your environment? Implementation, rostering, adoption, and staff experience over a defined window.",
+            "points": [
+              "Implementation fit across your real classrooms",
+              "Adoption and usage evidence by site",
+              "Staff and family experience, collected honestly",
+              "A clear go / no-go readout against agreed criteria"
+            ]
+          },
+          {
+            "title": "Outcomes pilot",
+            "body": "Answers the harder question: is it helping your learners? Agreed outcome measures over a defined window, reported at the honest evidence level.",
+            "points": [
+              "Success criteria and measures agreed up front",
+              "Progress evidence with observation windows stated",
+              "Findings labeled as pilot findings, never inflated",
+              "A readout your board can interrogate"
+            ]
+          }
+        ],
+        "scopeCta": "Scope a {type}",
+        "pricingGatedNote": "Pilot pricing is shared during discovery, scoped to your learner bands and sites.",
+        "sections": [
+          {
+            "title": "What every pilot includes",
+            "items": [
+              { "title": "A named implementation lead", "body": "One person on our side who knows your pilot, your sites, and your criteria." },
+              { "title": "Real training, not a PDF", "body": "Staff onboarding sessions and office hours through the pilot window." },
+              { "title": "Honest interim readouts", "body": "You see the same evidence we see, including where adoption is lagging." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "Define success, then start",
+          "body": "Bring your criteria to a discovery call, or let us propose a starting set from pilots like yours."
+        }
+      },
+      "implementation": {
+        "meta": {
+          "title": "Implementation — what rollout actually involves | Aivo Learning",
+          "description": "Training, rostering, integrations, and the honest timeline for bringing Aivo into a school, district, or provider organization."
+        },
+        "breadcrumb": "Implementation",
+        "hero": {
+          "eyebrow": "Implementation",
+          "title": "What bringing Aivo in actually involves",
+          "lede": "No implementation goes perfectly, and pretending otherwise wastes your staff's patience. Here is the honest shape of a rollout."
+        },
+        "sections": [
+          {
+            "title": "The four workstreams",
+            "items": [
+              { "title": "Access & rostering", "body": "Learner and staff accounts through your rostering source or CSV, scoped in discovery so the timeline is real." },
+              { "title": "Staff readiness", "body": "Training sessions matched to roles: what teachers touch daily, what case managers rely on, what administrators read." },
+              { "title": "Family activation", "body": "Family-facing onboarding materials and a guardian consent flow that respects your policies." },
+              { "title": "Reporting cadence", "body": "Who sees which report and when, agreed before launch so the evidence stream starts on day one." }
+            ]
+          },
+          {
+            "title": "The honest timeline",
+            "body": "Small sites can be live within weeks; district-wide rollouts phase across terms. The discovery call maps your environment to a real timeline, and the pilot structure keeps the first phase honest."
+          }
+        ],
+        "close": {
+          "title": "Map your rollout",
+          "body": "Bring your environment's specifics to a discovery call and leave with a timeline you can defend internally."
+        }
+      },
+      "discovery": {
+        "meta": {
+          "title": "Book a discovery call | Aivo Learning",
+          "description": "A working session, not a pitch: your learner population, your challenge, your success criteria. Reply within one business day."
+        },
+        "breadcrumb": "Discovery",
+        "hero": {
+          "eyebrow": "Discovery",
+          "title": "A working session, not a pitch",
+          "lede": "The discovery call is where your challenge meets our honest constraints. Come with your population and your criteria; leave with a scoped next step, which is sometimes \"not yet\"."
+        },
+        "stepLabel": "Step {n}",
+        "step1": {
+          "title": "Who you are",
+          "fields": [
+            "Your name and work email",
+            "Role and organization",
+            "Organization type (district, school, provider, advocacy)",
+            "Approximate learner count"
+          ]
+        },
+        "step2": {
+          "title": "What you are solving",
+          "fields": [
+            "Target learner population",
+            "Primary challenge and use case",
+            "Executive sponsor status",
+            "Budget path and procurement timeline",
+            "Preferred pilot type and target start",
+            "Required integrations"
+          ]
+        },
+        "bookTitle": "Ready when you are",
+        "bookBody": "Email us the step 1 and step 2 details (or as many as you have) and we reply within one business day with times and a working agenda.",
+        "bookCta": "Email to book a discovery call",
+        "fallbackNote": "Submitting details starts a conversation. It does not imply qualification, a pilot, or a commitment on either side.",
+        "emailSubject": "Discovery call request",
+        "sections": [
+          {
+            "title": "What happens after you reach out",
+            "items": [
+              { "title": "Within one business day", "body": "A real reply with proposed times, from the team that would run your discovery." },
+              { "title": "The call itself", "body": "Forty-five minutes: your population and challenge first, then an honest map of fit, constraints, and pilot options." },
+              { "title": "After the call", "body": "A written summary of what was discussed and, where there is a fit, a scoped pilot proposal with success criteria." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "Bring the hard questions",
+          "body": "The best discovery calls start with the thing you are skeptical about."
+        }
+      },
+      "partners": {
+        "meta": {
+          "title": "Partner with Aivo | Aivo Learning",
+          "description": "Foundations, referral partners, research collaborators, and strategic partnerships. Every partnership starts with a conversation, never a signup form."
+        },
+        "breadcrumb": "Partners",
+        "hero": {
+          "eyebrow": "Partners",
+          "title": "Scale what works, with partners who share the mission",
+          "lede": "Families first, evidence always. Partners extend that reach: funding access, referring families, hosting pilots, and studying what actually helps."
+        },
+        "roles": [
+          { "title": "Foundations & sponsors", "body": "Fund family access through sponsored programs with honest usage reporting.", "href": "/partners/foundations" },
+          { "title": "Referral & advocacy partners", "body": "Recommend Aivo to the families you serve, with attribution and materials that never oversell.", "href": "/partners/referral" },
+          { "title": "Research partners", "body": "Study the platform's effect with real rigor, including the freedom to publish null results.", "href": "/partners/research" },
+          { "title": "Government & strategic", "body": "Regional and system-level partnerships, entered deliberately and led by local partners.", "href": "/partners/government" },
+          { "title": "Pilot hosts", "body": "Institutions hosting structured pilots with agreed success criteria.", "href": "/institutions/pilots" },
+          { "title": "Sponsored access", "body": "Organizations activating funded family cohorts through a partner program.", "href": "/partners/foundations" }
+        ],
+        "sections": [
+          {
+            "title": "How partnerships work here",
+            "items": [
+              { "title": "Discussion first", "body": "Every partnership starts with a conversation about fit. There is no self-service partner signup, by design." },
+              { "title": "Named honestly", "body": "We name partner relationships publicly only with a formal agreement and written naming permission." },
+              { "title": "Reported honestly", "body": "Partner reporting uses the same evidence standards as everything else: labeled levels, stated windows, no inflation." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "Start the conversation",
+          "body": "Tell us who you serve and what success means to your organization."
+        }
+      },
+      "foundations": {
+        "meta": {
+          "title": "Foundations & sponsors | Aivo Learning",
+          "description": "Fund family access to adaptive learning support through sponsored programs with honest usage and progress reporting."
+        },
+        "breadcrumb": "Foundations & sponsors",
+        "hero": {
+          "eyebrow": "Foundations & sponsors",
+          "title": "Fund access for the families who need it most",
+          "lede": "Sponsored access programs put Aivo in the hands of families who could not otherwise reach it, with reporting that shows sponsors what actually happened."
+        },
+        "sections": [
+          {
+            "title": "How sponsored access works",
+            "items": [
+              { "title": "Define the cohort", "body": "Geography, population, or partner-referred: the cohort definition is yours, scoped together." },
+              { "title": "Families activate simply", "body": "Sponsored families get a clean activation path with no billing surface at all." },
+              { "title": "Reporting without surveillance", "body": "Sponsors see cohort-level activation, usage, and progress evidence. Learner-level data stays with families." }
+            ]
+          },
+          {
+            "title": "What we ask of sponsors",
+            "body": "Patience for honest numbers. Sponsored cohorts report at the same evidence standards as everything else, which means early reports say \"activated and learning\" long before they can say more."
+          }
+        ],
+        "close": {
+          "title": "Scope a sponsored program",
+          "body": "Bring your cohort and your reporting needs; we bring the activation path and the honest evidence model."
+        }
+      },
+      "referral": {
+        "meta": {
+          "title": "Referral & advocacy partners | Aivo Learning",
+          "description": "Recommend Aivo to the families you serve, with attribution, honest materials, and a platform that keeps families in control."
+        },
+        "breadcrumb": "Referral & advocacy",
+        "hero": {
+          "eyebrow": "Referral & advocacy partners",
+          "title": "Recommend with confidence, and without overselling",
+          "lede": "Advocates and community organizations refer families to Aivo because the platform documents honestly and keeps families in control. Our materials are built to keep it that way."
+        },
+        "sections": [
+          {
+            "title": "What referral partners get",
+            "items": [
+              { "title": "Materials that never oversell", "body": "Family-facing explainers that say what Aivo does, what it does not, and what is not yet measured." },
+              { "title": "Attribution that respects privacy", "body": "Referral attribution travels as an opaque identifier. No family PII flows back to the partner." },
+              { "title": "A free-first platform to stand behind", "body": "Families you refer start free, with no card, and no pressure mechanics afterwards." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "Refer families you are responsible to",
+          "body": "Tell us who you serve and we will set up attribution and materials that fit your standards."
+        }
+      },
+      "research": {
+        "meta": {
+          "title": "Research partners | Aivo Learning",
+          "description": "Study adaptive learning support with real rigor: data access under governance, methodological independence, and the freedom to publish null results."
+        },
+        "breadcrumb": "Research partners",
+        "hero": {
+          "eyebrow": "Research partners",
+          "title": "Help us find out what actually works",
+          "lede": "Aivo's evidence model tops out at independent evaluation, and we cannot get there alone. Research partnerships exist to test our effect honestly, including the possibility that it is smaller than we hope."
+        },
+        "sections": [
+          {
+            "title": "What we offer researchers",
+            "items": [
+              { "title": "Governed data access", "body": "De-identified, consent-covered data under a governance agreement your IRB can review." },
+              { "title": "Methodological independence", "body": "Your design, your analysis, your conclusions. We do not review results for favorability." },
+              { "title": "Publication freedom", "body": "Null results and negative findings publish on the same terms as positive ones. That is the point." }
+            ]
+          },
+          {
+            "title": "What we are looking for",
+            "body": "Partners studying adaptive instruction for neurodiverse learners, IEP-aligned practice effects, and family-team alignment. If your question would raise our evidence level honestly in either direction, we want to talk."
+          }
+        ],
+        "close": {
+          "title": "Bring your research question",
+          "body": "Tell us what you want to study and what you need from the platform to study it properly."
+        }
+      },
+      "government": {
+        "meta": {
+          "title": "Government & strategic partnerships | Aivo Learning",
+          "description": "System-level and regional partnerships, entered deliberately, led by local partners, and never announced before they are real."
+        },
+        "breadcrumb": "Government & strategic",
+        "hero": {
+          "eyebrow": "Government & strategic partnerships",
+          "title": "System-level partnerships, entered deliberately",
+          "lede": "Regional and national programs reach learners at a scale families cannot reach alone. We enter them carefully, led by local partners, and we never imply a relationship that does not exist."
+        },
+        "sections": [
+          {
+            "title": "How we approach system partnerships",
+            "items": [
+              { "title": "Partner-led locally", "body": "Regional entry runs through local partners who know the system, the language, and the families." },
+              { "title": "Announced only when real", "body": "No implied government relationships, no logo walls, no \"in discussions with\". Agreements are public when they are signed." },
+              { "title": "Localized properly", "body": "New-language launches ship only after translation and legal review complete, with accessibility parity from day one." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "For system-level conversations",
+          "body": "If you represent a ministry, agency, or regional program, start the conversation and we will bring the right people."
+        }
+      },
+      "enquiry": {
+        "meta": {
+          "title": "Partner enquiry | Aivo Learning",
+          "description": "Start a partnership conversation with Aivo. Reply within one business day; no self-service signup, by design."
+        },
+        "breadcrumb": "Partner enquiry",
+        "hero": {
+          "eyebrow": "Partner enquiry",
+          "title": "Tell us who you serve",
+          "lede": "Every Aivo partnership starts with a conversation. Send the details below and the partnerships team replies within one business day."
+        },
+        "fieldsTitle": "What to include",
+        "fields": [
+          "Organization name and type",
+          "Contact name and work email",
+          "Region you operate in",
+          "Intended role: sponsor, referral, research, pilot host, or strategic",
+          "What success would look like for your organization"
+        ],
+        "emailCta": "Email the partnerships team",
+        "confirmationNote": "An enquiry starts a conversation. It does not imply partnership, endorsement, or program approval by either side.",
+        "emailSubject": "Partnership enquiry",
+        "sections": [],
+        "close": {
+          "title": "One conversation, honestly scoped",
+          "body": "Bring what you are hoping for and what you are worried about. Both belong in the first call."
+        }
+      },
+      "privacyChildData": {
+        "meta": {
+          "title": "Privacy & child data | Aivo Learning",
+          "description": "How Aivo protects learner data: COPPA and FERPA commitments, guardian consent, no advertising ever, and family-controlled sharing."
+        },
+        "breadcrumb": "Privacy & child data",
+        "hero": {
+          "eyebrow": "Privacy & child data",
+          "title": "A child's data is a responsibility, not an asset",
+          "lede": "Aivo exists for learners whose records are among the most sensitive a family holds. Here is how we treat that, in plain language, with the legal documents one click away."
+        },
+        "sections": [
+          {
+            "title": "The commitments",
+            "items": [
+              { "title": "Never sold, never advertised", "body": "Learner data is never sold and never used for advertising. There is no advertising surface in the product to feed." },
+              { "title": "Guardian consent, honored", "body": "COPPA-covered accounts require verifiable guardian consent, and guardians can review and delete what is held." },
+              { "title": "Education records, respected", "body": "Institutional deployments handle education records under FERPA-aligned agreements with the institution." },
+              { "title": "Family-controlled sharing", "body": "Every adult who sees learner data is there because the family invited them, with role-scoped access." }
+            ]
+          },
+          {
+            "title": "The documents behind the plain language",
+            "body": "The privacy policy, COPPA notice, and FERPA commitments are published in full in the legal section, and the Trust Center tracks the assurance status of each claim honestly."
+          }
+        ],
+        "close": {
+          "title": "Read the full posture",
+          "body": "The Trust Center states what is verified, what is contractual, and what is still underway, without blending the three."
+        }
+      },
+      "trustSecurity": {
+        "meta": {
+          "title": "Security | Aivo Learning — Trust Center",
+          "description": "Aivo's security posture, stated honestly: what is independently verified, what is internally tested, and what is still in progress."
+        },
+        "breadcrumb": "Security",
+        "hero": {
+          "eyebrow": "Trust Center · Security",
+          "title": "Our security posture, without the theater",
+          "lede": "Security pages love completed-looking badges. Ours states the honest status of each assurance, including the ones still underway."
+        },
+        "assuranceTitle": "Assurance status",
+        "assurance": [
+          { "key": "soc2", "title": "SOC 2 Type II", "body": "An independent audit of our security controls is underway. No completed SOC 2 report exists today, and we do not claim one." },
+          { "key": "pentest", "title": "Independent penetration test", "body": "An external penetration test is planned. When complete, an NDA summary will be available to institutional customers." }
+        ],
+        "soc2Detail": "report expected Q4 2026",
+        "sections": [
+          {
+            "title": "What is in place today",
+            "items": [
+              { "title": "Encryption in transit and at rest", "body": "Learner data is encrypted in transit and at rest across the platform." },
+              { "title": "Role-scoped access", "body": "Every read of learner data is scoped by the reader's relationship to the learner, enforced server-side." },
+              { "title": "Least-privilege operations", "body": "Production access is limited, logged, and reviewed. Support workflows never require broad data access." },
+              { "title": "Continuous dependency scanning", "body": "The supply chain is scanned continuously, with security gates in the release pipeline." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "Security questions welcome",
+          "body": "Institutional security reviews can request our current documentation through a discovery call."
+        }
+      },
+      "trustAccessibility": {
+        "meta": {
+          "title": "Accessibility | Aivo Learning — Trust Center",
+          "description": "Accessibility is the product for a neurodiverse-first platform. WCAG 2.2 AA internally tested; external ACR planned."
+        },
+        "breadcrumb": "Accessibility",
+        "hero": {
+          "eyebrow": "Trust Center · Accessibility",
+          "title": "For this platform, accessibility is the product",
+          "lede": "A neurodiverse-first platform that fails accessible use has failed entirely. Here is where our accessibility work stands, stated honestly."
+        },
+        "wcagTitle": "WCAG 2.2 AA conformance",
+        "wcagBody": "The platform is built and tested against WCAG 2.2 AA: keyboard paths, screen reader support, contrast, reflow, and reduced-motion budgets are exercised in automated and manual passes.",
+        "acrTitle": "Accessibility Conformance Report (ACR)",
+        "acrBody": "An externally audited ACR is planned. Until it exists, our conformance claims are labeled internally tested, because that is what they are.",
+        "sections": [
+          {
+            "title": "Accessibility inside the learning experience",
+            "items": [
+              { "title": "Motion budgets by profile", "body": "Learners' sensory profiles set hard limits on concurrent motion, down to zero for those who need stillness." },
+              { "title": "Modality choice", "body": "Content adapts across seen, heard, and worked-through-by-hand paths as part of ordinary adaptation." },
+              { "title": "Cognitive load discipline", "body": "One primary action per screen, plain language, and predictable structure across the product." }
+            ]
+          }
+        ],
+        "close": {
+          "title": "Accessibility feedback reaches humans",
+          "body": "If something in Aivo does not work with your assistive technology, tell us and it becomes a defect, not a suggestion."
+        }
+      },
+      "aiGovernance": {
+        "meta": {
+          "title": "AI governance | Aivo Learning — Trust Center",
+          "description": "How Aivo governs its AI: guardrails on every output, human decision authority, no diagnosis, and honest limits."
+        },
+        "breadcrumb": "AI governance",
+        "hero": {
+          "eyebrow": "Trust Center · AI governance",
+          "title": "AI with guardrails, humans with authority",
+          "lede": "Aivo uses AI to adapt instruction, and governs it like it matters: evaluated outputs, conservative defaults, and a hard line at human decisions."
+        },
+        "sections": [
+          {
+            "title": "The governance model",
+            "items": [
+              { "title": "Every output evaluated", "body": "Tutor responses pass responsible-AI evaluation before reaching a learner, with blocking enforcement in production." },
+              { "title": "Humans own decisions", "body": "Goals, placements, diagnoses, and plans belong to humans. The AI informs; it never decides." },
+              { "title": "No diagnosis, ever", "body": "Aivo describes how learning works best for a learner. It does not diagnose conditions, and its language is built to never imply that it does." },
+              { "title": "Conservative by default", "body": "Gated capabilities fail closed. A configuration error hides a feature rather than opening one." }
+            ]
+          },
+          {
+            "title": "What we tell families about the AI",
+            "body": "Plainly: tutor sessions are AI-adapted, adults can review what happened in them, and the profile that drives adaptation is readable and correctable by the family. No hidden inference, no advertising use, no surprises."
+          }
+        ],
+        "close": {
+          "title": "Governance questions welcome",
+          "body": "Institutions can review our AI governance documentation as part of any discovery conversation."
+        }
+      },
+      "trustEvidence": {
+        "meta": {
+          "title": "Evidence & outcomes | Aivo Learning — Trust Center",
+          "description": "Aivo's five-level evidence model: every claim labeled at the level its evidence supports, and 'Not yet measured' where it is not."
+        },
+        "breadcrumb": "Evidence & outcomes",
+        "hero": {
+          "eyebrow": "Trust Center · Evidence & outcomes",
+          "title": "Every claim carries the level of its evidence",
+          "lede": "Education products love unlabeled success statistics. Aivo labels every claim at one of five evidence levels, and says \"Not yet measured\" out loud."
+        },
+        "modelTitle": "The five levels",
+        "modelBody": "A claim may only render at the level its underlying evidence supports. The levels are ordered; nothing at a lower level may borrow the language of a higher one.",
+        "model": [
+          { "title": "Capability evidence", "body": "The product demonstrably does this. Verifiable by using the platform." },
+          { "title": "Customer observation", "body": "Families or staff report this. Real, attributed, and labeled as observation." },
+          { "title": "Pilot finding", "body": "Measured in a structured pilot with agreed criteria. Labeled with its window and scope." },
+          { "title": "Independent evaluation", "body": "Measured by an external evaluator with methodological independence." },
+          { "title": "Causal result", "body": "A causal effect established by independent evaluation. Aivo makes no causal claims today." }
+        ],
+        "areasTitle": "Where our evidence stands",
+        "areas": [
+          { "title": "Adaptive instruction", "body": "Sessions adapt pace, modality, and difficulty to the individual learner profile in real time.", "level": "capability" },
+          { "title": "IEP-aligned practice", "body": "Daily practice maps to active IEP goals with dated progress documentation.", "level": "capability" },
+          { "title": "Family-team alignment", "body": "Adults connected to a learner share one role-scoped progress picture.", "level": "capability" },
+          { "title": "Learner engagement over time", "body": "Sustained engagement patterns for neurodiverse learners.", "level": "capability" },
+          { "title": "Academic outcome effects", "body": "The effect of Aivo on academic outcomes. Not yet measured — this is what pilots and research partnerships exist to establish honestly.", "level": "capability" }
+        ],
+        "honestyNote": "\"Not yet measured\" is a complete sentence here. Solo work and helped work are never blended into one score, and no figure renders without its window and source.",
+        "sections": [],
+        "close": {
+          "title": "Help us raise the level",
+          "body": "Outcomes pilots and research partnerships are how these rows move up honestly. Both start with a conversation."
+        }
+      }
+    }
+  }
+}

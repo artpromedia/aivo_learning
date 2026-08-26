@@ -1,0 +1,32 @@
+{
+  "system": "packages-db",
+  "mode": "postgres",
+  "generatedAt": "2026-08-24T13:24:13.125Z",
+  "totalMigrations": 231,
+  "baseline": 228,
+  "rollbackWindow": 3,
+  "newMigrations": [],
+  "exercisedDownMigrations": [
+    "0230_tenant_status_varchar_convergence",
+    "0229_session_auth_context",
+    "0228_clerk_adult_authentication"
+  ],
+  "seededRows": {
+    "tenants": 3,
+    "schools": 2,
+    "users": 9,
+    "classrooms": 2,
+    "learners": 3,
+    "subscriptions": 2,
+    "tutor_subscriptions": 1,
+    "lesson_sessions": 2,
+    "problem_sessions": 2,
+    "homework_assignments": 1,
+    "audit_events": 2,
+    "admin_audit_log": 1,
+    "district_activity_log": 1
+  },
+  "skippedFixtureTables": [],
+  "failures": [],
+  "result": "PASS"
+}

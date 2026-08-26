@@ -1,0 +1,6 @@
+﻿== deployed images ==
+ghcr.io/artpromedia/aivo-family-svc@sha256:b6ba1c3e59d96cf8a221cabf2754e89f36aadf0b7d7546389ada3afdca0e7cfe
+ghcr.io/artpromedia/aivo-tutor-svc@sha256:f41e80293ec742dd322440b381c5563499c2a6555fef98790622db5b2da2888a
+alpha: {"id":"caf435d1-d1d7-449d-b48a-89542944674f","user_id":"9bb0d52f-aa2f-41ea-903d-74faa235a278","tenant_id":"d0388f08-fb29-41de-97c0-6de1fe8db2f3"} links: [{"teacher_user_id":"62fa3448-5a52-47eb-ac6a-668b90bf836b","status":"ACCEPTED"}]
+quiz list: 200 {"quizzes":[{"id":"b54d1da9-4f54-402f-87fa-f08517782243","title":"E2E Fixture Quiz","questionCount":2,"submitted":false,"subject":null,"description":null,"score":null,"maxScore":null,"pctCorrect":null,"submittedAt":null},{"id":"532bb245-984e-4bdf-8a9e-bb473cbf
+homework: 403 {"error":"You do not have access to this learner"}

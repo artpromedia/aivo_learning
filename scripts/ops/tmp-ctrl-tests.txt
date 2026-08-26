@@ -1,0 +1,190 @@
+﻿TAP version 13
+# (node:73768) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/ofema/AIVO-LEARNING-ENTERPRISE-READY/e2e/fixtures/schema.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to C:\\Users\\ofema\\AIVO-LEARNING-ENTERPRISE-READY\\e2e\\package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: re-running provision against already-converged state creates no duplicates
+ok 1 - re-running provision against already-converged state creates no duplicates
+  ---
+  duration_ms: 9.9685
+  type: 'test'
+  ...
+# Subtest: drift repair: missing learner.beta is created exactly once, alpha untouched
+ok 2 - drift repair: missing learner.beta is created exactly once, alpha untouched
+  ---
+  duration_ms: 1.0574
+  type: 'test'
+  ...
+# Subtest: a ready-state learner drifted to setup-incomplete is REPAIRED via the readiness fixture (never a status override)
+ok 3 - a ready-state learner drifted to setup-incomplete is REPAIRED via the readiness fixture (never a status override)
+  ---
+  duration_ms: 2.3851
+  type: 'test'
+  ...
+# Subtest: a setup-incomplete learner drifted to READY is repaired by REMOVING the evidence rows
+ok 4 - a setup-incomplete learner drifted to READY is repaired by REMOVING the evidence rows
+  ---
+  duration_ms: 1.8272
+  type: 'test'
+  ...
+# Subtest: renew rotates a consumed collaboration-invite lease (fresh token minted)
+ok 5 - renew rotates a consumed collaboration-invite lease (fresh token minted)
+  ---
+  duration_ms: 1.1778
+  type: 'test'
+  ...
+# Subtest: reset re-arms quiz/homework via the fixture routes when the capability exists
+ok 6 - reset re-arms quiz/homework via the fixture routes when the capability exists
+  ---
+  duration_ms: 0.6295
+  type: 'test'
+  ...
+# Subtest: converge on EMPTY staging provisions accounts/learners/relationships/entitlement AND re-arms content in one pass
+ok 7 - converge on EMPTY staging provisions accounts/learners/relationships/entitlement AND re-arms content in one pass
+  ---
+  duration_ms: 1.1828
+  type: 'test'
+  ...
+# Subtest: converge is idempotent over durable state and ALWAYS rotates the invite leases
+ok 8 - converge is idempotent over durable state and ALWAYS rotates the invite leases
+  ---
+  duration_ms: 1.7003
+  type: 'test'
+  ...
+# Subtest: converge from empty state FAILS honestly when the entitlement cannot converge (therapist seat cause named)
+ok 9 - converge from empty state FAILS honestly when the entitlement cannot converge (therapist seat cause named)
+  ---
+  duration_ms: 1.1015
+  type: 'test'
+  ...
+# Subtest: converge accepts the single MAESTRO_LEARNER_PIN secret (no per-digit secrets required)
+ok 10 - converge accepts the single MAESTRO_LEARNER_PIN secret (no per-digit secrets required)
+  ---
+  duration_ms: 0.7844
+  type: 'test'
+  ...
+# Subtest: renew stays invitation-lease-only: it never creates missing learners
+ok 11 - renew stays invitation-lease-only: it never creates missing learners
+  ---
+  duration_ms: 0.8618
+  type: 'test'
+  ...
+# Subtest: reset without the fixtures capability yields the honest fixture-auth failure class
+ok 12 - reset without the fixtures capability yields the honest fixture-auth failure class
+  ---
+  duration_ms: 1.1998
+  type: 'test'
+  ...
+# Subtest: production host is rejected before any API call
+ok 13 - production host is rejected before any API call
+  ---
+  duration_ms: 1.5515
+  type: 'test'
+  ...
+# Subtest: prod-matching namespace is rejected before any API call
+ok 14 - prod-matching namespace is rejected before any API call
+  ---
+  duration_ms: 1.1438
+  type: 'test'
+  ...
+# Subtest: a contract without rejection rules fails closed
+ok 15 - a contract without rejection rules fails closed
+  ---
+  duration_ms: 0.2575
+  type: 'test'
+  ...
+# Subtest: emitted manifest passes assertValidManifest and contains no planted secret
+ok 16 - emitted manifest passes assertValidManifest and contains no planted secret
+  ---
+  duration_ms: 1.0103
+  type: 'test'
+  ...
+# Subtest: a poisoned API response embedding a secret is refused (self-check)
+ok 17 - a poisoned API response embedding a secret is refused (self-check)
+  ---
+  duration_ms: 1.0132
+  type: 'test'
+  ...
+# Subtest: manifest JSON round-trips against journey-fixture.schema.json required fields
+ok 18 - manifest JSON round-trips against journey-fixture.schema.json required fields
+  ---
+  duration_ms: 1.442
+  type: 'test'
+  ...
+# Subtest: fixtures capability absent (no FIXTURE_AUTH_TOKEN) fails the fixture-backed aliases with the fixture-auth class
+ok 19 - fixtures capability absent (no FIXTURE_AUTH_TOKEN) fails the fixture-backed aliases with the fixture-auth class
+  ---
+  duration_ms: 1.0522
+  type: 'test'
+  ...
+# Subtest: a dark /api/__test__ route (404) fails with the staging-test-mode class naming the surface flag
+ok 20 - a dark /api/__test__ route (404) fails with the staging-test-mode class naming the surface flag
+  ---
+  duration_ms: 1.05
+  type: 'test'
+  ...
+# Subtest: provision with the fixtures capability converges every alias with the contract bodies
+ok 21 - provision with the fixtures capability converges every alias with the contract bodies
+  ---
+  duration_ms: 9.1632
+  type: 'test'
+  ...
+# Subtest: resolvedEnv carries only VERIFIED aliases ΓÇö a dark run resolves nothing content-bound
+ok 22 - resolvedEnv carries only VERIFIED aliases ΓÇö a dark run resolves nothing content-bound
+  ---
+  duration_ms: 0.8559
+  type: 'test'
+  ...
+# Subtest: renew --only invite aliases leases both tokens and excludes everything else without mutations
+ok 23 - renew --only invite aliases leases both tokens and excludes everything else without mutations
+  ---
+  duration_ms: 1.5478
+  type: 'test'
+  ...
+# Subtest: --only with an unknown alias is rejected before any API call (core) and exits 2 with the valid list (CLI)
+ok 24 - --only with an unknown alias is rejected before any API call (core) and exits 2 with the valid list (CLI)
+  ---
+  duration_ms: 1456.6735
+  type: 'test'
+  ...
+# Subtest: writeSecretsOut writes an env-format file with mode 600 and refuses newline values
+not ok 25 - writeSecretsOut writes an env-format file with mode 600 and refuses newline values
+  ---
+  duration_ms: 1.9245
+  type: 'test'
+  location: 'C:\\Users\\ofema\\AIVO-LEARNING-ENTERPRISE-READY\\scripts\\__tests__\\staging-fixture-controller.test.mjs:1121:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    file mode is 600
+    
+    438 !== 384
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 384
+  actual: 438
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/Users/ofema/AIVO-LEARNING-ENTERPRISE-READY/scripts/__tests__/staging-fixture-controller.test.mjs:1126:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-auth and maps 404 to staging-test-mode
+ok 26 - buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-auth and maps 404 to staging-test-mode
+  ---
+  duration_ms: 18.1303
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 25
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2327.6642

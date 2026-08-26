@@ -1,0 +1,12 @@
+﻿
+> scripts\ops\tmp-ctl2.txt:151:not ok 25 - writeSecretsOut writes an 
+env-format file with mode 600 and refuses newline values
+  scripts\ops\tmp-ctl2.txt:152:  ---
+  scripts\ops\tmp-ctl2.txt:153:  duration_ms: 2.4167
+  scripts\ops\tmp-ctl2.txt:154:  type: 'test'
+  scripts\ops\tmp-ctl2.txt:155:  location: 'C:\\Users\\ofema\\AIVO-LEARNING-ENT
+ERPRISE-READY\\scripts\\__tests__\\staging-fixture-controller.test.mjs:1136:1'
+  scripts\ops\tmp-ctl2.txt:156:  failureType: 'testCodeFailure'
+  scripts\ops\tmp-ctl2.txt:157:  error: |-
+
+

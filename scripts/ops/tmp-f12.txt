@@ -1,0 +1,30 @@
+﻿api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3860851Z     Error: locator.waitFor: Error: strict mode violation: locator('main').getByText('District data is temporarily unavailable') resolved to 2 elements:
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3869850Z         at /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/e2e/tests/ui/district-certification.ui.spec.ts:990:86
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3871854Z     test-results/ui-district-certification.-a7745-ions-on-the-incident-banner-ui-chromium-retry1/test-failed-1.png
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3874064Z     Error Context: test-results/ui-district-certification.-a7745-ions-on-the-incident-banner-ui-chromium-retry1/error-context.md
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3875236Z     Error Context: test-results/ui-district-certification.-a7745-ions-on-the-incident-banner-ui-chromium-retry1/error-context.md
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3877316Z     test-results/ui-district-certification.-a7745-ions-on-the-incident-banner-ui-chromium-retry1/trace.zip
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3878643Z         npx playwright show-trace test-results/ui-district-certification.-a7745-ions-on-the-incident-banner-ui-chromium-retry1/trace.zip
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3882200Z     Error: expect(locator).toHaveCount(expected) failed
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.3933921Z     Error: expect(locator).toHaveCount(expected) failed
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4007345Z     Error: expect(locator).toHaveCount(expected) failed
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4068348Z     Error: expect(locator).toHaveCount(expected) failed
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4130875Z     Error: expect(locator).toBeVisible() failed
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4132624Z     Error: strict mode violation: locator('main').getByText('District data is temporarily unavailable') resolved to 2 elements:
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4191506Z     Error: expect(locator).toBeVisible() failed
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4193225Z     Error: strict mode violation: locator('main').getByText('District data is temporarily unavailable') resolved to 2 elements:
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4256984Z   9) [ui-chromium] ΓÇ║ tests/ui/district-certification.ui.spec.ts:567:7 ΓÇ║ district certification journey (WS-D) ΓÇ║ complete district-admin journey: sign-in ΓåÆ KPIs ΓåÆ drill-down ΓåÆ invite ΓåÆ exports ΓåÆ refresh, hygiene-clean 
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4258134Z     Error: failed network requests
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4299262Z         at /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/e2e/tests/ui/district-certification.ui.spec.ts:681:63
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4301751Z     test-results/ui-district-certification.-071ed-rts-ΓåÆ-refresh-hygiene-clean-ui-chromium/test-failed-1.png
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4304085Z     Error Context: test-results/ui-district-certification.-071ed-rts-ΓåÆ-refresh-hygiene-clean-ui-chromium/error-context.md
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4305551Z     Error Context: test-results/ui-district-certification.-071ed-rts-ΓåÆ-refresh-hygiene-clean-ui-chromium/error-context.md
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4307876Z     test-results/ui-district-certification.-071ed-rts-ΓåÆ-refresh-hygiene-clean-ui-chromium/trace.zip
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4309326Z         npx playwright show-trace test-results/ui-district-certification.-071ed-rts-ΓåÆ-refresh-hygiene-clean-ui-chromium/trace.zip
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4311918Z     [ui-chromium] ΓÇ║ tests/ui/district-certification.ui.spec.ts:923:9 ΓÇ║ district accessibility certification (WS-G) ΓÇ║ axe clean at 1440├ù900: live and outage states 
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4314021Z     [ui-chromium] ΓÇ║ tests/ui/district-certification.ui.spec.ts:923:9 ΓÇ║ district accessibility certification (WS-G) ΓÇ║ axe clean at 1024├ù768: live and outage states 
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4315514Z     [ui-chromium] ΓÇ║ tests/ui/district-certification.ui.spec.ts:923:9 ΓÇ║ district accessibility certification (WS-G) ΓÇ║ axe clean at 768├ù1024: live and outage states 
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4317000Z     [ui-chromium] ΓÇ║ tests/ui/district-certification.ui.spec.ts:923:9 ΓÇ║ district accessibility certification (WS-G) ΓÇ║ axe clean at 390├ù844: live and outage states 
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4318817Z     [ui-chromium] ΓÇ║ tests/ui/district-certification.ui.spec.ts:987:7 ΓÇ║ district accessibility certification (WS-G) ΓÇ║ reduced motion is honored: no running animations on the incident banner 
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.4327643Z     [ui-chromium] ΓÇ║ tests/ui/district-certification.ui.spec.ts:567:7 ΓÇ║ district certification journey (WS-D) ΓÇ║ complete district-admin journey: sign-in ΓåÆ KPIs ΓåÆ drill-down ΓåÆ invite ΓåÆ exports ΓåÆ refresh, hygiene-clean 
+api-e2e	UNKNOWN STEP	2026-08-25T13:49:08.5781780Z ##[error]Process completed with exit code 1.

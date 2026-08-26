@@ -1,0 +1,12 @@
+﻿ΓÇëWARNΓÇë Failed to create bin at /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/assessment-svc/node_modules/.bin/item-bank-imp
+ΓÇëWARNΓÇë Failed to create bin at /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/tutor-svc/node_modules/.bin/item-bank-import. 
+  22 passed (47.8s)
+  21 passed (33.7s)
+  41 passed (1.1m)
+  30 passed (3.2m)
+  25 passed (1.4m)
+  23 passed (14.3s)
+[iep-canonical] e2e:iep-canonical PASSED
+^[[36;1m  echo "::warning::playwright install --with-deps attempt ${attempt} failed (apt mirror flake) ΓÇö retrying in 15 s"^[[0m
+^[[36;1mecho "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"^[[0m
+##[error]The operation was canceled.

@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 304 | 231 | 649 |
+| apps/web | 304 | 237 | 649 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 80 (80 registered) | — | 310 |
-| **Repo** | **371 + 80 screens** | **255** | **1484** |
+| apps/mobile | 80 (80 registered) | — | 311 |
+| **Repo** | **371 + 80 screens** | **261** | **1485** |
 
 ## apps/web
 
@@ -487,7 +487,7 @@ this contract — drift means an unreviewed surface shipped.
 | ParentSessions | yes | getIEPForLearner (next-local → web-bff)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | PinGate | yes | — |
 | Play | yes | getEngagementState (service → services/engagement-svc)<br>getLeaderboard (service → services/engagement-svc)<br>listChallenges (service → services/engagement-svc)<br>listQuestProgress (service → services/engagement-svc)<br>listQuestWorlds (service → services/engagement-svc)<br>listShopItems (service → services/engagement-svc)<br>purchaseShopItem (service → services/engagement-svc) |
-| Privacy | yes | exportLearnerData (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>listAccountSessions (service → services/identity-svc)<br>listLearnersForParent (service → services/family-svc)<br>revokeConsent (next-local → web-bff) |
+| Privacy | yes | exportLearnerData (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>listAccountSessions (service → services/identity-svc)<br>listLearnersForParent (service → services/family-svc)<br>revokeConsent (next-local → web-bff)<br>setAiProcessingConsent (next-local → web-bff) |
 | ProvisionLearner | yes | previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | Quizzes | yes | getQuizForTaking (service → services/family-svc)<br>listQuizzesForLearner (service → services/family-svc)<br>submitQuiz (service → services/family-svc) |
 | ResourceDetail | yes | getResourceLibrary (next-local → web-bff)<br>setResourceSaved (next-local → web-bff) |

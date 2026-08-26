@@ -1,0 +1,12 @@
+﻿tagline
+  zip: "Every learner understood. Every lesson adapted. Every adult aligned."
+  cur: "Empowering neurodiverse minds through calm, adaptive, and deeply personal AI learning experiences."
+rights
+  zip: "┬⌐ {year} Aivo Learning, Inc."
+  cur: "┬⌐ 2026 AIVO Learning. All rights reserved."
+assurance
+  zip: "Assurance claims are labeled honestly ΓÇö"
+  cur: "Privacy and assurance status, in plain language:"
+assuranceLink
+  zip: "see what's verified vs. underway"
+  cur: "Trust Center"

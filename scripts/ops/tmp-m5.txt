@@ -1,0 +1,21 @@
+﻿80523: ^[[36;1mecho "::group::screen hierarchies at failure (text digest)"^[[0m
+80563: ^[[36;1m# contactsd/SpringBoard NSOSStatusErrorDomain noise, and the seven^[[0m
+80587: ^[[36;1m# login-parent failed in 12 s with no hierarchy, wedged between the^[[0m
+80592: ^[[36;1mecho "::group::failed flows with no assertion evidence (device, not app)"^[[0m
+80615: ^[[36;1m        "assertion evidence present ΓÇö read the hierarchy above"^[[0m
+80617: ^[[36;1m        else "NO hierarchy: never reached an assertion (device/environment, not the app)"^[[0m
+80869: ##[group]screen hierarchies at failure (text digest)
+80901: ##[group]failed flows with no assertion evidence (device, not app)
+80902:   login-therapist: NO hierarchy: never reached an assertion (device/environment, not the app)
+80903:   login-teacher: NO hierarchy: never reached an assertion (device/environment, not the app)
+80904:   login-caregiver: NO hierarchy: never reached an assertion (device/environment, not the app)
+80905:   clerk-navigation-back: NO hierarchy: never reached an assertion (device/environment, not the app)
+80906:   deeplink-homework-assignment-scheme: NO hierarchy: never reached an assertion (device/environment, not the app)
+80907:   login-learner: NO hierarchy: never reached an assertion (device/environment, not the app)
+80908:   clerk-password-escape: NO hierarchy: never reached an assertion (device/environment, not the app)
+80909:   deeplink-learner-quiz-cold-scheme: NO hierarchy: never reached an assertion (device/environment, not the app)
+80910:   clerk-identity-review: NO hierarchy: never reached an assertion (device/environment, not the app)
+80911:   push-deeplink-open: NO hierarchy: never reached an assertion (device/environment, not the app)
+80912:   login-parent: NO hierarchy: never reached an assertion (device/environment, not the app)
+80913:   clerk-learner-toggle: NO hierarchy: never reached an assertion (device/environment, not the app)
+80914:   clerk-start-methods: NO hierarchy: never reached an assertion (device/environment, not the app)

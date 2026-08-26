@@ -1,0 +1,42 @@
+﻿
+ M .github/rulesets/main-branch-protection.json
+ M .github/workflows/deploy-production.yml
+ M docs/i18n/platform-i18n-matrix.json
+ M docs/ops/branch-protection.md
+ M packages/design-tokens/src/generated/tokens.css
+ M packages/design-tokens/src/generated/tokens.ts
+ M packages/scratch-pad/dist/activity-request.d.ts
+ M packages/scratch-pad/dist/activity-request.js
+ M packages/scratch-pad/dist/adaptation.d.ts
+ M packages/scratch-pad/dist/adaptation.js
+ M packages/scratch-pad/dist/analytics.d.ts
+ M packages/scratch-pad/dist/analytics.js
+ M packages/scratch-pad/dist/autosave.d.ts
+ M packages/scratch-pad/dist/autosave.js
+ M packages/scratch-pad/dist/canvas-reducer.d.ts
+ M packages/scratch-pad/dist/canvas-reducer.js
+ M packages/scratch-pad/dist/coverage-matrix.d.ts
+ M packages/scratch-pad/dist/coverage-matrix.js
+ M packages/scratch-pad/dist/grade-band.d.ts
+ M packages/scratch-pad/dist/grade-band.js
+ M packages/scratch-pad/dist/handwriting.d.ts
+ M packages/scratch-pad/dist/handwriting.js
+ M packages/scratch-pad/dist/index.d.ts
+ M packages/scratch-pad/dist/index.js
+ M packages/scratch-pad/dist/local-recognition.d.ts
+ M packages/scratch-pad/dist/local-recognition.js
+ M packages/scratch-pad/dist/mode-registry.d.ts
+ M packages/scratch-pad/dist/mode-registry.js
+ M packages/scratch-pad/dist/preview-svg.d.ts
+ M packages/scratch-pad/dist/preview-svg.js
+ M packages/scratch-pad/dist/recognition.d.ts
+ M packages/scratch-pad/dist/recognition.js
+ M packages/scratch-pad/dist/stroke-model.d.ts
+ M packages/scratch-pad/dist/stroke-model.js
+ M packages/scratch-pad/dist/template-registry.d.ts
+ M packages/scratch-pad/dist/template-registry.js
+ M packages/scratch-pad/dist/types.d.ts
+ M packages/scratch-pad/dist/types.js
+ M scripts/ci/check-branch-protection.mjs
+
+

@@ -1,0 +1,58 @@
+﻿Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	∩╗┐2026-08-21T18:57:20.9884451Z Current runner version: '2.336.0'
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9921112Z ##[group]Runner Image Provisioner
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9922508Z Hosted Compute Agent
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9923490Z Version: 20260729.566
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9924543Z Commit: cf7153fe6e25b664e8693c24944bf2b00355d109
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9925686Z Build Date: 2026-07-29T19:17:02Z
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9926898Z Worker ID: {fefd70bc-10c9-4099-8665-09f947c8b972}
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9928030Z Azure Region: westcentralus
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9929290Z ##[endgroup]
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9931924Z ##[group]Operating System
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9932907Z Ubuntu
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9933913Z 24.04.4
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9934750Z LTS
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9935605Z ##[endgroup]
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9936560Z ##[group]Runner Image
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9937461Z Image: ubuntu-24.04
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9938438Z Version: 20260816.277.1
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9941393Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260816.277/images/ubuntu/Ubuntu2404-Readme.md
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9944283Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260816.277
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9946016Z ##[endgroup]
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9947795Z ##[group]GITHUB_TOKEN Permissions
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9951774Z Contents: read
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9952692Z Metadata: read
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9953565Z ##[endgroup]
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9956843Z Secret source: Actions
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:20.9958733Z Prepare workflow directory
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.0940869Z Prepare all required actions
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.1074519Z Getting action download info
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.4512735Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.5722541Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.7914869Z Complete job name: Seed Clerk ΓåÆ Vault (production)
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8518986Z ##[group]Run set -euo pipefail
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8519675Z ^[[36;1mset -euo pipefail^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8520234Z ^[[36;1mfail=0^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8521075Z ^[[36;1m[ -z "${VAULT_ADDR}" ] && { echo "::error title=Missing VAULT_ADDR::Environment secret required."; fail=1; }^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8522326Z ^[[36;1m[ -z "${VAULT_TOKEN}" ] && { echo "::error title=Missing VAULT_TOKEN::Environment secret required."; fail=1; }^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8523895Z ^[[36;1m[ -z "${AIVO_SECRET_CLERK_SECRET_KEY}" ] && { echo "::error title=Missing CLERK_SECRET_KEY::Add it as a GitHub secret in the '${TARGET_ENVIRONMENT}' environment."; fail=1; }^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8525701Z ^[[36;1m[ -z "${AIVO_SECRET_CLERK_JWT_KEY}" ] && { echo "::error title=Missing CLERK_JWT_KEY::Clerk Dashboard ΓåÆ API keys ΓåÆ JWT public key (full PEM)."; fail=1; }^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8527736Z ^[[36;1m[ -z "${AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET}" ] && { echo "::error title=Missing CLERK_WEBHOOK_SIGNING_SECRET::Create the webhook first (docs/auth/clerk-dashboard-configuration.md ┬º7)."; fail=1; }^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8530059Z ^[[36;1m[ -z "${AIVO_SECRET_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}" ] && { echo "::error title=Missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY::pk_test_/pk_live_ key of the ${TARGET_ENVIRONMENT} instance."; fail=1; }^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8531427Z ^[[36;1m[ "${fail}" -eq 0 ] || exit 1^[[0m
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8576580Z shell: /usr/bin/bash -e {0}
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8577360Z env:
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8577819Z   TARGET_ENVIRONMENT: production
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8578357Z   SEED_MODE: seed
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8579000Z   VAULT_ADDR: 
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8579442Z   VAULT_TOKEN: 
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8580285Z   AIVO_SECRET_CLERK_SECRET_KEY: ***
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8580854Z   AIVO_SECRET_CLERK_JWT_KEY: 
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8581414Z   AIVO_SECRET_CLERK_WEBHOOK_SIGNING_SECRET: 
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8582277Z   AIVO_SECRET_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ***
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8582887Z ##[endgroup]
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8770133Z ##[error]Environment secret required.
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8777970Z ##[error]Environment secret required.
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8781294Z ##[error]Clerk Dashboard ΓåÆ API keys ΓåÆ JWT public key (full PEM).
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8783885Z ##[error]Create the webhook first (docs/auth/clerk-dashboard-configuration.md ┬º7).
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8791560Z ##[error]Process completed with exit code 1.
+Seed Clerk ΓåÆ Vault (production)	UNKNOWN STEP	2026-08-21T18:57:21.8991850Z Cleaning up orphan processes

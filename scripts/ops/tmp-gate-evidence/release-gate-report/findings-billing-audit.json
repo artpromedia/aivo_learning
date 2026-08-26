@@ -1,0 +1,12 @@
+{
+  "script": "check-billing-audit",
+  "ran_at": null,
+  "findings": [],
+  "summary": {
+    "total": 0,
+    "p0": 0,
+    "p1": 0,
+    "p2": 0,
+    "p3": 0
+  }
+}

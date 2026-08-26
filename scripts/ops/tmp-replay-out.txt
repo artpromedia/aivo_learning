@@ -1,0 +1,13 @@
+﻿token_len=695
+== detail d9a26a6c-f5e1-4064-ba34-62065d175836 ==
+HTTP 200
+{"id":"d9a26a6c-f5e1-4064-ba34-62065d175836","firstName":"E2E","lastName":"Alpha","age":0,"gradeBand":"Grade 4","functioningLevel":1,"status":"active","streakDa
+== detail fd5edd90-5dfd-4a68-9794-963ecf623b3b ==
+HTTP 200
+{"id":"fd5edd90-5dfd-4a68-9794-963ecf623b3b","firstName":"E2E","lastName":"Parent Learner","age":0,"gradeBand":"Grade 4","functioningLevel":1,"status":"active",
+== lesson-runs 58188c71 ==
+HTTP 200
+[{"id":"6e7336f5-0b8c-49a6-b37a-39be2fa8a0d4","learnerId":"58188c71-c77e-459e-8a90-b5cd5a5b255d","tutorId":"nova","subject":"math","title":"math lesson","status
+== users/me ==
+HTTP 200
+{"id":"011152a5-927e-44e8-a6e3-ef751e4e5c01","email":"iamofemeofem@gmail.com","name":"E2E Parent","role":"PARENT","tenantId":"95ed32af-7e43-

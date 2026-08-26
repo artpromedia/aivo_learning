@@ -1,0 +1,7 @@
+﻿src/components/learner/HomeworkIntakeClient.tsx(43,21): error TS2304: Cannot find name 'MAX_UPLOAD_BYTES'.
+src/components/learner/HomeworkIntakeClient.tsx(50,42): error TS2304: Cannot find name 'readAsBase64'.
+src/components/learner/HomeworkIntakeClient.tsx(51,25): error TS2304: Cannot find name 'api'.
+src/components/learner/HomeworkIntakeClient.tsx(54,27): error TS2304: Cannot find name 'HomeworkAssignment'.
+src/components/learner/HomeworkIntakeClient.tsx(118,50): error TS2304: Cannot find name 'UPLOAD_ACCEPT'.
+src/components/learner/HomeworkIntakeClient.tsx(126,14): error TS2304: Cannot find name 'Camera'.
+src/components/learner/HomeworkIntakeClient.tsx(134,14): error TS2304: Cannot find name 'ImageIcon'.

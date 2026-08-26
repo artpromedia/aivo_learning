@@ -1,0 +1,606 @@
+﻿Clerk migration (production, dry-run)	UNKNOWN STEP	∩╗┐2026-08-24T12:15:52.7265315Z Current runner version: '2.336.0'
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7294278Z ##[group]Runner Image Provisioner
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7295686Z Hosted Compute Agent
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7296588Z Version: 20260729.566
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7297931Z Commit: cf7153fe6e25b664e8693c24944bf2b00355d109
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7298976Z Build Date: 2026-07-29T19:17:02Z
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7300097Z Worker ID: {066b7db2-9b46-4e68-a6ea-749f7edc0ec2}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7301131Z Azure Region: centralus
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7301943Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7304138Z ##[group]Operating System
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7304949Z Ubuntu
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7305772Z 24.04.4
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7306530Z LTS
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7307642Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7308452Z ##[group]Runner Image
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7309461Z Image: ubuntu-24.04
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7310263Z Version: 20260816.277.1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7312097Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260816.277/images/ubuntu/Ubuntu2404-Readme.md
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7314272Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260816.277
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7315732Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7317546Z ##[group]GITHUB_TOKEN Permissions
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7320829Z Contents: read
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7321688Z Metadata: read
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7322547Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7325216Z Secret source: Actions
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.7327393Z Prepare workflow directory
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.8493379Z Prepare all required actions
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:52.8558604Z Getting action download info
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:53.1019330Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:55.0091230Z Download action repository 'pnpm/action-setup@v4' (SHA:b906affcce14559ad1aafd4ab0e942779e9f58b1)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:55.9397737Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.2283212Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4361812Z Complete job name: Clerk migration (production, dry-run)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4838439Z ##[group]Run set -euo pipefail
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4838984Z ^[[36;1mset -euo pipefail^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4839345Z ^[[36;1mfail=0^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4840067Z ^[[36;1m[ -z "${DATABASE_URL}" ] && { echo "::error title=Missing DATABASE_URL::the ${TARGET_ENVIRONMENT} environment needs its DATABASE_URL secret."; fail=1; }^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4841052Z ^[[36;1m[ -z "${KUBE_CONFIG}" ] && { echo "::error title=Missing kubeconfig::the ${TARGET_ENVIRONMENT} environment needs its KUBE_CONFIG secret (relay tunnel)."; fail=1; }^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4842309Z ^[[36;1m[ -z "${CLERK_SECRET_KEY}" ] && { echo "::error title=Missing CLERK_SECRET_KEY::required for --apply and adoption (dry-run of the full cohort tolerates it, but this workflow requires it so a dry-run report reflects reality)."; fail=1; }^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4843442Z ^[[36;1m[ -z "${CLERK_PUBLISHABLE_KEY}" ] && { echo "::error title=Missing NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY::needed to derive CLERK_ISSUER."; fail=1; }^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4844255Z ^[[36;1m[ "${fail}" -eq 0 ] || exit 1^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4868951Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4869665Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4870471Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4870922Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.4871994Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5015623Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5016331Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5016996Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5017451Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5292114Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5298809Z ##[group]Run actions/checkout@v4
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5299308Z with:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5299675Z   persist-credentials: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5300152Z   repository: artpromedia/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5302983Z   token: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5303350Z   ssh-strict: true
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5303684Z   ssh-user: git
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5304031Z   clean: true
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5304430Z   sparse-checkout-cone-mode: true
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5304799Z   fetch-depth: 1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5305225Z   fetch-tags: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5305542Z   show-progress: true
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5305910Z   lfs: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5306354Z   submodules: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5306796Z   set-safe-directory: true
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5307355Z   allow-unsafe-pr-checkout: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5307730Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5308049Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5308401Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5309488Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5450741Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5451347Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5451850Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.5452330Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6432442Z Syncing repository: artpromedia/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6435272Z ##[group]Getting Git version info
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6436465Z Working directory is '/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY'
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6438713Z [command]/usr/bin/git version
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6553570Z git version 2.55.0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6581919Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6591690Z Temporarily overriding HOME='/home/runner/work/_temp/a0371ebd-5129-47b0-8763-e9078c4730cc' before making global git config changes
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6593552Z Adding repository directory to the temporary git global config as a safe directory
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6600625Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6648947Z Deleting the contents of '/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY'
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6650478Z ##[group]Initializing the repository
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6655767Z [command]/usr/bin/git init /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6754654Z hint: Using 'master' as the name for the initial branch. This default branch name
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6759291Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6772755Z hint: to use in all of your new repositories, which will suppress this warning,
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6773902Z hint: call:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6774523Z hint:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6775146Z hint: 	git config --global init.defaultBranch <name>
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6775976Z hint:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6776831Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6780852Z hint: 'development'. The just-created branch can be renamed via this command:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6781688Z hint:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6784413Z hint: 	git branch -m <name>
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6785185Z hint:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6786064Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6787583Z Initialized empty Git repository in /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/.git/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6789221Z [command]/usr/bin/git remote add origin https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6848609Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6850226Z ##[group]Disabling automatic garbage collection
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6851390Z [command]/usr/bin/git config --local gc.auto 0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6875101Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6876129Z ##[group]Setting up auth
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6882390Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.6913114Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.7558680Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.7598788Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.7887920Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.7929313Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.8197828Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.8214932Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.8216331Z ##[group]Fetching the repository
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:56.8217909Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a7097af76c0d8adea4712e2108f15427800d6481:refs/remotes/origin/main
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.7779199Z From https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.7780504Z  * [new ref]         a7097af76c0d8adea4712e2108f15427800d6481 -> origin/main
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.7783327Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.7784215Z ##[group]Determining the checkout info
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.7786169Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.7792495Z [command]/usr/bin/git sparse-checkout disable
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.7981111Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.8037987Z ##[group]Checking out the ref
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:15:59.8041185Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.5653568Z Switched to a new branch 'main'
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.5862476Z branch 'main' set up to track 'origin/main'.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.5893173Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.5935214Z [command]/usr/bin/git log -1 --format=%H
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.5957178Z a7097af76c0d8adea4712e2108f15427800d6481
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.5967693Z ##[group]Removing auth
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.5982973Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6026848Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6292846Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6297632Z http.https://github.com/.extraheader
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6338567Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6361242Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6566764Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6597639Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6805196Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6931101Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6932541Z ##[group]Run pnpm/action-setup@v4
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6932908Z with:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6933219Z   version: 10.26.1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6933689Z   dest: ~/setup-pnpm
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6934079Z   run_install: null
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6934456Z   cache: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6934795Z   cache_dependency_path: pnpm-lock.yaml
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6935175Z   package_json_file: package.json
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6935574Z   standalone: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6935860Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6936192Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6936726Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.6937635Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.7070901Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.7071446Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.7071960Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.7072377Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:00.8362247Z ##[group]Running self-installer...
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.2077642Z (node:2093) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.2079052Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.4430162Z Progress: resolved 1, reused 0, downloaded 0, added 0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.4576370Z Packages: +1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.4588827Z +
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.8392600Z Progress: resolved 1, reused 0, downloaded 1, added 1, done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9730825Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9731920Z dependencies:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9733333Z + pnpm 10.26.1 (11.23.0 is available)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9734016Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9753290Z Done in 950ms
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9860434Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9861465Z Installation Completed!
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9994865Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9995937Z ##[group]Run actions/setup-node@v4
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9996321Z with:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9996714Z   node-version-file: .nvmrc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9997057Z   cache: pnpm
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9997343Z   always-auth: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9997630Z   check-latest: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:01.9999999Z   token: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0000301Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0000592Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0000944Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0001571Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0126570Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0127180Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0127757Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0128616Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.0129033Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.1393657Z Node version file is not JSON file
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.1399195Z Resolved .nvmrc as 22.22.1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.1571400Z (node:2106) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.1573496Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.1576335Z Attempting to download 22.22.1...
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:02.9224722Z Acquiring 22.22.1 - x64 from https://github.com/actions/node-versions/releases/download/22.22.1-22746712011/node-22.22.1-linux-x64.tar.gz
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:03.6033587Z Extracting ...
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:03.6133875Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/dd26977f-02bb-4942-9e64-ba005ab01d76 -f /home/runner/work/_temp/681af902-3c20-438a-9dab-41347cff663c
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:04.9383765Z Adding to the cache ...
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:09.3125196Z ##[group]Environment details
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:09.5780847Z node: v22.22.1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:09.5781729Z npm: 10.9.4
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:09.5782433Z yarn: 1.22.22
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:09.5783440Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:09.5801093Z [command]/home/runner/setup-pnpm/node_modules/.bin/pnpm store path --silent
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:09.8799684Z /home/runner/setup-pnpm/node_modules/.bin/store/v10
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:10.0577735Z Cache hit for: node-cache-Linux-x64-pnpm-279c771c9117c77d5e93a8aea48214c46479159780d0c8fe8f9248e4070e2f95
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:10.0671645Z (node:2106) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:11.2286563Z Received 75497472 of 321275093 (23.5%), 72.1 MBs/sec
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:12.2358256Z Received 230686720 of 321275093 (71.8%), 110.0 MBs/sec
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:12.8737382Z Received 321275093 of 321275093 (100.0%), 115.9 MBs/sec
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:12.8738692Z Cache Size: ~306 MB (321275093 B)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:12.8891337Z [command]/usr/bin/tar -xf /home/runner/work/_temp/2eb7af1a-e052-4a4b-be2b-bf91a187f3d1/cache.tzst -P -C /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY --use-compress-program unzstd
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5199369Z Cache restored successfully
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5328092Z Cache restored from key: node-cache-Linux-x64-pnpm-279c771c9117c77d5e93a8aea48214c46479159780d0c8fe8f9248e4070e2f95
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5535916Z ##[group]Run pnpm install --frozen-lockfile
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5536582Z ^[[36;1mpnpm install --frozen-lockfile^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5558788Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5559152Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5559546Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5559908Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5560694Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5694168Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5694779Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5695308Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5695808Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.5696277Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:22.9660337Z Scope: all 87 workspace projects
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:23.0788558Z Lockfile is up to date, resolution step is skipped
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:23.1628582Z Progress: resolved 1, reused 0, downloaded 0, added 0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:23.3602033Z Packages: +1121
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:23.3603369Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:24.1625567Z Progress: resolved 1121, reused 839, downloaded 0, added 0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:25.1626090Z Progress: resolved 1121, reused 1114, downloaded 0, added 45
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:26.3108652Z Progress: resolved 1121, reused 1114, downloaded 0, added 46
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:27.3025382Z Progress: resolved 1121, reused 1114, downloaded 0, added 337
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:28.3027883Z Progress: resolved 1121, reused 1114, downloaded 0, added 535
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:29.3032445Z Progress: resolved 1121, reused 1114, downloaded 0, added 697
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:30.3039938Z Progress: resolved 1121, reused 1114, downloaded 0, added 780
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:31.3049147Z Progress: resolved 1121, reused 1114, downloaded 0, added 847
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:32.3061084Z Progress: resolved 1121, reused 1114, downloaded 0, added 1046
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:32.5261087Z Progress: resolved 1121, reused 1114, downloaded 0, added 1121, done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:34.4624340Z ΓÇëWARNΓÇë Failed to create bin at /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/assessment-svc/node_modules/.bin/item-bank-import. ENOENT: no such file or directory, open '/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/packages/item-bank/dist/cli/bin.js'
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:34.4629557Z ΓÇëWARNΓÇë Failed to create bin at /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/tutor-svc/node_modules/.bin/item-bank-import. ENOENT: no such file or directory, open '/home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/packages/item-bank/dist/cli/bin.js'
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2150615Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2152103Z devDependencies:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2153010Z + turbo 2.9.18
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2153604Z + vite 7.3.5
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2154471Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2249499Z packages/admin-contracts prepare$ tsc -p tsconfig.build.json
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2253521Z packages/aac-bridge prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2255574Z packages/accessibility-contract prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2257430Z packages/accessibility-evidence prepare$ tsc && node scripts/copy-data.mjs
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:35.2370466Z packages/adaptive-baseline prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:38.8308412Z packages/accessibility-evidence prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:38.8788194Z packages/aivo-intelligence-contracts prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:39.2228582Z packages/admin-contracts prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:39.2448417Z packages/api-client prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:41.2738415Z packages/adaptive-baseline prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:41.3088544Z packages/brand prepare$ node ./scripts/build-tokens.mjs && tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:41.6569795Z packages/brand prepare: Brand tokens built.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:41.6708923Z packages/brand prepare: Tier-theme TypeScript generated from tokens/modes/tier-themes.json.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:41.6818287Z packages/brand prepare: Steady Signal TypeScript generated from tokens/steady-signal.json.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:41.6920591Z packages/brand prepare: Admin console tokens generated from tokens/semantic/admin.json.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:42.2372621Z packages/accessibility-contract prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:42.2548082Z packages/curriculum-source-contract prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:46.3214105Z packages/brand prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:46.3359033Z packages/design-tokens prepare$ node ./scripts/build-tokens.mjs
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:46.6198667Z packages/design-tokens prepare: Γ£ô src/generated/tokens.css
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:46.6258432Z packages/design-tokens prepare: Γ£ô src/generated/tokens.ts
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:46.6461681Z packages/design-tokens prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:46.6598754Z packages/enterprise-core prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:47.2069257Z packages/aac-bridge prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:47.2338301Z packages/events prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:50.2843810Z packages/curriculum-source-contract prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:50.3168172Z packages/executive-function prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:52.2358267Z packages/events prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:52.2748360Z packages/feature-flags prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:52.4735623Z packages/aivo-intelligence-contracts prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:52.5039975Z packages/i18n-contract prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:55.5498824Z packages/executive-function prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:55.6047941Z packages/iep-contracts prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:56.4228317Z packages/feature-flags prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:56.4683231Z packages/item-bank prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:56.4909303Z packages/enterprise-core prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:56.5158721Z packages/learner-import prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:57.6604033Z packages/api-client prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:16:57.7072220Z packages/learner-ui prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:00.1398417Z packages/i18n-contract prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:00.1908056Z packages/lesson-media prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:02.4668457Z packages/learner-import prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:02.4848159Z packages/mobile-store-contract prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:07.0376195Z packages/item-bank prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:07.0728402Z packages/observability prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:07.8598608Z packages/mobile-store-contract prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:07.8785433Z packages/pedagogy prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:10.8718480Z packages/learner-ui prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:10.9028556Z packages/public-claims-contract prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:11.3688962Z packages/lesson-media prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:11.4428134Z packages/rate-limit prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:12.7278385Z packages/pedagogy prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:12.7596378Z packages/scoring prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:12.9133653Z packages/public-claims-contract prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:12.9207363Z packages/scratch-pad prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:14.5858285Z packages/observability prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:14.6361949Z packages/security prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:15.0548387Z packages/iep-contracts prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:15.0657534Z packages/special-interest-engine prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:18.3449197Z packages/rate-limit prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:18.3730194Z packages/subprocessor-registry prepare$ tsc && node scripts/copy-data.mjs
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:19.6208588Z packages/scoring prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:19.6428495Z packages/tutor-surface-protocol prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:19.8302918Z packages/special-interest-engine prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:20.1541392Z packages/scratch-pad prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:20.3808385Z packages/subprocessor-registry prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:22.3119828Z packages/tutor-surface-protocol prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:22.6161671Z packages/security prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:22.6988461Z packages/billing-entitlements prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:22.7004352Z packages/audit-client prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:22.7017420Z packages/ops-alerts prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:22.7226916Z packages/db prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:22.7347985Z packages/otel-bootstrap prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:27.4502215Z packages/otel-bootstrap prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:27.4939618Z packages/public-claims-registry prepare$ tsc && node scripts/copy-data.mjs
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:28.2988235Z packages/billing-entitlements prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:28.3137348Z packages/public-terminology prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:30.0158316Z packages/public-claims-registry prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:30.0624749Z packages/skill-graphs prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:31.4118484Z packages/public-terminology prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:31.4308023Z packages/sso prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:31.8128409Z packages/audit-client prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:31.8498680Z packages/stage-ui prepare$ tsc --noCheck
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:32.6908258Z packages/ops-alerts prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:35.9728098Z packages/skill-graphs prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:36.7636547Z packages/sso prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:37.7289294Z packages/stage-ui prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:51.9490754Z packages/db prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:51.9795592Z packages/focus-contract prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:51.9796990Z packages/entitlement-runtime prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:51.9798788Z packages/curriculum-sync prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:51.9799614Z packages/content-pack prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:52.0233923Z packages/scheduling prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:54.5978273Z packages/focus-contract prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:17:54.6155699Z packages/stage-runtime prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:00.4278366Z packages/stage-runtime prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:00.4682722Z packages/tutor-sdk prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:02.7910730Z packages/scheduling prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:03.0578185Z packages/entitlement-runtime prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:04.7126119Z packages/tutor-sdk prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:04.8836012Z packages/curriculum-sync prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:05.1108713Z packages/content-pack prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:05.1267310Z packages/stage-engine prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:05.1268924Z packages/level-transforms prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:05.1271091Z packages/lesson-shell prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:07.8988175Z packages/level-transforms prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:09.1736137Z packages/stage-engine prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:10.2235798Z packages/lesson-shell prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:10.2833639Z packages/tutor-runtime prepare$ tsc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3447466Z packages/tutor-runtime prepare: Done
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3559387Z Γò¡ Warning ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓò«
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3568283Z Γöé                                                                              Γöé
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3571538Z Γöé   Ignored build scripts: cpu-features@0.0.10, msgpackr-extract@3.0.4,        Γöé
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3573073Z Γöé   protobufjs@7.6.4, ssh2@1.17.0, unrs-resolver@1.12.2.                       Γöé
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3574399Z Γöé   Run "pnpm approve-builds" to pick which dependencies should be allowed     Γöé
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3575918Z Γöé   to run scripts.                                                            Γöé
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3577178Z Γöé                                                                              Γöé
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3578339Z Γò░ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓò»
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3637374Z Done in 1m 48.7s using pnpm v10.26.1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3784899Z ##[group]Run set -euo pipefail
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3785589Z ^[[36;1mset -euo pipefail^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3786150Z ^[[36;1mhost="$(python3 - <<'PY'^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3787313Z ^[[36;1mimport base64, os, re, sys^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3788056Z ^[[36;1mpk = os.environ["CLERK_PUBLISHABLE_KEY"].strip()^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3788803Z ^[[36;1mpayload = re.sub(r"^pk_(test|live)_", "", pk)^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3789573Z ^[[36;1mpayload += "=" * (-len(payload) % 4)^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3790136Z ^[[36;1mtry:^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3790814Z ^[[36;1m    host = base64.b64decode(payload).decode("ascii").rstrip("$")^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3791525Z ^[[36;1mexcept Exception:^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3792075Z ^[[36;1m    sys.exit(1)^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3792641Z ^[[36;1mif not re.fullmatch(r"[A-Za-z0-9.-]+", host):^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3793294Z ^[[36;1m    sys.exit(1)^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3793866Z ^[[36;1mprint(host)^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3794288Z ^[[36;1mPY^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3794915Z ^[[36;1m)" || {^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3795767Z ^[[36;1m  echo "::error title=Cannot derive issuer::NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY does not decode to a Frontend API host."^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3797083Z ^[[36;1m  exit 1^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3797634Z ^[[36;1m}^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3798216Z ^[[36;1mecho "CLERK_ISSUER=https://${host}" >> "${GITHUB_ENV}"^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3798929Z ^[[36;1mecho "Derived issuer host: ${host}"^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3833013Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3833687Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3834171Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3834782Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3835931Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3988048Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3988607Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3989373Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3990055Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.3990762Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4229156Z Derived issuer host: clerk.aivolearning.com
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4255940Z ##[group]Run bash scripts/ci/write-kubeconfig.sh KUBE_CONFIG
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4256425Z ^[[36;1mbash scripts/ci/write-kubeconfig.sh KUBE_CONFIG^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4275082Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4275488Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4275897Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4276264Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4277302Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4408608Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4409176Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4409674Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4410098Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4410589Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4411068Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4706984Z kubeconfig written to /home/runner/.kube/config from $KUBE_CONFIG (mode 0600).
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4733575Z ##[group]Run bash scripts/ops/db-cluster-tunnel.sh up
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4734162Z ^[[36;1mbash scripts/ops/db-cluster-tunnel.sh up^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4751365Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4751695Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4751998Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4752343Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4752978Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4878400Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4878912Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4879492Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4879983Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4880712Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4881130Z   GITHUB_RUN_ID: 32726163340
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:11.4881521Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:19.6039556Z pod/db-relay-32726163340 created
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:20.5078170Z pod/db-relay-32726163340 condition met
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.0990912Z tunnel ready: 127.0.0.1:6432 -> db-relay-32726163340 -> database endpoint (postgres handshake verified)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1030506Z ##[group]Run set -euo pipefail
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1030838Z ^[[36;1mset -euo pipefail^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1031194Z ^[[36;1m# Compose flags from the dispatch inputs. Values are validated here^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1031662Z ^[[36;1m# (uuid / user_ΓÇª / integer shapes) so nothing arbitrary reaches argv.^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1032036Z ^[[36;1margs=(--out=./migration-reports)^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1032334Z ^[[36;1mif [ -n "${TARGET_USER}" ]; then^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1032799Z ^[[36;1m  [[ "${TARGET_USER}" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "::error title=Bad user input::user must be an AIVO UUID."; exit 1; }^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1033289Z ^[[36;1m  args+=("--user=${TARGET_USER}")^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1033572Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1033795Z ^[[36;1mif [ -n "${ADOPT}" ]; then^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1034299Z ^[[36;1m  [[ "${ADOPT}" =~ ^user_[A-Za-z0-9]+$ ]] || { echo "::error title=Bad adopt input::adopt_clerk_user must be a Clerk user id (user_ΓÇª)."; exit 1; }^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1034878Z ^[[36;1m  args+=("--adopt-clerk-user=${ADOPT}")^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1035166Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1035400Z ^[[36;1mif [ -n "${EVIDENCE}" ]; then^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1035717Z ^[[36;1m  args+=("--privileged-evidence=${EVIDENCE}")^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1036016Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1036237Z ^[[36;1mif [ -n "${LIMIT}" ]; then^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1036791Z ^[[36;1m  [[ "${LIMIT}" =~ ^[0-9]+$ ]] || { echo "::error title=Bad limit input::limit must be an integer."; exit 1; }^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1037267Z ^[[36;1m  args+=("--limit=${LIMIT}")^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1037540Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1037769Z ^[[36;1mif [ -n "${CHECKPOINT}" ]; then^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1038093Z ^[[36;1m  args+=("--checkpoint=${CHECKPOINT}")^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1038404Z ^[[36;1mfi^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1038674Z ^[[36;1m[ "${FORCE}" = "true" ] && args+=(--force)^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1039007Z ^[[36;1m[ "${APPLY}" = "true" ] && args+=(--apply)^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1039366Z ^[[36;1mecho "Running: auth:migrate:clerk ${args[*]}"^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1039798Z ^[[36;1mpnpm --filter @aivo/identity-svc run auth:migrate:clerk -- "${args[@]}"^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1063106Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1063411Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1063673Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1063970Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1064665Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1188562Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1188940Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1189306Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1189645Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1190023Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1190360Z   RELAY_POD: db-relay-32726163340
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1190663Z   APPLY: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1190949Z   TARGET_USER: 5f9533df-c316-490c-95d2-bc7122ae0993
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1191269Z   ADOPT: 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1191532Z   EVIDENCE: 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1191794Z   LIMIT: 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1192042Z   CHECKPOINT: 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1192303Z   FORCE: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1192546Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.1236459Z Running: auth:migrate:clerk --out=./migration-reports --user=5f9533df-c316-490c-95d2-bc7122ae0993
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.4238449Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.4255818Z > @aivo/identity-svc@1.0.0 auth:migrate:clerk /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/identity-svc
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.4257394Z > tsx scripts/clerk-migrate.ts -- --out=./migration-reports --user=5f9533df-c316-490c-95d2-bc7122ae0993
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:25.4258320Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:26.7146159Z clerk-migrate: mode=dry-run runId=dry-1787573906714
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:26.7147418Z dry-run: no database writes, no ledger writes, no Clerk calls.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7933054Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7934012Z === Clerk migration plan (PII-minimized) ===
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7934813Z adults in scope:        1649
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7935924Z included:               1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7936453Z excluded (fixtures):    1648
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7937199Z by role:                {"PARENT":1}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7937957Z by hash scheme:         {"argon2id":1,"bcrypt":0,"scrypt":0,"none":0,"unknown":0}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7938720Z clerk-importable hash:  1 (digest-verified: 1)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7939777Z unsupported hash:       0 (created without password ΓåÆ recovery flow)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7940447Z missing email:          0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7940902Z duplicate email users:  0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7941383Z missing phone:          1
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7941778Z duplicate phone users:  0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7942386Z social links:           {} (NOT imported ΓÇö re-link at first login)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7943414Z mfa:                    {"mfaEnabled":1,"byMethod":{"totp":1},"totp":1,"webauthn":0} (NOT migrated ΓÇö re-enroll in Clerk)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7944034Z deactivated:            0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7944467Z no recoverable sign-in: 0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7944902Z already linked:         0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7945328Z potential collisions:   0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7945752Z sms-eligible (phone):   0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7946296Z planned actions:        {"create_with_password":1}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7947431Z excluded fixtures by reason: {"platform_role_never_migrated":4,"provisioned_by:pilot_seed":1644}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7948788Z   excluded ce522791-0de3-48dd-8f5b-bb88cc3b252b (PLATFORM_ADMIN) o***@gmail.com ΓÇö platform_role_never_migrated
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7950180Z   excluded cad5bf17-ed8e-4b0d-afb3-ef4bbf06628d (PLATFORM_ADMIN) s***@aivolearning.com ΓÇö platform_role_never_migrated
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7951531Z   excluded a0e75856-4036-4e7f-8dd6-539fc88b451d (PLATFORM_ADMIN) i***@gmail.com ΓÇö platform_role_never_migrated
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7952914Z   excluded 0f8eaa7b-ea89-422a-990a-a71301d74421 (PLATFORM_ADMIN) p***@aivo.local ΓÇö platform_role_never_migrated
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7954150Z   excluded 009b86ed-80b8-4139-ad54-41de145e58ce (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7955237Z   excluded 00be9b76-d7a4-44fe-aa07-655b66f52826 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7956320Z   excluded 00c496c9-ed32-488e-a03b-15caa0c02f02 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7957664Z   excluded 013e31b3-6b0c-4c71-9c65-445fc7c8a60d (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7958790Z   excluded 013f8326-a7ac-4758-95fe-b290d41fe667 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7959969Z   excluded 018c848e-88a3-42a3-8ee6-01af69478bb7 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7961067Z   excluded 025def76-598c-4f7c-a982-721a92b96b12 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7962169Z   excluded 02b59268-c988-4d25-be67-ecf6a3ceaee0 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7963263Z   excluded 03d6b039-914b-4a0a-909e-09bb9edc3726 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7964378Z   excluded 0465d54f-8a0d-47fe-89c5-b589834468f7 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7965528Z   excluded 0465e42c-6fc1-4c1d-8868-1998d28c63f7 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7966887Z   excluded 049c61aa-eeb7-45ae-ae64-6daf70974821 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7968129Z   excluded 04bddfaf-5c61-45e2-bd69-325075e2c131 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7969550Z   excluded 04c79dbe-3ac0-44d0-9c96-511aa6aab378 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7970742Z   excluded 05f202b8-547a-4b2b-b0cb-83c33038de12 (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7972128Z   excluded 05f3b0ab-5209-436d-8682-c3b7ff7109bc (PARENT) d***@pilot.aivo.local ΓÇö provisioned_by:pilot_seed
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7972990Z   ΓÇª and 1628 more (see report files)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7973350Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7974508Z report (json): /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/identity-svc/migration-reports/clerk-migration-plan-dry-1787573906714.json
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7976973Z report (csv):  /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY/services/identity-svc/migration-reports/clerk-migration-plan-dry-1787573906714.csv
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7978311Z 
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.7978808Z dry-run complete. Re-run with --apply to execute.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9872791Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9873933Z ##[group]Run actions/upload-artifact@v4
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9874240Z with:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9874590Z   name: clerk-migration-report-production-32726163340
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9874994Z   path: services/identity-svc/migration-reports/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9875338Z   if-no-files-found: ignore
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9875619Z   retention-days: 90
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9875890Z   compression-level: 6
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9876155Z   overwrite: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9876418Z   include-hidden-files: false
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9876955Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9877362Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9877703Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:33.9878333Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.0014941Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.0015291Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.0015681Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.0016006Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.0016384Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.0016775Z   RELAY_POD: db-relay-32726163340
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.0017046Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.1507418Z (node:3050) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.1508933Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.1573905Z With the provided path, there will be 2 files uploaded
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.1578779Z Artifact name is valid!
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.1579368Z Root directory input is valid!
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.4175351Z Beginning upload of artifact content to blob storage
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.4417465Z (node:3050) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.6552501Z Uploaded bytes 38761
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.6990875Z Finished uploading artifact content to blob storage!
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.6992270Z SHA256 digest of uploaded artifact zip is 243eaf7360164d581b0ce26dd498521f08893920df62e40106128e0510e45499
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.6993292Z Finalizing artifact upload
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9197211Z Artifact clerk-migration-report-production-32726163340.zip successfully finalized. Artifact ID 9519659198
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9198941Z Artifact clerk-migration-report-production-32726163340 has been successfully uploaded! Final size is 38761 bytes. Artifact ID is 9519659198
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9204740Z Artifact download URL: https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/32726163340/artifacts/9519659198
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9302246Z ##[group]Run bash scripts/ops/db-cluster-tunnel.sh down
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9302696Z ^[[36;1mbash scripts/ops/db-cluster-tunnel.sh down^[[0m
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9327320Z shell: /usr/bin/bash -e {0}
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9327639Z env:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9327909Z   TARGET_ENVIRONMENT: production
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9328219Z   NAMESPACE: aivo-prod
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9328866Z   DATABASE_URL: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9458706Z   KUBE_CONFIG: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9459118Z   CLERK_SECRET_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9459567Z   CLERK_PUBLISHABLE_KEY: ***
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9459952Z   PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9460385Z   CLERK_ISSUER: https://clerk.aivolearning.com
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9460795Z   RELAY_POD: db-relay-32726163340
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:34.9461167Z ##[endgroup]
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.6548039Z pod "db-relay-32726163340" deleted from aivo-prod namespace
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.6631809Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.6632940Z Post job cleanup.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.7799502Z (node:3071) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.7800954Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.7802587Z Cache hit occurred on the primary key node-cache-Linux-x64-pnpm-279c771c9117c77d5e93a8aea48214c46479159780d0c8fe8f9248e4070e2f95, not saving cache.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.7884815Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.7885828Z Post job cleanup.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.9316465Z Pruning is unnecessary.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.9454964Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:35.9457081Z Post job cleanup.
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0348688Z [command]/usr/bin/git version
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0381688Z git version 2.55.0
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0412878Z Temporarily overriding HOME='/home/runner/work/_temp/51fdbdae-0609-4fe7-9384-6adaf7f23446' before making global git config changes
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0415943Z Adding repository directory to the temporary git global config as a safe directory
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0418967Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AIVO-LEARNING-ENTERPRISE-READY/AIVO-LEARNING-ENTERPRISE-READY
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0455405Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0489179Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0674648Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0702482Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0878401Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.0907359Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.1207850Z Cleaning up orphan processes
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.1549210Z Terminate orphan process: pid (2977) (kubectl)
+Clerk migration (production, dry-run)	UNKNOWN STEP	2026-08-24T12:18:36.1571162Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4, pnpm/action-setup@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

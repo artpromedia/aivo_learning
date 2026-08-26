@@ -31,3 +31,4 @@ export * from "./therapy";
 export * from "./lesson_shell";
 export * from "./homework_journey";
 export * from "./resources";
+export * from "./product_analytics";

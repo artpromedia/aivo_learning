@@ -11,6 +11,7 @@ tags:
   - billing
   - deeplink
   - universal-link
+  - release-critical
 ---
 - runFlow:
     file: ../helpers/adult-sign-in.yaml

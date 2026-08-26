@@ -1,0 +1,13 @@
+﻿pod=identity-svc-5c579d9ccf-92nts webpod=web-learner-645c94dc8f-2rdzp
+identity phone cols: [{"table_name":"clerk_migration_ledger","column_name":"phone_normalized"},{"table_name":"enterprise_sales_leads","column_name":"phone"},{"table_name":"access_invitations","column_name":"recipient_phone"},{"table_name":"User","column_name":"phone"},{"table_name":"mpesa_transactions","column_name":"phone_number"},{"table_name":"subscriptions","column_name":"mpesa_phone"},{"table_name":"schools","column_name":"phone"},{"table_name":"users","column_name":"phone"},{"table_name":"users","column_name":"phone_verified"}]
+identity HIT users phone 1
+me: [{"id":"5f9533df-c316-490c-95d2-bc7122ae0993","email":"of***@gmail.com","role":"PARENT"}]
+ssh : ERR column "clerk_user_id" does not exist
+At line:1 char:50
++ ... c.sh -Raw | ssh -o BatchMode=yes root@95.216.245.40 "tr -d '\r' | bas ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERR column "cle... does not exist 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+command terminated with exit code 1

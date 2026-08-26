@@ -60,7 +60,82 @@ permissions:
   contents: read
 
 jobs:
+  # ── E2E certification gate (Prompt 4 WS7) ──────────────────────────────────
+  # The release workflow REFUSES to build or submit a SHA without a COMPLETE,
+  # verified E2E certification manifest set for that exact commit — produced
+  # by mobile-e2e.yml's certification jobs (android-e2e-cert / ios-e2e-cert)
+  # and re-validated here from the per-flow records (a hand-edited
+  # complete:true is caught; a manifest for any other commit is refused).
+  # A full-suite certification satisfies the release-critical requirement
+  # (supersets certify subsets). Fail closed: no manifests → no release.
+  # Operator path when this blocks: dispatch "Mobile E2E" (suite
+  # release-critical or full, platform both) for this SHA and re-run.
+  certification-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # locate + download the certification artifacts by exact SHA
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Locate the newest Mobile E2E run for THIS exact SHA carrying both manifests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/certs"
+          runs=$(gh api "repos/$GH_REPO/actions/workflows/mobile-e2e.yml/runs?head_sha=$SHA&per_page=30" --jq '.workflow_runs | map(select(.status == "completed")) | sort_by(.run_started_at) | reverse | .[].id')
+          if [ -z "$runs" ]; then
+            echo "::error title=Uncertified SHA::no completed Mobile E2E run exists for $SHA. Dispatch 'Mobile E2E' (suite release-critical, platform both) for this commit, let it certify, then re-run this release."
+            exit 1
+          fi
+          found=""
+          for run_id in $runs; do
+            names=$(gh api "repos/$GH_REPO/actions/runs/$run_id/artifacts?per_page=100" --jq '.artifacts[].name')
+            if printf '%s\n' "$names" | grep -qx "e2e-certification-android" && printf '%s\n' "$names" | grep -qx "e2e-certification-ios"; then
+              found="$run_id"
+              break
+            fi
+          done
+          if [ -z "$found" ]; then
+            echo "::error title=Uncertified SHA::completed Mobile E2E runs exist for $SHA but none carries BOTH certification manifests (a red or partial run never certifies). Get a green certified run for this exact commit first."
+            exit 1
+          fi
+          echo "Certification source run: $found"
+          gh run download "$found" --repo "$GH_REPO" --name e2e-certification-android --dir "$RUNNER_TEMP/certs"
+          gh run download "$found" --repo "$GH_REPO" --name e2e-certification-ios --dir "$RUNNER_TEMP/certs"
+
+      - name: Verify the manifests (exact SHA, both platforms, release-critical coverage)
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          node scripts/ci/verify-e2e-certification.mjs \
+            --dir "$RUNNER_TEMP/certs" \
+            --sha "$SHA" \
+            --require-platforms android,ios \
+            --require-suite release-critical
+
+      # The verified manifests ride with THIS release run so the release
+      # evidence (mobile-release-evidence.json) and the store submissions are
+      # traceably bound to the same E2E-certified binaries' commit (WS6).
+      - name: Attach the verified certification to this release run
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-e2e-certification
+          path: ${{ runner.temp }}/certs
+          retention-days: 90
+          if-no-files-found: error
+
   release:
+    needs: [certification-gate]
     runs-on: ubuntu-latest
     timeout-minutes: 150
     # Production track requires the `mobile-production` Environment (reviewer
@@ -179,6 +254,26 @@ jobs:
           # project `eas build` uploads still carries the pristine eas.json.
           node "${GITHUB_WORKSPACE}/scripts/ci/assert-eas-submit-config.mjs" \
             --eas-json eas.json --profile "${TRACK}" --platform "${PLATFORM}"
+
+      - name: Preflight — first-release scope audit (fail closed, before build)
+        if: inputs.track == 'production'
+        env:
+          EXPO_PUBLIC_FOCUS_ENABLED: "false"
+          AIVO_FOCUS_IOS: ""
+        run: |
+          set -euo pipefail
+          # Proves the SUBMITTED ARTIFACT excludes AIVO Focus, not just that the
+          # config says so: --prebuild generates ios/ under the initial-release
+          # scope and --require-native makes a missing native project a FAILURE
+          # rather than a skipped check. Catches a committed
+          # modules/aivo-focus/expo-module.config.json (which would autolink the
+          # FamilyControls/ManagedSettings/DeviceActivity module into every
+          # archive), a store profile that enables Focus, Focus entitlements or
+          # extension targets in the generated project, and Focus copy in store
+          # metadata. Runs BEFORE the build so a scope violation costs no build
+          # minutes. The generated ios/ is gitignored and not reused by EAS,
+          # which prebuilds on its own workers.
+          node "${GITHUB_WORKSPACE}/scripts/ci/check-release-scope.mjs" --prebuild --require-native
 
       - name: Manage runtimeVersion / build number
         id: ver

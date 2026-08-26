@@ -1,0 +1,10 @@
+﻿39: *       / `:guardianId` in the route path or extracted from body, AND the
+807: /\bassertOwnership\b/,
+834: /\bguardianIds.*?[\[(]auth\.actor\.id/, // parent learner endpoints filter on actor.id
+835: /\bguardianIds.*?[\[(]actor\.id/,
+836: /\bguardianIds.*?[\[(]user\.id/,
+837: /\barrayContains\s*\([^)]*\.guardianIds/,
+847: // W4 ownership-gate helpers — the fix agents standardized these as the
+860: /\bverifyParentOwnership\s*\(/,         // family-svc/src/auth.ts
+861: /\bverifyLearnerOwnership\s*\(/,        // tutor-svc/src/routes/{curriculum,homework}.ts
+866: // Care-team baseline readiness (ADR 0014) ownership gates:

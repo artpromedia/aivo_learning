@@ -1,0 +1,9 @@
+﻿ssh : ERR postgres unresolvable
+At line:1 char:58
++ ... 3.sh -Raw | ssh -o BatchMode=yes root@95.216.245.40 "tr -d '\r' | bas ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERR postgres unresolvable:String) 
+    [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+command terminated with exit code 1

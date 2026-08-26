@@ -1,0 +1,4 @@
+﻿de77fc2f feat(claims): legal pages expose machine-readable governed-claim ids in dev/test builds
+apps/web/src/components/marketing/LegalPage.tsx
+apps/web/src/components/marketing/legal-metadata.ts
+apps/web/src/lib/legal-markdown.tsx

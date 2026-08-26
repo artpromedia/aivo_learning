@@ -1,0 +1,4 @@
+﻿{"c":"failure","n":"deploy-backend / deploy"}
+{"c":"failure","n":"deploy-backend / deploy"}
+{"c":"failure","n":"security-gate"}
+{"c":"failure","n":"migration-cycle / migration-cycle"}

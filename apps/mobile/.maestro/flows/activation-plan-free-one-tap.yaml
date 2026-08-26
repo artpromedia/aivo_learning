@@ -1,0 +1,30 @@
+# Activation v2 — plan surface contracts: placement AFTER the preview, Free in
+# one action, no preselected paid tier, and the Free path resolving into the
+# same-device handoff. Runs the happy path to the plan screen, then asserts
+# the placement contracts the redesign exists for.
+appId: com.aivo.mobile
+name: activation-plan-free-one-tap
+tags:
+  - activation-v2
+  - flag-gated
+  - parent
+  - billing
+  - release-critical
+---
+- runFlow:
+    file: activation-happy-path.yaml
+# Free card renders and resolves in ONE tap (server-confirmed activation).
+- assertVisible:
+    id: "act-plan-free-card"
+- assertVisible: "Continue with Free"
+- assertVisible:
+    id: "plan-pro-card"
+- assertVisible:
+    id: "plan-premium-card"
+- tapOn:
+    id: "plan-free-continue"
+# E1 — the handoff, not a paywall, follows the choice.
+- extendedWaitUntil:
+    visible:
+      id: "act-handoff-screen"
+    timeout: 30000

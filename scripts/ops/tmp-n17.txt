@@ -1,0 +1,8 @@
+﻿ create mode 100644 services/brain-svc/tests/test_clone_jobs_run_pass_route.py
+ create mode 100644 services/family-svc/test/co-parent-invite-lifecycle.test.ts
+ create mode 100644 services/learning-svc/src/routes/__tests__/teach-gate-revision.test.ts
+ create mode 100644 services/learning-svc/src/routes/content-variants.ts
+ create mode 100644 services/learning-svc/src/services/content-variant-gate.ts
+ create mode 100644 services/learning-svc/tests/authored-variant-gate.test.ts
+ create mode 100644 services/recommendation-svc/src/__tests__/decision-concurrency.test.ts
+ create mode 100644 services/recommendation-svc/src/lib/metrics.ts

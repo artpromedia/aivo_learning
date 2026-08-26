@@ -1,0 +1,10 @@
+﻿node : ::error::cannot read ruleset readback: ENOENT: no such file or 
+directory, open 'C:\Users\ofema\AIVO-LEARNING-ENTERPRISE-READY\scripts\ops\tmp-
+rs-readback.json'
+At line:1 char:518
++ ... ngify(a))"; node scripts/ci/check-branch-protection.mjs --file script ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (::error::cannot...-readback.json' 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

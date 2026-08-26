@@ -1,0 +1,18 @@
+﻿
+  - services/learning-svc/src/routes/lesson-shell.ts: missing `profileVersion: 
+approvedProfile?.profileVersion` ΓÇö every lesson must persist the exact 
+governed-profile + observed-state versions that shaped it
+
+These are release-blocking (ADR 0011). Fix the regression ΓÇö do not weaken 
+the gate.
+
+[P0] services/assessment-svc/src/routes/iep.ts:193  POST /api/iep/parse has no auth/preHandler/authorize guard (missing_auth)
+    > app.post( "/api/iep/parse",
+[P0] services/assessment-svc/src/routes/iep.ts:340  POST /api/iep/upload-pdf has no auth/preHandler/authorize guard (missing_auth)
+    > app.post( "/api/iep/upload-pdf",
+[P1] services/assessment-svc/src/routes/parent-assessment.ts:83  GET /api/assessments/parent/:learnerId/status accepts scoped id from caller input but never filters by req.user.tenantId / actor scope (missing_scope)
+    > const db = (app as any).db; const { learnerId } = req.params as { learnerId: string };
+[P1] services/assessment-svc/src/routes/parent-assessment.ts:175  POST /api/assessments/parent accepts scoped id from caller input but never filters by req.user.tenantId / actor scope (missing_scope)
+    > const db = (app as any).db; const user = (req as any).user;
+
+FAIL ΓÇö 5 finding(s) [3 P0, 2 P1, 0 P2, 0 P3] across 503 route file(s) in 568ms

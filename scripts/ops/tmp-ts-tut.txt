@@ -1,0 +1,4 @@
+﻿src/lib/step-up.ts(56,48): error TS2554: Expected 1 arguments, but got 2.
+src/lib/step-up.ts(64,12): error TS2339: Property 'token_use' does not exist on type 'StepUpJWT'.
+src/routes/homework.ts(253,23): error TS2339: Property 'learnerId' does not exist on type 'JWTPayload'.
+src/routes/homework.ts(253,58): error TS2339: Property 'learnerId' does not exist on type 'JWTPayload'.

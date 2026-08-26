@@ -1,0 +1,12 @@
+﻿
+[2m      Tests [22m [1m[32m302 passed[39m[22m[90m (302)[39m
+[2m   Duration [22m 24.13s[2m (transform 9.41s, setup 0ms, collect 81.39s, 
+tests 510ms, environment 4ms, prepare 8.08s)[22m
+
+
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 13:51:51
+[2m   Duration [22m 15.67s[2m (transform 671ms, setup 0ms, collect 1.54s, tests 3.96s, environment 2.78s, prepare 142ms)[22m
+

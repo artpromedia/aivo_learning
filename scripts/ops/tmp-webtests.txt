@@ -1,0 +1,37 @@
+﻿npx.cmd : [33mThe CJS build of Vite's Node API is deprecated. See 
+https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for 
+more details.[39m
+At line:1 char:14
++ ... d apps\web; npx.cmd vitest run src/components/auth/clerk/ src/lib/aut ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33mThe CJS bu...e details.[39m 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/ofema/AIVO-LEARNING-ENTERPRISE-READY/apps/web[39m
+
+ [32mΓ£ô[39m src/lib/auth/__tests__/auth-analytics-fuzz.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 288[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/AuthRouteReentryGuard.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 49[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/IdentityReview.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 193[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/EmailEntry.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 304[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/CallbackScreen.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[90m 259[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/EmailVerify.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 224[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/PhoneEntry.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 385[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/ExchangeRunner.state-matrix.test.tsx [2m([22m[2m29 tests[22m[2m)[22m[33m 511[2mms[22m[39m
+ [32mΓ£ô[39m src/components/auth/clerk/PasswordScreen.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 188[2mms[22m[39m
+[90mstderr[2m | src/components/auth/clerk/UnifiedStart.test.tsx[2m > 
+[22m[2mUnifiedStart intent framing[2m > [22m[2mdefaults to sign-in 
+framing with a visible create-account toggle
+[22m[39mReceived `true` for a non-boolean attribute `replace`.
+
+If you want to write it to the DOM, pass a string instead: replace="true" or 
+replace={value.toString()}.
+
+ [32mΓ£ô[39m src/components/auth/clerk/UnifiedStart.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 404[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m      Tests [22m [1m[32m104 passed[39m[22m[90m (104)[39m
+[2m   Start at [22m 06:28:24
+[2m   Duration [22m 20.95s[2m (transform 9.26s, setup 0ms, collect 25.26s, tests 2.81s, environment 26.24s, prepare 4.16s)[22m
+

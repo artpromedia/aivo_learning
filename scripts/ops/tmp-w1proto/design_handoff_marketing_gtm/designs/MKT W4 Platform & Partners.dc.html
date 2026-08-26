@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: #E9EBF2; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; }
+  </style>
+</helmet>
+<div style="min-height:100vh;padding:16px 16px 64px;font-family:var(--font-body)">
+
+  <div style="max-width:1480px;margin:0 auto 14px;background:#0F172A;border-radius:14px;padding:10px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:sticky;top:12px;z-index:90;box-shadow:0 12px 32px rgba(15,23,42,.35)">
+    <div style="display:flex;align-items:center;gap:8px;margin-inline-end:4px">
+      <span style="width:8px;height:8px;border-radius:99px;background:#F59E0B;display:inline-block"></span>
+      <span style="font-family:var(--font-heading);font-weight:600;font-size:13px;color:#fff">MW4 · Platform &amp; partners</span>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px">
+      <sc-for list="{{ screenPills }}" as="sp" hint-placeholder-count="6">
+        <button onClick="{{ sp.onClick }}" style="{{ sp.style }}">{{ sp.label }}</button>
+      </sc-for>
+    </div>
+    <div style="display:flex;align-items:center;gap:4px;margin-inline-start:auto">
+      <sc-for list="{{ vps }}" as="vp" hint-placeholder-count="3">
+        <button onClick="{{ vp.onClick }}" style="{{ vp.style }}">{{ vp.label }}</button>
+      </sc-for>
+      <button onClick="{{ toggleAnn }}" style="{{ annBtnStyle }}">Annotations</button>
+    </div>
+  </div>
+
+  <div ref="{{ wrapRef }}" style="max-width:1480px;margin:0 auto">
+    <div style="{{ frameStyle }}">
+
+      <header style="border-bottom:1px solid var(--slate-100);background:rgba(255,255,255,.95);position:relative;z-index:50">
+        <div style="max-width:1100px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:14px">
+          <img src="apps/web/public/assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:26px;width:auto;flex:none">
+          <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+            <nav aria-label="Platform" style="display:flex;align-items:center;gap:2px;margin-inline-start:8px">
+              <button onClick="{{ goOverview }}" style="{{ navOStyle }}">How Aivo works</button>
+              <button onClick="{{ goProducts }}" style="{{ navPrStyle }}">Platform</button>
+              <button onClick="{{ goTour }}" style="{{ navTStyle }}">Product tour</button>
+              <button onClick="{{ goWhy }}" style="{{ navWStyle }}">Why Aivo</button>
+              <button onClick="{{ goPartners }}" style="{{ navPaStyle }}">Partners</button>
+            </nav>
+            <div style="margin-inline-start:auto;display:flex;align-items:center;gap:12px">
+              <a href="#" onClick="{{ stop }}" style="font-size:14px;font-weight:700;color:var(--slate-600)">Log in</a>
+              <sc-if value="{{ partnerPath }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ goPForm }}" style="border:none;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#9333EA);padding:9px 18px;font-size:14px;font-weight:700;color:#fff;box-shadow:var(--shadow-purple);font-family:var(--font-body)">Explore a partnership</button>
+              </sc-if>
+              <sc-if value="{{ familyPath }}" hint-placeholder-val="{{ true }}">
+                <a href="#" onClick="{{ stop }}" style="white-space:nowrap;font-size:14px;font-weight:700;color:var(--slate-600)">Book a discovery call</a>
+                <a href="#" onClick="{{ stop }}" title="app.aivolearning.com/signup" style="display:inline-flex;white-space:nowrap;align-items:center;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#9333EA);padding:9px 18px;font-size:14px;font-weight:700;color:#fff;box-shadow:var(--shadow-purple)">Start free</a>
+              </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-inline-start:auto;display:flex;align-items:center;gap:10px">
+              <a href="#" onClick="{{ stop }}" style="display:inline-flex;white-space:nowrap;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#9333EA);padding:9px 16px;font-size:13px;font-weight:700;color:#fff">Start free</a>
+              <span style="width:44px;height:44px;border-radius:12px;border:1px solid var(--slate-200);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span style="width:18px;height:2px;background:var(--slate-700);border-radius:2px"></span><span style="width:18px;height:2px;background:var(--slate-700);border-radius:2px"></span><span style="width:18px;height:2px;background:var(--slate-700);border-radius:2px"></span></span>
+            </div>
+          </sc-if>
+        </div>
+      </header>
+
+      <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+        <section style="background:linear-gradient(180deg,#F5F3FF,#fff);border-bottom:1px solid var(--slate-100)">
+          <div style="max-width:1100px;margin:0 auto;padding:clamp(44px,5cqw,72px) 24px">
+            <div class="aivo-eyebrow" style="margin-bottom:12px">How Aivo works</div>
+            <h1 style="font-family:var(--font-heading);font-weight:700;font-size:clamp(28px,3.8cqw,46px);line-height:1.1;color:var(--fg-1);margin:0 0 14px;max-width:24ch">One platform, four jobs: understand, adapt, align, prove.</h1>
+            <p style="font-size:16px;line-height:1.65;color:var(--fg-3);margin:0;max-width:58ch;text-wrap:pretty">Everything in Aivo Learning serves the same loop. The Learner Profile understands. Tutors adapt. Teams align the adults. Insights turn activity into evidence adults can act on.</p>
+          </div>
+        </section>
+        <section style="background:#fff">
+          <div style="max-width:1100px;margin:0 auto;padding:clamp(36px,4cqw,56px) 24px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:24px">
+              <button onClick="{{ openProfile }}" style="text-align:start;cursor:pointer;font-family:var(--font-body);background:#F5F3FF;border:1px solid #EDE9FE;border-radius:20px;padding:20px" style-hover="transform:translateY(-2px);box-shadow:var(--shadow-lg)"><span style="font-size:22px">🧠</span><span style="display:block;font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin:8px 0 4px">1 · Understand</span><span style="display:block;font-size:13px;color:var(--fg-3);line-height:1.55">The Aivo Adaptive Learner Profile: a continuously updated picture of needs, strengths, preferences, and progress.</span><span style="display:block;font-size:12.5px;font-weight:800;color:#7C3AED;margin-top:10px">Learner Profile →</span></button>
+              <button onClick="{{ openTutors }}" style="text-align:start;cursor:pointer;font-family:var(--font-body);background:#ECFEFF;border:1px solid #CFFAFE;border-radius:20px;padding:20px" style-hover="transform:translateY(-2px);box-shadow:var(--shadow-lg)"><span style="font-size:22px">🎓</span><span style="display:block;font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin:8px 0 4px">2 · Adapt</span><span style="display:block;font-size:13px;color:var(--fg-3);line-height:1.55">Aivo Tutors, fourteen specialists, turn that understanding into the right next lesson, adapted live.</span><span style="display:block;font-size:12.5px;font-weight:800;color:#0E7490;margin-top:10px">Aivo Tutors →</span></button>
+              <button onClick="{{ openTeams }}" style="text-align:start;cursor:pointer;font-family:var(--font-body);background:#ECFDF5;border:1px solid #A7F3D0;border-radius:20px;padding:20px" style-hover="transform:translateY(-2px);box-shadow:var(--shadow-lg)"><span style="font-size:22px">🤝</span><span style="display:block;font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin:8px 0 4px">3 · Align</span><span style="display:block;font-size:13px;color:var(--fg-3);line-height:1.55">Aivo Teams keeps parents, teachers, caregivers, and therapists on one page, with consent-governed roles.</span><span style="display:block;font-size:12.5px;font-weight:800;color:#047857;margin-top:10px">Aivo Teams →</span></button>
+              <button onClick="{{ openInsights }}" style="text-align:start;cursor:pointer;font-family:var(--font-body);background:#FFFBEB;border:1px solid #FDE68A;border-radius:20px;padding:20px" style-hover="transform:translateY(-2px);box-shadow:var(--shadow-lg)"><span style="font-size:22px">📊</span><span style="display:block;font-family:var(--font-heading);font-weight:600;font-size:17px;color:var(--fg-1);margin:8px 0 4px">4 · Prove</span><span style="display:block;font-size:13px;color:var(--fg-3);line-height:1.55">Aivo Insights turns learning activity into progress evidence: honest, labeled, and usable in real meetings.</span><span style="display:block;font-size:12.5px;font-weight:800;color:#B45309;margin-top:10px">Aivo Insights →</span></button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+              <button onClick="{{ openIep }}" style="text-align:start;cursor:pointer;font-family:var(--font-body);background:#fff;border:1px solid var(--slate-100);border-radius:20px;padding:20px" style-hover="box-shadow:var(--shadow-lg)"><span style="display:block;font-weight:800;font-size:14px;color:var(--fg-1)">🎯 Aivo IEP Support</span><span style="display:block;font-size:12.5px;color:var(--fg-3);line-height:1.5;margin-top:4px">Goal support, documentation, and progress visibility. Qualified adults keep decision authority.</span></button>
+              <button onClick="{{ openFocus }}" style="text-align:start;cursor:pointer;font-family:var(--font-body);background:#fff;border:1px dashed var(--slate-300);border-radius:20px;padding:20px" style-hover="box-shadow:var(--shadow-lg)"><span style="display:block;font-weight:800;font-size:14px;color:var(--fg-1)">🎧 Aivo Focus <span style="font-size:9px;font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:99px;padding:1px 7px">Readiness-gated</span></span><span style="display:block;font-size:12.5px;color:var(--fg-3);line-height:1.5;margin-top:4px">Optional distraction reduction and supervised learning, subordinate to the core platform.</span></button>
+              <div style="background:#fff;border:1px dashed var(--slate-300);border-radius:20px;padding:20px"><span style="display:block;font-weight:800;font-size:14px;color:var(--fg-1)">📱 Aivo Pad <span style="font-size:9px;font-weight:800;color:#0E7490;background:#ECFEFF;border:1px solid #A5F3FC;border-radius:99px;padding:1px 7px">Device · MW5</span></span><span style="display:block;font-size:12.5px;color:var(--fg-3);line-height:1.5;margin-top:4px">A purpose-built learning device with Aivo integrated from first use. An amplifier, not the entry point.</span></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;background:var(--slate-50);border:1px solid var(--slate-100);border-radius:20px;padding:18px 22px">
+              <div style="font-size:14px;font-weight:700;color:var(--fg-2)">See the loop run end to end, in about a minute.</div>
+              <button onClick="{{ goTour }}" style="border:none;cursor:pointer;white-space:nowrap;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#9333EA);padding:11px 20px;font-size:13.5px;font-weight:800;color:#fff;font-family:var(--font-body)">Watch the product tour</button>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isProducts }}" hint-placeholder-val="{{ false }}">
+        <div style="background:var(--slate-50);border-bottom:1px solid var(--slate-100)">
+          <div style="max-width:1100px;margin:0 auto;padding:12px 24px;display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{ prodPills }}" as="pp" hint-placeholder-count="6">
+              <button onClick="{{ pp.onClick }}" style="{{ pp.style }}">{{ pp.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+        <section style="background:linear-gradient(180deg,#F5F3FF,#fff)">
+          <div style="max-width:1100px;margin:0 auto;padding:clamp(36px,4cqw,60px) 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(24px,3cqw,44px);align-items:center">
+            <div>
+              <div class="aivo-eyebrow" style="margin-bottom:10px">{{ prodEyebrow }}</div>
+              <h1 style="font-family:var(--font-heading);font-weight:700;font-size:clamp(26px,3.4cqw,42px);line-height:1.1;color:var(--fg-1);margin:0 0 12px">{{ prodH1 }}</h1>
+              <p style="font-size:15px;line-height:1.65;color:var(--fg-3);margin:0 0 18px;text-wrap:pretty">{{ prodSub }}</p>
+              <div style="background:#fff;border:1px solid var(--slate-100);border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--fg-2);line-height:1.55;display:flex;gap:8px"><span>🛡️</span><span><strong>Honesty guardrail:</strong> {{ prodGuard }}</span></div>
+            </div>
+            <div style="display:flex;justify-content:center">
+
+              <sc-if value="{{ isProfile }}" hint-placeholder-val="{{ true }}">
+                <div style="width:min(360px,100%);background:#fff;border:1px solid var(--slate-100);border-radius:24px;box-shadow:var(--shadow-xl);padding:20px;position:relative">
+                  <span style="position:absolute;top:12px;inset-inline-end:12px;font-size:9px;font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:99px;padding:1px 7px">Synthetic example</span>
+                  <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1);margin-bottom:10px">Jay's Learner Profile</div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <div style="background:#ECFDF5;border:1px solid #D1FAE5;border-radius:12px;padding:10px 12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#047857;margin-bottom:2px">Strengths</div><div style="font-size:13px;font-weight:700;color:var(--fg-2)">Pattern recognition · story memory · curiosity about space</div></div>
+                    <div style="background:#F5F3FF;border:1px solid #EDE9FE;border-radius:12px;padding:10px 12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#5B21B6;margin-bottom:2px">Learns best with</div><div style="font-size:13px;font-weight:700;color:var(--fg-2)">Visual supports · predictable routines · movement breaks</div></div>
+                    <div style="background:#ECFEFF;border:1px solid #CFFAFE;border-radius:12px;padding:10px 12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#0E7490;margin-bottom:2px">Every entry shows</div><div style="font-size:13px;font-weight:700;color:var(--fg-2)">Source · contributor · freshness · your corrections</div></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--fg-4);font-weight:700;margin-top:10px">Review, correct, export, or delete it anytime. Corrections are reviewed, never silently applied.</div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isTeams }}" hint-placeholder-val="{{ false }}">
+                <div style="width:min(360px,100%);background:#fff;border:1px solid var(--slate-100);border-radius:24px;box-shadow:var(--shadow-xl);padding:20px;position:relative">
+                  <span style="position:absolute;top:12px;inset-inline-end:12px;font-size:9px;font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:99px;padding:1px 7px">Synthetic example</span>
+                  <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1);margin-bottom:10px">Maya's team this week</div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:28px;height:28px;border-radius:99px;background:#F5F3FF;color:#5B21B6;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">D</span><div style="background:var(--slate-50);border-radius:0 12px 12px 12px;padding:8px 10px;font-size:12px;color:var(--fg-2);line-height:1.5"><strong>Dana (parent):</strong> Breaks worked better after lunch this week.</div></div>
+                    <div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:28px;height:28px;border-radius:99px;background:#ECFEFF;color:#0E7490;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">R</span><div style="background:var(--slate-50);border-radius:0 12px 12px 12px;padding:8px 10px;font-size:12px;color:var(--fg-2);line-height:1.5"><strong>Ms. Rivera (SLP):</strong> Adding /r/ blends to Echo's practice list. Approved.</div></div>
+                    <div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;width:28px;height:28px;border-radius:99px;background:#ECFDF5;color:#047857;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">A</span><div style="background:var(--slate-50);border-radius:0 12px 12px 12px;padding:8px 10px;font-size:12px;color:var(--fg-2);line-height:1.5"><strong>Aivo:</strong> Suggested support change awaits an adult's approval.</div></div>
+                  </div>
+                  <div style="font-size:11px;color:var(--fg-4);font-weight:700;margin-top:10px">Role-based access. The parent controls who sees what.</div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isInsights }}" hint-placeholder-val="{{ false }}">
+                <div style="width:min(360px,100%);background:#fff;border:1px solid var(--slate-100);border-radius:24px;box-shadow:var(--shadow-xl);padding:20px;position:relative">
+                  <span style="position:absolute;top:12px;inset-inline-end:12px;font-size:9px;font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:99px;padding:1px 7px">Synthetic example</span>
+                  <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1);margin-bottom:12px">Week 6 summary · Maya</div>
+                  <div style="font-size:11px;font-weight:800;color:var(--fg-3)">Reading fluency · independent<div style="height:7px;border-radius:99px;background:var(--slate-100);margin:4px 0 10px"><div style="width:54%;height:7px;border-radius:99px;background:#10B981"></div></div></div>
+                  <div style="font-size:11px;font-weight:800;color:var(--fg-3)">Reading fluency · with support<div style="height:7px;border-radius:99px;background:var(--slate-100);margin:4px 0 10px"><div style="width:76%;height:7px;border-radius:99px;background:#06B6D4"></div></div></div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;background:var(--slate-50);border-radius:12px;padding:10px 12px;margin-bottom:8px"><span style="font-size:12px;font-weight:800;color:var(--fg-2)">Writing stamina</span><span style="font-size:10px;font-weight:800;color:var(--slate-500);background:var(--slate-100);border-radius:99px;padding:2px 8px">Not yet measured</span></div>
+                  <div style="font-size:11px;color:var(--fg-4);font-weight:700">Solo and helped work are never blended into one score.</div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isIep }}" hint-placeholder-val="{{ false }}">
+                <div style="width:min(360px,100%);background:#fff;border:1px solid var(--slate-100);border-radius:24px;box-shadow:var(--shadow-xl);padding:20px;position:relative">
+                  <span style="position:absolute;top:12px;inset-inline-end:12px;font-size:9px;font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:99px;padding:1px 7px">Synthetic example</span>
+                  <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1);margin-bottom:10px">Goal 2.1 · Reading fluency</div>
+                  <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--fg-2)">
+                    <div style="display:flex;gap:8px"><span style="color:#10B981;font-weight:800">✓</span>Aligned practice: 14 sessions this quarter</div>
+                    <div style="display:flex;gap:8px"><span style="color:#10B981;font-weight:800">✓</span>Evidence organized for the next progress report</div>
+                    <div style="display:flex;gap:8px"><span style="color:#10B981;font-weight:800">✓</span>Meeting-ready summary in plain language</div>
+                    <div style="display:flex;gap:8px"><span style="color:#F59E0B;font-weight:800">◌</span>Draft language suggested, awaiting your team's review</div>
+                  </div>
+                  <div style="font-size:11px;color:var(--fg-4);font-weight:700;margin-top:10px">Aivo never writes or approves an IEP. Your team does.</div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isFocus }}" hint-placeholder-val="{{ false }}">
+                <div style="width:min(360px,100%);background:#fff;border:1px dashed var(--slate-300);border-radius:24px;padding:20px;position:relative">
+                  <span style="{{ focusChipStyle }}">{{ focusChipLabel }}</span>
+                  <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;color:var(--fg-1);margin:18px 0 10px">Supervised session window</div>
+                  <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--fg-2)">
+                    <div style="display:flex;gap:8px"><span>🕐</span>Learning window: 3:30 to 4:15 PM, set by Dana</div>
+                    <div style="display:flex;gap:8px"><span>🔕</span>Distractions reduced during the window</div>
+                    <div style="display:flex;gap:8px"><span>🔓</span>Adults unlock early, anytime</div>
+                  </div>
+                  <div style="font-size:11px;color:var(--fg-4);font-weight:700;margin-top:10px">{{ focusNote }}</div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ isTutors }}" hint-placeholder-val="{{ false }}">
+                <div style="width:min(380px,100%);background:#fff;border:1px solid var(--slate-100);border-radius:24px;box-shadow:var(--shadow-xl);padding:20px;position:relative">
+                  <span style="position:absolute;top:12px;inset-inline-end:12px;font-size:9px;font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:99px;padding:1px 7px">Synthetic example</span>
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><img src="packages/brand/assets/tutors/nova.png" alt="Nova" style="width:40px;height:40px;border-radius:12px"><div><div style="font-weight:800;font-size:14px;color:var(--fg-1)">Nova · Mathematics</div><div style="font-size:11px;color:var(--fg-3);font-weight:700">Adapting: visual fraction bars, shorter steps</div></div></div>
+                  <div style="background:var(--slate-50);border-radius:0 14px 14px 14px;padding:10px 12px;font-size:12.5px;color:var(--fg-2);line-height:1.5;margin-bottom:8px">"Nice, 3/4 is three of the four parts. Want to try building 2/3 the same way?"</div>
+                  <div style="display:flex;gap:6px"><span style="font-size:10px;font-weight:800;color:#5B21B6;background:#F5F3FF;border-radius:99px;padding:2px 8px">Pace: relaxed</span><span style="font-size:10px;font-weight:800;color:#0E7490;background:#ECFEFF;border-radius:99px;padding:2px 8px">Audio on</span><span style="font-size:10px;font-weight:800;color:#047857;background:#ECFDF5;border-radius:99px;padding:2px 8px">Break offered</span></div>
+                </div>
+              </sc-if>
+
+            </div>
+          </div>
+        </section>
+        <section style="background:#fff">
+          <div style="max-width:1100px;margin:0 auto;padding:0 24px clamp(36px,4cqw,56px)">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
+              <sc-for list="{{ prodCaps }}" as="c" hint-placeholder-count="4">
+                <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:16px;padding:16px"><div style="font-weight:800;font-size:14px;color:var(--fg-1);margin-bottom:4px">{{ c.t }}</div><div style="font-size:13px;color:var(--fg-3);line-height:1.55">{{ c.d }}</div></div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ isTutors }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:24px">
+                <div style="font-weight:800;font-size:15px;color:var(--fg-1);margin-bottom:12px">The fourteen, by domain</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+                  <sc-for list="{{ tutors }}" as="t" hint-placeholder-count="14">
+                    <div style="background:#fff;border:1px solid var(--slate-100);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px" style-hover="box-shadow:var(--shadow-md)">
+                      <img src="{{ t.img }}" alt="{{ t.name }}" style="width:36px;height:36px;border-radius:10px;object-fit:cover">
+                      <div><div style="font-weight:800;font-size:13px;color:var(--fg-1)">{{ t.name }}</div><div style="font-size:11px;font-weight:700;color:{{ t.color }}">{{ t.subject }}</div></div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="font-size:12px;color:var(--fg-4);font-weight:700;margin-top:10px">Free includes Sage and Nova. Pro adds the tutors of your two chosen subjects. Premium includes all fourteen.</div>
+              </div>
+            </sc-if>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:24px;background:var(--slate-50);border:1px solid var(--slate-100);border-radius:20px;padding:18px 22px">
+              <div style="font-size:14px;font-weight:700;color:var(--fg-2)">{{ prodCtaLine }}</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <a href="#" onClick="{{ stop }}" title="app.aivolearning.com/signup" style="display:inline-flex;white-space:nowrap;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#9333EA);padding:11px 20px;font-size:13.5px;font-weight:800;color:#fff">Start free</a>
+                <a href="#" onClick="{{ stop }}" style="display:inline-flex;white-space:nowrap;border-radius:999px;border:1.5px solid var(--slate-300);padding:10px 18px;font-size:13.5px;font-weight:800;color:var(--fg-1);background:#fff">Book a discovery call</a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isTour }}" hint-placeholder-val="{{ false }}">
+        <section style="background:#0F172A;min-height:640px">
+          <div style="max-width:900px;margin:0 auto;padding:clamp(32px,4cqw,52px) 24px">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px">
+              <div>
+                <div style="font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#A78BFA">Product tour · the first-value journey</div>
+                <h1 style="font-family:var(--font-heading);font-weight:700;font-size:clamp(22px,2.8cqw,32px);color:#fff;margin:6px 0 0">{{ tourTitle }}</h1>
+              </div>
+              <span style="font-size:10px;font-weight:800;color:#FDE68A;background:rgba(253,230,138,.12);border:1px solid rgba(253,230,138,.4);border-radius:99px;padding:3px 10px">All screens: synthetic data, clearly labeled</span>
+            </div>
+            <div style="background:#fff;border-radius:24px;padding:clamp(18px,2.4cqw,28px);min-height:280px;position:relative">
+              <span style="position:absolute;top:12px;inset-inline-end:12px;font-size:9px;font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:99px;padding:1px 7px">Synthetic</span>
+              <div style="font-size:11px;font-weight:800;color:#7C3AED;margin-bottom:8px">Step {{ tourN }} of 7</div>
+              <div style="font-family:var(--font-heading);font-weight:600;font-size:20px;color:var(--fg-1);margin-bottom:8px">{{ tourStepTitle }}</div>
+              <div style="font-size:14px;color:var(--fg-3);line-height:1.6;max-width:60ch;margin-bottom:16px">{{ tourCaption }}</div>
+              <div style="display:flex;gap:4px;margin-bottom:4px">
+                <sc-for list="{{ tourDots }}" as="d" hint-placeholder-count="7">
+                  <button onClick="{{ d.onClick }}" aria-label="{{ d.label }}" style="{{ d.style }}"></button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px">
+              <button onClick="{{ tourPrev }}" style="cursor:pointer;white-space:nowrap;border-radius:999px;border:1px solid #334155;background:transparent;padding:9px 16px;font-size:13px;font-weight:800;color:#CBD5E1;font-family:var(--font-body)">← Back</button>
+              <button onClick="{{ tourToggle }}" style="cursor:pointer;white-space:nowrap;border-radius:999px;border:none;background:#7C3AED;padding:10px 18px;font-size:13px;font-weight:800;color:#fff;font-family:var(--font-body)">{{ tourPlayLabel }}</button>
+              <button onClick="{{ tourNext }}" style="cursor:pointer;white-space:nowrap;border-radius:999px;border:1px solid #334155;background:transparent;padding:9px 16px;font-size:13px;font-weight:800;color:#CBD5E1;font-family:var(--font-body)">Next →</button>
+              <button onClick="{{ toggleTranscript }}" style="cursor:pointer;white-space:nowrap;border-radius:999px;border:1px solid #334155;background:transparent;padding:9px 16px;font-size:13px;font-weight:800;color:#CBD5E1;font-family:var(--font-body);margin-inline-start:auto">{{ transcriptLabel }}</button>
+            </div>
+            <div style="font-size:11.5px;color:#64748B;font-weight:700;margin-top:10px">Keyboard: ← → to move, space to pause. {{ motionNote }}</div>
+            <sc-if value="{{ showTranscript }}" hint-placeholder-val="{{ false }}">
+              <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;margin-top:12px">
+                <div style="font-weight:800;font-size:12px;color:#CBD5E1;margin-bottom:8px">Full transcript (static alternative)</div>
+                <sc-for list="{{ transcript }}" as="tr" hint-placeholder-count="7">
+                  <div style="font-size:12.5px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:6px"><strong style="color:#fff">{{ tr.n }}. {{ tr.t }}:</strong> {{ tr.c }}</div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ ann }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:4px">
+                <span style="font-family:var(--font-mono);font-size:10px;color:#C4B5FD;background:rgba(124,58,237,.18);border:1px dashed rgba(167,139,250,.5);border-radius:6px;padding:2px 6px">events: product_tour_opened · tour_step_viewed:n</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:#C4B5FD;background:rgba(124,58,237,.18);border:1px dashed rgba(167,139,250,.5);border-radius:6px;padding:2px 6px">a11y: accessible page (not modal) · captions + transcript · pause control · prefers-reduced-motion disables autoplay</span>
+              </div>
+            </sc-if>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isPartners }}" hint-placeholder-val="{{ false }}">
+        <section style="background:#0F172A;position:relative;overflow:hidden">
+          <div style="position:absolute;top:-100px;inset-inline-start:-60px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(124,58,237,.35),transparent 65%);filter:blur(60px)"></div>
+          <div style="max-width:1100px;margin:0 auto;padding:clamp(44px,5cqw,72px) 24px;position:relative">
+            <div style="font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#A78BFA;margin-bottom:12px">Foundations &amp; strategic partners</div>
+            <h1 style="font-family:var(--font-heading);font-weight:700;font-size:clamp(28px,3.8cqw,46px);line-height:1.1;color:#fff;margin:0 0 14px;max-width:24ch">Reach the learners who need daily support most, with a partner who measures honestly.</h1>
+            <p style="font-size:16px;line-height:1.65;color:rgba(255,255,255,.7);margin:0 0 22px;max-width:60ch">For foundations, corporate social-impact programs, school groups, education authorities, and research organizations. Partnerships start with a conversation, not a signup form.</p>
+            <button onClick="{{ goPForm }}" style="border:none;cursor:pointer;white-space:nowrap;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#9333EA);padding:13px 24px;font-size:15px;font-weight:700;color:#fff;box-shadow:var(--shadow-purple);font-family:var(--font-body)">Explore a partnership</button>
+            <sc-if value="{{ ann }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:12px"><span style="font-family:var(--font-mono);font-size:10px;color:#C4B5FD;background:rgba(124,58,237,.18);border:1px dashed rgba(167,139,250,.5);border-radius:6px;padding:2px 6px">event: partner_page_viewed · discussion CTA only, no self-service signup</span></div>
+            </sc-if>
+          </div>
+        </section>
+        <section style="background:#fff">
+          <div style="max-width:1100px;margin:0 auto;padding:clamp(36px,4cqw,56px) 24px">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:24px">
+              <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:18px;padding:18px"><div style="font-size:20px;margin-bottom:8px">💜</div><div style="font-weight:800;font-size:14px;color:var(--fg-1);margin-bottom:4px">Sponsored access programs</div><div style="font-size:13px;color:var(--fg-3);line-height:1.55">Fund Aivo for a defined community of learners, with cohort provisioning, activation tracking, and honest program reporting.</div></div>
+              <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:18px;padding:18px"><div style="font-size:20px;margin-bottom:8px">🏫</div><div style="font-weight:800;font-size:14px;color:var(--fg-1);margin-bottom:4px">Pilot hosting &amp; implementation</div><div style="font-size:13px;color:var(--fg-3);line-height:1.55">Host pilots with the institutions you support. Large-scale deployment runs through qualified local implementation partners.</div></div>
+              <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:18px;padding:18px"><div style="font-size:20px;margin-bottom:8px">🔬</div><div style="font-weight:800;font-size:14px;color:var(--fg-1);margin-bottom:4px">Research partnerships</div><div style="font-size:13px;color:var(--fg-3);line-height:1.55">Consent-governed studies that move our evidence from pilot findings toward independent, causal results.</div></div>
+              <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:18px;padding:18px"><div style="font-size:20px;margin-bottom:8px">🌍</div><div style="font-weight:800;font-size:14px;color:var(--fg-1);margin-bottom:4px">Regional programs</div><div style="font-size:13px;color:var(--fg-3);line-height:1.55">Gulf-region programs are partner-led, with Arabic and English experiences prepared for launch when a partnership is approved.</div></div>
+            </div>
+            <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:18px;padding:16px 18px;font-size:12.5px;color:#92400E;line-height:1.6">
+              <strong>What we won't imply:</strong> existing government endorsement, nationwide deployment, territorial exclusivity, approved public procurement, or guaranteed expansion. Partnership pages name a relationship only when a formal agreement exists.
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isPForm }}" hint-placeholder-val="{{ false }}">
+        <section style="background:linear-gradient(180deg,#F5F3FF,#fff);min-height:600px">
+          <div style="max-width:680px;margin:0 auto;padding:clamp(36px,4cqw,56px) 24px">
+            <sc-if value="{{ pNotSent }}" hint-placeholder-val="{{ true }}">
+              <div style="text-align:center;margin-bottom:20px">
+                <div class="aivo-eyebrow" style="margin-bottom:8px">Partner enquiry</div>
+                <h1 style="font-family:var(--font-heading);font-weight:700;font-size:clamp(24px,3cqw,36px);color:var(--fg-1);margin:0 0 6px">Start the partnership conversation</h1>
+                <p style="font-size:14px;color:var(--fg-3);margin:0">One short form. A member of the partnerships team replies personally.</p>
+              </div>
+              <sc-if value="{{ pErr }}" hint-placeholder-val="{{ false }}">
+                <div role="alert" style="background:#FEF2F2;border:1.5px solid #FECACA;border-radius:16px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:#B91C1C;font-weight:700">{{ pErr }}</div>
+              </sc-if>
+              <div style="background:#fff;border:1px solid var(--slate-100);border-radius:24px;padding:24px;box-shadow:var(--shadow-sm)">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+                  <div><label style="font-size:12px;font-weight:800;color:var(--fg-2);display:block;margin-bottom:4px">Organization *</label><input onChange="{{ onPOrg }}" placeholder="Bright Futures Foundation" style="width:100%;box-sizing:border-box;border:1.5px solid var(--slate-200);border-radius:14px;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--fg-1);outline:none" style-focus="border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.15)"></div>
+                  <div><label style="font-size:12px;font-weight:800;color:var(--fg-2);display:block;margin-bottom:4px">Organization type</label><select style="width:100%;box-sizing:border-box;border:1.5px solid var(--slate-200);border-radius:14px;padding:11px 12px;font-size:14px;font-family:var(--font-body);color:var(--fg-1);background:#fff"><option>Foundation</option><option>Corporate social-impact program</option><option>School group</option><option>Education authority</option><option>Government-connected partner</option><option>Research organization</option><option>Advocacy organization</option><option>Other</option></select></div>
+                  <div><label style="font-size:12px;font-weight:800;color:var(--fg-2);display:block;margin-bottom:4px">Contact name</label><input placeholder="Amina Hassan" style="width:100%;box-sizing:border-box;border:1.5px solid var(--slate-200);border-radius:14px;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--fg-1);outline:none" style-focus="border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.15)"></div>
+                  <div><label style="font-size:12px;font-weight:800;color:var(--fg-2);display:block;margin-bottom:4px">Work email *</label><input onChange="{{ onPEmail }}" placeholder="amina@foundation.org" style="width:100%;box-sizing:border-box;border:1.5px solid var(--slate-200);border-radius:14px;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--fg-1);outline:none" style-focus="border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.15)"></div>
+                  <div><label style="font-size:12px;font-weight:800;color:var(--fg-2);display:block;margin-bottom:4px">Region</label><select style="width:100%;box-sizing:border-box;border:1.5px solid var(--slate-200);border-radius:14px;padding:11px 12px;font-size:14px;font-family:var(--font-body);color:var(--fg-1);background:#fff"><option>United States</option><option>Gulf region</option><option>Other</option></select></div>
+                  <div><label style="font-size:12px;font-weight:800;color:var(--fg-2);display:block;margin-bottom:4px">Intended role</label><select style="width:100%;box-sizing:border-box;border:1.5px solid var(--slate-200);border-radius:14px;padding:11px 12px;font-size:14px;font-family:var(--font-body);color:var(--fg-1);background:#fff"><option>Sponsor family or school access</option><option>Host or fund a pilot</option><option>Research collaboration</option><option>Implementation / distribution partner</option><option>Not sure yet</option></select></div>
+                  <div style="grid-column:1/-1"><label style="font-size:12px;font-weight:800;color:var(--fg-2);display:block;margin-bottom:4px">What would success look like? (optional)</label><textarea rows="3" placeholder="The community you serve, the scale you imagine, the outcomes you care about…" style="width:100%;box-sizing:border-box;border:1.5px solid var(--slate-200);border-radius:14px;padding:11px 14px;font-size:14px;font-family:var(--font-body);color:var(--fg-1);outline:none;resize:vertical" style-focus="border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,.15)"></textarea></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:16px">
+                  <button onClick="{{ pSubmit }}" style="border:none;cursor:pointer;white-space:nowrap;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#9333EA);padding:12px 24px;font-size:14px;font-weight:800;color:#fff;font-family:var(--font-body)">Send enquiry</button>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ pSentOk }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff;border:1px solid var(--slate-100);border-radius:24px;padding:28px;box-shadow:var(--shadow-sm);text-align:center">
+                <div style="width:44px;height:44px;border-radius:99px;background:#ECFDF5;color:#047857;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">✓</div>
+                <h2 style="font-family:var(--font-heading);font-weight:700;font-size:22px;color:var(--fg-1);margin:0 0 6px">Thank you. A real person replies next.</h2>
+                <p style="font-size:14px;color:var(--fg-3);line-height:1.6;margin:0 0 8px;max-width:44ch;margin-inline:auto">The partnerships team reads every enquiry and replies within two business days to set up an introductory call.</p>
+                <p style="font-size:12px;color:var(--fg-4);font-weight:700;margin:0">An enquiry starts a conversation. It doesn't imply a partnership, endorsement, or program approval.</p>
+              </div>
+            </sc-if>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ isWhy }}" hint-placeholder-val="{{ false }}">
+        <section style="background:linear-gradient(180deg,#F5F3FF,#fff);border-bottom:1px solid var(--slate-100)">
+          <div style="max-width:820px;margin:0 auto;padding:clamp(44px,5cqw,72px) 24px;text-align:center">
+            <div class="aivo-eyebrow" style="margin-bottom:12px">Why Aivo</div>
+            <h1 style="font-family:var(--font-heading);font-weight:700;font-size:clamp(28px,3.8cqw,46px);line-height:1.1;color:var(--fg-1);margin:0 0 14px">Some learners were never going to fit the average. We stopped asking them to.</h1>
+            <p style="font-size:16px;line-height:1.65;color:var(--fg-3);margin:0;max-width:56ch;margin-inline:auto;text-wrap:pretty">Aivo exists because conventional instruction moves at one pace, in one modality, for one imaginary average learner, and because the adults who could change that are kept in the dark between report cards.</p>
+          </div>
+        </section>
+        <section style="background:#fff">
+          <div style="max-width:820px;margin:0 auto;padding:clamp(32px,4cqw,52px) 24px">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:18px;padding:20px"><div style="font-weight:800;font-size:15px;color:var(--fg-1);margin-bottom:4px">Why conventional instruction fails some learners</div><div style="font-size:13.5px;color:var(--fg-3);line-height:1.65">One teacher, thirty learners, one clock. Learners who need a different pace, a different modality, or a different kind of practice get labeled instead of taught differently.</div></div>
+              <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:18px;padding:20px"><div style="font-weight:800;font-size:15px;color:var(--fg-1);margin-bottom:4px">Why the adults must stay aligned</div><div style="font-size:13.5px;color:var(--fg-3);line-height:1.65">Progress made in a therapy session dies in a classroom that never hears about it. Alignment between parents, teachers, and specialists is not a nice-to-have; it is the intervention.</div></div>
+              <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:18px;padding:20px"><div style="font-weight:800;font-size:15px;color:var(--fg-1);margin-bottom:4px">Why Aivo is designed around learner differences</div><div style="font-size:13.5px;color:var(--fg-3);line-height:1.65">Difference is the design input, not the edge case: five functioning levels, AAC and switch access, strengths-first language, and adaptation as the default rather than the accommodation.</div></div>
+              <div style="background:var(--slate-50);border:1px solid var(--slate-100);border-radius:18px;padding:20px"><div style="font-weight:800;font-size:15px;color:var(--fg-1);margin-bottom:4px">Why humans keep authority</div><div style="font-size:13.5px;color:var(--fg-3);line-height:1.65">Aivo recommends; qualified adults decide. No diagnosis, no emotion inference, no silent changes. The people who know the learner stay in charge of the learner's education.</div></div>
+              <div style="border:1px dashed var(--slate-300);border-radius:18px;padding:20px;display:flex;gap:14px;align-items:center">
+                <span style="flex:none;width:56px;height:56px;border-radius:99px;background:var(--slate-100);display:flex;align-items:center;justify-content:center;font-size:22px">👤</span>
+                <div><div style="font-weight:800;font-size:13px;color:var(--fg-1)">Founder story slot · approved material only</div><div style="font-size:12.5px;color:var(--fg-3);line-height:1.55">The founder's personal story, photo, and name render here from approved copy. Nothing biographical is invented, and no customer outcome or endorsement appears without a signed release.</div></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px">
+              <a href="#" onClick="{{ stop }}" title="app.aivolearning.com/signup" style="display:inline-flex;white-space:nowrap;border-radius:999px;background:linear-gradient(135deg,#7C3AED,#9333EA);padding:12px 24px;font-size:14px;font-weight:800;color:#fff;box-shadow:var(--shadow-purple)">Start free for my learner</a>
+              <a href="#" onClick="{{ stop }}" style="display:inline-flex;white-space:nowrap;border-radius:999px;border:1.5px solid var(--slate-300);padding:11px 22px;font-size:14px;font-weight:800;color:var(--fg-1);background:#fff">Book a discovery call</a>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <div style="background:#FBFAFE;border-top:1px solid var(--slate-100);padding:16px 24px;text-align:center;font-size:12px;color:var(--fg-4);font-weight:700">Global footer &amp; consent · MW1 · Trust Center, Evidence &amp; Aivo Pad readiness states · MW5</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;screen&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;overview&quot;, &quot;products&quot;, &quot;tour&quot;, &quot;partners&quot;, &quot;pform&quot;, &quot;why&quot;], &quot;default&quot;: &quot;overview&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;State&quot;}, &quot;showAnnotations&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;State&quot;}, &quot;focusReady&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Approval states&quot;}}">
+class Component extends DCLogic {
+  state = {
+    screen: (this.props && this.props.screen) || "overview",
+    product: "profile", vp: 1440, ann: !!(this.props && this.props.showAnnotations),
+    tourStep: 0, playing: false, transcript: false, reducedMotion: false,
+    pOrg: "", pEmail: "", pErr: null, pSent: false, wrapW: 1240,
+  };
+  componentDidMount() {
+    this._onR = () => this.measure();
+    window.addEventListener("resize", this._onR);
+    this._onK = (e) => {
+      if (this.state.screen !== "tour") return;
+      if (e.key === "ArrowRight") this.tourGo(1);
+      else if (e.key === "ArrowLeft") this.tourGo(-1);
+      else if (e.key === " ") { e.preventDefault(); this.togglePlay(); }
+    };
+    window.addEventListener("keydown", this._onK);
+    try { this._mq = window.matchMedia("(prefers-reduced-motion: reduce)"); if (this._mq.matches) this.setState({ reducedMotion: true }); } catch (err) {}
+    this.measure();
+  }
+  componentWillUnmount() {
+    window.removeEventListener("resize", this._onR);
+    window.removeEventListener("keydown", this._onK);
+    if (this._timer) clearInterval(this._timer);
+  }
+  measure() { const w = this.wrapEl ? this.wrapEl.clientWidth : 1240; if (Math.abs(w - this.state.wrapW) > 2) this.setState({ wrapW: w }); }
+  wrapRef = (el) => { this.wrapEl = el; if (el) setTimeout(() => this.measure(), 0); };
+  stop = (e) => { if (e && e.preventDefault) e.preventDefault(); };
+  tourGo(d) { this.setState((s) => ({ tourStep: Math.max(0, Math.min(6, s.tourStep + d)), playing: false })); this.stopTimer(); }
+  stopTimer() { if (this._timer) { clearInterval(this._timer); this._timer = null; } }
+  togglePlay() {
+    if (this.state.playing) { this.stopTimer(); this.setState({ playing: false }); return; }
+    this.setState({ playing: true });
+    this._timer = setInterval(() => {
+      this.setState((s) => {
+        if (s.tourStep >= 6) { this.stopTimer(); return { playing: false }; }
+        return { tourStep: s.tourStep + 1 };
+      });
+    }, 4000);
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (p) => () => this.setState(p);
+    const zoom = Math.min(1, Math.max(0.2, (s.wrapW - 4) / s.vp));
+    const isMobile = s.vp <= 768;
+    const pill = (on) => ({ padding: "6px 12px", borderRadius: "999px", fontSize: "12px", fontWeight: 700, fontFamily: "Nunito, sans-serif", whiteSpace: "nowrap", cursor: "pointer", border: "1px solid " + (on ? "#7C3AED" : "#334155"), background: on ? "#7C3AED" : "transparent", color: on ? "#fff" : "#94A3B8" });
+    const screens = [["overview", "Overview"], ["products", "Product pages"], ["tour", "Product tour"], ["partners", "Partners"], ["pform", "Partner enquiry"], ["why", "Why Aivo"]];
+    const screenPills = screens.map(([id, label]) => ({ label, style: pill(s.screen === id), onClick: set({ screen: id }) }));
+    const vps = [1440, 768, 390].map((w) => ({ label: String(w), style: pill(s.vp === w), onClick: set({ vp: w }) }));
+    const nav = (on) => ({ padding: "8px 10px", borderRadius: "10px", fontSize: "13.5px", fontWeight: 700, fontFamily: "Nunito, sans-serif", whiteSpace: "nowrap", cursor: "pointer", border: "none", background: on ? "#F5F3FF" : "transparent", color: on ? "#5B21B6" : "#475569" });
+    const cpill = (on) => ({ padding: "7px 14px", borderRadius: "999px", fontSize: "12.5px", fontWeight: 800, fontFamily: "Nunito, sans-serif", whiteSpace: "nowrap", cursor: "pointer", border: on ? "2px solid #7C3AED" : "1px solid #E2E8F0", background: on ? "#F5F3FF" : "#fff", color: on ? "#5B21B6" : "#475569" });
+    const focusReady = !!(this.props && this.props.focusReady);
+    const PROD = {
+      profile: { label: "Learner Profile", eyebrow: "Aivo Adaptive Learner Profile", h1: "Understand how your learner learns, continuously.",
+        sub: "A living picture of your learner's needs, strengths, preferences, engagement, and progress. It starts with a ten-minute guided setup and gets sharper with every session. On second reference we just call it the Learner Profile.",
+        guard: "Not a diagnosis, ever. A governed profile your family reviews, corrects, exports, and can delete.",
+        caps: [{ t: "Built from real learning", d: "Every session updates the picture: what worked, what supports helped, what to try next." }, { t: "Strengths-first language", d: "Described by what works, never by deficit. Growth framing throughout." }, { t: "Governed by you", d: "Every entry shows its source, contributor, and freshness. Corrections are reviewed, not silently applied." }, { t: "Feeds everything else", d: "Tutors, Teams, Insights, and IEP Support all read the same understanding." }],
+        cta: "The profile starts free, with your first learner." },
+      tutors: { label: "Aivo Tutors", eyebrow: "Aivo Tutors", h1: "Fourteen specialists. One learner at the center.",
+        sub: "Specialist tutors across academic and developmental domains, from mathematics and reading to speech, SEL, and life skills. Each session adapts pace, modality, and supports live, guided by the Learner Profile.",
+        guard: "Tutors teach. Qualified adults approve supports and keep decision authority.",
+        caps: [{ t: "Adapts in the moment", d: "Pace, modality, and scaffolds shift mid-session based on how the learner responds." }, { t: "Five functioning levels", d: "From grade-level academics to pre-symbolic cause-and-effect, AAC, and switch access." }, { t: "One shared understanding", d: "Tutors hand off through the Learner Profile, so Tuesday's stumble shapes Wednesday's lesson." }, { t: "Honest by design", d: "Helped work is recorded as helped work. Confidence never gets faked." }],
+        cta: "Sage and Nova are free. The rest join as your plan grows." },
+      teams: { label: "Aivo Teams", eyebrow: "Aivo Teams", h1: "Every adult aligned around the learner.",
+        sub: "Parents, teachers, caregivers, and therapists see the same profile, the same progress, and the same next step, with role-based access the family controls.",
+        guard: "Consent-first: the parent decides who joins and what each role can see.",
+        caps: [{ t: "Real roles, real limits", d: "Caregivers can run sessions; therapists see their domain; teachers see classroom-relevant progress." }, { t: "Decisions stay visible", d: "Support changes are proposed, attributed, and approved by adults, in the open." }, { t: "Seats per plan", d: "Free: 1 parent. Pro: adds a caregiver, therapist, and teacher. Premium: two of each." }, { t: "No more relay race", d: "The note from speech therapy reaches the classroom and the kitchen table the same day." }],
+        cta: "Invite your first care-team member on Pro." },
+      insights: { label: "Aivo Insights", eyebrow: "Aivo Insights", h1: "Progress evidence adults can act on.",
+        sub: "Progress, engagement, intervention, implementation, and outcome reporting, in plain language for families and in exportable detail for institutions.",
+        guard: "Solo and helped work are never blended. Missing data says \"Not yet measured\", never zero.",
+        caps: [{ t: "Weekly parent summaries", d: "What happened, what it means, and one thing to try at home." }, { t: "Independence over time", d: "The metric that matters for IEPs: what the learner does with less support than last month." }, { t: "Institutional reporting", d: "Activation, utilization, and fidelity per school for pilots and deployments." }, { t: "Meeting-ready exports", d: "Bring honest evidence to IEP meetings, tier reviews, and board updates." }],
+        cta: "Your first summary arrives after three sessions, free." },
+      iep: { label: "IEP Support", eyebrow: "Aivo IEP Support", h1: "Goal support and documentation. Your team keeps authority.",
+        sub: "Connect a learner's goals and Aivo aligns daily practice to them, organizes evidence, and prepares plain-language summaries for meetings and progress reports.",
+        guard: "Aivo is not an IEP generator. It never writes, approves, or replaces your team's plan, and it never diagnoses.",
+        caps: [{ t: "Goal-aligned practice", d: "Daily sessions map to active goals, so practice minutes count toward what matters." }, { t: "Evidence, organized", d: "Sessions, supports used, and independence trends collected per goal, ready for reporting." }, { t: "Meeting preparation", d: "Plain-language summaries help families walk in prepared and teams start from shared facts." }, { t: "Draft language, human-approved", d: "Suggested progress-note language is clearly marked as a draft for qualified adults to edit or discard." }],
+        cta: "See IEP Support live on a discovery call." },
+      focus: { label: "Aivo Focus", eyebrow: "Aivo Focus · optional add-on", h1: "Distraction reduction, when it's right.",
+        sub: "An optional, readiness-gated add-on for supervised learning time: reduced distractions during adult-set windows, always subordinate to the core learning experience.",
+        guard: "Readiness-gated: Focus ships only when supervision controls and billing meet our readiness criteria. No preorders, no countdown timers.",
+        caps: [{ t: "Adult-set windows", d: "Learning windows are chosen by parents or educators, never imposed by the product." }, { t: "Reduced, not locked", d: "Distraction reduction with an adult unlock that always works." }, { t: "Supervised by design", d: "Adults see what the window covered and how it went." }, { t: "Subordinate by policy", d: "Focus never gates core learning. It is an amplifier for families who want it." }],
+        cta: "Focus availability appears on the pricing page when readiness criteria are met." },
+    };
+    const prodDefs = [["profile", "Learner Profile"], ["tutors", "Tutors"], ["teams", "Teams"], ["insights", "Insights"], ["iep", "IEP Support"], ["focus", "Focus"]];
+    const prodPills = prodDefs.map(([id, label]) => ({ label, style: cpill(s.product === id), onClick: set({ product: id }) }));
+    const P = PROD[s.product];
+    const TUT = [["nova", "Nova", "Mathematics", "#7C3AED"], ["sage", "Sage", "Reading & ELA", "#10B981"], ["spark", "Spark", "Science", "#F59E0B"], ["chrono", "Chrono", "History", "#6366F1"], ["pixel", "Pixel", "Coding", "#06B6D4"], ["echo", "Echo", "Speech", "#EC4899"], ["harmony", "Harmony", "SEL", "#8B5CF6"], ["atlas", "Atlas", "Geography", "#14B8A6"], ["cadence", "Cadence", "Music", "#D946EF"], ["vigor", "Vigor", "PE & Health", "#22C55E"], ["lingua", "Lingua", "Languages", "#0EA5E9"], ["forge", "Forge", "STEM", "#EF4444"], ["compass", "Compass", "Life Skills", "#F97316"], ["muse", "Muse", "Creative Arts", "#A855F7"]];
+    const tutors = TUT.map(([k, name, subject, color]) => ({ name, subject, color, img: "packages/brand/assets/tutors/" + k + ".png" }));
+    const TOUR = [
+      ["Initial learner understanding", "Dana answers guided questions about Jay: strengths first, then supports, then where learning breaks down. Ten minutes, skippable, editable later."],
+      ["The first recommendation", "One clear next step appears: a fifteen-minute fractions warm-up with Nova, with the reasoning shown to Dana, not hidden."],
+      ["The tutor session", "Nova teaches with visual fraction bars. Jay answers at his own pace; audio support reads everything aloud."],
+      ["Adaptation, visibly", "Jay hesitates on 4/3. Nova slows down, switches to a build-it-yourself model, and offers a movement break."],
+      ["The progress summary", "After three sessions Dana gets a plain-language summary: what Jay practiced, what helped, one thing to try at home."],
+      ["Adult alignment", "Dana invites Jay's teacher. Same profile, same progress, role-based view. The classroom finally hears what works."],
+      ["The platform from here", "From daily support, families grow into Teams, Insights, and IEP Support, at their own pace."],
+    ];
+    const transcript = TOUR.map((t, i) => ({ n: i + 1, t: t[0], c: t[1] }));
+    const tourDots = TOUR.map((t, i) => ({ label: "Go to step " + (i + 1), style: { width: i === s.tourStep ? "26px" : "10px", height: "10px", borderRadius: "99px", border: "none", cursor: "pointer", background: i === s.tourStep ? "#7C3AED" : "#E2E8F0", transition: "all .2s", padding: 0 }, onClick: () => { this.stopTimer(); this.setState({ tourStep: i, playing: false }); } }));
+    return {
+      frameStyle: { width: s.vp + "px", zoom: zoom, margin: "0 auto", background: "#fff", borderRadius: "12px", overflow: "hidden", boxShadow: "0 20px 60px rgba(15,23,42,.18)", position: "relative", containerType: "inline-size", fontFamily: "Nunito, sans-serif" },
+      screenPills, vps, prodPills, tutors, transcript, tourDots,
+      annBtnStyle: pill(s.ann), toggleAnn: set({ ann: !s.ann }), ann: s.ann,
+      isMobile, isDesktop: !isMobile,
+      isOverview: s.screen === "overview", isProducts: s.screen === "products", isTour: s.screen === "tour",
+      isPartners: s.screen === "partners", isPForm: s.screen === "pform", isWhy: s.screen === "why",
+      goOverview: set({ screen: "overview" }), goProducts: set({ screen: "products" }), goTour: set({ screen: "tour" }),
+      goPartners: set({ screen: "partners" }), goPForm: set({ screen: "pform", pSent: false, pErr: null }), goWhy: set({ screen: "why" }),
+      navOStyle: nav(s.screen === "overview"), navPrStyle: nav(s.screen === "products"), navTStyle: nav(s.screen === "tour"),
+      navWStyle: nav(s.screen === "why"), navPaStyle: nav(s.screen === "partners" || s.screen === "pform"),
+      partnerPath: s.screen === "partners" || s.screen === "pform", familyPath: !(s.screen === "partners" || s.screen === "pform"),
+      openProfile: set({ screen: "products", product: "profile" }), openTutors: set({ screen: "products", product: "tutors" }),
+      openTeams: set({ screen: "products", product: "teams" }), openInsights: set({ screen: "products", product: "insights" }),
+      openIep: set({ screen: "products", product: "iep" }), openFocus: set({ screen: "products", product: "focus" }),
+      prodEyebrow: P.eyebrow, prodH1: P.h1, prodSub: P.sub, prodGuard: P.guard, prodCaps: P.caps, prodCtaLine: P.cta,
+      isProfile: s.product === "profile" && s.screen === "products", isTutors: s.product === "tutors" && s.screen === "products",
+      isTeams: s.product === "teams" && s.screen === "products", isInsights: s.product === "insights" && s.screen === "products",
+      isIep: s.product === "iep" && s.screen === "products", isFocus: s.product === "focus" && s.screen === "products",
+      focusChipLabel: focusReady ? "Add-on · available" : "Readiness-gated · not yet available",
+      focusChipStyle: focusReady
+        ? { position: "absolute", top: "12px", insetInlineEnd: "12px", fontSize: "9px", fontWeight: 800, color: "#047857", background: "#ECFDF5", border: "1px solid #A7F3D0", borderRadius: "99px", padding: "1px 7px" }
+        : { position: "absolute", top: "12px", insetInlineEnd: "12px", fontSize: "9px", fontWeight: 800, color: "#B45309", background: "#FFFBEB", border: "1px solid #FDE68A", borderRadius: "99px", padding: "1px 7px" },
+      focusNote: focusReady ? "Focus is live for your plan. Manage it from family settings." : "This capture shows the design. Availability and pricing appear only when readiness criteria are met.",
+      tourTitle: "Watch the first week, honestly",
+      tourN: s.tourStep + 1, tourStepTitle: TOUR[s.tourStep][0], tourCaption: TOUR[s.tourStep][1],
+      tourPrev: () => this.tourGo(-1), tourNext: () => this.tourGo(1),
+      tourToggle: () => this.togglePlay(),
+      tourPlayLabel: s.playing ? "❚❚ Pause" : (s.reducedMotion ? "▶ Play (autoplay off)" : "▶ Play"),
+      motionNote: s.reducedMotion ? "Reduced motion detected: autoplay is off and transitions are instant." : "With prefers-reduced-motion, autoplay stays off and transitions are instant.",
+      toggleTranscript: set({ transcript: !s.transcript }), showTranscript: s.transcript,
+      transcriptLabel: s.transcript ? "Hide transcript" : "Show transcript",
+      onPOrg: (e) => this.setState({ pOrg: e.target.value }), onPEmail: (e) => this.setState({ pEmail: e.target.value }),
+      pSubmit: () => {
+        const errs = [];
+        if (!this.state.pOrg.trim()) errs.push("Organization is required.");
+        if (!/.+@.+\..+/.test(this.state.pEmail)) errs.push("Enter a valid work email.");
+        this.setState(errs.length ? { pErr: errs.join(" ") } : { pSent: true, pErr: null });
+      },
+      pErr: s.pErr, pNotSent: !s.pSent, pSentOk: s.pSent,
+      stop: this.stop, wrapRef: this.wrapRef,
+    };
+  }
+}
+</script>
+</body>
+</html>

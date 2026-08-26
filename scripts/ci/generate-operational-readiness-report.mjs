@@ -96,7 +96,17 @@ if (mobileEvidencePath) {
 // EQUAL one of the status words — prose mentions never count. Pending /
 // blocker counts are surfaced as such, never as passes.
 const CHECKLIST_PATH = "docs/release/store-submission-checklist.md";
-const CHECKLIST_STATUSES = ["DERIVED", "PENDING-OPERATOR", "BLOCKER"];
+// POST-V1 is a real status, not a pass and not an outstanding action: the row
+// describes a console step for a feature the FIRST release deliberately does
+// not ship (packages/mobile-store-contract MOBILE_RELEASE_PROFILES). It is
+// counted separately so the totals still add up — a status this parser did not
+// recognise would drop the row from `total` entirely, quietly shrinking the
+// checklist instead of reporting it.
+// OPERATOR-VERIFIED closes a PENDING-OPERATOR row: the console/provisioning
+// action was EXECUTED and the row cites dated, machine-checkable evidence of
+// the live state (e.g. the production app-links smoke). It is the only way a
+// console action leaves the open count — never by deleting the row.
+const CHECKLIST_STATUSES = ["DERIVED", "PENDING-OPERATOR", "BLOCKER", "POST-V1", "OPERATOR-VERIFIED"];
 function readChecklistCounts() {
   let text;
   try {
@@ -136,6 +146,27 @@ function fileContains(rel, needle) {
     return readFileSync(join(ROOT, rel), "utf8").includes(needle);
   } catch {
     return false;
+  }
+}
+
+/**
+ * Is the Focus add-on inside the FIRST release?
+ *
+ * Derived from the contract's FIRST_RELEASE_EXCLUDED_ADDON_IDS rather than
+ * assumed, so this report follows the release scope automatically when the
+ * future profile becomes the shipping one.
+ */
+function focusInFirstRelease() {
+  try {
+    const text = readFileSync(
+      join(ROOT, "packages/mobile-store-contract/src/index.ts"),
+      "utf8",
+    );
+    const m = /FIRST_RELEASE_EXCLUDED_ADDON_IDS[^=]*=\s*\[([^\]]*)\]/.exec(text);
+    if (!m) return null; // unknown — never guess "included"
+    return !/FOCUS_ADDON_ID|"focus"/.test(m[1]);
+  } catch {
+    return null;
   }
 }
 
@@ -213,7 +244,18 @@ function buildFocusReadinessRows() {
   ];
   const missingBilling = billingAnchors.filter(([f, needle]) => !fileContains(f, needle));
   const focusPendingRows = focusChecklistPendingRows();
-  if (missingBilling.length > 0) {
+  const inFirstRelease = focusInFirstRelease();
+  if (inFirstRelease === false) {
+    // Focus is out of the first release, so its console rows are POST-V1 and
+    // `focusPendingRows` is legitimately 0. Without this branch that zero
+    // would fall through to the DERIVED arm below and read as "Focus billing
+    // is done" — the exact false pass this report exists to prevent.
+    rows.push([
+      "Focus billing",
+      "POST-V1",
+      `catalog + Stripe/Apple/Google rails DERIVED in-repo, but AIVO Focus is EXCLUDED from the first release (\`FIRST_RELEASE_EXCLUDED_ADDON_IDS\`): \`aivo.focus.monthly\` must NOT be created in either console for this submission. Not a pass and not an outstanding action — it becomes live with the \`production-focus-future\` profile`,
+    ]);
+  } else if (missingBilling.length > 0) {
     rows.push([
       "Focus billing",
       "BLOCKER",
@@ -406,6 +448,15 @@ if (checklist && checklist.total > 0) {
   lines.push(`| DERIVED | ${checklist.counts["DERIVED"]} | value derived from the repo (cited in the checklist) |`);
   lines.push(`| PENDING-OPERATOR | ${checklist.counts["PENDING-OPERATOR"]} | console/provisioning action still required — NOT a pass |`);
   lines.push(`| BLOCKER | ${checklist.counts["BLOCKER"]} | repo-verified gap blocking honest submission |`);
+  // Rendered even at zero: an unrendered status makes the counts fail to add
+  // up against the stated total, which reads as a miscount rather than as
+  // "these rows are out of scope for this release".
+  lines.push(
+    `| POST-V1 | ${checklist.counts["POST-V1"]} | console step for a feature the FIRST release does not ship — not a pass, and not an action for this submission |`,
+  );
+  lines.push(
+    `| OPERATOR-VERIFIED | ${checklist.counts["OPERATOR-VERIFIED"]} | console/provisioning action executed AND verified live, with dated evidence cited in the row |`,
+  );
   lines.push("");
   const open = checklist.counts["PENDING-OPERATOR"] + checklist.counts["BLOCKER"];
   lines.push(

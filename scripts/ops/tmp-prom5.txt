@@ -1,0 +1,39 @@
+﻿* deploy / deploy (ID 97634530061)
+  Γ£ô Set up job
+  Γ£ô Run actions/checkout@v4
+  Γ£ô Preflight ΓÇö fail closed on missing config or mutable tags
+  Γ£ô Install kubectl + kustomize
+  Γ£ô Write kubeconfig
+  Γ£ô Sync ExternalSecrets (apply + wait ΓÇö fail closed)
+  Γ£ô Verify session-signing secret material (lengths only ΓÇö fail closed)
+  Γ£ô Ensure dedicated web database secret
+  Γ£ô Ensure app-links identity ConfigMap
+  Γ£ô Pin immutable digests into the overlay
+  Γ£ô Apply (server-side)
+  Γ£ô Verify rollouts (health gate ΓÇö fail closed)
+  - Restart web-learner on app-links env change (fail closed)
+  * Deploy platform-admin (pin + apply + rollout ΓÇö fail closed)
+  * Rollout failure diagnostics
+  * Record deployed digests
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/github-script@v7, docker/login-action@v3. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+verify-promotion: .github#7
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+preflight / Validate required secrets (production): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+publish-scorecard-secret: .github#2
+
+gh : failed to get run: Get "https://api.github.com/repos/artpromedia/AIVO-LEAR
+NING-ENTERPRISE-READY/actions/runs/32791680115?exclude_pull_requests=true": 
+net/http: TLS handshake timeout
+At line:1 char:1
++ gh run watch 32791680115 --exit-status --interval 45 2>&1 | Select-Ob ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (failed to get r...ndshake timeout 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

@@ -1,0 +1,32 @@
+﻿---
+* a helper call defined in the same file passes the audit-emit check):
+*   - auditClient.* / new AuditClient(...)
+*   - auditLog(...) / appendAudit(...) / logAuditEvent(...)
+*   - audit.emit(...) / audit.write(...) / audit.append(...)
+*   - recordAudit(...) / writeAudit(...)
+*   - emit<X>Audit(...)  — billing/tutor/comms/admin/etc service-specific
+*     emitters (e.g. emitBillingAudit, emitCommsAudit, emitTutorAudit,
+---
+*   - record<X> / log<X> in-file helpers whose body itself appendAudit()s
+*     (e.g. logBoth, logKeyAction, audit() shim in admin-svc/identity-svc)
+*   - AuditTrail.write(...) / AuditEvent.create(...)
+*   - outbox.audit(...) / outbox.emit("audit", ...) / outbox.publish("audit"
+*   - audited(...) Fastify route-option wrapper (tenant-svc/audit-client)
+*   - viaService(...) / viaServiceWrite(...) in apps/web BFF routes — the
+*     downstream service owns the audit emission, the BFF is just transport.
+---
+// Test-mode-only helpers (registration guarded by NODE_ENV != production
+// and ADMIN_TEST_MODE=1). These are e2e fixtures that never run in prod.
+"services/admin-svc/src/routes/test-helpers.ts",
+"services/billing-svc/src/routes/test-helpers.ts",
+"services/identity-svc/src/routes/test-helpers.ts",
+// Cron-driven internal-jobs proxies — they fire other jobs that themselves
+// emit audit; the runner is just a thin trigger.
+---
+"services/admin-svc/src/routes/test-helpers.ts",
+"services/billing-svc/src/routes/test-helpers.ts",
+"services/identity-svc/src/routes/test-helpers.ts",
+// Cron-driven internal-jobs proxies — they fire other jobs that themselves
+// emit audit; the runner is just a thin trigger.
+"services/admin-svc/src/routes/internal-jobs.ts",
+"services/billing-svc/src/routes/internal-jobs.ts",

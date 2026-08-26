@@ -1,0 +1,15 @@
+﻿{
+ "postinstall": "patch-package",
+ "start": "expo start",
+ "android": "expo run:android",
+ "ios": "expo run:ios",
+ "web": "expo start --web",
+ "build:web": "expo export --platform web --output-dir dist",
+ "typecheck": "tsc --noEmit",
+ "test": "node --experimental-strip-types --test \"src/__tests__/**/*.test.ts\"",
+ "test:components": "jest --config jest.config.cjs",
+ "audit:copy": "node scripts/audit-hardcoded-copy.mjs",
+ "audit:design": "node scripts/audit-design-tokens.mjs",
+ "audit:e2e": "node scripts/audit-maestro-flows.mjs && node scripts/lint-maestro-tags.mjs",
+ "export:store": "node scripts/export-store-assets.mjs"
+}

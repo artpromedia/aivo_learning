@@ -1,0 +1,60 @@
+﻿ apps/web/messages/ar.json                          | 147 ++++++++++++++++----
+ apps/web/messages/de.json                          | 147 ++++++++++++++++----
+ apps/web/messages/en.json                          | 153 ++++++++++++++++-----
+ apps/web/messages/es.json                          | 145 +++++++++++++++----
+ apps/web/messages/fr.json                          | 147 ++++++++++++++++----
+ apps/web/messages/hi.json                          | 147 ++++++++++++++++----
+ apps/web/messages/ja.json                          | 147 ++++++++++++++++----
+ apps/web/messages/ko.json                          | 147 ++++++++++++++++----
+ apps/web/messages/pt.json                          | 145 +++++++++++++++----
+ apps/web/messages/zh.json                          | 147 ++++++++++++++++----
+ .../aivo-service/values-production-admin-svc.yaml  |  50 +++++++
+ .../aivo-service/values-staging-admin-svc.yaml     |  26 ++++
+ 12 files changed, 1247 insertions(+), 301 deletions(-)
+# admin-svc production overrides (loaded by deploy-from-manifest.sh AFTER
+# values-production.yaml ΓÇö service-specific keys win).
+#
+# WHY THIS FILE EXISTS (2026-08 district-admin dashboard outage): admin-svc
+# reads AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE from its pod environment, but
+# the shared values file mounts only aivo-common-env + aivo-svc-urls ΓÇö the
+# aivo-enterprise-flags ConfigMap (the platform's authoritative enterprise
+# flag record, which the web pods mirror via aivo-web-flags) never reached
+# the Helm-deployed admin-svc pods. The web console rendered while every
+# admin-svc district route 404'd: "Partial 1 of 12 sources".
+#
+# HELM LIST SEMANTICS ΓÇö DO NOT TRIM THIS LIST: `envFrom` is a YAML list, and
+# Helm value lists REPLACE the base list rather than merging with it. This
+# file must therefore repeat EVERY entry values-production.yaml carries plus
+# the enterprise flags map. Removing an entry here removes it from the pod.
+#
+# Every ref is explicitly non-optional (`optional: false`): a pod scheduled
+# before its required ConfigMap/Secret exists must FAIL to start (rollout
+# stalls loudly, previous ReplicaSet keeps serving) ΓÇö never boot half-
+# configured and silently lose a GA capability again.
+# deploy-from-manifest.sh applies aivo-enterprise-flags to the namespace
+# BEFORE any helm upgrade, so the non-optional mount is satisfiable on a
+# fresh cluster. CI proves this render via
+# scripts/ci/check-admin-svc-helm-render.mjs.
+envFrom:
+
+scripts\deploy\deploy-from-manifest.sh:17:#                          -f 
+values-<env>.yaml --set serviceName / image.* --atomic --wait
+scripts\deploy\deploy-from-manifest.sh:77:# (.Values.useTcpProbes false); a 
+values file may flip it to a tcpSocket check.
+scripts\deploy\deploy-from-manifest.sh:84:for _vf in 
+"${REPO_ROOT}/infra/helm/aivo-service/values.yaml" \
+scripts\deploy\deploy-from-manifest.sh:85:           
+"${REPO_ROOT}/infra/helm/aivo-service/values-${ENVIRONMENT}.yaml"; do
+scripts\deploy\deploy-from-manifest.sh:225:  local repo k8s values
+scripts\deploy\deploy-from-manifest.sh:231:  
+values="${REPO_ROOT}/infra/helm/aivo-service/values-${ENVIRONMENT}.yaml"
+scripts\deploy\deploy-from-manifest.sh:232:  [ -f "${values}" ] || { 
+FAILURES+=("${name}: missing helm values file ${values}"); return 1; }
+scripts\deploy\deploy-from-manifest.sh:234:  # Optional per-service override 
+file (loaded AFTER the shared values file so
+scripts\deploy\deploy-from-manifest.sh:235:  # service-specific keys take 
+precedence). Pattern: values-<env>-<name>.yaml.
+scripts\deploy\deploy-from-manifest.sh:237:  # key the shared values file 
+cannot carry for a single service only.
+
+

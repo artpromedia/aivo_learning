@@ -14,6 +14,7 @@ import { LanguageSettings } from "@mobile/components/LanguageSettings";
 import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import * as SecureStore from "expo-secure-store";
 import { Icon } from "@mobile/icons";
+import { focusReleaseEnabled } from "@mobile/lib/releaseScope";
 
 type Prefs = {
   push?: { enabled?: boolean; sessionReminders?: boolean; progressUpdates?: boolean };
@@ -489,8 +490,17 @@ function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: str
           { title: t("billingPlanTitle"), sub: t("billingPlanSub"), screen: "billing", icon: "reports" },
           // Parental controls (App Review 2.3.6): the Focus Center — device
           // pairing consent, session release, per-device restriction levels —
-          // must be reachable from Settings as well as the More menu.
-          { title: t("focusCenterTitle"), sub: t("focusCenterSub"), screen: "parent-focus", icon: "lock" },
+          // must be reachable from Settings as well as the More menu WHEN THE
+          // RELEASE SHIPS IT. The FIRST store release excludes AIVO Focus
+          // (packages/mobile-store-contract MOBILE_RELEASE_PROFILES), so the
+          // row is absent and the Age Rating questionnaire answers "Parental
+          // Controls = None" — the 2.3.6 rejection was for declaring controls
+          // the reviewer could not find, and an undeclared absent feature is
+          // the compliant pairing. The row and the declaration return together
+          // with the `production-focus-future` profile.
+          ...(focusReleaseEnabled()
+            ? [{ title: t("focusCenterTitle"), sub: t("focusCenterSub"), screen: "parent-focus", icon: "lock" }]
+            : []),
           { title: t("privacyCenterTitle"), sub: t("privacyCenterSub"), screen: "privacy", icon: "shield" },
           { title: t("recommendationsTitle"), sub: t("recommendationsSub"), screen: "notifications", icon: "messages" },
         ]

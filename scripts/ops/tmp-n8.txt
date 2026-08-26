@@ -1,0 +1,16 @@
+﻿[P0] apps\web\messages\en.json:12927  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\messages\en.json:13126  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\messages\en.json:14613  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\messages\en.json:14614  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\messages\en.json:14623  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\messages\en.json:14629  prohibited wording for claim encryption: "encryption in transit and at rest"
+[P0] apps\web\src\app\(marketing)\trust\security\page.tsx:17  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\app\(marketing)\trust\security\page.tsx:19  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\app\(marketing)\trust\security\page.tsx:23  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\components\marketing\home\EvidenceTrustSection.tsx:19  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\components\marketing\home\EvidenceTrustSection.tsx:46  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\components\marketing\primitives\StatusChip.tsx:9  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\components\marketing\SiteFooter.tsx:17  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\content\legal\publication.ts:12  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\content\legal\publication.ts:84  SOC 2 wording is not a registry-approved rendering
+[P0] apps\web\src\content\legal\publication.ts:90  SOC 2 wording is not a registry-approved rendering
