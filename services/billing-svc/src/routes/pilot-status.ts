@@ -13,7 +13,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { sql } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
-import { requirePlatformAdmin } from "./daily-jobs.js";
+import { requirePlatformPermission } from "../lib/platform-authz.js";
+import { Permission, hasEffectivePermission, isPlatformRole } from "@aivo/security";
 
 /**
  * A pilot's detail view is visible to PLATFORM_ADMIN, or to the DISTRICT_ADMIN
@@ -37,7 +38,15 @@ async function requirePilotViewer(
     reply.code(401).send({ error: "invalid_token" });
     return null;
   }
-  if (payload.role === "PLATFORM_ADMIN") return payload;
+  // Canonical capability policy: any platform role holding tenant:read
+  // (Sales, Finance, Support, Care, DevOps, the super admin) may view a
+  // pilot; org tokens fall through to the own-district check below.
+  if (
+    isPlatformRole(payload.role) &&
+    hasEffectivePermission(payload.role, payload.permissions ?? null, Permission.TenantRead)
+  ) {
+    return payload;
+  }
   if (payload.role === "DISTRICT_ADMIN" && payload.tenantId === tenantId) return payload;
   reply.code(403).send({ error: "forbidden" });
   return null;
@@ -151,7 +160,7 @@ export function registerPilotStatusRoutes(app: FastifyInstance, db: any) {
   // flow). `plan = 'district'` is matched for legacy pilots provisioned
   // before the Enterprise rename.
   app.get("/api/billing/admin/pilots", async (req, reply) => {
-    const me = await requirePlatformAdmin(req, reply);
+    const me = await requirePlatformPermission(req, reply, Permission.TenantRead);
     if (!me) return;
     const rows = asRows(
       (await db.execute(sql`

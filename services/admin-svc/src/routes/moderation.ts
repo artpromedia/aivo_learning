@@ -1,6 +1,5 @@
 import { FastifyInstance } from "fastify";
 import { contentModerationLog } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
 import { sql, eq, and, desc, count, gte, lte } from "drizzle-orm";
 import {
   adminSvcInternalModerationSchema,
@@ -10,26 +9,12 @@ import {
   getAdminSvcModerationStatsSchema,
 } from "./schemas.js";
 import { logAuditEvent } from "./audit.js";
+import { capabilityPreHandler } from "../lib/auth.js";
 
 const INTERNAL_KEY =
   process.env.INTERNAL_SERVICE_KEY ||
   (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
 
-async function requirePlatformAdmin(req: any, reply: any) {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Missing authorization header" });
-  }
-  try {
-    const payload = await verifyJWT(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN") {
-      return reply.status(403).send({ error: "Platform admin access required" });
-    }
-    req.user = payload;
-  } catch {
-    return reply.status(401).send({ error: "Invalid token" });
-  }
-}
 
 async function requireInternalKey(req: any, reply: any) {
   const key = req.headers["x-internal-key"];
@@ -71,7 +56,7 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
   // List with filters + pagination
   app.get(
     "/api/admin-svc/moderation",
-    { schema: getAdminSvcModerationSchema, preHandler: requirePlatformAdmin },
+    { schema: getAdminSvcModerationSchema, preHandler: capabilityPreHandler("content.manage") },
     async (request) => {
       const q = request.query as any;
       const page = Math.max(1, parseInt(q.page || "1", 10));
@@ -105,7 +90,7 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
   // Single record
   app.get(
     "/api/admin-svc/moderation/:id",
-    { schema: getAdminSvcModerationByIdSchema, preHandler: requirePlatformAdmin },
+    { schema: getAdminSvcModerationByIdSchema, preHandler: capabilityPreHandler("content.manage") },
     async (request, reply) => {
       const { id } = request.params as any;
       const [row] = await db
@@ -121,7 +106,7 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
   // Update status / review notes
   app.patch(
     "/api/admin-svc/moderation/:id",
-    { schema: patchAdminSvcModerationByIdSchema, preHandler: requirePlatformAdmin },
+    { schema: patchAdminSvcModerationByIdSchema, preHandler: capabilityPreHandler("content.manage") },
     async (request, reply) => {
       const { id } = request.params as any;
       const { status, reviewNotes } = request.body as any;
@@ -160,7 +145,7 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
   // Aggregate stats
   app.get(
     "/api/admin-svc/moderation/stats",
-    { schema: getAdminSvcModerationStatsSchema, preHandler: requirePlatformAdmin },
+    { schema: getAdminSvcModerationStatsSchema, preHandler: capabilityPreHandler("content.manage") },
     async () => {
       const byStatus = await db.execute(sql`
       SELECT status::text AS status, COUNT(*)::int AS count

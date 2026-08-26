@@ -14,30 +14,11 @@
 import { FastifyInstance } from "fastify";
 import { asc, eq } from "drizzle-orm";
 import { pronunciationOverrides, adminAuditLog, appendAudit } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { requireCapability } from "../lib/auth.js";
 
 const ENCODINGS = new Set(["ipa", "x-sampa", "plain"]);
 const SCOPES = new Set(["platform", "tenant"]);
 
-async function requirePlatformAdmin(req: any, reply: any): Promise<boolean> {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
-    return false;
-  }
-  try {
-    const payload = await verifyJWT<any>(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN") {
-      reply.status(403).send({ error: "Platform admin access required" });
-      return false;
-    }
-    req.user = payload;
-    return true;
-  } catch {
-    reply.status(401).send({ error: "Invalid token" });
-    return false;
-  }
-}
 
 function mapOverride(row: any) {
   return {
@@ -74,7 +55,7 @@ export function registerPronunciationRoutes(app: FastifyInstance, db: any): void
     "/api/admin-svc/audio/pronunciation",
     { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "content.manage"))) return;
       const rows = await db
         .select()
         .from(pronunciationOverrides)
@@ -96,7 +77,7 @@ export function registerPronunciationRoutes(app: FastifyInstance, db: any): void
     "/api/admin-svc/audio/pronunciation",
     { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "content.manage"))) return;
       const body = req.body ?? {};
       const token = String(body.token ?? "").trim();
       const replacement = String(body.replacement ?? "").trim();
@@ -131,7 +112,7 @@ export function registerPronunciationRoutes(app: FastifyInstance, db: any): void
     "/api/admin-svc/audio/pronunciation/:id",
     { schema: { tags: ["audio"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "content.manage"))) return;
       const { id } = req.params;
       const [removed] = await db
         .delete(pronunciationOverrides)

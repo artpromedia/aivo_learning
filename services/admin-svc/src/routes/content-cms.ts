@@ -31,7 +31,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { adminAuditLog, appendAudit } from "@aivo/db";
-import { requirePlatformAdmin } from "../lib/auth.js";
+import { requireCapability } from "../lib/auth.js";
 import {
   PackStoreError,
   createPackStore,
@@ -141,7 +141,7 @@ export function registerContentCmsRoutes(
     "/api/admin/content-cms/packs",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "content.manage"))) return;
       const packs = await store.list();
       return { packs, count: packs.length };
     },
@@ -151,7 +151,7 @@ export function registerContentCmsRoutes(
     "/api/admin/content-cms/packs/:id",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "content.manage"))) return;
       const r = await store.get(req.params.id);
       if (!r) return reply.status(404).send({ error: "Pack not found" });
       return r;
@@ -168,7 +168,7 @@ export function registerContentCmsRoutes(
       },
     },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "content.manage"))) return;
       const body = req.body ?? {};
       const candidate = body.pack;
       if (!candidate || typeof candidate !== "object") {
@@ -207,7 +207,7 @@ export function registerContentCmsRoutes(
       },
     },
     async (req, reply) => {
-      const user = await requirePlatformAdmin(req, reply);
+      const user = await requireCapability(req, reply, "content.manage");
       if (!user) return;
       const candidate = (req.body ?? {}).pack;
       if (!candidate || typeof candidate !== "object") {
@@ -285,7 +285,7 @@ export function registerContentCmsRoutes(
     "/api/admin/content-cms/packs/:id/publish",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      const user = await requirePlatformAdmin(req, reply);
+      const user = await requireCapability(req, reply, "content.manage");
       if (!user) return;
       const r = await store.get(req.params.id);
       if (!r) return reply.status(404).send({ error: "Pack not found" });

@@ -21,31 +21,17 @@ import { eq, and, isNull, or, sql, desc } from "drizzle-orm";
 import argon2 from "argon2";
 import crypto from "crypto";
 import { apiKeys, adminAuditLog, appendAudit } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
 import {
   getAdminSvcApiKeysSchema,
   adminSvcApiKeysSchema,
   adminSvcApiKeysByIdRotateSchema,
   adminSvcApiKeysByIdRevokeSchema,
 } from "./schemas.js";
+import { capabilityPreHandler } from "../lib/auth.js";
 
 const DEFAULT_EXPIRY_DAYS = 90;
 const ROTATION_GRACE_HOURS = 24;
 
-async function requirePlatformAdmin(req: any, reply: any) {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer "))
-    return reply.status(401).send({ error: "Missing authorization" });
-  try {
-    const payload = await verifyJWT<any>(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN") {
-      return reply.status(403).send({ error: "Platform admin access required" });
-    }
-    req.user = payload;
-  } catch {
-    return reply.status(401).send({ error: "Invalid token" });
-  }
-}
 
 function generateApiKey(): { plain: string; prefix: string } {
   const body = crypto.randomBytes(24).toString("base64url");
@@ -83,7 +69,7 @@ async function logKeyAction(
 export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/api-keys",
-    { schema: getAdminSvcApiKeysSchema, preHandler: requirePlatformAdmin },
+    { schema: getAdminSvcApiKeysSchema, preHandler: capabilityPreHandler("security.read") },
     async () => {
       const rows = await db
         .select({
@@ -110,7 +96,7 @@ export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
     "/api/admin-svc/api-keys",
     {
       schema: adminSvcApiKeysSchema,
-      preHandler: requirePlatformAdmin,
+      preHandler: capabilityPreHandler("security.manage"),
       ...audited("admin.api_key.created", {
         entityType: "api_key",
         detailsAllowlist: ["name", "scopes", "tenantId"],
@@ -161,7 +147,7 @@ export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/api-keys/:id/rotate",
-    { schema: adminSvcApiKeysByIdRotateSchema, preHandler: requirePlatformAdmin },
+    { schema: adminSvcApiKeysByIdRotateSchema, preHandler: capabilityPreHandler("security.manage") },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const [existing] = await db.select().from(apiKeys).where(eq(apiKeys.id, id)).limit(1);
@@ -218,7 +204,7 @@ export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
 
   app.post(
     "/api/admin-svc/api-keys/:id/revoke",
-    { schema: adminSvcApiKeysByIdRevokeSchema, preHandler: requirePlatformAdmin },
+    { schema: adminSvcApiKeysByIdRevokeSchema, preHandler: capabilityPreHandler("security.manage") },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const [existing] = await db.select().from(apiKeys).where(eq(apiKeys.id, id)).limit(1);

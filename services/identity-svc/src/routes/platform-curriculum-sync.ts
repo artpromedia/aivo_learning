@@ -6,7 +6,7 @@
  * drafts.
  *
  * Rules enforced here (mirroring the district library flow + ADR 0013):
- *   * every route is PLATFORM_ADMIN-gated (requirePlatformAdmin), and the
+ *   * every route is PLATFORM_ADMIN-gated (requireCurriculumSourcesCapability), and the
  *     JWT's REAL permission set refines further: content review/approval/
  *     publication additionally require content:manage; license decisions
  *     additionally require compliance:manage — a delegated operator with a
@@ -57,7 +57,7 @@ import {
   registeredSourceIds,
 } from "@aivo/curriculum-sync";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { requirePlatformAdmin } from "./platform-curriculum-sources.js";
+import { requireCurriculumSourcesCapability } from "./platform-curriculum-sources.js";
 import { createCurriculumSyncStorage } from "../lib/curriculum-sync-storage.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -108,7 +108,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   // Connector list + detail
   // ------------------------------------------------------------------
   app.get("/api/platform/curriculum-sync/connectors", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const rows = await db
       .select({
@@ -134,7 +134,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.get(
     "/api/platform/curriculum-sync/connectors/:connectorId",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { connectorId } = req.params;
       if (!isUuid(connectorId)) return reply.status(400).send({ error: "invalid_connector_id" });
@@ -177,7 +177,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   // Connector create / edit
   // ------------------------------------------------------------------
   app.post("/api/platform/curriculum-sync/connectors", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const body = (req.body ?? {}) as {
       descriptor?: CurriculumSourceDescriptor;
@@ -306,7 +306,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.patch(
     "/api/platform/curriculum-sync/connectors/:connectorId",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { connectorId } = req.params;
       if (!isUuid(connectorId)) return reply.status(400).send({ error: "invalid_connector_id" });
@@ -373,7 +373,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.post(
     "/api/platform/curriculum-sync/connectors/:connectorId/schedule",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { connectorId } = req.params;
       if (!isUuid(connectorId)) return reply.status(400).send({ error: "invalid_connector_id" });
@@ -418,7 +418,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.post(
     "/api/platform/curriculum-sync/connectors/:connectorId/run-now",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { connectorId } = req.params;
       if (!isUuid(connectorId)) return reply.status(400).send({ error: "invalid_connector_id" });
@@ -471,7 +471,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
     app.post(
       `/api/platform/curriculum-sync/connectors/:connectorId/${action}`,
       async (req: any, reply: any) => {
-        const payload = await requirePlatformAdmin(req, reply);
+        const payload = await requireCurriculumSourcesCapability(req, reply);
         if (!payload) return;
         const { connectorId } = req.params;
         if (!isUuid(connectorId)) return reply.status(400).send({ error: "invalid_connector_id" });
@@ -519,7 +519,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   // Run history / detail / retry / dead-letter requeue
   // ------------------------------------------------------------------
   app.get("/api/platform/curriculum-sync/runs", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const q = req.query as { connectorId?: string; status?: string; limit?: string };
     const conds = [] as any[];
@@ -544,7 +544,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   });
 
   app.get("/api/platform/curriculum-sync/runs/:runId", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const { runId } = req.params;
     if (!isUuid(runId)) return reply.status(400).send({ error: "invalid_run_id" });
@@ -567,7 +567,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
     ["requeue", ["dead_letter"]],
   ] as const) {
     app.post(`/api/platform/curriculum-sync/runs/:runId/${action}`, async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { runId } = req.params;
       if (!isUuid(runId)) return reply.status(400).send({ error: "invalid_run_id" });
@@ -616,7 +616,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   // Artifact metadata + diff detail/document + impact
   // ------------------------------------------------------------------
   app.get("/api/platform/curriculum-sync/artifacts/:artifactId", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const { artifactId } = req.params;
     if (!isUuid(artifactId)) return reply.status(400).send({ error: "invalid_artifact_id" });
@@ -630,7 +630,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   });
 
   app.get("/api/platform/curriculum-sync/diffs/:diffId", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const { diffId } = req.params;
     if (!isUuid(diffId)) return reply.status(400).send({ error: "invalid_diff_id" });
@@ -646,7 +646,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.get(
     "/api/platform/curriculum-sync/diffs/:diffId/document",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { diffId } = req.params;
       if (!isUuid(diffId)) return reply.status(400).send({ error: "invalid_diff_id" });
@@ -668,7 +668,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.get(
     "/api/platform/curriculum-sync/connectors/:connectorId/impact",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { connectorId } = req.params;
       if (!isUuid(connectorId)) return reply.status(400).send({ error: "invalid_connector_id" });
@@ -687,7 +687,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   // Human decisions: diff review, approval, publication, rollback
   // ------------------------------------------------------------------
   app.post("/api/platform/curriculum-sync/diffs/:diffId/review", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     if (!requireRefinedPermission(payload, reply, Permission.ContentManage)) return;
     const { diffId } = req.params;
@@ -781,7 +781,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.post(
     "/api/platform/curriculum-sync/versions/:versionId/approve",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       if (!requireRefinedPermission(payload, reply, Permission.ContentManage)) return;
       const { versionId } = req.params;
@@ -835,7 +835,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.post(
     "/api/platform/curriculum-sync/versions/:versionId/publish",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       if (!requireRefinedPermission(payload, reply, Permission.ContentManage)) return;
       const { versionId } = req.params;
@@ -966,7 +966,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   app.post(
     "/api/platform/curriculum-sync/versions/:versionId/rollback",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       if (!requireRefinedPermission(payload, reply, Permission.ContentManage)) return;
       const { versionId } = req.params;
@@ -1042,7 +1042,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   // License review queue, stale-source report, coverage
   // ------------------------------------------------------------------
   app.get("/api/platform/curriculum-sync/license-review", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     if (!requireRefinedPermission(payload, reply, Permission.ComplianceRead)) return;
     const horizonDays = Math.min(
@@ -1087,7 +1087,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   });
 
   app.get("/api/platform/curriculum-sync/stale", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const connectors = await db
       .select({
@@ -1133,7 +1133,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   });
 
   app.get("/api/platform/curriculum-sync/coverage", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const connectors = await db
       .select({
@@ -1190,7 +1190,7 @@ export async function registerPlatformCurriculumSyncRoutes(app: FastifyInstance)
   // Review queue (synced drafts needing human eyes)
   // ------------------------------------------------------------------
   app.get("/api/platform/curriculum-sync/review-queue", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
     const diffs = await db
       .select()

@@ -200,6 +200,7 @@ export * from "./permissions.js";
 export * from "./learner-permissions.js";
 export * from "./learner-pin-policy.js";
 export * from "./platform.js";
+export * from "./platform-capabilities.js";
 export * from "./internal-service-token.js";
 export * from "./service-client.js";
 export * from "./pseudonym.js";

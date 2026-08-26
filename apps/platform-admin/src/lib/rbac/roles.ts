@@ -240,6 +240,56 @@ export function navKeysWithout(role: PlatformRole, allNavKeys: readonly string[]
 }
 
 /**
+ * Console navKey → the `@aivo/security` Permission the canonical platform
+ * capability policy requires for MANAGE-level actions on that console.
+ * Consoles without an entry fall back to their visibility permission (their
+ * "manage" is a UX aggregation with no distinct mutation permission — the
+ * services still re-authorize every write). `Permission.All` marks the
+ * documented super-admin-only consoles. `mayManage` (lib/auth/console.ts)
+ * requires BOTH the UX matrix row above AND this permission from the real
+ * session — the matrix can narrow the policy, never widen it, and the
+ * capability-parity test pins that direction.
+ */
+export const NAV_MANAGE_PERMISSION: Record<string, Permission> = {
+  "system-health": Permission.JobsManage,
+  jobs: Permission.JobsManage,
+  tenants: Permission.TenantWrite,
+  provision: Permission.TenantWrite,
+  pilots: Permission.TenantWrite,
+  learners: Permission.UserManage,
+  billing: Permission.BillingManage,
+  padwaitlist: Permission.BillingManage,
+  subscriptions: Permission.BillingManage,
+  coupons: Permission.BillingManage,
+  seats: Permission.BillingManage,
+  "collaboration-limits": Permission.BillingManage,
+  security: Permission.SecurityWrite,
+  "ai-governance": Permission.SecurityWrite,
+  "tutor-ops": Permission.SecurityWrite,
+  compliance: Permission.ComplianceManage,
+  audit: Permission.AuditWrite,
+  "feature-flags": Permission.FeatureFlagsWrite,
+  "platform-config": Permission.SecurityWrite,
+  impersonation: Permission.ImpersonationStart,
+  support: Permission.SupportManage,
+  content: Permission.ContentManage,
+  "curriculum-mappings": Permission.ContentManage,
+  "curriculum-ops": Permission.All,
+  "status-page": Permission.All,
+  emails: Permission.SecurityWrite,
+  "focus-ops": Permission.DeviceManage,
+  access: Permission.RoleGrant,
+  "intel-licenses": Permission.ComplianceManage,
+  "intel-alerts": Permission.SecurityWrite,
+};
+
+/** The permission MANAGE-level actions on a console require (falls back to
+ *  the console's visibility permission). */
+export function navManagePermission(navKey: string): Permission | undefined {
+  return NAV_MANAGE_PERMISSION[navKey] ?? NAV_PERMISSION[navKey];
+}
+
+/**
  * Capability matrix rows for the Access & roles console. Each area aggregates the
  * highest access the role holds across its nav keys.
  */
@@ -281,7 +331,10 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   // mutation is re-authorized by status-page-svc itself (PLATFORM_ADMIN-only
   // writes via its own rbac).
   "status-page": Permission.PlatformRead,
-  jobs: Permission.JobsManage,
+  // Read/manage split (capability convergence): SEEING job health is
+  // jobs:read — jobs:manage doubling as the visibility permission is what
+  // silently handed read-only Engineering the mutation grant.
+  jobs: Permission.JobsRead,
   emails: Permission.PlatformRead,
   tenants: Permission.TenantRead,
   pilots: Permission.TenantRead,
@@ -292,7 +345,9 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   subscriptions: Permission.BillingRead,
   coupons: Permission.BillingRead,
   seats: Permission.TenantRead,
-  "collaboration-limits": Permission.BillingManage,
+  // Visibility is a READ question — gating the console on the MANAGE
+  // permission denied Sales/Finance read seats the matrix grants.
+  "collaboration-limits": Permission.BillingRead,
   security: Permission.SecurityRead,
   "ai-governance": Permission.AiRead,
   // Tutor Agent Operations: SEEING the matrix is AI-read; the four control

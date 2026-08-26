@@ -70,8 +70,18 @@ export enum Permission {
   FeatureFlagsRead = "feature_flags:read",
   FeatureFlagsWrite = "feature_flags:write",
   JobsManage = "jobs:manage",
+  // Read/manage SPLIT for the jobs console (platform capability convergence):
+  // seeing job health and re-running a job are different authorities. Before
+  // this member existed, jobs:manage did double duty as the console's
+  // visibility permission, which silently handed read-only Engineering the
+  // mutation grant.
+  JobsRead = "jobs:read",
   ComplianceRead = "compliance:read",
   ComplianceManage = "compliance:manage",
+  // Support-case mutation authority (capability convergence): support:read
+  // gates seeing the support console; managing cases is this. Split so
+  // Customer Care can work cases without inheriting anything broader.
+  SupportManage = "support:manage",
 }
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {
@@ -147,16 +157,65 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.RoleGrant,
     Permission.ReportsRead,
   ],
-  [Role.SALES]: [Permission.PlatformRead, Permission.TenantRead, Permission.ReportsRead],
-  [Role.MARKETING]: [Permission.PlatformRead, Permission.ReportsRead],
-  [Role.CUSTOMER_CARE]: [Permission.PlatformRead, Permission.SupportRead, Permission.UserRead],
-  [Role.SUPPORT]: [Permission.PlatformRead, Permission.SupportRead, Permission.UserRead],
+  // Platform-capability convergence (admin-estate Prompt 2): each grant
+  // below aligns the backend baseline with the design's access matrix
+  // (doc 03, transcribed in apps/platform-admin ROLE_ACCESS) so specialized
+  // operators stop getting 403s for capabilities the design grants them.
+  // Every addition/removal is an EXPLICIT policy decision asserted by
+  // tests/platform-capabilities.test.ts and listed in
+  // docs/platform-capability-matrix.md.
+  //
+  // SALES: tenant lifecycle (provisioning, pilots, suspension) is the
+  // Sales/Revenue seat's documented job ("tenants: manage", "provision:
+  // manage"). tenant:write's destructive operations (create/suspend/delete,
+  // pilot create) additionally require a fresh step-up grant per
+  // HIGH_RISK_OPERATIONS — the permission alone never suffices.
+  [Role.SALES]: [
+    Permission.PlatformRead,
+    Permission.TenantRead,
+    Permission.TenantWrite,
+    Permission.ReportsRead,
+    // Read-only billing context ("billing/subscriptions/coupons/seats: read").
+    Permission.BillingRead,
+  ],
+  // MARKETING: owns content packs + curriculum mappings ("content: manage",
+  // "curriculum-mappings: manage") and reads tenant directory context.
+  [Role.MARKETING]: [
+    Permission.PlatformRead,
+    Permission.ReportsRead,
+    Permission.ContentManage,
+    Permission.CurriculumRead,
+    Permission.TenantRead,
+    // Read-only AI governance context ("ai-governance/tutor-ops/model-readiness: read").
+    Permission.AiRead,
+  ],
+  // CUSTOMER_CARE: works support cases and reads tenant/learner metadata —
+  // Support minus impersonation, by design. No ImpersonationStart, ever.
+  [Role.CUSTOMER_CARE]: [
+    Permission.PlatformRead,
+    Permission.SupportRead,
+    Permission.SupportManage,
+    Permission.UserRead,
+    Permission.TenantRead,
+    Permission.LearnerRead,
+  ],
+  [Role.SUPPORT]: [
+    Permission.PlatformRead,
+    Permission.SupportRead,
+    Permission.SupportManage,
+    Permission.UserRead,
+    Permission.TenantRead,
+    Permission.LearnerRead,
+    Permission.ImpersonationStart,
+  ],
+  // FINANCE: tenants read for billing context ("tenants: read").
   [Role.FINANCE]: [
     Permission.PlatformRead,
     Permission.BillingRead,
     Permission.BillingManage,
     Permission.ReportsRead,
     Permission.ComplianceRead,
+    Permission.TenantRead,
   ],
   [Role.DEVOPS]: [
     Permission.PlatformRead,
@@ -166,9 +225,16 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.TenantRead,
     Permission.FeatureFlagsRead,
     Permission.FeatureFlagsWrite,
+    Permission.JobsRead,
     Permission.JobsManage,
     Permission.ComplianceRead,
+    // Read-only AI governance context ("ai-governance/generation-health: read").
+    Permission.AiRead,
   ],
+  // ENGINEERING is READ-ONLY by design ("it manages nothing by default"):
+  // jobs:manage → jobs:read is a privilege REDUCTION closing the one grant
+  // that contradicted that — an engineer who needs production changed asks
+  // the owning team, and that request leaves a trail.
   [Role.ENGINEERING]: [
     Permission.PlatformRead,
     Permission.SecurityRead,
@@ -176,7 +242,7 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.AiRead,
     Permission.CurriculumRead,
     Permission.FeatureFlagsRead,
-    Permission.JobsManage,
+    Permission.JobsRead,
   ],
   // Security & Trust (design doc 03): security ops + audit + compliance
   // manage, impersonation, AI governance, learner metadata read. Deliberately
@@ -192,6 +258,10 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.ImpersonationStart,
     Permission.AiRead,
     Permission.LearnerRead,
+    // Capability convergence: the access matrix gives Security & Trust
+    // read-only platform-config ("platform-config: read"); the console's
+    // visibility permission is feature_flags:read.
+    Permission.FeatureFlagsRead,
   ],
 };
 

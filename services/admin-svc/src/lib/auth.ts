@@ -1,31 +1,92 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { verifyJWT } from "@aivo/security";
+/**
+ * Platform capability guard (admin-estate Prompt 2).
+ * ------------------------------------------------------------------
+ * ONE authorization gate for admin-svc's platform control-plane routes,
+ * consuming the canonical capability policy in @aivo/security
+ * (platform-capabilities.ts). This replaces the nine copies of
+ * `requirePlatformAdmin` (one shared + eight route-local) that authorized
+ * by the LITERAL role string — a check the specialized operator roles
+ * (Security & Trust, Finance, DevOps, Marketing, Support…) could never
+ * pass even for capabilities the access matrix grants them, and that told
+ * a narrowed or revoked PLATFORM_ADMIN session nothing had changed.
+ *
+ * Decisions are fail-closed (unknown role/capability, impersonation
+ * tokens, empty permission bags all deny) and every denial of a
+ * privileged action emits ONE structured `platform_authz_denied` event
+ * (log + counter) with the machine reason — never the token.
+ */
+import type { FastifyReply, FastifyRequest } from "fastify";
+import {
+  decidePlatformCapability,
+  platformDenialEvent,
+  verifyJWT,
+  type PlatformActorClaims,
+  type PlatformCapability,
+} from "@aivo/security";
+import { createCounter, createLogger } from "@aivo/observability";
 
-interface JwtPayload {
+const logger = createLogger("admin-svc.platform-authz");
+const denials = createCounter("platform_authz_denials_total", ["capability", "reason", "role"]);
+
+export interface PlatformActor extends PlatformActorClaims {
   sub: string;
   role: string;
   email?: string;
 }
 
-export async function requirePlatformAdmin(
+/**
+ * Verify the bearer token and decide `capability` under the canonical
+ * policy. Returns the verified claims on allow; sends the structured 401/
+ * 403 and returns null on deny. The capability (not a role name) is the
+ * contract in the error body, so a specialized operator's tooling can say
+ * exactly which authority was missing.
+ */
+export async function requireCapability(
   req: FastifyRequest,
   reply: FastifyReply,
-): Promise<JwtPayload | null> {
+  capability: PlatformCapability,
+): Promise<PlatformActor | null> {
   const auth = req.headers.authorization;
   if (!auth || !auth.startsWith("Bearer ")) {
     reply.code(401).send({ error: "missing_bearer_token" });
     return null;
   }
-  const token = auth.slice("Bearer ".length).trim();
+  let payload: PlatformActor;
   try {
-    const payload = (await verifyJWT(token)) as JwtPayload;
-    if (payload.role !== "PLATFORM_ADMIN") {
-      reply.code(403).send({ error: "forbidden", required_role: "PLATFORM_ADMIN" });
-      return null;
-    }
-    return payload;
+    payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as PlatformActor;
   } catch {
     reply.code(401).send({ error: "invalid_token" });
     return null;
   }
+  const decision = decidePlatformCapability(payload, capability);
+  if (!decision.allowed) {
+    denials.increment(1, {
+      capability,
+      reason: decision.reason,
+      role: payload.role ?? "unknown",
+    });
+    logger.warn(
+      platformDenialEvent(decision, payload, {
+        service: "admin-svc",
+        method: req.method,
+        path: req.url,
+      }) as Record<string, unknown>,
+      "platform capability denied",
+    );
+    reply.code(403).send({
+      error: "forbidden",
+      required_capability: capability,
+      reason: decision.reason,
+    });
+    return null;
+  }
+  (req as FastifyRequest & { user?: PlatformActor }).user = payload;
+  return payload;
+}
+
+/** preHandler form for routes that gate declaratively. */
+export function capabilityPreHandler(capability: PlatformCapability) {
+  return async (req: FastifyRequest, reply: FastifyReply): Promise<void> => {
+    await requireCapability(req, reply, capability);
+  };
 }

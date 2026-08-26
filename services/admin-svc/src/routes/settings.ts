@@ -17,29 +17,10 @@ import { randomBytes } from "node:crypto";
 import { FastifyInstance } from "fastify";
 import { desc, eq, sql } from "drizzle-orm";
 import { emailOutbox, webhooks, webhookDeliveries, adminAuditLog, appendAudit } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { requireCapability } from "../lib/auth.js";
 
 const EMAIL_STATUSES = new Set(["pending", "sent", "failed"]);
 
-async function requirePlatformAdmin(req: any, reply: any): Promise<boolean> {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
-    return false;
-  }
-  try {
-    const payload = await verifyJWT<any>(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN") {
-      reply.status(403).send({ error: "Platform admin access required" });
-      return false;
-    }
-    req.user = payload;
-    return true;
-  } catch {
-    reply.status(401).send({ error: "Invalid token" });
-    return false;
-  }
-}
 
 const num = (v: unknown): number => {
   const n = Number(v);
@@ -119,7 +100,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/settings/emails",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "platform.read"))) return;
       const status = req.query.status;
       const where = status && EMAIL_STATUSES.has(status) ? eq(emailOutbox.status, status) : undefined;
 
@@ -143,7 +124,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/settings/emails/:id/retry",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "settings.manage"))) return;
       const [existing] = await db
         .select()
         .from(emailOutbox)
@@ -168,7 +149,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/settings/webhooks",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "platform.read"))) return;
       const hooks = await db.select().from(webhooks).orderBy(desc(webhooks.createdAt)).limit(200);
       const deliveries = await db
         .select({
@@ -200,7 +181,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/settings/webhooks",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "settings.manage"))) return;
       const url = String(req.body?.url ?? "").trim();
       if (!/^https:\/\/.+/i.test(url)) {
         return reply
@@ -240,7 +221,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/settings/webhooks/:id",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "settings.manage"))) return;
       const active = Boolean(req.body?.active);
       const [updated] = await db
         .update(webhooks)

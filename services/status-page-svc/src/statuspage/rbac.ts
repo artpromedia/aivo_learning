@@ -12,6 +12,13 @@
  * Verification mirrors status.ts: a Bearer JWT is verified via
  * @aivo/security when available; in dev/tests an `x-actor-role` header is
  * accepted so the suite can run without key material.
+ *
+ * Status-page WRITES are INTENTIONALLY SUPER-ADMIN-ONLY: the public status
+ * page speaks for the company, and the canonical platform capability
+ * policy registers this as the documented `statusPage.manage` wildcard-only
+ * capability (@aivo/security platform-capabilities; listed in
+ * docs/platform-capability-matrix.md). The literal role check here is that
+ * policy, not drift.
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
 

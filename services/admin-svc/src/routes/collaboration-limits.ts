@@ -12,7 +12,7 @@
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { enterpriseContracts, adminAuditLog, appendAudit } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { requireCapability } from "../lib/auth.js";
 
 type Db = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -30,25 +30,6 @@ const ALLOW_FIELDS = [
   "allowTherapistInvitations",
 ] as const;
 
-async function requirePlatformAdmin(req: any, reply: any): Promise<boolean> {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
-    return false;
-  }
-  try {
-    const payload = await verifyJWT(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN") {
-      reply.status(403).send({ error: "Platform admin access required" });
-      return false;
-    }
-    req.user = payload;
-    return true;
-  } catch {
-    reply.status(401).send({ error: "Invalid token" });
-    return false;
-  }
-}
 
 /** A per-learner cap must be an explicit non-negative integer or explicit null. */
 function parseLimit(v: unknown): { ok: true; value: number | null } | { ok: false } {
@@ -84,7 +65,7 @@ export function registerCollaborationLimitRoutes(app: FastifyInstance, db: Db) {
       },
     },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "billing.read"))) return;
       const { contractId } = req.params as { contractId: string };
       const [c] = await db
         .select()
@@ -134,7 +115,7 @@ export function registerCollaborationLimitRoutes(app: FastifyInstance, db: Db) {
       },
     },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "billing.manage"))) return;
       const { contractId } = req.params as { contractId: string };
       const body = (req.body ?? {}) as Record<string, unknown>;
 

@@ -38,7 +38,7 @@ import {
   districtActivityLog,
 } from "@aivo/db";
 import { Permission } from "@aivo/security";
-import { requirePlatformAdmin } from "./platform-curriculum-sources.js";
+import { requireCurriculumSourcesCapability } from "./platform-curriculum-sources.js";
 import { and, asc, count, desc, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import { existsSync, readFileSync } from "node:fs";
@@ -1160,7 +1160,7 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
   app.get("/api/platform/curriculum-ops", async (req: any, reply: any) => {
     // Same PLATFORM_ADMIN gate the source-registry routes use — platform
     // operators are cross-tenant by design (this feed returns counts only).
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
 
     const today = todayIso();

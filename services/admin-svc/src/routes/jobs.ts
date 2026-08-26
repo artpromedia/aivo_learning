@@ -40,7 +40,7 @@ import { sql } from "drizzle-orm";
 import { JOB_REGISTRY, computeFreshness } from "@aivo/scheduling";
 import type { JobRegistryEntry } from "@aivo/scheduling";
 import { freshnessWatchdogDiscoveries, adminAuditLog, appendAudit } from "@aivo/db";
-import { requirePlatformAdmin } from "../lib/auth.js";
+import { requireCapability } from "../lib/auth.js";
 import { eq, lt, and, notInArray } from "drizzle-orm";
 import {
   getAdminSvcJobsSchema,
@@ -88,7 +88,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
   const runNow = deps.runNow ?? defaultRunNowRequester;
 
   app.get("/api/admin-svc/jobs", { schema: getAdminSvcJobsSchema }, async (req, reply) => {
-    const me = await requirePlatformAdmin(req, reply);
+    const me = await requireCapability(req, reply, "jobs.read");
     if (!me) return;
 
     const ledgerResult = (await db.execute(sql`
@@ -183,7 +183,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
     "/api/admin-svc/jobs/:jobName/runs",
     { schema: getAdminSvcJobsByJobNameRunsSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requireCapability(req, reply, "jobs.read");
       if (!me) return;
 
       const params = req.params as { jobName: string };
@@ -218,7 +218,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
     "/api/admin-svc/jobs/:jobName/runs.csv",
     { schema: getAdminSvcJobsByJobNameRunsCsvSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requireCapability(req, reply, "jobs.read");
       if (!me) return;
 
       const params = req.params as { jobName: string };
@@ -241,7 +241,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
     "/api/admin-svc/jobs/runs.csv",
     { schema: getAdminSvcJobsRunsCsvSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requireCapability(req, reply, "jobs.read");
       if (!me) return;
 
       const query = req.query as Record<string, unknown>;
@@ -278,7 +278,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
     "/api/admin-svc/jobs/:jobName/run-now",
     { schema: adminSvcJobsByJobNameRunNowSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requireCapability(req, reply, "jobs.manage");
       if (!me) return;
       const params = req.params as { jobName: string };
       const owner = JOB_REGISTRY.find((j) => j.jobName === params.jobName);
@@ -325,7 +325,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
     "/api/admin-svc/jobs/freshness",
     { schema: getAdminSvcJobsFreshnessSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requireCapability(req, reply, "jobs.read");
       if (!me) return;
 
       const ledgerResult = (await db.execute(sql`
@@ -366,7 +366,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
     "/api/admin-svc/jobs/discovery/:jobName",
     { schema: deleteAdminSvcJobsDiscoveryByJobNameSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requireCapability(req, reply, "jobs.manage");
       if (!me) return;
       const params = req.params as { jobName: string };
       const result = await db

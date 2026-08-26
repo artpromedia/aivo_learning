@@ -14,27 +14,8 @@
 import { FastifyInstance } from "fastify";
 import { and, gte, sql } from "drizzle-orm";
 import { baselineItemResponseLogs as logs } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { requireCapability } from "../lib/auth.js";
 
-async function requirePlatformAdmin(req: any, reply: any): Promise<boolean> {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
-    return false;
-  }
-  try {
-    const payload = await verifyJWT<any>(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN") {
-      reply.status(403).send({ error: "Platform admin access required" });
-      return false;
-    }
-    req.user = payload;
-    return true;
-  } catch {
-    reply.status(401).send({ error: "Invalid token" });
-    return false;
-  }
-}
 
 function windowDays(raw: unknown): number {
   const n = Number(raw);
@@ -64,7 +45,7 @@ export function registerBaselineRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/baseline/metrics",
     { schema: { tags: ["baseline"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "ai.read"))) return;
       const days = windowDays(req.query.days);
       const since = cutoff(days);
 
@@ -120,7 +101,7 @@ export function registerBaselineRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/baseline/recalibration",
     { schema: { tags: ["baseline"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "ai.read"))) return;
       const days = windowDays(req.query.days);
       const since = cutoff(days);
       const minSample = Math.max(1, Math.min(Number(req.query.minSample) || 20, 1000));

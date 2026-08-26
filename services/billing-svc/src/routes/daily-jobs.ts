@@ -10,46 +10,21 @@
  *   ?until=<iso>
  *   ?limit=<int>     (default 30, max 200)
  *
- * Auth is the same hand-rolled "Bearer JWT + role===PLATFORM_ADMIN" check
- * used elsewhere in billing-svc admin routes.
+ * Auth: canonical platform capability policy via lib/platform-authz —
+ * these are operational STATUS READS, so jobs:read (DevOps, Engineering,
+ * and the super admin) is the required authority.
  */
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { sql } from "drizzle-orm";
-import { verifyJWT } from "@aivo/security";
+import { Permission } from "@aivo/security";
+import { requirePlatformPermission } from "../lib/platform-authz.js";
 import { dailyJobsStatusSchema, dailyJobsHistoryCsvSchema } from "./schemas.js";
 
 const VALID_STATUSES = new Set(["ok", "partial", "failed", "running"]);
 const DEFAULT_LIMIT = 30;
 const MAX_LIMIT = 200;
 
-interface JwtPayload {
-  sub: string;
-  role: string;
-  email?: string;
-}
 
-export async function requirePlatformAdmin(
-  req: FastifyRequest,
-  reply: FastifyReply,
-): Promise<JwtPayload | null> {
-  const auth = req.headers.authorization;
-  if (!auth || !auth.startsWith("Bearer ")) {
-    reply.code(401).send({ error: "missing_bearer_token" });
-    return null;
-  }
-  const token = auth.slice("Bearer ".length).trim();
-  try {
-    const payload = (await verifyJWT(token)) as JwtPayload;
-    if (payload.role !== "PLATFORM_ADMIN") {
-      reply.code(403).send({ error: "forbidden", required_role: "PLATFORM_ADMIN" });
-      return null;
-    }
-    return payload;
-  } catch {
-    reply.code(401).send({ error: "invalid_token" });
-    return null;
-  }
-}
 
 export function parseHistoryFilters(query: Record<string, unknown>) {
   const statusParam = query.status;
@@ -87,7 +62,7 @@ export function registerDailyJobsRoutes(app: FastifyInstance, db: any) {
     "/api/billing/admin/daily-jobs/status",
     { schema: dailyJobsStatusSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requirePlatformPermission(req, reply, Permission.JobsRead);
       if (!me) return;
 
       const filters = parseHistoryFilters(req.query as Record<string, unknown>);
@@ -168,7 +143,7 @@ export function registerDailyJobsRoutes(app: FastifyInstance, db: any) {
     "/api/billing/admin/daily-jobs/history.csv",
     { schema: dailyJobsHistoryCsvSchema },
     async (req, reply) => {
-      const me = await requirePlatformAdmin(req, reply);
+      const me = await requirePlatformPermission(req, reply, Permission.JobsRead);
       if (!me) return;
 
       const filters = parseHistoryFilters(req.query as Record<string, unknown>);

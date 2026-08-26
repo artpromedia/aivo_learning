@@ -37,7 +37,7 @@ import {
   appendAudit,
   adminAuditLog,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { requirePlatformCapability } from "../lib/platform-authz.js";
 import { and, count, desc, eq, ilike, inArray } from "drizzle-orm";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -65,29 +65,21 @@ const LICENSING_FIELDS: Record<string, { maxLen: number }> = {
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Shared PLATFORM_ADMIN gate for /api/platform/* curriculum routes (also
- * used by the curriculum-ops feed in district-curriculum-library.ts).
- * Platform operators are cross-tenant by design; the JWT role — never a
- * caller-supplied header — is the authority.
+ * Shared gate for /api/platform/* curriculum routes (also used by the
+ * curriculum-ops feed in district-curriculum-library.ts and the sync
+ * console routes). Authorized through the canonical platform capability
+ * policy: `curriculumSources.manage` is a DOCUMENTED super-admin-only
+ * capability (@aivo/security platform-capabilities) — the global
+ * curriculum authority speaks for every tenant's curriculum at once, so
+ * it stays with the wildcard until the ingestion-review workflow gets its
+ * own operator seat. The JWT — never a caller-supplied header — is the
+ * authority, and denials emit the structured platform_authz_denied event.
  */
-export async function requirePlatformAdmin(req: any, reply: any): Promise<any | null> {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization" });
-    return null;
-  }
-  let payload: any;
-  try {
-    payload = await verifyJWT(auth.slice(7));
-  } catch {
-    reply.status(401).send({ error: "Invalid token" });
-    return null;
-  }
-  if (payload.role !== "PLATFORM_ADMIN") {
-    reply.status(403).send({ error: "Platform admin access required" });
-    return null;
-  }
-  return payload;
+export async function requireCurriculumSourcesCapability(
+  req: any,
+  reply: any,
+): Promise<any | null> {
+  return requirePlatformCapability(req, reply, "curriculumSources.manage");
 }
 
 async function auditPlatformMutation(
@@ -123,7 +115,7 @@ export async function registerPlatformCurriculumSourceRoutes(app: FastifyInstanc
    * before making it.
    */
   app.get("/api/platform/curriculum-sources", async (req: any, reply: any) => {
-    const payload = await requirePlatformAdmin(req, reply);
+    const payload = await requireCurriculumSourcesCapability(req, reply);
     if (!payload) return;
 
     const q = req.query as {
@@ -231,7 +223,7 @@ export async function registerPlatformCurriculumSourceRoutes(app: FastifyInstanc
   app.patch(
     "/api/platform/curriculum-sources/:sourceId/verification",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { sourceId } = req.params as { sourceId: string };
       if (!isUuid(sourceId)) return reply.status(400).send({ error: "invalid_source_id" });
@@ -380,7 +372,7 @@ export async function registerPlatformCurriculumSourceRoutes(app: FastifyInstanc
   app.patch(
     "/api/platform/curriculum-sources/:sourceId/licensing",
     async (req: any, reply: any) => {
-      const payload = await requirePlatformAdmin(req, reply);
+      const payload = await requireCurriculumSourcesCapability(req, reply);
       if (!payload) return;
       const { sourceId } = req.params as { sourceId: string };
       if (!isUuid(sourceId)) return reply.status(400).send({ error: "invalid_source_id" });
