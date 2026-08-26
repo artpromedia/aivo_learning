@@ -24,7 +24,9 @@ permissions:
 jobs:
   mt:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # ~29 chunks/locale × 9 locales of serial API calls: a full-backlog run
+    # needs well over the old 30m cap (run #115 died mid-backfill, no PR).
+    timeout-minutes: 120
     steps:
       # peter-evans/create-pull-request authenticates with its own token input
       # (defaults to GITHUB_TOKEN), so the checkout token need not persist.
@@ -61,6 +63,10 @@ jobs:
 
       - name: Backfill machine translations
         if: steps.guard.outputs.configured == 'true'
+        # Catalogs are saved per completed locale and untranslated keys are
+        # additive "left for next run" — on a stall, still PR what finished.
+        timeout-minutes: 110
+        continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LOCALES: ${{ github.event.inputs.locales }}
