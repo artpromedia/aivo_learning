@@ -19,7 +19,7 @@
     },
     "apps/web:de": {
       "present": true,
-      "missing": 461,
+      "missing": 427,
       "empty": 0,
       "identical": 21,
       "placeholder": 0,

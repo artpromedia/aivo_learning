@@ -156,11 +156,11 @@
         "de": {
           "present": true,
           "totalKeys": 15673,
-          "missingKeys": 461,
+          "missingKeys": 427,
           "emptyValues": 0,
           "englishIdentical": 21,
           "placeholderMismatch": 0,
-          "translatedPct": 96.9,
+          "translatedPct": 97.1,
           "classification": "partially localized"
         },
         "pt": {
@@ -377,7 +377,7 @@
     }
   ],
   "backlog": {
-    "missingKeys": 3894,
+    "missingKeys": 3860,
     "emptyValues": 0,
     "englishIdentical": 135,
     "englishSeededServerMaps": 0

@@ -4782,7 +4782,49 @@
       "bandLevel": "Klassen {band} (Bereich)",
       "levelUnknown": "Noch nicht gemessen",
       "bandExplainer": "Dieses Fach wird als Arbeitsbereich gemessen, nicht als genaue Klassenstufe. Mehr selbstständige Arbeit grenzt ihn ein.",
-      "newerPendingBanner": "Eine neuere Profilversion (v{version}) wartet auf die fachliche Überprüfung. Sie sehen die Version, die derzeit das Lernen bestimmt."
+      "newerPendingBanner": "Eine neuere Profilversion (v{version}) wartet auf die fachliche Überprüfung. Sie sehen die Version, die derzeit das Lernen bestimmt.",
+      "approvalKinds": {
+        "title": "Drei verschiedene Dinge, getrennt voneinander",
+        "measuredTitle": "Gemessene Einstufung",
+        "measuredBody": "Basiert ausschließlich auf dem, was Ihr Kind in der Beurteilung zeigt. Niemand kann sie hier bearbeiten – auch Sie nicht – und ein Dokumenten-Upload ändert sie nicht.",
+        "guardianTitle": "Ihre Bestätigung",
+        "guardianBody": "Ihre Prüfungsbestätigung ist genau an diese Profilversion (v{version}) gebunden. Wenn eine neuere Version erscheint, wird eine eigene Prüfung angefordert.",
+        "professionalTitle": "Fachliche Überprüfung",
+        "professionalBody": "Eine separate, unabhängige Prüfung durch qualifiziertes Personal, wo erforderlich. Sie ersetzt weder Ihre Bestätigung noch verändert sie die Messung."
+      },
+      "ackTitle": "Ihre Prüfung dieser Version",
+      "ackBody": "Die Bestätigung vermerkt, dass Sie Version {version} gesehen haben. Eine Änderungsanforderung hält Ihr Anliegen für das Team fest – beides ändert die gemessene Einstufung nicht.",
+      "ackReceipt": "Gespeichert: {decision} · {time}",
+      "ackDoneApproved": "Bestätigt — für genau diese Version gespeichert.",
+      "ackDoneChanges": "Änderungen angefordert — für genau diese Version gespeichert.",
+      "ackSuperseded": "Es gibt eine neuere Profilversion, daher kann diese nicht mehr bestätigt werden. Die Seite wurde auf die aktuelle Version aktualisiert.",
+      "ackSeatDenied": "Nur ein Eltern- oder Erziehungsberechtigten-Konto kann dieses Profil bestätigen. Ihr Zugang erlaubt Ihnen die Einsicht.",
+      "ackFailed": "Das Speichern ist fehlgeschlagen. Bitte erneut versuchen.",
+      "noteLabel": "Anmerkung hinzufügen (erforderlich für Änderungsanforderungen)",
+      "noteHint": "Was scheint falsch oder fehlt?",
+      "ackApprove": "Diese Version bestätigen",
+      "ackRequestChanges": "Änderungen anfordern",
+      "requestChangesNeedsNote": "Für eine Änderungsanforderung ist eine Anmerkung erforderlich, damit das Team weiß, worauf es achten soll.",
+      "guardianStatus": {
+        "pending": "Wartet auf Ihre Prüfung",
+        "acknowledged": "Vom Erziehungsberechtigten bestätigt",
+        "changesRequested": "Änderungen angefordert"
+      },
+      "professionalStatus": {
+        "notRequired": "Fachliche Überprüfung nicht erforderlich",
+        "pending": "Fachliche Überprüfung ausstehend",
+        "approved": "Fachlich überprüft",
+        "rejected": "Fachliche Überprüfung: Änderungen erforderlich",
+        "superseded": "Fachliche Überprüfung überholt"
+      },
+      "subjects": {
+        "math": "Mathematik",
+        "ela": "Englische Sprache und Literatur",
+        "reading": "Lesen",
+        "writing": "Schreiben",
+        "science": "Naturwissenschaften",
+        "socialStudies": "Sozialkunde"
+      }
     }
   },
   "teacher": {
