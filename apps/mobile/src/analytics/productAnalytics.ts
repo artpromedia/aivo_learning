@@ -176,6 +176,38 @@ export async function flushProductAnalytics(): Promise<void> {
   }
 }
 
+/**
+ * Server-assigned experiment variant for the CURRENT anonymous activation
+ * session (adult-facing copy/layout only — never learner surfaces).
+ * Kill-switch semantics are the server's: an unknown or deactivated
+ * experiment answers { variant: "control", active: false }, and the caller
+ * must render the default and emit NO exposure event for it. Every failure
+ * path degrades to exactly that same answer — an experiment can slow
+ * nothing down and break nothing.
+ */
+export async function getExperimentVariant(
+  experiment: string,
+): Promise<{ variant: string; active: boolean }> {
+  const CONTROL = { variant: "control", active: false };
+  try {
+    if (!cfg) return CONTROL;
+    const sid = await loadSessionId();
+    const res = await fetch(apiUrl("/api/product-analytics/experiment"), {
+      method: "POST",
+      headers: { "content-type": "application/json", ...authHeaders() },
+      body: JSON.stringify({ sessionId: sid, experiment }),
+    });
+    if (!res.ok) return CONTROL;
+    const body = (await res.json()) as { data?: { variant?: unknown; active?: unknown } };
+    const variant = body?.data?.variant;
+    const active = body?.data?.active;
+    if (typeof variant !== "string" || typeof active !== "boolean") return CONTROL;
+    return { variant, active };
+  } catch {
+    return CONTROL;
+  }
+}
+
 const ACTIVATED_AT_KEY = "aivo.analytics.activatedAt";
 const RETURN_MARK_PREFIX = "aivo.analytics.return.";
 

@@ -326,7 +326,8 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
         );
       return (
         <AiDisclosureScreen
-          onBack={() => undefined}
+          // No onBack: the consent-order invariant forbids backing out of the
+          // AI decision — the scaffold renders no dead chevron (clicks:audit).
           onDecided={(allowed) => {
             if (allowed) liveDispatch({ type: "AI_DECIDED", allowed: true });
             else setAiDeclinedSeen("pending"); // show B4 once, then commit
@@ -374,7 +375,6 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
             learnerId={s.learnerId!}
             learnerName={learnerName}
             onDone={() => liveDispatch({ type: "SUBSTEP_DONE" })}
-            onBack={() => undefined}
           />
         );
       return (
@@ -384,7 +384,6 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
           learnerName={learnerName}
           osReducedMotion={deps.osReducedMotion}
           onDone={() => liveDispatch({ type: "SUBSTEP_DONE" })}
-          onBack={() => undefined}
         />
       );
     }
@@ -404,7 +403,6 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
               : liveDispatch({ type: "ANSWER_SAVED" })
           }
           onSaveForLater={deps.onExitToParentHome}
-          onBack={() => undefined}
         />
       );
     case "preview":
@@ -508,7 +506,7 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
           <AdultGateScreen
             expectedBirthYear={null}
             onPassed={() => liveDispatch({ type: "GATE_PASSED" })}
-            onFailedClosed={() => undefined}
+            onFailedClosed={() => liveDispatch({ type: "GATE_FAILED" })}
           />
         );
       return (

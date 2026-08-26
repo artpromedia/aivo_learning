@@ -21487,7 +21487,7 @@
       "toggle": "Allow partner AI processing",
       "save": "Save my choices",
       "declinedTitle": "No problem — here's what that means",
-      "declinedBody": "{name} gets the full experience — every tutor, activity, and the Brain Clone — running on Aivo's own models only. You can allow partner AI later in Settings → Privacy.",
+      "declinedBody": "{name} gets the full experience — every tutor, activity, and the Virtual Brain — running on Aivo's own models only. You can allow partner AI later in Settings → Privacy.",
       "declinedCta": "Got it — continue"
     },
     "receipt": {
@@ -21593,7 +21593,7 @@
       "proFeatures": [
         "No minute cap",
         "core tutors + 2 subjects you choose",
-        "full Brain Clone & baseline",
+        "full Virtual Brain & baseline",
         "care-team seats (caregiver, teacher, therapist)."
       ],
       "premiumFeatures": [

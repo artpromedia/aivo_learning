@@ -28,7 +28,7 @@ export function LearnerBasicsScreen(p: {
   affirmation: ConsentAffirmation;
   onCreated: (learnerId: string, nickname: string) => void;
   onDuplicate: (existingLearnerId: string, nickname: string) => void;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   const t = useTranslations("activation.basics");
   const [nickname, setNickname] = React.useState("");
@@ -145,7 +145,7 @@ export function PrioritiesScreen(p: {
   learnerId: string;
   learnerName: string;
   onDone: () => void;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   const t = useTranslations("activation.priorities");
   const tb = useTranslations("activation.basics");
@@ -185,7 +185,7 @@ export function SensoryScreen(p: {
   learnerName: string;
   osReducedMotion: boolean;
   onDone: (prefs: { reducedMotion: boolean; readAloud: boolean; softAudio: boolean; extraTime: boolean }) => void;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   const t = useTranslations("activation.sensory");
   const tb = useTranslations("activation.basics");
@@ -249,7 +249,7 @@ export function SnapshotScreen(p: {
   queuedCount: number;
   onAnswered: () => void;
   onSaveForLater: () => void;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   const t = useTranslations("activation.snapshot");
   const [choice, setChoice] = React.useState<string | null>(null);

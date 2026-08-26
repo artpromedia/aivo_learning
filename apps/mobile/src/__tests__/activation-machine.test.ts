@@ -75,6 +75,28 @@ test("delayed and failed previews still reach plan/handoff (budgets hold)", () =
   assert.equal(s.step, "plan");
 });
 
+test("a failed adult gate fails CLOSED to the learner-safe intro, never forward", () => {
+  let s = run([...CONSENTED]);
+  s = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
+  s = r(s, { type: "SUBSTEP_DONE" });
+  s = r(s, { type: "SUBSTEP_DONE" });
+  for (let i = 0; i < 5; i++) s = r(s, { type: "ANSWER_SAVED" });
+  s = r(s, { type: "SNAPSHOT_DONE" });
+  s = r(s, { type: "PREVIEW_STATUS", status: "ready" });
+  s = r(s, { type: "PREVIEW_CONTINUE" });
+  s = r(s, { type: "PLAN_RESOLVED" });
+  s = r(s, { type: "HANDOFF_ADVANCE" }); // parentStart → learnerIntro
+  s = r(s, { type: "HANDOFF_ADVANCE" }); // → activity
+  s = r(s, { type: "HANDOFF_ADVANCE" }); // → gate
+  assert.equal(s.handoffPhase, "gate");
+  s = r(s, { type: "GATE_FAILED" });
+  assert.equal(s.handoffPhase, "learnerIntro"); // learner-safe, not recap
+  assert.equal(s.step, "handoff");
+  // The event is gate-scoped: firing it anywhere else changes nothing.
+  const idle = r(s, { type: "GATE_FAILED" });
+  assert.deepEqual(idle, s);
+});
+
 test("handoff phases advance in order and skip is honest", () => {
   let s = run([...CONSENTED]);
   s = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
