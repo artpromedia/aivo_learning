@@ -14,7 +14,8 @@ import { mintPlaneSession, PLANE_SESSION_COOKIE, type PlaneRole } from "../../ut
  *                never sees Impersonation; Engineering sees no manage-only
  *                console it lacks.
  *   Visual       plane shell fixtures ×{1440, 1100-rail, 800-drawer}, gated
- *                E2E_VISUAL=1 like the customer matrix, content masked.
+ *                E2E_VISUAL=1 like the customer matrix; principal content
+ *                is UNMASKED (certification item 6) — only read-time chips mask.
  */
 
 const visual = process.env.E2E_VISUAL === "1";
@@ -144,13 +145,22 @@ test.describe("plane visual fixture matrix (doc 16)", () => {
       await page.goto("/platform");
       await page.getByText(BANNER).waitFor();
       if (vp.mode === "drawer") {
-        await page.getByRole("button", { name: "Menu" }).click();
+        // exact: the topbar operator menu also matches /Menu/ loosely.
+        await page.getByRole("button", { name: "Menu", exact: true }).click();
         await page.getByRole("dialog", { name: "Navigation" }).waitFor();
       }
+      // Release certification (Prompt 6, item 6): principal content is never
+      // masked — only the nondeterministic read-time/provenance chips, the
+      // same masks the plane-overview goldens use.
       await expect(page).toHaveScreenshot(`plane-shell-${vp.width}.png`, {
-        mask: [page.locator("main > div").last()],
+        mask: [
+          page.locator('[data-e2e="read-at"]'),
+          page.locator('[data-e2e="provenance"]'),
+          page.locator('[data-e2e="age"]'),
+        ],
         fullPage: false,
         animations: "disabled",
+        maxDiffPixels: 1500,
       });
       await context.close();
     });

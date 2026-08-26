@@ -6,6 +6,7 @@ import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { importContentPack, validateContentPack, type PackValidation } from "@/lib/platform-api";
 import type { ContentItemRow } from "@/lib/platform-api/types";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 const statusTone = (s: ContentItemRow["status"]) =>
   s === "published" ? "ok" : s === "in_review" ? "warn" : "neutral";
@@ -57,6 +58,7 @@ function ImportPackDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
       <div role="dialog" aria-modal="true" aria-label="Import content pack" className="flex max-h-[85vh] w-[min(640px,100%)] flex-col rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <DialogTrap onClose={onCancel} />
         <h2 className="font-heading text-lg font-semibold text-ink">Import content pack</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">
           Paste the pack document (JSON). Validation runs server-side; import persists the pack and records

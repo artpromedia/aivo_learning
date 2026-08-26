@@ -14,7 +14,7 @@
  *     in the route refuses to acknowledge therapists outside the
  *     caller's scope; 404 rather than 403 to avoid leaking existence)
  *   - admin in tenant A requesting :schoolId of tenant B → 403
- *     (forbidden_cross_tenant, caught by requireSchoolAdmin before the
+ *     (school_not_in_tenant, caught by the shared school-scope guard before the
  *     route handler even runs)
  *   - direct PLATFORM_ADMIN token → 403 for every tenant (P0-4; audited
  *     impersonation carrying a customer role is the only operator path)
@@ -217,7 +217,7 @@ test(
       assert.equal(res.statusCode, 403, res.body);
       assert.equal(
         (res.json() as any).error,
-        "forbidden_cross_tenant",
+        "school_not_in_tenant",
         res.body,
       );
     } finally {

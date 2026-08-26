@@ -12563,7 +12563,8 @@
       "exports": "报告与导出",
       "sso": "单点登录",
       "scim": "SCIM 开通配置",
-      "baselinePolicies": "基线政策"
+      "baselinePolicies": "基线政策",
+      "schoolLearners": "学习者"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -12753,7 +12754,6 @@
         "importTitle": "学员导入",
         "inviteFailed": "无法发送邀请，请重试。",
         "inviteRevoked": "邀请已撤销。",
-        "inviteSent": "邀请已发送至 {email}。",
         "inviteTeacher": "邀请教师",
         "inviteTeacherDesc": "发送一次性邀请。教师在接受时自行设置密码。",
         "issuesTitle": "问题",
@@ -12886,7 +12886,41 @@
         "directoryUnavailable": "学员目录目前不可用。",
         "noUnassignedLearners": "目录中的所有学员都已在此名单上。",
         "spedReviewsActionsCol": "操作",
-        "spedCaseloadRosterActionsCol": "操作"
+        "spedCaseloadRosterActionsCol": "操作",
+        "inviteRecordedTitle": "邀请已保存",
+        "inviteRecordedDesc": "发给 {email} 的邀请已提交并记入审计。邮件投递单独进行——其实时状态显示在待处理邀请下。",
+        "inviteStatusPersisted": "邀请记录已保存",
+        "inviteStatusAudit": "审计记录已确认",
+        "inviteStatusAuditPending": "审计记录待确认",
+        "inviteStatusEmailQueued": "邀请邮件已加入投递队列",
+        "inviteStatusEmailNote": "排队不等于送达：待处理列表会显示邮件实际送达的时间，或失败时一键重发。",
+        "viewReceipt": "查看操作回执",
+        "doneAction": "完成",
+        "copyInviteLink": "复制邀请链接",
+        "copyLinkRotates": "创建新链接并停用旧链接。",
+        "linkCopied": "邀请链接已复制到剪贴板。旧链接已失效。",
+        "linkCopyManually": "已创建新链接，但未能写入剪贴板——请重试。",
+        "resendInvite": "重发",
+        "inviteRequeued": "发给 {email} 的新邀请邮件已加入队列。旧链接已失效。",
+        "resendFailed": "邀请邮件未能重新加入队列。",
+        "copyLinkFailed": "未能创建新的邀请链接。",
+        "inviteState": {
+          "persisted": "已保存——未发送邮件",
+          "email_queued": "邮件排队中",
+          "email_delivered": "邮件已送达",
+          "email_failed": "邮件发送失败",
+          "accepted": "已接受",
+          "expired": "已过期",
+          "revoked": "已撤销"
+        },
+        "staffAnnounceCount": "{count, plural, one {找到 # 位教师} other {找到 # 位教师}}",
+        "staffRange": "{from}–{to}，共 {total}",
+        "staffPagerLabel": "教职员工分页",
+        "importAnnounceValidated": "验证完成：{valid, plural, one {# 行有效} other {# 行有效}}，{errors, plural, one {# 个错误} other {# 个错误}}，{warnings, plural, one {# 个警告} other {# 个警告}}。",
+        "importProgressLabel": "导入进度",
+        "importProgress": "已处理 {done}/{total} 行",
+        "importAnnounceDone": "导入完成：新建 {created}，更新 {updated}，跳过 {skipped}。",
+        "importAnnounceFailed": "导入失败。请检查错误后重试。"
       },
       "scopeName": "学校工作区",
       "scopeNameSped": "学校工作区 · SPED",
@@ -12967,7 +13001,14 @@
     "scope": {
       "district": "学区",
       "platform": "平台",
-      "school": "学校"
+      "school": "学校",
+      "barLabel": "范围",
+      "organization": "组织",
+      "campus": "校区",
+      "selectCampus": "选择校区",
+      "singleCampus": "单一校区",
+      "organizationUnavailable": "组织名称不可用",
+      "organizationUnavailableHint": "无法读取组织的显示名称。访问范围仍在服务器端强制执行。"
     },
     "status": {
       "active": "活跃",
@@ -13086,7 +13127,10 @@
       "changedBody": "服务器拒绝了本页面此前提供的一项操作。在您以当前权限重新加载之前，相关控件将保持禁用。",
       "changedAction": "以当前权限重新加载",
       "deniedRole": "此区域属于{role}。您的角色不包含该权限。",
-      "askContact": "咨询 {name}"
+      "askContact": "咨询 {name}",
+      "wrongScopeTitle": "该记录位于{campus}",
+      "wrongScopeBody": "{record} 属于{campus}——它在你的分配范围内，但不是当前所选校区。",
+      "wrongScopeAction": "切换到{campus}"
     },
     "freshness": {
       "live": "实时",
@@ -13142,7 +13186,12 @@
       "auditPending": "正在记录…",
       "auditConfirmed": "已记录 · {ref}",
       "auditDelayed": "已在本地记录；写入审计日志有延迟，将自动重试。",
-      "auditFailed": "记录失败——在重复此操作前请先联系支持团队。"
+      "auditFailed": "记录失败——在重复此操作前请先联系支持团队。",
+      "breadcrumb": "回执",
+      "backToActivity": "返回活动",
+      "unavailableTitle": "此回执暂时无法显示",
+      "unavailableBody": "回执存储未响应。操作本身不受影响——本页只展示其持久记录。",
+      "supportReference": "支持参考编号 {reference}"
     },
     "export": {
       "title": "导出数据",
@@ -14002,7 +14051,9 @@
       "searchUnavailable": "搜索目前不可用。",
       "noResults": "没有匹配项。",
       "sectionLearners": "学习者",
-      "sectionStaff": "教职员"
+      "sectionStaff": "教职员",
+      "sectionRecent": "最近",
+      "inDirectory": "目录中"
     },
     "bell": {
       "open": "通知",
@@ -14102,6 +14153,100 @@
       "denied": "例外已拒绝。",
       "decisionFailed": "无法记录该决定。",
       "stepUpAction": "批准策略例外"
+    },
+    "schoolLearners": {
+      "heading": "学习者",
+      "count": "{count, plural, one {# 名学习者} other {# 名学习者}}",
+      "announceCount": "{count, plural, one {已显示 # 名学习者} other {已显示 # 名学习者}}",
+      "viewsLabel": "视图",
+      "views": {
+        "all": "全部学习者",
+        "needsBaseline": "缺少基线",
+        "services": "正在接受服务"
+      },
+      "searchLabel": "搜索学习者",
+      "searchPlaceholder": "按姓名搜索",
+      "searchSubmit": "搜索",
+      "columns": {
+        "name": "姓名",
+        "id": "学习者 ID",
+        "gradeLevel": "年级",
+        "enrollment": "注册",
+        "baseline": "基线",
+        "open": "打开"
+      },
+      "tableCaption": "学校学习者目录",
+      "openLearner": "打开学习者",
+      "openNamed": "打开 {name}",
+      "clientNarrowed": "已在此浏览器中筛选——{count, plural, one {# 条匹配} other {# 条匹配}}。服务器未执行此搜索。",
+      "notServed": "无数据来源",
+      "notServedHint": "此字段尚无支撑数据来源。并非因权限而隐藏。",
+      "emptyTitle": "暂无学习者",
+      "emptyBody": "学习者在此校区注册后会显示在这里。",
+      "noResultsTitle": "无匹配结果",
+      "noResultsBody": "没有学习者符合当前搜索和视图。",
+      "clearFilters": "清除筛选",
+      "unavailableTitle": "学习者目录未响应",
+      "unavailableBody": "目录读取失败。你的访问权限没有问题——请重试，或报告下方的参考编号。",
+      "retry": "重试",
+      "loading": "正在加载学习者",
+      "pagination": "目录分页",
+      "pageOf": "第 {page} 页，共 {pageCount} 页",
+      "previous": "上一页",
+      "next": "下一页"
+    },
+    "schoolLearner": {
+      "breadcrumb": "学习者",
+      "backToDirectory": "返回学习者列表",
+      "sections": {
+        "summary": "身份信息",
+        "enrollment": "注册",
+        "profile": "学习画像",
+        "services": "服务与便利安排",
+        "iep": "IEP 摘要",
+        "activity": "近期活动"
+      },
+      "fields": {
+        "learnerId": "学习者 ID",
+        "grade": "年级",
+        "campus": "校区",
+        "state": "状态",
+        "since": "起始日期",
+        "homeroom": "班级"
+      },
+      "roles": {
+        "sped_lead": "SPED 负责人"
+      },
+      "roleNeeded": "需要角色",
+      "noData": "暂无数据",
+      "restrictedBody": "此部分需要 {role} 角色。访问遵循教育需要原则。",
+      "notContractedBody": "此部分尚无数据来源提供内容。这是已知的平台缺口——不是故障，也不是权限限制。",
+      "unavailableSection": "此部分读取失败。",
+      "unavailableTitle": "此学习者记录暂时无法显示",
+      "unavailableBody": "目录读取失败。请重试，或报告下方的参考编号。",
+      "permissionTitle": "你的访问权限已变更",
+      "permissionBody": "你的会话已不再拥有此校区的学习者读取权限。",
+      "supportReference": "支持参考编号 {reference}",
+      "retry": "重试"
+    },
+    "savedViews": {
+      "button": "已保存视图",
+      "dialogTitle": "已保存视图",
+      "dialogDescription": "为此目录命名的筛选条件，保存在你的账户中——跨设备、跨会话可用。共享视图对此校区的每位管理员可见。",
+      "loading": "正在加载已保存视图…",
+      "empty": "还没有已保存视图。请在下方保存当前视图。",
+      "applyAria": "应用视图 {label}",
+      "sharedBadge": "已共享",
+      "sharedBy": "由 {name} 共享",
+      "deleteAria": "删除视图 {label}",
+      "saveHeading": "保存当前视图",
+      "labelLabel": "视图名称",
+      "labelPlaceholder": "例如：缺少基线",
+      "shareLabel": "与此校区的所有管理员共享",
+      "save": "保存视图",
+      "savedAnnounce": "视图“{label}”已保存",
+      "deletedAnnounce": "视图“{label}”已删除",
+      "errorGeneric": "出错了。请重试。"
     }
   },
   "mobile": {
@@ -17867,7 +18012,11 @@
         "reviewInCurriculum": "在“课程”中查看",
         "dismissedSuppressed": "暂不采纳 — AIVO 在 2 周内不会再次建议。",
         "dismissedRecorded": "暂不采纳 — 您的决定已记录，此建议已关闭。",
-        "footer": "您的决定会连同您的姓名和该建议所依据的证据一并记录。"
+        "footer": "您的决定会连同您的姓名和该建议所依据的证据一并记录。",
+        "unavailableTitle": "暂时无法获取建议",
+        "unavailableBody": "AIVO 目前无法加载待处理的建议。不会有任何丢失——连接恢复后它们仍会在这里。",
+        "conflictAlreadyDecided": "支持团队中已有人对此做出了决定。",
+        "conflictStale": "已存在更新的学习者画像——需要重新查看此建议后再做决定。"
       }
     },
     "therapist": {
@@ -17918,6 +18067,21 @@
         "rebaselines": "已请求的复查",
         "modelCoverage": "模型覆盖率"
       }
+    },
+    "careTeamRecommendations": {
+      "title": "建议 · 与你共享",
+      "noteCaregiver": "仅作知情共享。决定权归家长——若由学区管辖，则归学校。",
+      "noteTherapist": "在你的照护关系范围内作知情共享。决定权归家庭——若由学区管辖，则归学校。",
+      "unavailableTitle": "暂时无法获取建议",
+      "unavailableBody": "建议已存在，但目前无法加载。请过几分钟再试。",
+      "schoolGovernedChip": "由学校决定",
+      "schoolGovernedBody": "根据学区政策，这一项由学校决定。",
+      "markSeen": "标记为已查看",
+      "seenDone": "已查看",
+      "markDiscussed": "已与家庭讨论",
+      "discussedDone": "已讨论",
+      "discussedReceiptBody": "已与家庭/支持团队讨论。",
+      "footer": "标记已查看或已讨论会为支持团队记录一份回执。它绝不会接受、拒绝或更改任何建议。"
     }
   },
   "caregiver": {
@@ -18714,7 +18878,7 @@
     "canonical": {
       "nameUnavailable": "姓名不可用",
       "notEnabled": {
-        "title": "此功能在这里尚未开启",
+        "title": "AIVO 的这一部分在这里尚未开启",
         "body": "您的学区尚未开启此 IEP 视图。学区管理员开启后，IEP 记录将显示在这里。"
       },
       "freshness": {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronDown, Menu, X } from "lucide-react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/contracts/types";
 import {
@@ -48,6 +49,14 @@ export function AdminResponsiveNav({
   const items = navItemsForRole(navGroup, role);
   const groups = React.useMemo(() => adminNavGroups(role), [role]);
   const [moreOpen, setMoreOpen] = React.useState(false);
+  // The More sheet is a real modal surface: the shared overlay primitive
+  // gives it what a bare role="dialog" never had — focus capture + trap +
+  // restoration, Escape, body scroll lock, and an inert page behind
+  // (@aivo/overlay-kit; Prompt 5 overlay consolidation).
+  const moreSheetRef = useFocusTrap<HTMLDivElement>({
+    active: moreOpen,
+    onClose: () => setMoreOpen(false),
+  });
 
   // Collapse state persists per role AND organization (redesign Phase 11).
   const storageKey = `aivo-admin-nav-collapsed:${role}:${orgId ?? "default"}`;
@@ -216,7 +225,13 @@ export function AdminResponsiveNav({
       </nav>
 
       {moreOpen ? (
-        <div role="dialog" aria-modal="true" aria-label={t("nav.more")} className="fixed inset-0 z-[100] md:hidden">
+        <div
+          ref={moreSheetRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("nav.more")}
+          className="fixed inset-0 z-[100] md:hidden"
+        >
           <div className="absolute inset-0 bg-ink/40" onClick={() => setMoreOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[75vh] overflow-y-auto rounded-t-3xl border-t border-default bg-card p-4 pb-[calc(16px+env(safe-area-inset-bottom))]">
             <div className="mb-2 flex items-center">

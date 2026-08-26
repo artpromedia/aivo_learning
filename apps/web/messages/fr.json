@@ -12563,7 +12563,8 @@
       "exports": "Rapports et exports",
       "sso": "Authentification unique",
       "scim": "Provisionnement SCIM",
-      "baselinePolicies": "Politiques de bilan initial"
+      "baselinePolicies": "Politiques de bilan initial",
+      "schoolLearners": "Élèves"
     },
     "overview": {
       "activeLearners": "Apprenants actifs",
@@ -12753,7 +12754,6 @@
         "importTitle": "Importation d’apprenants",
         "inviteFailed": "Impossible d’envoyer l’invitation. Réessayez.",
         "inviteRevoked": "Invitation révoquée.",
-        "inviteSent": "Invitation envoyée à {email}.",
         "inviteTeacher": "Inviter un enseignant",
         "inviteTeacherDesc": "Envoyez une invitation à usage unique. L’enseignant définit son propre mot de passe à l’acceptation.",
         "issuesTitle": "Problèmes",
@@ -12886,7 +12886,41 @@
         "directoryUnavailable": "Le répertoire des apprenants est indisponible pour le moment.",
         "noUnassignedLearners": "Tous les apprenants du répertoire figurent déjà sur cette liste.",
         "spedReviewsActionsCol": "Actions",
-        "spedCaseloadRosterActionsCol": "Actions"
+        "spedCaseloadRosterActionsCol": "Actions",
+        "inviteRecordedTitle": "Invitation enregistrée",
+        "inviteRecordedDesc": "L'invitation pour {email} est validée et auditée. L'envoi de l'e-mail s'exécute séparément — son statut en direct s'affiche sous Invitations en attente.",
+        "inviteStatusPersisted": "Fiche d'invitation enregistrée",
+        "inviteStatusAudit": "Piste d'audit confirmée",
+        "inviteStatusAuditPending": "Piste d'audit en attente",
+        "inviteStatusEmailQueued": "E-mail d'invitation mis en file d'attente pour envoi",
+        "inviteStatusEmailNote": "En file d'attente ne veut pas dire remis : la liste des invitations en attente montre quand l'e-mail est réellement remis, ou s'il échoue — avec le renvoi à portée de clic.",
+        "viewReceipt": "Voir le reçu de l'opération",
+        "doneAction": "Terminé",
+        "copyInviteLink": "Copier le lien d'invitation",
+        "copyLinkRotates": "Crée un nouveau lien et désactive les précédents.",
+        "linkCopied": "Lien d'invitation copié dans votre presse-papiers. Les liens précédents ne fonctionnent plus.",
+        "linkCopyManually": "Un nouveau lien a été créé mais n'a pas pu atteindre votre presse-papiers — réessayez.",
+        "resendInvite": "Renvoyer",
+        "inviteRequeued": "Un nouvel e-mail d'invitation pour {email} est en file d'attente. L'ancien lien ne fonctionne plus.",
+        "resendFailed": "L'e-mail d'invitation n'a pas pu être remis en file d'attente.",
+        "copyLinkFailed": "Un nouveau lien d'invitation n'a pas pu être créé.",
+        "inviteState": {
+          "persisted": "Enregistrée — non envoyée",
+          "email_queued": "E-mail en file d'attente",
+          "email_delivered": "E-mail remis",
+          "email_failed": "E-mail en échec",
+          "accepted": "Acceptée",
+          "expired": "Expirée",
+          "revoked": "Révoquée"
+        },
+        "staffAnnounceCount": "{count, plural, one {# enseignant trouvé} other {# enseignants trouvés}}",
+        "staffRange": "{from}–{to} sur {total}",
+        "staffPagerLabel": "Pages du personnel",
+        "importAnnounceValidated": "Validation terminée : {valid, plural, one {# ligne valide} other {# lignes valides}}, {errors, plural, one {# erreur} other {# erreurs}}, {warnings, plural, one {# avertissement} other {# avertissements}}.",
+        "importProgressLabel": "Progression de l'import",
+        "importProgress": "{done} lignes traitées sur {total}",
+        "importAnnounceDone": "Import terminé : {created} créées, {updated} mises à jour, {skipped} ignorées.",
+        "importAnnounceFailed": "L'import a échoué. Vérifiez les erreurs et réessayez."
       },
       "scopeName": "Espace de travail de l’école",
       "scopeNameSped": "Espace de travail de l’école · SPED",
@@ -12967,7 +13001,14 @@
     "scope": {
       "district": "DISTRICT",
       "platform": "PLATEFORME",
-      "school": "ÉCOLE"
+      "school": "ÉCOLE",
+      "barLabel": "Portée",
+      "organization": "Organisation",
+      "campus": "Campus",
+      "selectCampus": "Sélectionnez un campus",
+      "singleCampus": "Campus unique",
+      "organizationUnavailable": "Nom de l'organisation indisponible",
+      "organizationUnavailableHint": "Le nom d'affichage de l'organisation n'a pas pu être lu. Votre portée reste appliquée côté serveur."
     },
     "status": {
       "active": "Actif",
@@ -13086,7 +13127,10 @@
       "changedBody": "Le serveur a refusé une action que cette page proposait déjà. Les commandes sont désactivées jusqu’à ce que vous rechargiez avec votre accès actuel.",
       "changedAction": "Recharger avec l’accès actuel",
       "deniedRole": "Cette zone appartient au rôle {role}. Votre rôle ne l’inclut pas.",
-      "askContact": "Demander à {name}"
+      "askContact": "Demander à {name}",
+      "wrongScopeTitle": "Cette fiche est dans {campus}",
+      "wrongScopeBody": "{record} appartient à {campus} — un campus de votre ensemble d'affectations, mais pas celui actuellement dans la portée.",
+      "wrongScopeAction": "Basculer vers {campus}"
     },
     "freshness": {
       "live": "En direct",
@@ -13142,7 +13186,12 @@
       "auditPending": "Enregistrement…",
       "auditConfirmed": "Enregistré · {ref}",
       "auditDelayed": "Enregistré localement ; la transmission au journal d’audit est retardée et sera retentée.",
-      "auditFailed": "Échec de l’enregistrement — contactez l’assistance avant de répéter cette action."
+      "auditFailed": "Échec de l’enregistrement — contactez l’assistance avant de répéter cette action.",
+      "breadcrumb": "Reçu",
+      "backToActivity": "Retour à l'activité",
+      "unavailableTitle": "Ce reçu ne peut pas être affiché pour le moment",
+      "unavailableBody": "Le magasin des reçus n'a pas répondu. L'opération elle-même n'est pas affectée — cette page n'affiche que son enregistrement durable.",
+      "supportReference": "Référence d'assistance {reference}"
     },
     "export": {
       "title": "Exporter des données",
@@ -14002,7 +14051,9 @@
       "searchUnavailable": "La recherche est indisponible pour le moment.",
       "noResults": "Aucune correspondance.",
       "sectionLearners": "Apprenants",
-      "sectionStaff": "Personnel"
+      "sectionStaff": "Personnel",
+      "sectionRecent": "Récents",
+      "inDirectory": "Dans l'annuaire"
     },
     "bell": {
       "open": "Notifications",
@@ -14102,6 +14153,100 @@
       "denied": "Exception refusée.",
       "decisionFailed": "Impossible d’enregistrer la décision.",
       "stepUpAction": "Approuver une exception de politique"
+    },
+    "schoolLearners": {
+      "heading": "Élèves",
+      "count": "{count, plural, one {# élève} other {# élèves}}",
+      "announceCount": "{count, plural, one {# élève affiché} other {# élèves affichés}}",
+      "viewsLabel": "Vues",
+      "views": {
+        "all": "Tous les élèves",
+        "needsBaseline": "Sans niveau de départ",
+        "services": "Avec services"
+      },
+      "searchLabel": "Rechercher des élèves",
+      "searchPlaceholder": "Rechercher par nom",
+      "searchSubmit": "Rechercher",
+      "columns": {
+        "name": "Nom",
+        "id": "ID de l'élève",
+        "gradeLevel": "Niveau",
+        "enrollment": "Inscription",
+        "baseline": "Niveau de départ",
+        "open": "Ouvrir"
+      },
+      "tableCaption": "Annuaire des élèves de l'école",
+      "openLearner": "Ouvrir l'élève",
+      "openNamed": "Ouvrir {name}",
+      "clientNarrowed": "Affiné dans ce navigateur — {count, plural, one {# correspondance} other {# correspondances}}. Le serveur n'a pas exécuté cette recherche.",
+      "notServed": "Sans source de données",
+      "notServedHint": "Ce champ n'a pas encore de source de données. Il n'est pas masqué par une permission.",
+      "emptyTitle": "Pas encore d'élèves",
+      "emptyBody": "Les élèves apparaissent ici une fois inscrits sur ce campus.",
+      "noResultsTitle": "Aucune correspondance",
+      "noResultsBody": "Aucun élève ne correspond à la recherche et à la vue actuelles.",
+      "clearFilters": "Effacer les filtres",
+      "unavailableTitle": "L'annuaire des élèves n'a pas répondu",
+      "unavailableBody": "La lecture de l'annuaire a échoué. Votre accès n'est pas en cause — réessayez ou signalez la référence ci-dessous.",
+      "retry": "Réessayer",
+      "loading": "Chargement des élèves",
+      "pagination": "Pages de l'annuaire",
+      "pageOf": "Page {page} sur {pageCount}",
+      "previous": "Précédent",
+      "next": "Suivant"
+    },
+    "schoolLearner": {
+      "breadcrumb": "Élève",
+      "backToDirectory": "Retour aux élèves",
+      "sections": {
+        "summary": "Identité",
+        "enrollment": "Inscription",
+        "profile": "Profil d'apprentissage",
+        "services": "Services et aménagements",
+        "iep": "Synthèse IEP",
+        "activity": "Activité récente"
+      },
+      "fields": {
+        "learnerId": "ID de l'élève",
+        "grade": "Niveau",
+        "campus": "Campus",
+        "state": "Statut",
+        "since": "Depuis",
+        "homeroom": "Classe principale"
+      },
+      "roles": {
+        "sped_lead": "Référent SPED"
+      },
+      "roleNeeded": "Rôle requis",
+      "noData": "Aucune donnée",
+      "restrictedBody": "Cette section nécessite le rôle {role}. L'accès suit le besoin éducatif.",
+      "notContractedBody": "Aucune source de données ne dessert encore cette section. C'est une limite connue de la plateforme — ni une panne, ni une restriction de permission.",
+      "unavailableSection": "La lecture de cette section a échoué.",
+      "unavailableTitle": "Cette fiche d'élève ne peut pas être affichée pour le moment",
+      "unavailableBody": "La lecture de l'annuaire a échoué. Réessayez ou signalez la référence ci-dessous.",
+      "permissionTitle": "Votre accès a changé",
+      "permissionBody": "Votre session ne détient plus l'accès en lecture aux élèves pour ce campus.",
+      "supportReference": "Référence d'assistance {reference}",
+      "retry": "Réessayer"
+    },
+    "savedViews": {
+      "button": "Vues enregistrées",
+      "dialogTitle": "Vues enregistrées",
+      "dialogDescription": "Des filtres nommés pour cet annuaire, enregistrés dans votre compte — ils vous suivent d'un appareil et d'une session à l'autre. Les vues partagées apparaissent pour chaque administrateur de ce campus.",
+      "loading": "Chargement des vues enregistrées…",
+      "empty": "Aucune vue enregistrée pour l'instant. Enregistrez la vue actuelle ci-dessous.",
+      "applyAria": "Appliquer la vue {label}",
+      "sharedBadge": "Partagée",
+      "sharedBy": "Partagée par {name}",
+      "deleteAria": "Supprimer la vue {label}",
+      "saveHeading": "Enregistrer la vue actuelle",
+      "labelLabel": "Nom de la vue",
+      "labelPlaceholder": "p. ex. Sans niveau de départ",
+      "shareLabel": "Partager avec tous les administrateurs de ce campus",
+      "save": "Enregistrer la vue",
+      "savedAnnounce": "Vue « {label} » enregistrée",
+      "deletedAnnounce": "Vue « {label} » supprimée",
+      "errorGeneric": "Une erreur s'est produite. Réessayez."
     }
   },
   "mobile": {

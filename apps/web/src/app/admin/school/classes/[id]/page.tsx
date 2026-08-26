@@ -1,13 +1,17 @@
-import { getSession } from "@/lib/auth/session";
+import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
 import { SchoolClassroomDetail } from "@/components/admin/SchoolClassroomDetail";
 
 /**
- * School classroom detail. The school id comes from the server session
- * (a school admin's tenantId IS their school id); the classroom id is read
- * client-side from the route. The backend pins non-platform admins to their
- * own school.
+ * School classroom detail. The campus comes from the canonical school-scope
+ * resolution (verified session claims; `?school=` validated against the
+ * durable assignment set); the classroom id is read client-side from the
+ * route. The backend re-authorizes organization and school independently.
  */
-export default async function SchoolClassroomPage() {
-  const session = await getSession();
-  return <SchoolClassroomDetail schoolId={session?.tenantId ?? null} />;
+export default async function SchoolClassroomPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { schoolId } = await resolveSchoolPageScope(searchParams);
+  return <SchoolClassroomDetail schoolId={schoolId} />;
 }

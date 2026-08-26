@@ -34,7 +34,12 @@ import {
   type ImpersonationStore,
 } from "../lib/impersonation-store.js";
 
-const ADMIN_ROLE_SET = new Set(["platform_admin", "district_admin", "school_admin"]);
+// Customer-side impersonation stays role-gated to org admins; the PLATFORM
+// path is decided by the canonical capability policy (impersonation.start:
+// PLATFORM_ADMIN, SECURITY, SUPPORT — never Customer Care), so Security &
+// Trust and Support operators stop being locked out of the authority their
+// grant carries.
+const CUSTOMER_IMPERSONATOR_ROLES = new Set(["district_admin", "school_admin"]);
 
 function normalizeRole(role: string | undefined): string {
   return (role ?? "").toLowerCase();
@@ -141,7 +146,8 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     }
 
     const actorRole = normalizeRole(actorClaims.role);
-    if (!ADMIN_ROLE_SET.has(actorRole)) {
+    const platformImpersonator = hasPlatformCapability(actorClaims, "impersonation.start");
+    if (!platformImpersonator && !CUSTOMER_IMPERSONATOR_ROLES.has(actorRole)) {
       return reply.code(403).send({ error: "Only admins may impersonate" });
     }
 
@@ -303,8 +309,12 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       if (claims.imp === true) {
         return reply.code(403).send({ error: "Impersonation tokens cannot end sessions" });
       }
-      const role = normalizeRole(claims.role);
-      if (role !== "platform_admin") return reply.code(403).send({ error: "forbidden" });
+      // Remote end rides the same capability as start (HIGH_RISK
+      // "impersonation.remote_end") — those who may open a session may kill
+      // a stuck one, with the same step-up wall below.
+      if (!hasPlatformCapability(claims, "impersonation.start")) {
+        return reply.code(403).send({ error: "forbidden" });
+      }
       const stepUpError = await verifyStepUp(req);
       if (stepUpError) return reply.code(401).send({ error: "step_up_required", detail: stepUpError });
       const reason = String((req.body as { reason?: string } | undefined)?.reason ?? "").trim();
@@ -343,15 +353,17 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     async (req, reply) => {
       const claims = await readActor(req);
       if (!claims) return reply.code(401).send({ error: "Authentication required" });
-      const role = normalizeRole(claims.role);
-      // Platform reviewers see all; others see only their own history.
-      if (role === "platform_admin" && req.query.adminId) {
+      // Platform reviewers (impersonation capability) see all; others see
+      // only their own history.
+      const platformReviewer = hasPlatformCapability(claims, "impersonation.start");
+      if (platformReviewer && req.query.adminId) {
         return { sessions: store.historyForActor(req.query.adminId) };
       }
-      if (role === "platform_admin") {
+      if (platformReviewer) {
         return { sessions: store.all() };
       }
       return { sessions: store.historyForActor(claims.sub) };
     },
   );
 }
+import { hasPlatformCapability } from "@aivo/security";

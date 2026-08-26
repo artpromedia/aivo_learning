@@ -3,12 +3,19 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 import type { SerializableNavGroup } from "@/components/nav/platform-admin-nav";
 
 /**
  * Command palette (⌘K). Receives ONLY the role-filtered nav groups + actions the
  * layout already computed server-side — forbidden console labels/hrefs and
  * manage-gated actions never reach the browser (the HANDOFF's leakage fix).
+ *
+ * Overlay behaviour rides the shared primitive (@aivo/overlay-kit): focus is
+ * captured into the search field, trapped while open, and RESTORED to the
+ * topbar trigger on close; Escape closes; the page behind is scroll-locked
+ * and inert. A polite live region announces the result count so
+ * screen-reader users hear the list narrow as they type.
  */
 interface PaletteItem {
   kind: "Go to" | "Action";
@@ -29,6 +36,7 @@ export function CommandPalette({
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useFocusTrap<HTMLDivElement>({ active: true, onClose, initialFocus: inputRef });
 
   const items = useMemo<PaletteItem[]>(() => {
     const out: PaletteItem[] = [];
@@ -38,12 +46,10 @@ export function CommandPalette({
     return needle ? out.filter((i) => i.label.toLowerCase().includes(needle) || i.kind.toLowerCase().includes(needle)) : out;
   }, [q, groups, actions]);
 
-  useEffect(() => inputRef.current?.focus(), []);
   useEffect(() => setIdx(0), [q]);
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => (i + 1) % Math.max(1, items.length)); }
+      if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => (i + 1) % Math.max(1, items.length)); }
       else if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => (i - 1 + items.length) % Math.max(1, items.length)); }
       else if (e.key === "Enter") { const it = items[idx]; if (it) { onClose(); router.push(it.href); } }
     }
@@ -56,7 +62,7 @@ export function CommandPalette({
       className="fixed inset-0 z-[130] flex items-start justify-center bg-slate-900/40 px-6 pb-6 pt-[88px] backdrop-blur-sm"
       onClick={onClose}
     >
-      <div className="w-full max-w-[560px] overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Command palette">
+      <div ref={panelRef} className="w-full max-w-[560px] overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Command palette">
         <div className="flex items-center gap-3 border-b border-plane-100 px-4 py-3.5">
           <Search className="h-[18px] w-[18px] text-slate-400" />
           <input
@@ -68,6 +74,10 @@ export function CommandPalette({
             className="flex-1 bg-transparent text-[15px] text-ink outline-none"
           />
           <span className="rounded-md border border-plane-100 bg-plane-100 px-1.5 py-0.5 text-[10.5px] font-extrabold text-slate-400">ESC</span>
+        </div>
+        {/* Screen-reader state: the visual list narrowing is announced. */}
+        <div role="status" aria-live="polite" className="sr-only">
+          {items.length === 1 ? "1 result" : `${items.length} results`}
         </div>
         <div className="max-h-[360px] overflow-y-auto p-2">
           {items.length === 0 ? (

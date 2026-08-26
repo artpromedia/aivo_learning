@@ -154,7 +154,11 @@ export default async function IntelOverviewPage() {
         />
         <HealthCard
           label="Coverage"
-          href="/platform/intel/coverage"
+          // The dedicated coverage console does not exist yet; the card's
+          // jurisdiction figures come from the connector read, and Sources
+          // is where those connectors are managed — a real destination,
+          // not a 404 (admin-estate finding 12).
+          href="/platform/intel/sources"
           read={coverage}
           value={(rows) => String(new Set(rows.map((r) => r.jurisdiction)).size)}
           foot={(rows) => `${rows.length} connector${rows.length === 1 ? "" : "s"} across jurisdictions`}

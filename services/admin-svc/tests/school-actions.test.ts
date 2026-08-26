@@ -244,7 +244,7 @@ test(
         payload: {},
       });
       assert.strictEqual(crossTenant.statusCode, 403);
-      assert.strictEqual(crossTenant.json().error, "forbidden_cross_tenant");
+      assert.strictEqual(crossTenant.json().error, "school_not_in_tenant");
     } finally {
       await teardown(app, db);
     }

@@ -3,7 +3,7 @@ import {
   ScrollText, BrainCircuit, Activity, ListChecks, ClipboardCheck, LifeBuoy, BookOpen,
   SlidersHorizontal, KeyRound, Settings2, Mail, Rocket, ReceiptText, MapPinned, Armchair, Wand2,
   TicketPercent, Tablet, FileDown, BookOpenCheck, Gauge, LockKeyhole, Cable, Layers,
-  Radar, Library, RefreshCcw, GitCompare, Globe2, Scale, Database, FlaskConical,
+  Radar, Library, RefreshCcw, GitCompare, Scale, Database, FlaskConical,
   ShieldCheck, Ship, Route, BellRing, Bot, Megaphone, type LucideIcon,
 } from "lucide-react";
 
@@ -50,7 +50,11 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
       { navKey: "intel-sources", label: "Curriculum Sources", href: "/platform/intel/sources", icon: Library },
       { navKey: "intel-sync", label: "Sync Runs", href: "/platform/intel/sync", icon: RefreshCcw },
       { navKey: "intel-review", label: "Curriculum Review", href: "/platform/intel/review", icon: GitCompare },
-      { navKey: "intel-coverage", label: "Coverage", href: "/platform/intel/coverage", icon: Globe2 },
+      // "Coverage" was a permanent 404 in the sidebar of all seven platform
+      // roles — /platform/intel/coverage has no route file. Either the
+      // console exists or the item does not (admin-estate finding 12); the
+      // destination-parity suite now enforces the choice. Jurisdiction
+      // coverage is read on the intel overview and drills into Sources.
       { navKey: "intel-licenses", label: "Licenses", href: "/platform/intel/licenses", icon: Scale },
       { navKey: "intel-datasets", label: "Training Data", href: "/platform/intel/datasets", icon: Database },
       { navKey: "intel-campaigns", label: "Training Campaigns", href: "/platform/intel/campaigns", icon: FlaskConical },

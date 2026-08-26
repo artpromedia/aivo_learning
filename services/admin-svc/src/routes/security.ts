@@ -24,7 +24,7 @@ import {
   adminAuditLog,
   appendAudit,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { requireCapability } from "../lib/auth.js";
 
 const CRITERIA = new Set([
   "security",
@@ -75,25 +75,6 @@ const VULN_SOURCES = new Set([
   "internal",
 ]);
 
-async function requirePlatformAdmin(req: any, reply: any): Promise<boolean> {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
-    return false;
-  }
-  try {
-    const payload = await verifyJWT<any>(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN") {
-      reply.status(403).send({ error: "Platform admin access required" });
-      return false;
-    }
-    req.user = payload;
-    return true;
-  } catch {
-    reply.status(401).send({ error: "Invalid token" });
-    return false;
-  }
-}
 
 function mapControl(row: any) {
   return {
@@ -217,7 +198,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/controls",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db.select().from(securityControls).orderBy(asc(securityControls.code));
       return { controls: rows.map(mapControl) };
     },
@@ -227,7 +208,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/controls/:id",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.read"))) return;
       const { id } = req.params;
       const [control] = await db
         .select()
@@ -257,7 +238,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/controls",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
       const code = String(body.code ?? "").trim();
       const title = String(body.title ?? "").trim();
@@ -293,7 +274,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/controls/:id",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
       const body = req.body ?? {};
       const patch: Record<string, unknown> = { lastReviewedAt: new Date(), updatedAt: new Date() };
@@ -332,7 +313,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/incidents",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db
         .select()
         .from(securityIncidents)
@@ -355,7 +336,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/incidents",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
       const title = String(body.title ?? "").trim();
       if (!title) return reply.code(400).send({ error: "title is required" });
@@ -397,7 +378,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/incidents/:id",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
       const body = req.body ?? {};
       const patch: Record<string, unknown> = { updatedAt: new Date() };
@@ -446,7 +427,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/risks",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db.select().from(securityRisks).orderBy(desc(securityRisks.createdAt));
       return { risks: rows.map(mapRisk) };
     },
@@ -467,7 +448,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/risks",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
       const title = String(body.title ?? "").trim();
       if (!title) return reply.code(400).send({ error: "title is required" });
@@ -521,7 +502,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/risks/:id",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
       const body = req.body ?? {};
       const patch: Record<string, unknown> = { updatedAt: new Date() };
@@ -573,7 +554,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/vendors",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db.select().from(securityVendors).orderBy(asc(securityVendors.name));
       return { vendors: rows.map(mapVendor) };
     },
@@ -594,7 +575,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/vendors",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
       const name = String(body.name ?? "").trim();
       if (!name) return reply.code(400).send({ error: "name is required" });
@@ -642,7 +623,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/vendors/:id",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
       const body = req.body ?? {};
       const patch: Record<string, unknown> = { lastReviewedAt: new Date(), updatedAt: new Date() };
@@ -686,7 +667,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/vulnerabilities",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.read"))) return;
       const rows = await db
         .select()
         .from(securityVulnerabilities)
@@ -709,7 +690,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/vulnerabilities",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const body = req.body ?? {};
       const title = String(body.title ?? "").trim();
       if (!title) return reply.code(400).send({ error: "title is required" });
@@ -758,7 +739,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/security/vulnerabilities/:id",
     { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requirePlatformAdmin(req, reply))) return;
+      if (!(await requireCapability(req, reply, "security.manage"))) return;
       const { id } = req.params;
       const body = req.body ?? {};
       const patch: Record<string, unknown> = { updatedAt: new Date() };

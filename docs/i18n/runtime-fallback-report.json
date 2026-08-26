@@ -32,9 +32,9 @@
         },
         "zh": {
           "present": true,
-          "fallbackKeys": 17,
+          "fallbackKeys": 0,
           "englishSeeded": false,
-          "classification": "partially localized"
+          "classification": "fully localized"
         },
         "ja": {
           "present": true,

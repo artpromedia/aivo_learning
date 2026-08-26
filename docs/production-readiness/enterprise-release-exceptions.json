@@ -1,0 +1,35 @@
+{
+  "$comment": "Reviewed exceptions for the enterprise release certification (Prompt 6). Every entry is an explicit, owned limit of the certification scope — the evidence generator renders these verbatim and never infers new ones.",
+  "exceptions": [
+    {
+      "id": "EX-IMAGE-DIGESTS",
+      "summary": "Container/image digests are produced and verified by the CI release-manifest pipeline (build-release-manifest.mjs + verify-release-manifest.mjs) for this commit; the certification environment runs the same code as processes, bound to the SHA by the deployable-build fingerprints instead.",
+      "owner": "devops",
+      "review": "each release"
+    },
+    {
+      "id": "EX-STEP-UP-ENV",
+      "summary": "Step-up authorization (x-step-up-token) is flag-gated to production (ADMIN_ENTERPRISE_STEP_UP_AUTH defaults on only when NODE_ENV=production), so the tenant-rename and impersonation journeys ran without a step-up challenge in the certification topology. The step-up verifier itself is covered by identity-svc unit/integration suites.",
+      "owner": "security",
+      "review": "each release"
+    },
+    {
+      "id": "EX-COMMS-PROVIDER",
+      "summary": "comms-svc accepted invite emails in dev mode (no external email provider configured); the certified boundary is identity→comms durable delivery with real outage, dead-letter and resend recovery. Provider-side delivery is certified by the comms provider webhooks suites and staging.",
+      "owner": "platform",
+      "review": "each release"
+    },
+    {
+      "id": "EX-DEPLOYED-ENV",
+      "summary": "Staging/production deployed evidence (exact-SHA health, real-login write path, host routing) is produced by deploy-staging.yml's journey-evidence + certify jobs on deployment; this certification proves the same build/topology locally with the full positive/negative journey matrix.",
+      "owner": "devops",
+      "review": "each release"
+    },
+    {
+      "id": "EX-PLANE-DEV-SERVER",
+      "summary": "The platform-admin visual/interaction matrix runs against `next dev` servers with the app's fixture mode, per its harness design (playwright.plane.config.ts) — platform-plane API truth is certified separately by the full-stack journeys hitting identity/admin/billing production HTTP surfaces.",
+      "owner": "platform",
+      "review": "each release"
+    }
+  ]
+}

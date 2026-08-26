@@ -29,8 +29,12 @@ export const adminAuditLog = pgTable(
     actorId: uuid("actor_id").notNull(),
     actorEmail: varchar("actor_email", { length: 255 }).notNull(),
     actorRole: varchar("actor_role", { length: 50 }).notNull(),
-    /** Set when actor was impersonating — actor is the real admin, this is the impersonated user. */
-    onBehalfOfId: uuid("on_behalf_of_id").references(() => users.id),
+    /** Set when actor was impersonating — actor is the real admin, this is
+     *  the impersonated subject. FK to users dropped in 0235 for the same
+     *  reason as actor_id: subjects include non-user principals, and an
+     *  append-only ledger must never refuse a record over referential
+     *  bookkeeping (a refused audit row now rolls the mutation back). */
+    onBehalfOfId: uuid("on_behalf_of_id"),
     resourceType: varchar("resource_type", { length: 50 }).notNull(),
     resourceId: varchar("resource_id", { length: 255 }),
     details: jsonb("details"),

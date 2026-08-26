@@ -10,6 +10,7 @@ import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { createPilot } from "@/lib/platform-api";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import type { PilotStatusRow } from "@/lib/platform-api/types";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 const statusTone = (s: PilotStatusRow["status"]): "ok" | "warn" | "danger" =>
   s === "active" ? "ok" : s === "expired" ? "warn" : "danger";
@@ -97,6 +98,7 @@ function NewPilotDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
       <div role="dialog" aria-modal="true" aria-label="New pilot" className="w-[min(480px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <DialogTrap onClose={onCancel} />
         <h2 className="font-heading text-lg font-semibold text-ink">New organization / pilot</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">
           Creates the org tenant, allocates seats + the pilot entitlement, and emails the first admin invite — atomically.

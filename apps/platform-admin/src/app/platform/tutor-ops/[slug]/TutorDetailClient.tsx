@@ -34,6 +34,7 @@ import {
   type TutorTraceRow,
 } from "@/lib/platform-api/tutor-ops-shared";
 import { cn } from "@/lib/cn";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 /**
  * Per-tutor detail island — tab sections over what tutor-svc actually
@@ -839,6 +840,7 @@ function IncidentDialog({
         aria-modal="true"
         aria-label={isOpen ? `Mark incident for ${tutorName}` : "Resolve incident"}
       >
+        <DialogTrap onClose={onClose} />
         <h2 className="font-heading text-lg font-semibold text-ink">
           {isOpen ? `Mark an incident for ${tutorName}` : `Resolve “${dialog.kind === "resolve" ? dialog.incident.title : ""}”?`}
         </h2>

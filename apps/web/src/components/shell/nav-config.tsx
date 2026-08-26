@@ -171,6 +171,10 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.spedCaseload", href: "/admin/school/sped/caseload", icon: Users, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.spedInterventions", href: "/admin/school/sped/interventions", icon: LifeBuoy, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.classes", href: "/admin/school/classes", icon: NotebookPen, roles: ["school_admin", "sped_lead"] },
+    // The learner directory (admin-estate pass): the destination the jump
+    // palette's school learner hits open. Both school roles hold LearnerRead;
+    // unlike staff, a SPED lead belongs here.
+    { key: "admin.nav.schoolLearners", href: "/admin/school/learners", icon: GraduationCap, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.staff", href: "/admin/school/staff", icon: Users, roles: ["school_admin"] },
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
@@ -282,6 +286,7 @@ const ADMIN_GROUP_DEFS: Readonly<
       id: "school-ops",
       labelKey: "admin.navGroups.schoolOps",
       hrefs: [
+        "/admin/school/learners",
         "/admin/school/classes",
         "/admin/school/staff",
         "/admin/school/import",
@@ -320,7 +325,7 @@ const ADMIN_GROUP_DEFS: Readonly<
     {
       id: "context-account",
       labelKey: "admin.navGroups.contextAccount",
-      hrefs: ["/admin/school/classes", "/admin/school/reports", "/admin/settings"],
+      hrefs: ["/admin/school/learners", "/admin/school/classes", "/admin/school/reports", "/admin/settings"],
     },
   ],
 };

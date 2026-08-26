@@ -25,7 +25,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminOverviewPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string }>;
+  searchParams: Promise<{ period?: string; school?: string }>;
 }) {
   const session = await getSession();
   if (!session) redirect("/signin");
@@ -33,8 +33,14 @@ export default async function AdminOverviewPage({
   // plane and enter customer consoles only via audited impersonation, which
   // arrives holding a customer role) — same rule the layouts enforce.
   if (!isCustomerAdminRole(session.role)) redirect("/signin");
-  const period = parseAcademicPeriod((await searchParams).period);
-  const vm = await buildCustomerAdminDashboard(session, period);
+  const params = await searchParams;
+  const period = parseAcademicPeriod(params.period);
+  // `?school=` is a campus PREFERENCE for multi-school admins — the resolver
+  // validates it against the session's durable assignment set and fails
+  // closed on anything unlisted (school-scope canonicalization).
+  const vm = await buildCustomerAdminDashboard(session, period, {
+    requestedSchoolId: params.school ?? null,
+  });
   if (!vm) {
     // A customer-admin session WITHOUT an organization context (no tenant
     // claim) gets an explained state inside the shell — nothing is fetched,

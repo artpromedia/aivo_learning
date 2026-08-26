@@ -97,6 +97,16 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
     // permissions", and dropping it here let a fully-narrowed session regain
     // the role baseline the moment its token was re-minted.
     ...(session.permissions != null ? { permissions: session.permissions } : {}),
+    // School-scope claims (school-scope canonicalization): the stand-in
+    // token must carry the same primary school + durable assignment set the
+    // identity-issued token carried, or every school-scoped guard downstream
+    // loses its default campus the moment the real token expires. Services
+    // still re-verify against school_admin_assignments — these claims are a
+    // default, never the authority.
+    ...(session.schoolId ? { schoolId: session.schoolId } : {}),
+    ...(session.availableSchoolIds && session.availableSchoolIds.length > 0
+      ? { availableSchoolIds: session.availableSchoolIds }
+      : {}),
   })
     .setProtectedHeader({ alg: "RS256" })
     .setIssuedAt()

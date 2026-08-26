@@ -1,0 +1,28 @@
+{
+  "name": "@aivo/overlay-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "THE overlay contract for modal-like surfaces (dialogs, drawers, sheets, command palettes) shared by apps/web and apps/platform-admin: one headless focus-trap hook carrying focus capture + restoration, Tab cycling, Escape, reference-counted body scroll lock, and background inertness — so every hand-rolled role=dialog stops re-implementing (or forgetting) the same six behaviours.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^19.0.0",
+    "jsdom": "^25.0.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

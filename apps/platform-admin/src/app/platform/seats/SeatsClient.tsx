@@ -7,6 +7,7 @@ import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { setTenantSeatLimit } from "@/lib/platform-api";
 import type { SeatRow } from "@/lib/platform-api/types";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
@@ -74,6 +75,7 @@ function AdjustCapDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
       <div role="dialog" aria-modal="true" aria-label="Adjust seat cap" className="w-[min(460px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <DialogTrap onClose={onCancel} />
         <h2 className="font-heading text-lg font-semibold text-ink">Adjust seat cap — {row.name}</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">
           Currently using <b>{row.used.toLocaleString()}</b> seats. Raising the cap lets provisioning

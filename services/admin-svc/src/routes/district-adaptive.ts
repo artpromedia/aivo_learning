@@ -13,6 +13,7 @@ import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
 import {
   districtAdaptiveDaily,
+  resolveSchoolRecord,
   schoolAdminAssignments,
   type Database,
 } from "@aivo/db";
@@ -86,6 +87,23 @@ export function registerDistrictAdaptiveRoutes(app: FastifyInstance, db: Databas
       }
     }
 
+    // Fail closed BEFORE any read (school-scope canonicalization): a
+    // client-selected school must be inside the caller's authority — an
+    // assigned school for school-scoped staff, a school OF THIS TENANT for
+    // district-family admins. Nothing is queried for a request that will
+    // be refused.
+    if (req.query.schoolId) {
+      if (allowedSchoolIds && !allowedSchoolIds.includes(req.query.schoolId)) {
+        return reply.code(403).send({ error: "school_not_assigned" });
+      }
+      if (isDistrict) {
+        const record = await resolveSchoolRecord(db, req.query.schoolId);
+        if (!record || record.tenantId !== tenantId) {
+          return reply.code(403).send({ error: "school_not_in_tenant" });
+        }
+      }
+    }
+
     const days = Math.min(90, Math.max(1, Number(req.query.days ?? 30)));
     const sinceDay = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
 
@@ -110,9 +128,6 @@ export function registerDistrictAdaptiveRoutes(app: FastifyInstance, db: Databas
       .orderBy(desc(districtAdaptiveDaily.day))
       .limit(days * 64);
     rows = rows.filter((r) => String(r.day) >= sinceDay);
-    if (req.query.schoolId && allowedSchoolIds && !allowedSchoolIds.includes(req.query.schoolId)) {
-      return reply.code(403).send({ error: "school_not_assigned" });
-    }
 
     const suppressed = rows.map((r) => suppressSmallCells(r));
     const newest = suppressed[0];

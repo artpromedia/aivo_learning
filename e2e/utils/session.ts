@@ -81,6 +81,46 @@ export function mintTenantCookie(role: Role, tenantId: string, userId: string = 
   return `aivo_session=${sealSession({ userId, role, tenantId })}`;
 }
 
+/**
+ * Cookie with the FULL school-scope claim shape a real school-scoped login
+ * mints (school-scope canonicalization): distinct `tenantId` (organization)
+ * and `schoolId` (primary campus, a schools.id) plus the durable
+ * `availableSchoolIds` assignment set. Multi-campus and campus-validation
+ * journeys mint this — a session whose tenant id doubles as its school id
+ * is the legacy shape, not the canonical one, and new specs must not
+ * introduce it.
+ */
+export function mintSchoolCookie(
+  role: Role,
+  opts: {
+    tenantId: string;
+    schoolId?: string;
+    availableSchoolIds?: readonly string[];
+    userId?: string;
+    email?: string;
+  },
+): string {
+  const userId = opts.userId ?? SEEDED[role];
+  return `aivo_session=${sealSession({
+    userId,
+    role,
+    tenantId: opts.tenantId,
+    ...(opts.schoolId ? { schoolId: opts.schoolId } : {}),
+    ...(opts.availableSchoolIds && opts.availableSchoolIds.length > 0
+      ? { availableSchoolIds: opts.availableSchoolIds }
+      : {}),
+    ...(opts.email ? { email: opts.email } : {}),
+  })}`;
+}
+
+/** Cookie header variant of `mintSchoolCookie`. */
+export function schoolAuthHeaders(
+  role: Role,
+  opts: Parameters<typeof mintSchoolCookie>[1],
+): Record<string, string> {
+  return { Cookie: mintSchoolCookie(role, opts) };
+}
+
 /** Cookie header for an authenticated actor of `role`. */
 export function authHeaders(role: Role, userId?: string): Record<string, string> {
   return { Cookie: mintCookie(role, userId) };

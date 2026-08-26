@@ -28,7 +28,16 @@ export const isPlatformAdmin = (a: Actor) => a.actorRole === "platform_admin";
 export const isDistrictAdmin = (a: Actor) => a.actorRole === "district_admin";
 export const isSchoolAdmin = (a: Actor) => a.actorRole === "school_admin";
 
-/** Configure retention / catalog: platform only. */
+/**
+ * Configure retention / catalog: INTENTIONALLY SUPER-ADMIN-ONLY (documented
+ * in docs/platform-capability-matrix.md). The enterprise auth context this
+ * service consumes (@aivo/enterprise-core fastify-auth) normalizes roles to
+ * the TenantRole union, which carries "platform_admin" but none of the
+ * specialized platform operator roles — so a capability decision cannot be
+ * made at this layer without replumbing the shared middleware. Retention
+ * policy rewrites are wildcard-scope by nature; DSAR erasure separately
+ * verifies a fresh `data:erase` step-up grant per operator regardless.
+ */
 export function requirePlatformAdmin(request: FastifyRequest, reply: FastifyReply): Actor | null {
   const a = actorOf(request);
   if (!isPlatformAdmin(a)) {

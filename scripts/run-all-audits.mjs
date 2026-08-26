@@ -53,6 +53,12 @@ export const GATES = [
   { key: "persistence:stubs",      findings: ".sweep/findings-persistence-stubs.json" },
   { key: "curriculum:state-claims", findings: ".sweep/findings-check-curriculum-state-claims.json" },
   { key: "route:audit",            findings: ".sweep/findings-check-route-audit.json" },
+  // Prompt-6 release certification: every destination the two admin apps
+  // can offer (nav registries, palette actions, entity href builders,
+  // create intents, redirects) resolves to a real route or an approved
+  // external host — including the platform-admin registries and the
+  // admin-dashboard builders that the rendered-link audit cannot see.
+  { key: "destinations:audit",     findings: ".sweep/findings-destination-audit.json" },
   { key: "admin:separation",       findings: ".sweep/findings-admin-separation.json" },
   // ADR 0015 / PE-01: every admin web route must carry a declared platform
   // scope (rationale + owners + review date) — parity is never claimed by

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { selectSchoolForScope } from "@aivo/admin-contracts";
 import { getSession } from "@/lib/auth/session";
 
 /**
@@ -22,16 +23,25 @@ import { getSession } from "@/lib/auth/session";
  * endpoint (routes/team.ts is single-membership only), and a §4 control
  * ships only over a real endpoint.
  *
- * School resolution mirrors the existing SPED pages: the identity token's
- * `schoolId` claim is the primary school; for SCHOOL_ADMIN/SPED_LEAD the
- * session `tenantId` IS their school id (`/admin/school/sped/page.tsx`).
- * With neither claim, land on `/admin` — the role-switched console home —
- * rather than guessing a school.
+ * School resolution mirrors the SPED pages' canonical selection
+ * (school-scope canonicalization): the verified primary `schoolId` claim,
+ * else the sole durable assignment, else — for legacy sessions that predate
+ * school claims — the tenant id AS AN EXPLICIT ALIAS the target route
+ * resolves through the `school_tenant_aliases` mapping (never an equality).
+ * With nothing resolvable, land on `/admin` — the role-switched console
+ * home — rather than guessing a school.
  */
 export async function GET(): Promise<never> {
   const session = await getSession();
   if (!session) redirect("/signin");
-  const schoolId = session.schoolId ?? session.tenantId ?? null;
-  if (schoolId) redirect(`/admin/school/${encodeURIComponent(schoolId)}/sped`);
+  const selection = session.tenantId
+    ? selectSchoolForScope({
+        primarySchoolId: session.schoolId ?? null,
+        availableSchoolIds: session.availableSchoolIds ?? null,
+        tenantId: session.tenantId,
+        allowLegacyTenantAlias: true,
+      })
+    : null;
+  if (selection?.ok) redirect(`/admin/school/${encodeURIComponent(selection.schoolId)}/sped`);
   redirect("/admin");
 }

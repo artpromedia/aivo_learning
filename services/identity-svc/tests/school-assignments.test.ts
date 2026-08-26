@@ -22,17 +22,22 @@ interface Recorded {
     | null;
   /** Whether the assignment query should throw (simulate pre-migration). */
   assignmentsThrow?: boolean;
+  /** Soft-removed rows for the pin's campus (the explicit-revocation probe). */
+  revokedRows?: Array<{ id: string }>;
 }
 
 function mockDb(scenario: Recorded) {
-  // The resolver calls `db.select(...).from(table)...` twice — first for
-  // school_admin_assignments, then for users — and `from()` receives a
-  // Drizzle table object that doesn't expose a friendly name in mocks. We
-  // distinguish them by call order across the whole mockDb instance.
+  // The resolver calls `db.select(...).from(table)...` up to three times —
+  // school_admin_assignments (active), then users (the legacy pin), then,
+  // when the pin qualifies, a REVOKED-row probe for the pin's campus
+  // (explicit revocation beats the implicit pin — release-certification
+  // stale-role fix). `from()` receives a Drizzle table object that doesn't
+  // expose a friendly name in mocks, so we distinguish by call order.
   let selectCallIndex = 0;
   return {
     select(_columns?: unknown) {
-      const which = selectCallIndex === 0 ? "assignments" : "users";
+      const which =
+        selectCallIndex === 0 ? "assignments" : selectCallIndex === 1 ? "users" : "revoked";
       selectCallIndex += 1;
       const api: any = {
         from(_t: unknown) {
@@ -58,6 +63,17 @@ function mockDb(scenario: Recorded) {
               return;
             }
             resolve(scenario.assignmentRows);
+            return;
+          }
+          if (which === "revoked") {
+            // Pre-migration the assignments table is missing for this
+            // probe too — the resolver's catch treats that as "no explicit
+            // revocation can exist" and the pin stands.
+            if (scenario.assignmentsThrow) {
+              reject(new Error("table missing"));
+              return;
+            }
+            resolve(scenario.revokedRows ?? []);
             return;
           }
           resolve(scenario.userRow ? [scenario.userRow] : []);
@@ -103,6 +119,18 @@ test("legacy users.school_id is honoured when no durable row exists", async () =
   assert.equal(result.length, 1);
   assert.equal(result[0].schoolId, "school-x");
   assert.equal(result[0].source, "users.school_id");
+});
+
+test("an EXPLICITLY REVOKED assignment beats the stale legacy pin", async () => {
+  const db = mockDb({
+    assignmentRows: [],
+    userRow: { schoolId: "school-x", role: "SCHOOL_ADMIN", tenantId: "t1" },
+    // The durable row for this exact campus was soft-removed: the pin must
+    // NOT resurrect the access (release-certification stale-role finding).
+    revokedRows: [{ id: "rev-1" }],
+  });
+  const result = await loadSchoolAssignments(db, "user", "t1");
+  assert.deepEqual(result, []);
 });
 
 test("legacy pin is ignored when its tenant differs from the requested tenant", async () => {

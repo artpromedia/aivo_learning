@@ -2,31 +2,40 @@
 
 import type { ReactNode } from "react";
 import { X } from "lucide-react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 
 /**
  * Right-side slide-over drawer used for tenant / learner / record detail.
- * Close on backdrop click or Esc (wire Esc in the parent or a shared hook).
+ * Overlay behaviour rides the shared primitive (@aivo/overlay-kit): focus
+ * capture + trap + restoration, Escape → onClose, body scroll lock, and an
+ * inert page behind — no more "wire Esc in the parent".
  */
 export function Drawer({
   open,
   onClose,
   width = 560,
+  label = "Details",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   width?: number;
+  /** Accessible dialog name (pass the record's title where available). */
+  label?: string;
   children: ReactNode;
 }) {
+  const panelRef = useFocusTrap<HTMLDivElement>({ active: open, onClose });
   if (!open) return null;
   return (
     <>
       <div className="fixed inset-0 z-[95] bg-slate-900/45 backdrop-blur-[2px]" onClick={onClose} />
       <div
+        ref={panelRef}
         className="fixed inset-y-0 right-0 z-[96] overflow-y-auto bg-white shadow-2xl"
         style={{ width: `min(${width}px, 100%)` }}
         role="dialog"
         aria-modal="true"
+        aria-label={label}
       >
         {children}
       </div>

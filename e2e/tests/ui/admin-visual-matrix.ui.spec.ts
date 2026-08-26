@@ -4,19 +4,21 @@ import { mintCookie, type Role } from "../../utils/session";
 /**
  * Visual-regression fixture matrix — the customer-app half of doc 16's named
  * set: customer shells × {district, school, SPED} × {1280, 820, 390}. Each
- * fixture screenshots the ADMIN CHROME (shell + navigation) with the content
- * region masked, so the goldens pin layout and chrome without churning on
- * data-dependent pixels.
+ * fixture screenshots the shell AND its principal content: release
+ * certification (Prompt 6, item 6) forbids masking the principal
+ * application content, so the goldens pin the real dashboard alongside the
+ * chrome. Only genuinely nondeterministic elements are masked — the
+ * `[role=status]` snapshot clock and `[data-provenance]` read-times — the
+ * same two masks the unmasked dashboard-content goldens use.
  *
  * Gated behind E2E_VISUAL=1: screenshot goldens are platform-renderer
  * dependent, so the matrix runs where the goldens were produced (CI's linux
  * chromium) and self-skips elsewhere. First CI run generates the goldens
- * (`--update-snapshots`), after which any chrome regression fails the suite.
+ * (`--update-snapshots`), after which any regression fails the suite.
  *
- * The platform-admin half of the matrix (plane shell × {1440, 1024-rail,
- * drawer, break-glass}) needs the platform-admin app booted, which this
- * harness does not do — it belongs to that app's own harness and is tracked
- * in doc 16's definition of done.
+ * The platform-admin half of the matrix runs in ITS OWN harness
+ * (playwright.plane.config.ts, `pnpm e2e:plane` — two platform-admin dev
+ * servers) with the same no-principal-masking rule.
  */
 
 const visual = process.env.E2E_VISUAL === "1";
@@ -53,12 +55,17 @@ test.describe("admin visual fixture matrix (doc 16, customer shells)", () => {
         await signInAs(context, baseURL!, shell.role);
         const page = await context.newPage();
         await page.goto("/admin");
-        // Chrome must be settled; content may still be loading — it is masked.
         await page.getByRole("navigation", { name: "Main navigation" }).locator("visible=true").first().waitFor();
+        // The dashboard content is part of the golden — wait for the main
+        // region and the network to settle so the captured state (loaded or
+        // an honest unavailable card) is the stable one.
+        await page.getByRole("main").waitFor();
+        await page.waitForLoadState("networkidle");
         await expect(page).toHaveScreenshot(`admin-shell-${shell.slug}-${vp.width}.png`, {
-          mask: [page.locator("main")],
+          mask: [page.locator("[role=status]"), page.locator("[data-provenance]")],
           fullPage: false,
           animations: "disabled",
+          maxDiffPixels: 1500,
         });
         await context.close();
       });

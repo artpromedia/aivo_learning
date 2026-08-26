@@ -25,6 +25,7 @@ import { PolicyStatusPill } from "@/components/admin/baseline-policies/PolicySta
 import { StepUpDialog } from "@/components/admin/StepUpDialog";
 import { PolicyExceptionsQueue } from "@/components/admin/PolicyExceptionsQueue";
 import { cn } from "@/lib/cn";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 export default function BaselinePoliciesListPage() {
   const t = useTranslations("admin.baselinePolicies");
@@ -171,6 +172,7 @@ export default function BaselinePoliciesListPage() {
       {createOpen && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-ink/40 px-4" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setCreateOpen(false)}>
           <div role="dialog" aria-modal="true" aria-labelledby="new-policy-title" className="w-full max-w-[460px] rounded-[20px] bg-card p-6 shadow-card">
+            <DialogTrap onClose={() => setCreateOpen(false)} />
             <h2 id="new-policy-title" className="font-heading text-[18px] font-bold text-ink">
               {t("create.title")}
             </h2>

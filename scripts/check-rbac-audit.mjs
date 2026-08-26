@@ -868,6 +868,20 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   // seat, fail closed (null → 403 at every site). Successor to
   // isParentOrAcceptedCaregiver on those routes.
   /\bresolveParentAssessmentSubmitter\s*\(/,
+  // ─────────────────────────────────────────────────────────────────────
+  // Platform-capability gates (capability convergence, @aivo/security
+  // PLATFORM_CAPABILITIES): requireCapability / capabilityPreHandler
+  // (admin-svc), requirePlatformCapability / platformCapabilityPreHandler
+  // (identity-svc), requirePlatformPermission (billing-svc). These admit
+  // ONLY platform-operator roles through the canonical fail-closed
+  // role×permission policy — the platform plane's scope is the whole
+  // fleet by design, so a caller-tenant filter is not the applicable
+  // control on these routes.
+  /\brequireCapability\s*\(/,
+  /\bcapabilityPreHandler\s*\(/,
+  /\brequirePlatformCapability\s*\(/,
+  /\bplatformCapabilityPreHandler\s*\(/,
+  /\brequirePlatformPermission\s*\(/,
   /\bisServiceCaller\s*\(/,               // tutor-svc/src/lib/scope.ts service-token bypass
   // Care-team baseline readiness (ADR 0014) ownership gates:
   //   readAccessFor(db, user, learner) — assessment-svc baseline-requirements:

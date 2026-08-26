@@ -12563,7 +12563,8 @@
       "exports": "Berichte & Exporte",
       "sso": "Single Sign-On",
       "scim": "SCIM-Bereitstellung",
-      "baselinePolicies": "Baseline-Richtlinien"
+      "baselinePolicies": "Baseline-Richtlinien",
+      "schoolLearners": "Lernende"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -12753,7 +12754,6 @@
         "importTitle": "Lernenden-Import",
         "inviteFailed": "Die Einladung konnte nicht gesendet werden. Bitte erneut versuchen.",
         "inviteRevoked": "Einladung widerrufen.",
-        "inviteSent": "Einladung an {email} gesendet.",
         "inviteTeacher": "Lehrkraft einladen",
         "inviteTeacherDesc": "Senden Sie eine Einmal-Einladung. Die Lehrkraft legt beim Annehmen ihr eigenes Passwort fest.",
         "issuesTitle": "Probleme",
@@ -12886,7 +12886,41 @@
         "directoryUnavailable": "Das Lernenden-Verzeichnis ist derzeit nicht verfügbar.",
         "noUnassignedLearners": "Alle Lernenden im Verzeichnis stehen bereits auf dieser Liste.",
         "spedReviewsActionsCol": "Aktionen",
-        "spedCaseloadRosterActionsCol": "Aktionen"
+        "spedCaseloadRosterActionsCol": "Aktionen",
+        "inviteRecordedTitle": "Einladung gespeichert",
+        "inviteRecordedDesc": "Die Einladung für {email} ist verbindlich gespeichert und auditiert. Der E-Mail-Versand läuft separat — der Live-Status erscheint unter Ausstehende Einladungen.",
+        "inviteStatusPersisted": "Einladungsdatensatz gespeichert",
+        "inviteStatusAudit": "Audit-Protokoll bestätigt",
+        "inviteStatusAuditPending": "Audit-Protokoll ausstehend",
+        "inviteStatusEmailQueued": "Einladungs-E-Mail zur Zustellung eingereiht",
+        "inviteStatusEmailNote": "Eingereiht heißt nicht zugestellt: die Liste der ausstehenden Einladungen zeigt, wann die E-Mail tatsächlich zugestellt wird — oder ob sie fehlschlägt, mit erneutem Versand per Klick.",
+        "viewReceipt": "Vorgangsbeleg ansehen",
+        "doneAction": "Fertig",
+        "copyInviteLink": "Einladungslink kopieren",
+        "copyLinkRotates": "Erstellt einen neuen Link und deaktiviert frühere.",
+        "linkCopied": "Einladungslink in Ihre Zwischenablage kopiert. Frühere Links funktionieren nicht mehr.",
+        "linkCopyManually": "Ein neuer Link wurde erstellt, erreichte aber Ihre Zwischenablage nicht — versuchen Sie es erneut.",
+        "resendInvite": "Erneut senden",
+        "inviteRequeued": "Eine neue Einladungs-E-Mail für {email} ist eingereiht. Der frühere Link funktioniert nicht mehr.",
+        "resendFailed": "Die Einladungs-E-Mail konnte nicht erneut eingereiht werden.",
+        "copyLinkFailed": "Ein neuer Einladungslink konnte nicht erstellt werden.",
+        "inviteState": {
+          "persisted": "Gespeichert — nicht per E-Mail versandt",
+          "email_queued": "E-Mail eingereiht",
+          "email_delivered": "E-Mail zugestellt",
+          "email_failed": "E-Mail fehlgeschlagen",
+          "accepted": "Angenommen",
+          "expired": "Abgelaufen",
+          "revoked": "Widerrufen"
+        },
+        "staffAnnounceCount": "{count, plural, one {# Lehrkraft gefunden} other {# Lehrkräfte gefunden}}",
+        "staffRange": "{from}–{to} von {total}",
+        "staffPagerLabel": "Seiten der Personalliste",
+        "importAnnounceValidated": "Validierung abgeschlossen: {valid, plural, one {# gültige Zeile} other {# gültige Zeilen}}, {errors, plural, one {# Fehler} other {# Fehler}}, {warnings, plural, one {# Warnung} other {# Warnungen}}.",
+        "importProgressLabel": "Importfortschritt",
+        "importProgress": "{done} von {total} Zeilen verarbeitet",
+        "importAnnounceDone": "Import abgeschlossen: {created} erstellt, {updated} aktualisiert, {skipped} übersprungen.",
+        "importAnnounceFailed": "Der Import ist fehlgeschlagen. Prüfen Sie die Fehler und versuchen Sie es erneut."
       },
       "scopeName": "Schul-Arbeitsbereich",
       "scopeNameSped": "Schul-Arbeitsbereich · SPED",
@@ -12967,7 +13001,14 @@
     "scope": {
       "district": "BEZIRK",
       "platform": "PLATTFORM",
-      "school": "SCHULE"
+      "school": "SCHULE",
+      "barLabel": "Geltungsbereich",
+      "organization": "Organisation",
+      "campus": "Campus",
+      "selectCampus": "Campus auswählen",
+      "singleCampus": "Einzelner Campus",
+      "organizationUnavailable": "Name der Organisation nicht verfügbar",
+      "organizationUnavailableHint": "Der Anzeigename der Organisation konnte nicht gelesen werden. Ihr Geltungsbereich wird weiterhin serverseitig durchgesetzt."
     },
     "status": {
       "active": "Aktiv",
@@ -13086,7 +13127,10 @@
       "changedBody": "Der Server hat eine Aktion abgelehnt, die diese Seite bereits angeboten hatte. Die Bedienelemente sind deaktiviert, bis Sie die Seite mit Ihrem aktuellen Zugriff neu laden.",
       "changedAction": "Mit aktuellem Zugriff neu laden",
       "deniedRole": "Dieser Bereich gehört zur Rolle {role}. Ihre Rolle umfasst ihn nicht.",
-      "askContact": "{name} fragen"
+      "askContact": "{name} fragen",
+      "wrongScopeTitle": "Dieser Datensatz liegt in {campus}",
+      "wrongScopeBody": "{record} gehört zu {campus} — einem Campus Ihrer Zuweisungen, aber nicht dem aktuell gewählten.",
+      "wrongScopeAction": "Zu {campus} wechseln"
     },
     "freshness": {
       "live": "Echtzeit",
@@ -13142,7 +13186,12 @@
       "auditPending": "Wird protokolliert…",
       "auditConfirmed": "Protokolliert · {ref}",
       "auditDelayed": "Lokal protokolliert; die Übermittlung an das Audit-Protokoll ist verzögert und wird erneut versucht.",
-      "auditFailed": "Protokollierung fehlgeschlagen — kontaktieren Sie den Support, bevor Sie diese Aktion wiederholen."
+      "auditFailed": "Protokollierung fehlgeschlagen — kontaktieren Sie den Support, bevor Sie diese Aktion wiederholen.",
+      "breadcrumb": "Beleg",
+      "backToActivity": "Zurück zur Aktivität",
+      "unavailableTitle": "Dieser Beleg kann gerade nicht angezeigt werden",
+      "unavailableBody": "Der Belegspeicher hat nicht geantwortet. Der Vorgang selbst ist nicht betroffen — diese Seite zeigt nur seinen dauerhaften Datensatz.",
+      "supportReference": "Support-Referenz {reference}"
     },
     "export": {
       "title": "Daten exportieren",
@@ -14002,7 +14051,9 @@
       "searchUnavailable": "Die Suche ist derzeit nicht verfügbar.",
       "noResults": "Keine Treffer.",
       "sectionLearners": "Lernende",
-      "sectionStaff": "Personal"
+      "sectionStaff": "Personal",
+      "sectionRecent": "Zuletzt verwendet",
+      "inDirectory": "Im Verzeichnis"
     },
     "bell": {
       "open": "Benachrichtigungen",
@@ -14102,6 +14153,100 @@
       "denied": "Ausnahme abgelehnt.",
       "decisionFailed": "Die Entscheidung konnte nicht gespeichert werden.",
       "stepUpAction": "Eine Richtlinien-Ausnahme genehmigen"
+    },
+    "schoolLearners": {
+      "heading": "Lernende",
+      "count": "{count, plural, one {# Lernende:r} other {# Lernende}}",
+      "announceCount": "{count, plural, one {# Lernende:r angezeigt} other {# Lernende angezeigt}}",
+      "viewsLabel": "Ansichten",
+      "views": {
+        "all": "Alle Lernenden",
+        "needsBaseline": "Ohne Ausgangswert",
+        "services": "Mit Förderleistungen"
+      },
+      "searchLabel": "Lernende suchen",
+      "searchPlaceholder": "Nach Namen suchen",
+      "searchSubmit": "Suchen",
+      "columns": {
+        "name": "Name",
+        "id": "Lernenden-ID",
+        "gradeLevel": "Klassenstufe",
+        "enrollment": "Einschreibung",
+        "baseline": "Ausgangswert",
+        "open": "Öffnen"
+      },
+      "tableCaption": "Lernenden-Verzeichnis der Schule",
+      "openLearner": "Lernende:n öffnen",
+      "openNamed": "{name} öffnen",
+      "clientNarrowed": "In diesem Browser eingegrenzt — {count, plural, one {# Treffer} other {# Treffer}}. Der Server hat diese Suche nicht ausgeführt.",
+      "notServed": "Keine Datenquelle",
+      "notServedHint": "Dieses Feld hat noch keine Datenquelle. Es wird nicht durch Berechtigungen zurückgehalten.",
+      "emptyTitle": "Noch keine Lernenden",
+      "emptyBody": "Lernende erscheinen hier, sobald sie an diesem Campus eingeschrieben sind.",
+      "noResultsTitle": "Keine Treffer",
+      "noResultsBody": "Keine Lernenden entsprechen der aktuellen Suche und Ansicht.",
+      "clearFilters": "Filter zurücksetzen",
+      "unavailableTitle": "Das Lernenden-Verzeichnis hat nicht geantwortet",
+      "unavailableBody": "Das Lesen des Verzeichnisses ist fehlgeschlagen. Ihr Zugriff ist in Ordnung — versuchen Sie es erneut oder melden Sie die untenstehende Referenz.",
+      "retry": "Erneut versuchen",
+      "loading": "Lernende werden geladen",
+      "pagination": "Verzeichnisseiten",
+      "pageOf": "Seite {page} von {pageCount}",
+      "previous": "Zurück",
+      "next": "Weiter"
+    },
+    "schoolLearner": {
+      "breadcrumb": "Lernende:r",
+      "backToDirectory": "Zurück zu den Lernenden",
+      "sections": {
+        "summary": "Identität",
+        "enrollment": "Einschreibung",
+        "profile": "Lernprofil",
+        "services": "Förderleistungen & Nachteilsausgleiche",
+        "iep": "IEP-Zusammenfassung",
+        "activity": "Letzte Aktivität"
+      },
+      "fields": {
+        "learnerId": "Lernenden-ID",
+        "grade": "Klassenstufe",
+        "campus": "Campus",
+        "state": "Status",
+        "since": "Seit",
+        "homeroom": "Stammklasse"
+      },
+      "roles": {
+        "sped_lead": "SPED-Leitung"
+      },
+      "roleNeeded": "Rolle erforderlich",
+      "noData": "Keine Daten",
+      "restrictedBody": "Dieser Abschnitt erfordert die Rolle {role}. Der Zugriff folgt dem pädagogischen Bedarf.",
+      "notContractedBody": "Noch keine Datenquelle bedient diesen Abschnitt. Das ist eine bekannte Plattformlücke — kein Ausfall und keine Berechtigungsgrenze.",
+      "unavailableSection": "Das Lesen dieses Abschnitts ist fehlgeschlagen.",
+      "unavailableTitle": "Dieser Lernenden-Datensatz kann gerade nicht angezeigt werden",
+      "unavailableBody": "Das Lesen des Verzeichnisses ist fehlgeschlagen. Versuchen Sie es erneut oder melden Sie die untenstehende Referenz.",
+      "permissionTitle": "Ihr Zugriff hat sich geändert",
+      "permissionBody": "Ihre Sitzung hat für diesen Campus keinen Lesezugriff auf Lernende mehr.",
+      "supportReference": "Support-Referenz {reference}",
+      "retry": "Erneut versuchen"
+    },
+    "savedViews": {
+      "button": "Gespeicherte Ansichten",
+      "dialogTitle": "Gespeicherte Ansichten",
+      "dialogDescription": "Benannte Filter für dieses Verzeichnis, gespeichert in Ihrem Konto — sie begleiten Sie über Geräte und Sitzungen hinweg. Geteilte Ansichten erscheinen für alle Administrator:innen dieses Campus.",
+      "loading": "Gespeicherte Ansichten werden geladen…",
+      "empty": "Noch keine gespeicherten Ansichten. Speichern Sie die aktuelle Ansicht unten.",
+      "applyAria": "Ansicht {label} anwenden",
+      "sharedBadge": "Geteilt",
+      "sharedBy": "Geteilt von {name}",
+      "deleteAria": "Ansicht {label} löschen",
+      "saveHeading": "Aktuelle Ansicht speichern",
+      "labelLabel": "Name der Ansicht",
+      "labelPlaceholder": "z. B. Ohne Ausgangswert",
+      "shareLabel": "Mit allen Administrator:innen dieses Campus teilen",
+      "save": "Ansicht speichern",
+      "savedAnnounce": "Ansicht „{label}“ gespeichert",
+      "deletedAnnounce": "Ansicht „{label}“ gelöscht",
+      "errorGeneric": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
     }
   },
   "mobile": {

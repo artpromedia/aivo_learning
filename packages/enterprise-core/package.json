@@ -36,5 +36,8 @@
     "fastify": "^5.3.3",
     "typescript": "^5.7.3",
     "vitest": "^4.1.8"
+  },
+  "dependencies": {
+    "@aivo/security": "workspace:*"
   }
 }

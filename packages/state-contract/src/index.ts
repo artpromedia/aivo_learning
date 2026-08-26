@@ -55,6 +55,11 @@ export const ADMIN_STATE_IDS = [
   "grant.expired",
   "grant.revoked",
   "perm.changedWhileOpen",
+  // Multi-campus scope (admin-estate pass): the record exists and the caller
+  // MAY read it — from a different campus in their own assignment set. The
+  // one permission state whose answer is "switch scope", not "ask for
+  // access"; rendered by ScopeMismatchNotice, never as a silent redirect.
+  "perm.wrongScope",
   "stepup.required",
   "stepup.active",
   "stepup.expired",
@@ -168,6 +173,9 @@ export const ADMIN_STATES: Readonly<Record<AdminStateId, ReturnType<typeof admin
   "grant.expired": adminSpec("grant.expired", "blocked", true, "assertive"),
   "grant.revoked": adminSpec("grant.revoked", "blocked", true, "assertive"),
   "perm.changedWhileOpen": adminSpec("perm.changedWhileOpen", "blocked", true, "assertive"),
+  // Blocked with a one-click remedy (switch campus); polite because the
+  // notice is advisory — the operator chose to open a cross-campus link.
+  "perm.wrongScope": adminSpec("perm.wrongScope", "blocked", true, "polite"),
   "stepup.required": adminSpec("stepup.required", "confirmation", true, "polite"),
   "stepup.active": adminSpec("stepup.active", "progress", false, "polite"),
   "stepup.expired": adminSpec("stepup.expired", "blocked", true, "assertive"),

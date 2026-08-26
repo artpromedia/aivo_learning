@@ -75,6 +75,11 @@ export default defineConfig({
         /tests[\\/]ui[\\/]/,
         /tests[\\/]staging[\\/]/,
         /tests[\\/]plane[\\/]/,
+        // Full-stack certification journeys have their OWN harness
+        // (playwright.fullstack.config.ts, booted by e2e/fullstack/run.sh):
+        // the specs hard-fail without that stack by design, so they must
+        // never be collected here — they run via `pnpm e2e:fullstack`.
+        /tests[\\/]fullstack[\\/]/,
         /iep-canonical\.e2e\.spec\.ts/,
       ],
     },

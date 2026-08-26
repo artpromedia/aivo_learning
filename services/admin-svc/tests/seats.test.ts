@@ -30,7 +30,10 @@ async function seedTenant(db: any, seatLimit: number | null): Promise<string> {
   const { tenants } = await import("@aivo/db");
   const [t] = await db
     .insert(tenants)
-    .values({ name: `seat-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`, type: "B2B_DISTRICT", seatLimit } as any)
+    // "0000-" prefix: the seats route lists ORDER BY name ASC LIMIT 1000,
+    // and the shared test database accumulates tenants across suite runs —
+    // sorting first keeps this fixture on the page regardless of volume.
+    .values({ name: `0000-seat-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`, type: "B2B_DISTRICT", seatLimit } as any)
     .returning();
   return t.id as string;
 }

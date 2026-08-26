@@ -19,7 +19,8 @@
  *   - admin_audit_log                            (hash-chained audit trail)
  *
  * Auth/claims/db pattern matches the existing admin-svc routes: a Bearer JWT is
- * verified with @aivo/security verifyJWT, PLATFORM_ADMIN is required, and `db`
+ * verified with @aivo/security and authorized per route through the canonical
+ * platform capability policy, and `db`
  * is the drizzle handle passed in from buildApp(). Writes are recorded via the
  * shared logAuditEvent() helper (audit.ts) which hash-chains into
  * admin_audit_log.
@@ -34,39 +35,22 @@ import {
   webLessonObjectiveTemplates,
   emailOutbox,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
 import { logAuditEvent } from "./audit.js";
+import { requireCapability } from "../lib/auth.js";
 
 // ---------------------------------------------------------------------------
-// Auth — PLATFORM_ADMIN only (same pattern as settings.ts).
+// Auth — canonical platform capabilities, assigned PER ROUTE below (this
+// legacy console mixes domains: platform settings, security toggles,
+// compliance export scheduling, operator invites, content authoring).
 // ---------------------------------------------------------------------------
 type AdminActor = {
   sub: string;
   role: string;
   email?: string;
-  tenantId?: string;
-  impersonatedBy?: string;
+  tenantId?: string | null;
+  impersonatedBy?: string | null;
 };
 
-async function requirePlatformAdmin(req: any, reply: any): Promise<AdminActor | null> {
-  const auth = req.headers.authorization as string | undefined;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
-    return null;
-  }
-  try {
-    const payload = (await verifyJWT(auth.slice(7).trim())) as AdminActor;
-    if (payload.role !== "PLATFORM_ADMIN") {
-      reply.status(403).send({ error: "Platform admin access required" });
-      return null;
-    }
-    req.user = payload;
-    return payload;
-  } catch {
-    reply.status(401).send({ error: "Invalid token" });
-    return null;
-  }
-}
 
 // tenantId on email_outbox is a UUID column; only set it when the claim is one.
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -139,7 +123,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
     "/api/admin-svc/settings/platform",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      const actor = await requirePlatformAdmin(req, reply);
+      const actor = await requireCapability(req, reply, "platform.read");
       if (!actor) return;
 
       const tenantId = settingsKey(actor);
@@ -176,7 +160,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
       },
     },
     async (req, reply) => {
-      const actor = await requirePlatformAdmin(req, reply);
+      const actor = await requireCapability(req, reply, "content.manage");
       if (!actor) return;
 
       const code = (req.body?.code ?? "").trim();
@@ -236,7 +220,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
       },
     },
     async (req, reply) => {
-      const actor = await requirePlatformAdmin(req, reply);
+      const actor = await requireCapability(req, reply, "security.manage");
       if (!actor) return;
 
       const enabled = Boolean(req.body?.enabled);
@@ -273,7 +257,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
       },
     },
     async (req, reply) => {
-      const actor = await requirePlatformAdmin(req, reply);
+      const actor = await requireCapability(req, reply, "security.manage");
       if (!actor) return;
 
       const enabled = Boolean(req.body?.enabled);
@@ -312,7 +296,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
       },
     },
     async (req, reply) => {
-      const actor = await requirePlatformAdmin(req, reply);
+      const actor = await requireCapability(req, reply, "compliance.manage");
       if (!actor) return;
 
       const enabled = Boolean(req.body?.enabled);
@@ -353,7 +337,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
       },
     },
     async (req, reply) => {
-      const actor = await requirePlatformAdmin(req, reply);
+      const actor = await requireCapability(req, reply, "users.manage");
       if (!actor) return;
 
       const role = (req.body?.role ?? "").trim();
@@ -415,7 +399,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
       },
     },
     async (req, reply) => {
-      const actor = await requirePlatformAdmin(req, reply);
+      const actor = await requireCapability(req, reply, "content.manage");
       if (!actor) return;
 
       const lessonId = req.params.lessonId;
@@ -464,7 +448,7 @@ export function registerContentPlatformRoutes(app: FastifyInstance, db: any): vo
     "/api/admin-svc/services",
     { schema: { tags: ["platform"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      const actor = await requirePlatformAdmin(req, reply);
+      const actor = await requireCapability(req, reply, "platform.read");
       if (!actor) return;
       return PLATFORM_SERVICES;
     },

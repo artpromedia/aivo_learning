@@ -38,9 +38,17 @@ const TONE_VALUE: Record<PanelTone, string> = {
   neutral: "text-ink",
 };
 
-export async function SchoolServePosture({ schoolId }: { schoolId: string | null }) {
-  if (!schoolId) return null;
-  const bag = await readSchoolServeSources(schoolId);
+export async function SchoolServePosture({
+  tenantId,
+  schoolId,
+}: {
+  /** The verified ORGANIZATION (session tenant) — keys the serve reads. */
+  tenantId: string | null;
+  /** The resolved campus — envelope attribution only. */
+  schoolId: string | null;
+}) {
+  if (!tenantId) return null;
+  const bag = await readSchoolServeSources({ tenantId, schoolId });
   const tutors = listTutorShells().map((shell) => ({
     slug: shell.slug,
     name: shell.name,

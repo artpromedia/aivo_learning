@@ -18,7 +18,7 @@ import { tenants } from "@aivo/db";
 import { eq } from "drizzle-orm";
 import { internalServiceToken } from "@aivo/security";
 import { requireStepUp } from "./step-up.js";
-import { requirePlatformAdmin } from "./admin.js";
+import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
 import {
   ensureFirstAdminAvailable,
   insertDistrictTenant,
@@ -62,7 +62,7 @@ export async function registerPilotRoutes(app: FastifyInstance) {
   app.post(
     "/api/admin/pilots",
     {
-      preHandler: [requirePlatformAdmin, requireStepUp("pilot:create")],
+      preHandler: [platformCapabilityPreHandler("tenants.manage"), requireStepUp("pilot:create")],
       config: {
         rateLimit: {
           max: 10,

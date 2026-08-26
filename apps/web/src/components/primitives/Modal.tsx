@@ -3,6 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { useFocusTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
 
 const sizes = {
@@ -31,22 +32,6 @@ export interface ModalProps {
   initialFocus?: React.RefObject<HTMLElement | null>;
 }
 
-const FOCUSABLE =
-  'a[href],button:not([disabled]),textarea,input,select,[tabindex]:not([tabindex="-1"])';
-
-// Body scroll lock is reference-counted: with stacked modals (an edit modal
-// and its unsaved-changes guard) the inner modal's close must not unlock the
-// page while the outer one is still open.
-let scrollLocks = 0;
-function lockBodyScroll() {
-  scrollLocks += 1;
-  document.body.style.overflow = "hidden";
-}
-function unlockBodyScroll() {
-  scrollLocks = Math.max(0, scrollLocks - 1);
-  if (scrollLocks === 0) document.body.style.overflow = "";
-}
-
 export function Modal({
   open,
   onClose,
@@ -60,64 +45,23 @@ export function Modal({
   className,
   initialFocus,
 }: ModalProps) {
-  const panelRef = React.useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = React.useState(false);
   const titleId = React.useId();
   const descId = React.useId();
 
   React.useEffect(() => setMounted(true), []);
 
-  // The open effect reads `onClose` through a ref: an inline closure is a new
-  // identity every parent render, and with it in the dep array each re-render
-  // re-ran the effect — restoring focus to `previouslyFocused` and scheduling
-  // another panel focus, stealing focus from whatever the open modal had
-  // deliberately focused.
-  const onCloseRef = React.useRef(onClose);
-  React.useEffect(() => {
-    onCloseRef.current = onClose;
+  // THE shared overlay primitive (@aivo/overlay-kit): focus capture +
+  // trap + restoration, Escape, reference-counted body scroll lock, and
+  // background inertness — one contract for every modal-like surface. The
+  // panel itself is this dialog's default focus target (callers override
+  // with `initialFocus` for a safe default action).
+  const panelRef = useFocusTrap<HTMLDivElement>({
+    active: open && mounted,
+    onClose,
+    initialFocus,
+    fallbackFocus: "container",
   });
-
-  React.useEffect(() => {
-    if (!open) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    lockBodyScroll();
-    // One deterministic focus pass: the caller's initial target when given
-    // (a dialog's safe default action), the panel otherwise. Anything
-    // timer-based here races this rAF and loses on a slow frame.
-    requestAnimationFrame(() => {
-      const target = initialFocus?.current ?? panelRef.current;
-      target?.focus();
-    });
-
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        onCloseRef.current();
-        return;
-      }
-      if (e.key === "Tab" && panelRef.current) {
-        const nodes = panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE);
-        if (nodes.length === 0) {
-          e.preventDefault();
-          return;
-        }
-        const first = nodes[0];
-        const last = nodes[nodes.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    }
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      unlockBodyScroll();
-      previouslyFocused?.focus?.();
-    };
-  }, [open, initialFocus]);
 
   if (!mounted || !open) return null;
 

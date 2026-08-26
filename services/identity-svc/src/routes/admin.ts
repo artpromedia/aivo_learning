@@ -9,6 +9,7 @@ import {
   adminAuditLog,
   appendAudit,
   districtAdminInvites,
+  loadSchoolAssignments,
 } from "@aivo/db";
 import { signJWT, verifyJWT } from "@aivo/security";
 import {
@@ -45,6 +46,7 @@ import {
   inviteFirstDistrictAdmin,
   DistrictInviteDeliveryError,
 } from "../lib/district-onboarding.js";
+import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
 
 // Sprint 10: legacy admin reads now live behind admin-svc. Mark them
 // deprecated for one cycle (default 90 days). Mutations remain canonical
@@ -132,21 +134,6 @@ async function requireAdmin(req: any, reply: any) {
   }
 }
 
-export async function requirePlatformAdmin(req: any, reply: any) {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Missing authorization header" });
-  }
-  try {
-    const payload = await verifyJWT(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN") {
-      return reply.status(403).send({ error: "Platform admin access required" });
-    }
-    req.user = payload;
-  } catch {
-    return reply.status(401).send({ error: "Invalid token" });
-  }
-}
 
 export async function registerAdminRoutes(app: FastifyInstance) {
   const db = (app as any).db;
@@ -330,7 +317,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     "/api/admin/users/:id",
     {
       schema: updateAdminUsersByIdSchema,
-      preHandler: [requirePlatformAdmin, requireStepUp("role:change")],
+      preHandler: [platformCapabilityPreHandler("users.manage"), requireStepUp("role:change")],
     },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
@@ -384,7 +371,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     "/api/admin/users/:id",
     {
       schema: deleteAdminUsersByIdSchema,
-      preHandler: [requirePlatformAdmin, requireStepUp("user:delete")],
+      preHandler: [platformCapabilityPreHandler("users.manage"), requireStepUp("user:delete")],
     },
     async (req, reply) => {
       const { id } = req.params as { id: string };
@@ -434,7 +421,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.post(
     "/api/admin/users/:id/reactivate",
-    { schema: adminUsersByIdReactivateSchema, preHandler: requirePlatformAdmin },
+    { schema: adminUsersByIdReactivateSchema, preHandler: platformCapabilityPreHandler("users.manage") },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
@@ -478,7 +465,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     "/api/admin/users/:id/reset-password",
     {
       schema: adminUsersByIdResetPasswordSchema,
-      preHandler: [requirePlatformAdmin, requireStepUp("config:update")],
+      preHandler: [platformCapabilityPreHandler("users.manage"), requireStepUp("config:update")],
     },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
@@ -720,7 +707,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     "/api/admin/tenants/:id",
     {
       schema: updateAdminTenantsByIdSchema,
-      preHandler: [requirePlatformAdmin, requireStepUp("tenant:suspend")],
+      preHandler: [platformCapabilityPreHandler("tenants.manage"), requireStepUp("tenant:suspend")],
     },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
@@ -789,7 +776,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
   app.post(
     "/api/admin/impersonate",
     {
-      preHandler: [requirePlatformAdmin, requireStepUp("user:impersonate")],
+      preHandler: [platformCapabilityPreHandler("impersonation.start"), requireStepUp("user:impersonate")],
       schema: {
         tags: ["Admin"],
         body: {
@@ -816,6 +803,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           name: users.name,
           role: users.role,
           tenantId: users.tenantId,
+          schoolId: users.schoolId,
         })
         .from(users)
         .where(eq(users.id, userId))
@@ -825,6 +813,28 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         return reply.status(404).send({ error: "User not found" });
       }
 
+      // School-scope canonicalization: the impersonation token must carry
+      // the SUBJECT's school claims (primary + durable assignment set) so
+      // an impersonated SCHOOL_ADMIN / SPED_LEAD session passes the same
+      // school-scope gates the customer's own staff does — while the
+      // `impersonatedBy` attribution below keeps every audit row naming
+      // the operator. Assignments are the durable table's truth at mint
+      // time, never client input.
+      let targetSchoolIds: string[] | undefined;
+      if (
+        targetUser.tenantId
+        && ["SCHOOL_ADMIN", "SPED_LEAD"].includes(String(targetUser.role))
+      ) {
+        const assignments = await loadSchoolAssignments(
+          db,
+          targetUser.id,
+          targetUser.tenantId,
+        );
+        if (assignments.length > 0) {
+          targetSchoolIds = assignments.map((a) => a.schoolId);
+        }
+      }
+
       const startedAt = Date.now();
       const impersonatedToken = await signJWT({
         sub: targetUser.id,
@@ -832,6 +842,10 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         role: targetUser.role,
         email: targetUser.email || "",
         name: targetUser.name,
+        ...(targetUser.schoolId ? { schoolId: targetUser.schoolId } : {}),
+        ...(targetSchoolIds && targetSchoolIds.length > 0
+          ? { availableSchoolIds: targetSchoolIds }
+          : {}),
         impersonatedBy: adminUser.sub,
         impersonationStartedAt: startedAt,
       });
@@ -949,7 +963,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
   app.post(
     "/api/admin/create-team-member",
     {
-      preHandler: requirePlatformAdmin,
+      preHandler: platformCapabilityPreHandler("users.manage"),
       schema: {
         tags: ["Admin"],
         body: {
@@ -1057,7 +1071,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
   app.post(
     "/api/admin/create-district",
     {
-      preHandler: [requirePlatformAdmin, requireStepUp("district:create")],
+      preHandler: [platformCapabilityPreHandler("tenants.manage"), requireStepUp("district:create")],
       config: {
         rateLimit: {
           max: 10,
@@ -1146,7 +1160,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
   app.get(
     "/api/admin/district-invites",
     {
-      preHandler: requirePlatformAdmin,
+      preHandler: platformCapabilityPreHandler("tenants.read"),
       schema: {
         tags: ["Admin"],
         querystring: {
@@ -1189,7 +1203,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.post(
     "/api/admin/district-invites/:id/resend",
-    { preHandler: [requirePlatformAdmin, requireStepUp("district:admin-mgmt")] },
+    { preHandler: [platformCapabilityPreHandler("tenants.manage"), requireStepUp("district:admin-mgmt")] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const [invite] = await db
@@ -1252,7 +1266,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.post(
     "/api/admin/district-invites/:id/revoke",
-    { preHandler: [requirePlatformAdmin, requireStepUp("district:admin-mgmt")] },
+    { preHandler: [platformCapabilityPreHandler("tenants.manage"), requireStepUp("district:admin-mgmt")] },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
       const [invite] = await db

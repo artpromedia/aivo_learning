@@ -11,6 +11,7 @@ import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
 import type { Role } from "@/lib/contracts/types";
 import { NavEntry, NavSectionHeading, type NavContext } from "./navPrimitives";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 export interface ShellUser {
   name: string;
@@ -59,6 +60,7 @@ export function MoreMenu({
 
   return (
     <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t("nav.more")}>
+      <DialogTrap onClose={onClose} />
       <button
         type="button"
         aria-label={t("common.actions.close")}

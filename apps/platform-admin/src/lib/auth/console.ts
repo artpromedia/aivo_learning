@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Permission, effectivePermissions, hasPermission } from "@aivo/security/permissions";
 import { requirePlatform } from "./session";
 import {
-  canSee, canManage, NAV_PERMISSION, platformRoleFromWire, type PlatformRole,
+  canSee, canManage, NAV_PERMISSION, navManagePermission, platformRoleFromWire, type PlatformRole,
 } from "@/lib/rbac/roles";
 
 /**
@@ -76,9 +76,18 @@ export async function requireConsole(navKey: string): Promise<PlatformSessionVie
   return view;
 }
 
-/** True when the operator may MUTATE this console's resources (UX gate only). */
+/**
+ * True when the operator may MUTATE this console's resources. Delegates to
+ * the CANONICAL policy (capability convergence): the UX matrix row AND the
+ * session's real permission set must both agree — a hand-edited matrix can
+ * narrow what the chrome offers but can never offer authority the signed
+ * session does not hold (narrowed/revoked bags included). Services still
+ * re-authorize every mutation; this keeps the chrome honest.
+ */
 export function mayManage(view: PlatformSessionView, navKey: string): boolean {
-  return canManage(view.role, navKey);
+  if (!canManage(view.role, navKey)) return false;
+  const perm = navManagePermission(navKey);
+  return !perm || hasPermission(view.permissions, perm);
 }
 
 /** Operator card shape consumed by client islands (StepUpDialog, etc.). */

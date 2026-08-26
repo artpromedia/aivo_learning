@@ -231,6 +231,14 @@ export interface ImpersonationClaims {
   tenantId: string;
   role: string;
   availableRoles?: string[];
+  /**
+   * SUBJECT's school claims (school-scope canonicalization): the primary
+   * schools.id and the durable assignment set, so an impersonated
+   * school-scoped session passes the same campus gates the customer's own
+   * staff does. Attribution stays on `act`.
+   */
+  schoolId?: string;
+  availableSchoolIds?: string[];
   /** Acting admin's user id. */
   act: string;
   imp: true;
@@ -252,6 +260,8 @@ export interface BuildClaimsInput {
   subjectEmail?: string;
   subjectName?: string;
   subjectAvailableRoles?: string[];
+  /** Subject's durable school assignments at mint time (schools.id set). */
+  subjectAvailableSchoolIds?: string[];
   now?: number;
 }
 
@@ -267,6 +277,10 @@ export function buildImpersonationClaims(input: BuildClaimsInput): Impersonation
     tenantId: input.subject.tenantId,
     role: input.subject.role,
     availableRoles: input.subjectAvailableRoles ?? [input.subject.role],
+    ...(input.subject.schoolId ? { schoolId: input.subject.schoolId } : {}),
+    ...(input.subjectAvailableSchoolIds && input.subjectAvailableSchoolIds.length > 0
+      ? { availableSchoolIds: input.subjectAvailableSchoolIds }
+      : {}),
     act: input.actorId,
     imp: true,
     imp_exp: nowSec + input.ttlSeconds,

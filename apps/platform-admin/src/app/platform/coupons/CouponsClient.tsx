@@ -13,6 +13,7 @@ import {
 } from "@/lib/platform-api";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import type { CouponRow, CouponRedemptionRow } from "@/lib/platform-api/types";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 const FIELD =
   "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
@@ -244,6 +245,7 @@ function NewCouponDialog({ onCancel, onCreated }: { onCancel: () => void; onCrea
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
       <div role="dialog" aria-modal="true" aria-label="New coupon" className="max-h-[90vh] w-[min(520px,100%)] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <DialogTrap onClose={onCancel} />
         <h2 className="font-heading text-lg font-semibold text-ink">New coupon</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">
           One named code. Pilot-access codes grant a full tenant entitlement on redemption; discounts apply at checkout. Redemption is atomic — concurrent redeems can never exceed the cap.
@@ -309,6 +311,7 @@ function BulkGenerateDialog({ onCancel, onCreated }: { onCancel: () => void; onC
     return (
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm">
         <div role="dialog" aria-modal="true" aria-label="Generated codes" className="max-h-[90vh] w-[min(520px,100%)] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+        <DialogTrap onClose={() => setConfirmDismiss(true)} />
           <h2 className="font-heading text-lg font-semibold text-ink">{generated.length} codes generated</h2>
           <p className="mt-1.5 text-[13px] text-slate-500">
             Copy or download them now — this is the only time the batch is shown together. Individual codes stay visible on the codes list.

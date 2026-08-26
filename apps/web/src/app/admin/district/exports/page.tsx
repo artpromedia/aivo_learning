@@ -17,6 +17,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { EmptyState } from "@/components/states/EmptyState";
 import { cn } from "@/lib/cn";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 /**
  * ★Reports & exports — district console (admin design docs 06 + 10; packet
@@ -291,6 +292,8 @@ function OrgExportWizard({
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t("title")} className="fixed inset-0 z-[120] flex items-center justify-center">
+      {/* Escape follows the backdrop rule: dismissable only once the job is queued. */}
+      <DialogTrap onClose={() => { if (jobId) onClose(); }} />
       <div className="absolute inset-0 bg-ink/40" onClick={jobId ? onClose : undefined} />
       <div className="relative m-4 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-card border border-default bg-card shadow-modal">
         <header className="border-b border-subtle px-5 py-3.5">

@@ -32,8 +32,9 @@
  * removes is the unbounded latency and the untracked-promise failure mode,
  * and `close()` drains the tail on graceful shutdown.
  */
-import { adminAuditLog, appendAudit } from "@aivo/db";
+import { adminAuditLog, appendAudit, enqueueAdaptiveEvent } from "@aivo/db";
 import { createCounter, type Logger } from "@aivo/observability";
+import { ADMIN_SVC_SOURCE, AUDIT_APPEND_EVENT } from "./operations.js";
 
 export interface ReadAuditEntry {
   /** Dedupe key: one audit row per request id, ever. */
@@ -141,6 +142,41 @@ export function createReadAuditQueue(options: ReadAuditQueueOptions): ReadAuditQ
             attempts: pending.attempts,
             pg_code: String((err as { cause?: { code?: unknown }; code?: unknown })?.cause?.code ?? (err as { code?: unknown })?.code ?? ""),
           });
+          // Durable fallback (admin-estate Prompt 4): in-memory dead letters
+          // die with the process — hand the append to the transactional
+          // outbox so the drain worker replays it into the ledger. The
+          // request-id idempotency key keeps a replayed retry to ONE row.
+          try {
+            await enqueueAdaptiveEvent(db as never, {
+              tenantId: pending.entry.tenantId,
+              eventType: AUDIT_APPEND_EVENT,
+              aggregateType: "sensitive_read",
+              aggregateId: pending.entry.requestId,
+              payload: {
+                action: pending.entry.action,
+                actorId: pending.entry.actorId,
+                actorEmail: pending.entry.actorEmail,
+                actorRole: pending.entry.actorRole,
+                onBehalfOfId: pending.entry.onBehalfOfId,
+                resourceType: pending.entry.resourceType,
+                resourceId: pending.entry.resourceId,
+                details: { ...pending.entry.details, requestId: pending.entry.requestId },
+                ipAddress: null,
+                userAgent: null,
+                tenantId: pending.entry.tenantId,
+              },
+              sourceService: ADMIN_SVC_SOURCE,
+              audience: ADMIN_SVC_SOURCE,
+              idempotencyKey: `audit:read:${pending.entry.requestId}`,
+            });
+            counters.increment(1, { event: "outbox_deferred" });
+          } catch (outboxErr) {
+            counters.increment(1, { event: "outbox_defer_failed" });
+            log.error("district_read_audit_outbox_defer_failed", {
+              request_id: pending.entry.requestId,
+              err: String((outboxErr as Error)?.message ?? outboxErr),
+            });
+          }
         } else {
           counters.increment(1, { event: "retry" });
           // Same entry object back onto the queue — the retry IS the

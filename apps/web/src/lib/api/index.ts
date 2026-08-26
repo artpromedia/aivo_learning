@@ -4076,17 +4076,48 @@ export interface SchoolTeacherRow {
   lastLoginAt: string | null;
   createdAt: string;
 }
+/** The SEPARATED invitation states (admin-estate finding 7): a stored row
+ *  proves persistence only — these say what is actually true about the
+ *  email. Mirrors @aivo/admin-contracts INVITATION_STATES. */
+export type SchoolInviteState =
+  | "persisted"
+  | "email_queued"
+  | "email_delivered"
+  | "email_failed"
+  | "accepted"
+  | "expired"
+  | "revoked";
+export interface SchoolInviteDelivery {
+  queued: number;
+  accepted: number;
+  failed: number;
+  retryable: boolean;
+}
 export interface SchoolPendingInvite {
   id: string;
   email: string;
   name: string | null;
   expiresAt: string;
   createdAt: string;
+  /** Delivery truth per invite; null when no email was ever enqueued. */
+  delivery: SchoolInviteDelivery | null;
+  state: SchoolInviteState;
 }
 export interface SchoolStaffResponse {
   school: { id: string; name: string };
   teachers: SchoolTeacherRow[];
   pendingInvites: SchoolPendingInvite[];
+}
+/** Wire shape of the AdminOperationSummary every lifecycle mutation returns
+ *  alongside its payload (@aivo/admin-contracts/operation). */
+export interface AdminOperationSummaryWire {
+  operationId: string;
+  persistenceStatus: "committed" | "rolled_back";
+  auditStatus: "pending" | "confirmed" | "delayed" | "failed";
+  deliveryStatus: "none" | "queued" | "delivering" | "delivered" | "partial" | "failed";
+  result: string;
+  receiptPath: string;
+  replayed?: boolean;
 }
 function schoolStaffQs(schoolId?: string | null): string {
   return schoolId ? `?schoolId=${encodeURIComponent(schoolId)}` : "";
@@ -4098,6 +4129,93 @@ export const listSchoolTeachers = (schoolId?: string | null) =>
     (w) => w,
     identityBackendUnavailable,
   );
+/** One PAGE of the staff directory (server-searched, cursor-paginated —
+ *  mirrors the learner directory contract). At 5,000-staff scale the
+ *  browser never downloads the full staff list: the palette asks for its
+ *  8 hits and the directory for one page. Pending invites ride the first
+ *  page only. */
+export interface SchoolStaffPageWire {
+  school: { id: string; name: string };
+  rows: SchoolTeacherRow[];
+  total: number;
+  /** 0-based index of the first row (for "51–100 of N" ranges). */
+  offset: number;
+  asOf: string;
+  nextCursor: string | null;
+  prevCursor: string | null;
+  serverSearched: true;
+  pendingInvites?: SchoolPendingInvite[];
+}
+export const fetchSchoolStaffPage = (
+  schoolId: string | null | undefined,
+  opts: { q?: string; cursor?: string | null; limit?: number; sort?: string; dir?: "asc" | "desc" } = {},
+) => {
+  const params = new URLSearchParams();
+  if (schoolId) params.set("schoolId", schoolId);
+  params.set("limit", String(opts.limit ?? 50));
+  if (opts.q) params.set("q", opts.q);
+  if (opts.cursor) params.set("cursor", opts.cursor);
+  if (opts.sort) params.set("sort", opts.sort);
+  if (opts.dir) params.set("dir", opts.dir);
+  return viaService<SchoolStaffPageWire, SchoolStaffPageWire>(
+    "identity",
+    `/api/school/teachers?${params.toString()}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+};
+
+/** Durable saved directory views (Prompt 5, item 8). A view's `query` is
+ *  the surface's URL-PARAM representation (string → string): applying one
+ *  replays those params through the surface's own validator, so a stale
+ *  stored view degrades to defaults instead of crashing the directory.
+ *  Rows live server-side (admin_saved_views) — they survive logout/login
+ *  and follow the administrator across devices by construction. */
+export type SchoolSavedViewSurface = "school-learners" | "school-staff";
+export interface SchoolSavedViewWire {
+  id: string;
+  surface: string;
+  label: string;
+  query: Record<string, string>;
+  shared: boolean;
+  /** True when the caller owns this view (owners may delete personal views). */
+  own: boolean;
+  /** Set only on shared views owned by a colleague. */
+  ownerName: string | null;
+  updatedAt: string;
+}
+export const fetchSchoolSavedViews = (
+  schoolId: string | null | undefined,
+  surface: SchoolSavedViewSurface,
+) => {
+  const params = new URLSearchParams({ surface });
+  if (schoolId) params.set("schoolId", schoolId);
+  return viaService<{ views: SchoolSavedViewWire[] }, SchoolSavedViewWire[]>(
+    "identity",
+    `/api/school/views?${params.toString()}`,
+    (w) => w.views ?? [],
+    identityBackendUnavailable,
+  );
+};
+export const saveSchoolSavedView = (
+  schoolId: string | null | undefined,
+  view: { surface: SchoolSavedViewSurface; label: string; query: Record<string, string>; shared?: boolean },
+) =>
+  viaServiceWrite<{ view: SchoolSavedViewWire }, SchoolSavedViewWire>(
+    "identity",
+    `/api/school/views${schoolStaffQs(schoolId)}`,
+    { method: "POST", body: view },
+    (w) => w.view,
+    identityBackendUnavailable,
+  );
+export const deleteSchoolSavedView = (viewId: string, schoolId?: string | null) =>
+  viaServiceWrite<{ ok: boolean }, { ok: boolean }>(
+    "identity",
+    `/api/school/views/${encodeURIComponent(viewId)}${schoolStaffQs(schoolId)}`,
+    { method: "DELETE" },
+    (w) => ({ ok: Boolean(w.ok) }),
+    identityBackendUnavailable,
+  );
 export interface SchoolTeacherInvite {
   invite: {
     id: string;
@@ -4107,14 +4225,50 @@ export interface SchoolTeacherInvite {
     schoolId: string;
     expiresAt: string;
   };
+  /** One-time copy-link URL — present on FRESH creates only (an idempotent
+   *  replay deliberately omits it; use the link endpoint, which rotates). */
+  inviteUrl?: string;
+  /** Truthful lifecycle summary: persisted + audit-confirmed + email QUEUED
+   *  (not "sent"). The UI must render success from this, not assume it. */
+  operation?: AdminOperationSummaryWire;
 }
 export const inviteSchoolTeacher = (
-  input: { email: string; name: string; schoolId?: string | null },
+  input: { email: string; name: string; schoolId?: string | null; idempotencyKey?: string },
 ) =>
   viaServiceWrite<SchoolTeacherInvite, SchoolTeacherInvite>(
     "identity",
     `/api/school/teachers${schoolStaffQs(input.schoolId)}`,
-    { method: "POST", body: { email: input.email, name: input.name } },
+    {
+      method: "POST",
+      body: { email: input.email, name: input.name },
+      headers: input.idempotencyKey ? { "idempotency-key": input.idempotencyKey } : undefined,
+    },
+    (w) => w,
+    identityBackendUnavailable,
+  );
+/** Resend a pending invite: rotates the token (earlier links stop working)
+ *  and queues a fresh email through the durable outbox. 429 = cooldown. */
+export const resendSchoolTeacherInvite = (inviteId: string, schoolId?: string | null) =>
+  viaServiceWrite<
+    { ok: boolean; invite: { id: string; expiresAt: string }; operation?: AdminOperationSummaryWire },
+    { ok: boolean; invite: { id: string; expiresAt: string }; operation?: AdminOperationSummaryWire }
+  >(
+    "identity",
+    `/api/school/teachers/invites/${encodeURIComponent(inviteId)}/resend${schoolStaffQs(schoolId)}`,
+    { method: "POST" },
+    (w) => w,
+    identityBackendUnavailable,
+  );
+/** Fresh copy-link for a pending invite. ROTATES the token — the emailed
+ *  link and any earlier copies stop working; audited server-side. */
+export const createSchoolTeacherInviteLink = (inviteId: string, schoolId?: string | null) =>
+  viaServiceWrite<
+    { ok: boolean; inviteUrl: string; expiresAt: string; operation?: AdminOperationSummaryWire },
+    { ok: boolean; inviteUrl: string; expiresAt: string; operation?: AdminOperationSummaryWire }
+  >(
+    "identity",
+    `/api/school/teachers/invites/${encodeURIComponent(inviteId)}/link${schoolStaffQs(schoolId)}`,
+    { method: "POST" },
     (w) => w,
     identityBackendUnavailable,
   );
@@ -4195,9 +4349,10 @@ export const listMySchoolAssignments = () =>
     identityBackendUnavailable,
   );
 
-/** Full school learner directory (identity-svc, LearnerRead-gated). The
- *  endpoint is unpaginated by design (school-sized lists); the palette
- *  filters client-side over these REAL rows — never fixtures. */
+/** Full school learner directory (identity-svc, LearnerRead-gated). LEGACY
+ *  shape: the endpoint answers the unpaginated roster when called without
+ *  directory params. Kept until every caller migrates to
+ *  `fetchSchoolLearnerPage` (contract C-1) below. */
 export interface SchoolLearnerDirectoryRow {
   id: string;
   userId: string | null;
@@ -4212,6 +4367,55 @@ export const listSchoolLearnersDirectory = (schoolId?: string | null) =>
     (w) => (Array.isArray(w?.learners) ? w.learners : []),
     identityBackendUnavailable,
   );
+
+/**
+ * Paged, SERVER-searched school learner directory (contract C-1). The same
+ * identity-svc route answers a GridPage-shaped envelope when directory
+ * params are present: search, sort, view filters and pagination all run in
+ * SQL, so the browser never downloads a full roster to filter it. `baseline`
+ * comes from the real learner_profiles table; `enrollment` has no
+ * source-of-record column anywhere and is null + named in `missingSources`
+ * — never fabricated.
+ */
+export interface SchoolLearnerPageRowWire {
+  id: string;
+  userId: string | null;
+  name: string;
+  gradeLevel: string | null;
+  schoolId: string | null;
+  enrollment: string | null;
+  baseline: string | null;
+}
+export interface SchoolLearnerPageWire {
+  school?: { id: string; name: string };
+  rows: SchoolLearnerPageRowWire[];
+  total: number;
+  asOf: string;
+  nextCursor: string | null;
+  prevCursor: string | null;
+  serverSearched: boolean;
+  missingSources: string[];
+  hiddenColumns: { key: string; label: string; reason: string }[];
+}
+export const fetchSchoolLearnerPage = (
+  schoolId: string | null | undefined,
+  params: { q?: string; cursor?: string; limit?: number; sort?: string; dir?: string; view?: string },
+) => {
+  const qs = new URLSearchParams();
+  if (schoolId) qs.set("schoolId", schoolId);
+  qs.set("limit", String(params.limit ?? 50));
+  if (params.q) qs.set("q", params.q);
+  if (params.cursor) qs.set("cursor", params.cursor);
+  if (params.sort) qs.set("sort", params.sort);
+  if (params.dir) qs.set("dir", params.dir);
+  if (params.view && params.view !== "all") qs.set("view", params.view);
+  return viaService<SchoolLearnerPageWire, SchoolLearnerPageWire>(
+    "identity",
+    `/api/school/learners?${qs.toString()}`,
+    (w) => w,
+    identityBackendUnavailable,
+  );
+};
 
 /** Roster mutation behind the "resolve roster conflict" work-queue action.
  *  The response is the server's read-back of the changed roster — the UI

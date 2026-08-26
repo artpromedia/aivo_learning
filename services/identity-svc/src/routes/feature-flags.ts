@@ -28,7 +28,8 @@ import {
   type EnterpriseFlagKey,
   type TenantOverrides,
 } from "@aivo/feature-flags";
-import { requirePlatformAdmin } from "./admin.js";
+import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
+import { hasPlatformCapability } from "@aivo/security";
 import { verifyJWT } from "@aivo/security";
 import { invalidateIepCutoverCache } from "../lib/iep-cutover.js";
 
@@ -87,10 +88,11 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
     },
     async (req: any, reply: any) => {
       const { tenantId } = req.params as { tenantId: string };
-      // PLATFORM_ADMIN may view any tenant's flag matrix; everyone else may
-      // only view their OWN tenant. Without this check any authenticated
-      // caller could read another district's override state (IDOR).
-      if (req.user?.role !== "PLATFORM_ADMIN" && req.user?.tenantId !== tenantId) {
+      // Platform operators holding flags.read (canonical capability policy)
+      // may view any tenant's flag matrix; everyone else may only view
+      // their OWN tenant. Without this check any authenticated caller could
+      // read another district's override state (IDOR).
+      if (!hasPlatformCapability(req.user, "flags.read") && req.user?.tenantId !== tenantId) {
         return reply.status(403).send({ error: "Forbidden" });
       }
       const defaults = resolveEnterpriseFlags();
@@ -127,7 +129,7 @@ export async function registerFeatureFlagRoutes(app: FastifyInstance) {
         },
         response: { 200: passthrough, 400: passthrough },
       },
-      preHandler: requirePlatformAdmin,
+      preHandler: platformCapabilityPreHandler("flags.manage"),
     },
     async (req: any, reply: any) => {
       const { tenantId, flagKey } = req.params as { tenantId: string; flagKey: string };

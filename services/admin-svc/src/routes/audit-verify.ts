@@ -8,9 +8,10 @@
  */
 import { FastifyInstance } from "fastify";
 import { auditEvents, adminAuditLog, districtActivityLog } from "@aivo/db";
-import { computeAuditHash, verifyJWT } from "@aivo/security";
+import { computeAuditHash } from "@aivo/security";
 import { sql } from "drizzle-orm";
 import { getAdminSvcAuditLogVerifySchema } from "./schemas.js";
+import { capabilityPreHandler } from "../lib/auth.js";
 
 interface ChainResult {
   table: string;
@@ -112,24 +113,11 @@ export async function runAuditChainVerification(
   return { ok: chains.every((c) => c.ok), chains };
 }
 
-async function requirePlatformAdmin(req: any, reply: any) {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer "))
-    return reply.status(401).send({ error: "Missing authorization header" });
-  try {
-    const payload = await verifyJWT(auth.slice(7));
-    if (payload.role !== "PLATFORM_ADMIN")
-      return reply.status(403).send({ error: "Platform admin access required" });
-    req.user = payload;
-  } catch {
-    return reply.status(401).send({ error: "Invalid token" });
-  }
-}
 
 export function registerAuditVerifyRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/audit-log/verify",
-    { schema: getAdminSvcAuditLogVerifySchema, preHandler: requirePlatformAdmin },
+    { schema: getAdminSvcAuditLogVerifySchema, preHandler: capabilityPreHandler("audit.read") },
     async () => {
       return await runAuditChainVerification(db);
     },

@@ -6629,7 +6629,8 @@
       "residency": "Data residency",
       "exports": "Reports & exports",
       "sso": "Single sign-on",
-      "scim": "SCIM provisioning"
+      "scim": "SCIM provisioning",
+      "schoolLearners": "Learners"
     },
     "residency": {
       "title": "Data residency",
@@ -6686,7 +6687,14 @@
     "scope": {
       "platform": "PLATFORM",
       "district": "DISTRICT",
-      "school": "SCHOOL"
+      "school": "SCHOOL",
+      "barLabel": "Scope",
+      "organization": "Organization",
+      "campus": "Campus",
+      "selectCampus": "Select a campus",
+      "singleCampus": "Single campus",
+      "organizationUnavailable": "Organization name unavailable",
+      "organizationUnavailableHint": "The organization's display name could not be read. Your scope is still enforced server-side."
     },
     "roles": {
       "superAdmin": "Platform Super Admin",
@@ -7762,7 +7770,6 @@
         "inviteTeacherDesc": "Send a single-use invitation. The teacher sets their own password on accept.",
         "sendInvite": "Send invitation",
         "sending": "Sending…",
-        "inviteSent": "Invitation sent to {email}.",
         "inviteFailed": "Couldn’t send the invitation. Try again.",
         "revokeTitle": "Revoke invitation?",
         "revokeBody": "The invitation link will stop working immediately. The teacher can be invited again later.",
@@ -7842,7 +7849,41 @@
         "directoryUnavailable": "The learner directory is unavailable right now.",
         "noUnassignedLearners": "Every learner in the directory is already on this roster.",
         "spedReviewsActionsCol": "Actions",
-        "spedCaseloadRosterActionsCol": "Actions"
+        "spedCaseloadRosterActionsCol": "Actions",
+        "inviteRecordedTitle": "Invitation saved",
+        "inviteRecordedDesc": "The invitation for {email} is committed and audited. Email delivery runs separately — its live status shows under Pending invites.",
+        "inviteStatusPersisted": "Invitation record saved",
+        "inviteStatusAudit": "Audit trail confirmed",
+        "inviteStatusAuditPending": "Audit trail pending",
+        "inviteStatusEmailQueued": "Invitation email queued for delivery",
+        "inviteStatusEmailNote": "Queued is not delivered: the pending list shows when the email is actually delivered, or if it fails — with a resend one click away.",
+        "viewReceipt": "View operation receipt",
+        "doneAction": "Done",
+        "copyInviteLink": "Copy invite link",
+        "copyLinkRotates": "Creates a fresh link and disables earlier ones.",
+        "linkCopied": "Invite link copied to your clipboard. Earlier links no longer work.",
+        "linkCopyManually": "A fresh link was created but could not reach your clipboard — try again.",
+        "resendInvite": "Resend",
+        "inviteRequeued": "A fresh invitation email for {email} is queued. The earlier link no longer works.",
+        "resendFailed": "The invitation email could not be requeued.",
+        "copyLinkFailed": "A fresh invite link could not be created.",
+        "inviteState": {
+          "persisted": "Saved — not emailed",
+          "email_queued": "Email queued",
+          "email_delivered": "Email delivered",
+          "email_failed": "Email failed",
+          "accepted": "Accepted",
+          "expired": "Expired",
+          "revoked": "Revoked"
+        },
+        "staffAnnounceCount": "{count, plural, one {# teacher} other {# teachers}} found",
+        "staffRange": "{from}–{to} of {total}",
+        "staffPagerLabel": "Staff pages",
+        "importAnnounceValidated": "Validation complete: {valid, plural, one {# valid row} other {# valid rows}}, {errors, plural, one {# error} other {# errors}}, {warnings, plural, one {# warning} other {# warnings}}.",
+        "importProgressLabel": "Import progress",
+        "importProgress": "{done} of {total} rows processed",
+        "importAnnounceDone": "Import complete: {created} created, {updated} updated, {skipped} skipped.",
+        "importAnnounceFailed": "Import failed. Review the errors and try again."
       },
       "scopeName": "School workspace",
       "scopeNameSped": "School workspace · SPED",
@@ -8406,7 +8447,10 @@
       "changedBody": "The server refused an action this page had already offered. Controls are disabled until you reload with your current access.",
       "changedAction": "Reload with current access",
       "deniedRole": "This area belongs to {role}. Your role doesn't include it.",
-      "askContact": "Ask {name}"
+      "askContact": "Ask {name}",
+      "wrongScopeTitle": "This record is in {campus}",
+      "wrongScopeBody": "{record} belongs to {campus} — a campus in your assignment set, but not the one currently in scope.",
+      "wrongScopeAction": "Switch to {campus}"
     },
     "freshness": {
       "live": "Live",
@@ -8462,7 +8506,12 @@
       "auditPending": "Recording…",
       "auditConfirmed": "Recorded · {ref}",
       "auditDelayed": "Recorded locally; delivery to the audit log is delayed and will retry.",
-      "auditFailed": "Recording failed — contact support before repeating this action."
+      "auditFailed": "Recording failed — contact support before repeating this action.",
+      "breadcrumb": "Receipt",
+      "backToActivity": "Back to activity",
+      "unavailableTitle": "This receipt cannot be shown right now",
+      "unavailableBody": "The receipt store did not answer. The operation itself is unaffected — this page only displays its durable record.",
+      "supportReference": "Support reference {reference}"
     },
     "export": {
       "title": "Export data",
@@ -9192,7 +9241,9 @@
       "searchUnavailable": "Search is unavailable right now.",
       "noResults": "No matches.",
       "sectionLearners": "Learners",
-      "sectionStaff": "Staff"
+      "sectionStaff": "Staff",
+      "sectionRecent": "Recent",
+      "inDirectory": "In directory"
     },
     "bell": {
       "open": "Notifications",
@@ -9292,6 +9343,100 @@
       "denied": "Exception denied.",
       "decisionFailed": "Could not record the decision.",
       "stepUpAction": "Approve a policy exception"
+    },
+    "schoolLearners": {
+      "heading": "Learners",
+      "count": "{count, plural, one {# learner} other {# learners}}",
+      "announceCount": "{count, plural, one {# learner} other {# learners}} shown",
+      "viewsLabel": "Views",
+      "views": {
+        "all": "All learners",
+        "needsBaseline": "Needs baseline",
+        "services": "Receiving services"
+      },
+      "searchLabel": "Search learners",
+      "searchPlaceholder": "Search by name",
+      "searchSubmit": "Search",
+      "columns": {
+        "name": "Name",
+        "id": "Learner ID",
+        "gradeLevel": "Grade",
+        "enrollment": "Enrollment",
+        "baseline": "Baseline",
+        "open": "Open"
+      },
+      "tableCaption": "School learner directory",
+      "openLearner": "Open learner",
+      "openNamed": "Open {name}",
+      "clientNarrowed": "Narrowed in this browser — {count, plural, one {# match} other {# matches}}. The server did not run this search.",
+      "notServed": "Not served",
+      "notServedHint": "This field has no backing data source yet. It is not withheld by permission.",
+      "emptyTitle": "No learners yet",
+      "emptyBody": "Learners appear here once they are enrolled at this campus.",
+      "noResultsTitle": "No matches",
+      "noResultsBody": "No learners match the current search and view.",
+      "clearFilters": "Clear filters",
+      "unavailableTitle": "The learner directory did not answer",
+      "unavailableBody": "The directory read failed. Nothing is wrong with your access — retry, or report the reference below.",
+      "retry": "Retry",
+      "loading": "Loading learners",
+      "pagination": "Directory pages",
+      "pageOf": "Page {page} of {pageCount}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "schoolLearner": {
+      "breadcrumb": "Learner",
+      "backToDirectory": "Back to learners",
+      "sections": {
+        "summary": "Identity",
+        "enrollment": "Enrollment",
+        "profile": "Learning profile",
+        "services": "Services & accommodations",
+        "iep": "IEP summary",
+        "activity": "Recent activity"
+      },
+      "fields": {
+        "learnerId": "Learner ID",
+        "grade": "Grade",
+        "campus": "Campus",
+        "state": "Status",
+        "since": "Since",
+        "homeroom": "Homeroom"
+      },
+      "roles": {
+        "sped_lead": "SPED Lead"
+      },
+      "roleNeeded": "Role needed",
+      "noData": "No data",
+      "restrictedBody": "This section needs the {role} role. Access follows educational need.",
+      "notContractedBody": "No data source serves this section yet. This is a known platform gap — not an outage, and not a permission limit.",
+      "unavailableSection": "This section's read failed.",
+      "unavailableTitle": "This learner record cannot be shown right now",
+      "unavailableBody": "The directory read failed. Retry, or report the reference below.",
+      "permissionTitle": "Your access changed",
+      "permissionBody": "Your session no longer holds learner read access for this campus.",
+      "supportReference": "Support reference {reference}",
+      "retry": "Retry"
+    },
+    "savedViews": {
+      "button": "Saved views",
+      "dialogTitle": "Saved views",
+      "dialogDescription": "Named filters for this directory, saved to your account — they follow you across devices and sessions. Shared views appear for every administrator of this campus.",
+      "loading": "Loading saved views…",
+      "empty": "No saved views yet. Save the current view below.",
+      "applyAria": "Apply view {label}",
+      "sharedBadge": "Shared",
+      "sharedBy": "Shared by {name}",
+      "deleteAria": "Delete view {label}",
+      "saveHeading": "Save current view",
+      "labelLabel": "View name",
+      "labelPlaceholder": "e.g. Missing baselines",
+      "shareLabel": "Share with all administrators of this campus",
+      "save": "Save view",
+      "savedAnnounce": "View “{label}” saved",
+      "deletedAnnounce": "View “{label}” deleted",
+      "errorGeneric": "Something went wrong. Try again."
     }
   },
   "marketing": {

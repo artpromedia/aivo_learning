@@ -13,7 +13,8 @@
  *   DELETE /api/admin-svc/curriculum/jurisdictions/:id        -> delete + reload
  *   POST   /api/admin-svc/curriculum/jurisdictions/preview    -> resolve preview
  *
- * Every route is gated by requirePlatformAdmin (strict PLATFORM_ADMIN). Calls to
+ * Every route requires the content.manage capability (canonical platform
+ * policy — Marketing and the super admin hold it). Calls to
  * curriculum-svc authenticate with the shared internal service token (service
  * mode). After each write we trigger curriculum-svc's `/admin/reload` so the
  * change takes effect immediately, and we record the platform-admin actor on
@@ -27,7 +28,7 @@
  * succeeded.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { requirePlatformAdmin } from "../lib/auth.js";
+import { requireCapability } from "../lib/auth.js";
 import { logAuditEvent } from "./audit.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -105,7 +106,7 @@ function toDistrictIn(body: Record<string, unknown>, id?: string) {
 export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): void {
   // ── List ────────────────────────────────────────────────────────────────
   app.get("/api/admin-svc/curriculum/jurisdictions", async (req, reply) => {
-    if (!(await requirePlatformAdmin(req, reply))) return;
+    if (!(await requireCapability(req, reply, "content.manage"))) return;
     const r = await callCurriculum("/api/curriculum/admin/districts", "GET");
     reply.status(r.status === 502 ? 502 : r.status);
     return reply.send(r.json ?? { error: "no_body" });
@@ -113,7 +114,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
 
   // ── Create ──────────────────────────────────────────────────────────────
   app.post("/api/admin-svc/curriculum/jurisdictions", async (req, reply) => {
-    const me = await requirePlatformAdmin(req, reply);
+    const me = await requireCapability(req, reply, "content.manage");
     if (!me) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const district = toDistrictIn(body);
@@ -138,7 +139,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
 
   // ── Update ──────────────────────────────────────────────────────────────
   app.patch("/api/admin-svc/curriculum/jurisdictions/:id", async (req, reply) => {
-    const me = await requirePlatformAdmin(req, reply);
+    const me = await requireCapability(req, reply, "content.manage");
     if (!me) return;
     const { id } = req.params as { id: string };
     const body = (req.body ?? {}) as Record<string, unknown>;
@@ -168,7 +169,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
 
   // ── Delete ──────────────────────────────────────────────────────────────
   app.delete("/api/admin-svc/curriculum/jurisdictions/:id", async (req, reply) => {
-    const me = await requirePlatformAdmin(req, reply);
+    const me = await requireCapability(req, reply, "content.manage");
     if (!me) return;
     const { id } = req.params as { id: string };
     const r = await callCurriculum(
@@ -193,7 +194,7 @@ export function registerCurriculumMappingRoutes(app: FastifyInstance, db: any): 
   // ── Preview (resolve) ─────────────────────────────────────────────────────
   // Dry-run: what district + framework does a given location resolve to today?
   app.post("/api/admin-svc/curriculum/jurisdictions/preview", async (req, reply) => {
-    if (!(await requirePlatformAdmin(req, reply))) return;
+    if (!(await requireCapability(req, reply, "content.manage"))) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     const country = typeof body.country === "string" ? body.country.trim().toUpperCase() : "";
     if (!country) return reply.status(400).send({ error: "country_required" });

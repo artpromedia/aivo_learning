@@ -99,7 +99,7 @@ test("school overview: admin requesting ANOTHER school is refused (403)", { skip
       headers: authA,
     });
     assert.equal(res.statusCode, 403, res.body);
-    assert.equal((res.json() as any).error, "forbidden_cross_tenant", res.body);
+    assert.equal((res.json() as any).error, "school_not_in_tenant", res.body);
   } finally {
     await teardown(app, db);
   }
@@ -147,7 +147,7 @@ test("school overview: SPED_LEAD reads OWN school (200), cross-school refused (4
       headers: { Authorization: `Bearer ${token}` },
     });
     assert.equal(cross.statusCode, 403, cross.body);
-    assert.equal((cross.json() as any).error, "forbidden_cross_tenant", cross.body);
+    assert.equal((cross.json() as any).error, "school_not_in_tenant", cross.body);
   } finally {
     await teardown(app, db);
   }

@@ -12563,7 +12563,8 @@
       "exports": "レポートとエクスポート",
       "sso": "シングルサインオン",
       "scim": "SCIM プロビジョニング",
-      "baselinePolicies": "ベースラインポリシー"
+      "baselinePolicies": "ベースラインポリシー",
+      "schoolLearners": "学習者"
     },
     "overview": {
       "activeLearners": "アクティブな学習者",
@@ -12753,7 +12754,6 @@
         "importTitle": "学習者のインポート",
         "inviteFailed": "招待を送信できませんでした。もう一度お試しください。",
         "inviteRevoked": "招待を取り消しました。",
-        "inviteSent": "{email}に招待を送信しました。",
         "inviteTeacher": "教師を招待",
         "inviteTeacherDesc": "使い捨ての招待を送信します。教師は承認時に自分でパスワードを設定します。",
         "issuesTitle": "問題",
@@ -12886,7 +12886,41 @@
         "directoryUnavailable": "学習者ディレクトリは現在利用できません。",
         "noUnassignedLearners": "ディレクトリのすべての学習者は、すでにこの名簿に登録されています。",
         "spedReviewsActionsCol": "操作",
-        "spedCaseloadRosterActionsCol": "操作"
+        "spedCaseloadRosterActionsCol": "操作",
+        "inviteRecordedTitle": "招待を保存しました",
+        "inviteRecordedDesc": "{email} への招待は確定し、監査記録に残りました。メール配信は別途実行され、ライブ状況は保留中の招待に表示されます。",
+        "inviteStatusPersisted": "招待レコードを保存しました",
+        "inviteStatusAudit": "監査証跡を確認しました",
+        "inviteStatusAuditPending": "監査証跡は保留中です",
+        "inviteStatusEmailQueued": "招待メールを配信キューに追加しました",
+        "inviteStatusEmailNote": "キュー追加は配信完了ではありません。保留中リストに、メールが実際に配信された時点、または失敗が表示されます。再送はワンクリックです。",
+        "viewReceipt": "操作レシートを表示",
+        "doneAction": "完了",
+        "copyInviteLink": "招待リンクをコピー",
+        "copyLinkRotates": "新しいリンクを作成し、以前のリンクを無効にします。",
+        "linkCopied": "招待リンクをクリップボードにコピーしました。以前のリンクは使えなくなりました。",
+        "linkCopyManually": "新しいリンクを作成しましたが、クリップボードに書き込めませんでした。もう一度お試しください。",
+        "resendInvite": "再送",
+        "inviteRequeued": "{email} への新しい招待メールをキューに追加しました。以前のリンクは使えません。",
+        "resendFailed": "招待メールを再キューできませんでした。",
+        "copyLinkFailed": "新しい招待リンクを作成できませんでした。",
+        "inviteState": {
+          "persisted": "保存済み — メール未送信",
+          "email_queued": "メールはキュー内",
+          "email_delivered": "メール配信済み",
+          "email_failed": "メール失敗",
+          "accepted": "承諾済み",
+          "expired": "期限切れ",
+          "revoked": "取り消し済み"
+        },
+        "staffAnnounceCount": "{count, plural, one {# 名の教員が見つかりました} other {# 名の教員が見つかりました}}",
+        "staffRange": "{total} 件中 {from}–{to} 件",
+        "staffPagerLabel": "スタッフのページ",
+        "importAnnounceValidated": "検証完了: {valid, plural, one {有効な行 # 件} other {有効な行 # 件}}、{errors, plural, one {エラー # 件} other {エラー # 件}}、{warnings, plural, one {警告 # 件} other {警告 # 件}}。",
+        "importProgressLabel": "インポートの進行状況",
+        "importProgress": "{total} 行中 {done} 行を処理済み",
+        "importAnnounceDone": "インポート完了: 作成 {created}、更新 {updated}、スキップ {skipped}。",
+        "importAnnounceFailed": "インポートに失敗しました。エラーを確認して、もう一度お試しください。"
       },
       "scopeName": "学校ワークスペース",
       "scopeNameSped": "学校ワークスペース · SPED",
@@ -12967,7 +13001,14 @@
     "scope": {
       "district": "地区",
       "platform": "プラットフォーム",
-      "school": "学校"
+      "school": "学校",
+      "barLabel": "スコープ",
+      "organization": "組織",
+      "campus": "キャンパス",
+      "selectCampus": "キャンパスを選択",
+      "singleCampus": "単一キャンパス",
+      "organizationUnavailable": "組織名を取得できません",
+      "organizationUnavailableHint": "組織の表示名を読み取れませんでした。スコープは引き続きサーバー側で適用されます。"
     },
     "status": {
       "active": "アクティブ",
@@ -13086,7 +13127,10 @@
       "changedBody": "このページで提供されていた操作がサーバーによって拒否されました。現在のアクセス権で再読み込みするまで、操作は無効になります。",
       "changedAction": "現在のアクセス権で再読み込み",
       "deniedRole": "このエリアは{role}の担当領域です。お使いの役割には含まれていません。",
-      "askContact": "{name}に問い合わせる"
+      "askContact": "{name}に問い合わせる",
+      "wrongScopeTitle": "このレコードは{campus}にあります",
+      "wrongScopeBody": "{record} は{campus}に属しています。担当キャンパスの一つですが、現在スコープ中のキャンパスではありません。",
+      "wrongScopeAction": "{campus}に切り替える"
     },
     "freshness": {
       "live": "ライブ",
@@ -13142,7 +13186,12 @@
       "auditPending": "記録中…",
       "auditConfirmed": "記録済み · {ref}",
       "auditDelayed": "ローカルに記録済みです。監査ログへの送信は遅延しており、自動的に再試行されます。",
-      "auditFailed": "記録に失敗しました — この操作を再実行する前にサポートにお問い合わせください。"
+      "auditFailed": "記録に失敗しました — この操作を再実行する前にサポートにお問い合わせください。",
+      "breadcrumb": "レシート",
+      "backToActivity": "アクティビティに戻る",
+      "unavailableTitle": "このレシートは現在表示できません",
+      "unavailableBody": "レシートストアが応答しませんでした。操作自体に影響はありません。このページはその永続記録を表示するだけです。",
+      "supportReference": "サポート参照番号 {reference}"
     },
     "export": {
       "title": "データのエクスポート",
@@ -14002,7 +14051,9 @@
       "searchUnavailable": "検索は現在利用できません。",
       "noResults": "一致する項目がありません。",
       "sectionLearners": "学習者",
-      "sectionStaff": "スタッフ"
+      "sectionStaff": "スタッフ",
+      "sectionRecent": "最近",
+      "inDirectory": "ディレクトリ内"
     },
     "bell": {
       "open": "通知",
@@ -14102,6 +14153,100 @@
       "denied": "例外を却下しました。",
       "decisionFailed": "決定を記録できませんでした。",
       "stepUpAction": "ポリシー例外の承認"
+    },
+    "schoolLearners": {
+      "heading": "学習者",
+      "count": "{count, plural, one {# 名の学習者} other {# 名の学習者}}",
+      "announceCount": "{count, plural, one {# 名の学習者を表示中} other {# 名の学習者を表示中}}",
+      "viewsLabel": "ビュー",
+      "views": {
+        "all": "すべての学習者",
+        "needsBaseline": "ベースライン未設定",
+        "services": "サービス利用中"
+      },
+      "searchLabel": "学習者を検索",
+      "searchPlaceholder": "名前で検索",
+      "searchSubmit": "検索",
+      "columns": {
+        "name": "名前",
+        "id": "学習者 ID",
+        "gradeLevel": "学年",
+        "enrollment": "在籍",
+        "baseline": "ベースライン",
+        "open": "開く"
+      },
+      "tableCaption": "学校の学習者ディレクトリ",
+      "openLearner": "学習者を開く",
+      "openNamed": "{name} を開く",
+      "clientNarrowed": "このブラウザ内で絞り込みました — {count, plural, one {# 件が一致} other {# 件が一致}}。サーバーはこの検索を実行していません。",
+      "notServed": "データソースなし",
+      "notServedHint": "このフィールドにはまだデータソースがありません。権限で隠されているわけではありません。",
+      "emptyTitle": "まだ学習者がいません",
+      "emptyBody": "学習者はこのキャンパスに在籍登録されると、ここに表示されます。",
+      "noResultsTitle": "一致なし",
+      "noResultsBody": "現在の検索とビューに一致する学習者はいません。",
+      "clearFilters": "フィルターをクリア",
+      "unavailableTitle": "学習者ディレクトリが応答しませんでした",
+      "unavailableBody": "ディレクトリの読み取りに失敗しました。アクセス権に問題はありません。再試行するか、下記の参照番号をご報告ください。",
+      "retry": "再試行",
+      "loading": "学習者を読み込み中",
+      "pagination": "ディレクトリのページ",
+      "pageOf": "{pageCount} ページ中 {page} ページ目",
+      "previous": "前へ",
+      "next": "次へ"
+    },
+    "schoolLearner": {
+      "breadcrumb": "学習者",
+      "backToDirectory": "学習者一覧に戻る",
+      "sections": {
+        "summary": "基本情報",
+        "enrollment": "在籍",
+        "profile": "学習プロファイル",
+        "services": "サービスと配慮事項",
+        "iep": "IEP サマリー",
+        "activity": "最近のアクティビティ"
+      },
+      "fields": {
+        "learnerId": "学習者 ID",
+        "grade": "学年",
+        "campus": "キャンパス",
+        "state": "ステータス",
+        "since": "開始日",
+        "homeroom": "ホームルーム"
+      },
+      "roles": {
+        "sped_lead": "SPED リーダー"
+      },
+      "roleNeeded": "必要なロール",
+      "noData": "データなし",
+      "restrictedBody": "このセクションには {role} ロールが必要です。アクセスは教育上の必要に従います。",
+      "notContractedBody": "このセクションに対応するデータソースはまだありません。既知のプラットフォームの未対応領域であり、障害でも権限の制限でもありません。",
+      "unavailableSection": "このセクションの読み取りに失敗しました。",
+      "unavailableTitle": "この学習者レコードは現在表示できません",
+      "unavailableBody": "ディレクトリの読み取りに失敗しました。再試行するか、下記の参照番号をご報告ください。",
+      "permissionTitle": "アクセス権が変更されました",
+      "permissionBody": "このセッションには、このキャンパスの学習者読み取りアクセスがもうありません。",
+      "supportReference": "サポート参照番号 {reference}",
+      "retry": "再試行"
+    },
+    "savedViews": {
+      "button": "保存済みビュー",
+      "dialogTitle": "保存済みビュー",
+      "dialogDescription": "このディレクトリの名前付きフィルターで、アカウントに保存されます。デバイスやセッションをまたいで利用できます。共有ビューはこのキャンパスのすべての管理者に表示されます。",
+      "loading": "保存済みビューを読み込み中…",
+      "empty": "保存済みビューはまだありません。下で現在のビューを保存してください。",
+      "applyAria": "ビュー {label} を適用",
+      "sharedBadge": "共有",
+      "sharedBy": "{name} が共有",
+      "deleteAria": "ビュー {label} を削除",
+      "saveHeading": "現在のビューを保存",
+      "labelLabel": "ビュー名",
+      "labelPlaceholder": "例: ベースライン未設定",
+      "shareLabel": "このキャンパスのすべての管理者と共有",
+      "save": "ビューを保存",
+      "savedAnnounce": "ビュー「{label}」を保存しました",
+      "deletedAnnounce": "ビュー「{label}」を削除しました",
+      "errorGeneric": "問題が発生しました。もう一度お試しください。"
     }
   },
   "mobile": {
@@ -18733,7 +18878,7 @@
     "canonical": {
       "nameUnavailable": "氏名を確認できません",
       "notEnabled": {
-        "title": "この機能はまだ有効になっていません",
+        "title": "AIVO のこの機能はまだ有効になっていません",
         "body": "学区ではこのIEP表示がまだ有効になっていません。学区の管理者が有効にすると、IEPの記録がここに表示されます。"
       },
       "freshness": {

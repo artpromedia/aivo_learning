@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { revokeSession, createApiKey, revokeApiKey, createWebhook, updateNotificationPrefs } from "@/lib/platform-api";
 import { useCreateIntent } from "@/lib/use-create-intent";
 import type { SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref } from "@/lib/platform-api/types";
+import { DialogTrap } from "@aivo/overlay-kit";
 
 const TABS = [
   { key: "profile", label: "Profile" },
@@ -175,6 +176,7 @@ function CreateKeyDialog({
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
       <div role="dialog" aria-modal="true" aria-label="Create API key" className="w-[min(440px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <DialogTrap onClose={onCancel} />
         <h2 className="font-heading text-lg font-semibold text-ink">Create API key</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">The secret is shown once after creation; only a hash and prefix are stored.</p>
         <label className="mt-4 block text-xs font-bold text-slate-600">Key label
