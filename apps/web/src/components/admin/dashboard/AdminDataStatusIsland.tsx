@@ -398,7 +398,15 @@ function IncidentBanner({
             : t("admin.dashboard.status.viewDetails")}
         </button>
         {incident.supportReference ? (
-          <span className="rounded-full border border-dashed border-amber-400 px-3 py-1 text-xs font-bold text-amber-800">
+          // data-support-reference marks this as per-request nondeterministic
+          // content, the same way [data-provenance] marks the read-time rows:
+          // the reference is a fresh correlation id on every request, so the
+          // visual goldens mask it. Without the hook it was baked into the
+          // unmasked dashboard goldens, which could then never match.
+          <span
+            data-support-reference
+            className="rounded-full border border-dashed border-amber-400 px-3 py-1 text-xs font-bold text-amber-800"
+          >
             {t("admin.dashboard.status.supportRef", { ref: incident.supportReference })}
           </span>
         ) : null}

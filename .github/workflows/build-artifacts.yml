@@ -637,7 +637,11 @@ jobs:
             return 1
           }
 
+          # SC2153: PROVIDER/MODEL come from this step's env block — they are
+          # not misspellings of probe()'s lowercase locals.
+          # shellcheck disable=SC2153
           final_provider="${PROVIDER}"
+          # shellcheck disable=SC2153
           final_model="${MODEL}"
           if probe "${PROVIDER}" "${MODEL}"; then
             echo "Configured pin ${PROVIDER}/${MODEL} can serve — certifying on it."

@@ -512,9 +512,7 @@
     "{start} – {end}",
     "{learner} — {requirement}",
     "Campus",
-    "~{minutes} min",
-    "Pre-K–K",
-    "Free"
+    "~{minutes} min"
   ],
   "tutorNames": [
     "Nova",

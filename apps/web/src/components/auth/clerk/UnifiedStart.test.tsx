@@ -142,7 +142,9 @@ describe("UnifiedStart intent framing", () => {
   it("signup intent swaps the framing and toggles back, preserving params", () => {
     search = "intent=signup&plan=pro";
     render(React.createElement(UnifiedStart, { capabilities: allOn() }));
-    expect(container.textContent).toContain("Create your Aivo Learning account");
+    // auth.clerk.start.titleSignup — reworded by 6ff5639 (activation-v2) from
+    // "Create your Aivo Learning account"; this assertion was left behind.
+    expect(container.textContent).toContain("Create your family account");
     expect(container.textContent).toContain("Already have an account? Sign in");
     const toggle = [...container.querySelectorAll("a")].find((a) =>
       a.textContent?.includes("Sign in"),

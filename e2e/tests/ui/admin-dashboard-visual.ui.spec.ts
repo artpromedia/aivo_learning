@@ -63,7 +63,12 @@ test.describe("dashboard content goldens (unmasked, degraded-state truth)", () =
         await page.goto("/admin");
         await page.getByRole("button", { name: "Refresh" }).waitFor();
         await expect(page).toHaveScreenshot(`admin-dashboard-${slug}-${vp.width}.png`, {
-          mask: [page.locator("[role=status]"), page.locator("[data-provenance]")],
+mask: [
+            page.locator("[role=status]"),
+            page.locator("[data-provenance]"),
+            // Per-request correlation id — a fresh value on every render.
+            page.locator("[data-support-reference]"),
+          ],
           fullPage: true,
           animations: "disabled",
           // Sub-0.1% tolerance: the masked clock strings vary in glyph width
@@ -86,7 +91,12 @@ test.describe("dashboard content goldens (unmasked, degraded-state truth)", () =
     await page.goto("/admin");
     await page.getByRole("main").waitFor();
     await expect(page).toHaveScreenshot("admin-dashboard-district-rtl.png", {
-      mask: [page.locator("[role=status]"), page.locator("[data-provenance]")],
+mask: [
+        page.locator("[role=status]"),
+        page.locator("[data-provenance]"),
+        // Per-request correlation id — a fresh value on every render.
+        page.locator("[data-support-reference]"),
+      ],
       fullPage: true,
       animations: "disabled",
       maxDiffPixels: 1500,

@@ -46,6 +46,7 @@ export function FamilyCascadeDialog({
   onClose: () => void;
 }) {
   const t = useTranslations("language.cascade");
+  const tCommon = useTranslations("common");
   const announce = useLocaleAnnouncer();
   const errorMessage = useLocaleErrorMessage();
 
@@ -103,9 +104,12 @@ export function FamilyCascadeDialog({
     if (step === "done") headingRef.current?.focus();
   }, [step]);
 
-  // An id is not a name: when the roster lookup has no entry, say so in the
-  // user's language rather than exposing a truncated identifier.
-  const nameOf = (learnerId: string) => learnerNames[learnerId] ?? t("nameUnavailable");
+  // The cascade API returns learner IDS only — by design, it never carries a child's name into
+  // a language payload — so an id the caller could not resolve has no name to show. Say that,
+  // localized. The previous fallback rendered the first 8 characters of the UUID, which is not a
+  // name, means nothing to the parent reading the receipt, and is exactly what the design-system
+  // identity gate forbids (scripts/ci/check-design-system.mjs §4).
+  const nameOf = (learnerId: string) => learnerNames[learnerId] ?? tCommon("nameUnavailable");
 
   async function runPreview() {
     setBusy(true);

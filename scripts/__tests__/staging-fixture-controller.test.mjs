@@ -485,7 +485,11 @@ test("re-running provision against already-converged state creates no duplicates
   const second = await runController(...opts("provision", api, { env }));
   assert.equal(calls.createLearner.length, createsAfterFirst, "re-run creates NO new learners");
   assert.equal(calls.createCollab.length, invitesAfterFirst, "re-run mints NO new invite (pending lease inside TTL is reused; the ACCEPTED caregiver grant is reused)");
-  assert.equal(calls.pinSet.length, pinsAfterFirst, "re-run does not rewrite the PIN");
+  // The PIN is the one alias whose converged VALUE cannot be read back — it is
+  // verified by a presence probe (200 vs 409 PIN_REQUIRED), never a comparison
+  // — so every run rewrites it instead of trusting presence. Idempotent by end
+  // state (the guardian route upserts), not by call count.
+  assert.equal(calls.pinSet.length, pinsAfterFirst + 1, "re-run rewrites the PIN to the configured secret");
   assert.equal(calls.learnerReadiness.length, readinessAfterFirst, "re-run does not re-write readiness evidence (roster already reads complete)");
   assert.equal(entryOf(second.manifest, "learner.alpha").action, "reused");
   assert.equal(entryOf(second.manifest, "learner.beta").action, "reused");
@@ -690,7 +694,10 @@ test("converge is idempotent over durable state and ALWAYS rotates the invite le
 
   const second = await runController(...opts("converge", api, { env }));
   assert.equal(calls.createLearner.length, createsAfterFirst, "second converge creates NO new learners");
-  assert.equal(calls.pinSet.length, pinsAfterFirst, "second converge does not rewrite the PIN");
+  // The PIN is the exception to "durable state is reused": its verification
+  // reads PRESENCE, not the stored value, so reuse cannot establish that the
+  // learner's PIN is still the configured secret. Every converge rewrites it.
+  assert.equal(calls.pinSet.length, pinsAfterFirst + 1, "second converge rewrites the PIN to the configured secret");
   // Durable relationship/entitlement/readiness state is REUSED, not re-written.
   assert.equal(calls.learnerReadiness.length, readinessAfterFirst, "second converge re-reads (not re-writes) readiness");
   assert.equal(calls.proEntitlement.length, entitlementAfterFirst, "second converge reuses the live Pro entitlement");
@@ -702,6 +709,32 @@ test("converge is idempotent over durable state and ALWAYS rotates the invite le
   assert.equal(entryOf(second.manifest, "learner.alpha").action, "reused");
   assert.equal(entryOf(second.manifest, "invite.collaboration_existing_account").action, "renewed");
   assert.deepEqual(second.blockingFailures, []);
+});
+
+test("converge REPAIRS a learner PIN that has drifted from the configured secret", async () => {
+  // Regression, mobile-e2e run #222: seed-preflight died on "learner PIN mints
+  // a session — HTTP 401 — server said: Invalid PIN" while the controller had
+  // reported learner.pin verified. The write was gated on the PIN being ABSENT,
+  // and the verification is a presence probe that cannot see WHICH pin is
+  // stored — so a drifted PIN read as healthy and no converge could ever heal
+  // it. Presence must no longer suppress the write.
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+
+  const first = await runController(...opts("converge", api, { env }));
+  assert.equal(entryOf(first.manifest, "learner.pin").action, "created");
+  assert.equal(calls.pinSet.length, 1, "first converge provisions the PIN");
+
+  // Second converge: the PIN is already present (the fake api's `configured`
+  // read answers true), which is exactly the state that used to skip the write.
+  const second = await runController(...opts("converge", api, { env }));
+  assert.equal(calls.pinSet.length, 2, "a PIN already present is STILL rewritten — presence is not proof of value");
+  assert.equal(entryOf(second.manifest, "learner.pin").action, "repaired");
+  assert.equal(entryOf(second.manifest, "learner.pin").verification.status, "verified");
+  // Both writes carry the same configured secret, for the same learner: the
+  // rewrite converges the value, it does not rotate it.
+  assert.equal(calls.pinSet[1].pin, calls.pinSet[0].pin, "the rewrite uses the configured PIN, not a new one");
+  assert.equal(calls.pinSet[1].learnerId, calls.pinSet[0].learnerId, "the rewrite targets the same learner");
 });
 
 test("converge from empty state FAILS honestly when the entitlement cannot converge (therapist seat cause named)", async () => {

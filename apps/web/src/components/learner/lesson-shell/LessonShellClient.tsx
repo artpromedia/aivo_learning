@@ -696,15 +696,23 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
               canvas
             )}
 
-            <TalkBar
-              tutor={tutor}
-              isSpeakStep={isSpeakStep}
-              onAnswerText={(text) => void view.answer({ text }, "type")}
-              onChatText={(text) => {
-                view.logChat(text);
-                openChatWith(text);
-              }}
-            />
+            {/* The composer belongs to a RUNNING lesson. Welcome steps have
+                no agent (AgentSayBubble above is gated the same way), and the
+                sticky bar must never pin over the Start-lesson CTAs when the
+                intake card outgrows the fold — axe target-size flags the
+                obscured buttons (the CI-only sage failure: taller font
+                metrics pushed the CTA row under the pinned bar). */}
+            {step.kind !== "welcome" && (
+              <TalkBar
+                tutor={tutor}
+                isSpeakStep={isSpeakStep}
+                onAnswerText={(text) => void view.answer({ text }, "type")}
+                onChatText={(text) => {
+                  view.logChat(text);
+                  openChatWith(text);
+                }}
+              />
+            )}
           </main>
 
         </div>

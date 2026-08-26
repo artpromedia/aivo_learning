@@ -62,7 +62,12 @@ test.describe("admin visual fixture matrix (doc 16, customer shells)", () => {
         await page.getByRole("main").waitFor();
         await page.waitForLoadState("networkidle");
         await expect(page).toHaveScreenshot(`admin-shell-${shell.slug}-${vp.width}.png`, {
-          mask: [page.locator("[role=status]"), page.locator("[data-provenance]")],
+mask: [
+            page.locator("[role=status]"),
+            page.locator("[data-provenance]"),
+            // Per-request correlation id — a fresh value on every render.
+            page.locator("[data-support-reference]"),
+          ],
           fullPage: false,
           animations: "disabled",
           maxDiffPixels: 1500,

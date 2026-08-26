@@ -224,7 +224,6 @@
       "successDone": "Done",
       "successOpen": "Open",
       "retryLearner": "Try again",
-      "nameUnavailable": "Name unavailable",
       "announceApplied": "{locale} is on for your family. {updated, plural, one {# learner updated} other {# learners updated}}. {preserved, plural, one {# learner kept their own language} other {# learners kept their own language}}.",
       "announceUndone": "The family language change was undone.",
       "scopeUpdated": "Now in {locale}",

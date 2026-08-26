@@ -5,7 +5,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
 import { Globe, Check, ChevronDown, Search } from "lucide-react";
 import { localePath, stripLocalePrefix, LOCALE_COOKIE, type Locale } from "@/i18n/config";
-import { LOCALE_COOKIE_MAX_AGE, isSupportedLocale, type LocaleOption } from "@aivo/i18n-contract";
+import {
+  LOCALE_COOKIE_MAX_AGE,
+  LOCALE_NATIVE_NAMES,
+  isSupportedLocale,
+  type LocaleOption,
+} from "@aivo/i18n-contract";
 import { LocaleStatusChip } from "./LocaleStatusChip";
 import {
   useLocalePreferences,
@@ -46,11 +51,16 @@ const fold = (s: string) =>
  */
 export function LanguageSwitcher({
   variant = "light",
-  /** Icon-only trigger for narrow headers; the current language moves into the accessible name. */
+  /**
+   * Icon-only trigger for narrow headers; the current language moves into the accessible name.
+   * `"belowSm"` collapses only under the `sm` breakpoint — what the app-shell headers need, where
+   * the full trigger (up to 126px for a long native name) does not fit the 320px ladder width
+   * alongside the role's own controls.
+   */
   compact = false,
 }: {
   variant?: "light" | "ghost" | "glass";
-  compact?: boolean;
+  compact?: boolean | "belowSm";
 }) {
   const t = useTranslations("language");
   const active = useLocale() as Locale;
@@ -73,7 +83,16 @@ export function LanguageSwitcher({
 
   const options = prefs.data?.options ?? [];
   const current = options.find((o) => o.tag === active) ?? options.find((o) => o.tag === "en");
-  const currentName = current?.nativeName ?? active;
+  // The trigger's label comes from the STATIC locale registry, never from the
+  // async preferences fetch. Reading `current?.nativeName` first meant the
+  // trigger rendered the raw tag ("en") until that fetch resolved and then
+  // swapped to the endonym ("English") — a ~32px reflow of the whole header on
+  // hydration, which tipped the admin topbar past the viewport at 320px and
+  // made the unmasked dashboard goldens a coin flip between the two labels.
+  // The preferences API serves these names from this same registry, so the
+  // label is identical before and after the fetch; the fetch still owns the
+  // dropdown's options, readiness and org availability.
+  const currentName = LOCALE_NATIVE_NAMES[active] ?? current?.nativeName ?? active;
   const showSearch = options.length >= SEARCH_THRESHOLD;
 
   const filtered = React.useMemo(() => {
@@ -179,6 +198,12 @@ export function LanguageSwitcher({
     }
   }
 
+  // The trigger keeps its accessible name (it always names the current language), so collapsing
+  // the visible label costs nothing to a screen-reader user — and it holds the trigger at a
+  // constant width, so the header no longer reflows when `currentName` resolves from the tag
+  // ("en") to the native name ("English") once the preferences load.
+  const collapsedClass = compact === "belowSm" ? "hidden sm:inline" : "";
+
   const triggerClass =
     variant === "glass"
       ? "border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20"
@@ -202,14 +227,14 @@ export function LanguageSwitcher({
           className={`inline-flex min-h-11 items-center gap-2 rounded-pill border px-3.5 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2 ${triggerClass}`}
         >
           <Globe className="size-[18px]" aria-hidden />
-          {!compact && (
-            <span>
+          {compact !== true && (
+            <span className={collapsedClass}>
               {prefs.savingField === "uiLocale" ? t("switcher.applying") : currentName}
             </span>
           )}
-          {!compact && (
+          {compact !== true && (
             <ChevronDown
-              className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`}
+              className={`size-3.5 transition-transform ${collapsedClass} ${open ? "rotate-180" : ""}`}
               aria-hidden
             />
           )}
