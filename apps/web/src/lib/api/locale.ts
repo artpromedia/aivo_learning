@@ -7,6 +7,7 @@
  * language. Nothing in this file produces user-visible English, and a network failure is
  * never quietly converted into a success.
  */
+import { apiUrl, authHeaders } from "./wire/base";
 import type {
   LocaleOption,
   PreferenceSource,
@@ -59,12 +60,22 @@ export class LocaleApiError extends Error {
   }
 }
 
+/**
+ * One transport for both surfaces.
+ *
+ * Web is same-origin and authenticates with the httpOnly `aivo_session` cookie. React Native
+ * has neither an implicit origin nor a cookie jar, so `apiUrl` prefixes `EXPO_PUBLIC_API_URL`
+ * and `authHeaders` attaches the bearer the mobile app registered at login. Sharing this seam
+ * — rather than giving mobile its own language client — is what keeps the two surfaces
+ * pointed at the same endpoints, which is the whole premise of "the preference follows the
+ * account, not the device".
+ */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await fetch(apiUrl(path), {
       ...init,
-      headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
+      headers: { "content-type": "application/json", ...authHeaders(), ...(init?.headers ?? {}) },
       credentials: "same-origin",
       cache: "no-store",
     });
