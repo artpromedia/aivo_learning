@@ -738,7 +738,7 @@ export const patchAdminSchoolsClassroomByIdSchema = {
     properties: { schoolId: { type: "string" }, id: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 409: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
 
 export const deleteAdminSchoolsClassroomByIdSchema = {
@@ -751,7 +751,7 @@ export const deleteAdminSchoolsClassroomByIdSchema = {
     additionalProperties: true,
     properties: { schoolId: { type: "string" }, id: { type: "string" } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 409: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
 
 export const getAdminSchoolsClassroomRosterSchema = {
@@ -777,7 +777,37 @@ export const postAdminSchoolsClassroomRosterSchema = {
     properties: { schoolId: { type: "string" }, id: { type: "string" } },
   },
   body: passthroughObject,
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 409: errorResponse, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+// ---------------------------------------------------------------------------
+// Contract C-8: operation receipt schemas (admin-estate Prompt 4)
+// ---------------------------------------------------------------------------
+
+export const getAdminReceiptSchema = {
+  tags: ["Receipts"],
+  operationId: "getAdminReceipt",
+  summary: "GET /admin/receipts/:operationId",
+  params: {
+    type: "object",
+    required: ["operationId"],
+    additionalProperties: true,
+    properties: { operationId: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
+} as const;
+
+export const postAdminReceiptRetrySchema = {
+  tags: ["Receipts"],
+  operationId: "postAdminReceiptRetry",
+  summary: "POST /admin/receipts/:operationId/retry",
+  params: {
+    type: "object",
+    required: ["operationId"],
+    additionalProperties: true,
+    properties: { operationId: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
 } as const;
 
 // ---------------------------------------------------------------------------

@@ -10675,7 +10675,6 @@
         "importTitle": "Importação de estudantes",
         "inviteFailed": "Não foi possível enviar o convite. Tente novamente.",
         "inviteRevoked": "Convite revogado.",
-        "inviteSent": "Convite enviado para {email}.",
         "inviteTeacher": "Convidar professor",
         "inviteTeacherDesc": "Envie um convite de uso único. O professor define a própria senha ao aceitar.",
         "issuesTitle": "Problemas",

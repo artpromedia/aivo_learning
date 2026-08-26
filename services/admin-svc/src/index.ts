@@ -4,7 +4,7 @@ import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
-import { createDb } from "@aivo/db";
+import { createDb, drainAdaptiveOutboxOnce, requeueStaleDeliveries } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   assertAdminEnterpriseProdGuards,
@@ -19,6 +19,7 @@ import {
   type SafeCronHandle,
 } from "@aivo/scheduling";
 import { requirePlatformActor, requireEnterpriseActor } from "./lib/namespace-guards.js";
+import { ADMIN_SVC_SOURCE, createAdminOutboxDeliver } from "./lib/operations.js";
 import {
   districtCapabilityGate,
   resolveDistrictCapability,
@@ -49,6 +50,7 @@ import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerLearnerImportRoutes } from "./routes/learner-import.js";
 import { registerStaffSchoolImportRoutes } from "./routes/staff-school-import.js";
 import { registerClassroomRoutes } from "./routes/classrooms.js";
+import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerSchoolActionRoutes } from "./routes/school-actions.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
@@ -215,6 +217,9 @@ export async function buildApp(
     registerStaffSchoolImportRoutes(ent, db);
     registerNotificationRoutes(ent, db);
     registerSchoolActionRoutes(ent, db);
+    // Contract C-8 (admin-estate Prompt 4): durable operation receipts —
+    // tenant-pinned reads with live delivery truth + audited manual retry.
+    registerReceiptRoutes(ent, db);
   });
 
   // ── SHARED / dual-use endpoints ─────────────────────────────────────────
@@ -301,6 +306,39 @@ async function start() {
     log: logger,
     run: () => runMemoryExpiryOnce(db),
   });
+  // Admin-estate Prompt 4: drain the transactional outbox for admin-svc
+  // deliveries (deferred audit appends today; anything an admin operation
+  // enqueues tomorrow). Claims take a visibility lease so a worker that
+  // dies mid-delivery leaves recoverable rows: each drain first requeues
+  // deliveries whose lease expired (worker-restart survival), then delivers
+  // one batch with bounded backoff into the dead-letter state that
+  // `POST /admin/receipts/:id/retry` replays.
+  const outboxLog = {
+    info: (o: object, m?: string) => logger.info(o as Record<string, unknown>, m),
+    warn: (o: object, m?: string) => logger.warn(o as Record<string, unknown>, m),
+  };
+  const outboxDeliver = createAdminOutboxDeliver(db, outboxLog);
+  const outboxDrainHandle = startSafeCron({
+    jobName: "admin.outbox-drain",
+    periodMs: 60_000,
+    ledger,
+    lock,
+    log: logger,
+    run: async () => {
+      const requeued = await requeueStaleDeliveries(db, ADMIN_SVC_SOURCE, { log: outboxLog });
+      const stats = await drainAdaptiveOutboxOnce(db, {
+        sourceService: ADMIN_SVC_SOURCE,
+        claimLeaseMs: 5 * 60_000,
+        deliver: outboxDeliver,
+        log: outboxLog,
+      });
+      return {
+        status: "ok",
+        sent: stats.delivered,
+        details: { ...stats, requeued },
+      };
+    },
+  });
   // ADR 0011 Phase 11: materialize the district/school adaptive posture
   // read model (aggregate counts only; district rows reconcile to school
   // rows by construction). Hourly, fleet-safe.
@@ -333,6 +371,7 @@ async function start() {
   handles["curriculum.pacing-advance"] = pacingAdvanceHandle;
   handles["tutor.memory-expiry"] = memoryExpiryHandle;
   handles["admin.district-adaptive-rollup"] = adaptiveRollupHandle;
+  handles["admin.outbox-drain"] = outboxDrainHandle;
 
   await app.listen({ port: PORT, host: "0.0.0.0" });
   logger.info(`AIVO Admin Service listening on port ${PORT}`);

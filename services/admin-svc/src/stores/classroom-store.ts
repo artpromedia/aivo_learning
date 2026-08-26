@@ -42,9 +42,24 @@ export interface ClassroomFilters {
 export interface ClassroomStore {
   list(schoolKeys: SchoolKeys, filters?: ClassroomFilters): Promise<Classroom[]>;
   get(id: string): Promise<Classroom | undefined>;
+  /**
+   * Read for a mutation about to follow IN THE SAME TRANSACTION: the
+   * Postgres store locks the row (SELECT … FOR UPDATE) so a concurrent
+   * editor blocks until this transaction decides, making the
+   * expectedUpdatedAt conflict check race-free. Outside a transaction it
+   * degrades to a plain read.
+   */
+  getForUpdate(id: string): Promise<Classroom | undefined>;
   insert(classroom: Classroom): Promise<void>;
   replace(classroom: Classroom): Promise<void>;
   remove(id: string): Promise<void>;
+  /**
+   * The same store bound to a transaction handle, so mutations can run
+   * inside `runAdminOperation`'s transaction (mutation + audit + receipt
+   * commit together). The in-memory store returns itself — it has no
+   * transactions, which is exactly why production refuses it.
+   */
+  withDb(dbLike: unknown): ClassroomStore;
 }
 
 function applyFilters(rows: Classroom[], filters?: ClassroomFilters): Classroom[] {
@@ -71,6 +86,14 @@ export class InMemoryClassroomStore implements ClassroomStore {
   async get(id: string): Promise<Classroom | undefined> {
     const row = this.rows.get(id);
     return row ? { ...row } : undefined;
+  }
+
+  async getForUpdate(id: string): Promise<Classroom | undefined> {
+    return this.get(id);
+  }
+
+  withDb(): ClassroomStore {
+    return this;
   }
 
   async insert(classroom: Classroom): Promise<void> {
@@ -125,6 +148,20 @@ export class PostgresClassroomStore implements ClassroomStore {
       .where(eq(adminClassrooms.id, id))
       .limit(1);
     return rows[0] ? rowToClassroom(rows[0]) : undefined;
+  }
+
+  async getForUpdate(id: string): Promise<Classroom | undefined> {
+    const rows = await this.db
+      .select()
+      .from(adminClassrooms)
+      .where(eq(adminClassrooms.id, id))
+      .limit(1)
+      .for("update");
+    return rows[0] ? rowToClassroom(rows[0]) : undefined;
+  }
+
+  withDb(dbLike: unknown): ClassroomStore {
+    return new PostgresClassroomStore(dbLike);
   }
 
   async insert(classroom: Classroom): Promise<void> {

@@ -95,6 +95,15 @@ export interface DrainOptions {
   batchSize?: number;
   /** Base backoff in ms; attempt n retries after base * 2^n. */
   backoffBaseMs?: number;
+  /**
+   * Claim visibility timeout: when set, claiming a row also moves its
+   * `nextAttemptAt` to now + lease, so a drainer that dies mid-delivery
+   * leaves a row that `requeueStaleDeliveries` can recover once the lease
+   * expires (instead of a row stranded in "delivering" forever). Size it
+   * comfortably above the slowest expected delivery. Services that set
+   * this should run `requeueStaleDeliveries` on the same schedule.
+   */
+  claimLeaseMs?: number;
   deliver: (row: OutboxDeliveryRow) => Promise<OutboxDeliveryResult>;
   log?: { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
   now?: () => Date;
@@ -139,7 +148,14 @@ export async function drainAdaptiveOutboxOnce(
     if (rows.length === 0) return [];
     await tx
       .update(adaptiveEventOutbox)
-      .set({ status: "delivering" })
+      .set(
+        options.claimLeaseMs
+          ? {
+              status: "delivering",
+              nextAttemptAt: new Date(now().getTime() + options.claimLeaseMs),
+            }
+          : { status: "delivering" },
+      )
       .where(
         inArray(
           adaptiveEventOutbox.id,
@@ -220,6 +236,48 @@ export async function drainAdaptiveOutboxOnce(
       .where(eq(adaptiveEventOutbox.id, row.id));
   }
   return stats;
+}
+
+/**
+ * Recover rows stranded in "delivering" by a drainer that died mid-flight
+ * (worker crash/restart between claim and outcome write). Only meaningful
+ * for services that claim with `claimLeaseMs`: the claim moved
+ * `nextAttemptAt` to the lease expiry, so a "delivering" row whose
+ * `nextAttemptAt` has passed is provably abandoned — flip it back to
+ * pending for the next drain. Without a lease, a mid-flight row's
+ * `nextAttemptAt` is still its (past) due time and this would requeue live
+ * work, so DO NOT call it for lease-less services.
+ *
+ * Delivery handlers must stay idempotent regardless: a crash after the
+ * remote call but before the outcome write redelivers on requeue (at-least-
+ * once, as with any outbox).
+ */
+export async function requeueStaleDeliveries(
+  dbLike: OutboxDbLike,
+  sourceService: string,
+  options: { now?: () => Date; log?: DrainOptions["log"] } = {},
+): Promise<number> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const now = options.now ?? (() => new Date());
+  const rows = await db
+    .update(adaptiveEventOutbox)
+    .set({ status: "pending" })
+    .where(
+      and(
+        eq(adaptiveEventOutbox.sourceService, sourceService),
+        eq(adaptiveEventOutbox.status, "delivering"),
+        lte(adaptiveEventOutbox.nextAttemptAt, now()),
+      ),
+    )
+    .returning({ id: adaptiveEventOutbox.id });
+  if (rows.length > 0) {
+    options.log?.warn(
+      { event: "adaptive_outbox.stale_requeued", sourceService, count: rows.length },
+      "[adaptive-outbox] requeued rows abandoned mid-delivery",
+    );
+  }
+  return rows.length;
 }
 
 /** Replay dead-lettered rows (ops action / reconciliation job). */

@@ -51,6 +51,8 @@ export interface SchoolScopeActorClaims {
   schoolId?: string;
   availableSchoolIds?: string[];
   email?: string;
+  /** Display name, when the token carries one (operation receipts show it). */
+  name?: string;
   /** Set when this token is an audited impersonation token. */
   impersonatedBy?: string;
 }

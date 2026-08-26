@@ -3,15 +3,19 @@
  *
  * These tests inject the in-memory store implementations directly (via the
  * optional `store` argument on each register* function), so they exercise
- * the full Fastify wiring and store contract WITHOUT a database. The same
- * store interface is implemented by the Postgres variant used in production,
- * which is covered by integration tests when DATABASE_URL is set.
+ * the full Fastify wiring and the store contract. Scope resolution AND the
+ * durable-operation lifecycle (transactional audit + operation receipt,
+ * admin-estate Prompt 4) run against the real test database when
+ * DATABASE_URL is set — mutations now genuinely commit audit rows, so a
+ * fake db is no longer enough for them; read-only tests still tolerate the
+ * fake. The Postgres store variants are covered by their own integration
+ * tests.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import { signJWT } from "@aivo/security";
-import { createSchoolScopeFakeDb } from "@aivo/db";
+import { createDb, createSchoolScopeFakeDb, schools, tenants } from "@aivo/db";
 import { templateCsv } from "@aivo/learner-import";
 import { registerClassroomRoutes } from "../src/routes/classrooms.js";
 import { registerNotificationRoutes } from "../src/routes/notifications.js";
@@ -40,17 +44,40 @@ async function adminAuth() {
   return { Authorization: `Bearer ${token}` };
 }
 
-// Fixture db for the scope guard: one single-campus (B2B_SCHOOL) tenant
-// whose canonical school record is SCHOOL. Audit logging is fire-and-forget
-// and tolerates this db too.
-function scopeDb() {
-  return createSchoolScopeFakeDb({
-    tenants: [
-      { id: TENANT, type: "B2B_SCHOOL", name: "Store-Test School" },
-      { id: OTHER_TENANT, type: "B2B_SCHOOL", name: "Other School" },
-    ],
-    schools: [{ id: SCHOOL, tenantId: TENANT, name: "Store-Test Campus" }],
-  });
+// Fixture db for the scope guard AND the durable-operation lifecycle: one
+// single-campus (B2B_SCHOOL) tenant whose canonical school record is
+// SCHOOL. With DATABASE_URL the fixtures are seeded into the real test
+// database (idempotently — fixed ids, ON CONFLICT DO NOTHING) so mutation
+// routes can commit their transactional audit + receipt rows; without it,
+// the read-only tests fall back to the structural fake.
+const realDb = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
+let seeded = false;
+
+async function scopeDb(): Promise<any> {
+  if (!realDb) {
+    return createSchoolScopeFakeDb({
+      tenants: [
+        { id: TENANT, type: "B2B_SCHOOL", name: "Store-Test School" },
+        { id: OTHER_TENANT, type: "B2B_SCHOOL", name: "Other School" },
+      ],
+      schools: [{ id: SCHOOL, tenantId: TENANT, name: "Store-Test Campus" }],
+    });
+  }
+  if (!seeded) {
+    await realDb
+      .insert(tenants)
+      .values([
+        { id: TENANT, name: "Store-Test School", type: "B2B_SCHOOL" },
+        { id: OTHER_TENANT, name: "Other School", type: "B2B_SCHOOL" },
+      ])
+      .onConflictDoNothing();
+    await realDb
+      .insert(schools)
+      .values([{ id: SCHOOL, tenantId: TENANT, name: "Store-Test Campus" }])
+      .onConflictDoNothing();
+    seeded = true;
+  }
+  return realDb;
 }
 
 // --- classrooms ------------------------------------------------------------
@@ -58,7 +85,7 @@ function scopeDb() {
 test("classroom CRUD + roster persists through the injected store", async () => {
   const store = new InMemoryClassroomStore();
   const app = Fastify({ logger: false });
-  registerClassroomRoutes(app, scopeDb(), store);
+  registerClassroomRoutes(app, await scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {
@@ -123,7 +150,7 @@ test("classroom roster GET resolves names + counts (empty roster, no db)", async
     updatedAt: new Date().toISOString(),
   });
   const app = Fastify({ logger: false });
-  registerClassroomRoutes(app, scopeDb(), store);
+  registerClassroomRoutes(app, await scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {
@@ -185,7 +212,7 @@ test("classroom routes reject a cross-school id with 404", async () => {
     updatedAt: new Date().toISOString(),
   });
   const app = Fastify({ logger: false });
-  registerClassroomRoutes(app, scopeDb(), store);
+  registerClassroomRoutes(app, await scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {
@@ -203,7 +230,7 @@ test("classroom routes reject a cross-school id with 404", async () => {
 test("classroom routes refuse a SCHOOL_ADMIN from another school (403 IDOR guard, S-04)", async () => {
   const store = new InMemoryClassroomStore();
   const app = Fastify({ logger: false });
-  registerClassroomRoutes(app, scopeDb(), store);
+  registerClassroomRoutes(app, await scopeDb(), store);
   await app.ready();
   // Token scoped to a DIFFERENT tenant than the school in the URL.
   const otherToken = await signJWT({
@@ -230,7 +257,7 @@ test("classroom routes refuse a SCHOOL_ADMIN from another school (403 IDOR guard
 test("notification matrix seeds a default then persists an update", async () => {
   const store = new InMemoryNotificationStore();
   const app = Fastify({ logger: false });
-  registerNotificationRoutes(app, scopeDb(), store);
+  registerNotificationRoutes(app, await scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {
@@ -282,7 +309,7 @@ async function waitForJob(
 test("learner import runs, persists rows, and is idempotent on re-run", async () => {
   const store = new InMemoryLearnerImportStore();
   const app = Fastify({ logger: false });
-  registerLearnerImportRoutes(app, scopeDb(), store);
+  registerLearnerImportRoutes(app, await scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   const csvText = templateCsv();
@@ -375,7 +402,7 @@ test("bulk import enforces the tenant seat cap (F-21b): overflow rows are reject
   const store = new InMemoryLearnerImportStore();
   store.seatLimit = 1;
   const app = Fastify({ logger: false });
-  registerLearnerImportRoutes(app, scopeDb(), store);
+  registerLearnerImportRoutes(app, await scopeDb(), store);
   await app.ready();
   const headers = await adminAuth();
   try {

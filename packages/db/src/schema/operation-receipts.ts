@@ -12,6 +12,13 @@ import { tenants } from "./tenants.js";
  * operator's further high-risk operations until acknowledged (`acked_by`/
  * `acked_at`) — acknowledging also opens the ops incident; the receipt only
  * records who accepted that responsibility and when.
+ *
+ * Migration 0235 (admin-estate Prompt 4) extends the table ADDITIVELY into
+ * the durable AdminOperation record (@aivo/admin-contracts/operation):
+ * correlation/scope/impersonation/resource columns plus the separated
+ * persistence and delivery statuses. audit-svc's receipt store writes the
+ * original column subset and is untouched — every new column is nullable or
+ * defaulted.
  */
 export const operationReceipts = pgTable(
   "operation_receipts",
@@ -32,10 +39,42 @@ export const operationReceipts = pgTable(
     ackedAt: timestamp("acked_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    // ── AdminOperation lifecycle columns (migration 0235, additive) ────────
+    /** Cross-service trace id (defaults to the operation id at write time). */
+    correlationId: varchar("correlation_id", { length: 128 }),
+    /** Canonical campus scope — schools.id, never a tenant id (Prompt 1). */
+    schoolId: uuid("school_id"),
+    /** Platform operator behind an impersonated action; actor_id stays the
+     *  effective subject. Never collapsed into actor_id. */
+    impersonatorId: varchar("impersonator_id", { length: 128 }),
+    resourceType: varchar("resource_type", { length: 64 }),
+    resourceId: varchar("resource_id", { length: 255 }),
+    /** committed | rolled_back — refused mutations never get a row (their
+     *  transaction rolled back), so committed is the only stored value
+     *  today; the column exists so compensating rollbacks can flip it. */
+    persistenceStatus: varchar("persistence_status", { length: 16 })
+      .notNull()
+      .default("committed"),
+    /** none|queued|delivering|delivered|partial|failed — cached aggregate of
+     *  the operation's outbox rows; recomputed live on receipt reads. */
+    deliveryStatus: varchar("delivery_status", { length: 16 }).notNull().default("none"),
+    /** Human-relevant caveats; never secrets or learner data. */
+    warnings: jsonb("warnings").notNull().default([]),
+    /** True while a failed delivery can be manually re-attempted. */
+    retryable: boolean("retryable").notNull().default(false),
+    rollbackAvailable: boolean("rollback_available").notNull().default(false),
+    /** Client-supplied Idempotency-Key that produced this operation. */
+    idempotencyKey: varchar("idempotency_key", { length: 255 }),
   },
   (table) => [
     index("idx_operation_receipts_tenant").on(table.tenantId),
     index("idx_operation_receipts_actor").on(table.actorId),
     index("idx_operation_receipts_action").on(table.actionKey),
+    index("idx_operation_receipts_resource").on(
+      table.tenantId,
+      table.resourceType,
+      table.resourceId,
+    ),
+    index("idx_operation_receipts_correlation").on(table.correlationId),
   ],
 );

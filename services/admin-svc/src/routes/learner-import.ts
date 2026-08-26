@@ -26,7 +26,9 @@ import {
   initialProgress,
   type NormalizedLearner,
 } from "@aivo/learner-import";
+import { enqueueAdaptiveEvent } from "@aivo/db";
 import { logAuditEvent } from "./audit.js";
+import { ADMIN_SVC_SOURCE, AUDIT_APPEND_EVENT } from "../lib/operations.js";
 import { notifyTenantAdmins } from "../lib/admin-notify.js";
 import {
   type ImportJobRecord,
@@ -248,7 +250,14 @@ export function registerLearnerImportRoutes(
             // TENANT (resolved by the scope guard) so the school-scoped
             // audited activity feed sees the import — a NULL tenant hid it
             // before; the campus travels in details.schoolId.
-            void logAuditEvent(db, {
+            //
+            // This runs in a BACKGROUND phase, so it cannot roll a request
+            // transaction back — instead of the old catch(() => {}) the
+            // failure path is durable: enqueue the append onto the
+            // transactional outbox (the drain worker replays it into the
+            // ledger), and if even that fails, surface it on the job so the
+            // console shows the import completed WITHOUT its audit record.
+            const auditEvent = {
               action: "learner_import_completed",
               actorId: actor.sub,
               actorEmail: actor.email ?? "unknown",
@@ -265,9 +274,41 @@ export function registerLearnerImportRoutes(
                 errorRows: validation.summary.errorRows,
                 warningRows: validation.summary.warningRows,
               },
-            }).catch(() => {
-              // Fire-and-forget; audit failure must not fail the import.
-            });
+            };
+            try {
+              await logAuditEvent(db, auditEvent);
+            } catch (auditErr) {
+              try {
+                await enqueueAdaptiveEvent(db, {
+                  tenantId: ctx.tenantId,
+                  eventType: AUDIT_APPEND_EVENT,
+                  aggregateType: "learner_import",
+                  aggregateId: job.jobId,
+                  payload: auditEvent,
+                  sourceService: ADMIN_SVC_SOURCE,
+                  audience: ADMIN_SVC_SOURCE,
+                  idempotencyKey: `audit:learner_import_completed:${job.jobId}`,
+                });
+                req.log.warn(
+                  { jobId: job.jobId, err: (auditErr as Error)?.message },
+                  "learner-import completion audit deferred to outbox",
+                );
+              } catch (outboxErr) {
+                req.log.error(
+                  {
+                    jobId: job.jobId,
+                    auditErr: (auditErr as Error)?.message,
+                    outboxErr: (outboxErr as Error)?.message,
+                  },
+                  "learner-import completion audit could not be persisted OR deferred",
+                );
+                job.errors = [
+                  ...(job.errors ?? []),
+                  "audit_record_failed: the import completed but its audit record could not be persisted; contact support",
+                ];
+                await store.saveJob(job).catch(() => undefined);
+              }
+            }
             // Durable completion receipt in the admin task-center (the same
             // notification_tasks rows the topbar bell reads). Best-effort:
             // a notify outage never fails the finished import.

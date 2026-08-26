@@ -10675,7 +10675,6 @@
         "importTitle": "学员导入",
         "inviteFailed": "无法发送邀请，请重试。",
         "inviteRevoked": "邀请已撤销。",
-        "inviteSent": "邀请已发送至 {email}。",
         "inviteTeacher": "邀请教师",
         "inviteTeacherDesc": "发送一次性邀请。教师在接受时自行设置密码。",
         "issuesTitle": "问题",

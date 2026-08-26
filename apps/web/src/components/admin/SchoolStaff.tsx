@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Mail, UserPlus, Trash2, Clock, Check } from "lucide-react";
+import { Mail, UserPlus, Trash2, Clock, Check, Copy, RefreshCw, ShieldCheck } from "lucide-react";
 import * as api from "@/lib/api";
-import type { SchoolStaffResponse } from "@/lib/api";
+import type { SchoolInviteState, SchoolPendingInvite, SchoolStaffResponse } from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { Modal } from "@/components/primitives/Modal";
@@ -31,6 +32,28 @@ const fmtExpiresIn = (iso: string): { label: string; tone: "ok" | "warn" | "expi
   const days = Math.round(hours / 24);
   return { label: `${days}d left`, tone: "ok" };
 };
+
+/** Delivery-truth chip per invitation state (admin-estate finding 7): the
+ *  row says which of the SEPARATED states is actually true — a saved row is
+ *  never presented as a sent email. */
+const INVITE_STATE_STYLES: Record<SchoolInviteState, string> = {
+  persisted: "bg-slate-100 text-muted-strong",
+  email_queued: "bg-amber-50 text-amber-700",
+  email_delivered: "bg-emerald-50 text-emerald-700",
+  email_failed: "bg-red-50 text-error",
+  accepted: "bg-emerald-50 text-emerald-700",
+  expired: "bg-slate-100 text-muted-strong",
+  revoked: "bg-slate-100 text-muted-strong",
+};
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * School staff (teachers) management. Reads + mutates the real identity-svc
@@ -187,44 +210,15 @@ export function SchoolStaff({
               <p className="py-6 text-center text-[13px] text-muted-faint">{t("noPending")}</p>
             ) : (
               <ul className="flex flex-col gap-3">
-                {res.data.pendingInvites.map((inv) => {
-                  const expiry = fmtExpiresIn(inv.expiresAt);
-                  return (
-                    <li
-                      key={inv.id}
-                      className="rounded-[12px] border border-default bg-surface px-3 py-2.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="truncate text-[13.5px] font-extrabold text-ink">
-                            {inv.name ?? inv.email}
-                          </div>
-                          <div className="truncate text-[12px] text-muted-strong">{inv.email}</div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setRevokeId(inv.id)}
-                          aria-label={t("revoke")}
-                          className="rounded-md p-1 text-muted-strong hover:bg-red-50 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                        >
-                          <Trash2 className="size-4" aria-hidden />
-                        </button>
-                      </div>
-                      <div
-                        className={
-                          "mt-1.5 inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold " +
-                          (expiry.tone === "ok"
-                            ? "bg-amber-50 text-amber-700"
-                            : expiry.tone === "warn"
-                              ? "bg-red-50 text-error"
-                              : "bg-slate-100 text-muted-strong")
-                        }
-                      >
-                        <Clock className="size-3" aria-hidden /> {expiry.label}
-                      </div>
-                    </li>
-                  );
-                })}
+                {res.data.pendingInvites.map((inv) => (
+                  <PendingInviteRow
+                    key={inv.id}
+                    invite={inv}
+                    schoolId={schoolId}
+                    onRevoke={() => setRevokeId(inv.id)}
+                    onChanged={res.reload}
+                  />
+                ))}
               </ul>
             )}
           </aside>
@@ -233,13 +227,11 @@ export function SchoolStaff({
 
       <InviteTeacherModal
         open={inviteOpen}
-        onClose={() => setInviteOpen(false)}
-        schoolId={schoolId}
-        onInvited={(inv) => {
-          toast(t("inviteSent", { email: inv.invite.email }), { tone: "success" });
+        onClose={(created) => {
           setInviteOpen(false);
-          res.reload();
+          if (created) res.reload();
         }}
+        schoolId={schoolId}
         onError={(message) => toast(message, { tone: "error" })}
       />
       <RevokeInviteDialog
@@ -257,29 +249,148 @@ export function SchoolStaff({
   );
 }
 
+/** One pending invite: identity, expiry, the DELIVERY-TRUTH chip, and the
+ *  recovery affordances (resend / copy-link / revoke). */
+function PendingInviteRow({
+  invite,
+  schoolId,
+  onRevoke,
+  onChanged,
+}: {
+  invite: SchoolPendingInvite;
+  schoolId: string | null;
+  onRevoke: () => void;
+  onChanged: () => void;
+}) {
+  const t = useTranslations("admin.school.pages");
+  const { toast } = useToast();
+  const [busy, setBusy] = React.useState<"resend" | "link" | null>(null);
+  const expiry = fmtExpiresIn(invite.expiresAt);
+
+  const resend = async () => {
+    setBusy("resend");
+    const result = await api.resendSchoolTeacherInvite(invite.id, schoolId);
+    setBusy(null);
+    if (result.status !== "success" || !result.data) {
+      toast(result.error?.message ?? t("resendFailed"), { tone: "error" });
+      return;
+    }
+    // Truthful phrasing: the email is QUEUED — the chip tracks delivery.
+    toast(t("inviteRequeued", { email: invite.email }), { tone: "success" });
+    onChanged();
+  };
+
+  const copyLink = async () => {
+    setBusy("link");
+    const result = await api.createSchoolTeacherInviteLink(invite.id, schoolId);
+    setBusy(null);
+    if (result.status !== "success" || !result.data) {
+      toast(result.error?.message ?? t("copyLinkFailed"), { tone: "error" });
+      return;
+    }
+    const copied = await copyToClipboard(result.data.inviteUrl);
+    toast(copied ? t("linkCopied") : t("linkCopyManually"), { tone: copied ? "success" : "error" });
+    onChanged();
+  };
+
+  return (
+    <li className="rounded-[12px] border border-default bg-surface px-3 py-2.5">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="truncate text-[13.5px] font-extrabold text-ink">
+            {invite.name ?? invite.email}
+          </div>
+          <div className="truncate text-[12px] text-muted-strong">{invite.email}</div>
+        </div>
+        <button
+          type="button"
+          onClick={onRevoke}
+          aria-label={t("revoke")}
+          className="rounded-md p-1 text-muted-strong hover:bg-red-50 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Trash2 className="size-4" aria-hidden />
+        </button>
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <span
+          className={
+            "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold " +
+            INVITE_STATE_STYLES[invite.state]
+          }
+        >
+          <Mail className="size-3" aria-hidden /> {t(`inviteState.${invite.state}`)}
+        </span>
+        <span
+          className={
+            "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold " +
+            (expiry.tone === "ok"
+              ? "bg-amber-50 text-amber-700"
+              : expiry.tone === "warn"
+                ? "bg-red-50 text-error"
+                : "bg-slate-100 text-muted-strong")
+          }
+        >
+          <Clock className="size-3" aria-hidden /> {expiry.label}
+        </span>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          onClick={resend}
+          disabled={busy !== null}
+          className="inline-flex min-h-[32px] items-center gap-1 rounded-pill border border-default px-2.5 text-[11.5px] font-extrabold text-primary hover:bg-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <RefreshCw className={"size-3" + (busy === "resend" ? " animate-spin" : "")} aria-hidden />
+          {t("resendInvite")}
+        </button>
+        <button
+          type="button"
+          onClick={copyLink}
+          disabled={busy !== null}
+          title={t("copyLinkRotates")}
+          className="inline-flex min-h-[32px] items-center gap-1 rounded-pill border border-default px-2.5 text-[11.5px] font-extrabold text-primary hover:bg-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <Copy className="size-3" aria-hidden />
+          {t("copyInviteLink")}
+        </button>
+      </div>
+    </li>
+  );
+}
+
 function InviteTeacherModal({
   open,
   onClose,
   schoolId,
-  onInvited,
   onError,
 }: {
   open: boolean;
-  onClose: () => void;
+  /** `created` says whether an invitation was committed this session. */
+  onClose: (created: boolean) => void;
   schoolId: string | null;
-  onInvited: (result: { invite: { email: string } }) => void;
   onError: (message: string) => void;
 }) {
   const t = useTranslations("admin.school.pages");
+  const { toast } = useToast();
   const [email, setEmail] = React.useState("");
   const [name, setName] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  // The operation outcome — once set, the modal shows the RECEIPT view
+  // instead of a bare "sent!" toast (no success message without real
+  // persistence + audit + delivery status; admin-estate Prompt 4).
+  const [outcome, setOutcome] = React.useState<api.SchoolTeacherInvite | null>(null);
+  // One idempotency key per modal session: a double-click or a retried
+  // network call replays the same committed operation instead of inviting
+  // twice.
+  const [idempotencyKey, setIdempotencyKey] = React.useState("");
 
   React.useEffect(() => {
     if (open) {
       setEmail("");
       setName("");
       setBusy(false);
+      setOutcome(null);
+      setIdempotencyKey(crypto.randomUUID());
     }
   }, [open]);
 
@@ -292,12 +403,13 @@ function InviteTeacherModal({
         email: email.trim(),
         name: name.trim(),
         schoolId,
+        idempotencyKey,
       });
       if (result.status !== "success" || !result.data) {
         onError(result.error?.message ?? t("inviteFailed"));
         return;
       }
-      onInvited(result.data);
+      setOutcome(result.data);
     } catch {
       // Transport/network failure before a Result came back — keep the modal
       // open with a visible error rather than silently swallowing it.
@@ -307,10 +419,68 @@ function InviteTeacherModal({
     }
   };
 
+  const copyFreshLink = async () => {
+    if (!outcome?.inviteUrl) return;
+    const copied = await copyToClipboard(outcome.inviteUrl);
+    toast(copied ? t("linkCopied") : t("linkCopyManually"), { tone: copied ? "success" : "error" });
+  };
+
+  if (outcome) {
+    const op = outcome.operation;
+    return (
+      <Modal
+        open={open}
+        onClose={() => onClose(true)}
+        title={t("inviteRecordedTitle")}
+        description={t("inviteRecordedDesc", { email: outcome.invite.email })}
+        footer={
+          <>
+            {outcome.inviteUrl ? (
+              <Button variant="primary" shape="rounded" fullWidth onClick={copyFreshLink}>
+                <Copy className="size-4" aria-hidden /> {t("copyInviteLink")}
+              </Button>
+            ) : null}
+            <Button variant="ghost" shape="rounded" fullWidth onClick={() => onClose(true)}>
+              {t("doneAction")}
+            </Button>
+          </>
+        }
+      >
+        {/* The truthful lifecycle: persistence, audit, delivery — three
+            separate facts, each shown as what it actually is. */}
+        <ul className="flex flex-col gap-2" data-testid="invite-operation-status">
+          <li className="flex items-center gap-2 text-[13px] font-bold text-ink">
+            <Check className="size-4 text-emerald-600" aria-hidden />
+            {t("inviteStatusPersisted")}
+          </li>
+          <li className="flex items-center gap-2 text-[13px] font-bold text-ink">
+            <ShieldCheck className="size-4 text-emerald-600" aria-hidden />
+            {op?.auditStatus === "confirmed" ? t("inviteStatusAudit") : t("inviteStatusAuditPending")}
+          </li>
+          <li className="flex items-center gap-2 text-[13px] font-bold text-ink">
+            <Mail className="size-4 text-amber-600" aria-hidden />
+            {t("inviteStatusEmailQueued")}
+          </li>
+        </ul>
+        <p className="mt-3 text-[12px] text-muted-faint">{t("inviteStatusEmailNote")}</p>
+        {op?.receiptPath ? (
+          <p className="mt-2 text-[12px]">
+            <Link
+              href={op.receiptPath}
+              className="font-extrabold text-primary underline-offset-2 hover:underline"
+            >
+              {t("viewReceipt")}
+            </Link>
+          </p>
+        ) : null}
+      </Modal>
+    );
+  }
+
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={() => onClose(false)}
       title={t("inviteTeacher")}
       description={t("inviteTeacherDesc")}
       footer={
@@ -318,7 +488,7 @@ function InviteTeacherModal({
           <Button variant="primary" shape="rounded" fullWidth onClick={submit} disabled={busy || !email.trim() || !name.trim()}>
             <Mail className="size-4" aria-hidden /> {busy ? t("sending") : t("sendInvite")}
           </Button>
-          <Button variant="ghost" shape="rounded" fullWidth onClick={onClose}>{t("cancel")}</Button>
+          <Button variant="ghost" shape="rounded" fullWidth onClick={() => onClose(false)}>{t("cancel")}</Button>
         </>
       }
     >

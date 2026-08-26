@@ -569,6 +569,43 @@ async function start() {
         return { status: "ok", sent: r.revoked, failed: r.failed, errors: r.failed };
       },
     });
+    // Admin-estate Prompt 4: drain the identity-svc transactional outbox —
+    // staff-invite emails enqueued in the same transaction as their invite
+    // rows. Claims take a visibility lease (worker-restart survival via
+    // requeueStaleDeliveries), failures retry with bounded backoff into a
+    // dead-letter state the operation receipt's manual retry replays, and
+    // the raw invite URL is scrubbed from rows once delivered.
+    {
+      const { createIdentityOutboxDeliver, runIdentityOutboxTick } = await import(
+        "./lib/staff-invite-operations.js"
+      );
+      const outboxLog = {
+        info: (o: object, m?: string) => logger.info(o as Record<string, unknown>, m),
+        warn: (o: object, m?: string) => logger.warn(o as Record<string, unknown>, m),
+      };
+      const deliver = createIdentityOutboxDeliver({
+        commsBaseUrl: process.env.COMMS_SVC_URL || "http://localhost:3003",
+        internalKey: process.env.INTERNAL_SERVICE_KEY || "",
+        log: outboxLog,
+      });
+      startSafeCron({
+        jobName: "identity.outbox-drain",
+        lock: createDrizzleAdvisoryLock(db as any),
+        ledger: createDrizzleLedger(db as any),
+        log: logger,
+        periodMs: 60_000,
+        tickIntervalMs: 30_000,
+        run: async () => {
+          const r = await runIdentityOutboxTick(db, deliver, outboxLog);
+          return {
+            status: "ok",
+            sent: r.delivered,
+            failed: r.deadLettered,
+            details: r as unknown as Record<string, unknown>,
+          };
+        },
+      });
+    }
     // Global Curriculum Authority Synchronization worker: schedules due
     // connectors and executes claimable sync runs, fleet-safe under the
     // same advisory-lock scheduler. AIVO_CURRICULUM_SYNC_WORKER=off is the

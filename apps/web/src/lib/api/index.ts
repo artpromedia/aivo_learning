@@ -4076,17 +4076,48 @@ export interface SchoolTeacherRow {
   lastLoginAt: string | null;
   createdAt: string;
 }
+/** The SEPARATED invitation states (admin-estate finding 7): a stored row
+ *  proves persistence only — these say what is actually true about the
+ *  email. Mirrors @aivo/admin-contracts INVITATION_STATES. */
+export type SchoolInviteState =
+  | "persisted"
+  | "email_queued"
+  | "email_delivered"
+  | "email_failed"
+  | "accepted"
+  | "expired"
+  | "revoked";
+export interface SchoolInviteDelivery {
+  queued: number;
+  accepted: number;
+  failed: number;
+  retryable: boolean;
+}
 export interface SchoolPendingInvite {
   id: string;
   email: string;
   name: string | null;
   expiresAt: string;
   createdAt: string;
+  /** Delivery truth per invite; null when no email was ever enqueued. */
+  delivery: SchoolInviteDelivery | null;
+  state: SchoolInviteState;
 }
 export interface SchoolStaffResponse {
   school: { id: string; name: string };
   teachers: SchoolTeacherRow[];
   pendingInvites: SchoolPendingInvite[];
+}
+/** Wire shape of the AdminOperationSummary every lifecycle mutation returns
+ *  alongside its payload (@aivo/admin-contracts/operation). */
+export interface AdminOperationSummaryWire {
+  operationId: string;
+  persistenceStatus: "committed" | "rolled_back";
+  auditStatus: "pending" | "confirmed" | "delayed" | "failed";
+  deliveryStatus: "none" | "queued" | "delivering" | "delivered" | "partial" | "failed";
+  result: string;
+  receiptPath: string;
+  replayed?: boolean;
 }
 function schoolStaffQs(schoolId?: string | null): string {
   return schoolId ? `?schoolId=${encodeURIComponent(schoolId)}` : "";
@@ -4107,14 +4138,50 @@ export interface SchoolTeacherInvite {
     schoolId: string;
     expiresAt: string;
   };
+  /** One-time copy-link URL — present on FRESH creates only (an idempotent
+   *  replay deliberately omits it; use the link endpoint, which rotates). */
+  inviteUrl?: string;
+  /** Truthful lifecycle summary: persisted + audit-confirmed + email QUEUED
+   *  (not "sent"). The UI must render success from this, not assume it. */
+  operation?: AdminOperationSummaryWire;
 }
 export const inviteSchoolTeacher = (
-  input: { email: string; name: string; schoolId?: string | null },
+  input: { email: string; name: string; schoolId?: string | null; idempotencyKey?: string },
 ) =>
   viaServiceWrite<SchoolTeacherInvite, SchoolTeacherInvite>(
     "identity",
     `/api/school/teachers${schoolStaffQs(input.schoolId)}`,
-    { method: "POST", body: { email: input.email, name: input.name } },
+    {
+      method: "POST",
+      body: { email: input.email, name: input.name },
+      headers: input.idempotencyKey ? { "idempotency-key": input.idempotencyKey } : undefined,
+    },
+    (w) => w,
+    identityBackendUnavailable,
+  );
+/** Resend a pending invite: rotates the token (earlier links stop working)
+ *  and queues a fresh email through the durable outbox. 429 = cooldown. */
+export const resendSchoolTeacherInvite = (inviteId: string, schoolId?: string | null) =>
+  viaServiceWrite<
+    { ok: boolean; invite: { id: string; expiresAt: string }; operation?: AdminOperationSummaryWire },
+    { ok: boolean; invite: { id: string; expiresAt: string }; operation?: AdminOperationSummaryWire }
+  >(
+    "identity",
+    `/api/school/teachers/invites/${encodeURIComponent(inviteId)}/resend${schoolStaffQs(schoolId)}`,
+    { method: "POST" },
+    (w) => w,
+    identityBackendUnavailable,
+  );
+/** Fresh copy-link for a pending invite. ROTATES the token — the emailed
+ *  link and any earlier copies stop working; audited server-side. */
+export const createSchoolTeacherInviteLink = (inviteId: string, schoolId?: string | null) =>
+  viaServiceWrite<
+    { ok: boolean; inviteUrl: string; expiresAt: string; operation?: AdminOperationSummaryWire },
+    { ok: boolean; inviteUrl: string; expiresAt: string; operation?: AdminOperationSummaryWire }
+  >(
+    "identity",
+    `/api/school/teachers/invites/${encodeURIComponent(inviteId)}/link${schoolStaffQs(schoolId)}`,
+    { method: "POST" },
     (w) => w,
     identityBackendUnavailable,
   );

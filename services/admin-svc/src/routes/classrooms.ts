@@ -19,10 +19,17 @@
  * learner/staff lookups via the tenant + campus filters.
  */
 import type { FastifyInstance } from "fastify";
-import { learners, users, tenantCampusFilter } from "@aivo/db";
+import { learners, users, tenantCampusFilter, runAdminOperation } from "@aivo/db";
 import { and, eq, inArray } from "drizzle-orm";
-import { logAuditEvent } from "./audit.js";
 import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
+import {
+  ADMIN_SVC_SOURCE,
+  OperationConflictError,
+  idempotencyKeyFrom,
+  operationActors,
+  sendConflict,
+  withReplayFlag,
+} from "../lib/operations.js";
 import {
   type Classroom,
   type ClassroomStore,
@@ -108,7 +115,8 @@ export function registerClassroomRoutes(
         return reply.code(400).send({ error: "name is required" });
       }
 
-      const now = new Date().toISOString();
+      const requestedAt = new Date();
+      const now = requestedAt.toISOString();
       const classroom: Classroom = {
         id: generateId(),
         // Writes always key on the CANONICAL school id — never the raw
@@ -122,23 +130,35 @@ export function registerClassroomRoutes(
         createdAt: now,
         updatedAt: now,
       };
-      await store.insert(classroom);
 
-      void logAuditEvent(db, {
-        action: "classroom_created",
-        actorId: ctx.payload.sub,
-        actorEmail: ctx.payload.email ?? "unknown",
-        actorRole: ctx.payload.role,
+      // Durable-operation lifecycle: the insert, its audit row (stamped with
+      // the OWNING TENANT; campus in details.schoolId) and the operation
+      // receipt commit together — an audit failure rolls the insert back.
+      const out = await runAdminOperation(db, {
+        ...operationActors(ctx.payload),
+        tenantId: ctx.tenantId,
+        schoolId: ctx.schoolId,
+        capability: "school.classroom.create",
         resourceType: "classroom",
         resourceId: classroom.id,
-        // Audit rows are stamped with the OWNING TENANT (the school-scoped
-        // audited-activity feed reads by tenant); the campus travels in
-        // details.schoolId.
-        tenantId: ctx.tenantId,
-        details: { schoolId: ctx.schoolId, name, grade },
-      }).catch(() => {});
-
-      return reply.code(201).send(classroom);
+        sourceService: ADMIN_SVC_SOURCE,
+        requestedAt,
+        ipAddress: req.ip,
+        userAgent: req.headers["user-agent"] ?? null,
+        mutate: async (tx) => {
+          await store.withDb(tx).insert(classroom);
+          return classroom;
+        },
+        audit: { action: "classroom_created", details: { name, grade } },
+        receipt: (c) => ({ actionLabel: "Create classroom", resourceName: c.name }),
+        idempotency: {
+          route: "admin.classrooms.create",
+          key: idempotencyKeyFrom(req),
+          response: (c, operation) => ({ status: 201, body: { ...c, operation } }),
+        },
+      });
+      if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
+      return reply.code(201).send({ ...out.result, operation: out.operation });
     },
   );
 
@@ -239,7 +259,7 @@ export function registerClassroomRoutes(
   // ------------------------------------------------------------------
   app.patch<{
     Params: { schoolId: string; id: string };
-    Body: { name?: string; grade?: string; teacherIds?: string[] };
+    Body: { name?: string; grade?: string; teacherIds?: string[]; expectedUpdatedAt?: string };
   }>(
     "/admin/schools/:schoolId/classrooms/:id",
     { schema: patchAdminSchoolsClassroomByIdSchema },
@@ -248,37 +268,77 @@ export function registerClassroomRoutes(
       if (!ctx) return;
 
       const { id } = req.params;
-      const classroom = await store.get(id);
-      if (!classroom || !inCampus(ctx, classroom)) {
+      const existing = await store.get(id);
+      if (!existing || !inCampus(ctx, existing)) {
         return reply.code(404).send({ error: "classroom_not_found", id });
       }
 
-      const { name, grade, teacherIds } = req.body ?? {};
-      const before = { ...classroom };
+      const { name, grade, teacherIds, expectedUpdatedAt } = req.body ?? {};
 
-      if (name !== undefined) classroom.name = name;
-      if (grade !== undefined) classroom.grade = grade;
-      if (teacherIds !== undefined) classroom.teacherIds = teacherIds;
-      classroom.updatedAt = new Date().toISOString();
-
-      await store.replace(classroom);
-
-      void logAuditEvent(db, {
-        action: "classroom_updated",
-        actorId: ctx.payload.sub,
-        actorEmail: ctx.payload.email ?? "unknown",
-        actorRole: ctx.payload.role,
-        resourceType: "classroom",
-        resourceId: id,
-        tenantId: ctx.tenantId,
-        details: {
+      try {
+        const out = await runAdminOperation<{ before: Classroom; after: Classroom }>(db, {
+          ...operationActors(ctx.payload),
+          tenantId: ctx.tenantId,
           schoolId: ctx.schoolId,
-          before: { name: before.name, grade: before.grade },
-          after: { name: classroom.name, grade: classroom.grade },
-        },
-      }).catch(() => {});
-
-      return classroom;
+          capability: "school.classroom.update",
+          resourceType: "classroom",
+          resourceId: id,
+          sourceService: ADMIN_SVC_SOURCE,
+          ipAddress: req.ip,
+          userAgent: req.headers["user-agent"] ?? null,
+          mutate: async (tx) => {
+            // Re-read UNDER LOCK inside the transaction: the pre-check above
+            // only shaped the 404; correctness lives here, where a concurrent
+            // editor blocks until this transaction decides.
+            const txStore = store.withDb(tx);
+            const current = await txStore.getForUpdate(id);
+            if (!current || !inCampus(ctx, current)) {
+              throw new OperationConflictError("classroom_deleted_concurrently", { id });
+            }
+            if (expectedUpdatedAt !== undefined && current.updatedAt !== expectedUpdatedAt) {
+              throw new OperationConflictError("classroom_changed_since_read", {
+                expectedUpdatedAt,
+                currentUpdatedAt: current.updatedAt,
+                current: { name: current.name, grade: current.grade, teacherIds: current.teacherIds },
+              });
+            }
+            const before = { ...current };
+            if (name !== undefined) current.name = name;
+            if (grade !== undefined) current.grade = grade;
+            if (teacherIds !== undefined) current.teacherIds = teacherIds;
+            current.updatedAt = new Date().toISOString();
+            await txStore.replace(current);
+            return { before, after: current };
+          },
+          audit: ({ before, after }) => ({
+            action: "classroom_updated",
+            details: {
+              before: { name: before.name, grade: before.grade },
+              after: { name: after.name, grade: after.grade },
+            },
+          }),
+          receipt: ({ before, after }) => ({
+            actionLabel: "Update classroom",
+            resourceName: after.name,
+            diff: (
+              [
+                { field: "name", before: before.name, after: after.name },
+                { field: "grade", before: before.grade, after: after.grade },
+              ] as const
+            ).filter((d) => d.before !== d.after),
+          }),
+          idempotency: {
+            route: "admin.classrooms.update",
+            key: idempotencyKeyFrom(req),
+            response: ({ after }, operation) => ({ status: 200, body: { ...after, operation } }),
+          },
+        });
+        if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
+        return { ...out.result.after, operation: out.operation };
+      } catch (err) {
+        if (err instanceof OperationConflictError) return sendConflict(reply, err);
+        throw err;
+      }
     },
   );
 
@@ -297,20 +357,41 @@ export function registerClassroomRoutes(
       if (!classroom || !inCampus(ctx, classroom)) {
         return reply.code(404).send({ error: "classroom_not_found", id });
       }
-      await store.remove(id);
 
-      void logAuditEvent(db, {
-        action: "classroom_deleted",
-        actorId: ctx.payload.sub,
-        actorEmail: ctx.payload.email ?? "unknown",
-        actorRole: ctx.payload.role,
-        resourceType: "classroom",
-        resourceId: id,
-        tenantId: ctx.tenantId,
-        details: { schoolId: ctx.schoolId, name: classroom.name },
-      }).catch(() => {});
-
-      return { ok: true, id };
+      try {
+        const out = await runAdminOperation<Classroom>(db, {
+          ...operationActors(ctx.payload),
+          tenantId: ctx.tenantId,
+          schoolId: ctx.schoolId,
+          capability: "school.classroom.delete",
+          resourceType: "classroom",
+          resourceId: id,
+          sourceService: ADMIN_SVC_SOURCE,
+          ipAddress: req.ip,
+          userAgent: req.headers["user-agent"] ?? null,
+          mutate: async (tx) => {
+            const txStore = store.withDb(tx);
+            const current = await txStore.getForUpdate(id);
+            if (!current || !inCampus(ctx, current)) {
+              throw new OperationConflictError("classroom_deleted_concurrently", { id });
+            }
+            await txStore.remove(id);
+            return current;
+          },
+          audit: (c) => ({ action: "classroom_deleted", details: { name: c.name } }),
+          receipt: (c) => ({ actionLabel: "Delete classroom", resourceName: c.name }),
+          idempotency: {
+            route: "admin.classrooms.delete",
+            key: idempotencyKeyFrom(req),
+            response: (_c, operation) => ({ status: 200, body: { ok: true, id, operation } }),
+          },
+        });
+        if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
+        return { ok: true, id, operation: out.operation };
+      } catch (err) {
+        if (err instanceof OperationConflictError) return sendConflict(reply, err);
+        throw err;
+      }
     },
   );
 
@@ -346,48 +427,83 @@ export function registerClassroomRoutes(
         removeCoTeacherIds = [],
       } = req.body ?? {};
 
-      const removeSet = new Set(removeLearnerIds);
-      const removeCTSet = new Set(removeCoTeacherIds);
-
-      classroom.learnerIds = [
-        ...classroom.learnerIds.filter((lid) => !removeSet.has(lid)),
-        ...addLearnerIds.filter((lid) => !classroom.learnerIds.includes(lid)),
-      ];
-      classroom.coTeacherIds = [
-        ...classroom.coTeacherIds.filter((cid) => !removeCTSet.has(cid)),
-        ...addCoTeacherIds.filter((cid) => !classroom.coTeacherIds.includes(cid)),
-      ];
-      classroom.updatedAt = new Date().toISOString();
-      await store.replace(classroom);
-
-      void logAuditEvent(db, {
-        action: "classroom_roster_changed",
-        actorId: ctx.payload.sub,
-        actorEmail: ctx.payload.email ?? "unknown",
-        actorRole: ctx.payload.role,
-        resourceType: "classroom",
-        resourceId: id,
-        tenantId: ctx.tenantId,
-        details: {
+      try {
+        const out = await runAdminOperation<Classroom>(db, {
+          ...operationActors(ctx.payload),
+          tenantId: ctx.tenantId,
           schoolId: ctx.schoolId,
-          addLearnerIds,
-          removeLearnerIds,
-          addCoTeacherIds,
-          removeCoTeacherIds,
-          learnerCount: classroom.learnerIds.length,
-          coTeacherCount: classroom.coTeacherIds.length,
-        },
-      }).catch(() => {});
-
-      return {
-        ok: true,
-        classroom: {
-          id: classroom.id,
-          learnerIds: classroom.learnerIds,
-          coTeacherIds: classroom.coTeacherIds,
-          updatedAt: classroom.updatedAt,
-        },
-      };
+          capability: "school.classroom.roster.update",
+          resourceType: "classroom",
+          resourceId: id,
+          sourceService: ADMIN_SVC_SOURCE,
+          ipAddress: req.ip,
+          userAgent: req.headers["user-agent"] ?? null,
+          mutate: async (tx) => {
+            const txStore = store.withDb(tx);
+            const current = await txStore.getForUpdate(id);
+            if (!current || !inCampus(ctx, current)) {
+              throw new OperationConflictError("classroom_deleted_concurrently", { id });
+            }
+            const removeSet = new Set(removeLearnerIds);
+            const removeCTSet = new Set(removeCoTeacherIds);
+            current.learnerIds = [
+              ...current.learnerIds.filter((lid) => !removeSet.has(lid)),
+              ...addLearnerIds.filter((lid) => !current.learnerIds.includes(lid)),
+            ];
+            current.coTeacherIds = [
+              ...current.coTeacherIds.filter((cid) => !removeCTSet.has(cid)),
+              ...addCoTeacherIds.filter((cid) => !current.coTeacherIds.includes(cid)),
+            ];
+            current.updatedAt = new Date().toISOString();
+            await txStore.replace(current);
+            return current;
+          },
+          audit: (c) => ({
+            action: "classroom_roster_changed",
+            details: {
+              addLearnerIds,
+              removeLearnerIds,
+              addCoTeacherIds,
+              removeCoTeacherIds,
+              learnerCount: c.learnerIds.length,
+              coTeacherCount: c.coTeacherIds.length,
+            },
+          }),
+          receipt: (c) => ({ actionLabel: "Update classroom roster", resourceName: c.name }),
+          idempotency: {
+            route: "admin.classrooms.roster",
+            key: idempotencyKeyFrom(req),
+            response: (c, operation) => ({
+              status: 200,
+              body: {
+                ok: true,
+                classroom: {
+                  id: c.id,
+                  learnerIds: c.learnerIds,
+                  coTeacherIds: c.coTeacherIds,
+                  updatedAt: c.updatedAt,
+                },
+                operation,
+              },
+            }),
+          },
+        });
+        if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
+        const c = out.result;
+        return {
+          ok: true,
+          classroom: {
+            id: c.id,
+            learnerIds: c.learnerIds,
+            coTeacherIds: c.coTeacherIds,
+            updatedAt: c.updatedAt,
+          },
+          operation: out.operation,
+        };
+      } catch (err) {
+        if (err instanceof OperationConflictError) return sendConflict(reply, err);
+        throw err;
+      }
     },
   );
 }

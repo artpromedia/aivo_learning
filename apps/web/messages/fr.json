@@ -10675,7 +10675,6 @@
         "importTitle": "Importation d’apprenants",
         "inviteFailed": "Impossible d’envoyer l’invitation. Réessayez.",
         "inviteRevoked": "Invitation révoquée.",
-        "inviteSent": "Invitation envoyée à {email}.",
         "inviteTeacher": "Inviter un enseignant",
         "inviteTeacherDesc": "Envoyez une invitation à usage unique. L’enseignant définit son propre mot de passe à l’acceptation.",
         "issuesTitle": "Problèmes",

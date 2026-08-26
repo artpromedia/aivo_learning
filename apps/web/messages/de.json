@@ -10675,7 +10675,6 @@
         "importTitle": "Lernenden-Import",
         "inviteFailed": "Die Einladung konnte nicht gesendet werden. Bitte erneut versuchen.",
         "inviteRevoked": "Einladung widerrufen.",
-        "inviteSent": "Einladung an {email} gesendet.",
         "inviteTeacher": "Lehrkraft einladen",
         "inviteTeacherDesc": "Senden Sie eine Einmal-Einladung. Die Lehrkraft legt beim Annehmen ihr eigenes Passwort fest.",
         "issuesTitle": "Probleme",

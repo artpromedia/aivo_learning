@@ -13,6 +13,7 @@ export * from "./grid.js";
 export * from "./scope.js";
 export * from "./export-policy.js";
 export * from "./receipt.js";
+export * from "./operation.js";
 export * from "./compliance.js";
 export * from "./org.js";
 export * from "./dashboard.js";

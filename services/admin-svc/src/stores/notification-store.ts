@@ -40,6 +40,9 @@ export interface NotificationStore {
   /** Returns the previously stored matrix (for audit diffing), or null. */
   getRaw(schoolId: string): Promise<NotificationMatrix | null>;
   put(schoolId: string, matrix: NotificationMatrix, updatedBy?: string): Promise<void>;
+  /** The same store bound to a transaction handle (see ClassroomStore.withDb):
+   *  lets the PUT commit atomically with its audit row and receipt. */
+  withDb(dbLike: unknown): NotificationStore;
 }
 
 export class InMemoryNotificationStore implements NotificationStore {
@@ -59,6 +62,10 @@ export class InMemoryNotificationStore implements NotificationStore {
 
   async put(schoolId: string, matrix: NotificationMatrix): Promise<void> {
     this.rows.set(schoolId, matrix);
+  }
+
+  withDb(): NotificationStore {
+    return this;
   }
 
   clear(): void {
@@ -95,6 +102,10 @@ export class PostgresNotificationStore implements NotificationStore {
         target: adminNotificationPrefs.schoolId,
         set: { matrix, updatedBy, updatedAt: new Date() },
       });
+  }
+
+  withDb(dbLike: unknown): NotificationStore {
+    return new PostgresNotificationStore(dbLike);
   }
 }
 

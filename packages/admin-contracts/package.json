@@ -23,6 +23,10 @@
       "types": "./dist/receipt.d.ts",
       "import": "./dist/receipt.js"
     },
+    "./operation": {
+      "types": "./dist/operation.d.ts",
+      "import": "./dist/operation.js"
+    },
     "./compliance": {
       "types": "./dist/compliance.d.ts",
       "import": "./dist/compliance.js"

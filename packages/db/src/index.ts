@@ -68,6 +68,7 @@ export * from "./audit-append.js";
 export * from "./school-scope.js";
 export * from "./learner-access.js";
 export * from "./adaptive-outbox.js";
+export * from "./admin-operations.js";
 export * from "./tenant-context.js";
 export * from "./audit-chain-verify.js";
 export * from "./test-helpers.js";

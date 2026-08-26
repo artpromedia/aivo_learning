@@ -21,10 +21,13 @@ import {
   adminAuditLog,
   appendAudit,
   campusKeyFilter,
+  enqueueAdaptiveEvent,
   tenantCampusFilter,
 } from "@aivo/db";
 import { and, count, desc, eq, gte, inArray, isNotNull, isNull, asc, lt, notExists, or, sql } from "drizzle-orm";
+import { createCounter } from "@aivo/observability";
 import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
+import { ADMIN_SVC_SOURCE, AUDIT_APPEND_EVENT } from "../lib/operations.js";
 import { utcDayKey } from "../lib/usage-trends.js";
 import { attempt, envelopeOf, type SourceEnvelope } from "../lib/source-read.js";
 import { resolvePeriodWindow } from "../lib/period-window.js";
@@ -125,13 +128,20 @@ function toPct(score: number): number {
   return score <= 1 ? score * 100 : score;
 }
 
+/** Sensitive-read audits that failed BOTH the direct append and the durable
+ *  outbox fallback — any nonzero rate is an ops incident. */
+const spedReadAuditLost = createCounter("admin_sped_read_audit_lost_total", ["action"]);
+
 /**
  * Sensitive-read audit (Phase 5 hardening from the admin-review plan).
- * Best-effort: a failed audit write must NOT block the read it's
- * tracking — admins viewing learner data should never get a 500 when
- * the audit table is briefly unavailable. Each event records the actor
- * (real and on-behalf-of for impersonation), the school in scope, and
- * an action string the audit consumer can filter on.
+ * A failed audit write must NOT block the read it's tracking — admins
+ * viewing learner data should never get a 500 when the audit table is
+ * briefly unavailable — but it is never silently discarded either
+ * (admin-estate Prompt 4): the failed append is deferred onto the durable
+ * outbox, where the drain worker replays it into the ledger; only if even
+ * that fails does it become an error log + counter, never a bare `catch {}`.
+ * Each event records the actor (real and on-behalf-of for impersonation),
+ * the school in scope, and an action string the audit consumer can filter on.
  */
 async function auditSpedRead(
   db: any,
@@ -145,23 +155,52 @@ async function auditSpedRead(
   },
   resource: { type: "school" | "school_caseload"; id: string },
   details: Record<string, unknown>,
+  log?: { warn: (o: object, m?: string) => void; error: (o: object, m?: string) => void },
 ): Promise<void> {
+  const event = {
+    action,
+    actorId: actor.impersonatedBy || actor.sub,
+    actorEmail: actor.email || "",
+    actorRole: actor.role,
+    onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
+    resourceType: resource.type,
+    resourceId: resource.id,
+    details,
+    ipAddress: null,
+    userAgent: null,
+    tenantId: actor.tenantId ?? null,
+  };
   try {
-    await appendAudit(db, "admin_audit_log", adminAuditLog, {
-      action,
-      actorId: actor.impersonatedBy || actor.sub,
-      actorEmail: actor.email || "",
-      actorRole: actor.role,
-      onBehalfOfId: actor.impersonatedBy ? actor.sub : null,
-      resourceType: resource.type,
-      resourceId: resource.id,
-      details,
-      ipAddress: null,
-      userAgent: null,
-      tenantId: actor.tenantId ?? null,
-    });
-  } catch {
-    /* best-effort — read continues even when audit write fails */
+    await appendAudit(db, "admin_audit_log", adminAuditLog, event);
+  } catch (auditErr) {
+    try {
+      await enqueueAdaptiveEvent(db, {
+        tenantId: actor.tenantId ?? null,
+        eventType: AUDIT_APPEND_EVENT,
+        aggregateType: "sensitive_read",
+        aggregateId: resource.id,
+        payload: event,
+        sourceService: ADMIN_SVC_SOURCE,
+        audience: ADMIN_SVC_SOURCE,
+        // Each read is its own audit fact — never dedupe two views away.
+        idempotencyKey: `audit:${action}:${crypto.randomUUID()}`,
+      });
+      log?.warn(
+        { action, resourceId: resource.id, err: (auditErr as Error)?.message },
+        "sensitive-read audit deferred to outbox",
+      );
+    } catch (outboxErr) {
+      spedReadAuditLost.increment(1, { action });
+      log?.error(
+        {
+          action,
+          resourceId: resource.id,
+          auditErr: (auditErr as Error)?.message,
+          outboxErr: (outboxErr as Error)?.message,
+        },
+        "sensitive-read audit could not be persisted OR deferred",
+      );
+    }
   }
 }
 
@@ -1262,6 +1301,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             .filter(([, s]) => s.state === "unavailable" || s.state === "partial")
             .map(([k]) => k),
         },
+        req.log,
       );
 
       return {
@@ -1415,6 +1455,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           rowsReturned: (learnerRows as unknown[]).length,
           total,
         },
+        req.log,
       );
 
       return {

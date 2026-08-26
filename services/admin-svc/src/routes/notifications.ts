@@ -15,8 +15,14 @@
  * equality is gone. The matrix keys on the CANONICAL school id.
  */
 import type { FastifyInstance } from "fastify";
-import { logAuditEvent } from "./audit.js";
+import { runAdminOperation } from "@aivo/db";
 import { requireSchoolScope } from "../lib/school-scope.js";
+import {
+  ADMIN_SVC_SOURCE,
+  idempotencyKeyFrom,
+  operationActors,
+  withReplayFlag,
+} from "../lib/operations.js";
 import {
   type NotificationMatrix,
   type NotificationStore,
@@ -90,29 +96,45 @@ export function registerNotificationRoutes(
         return reply.code(400).send({ error: "matrix is required and must be an object" });
       }
 
-      const before = await store.getRaw(schoolId);
-      await store.put(schoolId, matrix, actor.sub);
-
-      void logAuditEvent(db, {
-        action: "notification_matrix_updated",
-        actorId: actor.sub,
-        actorEmail: actor.email ?? "unknown",
-        actorRole: actor.role,
+      // Durable-operation lifecycle: the matrix write and its audit row
+      // (stamped with the OWNING TENANT; campus in details.schoolId) commit
+      // together — an audit failure rolls the write back.
+      const out = await runAdminOperation<{ before: NotificationMatrix | null }>(db, {
+        ...operationActors(actor),
+        tenantId: ctx.tenantId,
+        schoolId: ctx.schoolId,
+        capability: "school.notifications.update",
         resourceType: "notification_preferences",
         resourceId: schoolId,
-        // Stamped with the OWNING TENANT (resolved by the scope guard) so
-        // the school-scoped audited activity feed sees the write; the
-        // campus travels in details.schoolId.
-        tenantId: ctx.tenantId,
-        details: {
-          schoolId,
-          eventTypeCount: Object.keys(matrix).length,
-          previousMatrix: before,
-          newMatrix: matrix,
+        sourceService: ADMIN_SVC_SOURCE,
+        ipAddress: req.ip,
+        userAgent: req.headers["user-agent"] ?? null,
+        mutate: async (tx) => {
+          const txStore = store.withDb(tx);
+          const before = await txStore.getRaw(schoolId);
+          await txStore.put(schoolId, matrix, actor.sub);
+          return { before };
         },
-      }).catch(() => {});
-
-      return { ok: true, schoolId, matrix };
+        audit: ({ before }) => ({
+          action: "notification_matrix_updated",
+          details: {
+            eventTypeCount: Object.keys(matrix).length,
+            previousMatrix: before,
+            newMatrix: matrix,
+          },
+        }),
+        receipt: () => ({ actionLabel: "Update notification matrix" }),
+        idempotency: {
+          route: "admin.notifications.put",
+          key: idempotencyKeyFrom(req),
+          response: (_r, operation) => ({
+            status: 200,
+            body: { ok: true, schoolId, matrix, operation },
+          }),
+        },
+      });
+      if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
+      return { ok: true, schoolId, matrix, operation: out.operation };
     },
   );
 }

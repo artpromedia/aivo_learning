@@ -10675,7 +10675,6 @@
         "importTitle": "学習者のインポート",
         "inviteFailed": "招待を送信できませんでした。もう一度お試しください。",
         "inviteRevoked": "招待を取り消しました。",
-        "inviteSent": "{email}に招待を送信しました。",
         "inviteTeacher": "教師を招待",
         "inviteTeacherDesc": "使い捨ての招待を送信します。教師は承認時に自分でパスワードを設定します。",
         "issuesTitle": "問題",

@@ -23,19 +23,29 @@ import {
   iepProfiles,
   languageProfiles,
   districtAdminInvites,
+  adaptiveEventOutbox,
   appendAudit,
   adminAuditLog,
+  runAdminOperation,
+  OperationConflictError,
 } from "@aivo/db";
-import { eq, and, isNull, inArray, ilike, exists, notExists, count, sql } from "drizzle-orm";
+import { eq, and, gt, isNull, inArray, ilike, exists, notExists, count, sql } from "drizzle-orm";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { Permission } from "@aivo/security";
+import { deriveInvitationState, type AdminOperationActor } from "@aivo/admin-contracts";
 import { requireSchoolAdmin } from "../hooks/require-school-admin.js";
 import {
   delegatedAdminRbacV2Enabled,
   requestPermissionForScope,
   type PermissionScope,
 } from "../lib/permissions.js";
+import { enforceInviteRateLimit } from "../lib/invite-rate-limit.js";
+import {
+  IDENTITY_SOURCE,
+  INVITE_EMAIL_EVENT,
+  inviteDeliverySnapshots,
+} from "../lib/staff-invite-operations.js";
 import { alignmentWithEnrolledGrade } from "../services/enrollment-alignment.js";
 import { loadSchoolAssignments } from "../lib/school-assignments.js";
 
@@ -43,14 +53,8 @@ const logger = createLogger("identity-svc.school");
 
 const INVITE_TTL_HOURS = 72;
 
-const IS_PROD = process.env.NODE_ENV === "production";
-function requireUrl(name: string, devDefault: string): string {
-  const v = process.env[name];
-  if (v) return v;
-  if (IS_PROD) throw new Error(`identity-svc: ${name} must be set in production`);
-  return devDefault;
-}
-const COMMS_SVC_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3003");
+// COMMS_SVC_URL moved with the email send itself: delivery now runs in the
+// outbox drain worker (src/index.ts), not on the request path.
 
 function hashInviteToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");
@@ -80,29 +84,72 @@ async function ensureSchoolPermission(req: any, reply: any, permission: Permissi
   return false;
 }
 
-async function emailTeacherInvite(opts: {
-  to: string;
-  name: string;
-  schoolName?: string;
-  inviteUrl: string;
-}) {
-  const internalKey = process.env.INTERNAL_SERVICE_KEY || "";
-  try {
-    await fetch(`${COMMS_SVC_URL}/api/comms/internal/teacher-invite`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-internal-key": internalKey },
-      body: JSON.stringify({
-        to: opts.to,
-        name: opts.name,
-        schoolName: opts.schoolName,
-        inviteUrl: opts.inviteUrl,
-      }),
-    });
-  } catch (err) {
-    // Fail-soft: the invite row is already persisted; the admin can resend.
-    logger.warn("teacher invite email enqueue failed", { err: String(err) });
-  }
+// The invite email no longer goes out via an in-request fire-and-forget
+// fetch (whose failure was a swallowed warn the admin never saw): it rides
+// the transactional outbox — enqueued in the SAME transaction as the invite
+// row by runAdminOperation, delivered to comms-svc by the drain worker in
+// index.ts with bounded retry, dead-letter, and manual replay. See
+// ../lib/staff-invite-operations.ts for the delivery handler and the
+// invite-URL secret-handling rules.
+
+/** Both principals from the verified school-admin claims (impersonation is
+ *  never collapsed into the subject). */
+function inviteActors(user: {
+  sub: string;
+  role: string;
+  email?: string;
+  name?: string;
+  impersonatedBy?: string;
+}): { actor: AdminOperationActor; impersonator: AdminOperationActor | null } {
+  return {
+    actor: {
+      id: user.sub,
+      role: user.role,
+      name: user.name ?? null,
+      email: user.email ?? null,
+    },
+    impersonator: user.impersonatedBy
+      ? { id: user.impersonatedBy, role: "PLATFORM_ADMIN" }
+      : null,
+  };
 }
+
+/** Bounded Idempotency-Key header, when the client sent one. */
+function idempotencyKeyFrom(req: { headers: Record<string, unknown> }): string | null {
+  const raw = req.headers["idempotency-key"];
+  const key = Array.isArray(raw) ? raw[0] : raw;
+  if (!key || typeof key !== "string") return null;
+  const trimmed = key.trim();
+  return trimmed.length > 0 && trimmed.length <= 255 ? trimmed : null;
+}
+
+/** Per-invite send cooldown (on top of the durable per-admin/tenant invite
+ *  rate limits): true when a LIVE-or-delivered email for this invite was
+ *  enqueued within the window, i.e. the resend should wait. Dead-lettered
+ *  rows never count — recovering from a failed delivery is exactly what
+ *  resend is for and must not sit behind its own failure's cooldown. */
+async function inviteEmailRecentlyEnqueued(
+  db: any,
+  inviteId: string,
+  windowMs = 60_000,
+): Promise<boolean> {
+  const [row] = await db
+    .select({ id: adaptiveEventOutbox.id })
+    .from(adaptiveEventOutbox)
+    .where(
+      and(
+        eq(adaptiveEventOutbox.eventType, INVITE_EMAIL_EVENT),
+        sql`${adaptiveEventOutbox.payload} ->> 'inviteId' = ${inviteId}`,
+        sql`${adaptiveEventOutbox.status} <> 'dead_letter'`,
+        gt(adaptiveEventOutbox.createdAt, new Date(Date.now() - windowMs)),
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
+const inviteUrlFor = (rawToken: string) =>
+  `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
 
 export async function registerSchoolRoutes(app: FastifyInstance) {
   const db = (app as any).db;
@@ -161,7 +208,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         .where(and(eq(users.schoolId, school.id), eq(users.role, "TEACHER")))
         .orderBy(users.createdAt);
 
-      const pendingInvites = await db
+      const pendingInviteRows = await db
         .select({
           id: districtAdminInvites.id,
           email: districtAdminInvites.email,
@@ -179,6 +226,30 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           ),
         )
         .orderBy(districtAdminInvites.createdAt);
+
+      // Delivery truth per invite (admin-estate finding 7): the row proves
+      // persistence only — the directory says which of the SEPARATED states
+      // is true (persisted / email_queued / email_delivered / email_failed /
+      // expired) instead of implying "sent".
+      const snapshots = await inviteDeliverySnapshots(
+        db,
+        pendingInviteRows.map((i: { id: string }) => i.id),
+      );
+      const pendingInvites = pendingInviteRows.map(
+        (i: { id: string; expiresAt: Date | null; [k: string]: unknown }) => {
+          const delivery = snapshots.get(i.id) ?? null;
+          return {
+            ...i,
+            delivery,
+            state: deriveInvitationState({
+              acceptedAt: null,
+              revokedAt: null,
+              expiresAt: i.expiresAt ? new Date(i.expiresAt).toISOString() : null,
+              delivery,
+            }),
+          };
+        },
+      );
 
       return { school: { id: school.id, name: school.name }, teachers, pendingInvites };
     },
@@ -203,89 +274,309 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "name is required" });
       }
 
-      // Reject if a user with this email already exists in the tenant.
-      const [existing] = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(and(eq(users.tenantId, req.tenantId), eq(users.email, lowerEmail)))
-        .limit(1);
-      if (existing) {
-        return reply
-          .status(409)
-          .send({ error: "A user with this email already exists in your district." });
-      }
-
-      // Reject if there's an outstanding invite for this email.
-      const [openInvite] = await db
-        .select({ id: districtAdminInvites.id })
-        .from(districtAdminInvites)
-        .where(
-          and(
-            eq(districtAdminInvites.tenantId, req.tenantId),
-            eq(districtAdminInvites.email, lowerEmail),
-            isNull(districtAdminInvites.acceptedAt),
-            isNull(districtAdminInvites.revokedAt),
-          ),
-        )
-        .limit(1);
-      if (openInvite) {
-        return reply.status(409).send({ error: "An invite is already pending for this email." });
-      }
+      // Durable per-admin + per-tenant invite throttle (counts the attempt).
+      if (!(await enforceInviteRateLimit(db, reply, req.user.sub, req.tenantId))) return;
 
       const rawToken = crypto.randomBytes(32).toString("base64url");
       const tokenHash = hashInviteToken(rawToken);
       const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+      const inviteUrl = inviteUrlFor(rawToken);
 
-      const [invite] = await db
-        .insert(districtAdminInvites)
-        .values({
-          tenantId: req.tenantId,
-          email: lowerEmail,
-          name: displayName,
-          role: "TEACHER",
-          schoolId: school.id,
-          invitedBy: req.user.sub,
-          tokenHash,
-          expiresAt,
-        })
-        .returning();
-
-      const inviteUrl = `${process.env.WEB_BASE_URL || "https://app.aivolearning.com"}/accept-invite?token=${rawToken}`;
-      await emailTeacherInvite({
-        to: lowerEmail,
-        name: displayName,
-        schoolName: school.name,
-        inviteUrl,
-      });
-
+      // Durable-operation lifecycle (admin-estate Prompt 4): the invite row,
+      // its hash-chained audit row, the operation receipt AND the outbox row
+      // that will carry the email commit together — an audit failure rolls
+      // the invite back; a comms outage delays the EMAIL, never the record,
+      // and the directory reports exactly that. The uniqueness checks run
+      // INSIDE the transaction so a duplicate race resolves to one invite.
       try {
-        await appendAudit(db, "admin_audit_log", adminAuditLog, {
+        const out = await runAdminOperation<{ id: string }>(db, {
+          ...inviteActors(req.user),
           tenantId: req.tenantId,
-          action: "teacher.invited",
-          actorId: req.user.sub,
-          actorEmail: req.user.email,
-          actorRole: req.user.role,
-          onBehalfOfId: null,
+          schoolId: school.id,
+          capability: "school.staff.invite",
           resourceType: "district_admin_invite",
-          resourceId: invite.id,
-          details: { email: lowerEmail, name: displayName, schoolId: school.id },
+          resourceNameOf: () => displayName,
+          sourceService: IDENTITY_SOURCE,
           ipAddress: req.ip ?? null,
           userAgent: (req.headers["user-agent"] as string) ?? null,
+          mutate: async (tx: any) => {
+            const [existing] = await tx
+              .select({ id: users.id })
+              .from(users)
+              .where(and(eq(users.tenantId, req.tenantId), eq(users.email, lowerEmail)))
+              .limit(1);
+            if (existing) {
+              throw new OperationConflictError(
+                "A user with this email already exists in your district.",
+              );
+            }
+            const [openInvite] = await tx
+              .select({ id: districtAdminInvites.id })
+              .from(districtAdminInvites)
+              .where(
+                and(
+                  eq(districtAdminInvites.tenantId, req.tenantId),
+                  eq(districtAdminInvites.email, lowerEmail),
+                  isNull(districtAdminInvites.acceptedAt),
+                  isNull(districtAdminInvites.revokedAt),
+                ),
+              )
+              .limit(1);
+            if (openInvite) {
+              throw new OperationConflictError("An invite is already pending for this email.");
+            }
+            const [invite] = await tx
+              .insert(districtAdminInvites)
+              .values({
+                tenantId: req.tenantId,
+                email: lowerEmail,
+                name: displayName,
+                role: "TEACHER",
+                schoolId: school.id,
+                invitedBy: req.user.sub,
+                tokenHash,
+                expiresAt,
+              })
+              .returning({ id: districtAdminInvites.id });
+            return invite;
+          },
+          resourceIdOf: (invite) => invite.id,
+          audit: {
+            action: "teacher.invited",
+            details: { email: lowerEmail, name: displayName },
+          },
+          deliveries: (invite) => [
+            {
+              eventType: INVITE_EMAIL_EVENT,
+              audience: "comms-svc",
+              // The RAW URL lives here (and nowhere durable else) because a
+              // retried delivery cannot rebuild it from the stored hash;
+              // scrubbed from the row once delivered. Never in the receipt,
+              // audit details, or idempotency snapshot.
+              payload: {
+                inviteId: invite.id,
+                to: lowerEmail,
+                name: displayName,
+                schoolName: school.name,
+                inviteUrl,
+              },
+            },
+          ],
+          receipt: () => ({ actionLabel: "Invite teacher" }),
+          idempotency: {
+            route: "identity.school.teacher-invite",
+            key: idempotencyKeyFrom(req),
+            // Replays deliberately EXCLUDE inviteUrl — the raw secret is
+            // handed out exactly once, in the fresh response; a later copy
+            // goes through the link endpoint, which rotates the token.
+            response: (invite, operation) => ({
+              status: 200,
+              body: {
+                invite: {
+                  id: invite.id,
+                  email: lowerEmail,
+                  name: displayName,
+                  role: "TEACHER",
+                  schoolId: school.id,
+                  expiresAt,
+                },
+                operation,
+              },
+            }),
+          },
         });
+
+        if (out.replayed) {
+          const body = out.body as { operation?: Record<string, unknown> } | null;
+          return reply.status(out.status).send(
+            body && typeof body === "object"
+              ? { ...body, operation: { ...(body.operation ?? {}), replayed: true } }
+              : body,
+          );
+        }
+        return {
+          invite: {
+            id: out.result.id,
+            email: lowerEmail,
+            name: displayName,
+            role: "TEACHER",
+            schoolId: school.id,
+            expiresAt,
+          },
+          // Copy-link affordance: the one moment the raw URL is available.
+          inviteUrl,
+          operation: out.operation,
+        };
       } catch (err) {
-        logger.warn("teacher invite audit append failed", { err: String(err) });
+        if (err instanceof OperationConflictError) {
+          return reply.status(409).send({ error: err.message });
+        }
+        throw err;
+      }
+    },
+  );
+
+  // --- RESEND a pending teacher invite ------------------------------
+  // Rotates the token (the previous link stops working) and enqueues a
+  // fresh email through the same durable outbox. Guarded by the durable
+  // invite rate limits plus a short per-invite cooldown.
+  app.post(
+    "/api/school/teachers/invites/:id/resend",
+    { preHandler: requireSchoolAdmin },
+    async (req: any, reply: any) => {
+      if (!(await ensureSchoolPermission(req, reply, Permission.TeacherCreate))) return;
+      const school = await resolveSchool(req, reply);
+      if (!school) return;
+      const { id } = req.params as { id: string };
+
+      if (!(await enforceInviteRateLimit(db, reply, req.user.sub, req.tenantId))) return;
+      if (await inviteEmailRecentlyEnqueued(db, id)) {
+        return reply
+          .status(429)
+          .header("Retry-After", "60")
+          .send({ error: "An email for this invite was just sent. Try again in a minute." });
       }
 
-      return {
-        invite: {
-          id: invite.id,
-          email: lowerEmail,
-          name: displayName,
-          role: "TEACHER",
+      const rawToken = crypto.randomBytes(32).toString("base64url");
+      const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+
+      try {
+        const out = await runAdminOperation<{ email: string; name: string }>(db, {
+          ...inviteActors(req.user),
+          tenantId: req.tenantId,
           schoolId: school.id,
+          capability: "school.staff.invite.resend",
+          resourceType: "district_admin_invite",
+          resourceId: id,
+          sourceService: IDENTITY_SOURCE,
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+          mutate: async (tx: any) => {
+            const [invite] = await tx
+              .select()
+              .from(districtAdminInvites)
+              .where(
+                and(
+                  eq(districtAdminInvites.id, id),
+                  eq(districtAdminInvites.schoolId, school.id),
+                  eq(districtAdminInvites.role, "TEACHER"),
+                ),
+              )
+              .limit(1)
+              .for("update");
+            if (!invite || invite.acceptedAt || invite.revokedAt) {
+              throw new OperationConflictError("Invite is no longer pending.");
+            }
+            await tx
+              .update(districtAdminInvites)
+              .set({ tokenHash: hashInviteToken(rawToken), expiresAt })
+              .where(eq(districtAdminInvites.id, id));
+            return { email: invite.email, name: invite.name ?? "" };
+          },
+          resourceNameOf: (i) => i.name || i.email,
+          audit: (i) => ({
+            action: "teacher.invite_resent",
+            details: { email: i.email, tokenRotated: true },
+          }),
+          deliveries: (i) => [
+            {
+              eventType: INVITE_EMAIL_EVENT,
+              audience: "comms-svc",
+              payload: {
+                inviteId: id,
+                to: i.email,
+                name: i.name,
+                schoolName: school.name,
+                inviteUrl: inviteUrlFor(rawToken),
+              },
+              idempotencySuffix: `resend-${Date.now()}`,
+            },
+          ],
+          receipt: () => ({ actionLabel: "Resend teacher invite" }),
+        });
+        if (out.replayed) return reply.status(out.status).send(out.body);
+        return { ok: true, invite: { id, expiresAt }, operation: out.operation };
+      } catch (err) {
+        if (err instanceof OperationConflictError) {
+          return reply.status(409).send({ error: err.message });
+        }
+        throw err;
+      }
+    },
+  );
+
+  // --- COPY-LINK for a pending teacher invite -----------------------
+  // The stored row holds only the token HASH, so producing a link must
+  // rotate the token: the fresh URL is returned exactly once and every
+  // earlier link (emailed or copied) stops working. Audited, no email.
+  app.post(
+    "/api/school/teachers/invites/:id/link",
+    { preHandler: requireSchoolAdmin },
+    async (req: any, reply: any) => {
+      if (!(await ensureSchoolPermission(req, reply, Permission.TeacherCreate))) return;
+      const school = await resolveSchool(req, reply);
+      if (!school) return;
+      const { id } = req.params as { id: string };
+
+      if (!(await enforceInviteRateLimit(db, reply, req.user.sub, req.tenantId))) return;
+
+      const rawToken = crypto.randomBytes(32).toString("base64url");
+      const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
+
+      try {
+        const out = await runAdminOperation<{ email: string }>(db, {
+          ...inviteActors(req.user),
+          tenantId: req.tenantId,
+          schoolId: school.id,
+          capability: "school.staff.invite.link",
+          resourceType: "district_admin_invite",
+          resourceId: id,
+          sourceService: IDENTITY_SOURCE,
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+          mutate: async (tx: any) => {
+            const [invite] = await tx
+              .select()
+              .from(districtAdminInvites)
+              .where(
+                and(
+                  eq(districtAdminInvites.id, id),
+                  eq(districtAdminInvites.schoolId, school.id),
+                  eq(districtAdminInvites.role, "TEACHER"),
+                ),
+              )
+              .limit(1)
+              .for("update");
+            if (!invite || invite.acceptedAt || invite.revokedAt) {
+              throw new OperationConflictError("Invite is no longer pending.");
+            }
+            await tx
+              .update(districtAdminInvites)
+              .set({ tokenHash: hashInviteToken(rawToken), expiresAt })
+              .where(eq(districtAdminInvites.id, id));
+            return { email: invite.email };
+          },
+          resourceNameOf: (i) => i.email,
+          // The audit row records THAT a link was produced — never the link.
+          audit: (i) => ({
+            action: "teacher.invite_link_created",
+            details: { email: i.email, tokenRotated: true },
+          }),
+          receipt: () => ({ actionLabel: "Copy invite link" }),
+        });
+        if (out.replayed) return reply.status(out.status).send(out.body);
+        return {
+          ok: true,
+          inviteUrl: inviteUrlFor(rawToken),
           expiresAt,
-        },
-      };
+          operation: out.operation,
+        };
+      } catch (err) {
+        if (err instanceof OperationConflictError) {
+          return reply.status(409).send({ error: err.message });
+        }
+        throw err;
+      }
     },
   );
 
@@ -315,30 +606,48 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "Cannot revoke an accepted invite" });
       }
 
-      await db
-        .update(districtAdminInvites)
-        .set({ revokedAt: new Date() })
-        .where(eq(districtAdminInvites.id, id));
-
-      try {
-        await appendAudit(db, "admin_audit_log", adminAuditLog, {
-          tenantId: req.tenantId,
+      // Revocation is transactional with its audit row AND it cancels any
+      // not-yet-delivered invite email: a revoked invitation whose email
+      // goes out afterwards is exactly the split-brain the lifecycle bans.
+      // The canceled rows dead-letter with an explicit reason — truthful
+      // (never sent, will not retry) rather than deleted.
+      const out = await runAdminOperation<{ canceledEmails: number }>(db, {
+        ...inviteActors(req.user),
+        tenantId: req.tenantId,
+        schoolId: school.id,
+        capability: "school.staff.invite.revoke",
+        resourceType: "district_admin_invite",
+        resourceId: id,
+        sourceService: IDENTITY_SOURCE,
+        ipAddress: req.ip ?? null,
+        userAgent: (req.headers["user-agent"] as string) ?? null,
+        mutate: async (tx: any) => {
+          await tx
+            .update(districtAdminInvites)
+            .set({ revokedAt: new Date() })
+            .where(eq(districtAdminInvites.id, id));
+          const canceled = await tx
+            .update(adaptiveEventOutbox)
+            .set({ status: "dead_letter", lastError: "invite revoked before delivery" })
+            .where(
+              and(
+                eq(adaptiveEventOutbox.eventType, INVITE_EMAIL_EVENT),
+                sql`${adaptiveEventOutbox.payload} ->> 'inviteId' = ${id}`,
+                inArray(adaptiveEventOutbox.status, ["pending", "failed"]),
+              ),
+            )
+            .returning({ id: adaptiveEventOutbox.id });
+          return { canceledEmails: canceled.length };
+        },
+        audit: (r) => ({
           action: "teacher.invite_revoked",
-          actorId: req.user.sub,
-          actorEmail: req.user.email,
-          actorRole: req.user.role,
-          onBehalfOfId: null,
-          resourceType: "district_admin_invite",
-          resourceId: id,
-          details: { email: invite.email, schoolId: school.id },
-          ipAddress: req.ip ?? null,
-          userAgent: (req.headers["user-agent"] as string) ?? null,
-        });
-      } catch (err) {
-        logger.warn("teacher invite revoke audit append failed", { err: String(err) });
-      }
+          details: { email: invite.email, canceledEmails: r.canceledEmails },
+        }),
+        resourceNameOf: () => invite.email,
+        receipt: () => ({ actionLabel: "Revoke teacher invite" }),
+      });
 
-      return { success: true };
+      return { success: true, operation: out.replayed ? undefined : out.operation };
     },
   );
 
