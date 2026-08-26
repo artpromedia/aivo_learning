@@ -17,7 +17,7 @@ import { languageProfiles, learners, withTenantContext } from "@aivo/db";
 import {
   LEARNER_LANGUAGE_SCOPES,
   LEARNER_SCOPE_FIELD,
-  normalizeToSupported,
+  normalizeLegacyLocale,
   type LearnerLanguageAxes,
   type LearnerLanguageRecord,
   type LearnerLanguageRepository,
@@ -54,7 +54,12 @@ const AXIS_COLUMN: Record<keyof LearnerLanguageAxes, AxisColumn> = {
  */
 function readAxis(raw: unknown): SupportedLocale | null {
   if (typeof raw !== "string" || raw.trim() === "") return null;
-  return normalizeToSupported(raw);
+  // `normalizeLegacyLocale`, not `normalizeToSupported`: rows written before this workstream
+  // may hold a language NAME ("German"), because the old write path stored whatever it was
+  // given. Dropping those to null would report the learner as inheriting and let the next
+  // cascade overwrite the very language this read exists to preserve. The WRITE path stays
+  // strict — a name is still refused there.
+  return normalizeLegacyLocale(raw);
 }
 
 function toRecord(row: any): LearnerLanguageRecord {

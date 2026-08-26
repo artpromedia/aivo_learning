@@ -35,7 +35,7 @@ import { and, arrayContains, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { learners } from "../../db/schema";
 import {
-  normalizeToSupported,
+  normalizeLegacyLocale,
   type LearnerLanguageAxes,
   type LearnerLanguageRecord,
   type LearnerLanguageRepository,
@@ -67,8 +67,11 @@ function toRecord(row: {
 }): LearnerLanguageRecord {
   // `language_locked` decides whether the stored value is a CHOICE. An unlocked value is the
   // family's, written down by an old cascade, and reads as inheritance.
+  // Legacy-tolerant on READ: `preferred_language` is plain text and pre-cascade rows may hold
+  // a language NAME ("German"). Dropping those to null would report an override as
+  // inheritance and let the next cascade overwrite it. The write path stays strict.
   const own: SupportedLocale | null = row.languageLocked
-    ? normalizeToSupported(row.preferredLanguage)
+    ? normalizeLegacyLocale(row.preferredLanguage)
     : null;
   return {
     learnerId: row.id,
