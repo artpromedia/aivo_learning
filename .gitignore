@@ -108,3 +108,6 @@ migrations-audit/
 # never committed; the machine-readable classification report of record lives
 # at docs/e2e-closure/ instead.
 /e2e-evidence/
+
+# Local device-debug captures (simulator logs exceed GitHub's 100MB limit)
+scripts/ops/tmp-iosdbg/
