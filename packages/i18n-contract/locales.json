@@ -176,6 +176,8 @@
     "FERPA"
   ],
   "identicalAllowed": [
+    "Flexible",
+    "{from} – {to}",
     "AIVO Hardware",
     "AIVO Learning Suite",
     "AIVO Learning Suite — Explorer, Navigator & Scholar",
