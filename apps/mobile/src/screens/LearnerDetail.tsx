@@ -65,7 +65,12 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   // Subview aliases: web workflows that live INSIDE a tab natively. "holiday"
   // (web /parent/learners/[id]/holiday, syllabus-sync S4/S5) enters the
   // curriculum tab, where the holiday plan card + controls render.
-  const SUBVIEW_ALIASES: Record<string, TabId> = { holiday: "curriculum" };
+  const SUBVIEW_ALIASES: Record<string, TabId> = {
+    holiday: "curriculum",
+    // Web …/holiday/assistant → the curriculum tab, where the inline
+    // HolidayAssistantSection is the native assistant surface.
+    "holiday-assistant": "curriculum",
+  };
   const requestedTabOf = (i: typeof intent): TabId | null =>
     i?.subview && (TAB_IDS as readonly string[]).includes(i.subview)
       ? (i.subview as TabId)

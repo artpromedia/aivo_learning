@@ -5179,7 +5179,7 @@
         "failed": "Die Änderung wurde nicht angewendet."
       },
       "context": {
-        "plan": "Plan",
+        "plan": "Ferienplan",
         "planExists": "Ein gespeicherter Plan existiert",
         "openPlan": "Ferienplan öffnen",
         "noPlan": "Noch kein Plan — AIVO entwirft einen mit Ihnen.",
@@ -5874,7 +5874,7 @@
         "understood": "Was AIVO verstanden hat",
         "questions": "Fragen",
         "proposal": "Vorschlag",
-        "standards": "Standards",
+        "standards": "Bildungsstandards",
         "review": "Durchsicht & Veröffentlichung"
       },
       "apply": {
@@ -22478,7 +22478,7 @@
       "shell": {
         "teacherTitle": "AIVO Lehrplan-Builder",
         "parentTitle": "AIVO Ferienlern-Planer",
-        "context": "Details",
+        "context": "Einzelheiten",
         "exit": "Beenden"
       },
       "conversation": {
@@ -22503,7 +22503,7 @@
         "term_count": "Halbjahre",
         "units": "Einheiten",
         "objectives": "Lernziele",
-        "standards": "Standards",
+        "standards": "Bildungsstandards",
         "pacing_dates": "Zeitplandaten",
         "school_calendar": "Schulkalender"
       },

@@ -135,7 +135,13 @@ export function TeacherSyllabus() {
   // teacher tabs freely.
   const intent = useRouteIntent("syllabus");
   const requestedSectionOf = (i: typeof intent): Section | null =>
-    i?.subview && (SECTION_IDS as readonly string[]).includes(i.subview) ? (i.subview as Section) : null;
+    i?.subview && (SECTION_IDS as readonly string[]).includes(i.subview)
+      ? (i.subview as Section)
+      : // Web /teacher/syllabus/assistant lands on the default section — the
+        // inline assistant entry renders above the tabs on every section.
+        i?.subview === "assistant"
+        ? "requests"
+        : null;
   const [section, setSection] = React.useState<Section>(requestedSectionOf(intent) ?? "requests");
   const command = useRouteCommand("syllabus");
   React.useEffect(() => {

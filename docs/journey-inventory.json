@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 307,
+    "routes": 309,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
@@ -10,11 +10,11 @@
       "internal": 1,
       "learner": 19,
       "org_admin": 6,
-      "parent": 64,
+      "parent": 65,
       "public": 92,
       "school_admin": 15,
       "staff": 30,
-      "teacher": 17,
+      "teacher": 18,
       "therapist": 11
     },
     "controls": 650,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 307,
+        "routes": 309,
         "apis": 237,
         "controls": 650
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 374,
+      "routes": 376,
       "apis": 261,
       "screens": 80,
       "controls": 1486
@@ -4321,6 +4321,12 @@
       "controls": []
     },
     {
+      "route": "/parent/learners/[learnerId]/holiday/assistant",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/holiday/assistant/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/parent/learners/[learnerId]/homework",
       "file": "apps/web/src/app/parent/learners/[learnerId]/homework/page.tsx",
       "persona": "parent",
@@ -6263,6 +6269,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/teacher/syllabus/assistant",
+      "file": "apps/web/src/app/teacher/syllabus/assistant/page.tsx",
+      "persona": "teacher",
+      "controls": []
     },
     {
       "route": "/teacher/will-teach",

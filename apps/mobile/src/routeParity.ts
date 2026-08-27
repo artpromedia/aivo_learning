@@ -124,6 +124,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // tab natively (the hub card + plan controls render there) — subview
     // "holiday" is the distinct entry LearnerDetail aliases into that tab.
     "learners/[learnerId]/holiday": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "holiday" },
+    // Planning assistant (WS14): the native twin is the inline
+    // HolidayAssistantSection on the same curriculum tab — no separate
+    // screen, so the assistant route aliases into the holiday subview.
+    "learners/[learnerId]/holiday/assistant": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "holiday-assistant" },
     // Homework history tab; ?run opens the exact lesson-run when supplied.
     "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "homework", queryKeys: ["run"] },
     // Classroom Sync (ADR 0044): read-only classwork mirror for the parent.
@@ -213,6 +217,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "students/[learnerId]/adaptive": { mobileScreen: "adaptive", component: "BrainInsights" },
     "students/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     syllabus: { mobileScreen: "syllabus", component: "TeacherSyllabus" },
+    // Planning assistant (WS14): the native twin is the inline
+    // TeacherAssistantSection at the top of the syllabus screen.
+    "syllabus/assistant": { mobileScreen: "syllabus", component: "TeacherSyllabus", subview: "assistant" },
     // Syllabus-sync S3: the will-teach preview renders as a TeacherSyllabus
     // section natively (same reads, same resolver truth).
     "will-teach": { mobileScreen: "syllabus", component: "TeacherSyllabus", subview: "willteach" },

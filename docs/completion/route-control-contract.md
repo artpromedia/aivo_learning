@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 307 | 237 | 650 |
+| apps/web | 309 | 237 | 650 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 80 (80 registered) | — | 311 |
-| **Repo** | **374 + 80 screens** | **261** | **1486** |
+| **Repo** | **376 + 80 screens** | **261** | **1486** |
 
 ## apps/web
 
@@ -212,6 +212,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/edit` | parent | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
 | `/parent/learners/[learnerId]/gradebook` | parent | getParentGradebook (service → services/family-svc) |
 | `/parent/learners/[learnerId]/holiday` | parent | — |
+| `/parent/learners/[learnerId]/holiday/assistant` | parent | — |
 | `/parent/learners/[learnerId]/homework` | parent | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |
 | `/parent/learners/[learnerId]/iep` | parent | addIepComment (next-local → web-bff)<br>captureIepSignature (next-local → web-bff)<br>decideIepRecommendation (next-local → web-bff)<br>exportIep (next-local → web-bff)<br>getIepRecommendation (next-local → web-bff)<br>getIepTeam (next-local → web-bff)<br>getLivingIep (next-local → web-bff)<br>iepArtifactUrl (next-local → web-bff)<br>listIepComments (next-local → web-bff)<br>listIepNotifications (next-local → web-bff)<br>listIepRecommendations (next-local → web-bff)<br>listIepVersions (next-local → web-bff)<br>markIepNotificationRead (next-local → web-bff)<br>recordIepDecision (next-local → web-bff) |
 | `/parent/learners/[learnerId]/learning-profile` | parent | getLearner (service → services/family-svc) |
@@ -301,6 +302,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/students/[learnerId]/adaptive` | teacher | getTeamBrainSummary (next-local → web-bff) |
 | `/teacher/students/[learnerId]/work` | teacher | getScratchPadHistory (service → services/learning-svc)<br>sendScratchPadFeedback (service → services/learning-svc) |
 | `/teacher/syllabus` | teacher | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>getCurriculumVersion (service → services/family-svc)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>publishCurriculumVersion (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc)<br>validateCurriculumStandards (service → services/family-svc) |
+| `/teacher/syllabus/assistant` | teacher | — |
 | `/teacher/will-teach` | teacher | — |
 | `/terms` | public | — |
 | `/therapist` | therapist | getTherapistNotesDueCount (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listTodaySessions (service → services/family-svc) |

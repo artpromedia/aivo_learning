@@ -396,6 +396,10 @@ test("one version to multiple learners; cross-authority assignments preserved", 
   const world = await setupWorld(db);
   const l1 = await world.mkLearner("Multi A");
   const l2 = await world.mkLearner("Multi B");
+  // Per-run district ref: the shared test database persists across suite
+  // runs, so a hardcoded scope id accumulates one active assignment per
+  // run and the exactly-one assertion below rots into a false failure.
+  const districtRef = uniq("nces-district");
   const teacherVersion = await mkVersion(db, { tenantId: world.tenant.id, createdBy: world.teacher.id, title: "Teacher Plan" });
   const districtVersion = await mkVersion(db, {
     tenantId: world.tenant.id,
@@ -412,7 +416,7 @@ test("one version to multiple learners; cross-authority assignments preserved", 
       actorId: world.admin.id,
       actorRole: "DISTRICT_ADMIN",
       tenantId: world.tenant.id,
-      scopes: [{ scopeType: "DISTRICT", scopeId: "nces-district-1" }],
+      scopes: [{ scopeType: "DISTRICT", scopeId: districtRef }],
       effectiveFrom: "2026-08-24",
       authorityLevel: "district",
       reason: "district_publish",
@@ -449,7 +453,7 @@ test("one version to multiple learners; cross-authority assignments preserved", 
     .from(curriculumAssignments)
     .where(
       and(
-        eq(curriculumAssignments.scopeId, "nces-district-1"),
+        eq(curriculumAssignments.scopeId, districtRef),
         inArray(curriculumAssignments.status, ["active", "scheduled"]),
       ),
     );

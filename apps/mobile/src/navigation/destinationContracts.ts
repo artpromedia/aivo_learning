@@ -35,7 +35,9 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     fragments: ["recommendations", "overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"],
     // "holiday" is an alias subview (web /parent/learners/[id]/holiday):
     // native entry lands on the curriculum tab where the plan card renders.
-    subviews: ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook", "holiday"],
+    // "holiday-assistant" (web …/holiday/assistant) aliases there too — the
+    // native assistant is the inline HolidayAssistantSection on that tab.
+    subviews: ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook", "holiday", "holiday-assistant"],
     evidence: ["useRouteIntent(", "intent?.subview", "SUBVIEW_ALIASES", "detail?.id"],
   },
   {
@@ -120,8 +122,10 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     consumes: [],
     optionalQuery: [],
     fragments: [],
-    subviews: ["requests", "mine", "published", "willteach"],
-    evidence: ["useRouteIntent(", "requestedSectionOf", "willteach"],
+    // "assistant" (web /teacher/syllabus/assistant) aliases to the default
+    // section — the inline TeacherAssistantSection renders above the tabs.
+    subviews: ["requests", "mine", "published", "willteach", "assistant"],
+    evidence: ["useRouteIntent(", "requestedSectionOf", "willteach", "assistant"],
   },
   {
     component: "Quizzes",

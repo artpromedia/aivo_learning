@@ -5179,7 +5179,7 @@
         "failed": "La modification n'a pas été appliquée."
       },
       "context": {
-        "plan": "Plan",
+        "plan": "Plan de vacances",
         "planExists": "Un plan enregistré existe",
         "openPlan": "Ouvrir le plan de vacances",
         "noPlan": "Pas encore de plan — AIVO en préparera un avec vous.",
@@ -5870,9 +5870,9 @@
       "modelDownComposer": "L'assistant est indisponible — vos brouillons sont en sécurité et l'espace de travail fonctionne toujours.",
       "sessionClosedComposer": "Cette session est fermée. Démarrez-en une nouvelle depuis l'espace de travail.",
       "stages": {
-        "source": "Source",
+        "source": "Document source",
         "understood": "Ce qu'AIVO a compris",
-        "questions": "Questions",
+        "questions": "Questions à clarifier",
         "proposal": "Proposition",
         "standards": "Référentiels",
         "review": "Relecture et publication"

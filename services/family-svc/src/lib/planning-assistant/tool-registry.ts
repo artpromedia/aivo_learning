@@ -105,7 +105,7 @@ export interface PlanningToolDefinition {
   ): Promise<Record<string, unknown>>;
 }
 
-const REGISTRY = new Map<string, PlanningToolDefinition>();
+const TOOL_HANDLERS = new Map<string, PlanningToolDefinition>();
 
 export function registerTool(def: PlanningToolDefinition): void {
   if (PROHIBITED_OPERATIONS.includes(def.name)) {
@@ -113,18 +113,18 @@ export function registerTool(def: PlanningToolDefinition): void {
       `planning-assistant tool registry: "${def.name}" is a prohibited operation and can never be registered`,
     );
   }
-  if (REGISTRY.has(def.name)) {
+  if (TOOL_HANDLERS.has(def.name)) {
     throw new Error(`planning-assistant tool registry: duplicate tool "${def.name}"`);
   }
-  REGISTRY.set(def.name, def);
+  TOOL_HANDLERS.set(def.name, def);
 }
 
 export function getTool(name: string): PlanningToolDefinition | null {
-  return REGISTRY.get(name) ?? null;
+  return TOOL_HANDLERS.get(name) ?? null;
 }
 
 export function allTools(): PlanningToolDefinition[] {
-  return [...REGISTRY.values()];
+  return [...TOOL_HANDLERS.values()];
 }
 
 /** The tools legal for (workflow, state, role) — what the model is shown. */
@@ -212,8 +212,7 @@ export async function executeTool(
     : null;
 
   if (idemKey) {
-    const [prior] = await ctx.db
-      .select()
+    const [prior] = await ctx.db.select()
       .from(planningAssistantToolRuns)
       .where(
         and(
@@ -222,8 +221,7 @@ export async function executeTool(
         ),
       );
     if (prior && prior.status === "succeeded") {
-      await ctx.db
-        .update(planningAssistantToolRuns)
+      await ctx.db.update(planningAssistantToolRuns)
         .set({ status: "replayed" })
         .where(eq(planningAssistantToolRuns.id, prior.id));
       return {
@@ -236,8 +234,7 @@ export async function executeTool(
     }
   }
 
-  const [run] = await ctx.db
-    .insert(planningAssistantToolRuns)
+  const [run] = await ctx.db.insert(planningAssistantToolRuns)
     .values({
       sessionId: ctx.session.id,
       turnId,
@@ -258,8 +255,7 @@ export async function executeTool(
       ),
     ]);
     const redacted = boundJson(tool.redact(raw));
-    await ctx.db
-      .update(planningAssistantToolRuns)
+    await ctx.db.update(planningAssistantToolRuns)
       .set({
         status: "succeeded",
         outputDigest: digestOf(redacted),
@@ -275,8 +271,7 @@ export async function executeTool(
       { tool: name, session: ctx.session.id, errorCode, message: String(err).slice(0, 200) },
       "planning-assistant tool failed",
     );
-    await ctx.db
-      .update(planningAssistantToolRuns)
+    await ctx.db.update(planningAssistantToolRuns)
       .set({ status: "failed", errorCode, completedAt: new Date() })
       .where(eq(planningAssistantToolRuns.id, run.id));
     // A failed tool result is EXPLICIT — the model is told it produced
