@@ -1,7 +1,8 @@
-import { FastifyInstance, FastifyRequest } from "fastify";
+import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { curriculumUploads, learners, learnerTeachers } from "@aivo/db";
 import { verifyJWT, JWTPayload } from "@aivo/security";
+import { createCounter, createLogger } from "@aivo/observability";
 import { emitTutorAudit } from "../lib/audit.js";
 import {
   tutorsCurriculumParsePreviewSchema,
@@ -26,6 +27,29 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
   );
 }
 const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+
+// ── Legacy-write deprecation (syllabus-sync WS7) ────────────────────────
+// The curriculum_uploads write APIs stay functional through the sunset
+// window (rows remain the supplemental-grade legacy resolver tier behind
+// AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK), but every response is stamped
+// RFC 8594 Deprecation/Sunset headers and every call is counted so the
+// cutover date is driven by observed traffic, not guesswork.
+const logger = createLogger("tutor-svc.curriculum");
+const legacyCurriculumWrites = createCounter("legacy_curriculum_write_requests_total", ["route"]);
+const LEGACY_WRITE_SUNSET = "Tue, 30 Jun 2026 00:00:00 GMT";
+const LEGACY_WRITE_DEPRECATION_LINK =
+  '<docs/curriculum-sync-holiday-learning/target-architecture.md>; rel="deprecation"';
+
+function markLegacyCurriculumWrite(reply: FastifyReply, route: string): void {
+  reply.header("Deprecation", "true");
+  reply.header("Sunset", LEGACY_WRITE_SUNSET);
+  reply.header("Link", LEGACY_WRITE_DEPRECATION_LINK);
+  legacyCurriculumWrites.increment(1, { route });
+  logger.warn("deprecated legacy curriculum_uploads write API called", {
+    route,
+    sunset: LEGACY_WRITE_SUNSET,
+  });
+}
 
 const VALID_SUBJECTS = new Set([
   "math",
@@ -276,6 +300,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
     "/api/tutors/curriculum/parse-preview",
     { schema: tutorsCurriculumParsePreviewSchema },
     async (request, reply) => {
+      markLegacyCurriculumWrite(reply, "parse-preview");
       const authUser = await extractAuth(request);
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
@@ -327,6 +352,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
     "/api/tutors/curriculum/upload",
     { schema: tutorsCurriculumUploadSchema },
     async (request, reply) => {
+      markLegacyCurriculumWrite(reply, "upload");
       const authUser = await extractAuth(request);
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
