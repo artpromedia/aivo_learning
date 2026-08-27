@@ -107,6 +107,20 @@ async function recordHomeworkProblemSession(input: {
 const MATH_RECOGNIZER_SVC_URL = process.env.MATH_RECOGNIZER_SVC_URL ?? "http://localhost:3062";
 const SCIENCE_SOLVER_SVC_URL = process.env.SCIENCE_SOLVER_SVC_URL ?? "http://localhost:3063";
 
+// Both recognizer services require the internal service token; the calls
+// below previously omitted it and 401'd whenever the flag was on (Day-One
+// audit, gap-ledger rows 3/5). Same token convention as the gradebook call.
+function internalServiceHeaders(): Record<string, string> {
+  const internalToken =
+    process.env.INTERNAL_SERVICE_TOKEN ||
+    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  return {
+    "content-type": "application/json",
+    "x-internal-service": "tutor-svc",
+    "x-service-token": internalToken,
+  };
+}
+
 function advancedContentGeneratorsEnabled(): boolean {
   const raw = process.env.AIVO_FEATURE_ADVANCED_CONTENT_GENERATORS;
   if (!raw) return false;
@@ -134,7 +148,7 @@ async function callMathRecognizer(input: {
   try {
     const res = await fetch(`${MATH_RECOGNIZER_SVC_URL}/api/math-recognizer/recognize`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: internalServiceHeaders(),
       body: JSON.stringify({ ...input, subject: "math" }),
     });
     if (!res.ok) return undefined;
@@ -169,7 +183,7 @@ async function callScienceSolver(input: {
   try {
     const res = await fetch(`${SCIENCE_SOLVER_SVC_URL}/api/science-solver/analyze`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: internalServiceHeaders(),
       body: JSON.stringify(input),
     });
     if (!res.ok) return undefined;
