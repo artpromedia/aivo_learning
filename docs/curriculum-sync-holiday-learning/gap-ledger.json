@@ -1,0 +1,191 @@
+{
+  "program": "syllabus-sync-holiday-learning",
+  "updated": "2026-08-27",
+  "statusVocabulary": ["OPEN", "IMPLEMENTED", "IMPLEMENTED_WITH_NOTES"],
+  "gaps": [
+    {
+      "id": "GAP-1",
+      "severity": "P0",
+      "requirement": "The primary Adaptive Lesson Shell must resolve the canonical live curriculum target + approved external instructional focus before selecting any lesson.",
+      "currentProducer": "brain-svc curriculum resolver + integration-svc instructional focus",
+      "currentConsumer": "learning-svc routes/sessions.ts only (pre-program)",
+      "missingLink": "lesson-shell.ts planned from brain_states.curriculum_alignment; resolver/focus never consulted",
+      "files": [
+        "services/learning-svc/src/routes/lesson-shell.ts",
+        "services/learning-svc/src/services/instructional-target.ts",
+        "packages/pedagogy/src/adaptive/curriculum-target.ts"
+      ],
+      "migrationRequired": false,
+      "testRequired": "services/learning-svc/tests/lesson-shell-curriculum.test.ts (DB-backed)",
+      "ownerService": "learning-svc",
+      "implementationStatus": "IMPLEMENTED",
+      "evidence": "lesson-shell prepare calls resolveInstructionalTarget() before selection; canonicalCurriculumTarget passed to planAdaptiveLesson; pedagogy preserves it (canonicalGrade line); gate scripts/check-curriculum-target-no-bypass.mjs pins the wiring; suite 5 passed against real Postgres (commit 5109edb, b372f7c)."
+    },
+    {
+      "id": "GAP-2",
+      "severity": "P0",
+      "requirement": "Lesson Shell must populate the ten lesson_sessions curriculum columns + resolution hash.",
+      "currentProducer": "lesson_sessions schema (columns existed)",
+      "currentConsumer": "parent explainability, lessonrun audit",
+      "missingLink": "shell insert wrote none of them",
+      "files": ["services/learning-svc/src/routes/lesson-shell.ts"],
+      "migrationRequired": false,
+      "testRequired": "lesson-shell-curriculum.test.ts asserts all ten columns + provenance.resolutionHash persisted",
+      "ownerService": "learning-svc",
+      "implementationStatus": "IMPLEMENTED",
+      "evidence": "schooling_mode, delivery_mode, curriculum_source, curriculum_provenance (with resolutionHash + holiday/external pins), pacing_plan_id, pacing_week_id, effective_date, curriculum_version_id, curriculum_unit_id, curriculum_objective_ids all written in-transaction at prepare (commit 5109edb)."
+    },
+    {
+      "id": "GAP-3",
+      "severity": "P0",
+      "requirement": "One curriculum decision plane across sessions.ts, lesson-shell.ts, tutor-svc, homework paths.",
+      "currentProducer": "routes/sessions.ts route-local policy",
+      "currentConsumer": "each runtime separately",
+      "missingLink": "no shared module",
+      "files": [
+        "services/learning-svc/src/services/instructional-target.ts",
+        "services/learning-svc/src/routes/sessions.ts",
+        "services/tutor-svc/src/lib/curriculum-context.ts"
+      ],
+      "migrationRequired": false,
+      "testRequired": "parity assertions in lesson-shell-curriculum.test.ts + tutor-svc curriculum-context tests",
+      "ownerService": "learning-svc",
+      "implementationStatus": "IMPLEMENTED",
+      "evidence": "sessions.ts and lesson-shell.ts import the same services/instructional-target.js module; tutor-svc passes resolver context through with the flag-gated legacy fallback labeled legacy_supplemental (commits 5109edb, a373b12)."
+    },
+    {
+      "id": "GAP-4",
+      "severity": "P0",
+      "requirement": "Resolver: explicit tenant binding, source eligibility policy, typed store errors (no silent [] fallback).",
+      "currentProducer": "brain-svc curriculum_resolver.py",
+      "currentConsumer": "every instructional runtime",
+      "missingLink": "verification_status unused; broad except; tenant only via scope-id collision luck",
+      "files": ["services/brain-svc/src/brain_svc/services/curriculum_resolver.py"],
+      "migrationRequired": false,
+      "testRequired": "tests/test_curriculum_resolver_hardening.py (28 tests)",
+      "ownerService": "brain-svc",
+      "implementationStatus": "IMPLEMENTED",
+      "evidence": "source_eligibility (revoked/disputed never; verified required for district/school/jurisdiction/platform), assignment_tenant_ok, scope membership incl. classroom enrollment + affiliation, version windows, calendar-timezone dates, ResolverStoreError + metrics + resolutionState/retryable/resolutionHash (RESOLVER_VERSION curriculum-resolver/2, commit f1c9a0a)."
+    },
+    {
+      "id": "GAP-5",
+      "severity": "P0",
+      "requirement": "Atomic, idempotent, concurrency-safe publication shared by teacher + district paths; no one-day overlap.",
+      "currentProducer": "family-svc + identity-svc route-local sequences",
+      "currentConsumer": "curriculum_assignments readers",
+      "missingLink": "no lock, no idempotency, no outbox, overlapping windows",
+      "files": ["packages/db/src/curriculum-publication.ts", "packages/db/drizzle/0239_curriculum_publication_hardening.sql"],
+      "migrationRequired": true,
+      "testRequired": "services/family-svc/test/curriculum-publication-atomic.test.ts (8 DB-backed tests incl. a real concurrency race)",
+      "ownerService": "packages/db (shared op)",
+      "implementationStatus": "IMPLEMENTED",
+      "evidence": "publishCurriculumVersion: one tx, sorted advisory locks, idempotency-key replay, SoD + standards gates, inclusive disjoint windows (prior ends dayBefore(next.from)), same-authority supersede, outbox + hash-chain audit in-tx; both teacher and district routes rewired (commit c2ec101)."
+    },
+    {
+      "id": "GAP-6",
+      "severity": "P1",
+      "requirement": "Legacy syllabus/curriculum_uploads paths cut over: reconciliation, deprecation window, no silent authority.",
+      "currentProducer": "tutor-svc curriculum.ts writes; chat/homework legacy reads",
+      "currentConsumer": "tutor runtime",
+      "missingLink": "no reconciliation, no deprecation, unconditional fallback",
+      "files": [
+        "packages/db/scripts/curriculum-legacy-reconcile.mjs",
+        "services/tutor-svc/src/lib/curriculum-context.ts",
+        "scripts/check-curriculum-target-no-bypass.mjs"
+      ],
+      "migrationRequired": false,
+      "testRequired": "tutor-svc curriculum-context tests (6); gate check #6 (legacy allowlist scan)",
+      "ownerService": "tutor-svc",
+      "implementationStatus": "IMPLEMENTED_WITH_NOTES",
+      "evidence": "Re-runnable reconcile (--report/--migrate, provenance marker legacy_supplemental); Deprecation/Sunset(2026-06-30)/Link headers on legacy write APIs; fallback flag-gated (AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK) and resolver-first; release gate fails any NEW production call site outside the allowlist. NOTE: the legacy fallback flag defaults ON until the sunset date — flip default off at sunset (rollout.md §4)."
+    },
+    {
+      "id": "GAP-7",
+      "severity": "P1",
+      "requirement": "Publication automatically reaches pacing through durable events.",
+      "currentProducer": "publication op (no events pre-program)",
+      "currentConsumer": "brain-svc pacing plans",
+      "missingLink": "no outbox topic, no worker",
+      "files": [
+        "packages/db/src/curriculum-publication.ts",
+        "services/brain-svc/src/brain_svc/services/curriculum_event_worker.py",
+        "packages/db/drizzle/0241_hierarchical_calendars_pacing_sync.sql"
+      ],
+      "migrationRequired": true,
+      "testRequired": "brain-svc test_pacing_curriculum_sync_realdb.py (real-Postgres E2E) + test_curriculum_event_worker.py",
+      "ownerService": "brain-svc",
+      "implementationStatus": "IMPLEMENTED_WITH_NOTES",
+      "evidence": "publish/supersede/end enqueue curriculum.assignment.* outbox rows in-tx; family/identity drains deliver to POST /api/brain/pacing/internal/curriculum-event; exactly-once via pacing_curriculum_event_log; scope fan-out tenant-guarded; plans pinned (assignment/version/authority) and flagged rebase_required/detached; reads expose curriculumSync. NOTE: 'rebase' pins + flags + surfaces divergence and new plans pin at generation; full week-map regeneration remains an explicit parent/teacher action because AI scope generation is not worker-safe (target-architecture.md §5)."
+    },
+    {
+      "id": "GAP-8",
+      "severity": "P1",
+      "requirement": "Hierarchical calendars (DISTRICT/SCHOOL/CLASSROOM/LEARNER) with lossless migration.",
+      "currentProducer": "school_calendars (learner-scoped)",
+      "currentConsumer": "pacing, holiday eligibility, resolver timezone",
+      "missingLink": "no scope model",
+      "files": [
+        "packages/db/drizzle/0241_hierarchical_calendars_pacing_sync.sql",
+        "services/brain-svc/src/brain_svc/services/calendar_resolution.py",
+        "services/family-svc/src/routes/holiday-plans.ts"
+      ],
+      "migrationRequired": true,
+      "testRequired": "brain-svc realdb hierarchy tests; family-svc eligibility tests; migration round-trip",
+      "ownerService": "brain-svc + packages/db",
+      "implementationStatus": "IMPLEMENTED_WITH_NOTES",
+      "evidence": "scope_type/scope_id with precedence LEARNER > CLASSROOM > SCHOOL > DISTRICT (most specific wins outright); existing rows migrated losslessly to LEARNER scope; PUT/GET /api/brain/pacing/calendars/{scope}/{id} (admin/service, audited, flags governed plans in-tx with higher-precedence shielding); resolver timezone + holiday eligibility walk the hierarchy. NOTE: ICS/CSV and provider calendar import are NOT implemented and NOT claimed — manual/administrative entry only (invariant: no claimed provider support without an adapter)."
+    },
+    {
+      "id": "GAP-9",
+      "severity": "P0",
+      "requirement": "Complete persisted parent-approved holiday-learning workflow.",
+      "currentProducer": "none (no tables)",
+      "currentConsumer": "parent hub, learner home, Lesson Shell",
+      "missingLink": "entire domain",
+      "files": [
+        "packages/db/drizzle/0240_holiday_learning_domain.sql",
+        "packages/db/src/holiday-learning.ts",
+        "services/brain-svc/src/brain_svc/services/holiday_planner.py",
+        "services/family-svc/src/routes/holiday-plans.ts",
+        "services/learning-svc/src/routes/holiday-items.ts"
+      ],
+      "migrationRequired": true,
+      "testRequired": "family-svc holiday-plans.test.ts (8), brain-svc test_holiday_planner.py (25), learning-svc shell holiday tests",
+      "ownerService": "family-svc (domain owner) + brain-svc (recommendation) + learning-svc (runtime)",
+      "implementationStatus": "IMPLEMENTED",
+      "evidence": "Four tables (preferences/plans/items/progress events, one live plan per break via partial unique index); deterministic age-capped planner (holiday-planner/1); full lifecycle APIs (eligibility → preview → draft → approve → activate ⇄ pause → replan → archive) with idempotent marks; learner runtime card + canonical-shell launches with durable completion before celebration (commits a373b12, b372f7c)."
+    },
+    {
+      "id": "GAP-10",
+      "severity": "P1",
+      "requirement": "Single tenant readiness gate proving safe activation; flags not permanently off.",
+      "currentProducer": "flags manifest",
+      "currentConsumer": "admins",
+      "missingLink": "no readiness rollup, no consumers for new surfaces",
+      "files": [
+        "services/integration-svc/src/routes/classroom-sync.ts",
+        "apps/web/src/app/admin/district/readiness/page.tsx",
+        "packages/feature-flags/src/enterprise-flags.ts"
+      ],
+      "migrationRequired": false,
+      "testRequired": "integration-svc readiness route tests; feature-flag audit (every flag consumed)",
+      "ownerService": "integration-svc",
+      "implementationStatus": "IMPLEMENTED",
+      "evidence": "11-row server-computed readiness rollup (provider auth, capabilities, mappings, calendar, published curriculum, sync freshness, review backlog, resolver health, outbox, rollout flag, kill switch) + Readiness Center web surface; all program flags (curriculumTargetV2, whyLessonPanel, holidayPlans, districtReadinessCenter, teacherWillTeachPreview) have real server-side consumers and derived kill switches; flag parity across k8s configmaps green (commits 7da4051, c5debce)."
+    },
+    {
+      "id": "GAP-11",
+      "severity": "P1",
+      "requirement": "CI gate requiring live canonical target + provenance pins (not just planner wiring).",
+      "currentProducer": "check-adaptive-no-bypass.mjs",
+      "currentConsumer": "release gate",
+      "missingLink": "no canonical-target structural checks",
+      "files": ["scripts/check-curriculum-target-no-bypass.mjs", "scripts/run-all-audits.mjs"],
+      "migrationRequired": false,
+      "testRequired": "gate self-run in release gate (zero-tolerance)",
+      "ownerService": "CI",
+      "implementationStatus": "IMPLEMENTED",
+      "evidence": "curriculum-target:no-bypass registered in package.json + GATES; pins the eight WS16 requirements structurally; adaptive:no-bypass untouched and green."
+    }
+  ]
+}

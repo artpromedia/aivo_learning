@@ -86,6 +86,11 @@ export const GATES = [
   { key: "route-intent:contract",  findings: ".sweep/findings-check-route-intent-contract.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
   { key: "adaptive:no-bypass",     findings: ".sweep/findings-check-adaptive-no-bypass.json" },
+  // Syllabus-sync WS16 — the canonical instructional-target plane must stay
+  // wired end to end (resolution before selection, planner preservation,
+  // provenance pins, one decision plane, web/mobile parity, legacy guard,
+  // honest claims, holiday launches through the shell).
+  { key: "curriculum-target:no-bypass", findings: ".sweep/findings-check-curriculum-target-no-bypass.json" },
   { key: "platform-admin:no-fixtures", findings: ".sweep/findings-check-platform-admin-no-fixtures.json" },
   // Gates from the parallel remediation line (PR #7) — every auditor keeps
   // its own evidence file; the union of both suites is the release floor.

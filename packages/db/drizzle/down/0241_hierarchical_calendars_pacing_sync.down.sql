@@ -31,7 +31,22 @@ ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_assignment_
 --> statement-breakpoint
 DROP TABLE IF EXISTS "pacing_curriculum_event_log";
 --> statement-breakpoint
-DELETE FROM "school_calendars" WHERE "scope_type" <> 'LEARNER';
+-- Only calendars UNREPRESENTABLE in the pre-0241 shape (no learner_id)
+-- must go; a scoped row that still names a learner survives the NOT NULL
+-- restore. Detach holiday plans from the rows being removed first (their
+-- FKs have no ON DELETE behavior; the plans themselves are kept).
+UPDATE "holiday_learning_plans" SET "break_id" = NULL
+ WHERE "break_id" IN (
+   SELECT b."id" FROM "school_calendar_breaks" b
+   JOIN "school_calendars" c ON c."id" = b."calendar_id"
+   WHERE c."scope_type" <> 'LEARNER' AND c."learner_id" IS NULL);
+--> statement-breakpoint
+UPDATE "holiday_learning_plans" SET "calendar_id" = NULL
+ WHERE "calendar_id" IN (
+   SELECT "id" FROM "school_calendars"
+   WHERE "scope_type" <> 'LEARNER' AND "learner_id" IS NULL);
+--> statement-breakpoint
+DELETE FROM "school_calendars" WHERE "scope_type" <> 'LEARNER' AND "learner_id" IS NULL;
 --> statement-breakpoint
 DROP INDEX IF EXISTS "school_calendars_scope_idx";
 --> statement-breakpoint
