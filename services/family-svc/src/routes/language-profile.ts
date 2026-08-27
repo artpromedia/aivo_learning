@@ -41,6 +41,16 @@ import {
 export async function registerLanguageProfileRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
+  // These routes reply with a STABLE CODE (`{ code }`), not `{ error }` — the
+  // client renders family-safe wording from its own catalog.
+  const codeResponse = {
+    type: "object",
+    required: ["code"],
+    additionalProperties: true,
+    properties: { code: { type: "string" } },
+  } as const;
+  const passthroughObject = { type: "object", additionalProperties: true } as const;
+
   /**
    * The family's default learning language — the tier a learner axis inherits from.
    *
@@ -193,6 +203,23 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
           required: ["learnerId"],
           properties: { learnerId: { type: "string" } },
         },
+        response: {
+          200: {
+            type: "object",
+            required: ["learnerId", "followFamilyDefault", "own", "axes"],
+            additionalProperties: true,
+            properties: {
+              learnerId: { type: "string" },
+              followFamilyDefault: { type: "boolean" },
+              own: passthroughObject,
+              axes: { type: "array", items: passthroughObject },
+              setAt: { type: ["string", "null"] },
+              setByRole: { type: ["string", "null"] },
+            },
+          },
+          403: codeResponse,
+          404: codeResponse,
+        },
       },
     },
     async (req, reply) => {
@@ -290,6 +317,23 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
             assessmentLocale: { type: ["string", "null"], maxLength: 32 },
             curriculumLocale: { type: ["string", "null"], maxLength: 32 },
           },
+        },
+        response: {
+          200: {
+            type: "object",
+            required: ["learnerId", "followFamilyDefault", "own", "changed"],
+            additionalProperties: true,
+            properties: {
+              learnerId: { type: "string" },
+              followFamilyDefault: { type: "boolean" },
+              own: passthroughObject,
+              changed: { type: "array", items: passthroughObject },
+            },
+          },
+          400: codeResponse,
+          403: codeResponse,
+          404: codeResponse,
+          409: codeResponse,
         },
       },
     },
@@ -472,6 +516,21 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
             overrideLearnerIds: { type: "array", maxItems: 200, items: { type: "string" } },
           },
         },
+        response: {
+          200: {
+            type: "object",
+            required: ["locale", "scopes", "learners", "counts"],
+            additionalProperties: true,
+            properties: {
+              locale: { type: "string" },
+              scopes: { type: "array", items: { type: "string" } },
+              learners: { type: "array", items: passthroughObject },
+              counts: passthroughObject,
+            },
+          },
+          400: codeResponse,
+          403: codeResponse,
+        },
       },
     },
     async (req, reply) => {
@@ -516,6 +575,24 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
             overrideLearnerIds: { type: "array", maxItems: 200, items: { type: "string" } },
             idempotencyKey: { type: "string", minLength: 8, maxLength: 200 },
           },
+        },
+        response: {
+          // A partial failure is a 200 with mixed statuses, never a 500.
+          200: {
+            type: "object",
+            required: ["batchId", "undoToken", "undoExpiresAt", "locale", "learners", "counts"],
+            additionalProperties: true,
+            properties: {
+              batchId: { type: "string" },
+              undoToken: { type: "string" },
+              undoExpiresAt: { type: "string" },
+              locale: { type: "string" },
+              learners: { type: "array", items: passthroughObject },
+              counts: passthroughObject,
+            },
+          },
+          400: codeResponse,
+          403: codeResponse,
         },
       },
     },
@@ -612,6 +689,21 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
           required: ["undoToken"],
           additionalProperties: false,
           properties: { undoToken: { type: "string", minLength: 8, maxLength: 200 } },
+        },
+        response: {
+          200: {
+            type: "object",
+            required: ["status", "batchId", "restored"],
+            additionalProperties: true,
+            properties: {
+              status: { type: "string" },
+              batchId: { type: "string" },
+              restored: { type: "array", items: { type: "string" } },
+            },
+          },
+          403: codeResponse,
+          404: codeResponse,
+          410: codeResponse,
         },
       },
     },
