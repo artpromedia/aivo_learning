@@ -1097,10 +1097,15 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     request: FastifyRequest,
     reply: FastifyReply,
     to: HolidayPlanStatus,
+    actor: { actorId: string; actorRole: string; tenantId: string | null },
+    auditEventType:
+      | "HOLIDAY_PLAN_APPROVED"
+      | "HOLIDAY_PLAN_ACTIVATED"
+      | "HOLIDAY_PLAN_PAUSED"
+      | "HOLIDAY_PLAN_RESUMED"
+      | "HOLIDAY_PLAN_ARCHIVED",
     details?: Record<string, unknown>,
   ) {
-    const ctx = await ownerContext(request, reply);
-    if (!ctx) return;
     const { learnerId, planId } = request.params as { learnerId: string; planId: string };
     if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
     const plan = await loadPlan(learnerId, planId);
@@ -1109,10 +1114,10 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     const expectedVersion = Number.parseInt(String(body.expectedVersion ?? ""), 10);
     const outcome = await transitionHolidayPlan(db, {
       planId,
-      tenantId: ctx.learner.tenantId ?? null,
+      tenantId: actor.tenantId,
       to,
-      actorId: ctx.claims.sub,
-      actorRole: ctx.claims.role,
+      actorId: actor.actorId,
+      actorRole: actor.actorRole,
       ...(Number.isFinite(expectedVersion) ? { expectedVersion } : {}),
       ...(details ? { details } : {}),
       requestContext: {
@@ -1121,6 +1126,16 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       },
     });
     if (!outcome.ok) return sendTransitionFailure(reply, outcome);
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: auditEventType,
+      tenantId: actor.tenantId,
+      learnerId,
+      resourceId: planId,
+      details: { from: outcome.from, to: outcome.status, version: outcome.planVersion, idempotent: outcome.idempotent },
+      actor: { userId: actor.actorId, role: actor.actorRole },
+    });
     return { planId, status: outcome.status, from: outcome.from, version: outcome.planVersion, idempotent: outcome.idempotent };
   }
 
@@ -1128,12 +1143,20 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     "/api/family/learners/:learnerId/holiday-plans/:planId/approve",
     { schema: holidaySchema("approveHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/approve", { params: planParams, body: passthroughObject }) },
     async (request, reply) => {
+      // Parent-owner auth + tenant scope, inline in the route (ownerContext
+      // runs authenticateRequest + verifyParentOwnership).
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
       const body = (request.body ?? {}) as { reminderPreference?: unknown };
       const reminder = String(body.reminderPreference ?? "day_before");
       if (!(HOLIDAY_REMINDER_PREFERENCES as readonly string[]).includes(reminder)) {
         return reply.code(400).send({ error: "reminderPreference must be daily, day_before, or none" });
       }
-      const out = await transitionRoute(request, reply, "APPROVED", { reminderPreference: reminder });
+      const out = await transitionRoute(request, reply, "APPROVED", {
+        actorId: ctx.claims.sub,
+        actorRole: ctx.claims.role,
+        tenantId: ctx.learner.tenantId ?? null,
+      }, "HOLIDAY_PLAN_APPROVED", { reminderPreference: reminder });
       if (!out) return;
       const { learnerId } = request.params as { learnerId: string };
       await db
@@ -1147,19 +1170,49 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
   app.post(
     "/api/family/learners/:learnerId/holiday-plans/:planId/activate",
     { schema: holidaySchema("activateHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/activate", { params: planParams, body: passthroughObject }) },
-    async (request, reply) => transitionRoute(request, reply, "ACTIVE"),
+    async (request, reply) => {
+      // Parent-owner auth + tenant scope, inline in the route (ownerContext
+      // runs authenticateRequest + verifyParentOwnership).
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      return transitionRoute(request, reply, "ACTIVE", {
+        actorId: ctx.claims.sub,
+        actorRole: ctx.claims.role,
+        tenantId: ctx.learner.tenantId ?? null,
+      }, "HOLIDAY_PLAN_ACTIVATED");
+    },
   );
 
   app.post(
     "/api/family/learners/:learnerId/holiday-plans/:planId/pause",
     { schema: holidaySchema("pauseHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/pause", { params: planParams, body: passthroughObject }) },
-    async (request, reply) => transitionRoute(request, reply, "PAUSED"),
+    async (request, reply) => {
+      // Parent-owner auth + tenant scope, inline in the route (ownerContext
+      // runs authenticateRequest + verifyParentOwnership).
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      return transitionRoute(request, reply, "PAUSED", {
+        actorId: ctx.claims.sub,
+        actorRole: ctx.claims.role,
+        tenantId: ctx.learner.tenantId ?? null,
+      }, "HOLIDAY_PLAN_PAUSED");
+    },
   );
 
   app.post(
     "/api/family/learners/:learnerId/holiday-plans/:planId/resume",
     { schema: holidaySchema("resumeHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/resume", { params: planParams, body: passthroughObject }) },
-    async (request, reply) => transitionRoute(request, reply, "ACTIVE"),
+    async (request, reply) => {
+      // Parent-owner auth + tenant scope, inline in the route (ownerContext
+      // runs authenticateRequest + verifyParentOwnership).
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      return transitionRoute(request, reply, "ACTIVE", {
+        actorId: ctx.claims.sub,
+        actorRole: ctx.claims.role,
+        tenantId: ctx.learner.tenantId ?? null,
+      }, "HOLIDAY_PLAN_RESUMED");
+    },
   );
 
   // ── Replan: NEW plan row; completed history preserved byte-identical ─────
@@ -1333,7 +1386,11 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       }
       if (["ACTIVE", "PAUSED"].includes(plan.status)) {
         // Contract lifecycle path (progress event + audit via the helper).
-        return transitionRoute(request, reply, "ENDED");
+        return transitionRoute(request, reply, "ENDED", {
+          actorId: ctx.claims.sub,
+          actorRole: ctx.claims.role,
+          tenantId: ctx.learner.tenantId ?? null,
+        }, "HOLIDAY_PLAN_ARCHIVED");
       }
       // DRAFT/APPROVED never activated, so ending them is a discard outside
       // the contract matrix — recorded with the same event + audit rails.

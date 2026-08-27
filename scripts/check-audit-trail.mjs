@@ -197,6 +197,11 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   "/api/comms/notifications/:id/read",
   // Internal consent-verify probe + per-subject feedback token-bucket route.
   "/api/family/internal/speech-buddy/consent/verify",
+  // Internal outbox receiver for holiday.item.completed (service-key auth,
+  // acknowledge-only: persists nothing — the durable progress event + the
+  // HOLIDAY_PLAN_ITEM_MARKED / parent-mark audits are written where the mark
+  // happened, in learning-svc/family-svc markHolidayPlanItem routes).
+  "/api/family/internal/holiday-progress",
   "/api/family/whats-working/",
   // OCR extract on an already-uploaded (and audited) homework image — compute.
   "/api/homework-sessions/:id/extract",

@@ -2018,5 +2018,5 @@ export const teacherWillTeachSchema = {
     required: ["subject"],
     additionalProperties: false,
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 409: passthroughObject, 503: errorResponse },
 } as const;

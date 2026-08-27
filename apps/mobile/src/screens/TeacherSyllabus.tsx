@@ -8,6 +8,7 @@ import type {
   CurriculumVersionSummary,
   CurriculumVersionUnit,
 } from "@mobile/shared";
+import { useRouteCommand, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { ConflictPanel, DataState, EmptyState, FieldError } from "@mobile/components/StateKit";
@@ -31,6 +32,7 @@ import { WillTeachSection } from "@mobile/components/WillTeachSection";
  */
 
 type Section = "requests" | "mine" | "published" | "willteach";
+const SECTION_IDS: readonly Section[] = ["requests", "mine", "published", "willteach"];
 
 const SUBJECT_OPTIONS = ["math", "reading", "science", "social_studies", "ela", "other"] as const;
 const EDITABLE_VERSION_STATUSES: ReadonlySet<string> = new Set(["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"]);
@@ -126,7 +128,20 @@ export function TeacherSyllabus() {
   const tm = useTranslations("mobile.pages.teacherSyllabus");
   const tw = useTranslations("teacher.willTeach");
 
-  const [section, setSection] = React.useState<Section>("requests");
+  // Deterministic subview entry (ADR 0021): web /teacher/will-teach maps to
+  // subview "willteach" — the ADDRESS seeds the initial segment, the
+  // consumed-once COMMAND re-applies it on a fresh delivery; after that the
+  // teacher tabs freely.
+  const intent = useRouteIntent("syllabus");
+  const requestedSectionOf = (i: typeof intent): Section | null =>
+    i?.subview && (SECTION_IDS as readonly string[]).includes(i.subview) ? (i.subview as Section) : null;
+  const [section, setSection] = React.useState<Section>(requestedSectionOf(intent) ?? "requests");
+  const command = useRouteCommand("syllabus");
+  React.useEffect(() => {
+    const requested = requestedSectionOf(command);
+    if (requested) setSection(requested);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- requestedSectionOf is render-stable
+  }, [command]);
   const [reviewId, setReviewId] = React.useState<string | null>(null);
   const [banner, setBanner] = React.useState<{ text: string; warn?: boolean } | null>(null);
 

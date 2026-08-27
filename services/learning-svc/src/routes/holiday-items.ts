@@ -18,6 +18,8 @@ import { FastifyInstance } from "fastify";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import {
+  appendAudit,
+  auditEvents,
   holidayLearningPlanItems,
   holidayLearningPlans,
   markHolidayPlanItem,
@@ -148,6 +150,41 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
         const status =
           outcome.code === "plan_not_found" || outcome.code === "item_not_found" ? 404 : 409;
         return reply.code(status).send({ error: outcome.message, code: outcome.code });
+      }
+      if (!outcome.replay) {
+        // Hash-chained audit row for the durable mark (replays are no-ops —
+        // the original mark already carries the trail). Audit failure must
+        // not break the learner flow; the progress event IS the durable
+        // record and committed transactionally inside markHolidayPlanItem.
+        const auth = (request as any).auth ?? {};
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: plan.tenantId ?? null,
+            userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
+            onBehalfOfId: null,
+            eventType: "HOLIDAY_PLAN_ITEM_MARKED",
+            resourceType: "holiday_plan_item",
+            resourceId: itemId,
+            details: {
+              learnerId: plan.learnerId,
+              planId,
+              action,
+              itemStatus: outcome.itemStatus,
+              callerRole: auth.role ?? null,
+              actorKind: "learner",
+            },
+            ipAddress:
+              (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+              request.ip ||
+              null,
+            userAgent: request.headers["user-agent"] ?? null,
+          });
+        } catch (err) {
+          request.log.warn(
+            { itemId, action, err: (err as Error).message },
+            "holiday item mark audit append failed",
+          );
+        }
       }
       return {
         marked: true,

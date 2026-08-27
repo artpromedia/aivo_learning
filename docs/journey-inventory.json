@@ -2,31 +2,31 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 304,
+    "routes": 307,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
-      "district_admin": 34,
+      "district_admin": 35,
       "internal": 1,
       "learner": 19,
       "org_admin": 6,
-      "parent": 63,
+      "parent": 64,
       "public": 92,
       "school_admin": 15,
       "staff": 30,
-      "teacher": 16,
+      "teacher": 17,
       "therapist": 11
     },
-    "controls": 649,
+    "controls": 650,
     "serviceWired": 442,
-    "nextLocal": 207,
+    "nextLocal": 208,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 304,
+        "routes": 307,
         "apis": 237,
-        "controls": 649
+        "controls": 650
       },
       "platform-admin": {
         "routes": 53,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 371,
+      "routes": 374,
       "apis": 261,
       "screens": 80,
-      "controls": 1485
+      "controls": 1486
     }
   },
   "routes": [
@@ -683,6 +683,20 @@
           "store": "services/identity-svc",
           "path": "/api/district/provisioning/batches/${encodeURIComponent(id)}",
           "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/admin/district/readiness",
+      "file": "apps/web/src/app/admin/district/readiness/page.tsx",
+      "persona": "district_admin",
+      "controls": [
+        {
+          "name": "getIntegrations",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/integrations",
+          "auditWired": false
         }
       ]
     },
@@ -4301,6 +4315,12 @@
       ]
     },
     {
+      "route": "/parent/learners/[learnerId]/holiday",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/holiday/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/parent/learners/[learnerId]/homework",
       "file": "apps/web/src/app/parent/learners/[learnerId]/homework/page.tsx",
       "persona": "parent",
@@ -6243,6 +6263,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/teacher/will-teach",
+      "file": "apps/web/src/app/teacher/will-teach/page.tsx",
+      "persona": "teacher",
+      "controls": []
     },
     {
       "route": "/terms",

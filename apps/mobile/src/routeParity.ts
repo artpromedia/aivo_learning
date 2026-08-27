@@ -121,8 +121,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // shared gradebook read model — not the lesson-run history.
     "learners/[learnerId]/gradebook": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "gradebook" },
     // Syllabus-sync S4/S5: the parent holiday plan lives on the curriculum
-    // tab natively (the hub card + plan controls render there).
-    "learners/[learnerId]/holiday": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "curriculum" },
+    // tab natively (the hub card + plan controls render there) — subview
+    // "holiday" is the distinct entry LearnerDetail aliases into that tab.
+    "learners/[learnerId]/holiday": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "holiday" },
     // Homework history tab; ?run opens the exact lesson-run when supplied.
     "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "homework", queryKeys: ["run"] },
     // Classroom Sync (ADR 0044): read-only classwork mirror for the parent.
