@@ -19001,6 +19001,7 @@
       "recoDecline": "Ablehnen",
       "recoDecided": "Ihre Entscheidung ist festgehalten.",
       "noIep": "Für diese lernende Person liegt noch kein IEP vor. Sie werden benachrichtigt, sobald ein Entwurf zur Durchsicht bereitsteht.",
+      "noIepTitle": "{name} · noch kein IEP",
       "pickLearner": "Lernende Person auswählen"
     },
     "caregiverAdvisory": {

@@ -19001,6 +19001,7 @@
       "recoDecline": "断る",
       "recoDecided": "ご判断を記録しました。",
       "noIep": "この学習者の IEP はまだ登録されていません。草案が確認できる状態になり次第お知らせします。",
+      "noIepTitle": "{name} · IEPはまだありません",
       "pickLearner": "学習者を選んでください"
     },
     "caregiverAdvisory": {

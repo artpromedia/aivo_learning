@@ -31,14 +31,25 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/parent/billing/upgrade"
     autoVerify: true
+# The upgrade deep link lands scrolled to the plan picker (the ?upgrade
+# context auto-scroll deeplink-billing-upgrade-context pins), so the title
+# copy can sit above the viewport — anchor on the scroll-position-proof
+# surface root instead, then scroll UP to the lifecycle card at the top.
 - extendedWaitUntil:
-    visible: "Billing & Plan"
+    visible:
+      id: "billing-root"
     timeout: 30000
 # The lifecycle status card renders the server-reported state — for the
 # staging account that is the active-family variant: "Renews {date}" or
 # "Your plan is active." (Maestro regexes match the WHOLE element text, so
 # each alternative needs its tail — a bare "Renews" never matches the card's
 # real "Renews Sun Aug 01 2027" line.)
+- scrollUntilVisible:
+    element:
+      text: "(Renews .*|Your plan is active.*)"
+    direction: UP
+    timeout: 20000
+    optional: true
 - extendedWaitUntil:
     visible: "(Renews .*|Your plan is active.*)"
     timeout: 20000

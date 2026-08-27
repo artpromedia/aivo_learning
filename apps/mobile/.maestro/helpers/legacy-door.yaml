@@ -62,7 +62,10 @@ appId: com.aivo.mobile
       - tapOn:
           id: "auth-sign-out"
           optional: true
-      # Learner chrome: sign out lives in the header menu sheet.
+      # Learner chrome: sign out lives at the BOTTOM of the header menu
+      # sheet — below ten nav rows and three preference blocks — so scroll
+      # it into view before tapping (run #236: all nine iOS walk-outs died
+      # on a clipped, unscrolled sign-out).
       - runFlow:
           when:
             visible:
@@ -70,6 +73,12 @@ appId: com.aivo.mobile
           commands:
             - tapOn:
                 id: "learner-menu"
+            - scrollUntilVisible:
+                element:
+                  id: "learner-sign-out"
+                direction: DOWN
+                timeout: 20000
+                optional: true
             - tapOn:
                 id: "learner-sign-out"
       # A restored LESSON suppresses the learner header entirely — pop back
@@ -91,6 +100,12 @@ appId: com.aivo.mobile
                 commands:
                   - tapOn:
                       id: "learner-menu"
+                  - scrollUntilVisible:
+                      element:
+                        id: "learner-sign-out"
+                      direction: DOWN
+                      timeout: 20000
+                      optional: true
                   - tapOn:
                       id: "learner-sign-out"
       - extendedWaitUntil:

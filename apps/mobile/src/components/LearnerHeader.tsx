@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, Image, Modal, StyleSheet } from "react-native";
+import { View, Text, Pressable, Image, Modal, ScrollView, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -51,8 +51,12 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
 
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
         <Pressable style={s.scrim} onPress={() => setMenu(false)}>
-          {/* Sheet absorbs the press so taps inside don't trigger the scrim's close. */}
+          {/* Sheet absorbs the press so taps inside don't trigger the scrim's close.
+              It scrolls: ten nav rows + three preference blocks + sign-out overflow
+              every phone viewport, and a clipped sign-out is unreachable (run #236
+              lost all nine iOS walk-outs to exactly that). */}
           <Pressable style={s.sheet} onPress={undefined}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.sheetContent} testID="learner-menu-sheet">
             <Text style={s.sheetName}>{t("greeting", { name })}</Text>
             {NAV.map((it) => {
               const active = screen === it.id;
@@ -105,6 +109,7 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
             <Pressable onPress={logout} accessibilityRole="button" testID="learner-sign-out" style={s.signout}>
               <Text style={s.signoutText}>{t("signOut")}</Text>
             </Pressable>
+            </ScrollView>
           </Pressable>
         </Pressable>
       </Modal>
@@ -123,7 +128,8 @@ const s = StyleSheet.create({
   avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#fff", fontWeight: "800", fontSize: 14 },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.4)" },
-  sheet: { position: "absolute", top: 0, bottom: 0, left: 0, width: 280, backgroundColor: "#fff", padding: 18, paddingTop: 56, ...shadow(16) },
+  sheet: { position: "absolute", top: 0, bottom: 0, left: 0, width: 280, backgroundColor: "#fff", ...shadow(16) },
+  sheetContent: { padding: 18, paddingTop: 56, paddingBottom: 32 },
   sheetName: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 16 },
   item: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: RADIUS.md, marginBottom: 4 },
   itemIcon: { width: 32, height: 32, borderRadius: 10, alignItems: "center", justifyContent: "center" },

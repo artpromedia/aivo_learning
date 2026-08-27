@@ -37,8 +37,10 @@ tags:
 - openLink:
     link: "https://app.aivolearning.com/parent/billing/upgrade?plan=pro"
     autoVerify: true
+# Scroll-position-proof anchor (the upgrade context lands mid-page).
 - extendedWaitUntil:
-    visible: "Billing & Plan"
+    visible:
+      id: "billing-root"
     timeout: 30000
 - scrollUntilVisible:
     element:
@@ -49,13 +51,15 @@ tags:
 # (spec §6) — the server-provided plan NAME is brand copy ("AIVO Premium"
 # today) and rebrands must not strand this tap. The staging parent holds an
 # ACTIVE web-purchased Pro subscription (the pro-subject-selection fixture
-# requires it), so Premium is the selectable paid target; the card sits below
-# the fold, and Maestro taps element coordinates without scrolling.
+# requires it), so Premium is the selectable paid target; CENTER the card
+# first — a bottom-edge "visible" leaves its tap point under the bottom tab
+# bar, and the swallowed tap navigated run #236 to the IEP tab mid-flow.
 - scrollUntilVisible:
     element:
       id: "billing-plan-premium"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "billing-plan-premium"
 # The store-policy truth for this account state: every billing change on a

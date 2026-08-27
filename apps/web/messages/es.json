@@ -19001,6 +19001,7 @@
       "recoDecline": "Rechazar",
       "recoDecided": "Tu decisión queda registrada.",
       "noIep": "Todavía no hay ningún IEP registrado para este estudiante. Te avisaremos en cuanto haya un borrador listo para revisar.",
+      "noIepTitle": "{name} · aún sin IEP",
       "pickLearner": "Elige un estudiante"
     },
     "caregiverAdvisory": {

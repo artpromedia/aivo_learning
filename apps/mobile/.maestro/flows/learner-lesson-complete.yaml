@@ -50,13 +50,15 @@ tags:
     timeout: 20000
 # The preview CTA starts the real lesson shell for THAT tutor. The workbench
 # cards above it (Spark/Chrono/Pixel/Harmony ship several per tutor) push the
-# CTA below the fold, and Maestro taps element coordinates without scrolling —
-# reveal it first, and tap the stable id (spec §6) rather than the copy.
+# CTA below the fold — CENTER it, not merely reveal it: a bottom-edge
+# "visible" leaves the tap point under the learner tab bar and the swallowed
+# tap left run #236 sitting on the intact preview.
 - scrollUntilVisible:
     element:
       id: "tutor-preview-start"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "tutor-preview-start"
 # The stage boots the real shell session: the compact stage header shows the

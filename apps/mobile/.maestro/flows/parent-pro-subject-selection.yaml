@@ -56,8 +56,25 @@ tags:
       text: "Additional subjects .Pro."
     direction: DOWN
 - assertVisible: ".* / .* chosen"
+# CENTER each tap target before tapping — chips and the save button live in
+# the lower half of a long page, and a bottom-edge "visible" puts the tap
+# point under the parent tab bar (run #236's swallowed taps).
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_PRO_SUBJECT}
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+    optional: true
 - tapOn: ${MAESTRO_PRO_SUBJECT}
 - assertVisible: "Unsaved changes"
+- scrollUntilVisible:
+    element:
+      text: "Save subjects"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+    optional: true
 - tapOn: "Save subjects"
 # Server confirmation: the banner appears only after the PUT
 # /api/billing/learners/:id/subjects success envelope came back.
@@ -66,7 +83,21 @@ tags:
     timeout: 20000
 - assertNotVisible: "Unsaved changes"
 # Revert the toggle so the flow is re-runnable (second server-confirmed write).
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_PRO_SUBJECT}
+    direction: UP
+    timeout: 20000
+    centerElement: true
+    optional: true
 - tapOn: ${MAESTRO_PRO_SUBJECT}
+- scrollUntilVisible:
+    element:
+      text: "Save subjects"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+    optional: true
 - tapOn: "Save subjects"
 - extendedWaitUntil:
     visible: "Subjects saved — your choices are active."

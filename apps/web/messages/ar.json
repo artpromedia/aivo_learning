@@ -19001,6 +19001,7 @@
       "recoDecline": "رفض",
       "recoDecided": "تم تسجيل قرارك.",
       "noIep": "لا توجد بعد خطة IEP مسجَّلة لهذا المتعلم. وسنُعلمك فور جاهزية مسودة للمراجعة.",
+      "noIepTitle": "{name} · لا توجد خطة IEP بعد",
       "pickLearner": "اختر متعلمًا"
     },
     "caregiverAdvisory": {
