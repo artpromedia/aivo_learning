@@ -180,7 +180,13 @@ on: # zizmor: ignore[dangerous-triggers]
 # provisioned; until then the android→ios serialization carries it.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('mobile-e2e-{0}', github.ref) || 'staging-fixtures-mutation' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Post-deploy lanes supersede, never queue: a queued lane binds to a release
+  # the NEXT deploy already replaced, so it can only fail the strict
+  # release-verify (runs 231/236's skew failures) — and a lane outrun mid-suite
+  # certifies a staging that no longer exists. The fixture routes are
+  # individually transactional, so cancellation between calls leaves state the
+  # next converge repairs.
+  cancel-in-progress: true
 
 defaults:
   run:
