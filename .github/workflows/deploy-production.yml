@@ -7,10 +7,10 @@ name: Deploy — Production
 #      resolve to the same digest (i.e. staging actually deployed this build).
 #      A staging-certified-with-clerk-waiver-<commit> marker (the staging
 #      Clerk journey matrix did NOT run — red-team round 3) is accepted ONLY
-#      when dispatched with accept_clerk_waiver=true + clerk_waiver_ticket +
-#      an unexpired clerk_waiver_expiry (UTC date), all recorded in the job
-#      summary; the deploy job's `production` Environment approval still
-#      applies on top.
+#      when dispatched with accept_clerk_waiver=true. If any image is
+#      waiver-only, promotion requires clerk_waiver_ticket + an unexpired
+#      clerk_waiver_expiry (UTC date), all recorded in the job summary; the
+#      deploy job's `production` Environment approval still applies on top.
 #   3. verify-certification: the sealed POST-IMAGE agent certification
 #      (agent-certification-scorecard from the build run) must exist, verify,
 #      bind to this exact commit + the exact ai-svc/tutor-svc digests in the
@@ -39,7 +39,7 @@ on:
         type: string
         default: ""
       accept_clerk_waiver:
-        description: "Accept a staging-certified-with-clerk-waiver-<sha> marker (the staging Clerk journey matrix did NOT run against this build). Default false: only the clean staging-certified-<sha> marker promotes. Requires clerk_waiver_ticket AND an unexpired clerk_waiver_expiry."
+        description: "Accept a staging-certified-with-clerk-waiver-<sha> marker (the staging Clerk journey matrix did NOT run against this build). Default false: only the clean staging-certified-<sha> marker promotes. If any image is waiver-only, requires clerk_waiver_ticket AND an unexpired clerk_waiver_expiry."
         required: false
         type: boolean
         default: false
@@ -202,21 +202,6 @@ jobs:
           CLERK_WAIVER_EXPIRY: ${{ inputs.clerk_waiver_expiry }}
         run: |
           set -euo pipefail
-          if [ "${ACCEPT_CLERK_WAIVER}" = "true" ]; then
-            if [ -z "${CLERK_WAIVER_TICKET// /}" ]; then
-              echo "::error title=Waiver ticket required::accept_clerk_waiver=true needs clerk_waiver_ticket (the incident/approval reference for promoting without Clerk-matrix evidence). Refusing to promote." >&2
-              exit 1
-            fi
-            if ! [[ "${CLERK_WAIVER_EXPIRY}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || ! date -ud "${CLERK_WAIVER_EXPIRY}" >/dev/null 2>&1; then
-              echo "::error title=Waiver expiry required::accept_clerk_waiver=true needs clerk_waiver_expiry as a valid UTC date (YYYY-MM-DD). Refusing to promote." >&2
-              exit 1
-            fi
-            TODAY="$(date -u +%F)"
-            if [[ "${TODAY}" > "${CLERK_WAIVER_EXPIRY}" ]]; then
-              echo "::error title=Waiver expired::clerk_waiver_expiry=${CLERK_WAIVER_EXPIRY} is in the past (today is ${TODAY} UTC). The approval has lapsed — obtain a fresh ticket and expiry, or re-run staging with the Clerk matrix provisioned." >&2
-              exit 1
-            fi
-          fi
           digest_of() {
             docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' 2>/dev/null | tr -d '"' || true
           }
@@ -240,6 +225,19 @@ jobs:
               if [ -n "${waiver}" ]; then
                 if [ "${ACCEPT_CLERK_WAIVER}" != "true" ]; then
                   echo "::error title=Only waiver-certified::${image}:sha-${SHA} carries ONLY staging-certified-with-clerk-waiver-${SHA} — the staging Clerk journey matrix did not run against this build. Re-run Deploy — Staging with the matrix provisioned, or re-dispatch with accept_clerk_waiver=true and a clerk_waiver_ticket to promote anyway." >&2
+                  exit 1
+                fi
+                if [ -z "${CLERK_WAIVER_TICKET// /}" ]; then
+                  echo "::error title=Waiver ticket required::${image}:sha-${SHA} can promote from staging-certified-with-clerk-waiver-${SHA} only with clerk_waiver_ticket (the incident/approval reference)." >&2
+                  exit 1
+                fi
+                if ! [[ "${CLERK_WAIVER_EXPIRY}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || ! date -ud "${CLERK_WAIVER_EXPIRY}" >/dev/null 2>&1; then
+                  echo "::error title=Waiver expiry required::${image}:sha-${SHA} can promote from staging-certified-with-clerk-waiver-${SHA} only with clerk_waiver_expiry as a valid UTC date (YYYY-MM-DD)." >&2
+                  exit 1
+                fi
+                TODAY="$(date -u +%F)"
+                if [[ "${TODAY}" > "${CLERK_WAIVER_EXPIRY}" ]]; then
+                  echo "::error title=Waiver expired::clerk_waiver_expiry=${CLERK_WAIVER_EXPIRY} is in the past (today is ${TODAY} UTC). The approval has lapsed — obtain a fresh ticket and expiry, or re-run staging with the Clerk matrix provisioned." >&2
                   exit 1
                 fi
                 marker="staging-certified-with-clerk-waiver-${SHA}"

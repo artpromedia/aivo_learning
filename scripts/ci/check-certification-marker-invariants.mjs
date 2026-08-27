@@ -20,9 +20,9 @@
  *   deploy-production.yml
  *     P1. The verify gate resolves the CLEAN marker first, and admits the
  *         waiver marker only inside an accept_clerk_waiver=true dispatch.
- *     P2. accept_clerk_waiver=true additionally requires clerk_waiver_ticket
- *         and a valid, unexpired clerk_waiver_expiry — each refusal is an
- *         explicit `exit 1`.
+ *     P2. A waiver-marker promotion additionally requires
+ *         clerk_waiver_ticket and a valid, unexpired clerk_waiver_expiry —
+ *         each refusal is an explicit `exit 1`.
  *
  * Scenario table (proven by the assertions above):
  *     full matrix success  → clerk_waived=false → staging-certified-<sha>
@@ -142,14 +142,16 @@ assertThat(
   "P1b: a waiver-only build must be refused unless accept_clerk_waiver=true",
 );
 
-// P2: ticket + valid unexpired expiry are hard requirements of the input.
+// P2: waiver-marker promotions require ticket + valid unexpired expiry.
 assertThat(
-  !!production.match(/CLERK_WAIVER_TICKET[\s\S]{0,400}?Waiver ticket required[\s\S]{0,300}?exit 1/),
-  "P2a: accept_clerk_waiver=true without a ticket must exit 1",
+  !!production.match(
+    /staging-certified-with-clerk-waiver-\$\{SHA}[\s\S]{0,1200}?Waiver ticket required[\s\S]{0,400}?exit 1/,
+  ),
+  "P2a: a waiver-marker promotion without a ticket must exit 1",
 );
 assertThat(
-  !!production.match(/CLERK_WAIVER_EXPIRY}" =~ \^\[0-9]\{4}-\[0-9]\{2}-\[0-9]\{2}\$[\s\S]{0,400}?exit 1/),
-  "P2b: accept_clerk_waiver=true without a valid YYYY-MM-DD expiry must exit 1",
+  !!production.match(/Waiver expiry required[\s\S]{0,400}?exit 1/),
+  "P2b: a waiver-marker promotion without a valid YYYY-MM-DD expiry must exit 1",
 );
 assertThat(
   !!production.match(/Waiver expired[\s\S]{0,400}?exit 1/),
