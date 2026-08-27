@@ -5,36 +5,43 @@ production inference. **Renting a GPU is not egressing to a hosted LLM
 provider**: the pods below run AIVO's own runtime contract
 (`ml/src/aivo_ml/runtime.py` — "a production GPU runtime (vLLM et al.)
 replaces the process, not the contract"), fronted by the ONE gateway
-(`services/model-serving-svc`). Charter invariant 13 stays intact; the
-egress wiring it requires is spelled out in [Gateway wiring](#gateway-wiring)
-below.
+(`services/model-serving-svc`). Charter invariant 13 stays intact.
 
 Decision record: [ADR 0023](../../docs/adr/0023-runpod-gpu-serving-topology.md).
+The path from "provisioned" to "serving learners" is the
+[go-live checklist](#go-live-checklist) at the bottom — every step has a
+tool, and none of them bypasses a gate.
 
 ## Topology (what `fleet.json` declares)
 
 ```
                 model-serving-svc (the ONE gateway)
                 POST /api/model-serving/v1/{modelId}/invoke
-                           │
+                           │  in-cluster, egress stays default-deny
+                           ▼
+              aivo-runtime-balancer  (balancer/, 2 replicas,
+              labeled app.aivo.dev/role: model-runtime)
+              least-inflight spread + failover; /replica/<n> passthrough
               ┌────────────┴────────────┐
-              │                         │
+              │ https (path-secret)     │
               ▼                         ▼
    RTX 6000 Ada Replica A     RTX 6000 Ada Replica B
    aivo-general-a             aivo-general-b
    48GB Secure Cloud Pod      48GB Secure Cloud Pod
    vLLM + /invoke adapter     vLLM + /invoke adapter
-   (serves aivo-educore)      (canary/shadow, then swap)
-              │                         │
-              └────────────┬────────────┘
-                           │
-Overflow                   │
-└── aivo-general-overflow  │  48GB Serverless Flex, same model,
-    workersMin 0, max 2 ───┘  absorbs bursts; cold-start caveat below
+        └──────── both serve aivo-educore ────────┘
+                 (Qwen2.5-7B-Instruct, Apache-2.0)
+
+Overflow
+└── aivo-general-overflow   48GB Serverless Flex, same model,
+    workersMin 0, max 2 — burst absorber; not yet a gateway runtime
 
 Specialist endpoints (Serverless Flex, scale-to-zero):
-aivo-math   └── 24GB worker  Qwen/Qwen2.5-Math-7B-Instruct
-aivo-code   └── 24GB worker  Qwen/Qwen2.5-Coder-7B-Instruct
+aivo-math   └── 24GB worker  Qwen/Qwen2.5-Math-7B-Instruct  (Apache-2.0)
+aivo-code   └── 24GB worker  Qwen/Qwen2.5-Coder-7B-Instruct (Apache-2.0)
+    (both ids are IN the frozen model family since ADR 0023; they route
+     through the gateway once they get an /invoke-speaking runtime and a
+     receipted binding of their own)
 
 Shared: 100GB network volume (model weights cache, HF snapshots)
 ```
@@ -59,18 +66,17 @@ Cloud rates current when this was decided (2026-08, 730 h/month):
 An 8B model in BF16 serving 50 concurrent ~4k-token requests needs
 roughly 16GB weights + 25GB KV cache + ~6GB runtime ≈ **47GB** — a single
 48GB card sits at its limit before uneven prompt lengths or safety margin.
-Two replicas split that load (~25 requests each), give a second failure
-domain, and make rolling releases possible (below). The fleet's 96GB is
-**aggregate capacity, not pooled memory** — every invocation must fit in
-one 48GB GPU, which is fine for the current 7B–8B models and is the
-revisit trigger if larger models qualify.
+Two replicas behind the balancer split that load (~25 requests each), give
+a second failure domain, and make rolling releases possible (below). The
+fleet's 96GB is **aggregate capacity, not pooled memory** — every
+invocation must fit in one 48GB GPU, which is fine for the current 7B–8B
+models and is the revisit trigger if larger models qualify.
 
 Naming care: the $0.84 card is the **RTX 6000 Ada** (48GB ECC GDDR6,
 960GB/s, native FP8). Runpod also lists the **RTX PRO 6000 Blackwell**
 (96GB, $2.09/hr ≈ $1,525.70/mo) — newer, but costs more than both Adas
 combined and is still one failure domain. Benchmark it later; don't start
-on it. Single-GPU alternative and higher-assurance A100 configurations
-are kept, costed, in the ADR.
+on it.
 
 ## Layout
 
@@ -81,14 +87,28 @@ infra/runpod/
                     (plan / apply / status / gpus; RUNPOD_API_KEY from env)
   serving/
     Dockerfile      vLLM base + the AIVO runtime-contract adapter
-    adapter.py      stdlib-only /invoke ⇄ vLLM translator (contract below)
+    adapter.py      stdlib-only /invoke ⇄ vLLM translator, pinned identity,
+                    path-secret auth on the public proxy
     start.sh        boots vLLM (127.0.0.1:8001) then the adapter (:8000)
+  balancer/
+    balancer.py     in-cluster least-inflight balancer + failover for the
+                    replica pair; /replica/<name> passthrough for shadow
+    Dockerfile      python-slim image
+    k8s.yaml        Deployment + Service + NetworkPolicy + ExternalSecret
 ```
 
-Load test: [`e2e/load/k6-model-concurrency.js`](../../e2e/load/k6-model-concurrency.js)
-(the 25/50/100/200/300 concurrent-generation ladder).
-Network half of the egress change: [`infra/k8s/base/model-serving-networkpolicy-runpod.yaml`](../k8s/base/model-serving-networkpolicy-runpod.yaml)
-(opt-in, applied explicitly — see Gateway wiring).
+Related pieces elsewhere:
+
+- `ml/src/aivo_ml/import_base.py` — receipts an open-weights snapshot
+  (the `imported` track, `ml/src/aivo_ml/receipts.py`): content-addressed
+  digest over the exact snapshot bytes + upstream identity + pinned
+  revision + an approved serving license, signed under the training-receipt
+  keyring. This is how a model AIVO did not train enters the deployment
+  registry without weakening it.
+- `e2e/load/k6-model-concurrency.js` — the 25/50/100/200(/300)
+  concurrent-generation ladder.
+- `infra/k8s/base/model-serving-networkpolicy-runpod.yaml` — ONLY for the
+  direct-wiring fallback below; the balanced path does not need it.
 
 ## The runtime contract on a Runpod pod
 
@@ -101,98 +121,98 @@ local vLLM: the adapter owns port 8000 (the only exposed port), translates
 `/invoke` to the local `/v1/chat/completions`, and stamps the identity
 fields from env. It **refuses to start** without `AIVO_MODEL_ID`,
 `AIVO_MODEL_VERSION` and `AIVO_ARTIFACT_DIGEST` — attribution is never
-fabricated (compute the digest of the exact model snapshot you serve, e.g.
-`scripts/hash-model-snapshot` style `sha256:` over the safetensors set,
-and pin it; the same digest goes on the deployment binding).
+fabricated. The digest is the one `aivo_ml.import_base` computed for the
+exact snapshot being served; the same value goes on the deployment
+binding, so provenance holds end to end.
 
 **Auth on the public proxy.** Runpod's HTTP proxy
-(`https://<podId>-8000.proxy.runpod.net`) is reachable from the internet
-and the gateway adds no auth header to runtime calls, so the adapter
-requires a path secret when `AIVO_RUNTIME_TOKEN` is set:
+(`https://<podId>-8000.proxy.runpod.net`) is internet-reachable and
+runtime calls carry no auth header, so the adapter requires a path secret
+when `AIVO_RUNTIME_TOKEN` is set: it serves only under `/t/<token>/…`
+(plus unauthenticated liveness at `/ping`) and answers 404 elsewhere.
+Trade-off, stated plainly: a path secret can appear in proxy access logs;
+it is the strongest option that needs zero gateway code change, the
+tokens live only in Vault (below), and rotation is a pod-env + Vault
+edit. If the fleet grows, replace the proxy hop with WireGuard and the
+adapter does not change.
+
+## Gateway wiring — the balanced path (recommended)
+
+`balancer/` runs in-cluster and IS the gateway's runtime URL. Because its
+pods carry `app.aivo.dev/role: model-runtime` and its Service hostname
+ends in `.svc.cluster.local`:
+
+- the gateway's default-deny egress NetworkPolicy already permits the hop
+  — **no amendment**;
+- `egress.py`'s in-cluster default allows the URL — **no
+  `AIVO_MODEL_EGRESS_ALLOWLIST` entry**;
+- the balancer is the single, reviewable egress point to Runpod and the
+  only holder of the pod path secrets (Vault-sourced via the
+  ExternalSecret in `balancer/k8s.yaml`).
 
 ```
-AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL=https://<podId>-8000.proxy.runpod.net/t/<AIVO_RUNTIME_TOKEN>
+# Vault (seed once; rotate by editing — ESO + reloader do the rest):
+vault kv put secret/aivo-prod/model-plane \
+  AIVO_BALANCER_UPSTREAMS="a=https://<pod-a>-8000.proxy.runpod.net/t/<tok>,b=https://<pod-b>-8000.proxy.runpod.net/t/<tok>"
+
+kubectl apply -f infra/runpod/balancer/k8s.yaml
+
+# Gateway env:
+AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:8000
+AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL=http://aivo-runtime-balancer.aivo-prod.svc.cluster.local:8000/replica/b
 ```
 
-The gateway appends `/invoke`; the adapter serves only under
-`/t/<token>/…` (plus unauthenticated liveness at `/ping` for Runpod's own
-health checks) and answers 404 elsewhere. Trade-off, stated plainly: a
-path secret can appear in proxy access logs. It is the strongest option
-that needs zero gateway code change; rotating it is editing the pod env +
-gateway env. If/when the fleet grows, replace the proxy hop with WireGuard
-into the cluster and point the runtime URL at the tunnel — the adapter
-does not change.
+Traffic spreads least-inflight across both cards and fails over between
+them; `/replica/a|b/…` addresses one card directly (the shadow URL above,
+release verification, ops). `/healthz` reports each replica's identity,
+in-flight count and a `mixedArtifacts` flag — two replicas serving
+different digests is a release in progress or a mistake, visible either
+way.
 
-## Gateway wiring
-
-Both halves of the no-egress enforcement need a deliberate, reviewable
-amendment — that is by design (they fail closed):
-
-1. **Code half** — `services/model-serving-svc/egress.py` default-denies
-   non-cluster hosts. Add the Runpod proxy suffix to the positive
-   allowlist (suffix-matched, so every pod hostname under it is covered):
-
-   ```
-   AIVO_MODEL_EGRESS_ALLOWLIST=proxy.runpod.net
-   ```
-
-   The hosted-provider DENYLIST still wins — pointing a runtime URL at
-   api.openai.com stays impossible. Set the runtime URLs per model id:
-
-   ```
-   AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL=https://<replica-a>-8000.proxy.runpod.net/t/<token>
-   AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL=https://<replica-b>-8000.proxy.runpod.net/t/<token>
-   ```
-
-2. **Network half** — `infra/k8s/base/model-serving-networkpolicy.yaml`
-   deliberately has no internet egress. The companion manifest
-   `model-serving-networkpolicy-runpod.yaml` adds TCP 443 egress for the
-   gateway pod. Vanilla NetworkPolicy cannot express "only
-   *.proxy.runpod.net" (flannel has no FQDN policies), so the network half
-   widens to 443 and the code-half allowlist stays the tight screen — the
-   manifest says exactly this in its header and is **not** applied by any
-   default kustomization; an operator applies it when Runpod runtimes go
-   live (and moves to a `toFQDNs` rule if the CNI ever supports it).
-
-**What the gateway will do before governance completes, honestly:** pods
-up + env wired is NOT serving. `/invoke` answers the truthful
-`UnavailableStateEnvelope` until an ACTIVE canary/production
-`model_deployment_bindings` row exists for the model id, and ADR 0018
-makes registration refuse anything without a verified signed training
-receipt (base-model adaptation additionally requires the base in
-`APPROVED_BASE_MODELS`, which is deliberately empty today). Standing up
-this fleet is capacity work that does not — and cannot — bypass that gate.
+**Direct-wiring fallback** (no cluster between gateway and Runpod, e.g. a
+dev environment): point the runtime URL straight at a pod proxy URL, set
+`AIVO_MODEL_EGRESS_ALLOWLIST=proxy.runpod.net` (suffix-matched; the
+hosted-provider denylist still always wins) and apply
+`infra/k8s/base/model-serving-networkpolicy-runpod.yaml`. You lose the
+load spread, the failover and the single egress point — the balanced path
+is the production shape.
 
 ## Rolling releases (why two replicas is the feature)
 
 ```
-Replica A: current production model  ← AIVO_MODEL_RUNTIME_<ID>_URL
-Replica B: new revision              ← AIVO_MODEL_SHADOW_RUNTIME_<ID>_URL
-           (stage `shadow`, dark-launch comparison via /shadow-invoke)
-Validated → register B's binding at canary/production (A's binding
-deactivates in the same transaction and is the rollback pointer),
-swap the runtime URLs, upgrade A. Tutoring never goes offline.
+1. Edit Vault: remove "b" from AIVO_BALANCER_UPSTREAMS  → all traffic on A
+2. Deploy the new model/revision on pod B (new digest via import_base)
+3. Point the gateway SHADOW url at /replica/b, register the new version's
+   binding at stage `shadow` → /shadow-invoke dark-launches B against
+   real traffic; its output is never served (GL-A8-5)
+4. Validated → climb the ladder (staging → canary → production bindings;
+   the previous production binding deactivates in the same transaction
+   and is the rollback pointer)
+5. Re-add "b" to the Vault upstream map → traffic spreads again
+6. Upgrade A the same way. Tutoring never goes offline.
 ```
 
-Kill switch (`AIVO_MODEL_KILL_SWITCH=aivo-educore`) and rollback
-(re-activate the previous binding, point the URL back) are gateway
-features, not Runpod features — nothing here changes them.
+Kill switch (`AIVO_MODEL_KILL_SWITCH=aivo-educore`) and one-call rollback
+(`POST /internal/deployments/{id}/rollback`) are gateway features —
+nothing here changes them.
 
 ## Specialists and overflow
 
-`aivo-math` and `aivo-code` (Qwen2.5-Math/Coder-7B-Instruct) stay
-**scale-to-zero** Serverless Flex endpoints until utilization justifies
-dedicated GPUs. Two honest caveats:
+`aivo-math` and `aivo-code` are **in the frozen model family** (coordinated
+contracts change under ADR 0023: `packages/aivo-intelligence-contracts`
++ the Python twin, parity-tested). Their endpoints stay **scale-to-zero**
+Serverless Flex until utilization justifies dedicated capacity. What still
+stands between a specialist endpoint and learner traffic, by design:
 
-- **Contract family**: the frozen `AIVO_MODEL_FAMILY` has no
-  `aivo-math`/`aivo-code` ids. The infrastructure can exist first, but
-  routing them through the gateway needs a deliberate contracts change
-  (`packages/aivo-intelligence-contracts` + the pinned Python twin) —
-  tracked in ADR 0023's consequences, not smuggled in here.
+- a runtime speaking `/invoke` (the serverless vLLM worker speaks Runpod's
+  queue protocol, not the runtime contract — when a specialist earns
+  dedicated capacity, give it a pod + adapter like the general pair, or
+  extend the balancer with a queue-protocol upstream);
+- its own imported receipt (`import_base` per model) and receipted
+  bindings up the ladder — same discipline as the general model.
 - **Cold starts**: a min-0 flex worker pays boot + weight-load latency on
   first hit. If school-hours traffic makes that visible, schedule a warm
-  window (min 1 during class hours) before reaching for a third always-on
-  pod. The same applies to the overflow endpoint.
+  window (min 1 during class hours) before a third always-on pod.
 
 ## Never mix training and live inference
 
@@ -202,30 +222,6 @@ saturates compute, VRAM, bandwidth and I/O that live learners are using.
 Spin a separate ephemeral pod (A100 for anything beyond LoRA-on-7B),
 train, export, terminate. `fleet.json` deliberately contains no training
 pod — that absence is the policy.
-
-## Provisioning runbook
-
-```bash
-export RUNPOD_API_KEY=…        # from Vault (aivo-<env>/runpod), never a file
-node infra/runpod/provision.mjs gpus     # verify GPU type ids for your region
-node infra/runpod/provision.mjs plan     # diff fleet.json against the account
-node infra/runpod/provision.mjs apply    # create ONLY what plan listed as missing
-node infra/runpod/provision.mjs status   # ids, proxy hostnames, worker counts
-```
-
-`plan` never mutates; `apply` creates missing resources by name and never
-deletes or resizes (decommissioning is a human decision made in the Runpod
-console, eyes open). Seed the API key alongside the other operator-seeded
-secrets (`scripts/ops/vault-seed-paths.sh` pattern); it must never enter
-tfvars, compose files, or CI logs.
-
-After the fleet is up:
-
-1. Build/push the runtime image: `docker build -t <registry>/aivo-runtime-vllm:<tag> infra/runpod/serving/` — the pods reference it from `fleet.json`.
-2. Verify each replica end to end: `curl https://<pod>-8000.proxy.runpod.net/t/<token>/healthz` → identity JSON with the pinned digest.
-3. Wire the gateway env + apply the NetworkPolicy amendment (above).
-4. Run the concurrency ladder (`e2e/load/k6-model-concurrency.js`) against a staging binding before any learner traffic.
-5. Register the deployment binding through `POST /api/model-serving/internal/deployments` with its receipt — the gate, not this directory, decides what serves.
 
 ## Load-test matrix
 
@@ -239,20 +235,74 @@ starts the whole class at once. The ladder (encoded in the k6 script):
 | Small multi-school peak |                            50 |
 | Expected pilot peak     |                           100 |
 | Classroom burst test    |                           200 |
-| Failure/overflow test   |                           300 |
+| Failure/overflow test   |            300 (opt-in probe) |
 
 These are real generations held in flight (one per VU, no think-time),
 not logged-in WebSockets or learners parked on a lesson page.
+
+## Go-live checklist
+
+Zero to serving learners, in order. Every step has a tool; the gates in
+steps 5–7 are the repo's own governance doing its job, not obstacles.
+
+1. **Provision the fleet.**
+   ```bash
+   export RUNPOD_API_KEY=…        # from Vault, never a file
+   node infra/runpod/provision.mjs gpus    # confirm GPU type ids
+   node infra/runpod/provision.mjs plan    # will flag the digest blank — expected
+   ```
+2. **Build and push the runtime images** (pin tags):
+   ```bash
+   docker build --build-arg VLLM_TAG=<pin> -t <reg>/aivo-runtime-vllm:<tag> infra/runpod/serving/
+   docker build -t <reg>/aivo-runtime-balancer:<tag> infra/runpod/balancer/
+   ```
+   Put the vLLM image ref into `fleet.json` (`imageName`).
+3. **Import-receipt the model.** Download the snapshot at a pinned
+   revision, then:
+   ```bash
+   python -m aivo_ml.import_base \
+     --snapshot /models/hf/Qwen2.5-7B-Instruct \
+     --model-id aivo-educore --model-version 2.5.0+qwen2.5-7b-instruct \
+     --upstream Qwen/Qwen2.5-7B-Instruct --revision <40-hex commit> \
+     --license Apache-2.0 --signer "<operator>" --out educore.receipt.json
+   ```
+   It hashes every file, signs under `AIVO_TRAINING_RECEIPT_KEY_V<N>`
+   (fails closed without it), self-verifies, and prints the
+   `AIVO_ARTIFACT_DIGEST` → fill the `fleet.json` placeholder with it.
+4. **Apply and verify the pods.**
+   ```bash
+   HF_TOKEN=… AIVO_RUNTIME_TOKEN=… node infra/runpod/provision.mjs apply
+   curl https://<pod>-8000.proxy.runpod.net/t/<token>/healthz   # identity + digest
+   ```
+5. **Wire the balancer + gateway** (the balanced path above): seed the
+   Vault upstream map, `kubectl apply -f infra/runpod/balancer/k8s.yaml`,
+   set the two gateway env URLs. The gateway still answers
+   `UnavailableStateEnvelope` — capacity is not permission.
+6. **Register bindings up the ladder** with the receipt from step 3
+   (`POST /api/model-serving/internal/deployments`, service-token gated):
+   offline → shadow → staging → canary → production. The gate verifies the
+   signature, the license allowlist, the pinned revision, and that the
+   receipt's digest equals the binding's; traffic stages additionally
+   require a REAL-data scorecard for THIS model+version and a rollback
+   target (invariant 19 — run the eval suite against the deployed
+   replicas to earn it; synthetic evals stop at shadow).
+7. **Load-test before learners**: run the k6 ladder against staging;
+   calibrate thresholds per the repo convention (~1.5× measured p95).
+8. **Serve.** `/invoke` now answers with version-attributed output. Watch
+   `/healthz` on the balancer (`mixedArtifacts`, per-replica inflight) and
+   the gateway `/readiness` matrix.
 
 ## Security & privacy
 
 - **Secure Cloud only** (`cloudType: SECURE` in every spec) — learner
   prompts transit these pods; community cloud is not acceptable for them.
 - Pods are stateless for learner data: prompts/completions are never
-  written to the volume (weights cache only) and the adapter logs counts
-  and latencies, never message contents — same rule as `infra/lora`.
-- `HF_TOKEN` (weight pulls) and `AIVO_RUNTIME_TOKEN` ride pod env from the
-  provisioner's environment at apply time; rotate by redeploying the pod.
+  written to the volume (weights cache only); the adapter and balancer log
+  counts and latencies, never message contents — same rule as `infra/lora`.
+- Secrets: `RUNPOD_API_KEY`, `HF_TOKEN`, `AIVO_RUNTIME_TOKEN` and the
+  balancer upstream map live in Vault (`aivo-<env>/model-plane`), reach
+  pods/deployments via provisioner env and ESO, and never enter this repo,
+  tfvars, or CI logs.
 - Region choice is a data-residency decision: pin `dataCenterIds` in
   `fleet.json` per deployment region before provisioning for a tenant
   with residency requirements.

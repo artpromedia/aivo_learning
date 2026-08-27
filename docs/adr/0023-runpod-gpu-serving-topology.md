@@ -112,38 +112,44 @@ Supporting cast, also declared in `fleet.json`:
 - **The gateway stays the gate.** Capacity is not permission: `/invoke`
   answers `UnavailableStateEnvelope` until an active canary/production
   binding exists, and ADR 0018 refuses bindings without a verified
-  training receipt; base-model adaptation additionally requires
-  `APPROVED_BASE_MODELS` (deliberately empty today) to name the base.
-  Standing up this fleet neither serves learners nor bypasses
-  governance.
-- **Traffic today is active/standby + shadow, not load-spread.** The
-  gateway resolves ONE runtime URL per model id
-  (`AIVO_MODEL_RUNTIME_<ID>_URL`, plus a shadow URL), so replica A
-  carries traffic while B carries shadow/canary and failover. The
-  "~25 requests per GPU" split therefore needs a runtime-side balancer
-  in front of the pair before the 100+ stages of the ladder rely on
-  both cards — until it exists, replica A ALONE must clear the
-  50-generation stage, which is exactly what the 48GB sizing above says
-  it can, barely. Building that balancer (an in-cluster proxy labeled
-  `app.aivo.dev/role: model-runtime`, or per-region model routing) is
-  the named follow-up of this ADR.
-- **Specialists need a contracts decision before they route.** The
-  frozen `AIVO_MODEL_FAMILY` has no `aivo-math`/`aivo-code`; adding
-  them is a deliberate change to
-  `packages/aivo-intelligence-contracts` and its pinned Python twin,
-  with scorecards and receipts like any other id — the endpoints can
-  exist first, unrouted.
-- **Egress posture widens by one reviewable notch.** Code half:
-  `AIVO_MODEL_EGRESS_ALLOWLIST=proxy.runpod.net` (the hosted-provider
-  denylist still always wins). Network half: the opt-in
-  `infra/k8s/base/model-serving-networkpolicy-runpod.yaml` (TCP 443,
-  applied explicitly, FQDN-scoped the day the CNI can express it).
-  Runtime pods authenticate the internet-facing proxy hop with a path
-  secret (`/t/<token>/…`, `infra/runpod/serving/adapter.py`) since the
-  gateway sends no auth header to runtimes; moving that hop onto
-  WireGuard is the strengthening path if the fleet grows.
+  receipt. For open-weight models the sanctioned path is the `imported`
+  receipt track (`aivo_ml/receipts.py` + `aivo_ml/import_base.py`, this
+  ADR): a signed receipt binding the exact snapshot digest to the
+  upstream identity, a pinned 40-hex revision and a license on the
+  serving allowlist — it must NOT claim training inputs, cannot assert a
+  corpus origin (invariant 19 is not satisfiable by assertion), and the
+  binding-level bars (real-data scorecard + rollback target at traffic
+  stages, the offline→…→production ladder) apply to it unreduced.
+  `APPROVED_BASE_MODELS` still gates ADAPTING a base (Track A training)
+  and stays empty until bases are benchmarked.
+- **Traffic spreads through the runtime-side balancer.**
+  `infra/runpod/balancer/` is the ONE runtime URL the gateway resolves:
+  in-cluster, labeled `app.aivo.dev/role: model-runtime`, least-inflight
+  across both cards with failover between them, and `/replica/<name>`
+  passthrough as the shadow/canary address. This delivers the
+  "~25 requests per GPU" split the sizing above depends on; a single
+  replica alone clearing the 50-generation stage remains the degraded-mode
+  requirement (one card down), which the 48GB sizing says it can, barely.
+- **Specialists are in the family; routing them is runtime work.**
+  `aivo-math` and `aivo-code` were added to `AIVO_MODEL_FAMILY` as a
+  coordinated contracts change (model-plane.ts + regenerated schemas +
+  the Python twin, parity-tested). What still stands before learner
+  traffic: an `/invoke`-speaking runtime (the serverless vLLM worker
+  speaks Runpod's queue protocol — a pod + adapter when utilization earns
+  it), plus each specialist's own imported receipt and receipted
+  bindings up the ladder.
+- **Egress posture: the balancer is the single egress point.** On the
+  balanced path the gateway's default-deny egress and empty allowlist are
+  UNCHANGED (the balancer's Service is `.svc`-internal); only the
+  balancer's own NetworkPolicy opens TCP 443 out, and only it holds the
+  pod path secrets (Vault → ExternalSecret). The direct-wiring fallback
+  (`AIVO_MODEL_EGRESS_ALLOWLIST=proxy.runpod.net` + the opt-in
+  `model-serving-networkpolicy-runpod.yaml`) remains for environments
+  with no cluster in the path. Runtime pods authenticate the
+  internet-facing proxy hop with a path secret (`/t/<token>/…`); moving
+  that hop onto WireGuard is the strengthening path if the fleet grows.
 - **Revisit triggers**: a model above ~8B qualifying for production
   (→ A100/Blackwell class); sustained specialist utilization
-  (→ dedicated GPU); the ladder's 100-generation stage exceeding p95
-  bounds on one replica (→ the balancer, or a third replica); Runpod
+  (→ dedicated pod + adapter); the ladder's 100-generation stage
+  exceeding p95 bounds on the balanced pair (→ a third replica); Runpod
   price moves that invert the cost table above.
