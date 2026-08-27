@@ -532,6 +532,26 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     platform: "webOnly",
     exception: "W4 staff role home — web-only staff surface with no native shell or parity row.",
   },
+  // Day-One Adaptive Intelligence teacher surfaces
+  // (design_handoff_aivo_day_one_intelligence TEACHER-01/02/07).
+  {
+    role: "staff", id: "teacher-adaptive", route: "/staff/teacher/adaptive", mobileScreen: "",
+    labelKey: "teacherAdaptive.overview.title", nativeLabelKey: "teacherAdaptive.overview.title",
+    icon: "ListChecks", nativeIcon: "iep",
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/staff/teacher/adaptive",
+    platform: "webOnly",
+    exception: "Day-One teacher surface — web-only staff console with no native shell or parity row.",
+  },
+  {
+    role: "staff", id: "teacher-adaptive-reports", route: "/staff/teacher/adaptive/reports", mobileScreen: "",
+    labelKey: "teacherAdaptive.report.title", nativeLabelKey: "teacherAdaptive.report.title",
+    icon: "FileBarChart", nativeIcon: "iep",
+    learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
+    deepLink: "/staff/teacher/adaptive/reports",
+    platform: "webOnly",
+    exception: "Day-One teacher surface — web-only staff console with no native shell or parity row.",
+  },
   {
     role: "staff", id: "provider", route: "/staff/provider", mobileScreen: "",
     labelKey: "staffIep.homes.nav.provider", nativeLabelKey: "staffIep.homes.nav.provider",

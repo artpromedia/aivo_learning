@@ -148,10 +148,14 @@ describe("destinationForPath", () => {
 describe("W4 staff role homes (aivo redesign Phase 7)", () => {
   const staff = destinationsFor("staff");
 
-  it("declares exactly the five W4 role-home routes", () => {
+  it("declares exactly the five W4 role-home routes plus the Day-One teacher consoles", () => {
     expect(staff.map((d) => d.route)).toEqual([
       "/staff/caseload",
       "/staff/teacher",
+      // Day-One Adaptive Intelligence teacher consoles (TEACHER-01/02/07) —
+      // sub-destinations of the teacher role home, not new role homes.
+      "/staff/teacher/adaptive",
+      "/staff/teacher/adaptive/reports",
       "/staff/provider",
       "/staff/school",
       "/staff/district",
