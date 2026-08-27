@@ -34,14 +34,19 @@ without a live network.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
+import os
+import time
 from collections.abc import Awaitable, Callable
-from datetime import date
+from datetime import date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 
+from brain_svc._observability import inc_counter, record_histogram
 from brain_svc.services.next_grade import catalogue_subject, fetch_next_grade_units
 from brain_svc.services.pacing_engine import (
     build_holiday_prep,
@@ -52,6 +57,55 @@ from brain_svc.services.pacing_engine import (
 )
 
 logger = logging.getLogger("brain-svc.curriculum_resolver")
+
+# Version stamp persisted in provenance so every stored decision names the
+# exact resolver composition that produced it.
+RESOLVER_VERSION = "curriculum-resolver/2"
+
+# ---------------------------------------------------------------------------
+# Resolution states + typed store failures (syllabus-sync hardening, WS2)
+# ---------------------------------------------------------------------------
+RES_RESOLVED = "resolved"
+RES_DEGRADED = "degraded"
+RES_UNAVAILABLE = "unavailable"
+RESOLUTION_STATES = (RES_RESOLVED, RES_DEGRADED, RES_UNAVAILABLE)
+
+# Degradation reasons that a client may retry (infrastructure/freshness);
+# everything else is a data/state fact retrying will not change.
+RETRYABLE_DEGRADATION_REASONS = frozenset(
+    {
+        "resolver_unavailable",
+        "resolver_error",
+        "standard_validation_unavailable",
+        "catalogue_unavailable_standards_dropped",
+    }
+)
+
+
+def is_retryable_reason(reason: str | None) -> bool:
+    return reason in RETRYABLE_DEGRADATION_REASONS
+
+
+class ResolverStoreError(Exception):
+    """A resolver data-store read failed. This is an infrastructure error —
+    it must surface as a typed, retryable `unavailable` state, NEVER as a
+    silent "no curriculum" / grade-level fallback (invariant 15)."""
+
+    def __init__(self, op: str, cause: Exception | None = None):
+        super().__init__(f"resolver store read failed: {op}")
+        self.op = op
+        self.cause = cause
+
+
+def _store_failure(op: str, exc: Exception) -> ResolverStoreError:
+    """Log + count a store failure and build the typed error. One seam so
+    every failure is observable the same way (structured log + metric)."""
+    logger.error(
+        "curriculum_resolver_store_error",
+        extra={"op": op, "error": str(exc)[:500]},
+    )
+    inc_counter("brain_curriculum_resolver_failures_total", {"op": op})
+    return ResolverStoreError(op, exc)
 
 # ---------------------------------------------------------------------------
 # Canonical schooling modes (mirror packages/db learners.schooling_mode)
@@ -360,6 +414,15 @@ def select_active_assignment(
             continue
         if eff_to and on > eff_to:
             continue
+        # The version's own effective window applies TOO: an assignment may
+        # not serve a version outside the dates the version was published
+        # for (WS2 rule 4 — both windows must cover the effective date).
+        v_from = _date_str(r.get("version_effective_from"))
+        v_to = _date_str(r.get("version_effective_to"))
+        if v_from and on < v_from:
+            continue
+        if v_to and on > v_to:
+            continue
         if allowed_teacher_ids is not None and str(r.get("authority_type") or "") == "classroom_teacher":
             teacher = str(r.get("authority_ref") or r.get("assigned_by") or "")
             if teacher not in allowed_teacher_ids:
@@ -374,6 +437,145 @@ def select_active_assignment(
         if (_date_str(r.get("effective_from")) or "") > (_date_str(best.get("effective_from")) or ""):
             best = r
     return best
+
+
+# ---------------------------------------------------------------------------
+# Source-eligibility + tenant-isolation policy (pure, exhaustively tested)
+# ---------------------------------------------------------------------------
+
+# Authority types whose curriculum claims rest on an institutional identity —
+# these require a dated human `verified` decision on the source row before
+# they may teach. Classroom-teacher and parent-homeschool sources anchor
+# trust in the accepted relationship + human-published version instead, but
+# revocation/dispute always wins.
+_VERIFICATION_REQUIRED_AUTHORITIES = frozenset(
+    {"district", "school", "jurisdiction", "platform"}
+)
+
+# Grade ladder used for coarse applicability checks ("6" inside "6-8").
+_GRADE_ORDER = ["PK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+
+
+def source_eligibility(row: dict) -> str | None:
+    """Why (if at all) this assignment row's SOURCE may not teach.
+
+    Returns a rejection reason or None (eligible):
+      - revoked / disputed sources NEVER teach, regardless of authority;
+      - district/school/jurisdiction/platform authorities require the
+        `verified` state — unknown status is NOT trusted (invariant:
+        "do not treat unknown status as trusted");
+      - classroom_teacher / parent_homeschool authorities are anchored by
+        the accepted relationship + human-published version (checked
+        elsewhere), so unverified is acceptable there.
+    """
+    vs = str(row.get("verification_status") or "").strip().lower()
+    if vs == "revoked":
+        return "source_revoked"
+    if vs == "disputed":
+        return "source_disputed"
+    at = str(row.get("authority_type") or "").strip().lower()
+    if at in _VERIFICATION_REQUIRED_AUTHORITIES and vs != "verified":
+        return "source_unverified"
+    return None
+
+
+def assignment_tenant_ok(row: dict, learner_tenant_id: str | None) -> bool:
+    """Tenant-isolation rule for one assignment row: the assignment, its
+    version, and its source must each belong to the learner's tenant, or be
+    tenant-NULL platform/jurisdiction rows (the documented global-source
+    exception). A colliding scope id in another tenant never resolves."""
+    lt = str(learner_tenant_id or "")
+    at = str(row.get("authority_type") or "").strip().lower()
+    global_ok = at in ("platform", "jurisdiction")
+    for key in ("tenant_id", "version_tenant_id", "source_tenant_id"):
+        val = row.get(key)
+        if val is None or str(val) == "":
+            if not global_ok and key == "tenant_id":
+                # An institutionally-scoped assignment with no tenant is a
+                # data problem — never trusted across the isolation boundary.
+                return False
+            continue
+        if lt and str(val) != lt:
+            return False
+        if not lt:
+            # Learner with no tenant cannot match a tenant-scoped row.
+            return False
+    return True
+
+
+def grade_applicable(assignment_grade: Any, learner_grade: Any) -> bool:
+    """Coarse grade-applicability: an assignment pinned to a grade (or a
+    band "6-8") applies only to learners of a matching normalized grade.
+    Unset on either side = applicable (never drop on missing data)."""
+    ag = str(assignment_grade or "").strip()
+    lg = normalize_grade(learner_grade)
+    if not ag or not lg:
+        return True
+    ag_norm = normalize_grade(ag)
+    if ag_norm and ag_norm == lg:
+        return True
+    if "-" in ag:
+        lo, _, hi = ag.partition("-")
+        lo_n = normalize_grade(lo)
+        hi_n = normalize_grade(hi)
+        if lo_n in _GRADE_ORDER and hi_n in _GRADE_ORDER and lg in _GRADE_ORDER:
+            return _GRADE_ORDER.index(lo_n) <= _GRADE_ORDER.index(lg) <= _GRADE_ORDER.index(hi_n)
+    return False
+
+
+def filter_eligible_assignment_rows(
+    rows: list[dict],
+    *,
+    learner_id: str,
+    tenant_id: str | None,
+    classroom_ids: list[str],
+    school_id: str | None,
+    district_id: str | None,
+    affiliation_confirmed: bool,
+    learner_grade: Any = None,
+) -> tuple[list[dict], list[tuple[dict, str]]]:
+    """Apply tenant isolation, scope membership, affiliation, source
+    eligibility, and grade applicability to candidate assignment rows.
+
+    Returns (eligible_rows, rejections) where each rejection is
+    (row, reason). Pure so the policy is exhaustively unit-testable; the
+    orchestrator emits metrics/logs from the rejection list.
+    """
+    eligible: list[dict] = []
+    rejections: list[tuple[dict, str]] = []
+    classroom_set = {str(c) for c in classroom_ids}
+    for r in rows:
+        st = str(r.get("scope_type") or "")
+        sid = str(r.get("scope_id") or "")
+        if st == "LEARNER" and sid != str(learner_id):
+            rejections.append((r, "scope_mismatch"))
+            continue
+        if st == "CLASSROOM" and sid not in classroom_set:
+            rejections.append((r, "scope_mismatch"))
+            continue
+        if st == "SCHOOL" and sid != str(school_id or ""):
+            rejections.append((r, "scope_mismatch"))
+            continue
+        if st == "DISTRICT" and sid != str(district_id or ""):
+            rejections.append((r, "scope_mismatch"))
+            continue
+        if st in ("SCHOOL", "DISTRICT") and not affiliation_confirmed:
+            # School affiliation is not curriculum connection — and an
+            # UNCONFIRMED affiliation is not even affiliation (invariant 3).
+            rejections.append((r, "affiliation_unconfirmed"))
+            continue
+        if not assignment_tenant_ok(r, tenant_id):
+            rejections.append((r, "tenant_isolation_rejected"))
+            continue
+        src_reason = source_eligibility(r)
+        if src_reason:
+            rejections.append((r, src_reason))
+            continue
+        if not grade_applicable(r.get("grade_level"), learner_grade):
+            rejections.append((r, "grade_not_applicable"))
+            continue
+        eligible.append(r)
+    return eligible, rejections
 
 
 def is_authoritative_source(source: str) -> bool:
@@ -673,6 +875,147 @@ async def _catalogue_content(
     return content
 
 
+DEFAULT_CALENDAR_TZ = "America/Chicago"
+
+
+def _calendar_timezone(db: Any, learner_id: str) -> str | None:
+    """IANA timezone of the learner's newest school calendar, if any. All
+    school-date decisions use the academic-calendar timezone (invariant 14);
+    a read failure or absent calendar returns None (server-date fallback,
+    surfaced via the returned `timezone` field)."""
+    try:
+        row = (
+            db.execute(
+                text(
+                    """SELECT timezone FROM school_calendars
+                       WHERE learner_id = :lid
+                       ORDER BY created_at DESC LIMIT 1"""
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .first()
+        )
+    except Exception as exc:
+        logger.warning(
+            "curriculum_resolver_calendar_tz_read_failed", extra={"error": str(exc)[:300]}
+        )
+        return None
+    tz = str(row["timezone"]).strip() if row and row.get("timezone") else None
+    return tz or None
+
+
+def _today_in_timezone(tz_name: str | None) -> str:
+    """Today's date in the academic calendar's timezone (never naive server
+    date when a calendar timezone is known). An unknown/invalid zone falls
+    back to the server date — surfaced by the caller's `timezone` field."""
+    if tz_name:
+        try:
+            return datetime.now(ZoneInfo(tz_name)).date().isoformat()
+        except (KeyError, ValueError):
+            logger.warning("curriculum_resolver_invalid_timezone", extra={"timezone": tz_name})
+    return date.today().isoformat()
+
+
+def resolution_hash(payload: dict) -> str:
+    """Stable sha256 over the canonical decision identity so the exact
+    resolution can be reconciled later (mirrors the field order of the TS
+    contract's `canonicalTargetIdentity`)."""
+    prov = payload.get("provenance") or {}
+    parts = [
+        "1",  # schema version of the identity encoding
+        str(payload.get("tenantId") or ""),
+        str(payload.get("learnerId") or ""),
+        str(payload.get("subject") or ""),
+        str(prov.get("effectiveDate") or ""),
+        str(payload.get("timezone") or ""),
+        str(payload.get("resolutionState") or ""),
+        str(payload.get("deliveryMode") or ""),
+        str(payload.get("schoolingMode") or ""),
+        str(payload.get("curriculumSource") or ""),
+        str(payload.get("curriculumSourceId") or ""),
+        str(payload.get("sourceStatus") or ""),
+        str(payload.get("curriculumVersionId") or ""),
+        str(prov.get("assignmentId") or ""),
+        str(prov.get("unitId") or ""),
+        ",".join(sorted(str(o) for o in (prov.get("objectiveIds") or []))),
+        str(prov.get("pacingPlanId") or ""),
+        str(prov.get("pacingWeekId") or ""),
+        str(payload.get("degradationReason") or ""),
+    ]
+    digest = hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
+    return f"sha256:{digest}"
+
+
+def classify_resolution_state(
+    *, degradation_reason: str | None, fallback_used: bool, store_error: bool = False
+) -> str:
+    """resolved / degraded / unavailable — the typed tri-state every consumer
+    branches on. Store errors are `unavailable` (retryable); any degradation
+    reason or fallback source is `degraded`; else `resolved`."""
+    if store_error:
+        return RES_UNAVAILABLE
+    if degradation_reason or fallback_used:
+        return RES_DEGRADED
+    return RES_RESOLVED
+
+
+def _finalize_context(ctx: dict) -> dict:
+    """Stamp resolutionState / retryable / resolverVersion / resolutionHash
+    onto a context (and mirror them into provenance) — ONE seam so every
+    return path is equally reconcilable."""
+    state = ctx.get("resolutionState") or classify_resolution_state(
+        degradation_reason=ctx.get("degradationReason"),
+        fallback_used=bool(ctx.get("fallbackUsed")),
+    )
+    ctx["resolutionState"] = state
+    ctx["retryable"] = is_retryable_reason(ctx.get("degradationReason"))
+    ctx["resolverVersion"] = RESOLVER_VERSION
+    ctx["resolutionHash"] = resolution_hash(ctx)
+    prov = ctx.get("provenance")
+    if isinstance(prov, dict):
+        prov["resolverVersion"] = RESOLVER_VERSION
+        prov["resolutionHash"] = ctx["resolutionHash"]
+        prov["resolutionState"] = state
+    inc_counter(
+        "brain_curriculum_resolutions_total",
+        {
+            "source": str(ctx.get("curriculumSource") or "none"),
+            "delivery_mode": str(ctx.get("deliveryMode") or "none"),
+            "state": state,
+        },
+    )
+    if ctx.get("degradationReason"):
+        inc_counter(
+            "brain_curriculum_degradations_total",
+            {"reason": str(ctx.get("degradationReason"))},
+        )
+    return ctx
+
+
+def _unavailable_context(
+    learner_id: str,
+    subject: str,
+    on: str,
+    *,
+    failed_op: str,
+    tenant_id: str | None = None,
+    timezone: str | None = None,
+    grade_level: str | None = None,
+) -> dict:
+    """Typed UNAVAILABLE state for a store failure: retryable, observable,
+    and impossible to mistake for an honest "no curriculum" answer. The
+    caller must not convert this into grade-level fallback content."""
+    ctx = _degraded_context(subject, on, reason="resolver_error", grade_level=grade_level)
+    ctx["learnerId"] = learner_id
+    ctx["tenantId"] = tenant_id
+    ctx["timezone"] = timezone
+    ctx["resolutionState"] = RES_UNAVAILABLE
+    ctx["failedOperation"] = failed_op
+    ctx["provenance"]["failedOperation"] = failed_op
+    return _finalize_context(ctx)
+
+
 # ---------------------------------------------------------------------------
 # Async orchestration
 # ---------------------------------------------------------------------------
@@ -698,27 +1041,41 @@ async def resolve_curriculum_context(
     params).mappings()``); the live catalogue fetchers are injectable so this
     is testable without a network.
     """
+    started = time.monotonic()
     on = on_date or date.today().isoformat()
 
-    learner = (
-        db.execute(
-            text(
-                """SELECT tenant_id, grade_level, upcoming_grade, academic_year,
-                          curriculum_framework, curriculum_alignment, schooling_mode,
-                          subject_source_policies, summer_bridge_preference,
-                          jurisdiction, district_id, district_name, school_id,
-                          zip_code, country, region,
-                          affiliation_status, parent_confirmed_at
-                   FROM learners WHERE id = :lid"""
-            ),
-            {"lid": learner_id},
+    try:
+        learner = (
+            db.execute(
+                text(
+                    """SELECT tenant_id, grade_level, upcoming_grade, academic_year,
+                              curriculum_framework, curriculum_alignment, schooling_mode,
+                              subject_source_policies, summer_bridge_preference,
+                              jurisdiction, district_id, district_name, school_id,
+                              zip_code, country, region,
+                              affiliation_status, parent_confirmed_at
+                       FROM learners WHERE id = :lid"""
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .first()
         )
-        .mappings()
-        .first()
-    )
+    except Exception as exc:
+        _store_failure("learners", exc)
+        return _unavailable_context(learner_id, subject, on, failed_op="learners")
     if not learner:
         # Unknown learner → fully degraded, never guess.
-        return _degraded_context(subject, on, reason="learner_not_found", grade_level=None)
+        ctx = _degraded_context(subject, on, reason="learner_not_found", grade_level=None)
+        ctx["learnerId"] = learner_id
+        return _finalize_context(ctx)
+
+    # All school-date decisions use the academic-calendar timezone
+    # (invariant 14). When the caller did not pin a date, "today" is the
+    # calendar's today — never the server's.
+    calendar_tz = _calendar_timezone(db, learner_id)
+    if on_date is None:
+        on = _today_in_timezone(calendar_tz)
 
     alignment = _safe_json(learner.get("curriculum_alignment"), {})
     framework = learner.get("curriculum_framework") or alignment.get("framework")
@@ -760,8 +1117,45 @@ async def resolve_curriculum_context(
     district_pick: dict | None = None
     legacy_teacher_upload_id: str | None = None
     if school_bound:
-        assignment_rows = _assignment_rows(db, learner_id, learner)
-        accepted_teachers = _accepted_teacher_ids(db, learner_id)
+        try:
+            classroom_ids = _learner_classroom_ids(db, learner_id)
+            candidate_rows = _assignment_rows(db, learner_id, learner, classroom_ids)
+            accepted_teachers = _accepted_teacher_ids(db, learner_id)
+        except ResolverStoreError as store_err:
+            # Infrastructure failure on the authoritative tiers: a typed,
+            # retryable UNAVAILABLE state — never a silent fallback lesson.
+            return _unavailable_context(
+                learner_id,
+                subject,
+                on,
+                failed_op=store_err.op,
+                tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+                timezone=calendar_tz,
+                grade_level=normalize_grade(grade_level) or grade_level,
+            )
+        assignment_rows, tier_rejections = filter_eligible_assignment_rows(
+            candidate_rows,
+            learner_id=learner_id,
+            tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+            classroom_ids=classroom_ids,
+            school_id=str(learner.get("school_id")) if learner.get("school_id") else None,
+            district_id=str(learner.get("district_id")) if learner.get("district_id") else None,
+            affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
+            learner_grade=grade_level,
+        )
+        for rejected_row, rejection_reason in tier_rejections:
+            inc_counter(
+                "brain_curriculum_source_rejections_total", {"reason": rejection_reason}
+            )
+            logger.info(
+                "curriculum_resolver_source_rejected",
+                extra={
+                    "learnerId": learner_id,
+                    "assignmentId": str(rejected_row.get("assignment_id") or ""),
+                    "scopeType": str(rejected_row.get("scope_type") or ""),
+                    "reason": rejection_reason,
+                },
+            )
         teacher_pick = select_active_assignment(
             assignment_rows,
             subject,
@@ -777,6 +1171,8 @@ async def resolve_curriculum_context(
         )
         if not teacher_pick:
             legacy_teacher_upload_id = _active_teacher_upload_id(db, learner_id, subject, on)
+            if legacy_teacher_upload_id:
+                inc_counter("brain_curriculum_legacy_upload_fallback_total")
 
     candidates: dict[str, str | None] = {
         SRC_TEACHER_PLAN: (
@@ -850,7 +1246,18 @@ async def resolve_curriculum_context(
     objective_details: list[dict] = []
     version_id: str | None = str(picked_assignment["version_id"]) if picked_assignment else None
     if picked_assignment and version_id:
-        v_units = _version_units(db, version_id)
+        try:
+            v_units = _version_units(db, version_id)
+        except ResolverStoreError as store_err:
+            return _unavailable_context(
+                learner_id,
+                subject,
+                on,
+                failed_op=store_err.op,
+                tenant_id=str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+                timezone=calendar_tz,
+                grade_level=normalize_grade(grade_level) or grade_level,
+            )
         active_unit = _pick_active_unit(v_units, on, content.get("active_unit"))
         if active_unit:
             active_unit_id = str(active_unit.get("id")) if active_unit.get("id") else None
@@ -858,6 +1265,20 @@ async def resolve_curriculum_context(
             if active_unit.get("term_number") is not None:
                 content["term_number"] = content["term_number"] or active_unit.get("term_number")
             if active_unit_id:
+                try:
+                    unit_objective_rows = _unit_objectives(db, active_unit_id)
+                except ResolverStoreError as store_err:
+                    return _unavailable_context(
+                        learner_id,
+                        subject,
+                        on,
+                        failed_op=store_err.op,
+                        tenant_id=(
+                            str(learner.get("tenant_id")) if learner.get("tenant_id") else None
+                        ),
+                        timezone=calendar_tz,
+                        grade_level=normalize_grade(grade_level) or grade_level,
+                    )
                 objective_details = [
                     {
                         "id": str(o.get("id")),
@@ -866,7 +1287,7 @@ async def resolve_curriculum_context(
                         "cognitiveLevel": o.get("cognitive_level"),
                         "standardCodes": list(o.get("standard_codes") or []),
                     }
-                    for o in _unit_objectives(db, active_unit_id)
+                    for o in unit_objective_rows
                 ]
             if objective_details:
                 content["objectives"] = [o["text"] for o in objective_details if o.get("text")]
@@ -945,8 +1366,10 @@ async def resolve_curriculum_context(
     else:
         source_status = "fallback"
 
-    return {
+    result = {
         "learnerId": learner_id,
+        "tenantId": str(learner.get("tenant_id")) if learner.get("tenant_id") else None,
+        "timezone": calendar_tz,
         "subject": subject,
         "requestedActivity": requested_activity,
         "schoolingMode": schooling_mode,
@@ -1000,6 +1423,10 @@ async def resolve_curriculum_context(
         "provenance": provenance,
         "degradationReason": degradation_reason,
     }
+    record_histogram(
+        "brain_curriculum_resolver_latency_seconds", time.monotonic() - started
+    )
+    return _finalize_context(result)
 
 
 def _degraded_context(subject: str, on: str, *, reason: str, grade_level: str | None) -> dict:
@@ -1023,15 +1450,20 @@ def _degraded_context(subject: str, on: str, *, reason: str, grade_level: str | 
         degradation_reason=reason,
     )
     return {
+        "learnerId": None,
+        "tenantId": None,
+        "timezone": None,
         "subject": subject,
         "schoolingMode": None,
         "deliveryMode": DM_DEGRADED_FALLBACK,
         "curriculumSource": SRC_GRADE_FALLBACK,
         "curriculumSourceId": None,
+        "sourceStatus": "fallback",
         "gradeLevel": grade_level,
         "calendarState": CAL_NONE,
         "standards": [],
         "objectives": [],
+        "fallbackUsed": True,
         "provenance": prov,
         "degradationReason": reason,
     }
@@ -1114,6 +1546,16 @@ def _break_kind_on(db: Any, calendar_id: Any, on_date: str) -> str | None:
     return kinds[0] if kinds else None
 
 
+def legacy_uploads_fallback_enabled() -> bool:
+    """Bounded compatibility window for the legacy ``curriculum_uploads``
+    teacher tier (WS7). Default ON until reconciliation completes; a tenant
+    rollout turns it off, after which curriculum_uploads can never be an
+    authoritative teacher source again. The tier is always labelled
+    ``legacy_active_upload`` and never renders a published/connected claim."""
+    raw = str(os.environ.get("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "true")).lower()
+    return raw not in ("false", "0", "off", "no")
+
+
 def _active_teacher_upload_id(db: Any, learner_id: str, subject: str, on: str) -> str | None:
     """Legacy weekly-focus compatibility fallback for the teacher tier: the
     ACTIVE ``curriculum_uploads`` row matching THIS subject whose week window
@@ -1121,7 +1563,13 @@ def _active_teacher_upload_id(db: Any, learner_id: str, subject: str, on: str) -
     getActiveCurriculumFocus selection — filtering happens here because the
     row set is tiny and the subject seam ("Mathematics" vs "math") needs the
     canonical-subject compare, not SQL equality. Assignment-backed teacher
-    plans always win over this fallback."""
+    plans always win over this fallback.
+
+    Unlike the core stores, a failure here degrades QUIETLY to "no legacy
+    tier" (logged + counted): the legacy table is optional by design and its
+    absence is a correct answer, not an infrastructure lie."""
+    if not legacy_uploads_fallback_enabled():
+        return None
     try:
         rows = (
             db.execute(
@@ -1135,7 +1583,11 @@ def _active_teacher_upload_id(db: Any, learner_id: str, subject: str, on: str) -
             .mappings()
             .all()
         )
-    except Exception:
+    except Exception as exc:
+        logger.warning(
+            "curriculum_resolver_legacy_uploads_read_failed", extra={"error": str(exc)[:300]}
+        )
+        inc_counter("brain_curriculum_legacy_upload_read_failures_total")
         return None
     want = canonical_subject(subject)
     on_day = _date_str(on) or ""
@@ -1170,8 +1622,8 @@ def _accepted_teacher_ids(db: Any, learner_id: str) -> set[str]:
             .mappings()
             .all()
         )
-    except Exception:
-        return set()
+    except Exception as exc:
+        raise _store_failure("learner_teachers", exc) from exc
     return {
         str(r["teacher_user_id"])
         for r in rows
@@ -1192,18 +1644,28 @@ def _learner_classroom_ids(db: Any, learner_id: str) -> list[str]:
             .mappings()
             .all()
         )
-    except Exception:
-        return []
+    except Exception as exc:
+        raise _store_failure("classroom_enrollments", exc) from exc
     return [str(r["classroom_id"]) for r in rows if r.get("classroom_id")]
 
 
-def _assignment_rows(db: Any, learner_id: str, learner: dict) -> list[dict]:
+def _assignment_rows(
+    db: Any, learner_id: str, learner: dict, classroom_ids: list[str]
+) -> list[dict]:
     """Candidate assignment rows across every scope the learner belongs to,
-    joined to their version + source so the pure selector can apply the
-    subject/date/status truth conditions. Broad fetch + pure filter keeps the
-    policy in exhaustively-tested Python rather than in SQL branches."""
+    joined to their version + source so the pure eligibility filter and
+    selector can apply the tenant/scope/verification/date truth conditions.
+
+    Tenant isolation is EXPLICIT here: the SQL restricts candidates to the
+    learner's tenant (tenant-NULL rows pass through for the pure filter's
+    documented platform/jurisdiction global-source rule); the pure
+    :func:`filter_eligible_assignment_rows` then re-verifies every row —
+    the policy lives in exhaustively-tested Python, the SQL just narrows.
+
+    A query failure raises :class:`ResolverStoreError` — it must never
+    silently drop the teacher/school/district tiers (invariant 15)."""
     scope_ids = [learner_id]
-    scope_ids += _learner_classroom_ids(db, learner_id)
+    scope_ids += classroom_ids
     if learner.get("school_id"):
         scope_ids.append(str(learner["school_id"]))
     if learner.get("district_id"):
@@ -1220,37 +1682,29 @@ def _assignment_rows(db: Any, learner_id: str, learner: dict) -> list[dict]:
                               v.academic_year, v.course_code, v.course_name,
                               v.effective_from AS version_effective_from,
                               v.effective_to AS version_effective_to,
+                              v.tenant_id AS version_tenant_id,
+                              s.id AS source_row_id,
+                              s.tenant_id AS source_tenant_id,
                               s.authority_type, s.authority_ref, s.authority_name,
                               s.verification_status
                        FROM curriculum_assignments a
                        JOIN curriculum_versions v ON v.id = a.curriculum_version_id
                        LEFT JOIN curriculum_sources s ON s.id = v.source_id
                        WHERE a.scope_id = ANY(:scope_ids)
-                         AND a.status IN ('active', 'scheduled')"""
+                         AND a.status IN ('active', 'scheduled')
+                         AND (a.tenant_id IS NULL OR a.tenant_id = :tenant_id)"""
                 ),
-                {"scope_ids": scope_ids},
+                {
+                    "scope_ids": scope_ids,
+                    "tenant_id": str(learner["tenant_id"]) if learner.get("tenant_id") else None,
+                },
             )
             .mappings()
             .all()
         )
-    except Exception:
-        return []
-    out: list[dict] = []
-    for r in rows:
-        d = dict(r)
-        # Scope ids can collide across types only if uuids collide with NCES
-        # ids (they cannot); still, keep rows whose (scope_type, scope_id)
-        # actually matches one of the learner's scopes.
-        st = str(d.get("scope_type") or "")
-        sid = str(d.get("scope_id") or "")
-        if st == "LEARNER" and sid != str(learner_id):
-            continue
-        if st == "SCHOOL" and sid != str(learner.get("school_id") or ""):
-            continue
-        if st == "DISTRICT" and sid != str(learner.get("district_id") or ""):
-            continue
-        out.append(d)
-    return out
+    except Exception as exc:
+        raise _store_failure("curriculum_assignments", exc) from exc
+    return [dict(r) for r in rows]
 
 
 def _version_units(db: Any, version_id: str) -> list[dict]:
@@ -1269,8 +1723,8 @@ def _version_units(db: Any, version_id: str) -> list[dict]:
             .mappings()
             .all()
         )
-    except Exception:
-        return []
+    except Exception as exc:
+        raise _store_failure("curriculum_version_units", exc) from exc
     return [dict(r) for r in rows]
 
 
@@ -1300,8 +1754,8 @@ def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
             .mappings()
             .all()
         )
-    except Exception:
-        return []
+    except Exception as exc:
+        raise _store_failure("curriculum_unit_objectives", exc) from exc
     out = []
     for r in rows:
         d = dict(r)

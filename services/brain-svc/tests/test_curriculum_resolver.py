@@ -186,15 +186,21 @@ def _published_assignment(**over):
         "effective_to": None,
         "precedence": 0,
         "assignment_status": "active",
+        "tenant_id": "t1",
         "version_id": "ver-1",
         "version_status": "PUBLISHED",
         "version_title": "Grade 4 Mathematics",
         "version_subject": "math",
         "academic_year": "2025-2026",
         "course_name": "Grade 4 Mathematics",
+        "version_tenant_id": "t1",
+        "source_tenant_id": "t1",
         "authority_type": "school",
         "authority_ref": "sch-9",
         "assigned_by": "admin-1",
+        # WS2 eligibility: institutional sources require a dated human
+        # `verified` decision — the fixture is the verified happy path.
+        "verification_status": "verified",
     }
     base.update(over)
     return base
@@ -218,6 +224,9 @@ def _learner(**over):
         "zip_code": "94110",
         "country": "US",
         "region": "CA",
+        # WS2 scope-membership: school/district tiers require a CONFIRMED
+        # affiliation — mere school_id presence is not affiliation.
+        "affiliation_status": "confirmed",
     }
     base.update(over)
     return base

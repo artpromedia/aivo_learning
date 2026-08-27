@@ -129,6 +129,9 @@ def _learner(**over):
         "zip_code": "94110",
         "country": "US",
         "region": "CA",
+        # WS2 scope-membership: school/district tiers require a CONFIRMED
+        # affiliation — mere school_id presence is not affiliation.
+        "affiliation_status": "confirmed",
     }
     base.update(over)
     return base
@@ -183,6 +186,12 @@ def _assignment(**over):
         "authority_type": "school",
         "authority_ref": "sch-9",
         "assigned_by": "admin-1",
+        "tenant_id": "t1",
+        "version_tenant_id": "t1",
+        "source_tenant_id": "t1",
+        # WS2 eligibility: institutional sources require a dated human
+        # `verified` decision — the fixture is the verified happy path.
+        "verification_status": "verified",
     }
     base.update(over)
     return base

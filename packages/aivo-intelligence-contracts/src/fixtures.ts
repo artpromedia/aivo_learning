@@ -63,6 +63,9 @@ import type {
   TutorAgentTurnEnvelope,
 } from "./tutor-agent.js";
 import { CONTRACT_VERSION } from "./version.js";
+import type { ResolvedInstructionalTarget } from "./instructional-target.js";
+import type { WhyLessonDescriptor } from "./why-lesson.js";
+import type { HolidayPlan } from "./holiday-plan.js";
 
 export const versionPinsFixture: VersionPins = {
   /* composeBrainRevisionId("5f0c9e2a-...-brainstate", 7) */
@@ -744,6 +747,149 @@ export const adaptationExplanationFixture: AdaptationExplanation = {
 };
 
 /** Every fixture keyed by contract name, for table-driven compatibility tests. */
+/** V1.4 — a published school-sync target with every pin present. */
+export const resolvedInstructionalTargetFixture: ResolvedInstructionalTarget = {
+  schemaVersion: 1,
+  tenantId: "11111111-1111-4111-8111-111111111111",
+  learnerId: "22222222-2222-4222-8222-222222222222",
+  subject: "math",
+  resolvedAt: "2026-08-27T12:00:00Z",
+  effectiveDate: "2026-08-27",
+  timezone: "America/Chicago",
+  resolutionState: "resolved",
+  deliveryMode: "school_sync",
+  schoolingMode: "in_school",
+  curriculum: {
+    sourceType: "teacher_uploaded_plan",
+    sourceId: "33333333-3333-4333-8333-333333333333",
+    sourceStatus: "published",
+    authorityType: "classroom_teacher",
+    authorityName: "Ms. Rivera",
+    verificationStatus: "verified",
+    curriculumVersionId: "44444444-4444-4444-8444-444444444444",
+    assignmentId: "33333333-3333-4333-8333-333333333333",
+    academicYear: "2026-27",
+    termNumber: 1,
+    gradeTarget: "6",
+    courseCode: "MATH6",
+    courseName: "Grade 6 Math",
+    unitId: "55555555-5555-4555-8555-555555555555",
+    unitTitle: "Ratios & unit rates",
+    activeObjectiveIds: ["66666666-6666-4666-8666-666666666666"],
+    objectives: [
+      {
+        id: "66666666-6666-4666-8666-666666666666",
+        text: "Use ratio reasoning to solve unit-rate problems.",
+        requirement: "required",
+        cognitiveLevel: "apply",
+        skillRefs: ["math.ratios.unit-rates"],
+        standardCodes: ["6.RP.A.2"],
+      },
+    ],
+    validatedStandards: ["6.RP.A.2"],
+    effectiveFrom: "2026-08-24",
+    effectiveTo: null,
+  },
+  pacing: {
+    calendarId: "77777777-7777-4777-8777-777777777777",
+    calendarScope: "DISTRICT",
+    pacingPlanId: "88888888-8888-4888-8888-888888888888",
+    pacingWeekId: "99999999-9999-4999-8999-999999999999",
+    calendarState: "instruction",
+    weekStart: "2026-08-24",
+    weekEnd: "2026-08-28",
+    breakId: null,
+    breakKind: null,
+  },
+  externalFocus: null,
+  holiday: null,
+  degradation: null,
+  provenance: {
+    resolverVersion: "instructional-target/1",
+    sourceVersion: "2026-08-20T00:00:00Z",
+    assignmentVersion: "33333333-3333-4333-8333-333333333333",
+    externalSyncRunId: null,
+    resolutionHash: `sha256:${"a".repeat(64)}`,
+  },
+};
+
+/** V1.4 — the "Same goal, different path" learner descriptor. */
+export const whyLessonDescriptorFixture: WhyLessonDescriptor = {
+  goal: {
+    unitTitle: "Ratios & unit rates",
+    objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+    classLabel: "Grade 6 Math",
+    gradeBand: "6",
+  },
+  adaptations: [
+    { kind: "language", learnerSafeLabel: "Shorter sentences and everyday words" },
+    { kind: "chunking", learnerSafeLabel: "Problems broken into 3 small steps" },
+    { kind: "scaffold", learnerSafeLabel: "A worked example before you try" },
+  ],
+  goalUnchanged: true,
+  source: "teacher_uploaded_plan",
+  checkedAt: "2026-08-27T12:00:00Z",
+};
+
+/** V1.4 — a parent-approved active winter-break plan. */
+export const holidayPlanFixture: HolidayPlan = {
+  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  learnerId: "22222222-2222-4222-8222-222222222222",
+  breakRef: {
+    calendarId: "77777777-7777-4777-8777-777777777777",
+    breakId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    name: "Winter break",
+    startDate: "2026-12-21",
+    endDate: "2027-01-01",
+    timezone: "America/Chicago",
+  },
+  status: "ACTIVE",
+  version: 2,
+  preferences: {
+    availableDays: ["2026-12-22", "2026-12-23", "2026-12-28"],
+    preferredTimes: ["morning"],
+    maxMinutesPerDay: 20,
+    restDays: ["2026-12-25"],
+    offlineDays: ["2026-12-31"],
+    emphasizeSubjects: ["math"],
+    excludeSubjects: [],
+    focus: "review",
+  },
+  days: [
+    {
+      date: "2026-12-22",
+      kind: "activity",
+      activities: [
+        {
+          id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+          subject: "math",
+          tutor: "nova",
+          objectiveId: "66666666-6666-4666-8666-666666666666",
+          objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+          activityType: "review",
+          minutes: 15,
+          whySelected: "Your class worked on this in the fall.",
+          adaptationExpected: "Short steps with pictures first.",
+          optional: false,
+          status: "completed",
+          sourceRef: { kind: "unmastered_objective", label: "Ratios & unit rates" },
+        },
+      ],
+    },
+    { date: "2026-12-25", kind: "rest", activities: [] },
+  ],
+  totals: { plannedMinutes: 15, activeDays: 1, restDays: 1 },
+  approval: {
+    approvedBy: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    approvedAt: "2026-12-20T10:00:00Z",
+    reminderPreference: "daily",
+  },
+  provenance: {
+    recommendationInputs: ["unmastered_required_objectives", "parent_availability", "rest_days"],
+    generatedAt: "2026-12-19T09:00:00Z",
+  },
+};
+
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
   BrainIdentity: brainIdentityFixture,
@@ -783,4 +929,7 @@ export const CONTRACT_FIXTURES = {
   ApiErrorEnvelope: apiErrorEnvelopeFixture,
   UnavailableStateEnvelope: unavailableStateEnvelopeFixture,
   AdaptationExplanation: adaptationExplanationFixture,
+  ResolvedInstructionalTarget: resolvedInstructionalTargetFixture,
+  WhyLessonDescriptor: whyLessonDescriptorFixture,
+  HolidayPlan: holidayPlanFixture,
 } as const;
