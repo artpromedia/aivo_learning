@@ -1681,6 +1681,13 @@
       "when": 1788000200005,
       "tag": "0239_curriculum_publication_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1788000200006,
+      "tag": "0240_holiday_learning_domain",
+      "breakpoints": true
     }
   ]
 }

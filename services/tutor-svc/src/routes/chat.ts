@@ -23,9 +23,14 @@ import { loadAuthorizedLearner } from "../lib/scope.js";
 import { getActiveCurriculumFocus } from "./curriculum.js";
 import {
   fetchCurriculumContext,
+  fetchExternalInstructionalFocus,
+  selectExternalFocusEntry,
+  externalFocusProvenance,
   isAuthoritativeCurriculumContext,
+  legacyUploadsFallbackEnabled,
   toCurriculumFocus,
   curriculumProvenanceColumns,
+  type ExternalFocusEntry,
 } from "../lib/curriculum-context.js";
 import { loadDapeProfile } from "../lib/dape.js";
 import { getTutorDefinition } from "../modes/registry.js";
@@ -286,17 +291,42 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
     // GEN-ED Phase 7: the shared brain-svc resolver decides the curriculum
     // (source precedence: published district/school/teacher assignment wins
     // over a stale upload). The legacy curriculum_uploads read survives only
-    // as the fallback when the resolver is unreachable or itself degraded.
+    // as the fallback when the resolver is unreachable or itself degraded —
+    // and only while AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK stays on (WS4:
+    // the same flag retires the resolver's internal legacy tier).
     const subject = TUTOR_SKU_TO_SUBJECT[tutorSku];
     let curriculumContext: Record<string, unknown> | null = null;
+    let externalFocusEntry: ExternalFocusEntry | null = null;
     if (subject) {
       curriculumContext = await fetchCurriculumContext(learnerId, subject);
       if (isAuthoritativeCurriculumContext(curriculumContext)) {
-        (brainContext as any).curriculum_focus = toCurriculumFocus(curriculumContext);
-      } else {
+        const focus = toCurriculumFocus(curriculumContext);
+        // WS4 overlay parity: an APPROVED external classwork item may
+        // PRIORITIZE practice — it is noted in the summary line and the
+        // session provenance, never a replacement for the published
+        // objective (title/topics/standards stay resolver truth).
+        externalFocusEntry = selectExternalFocusEntry(
+          await fetchExternalInstructionalFocus(learnerId, subject),
+        );
+        if (externalFocusEntry?.item) {
+          const focusLine = `Assigned classwork to prioritize: ${externalFocusEntry.item.title}`;
+          focus.summary =
+            typeof focus.summary === "string" && focus.summary
+              ? `${focusLine}\n${focus.summary}`
+              : focusLine;
+        }
+        (brainContext as any).curriculum_focus = focus;
+      } else if (legacyUploadsFallbackEnabled()) {
         try {
           const focus = await getActiveCurriculumFocus(db, learnerId, subject);
-          if (focus) (brainContext as any).curriculum_focus = focus;
+          if (focus) {
+            (brainContext as any).curriculum_focus = focus;
+            logger.info("tutor_legacy_curriculum_focus_used", {
+              learnerId,
+              subject,
+              surface: "chat_session_start",
+            });
+          }
         } catch (err) {
           logger.error("Failed to load curriculum focus (non-blocking)", { err: String(err) });
         }
@@ -342,6 +372,19 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    // GEN-ED Phase 7 (migration 0182): which resolved curriculum this
+    // session taught from. Only stamped when a subject mapping exists —
+    // an unmapped SKU never consulted the resolver, so its columns stay
+    // at their honest defaults instead of a fabricated degradation. The
+    // WS4 external-focus overlay rides inside the provenance blob.
+    const provenanceColumns = subject ? curriculumProvenanceColumns(curriculumContext) : null;
+    if (provenanceColumns && externalFocusEntry) {
+      provenanceColumns.curriculumProvenance = {
+        ...provenanceColumns.curriculumProvenance,
+        externalFocus: externalFocusProvenance(externalFocusEntry),
+      };
+    }
+
     const [session] = await db
       .insert(tutorSessions)
       .values({
@@ -356,11 +399,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
         // brain/profile revision this session's adaptation came from (all-null
         // when the tutor ran degraded, never fabricated).
         ...brainIdentityFrom(brainContext),
-        // GEN-ED Phase 7 (migration 0182): which resolved curriculum this
-        // session taught from. Only stamped when a subject mapping exists —
-        // an unmapped SKU never consulted the resolver, so its columns stay
-        // at their honest defaults instead of a fabricated degradation.
-        ...(subject ? curriculumProvenanceColumns(curriculumContext) : {}),
+        ...(provenanceColumns ?? {}),
         messages: [],
       })
       .returning();
@@ -437,14 +476,22 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       const liveSubject = TUTOR_SKU_TO_SUBJECT[session.tutorSku as string];
       if (liveSubject) {
         // GEN-ED Phase 7: resolver-first refresh; legacy upload read only
-        // when the resolver is unreachable or degraded (same as session start).
+        // when the resolver is unreachable or degraded (same as session
+        // start) and the WS4 legacy-fallback flag is still on.
         const liveContext = await fetchCurriculumContext(session.learnerId, liveSubject);
         if (isAuthoritativeCurriculumContext(liveContext)) {
           liveBrainContext.curriculum_focus = toCurriculumFocus(liveContext);
-        } else {
+        } else if (legacyUploadsFallbackEnabled()) {
           try {
             const focus = await getActiveCurriculumFocus(db, session.learnerId, liveSubject);
-            if (focus) liveBrainContext.curriculum_focus = focus;
+            if (focus) {
+              liveBrainContext.curriculum_focus = focus;
+              logger.info("tutor_legacy_curriculum_focus_used", {
+                learnerId: session.learnerId,
+                subject: liveSubject,
+                surface: "chat_message",
+              });
+            }
           } catch (err) {
             logger.error("Failed to refresh curriculum focus (non-blocking)", { err: String(err) });
           }

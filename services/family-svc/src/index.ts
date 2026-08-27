@@ -19,6 +19,7 @@ import { registerTeacherRoutes } from "./routes/teacher.js";
 import { registerCurriculumRequestRoutes } from "./routes/curriculum-requests.js";
 import { registerCurriculumWorkspaceRoutes } from "./routes/curriculum-workspace.js";
 import { registerCurriculumHubRoutes } from "./routes/curriculum-hub.js";
+import { registerHolidayPlanRoutes } from "./routes/holiday-plans.js";
 import { registerTeacherGradebookRoutes } from "./routes/teacher-gradebook.js";
 import { registerTeacherQuizRoutes } from "./routes/teacher-quizzes.js";
 import { registerTherapistRoutes } from "./routes/therapist.js";
@@ -99,6 +100,7 @@ export async function buildApp() {
   await registerCurriculumRequestRoutes(app);
   await registerCurriculumWorkspaceRoutes(app);
   await registerCurriculumHubRoutes(app);
+  await registerHolidayPlanRoutes(app);
   await registerTeacherGradebookRoutes(app);
   await registerTeacherQuizRoutes(app);
   await registerTherapistRoutes(app);

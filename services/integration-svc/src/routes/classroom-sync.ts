@@ -22,8 +22,11 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
 import { audited } from "@aivo/audit-client";
 import {
+  adaptiveOutboxBacklog,
   classroomEnrollments,
   classrooms,
+  curriculumAssignments,
+  curriculumVersions,
   externalClassworkAttachments,
   externalClassworkItems,
   externalContentAlignments,
@@ -39,12 +42,15 @@ import {
   integrationSyncLogs,
   learnerInstructionalQueue,
   learners,
+  schoolCalendars,
 } from "@aivo/db";
+import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
 import { requireFeature, isFeatureEnabled } from "../lib/feature-gate.js";
 import { decryptConnectionCredentials } from "../lib/credentials.js";
 import { getInstructionalConnector } from "../instructional/registry.js";
 import { catalogCapabilities, resolveCapabilities } from "../instructional/capabilities.js";
 import { reviewAlignment, type ReviewAction } from "../instructional/alignment.js";
+import { convergeCourseCurriculum, ConvergenceError } from "../instructional/convergence.js";
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
 import { resolveLearnerAssignments } from "../instructional/ingest.js";
 import { runInstructionalJob } from "../instructional/sync-runner.js";
@@ -52,7 +58,10 @@ import { InMemorySyncQueue, type SyncQueue, type SyncJobType } from "../queue/re
 import {
   bulkAcceptSchema,
   bulkReviewSchema,
+  connectionConvergenceSchema,
   connectionHealthSchema,
+  connectionReadinessSchema,
+  convergeCourseSchema,
   deleteImportedDataSchema,
   getCapabilitiesSchema,
   googlePushSchema,
@@ -64,10 +73,12 @@ import {
   listProvidersSchema,
   mappingActionSchema,
   parentClassworkSchema,
+  retryFailedSchema,
   reviewAlignmentSchema,
   teacherCoursesSchema,
   teacherItemDetailSchema,
   teacherItemsSchema,
+  teacherModuleChangesSchema,
   triggerDiscoverySchema,
   triggerSyncSchema,
   updatePolicySchema,
@@ -677,6 +688,459 @@ export function registerClassroomSyncRoutes(
     };
   });
 
+  // ── Readiness + convergence (syllabus-sync WS6, Slice 4) ─────────────────
+
+  // Server-computed readiness thresholds (Slice 2 §13: freshness floor 48h,
+  // review-backlog floor 25). Outbox floor is this service's own judgment of
+  // "delivery is keeping up" — the detail always carries the raw numbers.
+  const FRESHNESS_FLOOR_HOURS = 48;
+  const REVIEW_BACKLOG_FLOOR = 25;
+  const OUTBOX_PENDING_FLOOR = 250;
+  const RESOLVER_TIMEOUT_MS = 1500;
+
+  type ReadinessRow = { key: string; state: string; detail?: string; actionTab?: string };
+
+  /** Evaluate one readiness check; a check that cannot run reports "unknown" — never a fabricated state. */
+  async function readinessCheck(
+    key: string,
+    actionTab: string | undefined,
+    fn: () => Promise<{ state: string; detail?: string }>,
+  ): Promise<ReadinessRow> {
+    try {
+      const result = await fn();
+      return { key, ...(actionTab ? { actionTab } : {}), ...result };
+    } catch (err: any) {
+      return {
+        key,
+        ...(actionTab ? { actionTab } : {}),
+        state: "unknown",
+        detail: `check could not be evaluated: ${String(err?.message ?? err).slice(0, 200)}`,
+      };
+    }
+  }
+
+  /** Latest curriculum version produced by convergence for a course (any status — an approved draft still holds the latest diff). */
+  async function latestConvergenceVersion(course: any) {
+    const [version] = await db
+      .select()
+      .from(curriculumVersions)
+      .where(
+        and(
+          eq(curriculumVersions.tenantId, course.tenantId),
+          sql`${curriculumVersions.provenance} -> 'classroomSync' ->> 'externalCourseId' = ${String(course.id)}`,
+        ),
+      )
+      .orderBy(desc(curriculumVersions.updatedAt))
+      .limit(1);
+    return version ?? null;
+  }
+
+  app.get(
+    "/api/classroom-sync/connections/:connectionId/readiness",
+    { schema: connectionReadinessSchema, preHandler: gate },
+    async (req: AnyReq, reply: AnyReply) => {
+      const user = await requireRole(req, reply, SCHOOL_ROLES);
+      if (!user) return;
+      const connection = await loadConnection(db, user, req.params.connectionId);
+      if (!connection) return reply.code(404).send({ error: "Connection not found" });
+
+      const rows: ReadinessRow[] = [];
+
+      // 1 provider_auth — connection status truth. The connection row stores
+      // no dedicated last-auth-error column, so the detail reports status only.
+      rows.push(
+        await readinessCheck("provider_auth", "health", async () => {
+          const status = String(connection.status);
+          if (status === "error" || status === "disconnected") {
+            return { state: "REAUTH_NEEDED", detail: `connection status: ${status} — reconnect (OAuth), not retry` };
+          }
+          if (status === "active" || status === "authorized" || status === "syncing") {
+            return { state: "READY", detail: `connection status: ${status}` };
+          }
+          return { state: "PENDING", detail: `connection status: ${status}` };
+        }),
+      );
+
+      // 2 capabilities — grant/policy truth without a live probe (list-view
+      // resolution, same contract the sync runner uses).
+      rows.push(
+        await readinessCheck("capabilities", "health", async () => {
+          const connector = getInstructionalConnector(connection.connectorId);
+          if (!connector) {
+            return { state: "NOT_SUPPORTED", detail: "roster-only provider — no instructional adapter" };
+          }
+          const ctx = {
+            tenantId: connection.tenantId,
+            connectionId: connection.id,
+            credentials: decryptConnectionCredentials(connection.credentials) as Record<string, unknown>,
+            config: (connection.config ?? {}) as Record<string, unknown>,
+          };
+          const states = resolveCapabilities({ connector, ctx, connectionStatus: String(connection.status), probe: null });
+          const required = ["COURSE_DISCOVERY", "CLASSWORK_READ"] as const;
+          const blocking = required
+            .map((cap) => states.find((s) => s.capability === cap))
+            .filter((s): s is NonNullable<typeof s> => s !== undefined && s.status !== "ACTIVE");
+          if (blocking.length === 0) {
+            return { state: "READY", detail: "required capabilities active (COURSE_DISCOVERY, CLASSWORK_READ)" };
+          }
+          return {
+            state: blocking[0].status,
+            detail: blocking.map((s) => `${s.capability}: ${s.status}${s.reason ? ` (${s.reason})` : ""}`).join(" · "),
+          };
+        }),
+      );
+
+      // 3 course_mappings — CONFIRMED vs PENDING/AUTO_MATCHED vs CONFLICT counts.
+      rows.push(
+        await readinessCheck("course_mappings", "courses", async () => {
+          const [mappingCounts] = await db
+            .select({
+              confirmed: sql<number>`count(*) filter (where ${externalCourseMappings.mappingStatus} = 'CONFIRMED')`,
+              pending: sql<number>`count(*) filter (where ${externalCourseMappings.mappingStatus} in ('PENDING', 'AUTO_MATCHED'))`,
+              conflict: sql<number>`count(*) filter (where ${externalCourseMappings.mappingStatus} = 'CONFLICT')`,
+            })
+            .from(externalCourseMappings)
+            .innerJoin(externalCourses, eq(externalCourseMappings.externalCourseId, externalCourses.id))
+            .where(and(eq(externalCourses.connectionId, connection.id), isNull(externalCourses.deletedAt)));
+          const confirmed = Number(mappingCounts?.confirmed ?? 0);
+          const pending = Number(mappingCounts?.pending ?? 0);
+          const conflict = Number(mappingCounts?.conflict ?? 0);
+          const detail = `${confirmed} confirmed · ${pending} pending · ${conflict} conflict`;
+          if (conflict > 0) return { state: "MAPPING_CONFLICT", detail };
+          if (confirmed === 0) return { state: "PENDING", detail };
+          return { state: "READY", detail };
+        }),
+      );
+
+      // 4 calendar — read-only presence check: does ANY school_calendars row
+      // exist for the tenant (calendars are learner-scoped in Phase 2).
+      rows.push(
+        await readinessCheck("calendar", "calendar", async () => {
+          const [calCount] = await db
+            .select({ n: sql<number>`count(*)` })
+            .from(schoolCalendars)
+            .where(eq(schoolCalendars.tenantId, connection.tenantId));
+          const n = Number(calCount?.n ?? 0);
+          return n > 0
+            ? { state: "READY", detail: `${n} calendar(s) exist for this tenant` }
+            : { state: "CALENDAR_MISSING", detail: "no school_calendars row for this tenant" };
+        }),
+      );
+
+      // 5 curriculum_published — any ACTIVE curriculum assignment in tenant.
+      rows.push(
+        await readinessCheck("curriculum_published", "curriculum", async () => {
+          const [assignmentCount] = await db
+            .select({ n: sql<number>`count(*)` })
+            .from(curriculumAssignments)
+            .where(and(eq(curriculumAssignments.tenantId, connection.tenantId), eq(curriculumAssignments.status, "active")));
+          const n = Number(assignmentCount?.n ?? 0);
+          return n > 0
+            ? { state: "READY_PUBLISHED_CURRICULUM", detail: `${n} active curriculum assignment(s) in tenant` }
+            : { state: "NO_AUTHORITATIVE_SOURCE", detail: "no active curriculum_assignments row in tenant" };
+        }),
+      );
+
+      // 6 sync_freshness — last cursor success ≤48h is fresh; older is STALE.
+      rows.push(
+        await readinessCheck("sync_freshness", "health", async () => {
+          const cursorRows = await db
+            .select({
+              lastIncrementalSyncAt: integrationSyncCursors.lastIncrementalSyncAt,
+              lastFullReconciliationAt: integrationSyncCursors.lastFullReconciliationAt,
+            })
+            .from(integrationSyncCursors)
+            .where(eq(integrationSyncCursors.connectionId, connection.id));
+          let lastSuccessMs: number | null = null;
+          for (const c of cursorRows) {
+            for (const at of [c.lastIncrementalSyncAt, c.lastFullReconciliationAt]) {
+              if (at) lastSuccessMs = Math.max(lastSuccessMs ?? 0, new Date(at).getTime());
+            }
+          }
+          if (lastSuccessMs === null) {
+            return { state: "unknown", detail: "no successful sync has ever been recorded for this connection" };
+          }
+          const ageHours = Math.floor((Date.now() - lastSuccessMs) / 3600_000);
+          return ageHours <= FRESHNESS_FLOOR_HOURS
+            ? { state: "READY", detail: `last successful sync ${ageHours}h ago` }
+            : { state: "STALE", detail: `last successful sync ${ageHours}h ago (floor ${FRESHNESS_FLOOR_HOURS}h)` };
+        }),
+      );
+
+      // 7 review_backlog — PENDING alignments on this connection's items.
+      rows.push(
+        await readinessCheck("review_backlog", "curriculum", async () => {
+          const [backlog] = await db
+            .select({ n: sql<number>`count(*)` })
+            .from(externalContentAlignments)
+            .innerJoin(externalClassworkItems, eq(externalContentAlignments.classworkItemId, externalClassworkItems.id))
+            .where(
+              and(
+                eq(externalClassworkItems.connectionId, connection.id),
+                eq(externalContentAlignments.reviewStatus, "PENDING"),
+              ),
+            );
+          const n = Number(backlog?.n ?? 0);
+          return n <= REVIEW_BACKLOG_FLOOR
+            ? { state: "READY", detail: `${n} pending review(s) (floor ${REVIEW_BACKLOG_FLOOR})` }
+            : { state: "PENDING_REVIEW", detail: `${n} pending review(s) exceed the ${REVIEW_BACKLOG_FLOOR}-item floor` };
+        }),
+      );
+
+      // 8 resolver_health — best-effort live probe of brain-svc; an
+      // unconfigured URL is honestly "unknown", never "healthy".
+      rows.push(
+        await readinessCheck("resolver_health", undefined, async () => {
+          const base = process.env.BRAIN_SVC_URL;
+          if (!base) {
+            return { state: "unknown", detail: "BRAIN_SVC_URL not configured — resolver health not checked" };
+          }
+          try {
+            const res = await fetch(`${base.replace(/\/$/, "")}/health`, {
+              signal: AbortSignal.timeout(RESOLVER_TIMEOUT_MS),
+            });
+            return res.ok
+              ? { state: "READY", detail: `brain-svc /health answered ${res.status}` }
+              : { state: "RESOLVER_UNAVAILABLE", detail: `brain-svc /health answered ${res.status}` };
+          } catch (err: any) {
+            return {
+              state: "RESOLVER_UNAVAILABLE",
+              detail: `brain-svc unreachable within ${RESOLVER_TIMEOUT_MS}ms: ${String(err?.message ?? err).slice(0, 120)}`,
+            };
+          }
+        }),
+      );
+
+      // 9 queue_outbox — this service's adaptive-outbox delivery backlog.
+      rows.push(
+        await readinessCheck("queue_outbox", "health", async () => {
+          const backlog = await adaptiveOutboxBacklog(db, "integration-svc");
+          const detail = `${backlog.pending} pending · ${backlog.deadLetter} dead-letter${
+            backlog.oldestPendingSeconds !== null ? ` · oldest ${backlog.oldestPendingSeconds}s` : ""
+          }`;
+          return backlog.pending <= OUTBOX_PENDING_FLOOR && backlog.deadLetter === 0
+            ? { state: "READY", detail }
+            : { state: "BACKLOG", detail: `${detail} (floor ${OUTBOX_PENDING_FLOOR} pending, 0 dead-letter)` };
+        }),
+      );
+
+      // 10 rollout — classroomSyncFocus effective state. integration-svc has
+      // no per-tenant override resolver, so this is the env default, labeled
+      // as such rather than pretending to be tenant-resolved.
+      rows.push(
+        await readinessCheck("rollout", undefined, async () => {
+          const focusOn = isFeatureEnabled("classroomSyncFocus");
+          return {
+            state: focusOn ? "READY" : "FEATURE_DISABLED",
+            detail: `classroomSyncFocus ${focusOn ? "on" : "off"} (env default — no per-tenant override resolver in integration-svc)`,
+          };
+        }),
+      );
+
+      // 11 kill_switch — the classroomSyncFocus kill env, honestly reported.
+      rows.push(
+        await readinessCheck("kill_switch", undefined, async () => {
+          const envVar = killSwitchEnvVar("classroomSyncFocus");
+          const engaged = readBooleanFromSource(process.env as Record<string, string | undefined>, envVar, false);
+          return engaged
+            ? { state: "FEATURE_DISABLED", detail: `${envVar} engaged — focus influence forced off everywhere` }
+            : { state: "READY", detail: `${envVar} not engaged (kill switch available)` };
+        }),
+      );
+
+      const ready = rows.filter((r) => r.state === "READY" || r.state === "READY_PUBLISHED_CURRICULUM").length;
+      return {
+        connectionId: connection.id,
+        provider: connection.connectorId,
+        generatedAt: new Date().toISOString(),
+        rows,
+        overall: { ready, total: rows.length },
+      };
+    },
+  );
+
+  app.get(
+    "/api/classroom-sync/connections/:connectionId/convergence",
+    { schema: connectionConvergenceSchema, preHandler: gate },
+    async (req: AnyReq, reply: AnyReply) => {
+      const user = await requireRole(req, reply, SCHOOL_ROLES);
+      if (!user) return;
+      const connection = await loadConnection(db, user, req.params.connectionId);
+      if (!connection) return reply.code(404).send({ error: "Connection not found" });
+
+      const mapped = await db
+        .select({ course: externalCourses, mapping: externalCourseMappings })
+        .from(externalCourses)
+        .innerJoin(externalCourseMappings, eq(externalCourseMappings.externalCourseId, externalCourses.id))
+        .where(
+          and(
+            eq(externalCourses.connectionId, connection.id),
+            isNull(externalCourses.deletedAt),
+            inArray(externalCourseMappings.mappingStatus, ["CONFIRMED", "AUTO_MATCHED"]),
+          ),
+        );
+
+      const courses = [];
+      for (const { course, mapping } of mapped) {
+        // Published authority for the mapped classroom scope (if any).
+        let publishedVersionId: string | null = null;
+        if (mapping.aivoClassId) {
+          const [published] = await db
+            .select({ versionId: curriculumVersions.id })
+            .from(curriculumAssignments)
+            .innerJoin(curriculumVersions, eq(curriculumAssignments.curriculumVersionId, curriculumVersions.id))
+            .where(
+              and(
+                eq(curriculumAssignments.scopeType, "CLASSROOM"),
+                eq(curriculumAssignments.scopeId, String(mapping.aivoClassId)),
+                eq(curriculumAssignments.status, "active"),
+                eq(curriculumVersions.status, "PUBLISHED"),
+              ),
+            )
+            .orderBy(sql`${curriculumAssignments.precedence} DESC`)
+            .limit(1);
+          publishedVersionId = published ? String(published.versionId) : null;
+        }
+
+        const latest = await latestConvergenceVersion(course);
+        const provenance = (latest?.provenance as any)?.classroomSync ?? null;
+
+        const [alignmentCounts] = await db
+          .select({
+            approvedFocus: sql<number>`count(*) filter (where ${externalContentAlignments.reviewStatus} in ('APPROVED', 'EDITED'))`,
+            supplemental: sql<number>`count(*) filter (where ${externalContentAlignments.reviewStatus} = 'SUPPLEMENTAL')`,
+            unreviewed: sql<number>`count(*) filter (where ${externalContentAlignments.reviewStatus} = 'PENDING')`,
+          })
+          .from(externalContentAlignments)
+          .innerJoin(externalClassworkItems, eq(externalContentAlignments.classworkItemId, externalClassworkItems.id))
+          .where(and(eq(externalClassworkItems.externalCourseId, course.id), isNull(externalClassworkItems.deletedAt)));
+
+        courses.push({
+          externalCourseId: course.id,
+          providerCourseId: course.externalId,
+          courseName: course.name,
+          provider: course.provider,
+          mappingStatus: mapping.mappingStatus,
+          aivoClassId: mapping.aivoClassId,
+          publishedVersionId,
+          // Only a still-pending NEEDS_REVIEW convergence draft counts as
+          // "draft"; once a human moved it on, there is no open draft.
+          draftVersionId: latest && latest.status === "NEEDS_REVIEW" ? String(latest.id) : null,
+          counts: {
+            approvedFocus: Number(alignmentCounts?.approvedFocus ?? 0),
+            supplemental: Number(alignmentCounts?.supplemental ?? 0),
+            unreviewed: Number(alignmentCounts?.unreviewed ?? 0),
+          },
+          diffSummary: provenance?.lastDiff?.summary ?? null,
+          convergedAt: provenance?.convergedAt ?? null,
+        });
+      }
+      return { connectionId: connection.id, courses };
+    },
+  );
+
+  app.post(
+    "/api/classroom-sync/connections/:connectionId/courses/:externalCourseId/converge",
+    {
+      schema: convergeCourseSchema,
+      preHandler: gate,
+      ...audited("integration.classroom_sync.course_converged", {
+        entityType: "external_course",
+        entityId: (r: AnyReq) => r.params?.externalCourseId ?? "",
+      }),
+    },
+    async (req: AnyReq, reply: AnyReply) => {
+      const user = await requireRole(req, reply, ADMIN_ROLES);
+      if (!user) return;
+      const connection = await loadConnection(db, user, req.params.connectionId);
+      if (!connection) return reply.code(404).send({ error: "Connection not found" });
+      try {
+        // The producer of "send to teacher review": the NEEDS_REVIEW draft
+        // lands in the teacher's existing review workspace.
+        return await convergeCourseCurriculum(db, {
+          connectionId: connection.id,
+          externalCourseId: req.params.externalCourseId,
+          tenantId: connection.tenantId,
+          actorId: String(user.sub ?? user.userId ?? ""),
+        });
+      } catch (err) {
+        if (err instanceof ConvergenceError) {
+          if (err.code === "course_not_found") return reply.code(404).send({ error: err.message });
+          return reply.code(409).send({ error: err.message });
+        }
+        throw err;
+      }
+    },
+  );
+
+  app.post(
+    "/api/classroom-sync/connections/:connectionId/retry-failed",
+    {
+      schema: retryFailedSchema,
+      preHandler: gate,
+      ...audited("integration.classroom_sync.retry_failed_triggered", {
+        entityType: "connection",
+        entityId: (r: AnyReq) => r.params?.connectionId ?? "",
+      }),
+    },
+    async (req: AnyReq, reply: AnyReply) => {
+      const user = await requireRole(req, reply, ADMIN_ROLES);
+      if (!user) return;
+      const connection = await loadConnection(db, user, req.params.connectionId);
+      if (!connection) return reply.code(404).send({ error: "Connection not found" });
+
+      // The sync engine has no single "failed-only" job type; what it DOES
+      // support is per-course targeting via externalCourseRowId. So retry
+      // scoping = enumerate ERROR-state cursors and re-trigger each failed
+      // resource individually (never a blanket full sync).
+      const failedCursors = await db
+        .select()
+        .from(integrationSyncCursors)
+        .where(and(eq(integrationSyncCursors.connectionId, connection.id), eq(integrationSyncCursors.status, "ERROR")));
+
+      const retried: Array<Record<string, unknown>> = [];
+      const skipped: Array<Record<string, unknown>> = [];
+      for (const cursor of failedCursors) {
+        if (cursor.resourceType === "COURSES") {
+          // Connection-level discovery cursor: re-run discovery itself.
+          const outcome = await enqueueOrRun(connection, "instructional.discovery", reply, user);
+          if (reply.sent) return; // queue unavailable — 503 already answered
+          retried.push({ resourceType: cursor.resourceType, courseKey: cursor.courseKey, ...(outcome as object) });
+          continue;
+        }
+        const [course] = await db
+          .select()
+          .from(externalCourses)
+          .where(
+            and(
+              eq(externalCourses.connectionId, connection.id),
+              eq(externalCourses.externalId, cursor.courseKey),
+              isNull(externalCourses.deletedAt),
+            ),
+          )
+          .limit(1);
+        if (!course) {
+          skipped.push({
+            resourceType: cursor.resourceType,
+            courseKey: cursor.courseKey,
+            reason: "course no longer present on this connection",
+          });
+          continue;
+        }
+        // SUBMISSIONS cursors retry the submissions job; every other
+        // course-scoped resource (COURSEWORK/TOPICS/MATERIALS) is repaired by
+        // a per-course full pull, which re-fetches topics + classwork and
+        // reconciles tombstones.
+        const jobType: SyncJobType =
+          cursor.resourceType === "SUBMISSIONS" ? "instructional.submissions" : "instructional.full";
+        const outcome = await enqueueOrRun(connection, jobType, reply, user, String(course.id));
+        if (reply.sent) return;
+        retried.push({ resourceType: cursor.resourceType, courseKey: cursor.courseKey, ...(outcome as object) });
+      }
+      return { connectionId: connection.id, retried, skipped };
+    },
+  );
+
   app.delete(
     "/api/classroom-sync/connections/:connectionId/data",
     {
@@ -922,6 +1386,69 @@ export function registerClassroomSyncRoutes(
         await rebuildQueuesForCourse(db, tenantId, courseId);
       }
       return { succeeded, failed };
+    },
+  );
+
+  app.get(
+    "/api/classroom-sync/teacher/module-changes",
+    { schema: teacherModuleChangesSchema, preHandler: gate },
+    async (req: AnyReq, reply: AnyReply) => {
+      const user = await requireRole(req, reply, ["TEACHER", ...ADMIN_ROLES]);
+      if (!user) return;
+      const { externalCourseId } = req.query as { externalCourseId?: string };
+      if (!externalCourseId) return reply.code(400).send({ error: "externalCourseId is required" });
+      const [course] = await db
+        .select()
+        .from(externalCourses)
+        .where(eq(externalCourses.id, externalCourseId))
+        .limit(1);
+      if (!course || (!isPlatform(user) && course.tenantId !== tenantOf(user))) {
+        return reply.code(404).send({ error: "Course not found" });
+      }
+      if (user.role === "TEACHER") {
+        // Same course-mapped-to-own-classroom rule the teacher item detail
+        // enforces: no mapping to a class this teacher owns → 404 (no
+        // existence leak).
+        const myClassrooms = await teacherClassrooms(user);
+        const [mapping] = await db
+          .select()
+          .from(externalCourseMappings)
+          .where(
+            and(
+              eq(externalCourseMappings.externalCourseId, course.id),
+              inArray(externalCourseMappings.mappingStatus, ["CONFIRMED", "AUTO_MATCHED"]),
+            ),
+          )
+          .limit(1);
+        if (!mapping?.aivoClassId || !myClassrooms.has(String(mapping.aivoClassId))) {
+          return reply.code(404).send({ error: "Course not found" });
+        }
+      }
+      const latest = await latestConvergenceVersion(course);
+      if (!latest) {
+        // Honest empty state: the course has never been converged.
+        return {
+          externalCourseId: course.id,
+          courseName: course.name,
+          provider: course.provider,
+          draftVersionId: null,
+          status: null,
+          convergedAt: null,
+          diff: [],
+          summary: null,
+        };
+      }
+      const provenance = (latest.provenance as any)?.classroomSync ?? {};
+      return {
+        externalCourseId: course.id,
+        courseName: course.name,
+        provider: course.provider,
+        draftVersionId: String(latest.id),
+        status: latest.status,
+        convergedAt: provenance.convergedAt ?? null,
+        diff: provenance.lastDiff?.rows ?? [],
+        summary: provenance.lastDiff?.summary ?? null,
+      };
     },
   );
 

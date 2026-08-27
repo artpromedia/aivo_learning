@@ -70,6 +70,7 @@ export * from "./learner-access.js";
 export * from "./adaptive-outbox.js";
 export * from "./admin-operations.js";
 export * from "./curriculum-publication.js";
+export * from "./holiday-learning.js";
 export * from "./tenant-context.js";
 export * from "./audit-chain-verify.js";
 export * from "./test-helpers.js";

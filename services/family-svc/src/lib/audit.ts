@@ -134,7 +134,22 @@ export type FamilyAuditEventType =
   | "CURRICULUM_VERSION_SUPERSEDED"
   | "CURRICULUM_STANDARDS_VALIDATED"
   | "CURRICULUM_ASSIGNMENT_CREATED"
-  | "CURRICULUM_ASSIGNMENT_ENDED";
+  | "CURRICULUM_ASSIGNMENT_ENDED"
+  // Holiday-learning plans (syllabus-sync WS10/11) — parent-approved break
+  // plans. Lifecycle transitions (approve/activate/pause/resume/archive)
+  // audit through transitionHolidayPlan's audit-chain append with the SAME
+  // event-type strings; the route-level emits below cover the mutations the
+  // helper does not see (preferences, draft create/edit, replan, marks).
+  | "HOLIDAY_PREFERENCES_SAVED"
+  | "HOLIDAY_PLAN_CREATED"
+  | "HOLIDAY_PLAN_EDITED"
+  | "HOLIDAY_PLAN_APPROVED"
+  | "HOLIDAY_PLAN_ACTIVATED"
+  | "HOLIDAY_PLAN_PAUSED"
+  | "HOLIDAY_PLAN_RESUMED"
+  | "HOLIDAY_PLAN_REPLANNED"
+  | "HOLIDAY_PLAN_ARCHIVED"
+  | "HOLIDAY_ITEM_MARKED";
 
 export interface EmitFamilyAuditInput {
   db: any;

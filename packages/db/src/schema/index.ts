@@ -67,6 +67,7 @@ export * from "./oidc_grants.js";
 export * from "./device_tokens.js";
 export * from "./lti_runtime.js";
 export * from "./pacing.js";
+export * from "./holiday-learning.js";
 export * from "./speech_buddy.js";
 export * from "./learner-work.js";
 export * from "./scratch-pad.js";

@@ -1,0 +1,1412 @@
+/**
+ * Holiday-learning plan lifecycle (syllabus-sync WS10/11; design SLICE 4/5).
+ *
+ * family-svc OWNS the HolidayPlan domain: the parent shapes a break plan
+ * from a brain-svc deterministic recommendation, approves it explicitly, and
+ * runs the ACTIVE ⇄ PAUSED daily loop; a replan is a NEW plan row (version
+ * bump, supersedes_plan_id) that preserves completed items byte-identical.
+ *
+ * Truth rules enforced server-side (never trusted from a client):
+ *   - eligibility is computed from the learner's stored calendar breaks;
+ *   - per-day minutes are clamped to the age workload policy;
+ *   - rest/offline days carry NO activities;
+ *   - no plan activates without the DRAFT → APPROVED parent step
+ *     (transitionHolidayPlan validates the contract lifecycle matrix);
+ *   - a recommendation outage returns a typed 503 and PRESERVES the saved
+ *     preferences — success is never faked.
+ *
+ * Read access mirrors the curriculum hub: the parent-owner has controls,
+ * caregivers/PLATFORM_ADMIN read-only. Mutations are parent-owner only.
+ */
+import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import {
+  holidayLearningPlanItems,
+  holidayLearningPlans,
+  holidayLearningPreferences,
+  holidayLearningProgressEvents,
+  learners,
+  markHolidayPlanItem,
+  schoolCalendarBreaks,
+  schoolCalendars,
+  transitionHolidayPlan,
+} from "@aivo/db";
+import {
+  HOLIDAY_ACTIVITY_TYPES,
+  HOLIDAY_DAY_KINDS,
+  HOLIDAY_FOCUS_MODES,
+  HOLIDAY_REMINDER_PREFERENCES,
+  HOLIDAY_TIME_WINDOWS,
+  TUTOR_SUBJECTS,
+  canonicalizeSubject,
+  type HolidayPlanStatus,
+} from "@aivo/aivo-intelligence-contracts";
+import { enforceRateLimit } from "@aivo/rate-limit";
+import { authenticateRequest, isUuid, verifyParentOwnership, type AuthUser } from "../auth.js";
+import { emitFamilyAudit } from "../lib/audit.js";
+
+const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
+const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+const RECOMMEND_TIMEOUT_MS = 6000;
+
+/** Eligibility window: a confirmed break starting within this many days. */
+const ELIGIBILITY_HORIZON_DAYS = 60;
+
+const LIVE_PLAN_STATUSES = ["DRAFT", "APPROVED", "ACTIVE", "PAUSED"] as const;
+
+/** Per-parent limiter on the recommendation fan-out (brain-svc call). */
+const PREVIEW_RATE = { scope: "holiday-plans:preview", burst: 10, windowSeconds: 60 } as const;
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// ---------------------------------------------------------------------------
+// Fastify schemas (house passthrough style — src/routes/schemas.ts)
+// ---------------------------------------------------------------------------
+const errorResponse = {
+  type: "object",
+  required: ["error"],
+  additionalProperties: true,
+  properties: { error: { type: "string" } },
+} as const;
+
+const passthroughObject = { type: "object", additionalProperties: true } as const;
+
+const learnerParams = {
+  type: "object",
+  required: ["learnerId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" } },
+} as const;
+
+const planParams = {
+  type: "object",
+  required: ["learnerId", "planId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, planId: { type: "string" } },
+} as const;
+
+function holidaySchema(operationId: string, summary: string, opts: Record<string, unknown> = {}) {
+  return {
+    tags: ["Family"],
+    operationId,
+    summary,
+    response: {
+      200: passthroughObject,
+      201: passthroughObject,
+      400: errorResponse,
+      401: errorResponse,
+      403: errorResponse,
+      404: errorResponse,
+      409: errorResponse,
+      422: errorResponse,
+      429: errorResponse,
+      503: errorResponse,
+    } as Record<number, unknown>,
+    ...opts,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Policy helpers (mirrors brain-svc holiday_planner age caps exactly)
+// ---------------------------------------------------------------------------
+export function workloadCapForGrade(gradeLevel: unknown): number {
+  const raw = String(gradeLevel ?? "").trim().toLowerCase();
+  if (["k", "kindergarten", "0", "pre-k", "prek", "pk", "tk"].includes(raw)) return 20;
+  const m = raw.match(/(\d{1,2})/);
+  if (!m) return 20; // unparseable grade → the most protective cap
+  const n = Number.parseInt(m[1], 10);
+  if (n < 1 || n > 12) return 20;
+  if (n <= 3) return 20;
+  if (n <= 5) return 30;
+  if (n <= 8) return 40;
+  return 50;
+}
+
+function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function plusDaysIso(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+function weekdayName(iso: string): string {
+  // getUTCDay(): 0 = Sunday.
+  const day = new Date(`${iso}T00:00:00Z`).getUTCDay();
+  return WEEKDAYS[(day + 6) % 7];
+}
+
+function dayMatches(iso: string, tokens: unknown): boolean {
+  if (!Array.isArray(tokens)) return false;
+  const wd = weekdayName(iso);
+  return tokens.some((t) => {
+    const s = String(t ?? "").trim().toLowerCase();
+    return s === iso || s === wd;
+  });
+}
+
+function dateRange(start: string, end: string): string[] {
+  const out: string[] = [];
+  let cur = start;
+  while (cur <= end && out.length <= 120) {
+    out.push(cur);
+    cur = plusDaysIso(cur, 1);
+  }
+  return out;
+}
+
+function strArray(value: unknown, maxItems = 64, maxLen = 64): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .slice(0, maxItems)
+    .map((v) => String(v ?? "").trim().slice(0, maxLen))
+    .filter((v) => v.length > 0);
+}
+
+function tutorForSubject(subject: string): string {
+  const canonical = canonicalizeSubject(subject);
+  if (!canonical) return "";
+  for (const [tutor, subjects] of Object.entries(TUTOR_SUBJECTS)) {
+    if ((subjects as readonly string[]).includes(canonical)) return tutor;
+  }
+  return "";
+}
+
+// ---------------------------------------------------------------------------
+// Preference shaping (contract camelCase ⇄ stored row)
+// ---------------------------------------------------------------------------
+interface PreferencesInput {
+  availableDays: string[];
+  preferredTimes: string[];
+  maxMinutesPerDay: number;
+  restDays: string[];
+  offlineDays: string[];
+  emphasizeSubjects: string[];
+  excludeSubjects: string[];
+  focus: string;
+  reminderPreference?: string;
+}
+
+function sanitizePreferences(raw: unknown): PreferencesInput {
+  const body = (raw ?? {}) as Record<string, unknown>;
+  const minutes = Number.parseInt(String(body.maxMinutesPerDay ?? ""), 10);
+  const focus = String(body.focus ?? "balanced");
+  const reminder = String(body.reminderPreference ?? "");
+  return {
+    availableDays: strArray(body.availableDays),
+    preferredTimes: strArray(body.preferredTimes).filter((t) =>
+      (HOLIDAY_TIME_WINDOWS as readonly string[]).includes(t),
+    ),
+    maxMinutesPerDay: Number.isFinite(minutes) && minutes >= 5 && minutes <= 240 ? minutes : 20,
+    restDays: strArray(body.restDays),
+    offlineDays: strArray(body.offlineDays),
+    emphasizeSubjects: strArray(body.emphasizeSubjects, 16),
+    excludeSubjects: strArray(body.excludeSubjects, 16),
+    focus: (HOLIDAY_FOCUS_MODES as readonly string[]).includes(focus) ? focus : "balanced",
+    reminderPreference: (HOLIDAY_REMINDER_PREFERENCES as readonly string[]).includes(reminder)
+      ? reminder
+      : undefined,
+  };
+}
+
+async function upsertPreferences(
+  db: any,
+  args: {
+    learnerId: string;
+    tenantId: string | null;
+    parentId: string;
+    timezone: string;
+    prefs: PreferencesInput;
+  },
+) {
+  const now = new Date();
+  const values = {
+    tenantId: args.tenantId,
+    learnerId: args.learnerId,
+    parentId: args.parentId,
+    timezone: args.timezone,
+    preferredDays: args.prefs.availableDays,
+    preferredTimeWindows: args.prefs.preferredTimes,
+    maxMinutesPerDay: args.prefs.maxMinutesPerDay,
+    restDays: args.prefs.restDays,
+    travelOrOfflineDays: args.prefs.offlineDays,
+    subjectPriorities: {
+      emphasize: args.prefs.emphasizeSubjects,
+      exclude: args.prefs.excludeSubjects,
+      focus: args.prefs.focus,
+    },
+    planningMode: args.prefs.focus,
+    ...(args.prefs.reminderPreference ? { reminderPreferences: args.prefs.reminderPreference } : {}),
+    updatedAt: now,
+  };
+  await db
+    .insert(holidayLearningPreferences)
+    .values(values)
+    .onConflictDoUpdate({ target: holidayLearningPreferences.learnerId, set: values });
+}
+
+function preferencesToContract(row: any): Record<string, unknown> {
+  const priorities = (row?.subjectPriorities ?? {}) as Record<string, unknown>;
+  return {
+    availableDays: Array.isArray(row?.preferredDays) ? row.preferredDays : [],
+    preferredTimes: Array.isArray(row?.preferredTimeWindows) ? row.preferredTimeWindows : [],
+    maxMinutesPerDay: row?.maxMinutesPerDay ?? 20,
+    restDays: Array.isArray(row?.restDays) ? row.restDays : [],
+    offlineDays: Array.isArray(row?.travelOrOfflineDays) ? row.travelOrOfflineDays : [],
+    emphasizeSubjects: Array.isArray(priorities.emphasize) ? priorities.emphasize : [],
+    excludeSubjects: Array.isArray(priorities.exclude) ? priorities.exclude : [],
+    focus: row?.planningMode ?? "balanced",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Day-payload validation + item mapping
+// ---------------------------------------------------------------------------
+interface DayValidationFailure {
+  ok: false;
+  code: string;
+  message: string;
+}
+
+interface DayValidationSuccess {
+  ok: true;
+  totalMinutes: number;
+}
+
+function validateDaysPayload(
+  days: unknown,
+  window: { start: string; end: string },
+  cap: number,
+  opts: { overCapCode?: string; extraMinutesByDate?: Map<string, number> } = {},
+): DayValidationFailure | DayValidationSuccess {
+  const overCapCode = opts.overCapCode ?? "day_over_cap";
+  if (!Array.isArray(days) || days.length === 0) {
+    return { ok: false, code: "days_required", message: "The plan needs at least one day" };
+  }
+  const seen = new Set<string>();
+  let total = 0;
+  for (const day of days as Array<Record<string, unknown>>) {
+    const date = String(day?.date ?? "");
+    if (!ISO_DATE.test(date)) {
+      return { ok: false, code: "invalid_day_date", message: "Every day needs a YYYY-MM-DD date" };
+    }
+    if (date < window.start || date > window.end) {
+      return {
+        ok: false,
+        code: "day_outside_break",
+        message: `Day ${date} is outside the break window`,
+      };
+    }
+    if (seen.has(date)) {
+      return { ok: false, code: "duplicate_day", message: `Day ${date} appears twice` };
+    }
+    seen.add(date);
+    const kind = String(day?.kind ?? "activity");
+    if (!(HOLIDAY_DAY_KINDS as readonly string[]).includes(kind)) {
+      return { ok: false, code: "invalid_day_kind", message: `Unknown day kind "${kind}"` };
+    }
+    const activities = Array.isArray(day?.activities) ? day.activities : [];
+    if (kind !== "activity" && activities.length > 0) {
+      return {
+        ok: false,
+        code: "activities_on_rest_day",
+        message: `A ${kind} day cannot carry activities (${date})`,
+      };
+    }
+    let dayMinutes = opts.extraMinutesByDate?.get(date) ?? 0;
+    for (const raw of activities as Array<Record<string, unknown>>) {
+      const status = String(raw?.status ?? "planned");
+      if (status !== "planned") {
+        return {
+          ok: false,
+          code: "invalid_item_status",
+          message: "Only planned activities may be submitted — history is server-owned",
+        };
+      }
+      const subject = String(raw?.subject ?? "").trim();
+      if (!subject || subject.length > 64) {
+        return { ok: false, code: "invalid_activity", message: `Activity on ${date} needs a subject` };
+      }
+      const activityType = String(raw?.activityType ?? "");
+      if (!(HOLIDAY_ACTIVITY_TYPES as readonly string[]).includes(activityType)) {
+        return {
+          ok: false,
+          code: "invalid_activity",
+          message: `Unknown activity type "${activityType}" on ${date}`,
+        };
+      }
+      const minutes = Number.parseInt(String(raw?.minutes ?? ""), 10);
+      if (!Number.isFinite(minutes) || minutes < 1 || minutes > 240) {
+        return { ok: false, code: "invalid_activity", message: `Activity minutes on ${date} must be 1-240` };
+      }
+      dayMinutes += minutes;
+      total += minutes;
+    }
+    if (dayMinutes > cap) {
+      return {
+        ok: false,
+        code: overCapCode,
+        message: `Day ${date} plans ${dayMinutes} minutes — the limit for this age is ${cap}`,
+      };
+    }
+  }
+  return { ok: true, totalMinutes: total };
+}
+
+function itemRowsFromDays(planId: string, days: Array<Record<string, unknown>>): any[] {
+  const rows: any[] = [];
+  for (const day of days) {
+    const date = String(day.date);
+    const activities = Array.isArray(day.activities) ? day.activities : [];
+    activities.forEach((raw: Record<string, unknown>, index: number) => {
+      const sourceRef = (raw.sourceRef ?? {}) as Record<string, unknown>;
+      const objectiveIds = Array.isArray(raw.objectiveIds)
+        ? strArray(raw.objectiveIds, 8).filter(isUuid)
+        : isUuid(raw.objectiveId)
+          ? [String(raw.objectiveId)]
+          : [];
+      rows.push({
+        planId,
+        plannedDate: date,
+        orderIndex: index,
+        subject: String(raw.subject).trim().slice(0, 64),
+        activityType: String(raw.activityType),
+        minutes: Number.parseInt(String(raw.minutes), 10),
+        curriculumVersionId: isUuid(raw.versionId) ? String(raw.versionId) : null,
+        unitId: isUuid(raw.unitId) ? String(raw.unitId) : null,
+        objectiveIds,
+        standardCodes: strArray(raw.standardCodes, 16),
+        sourceItemId: isUuid(raw.sourceItemId) ? String(raw.sourceItemId) : null,
+        priority: Number.parseInt(String(raw.priority ?? 0), 10) || 0,
+        requiredOrOptional: raw.optional === false ? "required" : "optional",
+        // Presentation snapshot the contract read reassembles from.
+        adaptationPlan: {
+          adaptationExpected: String(raw.adaptationExpected ?? "").slice(0, 500),
+          objectiveText: String(raw.objectiveText ?? "").slice(0, 1000),
+          sourceRef: {
+            kind: String(sourceRef.kind ?? "maintenance").slice(0, 32),
+            label: String(sourceRef.label ?? "").slice(0, 300),
+          },
+        },
+        rationale: String(raw.whySelected ?? "").slice(0, 1000),
+        status: "planned",
+      });
+    });
+  }
+  return rows;
+}
+
+// ---------------------------------------------------------------------------
+// Plan assembly (contract HolidayPlan shape)
+// ---------------------------------------------------------------------------
+function itemToActivity(item: any): Record<string, unknown> {
+  const snapshot = (item.adaptationPlan ?? {}) as Record<string, unknown>;
+  const sourceRef = (snapshot.sourceRef ?? {}) as Record<string, unknown>;
+  return {
+    id: item.id,
+    subject: item.subject,
+    tutor: tutorForSubject(item.subject),
+    objectiveId: Array.isArray(item.objectiveIds) && item.objectiveIds.length > 0 ? item.objectiveIds[0] : null,
+    objectiveText: String(snapshot.objectiveText ?? ""),
+    activityType: item.activityType,
+    minutes: item.minutes,
+    whySelected: item.rationale ?? "",
+    adaptationExpected: String(snapshot.adaptationExpected ?? ""),
+    optional: item.requiredOrOptional !== "required",
+    status: item.status,
+    completedAt: item.completedAt ? new Date(item.completedAt).toISOString() : null,
+    movedFromDate: item.movedFromDate ?? null,
+    sourceRef: {
+      kind: String(sourceRef.kind ?? (item.sourceItemId ? "lms_due" : "maintenance")),
+      label: String(sourceRef.label ?? item.subject),
+    },
+  };
+}
+
+async function loadBreakRef(db: any, plan: any): Promise<Record<string, unknown>> {
+  let name: string | null = null;
+  let timezone: string | null = plan.timezone ?? null;
+  if (plan.breakId) {
+    const [row] = await db
+      .select({
+        name: schoolCalendarBreaks.name,
+        timezone: schoolCalendars.timezone,
+      })
+      .from(schoolCalendarBreaks)
+      .innerJoin(schoolCalendars, eq(schoolCalendars.id, schoolCalendarBreaks.calendarId))
+      .where(eq(schoolCalendarBreaks.id, plan.breakId));
+    if (row) {
+      name = row.name;
+      timezone = timezone ?? row.timezone;
+    }
+  }
+  return {
+    calendarId: plan.calendarId,
+    breakId: plan.breakId,
+    name: name ?? "School break",
+    startDate: plan.startDate,
+    endDate: plan.endDate,
+    timezone: timezone ?? "America/Chicago",
+  };
+}
+
+async function assemblePlan(db: any, plan: any, prefsRow: any): Promise<Record<string, unknown>> {
+  const items = await db
+    .select()
+    .from(holidayLearningPlanItems)
+    .where(eq(holidayLearningPlanItems.planId, plan.id))
+    .orderBy(asc(holidayLearningPlanItems.plannedDate), asc(holidayLearningPlanItems.orderIndex));
+
+  const byDate = new Map<string, any[]>();
+  for (const item of items) {
+    const key = String(item.plannedDate);
+    if (!byDate.has(key)) byDate.set(key, []);
+    byDate.get(key)!.push(item);
+  }
+
+  const prefs = preferencesToContract(prefsRow);
+  const span =
+    plan.startDate && plan.endDate ? dateRange(String(plan.startDate), String(plan.endDate)) : [...byDate.keys()];
+  const days: Array<Record<string, unknown>> = [];
+  let plannedMinutes = 0;
+  let activeDays = 0;
+  let restDays = 0;
+  for (const date of span) {
+    const dayItems = byDate.get(date) ?? [];
+    let kind: string;
+    if (dayItems.length > 0) {
+      kind = "activity";
+      activeDays += 1;
+      plannedMinutes += dayItems.reduce((sum, i) => sum + (i.minutes ?? 0), 0);
+    } else if (dayMatches(date, prefs.offlineDays)) {
+      kind = "offline";
+      restDays += 1;
+    } else {
+      kind = "rest";
+      restDays += 1;
+    }
+    days.push({ date, kind, activities: dayItems.map(itemToActivity) });
+  }
+
+  const snapshot = (plan.sourceSnapshot ?? {}) as Record<string, unknown>;
+  const approval =
+    plan.parentApprovedBy && plan.parentApprovedAt
+      ? {
+          approvedBy: plan.parentApprovedBy,
+          approvedAt: new Date(plan.parentApprovedAt).toISOString(),
+          reminderPreference: prefsRow?.reminderPreferences ?? "day_before",
+        }
+      : undefined;
+  return {
+    id: plan.id,
+    learnerId: plan.learnerId,
+    breakRef: await loadBreakRef(db, plan),
+    status: plan.status,
+    version: plan.planVersion,
+    preferences: prefs,
+    days,
+    totals: { plannedMinutes, activeDays, restDays },
+    ...(snapshot.workloadWarning ? { workloadWarning: snapshot.workloadWarning } : {}),
+    ...(approval ? { approval } : {}),
+    provenance: {
+      recommendationInputs: Array.isArray(snapshot.recommendationInputs)
+        ? snapshot.recommendationInputs
+        : [],
+      generatedAt: String(snapshot.generatedAt ?? new Date(plan.createdAt).toISOString()),
+    },
+    generationPolicyVersion: plan.generationPolicyVersion,
+    supersedesPlanId: plan.supersedesPlanId,
+    rationale: plan.rationale,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Routes
+// ---------------------------------------------------------------------------
+export async function registerHolidayPlanRoutes(app: FastifyInstance) {
+  const db = (app as any).db;
+
+  interface Ctx {
+    claims: AuthUser;
+    learner: any;
+    owns: boolean;
+  }
+
+  /** Authenticate + resolve the learner; readers = owner, caregiver, admin. */
+  async function readContext(
+    request: FastifyRequest,
+    reply: FastifyReply,
+  ): Promise<Ctx | null> {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return null;
+    const { learnerId } = request.params as { learnerId: string };
+    if (!isUuid(learnerId)) {
+      reply.code(400).send({ error: "Invalid learner id" });
+      return null;
+    }
+    const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
+    if (!owns && !["PLATFORM_ADMIN", "CAREGIVER"].includes(claims.role)) {
+      reply.code(403).send({ error: "Not authorized" });
+      return null;
+    }
+    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+    if (!learner) {
+      reply.code(404).send({ error: "Learner not found" });
+      return null;
+    }
+    return { claims, learner, owns };
+  }
+
+  /** Mutations are parent-owner only — caregivers stay read-only. */
+  async function ownerContext(request: FastifyRequest, reply: FastifyReply): Promise<Ctx | null> {
+    const ctx = await readContext(request, reply);
+    if (!ctx) return null;
+    if (!ctx.owns) {
+      reply.code(403).send({ error: "Read-only access — only the parent-owner can change the plan" });
+      return null;
+    }
+    return ctx;
+  }
+
+  async function loadOwnBreak(learnerId: string, breakId: string) {
+    const [row] = await db
+      .select({
+        id: schoolCalendarBreaks.id,
+        calendarId: schoolCalendarBreaks.calendarId,
+        kind: schoolCalendarBreaks.kind,
+        name: schoolCalendarBreaks.name,
+        startDate: schoolCalendarBreaks.startDate,
+        endDate: schoolCalendarBreaks.endDate,
+        timezone: schoolCalendars.timezone,
+        calendarLearnerId: schoolCalendars.learnerId,
+      })
+      .from(schoolCalendarBreaks)
+      .innerJoin(schoolCalendars, eq(schoolCalendars.id, schoolCalendarBreaks.calendarId))
+      .where(eq(schoolCalendarBreaks.id, breakId));
+    if (!row || row.calendarLearnerId !== learnerId) return null;
+    return row;
+  }
+
+  async function loadPlan(learnerId: string, planId: string) {
+    const [plan] = await db
+      .select()
+      .from(holidayLearningPlans)
+      .where(and(eq(holidayLearningPlans.id, planId), eq(holidayLearningPlans.learnerId, learnerId)));
+    return plan ?? null;
+  }
+
+  async function prefsFor(learnerId: string) {
+    const [row] = await db
+      .select()
+      .from(holidayLearningPreferences)
+      .where(eq(holidayLearningPreferences.learnerId, learnerId));
+    return row ?? null;
+  }
+
+  async function writeProgressEvent(
+    tx: any,
+    args: {
+      plan: any;
+      eventType: string;
+      idempotencyKey: string;
+      payload?: Record<string, unknown>;
+    },
+  ) {
+    await tx
+      .insert(holidayLearningProgressEvents)
+      .values({
+        tenantId: args.plan.tenantId ?? null,
+        planId: args.plan.id,
+        itemId: null,
+        learnerId: args.plan.learnerId,
+        eventType: args.eventType,
+        payload: args.payload ?? {},
+        idempotencyKey: args.idempotencyKey,
+      })
+      .onConflictDoNothing({ target: holidayLearningProgressEvents.idempotencyKey });
+  }
+
+  // ── Eligibility (server-computed; no client claim trusted) ───────────────
+  app.get(
+    "/api/family/learners/:learnerId/holiday-plans/eligibility",
+    { schema: holidaySchema("getHolidayPlanEligibility", "GET /api/family/learners/:learnerId/holiday-plans/eligibility", { params: learnerParams }) },
+    async (request, reply) => {
+      const ctx = await readContext(request, reply);
+      if (!ctx) return;
+      const { learnerId } = request.params as { learnerId: string };
+      const [calendar] = await db
+        .select()
+        .from(schoolCalendars)
+        .where(eq(schoolCalendars.learnerId, learnerId))
+        .orderBy(desc(schoolCalendars.createdAt))
+        .limit(1);
+      if (!calendar) {
+        return { eligible: false, reason: "no_calendar" };
+      }
+      const today = todayIso();
+      const horizon = plusDaysIso(today, ELIGIBILITY_HORIZON_DAYS);
+      const [upcoming] = await db
+        .select()
+        .from(schoolCalendarBreaks)
+        .where(
+          and(
+            eq(schoolCalendarBreaks.calendarId, calendar.id),
+            gte(schoolCalendarBreaks.endDate, today),
+            lte(schoolCalendarBreaks.startDate, horizon),
+          ),
+        )
+        .orderBy(asc(schoolCalendarBreaks.startDate))
+        .limit(1);
+      if (!upcoming) {
+        return { eligible: false, reason: "no_upcoming_break" };
+      }
+      return {
+        eligible: true,
+        upcomingBreak: {
+          calendarId: calendar.id,
+          breakId: upcoming.id,
+          kind: upcoming.kind,
+          name: upcoming.name ?? "School break",
+          startDate: upcoming.startDate,
+          endDate: upcoming.endDate,
+          timezone: calendar.timezone,
+        },
+      };
+    },
+  );
+
+  // ── List + detail ────────────────────────────────────────────────────────
+  app.get(
+    "/api/family/learners/:learnerId/holiday-plans",
+    { schema: holidaySchema("listHolidayPlans", "GET /api/family/learners/:learnerId/holiday-plans", { params: learnerParams }) },
+    async (request, reply) => {
+      const ctx = await readContext(request, reply);
+      if (!ctx) return;
+      const { learnerId } = request.params as { learnerId: string };
+      const plans = await db
+        .select()
+        .from(holidayLearningPlans)
+        .where(eq(holidayLearningPlans.learnerId, learnerId))
+        .orderBy(desc(holidayLearningPlans.createdAt));
+      return {
+        learnerId,
+        readOnly: !ctx.owns,
+        plans: plans.map((p: any) => ({
+          id: p.id,
+          status: p.status,
+          version: p.planVersion,
+          breakId: p.breakId,
+          startDate: p.startDate,
+          endDate: p.endDate,
+          totalMinutes: p.totalMinutes,
+          supersedesPlanId: p.supersedesPlanId,
+          createdAt: new Date(p.createdAt).toISOString(),
+        })),
+      };
+    },
+  );
+
+  app.get(
+    "/api/family/learners/:learnerId/holiday-plans/:planId",
+    { schema: holidaySchema("getHolidayPlan", "GET /api/family/learners/:learnerId/holiday-plans/:planId", { params: planParams }) },
+    async (request, reply) => {
+      const ctx = await readContext(request, reply);
+      if (!ctx) return;
+      const { learnerId, planId } = request.params as { learnerId: string; planId: string };
+      if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
+      const plan = await loadPlan(learnerId, planId);
+      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      const plan_ = await assemblePlan(db, plan, await prefsFor(learnerId));
+      return { ...plan_, readOnly: !ctx.owns };
+    },
+  );
+
+  // ── Preview: save preferences, recommend, never persist a plan ───────────
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/preview",
+    { schema: holidaySchema("previewHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/preview", { params: learnerParams, body: passthroughObject }) },
+    async (request, reply) => {
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      const { learnerId } = request.params as { learnerId: string };
+      try {
+        const allowed = await enforceRateLimit(
+          db,
+          { ...PREVIEW_RATE, subject: ctx.claims.sub },
+          reply,
+        );
+        if (!allowed) return;
+      } catch {
+        // Limiter infra error fails open — a DB blip must not 500 the wizard.
+      }
+      const body = (request.body ?? {}) as { breakId?: string; preferences?: unknown };
+      if (!isUuid(body.breakId)) return reply.code(400).send({ error: "breakId is required" });
+      const brk = await loadOwnBreak(learnerId, String(body.breakId));
+      if (!brk) return reply.code(404).send({ error: "Break not found on this learner's calendar" });
+
+      const prefs = sanitizePreferences(body.preferences);
+      await upsertPreferences(db, {
+        learnerId,
+        tenantId: ctx.learner.tenantId ?? null,
+        parentId: ctx.claims.sub,
+        timezone: String(brk.timezone ?? "America/Chicago"),
+        prefs,
+      });
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "HOLIDAY_PREFERENCES_SAVED",
+        tenantId: ctx.learner.tenantId ?? null,
+        learnerId,
+        resourceId: String(brk.id),
+        details: { breakId: brk.id, maxMinutesPerDay: prefs.maxMinutesPerDay, focus: prefs.focus },
+        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+      });
+
+      let recommendation: any;
+      try {
+        const res = await fetch(
+          `${BRAIN_SVC_URL}/api/brain/pacing/${encodeURIComponent(learnerId)}/holiday-plan/recommend`,
+          {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              "x-service-token": INTERNAL_SERVICE_TOKEN,
+            },
+            body: JSON.stringify({
+              break_id: brk.id,
+              preferences: {
+                available_days: prefs.availableDays,
+                preferred_time_windows: prefs.preferredTimes,
+                max_minutes_per_day: prefs.maxMinutesPerDay,
+                rest_days: prefs.restDays,
+                offline_days: prefs.offlineDays,
+                emphasize_subjects: prefs.emphasizeSubjects,
+                exclude_subjects: prefs.excludeSubjects,
+                focus: prefs.focus,
+              },
+            }),
+            signal: AbortSignal.timeout(RECOMMEND_TIMEOUT_MS),
+          },
+        );
+        if (!res.ok) throw new Error(`recommend responded ${res.status}`);
+        recommendation = await res.json();
+      } catch {
+        // Preferences stay saved — the parent retries without re-entering
+        // anything. Never a faked recommendation.
+        return reply.code(503).send({
+          error: "The plan recommendation service is unavailable — your preferences are saved, try again shortly.",
+          code: "recommendation_unavailable",
+          retryable: true,
+        });
+      }
+
+      return {
+        preview: true,
+        preferencesSaved: true,
+        breakRef: recommendation.breakRef ?? {
+          calendarId: brk.calendarId,
+          breakId: brk.id,
+          name: brk.name ?? "School break",
+          startDate: brk.startDate,
+          endDate: brk.endDate,
+          timezone: brk.timezone,
+        },
+        days: recommendation.days ?? [],
+        totals: recommendation.totals ?? { plannedMinutes: 0, activeDays: 0, restDays: 0 },
+        workloadWarning: recommendation.workloadWarning ?? null,
+        provenance: recommendation.provenance ?? { recommendationInputs: [], generatedAt: null },
+        generationPolicyVersion: recommendation.generationPolicyVersion ?? null,
+      };
+    },
+  );
+
+  // ── Create DRAFT ─────────────────────────────────────────────────────────
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans",
+    { schema: holidaySchema("createHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans", { params: learnerParams, body: passthroughObject }) },
+    async (request, reply) => {
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      const { learnerId } = request.params as { learnerId: string };
+      const body = (request.body ?? {}) as {
+        breakId?: string;
+        preferences?: unknown;
+        days?: unknown;
+        provenance?: { recommendationInputs?: unknown; generatedAt?: unknown };
+        workloadWarning?: { reason?: unknown } | null;
+        generationPolicyVersion?: unknown;
+        rationale?: unknown;
+      };
+      if (!isUuid(body.breakId)) return reply.code(400).send({ error: "breakId is required" });
+      const brk = await loadOwnBreak(learnerId, String(body.breakId));
+      if (!brk) return reply.code(404).send({ error: "Break not found on this learner's calendar" });
+
+      const cap = workloadCapForGrade(ctx.learner.gradeLevel);
+      const verdict = validateDaysPayload(
+        body.days,
+        { start: String(brk.startDate), end: String(brk.endDate) },
+        cap,
+      );
+      if (!verdict.ok) {
+        return reply.code(422).send({ error: verdict.message, code: verdict.code });
+      }
+
+      if (body.preferences !== undefined) {
+        await upsertPreferences(db, {
+          learnerId,
+          tenantId: ctx.learner.tenantId ?? null,
+          parentId: ctx.claims.sub,
+          timezone: String(brk.timezone ?? "America/Chicago"),
+          prefs: sanitizePreferences(body.preferences),
+        });
+      }
+
+      const [existing] = await db
+        .select({ id: holidayLearningPlans.id, status: holidayLearningPlans.status })
+        .from(holidayLearningPlans)
+        .where(
+          and(
+            eq(holidayLearningPlans.learnerId, learnerId),
+            eq(holidayLearningPlans.breakId, brk.id),
+            inArray(holidayLearningPlans.status, [...LIVE_PLAN_STATUSES]),
+          ),
+        );
+      if (existing) {
+        return reply.code(409).send({
+          error: "A plan for this break already exists",
+          code: "plan_already_exists",
+          planId: existing.id,
+          status: existing.status,
+        });
+      }
+
+      const snapshot = {
+        recommendationInputs: strArray(body.provenance?.recommendationInputs, 32, 120),
+        generatedAt: body.provenance?.generatedAt ? String(body.provenance.generatedAt).slice(0, 40) : null,
+        ...(body.workloadWarning?.reason
+          ? { workloadWarning: { reason: String(body.workloadWarning.reason).slice(0, 300) } }
+          : {}),
+      };
+      let plan: any;
+      try {
+        plan = await db.transaction(async (tx: any) => {
+          const [created] = await tx
+            .insert(holidayLearningPlans)
+            .values({
+              tenantId: ctx.learner.tenantId ?? null,
+              learnerId,
+              calendarId: brk.calendarId,
+              breakId: brk.id,
+              planVersion: 1,
+              status: "DRAFT",
+              startDate: brk.startDate,
+              endDate: brk.endDate,
+              timezone: brk.timezone,
+              generationPolicyVersion: body.generationPolicyVersion
+                ? String(body.generationPolicyVersion).slice(0, 64)
+                : null,
+              sourceSnapshot: snapshot,
+              totalMinutes: verdict.totalMinutes,
+              rationale: body.rationale ? String(body.rationale).slice(0, 2000) : null,
+            })
+            .returning();
+          const rows = itemRowsFromDays(created.id, body.days as Array<Record<string, unknown>>);
+          if (rows.length > 0) await tx.insert(holidayLearningPlanItems).values(rows);
+          await writeProgressEvent(tx, {
+            plan: created,
+            eventType: "plan_drafted",
+            idempotencyKey: `holiday-plan-drafted|${created.id}`,
+            payload: { actorId: ctx.claims.sub, breakId: brk.id, totalMinutes: verdict.totalMinutes },
+          });
+          return created;
+        });
+      } catch (err: any) {
+        // The partial unique index is the concurrency backstop for the
+        // pre-check above: a racing second draft lands here.
+        if (err?.code === "23505" || /holiday_learning_plans_live_per_break_uq/.test(String(err?.message))) {
+          return reply.code(409).send({ error: "A plan for this break already exists", code: "plan_already_exists" });
+        }
+        throw err;
+      }
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "HOLIDAY_PLAN_CREATED",
+        tenantId: ctx.learner.tenantId ?? null,
+        learnerId,
+        resourceId: plan.id,
+        details: { breakId: brk.id, totalMinutes: verdict.totalMinutes, version: 1 },
+        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+      });
+      const assembled = await assemblePlan(db, plan, await prefsFor(learnerId));
+      return reply.code(201).send(assembled);
+    },
+  );
+
+  // ── Edit DRAFT (full day replace; version bump) ──────────────────────────
+  app.patch(
+    "/api/family/learners/:learnerId/holiday-plans/:planId",
+    { schema: holidaySchema("updateHolidayPlan", "PATCH /api/family/learners/:learnerId/holiday-plans/:planId", { params: planParams, body: passthroughObject }) },
+    async (request, reply) => {
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      const { learnerId, planId } = request.params as { learnerId: string; planId: string };
+      if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
+      const body = (request.body ?? {}) as {
+        days?: unknown;
+        preferences?: unknown;
+        expectedVersion?: unknown;
+      };
+      const plan = await loadPlan(learnerId, planId);
+      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      if (plan.status !== "DRAFT") {
+        return reply.code(409).send({ error: `A ${plan.status} plan cannot be edited — replan instead`, code: "not_draft" });
+      }
+      const expectedVersion = Number.parseInt(String(body.expectedVersion ?? ""), 10);
+      if (!Number.isFinite(expectedVersion)) {
+        return reply.code(400).send({ error: "expectedVersion is required" });
+      }
+      if (expectedVersion !== plan.planVersion) {
+        return reply.code(409).send({
+          error: "The plan changed since you loaded it — reload and retry",
+          code: "version_conflict",
+          currentVersion: plan.planVersion,
+        });
+      }
+      const cap = workloadCapForGrade(ctx.learner.gradeLevel);
+      const verdict = validateDaysPayload(
+        body.days,
+        { start: String(plan.startDate), end: String(plan.endDate) },
+        cap,
+      );
+      if (!verdict.ok) return reply.code(422).send({ error: verdict.message, code: verdict.code });
+
+      if (body.preferences !== undefined) {
+        await upsertPreferences(db, {
+          learnerId,
+          tenantId: ctx.learner.tenantId ?? null,
+          parentId: ctx.claims.sub,
+          timezone: String(plan.timezone ?? "America/Chicago"),
+          prefs: sanitizePreferences(body.preferences),
+        });
+      }
+
+      const newVersion = plan.planVersion + 1;
+      await db.transaction(async (tx: any) => {
+        // DRAFT plans hold no completed history, so full replace is safe.
+        await tx.delete(holidayLearningPlanItems).where(eq(holidayLearningPlanItems.planId, plan.id));
+        const rows = itemRowsFromDays(plan.id, body.days as Array<Record<string, unknown>>);
+        if (rows.length > 0) await tx.insert(holidayLearningPlanItems).values(rows);
+        await tx
+          .update(holidayLearningPlans)
+          .set({ planVersion: newVersion, totalMinutes: verdict.totalMinutes, updatedAt: new Date() })
+          .where(eq(holidayLearningPlans.id, plan.id));
+        await writeProgressEvent(tx, {
+          plan,
+          eventType: "plan_edited",
+          idempotencyKey: `holiday-plan-edited|${plan.id}|v${newVersion}`,
+          payload: { actorId: ctx.claims.sub, version: newVersion },
+        });
+      });
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "HOLIDAY_PLAN_EDITED",
+        tenantId: ctx.learner.tenantId ?? null,
+        learnerId,
+        resourceId: plan.id,
+        details: { version: newVersion, totalMinutes: verdict.totalMinutes },
+        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+      });
+      const updated = await loadPlan(learnerId, planId);
+      return assemblePlan(db, updated, await prefsFor(learnerId));
+    },
+  );
+
+  // ── Lifecycle transitions (contract matrix via transitionHolidayPlan) ────
+  function sendTransitionFailure(reply: FastifyReply, outcome: any) {
+    if (outcome.code === "plan_not_found") return reply.code(404).send({ error: outcome.message });
+    return reply.code(409).send({
+      error: outcome.message,
+      code: outcome.code,
+      ...(outcome.from ? { from: outcome.from } : {}),
+      ...(outcome.currentVersion !== undefined ? { currentVersion: outcome.currentVersion } : {}),
+    });
+  }
+
+  async function transitionRoute(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    to: HolidayPlanStatus,
+    details?: Record<string, unknown>,
+  ) {
+    const ctx = await ownerContext(request, reply);
+    if (!ctx) return;
+    const { learnerId, planId } = request.params as { learnerId: string; planId: string };
+    if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
+    const plan = await loadPlan(learnerId, planId);
+    if (!plan) return reply.code(404).send({ error: "Plan not found" });
+    const body = (request.body ?? {}) as { expectedVersion?: unknown };
+    const expectedVersion = Number.parseInt(String(body.expectedVersion ?? ""), 10);
+    const outcome = await transitionHolidayPlan(db, {
+      planId,
+      tenantId: ctx.learner.tenantId ?? null,
+      to,
+      actorId: ctx.claims.sub,
+      actorRole: ctx.claims.role,
+      ...(Number.isFinite(expectedVersion) ? { expectedVersion } : {}),
+      ...(details ? { details } : {}),
+      requestContext: {
+        ip: request.ip ?? null,
+        userAgent: (request.headers["user-agent"] as string | undefined) ?? null,
+      },
+    });
+    if (!outcome.ok) return sendTransitionFailure(reply, outcome);
+    return { planId, status: outcome.status, from: outcome.from, version: outcome.planVersion, idempotent: outcome.idempotent };
+  }
+
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/approve",
+    { schema: holidaySchema("approveHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/approve", { params: planParams, body: passthroughObject }) },
+    async (request, reply) => {
+      const body = (request.body ?? {}) as { reminderPreference?: unknown };
+      const reminder = String(body.reminderPreference ?? "day_before");
+      if (!(HOLIDAY_REMINDER_PREFERENCES as readonly string[]).includes(reminder)) {
+        return reply.code(400).send({ error: "reminderPreference must be daily, day_before, or none" });
+      }
+      const out = await transitionRoute(request, reply, "APPROVED", { reminderPreference: reminder });
+      if (!out) return;
+      const { learnerId } = request.params as { learnerId: string };
+      await db
+        .update(holidayLearningPreferences)
+        .set({ reminderPreferences: reminder, updatedAt: new Date() })
+        .where(eq(holidayLearningPreferences.learnerId, learnerId));
+      return out;
+    },
+  );
+
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/activate",
+    { schema: holidaySchema("activateHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/activate", { params: planParams, body: passthroughObject }) },
+    async (request, reply) => transitionRoute(request, reply, "ACTIVE"),
+  );
+
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/pause",
+    { schema: holidaySchema("pauseHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/pause", { params: planParams, body: passthroughObject }) },
+    async (request, reply) => transitionRoute(request, reply, "PAUSED"),
+  );
+
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/resume",
+    { schema: holidaySchema("resumeHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/resume", { params: planParams, body: passthroughObject }) },
+    async (request, reply) => transitionRoute(request, reply, "ACTIVE"),
+  );
+
+  // ── Replan: NEW plan row; completed history preserved byte-identical ─────
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/replan",
+    { schema: holidaySchema("replanHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/replan", { params: planParams, body: passthroughObject }) },
+    async (request, reply) => {
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      const { learnerId, planId } = request.params as { learnerId: string; planId: string };
+      if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
+      const body = (request.body ?? {}) as { reason?: unknown; days?: unknown };
+      const plan = await loadPlan(learnerId, planId);
+      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      if (!["ACTIVE", "PAUSED"].includes(plan.status)) {
+        return reply.code(409).send({
+          error: `Only an active or paused plan can be replanned (this one is ${plan.status})`,
+          code: "not_replannable",
+        });
+      }
+
+      const finished = await db
+        .select()
+        .from(holidayLearningPlanItems)
+        .where(
+          and(
+            eq(holidayLearningPlanItems.planId, plan.id),
+            inArray(holidayLearningPlanItems.status, ["completed", "skipped"]),
+          ),
+        )
+        .orderBy(asc(holidayLearningPlanItems.plannedDate), asc(holidayLearningPlanItems.orderIndex));
+      const finishedMinutesByDate = new Map<string, number>();
+      for (const item of finished) {
+        const key = String(item.plannedDate);
+        finishedMinutesByDate.set(key, (finishedMinutesByDate.get(key) ?? 0) + (item.minutes ?? 0));
+      }
+
+      const cap = workloadCapForGrade(ctx.learner.gradeLevel);
+      const verdict = validateDaysPayload(
+        body.days,
+        { start: String(plan.startDate), end: String(plan.endDate) },
+        cap,
+        { overCapCode: "overloaded_replan", extraMinutesByDate: finishedMinutesByDate },
+      );
+      if (!verdict.ok) return reply.code(422).send({ error: verdict.message, code: verdict.code });
+
+      const reason = String(body.reason ?? "").slice(0, 500);
+      const now = new Date();
+      const newVersion = plan.planVersion + 1;
+      const finishedMinutes = finished.reduce((sum: number, i: any) => sum + (i.minutes ?? 0), 0);
+
+      const created = await db.transaction(async (tx: any) => {
+        // Old plan ends first so the live-per-break unique index admits the
+        // successor inside the same transaction.
+        await tx
+          .update(holidayLearningPlans)
+          .set({ status: "ENDED", completedAt: now, updatedAt: now })
+          .where(eq(holidayLearningPlans.id, plan.id));
+        await writeProgressEvent(tx, {
+          plan,
+          eventType: "plan_ended",
+          idempotencyKey: `holiday-plan-ended-by-replan|${plan.id}`,
+          payload: { actorId: ctx.claims.sub, reason: "replanned" },
+        });
+
+        const [next] = await tx
+          .insert(holidayLearningPlans)
+          .values({
+            tenantId: plan.tenantId,
+            learnerId,
+            calendarId: plan.calendarId,
+            breakId: plan.breakId,
+            planVersion: newVersion,
+            status: "ACTIVE",
+            startDate: plan.startDate,
+            endDate: plan.endDate,
+            timezone: plan.timezone,
+            curriculumVersionIds: plan.curriculumVersionIds,
+            pacingPlanIds: plan.pacingPlanIds,
+            profileRevisionId: plan.profileRevisionId,
+            brainStateId: plan.brainStateId,
+            brainVersion: plan.brainVersion,
+            generationPolicyVersion: plan.generationPolicyVersion,
+            sourceSnapshot: plan.sourceSnapshot,
+            totalMinutes: verdict.totalMinutes + finishedMinutes,
+            // Approval carries over: a replan reshapes the schedule the
+            // parent already approved — it never skips the approval gate.
+            parentApprovedBy: plan.parentApprovedBy,
+            parentApprovedAt: plan.parentApprovedAt,
+            activatedAt: now,
+            supersedesPlanId: plan.id,
+            rationale: reason || plan.rationale,
+          })
+          .returning();
+
+        // Completed/skipped history rides over byte-identical: same
+        // planned_date, status, evidence, timestamps.
+        for (const item of finished) {
+          await tx.insert(holidayLearningPlanItems).values({
+            planId: next.id,
+            plannedDate: item.plannedDate,
+            orderIndex: item.orderIndex,
+            subject: item.subject,
+            activityType: item.activityType,
+            minutes: item.minutes,
+            curriculumVersionId: item.curriculumVersionId,
+            unitId: item.unitId,
+            objectiveIds: item.objectiveIds,
+            standardCodes: item.standardCodes,
+            sourceItemId: item.sourceItemId,
+            priority: item.priority,
+            requiredOrOptional: item.requiredOrOptional,
+            adaptationPlan: item.adaptationPlan,
+            rationale: item.rationale,
+            status: item.status,
+            completedAt: item.completedAt,
+            movedFromDate: item.movedFromDate,
+            evidence: item.evidence,
+          });
+        }
+        const rows = itemRowsFromDays(next.id, body.days as Array<Record<string, unknown>>);
+        if (rows.length > 0) await tx.insert(holidayLearningPlanItems).values(rows);
+
+        await writeProgressEvent(tx, {
+          plan: next,
+          eventType: "plan_replanned",
+          idempotencyKey: `holiday-plan-replanned|${next.id}`,
+          payload: {
+            actorId: ctx.claims.sub,
+            supersedesPlanId: plan.id,
+            version: newVersion,
+            reason,
+            preservedItems: finished.length,
+          },
+        });
+        return next;
+      });
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "HOLIDAY_PLAN_REPLANNED",
+        tenantId: ctx.learner.tenantId ?? null,
+        learnerId,
+        resourceId: created.id,
+        details: {
+          supersedesPlanId: plan.id,
+          version: newVersion,
+          reason,
+          preservedItems: finished.length,
+        },
+        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+      });
+      return assemblePlan(db, created, await prefsFor(learnerId));
+    },
+  );
+
+  // ── Archive: any live status → ENDED ─────────────────────────────────────
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/archive",
+    { schema: holidaySchema("archiveHolidayPlan", "POST /api/family/learners/:learnerId/holiday-plans/:planId/archive", { params: planParams, body: passthroughObject }) },
+    async (request, reply) => {
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      const { learnerId, planId } = request.params as { learnerId: string; planId: string };
+      if (!isUuid(planId)) return reply.code(400).send({ error: "Invalid plan id" });
+      const plan = await loadPlan(learnerId, planId);
+      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      if (plan.status === "ENDED") {
+        return { planId, status: "ENDED", idempotent: true };
+      }
+      if (["ACTIVE", "PAUSED"].includes(plan.status)) {
+        // Contract lifecycle path (progress event + audit via the helper).
+        return transitionRoute(request, reply, "ENDED");
+      }
+      // DRAFT/APPROVED never activated, so ending them is a discard outside
+      // the contract matrix — recorded with the same event + audit rails.
+      const now = new Date();
+      await db.transaction(async (tx: any) => {
+        await tx
+          .update(holidayLearningPlans)
+          .set({ status: "ENDED", completedAt: now, updatedAt: now })
+          .where(eq(holidayLearningPlans.id, plan.id));
+        await writeProgressEvent(tx, {
+          plan,
+          eventType: "plan_ended",
+          idempotencyKey: `holiday-plan-archived|${plan.id}`,
+          payload: { actorId: ctx.claims.sub, from: plan.status },
+        });
+      });
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "HOLIDAY_PLAN_ARCHIVED",
+        tenantId: ctx.learner.tenantId ?? null,
+        learnerId,
+        resourceId: plan.id,
+        details: { from: plan.status },
+        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+      });
+      return { planId, status: "ENDED", from: plan.status, idempotent: false };
+    },
+  );
+
+  // ── Item mark (parent surface; learner marks ride the queue rails) ───────
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/items/:itemId/mark",
+    { schema: holidaySchema("markHolidayPlanItem", "POST /api/family/learners/:learnerId/holiday-plans/:planId/items/:itemId/mark", {
+      params: {
+        type: "object",
+        required: ["learnerId", "planId", "itemId"],
+        additionalProperties: true,
+        properties: { learnerId: { type: "string" }, planId: { type: "string" }, itemId: { type: "string" } },
+      },
+      body: passthroughObject,
+    }) },
+    async (request, reply) => {
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      const { learnerId, planId, itemId } = request.params as {
+        learnerId: string;
+        planId: string;
+        itemId: string;
+      };
+      if (!isUuid(planId) || !isUuid(itemId)) return reply.code(400).send({ error: "Invalid id" });
+      const body = (request.body ?? {}) as {
+        action?: unknown;
+        movedToDate?: unknown;
+        idempotencyKey?: unknown;
+      };
+      const action = String(body.action ?? "");
+      if (!["start", "complete", "skip", "move"].includes(action)) {
+        return reply.code(400).send({ error: "action must be start, complete, skip, or move" });
+      }
+      const movedToDate =
+        typeof body.movedToDate === "string" && ISO_DATE.test(body.movedToDate) ? body.movedToDate : null;
+      const idempotencyKey = (
+        typeof body.idempotencyKey === "string" && body.idempotencyKey.trim().length > 0
+          ? body.idempotencyKey.trim()
+          : `holiday-mark|${itemId}|${action}|${movedToDate ?? ""}`
+      ).slice(0, 160);
+      const outcome = await markHolidayPlanItem(db, {
+        itemId,
+        planId,
+        learnerId,
+        tenantId: ctx.learner.tenantId ?? null,
+        action: action as "start" | "complete" | "skip" | "move",
+        movedToDate,
+        idempotencyKey,
+        actorKind: "parent",
+      });
+      if (!outcome.ok) {
+        const status =
+          outcome.code === "plan_not_found" || outcome.code === "item_not_found"
+            ? 404
+            : outcome.code === "moved_to_date_required"
+              ? 400
+              : 409;
+        return reply.code(status).send({ error: outcome.message, code: outcome.code });
+      }
+      if (!outcome.replay) {
+        await emitFamilyAudit({
+          db,
+          request,
+          eventType: "HOLIDAY_ITEM_MARKED",
+          tenantId: ctx.learner.tenantId ?? null,
+          learnerId,
+          resourceId: itemId,
+          details: { planId, action, itemStatus: outcome.itemStatus, movedToDate },
+          actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+        });
+      }
+      return {
+        marked: true,
+        itemId: outcome.itemId,
+        itemStatus: outcome.itemStatus,
+        plannedDate: outcome.plannedDate,
+        replay: outcome.replay,
+      };
+    },
+  );
+
+  // ── Internal: holiday.item.completed outbox receiver ─────────────────────
+  // The adaptive-outbox target for markHolidayPlanItem's completion events.
+  // Idempotent acknowledge-only for now (delivery dedupes on the outbox
+  // idempotency key; the progress event is already the durable record).
+  app.post(
+    "/api/family/internal/holiday-progress",
+    { schema: holidaySchema("internalHolidayProgress", "POST /api/family/internal/holiday-progress", { body: passthroughObject }) },
+    async (request, reply) => {
+      const token = request.headers["x-service-token"];
+      if (!token || token !== INTERNAL_SERVICE_TOKEN) {
+        return reply.code(401).send({ error: "Service token required" });
+      }
+      const body = (request.body ?? {}) as { eventType?: unknown; idempotencyKey?: unknown };
+      request.log.info(
+        { eventType: body.eventType ?? null, idempotencyKey: body.idempotencyKey ?? null },
+        "holiday progress event received",
+      );
+      return { received: true };
+    },
+  );
+}

@@ -136,9 +136,55 @@ export async function deliverFamilyOutboxRow(
   return result;
 }
 
+/** Generic authenticated HTTP delivery for audience-routed outbox rows.
+ *  4xx = the payload can never succeed (dead-letters); 5xx/429 retry. */
+async function deliverToService(
+  row: OutboxDeliveryRow,
+  baseUrl: string,
+  unsetError: string,
+): Promise<OutboxDeliveryResult> {
+  if (!baseUrl) return { ok: false, error: unsetError, retryable: true };
+  if (!row.targetPath) return { ok: false, error: "missing_target_path", retryable: false };
+  const token = process.env.INTERNAL_SERVICE_TOKEN;
+  if (!token) return { ok: false, error: "internal_service_token_unset", retryable: true };
+  let res: Response;
+  try {
+    res = await fetch(`${baseUrl.replace(/\/$/, "")}${row.targetPath}`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-service-token": token,
+        "x-internal-service": SOURCE_SERVICE,
+        "x-idempotency-key": row.idempotencyKey,
+        ...(row.correlationId ? { "x-correlation-id": row.correlationId } : {}),
+      },
+      body: JSON.stringify({ eventType: row.eventType, payload: row.payload }),
+    });
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+      retryable: true,
+    };
+  }
+  if (!res.ok) {
+    return {
+      ok: false,
+      error: `${row.audience} answered ${res.status}`,
+      retryable: res.status >= 500 || res.status === 429,
+    };
+  }
+  return { ok: true };
+}
+
 async function deliverFamilyOutboxRowInner(
   row: OutboxDeliveryRow,
 ): Promise<OutboxDeliveryResult> {
+  // Curriculum publication events (syllabus-sync WS9) target brain-svc's
+  // pacing worker; everything else on this drain is the relationship rail.
+  if (row.audience === "brain-svc") {
+    return deliverToService(row, (process.env.BRAIN_SVC_URL || "").trim(), "brain_svc_url_unset");
+  }
   if (row.audience !== RELATIONSHIP_EVENT_AUDIENCE) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }

@@ -1321,6 +1321,43 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-27. 0240 creates four brand-new holiday-learning tables
+  // and their indexes — nothing pre-existing is touched, so the reverse is
+  // pure DROPs in dependency order (progress events → items → plans →
+  // preferences). Dropping them DOES discard any holiday plans, marks, and
+  // preferences recorded while 0240 was live — export holiday_learning_*
+  // first if a rollback happens after real family onboarding.
+  "0240_holiday_learning_domain": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: purely additive forward migration (four new tables).
+-- Drops discard holiday-learning plans/items/marks/preferences recorded
+-- while 0240 was live — export the holiday_learning_* tables before rolling
+-- back a deployment that saw real parent activity. Child tables drop first
+-- so no FK blocks the parent drops.
+DROP INDEX IF EXISTS "holiday_learning_progress_events_plan_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_progress_events_idem_uq";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "holiday_learning_progress_events";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_plan_items_plan_day_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "holiday_learning_plan_items";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_plans_live_per_break_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_plans_break_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_plans_learner_status_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "holiday_learning_plans";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_preferences_learner_uq";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "holiday_learning_preferences";
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-08-27. 0239 is additive (two nullable columns + two partial
   // unique indexes) plus a derivable backfill of authority_level from the
   // publish `reason`. The mechanical reverse flagged the backfill UPDATE as

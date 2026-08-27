@@ -8,7 +8,7 @@ can teach the right topics each week.
 
 import json
 import logging
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -20,6 +20,21 @@ from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
 from brain_svc.services.curriculum_engine import generate_scope_sequence
+from brain_svc.services.curriculum_resolver import (
+    ResolverStoreError,
+    _assignment_rows,
+    _learner_classroom_ids,
+    _pick_active_unit,
+    _unit_objectives,
+    _version_units,
+    canonical_subject,
+    filter_eligible_assignment_rows,
+    select_active_assignment,
+)
+from brain_svc.services.holiday_planner import (
+    HOLIDAY_PLANNER_POLICY_VERSION,
+    build_holiday_plan_days,
+)
 from brain_svc.services.next_grade import fetch_next_grade_units
 from brain_svc.services.pacing_engine import (
     SCOPE_SOURCE_AI,
@@ -728,4 +743,332 @@ async def get_pacing_plan(
         "framework": plan["framework"],
         "gradeLevel": plan["grade_level"],
         "weeks": [_serialize_week(w) for w in weeks],
+    }
+
+
+# ---------------------------------------------------------------------------
+# Holiday-learning recommendation (syllabus-sync WS10)
+# ---------------------------------------------------------------------------
+class HolidayPlanPreferencesInput(BaseModel):
+    """Parent availability + workload preferences (family-svc relays them
+    verbatim; the planner clamps minutes to the age policy server-side)."""
+
+    available_days: list[str] = []
+    preferred_time_windows: list[str] = []
+    max_minutes_per_day: int = Field(default=20, ge=5, le=240)
+    rest_days: list[str] = []
+    offline_days: list[str] = []
+    emphasize_subjects: list[str] = []
+    exclude_subjects: list[str] = []
+    focus: str = Field(default="balanced", max_length=24)
+    frustration_tolerance: str | None = Field(default=None, max_length=16)
+
+
+class HolidayPlanRecommendRequest(BaseModel):
+    calendar_id: str | None = None
+    break_id: str | None = None
+    preferences: HolidayPlanPreferencesInput = Field(default_factory=HolidayPlanPreferencesInput)
+
+
+def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRequest):
+    """Resolve the break the plan targets: an explicit break_id (learner-guarded),
+    else the next break (end_date >= today) on the requested/newest calendar."""
+    if req.break_id:
+        row = db.execute(
+            text(
+                """SELECT b.id, b.calendar_id, b.kind, b.name, b.start_date, b.end_date,
+                          c.timezone
+                   FROM school_calendar_breaks b
+                   JOIN school_calendars c ON c.id = b.calendar_id
+                   WHERE b.id = :bid AND c.learner_id = :lid"""
+            ),
+            {"bid": req.break_id, "lid": learner_id},
+        ).mappings().first()
+        if not row:
+            raise HTTPException(status_code=404, detail="Break not found on the learner's calendar")
+        return row
+    cal = db.execute(
+        text(
+            """SELECT id, timezone FROM school_calendars
+               WHERE learner_id = :lid AND (CAST(:cid AS text) IS NULL OR id = CAST(:cid AS uuid))
+               ORDER BY created_at DESC LIMIT 1"""
+        ),
+        {"lid": learner_id, "cid": req.calendar_id},
+    ).mappings().first()
+    if not cal:
+        raise HTTPException(status_code=404, detail="No school calendar for this learner")
+    row = db.execute(
+        text(
+            """SELECT id, calendar_id, kind, name, start_date, end_date
+               FROM school_calendar_breaks
+               WHERE calendar_id = :cid AND end_date >= :today
+               ORDER BY start_date ASC LIMIT 1"""
+        ),
+        {"cid": cal["id"], "today": date.today().isoformat()},
+    ).mappings().first()
+    if not row:
+        raise HTTPException(status_code=404, detail="No upcoming break on the learner's calendar")
+    return {**dict(row), "timezone": cal["timezone"]}
+
+
+def _holiday_curriculum_inputs(
+    db: Session, learner_id: str, learner, break_start: str, notes: list[str]
+) -> tuple[list[dict], list[dict]]:
+    """Closing-term unmastered required objectives + next-unit prerequisites
+    from the learner's active PUBLISHED curriculum assignments, filtered by
+    the SAME eligibility policy the lesson resolver uses. Store failures
+    degrade to empty with a provenance note — never a fabricated objective."""
+    try:
+        classroom_ids = _learner_classroom_ids(db, learner_id)
+        rows = _assignment_rows(db, learner_id, dict(learner), classroom_ids)
+    except ResolverStoreError:
+        notes.append("curriculum_assignments_unavailable")
+        return [], []
+    tenant_id = str(learner["tenant_id"]) if learner.get("tenant_id") else None
+    eligible, _rejections = filter_eligible_assignment_rows(
+        rows,
+        learner_id=learner_id,
+        tenant_id=tenant_id,
+        classroom_ids=classroom_ids,
+        school_id=str(learner["school_id"]) if learner.get("school_id") else None,
+        district_id=str(learner["district_id"]) if learner.get("district_id") else None,
+        affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
+        learner_grade=learner.get("grade_level"),
+    )
+    # Mastery evidence: an objective counts as unmastered unless a
+    # mastered_independent / mastered_with_support outcome touches one of its
+    # standard codes or skill refs.
+    mastered_codes: set[str] = set()
+    mastered_skills: set[str] = set()
+    try:
+        ev_rows = db.execute(
+            text(
+                """SELECT skill_id, standard_code, outcome
+                   FROM adaptive_mastery_evidence WHERE learner_id = :lid"""
+            ),
+            {"lid": learner_id},
+        ).mappings().all()
+        for ev in ev_rows:
+            if str(ev.get("outcome") or "") in ("mastered_independent", "mastered_with_support"):
+                if ev.get("standard_code"):
+                    mastered_codes.add(str(ev["standard_code"]))
+                if ev.get("skill_id"):
+                    mastered_skills.add(str(ev["skill_id"]))
+    except Exception:
+        notes.append("mastery_evidence_unavailable")
+
+    # The last instructional day before the break anchors "closing term".
+    closing_day = (date.fromisoformat(break_start) - timedelta(days=1)).isoformat()
+    unmastered: list[dict] = []
+    prereqs: list[dict] = []
+    subjects = sorted({canonical_subject(r.get("subject")) for r in eligible})
+    for subject in subjects:
+        pick = select_active_assignment(eligible, subject, closing_day) or select_active_assignment(
+            eligible, subject, break_start
+        )
+        if not pick:
+            continue
+        version_id = str(pick.get("version_id") or "")
+        try:
+            units = _version_units(db, version_id)
+        except ResolverStoreError:
+            notes.append("curriculum_units_unavailable")
+            continue
+        if not units:
+            continue
+        active_unit = _pick_active_unit(units, closing_day, None) or units[0]
+        closing_units = [
+            u for u in units if u.get("term_number") == active_unit.get("term_number")
+        ] or [active_unit]
+        per_subject = 0
+        for unit in closing_units:
+            if per_subject >= 10:
+                break
+            try:
+                objectives = _unit_objectives(db, str(unit["id"]))
+            except ResolverStoreError:
+                notes.append("curriculum_objectives_unavailable")
+                break
+            for obj in objectives:
+                if per_subject >= 10:
+                    break
+                if str(obj.get("requirement") or "required") != "required":
+                    continue
+                codes = [str(c) for c in (obj.get("standard_codes") or [])]
+                skills = [str(s) for s in safe_json_parse(obj.get("skill_refs"), [])]
+                if any(c in mastered_codes for c in codes) or any(
+                    s in mastered_skills for s in skills
+                ):
+                    continue
+                per_subject += 1
+                unmastered.append(
+                    {
+                        "objectiveId": str(obj["id"]),
+                        "text": str(obj.get("objective_text") or ""),
+                        "subject": subject,
+                        "unitId": str(unit["id"]),
+                        "versionId": version_id,
+                        "standardCodes": codes,
+                        "masteryEvidence": [],
+                    }
+                )
+        # Prerequisite previews: the first required objectives of the unit
+        # that follows the closing unit in sequence.
+        next_units = [u for u in units if units.index(u) > units.index(active_unit)]
+        if next_units:
+            try:
+                next_objectives = _unit_objectives(db, str(next_units[0]["id"]))
+            except ResolverStoreError:
+                next_objectives = []
+            for obj in next_objectives[:2]:
+                if str(obj.get("requirement") or "required") != "required":
+                    continue
+                prereqs.append(
+                    {
+                        "objectiveId": str(obj["id"]),
+                        "text": str(obj.get("objective_text") or ""),
+                        "subject": subject,
+                        "unitId": str(next_units[0]["id"]),
+                        "versionId": version_id,
+                        "standardCodes": [str(c) for c in (obj.get("standard_codes") or [])],
+                    }
+                )
+    return unmastered, prereqs
+
+
+def _holiday_lms_items(
+    db: Session, learner_id: str, break_start: str, break_end: str, notes: list[str]
+) -> list[dict]:
+    """Approved/edited provider classwork due inside the break window. The
+    external tables may be absent/empty on a tenant — degrade to none with a
+    provenance note, never a guessed assignment."""
+    try:
+        rows = db.execute(
+            text(
+                """SELECT ci.id AS item_id, ci.title, ea.due_at, al.subject
+                   FROM external_learner_assignments ea
+                   JOIN external_classwork_items ci ON ci.id = ea.classwork_item_id
+                   JOIN external_content_alignments al ON al.classwork_item_id = ci.id
+                   WHERE ea.learner_id = :lid
+                     AND ea.deleted_at IS NULL
+                     AND al.review_status IN ('APPROVED', 'EDITED')
+                     AND ea.due_at IS NOT NULL
+                     AND ea.due_at >= CAST(:bs AS date)
+                     AND ea.due_at < CAST(:be AS date) + INTERVAL '1 day'
+                   ORDER BY ea.due_at ASC"""
+            ),
+            {"lid": learner_id, "bs": break_start, "be": break_end},
+        ).mappings().all()
+    except Exception:
+        notes.append("lms_classwork_unavailable")
+        return []
+    return [
+        {
+            "sourceItemId": str(r["item_id"]),
+            "title": r.get("title"),
+            "dueAt": r["due_at"].isoformat() if hasattr(r["due_at"], "isoformat") else str(r["due_at"]),
+            "subject": r.get("subject"),
+        }
+        for r in rows
+    ]
+
+
+@router.post("/{learner_id}/holiday-plan/recommend")
+async def recommend_holiday_plan(
+    learner_id: str,
+    request: HolidayPlanRecommendRequest,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """Deterministic holiday-plan recommendation for one break.
+
+    Gathers REAL inputs — the break from the learner's calendar, closing-term
+    unmastered required objectives from the active published curriculum,
+    mastery evidence, approved LMS classwork due in the window — and runs the
+    pure holiday planner. Nothing is persisted here: family-svc owns the plan
+    lifecycle and only saves what the parent approves.
+    """
+    verify_learner_access(db, auth, learner_id)
+    learner = db.execute(
+        text(
+            """SELECT tenant_id, grade_level, school_id, district_id,
+                      affiliation_status, curriculum_alignment
+               FROM learners WHERE id = :lid"""
+        ),
+        {"lid": learner_id},
+    ).mappings().first()
+    if not learner:
+        raise HTTPException(status_code=404, detail="Learner not found")
+
+    break_row = _holiday_break_row(db, learner_id, request)
+    break_start = _require_iso_date(str(break_row["start_date"]), "break.start_date")
+    break_end = _require_iso_date(str(break_row["end_date"]), "break.end_date")
+
+    notes: list[str] = []
+    unmastered, prereqs = _holiday_curriculum_inputs(db, learner_id, learner, break_start, notes)
+    lms_items = _holiday_lms_items(db, learner_id, break_start, break_end, notes)
+
+    alignment = safe_json_parse(learner.get("curriculum_alignment"))
+    bridge_opt_in = alignment.get("summer_bridge_opt_in") is True
+    if not bridge_opt_in:
+        plan_row = db.execute(
+            text(
+                """SELECT bool_or(opt_in_summer_bridge) AS opted
+                   FROM learner_pacing_plans
+                   WHERE learner_id = :lid AND status = 'active'"""
+            ),
+            {"lid": learner_id},
+        ).mappings().first()
+        bridge_opt_in = bool(plan_row.get("opted")) if plan_row else False
+
+    prefs = request.preferences
+    result = build_holiday_plan_days(
+        {
+            "break_dates": {"start": break_start, "end": break_end, "timezone": break_row.get("timezone")},
+            "available_days": prefs.available_days,
+            "preferred_time_windows": prefs.preferred_time_windows,
+            "max_minutes_per_day": prefs.max_minutes_per_day,
+            "rest_days": prefs.rest_days,
+            "offline_days": prefs.offline_days,
+            "subject_priorities": {
+                "emphasize": prefs.emphasize_subjects,
+                "exclude": prefs.exclude_subjects,
+                "focus": prefs.focus,
+            },
+            "unmastered_objectives": unmastered,
+            "upcoming_unit_prerequisites": prereqs,
+            "approved_lms_items_due": lms_items,
+            "grade_level": learner.get("grade_level"),
+            "summer_bridge_opt_in": bridge_opt_in and str(break_row.get("kind")) == "summer",
+            "frustration_tolerance": prefs.frustration_tolerance,
+            "provenance_notes": notes,
+        }
+    )
+    logger.info(
+        "holiday plan recommended learner=%s break=%s days=%d activeDays=%d warning=%s",
+        learner_id,
+        break_row["id"],
+        len(result["days"]),
+        result["totals"]["activeDays"],
+        bool(result["workload_warning"]),
+    )
+    return {
+        "learnerId": learner_id,
+        "breakRef": {
+            "calendarId": str(break_row["calendar_id"]),
+            "breakId": str(break_row["id"]),
+            "name": break_row.get("name") or "School break",
+            "startDate": break_start,
+            "endDate": break_end,
+            "timezone": break_row.get("timezone"),
+            "kind": break_row.get("kind"),
+        },
+        "days": result["days"],
+        "totals": result["totals"],
+        "workloadWarning": result["workload_warning"],
+        "provenance": {
+            "recommendationInputs": result["provenance_inputs"],
+            "generatedAt": datetime.now(UTC).isoformat(),
+        },
+        "generationPolicyVersion": HOLIDAY_PLANNER_POLICY_VERSION,
     }

@@ -8,7 +8,11 @@ import { emitTutorAudit } from "../lib/audit.js";
 import { fetchBrainContext, getFunctioningLevel, brainIdentityFrom } from "../lib/brain.js";
 import {
   fetchCurriculumContext,
+  fetchExternalInstructionalFocus,
+  selectExternalFocusEntry,
+  externalFocusProvenance,
   isAuthoritativeCurriculumContext,
+  legacyUploadsFallbackEnabled,
   toCurriculumFocus,
   curriculumProvenanceColumns,
 } from "../lib/curriculum-context.js";
@@ -589,6 +593,22 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment.detectedSubject || "OTHER").toUpperCase()] ||
         (assignment.subject || "other").toLowerCase();
       const curriculumContext = await fetchCurriculumContext(learnerId, startFocusSubject);
+      const provenanceColumns = curriculumProvenanceColumns(curriculumContext);
+      // WS4 overlay parity: when the resolver context is authoritative, an
+      // APPROVED external classwork item is noted in the session provenance
+      // (it may PRIORITIZE practice; it never replaces the published
+      // objective, so the curriculum columns stay resolver truth).
+      if (isAuthoritativeCurriculumContext(curriculumContext)) {
+        const externalFocusEntry = selectExternalFocusEntry(
+          await fetchExternalInstructionalFocus(learnerId, startFocusSubject),
+        );
+        if (externalFocusEntry) {
+          provenanceColumns.curriculumProvenance = {
+            ...provenanceColumns.curriculumProvenance,
+            externalFocus: externalFocusProvenance(externalFocusEntry),
+          };
+        }
+      }
       const [session] = await db
         .insert(homeworkSessions)
         .values({
@@ -596,7 +616,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           learnerId,
           tutorSku,
           ...brainIdentity,
-          ...curriculumProvenanceColumns(curriculumContext),
+          ...provenanceColumns,
           messages: [],
         })
         .returning();
@@ -776,14 +796,22 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         HOMEWORK_SUBJECT_TO_FOCUS[(assignment?.detectedSubject || "OTHER").toUpperCase()] ||
         (assignment?.subject || "other").toLowerCase();
       // GEN-ED Phase 7: resolver-first; the legacy curriculum_uploads read is
-      // only the fallback when the resolver is unreachable or degraded.
+      // only the fallback when the resolver is unreachable or degraded — and
+      // only while the WS4 legacy-fallback flag is still on.
       const curriculumContext = await fetchCurriculumContext(session.learnerId, focusSubject);
       if (isAuthoritativeCurriculumContext(curriculumContext)) {
         (brainContext as any).curriculum_focus = toCurriculumFocus(curriculumContext);
-      } else {
+      } else if (legacyUploadsFallbackEnabled()) {
         try {
           const focus = await getActiveCurriculumFocus(db, session.learnerId, focusSubject);
-          if (focus) (brainContext as any).curriculum_focus = focus;
+          if (focus) {
+            (brainContext as any).curriculum_focus = focus;
+            logger.info("tutor_legacy_curriculum_focus_used", {
+              learnerId: session.learnerId,
+              subject: focusSubject,
+              surface: "homework_message",
+            });
+          }
         } catch (err) {
           logger.error("Failed to load curriculum focus for homework (non-blocking)", {
             err: String(err),
