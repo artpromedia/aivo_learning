@@ -53,7 +53,7 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
         <Pressable style={s.scrim} onPress={() => setMenu(false)}>
           {/* Sheet absorbs the press so taps inside don't trigger the scrim's close.
               It scrolls: ten nav rows + three preference blocks + sign-out overflow
-              every phone viewport, and a clipped sign-out is unreachable (run #236
+              every phone viewport, and a clipped sign-out is unreachable (run 236
               lost all nine iOS walk-outs to exactly that). */}
           <Pressable style={s.sheet} onPress={undefined}>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.sheetContent} testID="learner-menu-sheet">
