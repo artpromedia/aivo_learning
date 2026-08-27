@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
@@ -46,14 +46,30 @@ describe("dyslexia (mastery gate)", () => {
 });
 
 describe("SLP (trial-by-trial)", () => {
-  it("records a scored trial that improves with practice", async () => {
+  const originalSpeechEvalUrl = process.env.SPEECH_EVAL_SVC_URL;
+  afterEach(() => {
+    if (originalSpeechEvalUrl === undefined) delete process.env.SPEECH_EVAL_SVC_URL;
+    else process.env.SPEECH_EVAL_SVC_URL = originalSpeechEvalUrl;
+  });
+
+  it("refuses to fabricate a score when no speech-eval backend is configured — no trial row, honest state", async () => {
+    delete process.env.SPEECH_EVAL_SVC_URL;
     const r1 = await recordSpecialNeeds(db, teacher, "liam", { mode: "slp" });
-    expect(r1!.slp!.trials).toBe(1);
-    expect(r1!.slp!.lastScore).toBeGreaterThan(0);
+    expect(r1!.slp!.trials).toBe(0);
+    expect(r1!.slp!.scoringAvailable).toBe(false);
     const r2 = await recordSpecialNeeds(db, teacher, "liam", { mode: "slp" });
-    expect(r2!.slp!.trials).toBe(2);
-    expect(r2!.slp!.lastScore).toBeGreaterThanOrEqual(r1!.slp!.lastScore);
-    expect((await db.select().from(s.slpTrials).where(eq(s.slpTrials.learnerId, "liam"))).length).toBe(2);
+    expect(r2!.slp!.trials).toBe(0);
+    expect((await db.select().from(s.slpTrials).where(eq(s.slpTrials.learnerId, "liam"))).length).toBe(0);
+    // The refusal itself is audited, distinctly from a real trial.
+    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "slp_trial_unavailable")))).length).toBeGreaterThanOrEqual(2);
+    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "slp_trial")))).length).toBe(0);
+  });
+
+  it("still refuses (no audio capture exists) even when a speech-eval backend URL is configured", async () => {
+    process.env.SPEECH_EVAL_SVC_URL = "https://speech-eval.internal.example";
+    const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "slp" });
+    expect(r!.slp!.scoringAvailable).toBe(false);
+    expect((await db.select().from(s.slpTrials).where(eq(s.slpTrials.learnerId, "liam"))).length).toBe(0);
   });
 });
 
