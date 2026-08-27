@@ -29,12 +29,12 @@ app.include_router(readiness.router, prefix="/api/model-serving", tags=["readine
 app.include_router(model_program.router, prefix="/api/model-serving", tags=["model-program"])
 
 
-@app.get("/api/model-serving/health")
-def health() -> dict:
+def _health_payload() -> dict:
     from model_serving_svc.db import get_engine
 
     return {
         "status": "ok",
+        "service": "model-serving-svc",
         "registryConfigured": get_engine() is not None,
         "killSwitch": [
             m.strip()
@@ -42,3 +42,22 @@ def health() -> dict:
             if m.strip()
         ],
     }
+
+
+@app.get("/api/model-serving/health")
+def health() -> dict:
+    return _health_payload()
+
+
+# ALSO mounted at root (no prefix, no auth) so k8s liveness/readiness probes
+# and ci/components.json's smoke check can hit /health without a service
+# token — the same dual-mount convention curriculum-svc/brain-svc/ai-svc use
+# (routes/health.py: root_router alongside the prefixed router).
+@app.get("/health", include_in_schema=False)
+def root_health() -> dict:
+    return _health_payload()
+
+
+@app.get("/healthz", include_in_schema=False)
+def root_healthz() -> dict:
+    return _health_payload()

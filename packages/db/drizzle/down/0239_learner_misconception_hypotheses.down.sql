@@ -8,8 +8,13 @@
 --   * every learner-specific misconception hypothesis, its evidence trail,
 --     and its transition audit log are discarded — export first if rolling
 --     back after real detector/lifecycle use.
---   * `curriculum_misconceptions` (0211) is untouched; only the per-learner
---     attribution introduced by 0239 is removed.
+--   * `curriculum_misconceptions` (0211) is intentionally left alone here:
+--     the 3 rows 0239 seeds (perimeter_for_area, radius_diameter_swap,
+--     denominator_addition) are curriculum VOCABULARY, not per-learner
+--     attribution — leaving them in place after rollback is inert (nothing
+--     references them once learner_misconception_hypotheses is dropped) and
+--     avoids deleting rows a later migration or curriculum-svc import may
+--     have started depending on by the same id.
 DROP INDEX IF EXISTS "idx_learner_misconception_hyp_events_learner";
 --> statement-breakpoint
 DROP INDEX IF EXISTS "idx_learner_misconception_hyp_events_hypothesis";

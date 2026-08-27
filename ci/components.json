@@ -613,6 +613,24 @@
       "ingressHost": null
     },
     {
+      "name": "model-serving-svc",
+      "kind": "python-service",
+      "required": false,
+      "image": "aivo-model-serving-svc",
+      "source": "services/model-serving-svc",
+      "workspace": null,
+      "dockerfile": "docker/Dockerfile.python-service",
+      "buildArgs": {
+        "SERVICE_NAME": "model-serving-svc"
+      },
+      "port": 3000,
+      "health": "/health",
+      "deploy": "helm",
+      "helmChart": "infra/helm/aivo-service",
+      "k8sDeployment": "model-serving-svc",
+      "ingressHost": null
+    },
+    {
       "name": "web-learner",
       "kind": "webapp",
       "required": true,

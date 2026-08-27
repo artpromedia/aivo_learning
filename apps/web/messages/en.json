@@ -4248,7 +4248,9 @@
         "myTurn": "My turn",
         "privacy": "Recorded only for your therapist · trial-by-trial data feeds the IEP speech goal.",
         "howToTitle": "How to make this sound",
-        "progress": "{mastered} of {total} sounds mastered"
+        "progress": "{mastered} of {total} sounds mastered",
+        "unavailableTitle": "Not available yet",
+        "unavailableBody": "Live speech scoring isn't connected in this environment yet. Practice out loud with the sound above — nothing here is being scored right now."
       },
       "ef": {
         "sub": "Big tasks feel smaller in chunks. Check one off whenever youre ready — no timer.",

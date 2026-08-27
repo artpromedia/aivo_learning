@@ -104,7 +104,6 @@ export interface HypothesisIdentity {
 }
 
 export function freshHypothesis(
-  identity: HypothesisIdentity,
   now: Date,
   status: MisconceptionHypothesisStatus = "considered",
 ): HypothesisSnapshot {

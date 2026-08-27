@@ -61,6 +61,10 @@ export function TodayScreen({ envelope, reload }: TodayScreenProps) {
     [plan.planId, role, navigate, reload],
   );
 
+  const onHowMade = React.useCallback(() => {
+    setWhyItem(plan.items.find((i) => i.whyThis) ?? null);
+  }, [plan.items]);
+
   const onChoose = React.useCallback(
     async (item: TodayPlanItemVM, choiceId: string) => {
       const result = await choosePlanOption(plan.planId, item.id, choiceId);
@@ -113,7 +117,7 @@ export function TodayScreen({ envelope, reload }: TodayScreenProps) {
             <Text
               accessibilityRole="button"
               accessibilityLabel={t("howMade")}
-              onPress={() => setWhyItem(plan.items.find((i) => i.whyThis) ?? null)}
+              onPress={onHowMade}
               style={s.howMade}
             >
               {t("howMade")}

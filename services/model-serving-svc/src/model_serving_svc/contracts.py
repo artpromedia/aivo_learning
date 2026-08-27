@@ -40,6 +40,7 @@ stock worker earns canary/production the same way a derivative does.
 from __future__ import annotations
 
 import re
+from itertools import pairwise
 from typing import Any
 
 AIVO_MODEL_FAMILY = (
@@ -94,6 +95,95 @@ _RFC3339_RE = re.compile(
 TRAFFIC_STAGES = ("canary", "production")
 
 
+def validate_stock_acquisition(record: dict[str, Any]) -> list[str]:
+    """Every problem with an approved-stock ACQUISITION RECORD (issue-list
+    convention). This is the evidence that an unmodified upstream
+    checkpoint completed AIVO's full lifecycle — candidate, metadata
+    capture, terms review, security review, acquisition with immutable
+    digests, compatibility verification, AIVO evaluation — before it may
+    be registered under the truthful `approved_stock` identity
+    (Workstream 12A). It plays the receipt's role for a stock worker: no
+    acquisition record, no binding.
+
+    Every checkpoint is dated; the two human reviews additionally name a
+    reviewer and must have DECIDED `approved` (a pending or rejected
+    review blocks exactly like a missing one). Checkpoints present are
+    also required to be non-decreasing in time — a record cannot claim a
+    security review that happened before the candidate was even captured.
+    """
+    issues: list[str] = []
+
+    def req_str(field: str) -> None:
+        value = record.get(field)
+        if not isinstance(value, str) or not value.strip():
+            issues.append(f"missing:{field}")
+
+    def req_ts(field: str) -> str | None:
+        value = record.get(field)
+        if not isinstance(value, str) or not _RFC3339_RE.match(value):
+            issues.append(f"missing-or-invalid-timestamp:{field}")
+            return None
+        return value
+
+    def req_review(field: str) -> str | None:
+        review = record.get(field)
+        if not isinstance(review, dict):
+            issues.append(f"missing:{field}")
+            return None
+        if not isinstance(review.get("reviewedBy"), str) or not review["reviewedBy"].strip():
+            issues.append(f"missing:{field}.reviewedBy")
+        reviewed_at = review.get("reviewedAt")
+        if not isinstance(reviewed_at, str) or not _RFC3339_RE.match(reviewed_at):
+            issues.append(f"missing-or-invalid-timestamp:{field}.reviewedAt")
+            reviewed_at = None
+        if review.get("decision") != "approved":
+            issues.append(f"{field}-not-approved:{review.get('decision')}")
+        return reviewed_at
+
+    # Retains upstream identity and lineage — never described as AIVO-trained.
+    req_str("upstreamModelRef")
+    req_str("upstreamRevision")
+    upstream_digest = record.get("upstreamArtifactDigest")
+    if not isinstance(upstream_digest, str) or not _DIGEST_RE.match(upstream_digest):
+        issues.append("missing-or-invalid:upstreamArtifactDigest")
+    req_str("licenseIdentifier")
+    req_str("modelCardRef")
+
+    # Explicit use restrictions (never implicitly "general purpose").
+    restrictions = record.get("useRestrictions")
+    if (
+        not isinstance(restrictions, list)
+        or not restrictions
+        or not all(isinstance(r, str) and r.strip() for r in restrictions)
+    ):
+        issues.append("missing:useRestrictions")
+
+    # The lifecycle checkpoints, in the order the packet names them.
+    candidate_at = req_ts("candidateCapturedAt")
+    metadata_at = req_ts("metadataCapturedAt")
+    terms_at = req_review("termsReview")
+    security_at = req_review("securityReview")
+    acquired_at = req_ts("acquiredAt")
+    compatibility_at = req_ts("compatibilityVerifiedAt")
+    evaluation_at = req_ts("evaluationPassedAt")
+
+    ordered = (
+        ("candidateCapturedAt", candidate_at),
+        ("metadataCapturedAt", metadata_at),
+        ("termsReview.reviewedAt", terms_at),
+        ("securityReview.reviewedAt", security_at),
+        ("acquiredAt", acquired_at),
+        ("compatibilityVerifiedAt", compatibility_at),
+        ("evaluationPassedAt", evaluation_at),
+    )
+    present = [(name, ts) for name, ts in ordered if ts is not None]
+    for (prev_name, prev_ts), (name, ts) in pairwise(present):
+        if ts < prev_ts:
+            issues.append(f"lifecycle-out-of-order:{name}-before-{prev_name}")
+
+    return issues
+
+
 def validate_binding(binding: dict[str, Any]) -> list[str]:
     """Return every violation (issue-list convention — audits see all
     problems at once, not just the first)."""
@@ -104,6 +194,10 @@ def validate_binding(binding: dict[str, Any]) -> list[str]:
         if value in (None, ""):
             issues.append(f"missing:{field}")
         return value
+
+    identity_kind = binding.get("identityKind", DEFAULT_BINDING_IDENTITY_KIND)
+    if identity_kind not in BINDING_IDENTITY_KINDS:
+        issues.append(f"unknown-identity-kind:{identity_kind}")
 
     model_id = req("modelId")
     if model_id and model_id not in AIVO_MODEL_FAMILY:
@@ -120,6 +214,35 @@ def validate_binding(binding: dict[str, Any]) -> list[str]:
     activated = binding.get("activatedAt")
     if activated and not _RFC3339_RE.match(str(activated)):
         issues.append("activated-at-format")
+
+    # Workstream 12A/12B: identity-kind-specific evidence. Checked here (not
+    # only at the route) so a pure validate_binding(dict) call — the same
+    # convention every other rule in this function follows — sees the full
+    # issue list without touching the database.
+    task_classes = binding.get("certifiedTaskClasses")
+    if identity_kind == "approved_stock":
+        # "may not receive traffic outside its certified task classes" —
+        # unlike a derivative (unrestricted/general by default), a stock
+        # worker must NAME what it is certified for.
+        if not isinstance(task_classes, list) or not task_classes:
+            issues.append("missing:certifiedTaskClasses")
+        acquisition = binding.get("stockAcquisition")
+        if not isinstance(acquisition, dict):
+            issues.append("missing:stockAcquisition")
+        else:
+            issues.extend(
+                f"stockAcquisition.{issue}"
+                for issue in validate_stock_acquisition(acquisition)
+            )
+    elif task_classes is not None:
+        # Optional even for a derivative — declaring it lets the semantic-
+        # alias resolver route restricted traffic honestly either way.
+        if not isinstance(task_classes, list) or not task_classes:
+            issues.append("certifiedTaskClasses-invalid-format")
+    if isinstance(task_classes, list):
+        issues.extend(
+            f"unknown-task-class:{tc}" for tc in task_classes if tc not in CERTIFIED_TASK_CLASSES
+        )
 
     scorecard = binding.get("scorecard")
     if not isinstance(scorecard, dict):

@@ -47,6 +47,18 @@ export interface SubjectContextRequest {
   deliveryLevel?: string;
   functioningLevel?: FunctioningLevel;
   brainContext: BrainContextSnapshot;
+  /**
+   * Day-One Workstream 4: tenant scope for learner-specific misconception
+   * hypothesis persistence (see `services/misconception-service.ts`). Not
+   * part of the original contract — optional and additive. When absent,
+   * the route falls back to the verified service caller's
+   * `x-tenant-id` (`request.enterpriseContext.tenant.tenantId`); if
+   * neither is available, topic-matched misconception risks are still
+   * returned in the response but no learner-specific row is persisted
+   * (tenant_id is NOT NULL on `learner_misconception_hypotheses` — this
+   * degrades honestly rather than writing a fabricated tenant).
+   */
+  tenantId?: string;
 }
 
 export interface MasteryGap {

@@ -12,6 +12,12 @@ import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { PHONEMES, cueLevelForScore, classifyError, targetForProgress, CUEING_LEVELS } from "../services/special-needs/phonemes";
 import { recordSpecialNeeds, getSlpDetail } from "../services/special-needs/service";
 
+// speech-eval-svc is never configured in tests — see server/__tests__/special-needs.test.ts
+// "SLP (trial-by-trial)" for the honest-refusal coverage. This file's "enriched SLP
+// service" cases seed a trial row directly (bypassing recordSlp) to pin the READ-side
+// detail composition (developmental norm + cueing/error classification) independently
+// of whatever produced the row — a real ASR result, once one exists, shapes identically.
+
 describe("phoneme inventory (pure)", () => {
   it("carries developmental norms in acquisition order", () => {
     expect(PHONEMES.length).toBeGreaterThanOrEqual(12);
@@ -47,19 +53,32 @@ describe("enriched SLP service", () => {
     await seed(db);
   });
 
-  it("records cue level + error type per trial and exposes the working target detail", async () => {
-    await recordSpecialNeeds(db, teacher, "liam", { mode: "slp" });
-    const [trial] = await db.select().from(s.slpTrials).where(and(eq(s.slpTrials.tenantId, T), eq(s.slpTrials.learnerId, "liam")));
-    expect(trial.cueLevel).toBeTruthy();
-    expect(trial.errorType).toBeTruthy();
-    expect(trial.target).toBe(PHONEMES[0].symbol); // starts at the earliest-acquired sound
+  it("recording a trial with no speech-eval backend configured honestly refuses (see special-needs.test.ts for full coverage)", async () => {
+    delete process.env.SPEECH_EVAL_SVC_URL;
+    const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "slp" });
+    expect(r!.slp!.scoringAvailable).toBe(false);
+    expect((await db.select().from(s.slpTrials).where(and(eq(s.slpTrials.tenantId, T), eq(s.slpTrials.learnerId, "liam")))).length).toBe(0);
+  });
+
+  it("composes the working target detail (developmental norm + cueing/error classification) from persisted trial data", async () => {
+    const target = PHONEMES[0]; // earliest-acquired sound — targetForProgress(0)
+    const cueLevel = cueLevelForScore(88);
+    const errorType = classifyError(88);
+    await db.insert(s.slpTrials).values({
+      tenantId: T, learnerId: "liam", target: target.symbol, word: target.word,
+      score: 88, cueLevel, errorType,
+    });
 
     const detail = await getSlpDetail(db, teacher, "liam");
-    expect(detail!.target).toBe(PHONEMES[0].symbol);
-    expect(detail!.ageOfAcquisition).toBe(PHONEMES[0].ageOfAcquisition);
+    expect(detail!.target).toBe(target.symbol);
+    expect(detail!.ageOfAcquisition).toBe(target.ageOfAcquisition);
     expect(detail!.inventorySize).toBe(PHONEMES.length);
     expect(detail!.placementCue.length).toBeGreaterThan(0);
     expect(detail!.cueingHierarchy.length).toBe(CUEING_LEVELS.length);
+    expect(detail!.cueLevel).toBe(cueLevel);
+    expect(detail!.errorType).toBe(errorType);
+    expect(detail!.lastScore).toBe(88);
+    expect(detail!.scoringAvailable).toBe(false); // no speech-eval backend configured in tests
   });
 
   it("denies cross-tenant access", async () => {

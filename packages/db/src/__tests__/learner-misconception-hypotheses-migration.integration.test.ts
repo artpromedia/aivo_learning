@@ -78,6 +78,20 @@ afterAll(async () => {
 });
 
 describe("0239_learner_misconception_hypotheses — schema + constraints", () => {
+  it("seeds the 3 math curriculum_misconceptions rows the topic-match wiring depends on", async (ctx) => {
+    if (!db || !client) return ctx.skip(skipReason);
+    const rows = await client!<{ id: string }[]>`
+      SELECT id FROM curriculum_misconceptions
+      WHERE id IN ('perimeter_for_area', 'radius_diameter_swap', 'denominator_addition')
+      ORDER BY id
+    `;
+    expect(rows.map((r) => r.id)).toEqual([
+      "denominator_addition",
+      "perimeter_for_area",
+      "radius_diameter_swap",
+    ]);
+  });
+
   it("creates the identity unique constraint and the curriculum_misconceptions FK", async (ctx) => {
     if (!db) return ctx.skip(skipReason);
 

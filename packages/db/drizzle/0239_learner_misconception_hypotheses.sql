@@ -16,6 +16,9 @@
 --     evidence never influences the hypothesis).
 --   - `learner_misconception_hypothesis_events`: append-only transition
 --     audit log, one row per status change.
+--   - 3 seed rows in `curriculum_misconceptions` (see block near the end of
+--     this file) so the new FK from `learner_misconception_hypotheses` has
+--     real vocabulary to reference for the math topic-match wiring.
 CREATE TABLE IF NOT EXISTS "learner_misconception_hypotheses" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   "tenant_id" uuid NOT NULL,
@@ -106,3 +109,42 @@ CREATE INDEX IF NOT EXISTS "idx_learner_misconception_hyp_events_hypothesis"
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_learner_misconception_hyp_events_learner"
   ON "learner_misconception_hypothesis_events" ("tenant_id","learner_id","occurred_at");
+--> statement-breakpoint
+-- `curriculum_misconceptions` (0211) ships with ZERO seed rows (GL-A4-4 gap:
+-- schema-only, unseeded). The new FK above makes that gap load-bearing: NO
+-- hypothesis can be created for a misconception id that isn't already a
+-- vocabulary row. Register the 3 math misconceptions subject-brain-svc's
+-- existing static topic-match store already asserts exist
+-- (services/subject-brain-svc/src/services/misconception-store.ts) under
+-- their EXISTING ids, so the topic-match -> `considered` wiring (Workstream
+-- 4 BUILD item 3) has a real vocabulary row to point at instead of failing
+-- the FK on every call. This is not new invented content — it is the same
+-- 3 misconceptions that store already ships, given a formal catalogue
+-- entry. Idempotent; does not touch any other subject's rows.
+INSERT INTO "curriculum_misconceptions" ("id", "subject", "label", "description", "indicators", "source")
+VALUES
+  (
+    'perimeter_for_area',
+    'math',
+    'Confusing perimeter with area',
+    'Learner applies the perimeter formula/reasoning when area was requested, or the area formula/reasoning when perimeter was requested.',
+    '["uses 2*(l+w) when area was requested","uses l*w when perimeter was requested","answer has a linear unit where a squared unit was expected"]'::jsonb,
+    'subject-brain-svc misconception-store.ts (Day-One Workstream 4 crosswalk)'
+  ),
+  (
+    'radius_diameter_swap',
+    'math',
+    'Swapping radius and diameter',
+    'Learner substitutes the diameter value where radius was requested, or the radius value where diameter was requested.',
+    '["uses the diameter figure as the radius","uses the radius figure as the diameter"]'::jsonb,
+    'subject-brain-svc misconception-store.ts (Day-One Workstream 4 crosswalk)'
+  ),
+  (
+    'denominator_addition',
+    'math',
+    'Adding denominators when adding fractions',
+    'Learner adds numerators and denominators directly (a/b + c/d = (a+c)/(b+d)) instead of finding a common denominator.',
+    '["1/2 + 1/3 answered as 2/5","denominators added instead of a common denominator found"]'::jsonb,
+    'subject-brain-svc misconception-store.ts (Day-One Workstream 4 crosswalk)'
+  )
+ON CONFLICT ("id") DO NOTHING;
