@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.3.0/TutorAgentObservation.schema.json",
-  "contractVersion": "1.3.0",
+  "$id": "https://contracts.aivolearning.com/1.4.0/TutorAgentObservation.schema.json",
+  "contractVersion": "1.4.0",
   "$ref": "#/definitions/TutorAgentObservation",
   "definitions": {
     "TutorAgentObservation": {

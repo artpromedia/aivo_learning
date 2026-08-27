@@ -1,0 +1,25 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.4.0/StandardRef.schema.json",
+  "contractVersion": "1.4.0",
+  "$ref": "#/definitions/StandardRef",
+  "definitions": {
+    "StandardRef": {
+      "type": "object",
+      "properties": {
+        "framework": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "$ref": "#/definitions/StandardRef/properties/framework"
+        }
+      },
+      "required": [
+        "framework",
+        "code"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

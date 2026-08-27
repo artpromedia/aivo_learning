@@ -7,6 +7,12 @@ import {
   actionCandidateSchema,
   appliedDecisionReceiptSchema,
   assessmentEvidenceSchema,
+  groundingReceiptSchema,
+  languageContextSchema,
+  learnerInteractionEventV2Schema,
+  learnerMisconceptionHypothesisSchema,
+  learnerSkillMemoryStateSchema,
+  misconceptionRemediationRecipeSchema,
   modelDeploymentBindingSchema,
   nextBestLearningActionDecisionSchema,
   rewardSignalSchema,
@@ -14,10 +20,18 @@ import {
   unavailableStateEnvelopeSchema,
 } from "./schema.js";
 import {
+  accessBarrierInteractionFixture,
   assessmentEvidenceFixture,
   actionCandidateFixture,
   appliedDecisionReceiptFixture,
+  fallbackGroundingReceiptFixture,
+  groundingReceiptFixture,
   ineligibleCandidateFixture,
+  languageContextFixture,
+  learnerInteractionEventV2Fixture,
+  learnerMisconceptionHypothesisFixture,
+  learnerSkillMemoryStateFixture,
+  misconceptionRemediationRecipeFixture,
   modelDeploymentBindingFixture,
   modelScorecardRefFixture,
   nextBestLearningActionDecisionFixture,
@@ -225,5 +239,157 @@ describe("tutor capability packs stay canonical and honest", () => {
       },
     };
     expect(unavailableStateEnvelopeSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("V1.4 invariant: interaction evidence is honest and privacy-safe", () => {
+  it("extra variant fixtures validate (barrier interaction, fallback receipt)", () => {
+    expect(
+      learnerInteractionEventV2Schema.safeParse(accessBarrierInteractionFixture).success,
+    ).toBe(true);
+    expect(
+      groundingReceiptSchema.safeParse(fallbackGroundingReceiptFixture).success,
+    ).toBe(true);
+  });
+
+  it("raw keystroke/deleted-text fields are structurally impossible", () => {
+    for (const key of ["keystrokes", "keyTimings", "deletedText", "rawInput"]) {
+      const bad = {
+        ...learnerInteractionEventV2Fixture,
+        behavior: { ...learnerInteractionEventV2Fixture.behavior, [key]: "x" },
+      };
+      expect(learnerInteractionEventV2Schema.safeParse(bad).success).toBe(false);
+    }
+  });
+
+  it("exact latencies cannot be expressed — only closed coarse buckets", () => {
+    const bad = {
+      ...learnerInteractionEventV2Fixture,
+      behavior: {
+        ...learnerInteractionEventV2Fixture.behavior,
+        activeResponseMsBucket: "31450ms",
+      },
+    };
+    expect(learnerInteractionEventV2Schema.safeParse(bad).success).toBe(false);
+  });
+
+  it("supported success cannot masquerade as independent success", () => {
+    const bad = {
+      ...learnerInteractionEventV2Fixture,
+      support: { ...learnerInteractionEventV2Fixture.support, supported: true },
+    };
+    expect(learnerInteractionEventV2Schema.safeParse(bad).success).toBe(false);
+  });
+
+  it("a barrier outcome must carry the barrier", () => {
+    const bad = {
+      ...accessBarrierInteractionFixture,
+      accessBarrier: { present: false, kind: null },
+    };
+    expect(learnerInteractionEventV2Schema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("V1.4 invariant: retention is verified only by delayed independent retrieval", () => {
+  it("rejects retained without a delayed probe on record", () => {
+    const bad = {
+      ...learnerSkillMemoryStateFixture,
+      retentionStatus: "retained",
+    };
+    expect(learnerSkillMemoryStateSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("accepts retained once a delayed probe and independent retrieval exist", () => {
+    const ok = {
+      ...learnerSkillMemoryStateFixture,
+      retentionStatus: "retained",
+      lastDelayedProbeAt: "2026-07-18T09:05:00Z",
+    };
+    expect(learnerSkillMemoryStateSchema.safeParse(ok).success).toBe(true);
+  });
+
+  it("insufficient-evidence cannot carry a retention estimate (honest nulls)", () => {
+    const bad = {
+      ...learnerSkillMemoryStateFixture,
+      retentionStatus: "insufficient-evidence",
+      nextReviewAt: null,
+    };
+    expect(learnerSkillMemoryStateSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("V1.4 invariant: misconception statuses are evidence-bound", () => {
+  it("rejects supported-by-evidence without supporting evidence ids", () => {
+    const bad = {
+      ...learnerMisconceptionHypothesisFixture,
+      supportingEvidenceIds: [],
+    };
+    expect(learnerMisconceptionHypothesisSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects resolved without resolution evidence and timestamp", () => {
+    const bad = {
+      ...learnerMisconceptionHypothesisFixture,
+      status: "resolved",
+    };
+    expect(learnerMisconceptionHypothesisSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("a recipe permitting answer leakage is unrepresentable", () => {
+    const bad = {
+      ...misconceptionRemediationRecipeFixture,
+      forbiddenAnswerLeakage: false,
+    };
+    expect(misconceptionRemediationRecipeSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("recipe learner copy obeys the learner-safe rules", () => {
+    const bad = {
+      ...misconceptionRemediationRecipeFixture,
+      learnerExplanation: "You scored 40% on fractions.",
+    };
+    expect(misconceptionRemediationRecipeSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("V1.4 invariant: language capability is a closed state, never a locale", () => {
+  it("rejects a bare locale string where a capability state belongs", () => {
+    const bad = { ...languageContextFixture, asrCapability: "es-US" };
+    expect(languageContextSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe("V1.4 invariant: grounding receipts prove, never assert", () => {
+  it("rejects a generated receipt with a failed validator", () => {
+    const bad = {
+      ...groundingReceiptFixture,
+      validatorVerdicts: [
+        { validatorKey: "child-safety", version: "5", verdict: "fail", note: null },
+      ],
+    };
+    expect(groundingReceiptSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects a generated receipt with no validator verdicts at all", () => {
+    const bad = { ...groundingReceiptFixture, validatorVerdicts: [] };
+    expect(groundingReceiptSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects an authored/fallback receipt fabricating model provenance", () => {
+    const bad = {
+      ...fallbackGroundingReceiptFixture,
+      modelVersion: "hosted:claude-haiku-4-5",
+      promptVersion: "socratic-hint/2026-07-04.1",
+    };
+    expect(groundingReceiptSchema.safeParse(bad).success).toBe(false);
+  });
+
+  it("rejects an unmarked digest (src/pins.ts grammar is mandatory)", () => {
+    const bad = {
+      ...groundingReceiptFixture,
+      servedArtifactHash:
+        "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+    };
+    expect(groundingReceiptSchema.safeParse(bad).success).toBe(false);
   });
 });

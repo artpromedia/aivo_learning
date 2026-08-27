@@ -155,6 +155,19 @@ export const EVENTS = {
   USER_LANGUAGE_PREFERENCES_UPDATED: "user.language_preferences.updated",
   LEARNER_LANGUAGE_CONTEXT_UPDATED: "learner.language_context.updated",
   ORGANIZATION_LANGUAGE_POLICY_UPDATED: "organization.language_policy.updated",
+  // Day-One adaptive intelligence contracts (V1.4 — Workstreams 1/3/4/8).
+  // Payloads are the @aivo/aivo-intelligence-contracts V1.4 shapes
+  // (LearnerInteractionEventV2, LearnerSkillMemoryState,
+  // LearnerMisconceptionHypothesis, GroundingReceipt); producers land as the
+  // corresponding workstreams wire them (same discipline as the
+  // decision-plane names above). Emission is post-commit via each producer's
+  // transactional outbox; consumers dedupe on idempotencyKeyFor.
+  LEARNER_INTERACTION_RECORDED: "learning.interaction.recorded",
+  SKILL_MEMORY_STATE_UPDATED: "learning.skill_memory.updated",
+  REVIEW_SCHEDULED: "learning.review.scheduled",
+  REVIEW_COMPLETED: "learning.review.completed",
+  MISCONCEPTION_HYPOTHESIS_UPDATED: "learning.misconception_hypothesis.updated",
+  GROUNDING_RECEIPT_RECORDED: "content.grounding_receipt.recorded",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
