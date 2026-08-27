@@ -5,6 +5,7 @@ import { api } from "@mobile/shared";
 import type { CurriculumHub, CurriculumHubSubject, CurriculumRequest } from "@mobile/shared";
 import { useData } from "@mobile/useData";
 import { HolidayPlanCard } from "@mobile/components/HolidayPlanCard";
+import { HolidayAssistantSection } from "@mobile/components/HolidayAssistantSection";
 import { useTranslations } from "@mobile/i18n";
 import { DataState, EmptyState, FieldError, RateLimited } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
@@ -176,6 +177,9 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
             {/* Syllabus-sync S4/S5: the live holiday plan (absent when the
                 flag is off, no plan exists, or the read fails — calm hub). */}
             <HolidayPlanCard learnerId={learnerId} />
+            {/* Planning assistant (WS14): collapsed opt-in entry; a 409
+                feature_disabled answer renders the labeled disabled state. */}
+            <HolidayAssistantSection learnerId={learnerId} />
             {banner ? (
               <View style={[s.banner, banner.warn && s.bannerWarn]} accessibilityLiveRegion="polite">
                 <Text style={[s.bannerText, banner.warn && s.bannerWarnText]}>{banner.text}</Text>

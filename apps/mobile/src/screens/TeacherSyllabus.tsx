@@ -15,6 +15,7 @@ import { ConflictPanel, DataState, EmptyState, FieldError } from "@mobile/compon
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { Card, GradientButton } from "@mobile/components/ui";
 import { WillTeachSection } from "@mobile/components/WillTeachSection";
+import { TeacherAssistantSection } from "@mobile/components/TeacherAssistantSection";
 
 /**
  * TEACHER GEN-ED Curriculum workspace (ADR 0013) — mobile parity with web
@@ -359,6 +360,12 @@ export function TeacherSyllabus() {
     <View>
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("subtitle")}</Text>
+
+      {/* Planning assistant (WS14): collapsed opt-in entry; a 409
+          feature_disabled answer renders its labeled disabled state. */}
+      <View style={{ marginTop: 10 }}>
+        <TeacherAssistantSection />
+      </View>
 
       {banner ? (
         <View style={[s.banner, banner.warn && s.bannerWarn]} accessibilityLiveRegion="polite">
