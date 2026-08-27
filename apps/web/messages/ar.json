@@ -15895,6 +15895,7 @@
         "confirmingGooglePlay": "جارٍ التأكيد مع Google Play…",
         "confirmingAivo": "جارٍ التأكيد مع AIVO…",
         "storePriceLoading": "جارٍ تحميل سعر المتجر…",
+        "storePriceUnavailable": "سعر المتجر غير متوفر",
         "introOffer": "عرض تمهيدي: {price}",
         "verifyFailedTokenKept": "لم نتمكن بعد من تأكيد عملية الشراء لدى AIVO. دفعتك عبر Google Play آمنة — وستُعاد محاولة التحقق تلقائيًا.",
         "noPreviousPurchasesGoogle": "لم يتم العثور على مشتريات سابقة لحساب Google هذا.",

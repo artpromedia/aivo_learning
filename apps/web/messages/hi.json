@@ -15895,6 +15895,7 @@
         "confirmingGooglePlay": "Google Play से पुष्टि हो रही है…",
         "confirmingAivo": "AIVO से पुष्टि हो रही है…",
         "storePriceLoading": "स्टोर की कीमत लोड हो रही है…",
+        "storePriceUnavailable": "स्टोर मूल्य उपलब्ध नहीं",
         "introOffer": "शुरुआती ऑफ़र: {price}",
         "verifyFailedTokenKept": "हम अभी तक AIVO से आपकी खरीद की पुष्टि नहीं कर पाए हैं। आपका Google Play भुगतान सुरक्षित है — सत्यापन अपने आप दोबारा किया जाता है।",
         "noPreviousPurchasesGoogle": "इस Google खाते में कोई पिछली खरीद नहीं मिली।",

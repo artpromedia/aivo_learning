@@ -22,8 +22,8 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import crypto from "node:crypto";
-import { and, eq, sql } from "drizzle-orm";
-import { createDb, lessonSessions } from "@aivo/db";
+import { and, desc, eq, sql } from "drizzle-orm";
+import { brainStates, createDb, learners, lessonSessions } from "@aivo/db";
 import { buildStagePlan } from "../services/stageplan-builder.js";
 
 type Db = ReturnType<typeof createDb>;
@@ -209,4 +209,67 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
       return reply.status(500).send({ error: "fixture seed failed" });
     }
   });
+
+  // Converge to "this learner's lesson-shell brain gate is open": the shell's
+  // prepare route (lesson-shell.ts) answers missing_brain when the learner has
+  // NO brain_states row or the latest row is not approved/amended — the exact
+  // state every staging fixture learner sat in on 2026-08-27 (mobile E2E run
+  // 237: "Almost ready" instead of a lesson). Idempotent: an already-approved
+  // latest row is reused (200); otherwise ONE approved row is appended at
+  // latest-version+1 (201) — history is never mutated.
+  app.post<{ Body: { learnerId?: string; tenantId?: string } }>(
+    "/api/__test__/brain-state",
+    async (request, reply) => {
+      if (!fixtureGuard(request, reply)) return;
+
+      const body = request.body ?? {};
+      const learnerId = body.learnerId;
+      if (!learnerId || typeof learnerId !== "string") {
+        return reply.status(400).send({ error: "learnerId required" });
+      }
+
+      const [learnerRow] = await db
+        .select({ id: learners.id, tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!learnerRow) {
+        return reply.status(422).send({ error: "unknown learner", detail: "learnerId must reference an existing learners row." });
+      }
+      const tenantId = body.tenantId || learnerRow.tenantId;
+
+      try {
+        const [latest] = await db
+          .select({ id: brainStates.id, version: brainStates.version, approvalStatus: brainStates.approvalStatus })
+          .from(brainStates)
+          .where(eq(brainStates.learnerId, learnerId))
+          .orderBy(desc(brainStates.version))
+          .limit(1);
+        if (latest && (latest.approvalStatus === "approved" || latest.approvalStatus === "amended")) {
+          return reply.status(200).send({ brainStateId: latest.id, approvalStatus: latest.approvalStatus, reused: true });
+        }
+        const [row] = await db
+          .insert(brainStates)
+          .values({
+            tenantId,
+            learnerId,
+            approvalStatus: "approved",
+            version: (latest?.version ?? 0) + 1,
+            parentNotes: `E2E fixture (${FIXTURE_MARKER}): approved brain state for the lesson-shell gate`,
+          })
+          .returning({ id: brainStates.id, approvalStatus: brainStates.approvalStatus });
+        return reply.status(201).send({ brainStateId: row.id, approvalStatus: row.approvalStatus, reused: false });
+      } catch (err) {
+        const code = (err as { code?: string }).code;
+        if (code === "23503") {
+          return reply.status(422).send({
+            error: "invalid reference",
+            detail: "learnerId and tenantId must reference existing learners/tenants rows.",
+          });
+        }
+        app.log.error({ err: err instanceof Error ? err.message : String(err) }, "brain-state fixture failed");
+        return reply.status(500).send({ error: "fixture seed failed" });
+      }
+    },
+  );
 }

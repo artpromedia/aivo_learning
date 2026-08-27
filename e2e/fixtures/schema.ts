@@ -37,6 +37,7 @@ export const FIXTURE_ALIASES = [
   "quiz.assigned_unsubmitted", // published, assigned to learner.alpha, not submitted
   "homework.ready", // READY assignment for learner.alpha with ≥1 adapted problem
   "lesson_run.beta_not_started", // not-started run for learner.beta, visible on the parent homework tab
+  "brain.approved", // approved brain_states rows for learner.alpha + learner.beta (lesson-shell gate)
   // ── invitations (leased immediately before the consuming suite) ───────────
   "invite.identity_new_account", // new-account identity invitation token
   "invite.collaboration_existing_account", // existing-account collaboration invitation token
@@ -87,6 +88,7 @@ export const ALIAS_ENV_BRIDGE: Record<
   "quiz.assigned_unsubmitted": [{ env: "MAESTRO_QUIZ_ID", secret: false }],
   "homework.ready": [{ env: "MAESTRO_ASSIGNMENT_ID", secret: false }],
   "lesson_run.beta_not_started": [],
+  "brain.approved": [],
   "invite.identity_new_account": [{ env: "MAESTRO_INVITE_TOKEN", secret: true }],
   "invite.collaboration_existing_account": [
     { env: "MAESTRO_COLLAB_INVITE_TOKEN", secret: true },

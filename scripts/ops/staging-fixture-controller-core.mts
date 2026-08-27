@@ -464,6 +464,8 @@ export interface ControllerApi {
     homeworkAssignment(input: { learnerId: string; subject?: string; problems?: string[]; replaceExisting?: boolean }): Promise<{ assignmentId: string; status: "READY"; problemCount: number }>;
     /** learning-svc POST /api/__test__/lesson-session → 201 CONTENT_READY (not-started) session for the learner. */
     lessonSession(input: { learnerId: string; subject?: string; tutorSku?: string; tenantId?: string }): Promise<{ sessionId: string; status: "CONTENT_READY" }>;
+    /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
+    brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
     /**
      * web POST /api/__test__/learner-readiness — establishes (direction
      * "ready") or removes (direction "setup_needed") the GENUINE
@@ -1160,6 +1162,35 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
     } catch (err) {
       put("lesson_run.beta_not_started", "reused", failedV(darkOr(err, "lesson-session fixture convergence errored")));
+    }
+  }
+
+  // brain.approved — learning-svc POST /api/__test__/brain-state for BOTH
+  // ready learners: the lesson-shell prepare gate refuses missing_brain, and
+  // run 237 proved every fixture learner had zero brain_states rows.
+  if (!api.fixtures) {
+    fixturesDark("brain.approved");
+  } else if (!sel("brain.approved")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId || !betaId) {
+    put("brain.approved", "reused", failedV("blocked: learner.alpha/learner.beta unresolved"));
+  } else if (!contentConvergeVerb) {
+    put("brain.approved", "reused", failedV(`fixture route POST /api/__test__/brain-state is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else {
+    try {
+      const results = [] as Array<{ learnerId: string; approvalStatus: string; reused: boolean }>;
+      for (const learnerId of [alphaId, betaId]) {
+        const r = await api.fixtures.brainState({ learnerId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
+        results.push({ learnerId, approvalStatus: r.approvalStatus, reused: r.reused });
+      }
+      const bad = results.filter((r) => r.approvalStatus !== "approved" && r.approvalStatus !== "amended");
+      if (bad.length === 0) {
+        put("brain.approved", contentAction, verified(`approved brain_states for alpha+beta (${results.map((r) => (r.reused ? "reused" : "appended")).join("/")})`), { alphaLearnerId: alphaId, betaLearnerId: betaId }, { approvalStatus: "approved" });
+      } else {
+        put("brain.approved", "reused", failedV(`brain-state fixture answered but did not converge (${bad.map((b) => `${b.learnerId.slice(0, 8)}=${b.approvalStatus}`).join(", ")})`));
+      }
+    } catch (err) {
+      put("brain.approved", "reused", failedV(darkOr(err, "brain-state fixture convergence errored")));
     }
   }
 

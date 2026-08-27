@@ -64,12 +64,13 @@ tags:
     id: "billing-plan-premium"
 # The store-policy truth for this account state: every billing change on a
 # web-purchased subscription names aivolearning.com — never a Stripe URL.
-# (A FREE-account free→paid selection would render the consent checkbox /
-# store-unavailable / start-on-the-web trio instead; that path needs a
-# free-plan fixture account and is covered by the billing-play component
-# matrix in src/__tests__/components/billing-play.test.tsx.)
-- extendedWaitUntil:
-    visible: "This subscription is managed on aivolearning.com.*"
+# The hint renders ABOVE "Choose a plan" (it belongs to the CURRENT
+# subscription, not the picker) — scroll back UP to it: run 237's viewport
+# sat on the plan cards and an off-screen hint is not "visible".
+- scrollUntilVisible:
+    element:
+      text: "This subscription is managed on aivolearning.com.*"
+    direction: UP
     timeout: 20000
 # …and ZERO Stripe checkout affordances exist anywhere on this build.
 - assertNotVisible: "continue to checkout"

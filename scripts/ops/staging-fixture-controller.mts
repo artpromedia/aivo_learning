@@ -338,6 +338,16 @@ export function buildFixturesApi(
       if (!j.sessionId) throw new Error("learning-svc /api/__test__/lesson-session answered without a sessionId");
       return { sessionId: j.sessionId, status: j.status as "CONTENT_READY" };
     },
+    async brainState(input) {
+      const j = await testRoute<{ brainStateId?: string; approvalStatus?: string; reused?: boolean }>(
+        "learning-svc",
+        "brain-state",
+        input,
+        [200, 201],
+      );
+      if (!j.brainStateId) throw new Error("learning-svc /api/__test__/brain-state answered without a brainStateId");
+      return { brainStateId: j.brainStateId, approvalStatus: j.approvalStatus ?? "", reused: j.reused === true };
+    },
     async learnerReadiness(input) {
       const j = await testRoute<{ status?: string; assessed?: boolean; baselined?: boolean }>(
         "web",

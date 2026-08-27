@@ -16741,6 +16741,7 @@
         "confirmingGooglePlay": "Confirming with Google Play…",
         "confirmingAivo": "Confirming with AIVO…",
         "storePriceLoading": "Loading store price…",
+        "storePriceUnavailable": "Store price unavailable",
         "introOffer": "Intro offer: {price}",
         "verifyFailedTokenKept": "We couldn't confirm your purchase with AIVO yet. Your Google Play payment is safe — verification is retried automatically.",
         "noPreviousPurchasesGoogle": "No previous purchases found for this Google account.",

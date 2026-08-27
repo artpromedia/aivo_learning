@@ -15895,6 +15895,7 @@
         "confirmingGooglePlay": "正在与 Google Play 确认…",
         "confirmingAivo": "正在与 AIVO 确认…",
         "storePriceLoading": "正在加载商店价格…",
+        "storePriceUnavailable": "商店价格不可用",
         "introOffer": "新用户优惠：{price}",
         "verifyFailedTokenKept": "我们还未能向 AIVO 确认你的购买。你的 Google Play 付款是安全的——系统会自动重试验证。",
         "noPreviousPurchasesGoogle": "此 Google 账号没有找到之前的购买记录。",

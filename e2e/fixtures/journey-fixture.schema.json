@@ -51,6 +51,7 @@
               "quiz.assigned_unsubmitted",
               "homework.ready",
               "lesson_run.beta_not_started",
+              "brain.approved",
               "invite.identity_new_account",
               "invite.collaboration_existing_account",
               "resource.article",

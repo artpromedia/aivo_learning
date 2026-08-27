@@ -15895,6 +15895,7 @@
         "confirmingGooglePlay": "Confirmando con Google Play…",
         "confirmingAivo": "Confirmando con AIVO…",
         "storePriceLoading": "Cargando el precio de la tienda…",
+        "storePriceUnavailable": "Precio de la tienda no disponible",
         "introOffer": "Oferta de lanzamiento: {price}",
         "verifyFailedTokenKept": "Aún no pudimos confirmar tu compra con AIVO. Tu pago de Google Play está a salvo: la verificación se reintenta automáticamente.",
         "noPreviousPurchasesGoogle": "No se encontraron compras anteriores en esta cuenta de Google.",

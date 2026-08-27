@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-08-23.1
+revision: r2026-08-27.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -139,6 +139,17 @@ aliases:
     verify:
       - run status is not-started and addressed to learner.beta
       - eligible for the PIN handoff journey
+
+  brain.approved:
+    kind: content
+    subject: learner.alpha
+    converge:
+      - an APPROVED brain_states row exists for learner.alpha AND learner.beta
+        (the lesson-shell prepare gate answers missing_brain without one —
+        mobile E2E run 237)
+      - idempotent - an already-approved latest row is reused, never duplicated
+    verify:
+      - the latest brain_states row per learner reports approved/amended
 
   invite.identity_new_account:
     kind: token

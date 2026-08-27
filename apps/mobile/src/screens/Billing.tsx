@@ -857,7 +857,10 @@ export function Billing({ tablet }: { tablet?: boolean }) {
                   currentLabel={p.current ? t("currentPlan") : null}
                   storeRail={storeRail}
                   storePrice={storePrice}
-                  storePriceLoadingLabel={t("storePriceLoading")}
+                  // "Loading…" is only true while the query is in flight; once
+                  // it FAILED (no merchant products yet, store outage) the card
+                  // says so — the retry lives on the store-unavailable card.
+                  storePriceLoadingLabel={storeInitFailed ? t("storePriceUnavailable") : t("storePriceLoading")}
                   offerChip={offer?.isIntroOffer ? t("introOffer", { price: offer.localizedPrice }) : null}
                   catalogPrice={`$${p.pricePerMonth}`}
                   perMonthLabel={p.pricePerMonth > 0 ? t("perMonth") : ""}

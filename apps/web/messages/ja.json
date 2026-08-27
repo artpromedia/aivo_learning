@@ -15895,6 +15895,7 @@
         "confirmingGooglePlay": "Google Play と確認中…",
         "confirmingAivo": "AIVO と確認中…",
         "storePriceLoading": "ストア価格を読み込み中…",
+        "storePriceUnavailable": "ストア価格を取得できません",
         "introOffer": "初回オファー: {price}",
         "verifyFailedTokenKept": "まだ AIVO で購入を確認できていません。Google Play での支払いは安全です。確認は自動的に再試行されます。",
         "noPreviousPurchasesGoogle": "この Google アカウントに過去の購入は見つかりませんでした。",
