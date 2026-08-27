@@ -92,12 +92,12 @@ export function TodayScreen({ envelope, reload }: TodayScreenProps) {
   return (
     <View style={{ gap: 14 }} testID="today-plan-root">
       {banner ? (
-        <View style={s.banner} accessibilityRole="status">
+        <View style={s.banner} accessibilityRole="summary" accessibilityLiveRegion="polite">
           <Text style={s.bannerText}>{banner}</Text>
         </View>
       ) : null}
       {receipt ? (
-        <View style={s.receipt} accessibilityRole="status" accessibilityLiveRegion="polite" testID="today-receipt">
+        <View style={s.receipt} accessibilityRole="summary" accessibilityLiveRegion="polite" testID="today-receipt">
           <Text style={s.receiptText}>
             {receipt.message}
             {receipt.id ? " · " + receipt.id : ""}

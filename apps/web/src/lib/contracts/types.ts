@@ -351,13 +351,15 @@ export interface DyslexiaSession {
   skillLabel: string; sound: string; word: string; letters: string[]; vakt: VaktBeat[];
   masteryPct: number; gate: number; gateReached: boolean; adapts: AdaptLevel[];
 }
-export interface SlpSession { target: string; word: string; trials: number; lastScore: number; feedback: string }
+/** `scoringAvailable`: whether this flow can currently produce a genuine (non-fabricated) pronunciation
+ *  score — false until a real speech-eval-svc backend AND an audio-capture UI both exist. */
+export interface SlpSession { target: string; word: string; trials: number; lastScore: number; feedback: string; scoringAvailable: boolean }
 /** ASHA-aligned articulation detail for the current SLP target (GET /api/learn/slp/:learnerId). */
 export interface SlpDetail {
   target: string; word: string; ageOfAcquisition: number; placementCue: string;
   cueLevel: string; errorType: string; lastScore: number; trials: number;
   masteredCount: number; inventorySize: number; commonErrors: string[];
-  cueingHierarchy: readonly string[]; feedback: string;
+  cueingHierarchy: readonly string[]; feedback: string; scoringAvailable: boolean;
 }
 export interface EfStep { n: number; title: string; time: string; energy: string; done: boolean }
 export interface EfPlan { title: string; dueLabel: string; steps: EfStep[] }

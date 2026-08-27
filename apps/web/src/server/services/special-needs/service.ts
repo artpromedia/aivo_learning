@@ -6,10 +6,10 @@
  * session; staff/guardians may drive it for learners in scope. Every attempt is tenant-scoped +
  * audited; dyslexia feeds brain mastery, SLP feeds the IEP speech goal.
  *
- * SLP scoring is behind `scoreSpeech()` — a deterministic stand-in today; the real ASR path
- * (speech-eval-svc) plugs in behind the same seam (see PORT-NOTES).
+ * SLP scoring has no real ASR wired yet and this surface captures no audio to send one — recording
+ * a trial honestly refuses instead of fabricating a score (see `scoringAvailable` and PORT-NOTES).
  */
-import { and, desc, eq, ilike } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { type Actor, isReadScopedRole } from "../../core/rbac";
@@ -17,7 +17,7 @@ import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
-import { PHONEMES, CUEING_LEVELS, cueLevelForScore, classifyError, targetForProgress, phonemeByTarget, MASTERY_CRITERION, MASTERY_TRIALS, type CueLevel, type ErrorType } from "./phonemes";
+import { PHONEMES, CUEING_LEVELS, targetForProgress, phonemeByTarget, MASTERY_CRITERION, MASTERY_TRIALS, type CueLevel, type ErrorType } from "./phonemes";
 import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin, EfStep } from "@/lib/contracts/types";
 
 /** Learner participates in their OWN session; read-scoped roles use guardianIds; staff/admin tenant-scoped. */
@@ -69,10 +69,29 @@ async function recordDyslexia(db: Db, actor: Actor, learnerId: string, correct: 
 }
 
 // ---- SLP articulation — phoneme inventory + cueing hierarchy + error classification ----
-/** Deterministic scoring stand-in for the real ASR (speech-eval-svc). Improves with practice on the
- *  current target; the real ASR plugs in here unchanged. */
-function scoreSpeech(priorTrialsForTarget: number): number {
-  return Math.min(95, 70 + priorTrialsForTarget * 4);
+/**
+ * Whether a real speech-eval-svc backend is configured for this flow. Mirrors
+ * the seam in server/services/lesson-shell/agentic.ts: an unset service URL
+ * means the capability is not part of this topology — never silently assumed
+ * present. Real scoring additionally needs an audio recording to send it,
+ * which this practice surface does not capture yet (see `scoringAvailable`).
+ */
+function speechEvalConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return (env.SPEECH_EVAL_SVC_URL ?? "").trim().length > 0;
+}
+
+/**
+ * No audio-capture UI exists on this practice surface (`onTry` sends no
+ * recording — see SpecialNeedsExperience.tsx SlpPanel), so even a configured
+ * speech-eval-svc has nothing real to score today. `scoringAvailable` is the
+ * single honest gate for "can this flow currently produce a genuine
+ * pronunciation score" — false until BOTH a backend is configured AND a
+ * recorder is wired. Flip `AUDIO_CAPTURE_AVAILABLE` once the latter ships;
+ * nothing else needs to change to light this up.
+ */
+const AUDIO_CAPTURE_AVAILABLE = false;
+function scoringAvailable(): boolean {
+  return speechEvalConfigured() && AUDIO_CAPTURE_AVAILABLE;
 }
 
 /** Phonemes mastered (≥3 trials at/above criterion), counted in developmental order (stop at first gap). */
@@ -111,24 +130,42 @@ async function slpSession(db: Db, actor: Actor, learnerId: string): Promise<SlpS
     trials: trials.length,
     lastScore: last?.score ?? 0,
     feedback: last ? slpFeedback(target.symbol, last.score, last.cueLevel as CueLevel, last.errorType as ErrorType) : "",
+    scoringAvailable: scoringAvailable(),
   };
 }
 
+/**
+ * Records an SLP trial attempt. Honest by construction: `scoringAvailable()`
+ * is false until BOTH a real speech-eval-svc backend is configured AND this
+ * surface captures audio to send it (neither is true today — see
+ * PORT-NOTES "Deferred seams"), so this never fabricates a score. When a
+ * future audio-capture UI wires a real recording through, the extension
+ * point is here: call speech-eval-svc with the recording, then persist its
+ * returned score/cueLevel/errorType exactly the way this function used to
+ * persist the deterministic stand-in it replaced — cueLevelForScore/
+ * classifyError and the IEP-goal bump below already do the right thing with
+ * a real score, nothing else needs to change.
+ */
 async function recordSlp(db: Db, actor: Actor, learnerId: string): Promise<SlpSession> {
   const trials = await allSlpTrials(db, actor, learnerId);
   const target = targetForProgress(masteredCount(trials));
-  const priorForTarget = trials.filter((t) => t.target === target.symbol).length;
-  const score = scoreSpeech(priorForTarget);
-  const cueLevel = cueLevelForScore(score);
-  const errorType = classifyError(score);
-  await db.insert(s.slpTrials).values({ tenantId: actor.tenantId, learnerId, target: target.symbol, word: target.word, score, cueLevel, errorType });
-  // trial-by-trial data feeds the IEP speech goal (bump pct toward target on a good trial)
-  if (score >= MASTERY_CRITERION) {
-    const goals = await db.select().from(s.iepGoals).where(and(eq(s.iepGoals.tenantId, actor.tenantId), eq(s.iepGoals.learnerId, learnerId), ilike(s.iepGoals.domain, "%speech%")));
-    const goal = goals[0];
-    if (goal) await db.update(s.iepGoals).set({ pct: Math.min(100, goal.pct + 2), updatedAt: new Date() }).where(eq(s.iepGoals.id, goal.id));
-  }
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "slp_trial", resource: "learn/slp", subjectId: learnerId, details: { target: target.symbol, score, cueLevel, errorType } });
+
+  // Honest degrade: no new trial row, no invented feedback. Recording a
+  // numeric "score" here would present a fabricated measurement as if a
+  // clinician or ASR produced it (see slp_trials.score column comment:
+  // "0-100 (ASR/clinician)").
+  await appendAudit(db, {
+    tenantId: actor.tenantId,
+    actorId: actor.id,
+    actorRole: actor.role,
+    action: "slp_trial_unavailable",
+    resource: "learn/slp",
+    subjectId: learnerId,
+    details: {
+      target: target.symbol,
+      reason: speechEvalConfigured() ? "no_audio_capture" : "speech_eval_unconfigured",
+    },
+  });
   return slpSession(db, actor, learnerId);
 }
 
@@ -206,6 +243,8 @@ export interface SlpDetail {
   commonErrors: string[];
   cueingHierarchy: readonly string[];
   feedback: string;
+  /** Whether this flow can currently produce a genuine (non-fabricated) score — see `scoringAvailable()`. */
+  scoringAvailable: boolean;
 }
 
 /** The current working target with its developmental norm, cueing level, and error classification. */
@@ -224,6 +263,7 @@ export async function getSlpDetail(db: Db, actor: Actor, learnerId: string): Pro
     cueLevel, errorType, lastScore: last?.score ?? 0, trials: trials.length, masteredCount: mc, inventorySize: PHONEMES.length,
     commonErrors: phoneme.commonErrors, cueingHierarchy: CUEING_LEVELS,
     feedback: last ? slpFeedback(target.symbol, last.score, cueLevel, errorType) : "",
+    scoringAvailable: scoringAvailable(),
   };
 }
 
