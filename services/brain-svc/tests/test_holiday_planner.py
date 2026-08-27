@@ -450,6 +450,20 @@ class FakeDB:
         sql = str(stmt)
         if "FROM learners WHERE id" in sql:
             return _Result([self.learner])
+        if "FROM school_calendars c" in sql:
+            # 0241 hierarchy: the break's calendar governs this learner.
+            return _Result([
+                {
+                    "id": self.break_row["calendar_id"],
+                    "scope_type": "LEARNER",
+                    "scope_id": "L1",
+                    "learner_id": "L1",
+                    "name": None,
+                    "academic_year": None,
+                    "timezone": self.break_row.get("timezone"),
+                    "created_at": "2026-08-01",
+                }
+            ])
         if "FROM school_calendar_breaks b" in sql:
             return _Result([self.break_row])
         if "FROM classroom_enrollments" in sql:

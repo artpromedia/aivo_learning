@@ -10,16 +10,29 @@ import json
 import logging
 from datetime import UTC, date, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from brain_svc._observability import inc_counter
 from brain_svc.audit import emit_brain_audit
 from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
+from brain_svc.services.calendar_resolution import (
+    effective_calendar_candidates,
+    resolve_effective_calendar_row,
+    select_effective_calendar,
+)
 from brain_svc.services.curriculum_engine import generate_scope_sequence
+from brain_svc.services.curriculum_event_worker import (
+    WORKER_VERSION,
+    apply_curriculum_event,
+    pin_plan_to_live_assignment,
+    resolve_affected_learner_ids,
+    validate_curriculum_event,
+)
 from brain_svc.services.curriculum_resolver import (
     ResolverStoreError,
     _assignment_rows,
@@ -93,11 +106,21 @@ def _require_iso_date(value: str, field: str) -> str:
         raise HTTPException(status_code=400, detail=f"{field} must be an ISO date (YYYY-MM-DD)") from e
 
 
-def _insert_calendar(db: Session, tenant_id, learner_id: str, calendar: CalendarInput):
+def _insert_calendar(
+    db: Session,
+    tenant_id,
+    learner_id: str | None,
+    calendar: CalendarInput,
+    *,
+    scope_type: str = "LEARNER",
+    scope_id: str | None = None,
+):
     """Persist a calendar + its terms/breaks; returns the new calendar id.
 
     Calendars are append-only (the latest row is current) so a re-save never
-    mutates a calendar an existing pacing plan points at.
+    mutates a calendar an existing pacing plan points at. Since 0241 every
+    calendar carries its hierarchy scope; the legacy learner path stays the
+    default (scope_id derives from the learner).
     """
     problems = validate_calendar_payload(
         [t.model_dump() for t in calendar.terms],
@@ -109,13 +132,15 @@ def _insert_calendar(db: Session, tenant_id, learner_id: str, calendar: Calendar
     cal_row = db.execute(
         text(
             """INSERT INTO school_calendars
-                   (tenant_id, learner_id, name, academic_year, timezone)
-               VALUES (:tid, :lid, :name, :ay, :tz)
+                   (tenant_id, learner_id, scope_type, scope_id, name, academic_year, timezone)
+               VALUES (:tid, :lid, :stype, :sid, :name, :ay, :tz)
                RETURNING id"""
         ),
         {
             "tid": tenant_id,
             "lid": learner_id,
+            "stype": scope_type,
+            "sid": scope_id or learner_id,
             "name": calendar.name,
             "ay": calendar.academic_year,
             "tz": calendar.timezone,
@@ -161,15 +186,13 @@ def _iso(v) -> str | None:
 
 
 def _load_latest_calendar(db: Session, learner_id: str) -> dict | None:
-    """Load the learner's current (latest) calendar with terms + breaks."""
-    cal = db.execute(
-        text(
-            """SELECT id, name, academic_year, timezone, created_at
-               FROM school_calendars WHERE learner_id = :lid
-               ORDER BY created_at DESC LIMIT 1"""
-        ),
-        {"lid": learner_id},
-    ).mappings().first()
+    """The calendar that governs this learner, with terms + breaks.
+
+    Since 0241 this walks the scope hierarchy (LEARNER > CLASSROOM >
+    SCHOOL > DISTRICT — most specific wins outright); the payload carries
+    the winning scope so surfaces can say WHOSE calendar is in effect.
+    """
+    cal = resolve_effective_calendar_row(db, learner_id)
     if not cal:
         return None
     terms = db.execute(
@@ -193,6 +216,10 @@ def _load_latest_calendar(db: Session, learner_id: str) -> dict | None:
         "name": cal["name"],
         "academicYear": cal["academic_year"],
         "timezone": cal["timezone"],
+        "scope": {
+            "type": str(cal.get("scope_type") or "LEARNER"),
+            "id": str(cal.get("scope_id") or learner_id),
+        },
         "terms": [
             {
                 "termNumber": t["term_number"],
@@ -270,6 +297,286 @@ async def put_school_calendar(
         },
     )
     return {"learnerId": learner_id, "calendar": saved}
+
+
+# ---------------------------------------------------------------------------
+# Hierarchical scope calendars (syllabus-sync WS8) + publication→pacing
+# orchestration (WS9).
+# ---------------------------------------------------------------------------
+
+_SCOPE_CALENDAR_TYPES = {"DISTRICT", "SCHOOL", "CLASSROOM"}
+_SCOPE_CALENDAR_ROLES = {"service", "admin", "PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN"}
+
+
+class ScopeCalendarInput(CalendarInput):
+    # Service-token callers (the BFF proxies an authorized admin) carry no
+    # tenant claim, so the proxied tenant rides in the body; user JWTs use
+    # their own tenant claim and may NOT override it.
+    tenant_id: str | None = None
+
+
+def _scope_calendar_tenant(auth: AuthClaims, body: ScopeCalendarInput) -> str:
+    if getattr(auth, "tenant_id", None):
+        return str(auth.tenant_id)
+    if auth.role == "service" and body.tenant_id:
+        return str(body.tenant_id)
+    raise HTTPException(status_code=403, detail="tenant context required to publish a scope calendar")
+
+
+@router.get("/calendars/{scope_type}/{scope_id}")
+async def get_scope_calendar(
+    scope_type: str,
+    scope_id: str,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """Latest published calendar for a district/school/classroom scope."""
+    scope = scope_type.upper()
+    if scope not in _SCOPE_CALENDAR_TYPES:
+        raise HTTPException(status_code=400, detail=f"scope_type must be one of {sorted(_SCOPE_CALENDAR_TYPES)}")
+    if auth.role not in _SCOPE_CALENDAR_ROLES:
+        raise HTTPException(status_code=403, detail="admin or service credentials required")
+    cal = db.execute(
+        text(
+            """SELECT id, name, academic_year, timezone, scope_type, scope_id, created_at
+               FROM school_calendars
+               WHERE scope_type = :stype AND scope_id = :sid
+               ORDER BY created_at DESC LIMIT 1"""
+        ),
+        {"stype": scope, "sid": scope_id},
+    ).mappings().first()
+    if not cal:
+        return {"scope": {"type": scope, "id": scope_id}, "calendar": None}
+    terms = db.execute(
+        text(
+            """SELECT term_number, title, start_date, end_date
+               FROM school_calendar_terms WHERE calendar_id = :cid
+               ORDER BY term_number ASC"""
+        ),
+        {"cid": cal["id"]},
+    ).mappings().all()
+    breaks = db.execute(
+        text(
+            """SELECT kind, name, start_date, end_date
+               FROM school_calendar_breaks WHERE calendar_id = :cid
+               ORDER BY start_date ASC"""
+        ),
+        {"cid": cal["id"]},
+    ).mappings().all()
+    return {
+        "scope": {"type": scope, "id": scope_id},
+        "calendar": {
+            "id": str(cal["id"]),
+            "name": cal["name"],
+            "academicYear": cal["academic_year"],
+            "timezone": cal["timezone"],
+            "terms": [
+                {
+                    "termNumber": t["term_number"],
+                    "title": t["title"],
+                    "startDate": _iso(t["start_date"]),
+                    "endDate": _iso(t["end_date"]),
+                }
+                for t in terms
+            ],
+            "breaks": [
+                {
+                    "kind": b["kind"],
+                    "name": b["name"],
+                    "startDate": _iso(b["start_date"]),
+                    "endDate": _iso(b["end_date"]),
+                }
+                for b in breaks
+            ],
+        },
+    }
+
+
+@router.put("/calendars/{scope_type}/{scope_id}")
+async def put_scope_calendar(
+    scope_type: str,
+    scope_id: str,
+    calendar: ScopeCalendarInput,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """Publish a district/school/classroom academic calendar (WS8).
+
+    Every learner in the scope inherits it through the fixed precedence
+    LEARNER > CLASSROOM > SCHOOL > DISTRICT — a family's own calendar
+    always shields them from a wider publish. Active pacing plans of
+    learners the new calendar actually governs are flagged
+    ``rebase_required`` in the SAME transaction: their week maps were laid
+    onto the previous break schedule, and that divergence must be visible,
+    never silent.
+    """
+    scope = scope_type.upper()
+    if scope not in _SCOPE_CALENDAR_TYPES:
+        raise HTTPException(status_code=400, detail=f"scope_type must be one of {sorted(_SCOPE_CALENDAR_TYPES)}")
+    if auth.role not in _SCOPE_CALENDAR_ROLES:
+        raise HTTPException(status_code=403, detail="admin or service credentials required")
+    tenant_id = _scope_calendar_tenant(auth, calendar)
+
+    calendar_id = _insert_calendar(
+        db, tenant_id, None, calendar, scope_type=scope, scope_id=scope_id
+    )
+    learner_ids = resolve_affected_learner_ids(db, scope, scope_id, tenant_id)
+    flagged = 0
+    if learner_ids:
+        result = db.execute(
+            text(
+                """UPDATE learner_pacing_plans p
+                   SET rebase_state = 'rebase_required', updated_at = NOW()
+                   WHERE p.status = 'active'
+                     AND p.learner_id = ANY(CAST(:lids AS uuid[]))
+                     AND p.rebase_state <> 'rebase_required'
+                     AND NOT EXISTS (
+                         -- a higher-precedence calendar shields this learner
+                         SELECT 1 FROM school_calendars c
+                         WHERE c.tenant_id = CAST(:tid AS uuid)
+                           AND (
+                                 (c.scope_type = 'LEARNER' AND c.learner_id = p.learner_id)
+                              OR (:stype IN ('SCHOOL', 'DISTRICT')
+                                  AND c.scope_type = 'CLASSROOM'
+                                  AND c.scope_id IN (
+                                      SELECT e.classroom_id::text
+                                      FROM classroom_enrollments e
+                                      WHERE e.learner_id = p.learner_id
+                                        AND e.removed_at IS NULL))
+                              OR (:stype = 'DISTRICT'
+                                  AND c.scope_type = 'SCHOOL'
+                                  AND c.scope_id = (
+                                      SELECT l.school_id::text FROM learners l
+                                      WHERE l.id = p.learner_id))
+                               )
+                     )"""
+            ),
+            {"lids": learner_ids, "tid": tenant_id, "stype": scope},
+        )
+        flagged = int(getattr(result, "rowcount", 0) or 0)
+    db.commit()
+
+    inc_counter("brain_pacing_calendar_publishes_total", {"scope": scope})
+    if flagged:
+        inc_counter(
+            "brain_pacing_plans_flagged_total",
+            {"reason": "calendar_published"},
+            value=float(flagged),
+        )
+    await emit_brain_audit(
+        event_type="ACADEMIC_CALENDAR_PUBLISHED",
+        tenant_id=tenant_id,
+        learner_id=None,
+        resource_id=str(calendar_id),
+        actor_user_id=getattr(auth, "user_id", None) or getattr(auth, "sub", None),
+        actor_role=getattr(auth, "role", None),
+        details={
+            "scopeType": scope,
+            "scopeId": scope_id,
+            "academicYear": calendar.academic_year,
+            "timezone": calendar.timezone,
+            "termCount": len(calendar.terms),
+            "breakCount": len(calendar.breaks),
+            "learnersInScope": len(learner_ids),
+            "pacingPlansFlagged": flagged,
+        },
+    )
+    return {
+        "scope": {"type": scope, "id": scope_id},
+        "calendarId": str(calendar_id),
+        "learnersInScope": len(learner_ids),
+        "pacingPlansFlagged": flagged,
+    }
+
+
+class CurriculumEventEnvelope(BaseModel):
+    eventType: str | None = None
+    payload: dict | None = None
+
+
+@router.post("/internal/curriculum-event")
+async def ingest_curriculum_event(
+    envelope: CurriculumEventEnvelope,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+    x_idempotency_key: str | None = Header(default=None, alias="x-idempotency-key"),
+):
+    """Idempotent consumer for the curriculum publication outbox (WS9).
+
+    The producers (publishCurriculumVersion / endCurriculumAssignments in
+    @aivo/db) enqueue these events in the SAME transaction as the
+    publication; the family-svc / identity-svc drain loops deliver them
+    here. Contract: 2xx = applied (or replayed — same thing to the
+    producer), 4xx = the payload can never succeed (dead-letter), 5xx =
+    store trouble (retry with backoff).
+    """
+    if auth.role != "service":
+        raise HTTPException(status_code=403, detail="internal route: service callers only")
+    problems = validate_curriculum_event(envelope.eventType, envelope.payload)
+    if problems:
+        inc_counter(
+            "brain_pacing_curriculum_events_total",
+            {"event_type": str(envelope.eventType or "missing"), "outcome": "rejected"},
+        )
+        raise HTTPException(
+            status_code=400,
+            detail={"error": "invalid curriculum event", "problems": problems},
+        )
+    assert envelope.eventType is not None and envelope.payload is not None
+    idem = (x_idempotency_key or "").strip() or (
+        f"{envelope.eventType}|{envelope.payload.get('assignmentId')}"
+    )
+    try:
+        outcome = apply_curriculum_event(
+            db,
+            event_type=envelope.eventType,
+            payload=envelope.payload,
+            idempotency_key=idem[:160],
+        )
+        db.commit()
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        logger.exception("curriculum event application failed")
+        inc_counter(
+            "brain_pacing_curriculum_events_total",
+            {"event_type": envelope.eventType, "outcome": "store_error"},
+        )
+        raise HTTPException(
+            status_code=503, detail="curriculum event application failed; retry"
+        ) from exc
+
+    inc_counter(
+        "brain_pacing_curriculum_events_total",
+        {
+            "event_type": envelope.eventType,
+            "outcome": "replayed" if outcome.get("replayed") else "applied",
+        },
+    )
+    if not outcome.get("replayed"):
+        if outcome.get("plansFlagged"):
+            inc_counter(
+                "brain_pacing_plans_flagged_total",
+                {"reason": "curriculum_event"},
+                value=float(outcome["plansFlagged"]),
+            )
+        await emit_brain_audit(
+            event_type="PACING_CURRICULUM_EVENT_APPLIED",
+            tenant_id=(str(envelope.payload.get("tenantId")) if envelope.payload.get("tenantId") else None),
+            learner_id=None,
+            resource_id=str(envelope.payload.get("assignmentId") or ""),
+            actor_user_id="outbox",
+            actor_role="service",
+            details={
+                "eventType": envelope.eventType,
+                "workerVersion": WORKER_VERSION,
+                "idempotencyKey": idem[:160],
+                **{k: v for k, v in outcome.items() if k != "replayed"},
+            },
+        )
+    return outcome
 
 
 async def _resolve_scope(
@@ -371,7 +678,8 @@ async def generate_pacing_plan(
     learner = db.execute(
         text(
             """SELECT tenant_id, curriculum_framework, curriculum_alignment,
-                      grade_level, functioning_level
+                      grade_level, functioning_level, school_id, district_id,
+                      affiliation_status
                FROM learners WHERE id = :lid"""
         ),
         {"lid": learner_id},
@@ -458,6 +766,35 @@ async def generate_pacing_plan(
                 "vocab": json.dumps(w["vocabulary"]),
             },
         )
+
+    # Pin the plan to the published assignment governing (learner, subject)
+    # today, if any — the same eligibility rules as lesson resolution
+    # (tenant, scope membership, verification, affiliation, dates). NULL pin
+    # + in_sync = "nothing published governs this subject; nothing to
+    # diverge from" (parent/AI scope). A store failure here is logged and
+    # counted, never silent, and the next publication event re-pins anyway.
+    try:
+        classroom_ids = _learner_classroom_ids(db, learner_id)
+        candidate_rows = _assignment_rows(db, learner_id, dict(learner), classroom_ids)
+        eligible_rows, _tier_rejections = filter_eligible_assignment_rows(
+            candidate_rows,
+            learner_id=learner_id,
+            tenant_id=str(learner["tenant_id"]) if learner.get("tenant_id") else None,
+            classroom_ids=classroom_ids,
+            school_id=str(learner.get("school_id")) if learner.get("school_id") else None,
+            district_id=str(learner.get("district_id")) if learner.get("district_id") else None,
+            affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
+            learner_grade=grade_level,
+        )
+        governing = select_active_assignment(eligible_rows, request.subject, plan_start)
+        pin_plan_to_live_assignment(db, plan_id=str(plan_id), assignment_row=governing)
+    except ResolverStoreError as exc:
+        logger.warning(
+            "pacing plan generated without curriculum pin (assignment lookup failed)",
+            extra={"learner_id": learner_id, "error": str(exc)[:300]},
+        )
+        inc_counter("brain_pacing_plan_pin_failures_total", {"op": "generate"})
+
     db.commit()
 
     instruction_weeks = sum(1 for w in weeks if w["kind"] == "instruction")
@@ -511,13 +848,28 @@ def _active_plan(db: Session, learner_id: str, subject: str):
     return db.execute(
         text(
             """SELECT id, plan_start, framework, grade_level, calendar_id,
-                      opt_in_summer_bridge
+                      opt_in_summer_bridge, curriculum_assignment_id,
+                      curriculum_version_id, curriculum_authority,
+                      curriculum_synced_at, rebase_state
                FROM learner_pacing_plans
                WHERE learner_id = :lid AND subject = :subj AND status = 'active'
                ORDER BY created_at DESC LIMIT 1"""
         ),
         {"lid": learner_id, "subj": subject},
     ).mappings().first()
+
+
+def _curriculum_sync_block(plan) -> dict:
+    """WS9 honesty block for pacing reads: which published curriculum the
+    week map was paced against and whether it still matches. Absent pin +
+    in_sync = no published assignment governs (parent/AI scope)."""
+    return {
+        "state": str(plan.get("rebase_state") or "in_sync"),
+        "assignmentId": str(plan["curriculum_assignment_id"]) if plan.get("curriculum_assignment_id") else None,
+        "versionId": str(plan["curriculum_version_id"]) if plan.get("curriculum_version_id") else None,
+        "authority": plan.get("curriculum_authority"),
+        "syncedAt": _iso(plan.get("curriculum_synced_at")),
+    }
 
 
 def _break_kind_on(db: Session, calendar_id, on_date: str) -> str | None:
@@ -628,6 +980,7 @@ async def get_current_pacing_week(
         "next": _serialize_week(nxt) if nxt else None,
         "holidayPrep": holiday_prep,
         "summerBridge": summer_bridge,
+        "curriculumSync": _curriculum_sync_block(plan),
     }
 
 
@@ -742,6 +1095,7 @@ async def get_pacing_plan(
         else plan["plan_start"],
         "framework": plan["framework"],
         "gradeLevel": plan["grade_level"],
+        "curriculumSync": _curriculum_sync_block(plan),
         "weeks": [_serialize_week(w) for w in weeks],
     }
 
@@ -771,8 +1125,12 @@ class HolidayPlanRecommendRequest(BaseModel):
 
 
 def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRequest):
-    """Resolve the break the plan targets: an explicit break_id (learner-guarded),
-    else the next break (end_date >= today) on the requested/newest calendar."""
+    """Resolve the break the plan targets: an explicit break_id (guarded to
+    calendars that actually govern this learner through the scope
+    hierarchy), else the next break (end_date >= today) on the
+    requested/effective calendar."""
+    candidates = effective_calendar_candidates(db, learner_id)
+    candidate_ids = {str(c["id"]) for c in candidates}
     if req.break_id:
         row = db.execute(
             text(
@@ -780,21 +1138,19 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
                           c.timezone
                    FROM school_calendar_breaks b
                    JOIN school_calendars c ON c.id = b.calendar_id
-                   WHERE b.id = :bid AND c.learner_id = :lid"""
+                   WHERE b.id = :bid"""
             ),
-            {"bid": req.break_id, "lid": learner_id},
+            {"bid": req.break_id},
         ).mappings().first()
-        if not row:
+        if not row or str(row["calendar_id"]) not in candidate_ids:
             raise HTTPException(status_code=404, detail="Break not found on the learner's calendar")
         return row
-    cal = db.execute(
-        text(
-            """SELECT id, timezone FROM school_calendars
-               WHERE learner_id = :lid AND (CAST(:cid AS text) IS NULL OR id = CAST(:cid AS uuid))
-               ORDER BY created_at DESC LIMIT 1"""
-        ),
-        {"lid": learner_id, "cid": req.calendar_id},
-    ).mappings().first()
+    if req.calendar_id:
+        if str(req.calendar_id) not in candidate_ids:
+            raise HTTPException(status_code=404, detail="No school calendar for this learner")
+        cal = next(c for c in candidates if str(c["id"]) == str(req.calendar_id))
+    else:
+        cal = select_effective_calendar(candidates)
     if not cal:
         raise HTTPException(status_code=404, detail="No school calendar for this learner")
     row = db.execute(

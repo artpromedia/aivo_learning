@@ -47,6 +47,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import text
 
 from brain_svc._observability import inc_counter, record_histogram
+from brain_svc.services.calendar_resolution import resolve_effective_calendar_row
 from brain_svc.services.next_grade import catalogue_subject, fetch_next_grade_units
 from brain_svc.services.pacing_engine import (
     build_holiday_prep,
@@ -879,23 +880,15 @@ DEFAULT_CALENDAR_TZ = "America/Chicago"
 
 
 def _calendar_timezone(db: Any, learner_id: str) -> str | None:
-    """IANA timezone of the learner's newest school calendar, if any. All
-    school-date decisions use the academic-calendar timezone (invariant 14);
-    a read failure or absent calendar returns None (server-date fallback,
-    surfaced via the returned `timezone` field)."""
+    """IANA timezone of the calendar governing this learner, if any. All
+    school-date decisions use the academic-calendar timezone (invariant 14).
+    Since 0241 the calendar resolves through the scope hierarchy (LEARNER >
+    CLASSROOM > SCHOOL > DISTRICT) — a learner inheriting only a district
+    calendar gets the district's timezone. A read failure or absent
+    calendar returns None (server-date fallback, surfaced via the returned
+    `timezone` field)."""
     try:
-        row = (
-            db.execute(
-                text(
-                    """SELECT timezone FROM school_calendars
-                       WHERE learner_id = :lid
-                       ORDER BY created_at DESC LIMIT 1"""
-                ),
-                {"lid": learner_id},
-            )
-            .mappings()
-            .first()
-        )
+        row = resolve_effective_calendar_row(db, learner_id)
     except Exception as exc:
         logger.warning(
             "curriculum_resolver_calendar_tz_read_failed", extra={"error": str(exc)[:300]}

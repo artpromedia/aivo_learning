@@ -1321,6 +1321,55 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-27. 0241 widens school_calendars to hierarchical scopes
+  // (scope_type/scope_id, learner_id NULL-able for non-LEARNER rows), adds the
+  // pacing_curriculum_event_log consumer table, and pins curriculum
+  // assignment/version + rebase_state onto learner_pacing_plans. The reverse
+  // must DELETE non-LEARNER calendars before restoring learner_id NOT NULL —
+  // they cannot exist in the pre-0241 shape. Learner-scoped calendars are
+  // preserved exactly (scope columns were derived from learner_id).
+  "0241_hierarchical_calendars_pacing_sync": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: forward migration is additive except learner_id
+-- DROP NOT NULL. Non-LEARNER calendars (district/school/classroom rows
+-- created while 0241 was live) cannot exist in the pre-0241 shape, so they
+-- are deleted — export school_calendars scope_type <> 'LEARNER' first if a
+-- rollback happens after districts published shared calendars. Dropping the
+-- event log discards processed-event bookkeeping only; outbox rows on the
+-- producer side remain the durable source. Dropping the plan pins discards
+-- sync provenance, not the plans themselves.
+ALTER TABLE "learner_pacing_plans" DROP CONSTRAINT IF EXISTS "learner_pacing_plans_rebase_state_check";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "learner_pacing_plans_curriculum_assignment_idx";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "rebase_state";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_synced_at";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_authority";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_version_id";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_assignment_id";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "pacing_curriculum_event_log";
+--> statement-breakpoint
+DELETE FROM "school_calendars" WHERE "scope_type" <> 'LEARNER';
+--> statement-breakpoint
+DROP INDEX IF EXISTS "school_calendars_scope_idx";
+--> statement-breakpoint
+ALTER TABLE "school_calendars" DROP CONSTRAINT IF EXISTS "school_calendars_learner_scope_check";
+--> statement-breakpoint
+ALTER TABLE "school_calendars" DROP CONSTRAINT IF EXISTS "school_calendars_scope_type_check";
+--> statement-breakpoint
+ALTER TABLE "school_calendars" ALTER COLUMN "learner_id" SET NOT NULL;
+--> statement-breakpoint
+ALTER TABLE "school_calendars" DROP COLUMN IF EXISTS "scope_id";
+--> statement-breakpoint
+ALTER TABLE "school_calendars" DROP COLUMN IF EXISTS "scope_type";
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-08-27. 0240 creates four brand-new holiday-learning tables
   // and their indexes — nothing pre-existing is touched, so the reverse is
   // pure DROPs in dependency order (progress events → items → plans →

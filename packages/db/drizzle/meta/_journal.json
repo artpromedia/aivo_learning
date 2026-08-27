@@ -1688,6 +1688,13 @@
       "when": 1788000200006,
       "tag": "0240_holiday_learning_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1788000200007,
+      "tag": "0241_hierarchical_calendars_pacing_sync",
+      "breakpoints": true
     }
   ]
 }
