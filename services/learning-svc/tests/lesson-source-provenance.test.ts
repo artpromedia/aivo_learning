@@ -253,7 +253,13 @@ const GENERATED_LESSON = {
   why: "Sharing fairly uses fractions.",
   already: ["You can split things in half.", "You know bigger and smaller."],
   byEnd: "By the end you'll compare two fractions.",
-  skillCode: "overwritten-by-cell",
+  // No skillCode: this fixture is served for WHATEVER skill the planner
+  // dynamically selects (varies per test), so it cannot pin one value.
+  // validateGeneratedTemplate force-overwrites it to the cell's real target
+  // regardless; the Workstream 8 exact-target gate cross-checks a raw
+  // skillCode field ONLY when the payload declares one (see grounding-
+  // gates.ts runExactTargetGate) — omitting it here is the honest "this
+  // fake server doesn't know or claim a target id" case, not a mismatch.
   steps: [
     { id: "g1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
     {

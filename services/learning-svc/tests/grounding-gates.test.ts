@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import type { Lesson } from "@aivo/lesson-shell";
 import {
   extractCitedSourceChunks,
-  extractModelDeclaredStandardCode,
+  extractModelDeclaredTarget,
   hasHardFailure,
   runAnswerKeyArithmeticGate,
   runAnswerKeyStructureGate,
@@ -60,17 +60,26 @@ test("exact-target: fail when served skillCode diverges from the pinned target",
   assert.match(v.note, /does not equal the pinned request target/);
 });
 
-test("exact-target: fail when the model's OWN declared standardCode disagrees with the pin, even though the served artifact was force-pinned", () => {
+test("exact-target: fail when the model's OWN declared skillCode disagrees with the pin, even though the served artifact was force-pinned (ai-svc's prompt asks the model to echo skillCode verbatim, so this is a real signal)", () => {
   const v = runExactTargetGate({
     target: { skillCode: "4.NF.2" },
     servedSkillCode: "4.NF.2", // force-pinned by validateGeneratedTemplate
-    declaredStandardCode: "6.RP.3", // but the model thought it taught something else
+    declaredByModel: { skillCode: "6.RP.3" }, // but the model thought it taught something else
   });
   assert.equal(v.verdict, "fail");
-  assert.match(v.note, /model-declared standardCode/);
+  assert.match(v.note, /model-declared target/);
 });
 
-test("exact-target: an unrelated raw skillCode field (boilerplate the pipeline force-overwrites anyway) is never cross-checked, avoiding false positives", () => {
+test("exact-target: fail when the model's OWN declared standardCode disagrees with the pin", () => {
+  const v = runExactTargetGate({
+    target: { skillCode: "4.NF.2" },
+    servedSkillCode: "4.NF.2",
+    declaredByModel: { standardCode: "6.RP.3" },
+  });
+  assert.equal(v.verdict, "fail");
+});
+
+test("exact-target: no declaration at all is simply nothing to cross-check, never a failure", () => {
   const v = runExactTargetGate({
     target: { skillCode: "4.NF.2" },
     servedSkillCode: "4.NF.2",
@@ -370,12 +379,17 @@ test("runGroundingGates: hardFailure true when the answer key is objectively wro
   assert.equal(hardFailure, true);
 });
 
-test("extractModelDeclaredStandardCode: reads lesson.standardCode or top-level standardCode; undefined when absent (never reads a raw skillCode field)", () => {
-  assert.equal(extractModelDeclaredStandardCode({ lesson: { standardCode: "6.RP.3" } }), "6.RP.3");
-  assert.equal(extractModelDeclaredStandardCode({ standardCode: "6.RP.3" }), "6.RP.3");
-  assert.equal(extractModelDeclaredStandardCode({ lesson: { skillCode: "6.RP.3" } }), undefined);
-  assert.equal(extractModelDeclaredStandardCode({ lesson: { title: "x" } }), undefined);
-  assert.equal(extractModelDeclaredStandardCode(null), undefined);
+test("extractModelDeclaredTarget: reads lesson.skillCode or top-level skillCode; null when absent", () => {
+  assert.deepEqual(extractModelDeclaredTarget({ lesson: { skillCode: "6.RP.3" } }), {
+    skillCode: "6.RP.3",
+    standardCode: undefined,
+  });
+  assert.deepEqual(extractModelDeclaredTarget({ skillCode: "6.RP.3" }), {
+    skillCode: "6.RP.3",
+    standardCode: undefined,
+  });
+  assert.equal(extractModelDeclaredTarget({ lesson: { title: "x" } }), null);
+  assert.equal(extractModelDeclaredTarget(null), null);
 });
 
 test("extractCitedSourceChunks: reads string ids and object citations; [] when absent", () => {

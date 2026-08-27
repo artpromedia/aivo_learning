@@ -49,7 +49,12 @@ const VALID_LESSON = {
   why: "Sharing fairly uses fractions.",
   already: ["You can split things in half.", "You know bigger and smaller."],
   byEnd: "By the end you'll compare two fractions.",
-  skillCode: "ignored",
+  // Matches CELL.skillCode: a real ai-svc generation is prompted to echo
+  // the given skill code verbatim, and the exact-target grounding gate
+  // (lesson-script-generator.ts -> grounding-gates.ts) now cross-checks
+  // that echo against the pinned target — a mismatched sentinel here would
+  // (correctly) read as a model that drifted from its target.
+  skillCode: "4.NF.2",
   steps: [
     { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
     {

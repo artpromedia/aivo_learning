@@ -78,18 +78,21 @@ export interface ExactTargetGateInput {
   /** The served artifact's own skillCode, after schema validation. */
   servedSkillCode: string;
   /**
-   * A standard id the RAW (pre-normalization) model payload declared about
-   * itself, when present. Deliberately NOT cross-checked against a raw
-   * `skillCode` field: @aivo/lesson-shell's `validateGeneratedTemplate`
-   * already force-overwrites `skillCode` unconditionally (a pre-existing,
-   * intentional convention — see its own test
-   * "validateGeneratedTemplate forces the cell's skillCode"), so whatever a
-   * raw payload happens to carry under that name is disposable boilerplate,
-   * not a meaningful claim — cross-checking it produced false positives
-   * against ordinary placeholder content. `standardCode` carries no such
-   * overwrite convention, so a value there is a genuine, checkable signal.
+   * Target-identifying field(s) the RAW (pre-normalization) model payload
+   * declared about itself, when present. This is a REAL, checkable signal
+   * for `skillCode`: ai-svc's own LESSON_SHELL prompt contract explicitly
+   * instructs the model to echo it verbatim
+   * (services/ai-svc/src/ai_svc/services/prompt_builder.py:773 —
+   * `"skillCode": "USE THE SKILL CODE GIVEN ABOVE, VERBATIM"`), so a
+   * disagreement here is genuine evidence the model drifted from the
+   * pinned target, not disposable boilerplate. `standardCode` carries the
+   * same intent when a caller supplies one. `validateGeneratedTemplate`
+   * force-overwrites the SERVED template's skillCode to the pin regardless
+   * (so a learner is never served the wrong label even on a model slip);
+   * this gate is what turns that slip into a blocked serve + an honest
+   * verdict instead of a silently "corrected" mismatch.
    */
-  declaredStandardCode?: unknown;
+  declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
 }
 
 export function runExactTargetGate(input: ExactTargetGateInput): ValidatorVerdict {
@@ -103,23 +106,28 @@ export function runExactTargetGate(input: ExactTargetGateInput): ValidatorVerdic
       note: `served skillCode "${input.servedSkillCode}" does not equal the pinned request target "${input.target.skillCode}"`,
     };
   }
+  const declared = input.declaredByModel ?? {};
+  const declaredSkill = typeof declared.skillCode === "string" && declared.skillCode ? declared.skillCode : null;
   const declaredStandard =
-    typeof input.declaredStandardCode === "string" && input.declaredStandardCode ? input.declaredStandardCode : null;
-  if (declaredStandard && declaredStandard !== input.target.skillCode) {
+    typeof declared.standardCode === "string" && declared.standardCode ? declared.standardCode : null;
+  const mismatch = [declaredSkill, declaredStandard].find(
+    (v): v is string => v !== null && v !== input.target.skillCode,
+  );
+  if (mismatch) {
     return {
       validatorKey,
       version,
       verdict: "fail",
-      note: `model-declared standardCode "${declaredStandard}" disagrees with the pinned request target "${input.target.skillCode}" (the served artifact is force-pinned to the request target regardless — this catches a model that believes it taught something else)`,
+      note: `model-declared target "${mismatch}" disagrees with the pinned request target "${input.target.skillCode}" (the served artifact is force-pinned to the request target regardless — this catches a model that believes it taught something else)`,
     };
   }
   return {
     validatorKey,
     version,
     verdict: "pass",
-    note: declaredStandard
-      ? "served skillCode and the model's own declared standardCode both equal the pinned request target"
-      : "served skillCode equals the pinned request target; the raw payload declared no independent standard id to cross-check",
+    note: declaredSkill || declaredStandard
+      ? "served skillCode and the model's own declared target both equal the pinned request target"
+      : "served skillCode equals the pinned request target; the raw payload declared no independent target id to cross-check",
   };
 }
 
@@ -466,7 +474,7 @@ export interface RunGroundingGatesInput {
   lesson: Lesson;
   target: { skillCode: string };
   servedSkillCode: string;
-  declaredStandardCode?: unknown;
+  declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
   requestedReadingDemand?: string | null;
   pinnedSources: readonly PinnedSourceChunk[];
   citedSourceChunkIds: readonly CitedSourceChunk[];
@@ -484,7 +492,7 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
     runExactTargetGate({
       target: input.target,
       servedSkillCode: input.servedSkillCode,
-      declaredStandardCode: input.declaredStandardCode,
+      declaredByModel: input.declaredByModel ?? null,
     }),
     runAnswerKeyStructureGate(input.lesson),
     runAnswerKeyArithmeticGate(input.lesson),
@@ -497,17 +505,23 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
   return { verdicts, hardFailure: hasHardFailure(verdicts) };
 }
 
-/** Best-effort extraction of a standard id the RAW model payload declared
- * about itself, before this service overwrites skillCode to the pinned
- * cell target. Deliberately does NOT read a raw `skillCode` field — see
- * ExactTargetGateInput.declaredStandardCode's doc comment for why. Most
- * generations echo nothing here; that is not a failure, just nothing to
- * cross-check (see runExactTargetGate). */
-export function extractModelDeclaredStandardCode(payload: unknown): unknown {
-  if (!payload || typeof payload !== "object") return undefined;
+/** Best-effort extraction of the target id(s) the RAW model payload
+ * declared about itself, before this service overwrites skillCode to the
+ * pinned cell target. `skillCode` is a REAL signal here — see
+ * ExactTargetGateInput.declaredByModel's doc comment for the exact prompt
+ * instruction that asks the model to echo it verbatim. Most generations
+ * echo nothing under `standardCode`; that absence is not a failure, just
+ * nothing extra to cross-check (see runExactTargetGate). */
+export function extractModelDeclaredTarget(
+  payload: unknown,
+): { skillCode?: unknown; standardCode?: unknown } | null {
+  if (!payload || typeof payload !== "object") return null;
   const top = payload as Record<string, unknown>;
   const lesson = top.lesson && typeof top.lesson === "object" ? (top.lesson as Record<string, unknown>) : null;
-  return lesson?.standardCode ?? top.standardCode;
+  const skillCode = lesson?.skillCode ?? top.skillCode;
+  const standardCode = lesson?.standardCode ?? top.standardCode;
+  if (skillCode === undefined && standardCode === undefined) return null;
+  return { skillCode, standardCode };
 }
 
 /** Best-effort extraction of curriculum source-chunk citations the model
