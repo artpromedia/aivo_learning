@@ -522,11 +522,41 @@ test("generated serve persists full provenance + source event; second learner hi
   assert.deepEqual(rowA.safetyGateResult, { pass: true });
   assert.match(rowA.contentHash, /^sha256:[0-9a-f]{64}$/);
 
+  // Workstream 8 — the deterministic grounding receipt is persisted on the
+  // REAL session row via the live route, with REAL pins (not a mock):
+  const receipt = rowA.qualityGateResult.groundingReceipt;
+  assert.ok(receipt, "grounding receipt persisted on the session row");
+  assert.equal(receipt.hardFailure, false, "a served artifact never carries a hard-gate failure");
+  assert.equal(receipt.servedArtifactHash, rowA.contentHash);
+  assert.equal(receipt.gradeTarget, "3");
+  assert.ok(Array.isArray(receipt.validatorVerdicts) && receipt.validatorVerdicts.length >= 5);
+  const verdictKeys = receipt.validatorVerdicts.map((v: any) => v.validatorKey).sort();
+  assert.deepEqual(verdictKeys, [
+    "answer-key-arithmetic",
+    "answer-key-structure",
+    "exact-target",
+    "readability-heuristic",
+    "source-integrity",
+  ]);
+  // Workstream 9 — the resolved LanguageContext rides the same real row;
+  // this family set no language preference, so it is the honest
+  // "no preference resolved -> explicit English default" record, never a
+  // value invented without a trace.
+  const languageContext = rowA.qualityGateResult.languageContext;
+  assert.ok(languageContext, "language context persisted on the session row");
+  assert.equal(languageContext.instructionLanguage, "en");
+  assert.equal(languageContext.fallbackApplied, true);
+  assert.equal(languageContext.fallbackReason, "no_instruction_language_preference_resolved");
+
   const scripts = await generatedScriptRows();
   assert.equal(scripts.length, before + 1, "one cache row per cell");
   const cacheRow = scripts.find((s: any) => s.id === rowA.generatedScriptId);
   assert.ok(cacheRow, "session points at the cache row that served it");
+  // Workstream 9: the cache row's locale is DERIVED from the resolved
+  // LanguageContext (never hard-coded) — it happens to be "en" today
+  // because that is the honest instructional-capability truth.
   assert.equal(cacheRow.locale, "en");
+  assert.deepEqual(cacheRow.qualityLog.groundingReceipt, receipt, "the cache row's own receipt matches the session's");
   assert.equal(cacheRow.accessPlanClass, "standard");
   assert.equal(cacheRow.promptVersion, LESSON_PROMPT_VERSION);
   assert.equal(cacheRow.modelPolicyVersion, MODEL_POLICY_VERSION);
@@ -554,6 +584,28 @@ test("generated serve persists full provenance + source event; second learner hi
   assert.equal(rowB.generatedScriptId, rowA.generatedScriptId, "same cache row serves learner B");
   assert.equal((await generatedScriptRows()).length, before + 1, "cache hit adds no row");
   assert.equal(aiCalls, callsAfterA, "cache hit makes no ai-svc call");
+});
+
+test("Workstream 9: a learner whose REAL stored preference is an unsupported instruction language gets the explicit English fallback recorded on the live session row — never silent", { skip: SKIP }, async () => {
+  process.env[LESSON_SCRIPT_MODE_ENV] = "authored_only";
+  const fam = await seedFamily();
+  await db.insert(dbmod.languageProfiles).values({
+    learnerId: fam.learnerId,
+    primaryLanguage: "Arabic",
+    preferredInstructionLanguage: "ar",
+  });
+  const { status, body } = await prepare(fam);
+  assert.equal(status, 200);
+  assert.equal(body.status, "ready", JSON.stringify(body));
+
+  const [row] = await sessionRowsFor(fam.learnerId);
+  const languageContext = row.qualityGateResult?.languageContext;
+  assert.ok(languageContext, "language context persisted even on an authored serve");
+  assert.equal(languageContext.requestedInstructionLanguage, "ar");
+  assert.equal(languageContext.instructionLanguage, "en");
+  assert.equal(languageContext.fallbackApplied, true);
+  assert.equal(languageContext.fallbackReason, "instructional_content_unsupported_for_locale");
+  assert.equal(languageContext.instructionalContentCertification, "certified", "certification of the SERVED (en) locale");
 });
 
 test("cache key discriminates on promptVersion (a stale pin never serves)", { skip: SKIP }, async () => {

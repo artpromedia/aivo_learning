@@ -217,9 +217,9 @@ test("source-integrity gate: a citation matching a pinned chunk + digest passes 
   assert.deepEqual(result.groundingReceipt.sourceChunkIds, ["chunk-real"]);
 });
 
-test("exact-target gate: the model's own declared skillCode disagreeing with the pin BLOCKS the serve, even though the template field is force-pinned", async () => {
+test("exact-target gate: the model's own declared standardCode disagreeing with the pin BLOCKS the serve, even though skillCode is force-pinned", async () => {
   const wrongTarget = JSON.parse(JSON.stringify(ARITHMETIC_LESSON));
-  wrongTarget.skillCode = "6.RP.3"; // the model believes it taught a different skill
+  wrongTarget.standardCode = "6.RP.3"; // the model believes it taught a different standard
   const { store, saved } = makeStore();
   const { generate } = makeGenerate(wrongTarget);
   const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
