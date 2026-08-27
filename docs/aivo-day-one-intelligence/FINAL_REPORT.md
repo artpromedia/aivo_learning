@@ -65,7 +65,7 @@ scope statement.
 | `pnpm --filter @aivo/adaptive-states typecheck` | clean |
 | `pnpm --filter @aivo/web typecheck` (`tsc --noEmit`, strict) | clean |
 | `pnpm --filter @aivo/web exec vitest run src/server/services/adaptive-plan src/components/learner/today` | 2 files, **19 passed, 0 failed** |
-| `pnpm --filter @aivo/web test` (full web suite, mid-branch run with all new files present) | 354 files: 353 passed, 1 failed — the single failure was this branch's own new test asserting the wrong unscored tutor (harmony vs muse); fixed, targeted rerun of both new files 19/19. A post-fix full-suite rerun is recorded below when it completes |
+| `pnpm --filter @aivo/web exec vitest run` (full web suite, post-change) | **354 files passed (354); 3051 tests passed (3051), 0 failed** — an earlier mid-branch run had 1 failure in this branch's own new test (wrong unscored-tutor assumption, harmony vs muse); fixed before this run |
 | `pnpm --filter @aivo/web lint` (next lint + admin-no-mock + api-no-fabricated-success) | PASS — anti-mock 45 files ✓; 129 write sites, 0 new fabricated-success; pre-existing react-hooks warnings only |
 | `node scripts/check-home-no-zero-default.mjs` (apps/web) | **16 files clean** — this gate was RED on origin/main (`LearnerHomeV2.tsx:69` `?? 0`); fixed in this branch |
 | `pnpm run i18n:check` (apps/web) | 0 issues across 9 locales |
