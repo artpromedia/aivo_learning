@@ -2,10 +2,12 @@
 # learner resource. Nothing belonging to the foreign tenant may render.
 #
 # Enforcement is server-side (every learner read is tenant-scoped — the BFF's
-# scopeLocalLearner/identity checks answer 404 for foreign ids) and the mobile
-# client never navigates into a detail surface from an unrecognized deep link.
-# The flow asserts both: the app stays on the parent's own surface and the
-# foreign learner's name never appears anywhere.
+# scopeLocalLearner/identity checks answer 404 for foreign ids). The route
+# table maps learners/[learnerId] deep links to the detail surface for ANY id
+# — the client does not pre-screen against the roster — so the denial the user
+# actually sees is that surface resolving to the neutral load-failure state
+# with ZERO foreign data in it. The flow asserts exactly that: the foreign
+# learner's name never appears anywhere, on the denied detail or the roster.
 #
 # MAESTRO_FOREIGN_LEARNER_ID   — a learner id seeded under a DIFFERENT tenant
 # MAESTRO_FOREIGN_LEARNER_NAME — that learner's display name (the leak marker)
@@ -34,13 +36,22 @@ tags:
       - tapOn:
           text: "Open"
           optional: true
-# …denied: no foreign data renders, the parent stays on their own home.
+# …denied: the tenant-scoped read answers 404, so the detail surface resolves
+# to the neutral load-failure state (mobile.states.errorBody) — waiting on it
+# first keeps the leak check honest (a not-visible during a still-loading
+# screen proves nothing).
+- extendedWaitUntil:
+    visible: "We couldn't load this. Please try again."
+    timeout: 30000
 - assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}
-- assertVisible: "Tap a learner to see progress, goals, and their care team."
 # The foreign learner must also be absent from the parent's own roster
-# (server-scoped listLearnersForParent) — open the roster and check.
+# (server-scoped listLearnersForParent) — open the roster, wait for it to
+# compose, and check.
 - tapOn: "More"
 - tapOn: "Learners"
+- extendedWaitUntil:
+    visible: "Your learners"
+    timeout: 20000
 - assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}
 # And the foreign upgrade/billing deep link must not surface foreign plan data.
 - openLink: "aivo://parent/billing/upgrade?learnerId=${MAESTRO_FOREIGN_LEARNER_ID}"
@@ -51,4 +62,10 @@ tags:
       - tapOn:
           text: "Open"
           optional: true
+# Wait for the billing surface itself before the leak check — a not-visible
+# against a still-routing screen proves nothing.
+- extendedWaitUntil:
+    visible:
+      id: "billing-root"
+    timeout: 30000
 - assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}

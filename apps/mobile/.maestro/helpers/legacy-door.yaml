@@ -19,7 +19,9 @@
 #
 # The Clerk door keeps its own dedicated coverage in flows/clerk-adult-signin.
 #
-# Preconditions: the app is RUNNING (launched by the caller) and signed out.
+# Preconditions: the app is RUNNING (launched by the caller). It does NOT
+# need to be signed out — a session restored from the Keychain (iOS survives
+# clearState) is walked out through the app's own sign-out below.
 appId: com.aivo.mobile
 ---
 # PROVE THE APP IS INTERACTIVE BEFORE OPENING THE LINK. launchApp returns
@@ -33,6 +35,68 @@ appId: com.aivo.mobile
 # anchor (Login.tsx renders it around BOTH the Clerk start and the legacy
 # card), so this wait is correct in every auth mode; once it is visible the
 # mount effects that registered the listener have long since flushed.
+#
+# BUT the launch state itself is unknown on iOS: the whole session — access
+# and refresh tokens, user, role, persisted nav, active learner — lives in
+# expo-secure-store, i.e. the KEYCHAIN, which launchApp's clearState does NOT
+# touch (it clears the app's data container; Keychain items belong to the
+# system store). A flow that ended — or died — signed in hands the next flow
+# a fully restored session, sometimes deep inside restored navigation: run
+# #235's iOS shards lost 12 flows this way, every one failing this door
+# assert while the PREVIOUS flow's shell sat on screen. So the signed-out
+# wait is OPTIONAL — a signed-in restore leaves it unmet — and when the
+# signed-in shell is what arrived instead, walk out through the app's own
+# sign-out before the hard assert below. (Android's clearState is `pm clear`,
+# which does wipe Keystore-backed storage — the guard no-ops there.)
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: "auth-signed-in-shell"
+    commands:
+      # Adult chrome: the header's own Sign out.
+      - tapOn:
+          id: "auth-sign-out"
+          optional: true
+      # Learner chrome: sign out lives in the header menu sheet.
+      - runFlow:
+          when:
+            visible:
+              id: "learner-menu"
+          commands:
+            - tapOn:
+                id: "learner-menu"
+            - tapOn:
+                id: "learner-sign-out"
+      # A restored LESSON suppresses the learner header entirely — pop back
+      # once to a chromed screen, then walk out through the menu. Keyed on
+      # the signed-in shell still being up, so a sign-out already dispatched
+      # above skips this recovery instead of racing its transition.
+      - runFlow:
+          when:
+            visible:
+              id: "auth-signed-in-shell"
+          commands:
+            - tapOn:
+                text: "Back"
+                optional: true
+            - runFlow:
+                when:
+                  visible:
+                    id: "learner-menu"
+                commands:
+                  - tapOn:
+                      id: "learner-menu"
+                  - tapOn:
+                      id: "learner-sign-out"
+      - extendedWaitUntil:
+          visible:
+            id: "auth-signed-out-root"
+          timeout: 30000
 - extendedWaitUntil:
     visible:
       id: "auth-signed-out-root"

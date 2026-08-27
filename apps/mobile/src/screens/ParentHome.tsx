@@ -207,12 +207,20 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       };
       const name = active.firstName;
 
+      // parent-home-learner-<id>: E2E anchor (spec §6) on every composition of
+      // the ACTIVE learner's home. The redesigned home has no state-independent
+      // name-bearing copy (the primary card changes with server state), so the
+      // scoping truth E2E-PAR-01 pins — "whose home is this?" — is exposed as
+      // the same activeLearnerId every module read is keyed by. (Written as an
+      // inline template at every site: the flow audit resolves dynamic testID
+      // prefixes from the attribute expression itself.)
+
       // The readiness read decides WHICH composition renders (first-run card
       // vs the active home) — web parity: never decide before it answers, or
       // the wrong composition flashes with a live CTA in it.
       if (readiness.status === "loading") {
         return (
-          <View>
+          <View testID={`parent-home-learner-${active.id}`}>
             <HomeContextHeader greeting={greeting} switcher={switcher} />
             <HomeSkeleton />
           </View>
@@ -240,7 +248,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         // fabricates a start.
         if (baselineReadiness.status === "loading") {
           return (
-            <View>
+            <View testID={`parent-home-learner-${active.id}`}>
               <HomeContextHeader greeting={greeting} switcher={switcher} />
               <HomeSkeleton />
             </View>
@@ -254,7 +262,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           // confirmed yet, so the PARENT is routed to the Readiness Center
           // (board 1d) — the learner-facing waiting screen stays in Baseline.
           return (
-            <View>
+            <View testID={`parent-home-learner-${active.id}`}>
               <HomeContextHeader greeting={greeting} switcher={switcher} />
               <PrimaryActionCard
                 icon="⏳"
@@ -272,7 +280,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           );
         }
         return (
-          <View>
+          <View testID={`parent-home-learner-${active.id}`}>
             <HomeContextHeader greeting={greeting} switcher={switcher} />
             <PrimaryActionCard
               icon="🌱"
@@ -294,7 +302,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // everything else degrades module-level.
       if (dash.status === "loading") {
         return (
-          <View>
+          <View testID={`parent-home-learner-${active.id}`}>
             <HomeContextHeader greeting={greeting} switcher={switcher} />
             <HomeSkeleton />
           </View>
@@ -438,7 +446,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // recomposed home: plan usage is L4 and the mobile quiet meter ships with
       // the billing surface.
       return (
-        <View>
+        <View testID={`parent-home-learner-${active.id}`}>
           <HomeContextHeader
             greeting={greeting}
             switcher={switcher}

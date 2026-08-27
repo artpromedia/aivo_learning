@@ -35,7 +35,7 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
     <View style={s.header}>
       <View style={s.left}>
         {tablet ? null : (
-          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} style={s.menuBtn}>
+          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} testID="learner-menu" style={s.menuBtn}>
             <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
           </Pressable>
         )}
@@ -102,7 +102,7 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
                 </Pressable>
               </View>
             </View>
-            <Pressable onPress={logout} style={s.signout}>
+            <Pressable onPress={logout} accessibilityRole="button" testID="learner-sign-out" style={s.signout}>
               <Text style={s.signoutText}>{t("signOut")}</Text>
             </Pressable>
           </Pressable>

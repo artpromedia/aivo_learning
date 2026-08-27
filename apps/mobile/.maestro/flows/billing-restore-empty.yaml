@@ -38,7 +38,10 @@ tags:
       text: "Choose a plan"
     direction: DOWN
     timeout: 20000
-- tapOn: "Pro"
+# The Pro plan card, by its stable id (spec §6) — the server-provided plan
+# NAME is brand copy ("AIVO Pro" today) and rebrands must not strand this tap.
+- tapOn:
+    id: "billing-plan-pro"
 - runFlow:
     when:
       visible: "Restore purchases"

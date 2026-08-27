@@ -6,11 +6,13 @@
 # selecting a paid plan must never surface a Stripe Checkout affordance —
 # no "continue to checkout" CTA, no browser-checkout waiting card.
 #
-# What renders instead depends on the device's Play Billing availability
-# (all three are honest Play-build states, asserted as an alternation):
-#   - Play rail up      → the consent checkbox block
-#   - Play rail down    → the store-unavailable recovery card
-#   - no rail at all    → the "start on the web" fallback hint
+# What renders instead depends on the account's subscription state. The
+# staging parent holds an ACTIVE web-purchased Pro plan (required by the
+# pro-subject-selection fixture), so the asserted truth is the web-origin
+# management rule: every change on that subscription names aivolearning.com,
+# never a Stripe URL. (The free→paid trio — consent checkbox / store-
+# unavailable card / start-on-the-web hint — needs a free-plan account and
+# stays covered by the billing-play component matrix.)
 #
 # HONESTY LIMIT (signed-device suite must cover): an actual Play purchase,
 # the PENDING → RTDN completion, upgrade/downgrade proration sheets and the
@@ -43,10 +45,27 @@ tags:
       text: "Choose a plan"
     direction: DOWN
     timeout: 20000
-- tapOn: "Pro"
-# One of the three honest Play-build purchase states must be on screen…
+# Select a PAID plan that is not the account's current one, by its stable id
+# (spec §6) — the server-provided plan NAME is brand copy ("AIVO Premium"
+# today) and rebrands must not strand this tap. The staging parent holds an
+# ACTIVE web-purchased Pro subscription (the pro-subject-selection fixture
+# requires it), so Premium is the selectable paid target; the card sits below
+# the fold, and Maestro taps element coordinates without scrolling.
+- scrollUntilVisible:
+    element:
+      id: "billing-plan-premium"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "billing-plan-premium"
+# The store-policy truth for this account state: every billing change on a
+# web-purchased subscription names aivolearning.com — never a Stripe URL.
+# (A FREE-account free→paid selection would render the consent checkbox /
+# store-unavailable / start-on-the-web trio instead; that path needs a
+# free-plan fixture account and is covered by the billing-play component
+# matrix in src/__tests__/components/billing-play.test.tsx.)
 - extendedWaitUntil:
-    visible: "(I agree to the Terms & Conditions|The store isn't available right now|Start your plan from aivo on the web)"
+    visible: "This subscription is managed on aivolearning.com.*"
     timeout: 20000
 # …and ZERO Stripe checkout affordances exist anywhere on this build.
 - assertNotVisible: "continue to checkout"
