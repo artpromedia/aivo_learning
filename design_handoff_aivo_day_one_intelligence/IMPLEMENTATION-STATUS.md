@@ -60,6 +60,21 @@ DAY-ONE READY
    adaptive DATA/learner-state vocabulary (doc 03). The distinction is
    documented in both package headers; neither duplicates the other.
 
+## Production capture parity (deliverable 35)
+
+Captures in `production-captures/` come from the PRODUCTION implementation
+(booted app, real routes/components); plan/retention payloads are stated
+fixtures (see the capture spec header for provenance). Frame references are
+the `designs/AIVO Day One.dc.html` learner boards.
+
+| Capture | Slice | Route | Component | Viewport | Data provenance |
+|---|---|---|---|---|---|
+| 01-today-plan-{1440,768,390}.png | LEARNER-TODAY-01 | /learner | TodayGate → TodayScreen → TodayPlanCard | 1440/768/390 | fixture plan (live envelope) |
+| 02-why-this-drawer-1440.png | LEARNER-WHYTHIS-02 | /learner | WhyThisDrawer | 1440 | fixture plan |
+| 03-review-question-1440.png | LEARNER-RETENTION-03 | /learner/review/rc1 | ReviewCheck (question) | 1440 | fixture check |
+| 04-review-remembered-1440.png | LEARNER-RETENTION-03 | /learner/review/rc1 | ReviewCheck (server-scored result) | 1440 | fixture verdict |
+| 05-real-seeded-state-1440.png | fallback path | /learner | TodayGate → LearnerHomeV2 | 1440 | REAL seeded state, no mocks |
+
 ## Verification evidence (exact commands)
 
 See `docs/aivo-day-one-intelligence/` (CURRENT_STATE_AUDIT, GAP_LEDGER,
