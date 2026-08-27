@@ -76,10 +76,10 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
         <h1 className="font-heading text-2xl font-semibold text-slate-900">
           {t("unavailableTitle")}
         </h1>
-        <p className="mt-2 text-sm font-bold text-slate-400">{t("unavailableBody")}</p>
+        <p className="mt-2 text-sm font-bold text-slate-600">{t("unavailableBody")}</p>
         <Link
           href="/learner"
-          className="mt-5 inline-block min-h-[44px] rounded-full bg-gradient-to-r from-violet-500 to-violet-600 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
+          className="mt-5 inline-block min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
         >
           {t("backToday")}
         </Link>
@@ -108,7 +108,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
               {t("kicker")} · {check.tutor.name}
               {check.tutor.subjectLabel ? " · " + check.tutor.subjectLabel : ""}
             </p>
-            <p className="text-[12.5px] font-bold text-slate-400">
+            <p className="text-[12.5px] font-bold text-slate-600">
               {t("learnedAgo", { days: check.delayDays, minutes: check.estMinutes })}
             </p>
           </div>
@@ -122,7 +122,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
             <h1 className="font-heading text-[22px] font-semibold leading-snug text-slate-900">
               {check.prompt}
             </h1>
-            <p className="mb-4 mt-2 text-[13.5px] font-bold text-slate-400">{t("noRush")}</p>
+            <p className="mb-4 mt-2 text-[13.5px] font-bold text-slate-600">{t("noRush")}</p>
             <div className="flex flex-col gap-2.5" role="group" aria-label={check.prompt}>
               {check.choices.map((choice, idx) => (
                 <button
@@ -141,7 +141,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
             </div>
             <div className="mt-4 flex gap-2 text-[12.5px]">
               <span className="flex-1" />
-              <Link href="/learner" className="self-center font-extrabold text-slate-400">
+              <Link href="/learner" className="self-center font-extrabold text-slate-600">
                 {t("skip")}
               </Link>
             </div>
@@ -156,7 +156,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
               <button
                 type="button"
                 onClick={() => respond(phase.choiceId, phase.attempt)}
-                className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-500 to-violet-600 px-6 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
+                className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
               >
                 {t("queuedRetry")}
               </button>
@@ -180,7 +180,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
           />
         )}
       </div>
-      <p className="mt-3 text-center text-xs font-bold text-slate-400">{t("footer")}</p>
+      <p className="mt-3 text-center text-xs font-bold text-slate-600">{t("footer")}</p>
     </section>
   );
 }
@@ -205,7 +205,7 @@ function AnsweredPanel({ outcome }: { outcome: ReviewOutcome | null }) {
       <div className="mt-5">
         <Link
           href="/learner"
-          className="inline-block min-h-[44px] rounded-full bg-gradient-to-r from-violet-500 to-violet-600 px-6 py-2.5 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
+          className="inline-block min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
         >
           {t("backToday")}
         </Link>
@@ -259,7 +259,7 @@ function ResultPanel({
       <div className="mt-5 flex gap-2.5">
         <Link
           href="/learner"
-          className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-500 to-violet-600 px-6 py-2.5 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
+          className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
         >
           {t("backToday")}
         </Link>

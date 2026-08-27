@@ -96,7 +96,7 @@ export function TodayScreen({ envelope, fallbackName, reload }: TodayScreenProps
           <h1 className="font-heading text-3xl font-semibold tracking-tight text-slate-900">
             {greeting}
           </h1>
-          <p className="mt-1 text-sm font-bold text-slate-400">
+          <p className="mt-1 text-sm font-bold text-slate-600">
             {subline}
             {" · "}
             <button
@@ -109,7 +109,7 @@ export function TodayScreen({ envelope, fallbackName, reload }: TodayScreenProps
           </p>
         </div>
         {plan.ageBand === "younger" ? null : (
-          <p className="text-[12.5px] font-extrabold text-slate-500" aria-live="polite">
+          <p className="text-[12.5px] font-extrabold text-slate-600" aria-live="polite">
             {t("progress", { done, total })}
           </p>
         )}
@@ -120,7 +120,7 @@ export function TodayScreen({ envelope, fallbackName, reload }: TodayScreenProps
           <TodayPlanCard key={item.id} item={item} onStart={onStart} onWhyThis={setWhyItem} />
         ))}
       </div>
-      <p className="mt-3 text-xs font-bold text-slate-400">{t("noTimers")}</p>
+      <p className="mt-3 text-xs font-bold text-slate-600">{t("noTimers")}</p>
       <WhyThisDrawer
         item={whyItem}
         onClose={() => setWhyItem(null)}

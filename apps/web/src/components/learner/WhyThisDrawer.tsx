@@ -83,7 +83,7 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {why.sections.map((section) => (
             <section key={section.headingKey}>
-              <h3 className="mb-1 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+              <h3 className="mb-1 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-slate-600">
                 {t(section.headingKey)}
               </h3>
               <p className="text-sm font-semibold leading-relaxed text-slate-700">
@@ -103,7 +103,7 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
           ) : null}
           {why.choices.length > 0 ? (
             <section>
-              <h3 className="mb-2 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+              <h3 className="mb-2 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-slate-600">
                 {t("chooseHow")}
               </h3>
               <div className="flex flex-col gap-2">
@@ -121,7 +121,7 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
                       <span className="block text-[13.5px] font-extrabold text-slate-900">
                         {choice.title}
                       </span>
-                      <span className="block text-xs font-semibold text-slate-400">
+                      <span className="block text-xs font-semibold text-slate-600">
                         {choice.subtitle}
                       </span>
                     </span>
@@ -135,12 +135,12 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
           ) : null}
         </div>
         <footer className="flex items-center gap-3 border-t border-slate-100 p-4">
-          <p className="flex-1 text-xs font-bold text-slate-400">{t("footers." + why.footerKey)}</p>
+          <p className="flex-1 text-xs font-bold text-slate-600">{t("footers." + why.footerKey)}</p>
           {isChoice ? null : (
             <button
               type="button"
               onClick={() => onStart(item)}
-              className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-500 to-violet-600 px-6 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40 hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-violet-400 focus-visible:ring-offset-2 motion-reduce:transform-none"
+              className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40 hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-violet-400 focus-visible:ring-offset-2 motion-reduce:transform-none"
             >
               {t(why.ctaLabelKey)}
             </button>

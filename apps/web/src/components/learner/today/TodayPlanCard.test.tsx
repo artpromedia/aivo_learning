@@ -84,18 +84,29 @@ const base: TodayPlanItemVM = {
 };
 
 const buttons = () => Array.from(document.body.querySelectorAll("button"));
-const buttonByText = (text: string) =>
-  buttons().find((b) => (b.textContent ?? "").trim() === text) ?? null;
+// Navigation CTAs render as real <a href> links; choice/no-href CTAs stay
+// buttons — the helpers cover both so state tests assert absence honestly.
+const ctas = () => Array.from(document.body.querySelectorAll<HTMLElement>("button, a"));
+const ctaByText = (text: string) =>
+  ctas().find((b) => (b.textContent ?? "").trim() === text) ?? null;
 
 describe("TodayPlanCard", () => {
-  it("renders kind eyebrow, title, meta and the Start CTA from the catalog", () => {
-    render(<TodayPlanCard item={base} onStart={vi.fn()} onWhyThis={vi.fn()} />);
+  it("renders kind eyebrow, title, meta and the Start CTA as a real link", () => {
+    const onStart = vi.fn();
+    render(<TodayPlanCard item={base} onStart={onStart} onWhyThis={vi.fn()} />);
     const card = document.body.querySelector('[data-testid="plan-card-review"]')!;
     expect(card).toBeTruthy();
     expect(card.textContent).toContain("Water cycle quick check");
     expect(card.textContent).toContain("Keep it fresh");
     expect(card.textContent).toContain("Spark · Science · about 3 min");
-    expect(buttonByText("Start")).toBeTruthy();
+    // Keyboard/AT contract: the navigation CTA is an anchor with the honest
+    // destination; clicking hands off to the start handler (telemetry + nav).
+    const cta = ctaByText("Start")!;
+    expect(cta).toBeTruthy();
+    expect(cta.tagName).toBe("A");
+    expect(cta.getAttribute("href")).toBe("/learner/review/rc1");
+    act(() => cta.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })));
+    expect(onStart).toHaveBeenCalledWith(base);
   });
 
   it("exposes why-this with an accessible name and fires the handler", () => {
@@ -121,13 +132,15 @@ describe("TodayPlanCard", () => {
       />,
     );
     expect(document.body.textContent).toContain("Preparing");
-    expect(buttonByText("Start")).toBeNull();
-    expect(buttonByText("Revisit")).toBeNull();
+    expect(ctaByText("Start")).toBeNull();
+    expect(ctaByText("Revisit")).toBeNull();
   });
 
-  it("completed items downgrade to ghost Revisit", () => {
+  it("completed items downgrade to ghost Revisit (still a link)", () => {
     render(<TodayPlanCard item={{ ...base, itemState: "completed" }} onStart={vi.fn()} onWhyThis={vi.fn()} />);
-    expect(buttonByText("Revisit")).toBeTruthy();
+    const revisit = ctaByText("Revisit")!;
+    expect(revisit).toBeTruthy();
+    expect(revisit.tagName).toBe("A");
   });
 
   it("chrome titles resolve through the catalog (titleKey path)", () => {

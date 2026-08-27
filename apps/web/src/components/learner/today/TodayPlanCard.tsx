@@ -10,15 +10,17 @@ import { useTranslations } from "next-intl";
 import { TutorAvatar } from "@aivo/learner-ui";
 import type { TodayPlanItemVM } from "@aivo/adaptive-states";
 
+// Every eyebrow tone must clear WCAG AA 4.5:1 on the white card (the
+// 10.5px chips are small text — axe scans /learner in CI).
 const KIND_COLOR: Record<TodayPlanItemVM["kind"], string> = {
-  finished: "text-emerald-500",
+  finished: "text-emerald-700",
   resume: "text-violet-600",
-  due: "text-emerald-600",
+  due: "text-emerald-700",
   review: "text-amber-700",
-  idea: "text-orange-600",
-  choice: "text-cyan-600",
-  build: "text-slate-400",
-  reset: "text-pink-600",
+  idea: "text-orange-700",
+  choice: "text-cyan-700",
+  build: "text-slate-600",
+  reset: "text-pink-700",
 };
 
 export interface TodayPlanCardProps {
@@ -88,11 +90,11 @@ export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) 
             className={
               "rounded-full px-2.5 py-0.5 text-[11px] font-extrabold " +
               (item.required && !completed
-                ? "bg-red-50 text-red-600"
+                ? "bg-red-50 text-red-700"
                 : completed
-                  ? "bg-emerald-50 text-emerald-600"
+                  ? "bg-emerald-50 text-emerald-700"
                   : unavailable
-                    ? "bg-slate-100 text-slate-500"
+                    ? "bg-slate-100 text-slate-600"
                     : "bg-violet-50 text-violet-600")
             }
           >
@@ -100,7 +102,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) 
           </span>
         </div>
         <h3 className="mt-0.5 font-heading text-lg font-semibold text-slate-900">{title}</h3>
-        <p className="mt-0.5 text-[13px] font-bold text-slate-400">{meta}</p>
+        <p className="mt-0.5 text-[13px] font-bold text-slate-600">{meta}</p>
       </div>
       {item.whyThis ? (
         <button
@@ -112,14 +114,33 @@ export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) 
           ?
         </button>
       ) : null}
-      {unavailable ? null : (
+      {unavailable ? null : item.href && item.kind !== "choice" ? (
+        // Navigation CTAs are real links (the destination is honest, and the
+        // primary mission CTA stays keyboard-reachable as an anchor); the
+        // click handler only layers best-effort start telemetry on top.
+        <a
+          href={item.href}
+          onClick={(event) => {
+            event.preventDefault();
+            onStart(item);
+          }}
+          className={
+            "flex min-h-[44px] shrink-0 items-center rounded-full px-5 text-[13px] font-extrabold transition hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-offset-2 motion-reduce:transform-none " +
+            (primaryCta
+              ? "bg-gradient-to-r from-violet-600 to-violet-700 text-white shadow-2xl shadow-purple-900/40 focus-visible:ring-violet-400"
+              : "border border-slate-200 bg-white text-slate-600 focus-visible:ring-slate-300")
+          }
+        >
+          {t(ctaKey)}
+        </a>
+      ) : (
         <button
           type="button"
           onClick={() => onStart(item)}
           className={
             "min-h-[44px] shrink-0 rounded-full px-5 text-[13px] font-extrabold transition hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-offset-2 motion-reduce:transform-none " +
             (primaryCta
-              ? "bg-gradient-to-r from-violet-500 to-violet-600 text-white shadow-2xl shadow-purple-900/40 focus-visible:ring-violet-400"
+              ? "bg-gradient-to-r from-violet-600 to-violet-700 text-white shadow-2xl shadow-purple-900/40 focus-visible:ring-violet-400"
               : "border border-slate-200 bg-white text-slate-600 focus-visible:ring-slate-300")
           }
         >

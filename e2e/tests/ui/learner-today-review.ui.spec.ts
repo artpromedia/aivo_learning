@@ -140,7 +140,8 @@ test("today → why-this → review → server-scored remembered", async ({ brow
   await expect(page.getByRole("dialog", { name: "Why this next" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Why this next" })).toBeHidden();
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  // Navigation CTAs are real links (a11y: the mission CTA is an anchor).
+  await page.getByRole("link", { name: "Start", exact: true }).click();
   await expect(page).toHaveURL(/learner\/review\/rc1/);
   await page.getByTestId("review-choice-0").click();
   await expect(page.getByTestId("review-result-remembered")).toBeVisible();
