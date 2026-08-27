@@ -30,6 +30,12 @@ FAMILY = (
     "aivo-vision",
     "aivo-asr",
     "aivo-tts",
+    # Subject specialists (ADR 0023). Family membership reserves the id and
+    # a readiness row; the aivo-math/aivo-code SEMANTIC ALIASES still route
+    # to aivo-educore under task-class certification until a specialist
+    # actually climbs the ladder — both rows stay honestly never-deployed.
+    "aivo-math",
+    "aivo-code",
 )
 
 
