@@ -36,6 +36,7 @@ import {
   appendAudit,
   adminAuditLog,
   districtActivityLog,
+  publishCurriculumVersion,
 } from "@aivo/db";
 import { Permission } from "@aivo/security";
 import { requireCurriculumSourcesCapability } from "./platform-curriculum-sources.js";
@@ -642,125 +643,94 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         });
       }
 
-      const today = todayIso();
-      const scheduled = effectiveFrom > today;
-      const now = new Date();
-
-      // Idempotency: an identical live assignment (same version, scope,
-      // subject, window start) is returned as-is rather than duplicated.
-      const priorAssignments = await db
-        .select()
-        .from(curriculumAssignments)
-        .where(
-          and(
-            eq(curriculumAssignments.tenantId, tid),
-            eq(curriculumAssignments.scopeType, scopeType),
-            eq(curriculumAssignments.scopeId, scopeId),
-            eq(curriculumAssignments.subject, version.subject),
-            inArray(curriculumAssignments.status, [...LIVE_ASSIGNMENT]),
-          ),
-        );
-      const duplicate = priorAssignments.find(
-        (a: any) => a.curriculumVersionId === versionId && a.effectiveFrom === effectiveFrom,
-      );
-      if (duplicate) {
+      // ATOMIC publication (syllabus-sync WS5): supersede + publish + assign
+      // + outbox events + audit chain commit in ONE transaction, serialized
+      // by a per-(scope, subject) advisory lock. An identical live assignment
+      // (same version, scope, window start) or a replayed Idempotency-Key
+      // returns the existing assignment instead of duplicating it.
+      const headerIdemKey = req.headers?.["idempotency-key"];
+      const idempotencyKey =
+        typeof headerIdemKey === "string" && headerIdemKey.trim()
+          ? `district-publish|${tid}|${headerIdemKey.trim()}`.slice(0, 120)
+          : `district-publish|${versionId}|${scopeType}|${scopeId}|${effectiveFrom}`.slice(0, 120);
+      const outcome = await publishCurriculumVersion(db, {
+        versionId,
+        actorId: req.user.sub,
+        actorRole: req.user.role ?? "DISTRICT_ADMIN",
+        tenantId: tid,
+        scopes: [{ scopeType, scopeId }],
+        effectiveFrom,
+        effectiveTo,
+        gradeLevel: body.gradeLevel ? String(body.gradeLevel).slice(0, 20) : version.gradeLevel,
+        changeSummary: body.changeSummary ?? null,
+        authorityLevel: "district",
+        reason: "district_publish",
+        idempotencyKey,
+        // First publish requires APPROVED; PUBLISHED/SUPERSEDED may be
+        // re-published (the explicit rollback path).
+        publishableStatuses: ["APPROVED", "PUBLISHED", "SUPERSEDED"],
+        acceptUnverifiedStandards: body.acceptUnverifiedStandards === true,
+        separationOfDuty: {
+          require: true,
+          secondApprovalAcknowledged: body.secondApproval === true,
+        },
+        requestContext: {
+          ip: req.ip ?? null,
+          userAgent: (req.headers?.["user-agent"] as string | undefined) ?? null,
+        },
+        sourceService: "identity-svc",
+      });
+      if (!outcome.ok) {
+        switch (outcome.code) {
+          case "version_not_found":
+            return reply.status(404).send({ error: "Version not found" });
+          case "second_approval_required":
+            return reply.status(409).send({ error: outcome.message, code: "second_approval_required" });
+          case "not_publishable":
+          case "already_published":
+            return reply.status(409).send({
+              error: `A ${version.status} version cannot be published — it must be approved first.`,
+              code: "not_approved",
+            });
+          case "no_units":
+            return reply.status(422).send({ error: "A version with no units cannot teach" });
+          case "invalid_standards":
+            return reply.status(422).send({
+              error: "Invalid standard codes block publication — fix or remove them.",
+              code: "invalid_standards",
+              invalidCodes: outcome.invalidCodes ?? [],
+            });
+          case "unverified_standards":
+            return reply.status(422).send({
+              error:
+                "Some standard codes are not yet verified against the catalogue. Validate them, or acknowledge publishing without verified-standards claims.",
+              code: "unverified_standards",
+              pendingCodes: outcome.pendingCodes ?? [],
+            });
+          default:
+            return reply.status(400).send({ error: outcome.message });
+        }
+      }
+      const scheduled = outcome.scheduled;
+      // Exact-duplicate / idempotent replay: report the existing assignment.
+      if (
+        outcome.idempotentReplay ||
+        (outcome.assignmentIds.length === 0 && outcome.alreadyAssigned.length > 0)
+      ) {
+        const existingId = outcome.alreadyAssigned[0]?.assignmentId ?? outcome.assignmentIds[0];
+        const [existingRow] = await db
+          .select({ status: curriculumAssignments.status })
+          .from(curriculumAssignments)
+          .where(eq(curriculumAssignments.id, existingId));
         return {
           published: true,
           versionId,
-          assignmentId: duplicate.id,
-          assignmentStatus: duplicate.status,
+          assignmentId: existingId,
+          assignmentStatus: existingRow?.status ?? "active",
           alreadyAssigned: true,
         };
       }
-
-      // Supersede: end this tenant's prior live assignments for the same
-      // (scopeType, scopeId, subject). Historical provenance is untouched —
-      // only the binding rows are end-dated.
-      const supersededVersionIds = new Set<string>();
-      for (const prior of priorAssignments) {
-        await db
-          .update(curriculumAssignments)
-          .set({
-            status: "ended",
-            effectiveTo: effectiveFrom,
-            endedBy: req.user.sub,
-            endedReason: "superseded_by_new_version",
-            updatedAt: now,
-          })
-          .where(
-            and(
-              eq(curriculumAssignments.id, prior.id),
-              eq(curriculumAssignments.tenantId, tid),
-            ),
-          );
-        if (prior.curriculumVersionId !== versionId) {
-          supersededVersionIds.add(prior.curriculumVersionId);
-        }
-      }
-
-      const [assignment] = await db
-        .insert(curriculumAssignments)
-        .values({
-          curriculumVersionId: versionId,
-          tenantId: tid,
-          scopeType,
-          scopeId,
-          subject: version.subject,
-          gradeLevel: body.gradeLevel ? String(body.gradeLevel).slice(0, 20) : version.gradeLevel,
-          effectiveFrom,
-          effectiveTo,
-          status: scheduled ? "scheduled" : "active",
-          assignedBy: req.user.sub,
-          reason: "district_publish",
-        })
-        .returning();
-
-      await db
-        .update(curriculumVersions)
-        .set({
-          status: "PUBLISHED",
-          publishedAt: version.publishedAt ?? now,
-          publishedBy: version.publishedBy ?? req.user.sub,
-          effectiveFrom,
-          effectiveTo,
-          changeSummary: body.changeSummary
-            ? String(body.changeSummary).slice(0, 2000)
-            : version.changeSummary,
-          supersedesVersionId:
-            version.supersedesVersionId ??
-            (supersededVersionIds.size === 1 ? [...supersededVersionIds][0] : null),
-          updatedAt: now,
-        })
-        .where(
-          and(eq(curriculumVersions.id, versionId), eq(curriculumVersions.tenantId, tid)),
-        );
-
-      // Fully-replaced PUBLISHED versions become SUPERSEDED (only when no
-      // live assignment still points at them, in this tenant or any other
-      // scope of this tenant).
-      for (const oldVersionId of supersededVersionIds) {
-        const remaining = await db
-          .select({ id: curriculumAssignments.id })
-          .from(curriculumAssignments)
-          .where(
-            and(
-              eq(curriculumAssignments.curriculumVersionId, oldVersionId),
-              inArray(curriculumAssignments.status, [...LIVE_ASSIGNMENT]),
-            ),
-          );
-        if (remaining.length === 0) {
-          await db
-            .update(curriculumVersions)
-            .set({ status: "SUPERSEDED", updatedAt: now })
-            .where(
-              and(
-                eq(curriculumVersions.id, oldVersionId),
-                eq(curriculumVersions.tenantId, tid),
-                eq(curriculumVersions.status, "PUBLISHED"),
-              ),
-            );
-        }
-      }
+      const assignmentId = outcome.assignmentIds[0];
 
       await auditMutation(db, req, "district.curriculum_version_published", "curriculum_version", versionId, {
         title: version.title,
@@ -770,9 +740,9 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         effectiveFrom,
         effectiveTo,
         scheduled,
-        assignmentId: assignment.id,
-        supersededVersionIds: [...supersededVersionIds],
-        endedPriorAssignments: priorAssignments.length,
+        assignmentId,
+        supersededVersionIds: outcome.supersededVersionIds,
+        endedPriorAssignments: outcome.endedAssignmentIds.length,
         unverifiedStandardsAccepted: pending.length > 0,
         // The two-person gate outcome is part of the compliance record.
         sameActorApproveAndPublish: sameActor,
@@ -783,17 +753,17 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         req,
         "district.curriculum_assignment_created",
         "curriculum_assignment",
-        assignment.id,
+        assignmentId,
         { versionId, scopeType, scopeId, effectiveFrom, effectiveTo, scheduled },
       );
 
       return {
         published: true,
         versionId,
-        assignmentId: assignment.id,
-        assignmentStatus: assignment.status,
+        assignmentId,
+        assignmentStatus: scheduled ? "scheduled" : "active",
         effectiveFrom,
-        supersededVersionIds: [...supersededVersionIds],
+        supersededVersionIds: outcome.supersededVersionIds,
       };
     },
   );

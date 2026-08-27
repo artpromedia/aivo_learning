@@ -1321,6 +1321,32 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-27. 0239 is additive (two nullable columns + two partial
+  // unique indexes) plus a derivable backfill of authority_level from the
+  // publish `reason`. The mechanical reverse flagged the backfill UPDATE as
+  // irreversible, but the column it wrote is itself dropped by this down —
+  // no pre-0239 data existed in it, so the reverse is complete without a
+  // backup restore. Index drops restore the pre-0239 duplicate exposure
+  // (documented; the publication op's advisory locks still serialize).
+  "0239_curriculum_publication_hardening": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: purely additive forward migration. Dropping
+-- authority_level discards only values derived from (still-present)
+-- \`reason\`, and idempotency_key only values the hardened publication op
+-- wrote — the legacy publish paths never read either column. Dropping the
+-- partial unique indexes re-exposes the historical duplicate-live-row
+-- window; the publication operation's advisory locks continue to serialize
+-- writers even without the DB backstop.
+DROP INDEX IF EXISTS "curriculum_assignments_idem_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "curriculum_assignments_live_exact_uq";
+--> statement-breakpoint
+ALTER TABLE "curriculum_assignments" DROP COLUMN IF EXISTS "idempotency_key";
+--> statement-breakpoint
+ALTER TABLE "curriculum_assignments" DROP COLUMN IF EXISTS "authority_level";
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-08-25. Everything in 0231 is additive EXCEPT the
   // idx_iep_profiles_learner_lifecycle widening: 0010 created it on
   // (learner_id, lifecycle_state) and 0231 drops/recreates it with

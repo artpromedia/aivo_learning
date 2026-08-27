@@ -321,6 +321,19 @@ export const curriculumAssignments = pgTable(
       .notNull()
       .references(() => users.id),
     reason: text("reason"),
+    /**
+     * Explicit authority identity (syllabus-sync WS5): teacher | district |
+     * platform. Supersede policy operates within one authority level so
+     * cross-scope precedence (teacher over district) is never destroyed by
+     * a publish at another level. Legacy rows: derived from `reason`.
+     */
+    authorityLevel: varchar("authority_level", { length: 16 }),
+    /**
+     * Publication idempotency key (unique when set): a replayed publish
+     * request returns the assignment it already created instead of
+     * duplicating it.
+     */
+    idempotencyKey: varchar("idempotency_key", { length: 160 }),
     /** End/rollback audit: who ended it and why. */
     endedBy: uuid("ended_by").references(() => users.id),
     endedReason: text("ended_reason"),
@@ -332,6 +345,9 @@ export const curriculumAssignments = pgTable(
     index("curriculum_assignments_version_idx").on(t.curriculumVersionId),
     index("curriculum_assignments_tenant_idx").on(t.tenantId),
     index("curriculum_assignments_effective_idx").on(t.effectiveFrom, t.effectiveTo),
+    // Live-row exact-duplicate guard + idempotency uniqueness are partial
+    // indexes authored in migration 0239 (drizzle's index builder cannot
+    // express the WHERE clause) — see 0239_curriculum_publication_hardening.
   ],
 );
 
