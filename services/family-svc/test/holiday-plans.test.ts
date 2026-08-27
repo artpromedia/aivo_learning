@@ -14,6 +14,9 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 
+// The routes are flag-gated (holidayPlans, default off) — turn on for tests.
+process.env.AIVO_FEATURE_HOLIDAY_PLANS ??= "true";
+
 const SKIP = !process.env.DATABASE_URL;
 
 let _shared: { app: any; db: any } | null = null;

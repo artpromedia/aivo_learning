@@ -2520,7 +2520,57 @@
       "chip": "왜 이 수업일까?",
       "classPlan": "너희 반은 지금 {unit}을(를) 공부하고 있어 — 이 수업이 바로 그걸 도와줘! 🎯",
       "standards": "{grade}학년 친구들이 배우는 내용이랑 딱 맞아 — 넌 할 수 있어! 🌟",
-      "fallback": "지금 너에게 딱 맞는 수업이야 — 계속 나아가자! 🚀"
+      "fallback": "지금 너에게 딱 맞는 수업이야 — 계속 나아가자! 🚀",
+      "close": "닫기",
+      "goalHeading": "우리 반이 배우고 있는 것",
+      "pathHeading": "AIVO가 이렇게 더 쉽게 만들었어요",
+      "goalUnchanged": "학습 목표는 그대로예요",
+      "staleTitle": "이 계획은 조금 뒤처졌을 수 있어요.",
+      "staleBody": "학교가 다시 연결되면 AIVO가 바로 업데이트해요. 아래 목표는 마지막으로 저장된 학급 목표예요.",
+      "offlineTitle": "지금 오프라인이에요.",
+      "offlineBody": "이 수업은 계획에서 기기에 저장돼 있어요. 한 것은 모두 보관했다가 나중에 보낼게요.",
+      "askTeacher": "수업이 우리 반과 맞았으면 좋겠다면 선생님께 학급 계획을 요청해 보세요.",
+      "askParent": "보호자에게 학급 계획을 연결해 달라고 부탁해 보세요.",
+      "assignment": {
+        "heading": "학급 과제에서",
+        "due": "마감: {date}",
+        "note": "여기서 연습해도 제출되지 않아요. 준비되면 {provider}에서 제출하세요."
+      },
+      "holiday": {
+        "heading": "방학 계획",
+        "title": "{breakName} 계획 · {length}일 중 {day}일째",
+        "approved": "보호자가 이 계획을 승인했어요 · 오늘 조금만 연습하면 끝!"
+      },
+      "degraded": {
+        "generic": {
+          "title": "지금은 학급 계획을 확인할 수 없어요.",
+          "body": "이 수업은 마지막으로 저장된 계획에서 왔어요. AIVO가 곧 다시 확인할게요."
+        },
+        "no_authoritative_curriculum_source": {
+          "title": "학급 계획을 찾지 못했어요",
+          "body": "AIVO가 학년에 맞춰 이 연습을 골랐어요. 그래도 좋은 배움이에요!"
+        },
+        "learner_not_found": {
+          "title": "계획을 확인하지 못했어요",
+          "body": "AIVO가 너를 위해 이 연습을 골랐어요. 그래도 좋은 배움이에요!"
+        },
+        "no_catalogue_units_for_grade": {
+          "title": "학년 계획이 아직 준비되지 않았어요",
+          "body": "AIVO가 지금 실력에 맞는 연습을 골랐어요."
+        },
+        "no_next_grade_catalogue_units": {
+          "title": "다음 학년 미리보기가 아직 준비 중이에요",
+          "body": "AIVO가 실력을 유지할 연습을 골랐어요."
+        },
+        "resolver_unavailable": {
+          "title": "지금은 학급 계획을 확인할 수 없어요.",
+          "body": "이 수업은 마지막으로 저장된 계획에서 왔어요. AIVO가 곧 다시 확인할게요."
+        },
+        "feature_disabled": {
+          "title": "학급 계획 확인이 꺼져 있어요",
+          "body": "AIVO가 지금까지 배운 내용을 바탕으로 이 연습을 골랐어요."
+        }
+      }
     },
     "waiting": {
       "title": "어른이 너의 배움 모험을 준비하고 있어요!",
@@ -2572,6 +2622,23 @@
       "wasDueStillOpen": "{day} 마감이었어요 — 아직 열려 있어요",
       "dueOn": "{day} 마감",
       "restrictedAttachment": "{provider}의 첨부파일"
+    },
+    "holiday": {
+      "cardTitle": "오늘의 방학 계획",
+      "cardTitleWithDay": "방학 계획 · {length}일 중 {day}일째",
+      "progress": "{total}개 중 {done}개 완료",
+      "itemMeta": "약 {minutes}분",
+      "optional": "선택",
+      "done": "완료",
+      "start": "시작하기",
+      "subjects": {
+        "math": "수학 연습",
+        "reading": "읽기 연습",
+        "writing": "쓰기 연습",
+        "science": "과학 연습",
+        "social-studies": "사회",
+        "social_studies": "사회"
+      }
     }
   },
   "parent": {
@@ -4972,6 +5039,126 @@
         "science": "과학",
         "socialStudies": "사회"
       }
+    },
+    "holiday": {
+      "tabLabel": "방학 계획",
+      "title": "방학 학습",
+      "loading": "계획 불러오는 중…",
+      "disabledTitle": "방학 계획이 활성화되지 않았어요",
+      "disabledBody": "학교 또는 교육구에서 방학 학습 계획이 아직 활성화되지 않았습니다.",
+      "subjects": {
+        "math": "수학",
+        "reading": "읽기",
+        "writing": "쓰기",
+        "science": "과학"
+      },
+      "focus": {
+        "review": "학기 복습",
+        "maintain": "실력 유지만",
+        "prepare": "다음 단원 준비",
+        "balanced": "균형"
+      },
+      "empty": {
+        "noCalendarTitle": "아직 학교 캘린더가 없어요",
+        "noCalendarBody": "먼저 학교 캘린더(학기와 방학)를 설정하세요. 그러면 AIVO가 방학 계획을 제안할 수 있어요.",
+        "noBreakTitle": "다가오는 방학이 없어요",
+        "noBreakBody": "다음 방학이 가까워지면 여기서 가벼운 학습을 계획할 수 있어요."
+      },
+      "offer": {
+        "heading": "{breakName}이(가) 다가와요 — {start}부터 {end}까지",
+        "body": "가벼운 학습 계획을 원하시나요? 요일과 시간을 정하면 AIVO가 유지할 만한 내용을 제안해요. 아이가 보기 전에 모두 보호자가 승인합니다.",
+        "sourceLine": "학교 캘린더에서 감지됨",
+        "plan": "{breakName} 계획하기"
+      },
+      "wizard": {
+        "timeHeading": "시간은 보호자가 정해요",
+        "timeSub": "가족에게 맞는 요일과 시간을 고르세요. 계획을 승인하기 전까지 아무것도 제공되지 않아요.",
+        "daysLabel": "가능한 요일",
+        "weekdays": "평일",
+        "weekends": "주말",
+        "minutesLabel": "하루 최대 시간",
+        "minutesValue": "{minutes}분",
+        "lessMinutes": "시간 줄이기",
+        "moreMinutes": "시간 늘리기",
+        "minutesNote": "AIVO는 나이에 맞는 상한까지만 계획하고 나머지는 선택 활동으로 남겨요. 방학은 심심할 여유가 있을 때 더 잘 굴러가요.",
+        "subjectsLabel": "과목",
+        "subjectsNote": "뺀 과목은 학급에서 요구하지 않는 한 계획에 들어가지 않아요.",
+        "focusLabel": "중점",
+        "seePlan": "AIVO의 계획 보기 →",
+        "previewing": "계획 만드는 중…"
+      },
+      "previewFailedTitle": "지금은 계획을 만들 수 없어요",
+      "previewFailedBody": "추천 서비스가 응답하지 않았어요. 방학 선택과 설정은 저장되어 있어 다시 할 필요 없어요. 잠시 후 다시 시도해 주세요.",
+      "preview": {
+        "heading": "{breakName}을(를) 위한 AIVO의 계획",
+        "totals": "{minutes}분 · 활동일 {activeDays}일 · 휴식/오프라인 {restDays}일",
+        "workloadWarning": "이 나이의 방학 권장량을 넘어요. AIVO는 권장 상한까지 계획하고 나머지는 선택 활동으로 남겼어요.",
+        "builtFrom": "이 계획의 근거",
+        "looksGood": "좋아요 →",
+        "saving": "저장 중…"
+      },
+      "day": {
+        "rest": "😴 휴식일",
+        "offline": "✈ 오프라인 날",
+        "minutes": "{minutes}분",
+        "activityMeta": "{subject} · {type} · {minutes}분",
+        "optional": "선택",
+        "nothingPlanned": "계획된 것이 없어요. 쉬는 것도 계획의 일부예요."
+      },
+      "itemStatus": {
+        "completed": "완료",
+        "skipped": "건너뜀",
+        "moved": "이동됨",
+        "missed": "놓침",
+        "planned": "예정"
+      },
+      "plan": {
+        "heading": "{breakName} 계획",
+        "range": "{start} – {end} · {version}번째 버전",
+        "pausedTitle": "일시정지 — 아이에게 아무것도 제공되지 않아요.",
+        "pausedBody": "아이에게는 “지금은 계획을 쉬는 중”이라는 차분한 안내가 보여요. 다시 시작하면 오늘부터예요. 놓친 날은 쌓이지 않아요.",
+        "todayHeading": "오늘",
+        "todayRest": "오늘은 계획이 없어요. 쉬는 것도 계획의 일부예요.",
+        "learnerNote": "아이는 자기 홈 화면에서 시작해요. 큰 버튼 하나가 있는 차분한 오늘 카드예요. 여기서 완료로 표시하면 양쪽 화면이 동기화돼요.",
+        "wholeBreak": "방학 전체",
+        "markDone": "✓ 완료로 표시",
+        "skip": "오늘은 건너뛰기",
+        "approve": "계획 승인",
+        "activate": "계획 시작",
+        "pause": "⏸ 계획 일시정지",
+        "resume": "▶ 계획 다시 시작",
+        "replan": "↻ 남은 날 다시 계획",
+        "end": "계획 종료",
+        "endConfirmTitle": "계획을 일찍 종료할까요?",
+        "endConfirmBody": "아이에게 매일 카드가 바로 보이지 않게 돼요. 아이가 한 것은 모두 보관되고, 방학 마무리 요약도 받게 됩니다. 이 계획은 다시 시작할 수 없지만 방학 중에는 새 계획을 만들 수 있어요.",
+        "endConfirm": "계획 종료",
+        "endCancel": "계속하기",
+        "replanConfirmTitle": "남은 날을 다시 계획할까요?",
+        "replanConfirmBody": "이미 끝난 날은 그대로 남아요. AIVO는 아직 보강이 필요한 내용으로 남은 날만 다시 만들어요.",
+        "replanConfirm": "다시 계획"
+      },
+      "summary": {
+        "heading": "{breakName} — 돌아보기",
+        "activities": "활동",
+        "activitiesValue": "{total}개 중 {done}개",
+        "skippedNote": "{skipped}개 건너뜀 — 건강한 방학이에요",
+        "time": "시간",
+        "timeValue": "{minutes}분",
+        "backToClass": "개학일",
+        "strongerNote": "우리는 “더 탄탄해졌다”고 말하지 “완전히 익혔다”고 말하지 않아요. 숙달은 선생님이 교실에서 확인해요."
+      },
+      "draftSavedToast": "계획 초안이 저장됐어요. 준비되면 승인하세요.",
+      "draftFailedToast": "계획 초안을 저장하지 못했어요.",
+      "approvedToast": "계획이 승인됐어요.",
+      "activatedToast": "계획이 시작됐어요.",
+      "pausedToast": "계획이 일시정지됐어요. 아무것도 제공되지 않아요.",
+      "resumedToast": "오늘부터 계획을 다시 시작했어요.",
+      "replannedToast": "남은 날을 다시 계획했어요.",
+      "endedToast": "계획이 종료됐어요. 요약은 계속 볼 수 있어요.",
+      "markedDoneToast": "완료로 표시했어요.",
+      "markedSkippedToast": "건너뛰었어요. 방학이니 괜찮아요.",
+      "actionFailedToast": "저장되지 않았어요. 다시 시도해 주세요.",
+      "mobileWebNote": "하루하루 편집과 재계획은 웹 대시보드에서 할 수 있어요."
     }
   },
   "teacher": {
@@ -5619,6 +5806,26 @@
         "pin": "고정",
         "unpin": "고정 해제"
       }
+    },
+    "willTeach": {
+      "title": "수업 예정 미리보기",
+      "subtitle": "각 학생이 실제로 배우게 될 내용 — 수업과 같은 엔진으로 해석되므로 이 미리보기는 실제 실행과 절대 어긋나지 않아요.",
+      "navLink": "수업 예정 미리보기",
+      "loading": "학생들을 해석하는 중…",
+      "disabledTitle": "수업 예정 미리보기가 활성화되지 않았어요",
+      "disabledBody": "이 배포에서는 teacherWillTeachPreview 플래그가 꺼져 있습니다.",
+      "subjectLabel": "과목",
+      "subjects": {
+        "math": "수학",
+        "reading": "읽기",
+        "writing": "쓰기",
+        "science": "과학"
+      },
+      "gradeLabel": "{grade}학년",
+      "emptyTitle": "아직 학생이 없어요",
+      "emptyBody": "가족이 교사 연결을 수락하면 학생이 여기에 나타나요.",
+      "degradedLine": "저하됨: {reason} — 이 학생은 정직한 대체 경로로 배우고 있으며, 절대 추측이 아닙니다.",
+      "failuresHeading": "지금 {count}명의 학생을 해석하지 못했어요"
     }
   },
   "marketing": {
@@ -14394,6 +14601,55 @@
       "savedAnnounce": "보기 “{label}” 저장됨",
       "deletedAnnounce": "보기 “{label}” 삭제됨",
       "errorGeneric": "문제가 발생했습니다. 다시 시도하세요."
+    },
+    "readiness": {
+      "title": "준비 센터",
+      "subtitle": "교실 동기화의 서버 계산 사실: 무엇이 연결되고, 무엇이 매핑되고, 무엇이 오래됐으며, 무엇이 학생들이 학급에 맞춘 수업을 보는 것을 막는지.",
+      "loading": "준비 상태 확인 중…",
+      "disabledTitle": "준비 센터가 활성화되지 않았어요",
+      "disabledBody": "이 배포에서는 districtReadinessCenter 플래그가 꺼져 있습니다.",
+      "noConnections": "아직 수업 제공자 연결이 없어요.",
+      "goToIntegrations": "연동 설정하기 →",
+      "checklistHeading": "준비 체크리스트",
+      "overall": "{total}개 중 {ready}개 준비됨",
+      "generatedAt": "{time} 확인",
+      "columns": {
+        "check": "점검",
+        "state": "상태",
+        "detail": "서버 상세"
+      },
+      "checks": {
+        "provider_auth": "제공자 인가",
+        "capabilities": "기능",
+        "course_mappings": "코스 매핑",
+        "calendar": "학사 캘린더",
+        "curriculum_published": "게시된 교육과정",
+        "sync_freshness": "동기화 최신성",
+        "review_backlog": "교사 검토 대기",
+        "resolver_health": "리졸버 상태",
+        "queue_outbox": "이벤트 큐",
+        "rollout": "롤아웃 플래그",
+        "kill_switch": "킬 스위치"
+      },
+      "openConsole": "콘솔 열기",
+      "retryFailed": "실패한 동기화 재시도",
+      "retrying": "재시도 중…",
+      "retryToast": "실패한 리소스 {retried}개를 다시 실행하고 {skipped}개를 건너뛰었어요.",
+      "retryFailedToast": "재시도가 시작되지 않았어요. 다시 시도해 주세요.",
+      "reconnectHint": "재연결(OAuth) — 연동 콘솔에서",
+      "convergence": {
+        "heading": "코스 수렴",
+        "emptyTitle": "아직 매핑된 코스가 없어요",
+        "emptyBody": "연동 콘솔에서 코스 매핑을 확인하세요. 코스가 매핑되면 수렴 행이 나타납니다.",
+        "course": "코스",
+        "mapping": "매핑",
+        "published": "게시",
+        "reviews": "정렬",
+        "lastDiff": "최근 수렴 차이",
+        "publishedYes": "게시됨 ✓",
+        "draftPending": "초안 검토 대기",
+        "reviewCounts": "승인 {approved} · 보충 {supplemental} · 미검토 {unreviewed}"
+      }
     }
   },
   "mobile": {
@@ -21259,6 +21515,37 @@
     },
     "restricted": {
       "body": "이 부분은 공유되지 않았습니다."
+    },
+    "curriculum": {
+      "READY_SCHOOL_SYNC": "학급 계획과 동기화됨",
+      "READY_LMS_FOCUS": "학급 과제 우선",
+      "READY_PUBLISHED_CURRICULUM": "게시됨",
+      "HOLIDAY_PREP": "방학 — 복습 모드",
+      "SUMMER_BRIDGE": "여름 브리지",
+      "STALE": "오래됨",
+      "PENDING_REVIEW": "검토 필요",
+      "SCHEDULED": "예약됨",
+      "EXPIRED": "만료됨",
+      "NO_AUTHORITATIVE_SOURCE": "학급 계획 없음",
+      "RESOLVER_UNAVAILABLE": "계획 확인 불가",
+      "CALENDAR_MISSING": "캘린더 없음",
+      "FEATURE_DISABLED": "비활성화됨",
+      "PERMISSION_DENIED": "접근 권한 없음",
+      "PARTIAL_FAILURE": "일부만 로드됨",
+      "MAPPING_CONFLICT": "매핑 충돌",
+      "SOURCE_DISPUTED": "출처 이의 있음",
+      "SOURCE_REVOKED": "출처 철회됨",
+      "SYNCING": "동기화 중",
+      "IDLE": "최신 상태",
+      "ERROR": "동기화 오류",
+      "REAUTH_NEEDED": "재연결 필요",
+      "HOLIDAY_PLAN_DRAFT": "초안",
+      "HOLIDAY_PLAN_APPROVED": "승인됨",
+      "HOLIDAY_PLAN_ACTIVE": "진행 중",
+      "HOLIDAY_PLAN_PAUSED": "일시정지",
+      "HOLIDAY_PLAN_ENDED": "종료됨",
+      "OFFLINE_WITH_CACHED_PLAN": "오프라인 — 계획 저장됨",
+      "OFFLINE_WITH_UNSYNCED_CHANGE": "오프라인 — 나중에 전송"
     }
   },
   "org": {
@@ -22039,6 +22326,25 @@
       "pace_slow": "천천히 꾸준하게",
       "pace_steady": "중간 속도로 꾸준하게",
       "pace_fast": "빠르게 — 계속 진행해요"
+    }
+  },
+  "provenance": {
+    "learner": {
+      "schoolPlan": "학교 계획에서",
+      "standards": "학년 기준에 맞춤",
+      "homeschool": "홈스쿨 계획에서",
+      "gradeLevel": "학년에 맞춰 선택함",
+      "gradeLevelWithGrade": "학년에 맞춰 선택함 · {grade}학년",
+      "holidayPlan": "방학 계획에서",
+      "summerBridge": "내년 계획에서"
+    },
+    "freshness": {
+      "today": "오늘 확인함",
+      "daysAgo": "{days, plural, other {#일 전 확인}}",
+      "staleDaysAgo": "{days, plural, other {마지막 확인 #일 전}}"
+    },
+    "staff": {
+      "published": "{date} 게시"
     }
   }
 }

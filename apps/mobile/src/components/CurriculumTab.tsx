@@ -4,6 +4,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { CurriculumHub, CurriculumHubSubject, CurriculumRequest } from "@mobile/shared";
 import { useData } from "@mobile/useData";
+import { HolidayPlanCard } from "@mobile/components/HolidayPlanCard";
 import { useTranslations } from "@mobile/i18n";
 import { DataState, EmptyState, FieldError, RateLimited } from "@mobile/components/StateKit";
 import { Card, GradientButton } from "@mobile/components/ui";
@@ -172,6 +173,9 @@ export function CurriculumTab({ learnerId, name }: { learnerId: string; name: st
 
         return (
           <View style={{ gap: 14 }}>
+            {/* Syllabus-sync S4/S5: the live holiday plan (absent when the
+                flag is off, no plan exists, or the read fails — calm hub). */}
+            <HolidayPlanCard learnerId={learnerId} />
             {banner ? (
               <View style={[s.banner, banner.warn && s.bannerWarn]} accessibilityLiveRegion="polite">
                 <Text style={[s.bannerText, banner.warn && s.bannerWarnText]}>{banner.text}</Text>

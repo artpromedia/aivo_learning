@@ -96,6 +96,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   // drives from its query string, so a homework-mode link opens homework mode.
   const intent = useRouteIntent("stage");
   const sessionMode: "lesson" | "homework" = intent?.mode === "homework" ? "homework" : "lesson";
+  // Syllabus-sync WS11: a holiday-card launch carries ?holidayItem=<id> —
+  // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
+  const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
   const learnerId = currentUser?.userId ?? null;
 
@@ -128,6 +131,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     learnerId: learnerId ?? "",
     tutorSlug: stageTutor,
     mode: sessionMode,
+    holidayPlanItemId,
     enabled: Boolean(learnerId),
     speak,
     // Explainer engagement events (ADR 0017): surface label + the durable

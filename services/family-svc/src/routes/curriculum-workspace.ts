@@ -35,6 +35,7 @@ import {
   publishCurriculumVersion,
   endCurriculumAssignments,
 } from "@aivo/db";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { authenticateRequest, isUuid } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
@@ -52,6 +53,7 @@ import {
   downloadCurriculumDocumentSchema,
   getCurriculumVersionSchema,
   listAssignableCurriculumLearnersSchema,
+  teacherWillTeachSchema,
   listCurriculumDocumentsSchema,
   listCurriculumVersionsSchema,
   parseCurriculumDocumentSchema,
@@ -1046,5 +1048,98 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       .from(classrooms)
       .where(eq(classrooms.teacherId, claims.sub));
     return { learners: out, classrooms: rooms };
+  });
+
+  /**
+   * Teacher will-teach preview (syllabus-sync S3): what each of this
+   * teacher's learners will actually be taught for a subject, resolved
+   * through the SAME canonical brain-svc resolver every lesson uses — no
+   * separate preview logic, so the preview can never disagree with the
+   * runtime. Partial failures are reported per learner, never papered
+   * over with fabricated rows.
+   */
+  app.get("/api/teacher/will-teach", { schema: teacherWillTeachSchema }, async (request, reply) => {
+    // Surface flag (kill switch AIVO_KILL_TEACHER_WILL_TEACH_PREVIEW works
+    // server-side for every client at once).
+    if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).teacherWillTeachPreview) {
+      return reply.code(409).send({ error: "feature_disabled", feature: "teacherWillTeachPreview" });
+    }
+    const claims = await requireTeacher(request, reply);
+    if (!claims) return;
+    const { subject, on } = request.query as { subject: string; on?: string };
+
+    const rels = await db
+      .select({ learnerId: learnerTeachers.learnerId })
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.teacherUserId, claims.sub), eq(learnerTeachers.status, "ACCEPTED")));
+    const learnerIds: string[] = [
+      ...new Set<string>(rels.map((r: { learnerId: string }) => String(r.learnerId))),
+    ].slice(0, 40);
+
+    const brainBase = process.env.BRAIN_SVC_URL || "http://localhost:8010";
+    const serviceToken = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+    const rows: Array<Record<string, unknown>> = [];
+    const failures: Array<{ learnerId: string; error: string }> = [];
+
+    // Small-batch concurrency: the roster is capped at 40, resolver reads
+    // are cheap, and one slow learner must not serialize the whole preview.
+    const CONCURRENCY = 5;
+    const queue: string[] = [...learnerIds];
+    async function worker() {
+      for (;;) {
+        const learnerId = queue.shift();
+        if (!learnerId) return;
+        const [learner] = await db
+          .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel })
+          .from(learners)
+          .where(eq(learners.id, learnerId));
+        if (!learner) continue;
+        try {
+          const params = new URLSearchParams({ subject });
+          if (on) params.set("on", on);
+          const res = await fetch(
+            `${brainBase}/api/brain/${encodeURIComponent(learnerId)}/curriculum-context?${params}`,
+            {
+              headers: { "x-service-token": serviceToken },
+              signal: AbortSignal.timeout(4000),
+            },
+          );
+          if (!res.ok) throw new Error(`resolver answered ${res.status}`);
+          const ctx = (await res.json()) as Record<string, unknown>;
+          const activeUnit = (ctx.activeUnit ?? null) as Record<string, unknown> | null;
+          const objectives = Array.isArray(ctx.objectiveDetails) ? ctx.objectiveDetails : [];
+          rows.push({
+            learner,
+            resolution: {
+              deliveryMode: ctx.deliveryMode ?? null,
+              curriculumSource: ctx.curriculumSource ?? null,
+              sourceStatus: ctx.sourceStatus ?? null,
+              curriculumVersionId: ctx.curriculumVersionId ?? null,
+              framework: ctx.framework ?? null,
+              unitTitle: activeUnit ? ((activeUnit.title as string | null) ?? null) : null,
+              objectiveTexts: objectives
+                .slice(0, 3)
+                .map((o: Record<string, unknown>) => String(o.text ?? o.objectiveText ?? ""))
+                .filter(Boolean),
+              degradationReason: ctx.degradationReason ?? null,
+              resolutionState: ctx.resolutionState ?? (ctx.degradationReason ? "degraded" : "resolved"),
+            },
+          });
+        } catch (err) {
+          failures.push({ learnerId, error: err instanceof Error ? err.message : String(err) });
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, learnerIds.length) }, worker));
+    rows.sort((a, b) =>
+      String((a.learner as { name: string }).name).localeCompare(String((b.learner as { name: string }).name)),
+    );
+    return {
+      subject,
+      on: on ?? new Date().toISOString().slice(0, 10),
+      generatedAt: new Date().toISOString(),
+      rows,
+      failures,
+    };
   });
 }

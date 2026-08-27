@@ -6,6 +6,7 @@
  * titles, degraded states never claim a goal, forbidden content never leaks,
  * and the deterministic combination of focus/adaptation context.
  */
+process.env.AIVO_FEATURE_WHY_LESSON_PANEL ??= "true";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {

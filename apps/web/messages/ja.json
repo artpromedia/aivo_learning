@@ -2520,7 +2520,57 @@
       "chip": "なんでこのレッスン？",
       "classPlan": "きみのクラスは今{unit}に取り組んでいるよ——このレッスンがその力になるよ！🎯",
       "standards": "これは{grade}年生が学ぶ内容にぴったり——きみならできる！🌟",
-      "fallback": "今のきみにちょうどいい内容だよ——その調子！🚀"
+      "fallback": "今のきみにちょうどいい内容だよ——その調子！🚀",
+      "close": "閉じる",
+      "goalHeading": "クラスで学んでいること",
+      "pathHeading": "AIVO はこうやって取り組みやすくしました",
+      "goalUnchanged": "学習のゴールは変わっていません",
+      "staleTitle": "この計画は少し古いかもしれません。",
+      "staleBody": "学校が再接続したらすぐに AIVO が更新します。下のゴールは最後に保存されたクラスのゴールです。",
+      "offlineTitle": "オフラインです。",
+      "offlineBody": "このレッスンは計画から端末に保存されています。やったことはすべて保存され、あとで送信されます。",
+      "askTeacher": "レッスンをクラスに合わせたいときは、先生にクラスの計画をお願いしてみましょう。",
+      "askParent": "おうちの人にクラスの計画をつないでもらいましょう。",
+      "assignment": {
+        "heading": "クラスの課題から",
+        "due": "締め切り：{date}",
+        "note": "ここでの練習は提出になりません。準備ができたら {provider} から提出しましょう。"
+      },
+      "holiday": {
+        "heading": "休みの計画",
+        "title": "{breakName}の計画 · {length}日中{day}日目",
+        "approved": "おうちの人がこの計画を承認しました · 今日は少し練習したら終わり！"
+      },
+      "degraded": {
+        "generic": {
+          "title": "いまはクラスの計画を確認できません。",
+          "body": "このレッスンは最後に保存された計画からです。AIVO がまたすぐ確認します。"
+        },
+        "no_authoritative_curriculum_source": {
+          "title": "クラスの計画が見つかりませんでした",
+          "body": "AIVO が学年に合わせてこの練習を選びました。これも立派な学びです！"
+        },
+        "learner_not_found": {
+          "title": "計画を確認できませんでした",
+          "body": "AIVO があなたのためにこの練習を選びました。これも立派な学びです！"
+        },
+        "no_catalogue_units_for_grade": {
+          "title": "学年の計画はまだ読み込まれていません",
+          "body": "AIVO がいまの力に合う練習を選びました。"
+        },
+        "no_next_grade_catalogue_units": {
+          "title": "次の学年のプレビューはまだ準備中です",
+          "body": "AIVO が力をキープできる練習を選びました。"
+        },
+        "resolver_unavailable": {
+          "title": "いまはクラスの計画を確認できません。",
+          "body": "このレッスンは最後に保存された計画からです。AIVO がまたすぐ確認します。"
+        },
+        "feature_disabled": {
+          "title": "クラス計画の確認はいまオフです",
+          "body": "AIVO がこれまでの学びをもとにこの練習を選びました。"
+        }
+      }
     },
     "waiting": {
       "title": "おとなの人が、きみの学びのぼうけんを準備しているよ！",
@@ -2572,6 +2622,23 @@
       "wasDueStillOpen": "{day} 期限 — まだ提出できます",
       "dueOn": "{day} 提出",
       "restrictedAttachment": "{provider} の添付ファイル"
+    },
+    "holiday": {
+      "cardTitle": "今日の休みの計画",
+      "cardTitleWithDay": "休みの計画 · {length}日中{day}日目",
+      "progress": "{total}個中{done}個完了",
+      "itemMeta": "約{minutes}分",
+      "optional": "やってもいい",
+      "done": "できた",
+      "start": "はじめる",
+      "subjects": {
+        "math": "さんすうの練習",
+        "reading": "読みの練習",
+        "writing": "書きの練習",
+        "science": "理科の練習",
+        "social-studies": "社会",
+        "social_studies": "社会"
+      }
     }
   },
   "parent": {
@@ -4972,6 +5039,126 @@
         "science": "理科",
         "socialStudies": "社会"
       }
+    },
+    "holiday": {
+      "tabLabel": "休みの計画",
+      "title": "休み中の学び",
+      "loading": "計画を読み込み中…",
+      "disabledTitle": "休みの計画は有効になっていません",
+      "disabledBody": "お子さんの学校または学区では、休み中の学習計画がまだ有効になっていません。",
+      "subjects": {
+        "math": "算数",
+        "reading": "読み",
+        "writing": "書き",
+        "science": "理科"
+      },
+      "focus": {
+        "review": "学期の復習",
+        "maintain": "力をキープするだけ",
+        "prepare": "次の単元の準備",
+        "balanced": "バランス型"
+      },
+      "empty": {
+        "noCalendarTitle": "学校カレンダーがまだありません",
+        "noCalendarBody": "まず学校カレンダー（学期と休み）を設定してください。その後 AIVO が休みの計画を提案できます。",
+        "noBreakTitle": "近い休みはありません",
+        "noBreakBody": "次の学校の休みが近づいたら、ここで軽い学習を計画できます。"
+      },
+      "offer": {
+        "heading": "{breakName}が近づいています — {start}〜{end}",
+        "body": "軽い学習計画はいかがですか？日数と分数を選ぶと、AIVO がキープしておきたい内容を提案します。お子さんが見る前に、すべてあなたが承認します。",
+        "sourceLine": "学校カレンダーから検出",
+        "plan": "{breakName}を計画する"
+      },
+      "wizard": {
+        "timeHeading": "時間はあなたが決める",
+        "timeSub": "ご家庭に合う日数と分数を選んでください。計画を承認するまで何も配信されません。",
+        "daysLabel": "できる日",
+        "weekdays": "平日",
+        "weekends": "週末",
+        "minutesLabel": "1日の最大分数",
+        "minutesValue": "{minutes}分",
+        "lessMinutes": "分を減らす",
+        "moreMinutes": "分を増やす",
+        "minutesNote": "AIVO は年齢に合った上限まで計画し、残りは任意のおまけにします。休みには退屈する余白があるほうがうまくいきます。",
+        "subjectsLabel": "教科",
+        "subjectsNote": "外した教科は、クラスで必要な場合を除き計画に入りません。",
+        "focusLabel": "重点",
+        "seePlan": "AIVO の計画を見る →",
+        "previewing": "計画を作成中…"
+      },
+      "previewFailedTitle": "いまは計画を作成できません",
+      "previewFailedBody": "推薦サービスが応答しませんでした。休みの選択と設定は保存済みで、やり直しは不要です。少ししてからもう一度お試しください。",
+      "preview": {
+        "heading": "{breakName}の AIVO の計画",
+        "totals": "{minutes}分 · 学習日{activeDays}日 · 休み/オフライン{restDays}日",
+        "workloadWarning": "この年齢の休みに私たちがすすめる量を超えています。AIVO はすすめの上限まで計画し、残りは任意のおまけにしました。",
+        "builtFrom": "この計画のもとになったもの",
+        "looksGood": "これでいい →",
+        "saving": "保存中…"
+      },
+      "day": {
+        "rest": "😴 休みの日",
+        "offline": "✈ オフラインの日",
+        "minutes": "{minutes}分",
+        "activityMeta": "{subject} · {type} · {minutes}分",
+        "optional": "任意",
+        "nothingPlanned": "予定はありません。休むことも計画のうちです。"
+      },
+      "itemStatus": {
+        "completed": "完了",
+        "skipped": "スキップ",
+        "moved": "移動済み",
+        "missed": "未実施",
+        "planned": "予定"
+      },
+      "plan": {
+        "heading": "{breakName}の計画",
+        "range": "{start}〜{end} · v{version}",
+        "pausedTitle": "一時停止中 — お子さんには何も配信されません。",
+        "pausedBody": "お子さんには「計画はお休み中」という穏やかなメッセージが表示されます。再開は今日からで、逃した日はたまりません。",
+        "todayHeading": "今日",
+        "todayRest": "今日の予定はありません。休むことも計画のうちです。",
+        "learnerNote": "お子さんは自分のホーム画面から始めます。大きなボタンひとつの穏やかな「今日」カードです。ここで完了にすると両方のビューが同期します。",
+        "wholeBreak": "休み全体",
+        "markDone": "✓ 完了にする",
+        "skip": "今日はスキップ",
+        "approve": "計画を承認",
+        "activate": "計画を開始",
+        "pause": "⏸ 計画を一時停止",
+        "resume": "▶ 計画を再開",
+        "replan": "↻ 残りの日を組み直す",
+        "end": "計画を終了",
+        "endConfirmTitle": "計画を早めに終了しますか？",
+        "endConfirmBody": "お子さんにはすぐに毎日のカードが表示されなくなります。やったことはすべて残り、休み明けのまとめも届きます。この計画は再開できませんが、休みの間なら新しい計画を作れます。",
+        "endConfirm": "計画を終了",
+        "endCancel": "続ける",
+        "replanConfirmTitle": "残りの日を組み直しますか？",
+        "replanConfirmBody": "終わった日はそのまま残ります。AIVO は補強が必要な内容だけで残りの日を組み直します。",
+        "replanConfirm": "組み直す"
+      },
+      "summary": {
+        "heading": "{breakName} — ふりかえり",
+        "activities": "アクティビティ",
+        "activitiesValue": "{total}個中{done}個",
+        "skippedNote": "{skipped}個スキップ — 健全な休みです",
+        "time": "時間",
+        "timeValue": "{minutes}分",
+        "backToClass": "学校再開",
+        "strongerNote": "私たちは「強くなった」と言い、「習得した」とは言いません。習得は先生が授業で確認します。"
+      },
+      "draftSavedToast": "計画の下書きを保存しました。準備ができたら承認してください。",
+      "draftFailedToast": "計画の下書きを保存できませんでした。",
+      "approvedToast": "計画を承認しました。",
+      "activatedToast": "計画を開始しました。",
+      "pausedToast": "計画を一時停止しました。何も配信されません。",
+      "resumedToast": "計画を今日から再開しました。",
+      "replannedToast": "残りの日を組み直しました。",
+      "endedToast": "計画を終了しました。まとめは引き続き見られます。",
+      "markedDoneToast": "完了にしました。",
+      "markedSkippedToast": "スキップしました。休みなので気にしないで。",
+      "actionFailedToast": "保存できませんでした。もう一度お試しください。",
+      "mobileWebNote": "日ごとの編集と組み直しはウェブのダッシュボードで行えます。"
     }
   },
   "teacher": {
@@ -5619,6 +5806,26 @@
         "pin": "ピン留め",
         "unpin": "ピン解除"
       }
+    },
+    "willTeach": {
+      "title": "授業内容プレビュー",
+      "subtitle": "一人ひとりの生徒が実際に学ぶ内容 — レッスンと同じエンジンで解決されるため、このプレビューが実行時と食い違うことはありません。",
+      "navLink": "授業内容プレビュー",
+      "loading": "生徒を解決中…",
+      "disabledTitle": "授業内容プレビューは有効になっていません",
+      "disabledBody": "このデプロイでは teacherWillTeachPreview フラグがオフです。",
+      "subjectLabel": "教科",
+      "subjects": {
+        "math": "算数",
+        "reading": "読み",
+        "writing": "書き",
+        "science": "理科"
+      },
+      "gradeLabel": "{grade}年生",
+      "emptyTitle": "生徒はまだいません",
+      "emptyBody": "ご家庭が教師接続を承認すると、生徒がここに表示されます。",
+      "degradedLine": "劣化：{reason} — この生徒は誠実なフォールバックから学んでおり、推測ではありません。",
+      "failuresHeading": "{count}名の生徒をいま解決できませんでした"
     }
   },
   "marketing": {
@@ -14394,6 +14601,55 @@
       "savedAnnounce": "ビュー「{label}」を保存しました",
       "deletedAnnounce": "ビュー「{label}」を削除しました",
       "errorGeneric": "問題が発生しました。もう一度お試しください。"
+    },
+    "readiness": {
+      "title": "レディネスセンター",
+      "subtitle": "クラス同期のサーバー計算による事実：何が接続され、何がマッピングされ、何が古く、何が生徒のクラス準拠レッスンを妨げているか。",
+      "loading": "準備状況を確認中…",
+      "disabledTitle": "レディネスセンターは有効になっていません",
+      "disabledBody": "このデプロイでは districtReadinessCenter フラグがオフです。",
+      "noConnections": "指導プロバイダーの接続はまだありません。",
+      "goToIntegrations": "連携を設定 →",
+      "checklistHeading": "レディネスチェックリスト",
+      "overall": "{total}項目中{ready}項目が準備完了",
+      "generatedAt": "{time} に確認",
+      "columns": {
+        "check": "チェック",
+        "state": "状態",
+        "detail": "サーバー詳細"
+      },
+      "checks": {
+        "provider_auth": "プロバイダー認可",
+        "capabilities": "機能",
+        "course_mappings": "コースのマッピング",
+        "calendar": "学事カレンダー",
+        "curriculum_published": "公開済みカリキュラム",
+        "sync_freshness": "同期の新しさ",
+        "review_backlog": "教師のレビュー滞留",
+        "resolver_health": "リゾルバーの状態",
+        "queue_outbox": "イベントキュー",
+        "rollout": "ロールアウトフラグ",
+        "kill_switch": "キルスイッチ"
+      },
+      "openConsole": "コンソールを開く",
+      "retryFailed": "失敗した同期を再実行",
+      "retrying": "再実行中…",
+      "retryToast": "失敗した{retried}件のリソースを再実行し、{skipped}件をスキップしました。",
+      "retryFailedToast": "再実行を開始できませんでした。もう一度お試しください。",
+      "reconnectHint": "再接続（OAuth）— 連携コンソールで",
+      "convergence": {
+        "heading": "コースの収束",
+        "emptyTitle": "マッピング済みのコースはまだありません",
+        "emptyBody": "連携コンソールでコースのマッピングを確認してください。コースがマッピングされると収束行が表示されます。",
+        "course": "コース",
+        "mapping": "マッピング",
+        "published": "公開",
+        "reviews": "アラインメント",
+        "lastDiff": "直近の収束差分",
+        "publishedYes": "公開済み ✓",
+        "draftPending": "下書きがレビュー待ち",
+        "reviewCounts": "承認{approved} · 補足{supplemental} · 未レビュー{unreviewed}"
+      }
     }
   },
   "mobile": {
@@ -21259,6 +21515,37 @@
     },
     "restricted": {
       "body": "この部分は共有されていません。"
+    },
+    "curriculum": {
+      "READY_SCHOOL_SYNC": "クラスの計画と同期済み",
+      "READY_LMS_FOCUS": "クラス課題を優先",
+      "READY_PUBLISHED_CURRICULUM": "公開済み",
+      "HOLIDAY_PREP": "休み — 復習モード",
+      "SUMMER_BRIDGE": "サマーブリッジ",
+      "STALE": "古くなっています",
+      "PENDING_REVIEW": "レビュー待ち",
+      "SCHEDULED": "予約済み",
+      "EXPIRED": "期限切れ",
+      "NO_AUTHORITATIVE_SOURCE": "クラスの計画がありません",
+      "RESOLVER_UNAVAILABLE": "計画の確認ができません",
+      "CALENDAR_MISSING": "カレンダーがありません",
+      "FEATURE_DISABLED": "無効です",
+      "PERMISSION_DENIED": "アクセス権がありません",
+      "PARTIAL_FAILURE": "一部のみ読み込み",
+      "MAPPING_CONFLICT": "マッピングの競合",
+      "SOURCE_DISPUTED": "ソースに異議あり",
+      "SOURCE_REVOKED": "ソースが取り消されました",
+      "SYNCING": "同期中",
+      "IDLE": "最新です",
+      "ERROR": "同期エラー",
+      "REAUTH_NEEDED": "再接続が必要",
+      "HOLIDAY_PLAN_DRAFT": "下書き",
+      "HOLIDAY_PLAN_APPROVED": "承認済み",
+      "HOLIDAY_PLAN_ACTIVE": "実施中",
+      "HOLIDAY_PLAN_PAUSED": "一時停止中",
+      "HOLIDAY_PLAN_ENDED": "終了",
+      "OFFLINE_WITH_CACHED_PLAN": "オフライン — 計画を保存済み",
+      "OFFLINE_WITH_UNSYNCED_CHANGE": "オフライン — あとで送信"
     }
   },
   "org": {
@@ -22039,6 +22326,25 @@
       "pace_slow": "ゆっくり着実に",
       "pace_steady": "ちょうどよい中間のペース",
       "pace_fast": "テンポよく — どんどん進もう"
+    }
+  },
+  "provenance": {
+    "learner": {
+      "schoolPlan": "学校の計画から",
+      "standards": "学年の基準に合わせています",
+      "homeschool": "ホームスクールの計画から",
+      "gradeLevel": "学年に合わせて選びました",
+      "gradeLevelWithGrade": "学年に合わせて選びました · {grade}年生",
+      "holidayPlan": "休みの計画から",
+      "summerBridge": "来年の計画から"
+    },
+    "freshness": {
+      "today": "今日確認済み",
+      "daysAgo": "{days, plural, other {# 日前に確認}}",
+      "staleDaysAgo": "{days, plural, other {最終確認は # 日前}}"
+    },
+    "staff": {
+      "published": "{date} に公開"
     }
   }
 }

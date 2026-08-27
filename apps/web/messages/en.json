@@ -4039,7 +4039,8 @@
       "endedToast": "Plan ended. The summary stays available.",
       "markedDoneToast": "Marked done.",
       "markedSkippedToast": "Skipped — no guilt, it's a break.",
-      "actionFailedToast": "That didn't save — try again."
+      "actionFailedToast": "That didn't save — try again.",
+      "mobileWebNote": "Day-by-day editing and replanning live on the web dashboard."
     }
   },
   "learner": {
@@ -6147,6 +6148,26 @@
         "pin": "Pin",
         "unpin": "Unpin"
       }
+    },
+    "willTeach": {
+      "title": "Will-teach preview",
+      "subtitle": "What each of your students will actually be taught — resolved through the same engine their lessons use, so this preview can never disagree with the runtime.",
+      "navLink": "Will-teach preview",
+      "loading": "Resolving your students…",
+      "disabledTitle": "Will-teach preview isn't enabled",
+      "disabledBody": "The teacherWillTeachPreview flag is off for this deployment.",
+      "subjectLabel": "Subject",
+      "subjects": {
+        "math": "Math",
+        "reading": "Reading",
+        "writing": "Writing",
+        "science": "Science"
+      },
+      "gradeLabel": "Grade {grade}",
+      "emptyTitle": "No students yet",
+      "emptyBody": "Students appear here once a family accepts your teacher connection.",
+      "degradedLine": "Degraded: {reason} — this student is taught from an honest fallback, never a guess.",
+      "failuresHeading": "{count} student(s) couldn't be resolved right now"
     }
   },
   "therapist": {
@@ -9770,6 +9791,55 @@
       "savedAnnounce": "View “{label}” saved",
       "deletedAnnounce": "View “{label}” deleted",
       "errorGeneric": "Something went wrong. Try again."
+    },
+    "readiness": {
+      "title": "Readiness Center",
+      "subtitle": "Server-computed truth for classroom sync: what's connected, what's mapped, what's stale, and what blocks learners from seeing class-aligned lessons.",
+      "loading": "Checking readiness…",
+      "disabledTitle": "Readiness Center isn't enabled",
+      "disabledBody": "The districtReadinessCenter flag is off for this deployment.",
+      "noConnections": "No instructional provider connections yet.",
+      "goToIntegrations": "Set up integrations →",
+      "checklistHeading": "Readiness checklist",
+      "overall": "{ready} of {total} ready",
+      "generatedAt": "checked {time}",
+      "columns": {
+        "check": "Check",
+        "state": "State",
+        "detail": "Server detail"
+      },
+      "checks": {
+        "provider_auth": "Provider authorization",
+        "capabilities": "Capabilities",
+        "course_mappings": "Course mappings",
+        "calendar": "Academic calendar",
+        "curriculum_published": "Published curriculum",
+        "sync_freshness": "Sync freshness",
+        "review_backlog": "Teacher review backlog",
+        "resolver_health": "Resolver health",
+        "queue_outbox": "Event outbox",
+        "rollout": "Rollout flag",
+        "kill_switch": "Kill switch"
+      },
+      "openConsole": "Open console",
+      "retryFailed": "Retry failed syncs",
+      "retrying": "Retrying…",
+      "retryToast": "Re-triggered {retried} failed resource(s), {skipped} skipped.",
+      "retryFailedToast": "Retry didn't start — try again.",
+      "reconnectHint": "Reconnect (OAuth) — in the integrations console",
+      "convergence": {
+        "heading": "Course convergence",
+        "emptyTitle": "No mapped courses yet",
+        "emptyBody": "Confirm course mappings in the integrations console; convergence rows appear once a course is mapped.",
+        "course": "Course",
+        "mapping": "Mapping",
+        "published": "Published",
+        "reviews": "Alignments",
+        "lastDiff": "Last convergence diff",
+        "publishedYes": "Published ✓",
+        "draftPending": "Draft awaiting review",
+        "reviewCounts": "{approved} approved · {supplemental} supplemental · {unreviewed} unreviewed"
+      }
     }
   },
   "marketing": {

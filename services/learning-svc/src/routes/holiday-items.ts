@@ -15,6 +15,7 @@
  * celebration renders before the completion write commits.
  */
 import { FastifyInstance } from "fastify";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import {
   holidayLearningPlanItems,
@@ -52,6 +53,11 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
     },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
+    // holidayPlans flag off → the card is simply absent (plan:null) — the
+    // learner home stays calm; never an error, never a dead button.
+    if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans) {
+      return { learnerId, plan: null };
+    }
     const access = await requireLearnerAccess(request, reply, db, learnerId);
     if (!access) return;
     const [plan] = await db
@@ -112,6 +118,9 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
       },
     }, async (request, reply) => {
       const { planId, itemId } = request.params as { planId: string; itemId: string };
+      if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans) {
+        return reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+      }
       const [plan] = await db
         .select()
         .from(holidayLearningPlans)

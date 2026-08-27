@@ -42,6 +42,7 @@ import {
   canonicalizeSubject,
   type HolidayPlanStatus,
 } from "@aivo/aivo-intelligence-contracts";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { enforceRateLimit } from "@aivo/rate-limit";
 import { authenticateRequest, isUuid, verifyParentOwnership, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -537,11 +538,18 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     owns: boolean;
   }
 
-  /** Authenticate + resolve the learner; readers = owner, caregiver, admin. */
+  /** Authenticate + resolve the learner; readers = owner, caregiver, admin.
+   *  The holidayPlans enterprise flag gates the whole family (409
+   *  feature_disabled — the kill switch AIVO_KILL_HOLIDAY_PLANS works
+   *  everywhere at once, and surfaces render their honest disabled state). */
   async function readContext(
     request: FastifyRequest,
     reply: FastifyReply,
   ): Promise<Ctx | null> {
+    if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans) {
+      reply.code(409).send({ error: "feature_disabled", feature: "holidayPlans" });
+      return null;
+    }
     const claims = await authenticateRequest(request, reply);
     if (!claims) return null;
     const { learnerId } = request.params as { learnerId: string };

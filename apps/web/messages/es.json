@@ -2520,7 +2520,57 @@
       "chip": "¿Por qué esta lección?",
       "classPlan": "Tu clase está trabajando en {unit} — ¡esta lección te ayuda con eso! 🎯",
       "standards": "Esto es lo que aprenden los estudiantes de grado {grade} — ¡tú puedes! 🌟",
-      "fallback": "Esto es justo lo que necesitas en el punto donde estás — ¡sigue así! 🚀"
+      "fallback": "Esto es justo lo que necesitas en el punto donde estás — ¡sigue así! 🚀",
+      "close": "Cerrar",
+      "goalHeading": "Tu clase está trabajando en",
+      "pathHeading": "AIVO lo hizo más accesible con",
+      "goalUnchanged": "La meta de aprendizaje no cambió",
+      "staleTitle": "Este plan podría estar un poco atrasado.",
+      "staleBody": "AIVO se actualizará en cuanto tu escuela se reconecte. La meta de abajo es tu última meta de clase guardada.",
+      "offlineTitle": "Estás sin conexión.",
+      "offlineBody": "Esta lección está guardada en tu dispositivo desde tu plan. Todo lo que hagas se guardará y se enviará después.",
+      "askTeacher": "Si quieres que las lecciones coincidan con tu clase, puedes pedirle el plan de clase a tu maestro.",
+      "askParent": "Puedes pedirle a tu familia que conecte tu plan de clase.",
+      "assignment": {
+        "heading": "De tus tareas de clase",
+        "due": "Entrega: {date}",
+        "note": "Practicar aquí no la entrega. Cuando estés listo, entrégala desde {provider}."
+      },
+      "holiday": {
+        "heading": "Tu plan de vacaciones",
+        "title": "Plan de {breakName} · Día {day} de {length}",
+        "approved": "Tu familia aprobó este plan · ¡un poco de práctica hoy y listo!"
+      },
+      "degraded": {
+        "generic": {
+          "title": "No pudimos revisar tu plan de clase ahora.",
+          "body": "Esta lección viene de tu último plan guardado. AIVO volverá a revisar pronto."
+        },
+        "no_authoritative_curriculum_source": {
+          "title": "No encontramos tu plan de clase",
+          "body": "AIVO eligió esta práctica según tu grado. ¡Sigue siendo buen aprendizaje!"
+        },
+        "learner_not_found": {
+          "title": "No pudimos revisar tu plan",
+          "body": "AIVO eligió esta práctica para ti. ¡Sigue siendo buen aprendizaje!"
+        },
+        "no_catalogue_units_for_grade": {
+          "title": "El plan de tu grado aún no está cargado",
+          "body": "AIVO eligió práctica que se ajusta a donde estás."
+        },
+        "no_next_grade_catalogue_units": {
+          "title": "La vista previa del próximo grado aún no está lista",
+          "body": "AIVO eligió práctica que mantiene fuertes tus habilidades."
+        },
+        "resolver_unavailable": {
+          "title": "No pudimos revisar tu plan de clase ahora.",
+          "body": "Esta lección viene de tu último plan guardado. AIVO volverá a revisar pronto."
+        },
+        "feature_disabled": {
+          "title": "La revisión del plan de clase está apagada",
+          "body": "AIVO eligió esta práctica según lo que has estado aprendiendo."
+        }
+      }
     },
     "waiting": {
       "title": "¡Una persona mayor está preparando tu aventura de aprendizaje!",
@@ -2572,6 +2622,23 @@
       "wasDueStillOpen": "venció el {day} — aún abierto",
       "dueOn": "Entrega: {day}",
       "restrictedAttachment": "Adjunto de {provider}"
+    },
+    "holiday": {
+      "cardTitle": "Tu plan de vacaciones para hoy",
+      "cardTitleWithDay": "Plan de vacaciones · Día {day} de {length}",
+      "progress": "{done} de {total} completadas",
+      "itemMeta": "unos {minutes} min",
+      "optional": "opcional",
+      "done": "Hecho",
+      "start": "Empezar",
+      "subjects": {
+        "math": "Práctica de mates",
+        "reading": "Práctica de lectura",
+        "writing": "Práctica de escritura",
+        "science": "Práctica de ciencias",
+        "social-studies": "Estudios sociales",
+        "social_studies": "Estudios sociales"
+      }
     }
   },
   "parent": {
@@ -4972,6 +5039,126 @@
         "science": "Ciencias",
         "socialStudies": "Estudios Sociales"
       }
+    },
+    "holiday": {
+      "tabLabel": "Plan de vacaciones",
+      "title": "Aprendizaje en vacaciones",
+      "loading": "Cargando el plan…",
+      "disabledTitle": "Los planes de vacaciones no están habilitados",
+      "disabledBody": "Los planes de aprendizaje en vacaciones aún no están habilitados para tu escuela o distrito.",
+      "subjects": {
+        "math": "Matemáticas",
+        "reading": "Lectura",
+        "writing": "Escritura",
+        "science": "Ciencias"
+      },
+      "focus": {
+        "review": "Repasar el trimestre",
+        "maintain": "Solo mantener las habilidades",
+        "prepare": "Prepararse para la próxima unidad",
+        "balanced": "Equilibrado"
+      },
+      "empty": {
+        "noCalendarTitle": "Aún no hay calendario escolar",
+        "noCalendarBody": "Configura primero el calendario escolar (períodos y descansos): después AIVO podrá ofrecer un plan de vacaciones.",
+        "noBreakTitle": "No hay descansos próximos",
+        "noBreakBody": "Cuando se acerque el próximo descanso escolar, podrás planear un aprendizaje ligero aquí."
+      },
+      "offer": {
+        "heading": "Se acerca {breakName} — del {start} al {end}",
+        "body": "¿Quieres un plan de aprendizaje ligero? Tú eliges los días y minutos; AIVO sugiere qué vale la pena mantener fresco — tú apruebas todo antes de que tu peque lo vea.",
+        "sourceLine": "Detectado del calendario escolar",
+        "plan": "Planear {breakName}"
+      },
+      "wizard": {
+        "timeHeading": "Tu tiempo, tu decisión",
+        "timeSub": "Elige los días y minutos que le convengan a tu familia. Nada se sirve hasta que apruebes el plan.",
+        "daysLabel": "Días que funcionan",
+        "weekdays": "Entre semana",
+        "weekends": "Fines de semana",
+        "minutesLabel": "Minutos máximos por día",
+        "minutesValue": "{minutes} minutos",
+        "lessMinutes": "Menos minutos",
+        "moreMinutes": "Más minutos",
+        "minutesNote": "AIVO planifica hasta un límite adecuado a la edad y deja el resto como extras opcionales — las vacaciones funcionan mejor con espacio para aburrirse.",
+        "subjectsLabel": "Materias",
+        "subjectsNote": "Si omites una materia, queda fuera salvo que la clase la requiera.",
+        "focusLabel": "Enfoque",
+        "seePlan": "Ver el plan de AIVO →",
+        "previewing": "Creando el plan…"
+      },
+      "previewFailedTitle": "No pudimos crear el plan ahora",
+      "previewFailedBody": "El servicio de recomendaciones no respondió. Tu elección de descanso y tus preferencias quedaron guardadas — no hay nada que rehacer. Inténtalo de nuevo en un momento.",
+      "preview": {
+        "heading": "El plan de AIVO para {breakName}",
+        "totals": "{minutes} min · {activeDays} días activos · {restDays} de descanso/sin conexión",
+        "workloadWarning": "Eso supera lo que sugerimos para esta edad en vacaciones. AIVO planificó hasta el límite sugerido y dejó el resto como extras opcionales.",
+        "builtFrom": "Con qué se construyó este plan",
+        "looksGood": "Se ve bien →",
+        "saving": "Guardando…"
+      },
+      "day": {
+        "rest": "😴 Día de descanso",
+        "offline": "✈ Día sin conexión",
+        "minutes": "{minutes} minutos",
+        "activityMeta": "{subject} · {type} · {minutes} minutos",
+        "optional": "Opcional",
+        "nothingPlanned": "Nada planeado. El descanso es parte del plan."
+      },
+      "itemStatus": {
+        "completed": "Hecho",
+        "skipped": "Omitido",
+        "moved": "Movido",
+        "missed": "Perdido",
+        "planned": "Planeado"
+      },
+      "plan": {
+        "heading": "Plan de {breakName}",
+        "range": "del {start} al {end} · v{version}",
+        "pausedTitle": "En pausa — no se le sirve nada a tu peque.",
+        "pausedBody": "Ve una nota tranquila de “estás en un descanso del plan”. Al reanudar se empieza desde hoy — los días perdidos no se acumulan.",
+        "todayHeading": "Hoy",
+        "todayRest": "Nada planeado para hoy. El descanso es parte del plan.",
+        "learnerNote": "Tu peque empieza desde su propia pantalla de inicio — una tarjeta tranquila de Hoy con un botón grande. Marcar como hecho aquí sincroniza ambas vistas.",
+        "wholeBreak": "Todo el descanso",
+        "markDone": "✓ Marcar hecho",
+        "skip": "Omitir hoy",
+        "approve": "Aprobar el plan",
+        "activate": "Iniciar el plan",
+        "pause": "⏸ Pausar el plan",
+        "resume": "▶ Reanudar el plan",
+        "replan": "↻ Replanear los días restantes",
+        "end": "Finalizar el plan",
+        "endConfirmTitle": "¿Finalizar el plan antes de tiempo?",
+        "endConfirmBody": "Tu peque deja de ver las tarjetas diarias de inmediato. Todo lo que hizo se conserva y aún recibirás el resumen del final del descanso. No puedes reiniciar este plan, pero puedes crear uno nuevo mientras dure el descanso.",
+        "endConfirm": "Finalizar el plan",
+        "endCancel": "Seguir con el plan",
+        "replanConfirmTitle": "¿Replanear los días restantes?",
+        "replanConfirmBody": "Los días ya completados quedan exactamente como estaban. AIVO reconstruye solo los días restantes con lo que falta por reforzar.",
+        "replanConfirm": "Replanear"
+      },
+      "summary": {
+        "heading": "{breakName} — cómo fue",
+        "activities": "Actividades",
+        "activitiesValue": "{done} de {total}",
+        "skippedNote": "{skipped} omitidas — eso es un descanso saludable",
+        "time": "Tiempo",
+        "timeValue": "{minutes} minutos",
+        "backToClass": "Vuelta a clases",
+        "strongerNote": "Decimos “más fuerte”, no “dominado” — el dominio lo confirma el maestro en clase."
+      },
+      "draftSavedToast": "Borrador del plan guardado — apruébalo cuando estés listo.",
+      "draftFailedToast": "No se pudo guardar el borrador del plan.",
+      "approvedToast": "Plan aprobado.",
+      "activatedToast": "Plan iniciado.",
+      "pausedToast": "Plan en pausa — no se sirve nada.",
+      "resumedToast": "Plan reanudado desde hoy.",
+      "replannedToast": "Días restantes replaneados.",
+      "endedToast": "Plan finalizado. El resumen sigue disponible.",
+      "markedDoneToast": "Marcado como hecho.",
+      "markedSkippedToast": "Omitido — sin culpa, son vacaciones.",
+      "actionFailedToast": "No se guardó — inténtalo de nuevo.",
+      "mobileWebNote": "La edición día a día y el replaneo están en el panel web."
     }
   },
   "teacher": {
@@ -5619,6 +5806,26 @@
         "pin": "Fijar",
         "unpin": "Desfijar"
       }
+    },
+    "willTeach": {
+      "title": "Vista previa de lo que se enseñará",
+      "subtitle": "Lo que realmente se le enseñará a cada estudiante — resuelto por el mismo motor que usan sus lecciones, así que esta vista previa nunca puede diferir del tiempo real.",
+      "navLink": "Vista previa de enseñanza",
+      "loading": "Resolviendo a tus estudiantes…",
+      "disabledTitle": "La vista previa de enseñanza no está habilitada",
+      "disabledBody": "La bandera teacherWillTeachPreview está apagada en esta implementación.",
+      "subjectLabel": "Materia",
+      "subjects": {
+        "math": "Matemáticas",
+        "reading": "Lectura",
+        "writing": "Escritura",
+        "science": "Ciencias"
+      },
+      "gradeLabel": "Grado {grade}",
+      "emptyTitle": "Aún no hay estudiantes",
+      "emptyBody": "Los estudiantes aparecen aquí cuando una familia acepta tu conexión de maestro.",
+      "degradedLine": "Degradado: {reason} — este estudiante aprende desde un respaldo honesto, nunca una suposición.",
+      "failuresHeading": "{count} estudiante(s) no pudieron resolverse ahora"
     }
   },
   "marketing": {
@@ -14394,6 +14601,55 @@
       "savedAnnounce": "Vista «{label}» guardada",
       "deletedAnnounce": "Vista «{label}» eliminada",
       "errorGeneric": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "readiness": {
+      "title": "Centro de preparación",
+      "subtitle": "Verdad calculada por el servidor para la sincronización de aulas: qué está conectado, qué está vinculado, qué está desactualizado y qué impide que los estudiantes vean lecciones alineadas con su clase.",
+      "loading": "Verificando preparación…",
+      "disabledTitle": "El Centro de preparación no está habilitado",
+      "disabledBody": "La bandera districtReadinessCenter está apagada en esta implementación.",
+      "noConnections": "Aún no hay conexiones con proveedores de instrucción.",
+      "goToIntegrations": "Configurar integraciones →",
+      "checklistHeading": "Lista de preparación",
+      "overall": "{ready} de {total} listos",
+      "generatedAt": "revisado {time}",
+      "columns": {
+        "check": "Verificación",
+        "state": "Estado",
+        "detail": "Detalle del servidor"
+      },
+      "checks": {
+        "provider_auth": "Autorización del proveedor",
+        "capabilities": "Capacidades",
+        "course_mappings": "Vinculación de cursos",
+        "calendar": "Calendario académico",
+        "curriculum_published": "Currículo publicado",
+        "sync_freshness": "Frescura de sincronización",
+        "review_backlog": "Revisiones pendientes del maestro",
+        "resolver_health": "Salud del resolutor",
+        "queue_outbox": "Cola de eventos",
+        "rollout": "Bandera de despliegue",
+        "kill_switch": "Interruptor de emergencia"
+      },
+      "openConsole": "Abrir consola",
+      "retryFailed": "Reintentar sincronizaciones fallidas",
+      "retrying": "Reintentando…",
+      "retryToast": "Se reactivaron {retried} recursos fallidos, {skipped} omitidos.",
+      "retryFailedToast": "El reintento no inició — inténtalo de nuevo.",
+      "reconnectHint": "Reconectar (OAuth) — en la consola de integraciones",
+      "convergence": {
+        "heading": "Convergencia de cursos",
+        "emptyTitle": "Aún no hay cursos vinculados",
+        "emptyBody": "Confirma la vinculación de cursos en la consola de integraciones; las filas de convergencia aparecen cuando un curso queda vinculado.",
+        "course": "Curso",
+        "mapping": "Vinculación",
+        "published": "Publicado",
+        "reviews": "Alineaciones",
+        "lastDiff": "Último diff de convergencia",
+        "publishedYes": "Publicado ✓",
+        "draftPending": "Borrador en revisión",
+        "reviewCounts": "{approved} aprobadas · {supplemental} complementarias · {unreviewed} sin revisar"
+      }
     }
   },
   "mobile": {
@@ -21259,6 +21515,37 @@
     },
     "restricted": {
       "body": "Esta parte no se ha compartido contigo."
+    },
+    "curriculum": {
+      "READY_SCHOOL_SYNC": "Sincronizado con el plan de clase",
+      "READY_LMS_FOCUS": "Enfoque en tareas de clase",
+      "READY_PUBLISHED_CURRICULUM": "Publicado",
+      "HOLIDAY_PREP": "Vacaciones — modo repaso",
+      "SUMMER_BRIDGE": "Puente de verano",
+      "STALE": "Desactualizado",
+      "PENDING_REVIEW": "Necesita revisión",
+      "SCHEDULED": "Programado",
+      "EXPIRED": "Vencido",
+      "NO_AUTHORITATIVE_SOURCE": "Sin plan de clase",
+      "RESOLVER_UNAVAILABLE": "Verificación del plan no disponible",
+      "CALENDAR_MISSING": "Sin calendario",
+      "FEATURE_DISABLED": "No habilitado",
+      "PERMISSION_DENIED": "Sin acceso",
+      "PARTIAL_FAILURE": "Carga parcial",
+      "MAPPING_CONFLICT": "Conflicto de vinculación",
+      "SOURCE_DISPUTED": "Fuente en disputa",
+      "SOURCE_REVOKED": "Fuente revocada",
+      "SYNCING": "Sincronizando",
+      "IDLE": "Al día",
+      "ERROR": "Error de sincronización",
+      "REAUTH_NEEDED": "Requiere reconexión",
+      "HOLIDAY_PLAN_DRAFT": "Borrador",
+      "HOLIDAY_PLAN_APPROVED": "Aprobado",
+      "HOLIDAY_PLAN_ACTIVE": "Activo",
+      "HOLIDAY_PLAN_PAUSED": "En pausa",
+      "HOLIDAY_PLAN_ENDED": "Finalizado",
+      "OFFLINE_WITH_CACHED_PLAN": "Sin conexión — plan guardado",
+      "OFFLINE_WITH_UNSYNCED_CHANGE": "Sin conexión — se enviará luego"
     }
   },
   "org": {
@@ -22039,6 +22326,25 @@
       "pace_slow": "Lento y constante",
       "pace_steady": "Un punto intermedio",
       "pace_fast": "Rápido — que fluya"
+    }
+  },
+  "provenance": {
+    "learner": {
+      "schoolPlan": "Del plan de tu escuela",
+      "standards": "Ajustado a los estándares de tu grado",
+      "homeschool": "De tu plan de educación en casa",
+      "gradeLevel": "Elegido según tu grado",
+      "gradeLevelWithGrade": "Elegido según tu grado · Grado {grade}",
+      "holidayPlan": "De tu plan de vacaciones",
+      "summerBridge": "Del plan del próximo año"
+    },
+    "freshness": {
+      "today": "revisado hoy",
+      "daysAgo": "revisado hace {days, plural, one {# día} other {# días}}",
+      "staleDaysAgo": "última revisión hace {days, plural, one {# día} other {# días}}"
+    },
+    "staff": {
+      "published": "publicado el {date}"
     }
   }
 }

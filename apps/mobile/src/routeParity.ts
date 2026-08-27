@@ -60,7 +60,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },
     // ?mode=homework re-enters the tutor stage in homework mode; the query is
     // preserved in the intent and consumed by TutorStage.
-    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode"] },
+    "stage/[tutorId]": { mobileScreen: "stage", component: "TutorStage", queryKeys: ["mode", "holidayItem"] },
     // Tutor discovery (Aivo redesign W1 §7.3). ?all=1 is the always-open
     // full-catalog view — the query travels in the intent and Tutors uses it
     // to bypass the profile-gated collapse, exactly like the web route.
@@ -120,6 +120,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // Real parent gradebook tab (P-16): teacher-graded assignment rows via the
     // shared gradebook read model — not the lesson-run history.
     "learners/[learnerId]/gradebook": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "gradebook" },
+    // Syllabus-sync S4/S5: the parent holiday plan lives on the curriculum
+    // tab natively (the hub card + plan controls render there).
+    "learners/[learnerId]/holiday": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "curriculum" },
     // Homework history tab; ?run opens the exact lesson-run when supplied.
     "learners/[learnerId]/homework": { mobileScreen: "learner-detail", component: "LearnerDetail", subview: "homework", queryKeys: ["run"] },
     // Classroom Sync (ADR 0044): read-only classwork mirror for the parent.
@@ -209,6 +212,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "students/[learnerId]/adaptive": { mobileScreen: "adaptive", component: "BrainInsights" },
     "students/[learnerId]/work": { mobileScreen: "learner-work", component: "LearnerWork" },
     syllabus: { mobileScreen: "syllabus", component: "TeacherSyllabus" },
+    // Syllabus-sync S3: the will-teach preview renders as a TeacherSyllabus
+    // section natively (same reads, same resolver truth).
+    "will-teach": { mobileScreen: "syllabus", component: "TeacherSyllabus", subview: "willteach" },
   },
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },

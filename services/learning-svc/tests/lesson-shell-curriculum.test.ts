@@ -17,6 +17,8 @@
  */
 process.env.INTERNAL_SERVICE_TOKEN ??= "test-internal-token";
 
+process.env.AIVO_FEATURE_HOLIDAY_PLANS ??= "true";
+process.env.AIVO_FEATURE_WHY_LESSON_PANEL ??= "true";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { signJWT } from "@aivo/security";

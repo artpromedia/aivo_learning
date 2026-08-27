@@ -7,6 +7,24 @@ import { useTranslations } from "@mobile/i18n";
 import { isPreSymbolic, pickWhyLessonSentence } from "@mobile/lib/whyLessonChip";
 
 /**
+ * Structural mirror of @aivo/aivo-intelligence-contracts WhyLessonDescriptor
+ * (mobile cannot resolve the package without a babel alias; the server is
+ * the single producer, so the type is read-only here). Present on the
+ * session read ONLY when the whyLessonPanel flag is on server-side — the
+ * flag decision lives in learning-svc, one truth for web and mobile.
+ */
+interface WhyLessonDescriptorMirror {
+  goal: { unitTitle: string | null; objectiveText: string | null; classLabel: string | null; gradeBand: string | null };
+  adaptations: Array<{ kind: string; learnerSafeLabel: string }>;
+  goalUnchanged: true;
+  assignmentContext?: { title: string; dueAt: string | null; provider: string; alternateUrl: string | null };
+  holidayContext?: { planDay: number; planLength: number; breakName: string; approvedByParent: true };
+  source: string;
+  checkedAt?: string;
+  degraded?: { reason: string; askPath: "teacher" | "parent" | "none" };
+}
+
+/**
  * "Why this lesson?" — the learner-safe transparency chip on the mobile
  * lesson surface (mobile twin of apps/web/src/components/learner/lesson-shell/
  * WhyLessonChip.tsx; sentence/gating logic in src/lib/whyLessonChip.ts).
@@ -27,6 +45,7 @@ export function WhyLessonChip({ sessionId, learnerId }: { sessionId: string; lea
     functioningLevel?: string | null;
     curriculumSource?: string | null;
     curriculumProvenance?: Record<string, unknown> | null;
+    whyLesson?: WhyLessonDescriptorMirror | null;
   } | null>(null);
   const [loaded, setLoaded] = React.useState(false);
 
@@ -73,17 +92,88 @@ export function WhyLessonChip({ sessionId, learnerId }: { sessionId: string; lea
         <Text style={st.chipText}>{t("chip")}</Text>
       </Pressable>
       {open ? (
-        <View style={st.note} accessibilityRole="text">
-          {explanation ? (
-            <>
-              <Text style={st.noteText}>{explanation.learnerSafeExplanation}</Text>
-              <Text style={st.noteSub}>{text}</Text>
-            </>
-          ) : (
-            <Text style={st.noteText}>{text}</Text>
-          )}
+        session.whyLesson ? (
+          <WhyLessonSheet descriptor={session.whyLesson} explanation={explanation} fallbackText={text} />
+        ) : (
+          <View style={st.note} accessibilityRole="text">
+            {explanation ? (
+              <>
+                <Text style={st.noteText}>{explanation.learnerSafeExplanation}</Text>
+                <Text style={st.noteSub}>{text}</Text>
+              </>
+            ) : (
+              <Text style={st.noteText}>{text}</Text>
+            )}
+          </View>
+        )
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * The "Same goal, different path" sheet (syllabus-sync S1 mobile twin):
+ * renders the server-assembled descriptor VERBATIM — goal card, literal
+ * same-goal seam (only alongside a real goal claim), adaptation rows,
+ * holiday/assignment context, honest degraded copy, learner provenance.
+ */
+function WhyLessonSheet({
+  descriptor,
+  explanation,
+  fallbackText,
+}: {
+  descriptor: WhyLessonDescriptorMirror;
+  explanation: AdaptationExplanation | null;
+  fallbackText: string;
+}) {
+  const t = useTranslations("learner.whyLesson");
+  const degraded = descriptor.degraded ?? null;
+  const showGoal = !degraded && (descriptor.goal.unitTitle || descriptor.goal.objectiveText);
+  return (
+    <View style={st.sheet} accessibilityRole="text">
+      {showGoal ? (
+        <View style={st.goalCard}>
+          <Text style={st.goalEyebrow}>{t("goalHeading")}</Text>
+          {descriptor.goal.unitTitle ? <Text style={st.goalTitle}>{descriptor.goal.unitTitle}</Text> : null}
+          {descriptor.goal.objectiveText ? <Text style={st.goalBody}>{descriptor.goal.objectiveText}</Text> : null}
+          {descriptor.goal.classLabel ? <Text style={st.goalClass}>{descriptor.goal.classLabel}</Text> : null}
+        </View>
+      ) : degraded ? (
+        <View style={st.degradedCard}>
+          <Text style={st.degradedTitle}>{t("degraded.generic.title")}</Text>
+          <Text style={st.degradedBody}>{t("degraded.generic.body")}</Text>
+          {degraded.askPath !== "none" ? (
+            <Text style={st.degradedAsk}>{degraded.askPath === "teacher" ? t("askTeacher") : t("askParent")}</Text>
+          ) : null}
         </View>
       ) : null}
+      {showGoal ? <Text style={st.seam}>{t("goalUnchanged")}</Text> : null}
+      {explanation?.learnerSafeExplanation ? (
+        <Text style={st.explain}>{explanation.learnerSafeExplanation}</Text>
+      ) : null}
+      {descriptor.adaptations.length > 0 ? (
+        <View style={st.pathCard}>
+          <Text style={st.pathEyebrow}>{t("pathHeading")}</Text>
+          {descriptor.adaptations.map((a, i) => (
+            <Text key={`${a.kind}-${i}`} style={st.pathRow}>
+              • {a.learnerSafeLabel}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {descriptor.holidayContext ? (
+        <View style={st.holidayCard}>
+          <Text style={st.holidayTitle}>
+            {t("holiday.title", {
+              breakName: descriptor.holidayContext.breakName,
+              day: descriptor.holidayContext.planDay,
+              length: descriptor.holidayContext.planLength,
+            })}
+          </Text>
+          <Text style={st.holidaySub}>{t("holiday.approved")}</Text>
+        </View>
+      ) : null}
+      {!showGoal && !degraded ? <Text style={st.explain}>{fallbackText}</Text> : null}
     </View>
   );
 }
@@ -104,4 +194,22 @@ const st = StyleSheet.create({
   note: { backgroundColor: C.slateInkDeep, borderRadius: RADIUS.lg, padding: 12, gap: 6 },
   noteText: { fontFamily: FONT.adultBold, fontSize: 13, color: "#fff", lineHeight: 19 },
   noteSub: { fontFamily: FONT.adult, fontSize: 12, color: C.tealWash, lineHeight: 17 },
+  sheet: { gap: 8 },
+  goalCard: { backgroundColor: "#F5F3FF", borderWidth: 1, borderColor: "#DDD6FE", borderRadius: RADIUS.lg, padding: 12, gap: 3 },
+  goalEyebrow: { fontFamily: FONT.adultBold, fontSize: 10.5, color: "#7C3AED", textTransform: "uppercase", letterSpacing: 0.4 },
+  goalTitle: { fontFamily: FONT.adultBold, fontSize: 14.5, color: "#4C1D95" },
+  goalBody: { fontFamily: FONT.adult, fontSize: 13, color: "#5B21B6", lineHeight: 18 },
+  goalClass: { fontFamily: FONT.adult, fontSize: 11.5, color: "#7C3AED" },
+  seam: { fontFamily: FONT.adultBold, fontSize: 11.5, color: "#047857", textAlign: "center" },
+  explain: { fontFamily: FONT.adult, fontSize: 12.5, color: C.warmInkSoft, lineHeight: 18 },
+  pathCard: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E2E8F0", borderRadius: RADIUS.lg, padding: 12, gap: 5 },
+  pathEyebrow: { fontFamily: FONT.adultBold, fontSize: 10.5, color: "#94A3B8", textTransform: "uppercase", letterSpacing: 0.4 },
+  pathRow: { fontFamily: FONT.adultBold, fontSize: 12.5, color: "#334155", lineHeight: 18 },
+  holidayCard: { backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A", borderRadius: RADIUS.lg, padding: 12, gap: 3 },
+  holidayTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: "#78350F" },
+  holidaySub: { fontFamily: FONT.adult, fontSize: 12, color: "#92400E", lineHeight: 17 },
+  degradedCard: { backgroundColor: "#FFFBEB", borderWidth: 1, borderColor: "#FDE68A", borderRadius: RADIUS.lg, padding: 12, gap: 4 },
+  degradedTitle: { fontFamily: FONT.adultBold, fontSize: 13.5, color: "#78350F" },
+  degradedBody: { fontFamily: FONT.adult, fontSize: 12.5, color: "#92400E", lineHeight: 18 },
+  degradedAsk: { fontFamily: FONT.adultBold, fontSize: 12, color: "#78350F", marginTop: 2 },
 });

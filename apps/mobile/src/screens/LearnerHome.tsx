@@ -12,6 +12,7 @@ import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations, useLocale, type TFn } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { HolidayTodayCard } from "@mobile/components/HolidayTodayCard";
 import { speak } from "@mobile/speak";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { Skeleton } from "@mobile/components/StateKit";
@@ -181,6 +182,11 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
           <Text accessibilityElementsHidden style={{ fontSize: 19 }}>🔊</Text>
         </Pressable>
       </View>
+
+      {/* Syllabus-sync S5: today's holiday-plan card — renders only while
+          the server says a parent-approved plan is ACTIVE with items for
+          today; otherwise the home stays exactly as it was. */}
+      {learnerId ? <HolidayTodayCard learnerId={learnerId} /> : null}
 
       {isLoading ? (
         <Skeleton lines={4} />

@@ -12,6 +12,7 @@
  * Opening a draft renders the review editor in-page over the tab area.
  */
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Plus } from "lucide-react";
 import type { CurriculumRequest } from "@/lib/api";
@@ -26,6 +27,7 @@ type TabId = "requests" | "mine" | "needsReview" | "published";
 
 export default function TeacherCurriculumPage() {
   const t = useTranslations("teacher.curriculum");
+  const tw = useTranslations("teacher.willTeach");
 
   const [tab, setTab] = React.useState<TabId>("requests");
   const [editorVersionId, setEditorVersionId] = React.useState<string | null>(null);
@@ -68,14 +70,24 @@ export default function TeacherCurriculumPage() {
           <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
           <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
         </div>
-        <Button
-          size="sm"
-          shape="rounded"
-          leftIcon={<Plus className="size-4" aria-hidden />}
-          onClick={() => openIntake(null)}
-        >
-          {t("intake.title")}
-        </Button>
+        <div className="flex items-center gap-2.5">
+          {/* Syllabus-sync S3: the will-teach preview (flag-gated page —
+              off renders its labeled disabled state, never a dead end). */}
+          <Link
+            href="/teacher/will-teach"
+            className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-[13px] font-extrabold text-muted-strong hover:bg-surface"
+          >
+            {tw("navLink")}
+          </Link>
+          <Button
+            size="sm"
+            shape="rounded"
+            leftIcon={<Plus className="size-4" aria-hidden />}
+            onClick={() => openIntake(null)}
+          >
+            {t("intake.title")}
+          </Button>
+        </div>
       </div>
 
       <div className="mt-4 overflow-x-auto">

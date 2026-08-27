@@ -20,6 +20,7 @@ import {
   type WhyLessonAdaptation,
   type WhyLessonDescriptor,
 } from "@aivo/aivo-intelligence-contracts";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { AUTHORITATIVE_CURRICULUM_SOURCES } from "./instructional-target.js";
 
 /** Sources whose goal card may claim "your class is working on". */
@@ -112,8 +113,16 @@ function asStr(v: unknown): string | null {
 /**
  * Assemble the descriptor, or null when nothing truthful can be said
  * (no provenance at all → the chip renders its legacy sentence).
+ *
+ * The whyLessonPanel surface flag gates assembly HERE — one server truth
+ * for web and mobile alike: flag off → `whyLesson: null` on every read,
+ * and both clients render the legacy chip verbatim. Kill switch
+ * AIVO_KILL_WHY_LESSON_PANEL therefore works everywhere at once.
  */
 export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLessonDescriptor | null {
+  if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).whyLessonPanel) {
+    return null;
+  }
   const { row } = args;
   const source = asStr(row.curriculumSource);
   if (!source) return null;
