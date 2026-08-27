@@ -50,10 +50,13 @@ tags:
     visible: "Messages"
     timeout: 20000
 
-# Back again leaves Messages for the destination it was launched from.
+# Back again leaves Messages for the destination it was launched from — the
+# parent HOME root (the ladder home's spec-§6 anchor; the legacy "at a glance"
+# strip retired with the W6 home recomposition).
 - back
 - extendedWaitUntil:
-    visible: ".*at a glance.*"
+    visible:
+      id: "parent-home-learner-.*"
     timeout: 20000
 
 # ── Only at the root does back reach the OS ──────────────────────────────────
@@ -62,5 +65,6 @@ tags:
 - back
 - launchApp
 - extendedWaitUntil:
-    visible: ".*at a glance.*"
+    visible:
+      id: "parent-home-learner-.*"
     timeout: 30000

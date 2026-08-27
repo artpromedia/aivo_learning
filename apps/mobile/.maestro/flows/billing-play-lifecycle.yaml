@@ -35,9 +35,12 @@ tags:
     visible: "Billing & Plan"
     timeout: 30000
 # The lifecycle status card renders the server-reported state — for the
-# staging account that is the active-family variant.
+# staging account that is the active-family variant: "Renews {date}" or
+# "Your plan is active." (Maestro regexes match the WHOLE element text, so
+# each alternative needs its tail — a bare "Renews" never matches the card's
+# real "Renews Sun Aug 01 2027" line.)
 - extendedWaitUntil:
-    visible: "(Renews|Your plan is active)"
+    visible: "(Renews .*|Your plan is active.*)"
     timeout: 20000
 # The plan picker is still the path to change plans (never a dead end).
 - scrollUntilVisible:

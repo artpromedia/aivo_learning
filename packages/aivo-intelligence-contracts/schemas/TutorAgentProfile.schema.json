@@ -212,7 +212,9 @@
             "aivo-formative",
             "aivo-vision",
             "aivo-asr",
-            "aivo-tts"
+            "aivo-tts",
+            "aivo-math",
+            "aivo-code"
           ]
         },
         "domainAdapterBinding": {

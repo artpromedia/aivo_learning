@@ -33,8 +33,16 @@ tags:
 - extendedWaitUntil:
     visible: "What we can do together"
     timeout: 20000
-# The preview CTA starts the real lesson shell for THAT tutor.
-- tapOn: "Start with .*"
+# The preview CTA starts the real lesson shell for THAT tutor. The workbench
+# cards push the CTA below the fold on longer previews — reveal it first and
+# tap the stable id (spec §6) rather than the copy.
+- scrollUntilVisible:
+    element:
+      id: "tutor-preview-start"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "tutor-preview-start"
 # The welcome step renders with the explainer offer between the lesson
 # content and the Start-lesson actions (design §4 order).
 - extendedWaitUntil:

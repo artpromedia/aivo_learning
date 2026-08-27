@@ -11,9 +11,20 @@
 # The component suite pins the reads; this pins what the parent actually SEES,
 # including that the selection survives navigating away and back.
 #
+# The recomposed ladder home (board 1g — the legacy "{name} at a glance" strip
+# retired with the W6 cleanup) has no state-independent name-bearing copy: the
+# primary card's text changes with the learner's server state. The truth this
+# flow pins is therefore asserted structurally, the way the rest of the suite
+# anchors (spec §6): the home root carries parent-home-learner-<id> — the SAME
+# activeLearnerId every module read is keyed by — and the switcher chip carries
+# the a11y selected state. Copy stays out of it by design.
+#
 # Prerequisites (staging seed): MAESTRO_PARENT_EMAIL's account has at least TWO
-# learners, named by MAESTRO_LEARNER_A_NAME and MAESTRO_LEARNER_B_NAME (first
-# names, as the switcher chips render them).
+# learners — MAESTRO_LEARNER_ID/MAESTRO_LEARNER_A_NAME and MAESTRO_LEARNER2_ID/
+# MAESTRO_LEARNER_B_NAME (first names, as the switcher chips render them). The
+# roster may hold OTHER learners too, and the initial selection falls back to
+# learners[0] — which is NOT necessarily learner A — so the flow selects A
+# explicitly before exercising the switch.
 appId: com.aivo.mobile
 name: parent-learner-switch
 tags:
@@ -31,27 +42,53 @@ tags:
       EMAIL: ${MAESTRO_PARENT_EMAIL}
       PASSWORD: ${MAESTRO_PARENT_PASSWORD}
 
-# ── Learner A is the initial selection ───────────────────────────────────────
+# ── The home resolves SOME learner (roster order decides which) ─────────────
 - extendedWaitUntil:
-    visible: "${MAESTRO_LEARNER_A_NAME} at a glance"
+    visible:
+      id: "parent-home-learner-.*"
     timeout: 30000
+
+# ── Select learner A explicitly ──────────────────────────────────────────────
+- tapOn: ${MAESTRO_LEARNER_A_NAME}
+- extendedWaitUntil:
+    visible:
+      id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
+    timeout: 30000
+- assertVisible:
+    text: ${MAESTRO_LEARNER_A_NAME}
+    selected: true
 
 # ── Switch to learner B ──────────────────────────────────────────────────────
 - tapOn: ${MAESTRO_LEARNER_B_NAME}
-# The caption and the summary underneath must move together. Asserting the
+# The chip caption and the home underneath must move together. Asserting the
 # caption alone is what the old bug would have passed: it flipped to B while
-# the counts stayed A's.
+# the composition stayed keyed to A. The home root's id IS the learner id the
+# dashboard/IEP/homework/task reads are scoped by, so id-follows-chip is the
+# whole regression.
 - extendedWaitUntil:
-    visible: "${MAESTRO_LEARNER_B_NAME} at a glance"
+    visible:
+      id: "parent-home-learner-${MAESTRO_LEARNER2_ID}"
     timeout: 30000
-- assertNotVisible: "${MAESTRO_LEARNER_A_NAME} at a glance"
+- assertNotVisible:
+    id: "parent-home-learner-${MAESTRO_LEARNER_ID}"
+- assertVisible:
+    text: ${MAESTRO_LEARNER_B_NAME}
+    selected: true
+- assertNotVisible:
+    text: ${MAESTRO_LEARNER_A_NAME}
+    selected: true
 
 # ── The selection follows the parent across surfaces ─────────────────────────
 - tapOn: "Progress"
 - extendedWaitUntil:
-    visible: ".*${MAESTRO_LEARNER_B_NAME}.*"
+    visible:
+      text: ${MAESTRO_LEARNER_B_NAME}
+      selected: true
     timeout: 30000
 
+# The IEP surface renders no switcher chips — the learner's name is in the
+# surface's own copy, so the name regex is the honest follow-the-selection
+# assert here.
 - tapOn: "IEP"
 - extendedWaitUntil:
     visible: ".*${MAESTRO_LEARNER_B_NAME}.*"
@@ -64,5 +101,6 @@ tags:
 # ── And back on home, B is still selected ────────────────────────────────────
 - tapOn: "Home"
 - extendedWaitUntil:
-    visible: "${MAESTRO_LEARNER_B_NAME} at a glance"
+    visible:
+      id: "parent-home-learner-${MAESTRO_LEARNER2_ID}"
     timeout: 30000
