@@ -13,8 +13,15 @@
  * service storage may differ as long as the wire shape validates.
  */
 
-/** Semantic version of the frozen contract set. Additive changes bump minor. */
-export const CONTRACT_VERSION = "1.3.0" as const;
+/**
+ * Semantic version of the frozen contract set. Additive changes bump minor.
+ *
+ * 1.4.0 (additive, Day-One Adaptive Intelligence Workstreams 1/3/4/8/9):
+ * LearnerInteractionEventV2, LearnerSkillMemoryState,
+ * LearnerMisconceptionHypothesis + MisconceptionRemediationRecipe,
+ * GroundingReceipt, LanguageContext, StandardRef.
+ */
+export const CONTRACT_VERSION = "1.4.0" as const;
 
 /** Stable identifier used in manifests, receipts, and event envelopes. */
 export const CONTRACT_ID = "aivo-intelligence-contracts" as const;

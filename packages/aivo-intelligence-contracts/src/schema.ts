@@ -13,9 +13,11 @@ import { z } from "zod";
 import {
   EVIDENCE_CHANNELS,
   GRADE_BANDS,
+  GRADE_LEVELS,
   READINESS_STATES,
   RESPONSE_MODES,
   SUBJECT_IDS,
+  SURFACES,
   TUTOR_KEYS,
   TUTOR_SUBJECTS,
 } from "./vocabulary.js";

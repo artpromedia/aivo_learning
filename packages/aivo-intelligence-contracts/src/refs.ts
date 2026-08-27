@@ -193,6 +193,22 @@ export interface CurriculumNodeRef {
   curriculumVersion: string;
 }
 
+/* ------------------------- Standard reference -------------------------- */
+
+/**
+ * Reference to one academic standard in a named framework (V1.4). Unlike
+ * `CurriculumNodeRef` this carries no graph-version binding: evidence
+ * producers cite the framework + code pair they actually served and the
+ * curriculum authority resolves it against the pinned curriculum version on
+ * the surrounding record. Both parts are opaque non-empty strings.
+ */
+export interface StandardRef {
+  /** Standards framework identifier, e.g. "CCSS-M", "NGSS", "TEKS". */
+  framework: string;
+  /** The framework's own code for the standard, e.g. "4.NF.A.1". */
+  code: string;
+}
+
 /* -------------------------- Content artifact -------------------------- */
 
 /**
