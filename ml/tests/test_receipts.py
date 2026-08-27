@@ -15,6 +15,7 @@ import dataclasses
 import pytest
 
 from aivo_ml.receipts import (
+    IMPORTED_DATA_ORIGIN,
     SigningKeyring,
     SigningUnavailable,
     TrainingInputs,
@@ -281,3 +282,130 @@ def test_an_unknown_stage_is_refused():
     decision = evaluate_promotion(_signed(), "prod", KEYRING)
     assert not decision.allowed
     assert "unknown-stage:prod" in decision.blockers
+
+
+# ── The imported track (ADR 0023) ────────────────────────────────────
+#
+# An open-weights snapshot AIVO did not train: the receipt's evidence is
+# upstream identity + pinned revision + an approved serving license, and
+# it must NOT claim training inputs it does not have.
+
+REVISION = "d" * 40
+
+
+def _imported_inputs(**kwargs) -> TrainingInputs:
+    base: dict = dict(  # noqa: C408
+        data_origin=IMPORTED_DATA_ORIGIN,
+        base_model="Qwen/Qwen2.5-Math-7B-Instruct",
+        base_model_license="Apache-2.0",
+        upstream_revision=REVISION,
+    )
+    base.update(kwargs)
+    return TrainingInputs(**base)
+
+
+def _imported(**kwargs) -> TrainingReceipt:
+    run = kwargs.pop(
+        "run",
+        # The run block records the import verification: files hashed.
+        _run(steps_completed=14, steps_planned=14, tokens_seen=0, final_loss=None),
+    )
+    return _receipt(track="imported", inputs=kwargs.pop("inputs", _imported_inputs()), run=run)
+
+
+def _imported_signed(**kwargs) -> TrainingReceipt:
+    return sign_receipt(_imported(**kwargs), "ml-platform", KEYRING,
+                        signed_at="2026-08-27T00:00:00Z")
+
+
+def test_a_properly_signed_import_verifies():
+    assert verify_receipt(_imported_signed(), KEYRING) == []
+
+
+def test_an_import_may_not_claim_training_inputs():
+    # Claiming a corpus it was not trained on is fabricated provenance.
+    receipt = _imported(inputs=_imported_inputs(corpus_manifest_digest=DIGEST))
+    assert (
+        "imported:training-inputs-must-be-empty:inputs.corpusManifestDigest"
+        in verify_receipt(receipt, KEYRING)
+    )
+
+
+def test_an_import_requires_upstream_identity_license_and_revision():
+    issues = verify_receipt(
+        _imported(
+            inputs=_imported_inputs(
+                base_model=None, base_model_license=None, upstream_revision=None
+            )
+        ),
+        KEYRING,
+    )
+    assert "imported:missing:inputs.baseModel" in issues
+    assert "imported:missing:inputs.baseModelLicense" in issues
+    assert "imported:missing:inputs.upstreamRevision" in issues
+
+
+def test_an_unapproved_serving_license_is_refused():
+    issues = verify_receipt(
+        _imported(inputs=_imported_inputs(base_model_license="some-community-license")),
+        KEYRING,
+    )
+    assert "imported:license-not-approved-for-serving:some-community-license" in issues
+
+
+def test_a_commercial_grant_import_must_name_the_reviewed_agreement():
+    bare = _imported(inputs=_imported_inputs(base_model_license="commercial-grant"))
+    assert "imported:commercial-grant-requires-licenseRef" in verify_receipt(bare, KEYRING)
+
+    named = sign_receipt(
+        _imported(
+            inputs=_imported_inputs(
+                base_model_license="commercial-grant",
+                base_model_license_ref="legal/2026-08-model-license-review.md",
+            )
+        ),
+        "ml-platform",
+        KEYRING,
+        signed_at="2026-08-27T00:00:00Z",
+    )
+    assert verify_receipt(named, KEYRING) == []
+
+
+def test_a_mutable_revision_reference_is_refused():
+    # Tags and branches move; only a full commit pins the snapshot.
+    issues = verify_receipt(
+        _imported(inputs=_imported_inputs(upstream_revision="main")), KEYRING
+    )
+    assert any("imported:invalid:inputs.upstreamRevision" in i for i in issues)
+
+
+def test_an_import_cannot_smuggle_a_real_corpus_claim():
+    # data_origin must be the honest IMPORTED_DATA_ORIGIN — "real" is a
+    # claim about a corpus AIVO never saw, and invariant 19 must not be
+    # satisfiable by assertion.
+    issues = verify_receipt(
+        _imported(inputs=_imported_inputs(data_origin="real")), KEYRING
+    )
+    assert any("imported:data-origin-must-be-" in i for i in issues)
+
+
+def test_a_valid_import_is_promotable_and_an_unsigned_one_is_not():
+    signed = _imported_signed()
+    for stage in ("offline", "shadow", "staging", "canary", "production"):
+        assert evaluate_promotion(signed, stage, KEYRING).allowed, stage
+    for stage in ("offline", "shadow", "staging", "canary", "production"):
+        decision = evaluate_promotion(_imported(), stage, KEYRING)
+        assert not decision.allowed
+        assert "missing:signature" in decision.blockers
+
+
+def test_import_promotion_does_not_apply_corpus_checks_to_trained_tracks():
+    # The imported carve-out must not leak: a trained-track receipt with a
+    # synthetic corpus still stops at shadow exactly as before.
+    receipt = sign_receipt(
+        _receipt(inputs=_inputs(data_origin="synthetic")),
+        "ml-platform",
+        KEYRING,
+        signed_at="2026-08-01T04:05:00Z",
+    )
+    assert not evaluate_promotion(receipt, "staging", KEYRING).allowed
