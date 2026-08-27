@@ -67,6 +67,70 @@ class LearnerSkillMastery(Base):
     __table_args__ = (UniqueConstraint("learner_id", "skill_id", name="uq_learner_skill_mastery"),)
 
 
+class LearnerSkillMemory(Base):
+    """Per-(learner, skill) MEMORY state (Workstream 3, GAP row 2).
+
+    A separate 1:1 companion to ``learner_skill_mastery`` — NOT a second
+    mastery store: ``p_mastery``/``theta`` and the evidence tallies stay on
+    the mastery row; this row carries only the forgetting-aware constructs
+    (stability, spacing, retention status). The split keeps immediate
+    correctness, mastery and durable memory from ever conflating in storage,
+    mirroring the LearnerSkillState / LearnerSkillMemoryState contract split.
+
+    DDL for the platform DB is staged in
+    ``services/mastery-svc/migrations/0001_learner_skill_memory.sql`` (with
+    the reviewed ``.down.sql``) for journaling into ``packages/db/drizzle``
+    (Drizzle owns platform DDL; that package is outside this workstream's
+    write scope). ``create_all(checkfirst=True)`` covers standalone/test runs
+    exactly as for the other tables.
+    """
+
+    __tablename__ = "learner_skill_memory"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    learner_id: Mapped[str] = mapped_column(String, nullable=False, index=True)
+    tenant_id: Mapped[str | None] = mapped_column(String, nullable=True)
+    skill_id: Mapped[str] = mapped_column(String, nullable=False)
+    subject: Mapped[str] = mapped_column(String, nullable=False, default="DEFAULT")
+    # Closed vocabulary (codecs.RETENTION_STATUSES). "unverified" is the
+    # honest zero state: evidence may exist, the scheduler has not spoken.
+    retention_status: Mapped[str] = mapped_column(String, nullable=False, default="unverified")
+    # Honest nulls throughout: None = no defensible estimate, never a default.
+    memory_stability_days: Mapped[float | None] = mapped_column(Float, nullable=True)
+    forgetting_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    review_interval_days: Mapped[float | None] = mapped_column(Float, nullable=True)
+    next_review_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    review_priority: Mapped[float | None] = mapped_column(Float, nullable=True)
+    last_independent_retrieval_at: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True
+    )
+    last_supported_retrieval_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_delayed_probe_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Any scored exposure (barriers excluded) — the delayed-gap anchor.
+    last_exposure_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    probe_verified_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    probe_lapse_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    verified_since_lapse: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    model_version: Mapped[str] = mapped_column(
+        String, nullable=False, default="deterministic-curve-v1"
+    )
+    calibration_version: Mapped[str | None] = mapped_column(String, nullable=True)
+    policy_version: Mapped[str] = mapped_column(
+        String, nullable=False, default="mastery-retention-v1"
+    )
+    # Monotonic: +1 per APPLIED scheduler transition (replays never bump it).
+    observed_state_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Timestamp of the evidence that produced this state (event time, not
+    # wall clock — the deterministic-replay anchor).
+    computed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, nullable=False, default=_utcnow, onupdate=_utcnow
+    )
+
+    __table_args__ = (UniqueConstraint("learner_id", "skill_id", name="uq_learner_skill_memory"),)
+
+
 class MasteryObservation(Base):
     """Append-only graded-answer log — idempotency key + future DKT training data."""
 
