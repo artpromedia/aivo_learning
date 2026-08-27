@@ -28,6 +28,7 @@ import {
   type AccessPlan,
   type AccessProfile,
   type AdaptationExplanation,
+  type CanonicalCurriculumTargetLike,
   type CognitiveLearningProfile,
   type CurriculumTarget,
   type MasteryEvidenceOutcome,
@@ -83,6 +84,13 @@ export interface PlanAdaptiveLessonInput {
   recentSkillIds: ReadonlySet<string>;
   schoolingMode?: "in_school" | "homeschool" | "hybrid" | "not_in_school";
   teacherPlan?: { title?: string; topics?: readonly string[]; standards?: readonly string[] } | null;
+  /**
+   * The canonical published instructional target from the live resolver
+   * (syllabus-sync WS3). When supplied it is PRESERVED: the objective/unit/
+   * standard/grade come from here; the skill walk sequences WITHIN it
+   * (focus sets below) and supplies the mapping + prerequisite bridge only.
+   */
+  canonicalCurriculumTarget?: CanonicalCurriculumTargetLike | null;
 }
 
 export interface PlannedAdaptiveLesson {
@@ -114,12 +122,19 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
   });
   if (!targets.ok) return null;
 
+  const canonical = input.canonicalCurriculumTarget ?? null;
   const skillDecision = decideNextSkill({
     subject: input.subject,
     deliveryLevel: targets.deliveryLevel,
     gradeTarget: targets.gradeTarget,
     masteredSkillIds: input.masteredSkillIds,
     recentSkillIds: input.recentSkillIds,
+    // Canonical-target focus: sequence WITHIN the published objective's
+    // skill refs / validated standards instead of the generic next skill.
+    focusSkillIds: canonical?.skillRefs?.length ? new Set(canonical.skillRefs) : undefined,
+    focusStandardCodes: canonical?.standardCodes?.length
+      ? new Set(canonical.standardCodes)
+      : undefined,
   });
   const skill = skillDecision.selected;
 
@@ -139,6 +154,7 @@ export function planAdaptiveLesson(input: PlanAdaptiveLessonInput): PlannedAdapt
         graphTitle: skill.graphTitle,
         graphFramework: skill.graphFramework,
         teacherPlan: input.teacherPlan,
+        canonicalTarget: canonical,
       })
     : null;
 

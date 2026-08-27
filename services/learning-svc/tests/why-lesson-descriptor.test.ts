@@ -1,0 +1,294 @@
+/**
+ * WhyLessonDescriptor assembly — pure truth conditions (syllabus-sync WS3).
+ *
+ * The descriptor is built strictly from PERSISTED provenance; these tests pin
+ * the honesty rules: goal only from authoritative sources with learner-safe
+ * titles, degraded states never claim a goal, forbidden content never leaks,
+ * and the deterministic combination of focus/adaptation context.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  assembleWhyLessonDescriptor,
+  deriveAdaptationRows,
+} from "../src/services/why-lesson.js";
+import {
+  buildResolvedTarget,
+  canonicalTargetForPlanner,
+  curriculumProvenanceValues,
+  selectExternalFocusEntry,
+  type ExternalFocusEntry,
+} from "../src/services/instructional-target.js";
+
+const AUTHORITATIVE_ROW = {
+  curriculumSource: "teacher_uploaded_plan",
+  curriculumProvenance: {
+    unit: "Ratios & unit rates",
+    gradeLevel: "6",
+    degradationReason: null,
+  },
+  schoolingMode: "in_school",
+  deliveryMode: "school_sync",
+  curriculumVersionId: "11111111-1111-4111-8111-111111111111",
+  startedAt: new Date("2026-08-27T12:00:00Z"),
+};
+
+test("authoritative source with learner-safe unit → goal card, goalUnchanged literal true", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: AUTHORITATIVE_ROW,
+    objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+  });
+  assert.ok(d);
+  assert.equal(d.goal.unitTitle, "Ratios & unit rates");
+  assert.equal(d.goal.objectiveText, "Use ratio reasoning to solve unit-rate problems.");
+  assert.equal(d.goalUnchanged, true);
+  assert.equal(d.source, "teacher_uploaded_plan");
+  assert.equal(d.degraded, undefined);
+  assert.equal(d.checkedAt, "2026-08-27T12:00:00.000Z");
+});
+
+test("degraded fallback → honest card with ask path, NO goal claim", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: {
+      curriculumSource: "grade_level_fallback",
+      curriculumProvenance: {
+        degradationReason: "no_authoritative_curriculum_source",
+        gradeLevel: "6",
+      },
+      deliveryMode: "degraded_fallback",
+      startedAt: new Date(),
+    },
+  });
+  assert.ok(d);
+  assert.equal(d.goal.unitTitle, null);
+  assert.equal(d.goal.objectiveText, null);
+  assert.ok(d.degraded);
+  assert.equal(d.degraded.reason, "no_authoritative_curriculum_source");
+  assert.equal(d.degraded.askPath, "teacher");
+  // The "goal stayed the same" seam must be hideable: no goal = no claim.
+  assert.equal(d.goal.gradeBand, "6");
+});
+
+test("file-name and address unit titles never reach the learner", () => {
+  for (const unit of ["unit-3-syllabus.pdf", "ms.rivera@school.org", "x".repeat(81)]) {
+    const d = assembleWhyLessonDescriptor({
+      row: {
+        ...AUTHORITATIVE_ROW,
+        curriculumProvenance: { unit, gradeLevel: "6", degradationReason: null },
+      },
+    });
+    // No safe title AND no objective → no goal → the descriptor degrades
+    // honestly rather than leaking the unsafe title.
+    assert.ok(d === null || d.goal.unitTitle === null, `leaked: ${unit}`);
+  }
+});
+
+test("forbidden objective text (IEP/model/uuid) is dropped, never rendered", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: AUTHORITATIVE_ROW,
+    objectiveText: "IEP goal: decoding at grade 2",
+  });
+  assert.ok(d);
+  assert.equal(d.goal.objectiveText, null);
+  assert.equal(d.goal.unitTitle, "Ratios & unit rates"); // safe title survives
+});
+
+test("jurisdictional/standards source claims no class goal", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: {
+      curriculumSource: "jurisdictional_curriculum",
+      curriculumProvenance: { unit: "Ratios", gradeLevel: "6", degradationReason: null },
+      deliveryMode: "school_sync",
+      startedAt: new Date(),
+    },
+  });
+  // Not authoritative-class → no goal card; not degraded either (standards
+  // are honest) → descriptor may be null and the chip renders its legacy
+  // standards sentence.
+  assert.ok(d === null || d.goal.unitTitle === null);
+});
+
+test("persisted external focus becomes a provider-attributed assignment card", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: {
+      ...AUTHORITATIVE_ROW,
+      curriculumProvenance: {
+        ...AUTHORITATIVE_ROW.curriculumProvenance,
+        externalFocus: {
+          itemTitle: "Ratio tables — Practice set B",
+          provider: "google_classroom",
+          dueAt: "2026-12-10T00:00:00Z",
+          alternateUrl: "https://classroom.google.com/x",
+        },
+      },
+    },
+  });
+  assert.ok(d?.assignmentContext);
+  assert.equal(d.assignmentContext.title, "Ratio tables — Practice set B");
+  assert.equal(d.assignmentContext.provider, "google_classroom");
+  assert.equal(d.assignmentContext.alternateUrl, "https://classroom.google.com/x");
+});
+
+test("adaptation rows are derived support descriptions only", () => {
+  const rows = deriveAdaptationRows(
+    {
+      languageComplexity: "4",
+      readingDemand: "4",
+      visualSupport: "high",
+      audioSupport: true,
+      responseMode: "any",
+      choiceCount: 3,
+      stepSize: "micro",
+      examplesRequired: 1,
+    },
+    { gradeTarget: "6" },
+  );
+  const kinds = rows.map((r) => r.kind);
+  assert.deepEqual(kinds, ["language", "chunking", "modality", "scaffold", "response", "support"]);
+  for (const r of rows) {
+    assert.ok(!/iep|diagnos|grade 4/i.test(r.learnerSafeLabel), r.learnerSafeLabel);
+  }
+});
+
+test("no adaptation is claimed for an on-grade reader with no supports", () => {
+  const rows = deriveAdaptationRows(
+    { languageComplexity: "6", visualSupport: "none", audioSupport: false, stepSize: "standard", choiceCount: 0 },
+    { gradeTarget: "6" },
+  );
+  assert.deepEqual(rows, []);
+});
+
+// ---------------------------------------------------------------------------
+// Shared decision plane (WS4 parity): the SAME functions feed sessions.ts and
+// lesson-shell.ts, so identical resolver context yields identical pins.
+// ---------------------------------------------------------------------------
+
+const CONTEXT = {
+  learnerId: "L1",
+  tenantId: "t1",
+  subject: "math",
+  schoolingMode: "in_school",
+  deliveryMode: "school_sync",
+  curriculumSource: "teacher_uploaded_plan",
+  curriculumSourceId: "asg-1",
+  curriculumVersionId: "ver-1",
+  sourceStatus: "published",
+  gradeLevel: "6",
+  activeUnit: "Ratios & unit rates",
+  activeUnitId: "unit-3",
+  timezone: "America/Chicago",
+  resolutionState: "resolved",
+  resolverVersion: "curriculum-resolver/2",
+  resolutionHash: `sha256:${"a".repeat(64)}`,
+  standards: ["6.RP.A.2"],
+  objectiveDetails: [
+    { id: "obj-1", text: "Use ratio reasoning to solve unit-rate problems.", standardCodes: ["6.RP.A.2"] },
+  ],
+  provenance: {
+    pacingPlanId: "plan-1",
+    pacingWeekId: "week-14",
+    effectiveDate: "2026-08-27",
+    unitId: "unit-3",
+    objectiveIds: ["obj-1"],
+    assignmentId: "asg-1",
+    curriculumVersionId: "ver-1",
+    degradationReason: null,
+  },
+  degradationReason: null,
+  fallbackUsed: false,
+};
+
+test("parity: one provenance mapping serves every runtime", () => {
+  const cols = curriculumProvenanceValues(CONTEXT as never);
+  assert.equal(cols.curriculumVersionId, "ver-1");
+  assert.equal(cols.curriculumUnitId, "unit-3");
+  assert.deepEqual(cols.curriculumObjectiveIds, ["obj-1"]);
+  assert.equal(cols.pacingPlanId, "plan-1");
+  assert.equal(cols.pacingWeekId, "week-14");
+  assert.equal(cols.effectiveDate, "2026-08-27");
+  // Deterministic: the same context always maps identically.
+  assert.deepEqual(cols, curriculumProvenanceValues(CONTEXT as never));
+});
+
+test("canonical planner target preserves the published objective identity", () => {
+  const canonical = canonicalTargetForPlanner(CONTEXT as never);
+  assert.ok(canonical);
+  assert.equal(canonical.objectiveText, "Use ratio reasoning to solve unit-rate problems.");
+  assert.equal(canonical.unitTitle, "Ratios & unit rates");
+  assert.equal(canonical.curriculumVersionId, "ver-1");
+  assert.equal(canonical.gradeTarget, "6");
+  assert.deepEqual(canonical.standardCodes, ["6.RP.A.2"]);
+  // Non-authoritative context → no canonical target (graph walk stands).
+  assert.equal(
+    canonicalTargetForPlanner({ ...CONTEXT, curriculumSource: "grade_level_fallback" } as never),
+    null,
+  );
+});
+
+test("wire-contract target: resolved context validates, unavailable is typed + retryable", async () => {
+  const { resolvedInstructionalTargetSchema } = await import(
+    "@aivo/aivo-intelligence-contracts/schema"
+  );
+  const resolved = buildResolvedTarget({
+    context: CONTEXT as never,
+    learnerId: "L1",
+    tenantId: "t1",
+    subject: "math",
+    externalFocusEntry: null,
+    supplementalRequested: false,
+  });
+  const parsed = resolvedInstructionalTargetSchema.safeParse(resolved);
+  assert.ok(parsed.success, JSON.stringify(parsed.success ? null : parsed.error.issues, null, 1));
+  assert.equal(resolved.resolutionState, "resolved");
+  assert.equal(resolved.curriculum.curriculumVersionId, "ver-1");
+
+  const unavailable = buildResolvedTarget({
+    context: null,
+    learnerId: "L1",
+    tenantId: "t1",
+    subject: "math",
+    externalFocusEntry: null,
+    supplementalRequested: false,
+  });
+  assert.equal(unavailable.resolutionState, "unavailable");
+  assert.ok(unavailable.degradation);
+  assert.equal(unavailable.degradation.code, "resolver_unavailable");
+  assert.equal(unavailable.degradation.retryable, true);
+  const parsedU = resolvedInstructionalTargetSchema.safeParse(unavailable);
+  assert.ok(parsedU.success, JSON.stringify(parsedU.success ? null : parsedU.error.issues, null, 1));
+});
+
+test("focus policy: supplemental items only through an explicit supplemental launch", () => {
+  const entries: ExternalFocusEntry[] = [
+    {
+      id: "q1",
+      sourceType: "EXTERNAL_ASSIGNMENT",
+      priority: 100,
+      priorityReason: "DUE_SOON",
+      state: "ACTIVE",
+      dueAt: "2026-12-10T00:00:00Z",
+      item: { id: "i1", title: "Practice set B", itemKind: "ASSIGNMENT", alternateUrl: null },
+      provenance: { supplemental: false, provider: "google_classroom" },
+    },
+    {
+      id: "q2",
+      sourceType: "EXTERNAL_MATERIAL",
+      priority: 200,
+      priorityReason: "NEW_MATERIAL",
+      state: "ACTIVE",
+      dueAt: null,
+      item: { id: "i2", title: "Extra reading", itemKind: "MATERIAL", alternateUrl: null },
+      provenance: { supplemental: true, provider: "google_classroom" },
+    },
+  ];
+  const normal = selectExternalFocusEntry({ focusEnabled: true, entries }, {});
+  assert.equal(normal?.id, "q1");
+  const supplemental = selectExternalFocusEntry(
+    { focusEnabled: true, entries },
+    { supplementalRequested: true },
+  );
+  assert.equal(supplemental?.id, "q2");
+  // Feature dark → no overlay, whatever the entries claim.
+  assert.equal(selectExternalFocusEntry({ focusEnabled: false, entries }, {}), null);
+  assert.equal(selectExternalFocusEntry(null, {}), null);
+});

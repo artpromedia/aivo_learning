@@ -72,6 +72,66 @@ describe("resolveCurriculumTarget — the target is sacred", () => {
     });
     expect(homeschool.curriculumSource).toBe("homeschool_curriculum");
   });
+
+  it("a canonical published target is PRESERVED — the graph maps, never replaces", () => {
+    // Syllabus-sync WS3: the live resolver's published objective is the
+    // target. The walked skill only supplies targetSkillId/prerequisites.
+    const target = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "6",
+      skill: GRADE4_FRACTIONS, // graph walked to a grade-4 skill…
+      graphTitle: "Mathematics — Grades 1–8 (CCSS-aligned)",
+      graphFramework: "CCSS-Math",
+      canonicalTarget: {
+        curriculumVersionId: "ver-1",
+        unitId: "unit-3",
+        unitTitle: "Ratios & unit rates",
+        objectiveId: "obj-1",
+        objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+        standardCodes: ["6.RP.A.2"],
+        framework: "CCSS",
+        gradeTarget: "6",
+        sourceType: "teacher_uploaded_plan",
+        skillRefs: ["math.ratios.unit-rates"],
+      },
+    });
+    // …but WHICH is taught stays the class objective, at the class grade.
+    expect(target.lessonObjective).toBe("Use ratio reasoning to solve unit-rate problems.");
+    expect(target.unit).toBe("Ratios & unit rates");
+    expect(target.standardCode).toBe("6.RP.A.2");
+    expect(target.targetGrade).toBe("6");
+    expect(target.framework).toBe("CCSS");
+    expect(target.curriculumSource).toBe("teacher_plan");
+    // The graph's contribution: skill mapping + prerequisite bridge inputs.
+    expect(target.targetSkillId).toBe(GRADE4_FRACTIONS.id);
+    expect(target.prerequisiteSkills).toEqual(["ccss-math.3.NF.A.1"]);
+  });
+
+  it("an empty canonical target changes nothing (no goal = no claim)", () => {
+    const target = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "4",
+      skill: GRADE4_FRACTIONS,
+      graphFramework: "CCSS-Math",
+      canonicalTarget: { sourceType: "grade_level_fallback" },
+    });
+    expect(target.lessonObjective).toBe(GRADE4_FRACTIONS.title);
+    expect(target.curriculumSource).toBe("aivo_default");
+  });
+
+  it("unknown resolver source vocabulary never invents an authority", () => {
+    const target = resolveCurriculumTarget({
+      subjectId: "Mathematics",
+      enrolledGrade: "6",
+      skill: GRADE4_FRACTIONS,
+      canonicalTarget: {
+        objectiveText: "Something published",
+        sourceType: "mystery_source",
+        gradeTarget: "6",
+      },
+    });
+    expect(target.curriculumSource).toBe("aivo_default");
+  });
 });
 
 describe("resolveAccessLevel — evidence-based presentation", () => {

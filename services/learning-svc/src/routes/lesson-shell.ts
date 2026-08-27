@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
+  adaptiveLessonPlans,
   brainStates,
   enqueueAdaptiveEvent,
   learnerAccessibilityPrefs,
@@ -121,6 +122,11 @@ import {
   planAdaptiveLesson,
   type PlannedAdaptiveLesson,
 } from "../services/adaptive-lesson-planner.js";
+import {
+  resolveInstructionalTarget,
+  type ResolvedTargetBundle,
+} from "../services/instructional-target.js";
+import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
 import {
   applyScaffoldEvidence,
   scaffoldLevelFor,
@@ -374,6 +380,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const body = request.body as {
       learnerId: string; tutorSlug: string; mode?: "lesson" | "homework";
       resumeSessionId?: string; startFresh?: boolean;
+      /** Explicit supplemental-practice launch (WS3 rule C). */
+      supplemental?: boolean;
     };
     const mode = body.mode === "homework" ? "homework" : "lesson";
 
@@ -586,6 +594,45 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       log: request.log,
     });
 
+    // CANONICAL INSTRUCTIONAL TARGET (syllabus-sync WS3): resolve the ONE
+    // authoritative target — live brain-svc resolver + policy-filtered
+    // Classroom Sync focus — BEFORE any lesson/skill/template selection.
+    // The same decision plane the general sessions route uses; failure is a
+    // typed unavailable target persisted as degraded provenance, never a
+    // silent generic lesson.
+    const targetBundle: ResolvedTargetBundle = await resolveInstructionalTarget({
+      learnerId,
+      subject: identity.subject,
+      tenantId,
+      supplementalRequested: body.supplemental === true,
+      ctx: { learnerId, correlationId: (request as any).id },
+    });
+    const externalFocusEntry = targetBundle.externalFocusEntry;
+    const externalFocusRun = externalFocusEntry !== null && body.supplemental !== true;
+    // Persisted provenance blob: resolver provenance + the exact external
+    // focus identity when one steers this session (mirrors sessions.ts).
+    const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
+    const curriculumProvenanceBlob: Record<string, unknown> = externalFocusRun
+      ? {
+          ...targetBundle.provenance.curriculumProvenance,
+          externalFocus: {
+            queueEntryId: externalFocusEntry!.id,
+            sourceType: externalFocusEntry!.sourceType,
+            selectionReason: externalFocusEntry!.priorityReason,
+            itemId: externalFocusEntry!.item?.id ?? null,
+            itemTitle: externalFocusEntry!.item?.title ?? null,
+            itemKind: externalFocusEntry!.item?.itemKind ?? null,
+            alternateUrl: externalFocusEntry!.item?.alternateUrl ?? null,
+            dueAt: externalFocusEntry!.dueAt,
+            provider: (focusProv.provider as string | undefined) ?? null,
+            connectionId: (focusProv.connectionId as string | undefined) ?? null,
+            externalCourseId: (focusProv.externalCourseId as string | undefined) ?? null,
+            alignmentId: (focusProv.alignmentId as string | undefined) ?? null,
+            reviewStatus: (focusProv.reviewStatus as string | undefined) ?? null,
+          },
+        }
+      : targetBundle.provenance.curriculumProvenance;
+
     // Selection + composition (deterministic; failure = tutor_unavailable, never a chat fallback).
     let composed;
     let selection;
@@ -697,6 +744,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           tutorSlug,
           subject: identity.subject,
           alignment,
+          // WS3: the live resolver's published objective is preserved by the
+          // planner — internal graphs map/enrich it, never replace it.
+          canonicalCurriculumTarget: targetBundle.canonicalForPlanner,
+          schoolingMode:
+            (targetBundle.provenance.schoolingMode as
+              | "in_school"
+              | "homeschool"
+              | "hybrid"
+              | "not_in_school"
+              | null) ?? undefined,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
           activeAccommodations: (brainNorm.active_accommodations as string[]) ?? [],
@@ -1037,6 +1094,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           brainApprovalStatus: (brainRow as any).approvalStatus ?? null,
           profileRevisionId: (brainRow as any).learningProfileRevisionId ?? null,
           brainContextSnapshot: { adaptationProvenance: adaptation.provenance, difficultyBand: adaptation.difficultyBand },
+          // ---- Curriculum provenance (syllabus-sync WS3, migration 0132/0182):
+          // the SAME canonical pins the general sessions route persists — a
+          // shell lesson is never silently un-attributed again. Supplemental
+          // launches claim no published provenance; an external-focus run pins
+          // the alignment's canonical ids from the queue row.
+          schoolingMode: targetBundle.provenance.schoolingMode,
+          deliveryMode: targetBundle.provenance.deliveryMode,
+          curriculumSource: targetBundle.provenance.curriculumSource,
+          curriculumProvenance: curriculumProvenanceBlob,
+          pacingPlanId: targetBundle.provenance.pacingPlanId,
+          pacingWeekId: targetBundle.provenance.pacingWeekId,
+          effectiveDate: targetBundle.provenance.effectiveDate,
+          curriculumVersionId:
+            body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId,
+          curriculumUnitId:
+            body.supplemental === true ? null : targetBundle.provenance.curriculumUnitId,
+          curriculumObjectiveIds:
+            body.supplemental === true ? [] : targetBundle.provenance.curriculumObjectiveIds,
           sessionData,
           masteryBefore: { [effectiveSkillCode]: shellState.masteryStart },
           // ---- Lesson source provenance (ADR 0014, migration 0188) ----
@@ -1242,6 +1317,22 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    // Server-assembled "Same goal, different path" descriptor from the
+    // PERSISTED provenance just committed (clients render verbatim).
+    const whyLesson = assembleWhyLessonDescriptor({
+      row: {
+        curriculumSource: targetBundle.provenance.curriculumSource,
+        curriculumProvenance: curriculumProvenanceBlob,
+        schoolingMode: targetBundle.provenance.schoolingMode,
+        deliveryMode: targetBundle.provenance.deliveryMode,
+        curriculumVersionId:
+          body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId,
+        startedAt: session.startedAt ?? new Date(),
+      },
+      accessPlan: adaptivePlan?.accessPlan ?? null,
+      objectiveText: targetBundle.canonicalForPlanner?.objectiveText ?? null,
+    });
+
     return state("ready", {
       sessionId: session.id,
       lesson: composed.lesson,
@@ -1249,6 +1340,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
       usage,
+      whyLesson,
+      curriculum: {
+        schoolingMode: targetBundle.provenance.schoolingMode,
+        deliveryMode: targetBundle.provenance.deliveryMode,
+        curriculumSource: targetBundle.provenance.curriculumSource,
+        resolutionState: targetBundle.target.resolutionState,
+        degradation: targetBundle.target.degradation,
+      },
       // Honest serve provenance (ADR 0014): the client renders truthful
       // source labels from these — never from template-id heuristics. No
       // model names reach learner UI (contentModel deliberately omitted).
@@ -2163,6 +2262,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    // WhyLesson from PERSISTED provenance + the session's adaptive plan
+    // (best-effort: an unreadable plan degrades to no adaptation rows).
+    let accessPlan: Record<string, unknown> | null = null;
+    try {
+      const [planRow] = await db
+        .select({ accessPlan: adaptiveLessonPlans.accessPlan })
+        .from(adaptiveLessonPlans)
+        .where(eq(adaptiveLessonPlans.lessonSessionId, sessionId))
+        .orderBy(desc(adaptiveLessonPlans.createdAt))
+        .limit(1);
+      accessPlan = (planRow?.accessPlan as Record<string, unknown> | null) ?? null;
+    } catch {
+      /* plan unreadable → descriptor without adaptation rows */
+    }
+    const whyLesson = assembleWhyLessonDescriptor({
+      row: {
+        curriculumSource: (row as any).curriculumSource ?? null,
+        curriculumProvenance:
+          ((row as any).curriculumProvenance as Record<string, unknown> | null) ?? null,
+        schoolingMode: (row as any).schoolingMode ?? null,
+        deliveryMode: (row as any).deliveryMode ?? null,
+        curriculumVersionId: (row as any).curriculumVersionId ?? null,
+        startedAt: row.startedAt ?? null,
+      },
+      accessPlan: accessPlan as never,
+    });
     return {
       sessionId: row.id,
       status: row.status,
@@ -2174,6 +2299,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       shellState: pickShellState(shellData.state),
       startedAt: row.startedAt?.toISOString?.() ?? null,
       completedAt: row.completedAt?.toISOString?.() ?? null,
+      // Persisted curriculum truth (server values, never client guesses).
+      schoolingMode: (row as any).schoolingMode ?? null,
+      deliveryMode: (row as any).deliveryMode ?? null,
+      curriculumSource: (row as any).curriculumSource ?? null,
+      curriculumProvenance:
+        ((row as any).curriculumProvenance as Record<string, unknown> | null) ?? null,
+      whyLesson,
     };
   });
 

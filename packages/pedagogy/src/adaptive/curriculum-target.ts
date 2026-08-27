@@ -29,6 +29,40 @@ export interface TeacherPlanLike {
   topics?: readonly string[];
 }
 
+/**
+ * The exact canonical instructional target as resolved by the ONE server-side
+ * curriculum resolver (syllabus-sync WS3). When supplied, it IS the target:
+ * the skill walk may map/enrich it (targetSkillId, prerequisite bridge) but
+ * must never replace WHICH objective is taught.
+ */
+export interface CanonicalCurriculumTargetLike {
+  /** Exact `curriculum_versions.id` pin (published human-reviewed version). */
+  curriculumVersionId?: string | null;
+  unitId?: string | null;
+  unitTitle?: string | null;
+  objectiveId?: string | null;
+  objectiveText?: string | null;
+  /** Catalogue-VALIDATED standard codes only. */
+  standardCodes?: readonly string[];
+  framework?: string | null;
+  /** The CLASS grade target — never lowered by learner-profile adaptation. */
+  gradeTarget?: string | null;
+  /** Resolver vocabulary: teacher_uploaded_plan | school_curriculum | … */
+  sourceType?: string | null;
+  /** Internal skill-graph refs the objective maps onto (enrichment). */
+  skillRefs?: readonly string[];
+}
+
+/** Resolver source vocabulary → pedagogy CurriculumSource. Unknown values
+ *  map to aivo_default rather than inventing an authority. */
+const RESOLVER_SOURCE_MAP: Readonly<Record<string, CurriculumSource>> = {
+  teacher_uploaded_plan: "teacher_plan",
+  school_curriculum: "school_curriculum",
+  district_curriculum: "district_curriculum",
+  jurisdictional_curriculum: "jurisdictional_curriculum",
+  homeschool_framework: "homeschool_curriculum",
+};
+
 export interface ResolveCurriculumTargetInput {
   subjectId: string;
   enrolledGrade: string;
@@ -43,6 +77,12 @@ export interface ResolveCurriculumTargetInput {
   /** Active teacher/parent curriculum focus (learning-svc curriculum_focus). */
   teacherPlan?: TeacherPlanLike | null;
   /**
+   * The canonical published target from the live resolver. PRESERVED when
+   * present: unit/objective/standard/grade come from here, and the internal
+   * graph only supplies the skill mapping — never an unrelated next skill.
+   */
+  canonicalTarget?: CanonicalCurriculumTargetLike | null;
+  /**
    * Authorized modified curriculum (IEP alternate achievement path) — the
    * ONLY input that may move the target off the enrolled grade downward,
    * and it must carry who authorized it.
@@ -52,14 +92,28 @@ export interface ResolveCurriculumTargetInput {
 
 export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): CurriculumTarget {
   const modified = input.authorizedModifiedTarget ?? null;
-  const targetGrade = modified?.grade ?? input.targetGrade ?? input.enrolledGrade;
+  const canonical = input.canonicalTarget ?? null;
+  const canonicalUsable = Boolean(canonical && (canonical.objectiveText || canonical.unitTitle));
+
+  const canonicalGrade = canonicalUsable ? (canonical?.gradeTarget ?? null) : null;
+  const targetGrade =
+    modified?.grade ?? canonicalGrade ?? input.targetGrade ?? input.enrolledGrade;
 
   const primaryRef = input.skill.frameworkRefs?.[0];
-  const framework = primaryRef?.framework ?? input.graphFramework ?? "AIVO";
-  const standardCode = primaryRef?.code ?? input.skill.id;
+  const framework =
+    (canonicalUsable ? canonical?.framework ?? null : null) ??
+    primaryRef?.framework ??
+    input.graphFramework ??
+    "AIVO";
+  const standardCode =
+    (canonicalUsable ? canonical?.standardCodes?.[0] ?? null : null) ??
+    primaryRef?.code ??
+    input.skill.id;
 
   let curriculumSource: CurriculumSource = "aivo_default";
-  if (input.teacherPlan && (input.teacherPlan.standards?.length || input.teacherPlan.topics?.length)) {
+  if (canonicalUsable && canonical?.sourceType) {
+    curriculumSource = RESOLVER_SOURCE_MAP[canonical.sourceType] ?? "aivo_default";
+  } else if (input.teacherPlan && (input.teacherPlan.standards?.length || input.teacherPlan.topics?.length)) {
     curriculumSource = "teacher_plan";
   } else if (input.schoolingMode === "homeschool") {
     curriculumSource = "homeschool_curriculum";
@@ -70,9 +124,13 @@ export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): Cu
     targetGrade,
     framework,
     standardCode,
-    standardDescription: input.skill.description ?? input.skill.title,
-    unit: input.graphTitle ?? input.subjectId,
-    lessonObjective: input.skill.title,
+    standardDescription: canonicalUsable
+      ? (canonical?.objectiveText ?? canonical?.unitTitle ?? input.skill.description ?? input.skill.title)
+      : (input.skill.description ?? input.skill.title),
+    unit: canonicalUsable ? (canonical?.unitTitle ?? input.graphTitle ?? input.subjectId) : (input.graphTitle ?? input.subjectId),
+    lessonObjective: canonicalUsable
+      ? (canonical?.objectiveText ?? input.skill.title)
+      : input.skill.title,
     prerequisiteSkills: [...(input.skill.prerequisites ?? [])],
     targetSkillId: input.skill.id,
     curriculumSource,

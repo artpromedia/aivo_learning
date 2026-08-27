@@ -47,6 +47,7 @@ export {
 } from "./adaptive/access-plan.js";
 export {
   resolveCurriculumTarget,
+  type CanonicalCurriculumTargetLike,
   type ResolveCurriculumTargetInput,
   type SkillNodeLike,
   type TeacherPlanLike,

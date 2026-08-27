@@ -14,7 +14,8 @@
     "@aivo/billing-entitlements": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/lesson-media": "workspace:*",
-    "zod": "^3.24.1"
+    "zod": "^3.24.1",
+    "@aivo/aivo-intelligence-contracts": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
