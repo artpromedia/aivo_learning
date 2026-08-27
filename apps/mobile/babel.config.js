@@ -51,6 +51,14 @@ module.exports = function babelConfig(api) {
             // dependency is pulled into the RN bundle). Same source-aliasing
             // pattern as every other @aivo/* package above.
             "@aivo/iep-contracts": "../../packages/iep-contracts/src/index",
+            // Day-One Adaptive Intelligence state vocabulary + plan/review view
+            // models (MOBILE-PARITY-01) — the SAME contract apps/web reads via
+            // its pnpm workspace resolution; aliased to source for the same
+            // reason as every other @aivo/* package above (apps/mobile sits
+            // outside the pnpm workspace). Pure types + pure functions only —
+            // no policy, no auth, no server access, so it carries no runtime
+            // weight into the RN bundle.
+            "@aivo/adaptive-states": "../../packages/adaptive-states/src/index",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

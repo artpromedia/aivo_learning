@@ -59,6 +59,9 @@
       ],
       "@aivo/iep-contracts": [
         "../../packages/iep-contracts/src/index"
+      ],
+      "@aivo/adaptive-states": [
+        "../../packages/adaptive-states/src/index"
       ]
     }
   },

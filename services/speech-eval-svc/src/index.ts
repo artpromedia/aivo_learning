@@ -10,7 +10,9 @@ import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerEvaluateRoute } from "./routes/evaluate.js";
+import { registerCapabilitiesRoute } from "./routes/capabilities.js";
 import { getAsrProvider } from "./services/asr-provider.js";
+import { assertProductionReady } from "./services/mode.js";
 
 const logger = createLogger("speech-eval-svc");
 const PORT = parseInt(process.env.PORT || process.env.SPEECH_EVAL_PORT || "3080", 10);
@@ -52,6 +54,7 @@ export async function buildApp() {
 
   registerHealthRoutes(app);
   registerEvaluateRoute(app);
+  registerCapabilitiesRoute(app);
 
   return app;
 }
@@ -60,16 +63,14 @@ async function start() {
   // Typed env contract — throws BootEnvError (fatal) in production/staging.
   assertBootEnv(bootEnvContract);
 
-  // Local development can opt into deterministic mock scoring. Production
-  // must use live ASR and fails fast before accepting traffic otherwise.
-  const mode = (process.env.SPEECH_EVAL_MODE ?? "").trim().toLowerCase();
-  if (process.env.NODE_ENV === "production" && mode !== "live") {
-    throw new Error(
-      "SPEECH_EVAL_MODE=live is required in production; placeholder scores are forbidden.",
-    );
-  }
-  if (process.env.NODE_ENV === "production" && getAsrProvider().name === "null") {
-    throw new Error("A configured ASR_PROVIDER with valid credentials is required in production");
+  // Local development can opt into deterministic mock scoring (an explicit
+  // SPEECH_EVAL_MODE=mock — never a silent default, see services/mode.ts).
+  // Production must use live ASR with a configured provider and fails fast
+  // before accepting traffic otherwise; an unset/invalid mode is rejected
+  // exactly like an explicit "mock" would be.
+  const problem = assertProductionReady({ providerName: getAsrProvider().name });
+  if (problem) {
+    throw new Error(problem.message);
   }
   const app = await buildApp();
   await bootstrapOpsAlerts({ service: "speech-eval-svc", app, beforeExit: () => app.close() });

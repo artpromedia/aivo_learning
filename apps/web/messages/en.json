@@ -22163,5 +22163,322 @@
       "pace_steady": "A steady middle",
       "pace_fast": "Quick — keep it moving"
     }
+  },
+  "teacherAdaptive": {
+    "overview": {
+      "title": "Class Overview",
+      "subtitle": "Evidence-backed next actions for your learners — never an at-risk list.",
+      "reportsLink": "Reports",
+      "asOf": "As of {time}",
+      "loading": "Loading class overview…",
+      "stripLabel": "Class attention strip",
+      "unavailable": {
+        "title": "Class overview isn't available right now",
+        "body": "We couldn't load the class projection. Nothing is wrong with your learners' data — try again shortly."
+      },
+      "emptyRoster": {
+        "title": "No connected learners yet",
+        "body": "You'll see class signals here once learners are connected to your roster."
+      },
+      "strip": {
+        "rosterCount": "Learners",
+        "reviewsOverdue": "Reviews overdue",
+        "fragileRetention": "Fragile retention",
+        "staleEvidence": "Stale evidence",
+        "noEvidenceYet": "No evidence yet",
+        "positiveSignals": "Positive signals"
+      }
+    },
+    "queue": {
+      "title": "Intervention queue",
+      "grade": "Grade {grade}",
+      "empty": {
+        "title": "Nothing needs your attention right now",
+        "body": "New signals appear here as evidence arrives."
+      },
+      "type": {
+        "reviewOverdue": "Review overdue",
+        "fragileRetention": "Fragile retention",
+        "staleEvidence": "Stale evidence",
+        "supportEffective": "Support working"
+      },
+      "urgency": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low",
+        "info": "Signal"
+      },
+      "reason": {
+        "reviewsDue": "Due reviews waiting: {count}",
+        "oldestOverdueDays": "Oldest has waited {days} days",
+        "restoredRecent": "Skills where support was restored recently: {count}",
+        "noSessionsYet": "No completed sessions recorded yet",
+        "lastSessionDaysAgo": "Last completed session was {days} days ago",
+        "rememberedRecent": "Skills remembered independently this week: {count}"
+      },
+      "proposed": {
+        "scheduleReviewTime": "Set aside review time — the due checks are ready to run.",
+        "planRefresher": "Plan a short refresher — support was restored on recent reviews.",
+        "checkIn": "Check in — there's no fresh evidence to work from.",
+        "keepCurrentSupports": "Keep current supports — independent recall is landing."
+      },
+      "evidence": {
+        "label": "Evidence",
+        "freshest": "freshest {date}",
+        "noFreshness": "no dated evidence",
+        "checkIds": "Check ids",
+        "viewLearner": "View learner"
+      },
+      "status": {
+        "open": "Open",
+        "dismissed": "Dismissed",
+        "dismissedWithReason": "Dismissed — {reason}"
+      },
+      "actions": {
+        "approve": "Approve",
+        "dismiss": "Dismiss",
+        "dismissReasonLabel": "Why are you dismissing this?",
+        "dismissReasonPlaceholder": "Reason (required)",
+        "dismissConfirm": "Record dismissal",
+        "dismissCancel": "Keep it",
+        "approveUnavailableTitle": "Approving isn't connected yet",
+        "approveUnavailableBody": "The durable action ledger for approvals isn't available yet, so AIVO won't pretend this was recorded. The proposed action stays visible here.",
+        "dismissUnavailableTitle": "This dismissal can't be recorded yet",
+        "dismissUnavailableBody": "There's no durable record for this learner to attach the dismissal to yet, so nothing was saved. The row stays open — honestly.",
+        "dismissRecorded": "Dismissal recorded",
+        "actionFailed": "That didn't record — nothing was saved"
+      }
+    },
+    "report": {
+      "title": "Reports",
+      "subtitle": "Activity is not mastery, and mastery is not memory — each column stands on its own evidence.",
+      "backToOverview": "Class Overview",
+      "grade": "Grade {grade}",
+      "columns": {
+        "learner": "Learner",
+        "activity": "Activity",
+        "immediate": "Immediate success",
+        "retention": "Delayed retention",
+        "freshness": "Freshness"
+      },
+      "activity": {
+        "sessions": "{count} completed sessions",
+        "last": "last {date}"
+      },
+      "immediate": {
+        "lessons": "{count} lessons with outcomes",
+        "stars": "{count} stars earned",
+        "independent": "{solo} independent · {supported} supported"
+      },
+      "retention": {
+        "remembered": "{count} remembered",
+        "almost": "{count} almost",
+        "restored": "{count} restored",
+        "dueNow": "{count} due now"
+      },
+      "unknown": "Unknown",
+      "unknownDetail": "No evidence recorded — shown as unknown, never zero.",
+      "noFreshness": "—",
+      "empty": {
+        "title": "No learners to report on yet",
+        "body": "Rows appear here once learners are connected to your roster."
+      },
+      "loading": "Loading report…",
+      "unavailable": {
+        "title": "The report isn't available right now",
+        "body": "We couldn't load the report projection. Unknown stays unknown — we never fill in zeros."
+      }
+    },
+    "denied": {
+      "title": "This area is for teachers",
+      "body": "The adaptive class view is scoped to a teacher's connected learners.",
+      "action": "Go to your home"
+    }
+  },
+  "parentAdaptive": {
+    "common": {
+      "unavailableTitle": "This view isn't available right now",
+      "unavailableBody": "Nothing is wrong with your child's learning — we just can't read the evidence at the moment, so we show nothing rather than a made-up number. Try again in a little while.",
+      "viewPlanChanges": "Why plans changed",
+      "viewDigest": "Weekly digest",
+      "viewOverview": "Open this week's overview"
+    },
+    "overview": {
+      "title": "{name}'s learning, this week",
+      "subtitle": "What happened, what stuck, and what's coming — shown only where real evidence exists",
+      "activity": {
+        "eyebrow": "This week's activity",
+        "daysLabel": "learning days so far",
+        "empty": "No completed activities recorded yet this week. When {name} finishes one it appears here — an empty week is never shown as zeros."
+      },
+      "skills": {
+        "eyebrow": "Skills touched",
+        "empty": "No skills practiced yet this week."
+      },
+      "levels": {
+        "eyebrow": "Working toward — goal vs. presented at",
+        "goal": "Goal: {band}",
+        "goalUnknown": "Goal: not set yet",
+        "presentedAt": "Presented at: {band}",
+        "presentedAtUnknown": "Presented at: not measured yet",
+        "note": "The presented-at level is about access, not ability — {name} keeps working toward the grade-level goal even where extra support helps.",
+        "unavailableBody": "We can't read {name}'s level progress right now, so we show nothing rather than a guess. The grade-level goal itself has not changed."
+      },
+      "remembered": {
+        "eyebrow": "Remembered later",
+        "item": "{title} — held onto it {days} days later",
+        "itemNoDays": "{title} — held onto it on a later check",
+        "empty": "No delayed checks landed this week yet. This fills in when ideas are checked again after a real break."
+      },
+      "broughtBack": {
+        "eyebrow": "We're bringing back",
+        "item": "{title} — support is back while the idea settles again",
+        "note": "Bringing support back is the system working, not a setback.",
+        "empty": "Nothing needed extra support this week."
+      },
+      "upcoming": {
+        "eyebrow": "Coming up",
+        "scheduledFor": "Scheduled · {date}",
+        "empty": "No reviews are due or scheduled in the next 7 days."
+      },
+      "choices": {
+        "eyebrow": "Choices made",
+        "item": "{name} chose to work with {tutor}",
+        "empty": "{name} hasn't made a plan choice this week. Choices change order and context, never the goal."
+      }
+    },
+    "planChanges": {
+      "title": "Why AIVO changed the plan",
+      "subtitle": "Every change {name}'s plan actually made, with its evidence — and what stayed the same.",
+      "emptyTitle": "No plan changes recorded yet",
+      "emptyBody": "When AIVO schedules a review, restores support, or applies one of {name}'s choices, each change appears here with its reason. Nothing is shown until it really happens.",
+      "stayedSame": "Stayed the same: {what}",
+      "rows": {
+        "reviewScheduled": {
+          "what": "Review scheduled",
+          "tag": "Retention",
+          "why": "A friendly re-check in {subject} was planned about {days} days after the lesson, to see what stayed."
+        },
+        "supportRestored": {
+          "what": "Support restored",
+          "tag": "Support",
+          "why": "A {subject} idea wasn't quite back on its own, so support returned and the next look moved closer ({days} days). That's the system working, not a setback."
+        },
+        "reviewVerified": {
+          "what": "Review verified",
+          "tag": "Retention",
+          "why": "A {subject} idea held up on its own {days} days later — durable memory, confirmed by a real check."
+        },
+        "choiceApplied": {
+          "what": "Learner choice applied",
+          "tag": "Choice",
+          "why": "{tutor} was the option picked, so the plan bound that step to {tutor}. Choices change order and context, never the goal."
+        },
+        "planComposed": {
+          "what": "Day plan composed",
+          "tag": "Plan",
+          "why": "A plan of {count} activities was put together for {date} from real sources — nothing invented."
+        }
+      },
+      "unchanged": {
+        "curriculumTarget": "the curriculum target — the grade-level goal never moved",
+        "goalsAndSupports": "goals and supports",
+        "weekPlan": "everything else in the week plan"
+      }
+    },
+    "digest": {
+      "title": "{name}'s week",
+      "range": "{from} – {to}",
+      "learningDays": "learning days: {count}",
+      "webOnlyNote": "This digest is rendered here on the web from real evidence. Email delivery is not part of this view.",
+      "emptyTitle": "Not enough evidence this week",
+      "emptyBody": "No learning evidence was recorded for {name} this week, so this digest shows no numbers at all — an empty week is never rendered as zeros.",
+      "sections": {
+        "celebrations": "Celebrations — grounded in evidence",
+        "newLearning": "New learning",
+        "rememberedLater": "Remembered later",
+        "supportsHelped": "Supports that helped",
+        "upcoming": "Coming up"
+      },
+      "items": {
+        "rememberedSkill": "{title} held up {days} days later — that's durable memory, not luck.",
+        "rememberedSkillNoDays": "{title} held up on a delayed check.",
+        "activitiesCompleted": "Finished {count} activities this week ({subjects}).",
+        "startedSkill": "Worked on {title} ({subject}).",
+        "heldOnto": "{title} ✓ ({days} days)",
+        "heldOntoNoDays": "{title} ✓ (delayed check)",
+        "supportedRetryLanded": "{title} — the supported retry landed. Support did its job.",
+        "supportBack": "{title} — support is back while the idea settles again.",
+        "reviewDue": "A review of {title} is ready now.",
+        "reviewScheduled": "A review of {title} runs in about {days} days."
+      },
+      "missingTitle": "Where we don't have evidence",
+      "missingBody": "These parts of the week have no recorded evidence, so they show nothing — we say so rather than show zeros or invented percentages."
+    }
+  },
+  "careAdaptive": {
+    "page": {
+      "title": "Adaptive learning",
+      "subtitle": "How adaptive learning is going for {learner} — aggregate facts only, shared for your care role.",
+      "therapistSubtitle": "A caseload-scoped view of this client’s adaptive learning — aggregate facts only.",
+      "noLearnerTitle": "No learner selected",
+      "noLearnerBody": "Once a learner you support is selected, their adaptive overview appears here."
+    },
+    "overview": {
+      "unavailableTitle": "This overview isn’t available right now",
+      "unavailableBody": "Nothing is wrong with the learner’s work — we just can’t show it at the moment. Please try again soon.",
+      "reviewTitle": "Review schedule",
+      "reviewDueNow": "{count} due now",
+      "reviewNoneDue": "Nothing is due right now.",
+      "reviewNext": "Next review around {date} · {ahead} more scheduled.",
+      "reviewNoUpcoming": "No upcoming reviews are scheduled yet.",
+      "outcomesTitle": "Recent reviews · last {days} days",
+      "outcomeAlmost": "Almost there",
+      "outcomesNone": "No reviews were answered in this window — that’s a fact, not a score.",
+      "restoredNote": "“Support restored” means the idea gets a little more help and a sooner revisit — the system working, not a setback.",
+      "planTitle": "Today’s plan",
+      "planPresent": "A plan with {count} activities was made for today.",
+      "planAbsent": "No plan has been composed today — plans appear when the learner opens their Today screen.",
+      "practiceTitle": "Practice · last {days} days",
+      "practiceCount": "{count} lessons completed.",
+      "practiceSubjects": "Subjects: {subjects}",
+      "practiceNone": "No completed lessons in this window.",
+      "aggregateNote": "This view shares aggregate facts only — never the learner’s answers or question content."
+    },
+    "evidence": {
+      "title": "Contribute evidence",
+      "masteryGuarantee": "What you share informs supports and access context — never academic mastery. AIVO never grades a learner from an adult’s report.",
+      "settingLabel": "Where did you observe this?",
+      "setting": {
+        "home": "Home",
+        "school": "School",
+        "clinic": "Clinic",
+        "community": "Community"
+      },
+      "observedLabel": "What did you observe?",
+      "observedPlaceholder": "Describe what you saw, in your own words.",
+      "supportLabel": "Support used (if any)",
+      "supportPlaceholder": "e.g. picture schedule, noise-reducing headphones",
+      "outcomeLabel": "How did it go?",
+      "outcome": {
+        "worked-well": "Worked well",
+        "mixed": "Mixed",
+        "did-not-help": "Didn’t help",
+        "not-sure": "Not sure"
+      },
+      "confidenceLabel": "How sure are you?",
+      "confidence": {
+        "high": "Very sure",
+        "medium": "Fairly sure",
+        "low": "Not very sure"
+      },
+      "submit": "Share observation",
+      "submitting": "Sharing…",
+      "attributionNote": "Shared with your name and role attached.",
+      "unavailableTitle": "Recording care observations isn’t available yet",
+      "unavailableBody": "Nothing was saved — your words are still here. This will work once the care-evidence service is connected.",
+      "errorBody": "We couldn’t share this right now. Your text is still here — please try again.",
+      "receipt": "Shared · receipt {id}"
+    }
   }
 }

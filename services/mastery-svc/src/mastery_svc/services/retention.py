@@ -24,10 +24,10 @@ value is a new policy version):
     Immediate success may raise mastery but never verifies retention.
     Supported retrieval NEVER verifies retention — and a supported failure
     never counts as a lapse either (support level confounds the construct).
-  * Verified retention grows the spacing ×``SPACING_GROWTH`` (2.5), capped at
+  * Verified retention grows the spacing x``SPACING_GROWTH`` (2.5), capped at
     ``MAX_INTERVAL_DAYS`` (45 d).
   * A delayed independent failure is a LAPSE: spacing shortens
-    (×``LAPSE_INTERVAL_FACTOR``, floored at ``MIN_INTERVAL_DAYS``) so support
+    (x``LAPSE_INTERVAL_FACTOR``, floored at ``MIN_INTERVAL_DAYS``) so support
     returns soon — the learner is never punished: the curriculum target and
     the mastery posterior move only by BKT's own update, never by this policy.
   * Access barriers change NOTHING here — not ability, not status, not the

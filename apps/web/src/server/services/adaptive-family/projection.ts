@@ -492,16 +492,16 @@ export async function readWeeklyDigest(
     params: { title: sk.lessonTitle ?? sk.skillCode, subject: sk.subject },
   }));
 
-  const rememberedLater: DigestItemVM[] = o.remembered.items.map((r) =>
+  const rememberedLater: DigestItemVM[] = o.remembered.items.map((r): DigestItemVM =>
     r.delayDays != null
       ? {
           id: "rem:" + r.checkId,
-          key: "heldOnto" as const,
+          key: "heldOnto",
           params: { title: r.lessonTitle ?? r.subject, days: r.delayDays },
         }
       : {
           id: "rem:" + r.checkId,
-          key: "heldOntoNoDays" as const,
+          key: "heldOntoNoDays",
           params: { title: r.lessonTitle ?? r.subject },
         },
   );
@@ -512,16 +512,16 @@ export async function readWeeklyDigest(
     params: { title: b.lessonTitle ?? b.subject },
   }));
 
-  const upcoming: DigestItemVM[] = o.upcomingReviews.items.map((u) => {
+  const upcoming: DigestItemVM[] = o.upcomingReviews.items.map((u): DigestItemVM => {
     const inDays = Math.max(
       0,
       Math.round((new Date(u.scheduledForISO).getTime() - now.getTime()) / DAY_MS),
     );
     return u.dueState === "due"
-      ? { id: "up:" + u.checkId, key: "reviewDue" as const, params: { title: u.lessonTitle ?? u.subject } }
+      ? { id: "up:" + u.checkId, key: "reviewDue", params: { title: u.lessonTitle ?? u.subject } }
       : {
           id: "up:" + u.checkId,
-          key: "reviewScheduled" as const,
+          key: "reviewScheduled",
           params: { title: u.lessonTitle ?? u.subject, days: Math.max(1, inDays) },
         };
   });

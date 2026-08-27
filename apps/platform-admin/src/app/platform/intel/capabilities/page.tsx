@@ -1,0 +1,68 @@
+import { requireConsole, mayManage } from "@/lib/auth/console";
+import { PageHeader } from "@/components/primitives";
+import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
+import { readCapabilityRegistry } from "@/lib/adaptive-intel/readers";
+import { CapabilityMatrixClient } from "@/components/adaptive-intel/CapabilityMatrixClient";
+
+/**
+ * Adaptive Intelligence Operations — Capability Matrix (ADMIN-CAP-01;
+ * IA doc 01: Platform Admin → Adaptive Intelligence Operations, adjacent to
+ * Model Operations, not merged).
+ *
+ * Reads model-serving-svc's capability registry through the house service
+ * adapter. Everything on this console is read-only and aggregate-only; the
+ * standing rule (copy deck): "A route's existence never renders green —
+ * states come from signed verification receipts." A failed registry read
+ * renders the designed unavailable console state — itself part of the design.
+ *
+ * Route gate: the intel-overview console key (Permission.PlatformRead) — the
+ * same seats that reach the Intelligence Operations overview. Reached by URL
+ * (/platform/intel/capabilities); the shared intel nav is untouched.
+ */
+export default async function CapabilityMatrixPage() {
+  const view = await requireConsole("intel-overview");
+  const canManage = mayManage(view, "intel-overview");
+  const registry = await readCapabilityRegistry();
+  const rows = registry.data;
+
+  const countBy = (state: string): number => rows?.filter((r) => r.state === state).length ?? 0;
+
+  return (
+    <>
+      <PageHeader
+        title="Capability Matrix"
+        subtitle="Verified adaptive capabilities per surface, tutor/subject, grade band, locale, modality and worker — states come from signed verification receipts, never from a route existing."
+        actions={canManage ? undefined : <ReadOnlyPill />}
+      />
+      <StatStrip
+        items={[
+          { label: "Capability rows", value: rows == null ? null : String(rows.length) },
+          {
+            label: "Live (verified)",
+            value: rows == null ? null : String(countBy("live")),
+            tone: "ok",
+          },
+          {
+            label: "Degraded / partial / stale",
+            value:
+              rows == null
+                ? null
+                : String(countBy("degraded") + countBy("partial") + countBy("stale")),
+            tone: countBy("degraded") + countBy("partial") + countBy("stale") > 0 ? "warn" : "ok",
+          },
+          {
+            label: "Not run / unavailable",
+            value: rows == null ? null : String(countBy("not-run") + countBy("unavailable")),
+            tone: countBy("unavailable") > 0 ? "danger" : "neutral",
+          },
+        ]}
+        provenance={{ state: registry.state, source: registry.source, readAt: registry.readAt }}
+      />
+      <CapabilityMatrixClient
+        rows={rows}
+        readState={registry.state}
+        reasonCode={registry.reasonCode ?? null}
+      />
+    </>
+  );
+}

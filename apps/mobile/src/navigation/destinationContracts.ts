@@ -71,6 +71,16 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.itemId"],
   },
   {
+    // Keep-It-Fresh delayed retrieval (MOBILE-PARITY-01, LEARNER-RETENTION-03):
+    // a review link must open THAT check, never the generic Today plan.
+    component: "ReviewCheck",
+    consumes: ["checkId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.checkId"],
+  },
+  {
     // Parent read-only classwork mirror (ADR 0044) — learner-scoped read.
     component: "ParentClasswork",
     consumes: ["learnerId"],

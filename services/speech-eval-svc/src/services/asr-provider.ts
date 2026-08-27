@@ -22,7 +22,21 @@ export interface AsrTranscript {
 }
 
 export type AsrResult =
-  | { status: "ok"; transcript: AsrTranscript; provider: string }
+  | {
+      status: "ok";
+      transcript: AsrTranscript;
+      provider: string;
+      /** Model identity when the provider has one (e.g. "whisper-1"). */
+      model?: string;
+      /**
+       * A real (never fabricated) confidence estimate in [0, 1] derived from
+       * provider-native signals — OpenAI Whisper's per-segment avg_logprob /
+       * no_speech_prob, Azure's NBest confidence. `undefined` when the
+       * provider response carried no such signal (the route then cannot
+       * apply the not-enough-evidence guard and scores the transcript as-is).
+       */
+      confidence?: number;
+    }
   | { status: "unavailable"; provider: string; reason: string };
 
 export interface AsrInput {
@@ -48,6 +62,47 @@ class NullProvider implements AsrProvider {
   }
 }
 
+interface WhisperVerboseResponse {
+  text?: string;
+  duration?: number;
+  segments?: Array<{ avg_logprob?: number; no_speech_prob?: number }>;
+}
+
+/**
+ * Derives a real confidence estimate in [0, 1] from Whisper's verbose_json
+ * segments — never a fabricated number. `avg_logprob` is a per-token log
+ * probability (<= 0); exponentiating it yields an actual per-token
+ * probability estimate. `no_speech_prob` is the model's own estimate that a
+ * segment contains no speech at all; `1 - no_speech_prob` is a real speech-
+ * presence confidence. The lower of the two is used so either signal can
+ * trigger the not-enough-evidence guard. Returns `undefined` (never a guess)
+ * when the response carried no segments to derive anything from.
+ */
+export function deriveWhisperConfidence(
+  segments: WhisperVerboseResponse["segments"],
+): number | undefined {
+  if (!segments || segments.length === 0) return undefined;
+  let logProbSum = 0;
+  let logProbCount = 0;
+  let noSpeechSum = 0;
+  let noSpeechCount = 0;
+  for (const seg of segments) {
+    if (typeof seg.avg_logprob === "number") {
+      logProbSum += seg.avg_logprob;
+      logProbCount += 1;
+    }
+    if (typeof seg.no_speech_prob === "number") {
+      noSpeechSum += seg.no_speech_prob;
+      noSpeechCount += 1;
+    }
+  }
+  if (logProbCount === 0) return undefined;
+  const logProbConfidence = Math.min(1, Math.max(0, Math.exp(logProbSum / logProbCount)));
+  if (noSpeechCount === 0) return logProbConfidence;
+  const speechPresenceConfidence = Math.min(1, Math.max(0, 1 - noSpeechSum / noSpeechCount));
+  return Math.min(logProbConfidence, speechPresenceConfidence);
+}
+
 class OpenAiWhisperProvider implements AsrProvider {
   readonly name = "openai-whisper";
   private readonly baseUrl: string;
@@ -69,7 +124,11 @@ class OpenAiWhisperProvider implements AsrProvider {
       form.append("file", blob, filename);
       form.append("model", this.model);
       form.append("language", normalizeLanguage(input.language));
-      form.append("response_format", "json");
+      // verbose_json (not json) so the response carries per-segment
+      // avg_logprob / no_speech_prob — the real signal the not-enough-
+      // evidence guard needs. Never fabricate a confidence when this is
+      // unavailable; deriveWhisperConfidence returns undefined instead.
+      form.append("response_format", "verbose_json");
 
       const res = await fetch(`${this.baseUrl}/audio/transcriptions`, {
         method: "POST",
@@ -84,7 +143,7 @@ class OpenAiWhisperProvider implements AsrProvider {
           reason: `http_${res.status}`,
         };
       }
-      const json = (await res.json()) as { text?: string; duration?: number };
+      const json = (await res.json()) as WhisperVerboseResponse;
       const text = (json.text ?? "").trim();
       if (!text) {
         return { status: "unavailable", provider: this.name, reason: "empty_transcript" };
@@ -92,6 +151,8 @@ class OpenAiWhisperProvider implements AsrProvider {
       return {
         status: "ok",
         provider: this.name,
+        model: this.model,
+        confidence: deriveWhisperConfidence(json.segments),
         transcript: {
           text,
           language: input.language,
@@ -141,14 +202,22 @@ class AzureSpeechProvider implements AsrProvider {
       const json = (await res.json()) as {
         DisplayText?: string;
         Duration?: number;
+        NBest?: Array<{ Confidence?: number }>;
       };
       const text = (json.DisplayText ?? "").trim();
       if (!text) {
         return { status: "unavailable", provider: this.name, reason: "empty_transcript" };
       }
+      // Azure's own per-result confidence (format=detailed, requested above)
+      // — real provider signal, never fabricated. Absent (rather than 0)
+      // when the response carries no NBest entry.
+      const confidence =
+        typeof json.NBest?.[0]?.Confidence === "number" ? json.NBest[0].Confidence : undefined;
       return {
         status: "ok",
         provider: this.name,
+        model: "azure-stt",
+        confidence,
         transcript: {
           text,
           language: input.language,

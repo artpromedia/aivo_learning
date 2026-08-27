@@ -1,0 +1,183 @@
+import * as React from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { SourceEnvelope, TodayPlanItemVM, TodayPlanVM } from "@aivo/adaptive-states";
+import { planProgress } from "@aivo/adaptive-states";
+import { choosePlanOption, startPlanItem } from "@/lib/api/adaptive-plan";
+import { useApp } from "@mobile/AppContext";
+import { resolveDeepRoute } from "@mobile/routeParity";
+import { useTranslations } from "@mobile/i18n";
+import { C, FONT, RADIUS } from "@mobile/theme";
+import { speak } from "@mobile/speak";
+import { TodayPlanCard } from "./TodayPlanCard";
+import { WhyThisSheet } from "./WhyThisSheet";
+
+export interface TodayScreenProps {
+  envelope: SourceEnvelope<TodayPlanVM> & { data: TodayPlanVM };
+  reload: () => void;
+}
+
+/**
+ * L01 — Today with AIVO — native twin of web TodayScreen (LEARNER-TODAY-01).
+ * Renders a SERVER-composed plan envelope; holds zero planning logic itself.
+ * Partial/degraded envelopes show an honest banner; progress counts
+ * completed plan items, never time-on-task.
+ */
+export function TodayScreen({ envelope, reload }: TodayScreenProps) {
+  const t = useTranslations("learner.today");
+  const tm = useTranslations("mobile.pages.learnerHome");
+  const { role, navigate } = useApp();
+  const [whyItem, setWhyItem] = React.useState<TodayPlanItemVM | null>(null);
+  const [receipt, setReceipt] = React.useState<{ message: string; id: string } | null>(null);
+  const plan = envelope.data;
+
+  React.useEffect(() => {
+    if (!receipt) return;
+    const timer = setTimeout(() => setReceipt(null), 4000);
+    return () => clearTimeout(timer);
+  }, [receipt]);
+
+  const onStart = React.useCallback(
+    async (item: TodayPlanItemVM) => {
+      if (!item.href) return;
+      if (item.kind === "choice") {
+        setWhyItem(item);
+        return;
+      }
+      const href = item.href;
+      const result = await startPlanItem(plan.planId, item.id);
+      if (!result.ok && result.state === "conflict") {
+        // Stale plan — refetch rather than acting on yesterday's items.
+        reload();
+        return;
+      }
+      // Start events are best-effort telemetry; navigation runs through the
+      // SAME parity router deep links use, so a plan item can only land on a
+      // declared, role-scoped mobile screen — never a fabricated destination.
+      const resolved = resolveDeepRoute(role, href.split("/").filter(Boolean), { source: "internal_link" });
+      if (resolved && resolved.status === "match") {
+        navigate(resolved.intent.screen, { intent: resolved.intent });
+      }
+    },
+    [plan.planId, role, navigate, reload],
+  );
+
+  const onChoose = React.useCallback(
+    async (item: TodayPlanItemVM, choiceId: string) => {
+      const result = await choosePlanOption(plan.planId, item.id, choiceId);
+      setWhyItem(null);
+      if (result.ok) {
+        setReceipt({ message: t("choiceSaved"), id: result.receipt.id });
+        reload();
+      } else {
+        setReceipt({ message: t("planUnavailableBody"), id: "" });
+      }
+    },
+    [plan.planId, reload, t],
+  );
+
+  // Localized fallback address (never a hardcoded English "friend") until the
+  // server-composed plan carries a greeting name.
+  const name = plan.greetingName || tm("friendFallback");
+  const greeting =
+    plan.ageBand === "younger"
+      ? t("greetingYoung", { name })
+      : name
+        ? t("greeting", { name })
+        : t("greetingNoName");
+  const subline = t("madeForYou", { minutes: plan.estMinutesTotal });
+  const { done, total } = planProgress(plan.items);
+  const banner =
+    envelope.state === "partial" ? t("partialBanner") : envelope.state === "degraded" ? t("degradedBanner") : null;
+
+  return (
+    <View style={{ gap: 14 }} testID="today-plan-root">
+      {banner ? (
+        <View style={s.banner} accessibilityRole="status">
+          <Text style={s.bannerText}>{banner}</Text>
+        </View>
+      ) : null}
+      {receipt ? (
+        <View style={s.receipt} accessibilityRole="status" accessibilityLiveRegion="polite" testID="today-receipt">
+          <Text style={s.receiptText}>
+            {receipt.message}
+            {receipt.id ? " · " + receipt.id : ""}
+          </Text>
+        </View>
+      ) : null}
+      <View style={s.headerRow}>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={s.h1}>{greeting}</Text>
+          <Text style={s.sub}>
+            {subline}
+            {"  "}
+            <Text
+              accessibilityRole="button"
+              accessibilityLabel={t("howMade")}
+              onPress={() => setWhyItem(plan.items.find((i) => i.whyThis) ?? null)}
+              style={s.howMade}
+            >
+              {t("howMade")}
+            </Text>
+          </Text>
+        </View>
+        {plan.ageBand === "younger" ? null : (
+          <Text style={s.progress} accessibilityLiveRegion="polite">
+            {t("progress", { done, total })}
+          </Text>
+        )}
+        <Pressable
+          onPress={() => speak(greeting + ". " + subline)}
+          accessibilityRole="button"
+          accessibilityLabel={t("readAloud")}
+          style={s.roundBtn}
+        >
+          <Text accessibilityElementsHidden style={{ fontSize: 17 }}>
+            🔊
+          </Text>
+        </Pressable>
+      </View>
+      <View style={{ gap: 10 }} testID="plan-list">
+        {plan.items.map((item) => (
+          <TodayPlanCard key={item.id} item={item} onStart={onStart} onWhyThis={setWhyItem} />
+        ))}
+      </View>
+      <Text style={s.footer}>{t("noTimers")}</Text>
+      <WhyThisSheet item={whyItem} onClose={() => setWhyItem(null)} onStart={onStart} onChoose={onChoose} />
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  banner: {
+    borderWidth: 1,
+    borderColor: C.warnBorderTan,
+    backgroundColor: C.warnWash,
+    borderRadius: RADIUS.lg,
+    padding: 12,
+  },
+  bannerText: { fontFamily: FONT.body, fontWeight: "800", fontSize: 13, color: C.warnInk },
+  receipt: {
+    borderRadius: RADIUS.pill,
+    backgroundColor: C.slateInkDeep,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    alignSelf: "flex-start",
+  },
+  receiptText: { color: "#fff", fontFamily: FONT.body, fontWeight: "700", fontSize: 12.5 },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  h1: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
+  sub: { marginTop: 3, fontFamily: FONT.body, fontWeight: "700", fontSize: 13, color: C.muted },
+  howMade: { color: C.primary, fontWeight: "800" },
+  progress: { fontFamily: FONT.body, fontWeight: "800", fontSize: 12, color: C.muted },
+  roundBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#fff",
+    borderWidth: 1.5,
+    borderColor: C.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  footer: { fontFamily: FONT.body, fontWeight: "700", fontSize: 11.5, color: C.muted },
+});

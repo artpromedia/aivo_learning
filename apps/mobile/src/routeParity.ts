@@ -51,6 +51,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // never lands on the generic feed.
     classwork: { mobileScreen: "classwork", component: "Classwork" },
     "classwork/[itemId]": { mobileScreen: "classwork-item", component: "ClassworkItem" },
+    // Keep-It-Fresh delayed retrieval (MOBILE-PARITY-01, LEARNER-RETENTION-03,
+    // web /learner/review/[checkId]). The check-SPECIFIC screen consumes the
+    // checkId — a review link never lands on the generic Today plan.
+    "review/[checkId]": { mobileScreen: "review", component: "ReviewCheck" },
     // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
     // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
     // by consuming intent.params.id.

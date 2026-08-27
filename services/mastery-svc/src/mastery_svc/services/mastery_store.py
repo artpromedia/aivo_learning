@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from mastery_svc import config
 from mastery_svc.models.schemas import ObserveRequest
 from mastery_svc.models.tables import LearnerSkillMastery, MasteryObservation
-from mastery_svc.services import bkt, dkt
+from mastery_svc.services import bkt, dkt, memory_store
 from mastery_svc.services.aggregate import sync_brain_state_aggregate
 from mastery_svc.services.skill_registry import check_new_skill
 
@@ -89,7 +89,10 @@ def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | Non
 
     # Legacy senders mark supported answers via the source tag only.
     supported = bool(req.supported) or req.source == "lesson_step_supported"
-    now = _utcnow()
+    # Evidence anchors on the sender's timestamp when a trusted internal
+    # caller provides one (probes, outbox-delayed delivery, replays); UTC
+    # discipline is enforced here so downstream never sees tz-aware values.
+    now = memory_store.as_naive_utc(req.observed_at) or _utcnow()
     # GL-A6-4: evidence age is first-class — every observation (including a
     # barrier, which is evidence of CONTACT if not of ability) stamps it.
     row.last_evidence_at = now
@@ -134,6 +137,11 @@ def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | Non
     row.model_version = config.MODEL_VERSION
     row.calibration_version = config.CALIBRATION_VERSION
 
+    # Workstream 3 — one deterministic retention-scheduler transition per
+    # observation (same transaction; extends BKT, never touches p_mastery).
+    # Barriers are a scheduler no-op by policy.
+    memory_store.apply_observation(db, row, req, supported=supported, now=now)
+
     db.add(
         MasteryObservation(
             learner_id=req.learner_id,
@@ -153,6 +161,9 @@ def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | Non
             access_barrier=bool(req.access_barrier),
             event_id=req.event_id,
             model_version=config.MODEL_VERSION,
+            # Event time, not arrival time — keeps the append-only history
+            # (the DKT/retention replay substrate) in true evidence order.
+            created_at=now,
         )
     )
     db.commit()
