@@ -277,7 +277,12 @@ test("(f) CareTeam joins the canonical readiness and invites through the saga wi
 
 test("(f) ParentHome's waiting composition routes the PARENT to the readiness center", () => {
   assert.match(parentHomeSrc, /waiting_for_required_inputs/);
-  const waiting = parentHomeSrc.slice(parentHomeSrc.indexOf("const waitingForInputs"), parentHomeSrc.indexOf("return (\n          <View>\n            <HomeContextHeader greeting={greeting} switcher={switcher} />\n            <PrimaryActionCard\n              icon=\"🌱\""));
+  // Slice ends at the first-run card's eyebrow — the composition AFTER the
+  // waiting state — so the JSX shape (testIDs etc.) can evolve freely.
+  const start = parentHomeSrc.indexOf("const waitingForInputs");
+  const end = parentHomeSrc.indexOf('eyebrow={tp("firstRun.eyebrow")}');
+  assert.ok(start >= 0 && end > start, "waiting composition anchors must resolve");
+  const waiting = parentHomeSrc.slice(start, end);
   assert.match(waiting, /navigate\("readiness", \{ detail: activeDetail \}\)/);
   assert.match(waiting, /baselineWaitingTitle/);
   // The learner-facing Baseline waiting screen is untouched by this branch —
