@@ -78,11 +78,18 @@ export interface ExactTargetGateInput {
   /** The served artifact's own skillCode, after schema validation. */
   servedSkillCode: string;
   /**
-   * Any target-identifying field the RAW (pre-normalization) model payload
-   * declared about itself, when present. Most generations echo none —
-   * absence is simply not cross-checked, never treated as a failure.
+   * A standard id the RAW (pre-normalization) model payload declared about
+   * itself, when present. Deliberately NOT cross-checked against a raw
+   * `skillCode` field: @aivo/lesson-shell's `validateGeneratedTemplate`
+   * already force-overwrites `skillCode` unconditionally (a pre-existing,
+   * intentional convention — see its own test
+   * "validateGeneratedTemplate forces the cell's skillCode"), so whatever a
+   * raw payload happens to carry under that name is disposable boilerplate,
+   * not a meaningful claim — cross-checking it produced false positives
+   * against ordinary placeholder content. `standardCode` carries no such
+   * overwrite convention, so a value there is a genuine, checkable signal.
    */
-  declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
+  declaredStandardCode?: unknown;
 }
 
 export function runExactTargetGate(input: ExactTargetGateInput): ValidatorVerdict {
@@ -96,25 +103,23 @@ export function runExactTargetGate(input: ExactTargetGateInput): ValidatorVerdic
       note: `served skillCode "${input.servedSkillCode}" does not equal the pinned request target "${input.target.skillCode}"`,
     };
   }
-  const declaredSkill =
-    typeof input.declaredByModel?.skillCode === "string" && input.declaredByModel.skillCode
-      ? input.declaredByModel.skillCode
-      : null;
-  if (declaredSkill && declaredSkill !== input.target.skillCode) {
+  const declaredStandard =
+    typeof input.declaredStandardCode === "string" && input.declaredStandardCode ? input.declaredStandardCode : null;
+  if (declaredStandard && declaredStandard !== input.target.skillCode) {
     return {
       validatorKey,
       version,
       verdict: "fail",
-      note: `model-declared skillCode "${declaredSkill}" disagrees with the pinned request target "${input.target.skillCode}" (the served artifact is force-pinned to the request target regardless — this catches a model that believes it taught something else)`,
+      note: `model-declared standardCode "${declaredStandard}" disagrees with the pinned request target "${input.target.skillCode}" (the served artifact is force-pinned to the request target regardless — this catches a model that believes it taught something else)`,
     };
   }
   return {
     validatorKey,
     version,
     verdict: "pass",
-    note: declaredSkill
-      ? "served skillCode and the model's own declared skillCode both equal the pinned request target"
-      : "served skillCode equals the pinned request target; the raw payload declared no independent target id to cross-check",
+    note: declaredStandard
+      ? "served skillCode and the model's own declared standardCode both equal the pinned request target"
+      : "served skillCode equals the pinned request target; the raw payload declared no independent standard id to cross-check",
   };
 }
 
@@ -461,7 +466,7 @@ export interface RunGroundingGatesInput {
   lesson: Lesson;
   target: { skillCode: string };
   servedSkillCode: string;
-  declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
+  declaredStandardCode?: unknown;
   requestedReadingDemand?: string | null;
   pinnedSources: readonly PinnedSourceChunk[];
   citedSourceChunkIds: readonly CitedSourceChunk[];
@@ -479,7 +484,7 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
     runExactTargetGate({
       target: input.target,
       servedSkillCode: input.servedSkillCode,
-      declaredByModel: input.declaredByModel ?? null,
+      declaredStandardCode: input.declaredStandardCode,
     }),
     runAnswerKeyStructureGate(input.lesson),
     runAnswerKeyArithmeticGate(input.lesson),
@@ -492,20 +497,17 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
   return { verdicts, hardFailure: hasHardFailure(verdicts) };
 }
 
-/** Best-effort extraction of any target id the RAW model payload declared
+/** Best-effort extraction of a standard id the RAW model payload declared
  * about itself, before this service overwrites skillCode to the pinned
- * cell target. Most generations echo nothing here; that is not a failure,
- * just nothing to cross-check (see runExactTargetGate). */
-export function extractModelDeclaredTarget(
-  payload: unknown,
-): { skillCode?: unknown; standardCode?: unknown } | null {
-  if (!payload || typeof payload !== "object") return null;
+ * cell target. Deliberately does NOT read a raw `skillCode` field — see
+ * ExactTargetGateInput.declaredStandardCode's doc comment for why. Most
+ * generations echo nothing here; that is not a failure, just nothing to
+ * cross-check (see runExactTargetGate). */
+export function extractModelDeclaredStandardCode(payload: unknown): unknown {
+  if (!payload || typeof payload !== "object") return undefined;
   const top = payload as Record<string, unknown>;
   const lesson = top.lesson && typeof top.lesson === "object" ? (top.lesson as Record<string, unknown>) : null;
-  const skillCode = lesson?.skillCode ?? top.skillCode;
-  const standardCode = lesson?.standardCode ?? top.standardCode;
-  if (skillCode === undefined && standardCode === undefined) return null;
-  return { skillCode, standardCode };
+  return lesson?.standardCode ?? top.standardCode;
 }
 
 /** Best-effort extraction of curriculum source-chunk citations the model

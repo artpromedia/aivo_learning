@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import type { Lesson } from "@aivo/lesson-shell";
 import {
   extractCitedSourceChunks,
-  extractModelDeclaredTarget,
+  extractModelDeclaredStandardCode,
   hasHardFailure,
   runAnswerKeyArithmeticGate,
   runAnswerKeyStructureGate,

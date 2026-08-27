@@ -43,7 +43,7 @@ import { lessonScriptMode } from "./lesson-script-mode.js";
 import { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
 import {
   extractCitedSourceChunks,
-  extractModelDeclaredTarget,
+  extractModelDeclaredStandardCode,
   runGroundingGates,
   type PinnedSourceChunk,
 } from "./grounding-gates.js";
@@ -276,7 +276,7 @@ function computeGroundingReceipt(
   contentHash: string,
   model: string | null,
   extras: {
-    declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
+    declaredStandardCode?: unknown;
     citedSourceChunkIds?: ReturnType<typeof extractCitedSourceChunks>;
   } = {},
 ): GroundingReceipt {
@@ -285,7 +285,7 @@ function computeGroundingReceipt(
     lesson: template.lesson,
     target: { skillCode: cell.skillCode },
     servedSkillCode: template.skillCode,
-    declaredByModel: extras.declaredByModel ?? null,
+    declaredStandardCode: extras.declaredStandardCode,
     requestedReadingDemand: cell.readingDemand ?? null,
     pinnedSources,
     citedSourceChunkIds: extras.citedSourceChunkIds ?? [],
@@ -444,7 +444,7 @@ export async function resolveLeveledTemplate(
 
     const contentHash = lessonContentHash(template);
     const groundingReceipt = computeGroundingReceipt(cell, template, contentHash, result.model, {
-      declaredByModel: extractModelDeclaredTarget(payload),
+      declaredStandardCode: extractModelDeclaredStandardCode(payload),
       citedSourceChunkIds: extractCitedSourceChunks(payload),
     });
     if (groundingReceipt.hardFailure) {
