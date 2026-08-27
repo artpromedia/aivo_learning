@@ -1,2 +1,0 @@
-﻿pod=identity-svc-5c579d9ccf-92nts
-phone-owners: []

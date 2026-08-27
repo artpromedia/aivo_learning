@@ -1,5 +1,0 @@
-﻿pod: pod/web-learner-645c94dc8f-2rdzp
-candidates:
-
-NO DRIVER FOUND
-DATABASE_URL=postgresql://aivo_app:***@10.0.0.1:5432/aivo_web?sslmode=disable

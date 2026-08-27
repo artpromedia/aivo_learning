@@ -1,9 +1,0 @@
-﻿== detail 51d1258f-1b83-464a-a34f-377aeb734c09 ==
-HTTP 200
-{"id":"51d1258f-1b83-464a-a34f-377aeb734c09","firstName":"E2E","lastName":"Alpha","age":0,"gradeBand":"Grade 4","functioningLevel":1,"status
-== detail f82904bf-ff56-49b9-9b2b-1794fc44aa9d ==
-HTTP 200
-{"id":"f82904bf-ff56-49b9-9b2b-1794fc44aa9d","firstName":"E2E","lastName":"Beta","age":0,"gradeBand":"Grade 1","functioningLevel":1,"status"
-== lesson-runs f82904bf ==
-HTTP 200
-[{"id":"c49ddfe2-9cfe-43c6-abfe-372f46afbdc5","learnerId":"f82904bf-ff56-49b9-9b2b-1794fc44aa9d","tutorId":"nova","subject":"math","title":"

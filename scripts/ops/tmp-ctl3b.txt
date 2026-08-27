@@ -1,5 +1,0 @@
-﻿
-scripts\ops\tmp-ctl3.txt:151:not ok 25 - writeSecretsOut writes an env-format 
-file with mode 600 and refuses newline values
-
-

@@ -1,9 +1,0 @@
-﻿== candidate parent rows: 4
-  {"id":"011152a5-927e-44e8-a6e3-ef751e4e5c01","email":"iamofemeofem@gmail.com","role":"PARENT","tenant_id":"95ed32af-7e43-4e07-b53e-2f96889afc7b","created":"2026-07-28T00:00:00.000Z","deactivated":false}
-  {"id":"e3429c97-7ee9-4676-abeb-8b1122d9b1a7","email":"iamofemeofem+e2e-foreign@gmail.com","role":"PARENT","tenant_id":"a1addc60-7c36-4a44-bac9-5580a740ed19","created":"2026-07-28T00:00:00.000Z","deactivated":false}
-  {"id":"2d38bf00-beb9-465c-a6fb-5f16643168fb","email":"iamofemeofem+e2e-collab@gmail.com","role":"PARENT","tenant_id":"bef27538-fba1-424d-9b6f-aefebb9ac520","created":"2026-08-21T00:00:00.000Z","deactivated":false}
-  {"id":"6bd7f504-d0e2-46ab-821c-0dedffcfc4da","email":"iamofemeofem+e2e-teacher@gmail.com","role":"TEACHER","tenant_id":"99c71aef-d63c-4c48-b1b7-55ffa6de027c","created":"2026-08-21T00:00:00.000Z","deactivated":false}
-  learners of 011152a5 (iamofemeofem@gmail.com): 21
-  learners of e3429c97 (iamofemeofem+e2e-foreign@gmail.com): 2
-  learners of 2d38bf00 (iamofemeofem+e2e-collab@gmail.com): 0
-  learners of 6bd7f504 (iamofemeofem+e2e-teacher@gmail.com): 0

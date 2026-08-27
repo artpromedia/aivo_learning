@@ -1,4 +1,0 @@
-﻿normalized tail: 9213
-clerk phone added: {"id":"idn_3INP7iIEFfxMbqHKhwhiBlVOK9U","tail":"13","v":"verified"}
-ucm mirrored
-users.phone mirrored

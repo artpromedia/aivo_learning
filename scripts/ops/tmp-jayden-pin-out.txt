@@ -1,4 +1,0 @@
-﻿jayden learners row: {"id":"df472882-4ace-412f-89ce-223d7811fe01","user_id":null,"parent_id":"5f9533df-c316-490c-95d2-bc7122ae0993","tenant_id":"00000000-0000-0000-0000-000000000001"}
-user_id NULL -> pin set was silently skipped; verify always answers Invalid learner
-audit: LEARNER_UPDATED Mon Aug 24 2026 17: {"changed":["pin"]}
-audit: LEARNER_UPDATED Mon Aug 24 2026 17: {"changed":["gradeLevel"]}

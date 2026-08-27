@@ -1,6 +1,0 @@
-﻿src/lib/district-overview-read.ts(43,3): error TS2305: Module '"@aivo/admin-contracts"' has no exported member 'SPED_REVIEW_WINDOW_DAYS'.
-src/lib/district-overview-read.ts(44,3): error TS2305: Module '"@aivo/admin-contracts"' has no exported member 'customerVisibleActionCodes'.
-src/lib/district-overview-read.ts(45,3): error TS2305: Module '"@aivo/admin-contracts"' has no exported member 'presentDistrictActivity'.
-src/lib/district-overview-read.ts(46,8): error TS2305: Module '"@aivo/admin-contracts"' has no exported member 'SafeActivityRow'.
-src/lib/district-overview-read.ts(447,26): error TS7006: Parameter 'code' implicitly has an 'any' type.
-src/routes/district-overview.ts(26,3): error TS2305: Module '"@aivo/admin-contracts"' has no exported member 'DISTRICT_OVERVIEW_CONTRACT'.

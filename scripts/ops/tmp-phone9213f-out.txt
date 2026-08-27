@@ -1,3 +1,0 @@
-﻿smumn row: {"created_at":"2026-03-25T16:56:25.371Z","updated_at":"2026-04-19T20:11:16.004Z","last_login_at":"2026-04-19T20:51:25.820Z"}
-smumn link: {"external_id":"user_3IN0yydBSfyLAeD8YnMbDv80mBN","metadata":{"migrationRunId":"run-1787589969496-51017b"},"linked_at":"2026-08-24T16:46:16.486Z","last_used_at":null}
-smumn clerk user: {"created_at":1787589976103,"emails":[{"m":"oe***@smumn.edu","v":null}],"phones":[],"password_enabled":true,"external":[]}

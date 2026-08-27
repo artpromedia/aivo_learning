@@ -1,6 +1,0 @@
-﻿[main 9388861c] fix(mobile-e2e): run 193 quartet - held cold link outlives the nav restore; invite chrome carries the gate id; adapted problems ship the real object shape (clients also accept raw strings); iOS retries once when the driver transport dies mid-suite
- 6 files changed, 50 insertions(+), 7 deletions(-)
-9388861c fix(mobile-e2e): run 193 quartet - held cold link outlives the nav restore; invite chrome carries the gate id; adapted problems ship the real object shape (clients also accept raw strings); iOS retries once when the driver transport dies mid-suite
-00468753 docs(governance): waiver-carrying promotion recipe until the ruleset is applied; bypass summary matches the ruleset
-3d2c1634 review(governance): defer never-green android-e2e from required checks; admin bypass per verifier; governance waiver input for production promotion
-## main...origin/main [ahead 27]

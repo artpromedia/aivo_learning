@@ -1,6 +1,0 @@
-﻿
-not ok 143 - auth.ts wires the review intake over the SAME transport (apiUrl + 
-fetch thunk)
-# fail 1
-
-

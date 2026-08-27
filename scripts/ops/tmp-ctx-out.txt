@@ -1,2 +1,0 @@
-﻿candidate tables: family_members, iep_team_members, lti_contexts, tenant_memberships, user_roles, web_memberships, lti_context_memberships, web_collaborator_members, sped_team_memberships
-users row: {"id":"011152a5-927e-44e8-a6e3-ef751e4e5c01","role":"PARENT","tenant_id":"95ed32af-7e43-4e07-b53e-2f96889afc7b","deactivated_at":null,"must_change_password":false,"mfa_enabled":false}

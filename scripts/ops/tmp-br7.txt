@@ -1,3 +1,0 @@
-﻿[main 4d1990d1] Merge branch 'claude/district-admin-outage-fix-8kgrh9' - district dashboard release certification (local only)
-4d1990d1 Merge branch 'claude/district-admin-outage-fix-8kgrh9' - district dashboard release certification (local only)
-02b75e85 docs(runbooks): district fault-injection matrix and production rollback

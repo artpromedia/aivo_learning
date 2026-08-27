@@ -109,5 +109,7 @@ migrations-audit/
 # at docs/e2e-closure/ instead.
 /e2e-evidence/
 
-# Local device-debug captures (simulator logs exceed GitHub's 100MB limit)
+# Local device-debug captures and operator scratch (simulator logs exceed
+# GitHub's 100MB limit; scratch scripts carry ad-hoc prod SQL the gates forbid)
 scripts/ops/tmp-iosdbg/
+scripts/ops/tmp-*

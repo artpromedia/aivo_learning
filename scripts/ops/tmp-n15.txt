@@ -1,4 +1,0 @@
-﻿[P0] apps\web\src\content\legal\publication.ts:91  SOC 2 wording is not a registry-approved rendering
-    > claimIds: ["soc2-status", "penetration-testing", "wcag-target", "acr-vpat", "coppa-practices", "ferpa-practices", "subprocessors", "no-third-party-model-training", "no-emotion-inference", "virtual-brain-governance", "mod
-FAIL ΓÇö 1 findings (P0:1 P1:0 P2:0 P3:0)
-PASS: total=0 P0=0 P1=0 P2=0 P3=0

@@ -1,5 +1,0 @@
-﻿Γ£ô Main Brain closed-loop invariants hold (check-main-brain-invariants)
-
-PASS ΓÇö 0 finding(s) [0 P0, 0 P1, 0 P2, 0 P3] across 503 route file(s) in 538ms
-
-PASS ΓÇö 3 finding(s) [0 P0, 0 P1, 3 P2, 0 P3] across 494 route file(s) in 353ms

@@ -1,4 +1,0 @@
-﻿00468753 docs(governance): waiver-carrying promotion recipe until the ruleset is applied; bypass summary matches the ruleset
-3d2c1634 review(governance): defer never-green android-e2e from required checks; admin bypass per verifier; governance waiver input for production promotion
-4d1990d1 Merge branch 'claude/district-admin-outage-fix-8kgrh9' - district dashboard release certification (local only)
-[{"conclusion":"cancelled","databaseId":32806966311,"displayTitle":"Mobile E2E ΓÇö schedule"},{"conclusion":"failure","databaseId":32802530399,"displayTitle":"Mobile E2E ΓÇö post-deploy lane: Deploy ΓÇö Staging run 32798867795"},{"conclusion":"failure","databaseId":32800116881,"displayTitle":"Mobile E2E ΓÇö post-deploy lane: Deploy ΓÇö Staging run 32797156621"}]

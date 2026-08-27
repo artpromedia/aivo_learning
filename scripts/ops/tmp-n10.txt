@@ -1,6 +1,0 @@
-﻿12927: "soc2": "SOC 2 Type II",
-13126: "soc2Detail": "report expected Q4 2026",
-14613: "key": "soc2",
-14614: "title": "SOC 2 Type II",
-14623: "soc2Detail": "report expected Q4 2026",
-14629: "title": "Encryption in transit and at rest",

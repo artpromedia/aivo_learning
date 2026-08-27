@@ -1,6 +1,0 @@
-﻿[journey-inventory] 239 routes, 610 controls (422 service-wired, 188 next-local, 27 audited handlers)
-[P1] docs/completion/route-control-contract.json  docs/completion/route-control-contract.json is stale ΓÇö routes/controls changed; run `pnpm journeys:inventory:write` and commit the diff
-[P1] docs/completion/route-control-contract.md  docs/completion/route-control-contract.md is stale ΓÇö routes/controls changed; run `pnpm journeys:inventory:write` and commit the diff
-[P1] docs/journey-inventory.json  docs/journey-inventory.json is stale ΓÇö routes/controls changed; run `pnpm journeys:inventory:write` and commit the diff
-
-FAIL: 3 finding(s) ΓÇö P0=0 P1=3 P2=0 P3=0. Written .sweep/findings-journey-inventory.json.

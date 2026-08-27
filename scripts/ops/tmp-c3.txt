@@ -1,3 +1,0 @@
-﻿954: <<<<<<< HEAD
-973: =======
-974: >>>>>>> origin/claude/implement-prompts-fb1u9u

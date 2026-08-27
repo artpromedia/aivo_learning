@@ -1,8 +1,0 @@
-﻿check-route-audit ΓÇö web pages=298 apis=229 ┬╖ platform-admin pages=53 apis=14 ┬╖ help-center pages=14 apis=10 ┬╖ mobile screens=248
-[P1] apps/web/src/components/marketing/ConsentBanner.tsx:66  <Link> href="/legal/cookie" ΓÇö missing destination (no page.tsx at /legal/cookie)
-    > <Link
-[P1] apps/web/src/components/marketing/nav/MobileNavDrawer.tsx:196  <Link> href="/ar" ΓÇö missing destination (no page.tsx at /ar)
-    > <Link
-[P1] apps/web/src/components/marketing/nav/SiteHeader.tsx:51  <Link> href="/ar" ΓÇö missing destination (no page.tsx at /ar)
-    > <Link
-FAIL: total=3 P0=0 P1=3 P2=0 P3=0

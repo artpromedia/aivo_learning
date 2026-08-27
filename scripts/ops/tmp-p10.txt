@@ -1,6 +1,0 @@
-﻿src/routes/content-variants.ts(24,10): error TS2305: Module '"@aivo/pedagogy"' has no exported member 'extractProseFromLesson'.
-src/routes/content-variants.ts(24,34): error TS2305: Module '"@aivo/pedagogy"' has no exported member 'fleschKincaidGrade'.
-src/routes/content-variants.ts(24,54): error TS2305: Module '"@aivo/pedagogy"' has no exported member 'readabilityBandFor'.
-src/routes/lesson-shell.ts(91,10): error TS2305: Module '"@aivo/pedagogy"' has no exported member 'extractProseFromLesson'.
-src/routes/lesson-shell.ts(91,34): error TS2305: Module '"@aivo/pedagogy"' has no exported member 'fleschKincaidGrade'.
-src/routes/lesson-shell.ts(91,54): error TS2305: Module '"@aivo/pedagogy"' has no exported member 'readabilityBandFor'.

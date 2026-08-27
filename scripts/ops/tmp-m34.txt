@@ -1,2 +1,0 @@
-﻿apps/mobile/App.tsx:55:import { HomeworkSession } from "@mobile/screens/HomeworkSession";
-apps/mobile/App.tsx:188:    case "homework-session": body = <HomeworkSession tablet={tablet} />; break;

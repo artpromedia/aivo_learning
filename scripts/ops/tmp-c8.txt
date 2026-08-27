@@ -1,9 +1,0 @@
-﻿git : To github.com:artpromedia/AIVO-LEARNING-ENTERPRISE-READY.git
-At line:1 char:228
-+ ... it portable on Windows" | Out-Null; git push origin main 2>&1 | Out-F ...
-+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (To github.com:a...PRISE-READY.git 
-   :String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-   cdca7b24..d8bf3e34  main -> main

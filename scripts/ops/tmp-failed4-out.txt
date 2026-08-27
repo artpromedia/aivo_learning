@@ -1,5 +1,0 @@
-﻿{"id":"3052748b","domain":"placeholder.aivolearning.com","role":"student","prov":null,"created":"2026-03-25T00:00:00.000Z","has_pw":false,"deact":false,"last_login":null,"learners_as_parent":0,"learner_rows_as_user":0}
-{"id":"a9cab050","domain":"placeholder.aivolearning.com","role":"student","prov":null,"created":"2026-03-26T00:00:00.000Z","has_pw":false,"deact":false,"last_login":null,"learners_as_parent":0,"learner_rows_as_user":0}
-{"id":"7ff379bd","domain":"placeholder.aivolearning.com","role":"student","prov":null,"created":"2026-03-26T00:00:00.000Z","has_pw":false,"deact":false,"last_login":null,"learners_as_parent":0,"learner_rows_as_user":0}
-{"id":"e09ece26","domain":"aivo.test","role":"PARENT","prov":null,"created":"2026-05-04T00:00:00.000Z","has_pw":true,"deact":false,"last_login":null,"learners_as_parent":0,"learner_rows_as_user":0}
-{"id":"3f69d8d3","domain":"placeholder.aivolearning.com","role":"student","prov":null,"created":"2026-03-25T00:00:00.000Z","has_pw":false,"deact":false,"last_login":null,"learners_as_parent":0,"learner_rows_as_user":0}

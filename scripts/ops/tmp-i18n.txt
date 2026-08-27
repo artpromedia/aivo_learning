@@ -1,8 +1,0 @@
-﻿[P1] (aggregate)  REGRESSION apps/web:hi: missing rose 0 ΓåÆ 990 (i18n backlog may only shrink)
-[P1] (aggregate)  REGRESSION apps/web:hi: placeholder rose 0 ΓåÆ 1 (i18n backlog may only shrink)
-[FAIL] i18n audit: 36 findings (P0=0 P1=27 P2=9 P3=0) ┬╖ backlog: 8910 missing, 0 empty, 0 EN-identical, 0 EN-seeded server maps
-matrix ΓåÆ docs/i18n/platform-i18n-matrix.json ┬╖ fallback ΓåÆ docs/i18n/runtime-fallback-report.json
-[FAIL] i18n audit: 18 findings (P0=0 P1=9 P2=9 P3=0) ┬╖ backlog: 8910 missing, 0 empty, 0 EN-identical, 0 EN-seeded server maps
-matrix ΓåÆ docs/i18n/platform-i18n-matrix.json ┬╖ fallback ΓåÆ docs/i18n/runtime-fallback-report.json
-[FAIL] i18n audit: 18 findings (P0=0 P1=9 P2=9 P3=0) ┬╖ backlog: 8910 missing, 0 empty, 0 EN-identical, 0 EN-seeded server maps
-matrix ΓåÆ docs/i18n/platform-i18n-matrix.json ┬╖ fallback ΓåÆ docs/i18n/runtime-fallback-report.json

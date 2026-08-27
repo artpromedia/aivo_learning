@@ -1,3 +1,0 @@
-﻿zip-l2: nav,cta,common,consent,footer,trust,evidence,home
-existing-l2: common,landing,homeMeta,nav,hero,watchDemo,safeSpace,tutorsTeaser,ecosystem,finalCta,appDownload,newsletter,footer,tutors14,how,tutorsPage,tutorDetail,families,schools,districts,specialEducation,iepIntegration,features,focus,virtualBrain,functioningLevels,pricing,back,pages,legal,tutorsData,aivoPad
-COLLISIONS: nav,common,footer

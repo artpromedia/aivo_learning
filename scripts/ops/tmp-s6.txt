@@ -1,7 +1,0 @@
-﻿{"c":"","id":32853581216,"s":"in_progress","w":"Deploy ΓÇö Staging"}
-{"c":"","id":32853494337,"s":"in_progress","w":"CI"}
-{"c":"","id":32853494033,"s":"in_progress","w":"Build \u0026 Publish Artifacts"}
-{"c":"","id":32853493765,"s":"in_progress","w":"gitleaks"}
-{"c":"","id":32853493719,"s":"in_progress","w":"Security \u0026 Supply-Chain"}
-{"c":"success","id":32853493687,"s":"completed","w":"sbom-sign"}
-[{"conclusion":"","databaseId":32853581216,"status":"in_progress","workflowName":"Deploy ΓÇö Staging"},{"conclusion":"","databaseId":32853494337,"status":"in_progress","workflowName":"CI"},{"conclusion":"","databaseId":32853494033,"status":"queued","workflowName":"Build & Publish Artifacts"},{"conclusion":"","databaseId":32853493765,"status":"in_progress","workflowName":"gitleaks"},{"conclusion":"","databaseId":32853493719,"status":"in_progress","workflowName":"Security & Supply-Chain"},{"conclusion":"success","databaseId":32853493687,"status":"completed","workflowName":"sbom-sign"},{"conclusion":"","databaseId":32853493665,"status":"in_progress","workflowName":"E2E (API + UI journeys)"},{"conclusion":"success","databaseId":32853493653,"status":"completed","workflowName":"Branch Governance Audit"}]

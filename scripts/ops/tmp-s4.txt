@@ -1,2 +1,0 @@
-﻿##[error].github/workflows/branch-governance-audit.yml:52:9: shellcheck reported issue in this script: SC2016:info:2:9: Expressions don't expand in single quotes, use double quotes for that [shellcheck]
-##[error]^[[31mΓ¥î [actionlint] The command ran successfully and some problem was found (found 1 errors, linted 47 files), exit code: 1^[[0m

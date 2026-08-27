@@ -1,3 +1,0 @@
-﻿remote: 
-To github.com:artpromedia/AIVO-LEARNING-ENTERPRISE-READY.git
-   8d4b4714..ed6e16a8  main -> main

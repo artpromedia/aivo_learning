@@ -1,4 +1,0 @@
-const { execSync } = require("child_process");
-const dir = execSync("ls -d /app/node_modules/.pnpm/postgres@*/node_modules/postgres | head -1").toString().trim();
-const pg = require(dir)(process.env.DATABASE_URL, { max: 1 });
-pg.unsafe("SELECT to_regclass('public.district_overview_snapshots')::text AS snap, to_regclass('public.learner_parents')::text AS seats, to_regclass('public.authored_variant_certifications')::text AS certs, (SELECT count(*)::int FROM drizzle.__drizzle_migrations WHERE created_at >= 1787950000000) AS floor").then(r=>{console.log(JSON.stringify(r[0]));return pg.end()}).catch(e=>{console.error("ERR:"+e.message);process.exit(1)});

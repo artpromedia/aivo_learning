@@ -1,9 +1,0 @@
-﻿ssh : ERR column "name" does not exist
-At line:1 char:51
-+ ... 3.sh -Raw | ssh -o BatchMode=yes root@95.216.245.40 "tr -d '\r' | bas ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : NotSpecified: (ERR column "name" does not exist: 
-   String) [], RemoteException
-    + FullyQualifiedErrorId : NativeCommandError
- 
-command terminated with exit code 1

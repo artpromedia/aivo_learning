@@ -1,5 +1,0 @@
-﻿[main 00468753] docs(governance): waiver-carrying promotion recipe until the ruleset is applied; bypass summary matches the ruleset
- 1 file changed, 23 insertions(+), 3 deletions(-)
-00468753 docs(governance): waiver-carrying promotion recipe until the ruleset is applied; bypass summary matches the ruleset
-3d2c1634 review(governance): defer never-green android-e2e from required checks; admin bypass per verifier; governance waiver input for production promotion
-## main...origin/main [ahead 26]

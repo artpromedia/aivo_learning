@@ -1,6 +1,0 @@
-﻿9213 owner: [{"id":"5a5148a2-b1ca-4452-9544-b1cbaee79f1c","email":"oe***@smumn.edu","role":"parent","status":"pending_verification","phone_verified":false,"tenant":"00000000"}]
-links: 5a5148a2 [{"external_id":"user_3IN0yydBSfyLAeD8YnMbDv80mBN","status":"active"}]
-GET /v1/instance 200
-instance keys: ["id","object","environment_type","allowed_origins","workspace_id"]
-GET /v1/instance/restrictions 405
-GET /v1/user_settings 404
