@@ -44,6 +44,38 @@ def _contract() -> dict:
     return doc["definitions"]["LearnerSkillMemoryState"]
 
 
+# The EXACT fixture the TS side round-trips (fixtures.ts
+# learnerSkillMemoryStateFixture) — twin literal, kept in lockstep by this
+# test. Its version strings are fixture VALUES (a sample instance), not the
+# versions this engine stamps at runtime.
+TS_MEMORY_FIXTURE = {
+    "tenantId": "ten_district_0114",
+    "learnerId": "lrn_01hzy2xq77",
+    "subjectId": "math",
+    "skillId": "ccss.math.4.nf.a.1",
+    "pMastery": 0.71,
+    "pCorrectNext": 0.68,
+    "pRetention": {"horizonDays": 7, "probability": 0.62},
+    "uncertainty": 0.2138,
+    "memoryStabilityDays": 4.5,
+    "forgettingRate": 0.11,
+    "retentionStatus": "scheduled",
+    "lastIndependentRetrievalAt": "2026-07-14T09:32:41Z",
+    "lastSupportedRetrievalAt": "2026-07-10T15:04:22Z",
+    "lastDelayedProbeAt": None,
+    "nextReviewAt": "2026-07-18T09:00:00Z",
+    "reviewPriority": 0.74,
+    "independentObs": 14,
+    "supportedObs": 3,
+    "barrierCount": 1,
+    "modelVersion": "bkt-v1",
+    "calibrationVersion": "bkt-v1-cal-2026-07",
+    "policyVersion": "review-scheduler/1",
+    "observedStateVersion": 42,
+    "computedAt": "2026-07-14T09:32:45Z",
+}
+
+
 def _example_state() -> dict:
     """A representative encoder output (retained skill, full estimates)."""
     state = learner_skill_memory_state_wire(
@@ -134,6 +166,40 @@ class TestEncoderContractValidity:
 
     def test_honest_nulls_state_is_contract_valid(self):
         self._assert_contract_valid(_honest_nulls_state())
+
+    def test_ts_fixture_is_schema_valid_as_written(self):
+        self._assert_contract_valid(TS_MEMORY_FIXTURE)
+
+    def test_encoder_reproduces_the_ts_fixture_exactly(self):
+        # Byte-for-byte round trip of the shared fixture through the Python
+        # encoder — the lockstep pin between the two languages.
+        state = learner_skill_memory_state_wire(
+            tenant_id=TS_MEMORY_FIXTURE["tenantId"],
+            learner_id=TS_MEMORY_FIXTURE["learnerId"],
+            skill_id=TS_MEMORY_FIXTURE["skillId"],
+            subject=TS_MEMORY_FIXTURE["subjectId"],
+            p_mastery=TS_MEMORY_FIXTURE["pMastery"],
+            p_correct_next=TS_MEMORY_FIXTURE["pCorrectNext"],
+            p_retention=TS_MEMORY_FIXTURE["pRetention"],
+            uncertainty=TS_MEMORY_FIXTURE["uncertainty"],
+            memory_stability_days=TS_MEMORY_FIXTURE["memoryStabilityDays"],
+            forgetting_rate=TS_MEMORY_FIXTURE["forgettingRate"],
+            retention_status=TS_MEMORY_FIXTURE["retentionStatus"],
+            last_independent_retrieval_at=TS_MEMORY_FIXTURE["lastIndependentRetrievalAt"],
+            last_supported_retrieval_at=TS_MEMORY_FIXTURE["lastSupportedRetrievalAt"],
+            last_delayed_probe_at=TS_MEMORY_FIXTURE["lastDelayedProbeAt"],
+            next_review_at=TS_MEMORY_FIXTURE["nextReviewAt"],
+            review_priority=TS_MEMORY_FIXTURE["reviewPriority"],
+            independent_obs=TS_MEMORY_FIXTURE["independentObs"],
+            supported_obs=TS_MEMORY_FIXTURE["supportedObs"],
+            barrier_count=TS_MEMORY_FIXTURE["barrierCount"],
+            model_version=TS_MEMORY_FIXTURE["modelVersion"],
+            calibration_version=TS_MEMORY_FIXTURE["calibrationVersion"],
+            policy_version=TS_MEMORY_FIXTURE["policyVersion"],
+            observed_state_version=TS_MEMORY_FIXTURE["observedStateVersion"],
+            computed_at=TS_MEMORY_FIXTURE["computedAt"],
+        )
+        assert state == TS_MEMORY_FIXTURE
 
 
 class TestCodecHonesty:
