@@ -68,6 +68,12 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   holidayPlans: "AIVO_FEATURE_HOLIDAY_PLANS",
   districtReadinessCenter: "AIVO_FEATURE_DISTRICT_READINESS_CENTER",
   teacherWillTeachPreview: "AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW",
+  // Planning Assistant program: platform master + one flag per workflow.
+  // Both workflows require planningAssistant AND their own flag; kill
+  // switches derive automatically and are honored by this base resolver.
+  planningAssistant: "AIVO_FEATURE_PLANNING_ASSISTANT",
+  syllabusAssistant: "AIVO_FEATURE_SYLLABUS_ASSISTANT",
+  holidayLearningAssistant: "AIVO_FEATURE_HOLIDAY_LEARNING_ASSISTANT",
   // Personalized Lesson Explainer (ADR 0017): the optional ~90s pre-lesson
   // preview. Kill switch AIVO_KILL_LESSON_EXPLAINERS derives automatically.
   personalizedLessonExplainers: "AIVO_FEATURE_LESSON_EXPLAINERS",
@@ -302,6 +308,21 @@ export function resolveEnterpriseFlags(
     teacherWillTeachPreview: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.teacherWillTeachPreview,
+      false,
+    ),
+    planningAssistant: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.planningAssistant,
+      false,
+    ),
+    syllabusAssistant: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.syllabusAssistant,
+      false,
+    ),
+    holidayLearningAssistant: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.holidayLearningAssistant,
       false,
     ),
     personalizedLessonExplainers: readBooleanFromSource(
@@ -804,6 +825,36 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "The teacher workspace tab that previews exactly what AIVO will teach each learner today (per-learner delivery/adaptations/source/degradation, team-authorization gated). OFF → the tab is absent.",
     surface: "ux",
     riskBand: "low",
+    defaultValue: false,
+  },
+  planningAssistant: {
+    key: "planningAssistant",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.planningAssistant,
+    label: "Planning Assistant platform",
+    description:
+      "Master gate for the adult planning-assistant platform (bounded AI, family-svc-orchestrated). Both workflows additionally require their own flag. OFF → assistant routes answer 409 feature_disabled and surfaces render the labeled disabled state; the manual teacher intake and parent holiday workflows are untouched. Kill: AIVO_KILL_PLANNING_ASSISTANT stops new AI turns everywhere at once; persisted drafts, proposals, and active holiday plans stay readable and manually editable.",
+    surface: "ai",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  syllabusAssistant: {
+    key: "syllabusAssistant",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.syllabusAssistant,
+    label: "Teacher Syllabus Builder assistant",
+    description:
+      "The teacher_syllabus assistant workflow (Guide me / Build with AIVO): conversation-driven curriculum drafting into REAL NEEDS_REVIEW versions. The assistant can never publish — PublishSheet stays the only publish path. Requires planningAssistant. OFF → entry points absent; upload/paste/author/review/publish unchanged.",
+    surface: "ai",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  holidayLearningAssistant: {
+    key: "holidayLearningAssistant",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.holidayLearningAssistant,
+    label: "Parent Holiday Planner assistant",
+    description:
+      "The parent_holiday_learning assistant workflow: conversational holiday-plan drafting over the deterministic planner. Approval and activation stay separate authenticated commands — never assistant turns. Requires planningAssistant. OFF → assistant entry absent; the manual break/preferences/preview/approve flow (holidayPlans flag) unchanged; an ACTIVE plan keeps running.",
+    surface: "ai",
+    riskBand: "medium",
     defaultValue: false,
   },
   personalizedLessonExplainers: {

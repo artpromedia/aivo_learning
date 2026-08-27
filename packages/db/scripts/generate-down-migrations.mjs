@@ -1321,6 +1321,50 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-27. 0242 is purely additive (five new
+  // planning_assistant_* tables). The reverse drops them child-first —
+  // discarding assistant sessions/turns/tool receipts/proposals recorded
+  // while 0242 was live; migrate-down auto-exports all five tables first
+  // (destructive-exports.json), so the rollback is lossless-by-default.
+  "0242_planning_assistant": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: purely additive forward migration (five new tables).
+-- Drops discard planning-assistant sessions, visible turns, tool receipts,
+-- proposals, and approval decisions recorded while 0242 was live — the
+-- migrate-down runner exports all five tables to JSONL before applying
+-- this. Child tables drop first so no FK blocks the parent drops.
+DROP INDEX IF EXISTS "planning_assistant_approvals_proposal_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_approvals";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_proposals_session_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_proposals";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_tool_runs_idem_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_tool_runs_session_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_tool_runs";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_turns_client_event_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_turns_seq_uq";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_turns";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_sessions_expires_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_sessions_learner_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_sessions_actor_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_sessions_tenant_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_sessions";
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-08-27. 0241 widens school_calendars to hierarchical scopes
   // (scope_type/scope_id, learner_id NULL-able for non-LEARNER rows), adds the
   // pacing_curriculum_event_log consumer table, and pins curriculum

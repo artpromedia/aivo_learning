@@ -66,6 +66,14 @@ export type FamilyAuditEventType =
   | "THERAPY_NOTE_WRITTEN"
   | "THERAPY_DOCUMENT_UPLOADED"
   | "THERAPY_DOCUMENT_DOWNLOADED"
+  // Planning assistant (teacher syllabus / parent holiday learning) — every
+  // session, turn, fallback, and human apply is audited; payloads carry ids
+  // and counts only, never model text or learner content.
+  | "PLANNING_ASSISTANT_SESSION_STARTED"
+  | "PLANNING_ASSISTANT_TURN_COMPLETED"
+  | "PLANNING_ASSISTANT_FALLBACK"
+  | "PLANNING_ASSISTANT_PROPOSAL_APPLIED"
+  | "PLANNING_ASSISTANT_SESSION_CANCELLED"
   // Staging-only fixture mutation (test-helpers pro-entitlement converge) —
   // audited like every product write; the route never exists in production.
   | "E2E_FIXTURE_PRO_ENTITLEMENT"

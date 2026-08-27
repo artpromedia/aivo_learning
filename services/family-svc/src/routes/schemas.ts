@@ -9,14 +9,14 @@
  * improving client typing.
  */
 
-const errorResponse = {
+export const errorResponse = {
   type: "object",
   required: ["error"],
   additionalProperties: true,
   properties: { error: { type: "string" } },
 } as const;
 
-const passthroughObject = {
+export const passthroughObject = {
   type: "object",
   additionalProperties: true,
 } as const;

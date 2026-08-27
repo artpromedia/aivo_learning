@@ -91,6 +91,11 @@ describe("resolveEnterpriseFlags", () => {
       curriculumTargetV2: true,
       whyLessonPanel: false,
       holidayPlans: false,
+      // Planning Assistant program: platform master + per-workflow flags,
+      // all dark by default (staged rollout; manual paths unaffected).
+      planningAssistant: false,
+      syllabusAssistant: false,
+      holidayLearningAssistant: false,
       districtReadinessCenter: false,
       teacherWillTeachPreview: false,
       // Personalized Lesson Explainer (ADR 0017): dark launch — OFF until

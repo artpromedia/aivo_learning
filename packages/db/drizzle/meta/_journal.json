@@ -1695,6 +1695,13 @@
       "when": 1788000200007,
       "tag": "0241_hierarchical_calendars_pacing_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1788000200008,
+      "tag": "0242_planning_assistant",
+      "breakpoints": true
     }
   ]
 }

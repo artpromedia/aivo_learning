@@ -142,6 +142,11 @@ data:
   AIVO_FEATURE_HOLIDAY_PLANS: "false"
   AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
   AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
+  # Planning Assistant program (dark launch; kill switches derive as
+  # AIVO_KILL_<NAME> and are honored by the base resolver).
+  AIVO_FEATURE_PLANNING_ASSISTANT: "false"
+  AIVO_FEATURE_SYLLABUS_ASSISTANT: "false"
+  AIVO_FEATURE_HOLIDAY_LEARNING_ASSISTANT: "false"
   # ── Personalized Lesson Explainer (ADR 0017) ─────────────────────────────
   # Dark launch: OFF until evaluation and operational readiness complete
   # (docs/personalized-lesson-explainer.md §rollout). Incident control:
