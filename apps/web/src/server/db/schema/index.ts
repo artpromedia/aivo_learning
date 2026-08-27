@@ -32,3 +32,4 @@ export * from "./lesson_shell";
 export * from "./homework_journey";
 export * from "./resources";
 export * from "./product_analytics";
+export * from "./adaptive_plan";
