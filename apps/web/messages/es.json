@@ -14629,7 +14629,8 @@
         "resolver_health": "Salud del resolutor",
         "queue_outbox": "Cola de eventos",
         "rollout": "Bandera de despliegue",
-        "kill_switch": "Interruptor de emergencia"
+        "kill_switch": "Interruptor de emergencia",
+        "program_flags": "Indicadores del programa"
       },
       "openConsole": "Abrir consola",
       "retryFailed": "Reintentar sincronizaciones fallidas",
@@ -14649,6 +14650,32 @@
         "publishedYes": "Publicado ✓",
         "draftPending": "Borrador en revisión",
         "reviewCounts": "{approved} aprobadas · {supplemental} complementarias · {unreviewed} sin revisar"
+      },
+      "import": {
+        "heading": "Importar calendario académico",
+        "subtitle": "Sube el archivo ICS o CSV exportado por el distrito. El servidor lo analiza, muestra exactamente qué se publicará (y qué se omitió, con motivos), y solo entonces publica por el mismo plano de calendarios que la entrada manual.",
+        "district": "Distrito",
+        "noDistricts": "Aún no hay un identificador de distrito registrado: publica un plan de estudios o inscribe estudiantes con un distrito primero.",
+        "name": "Nombre del calendario",
+        "namePlaceholder": "p. ej., Calendario del distrito 2026–27",
+        "academicYear": "Año académico",
+        "fileLabel": "Archivo de calendario (.ics o .csv)",
+        "preview": "Vista previa",
+        "previewing": "Analizando…",
+        "publish": "Publicar calendario",
+        "publishing": "Publicando…",
+        "previewSummary": "{format}: {terms} periodos · {breaks} descansos · {skipped} omitidos",
+        "previewFailedToast": "No se pudo analizar el archivo",
+        "publishedToast": "Calendario publicado: {flagged} planes de ritmo marcados para reajuste",
+        "publishFailedToast": "No se pudo publicar el calendario",
+        "colName": "Nombre",
+        "colKind": "Tipo",
+        "colStart": "Inicio",
+        "colEnd": "Fin",
+        "kindTerm": "periodo",
+        "termFallback": "Periodo {number}",
+        "breakFallback": "Descanso",
+        "skippedHeading": "Omitidos (no son cierres escolares)"
       }
     }
   },

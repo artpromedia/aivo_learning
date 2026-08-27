@@ -1,13 +1,16 @@
 /**
- * Legacy-write deprecation (syllabus-sync WS7) — the curriculum_uploads
- * write routes must stamp RFC 8594 `Deprecation`/`Sunset` (+ `Link
- * rel="deprecation"`) response headers on EVERY response (set before any
- * branching, so even 401/400 replies carry them), while read routes stay
- * unstamped and response bodies keep their existing contract shapes.
+ * Legacy-write sunset (syllabus-sync WS7) — the 2026-06-30 sunset has
+ * passed, so by DEFAULT the curriculum_uploads write routes answer the
+ * documented terminal response: 410 `legacy_curriculum_uploads_sunset`
+ * with the canonical-workspace migration pointer, still stamped with the
+ * RFC 8594 `Deprecation`/`Sunset`/`Link` headers. A tenant mid-
+ * reconciliation opts back in with AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK=on,
+ * and only then do the routes behave as before (stamped, counted, and
+ * functional). Read routes stay unstamped either way.
  */
 process.env.NODE_ENV = "test";
 
-import { describe, it, before } from "node:test";
+import { describe, it, before, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import Fastify, { type FastifyInstance } from "fastify";
 
@@ -62,7 +65,61 @@ function assertDeprecated(res: { headers: Record<string, unknown> }) {
   );
 }
 
-describe("legacy curriculum write API deprecation headers", () => {
+describe("legacy curriculum write API — sunset default (env unset)", () => {
+  beforeEach(() => {
+    delete process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK;
+  });
+
+  it("POST /upload answers the documented terminal 410 before auth", async () => {
+    const res = await inject({
+      method: "POST",
+      url: "/api/tutors/curriculum/upload",
+      body: { subject: "math", text: "fractions this week" },
+    });
+    assert.equal(res.statusCode, 410);
+    assertDeprecated(res);
+    const body = JSON.parse(res.body as any);
+    assert.equal(body.error, "legacy_curriculum_uploads_sunset");
+    assert.match(body.message, /POST \/api\/teacher\/curriculum\/documents/);
+    assert.match(body.message, /curriculum-legacy-reconcile\.mjs/);
+  });
+
+  it("POST /parse-preview answers the same terminal 410", async () => {
+    const token = await signJWT(
+      { sub: "99999999-9999-4999-8999-999999999999", role: "TEACHER", tenantId: "" },
+      "10m",
+    );
+    const res = await inject({
+      method: "POST",
+      url: "/api/tutors/curriculum/parse-preview",
+      token,
+      body: { text: "week 3: fractions" },
+    });
+    assert.equal(res.statusCode, 410);
+    assertDeprecated(res);
+    assert.equal(JSON.parse(res.body as any).error, "legacy_curriculum_uploads_sunset");
+  });
+
+  it("read routes keep working, unstamped — the sunset removes writes only", async () => {
+    const token = await signJWT(
+      { sub: "99999999-9999-4999-8999-999999999999", role: "TEACHER", tenantId: "" },
+      "10m",
+    );
+    const res = await inject({ method: "GET", url: "/api/tutors/curriculum/mine", token });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.headers["deprecation"], undefined);
+    assert.equal(res.headers["sunset"], undefined);
+  });
+});
+
+describe("legacy curriculum write API — reconciliation-window opt-in (=on)", () => {
+  beforeEach(() => {
+    process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK = "on";
+  });
+  afterEach(() => {
+    delete process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK;
+  });
+
   it("stamps POST /upload — including the pre-validation 400 path", async () => {
     const token = await signJWT(
       { sub: "99999999-9999-4999-8999-999999999999", role: "TEACHER", tenantId: "" },
@@ -103,16 +160,5 @@ describe("legacy curriculum write API deprecation headers", () => {
     });
     assert.equal(res.statusCode, 400);
     assertDeprecated(res);
-  });
-
-  it("does NOT stamp the read routes", async () => {
-    const token = await signJWT(
-      { sub: "99999999-9999-4999-8999-999999999999", role: "TEACHER", tenantId: "" },
-      "10m",
-    );
-    const res = await inject({ method: "GET", url: "/api/tutors/curriculum/mine", token });
-    assert.equal(res.statusCode, 200);
-    assert.equal(res.headers["deprecation"], undefined);
-    assert.equal(res.headers["sunset"], undefined);
   });
 });

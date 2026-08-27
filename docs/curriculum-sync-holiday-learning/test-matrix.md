@@ -36,9 +36,11 @@ mocked.
 
 | What | Suite |
 |---|---|
-| Worker: publish pins+flags scope members only, replay no-op, superseded/ended pin guards, tenant fan-out guards, calendar hierarchy + learner shielding | `services/brain-svc/tests/test_pacing_curriculum_sync_realdb.py` (real Postgres) |
+| Worker: publish pins+flags scope members only, replay no-op, superseded/ended pin guards, tenant fan-out guards, calendar hierarchy + learner shielding; ICS import commit publishes+flags through the shared plane; explicit rebase preserves elapsed weeks byte-identical, re-lays future onto the corrected calendar, re-pins, idempotent when in_sync | `services/brain-svc/tests/test_pacing_curriculum_sync_realdb.py` (real Postgres, 6) |
 | Event validation/dead-letter contract, precedence pick, ingest auth (service-only, store untouched on reject) | `services/brain-svc/tests/test_curriculum_event_worker.py` |
-| Migration 0241 reversibility | `pnpm --filter @aivo/db run db:migrate:down -- --steps 1 --yes` then `db:migrate` (verified both directions) |
+| ICS parser (folded lines, exclusive all-day DTEND, DATE-TIME, classification, skipped-with-reason), CSV parser (aliases, auto term numbering, per-row errors), auto-detect + size cap, import route auth fails closed + preview never touches the store + publish-plane validation surfaced | `services/brain-svc/tests/test_calendar_import.py` (17) |
+| Legacy-upload sunset: terminal 410 by default (headers kept), reconciliation-window =on restores stamped functional routes, reads unstamped; resolver-down suppression without the legacy tier | `services/tutor-svc/tests/curriculum-legacy-deprecation.test.ts` (6) + `curriculum-context-resolver.test.ts` (7) |
+| Migration 0241 reversibility + destructive-rollback auto-export (JSONL per at-risk selection before any step) | `node scripts/verify-reversibility.mjs --steps 3` (exercises `src/migrate-down.ts` incl. the export stage) |
 
 ## Holiday domain (WS10/11) — scenarios I, J, N
 

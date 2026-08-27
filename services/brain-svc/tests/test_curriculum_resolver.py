@@ -273,10 +273,12 @@ def test_in_school_active_term_uses_current_unit_and_school_sync():
     assert ctx["degradationReason"] is None
 
 
-def test_teacher_uploaded_plan_overrides_school_and_district():
-    # The legacy weekly-focus fallback still wins the teacher tier over the
-    # published school assignment — but only for a subject-matched, current
-    # upload (the pre-alignment any-subject/any-date behavior is gone).
+def test_teacher_uploaded_plan_overrides_school_and_district(monkeypatch):
+    # Reconciliation-window mode (post-sunset the legacy tier is opt-in
+    # only): the legacy weekly-focus fallback still wins the teacher tier
+    # over the published school assignment — but only for a subject-matched,
+    # current upload (the pre-alignment any-subject/any-date behavior is gone).
+    monkeypatch.setenv("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "on")
     db = FakeDB(
         learner=_learner(school_id="sch-9"),
         plan={"id": "p1", "plan_start": "2025-08-25", "framework": "CCSS",

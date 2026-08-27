@@ -44,7 +44,7 @@ import {
   learners,
   schoolCalendars,
 } from "@aivo/db";
-import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
+import { killSwitchEnvVar, readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { requireFeature, isFeatureEnabled } from "../lib/feature-gate.js";
 import { decryptConnectionCredentials } from "../lib/credentials.js";
 import { getInstructionalConnector } from "../instructional/registry.js";
@@ -945,6 +945,32 @@ export function registerClassroomSyncRoutes(
           return engaged
             ? { state: "FEATURE_DISABLED", detail: `${envVar} engaged — focus influence forced off everywhere` }
             : { state: "READY", detail: `${envVar} not engaged (kill switch available)` };
+        }),
+      );
+
+      // 12 program_flags — the syllabus-sync program flags' effective server
+      // state (staged activation is the intended posture, so off-by-default
+      // surface flags are LISTED, not failed; only a killed curriculumTargetV2
+      // — the canonical decision plane itself — degrades this row).
+      rows.push(
+        await readinessCheck("program_flags", undefined, async () => {
+          const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
+          const program = {
+            curriculumTargetV2: flags.curriculumTargetV2,
+            whyLessonPanel: flags.whyLessonPanel,
+            holidayPlans: flags.holidayPlans,
+            districtReadinessCenter: flags.districtReadinessCenter,
+            teacherWillTeachPreview: flags.teacherWillTeachPreview,
+          };
+          const detail = Object.entries(program)
+            .map(([key, on]) => `${key} ${on ? "on" : "off"}`)
+            .join(" · ");
+          return program.curriculumTargetV2
+            ? { state: "READY", detail: `${detail} (env default — no per-tenant override resolver in integration-svc)` }
+            : {
+                state: "FEATURE_DISABLED",
+                detail: `${detail} — curriculumTargetV2 is killed: lessons run on pre-program selection`,
+              };
         }),
       );
 

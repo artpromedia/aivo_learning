@@ -23,8 +23,13 @@ k8s configmap parity is enforced by `scripts/ci/check-flag-parity.mjs`
 2. **Stage 1 — staff surfaces.** Enable `districtReadinessCenter` +
    `teacherWillTeachPreview` for pilot tenants. Watch
    `brain_curriculum_resolver_failures_total` and the readiness rollup:
-   a tenant is activation-safe only when the 11 rows are READY (the
-   Readiness Center IS the single gate GAP-10 demanded).
+   a tenant is activation-safe only when the 12 rows are READY (the
+   Readiness Center IS the single gate GAP-10 demanded; row 12,
+   `program_flags`, reports this staged activation itself — the flag
+   states are observable per tenant, not a blind default). District
+   calendars can be entered by hand or imported from the district's
+   ICS/CSV export via the Readiness Center import card (server-parsed
+   preview → publish through the same calendar plane).
 3. **Stage 2 — learner transparency.** Enable `whyLessonPanel`.
    Descriptor assembly is server-side; verify
    `why_lesson_opened/closed` + `curriculum_degraded_rendered` shell
@@ -48,23 +53,32 @@ k8s configmap parity is enforced by `scripts/ci/check-flag-parity.mjs`
   Killing `curriculumTargetV2` returns lessons to pre-program selection
   while KEEPING provenance columns written as `feature_disabled`.
 - **Migration rollback:** `pnpm --filter @aivo/db run db:migrate:down --
-  --steps N --yes` (hand-reviewed downs for 0239/0240/0241; 0241's down
-  removes only scoped calendars with no learner — export
-  `school_calendars` scope_type <> 'LEARNER' first if districts already
-  published shared calendars; 0240's
-  down drops holiday tables — export `holiday_learning_*` first after
-  real family activity).
+  --steps N --yes` (hand-reviewed downs for 0239/0240/0241). Rollback is
+  **lossless-by-default**: the runner reads
+  `drizzle/down/destructive-exports.json` and exports every at-risk
+  selection (0241: non-learner `school_calendars` + terms/breaks, the
+  event log, plan pins, holiday calendar references; 0240: all
+  `holiday_learning_*` tables) to JSONL under
+  `packages/db/.rollback-exports/<timestamp>/` BEFORE applying any step —
+  an export failure aborts the rollback. `--skip-export` /
+  `ROLLBACK_SKIP_EXPORT=1` opts out explicitly.
 - **Publication rollback:** `endCurriculumAssignments` (the shared
   archive/end primitive) ends live assignments atomically and emits
   `curriculum.assignment.ended`, which detaches pinned pacing plans.
 
-## 4. Sunset obligations
+## 4. Sunset obligations — EXECUTED
 
-- 2026-06-30: legacy curriculum upload APIs sunset. Before that date run
+- The 2026-06-30 legacy-upload sunset has been executed (2026-08-27):
+  `AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK` now defaults **off** in both
+  tutor-svc and the brain-svc resolver legacy tier, and the legacy write
+  routes (`/api/tutors/curriculum/upload`, `/parse-preview`) answer the
+  documented terminal 410 `legacy_curriculum_uploads_sunset` with the
+  canonical-workspace migration pointer. A tenant still
+  mid-reconciliation opts back in explicitly (`=on`) for the remainder of
+  its window: run
   `node packages/db/scripts/curriculum-legacy-reconcile.mjs --report`
-  per tenant, then `--migrate`; then flip
-  `AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK` default to off and convert
-  the legacy write routes to the documented terminal response.
+  then `--migrate`, then remove the env var. DELETE (cleanup of legacy
+  rows) remains available either way.
 
 ## 5. Health & alerts
 
@@ -75,6 +89,9 @@ Metrics (Prometheus counter names via brain-svc `_observability`):
 `outcome="store_error"` > 0 for 10m and on rejected > applied),
 `brain_pacing_plans_flagged_total{reason}`,
 `brain_pacing_calendar_publishes_total{scope}`,
+`brain_pacing_calendar_imports_total{format,outcome}` (parse_error /
+validation_error trends show districts fighting the importer),
+`brain_pacing_plans_rebased_total{pinned}`,
 `brain_pacing_plan_pin_failures_total`. Outbox health surfaces in the
 readiness rollup (`queue_outbox` row: pending floor + zero dead-letters).
 Audit events: every mutation writes the hash-chained audit trail

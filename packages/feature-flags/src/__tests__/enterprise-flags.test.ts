@@ -128,6 +128,36 @@ describe("resolveEnterpriseFlags", () => {
     expect(flags.delegatedAdminRbacV2).toBe(false);
   });
 
+  // The BASE resolver applies AIVO_KILL_* itself: every server gate that
+  // calls bare resolveEnterpriseFlags(process.env) — holiday routes,
+  // WhyLesson assembly, will-teach, readiness — must honor a kill without
+  // going through the tenant-override resolver, or "one env stops the
+  // feature everywhere at once" is a lie for exactly those gates.
+  describe("kill switches in the base resolver", () => {
+    it("a kill env forces an env-enabled flag off", () => {
+      const flags = resolveEnterpriseFlags({
+        [ENTERPRISE_FLAG_ENV_VARS.holidayPlans]: "true",
+        AIVO_KILL_HOLIDAY_PLANS: "1",
+      });
+      expect(flags.holidayPlans).toBe(false);
+    });
+
+    it("a kill env forces a default-ON kill-switch flag off", () => {
+      expect(resolveEnterpriseFlags({}).curriculumTargetV2).toBe(true);
+      expect(
+        resolveEnterpriseFlags({ AIVO_KILL_CURRICULUM_TARGET_V2: "true" }).curriculumTargetV2,
+      ).toBe(false);
+    });
+
+    it("a falsy kill value changes nothing", () => {
+      const flags = resolveEnterpriseFlags({
+        [ENTERPRISE_FLAG_ENV_VARS.holidayPlans]: "true",
+        AIVO_KILL_HOLIDAY_PLANS: "0",
+      });
+      expect(flags.holidayPlans).toBe(true);
+    });
+  });
+
   // delegatedAdminRbacV2 mirrors packages/security/src/flags.ts
   // (loadAdminEnterpriseFlags): the SAME env var and the SAME
   // production-ON default, so the manifest reports the enforced value.

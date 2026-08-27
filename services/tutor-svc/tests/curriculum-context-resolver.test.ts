@@ -33,6 +33,10 @@ process.env.AI_SVC_URL = "http://ai.test.invalid";
 process.env.INTEGRATION_SVC_URL = "http://integration.test.invalid";
 process.env.INTERNAL_SERVICE_TOKEN = "test-internal-token";
 process.env.AIVO_ALLOW_UNGATED_TUTORS = "true";
+// Post-sunset the legacy curriculum_uploads fallback defaults OFF; this
+// suite pins the reconciliation-window (=on) behavior for the legacy prompt
+// fallback, plus one default-off suppression case that clears the var.
+process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK = "on";
 
 import { describe, it, before, afterEach } from "node:test";
 import assert from "node:assert/strict";
@@ -492,6 +496,28 @@ describe("tutor session start — resolver-first curriculum focus", () => {
     // But the resolver DID answer — its real provenance is stored verbatim.
     assert.equal(row.curriculumSource, "grade_level_fallback");
     assert.deepEqual(row.curriculumProvenance, DEGRADED_CONTEXT.provenance);
+  });
+
+  it("post-sunset default (env unset): the legacy upload never reaches the prompt", async () => {
+    delete process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK;
+    try {
+      installFetchStub((url) => {
+        if (url.includes("/curriculum-context")) return new Error("ECONNREFUSED");
+        return jsonResponse({});
+      });
+      const captured: Captured = { inserts: [] };
+      assert.equal(await startTutorSession(captured), 200);
+
+      const row = tutorSessionInsert(captured);
+      assert.ok(row, "tutor_sessions insert captured");
+      // The legacy tier is gone: no fabricated focus, and the degradation
+      // is still recorded honestly on the session row.
+      assert.equal((row.brainContext as any).curriculum_focus, undefined);
+      assert.equal(row.curriculumSource, "grade_level_fallback");
+      assert.deepEqual(row.curriculumProvenance, { degradationReason: "resolver_unavailable" });
+    } finally {
+      process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK = "on";
+    }
   });
 });
 

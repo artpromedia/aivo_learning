@@ -90,14 +90,22 @@ def build_pacing_weeks(
     breaks: list[dict] | None,
     plan_start: Any,
     max_weeks: int = 120,
+    *,
+    skip_unit_weeks: int = 0,
+    start_week_index: int = 0,
 ) -> list[dict]:
     """Lay the scope-&-sequence onto a weekly calendar starting at ``plan_start``.
 
     Each calendar week (7 days) gets either the next instructional unit-week or,
     if it overlaps a break, a ``kind="break"`` placeholder (instruction pauses).
     The walk ends once every instructional unit-week is placed.
+
+    ``skip_unit_weeks`` / ``start_week_index`` support the explicit rebase
+    action (WS9): a mid-plan re-lay skips the unit-weeks already taught and
+    continues numbering after the preserved history, so elapsed weeks stay
+    byte-identical while only the future is re-laid onto the new calendar.
     """
-    unit_weeks = flatten_unit_weeks(scope_sequence)
+    unit_weeks = flatten_unit_weeks(scope_sequence)[max(0, skip_unit_weeks):]
     breaks = breaks or []
     start = _parse_date(plan_start)
     if start is None:
@@ -106,8 +114,8 @@ def build_pacing_weeks(
     weeks: list[dict] = []
     cursor = start
     placed = 0  # index into unit_weeks
-    week_index = 0
-    while placed < len(unit_weeks) and week_index < max_weeks:
+    week_index = start_week_index
+    while placed < len(unit_weeks) and (week_index - start_week_index) < max_weeks:
         ws = cursor
         we = cursor + timedelta(days=6)
         br = _overlapping_break(ws, we, breaks)

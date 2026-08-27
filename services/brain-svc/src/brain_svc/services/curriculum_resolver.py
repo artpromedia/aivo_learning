@@ -1541,12 +1541,14 @@ def _break_kind_on(db: Any, calendar_id: Any, on_date: str) -> str | None:
 
 def legacy_uploads_fallback_enabled() -> bool:
     """Bounded compatibility window for the legacy ``curriculum_uploads``
-    teacher tier (WS7). Default ON until reconciliation completes; a tenant
-    rollout turns it off, after which curriculum_uploads can never be an
-    authoritative teacher source again. The tier is always labelled
+    teacher tier (WS7). The 2026-06-30 sunset has passed, so the default is
+    now OFF — a tenant still mid-reconciliation opts back in explicitly
+    with ``AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK=on`` for its migration
+    window; once off, curriculum_uploads can never be an authoritative
+    teacher source again. The tier is always labelled
     ``legacy_active_upload`` and never renders a published/connected claim."""
-    raw = str(os.environ.get("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "true")).lower()
-    return raw not in ("false", "0", "off", "no")
+    raw = str(os.environ.get("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "")).strip().lower()
+    return raw in ("true", "1", "on", "yes")
 
 
 def _active_teacher_upload_id(db: Any, learner_id: str, subject: str, on: str) -> str | None:

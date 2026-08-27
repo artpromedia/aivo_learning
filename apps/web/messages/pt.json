@@ -14629,7 +14629,8 @@
         "resolver_health": "Saúde do resolvedor",
         "queue_outbox": "Fila de eventos",
         "rollout": "Flag de lançamento",
-        "kill_switch": "Interruptor de emergência"
+        "kill_switch": "Interruptor de emergência",
+        "program_flags": "Sinalizadores do programa"
       },
       "openConsole": "Abrir console",
       "retryFailed": "Tentar de novo as sincronizações com falha",
@@ -14649,6 +14650,32 @@
         "publishedYes": "Publicado ✓",
         "draftPending": "Rascunho aguardando revisão",
         "reviewCounts": "{approved} aprovados · {supplemental} complementares · {unreviewed} sem revisão"
+      },
+      "import": {
+        "heading": "Importar calendário acadêmico",
+        "subtitle": "Envie o arquivo ICS ou CSV exportado pelo distrito. O servidor o analisa, mostra exatamente o que será publicado (e o que foi ignorado, com os motivos) e só então publica pelo mesmo plano de calendários da entrada manual.",
+        "district": "Distrito",
+        "noDistricts": "Ainda não há um identificador de distrito registrado — publique um currículo ou matricule estudantes com um distrito primeiro.",
+        "name": "Nome do calendário",
+        "namePlaceholder": "ex.: Calendário do distrito 2026–27",
+        "academicYear": "Ano letivo",
+        "fileLabel": "Arquivo de calendário (.ics ou .csv)",
+        "preview": "Pré-visualizar",
+        "previewing": "Analisando…",
+        "publish": "Publicar calendário",
+        "publishing": "Publicando…",
+        "previewSummary": "{format}: {terms} períodos · {breaks} recessos · {skipped} ignorados",
+        "previewFailedToast": "Não foi possível analisar o arquivo",
+        "publishedToast": "Calendário publicado — {flagged} planos de ritmo marcados para reajuste",
+        "publishFailedToast": "Falha ao publicar o calendário",
+        "colName": "Nome",
+        "colKind": "Tipo",
+        "colStart": "Início",
+        "colEnd": "Fim",
+        "kindTerm": "período",
+        "termFallback": "Período {number}",
+        "breakFallback": "Recesso",
+        "skippedHeading": "Ignorados (não são fechamentos escolares)"
       }
     }
   },

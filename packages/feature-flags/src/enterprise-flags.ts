@@ -97,12 +97,44 @@ export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
 
 export type EnterpriseFeatureFlags = Record<EnterpriseFlagKey, boolean>;
 
+/**
+ * Kill-switch env name for a manifest flag: `AIVO_KILL_<NAME>` derives from
+ * the flag env by dropping the `AIVO_FEATURE_` prefix (same derivation as
+ * tenant-flags' killSwitchEnvVar — kept here so the BASE resolver can apply
+ * it; tenant-flags re-exports this one).
+ */
+export function enterpriseKillSwitchEnvVar(key: EnterpriseFlagKey): string {
+  return `AIVO_KILL_${ENTERPRISE_FLAG_ENV_VARS[key].replace(/^AIVO_FEATURE_/, "")}`;
+}
+
+/**
+ * Kill switches are applied HERE, in the one base resolver, not only in the
+ * tenant-override layer: every server gate that calls bare
+ * `resolveEnterpriseFlags(process.env)` (holiday routes, WhyLesson
+ * assembly, will-teach, readiness rollup) must honor `AIVO_KILL_<NAME>`,
+ * or the documented "one env stops the feature everywhere at once"
+ * contract silently holds only for tenant-resolved callers. Kill wins over
+ * the feature env AND the default; the tenant resolver re-applies it after
+ * overrides (idempotent), keeping "kill beats an ON override" intact.
+ */
+function applyKillSwitches(
+  source: Record<string, string | undefined>,
+  flags: EnterpriseFeatureFlags,
+): EnterpriseFeatureFlags {
+  for (const key of Object.keys(ENTERPRISE_FLAG_ENV_VARS) as EnterpriseFlagKey[]) {
+    if (readBooleanFromSource(source, enterpriseKillSwitchEnvVar(key), false)) {
+      flags[key] = false;
+    }
+  }
+  return flags;
+}
+
 export function resolveEnterpriseFlags(
   source: Record<string, string | undefined> = typeof process !== "undefined" && process?.env
     ? (process.env as Record<string, string | undefined>)
     : {},
 ): EnterpriseFeatureFlags {
-  return {
+  return applyKillSwitches(source, {
     problemSessionLedger: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.problemSessionLedger,
@@ -288,7 +320,7 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
       false,
     ),
-  };
+  });
 }
 
 // ---------------------------------------------------------------------------

@@ -14629,7 +14629,8 @@
         "resolver_health": "リゾルバーの状態",
         "queue_outbox": "イベントキュー",
         "rollout": "ロールアウトフラグ",
-        "kill_switch": "キルスイッチ"
+        "kill_switch": "キルスイッチ",
+        "program_flags": "プログラム機能フラグ"
       },
       "openConsole": "コンソールを開く",
       "retryFailed": "失敗した同期を再実行",
@@ -14649,6 +14650,32 @@
         "publishedYes": "公開済み ✓",
         "draftPending": "下書きがレビュー待ち",
         "reviewCounts": "承認{approved} · 補足{supplemental} · 未レビュー{unreviewed}"
+      },
+      "import": {
+        "heading": "学校カレンダーをインポート",
+        "subtitle": "学区のICSまたはCSVエクスポートをアップロードしてください。サーバーが解析し、公開される内容(および理由付きでスキップされた項目)を正確に表示したうえで、手入力と同じカレンダー基盤を通じて公開します。",
+        "district": "学区",
+        "noDistricts": "学区の識別子がまだ登録されていません。先にカリキュラムを公開するか、学区付きで学習者を登録してください。",
+        "name": "カレンダー名",
+        "namePlaceholder": "例: 学区カレンダー 2026–27",
+        "academicYear": "学年度",
+        "fileLabel": "カレンダーファイル(.ics または .csv)",
+        "preview": "プレビュー",
+        "previewing": "解析中…",
+        "publish": "カレンダーを公開",
+        "publishing": "公開中…",
+        "previewSummary": "{format}: 学期 {terms} 件 · 休暇 {breaks} 件 · スキップ {skipped} 件",
+        "previewFailedToast": "ファイルを解析できませんでした",
+        "publishedToast": "カレンダーを公開しました — {flagged} 件のペーシング計画に再調整フラグを設定",
+        "publishFailedToast": "カレンダーの公開に失敗しました",
+        "colName": "名前",
+        "colKind": "種類",
+        "colStart": "開始",
+        "colEnd": "終了",
+        "kindTerm": "学期",
+        "termFallback": "学期 {number}",
+        "breakFallback": "休暇",
+        "skippedHeading": "スキップされた項目(休校ではないもの)"
       }
     }
   },

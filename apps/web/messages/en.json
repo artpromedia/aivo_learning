@@ -9819,7 +9819,8 @@
         "resolver_health": "Resolver health",
         "queue_outbox": "Event outbox",
         "rollout": "Rollout flag",
-        "kill_switch": "Kill switch"
+        "kill_switch": "Kill switch",
+        "program_flags": "Program feature flags"
       },
       "openConsole": "Open console",
       "retryFailed": "Retry failed syncs",
@@ -9839,6 +9840,32 @@
         "publishedYes": "Published ✓",
         "draftPending": "Draft awaiting review",
         "reviewCounts": "{approved} approved · {supplemental} supplemental · {unreviewed} unreviewed"
+      },
+      "import": {
+        "heading": "Import academic calendar",
+        "subtitle": "Upload the district ICS or CSV export. The server parses it, shows exactly what will be published (and what was skipped, with reasons), and only then publishes through the same calendar plane as manual entry.",
+        "district": "District",
+        "noDistricts": "No district identifier is on file yet — publish a curriculum or roster learners with a district first.",
+        "name": "Calendar name",
+        "namePlaceholder": "e.g. District calendar 2026–27",
+        "academicYear": "Academic year",
+        "fileLabel": "Calendar file (.ics or .csv)",
+        "preview": "Preview",
+        "previewing": "Parsing…",
+        "publish": "Publish calendar",
+        "publishing": "Publishing…",
+        "previewSummary": "{format}: {terms} terms · {breaks} breaks · {skipped} skipped",
+        "previewFailedToast": "The file could not be parsed",
+        "publishedToast": "Calendar published — {flagged} pacing plans flagged for rebase",
+        "publishFailedToast": "Publishing the calendar failed",
+        "colName": "Name",
+        "colKind": "Kind",
+        "colStart": "Start",
+        "colEnd": "End",
+        "kindTerm": "term",
+        "termFallback": "Term {number}",
+        "breakFallback": "Break",
+        "skippedHeading": "Skipped (not school closures)"
       }
     }
   },

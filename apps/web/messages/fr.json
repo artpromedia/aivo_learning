@@ -14629,7 +14629,8 @@
         "resolver_health": "Santé du résolveur",
         "queue_outbox": "File d'événements",
         "rollout": "Drapeau de déploiement",
-        "kill_switch": "Coupe-circuit"
+        "kill_switch": "Coupe-circuit",
+        "program_flags": "Indicateurs du programme"
       },
       "openConsole": "Ouvrir la console",
       "retryFailed": "Relancer les synchronisations échouées",
@@ -14649,6 +14650,32 @@
         "publishedYes": "Publié ✓",
         "draftPending": "Brouillon en attente de révision",
         "reviewCounts": "{approved} approuvés · {supplemental} complémentaires · {unreviewed} non revus"
+      },
+      "import": {
+        "heading": "Importer le calendrier scolaire",
+        "subtitle": "Téléversez l'export ICS ou CSV du district. Le serveur l'analyse, montre exactement ce qui sera publié (et ce qui a été ignoré, avec les raisons), puis publie par le même plan de calendriers que la saisie manuelle.",
+        "district": "District scolaire",
+        "noDistricts": "Aucun identifiant de district n'est encore enregistré — publiez d'abord un programme ou inscrivez des élèves avec un district.",
+        "name": "Nom du calendrier",
+        "namePlaceholder": "p. ex. Calendrier du district 2026–27",
+        "academicYear": "Année scolaire",
+        "fileLabel": "Fichier de calendrier (.ics ou .csv)",
+        "preview": "Aperçu",
+        "previewing": "Analyse…",
+        "publish": "Publier le calendrier",
+        "publishing": "Publication…",
+        "previewSummary": "{format} : {terms} périodes · {breaks} congés · {skipped} ignorés",
+        "previewFailedToast": "Le fichier n'a pas pu être analysé",
+        "publishedToast": "Calendrier publié — {flagged} plans de rythme signalés pour réalignement",
+        "publishFailedToast": "Échec de la publication du calendrier",
+        "colName": "Nom",
+        "colKind": "Type",
+        "colStart": "Début",
+        "colEnd": "Fin",
+        "kindTerm": "période",
+        "termFallback": "Période {number}",
+        "breakFallback": "Congé",
+        "skippedHeading": "Ignorés (pas des fermetures scolaires)"
       }
     }
   },

@@ -70,9 +70,15 @@ the recorded outcome. Malformed payloads 4xx → producer dead-letters;
 store failures 5xx → retry with backoff. Pacing reads expose the
 `curriculumSync` block — divergence is visible, never silent. Lesson
 targets are unaffected by pacing staleness: they re-resolve live per
-session. Full week-map regeneration stays an explicit human action
-(plan generation may call the AI scope engine, which is not worker-safe);
-new plans pin the governing assignment at generation time.
+session. Resolving the flag stays an explicit human action — and that
+action now exists: `POST /api/brain/pacing/{learner}/pacing/rebase`
+preserves elapsed weeks byte-identical, re-lays the remaining unit-weeks
+from the plan's own stored scope onto the CURRENT hierarchy calendar (no
+AI call — worker-safe determinism), re-pins to the governing assignment
+under the same eligibility rules as generation (or explicitly unpins),
+atomically, audited (`PACING_PLAN_REBASED`). An in-sync plan is an
+idempotent no-op; new plans pin the governing assignment at generation
+time.
 
 ## 4. Hierarchical calendars
 
@@ -84,8 +90,17 @@ publish via `PUT /api/brain/pacing/calendars/{scope}/{id}` (admin/service
 only, audited) and flag governed plans `rebase_required` in the same
 transaction, shielding learners holding a more specific calendar.
 Timezone for all school-date decisions resolves through the hierarchy.
-ICS/CSV and provider calendar import are **not implemented** and not
-claimed; administrative manual entry is the supported source.
+ICS/CSV import is implemented on the SAME publish plane:
+`POST /api/brain/pacing/calendars/{scope}/{id}/import` parses the
+district's ICS (RFC 5545 subset — folded lines, DATE/DATE-TIME,
+exclusive all-day DTEND normalized) or header-driven CSV,
+lossless-by-inventory (every event becomes a term, a break, or a skipped
+row with its reason — a board meeting never becomes an instructional
+pause), previews without writing, and commits through
+`_publish_scope_calendar` so shielding/flagging/audit are identical to
+manual entry; the Readiness Center hosts the admin import card.
+Provider push-sync from LMS calendars remains out of scope and
+unclaimed.
 
 ## 5. Holiday learning
 
@@ -111,8 +126,11 @@ NEEDS_REVIEW review/edit → validate standards →
 migrate via `packages/db/scripts/curriculum-legacy-reconcile.mjs`
 (`--report` then `--migrate`); migrated content is labeled
 `legacy_supplemental` and can never make a published/connected claim.
-The tutor legacy fallback survives only behind
-`AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK` until sunset. The
+The sunset has been executed: the write APIs answer a terminal 410
+`legacy_curriculum_uploads_sunset` by default, and the tutor/resolver
+legacy fallback tier is OFF unless a tenant still inside its
+reconciliation window opts back in explicitly with
+`AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK=on`. The
 `curriculum-target:no-bypass` release gate fails any NEW production call
 site that touches the legacy store.
 
@@ -123,7 +141,9 @@ The shared state vocabulary (`apps/web/src/components/curriculum-truth/`,
 WhyLesson panel/chip (server-assembled descriptor, Pre-Symbolic hidden,
 degraded = honest card and NO goal claim), parent hub + holiday surfaces,
 teacher will-teach preview (resolved through the same resolver as
-lessons), district Readiness Center (11 server-computed checks).
+lessons), district Readiness Center (12 server-computed checks, including
+the program-flag activation state, plus the ICS/CSV calendar import card
+whose preview lists every skipped event with its reason).
 "Connected" claims derive only from resolver source vocabulary — never
 from school affiliation, color, or client guesses. Feature flags gate
 server-side (409 `feature_disabled` / calm absence), so kill switches

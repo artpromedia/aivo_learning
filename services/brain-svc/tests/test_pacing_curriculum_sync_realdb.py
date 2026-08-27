@@ -363,3 +363,218 @@ def test_calendar_hierarchy_district_governs_until_learner_overrides(fixture_row
         assert sibling["scope_type"] == "DISTRICT"
     finally:
         db.close()
+
+
+# ---------------------------------------------------------------------------
+# ICS import → the SAME publish plane (GAP-8 closure) + explicit rebase
+# (GAP-7 closure) — real Postgres.
+# ---------------------------------------------------------------------------
+
+
+class _RouteAuth:
+    def __init__(self, role: str, tenant_id: str | None = None):
+        self.role = role
+        self.sub = "e2e-admin"
+        self.user_id = "e2e-admin"
+        self.tenant_id = tenant_id
+
+
+def test_ics_import_commit_publishes_and_flags_through_the_shared_plane(fixture_rows):
+    import asyncio
+
+    from brain_svc.routes.pacing import ScopeCalendarImportInput, import_scope_calendar
+
+    ids = fixture_rows
+    ics = "\r\n".join(
+        [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VEVENT",
+            "DTSTART;VALUE=DATE:20261123",
+            "DTEND;VALUE=DATE:20261128",
+            "SUMMARY:Thanksgiving Break",
+            "END:VEVENT",
+            "BEGIN:VEVENT",
+            "DTSTART;VALUE=DATE:20261005",
+            "SUMMARY:Board Meeting",
+            "END:VEVENT",
+            "END:VCALENDAR",
+        ]
+    )
+    db = SessionLocal()
+    try:
+        out = asyncio.run(
+            import_scope_calendar(
+                "DISTRICT",
+                "e2e-district-1",
+                ScopeCalendarImportInput(
+                    content=ics, name="District import 26-27", commit=True
+                ),
+                db=db,
+                auth=_RouteAuth("DISTRICT_ADMIN", tenant_id=ids["tenant"]),
+            )
+        )
+        assert out["committed"] is True
+        assert out["format"] == "ics"
+        # Both learners hold ACTIVE plans in the district scope with no
+        # shielding calendar → the shared plane flags both.
+        assert out["learnersInScope"] == 2
+        assert out["pacingPlansFlagged"] == 2
+        assert out["skipped"][0]["item"] == "Board Meeting"
+
+        cal = db.execute(
+            text(
+                """SELECT id, scope_type, scope_id FROM school_calendars
+                   WHERE id = CAST(:cid AS uuid)"""
+            ),
+            {"cid": out["calendarId"]},
+        ).mappings().first()
+        assert cal is not None and cal["scope_type"] == "DISTRICT"
+        breaks = db.execute(
+            text(
+                """SELECT name, kind, start_date, end_date FROM school_calendar_breaks
+                   WHERE calendar_id = CAST(:cid AS uuid)"""
+            ),
+            {"cid": out["calendarId"]},
+        ).mappings().all()
+        assert len(breaks) == 1
+        assert str(breaks[0]["start_date"]) == "2026-11-23"
+        # RFC 5545 exclusive all-day DTEND normalized to the inclusive end.
+        assert str(breaks[0]["end_date"]) == "2026-11-27"
+        assert _plan(db, ids["l1_plan"])["rebase_state"] == "rebase_required"
+        assert _plan(db, ids["l2_plan"])["rebase_state"] == "rebase_required"
+    finally:
+        db.close()
+
+
+_REBASE_SCOPE = {
+    "terms": [
+        {
+            "term_number": 1,
+            "units": [
+                {"title": "U1", "duration_weeks": 1, "learning_objectives": ["o1"]},
+                {"title": "U2", "duration_weeks": 1, "learning_objectives": ["o2"]},
+                {"title": "U3", "duration_weeks": 1, "learning_objectives": ["o3"]},
+                {"title": "U4", "duration_weeks": 1, "learning_objectives": ["o4"]},
+            ],
+        }
+    ]
+}
+
+
+def test_rebase_preserves_elapsed_weeks_and_relays_future_onto_new_calendar(fixture_rows):
+    import asyncio
+    import json as jsonlib
+
+    from brain_svc.routes.pacing import RebasePacingRequest, rebase_pacing_plan
+
+    ids = fixture_rows
+    db = SessionLocal()
+    try:
+        # The plan was generated before the district calendar existed: four
+        # straight instruction weeks from 2026-08-24.
+        db.execute(
+            text(
+                """UPDATE learner_pacing_plans
+                   SET source_scope_sequence = :scope, rebase_state = 'rebase_required'
+                   WHERE id = :pid"""
+            ),
+            {"scope": jsonlib.dumps(_REBASE_SCOPE), "pid": ids["l1_plan"]},
+        )
+        for wi, (ws, we, unit) in enumerate(
+            [
+                ("2026-08-24", "2026-08-30", "U1"),
+                ("2026-08-31", "2026-09-06", "U2"),
+                ("2026-09-07", "2026-09-13", "U3"),
+                ("2026-09-14", "2026-09-20", "U4"),
+            ]
+        ):
+            db.execute(
+                text(
+                    """INSERT INTO learner_pacing_weeks
+                           (pacing_plan_id, week_index, week_start, week_end, kind,
+                            term_number, unit_title, topics, standards, objectives,
+                            vocabulary, status)
+                       VALUES (:pid, :wi, :ws, :we, 'instruction', 1, :unit,
+                               '[]', '[]', '[]', '[]', 'planned')"""
+                ),
+                {"pid": ids["l1_plan"], "wi": wi, "ws": ws, "we": we, "unit": unit},
+            )
+        # The NEW district calendar closes the week of Sep 7.
+        cal = db.execute(
+            text(
+                """INSERT INTO school_calendars (tenant_id, scope_type, scope_id, name)
+                   VALUES (:tid, 'DISTRICT', 'e2e-district-1', 'Corrected 26-27')
+                   RETURNING id"""
+            ),
+            {"tid": ids["tenant"]},
+        ).first()
+        db.execute(
+            text(
+                """INSERT INTO school_calendar_breaks
+                       (calendar_id, kind, name, start_date, end_date)
+                   VALUES (:cid, 'break', 'Fall Closure', '2026-09-07', '2026-09-11')"""
+            ),
+            {"cid": cal[0]},
+        )
+        db.commit()
+
+        out = asyncio.run(
+            rebase_pacing_plan(
+                ids["l1"],
+                RebasePacingRequest(subject="math", on="2026-09-01"),
+                db=db,
+                auth=_RouteAuth("service"),
+            )
+        )
+        assert out["rebased"] is True
+        assert out["state"] == "in_sync"
+        assert out["preservedWeeks"] == 1  # only the fully elapsed week 0
+
+        weeks = db.execute(
+            text(
+                """SELECT week_index, week_start, week_end, kind, unit_title
+                   FROM learner_pacing_weeks WHERE pacing_plan_id = :pid
+                   ORDER BY week_index ASC"""
+            ),
+            {"pid": ids["l1_plan"]},
+        ).mappings().all()
+        # Elapsed history byte-identical.
+        assert str(weeks[0]["week_start"]) == "2026-08-24"
+        assert weeks[0]["unit_title"] == "U1"
+        assert weeks[0]["kind"] == "instruction"
+        # Future re-laid from the boundary week onto the corrected calendar:
+        # U2 teaches 08-31, the closure pauses 09-07, U3/U4 resume after.
+        got = [(str(w["week_start"]), w["kind"], w["unit_title"]) for w in weeks[1:]]
+        assert got == [
+            ("2026-08-31", "instruction", "U2"),
+            ("2026-09-07", "break", "Fall Closure"),
+            ("2026-09-14", "instruction", "U3"),
+            ("2026-09-21", "instruction", "U4"),
+        ]
+
+        # Re-pinned to the assignment governing (learner, subject) today,
+        # anchored on the calendar it was just laid onto.
+        plan = db.execute(
+            text(
+                """SELECT curriculum_assignment_id, rebase_state, calendar_id
+                   FROM learner_pacing_plans WHERE id = :pid"""
+            ),
+            {"pid": ids["l1_plan"]},
+        ).mappings().first()
+        assert str(plan["curriculum_assignment_id"]) == ids["assignment"]
+        assert plan["rebase_state"] == "in_sync"
+        assert str(plan["calendar_id"]) == str(cal[0])
+
+        # Idempotent: an in-sync plan answers rebased=false and changes nothing.
+        again = asyncio.run(
+            rebase_pacing_plan(
+                ids["l1"],
+                RebasePacingRequest(subject="math", on="2026-09-01"),
+                db=db,
+                auth=_RouteAuth("service"),
+            )
+        )
+        assert again["rebased"] is False
+        assert again["state"] == "in_sync"
+    finally:
+        db.close()

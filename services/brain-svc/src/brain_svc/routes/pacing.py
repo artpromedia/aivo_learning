@@ -20,6 +20,10 @@ from brain_svc.audit import emit_brain_audit
 from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
+from brain_svc.services.calendar_import import (
+    CalendarImportError,
+    parse_calendar_import,
+)
 from brain_svc.services.calendar_resolution import (
     effective_calendar_candidates,
     resolve_effective_calendar_row,
@@ -410,11 +414,32 @@ async def put_scope_calendar(
     onto the previous break schedule, and that divergence must be visible,
     never silent.
     """
+    scope = _require_scope_calendar_access(scope_type, auth)
+    return await _publish_scope_calendar(db, auth, scope, scope_id, calendar)
+
+
+def _require_scope_calendar_access(scope_type: str, auth: AuthClaims) -> str:
+    """Shared gate for every scope-calendar write path (publish + import)."""
     scope = scope_type.upper()
     if scope not in _SCOPE_CALENDAR_TYPES:
         raise HTTPException(status_code=400, detail=f"scope_type must be one of {sorted(_SCOPE_CALENDAR_TYPES)}")
     if auth.role not in _SCOPE_CALENDAR_ROLES:
         raise HTTPException(status_code=403, detail="admin or service credentials required")
+    return scope
+
+
+async def _publish_scope_calendar(
+    db: Session,
+    auth: AuthClaims,
+    scope: str,
+    scope_id: str,
+    calendar: ScopeCalendarInput,
+    *,
+    import_details: dict | None = None,
+):
+    """The ONE scope-calendar publish path (WS8): manual PUT and ICS/CSV
+    import both land here, so validation, learner shielding, plan flagging,
+    audit and counters can never diverge between entry points."""
     tenant_id = _scope_calendar_tenant(auth, calendar)
 
     calendar_id = _insert_calendar(
@@ -479,6 +504,7 @@ async def put_scope_calendar(
             "breakCount": len(calendar.breaks),
             "learnersInScope": len(learner_ids),
             "pacingPlansFlagged": flagged,
+            **(import_details or {}),
         },
     )
     return {
@@ -487,6 +513,96 @@ async def put_scope_calendar(
         "learnersInScope": len(learner_ids),
         "pacingPlansFlagged": flagged,
     }
+
+
+class ScopeCalendarImportInput(BaseModel):
+    """ICS/CSV import request (GAP-8: districts hand-keying exported
+    calendars). ``commit=False`` (default) parses + validates and returns
+    the full preview WITHOUT writing; ``commit=True`` publishes through the
+    exact same plane as the manual PUT."""
+
+    content: str = Field(..., min_length=1)
+    format: str | None = Field(default=None, max_length=8)  # "ics" | "csv" | auto
+    name: str | None = None
+    academic_year: str | None = None
+    timezone: str = Field(default="America/Chicago", max_length=64)
+    tenant_id: str | None = None
+    commit: bool = False
+
+
+@router.post("/calendars/{scope_type}/{scope_id}/import")
+async def import_scope_calendar(
+    scope_type: str,
+    scope_id: str,
+    body: ScopeCalendarImportInput,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """Import a district/school/classroom calendar from an ICS or CSV export.
+
+    Parsing is lossless-by-inventory: every event/row becomes a term, a
+    break, or a ``skipped`` entry with its reason — a board meeting in a
+    district ICS feed never silently becomes an instructional pause.
+    Preview mode touches no store; commit publishes through
+    ``_publish_scope_calendar`` so shielding, plan flagging, audit and
+    counters are identical to a hand-entered calendar.
+    """
+    scope = _require_scope_calendar_access(scope_type, auth)
+    try:
+        fmt, parsed = parse_calendar_import(body.content, body.format)
+    except CalendarImportError as exc:
+        inc_counter(
+            "brain_pacing_calendar_imports_total",
+            {"format": body.format or "unknown", "outcome": "parse_error"},
+        )
+        raise HTTPException(status_code=422, detail={"problems": exc.problems}) from exc
+
+    calendar = ScopeCalendarInput(
+        name=body.name,
+        academic_year=body.academic_year,
+        timezone=body.timezone,
+        terms=[TermInput(**t) for t in parsed.terms],
+        breaks=[BreakInput(**b) for b in parsed.breaks],
+        tenant_id=body.tenant_id,
+    )
+    validation_problems = validate_calendar_payload(parsed.terms, parsed.breaks)
+    preview = {
+        "format": fmt,
+        "terms": parsed.terms,
+        "breaks": parsed.breaks,
+        "skipped": parsed.skipped,
+        "warnings": parsed.warnings,
+        "validationProblems": validation_problems,
+    }
+
+    if not body.commit:
+        inc_counter("brain_pacing_calendar_imports_total", {"format": fmt, "outcome": "preview"})
+        return {
+            "scope": {"type": scope, "id": scope_id},
+            "committed": False,
+            **preview,
+        }
+
+    if validation_problems:
+        inc_counter(
+            "brain_pacing_calendar_imports_total", {"format": fmt, "outcome": "validation_error"}
+        )
+        raise HTTPException(status_code=422, detail={"problems": validation_problems})
+
+    published = await _publish_scope_calendar(
+        db,
+        auth,
+        scope,
+        scope_id,
+        calendar,
+        import_details={
+            "importFormat": fmt,
+            "importSkipped": len(parsed.skipped),
+            "importWarnings": len(parsed.warnings),
+        },
+    )
+    inc_counter("brain_pacing_calendar_imports_total", {"format": fmt, "outcome": "published"})
+    return {**published, "committed": True, **preview}
 
 
 class CurriculumEventEnvelope(BaseModel):
@@ -981,6 +1097,238 @@ async def get_current_pacing_week(
         "holidayPrep": holiday_prep,
         "summerBridge": summer_bridge,
         "curriculumSync": _curriculum_sync_block(plan),
+    }
+
+
+class RebasePacingRequest(BaseModel):
+    subject: str = Field(..., min_length=1, max_length=64)
+    # Operational/test injection of "today" (ISO date). Production callers
+    # omit it; the boundary then falls on the real current date.
+    on: str | None = None
+
+
+@router.post("/{learner_id}/pacing/rebase")
+async def rebase_pacing_plan(
+    learner_id: str,
+    request: RebasePacingRequest,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """Explicit rebase of a ``rebase_required`` pacing plan (WS9/GAP-7).
+
+    The worker/publish paths only FLAG divergence (a calendar or curriculum
+    publish never silently rewrites a learner's week map). This endpoint is
+    the explicit human action that resolves the flag:
+
+      * weeks that already elapsed are preserved byte-identical — history
+        is a record, not a draft;
+      * the remaining unit-weeks are re-laid from the plan's own stored
+        scope onto the CURRENT effective calendar (hierarchy-resolved,
+        learner shielding included);
+      * the plan is re-pinned to the assignment governing (learner,
+        subject) today under the same eligibility rules as generation —
+        or explicitly unpinned when nothing published governs;
+      * everything commits atomically; a store failure aborts the whole
+        rebase with a typed 503, never a half-rebased plan.
+
+    An in-sync plan is an idempotent no-op (``rebased: false``).
+    """
+    verify_learner_access(db, auth, learner_id)
+    on_date = _require_iso_date(request.on, "on") if request.on else date.today().isoformat()
+
+    plan = db.execute(
+        text(
+            """SELECT id, tenant_id, plan_start, source_scope_sequence, rebase_state
+               FROM learner_pacing_plans
+               WHERE learner_id = :lid AND subject = :subj AND status = 'active'
+               ORDER BY created_at DESC LIMIT 1"""
+        ),
+        {"lid": learner_id, "subj": request.subject},
+    ).mappings().first()
+    if not plan:
+        raise HTTPException(status_code=404, detail="No active pacing plan for this subject")
+    if str(plan.get("rebase_state") or "in_sync") != "rebase_required":
+        return {
+            "learnerId": learner_id,
+            "subject": request.subject,
+            "planId": str(plan["id"]),
+            "rebased": False,
+            "state": str(plan.get("rebase_state") or "in_sync"),
+        }
+
+    learner = db.execute(
+        text(
+            """SELECT tenant_id, grade_level, school_id, district_id, affiliation_status
+               FROM learners WHERE id = :lid"""
+        ),
+        {"lid": learner_id},
+    ).mappings().first()
+    if not learner:
+        raise HTTPException(status_code=404, detail="Learner not found")
+
+    # Current effective calendar through the hierarchy (learner shielding
+    # applies exactly as at generation time).
+    stored_calendar = _load_latest_calendar(db, learner_id)
+    breaks = (
+        [
+            {
+                "kind": b["kind"],
+                "name": b["name"],
+                "start_date": b["startDate"],
+                "end_date": b["endDate"],
+            }
+            for b in stored_calendar["breaks"]
+        ]
+        if stored_calendar
+        else []
+    )
+    calendar_id = stored_calendar["id"] if stored_calendar else None
+
+    preserved = db.execute(
+        text(
+            """SELECT week_index, week_end, kind FROM learner_pacing_weeks
+               WHERE pacing_plan_id = :pid AND week_end < :on
+               ORDER BY week_index ASC"""
+        ),
+        {"pid": plan["id"], "on": on_date},
+    ).mappings().all()
+    consumed = sum(1 for w in preserved if w["kind"] == "instruction")
+    if preserved:
+        last_end = preserved[-1]["week_end"]
+        last_end_date = last_end if isinstance(last_end, date) else date.fromisoformat(str(last_end)[:10])
+        next_start = (last_end_date + timedelta(days=1)).isoformat()
+        next_index = max(int(w["week_index"]) for w in preserved) + 1
+    else:
+        plan_start = plan["plan_start"]
+        next_start = plan_start.isoformat() if hasattr(plan_start, "isoformat") else str(plan_start)[:10]
+        next_index = 0
+
+    scope = safe_json_parse(plan.get("source_scope_sequence"))
+    scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope or []}
+    new_weeks = build_pacing_weeks(
+        scope_dict,
+        breaks,
+        next_start,
+        skip_unit_weeks=consumed,
+        start_week_index=next_index,
+    )
+
+    tenant_id = plan.get("tenant_id") or learner.get("tenant_id")
+    try:
+        # Future weeks (the current partial week included — the corrected
+        # break schedule applies from today) are re-laid; elapsed rows are
+        # untouched.
+        db.execute(
+            text(
+                """DELETE FROM learner_pacing_weeks
+                   WHERE pacing_plan_id = :pid AND week_end >= :on"""
+            ),
+            {"pid": plan["id"], "on": on_date},
+        )
+        for w in new_weeks:
+            db.execute(
+                text(
+                    """INSERT INTO learner_pacing_weeks
+                           (pacing_plan_id, week_index, week_start, week_end, kind, term_number,
+                            unit_title, topics, standards, objectives, vocabulary, status)
+                       VALUES (:pid, :wi, :ws, :we, :kind, :tn, :unit,
+                               :topics, :standards, :objectives, :vocab, 'planned')"""
+                ),
+                {
+                    "pid": plan["id"],
+                    "wi": w["week_index"],
+                    "ws": w["week_start"],
+                    "we": w["week_end"],
+                    "kind": w["kind"],
+                    "tn": w["term_number"],
+                    "unit": w["unit_title"],
+                    "topics": json.dumps(w["topics"]),
+                    "standards": json.dumps(w["standards"]),
+                    "objectives": json.dumps(w["objectives"]),
+                    "vocab": json.dumps(w["vocabulary"]),
+                },
+            )
+
+        # Re-anchor the plan to the calendar it was just laid onto and clear
+        # the flag; the pin refresh below overrides the assignment columns
+        # when something published governs.
+        db.execute(
+            text(
+                """UPDATE learner_pacing_plans
+                   SET calendar_id = CAST(:cid AS uuid),
+                       curriculum_assignment_id = NULL,
+                       curriculum_version_id = NULL,
+                       curriculum_authority = NULL,
+                       curriculum_synced_at = NOW(),
+                       rebase_state = 'in_sync',
+                       updated_at = NOW()
+                   WHERE id = :pid"""
+            ),
+            {"cid": calendar_id, "pid": plan["id"]},
+        )
+
+        classroom_ids = _learner_classroom_ids(db, learner_id)
+        candidate_rows = _assignment_rows(db, learner_id, dict(learner), classroom_ids)
+        eligible_rows, _tier_rejections = filter_eligible_assignment_rows(
+            candidate_rows,
+            learner_id=learner_id,
+            tenant_id=str(tenant_id) if tenant_id else None,
+            classroom_ids=classroom_ids,
+            school_id=str(learner.get("school_id")) if learner.get("school_id") else None,
+            district_id=str(learner.get("district_id")) if learner.get("district_id") else None,
+            affiliation_confirmed=str(learner.get("affiliation_status") or "") == "confirmed",
+            learner_grade=learner.get("grade_level") or "3",
+        )
+        governing = select_active_assignment(eligible_rows, request.subject, on_date)
+        pin_plan_to_live_assignment(db, plan_id=str(plan["id"]), assignment_row=governing)
+    except ResolverStoreError as exc:
+        # Atomic or nothing: a failed pin refresh must not leave a plan
+        # claiming in_sync against an unknown assignment.
+        db.rollback()
+        logger.warning(
+            "pacing rebase aborted (assignment lookup failed)",
+            extra={"learner_id": learner_id, "error": str(exc)[:300]},
+        )
+        inc_counter("brain_pacing_plan_pin_failures_total", {"op": "rebase"})
+        raise HTTPException(
+            status_code=503, detail="Curriculum store unavailable — rebase not applied"
+        ) from exc
+    db.commit()
+
+    inc_counter(
+        "brain_pacing_plans_rebased_total",
+        {"pinned": "yes" if governing else "no"},
+    )
+    await emit_brain_audit(
+        event_type="PACING_PLAN_REBASED",
+        tenant_id=str(tenant_id) if tenant_id else None,
+        learner_id=learner_id,
+        resource_id=str(plan["id"]),
+        actor_user_id=getattr(auth, "user_id", None) or getattr(auth, "sub", None),
+        actor_role=getattr(auth, "role", None),
+        details={
+            "subject": request.subject,
+            "boundary": on_date,
+            "preservedWeeks": len(preserved),
+            "relaidWeeks": len(new_weeks),
+            "consumedInstructionWeeks": consumed,
+            "calendarId": str(calendar_id) if calendar_id else None,
+            "pinnedAssignmentId": str(governing.get("assignment_id") or governing.get("id"))
+            if governing
+            else None,
+        },
+    )
+    return {
+        "learnerId": learner_id,
+        "subject": request.subject,
+        "planId": str(plan["id"]),
+        "rebased": True,
+        "state": "in_sync",
+        "boundary": on_date,
+        "preservedWeeks": len(preserved),
+        "relaidWeeks": len(new_weeks),
+        "calendarId": str(calendar_id) if calendar_id else None,
+        "weeks": new_weeks,
     }
 
 

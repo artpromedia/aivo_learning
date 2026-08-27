@@ -3,7 +3,7 @@
  * DB-backed HTTP tests through the real Fastify app.
  *
  * Covers:
- *   - GET  /api/classroom-sync/connections/:id/readiness — 11 server-computed
+ *   - GET  /api/classroom-sync/connections/:id/readiness — 12 server-computed
  *     rows, each derivable from seeded state (stale cursor → STALE, missing
  *     calendar → CALENDAR_MISSING, focus flag / kill switch honestly
  *     reported, unreachable checks → "unknown", never fabricated);
@@ -334,8 +334,8 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
     });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.rows).toHaveLength(11);
-    expect(body.overall.total).toBe(11);
+    expect(body.rows).toHaveLength(12);
+    expect(body.overall.total).toBe(12);
 
     expect(rowByKey(body, "provider_auth").state).toBe("READY");
     expect(rowByKey(body, "capabilities").state).toBe("READY");
@@ -359,7 +359,31 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
     expect(rollout.state).toBe("FEATURE_DISABLED");
     expect(rollout.detail).toContain("env default");
     expect(rowByKey(body, "kill_switch").state).toBe("READY");
-    expect(body.overall.ready).toBeLessThan(11);
+    // 12 program_flags — staged activation is OBSERVABLE, not failed:
+    // curriculumTargetV2 defaults on (READY) while the surface flags are
+    // listed off, so an admin sees exactly which stage the tenant runs.
+    const programFlags = rowByKey(body, "program_flags");
+    expect(programFlags.state).toBe("READY");
+    expect(programFlags.detail).toContain("curriculumTargetV2 on");
+    expect(programFlags.detail).toContain("holidayPlans off");
+    expect(body.overall.ready).toBeLessThan(12);
+  });
+
+  it("readiness: a killed curriculumTargetV2 degrades the program_flags row honestly", async () => {
+    process.env.AIVO_KILL_CURRICULUM_TARGET_V2 = "true";
+    try {
+      const res = await app.inject({
+        method: "GET",
+        url: `/api/classroom-sync/connections/${connectionAId}/readiness`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(res.statusCode).toBe(200);
+      const row = rowByKey(res.json(), "program_flags");
+      expect(row.state).toBe("FEATURE_DISABLED");
+      expect(row.detail).toContain("pre-program selection");
+    } finally {
+      delete process.env.AIVO_KILL_CURRICULUM_TARGET_V2;
+    }
   });
 
   it("readiness: rows flip when the seeded state is fixed (fresh cursor, calendar, published curriculum, flags)", async () => {
@@ -399,7 +423,6 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
       assignedBy: adminId,
     });
     process.env.AIVO_FEATURE_CLASSROOM_SYNC_FOCUS = "true";
-    process.env.AIVO_KILL_CLASSROOM_SYNC_FOCUS = "true";
 
     const res = await app.inject({
       method: "GET",
@@ -412,12 +435,27 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
     expect(rowByKey(body, "calendar").state).toBe("READY");
     expect(rowByKey(body, "curriculum_published").state).toBe("READY_PUBLISHED_CURRICULUM");
     expect(rowByKey(body, "rollout").state).toBe("READY");
-    // The engaged kill switch is reported truthfully — never hidden.
-    const kill = rowByKey(body, "kill_switch");
-    expect(kill.state).toBe("FEATURE_DISABLED");
-    expect(kill.detail).toContain("AIVO_KILL_CLASSROOM_SYNC_FOCUS");
+    expect(rowByKey(body, "kill_switch").state).toBe("READY");
 
-    delete process.env.AIVO_KILL_CLASSROOM_SYNC_FOCUS;
+    // Engage the kill: the base resolver applies AIVO_KILL_* itself, so the
+    // rollout row reports the EFFECTIVE state (off) — not the raw env — and
+    // the kill row names why. One env stops the feature everywhere at once.
+    process.env.AIVO_KILL_CLASSROOM_SYNC_FOCUS = "true";
+    try {
+      const killed = await app.inject({
+        method: "GET",
+        url: `/api/classroom-sync/connections/${connectionAId}/readiness`,
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+      expect(killed.statusCode).toBe(200);
+      const killedBody = killed.json();
+      expect(rowByKey(killedBody, "rollout").state).toBe("FEATURE_DISABLED");
+      const kill = rowByKey(killedBody, "kill_switch");
+      expect(kill.state).toBe("FEATURE_DISABLED");
+      expect(kill.detail).toContain("AIVO_KILL_CLASSROOM_SYNC_FOCUS");
+    } finally {
+      delete process.env.AIVO_KILL_CLASSROOM_SYNC_FOCUS;
+    }
   });
 
   // ── Converge (send to teacher review) ─────────────────────────────────────

@@ -25,10 +25,22 @@
  *   - in production (MIGRATE_ENV=production or NODE_ENV=production) it
  *     additionally requires ROLLBACK_APPROVED=1.
  *
+ * Destructive-rollback exports: `drizzle/down/destructive-exports.json`
+ * maps journal tags to the row selections their down migration destroys
+ * (dropped tables, deleted rows, nulled columns). Before applying ANY step,
+ * every listed selection for the whole rollback range is exported to JSONL
+ * under `.rollback-exports/<timestamp>/` (override dir with
+ * ROLLBACK_EXPORT_DIR) — and an export failure aborts the rollback, so a
+ * rollback is lossless-by-default instead of depending on an operator
+ * remembering to dump tables first. `--skip-export` /
+ * ROLLBACK_SKIP_EXPORT=1 opts out explicitly.
+ *
  * Flags / env:
  *   --steps N | ROLLBACK_STEPS=N   number of migrations to roll back (default 1)
  *   --dry-run                      print the plan, apply nothing
  *   --yes                          skip the interactive confirmation (CI)
+ *   --skip-export                  skip the destructive-rollback exports
+ *   ROLLBACK_EXPORT_DIR            where export JSONL files land
  *   ADVISORY_LOCK_KEY              advisory lock key (default 4242042042)
  *   STATEMENT_TIMEOUT_MS           per-statement timeout (default 300000)
  *   LOCK_TIMEOUT_MS                lock acquisition timeout (default 15000)
@@ -54,21 +66,103 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DRIZZLE_DIR = path.resolve(HERE, "..", "drizzle");
 const DOWN_DIR = path.join(DRIZZLE_DIR, "down");
 
-function parseArgs(): { steps: number; dryRun: boolean; yes: boolean } {
+function parseArgs(): { steps: number; dryRun: boolean; yes: boolean; skipExport: boolean } {
   const argv = process.argv.slice(2);
   let steps = Number(process.env.ROLLBACK_STEPS ?? 1);
   let dryRun = false;
   let yes = false;
+  let skipExport = process.env.ROLLBACK_SKIP_EXPORT === "1";
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--steps") steps = Number(argv[++i]);
     else if (argv[i].startsWith("--steps=")) steps = Number(argv[i].slice(8));
     else if (argv[i] === "--dry-run") dryRun = true;
     else if (argv[i] === "--yes" || argv[i] === "-y") yes = true;
+    else if (argv[i] === "--skip-export") skipExport = true;
   }
   if (!Number.isInteger(steps) || steps < 1) {
     throw new Error(`--steps must be a positive integer (got ${steps})`);
   }
-  return { steps, dryRun, yes };
+  return { steps, dryRun, yes, skipExport };
+}
+
+// ---------------------------------------------------------------------------
+// Destructive-rollback exports
+// ---------------------------------------------------------------------------
+
+interface ExportSpec {
+  table: string;
+  columns?: string[];
+  where?: string;
+}
+
+const SQL_IDENT = /^[a-z_][a-z0-9_]*$/;
+
+function loadDestructiveExportManifest(): Record<string, ExportSpec[]> {
+  const manifestPath = path.join(DOWN_DIR, "destructive-exports.json");
+  if (!fs.existsSync(manifestPath)) return {};
+  const raw = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as Record<string, unknown>;
+  const out: Record<string, ExportSpec[]> = {};
+  for (const [tag, specs] of Object.entries(raw)) {
+    if (tag.startsWith("$") || !Array.isArray(specs)) continue;
+    out[tag] = specs as ExportSpec[];
+  }
+  return out;
+}
+
+/**
+ * Export every destructive selection for the rollback range to JSONL files,
+ * BEFORE any step applies (step 1's transaction could destroy rows step 2's
+ * entry exports). The manifest is repo-controlled, but identifiers are still
+ * validated fail-closed so a malformed manifest cannot inject SQL.
+ * Throws on any failure — the caller aborts the rollback.
+ */
+async function exportDestructiveRows(
+  sql: ReturnType<typeof postgres>,
+  toRollBack: { tag: string }[],
+  manifest: Record<string, ExportSpec[]>
+): Promise<void> {
+  const planned = toRollBack.filter((e) => (manifest[e.tag] ?? []).length > 0);
+  if (planned.length === 0) return;
+
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const exportDir =
+    process.env.ROLLBACK_EXPORT_DIR ?? path.resolve(HERE, "..", ".rollback-exports", stamp);
+  fs.mkdirSync(exportDir, { recursive: true });
+
+  for (const e of planned) {
+    for (const spec of manifest[e.tag]) {
+      if (!SQL_IDENT.test(spec.table)) {
+        throw new Error(`destructive-exports.json: invalid table identifier ${spec.table}`);
+      }
+      for (const col of spec.columns ?? []) {
+        if (!SQL_IDENT.test(col)) {
+          throw new Error(`destructive-exports.json: invalid column identifier ${col}`);
+        }
+      }
+      const [{ exists }] = await sql<{ exists: boolean }[]>`
+        SELECT to_regclass(${spec.table}) IS NOT NULL AS exists`;
+      const file = path.join(exportDir, `${e.tag}__${spec.table}.jsonl`);
+      if (!exists) {
+        console.log(
+          `[db:migrate:down] export: ${spec.table} does not exist in this database — nothing to export for ${e.tag}`
+        );
+        continue;
+      }
+      const cols = spec.columns?.length ? spec.columns.join(", ") : "*";
+      const query = `SELECT row_to_json(t)::text AS r FROM (SELECT ${cols} FROM ${spec.table}${
+        spec.where ? ` WHERE ${spec.where}` : ""
+      }) t`;
+      const rows = (await sql.unsafe(query)) as unknown as { r: string }[];
+      fs.writeFileSync(file, rows.map((row) => row.r + "\n").join(""), "utf8");
+      console.log(
+        `[db:migrate:down] export: ${rows.length} row(s) of ${spec.table} → ${path.relative(
+          process.cwd(),
+          file
+        )}`
+      );
+    }
+  }
+  console.log(`[db:migrate:down] destructive-rollback exports written to ${exportDir}`);
 }
 
 /**
@@ -147,7 +241,7 @@ export function splitSqlStatements(sqlText: string): string[] {
 }
 
 async function main(): Promise<void> {
-  const { steps, dryRun, yes } = parseArgs();
+  const { steps, dryRun, yes, skipExport } = parseArgs();
   const url = process.env.DATABASE_URL;
   if (!url) {
     console.error("[db:migrate:down] DATABASE_URL is not set; refusing to run.");
@@ -272,8 +366,20 @@ async function main(): Promise<void> {
         remaining.length ? remaining[remaining.length - 1].tag : "(empty — before all migrations)"
       }`
     );
+    const exportManifest = skipExport ? {} : loadDestructiveExportManifest();
+    const exportPlanned = toRollBack.filter((e) => (exportManifest[e.tag] ?? []).length > 0);
+    for (const e of exportPlanned) {
+      console.log(
+        `[db:migrate:down] ${e.tag} destroys data — will export: ${exportManifest[e.tag]
+          .map((s) => s.table)
+          .join(", ")}`
+      );
+    }
+    if (skipExport) {
+      console.log("[db:migrate:down] destructive-rollback exports SKIPPED by explicit request.");
+    }
     if (dryRun) {
-      console.log("[db:migrate:down] --dry-run: nothing applied.");
+      console.log("[db:migrate:down] --dry-run: nothing applied, nothing exported.");
       return;
     }
     if (!yes && process.stdout.isTTY && process.stdin.isTTY) {
@@ -300,6 +406,21 @@ async function main(): Promise<void> {
     }
 
     try {
+      // ------------------------------------- destructive exports (all steps
+      // up front: step 1's transaction could destroy rows step 2 exports)
+      if (exportPlanned.length > 0) {
+        try {
+          await exportDestructiveRows(sql, toRollBack, exportManifest);
+        } catch (err) {
+          console.error(
+            `[db:migrate:down] destructive-rollback export FAILED — refusing to roll back (re-run with --skip-export to proceed without the safety copy): ${
+              (err as Error).message
+            }`
+          );
+          process.exit(1);
+        }
+      }
+
       // ------------------------------------------------- one txn per step
       for (const e of toRollBack) {
         const downPath = path.join(DOWN_DIR, `${e.tag}.down.sql`);

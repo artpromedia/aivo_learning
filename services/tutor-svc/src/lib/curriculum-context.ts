@@ -26,16 +26,21 @@ function serviceToken(): string {
 }
 
 /**
- * Syllabus-sync WS4: the CLIENT-SIDE legacy `curriculum_uploads` fallback is
- * retired by the same flag that gates the resolver's own internal legacy
- * tier (AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK), so flipping one env var
- * ends the double-bookkeeping everywhere at once. Default ON until sunset.
+ * Syllabus-sync WS4/WS7: the CLIENT-SIDE legacy `curriculum_uploads`
+ * fallback is retired by the same flag that gates the resolver's own
+ * internal legacy tier (AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK), so one
+ * env var ends the double-bookkeeping everywhere at once.
+ *
+ * The 2026-06-30 sunset has passed: the default is now OFF. A tenant still
+ * mid-reconciliation (curriculum-legacy-reconcile.mjs `--report` →
+ * `--migrate`) opts back in EXPLICITLY with `=on` for the remainder of its
+ * migration window — silence means the legacy tier is gone.
  */
 export function legacyUploadsFallbackEnabled(): boolean {
   const raw = process.env.AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK;
-  if (raw === undefined) return true;
+  if (raw === undefined) return false;
   const v = String(raw).trim().toLowerCase();
-  return !(v === "false" || v === "0" || v === "off" || v === "no");
+  return v === "true" || v === "1" || v === "on" || v === "yes";
 }
 
 const asStr = (v: unknown): string | null => (typeof v === "string" && v ? v : null);

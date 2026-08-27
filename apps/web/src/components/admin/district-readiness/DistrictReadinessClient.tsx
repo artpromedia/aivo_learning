@@ -3,11 +3,12 @@
 /**
  * District Readiness Center (syllabus-sync S2).
  *
- * Per instructional connection: the 11-row server-computed readiness
+ * Per instructional connection: the 12-row server-computed readiness
  * rollup (every row a REAL check — provider auth, capabilities, mappings,
  * calendar, published curriculum, sync freshness, review backlog,
- * resolver health, outbox, rollout, kill switch) and the per-course
- * convergence table. "Reconnect" (OAuth, in the integrations console) and
+ * resolver health, outbox, rollout, kill switch, program flags) and the
+ * per-course convergence table, plus the district calendar ICS/CSV import
+ * card (server-parsed, published through the shared scope-calendar plane). "Reconnect" (OAuth, in the integrations console) and
  * "Retry sync" (job) stay distinct actions; retry-failed re-triggers ONLY
  * error-state cursors. Nothing here is derived client-side — states come
  * back in the shared state-matrix vocabulary.
@@ -30,6 +31,7 @@ import { useToast } from "@/components/primitives/Toast";
 import { DataStateBoundary } from "@/components/curriculum-truth/DataStateBoundary";
 import { StatusBadge } from "@/components/curriculum-truth/StatusBadge";
 import { isStateCode, type StateCode } from "@/components/curriculum-truth/states";
+import { CalendarImportCard } from "./CalendarImportCard";
 import { cn } from "@/lib/cn";
 
 /** Server states outside the shared vocabulary (READY, BACKLOG, unknown…)
@@ -210,6 +212,9 @@ export function DistrictReadinessClient() {
                 <Link href="/admin/district/integrations" className="mt-2 inline-block text-[13px] font-extrabold text-primary underline-offset-2 hover:underline">
                   {t("goToIntegrations")}
                 </Link>
+                {/* Calendar import needs no LMS connection — a district can
+                    publish its closure calendar before any provider hookup. */}
+                <CalendarImportCard />
               </div>
             );
           }
@@ -236,6 +241,7 @@ export function DistrictReadinessClient() {
                 ))}
               </div>
               <ReadinessPanel connectionId={active} />
+              <CalendarImportCard />
             </>
           );
         }}

@@ -14629,7 +14629,8 @@
         "resolver_health": "解析器健康",
         "queue_outbox": "事件队列",
         "rollout": "灰度开关",
-        "kill_switch": "紧急开关"
+        "kill_switch": "紧急开关",
+        "program_flags": "计划功能开关"
       },
       "openConsole": "打开控制台",
       "retryFailed": "重试失败的同步",
@@ -14649,6 +14650,32 @@
         "publishedYes": "已发布 ✓",
         "draftPending": "草稿待审核",
         "reviewCounts": "{approved} 已批准 · {supplemental} 补充 · {unreviewed} 未审核"
+      },
+      "import": {
+        "heading": "导入校历",
+        "subtitle": "上传学区导出的 ICS 或 CSV 文件。服务器会先解析并准确显示将要发布的内容(以及被跳过的条目和原因),然后才通过与手动录入相同的日历通道发布。",
+        "district": "学区",
+        "noDistricts": "尚未登记学区标识——请先发布课程或为学习者登记学区。",
+        "name": "日历名称",
+        "namePlaceholder": "例如:学区校历 2026–27",
+        "academicYear": "学年",
+        "fileLabel": "日历文件(.ics 或 .csv)",
+        "preview": "预览",
+        "previewing": "解析中…",
+        "publish": "发布日历",
+        "publishing": "发布中…",
+        "previewSummary": "{format}:学期 {terms} 个 · 假期 {breaks} 个 · 跳过 {skipped} 个",
+        "previewFailedToast": "无法解析该文件",
+        "publishedToast": "日历已发布——{flagged} 个进度计划被标记为需要重排",
+        "publishFailedToast": "日历发布失败",
+        "colName": "名称",
+        "colKind": "类型",
+        "colStart": "开始",
+        "colEnd": "结束",
+        "kindTerm": "学期",
+        "termFallback": "学期 {number}",
+        "breakFallback": "假期",
+        "skippedHeading": "已跳过(非停课日)"
       }
     }
   },

@@ -14629,7 +14629,8 @@
         "resolver_health": "صحة المحلّل",
         "queue_outbox": "طابور الأحداث",
         "rollout": "علم الطرح",
-        "kill_switch": "مفتاح الإيقاف"
+        "kill_switch": "مفتاح الإيقاف",
+        "program_flags": "مؤشرات ميزات البرنامج"
       },
       "openConsole": "فتح وحدة التحكم",
       "retryFailed": "إعادة محاولة المزامنات الفاشلة",
@@ -14649,6 +14650,32 @@
         "publishedYes": "منشور ✓",
         "draftPending": "مسودة بانتظار المراجعة",
         "reviewCounts": "{approved} معتمد · {supplemental} تكميلي · {unreviewed} غير مُراجع"
+      },
+      "import": {
+        "heading": "استيراد التقويم الدراسي",
+        "subtitle": "حمِّل ملف ICS أو CSV المصدَّر من المنطقة التعليمية. يحلّل الخادم الملف ويعرض بدقة ما سيُنشر (وما تم تخطيه مع الأسباب)، ثم ينشره عبر نفس مسار التقويمات المستخدم للإدخال اليدوي.",
+        "district": "المنطقة التعليمية",
+        "noDistricts": "لا يوجد معرّف منطقة تعليمية مسجَّل بعد — انشر منهجًا أو سجِّل متعلمين مع منطقة تعليمية أولاً.",
+        "name": "اسم التقويم",
+        "namePlaceholder": "مثال: تقويم المنطقة 2026–27",
+        "academicYear": "السنة الدراسية",
+        "fileLabel": "ملف التقويم (.ics أو .csv)",
+        "preview": "معاينة",
+        "previewing": "جارٍ التحليل…",
+        "publish": "نشر التقويم",
+        "publishing": "جارٍ النشر…",
+        "previewSummary": "{format}: {terms} فصول دراسية · {breaks} عطلات · {skipped} متخطاة",
+        "previewFailedToast": "تعذر تحليل الملف",
+        "publishedToast": "تم نشر التقويم — تم وضع علامة على {flagged} من خطط الوتيرة لإعادة الضبط",
+        "publishFailedToast": "فشل نشر التقويم",
+        "colName": "الاسم",
+        "colKind": "النوع",
+        "colStart": "البداية",
+        "colEnd": "النهاية",
+        "kindTerm": "فصل دراسي",
+        "termFallback": "الفصل {number}",
+        "breakFallback": "عطلة",
+        "skippedHeading": "متخطاة (ليست إغلاقات مدرسية)"
       }
     }
   },

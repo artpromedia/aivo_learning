@@ -14629,7 +14629,8 @@
         "resolver_health": "Resolver-Gesundheit",
         "queue_outbox": "Ereignis-Warteschlange",
         "rollout": "Rollout-Flag",
-        "kill_switch": "Notausschalter"
+        "kill_switch": "Notausschalter",
+        "program_flags": "Programm-Feature-Flags"
       },
       "openConsole": "Konsole öffnen",
       "retryFailed": "Fehlgeschlagene Syncs erneut anstoßen",
@@ -14649,6 +14650,32 @@
         "publishedYes": "Veröffentlicht ✓",
         "draftPending": "Entwurf wartet auf Prüfung",
         "reviewCounts": "{approved} genehmigt · {supplemental} ergänzend · {unreviewed} ungeprüft"
+      },
+      "import": {
+        "heading": "Schulkalender importieren",
+        "subtitle": "Laden Sie den ICS- oder CSV-Export des Bezirks hoch. Der Server analysiert ihn, zeigt genau, was veröffentlicht wird (und was mit Begründung übersprungen wurde), und veröffentlicht erst dann über dieselbe Kalender-Ebene wie die manuelle Eingabe.",
+        "district": "Bezirk",
+        "noDistricts": "Es ist noch keine Bezirkskennung hinterlegt — veröffentlichen Sie zuerst einen Lehrplan oder erfassen Sie Lernende mit einem Bezirk.",
+        "name": "Kalendername",
+        "namePlaceholder": "z. B. Bezirkskalender 2026–27",
+        "academicYear": "Schuljahr",
+        "fileLabel": "Kalenderdatei (.ics oder .csv)",
+        "preview": "Vorschau",
+        "previewing": "Wird analysiert…",
+        "publish": "Kalender veröffentlichen",
+        "publishing": "Wird veröffentlicht…",
+        "previewSummary": "{format}: {terms} Abschnitte · {breaks} Ferien · {skipped} übersprungen",
+        "previewFailedToast": "Die Datei konnte nicht analysiert werden",
+        "publishedToast": "Kalender veröffentlicht — {flagged} Lernpläne zum Neuausrichten markiert",
+        "publishFailedToast": "Der Kalender konnte nicht veröffentlicht werden",
+        "colName": "Name",
+        "colKind": "Art",
+        "colStart": "Beginn",
+        "colEnd": "Ende",
+        "kindTerm": "Abschnitt",
+        "termFallback": "Abschnitt {number}",
+        "breakFallback": "Ferien",
+        "skippedHeading": "Übersprungen (keine Schulschließungen)"
       }
     }
   },

@@ -4,6 +4,7 @@ import { curriculumUploads, learners, learnerTeachers } from "@aivo/db";
 import { verifyJWT, JWTPayload } from "@aivo/security";
 import { createCounter, createLogger } from "@aivo/observability";
 import { emitTutorAudit } from "../lib/audit.js";
+import { legacyUploadsFallbackEnabled } from "../lib/curriculum-context.js";
 import {
   tutorsCurriculumParsePreviewSchema,
   tutorsCurriculumUploadSchema,
@@ -28,12 +29,16 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
 }
 const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
 
-// ── Legacy-write deprecation (syllabus-sync WS7) ────────────────────────
-// The curriculum_uploads write APIs stay functional through the sunset
-// window (rows remain the supplemental-grade legacy resolver tier behind
-// AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK), but every response is stamped
-// RFC 8594 Deprecation/Sunset headers and every call is counted so the
-// cutover date is driven by observed traffic, not guesswork.
+// ── Legacy-write sunset (syllabus-sync WS7) ─────────────────────────────
+// The 2026-06-30 sunset has PASSED. By default the curriculum_uploads
+// write APIs now answer the documented terminal response (410 Gone with
+// the canonical-workspace migration pointer). A tenant still running its
+// reconciliation window (curriculum-legacy-reconcile.mjs) opts back in
+// explicitly with AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK=on — the same
+// flag that keeps the resolver's legacy read tier alive — and then the
+// routes stay functional with RFC 8594 Deprecation/Sunset headers and
+// per-call counters. DELETE stays available either way: removing legacy
+// rows is cleanup, never new legacy authority.
 const logger = createLogger("tutor-svc.curriculum");
 const legacyCurriculumWrites = createCounter("legacy_curriculum_write_requests_total", ["route"]);
 const LEGACY_WRITE_SUNSET = "Tue, 30 Jun 2026 00:00:00 GMT";
@@ -49,6 +54,27 @@ function markLegacyCurriculumWrite(reply: FastifyReply, route: string): void {
     route,
     sunset: LEGACY_WRITE_SUNSET,
   });
+}
+
+/**
+ * The documented terminal response (target-architecture.md §6): after the
+ * sunset the write APIs are gone for every caller — auth adds nothing, so
+ * the notice is answered before authentication. Returns true when the
+ * request was terminated.
+ */
+function sunsetLegacyCurriculumWrite(reply: FastifyReply, route: string): boolean {
+  if (legacyUploadsFallbackEnabled()) return false;
+  legacyCurriculumWrites.increment(1, { route: `${route}:sunset` });
+  reply.code(410).send({
+    error: "legacy_curriculum_uploads_sunset",
+    message:
+      "The legacy curriculum upload API was sunset on 2026-06-30. Use the canonical " +
+      "teacher workspace flow: POST /api/teacher/curriculum/documents (intake) → review → " +
+      "POST /api/teacher/curriculum/versions/:id/publish. Existing rows migrate via " +
+      "packages/db/scripts/curriculum-legacy-reconcile.mjs (--report, then --migrate).",
+    sunset: LEGACY_WRITE_SUNSET,
+  });
+  return true;
 }
 
 const VALID_SUBJECTS = new Set([
@@ -301,6 +327,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
     { schema: tutorsCurriculumParsePreviewSchema },
     async (request, reply) => {
       markLegacyCurriculumWrite(reply, "parse-preview");
+      if (sunsetLegacyCurriculumWrite(reply, "parse-preview")) return reply;
       const authUser = await extractAuth(request);
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
@@ -353,6 +380,7 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
     { schema: tutorsCurriculumUploadSchema },
     async (request, reply) => {
       markLegacyCurriculumWrite(reply, "upload");
+      if (sunsetLegacyCurriculumWrite(reply, "upload")) return reply;
       const authUser = await extractAuth(request);
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 

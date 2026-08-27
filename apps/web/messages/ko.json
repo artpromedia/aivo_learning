@@ -14629,7 +14629,8 @@
         "resolver_health": "리졸버 상태",
         "queue_outbox": "이벤트 큐",
         "rollout": "롤아웃 플래그",
-        "kill_switch": "킬 스위치"
+        "kill_switch": "킬 스위치",
+        "program_flags": "프로그램 기능 플래그"
       },
       "openConsole": "콘솔 열기",
       "retryFailed": "실패한 동기화 재시도",
@@ -14649,6 +14650,32 @@
         "publishedYes": "게시됨 ✓",
         "draftPending": "초안 검토 대기",
         "reviewCounts": "승인 {approved} · 보충 {supplemental} · 미검토 {unreviewed}"
+      },
+      "import": {
+        "heading": "학사 일정 가져오기",
+        "subtitle": "교육구의 ICS 또는 CSV 내보내기 파일을 업로드하세요. 서버가 이를 분석해 게시될 내용(및 건너뛴 항목과 그 이유)을 정확히 보여준 뒤, 수동 입력과 동일한 일정 체계를 통해 게시합니다.",
+        "district": "교육구",
+        "noDistricts": "아직 등록된 교육구 식별자가 없습니다. 먼저 교육과정을 게시하거나 교육구와 함께 학습자를 등록하세요.",
+        "name": "일정 이름",
+        "namePlaceholder": "예: 교육구 일정 2026–27",
+        "academicYear": "학년도",
+        "fileLabel": "일정 파일(.ics 또는 .csv)",
+        "preview": "미리보기",
+        "previewing": "분석 중…",
+        "publish": "일정 게시",
+        "publishing": "게시 중…",
+        "previewSummary": "{format}: 학기 {terms}개 · 방학 {breaks}개 · 건너뜀 {skipped}개",
+        "previewFailedToast": "파일을 분석할 수 없습니다",
+        "publishedToast": "일정이 게시되었습니다 — 재조정 대상으로 표시된 학습 속도 계획 {flagged}개",
+        "publishFailedToast": "일정 게시에 실패했습니다",
+        "colName": "이름",
+        "colKind": "유형",
+        "colStart": "시작",
+        "colEnd": "종료",
+        "kindTerm": "학기",
+        "termFallback": "학기 {number}",
+        "breakFallback": "방학",
+        "skippedHeading": "건너뛴 항목(휴교가 아닌 항목)"
       }
     }
   },
