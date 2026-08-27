@@ -27,14 +27,20 @@ Reduced-motion honored (`motion-safe:`); all controls are real `<button>`s with 
 punitive states; SEL is **self-report only — no computer vision** (per the audit's reality-check).
 
 ## Deferred seams (documented, not stubbed-in-UI)
-- **SLP scoring** is behind `scoreSpeech()` — a deterministic stand-in. The real ASR
-  (`services/speech-eval-svc`) plugs in behind the same function; the trial-by-trial store + IEP
-  feed are already real.
+- **SLP scoring** has no real ASR wired yet, and the practice UI captures no audio to send one even
+  once `speech-eval-svc` is configured (`SPEECH_EVAL_SVC_URL`). `scoringAvailable()` in `service.ts`
+  gates on both being true — it is false today, so `recordSlp` refuses to fabricate a score instead
+  of reusing the deterministic stand-in this used to compute (`scoreSpeech()`, removed — closing the
+  Day-One speech-evidence honesty gap). The trial-by-trial store + IEP feed are wired and unchanged
+  for when a real score exists; `SlpPanel` (client) hides the mic/"My turn" action and renders an
+  honest "not available yet" state whenever `scoringAvailable` is false.
 - Dyslexia ships the L3 `/sh/` lesson; the broader OG scope/sequence breadth and timed-fluency (L4–L5)
   extend the same `dyslexiaSession` content model.
 - Eye-gaze/switch hardware mapping is at the input layer (focus+activate); pressure-stylus is N/A here.
 
 ## Tests
-`__tests__/special-needs.test.ts` (7): all-four sessions, dyslexia mastery gate (+ incorrect no-op),
-SLP trial improves + persists, EF toggle persists (single plan reused), SEL logs + message,
-learner-self + cross-tenant scope. `tsc` clean · `next lint` clean · full web suite **147 green**.
+`__tests__/special-needs.test.ts` and `__tests__/slp-articulation.test.ts` cover: all-four sessions,
+dyslexia mastery gate (+ incorrect no-op), SLP trial recording honestly refuses (no fabricated score,
+no `slp_trials` row) with `scoringAvailable:false`, EF toggle persists (single plan reused), SEL logs
++ message, learner-self + cross-tenant scope, and the SLP detail read composing correctly from
+directly-seeded trial data (developmental norm + cueing/error classification).

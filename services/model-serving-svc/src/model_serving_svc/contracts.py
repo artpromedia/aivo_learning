@@ -14,6 +14,28 @@ The registration rules mirror the Zod refinements exactly:
     synthetic proves engineering behavior only);
   * canary/production require a rollback target — a deployment that cannot
     be rolled back may not carry traffic.
+
+Binding identity kinds (Workstream 12A — the approved-stock lifecycle).
+The frozen `ModelDeploymentBinding` schema above predates this and knows
+only one identity: an AIVO derivative, proved by a signed TrainingReceipt
+(ADR 0018, `routes/deployments.py`). That assumption does not fit an
+UNMODIFIED upstream checkpoint that never went through an AIVO training
+campaign — serving one truthfully needs a second identity kind rather than
+a fabricated receipt. `identityKind` is therefore an ADDITIVE, optional
+binding field (default `aivo_derivative` — every existing binding and test
+is this kind, byte-for-byte unchanged):
+
+  * `aivo_derivative` — the existing path, untouched: a signed training
+    receipt is required and verified exactly as before.
+  * `approved_stock` — an unmodified upstream checkpoint that passed the
+    full acquisition lifecycle (`validate_stock_acquisition` below) and
+    explicitly may NOT carry a training receipt (that would misrepresent
+    it as AIVO-trained). Its acquisition record plays the receipt's role:
+    no evidence, no binding.
+
+Neither kind changes the shared stage ladder, the traffic-stage real-data
+scorecard requirement, or the rollback-target requirement — an approved
+stock worker earns canary/production the same way a derivative does.
 """
 from __future__ import annotations
 
@@ -36,6 +58,19 @@ AIVO_MODEL_FAMILY = (
 DEPLOYMENT_STAGES = ("offline", "shadow", "staging", "canary", "production")
 
 EVALUATION_DATA_ORIGINS = ("real", "synthetic", "mixed")
+
+#: Workstream 12A. `aivo_derivative` is the pre-existing, sole identity
+#: kind and stays the default — an omitted `identityKind` is byte-for-byte
+#: today's behavior.
+BINDING_IDENTITY_KINDS = ("aivo_derivative", "approved_stock")
+DEFAULT_BINDING_IDENTITY_KIND = "aivo_derivative"
+
+#: Workstream 12B semantic aliases (aivo-general/-math/-code) resolve to a
+#: family member ONLY when its serving binding is certified for the
+#: matching task class — "may not receive traffic outside its certified
+#: task classes." `general` covers the unrestricted charter; `math`/`code`
+#: are the currently-named restricted aliases. Additive to any kind.
+CERTIFIED_TASK_CLASSES = ("general", "math", "code")
 
 # GL-A8-5: stages are a LADDER, not just a label. A (modelId, modelVersion)
 # may only be registered at stage N once it has been registered at the
