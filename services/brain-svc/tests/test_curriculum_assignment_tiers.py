@@ -420,10 +420,12 @@ def test_revoked_teacher_relationship_immediately_stops_teacher_tier():
 # =====================================================================
 # Legacy weekly-focus compatibility fallback (curriculum_uploads)
 # =====================================================================
-def test_legacy_teacher_upload_fallback_filters_by_subject():
+def test_legacy_teacher_upload_fallback_filters_by_subject(monkeypatch):
     """Pre-alignment defect: the latest ACTIVE curriculum_uploads row drove
     every subject. The compatibility fallback must only match the requested
-    subject."""
+    subject. Runs in reconciliation-window mode — with the post-sunset
+    default the tier is off entirely and this assertion would be vacuous."""
+    monkeypatch.setenv("AIVO_LEGACY_CURRICULUM_UPLOADS_FALLBACK", "on")
     db = FakeDB(
         learner=_learner(school_id=None, district_id=None, district_name=None),
         plan=_plan(),

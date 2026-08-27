@@ -112,9 +112,15 @@ function loadDestructiveExportManifest(): Record<string, ExportSpec[]> {
 /**
  * Export every destructive selection for the rollback range to JSONL files,
  * BEFORE any step applies (step 1's transaction could destroy rows step 2's
- * entry exports). The manifest is repo-controlled, but identifiers are still
- * validated fail-closed so a malformed manifest cannot inject SQL.
- * Throws on any failure — the caller aborts the rollback.
+ * entry exports). The manifest is repo-controlled and its `where` clauses
+ * are trusted SQL by design (they need subqueries); table/column
+ * identifiers are validated fail-closed, and `where` is refused if it
+ * carries statement separators or comment tokens so a malformed manifest
+ * cannot chain statements. A manifest table that does not exist in the
+ * database is an ERROR (the rollback-range migrations are applied, so
+ * their tables must exist — a miss means the manifest is out of date and
+ * the safety copy would silently not happen). Throws on any failure — the
+ * caller aborts the rollback.
  */
 async function exportDestructiveRows(
   sql: ReturnType<typeof postgres>,
@@ -139,14 +145,21 @@ async function exportDestructiveRows(
           throw new Error(`destructive-exports.json: invalid column identifier ${col}`);
         }
       }
+      if (spec.where && /;|--|\/\*/.test(spec.where)) {
+        throw new Error(
+          `destructive-exports.json: where clause for ${spec.table} contains a statement separator or comment token`
+        );
+      }
       const [{ exists }] = await sql<{ exists: boolean }[]>`
         SELECT to_regclass(${spec.table}) IS NOT NULL AS exists`;
       const file = path.join(exportDir, `${e.tag}__${spec.table}.jsonl`);
       if (!exists) {
-        console.log(
-          `[db:migrate:down] export: ${spec.table} does not exist in this database — nothing to export for ${e.tag}`
+        // Fail CLOSED: the migrations being rolled back are applied, so
+        // every manifest table must exist. A miss means a typo or a
+        // renamed table — proceeding would silently skip the safety copy.
+        throw new Error(
+          `destructive-exports.json names table ${spec.table} for ${e.tag}, but it does not exist in this database — fix the manifest (or pass --skip-export to explicitly forgo the safety copy)`
         );
-        continue;
       }
       const cols = spec.columns?.length ? spec.columns.join(", ") : "*";
       const query = `SELECT row_to_json(t)::text AS r FROM (SELECT ${cols} FROM ${spec.table}${

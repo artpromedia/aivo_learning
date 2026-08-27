@@ -1,0 +1,15 @@
+# Parent flow — AIVO Holiday Learning Planner
+Prototype: `Parent Holiday Planner.dc.html` (rail = stages; Tweaks = MODEL_UNAVAILABLE, OFFLINE_WITH_QUEUED_CHANGE).
+
+## Entry points
+1. Curriculum-hub card "Plan holiday learning" 2. Parent-home upcoming-break card 3. Subject-row "Include this subject in the holiday plan" 4. Summer-bridge "Prepare for the next grade" 5. Active plan "Adjust the remaining plan with AIVO".
+
+## Stages
+1. **Break detection** — HolidayBreakCard: name, dates, day count, timezone, calendar source (System verified), last-verified, overrides/conflicts/missing-calendar state; Confirm / choose another verified break / add dates when no calendar / "These dates are wrong" → real calendar workflow. Chat cannot override the calendar.
+2. **Family availability** — HolidayAvailabilityForm: day chips (travel/offline days struck through), max minutes/day, time window, session length (learner-recommended default), reminders, subjects emphasize/minimize, review-vs-preview radio, balanced option, summer-bridge opt-in. Structured controls + assistant explanation.
+3. **Learning priorities** — LearningPrioritiesPanel, privacy-safe: current class units, required objectives needing reinforcement, durable-mastery strengths (maintain only), prerequisite gaps (✦ suggested), approved assignments due in break, next published unit, support preferences, session length, frustration/fatigue supports. Excluded: raw responses, diagnosis, IEP narrative, free text, hidden confidences, model names.
+4. **Proposed plan** — Calendar / Agenda / Subjects / Workload views. Items: date, duration, subject, activity type (review, practice, prerequisite bridge, maintain, classwork support, upcoming-unit preview, summer bridge, reading/fluency routine, optional enrichment), objective, curriculum source, WhyThisRecommendation popover, adaptation, required/optional, due assignment, rest-day status. Legend + rest days protected.
+5. **Conversational editing** — commands ("Keep Fridays free", "Reduce to 20 minutes", "Move math…", "…offline for three days", "Keep the Jan 3 assignment") → ProposalDiff (remove/move/shorten) + workload impact + conflicts → explicit Apply → PersistedReceipt (plan version + timestamp). Missed work never silently stacked.
+6. **Approval** — HolidayPlanApprovalSummary: dates, total/average minutes, rest days, subject distribution, required classwork, review:preview ratio, summer-bridge state, objectives, adaptations, notifications, plan version. Dedicated "Approve plan" button outside chat.
+7. **Active plan** — Today list: time estimate, Start (→ canonical Adaptive Lesson Shell, web LessonShellClient / mobile TutorStage), Complete, Skip, Move, Why-this, offline availability, queued-write chip; Pause / Resume / Replan remaining days; progress line.
+8. **End-of-break summary** — completed / moved+skipped / minutes / objectives practiced; support usage; evidence collected; mastery movement ONLY where durable evidence supports it ("completion alone never counts"); suggested teacher questions; remaining priorities → share with teacher / carry to next break.

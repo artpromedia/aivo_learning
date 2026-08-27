@@ -200,6 +200,35 @@ describe("CalendarImportCard", () => {
     expect(findButton("Publish calendar")!.disabled).toBe(true);
   });
 
+  it("switching the target district invalidates the held preview", async () => {
+    getCurriculumCoverage.mockResolvedValue({
+      status: "success",
+      data: {
+        ...COVERAGE,
+        districtIds: [
+          { districtId: "district-1", districtName: "Unified 12" },
+          { districtId: "district-2", districtName: "Unified 99" },
+        ],
+      },
+    });
+    previewCalendarImport.mockResolvedValue({ status: "success", data: PREVIEW });
+    await render(<CalendarImportCard />);
+    await stageFile();
+    await act(async () => findButton("Preview")!.click());
+    expect(findButton("Publish calendar")!.disabled).toBe(false);
+
+    const select = document.body.querySelector("select")!;
+    await act(async () => {
+      select.value = "district-2";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    // The preview was scoped to district-1 — it must clear, and Publish
+    // must disable until the admin re-previews against district-2.
+    expect(text()).not.toContain("Thanksgiving Break");
+    expect(findButton("Publish calendar")!.disabled).toBe(true);
+    expect(publishCalendarImport).not.toHaveBeenCalled();
+  });
+
   it("renders the honest no-district note when no identifier is on file", async () => {
     getCurriculumCoverage.mockResolvedValue({
       status: "success",

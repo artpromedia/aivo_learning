@@ -135,6 +135,85 @@ def test_ics_categories_can_classify_summer():
     assert parsed.breaks[0]["kind"] == "summer"
 
 
+def test_ics_classification_is_conservative_about_non_closures():
+    """Season words and event names must NEVER become instructional pauses
+    (adversarial-review finding): a false break silently pauses teaching
+    for a whole scope, while a skipped closure is visible in the preview."""
+    ics_lines = ["BEGIN:VCALENDAR"]
+    for i, summary in enumerate(
+        [
+            "Fall Picture Day",
+            "First Day of Spring Semester",
+            "Summer School Registration Opens",
+            "Winter Concert",
+            "Holiday Concert",
+            "Spring Break Art Fair",
+        ]
+    ):
+        ics_lines += [
+            "BEGIN:VEVENT",
+            f"DTSTART;VALUE=DATE:2026090{i + 1}",
+            f"SUMMARY:{summary}",
+            "END:VEVENT",
+        ]
+    ics_lines.append("END:VCALENDAR")
+    parsed = parse_ics_calendar("\n".join(ics_lines))
+    assert parsed.breaks == []
+    assert len(parsed.skipped) == 6
+
+
+def test_ics_datetime_midnight_dtend_is_exclusive():
+    # RFC 5545: DTEND is non-inclusive for DATE-TIME too — a midnight end
+    # is the instant the NEXT day begins, not a closure day.
+    ics = "\n".join(
+        [
+            "BEGIN:VEVENT",
+            "DTSTART:20261125T000000",
+            "DTEND:20261128T000000",
+            "SUMMARY:Thanksgiving Break",
+            "END:VEVENT",
+        ]
+    )
+    parsed = parse_ics_calendar(ics)
+    assert parsed.breaks[0]["start_date"] == "2026-11-25"
+    assert parsed.breaks[0]["end_date"] == "2026-11-27"
+
+
+def test_ics_recurring_closure_warns_instead_of_silently_collapsing():
+    ics = "\n".join(
+        [
+            "BEGIN:VEVENT",
+            "DTSTART;VALUE=DATE:20260904",
+            "SUMMARY:No School - Staff Development",
+            "RRULE:FREQ=MONTHLY;COUNT=9",
+            "END:VEVENT",
+        ]
+    )
+    parsed = parse_ics_calendar(ics)
+    assert len(parsed.breaks) == 1
+    assert any("recurs" in w and "first occurrence" in w for w in parsed.warnings)
+
+
+def test_ics_duration_whole_day_spans_import():
+    ics = "\n".join(
+        [
+            "BEGIN:VEVENT",
+            "DTSTART;VALUE=DATE:20261123",
+            "DURATION:P5D",
+            "SUMMARY:Thanksgiving Break",
+            "END:VEVENT",
+            "BEGIN:VEVENT",
+            "DTSTART:20261201T090000",
+            "DURATION:PT2H",
+            "SUMMARY:Winter Break Planning Holiday",
+            "END:VEVENT",
+        ]
+    )
+    parsed = parse_ics_calendar(ics)
+    assert parsed.breaks[0]["end_date"] == "2026-11-27"  # P5D exclusive → 5 days
+    assert any("unsupported DURATION" in s["reason"] for s in parsed.skipped)
+
+
 # ---------------------------------------------------------------------------
 # CSV parsing
 # ---------------------------------------------------------------------------
@@ -185,6 +264,52 @@ def test_csv_accepts_us_dates_and_default_break_type():
     assert parsed.breaks[0]["start_date"] == "2026-12-21"
     assert parsed.breaks[0]["end_date"] == "2027-01-01"
     assert parsed.breaks[0]["kind"] == "break"
+
+
+def test_csv_untyped_break_names_with_term_substrings_stay_breaks():
+    """Adversarial-review finding: 'Half Term Break' / 'Midterm Break'
+    must classify as CLOSURES — the closure word wins before term
+    inference, and 'midterm' never matches a word-bounded 'term'."""
+    csv_text = "\n".join(
+        [
+            "name,start_date,end_date",
+            "Half Term Break,2026-10-26,2026-10-30",
+            "Midterm Break,2027-02-15,2027-02-19",
+        ]
+    )
+    parsed = parse_csv_calendar(csv_text)
+    assert parsed.terms == []
+    assert [b["name"] for b in parsed.breaks] == ["Half Term Break", "Midterm Break"]
+    assert all(b["kind"] == "break" for b in parsed.breaks)
+
+
+def test_csv_term_number_only_tables_classify_as_terms():
+    """A term-table export whose only signal is the number column."""
+    csv_text = "\n".join(
+        [
+            "term,start,end",
+            "1,2026-08-15,2026-12-18",
+            "2,2027-01-05,2027-05-28",
+        ]
+    )
+    parsed = parse_csv_calendar(csv_text)
+    assert parsed.breaks == []
+    assert [t["term_number"] for t in parsed.terms] == [1, 2]
+
+
+def test_csv_out_of_range_term_numbers_are_row_problems():
+    with pytest.raises(CalendarImportError) as exc:
+        parse_csv_calendar(
+            "type,name,term_number,start,end\nterm,Zero,0,2026-08-15,2026-12-18"
+        )
+    assert any("out of range" in p for p in exc.value.problems)
+
+    thirteen = ["type,name,start,end"] + [
+        f"term,Term {i},2026-0{(i % 8) + 1}-01,2026-0{(i % 8) + 1}-02" for i in range(13)
+    ]
+    with pytest.raises(CalendarImportError) as exc:
+        parse_csv_calendar("\n".join(thirteen))
+    assert any("more than 12 term rows" in p for p in exc.value.problems)
 
 
 def test_csv_reports_every_bad_row_with_line_numbers():
@@ -326,3 +451,13 @@ def test_import_route_maps_parse_errors_to_422_with_problems():
         _import("DISTRICT_ADMIN", content="name,kind\nWinter,break")
     assert exc.value.status_code == 422
     assert "problems" in exc.value.detail
+
+
+def test_import_route_scope_matrix_blocks_privilege_widening():
+    # A SCHOOL_ADMIN may never publish a DISTRICT-wide calendar.
+    with pytest.raises(HTTPException) as exc:
+        _import("SCHOOL_ADMIN", content=CSV_FULL, scope_type="DISTRICT")
+    assert exc.value.status_code == 403
+    # …but SCHOOL scope stays available to them (preview touches no store).
+    out = _import("SCHOOL_ADMIN", content=CSV_FULL, scope_type="SCHOOL")
+    assert out["committed"] is False

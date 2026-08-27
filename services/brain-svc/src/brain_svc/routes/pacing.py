@@ -11,7 +11,7 @@ import logging
 from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -59,6 +59,7 @@ from brain_svc.services.pacing_engine import (
     build_holiday_prep,
     build_pacing_weeks,
     build_summer_bridge,
+    flatten_unit_weeks,
     next_grade_band,
     normalize_uploaded_scope,
     validate_calendar_payload,
@@ -418,6 +419,21 @@ async def put_scope_calendar(
     return await _publish_scope_calendar(db, auth, scope, scope_id, calendar)
 
 
+#: Which scope types each admin tier may publish/import calendars for.
+#: A SCHOOL_ADMIN must never publish a DISTRICT-wide calendar — the widest
+#: scope they govern is their school (tenant binding already prevents
+#: cross-tenant writes; this matrix prevents privilege WIDENING inside a
+#: tenant). Service/platform tiers act on behalf of an already-authorized
+#: admin (the BFF verifies before proxying).
+_SCOPE_CALENDAR_ROLE_MATRIX: dict[str, frozenset[str]] = {
+    "service": frozenset({"DISTRICT", "SCHOOL", "CLASSROOM"}),
+    "admin": frozenset({"DISTRICT", "SCHOOL", "CLASSROOM"}),
+    "PLATFORM_ADMIN": frozenset({"DISTRICT", "SCHOOL", "CLASSROOM"}),
+    "DISTRICT_ADMIN": frozenset({"DISTRICT", "SCHOOL", "CLASSROOM"}),
+    "SCHOOL_ADMIN": frozenset({"SCHOOL", "CLASSROOM"}),
+}
+
+
 def _require_scope_calendar_access(scope_type: str, auth: AuthClaims) -> str:
     """Shared gate for every scope-calendar write path (publish + import)."""
     scope = scope_type.upper()
@@ -425,6 +441,12 @@ def _require_scope_calendar_access(scope_type: str, auth: AuthClaims) -> str:
         raise HTTPException(status_code=400, detail=f"scope_type must be one of {sorted(_SCOPE_CALENDAR_TYPES)}")
     if auth.role not in _SCOPE_CALENDAR_ROLES:
         raise HTTPException(status_code=403, detail="admin or service credentials required")
+    allowed_scopes = _SCOPE_CALENDAR_ROLE_MATRIX.get(auth.role, frozenset())
+    if scope not in allowed_scopes:
+        raise HTTPException(
+            status_code=403,
+            detail=f"role {auth.role} may not publish a {scope}-scoped calendar",
+        )
     return scope
 
 
@@ -521,7 +543,9 @@ class ScopeCalendarImportInput(BaseModel):
     the full preview WITHOUT writing; ``commit=True`` publishes through the
     exact same plane as the manual PUT."""
 
-    content: str = Field(..., min_length=1)
+    # max_length bounds the materialized string BEFORE any parsing work —
+    # the byte-accurate cap re-checks inside parse_calendar_import.
+    content: str = Field(..., min_length=1, max_length=1_048_576)
     format: str | None = Field(default=None, max_length=8)  # "ics" | "csv" | auto
     name: str | None = None
     academic_year: str | None = None
@@ -557,14 +581,27 @@ async def import_scope_calendar(
         )
         raise HTTPException(status_code=422, detail={"problems": exc.problems}) from exc
 
-    calendar = ScopeCalendarInput(
-        name=body.name,
-        academic_year=body.academic_year,
-        timezone=body.timezone,
-        terms=[TermInput(**t) for t in parsed.terms],
-        breaks=[BreakInput(**b) for b in parsed.breaks],
-        tenant_id=body.tenant_id,
-    )
+    try:
+        calendar = ScopeCalendarInput(
+            name=body.name,
+            academic_year=body.academic_year,
+            timezone=body.timezone,
+            terms=[TermInput(**t) for t in parsed.terms],
+            breaks=[BreakInput(**b) for b in parsed.breaks],
+            tenant_id=body.tenant_id,
+        )
+    except ValidationError as exc:
+        # Parser output the publish models refuse (e.g. a term number the
+        # tables cannot store) is a 422 problems report — never a 500,
+        # and preview mode surfaces it like any other validation problem.
+        inc_counter(
+            "brain_pacing_calendar_imports_total",
+            {"format": fmt, "outcome": "validation_error"},
+        )
+        raise HTTPException(
+            status_code=422,
+            detail={"problems": [e.get("msg", "invalid value") for e in exc.errors()]},
+        ) from exc
     validation_problems = validate_calendar_payload(parsed.terms, parsed.breaks)
     preview = {
         "format": fmt,
@@ -1102,9 +1139,15 @@ async def get_current_pacing_week(
 
 class RebasePacingRequest(BaseModel):
     subject: str = Field(..., min_length=1, max_length=64)
-    # Operational/test injection of "today" (ISO date). Production callers
-    # omit it; the boundary then falls on the real current date.
+    # Operational/test injection of "today" (ISO date). Restricted to
+    # service/platform callers — a family-facing caller could otherwise
+    # move the boundary into the past and re-lay weeks that already
+    # happened, breaking the preserved-history guarantee.
     on: str | None = None
+
+
+#: Roles allowed to override the rebase boundary date.
+_REBASE_BOUNDARY_OVERRIDE_ROLES = frozenset({"service", "admin", "PLATFORM_ADMIN"})
 
 
 @router.post("/{learner_id}/pacing/rebase")
@@ -1134,6 +1177,11 @@ async def rebase_pacing_plan(
     An in-sync plan is an idempotent no-op (``rebased: false``).
     """
     verify_learner_access(db, auth, learner_id)
+    if request.on is not None and auth.role not in _REBASE_BOUNDARY_OVERRIDE_ROLES:
+        raise HTTPException(
+            status_code=403,
+            detail="only service/platform callers may override the rebase boundary date",
+        )
     on_date = _require_iso_date(request.on, "on") if request.on else date.today().isoformat()
 
     plan = db.execute(
@@ -1205,6 +1253,15 @@ async def rebase_pacing_plan(
 
     scope = safe_json_parse(plan.get("source_scope_sequence"))
     scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope or []}
+    total_unit_weeks = len(flatten_unit_weeks(scope_dict))
+    if total_unit_weeks == 0:
+        # A corrupt/NULL stored scope must never turn a rebase into a
+        # deletion of the remaining week map — refuse and point at
+        # regeneration, which rebuilds the scope itself.
+        raise HTTPException(
+            status_code=422,
+            detail="Plan has no stored scope to re-lay — regenerate the plan instead",
+        )
     new_weeks = build_pacing_weeks(
         scope_dict,
         breaks,

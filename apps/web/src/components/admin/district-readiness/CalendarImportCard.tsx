@@ -106,7 +106,13 @@ export function CalendarImportCard() {
               {t("district")}
               <select
                 value={effectiveDistrict}
-                onChange={(e) => setDistrictId(e.target.value)}
+                onChange={(e) => {
+                  setDistrictId(e.target.value);
+                  // The preview is scoped to ONE district; switching the
+                  // target invalidates it — publish must re-preview.
+                  setPreview(null);
+                  setPreviewError(null);
+                }}
                 className="min-h-[40px] rounded-lg border border-default bg-card px-3 text-[13px] font-semibold text-ink"
               >
                 {districts.map((d) => (

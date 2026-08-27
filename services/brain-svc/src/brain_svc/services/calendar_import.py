@@ -31,38 +31,50 @@ from datetime import date, timedelta
 #: beyond this is not a calendar and must not reach the parser.
 MAX_IMPORT_CONTENT_BYTES = 1_048_576
 
-#: Break kinds the pacing tables understand ("summer" gets special handling
-#: in summer-bridge selection; everything else paces as a plain closure).
-_SUMMER_KEYWORDS = ("summer",)
-_CLOSURE_KEYWORDS = (
-    "break",
-    "holiday",
-    "recess",
-    "vacation",
-    "no school",
-    "no-school",
-    "school closed",
-    "closed",
-    "closure",
-    "day off",
-    "in-service",
-    "inservice",
-    "professional development",
-    "teacher workday",
-    "thanksgiving",
-    "winter",
-    "spring",
-    "fall",
+#: Classification is CONSERVATIVE by design: a false "break" silently
+#: turns instruction days into pauses for a whole scope, while a skipped
+#: real closure lands in the preview's `skipped` list WITH a reason the
+#: admin can act on. So closure matching requires an explicit closure
+#: word (word-bounded — "Midterm" never matches "term", "Fall Picture
+#: Day" never matches anything here), events that name a school EVENT
+#: (concert, picture day, registration…) are always skipped even when a
+#: closure word co-occurs ("Holiday Concert"), and bare season words are
+#: NOT closure signals.
+_CLOSURE_RE = re.compile(
+    r"\b(?:break|breaks|recess|vacation|holiday|holidays|closure|closures)\b"
+    r"|no[\s-]school"
+    r"|school[s]?\s+closed"
+    r"|district\s+closed"
+    r"|closed\s+for\b"
+    r"|day\s+off"
+    r"|in-?service"
+    r"|professional\s+development"
+    r"|teacher\s+work\s?day",
+    re.IGNORECASE,
 )
 
-_TERM_KEYWORDS = (
-    "term",
-    "semester",
-    "quarter",
-    "trimester",
-    "marking period",
-    "grading period",
+#: Event-type words that mark a happening ON a school day, not a closure.
+#: These veto a closure match ("Holiday Concert", "Winter Break Art Fair").
+_EVENT_VETO_RE = re.compile(
+    r"\b(?:concert|assembly|picture|registration|meeting|dance|fair|game|"
+    r"practice|tryout|rehearsal|celebration|performance|fundraiser|program|"
+    r"night|spirit|graduation|ceremony|orientation|open\s+house)\b",
+    re.IGNORECASE,
 )
+
+_SUMMER_RE = re.compile(r"\bsummer\b", re.IGNORECASE)
+
+#: Word-bounded term signals ("Midterm Break" does NOT match \bterm\b —
+#: "midterm" is one word; "Half Term Break" carries "break" and is
+#: classified as a closure BEFORE term inference runs).
+_TERM_RE = re.compile(
+    r"\b(?:term|semester|quarter|trimester)\b|marking\s+period|grading\s+period",
+    re.IGNORECASE,
+)
+
+#: Terms the calendar tables accept (TermInput ge=1 le=12) — enforced in
+#: the parser so an out-of-range number is a row error, never a 500.
+MAX_TERM_NUMBER = 12
 
 
 @dataclass
@@ -124,29 +136,44 @@ def _ics_property(line: str) -> tuple[str, dict[str, str], str] | None:
     return m.group(1).upper(), params, m.group(3)
 
 
-def _parse_ics_date(value: str, params: dict[str, str]) -> tuple[date | None, bool]:
-    """Returns (date, is_all_day). DATE form YYYYMMDD; DATE-TIME form
-    YYYYMMDDTHHMMSS[Z] (any timezone param — only the calendar day matters
-    for pacing, matching how the calendar tables store dates)."""
+def _parse_ics_date(value: str, params: dict[str, str]) -> tuple[date | None, bool, bool]:
+    """Returns (date, is_all_day, is_midnight). DATE form YYYYMMDD;
+    DATE-TIME form YYYYMMDDTHHMMSS[Z] (any timezone param — only the
+    calendar day matters for pacing, matching how the calendar tables
+    store dates). ``is_midnight`` marks a DATE-TIME at exactly T000000:
+    RFC 5545 DTEND is non-inclusive for DATE-TIME too, so a midnight end
+    is the instant the NEXT day begins, not a day of closure."""
     v = value.strip()
     all_day = params.get("VALUE", "").upper() == "DATE" or ("T" not in v and len(v) == 8)
-    m = re.match(r"^(\d{4})(\d{2})(\d{2})", v)
+    m = re.match(r"^(\d{4})(\d{2})(\d{2})(?:T(\d{6}))?", v)
     if not m:
-        return None, all_day
+        return None, all_day, False
+    midnight = m.group(4) == "000000"
     try:
-        return date(int(m.group(1)), int(m.group(2)), int(m.group(3))), all_day
+        return date(int(m.group(1)), int(m.group(2)), int(m.group(3))), all_day, midnight
     except ValueError:
-        return None, all_day
+        return None, all_day, False
+
+
+#: ISO-8601 duration subset ICS exports actually use for all-day spans.
+_DURATION_RE = re.compile(r"^P(?:(\d+)W)?(?:(\d+)D)?$", re.IGNORECASE)
 
 
 def _classify_ics_event(summary: str, categories: str) -> str | None:
-    """'summer' | 'break' for recognized school closures; None = skip."""
-    haystack = f"{categories} {summary}".lower()
-    if any(k in haystack for k in _SUMMER_KEYWORDS):
+    """'summer' | 'break' for recognized school closures; None = skip.
+
+    Conservative on purpose (see the keyword-table comment): requires an
+    explicit closure word, vetoes event-type words, and treats a season
+    word as a KIND refinement only — never as the closure signal itself.
+    """
+    haystack = f"{categories} {summary}"
+    if _EVENT_VETO_RE.search(haystack):
+        return None
+    if not _CLOSURE_RE.search(haystack):
+        return None
+    if _SUMMER_RE.search(haystack):
         return "summer"
-    if any(k in haystack for k in _CLOSURE_KEYWORDS):
-        return "break"
-    return None
+    return "break"
 
 
 def parse_ics_calendar(content: str) -> ParsedCalendar:
@@ -171,7 +198,7 @@ def parse_ics_calendar(content: str) -> ParsedCalendar:
                 result.skipped.append({"item": label, "reason": "event has no DTSTART"})
                 continue
             start_params, start_value = props["DTSTART"]
-            start, _ = _parse_ics_date(start_value, start_params)
+            start, _, _ = _parse_ics_date(start_value, start_params)
             if start is None:
                 result.skipped.append(
                     {"item": label, "reason": f"unparseable DTSTART {start_value!r}"}
@@ -179,16 +206,32 @@ def parse_ics_calendar(content: str) -> ParsedCalendar:
                 continue
             if "DTEND" in props:
                 end_params, end_value = props["DTEND"]
-                end, end_all_day = _parse_ics_date(end_value, end_params)
+                end, end_all_day, end_midnight = _parse_ics_date(end_value, end_params)
                 if end is None:
                     result.skipped.append(
                         {"item": label, "reason": f"unparseable DTEND {end_value!r}"}
                     )
                     continue
-                # RFC 5545: an all-day DTEND is EXCLUSIVE; the calendar
+                # RFC 5545: DTEND is EXCLUSIVE — for all-day DATE values
+                # always, and for DATE-TIME values landing exactly on
+                # midnight (the instant the next day begins). The calendar
                 # tables store inclusive end dates.
-                if end_all_day and end > start:
+                if (end_all_day or end_midnight) and end > start:
                     end = end - timedelta(days=1)
+            elif "DURATION" in props:
+                dm = _DURATION_RE.match(props["DURATION"][1].strip())
+                if not dm or (dm.group(1) is None and dm.group(2) is None):
+                    result.skipped.append(
+                        {
+                            "item": label,
+                            "reason": f"unsupported DURATION {props['DURATION'][1]!r} "
+                            "(only whole-day P<n>D / P<n>W spans import)",
+                        }
+                    )
+                    continue
+                days = int(dm.group(1) or 0) * 7 + int(dm.group(2) or 0)
+                # Duration spans are exclusive like DTEND: P1D = one day.
+                end = start + timedelta(days=max(days - 1, 0))
             else:
                 end = start
             if end < start:
@@ -202,7 +245,8 @@ def parse_ics_calendar(content: str) -> ParsedCalendar:
                 result.skipped.append(
                     {
                         "item": label,
-                        "reason": "not recognized as a school closure (no break/holiday keyword)",
+                        "reason": "not recognized as a school closure (no explicit "
+                        "break/holiday/no-school wording, or names a school event)",
                     }
                 )
                 continue
@@ -214,6 +258,15 @@ def parse_ics_calendar(content: str) -> ParsedCalendar:
                     "end_date": end.isoformat(),
                 }
             )
+            # Lossless-by-inventory: a recurring closure imports only its
+            # first occurrence — say so instead of silently dropping the
+            # other dates.
+            if "RRULE" in props or "RDATE" in props:
+                result.warnings.append(
+                    f"'{label}' recurs (RRULE/RDATE); only the first occurrence "
+                    "was imported — add the remaining closure dates via CSV or "
+                    "an expanded export"
+                )
             continue
         if not in_event:
             continue
@@ -221,7 +274,10 @@ def parse_ics_calendar(content: str) -> ParsedCalendar:
         if prop is None:
             continue
         name, params, value = prop
-        if name in ("DTSTART", "DTEND", "SUMMARY", "CATEGORIES") and name not in props:
+        if (
+            name in ("DTSTART", "DTEND", "SUMMARY", "CATEGORIES", "DURATION", "RRULE", "RDATE")
+            and name not in props
+        ):
             props[name] = (params, value)
 
     if not result.breaks and not result.skipped:
@@ -329,11 +385,18 @@ def parse_csv_calendar(content: str) -> ParsedCalendar:
 
         name = cells.get("name")
         row_type_raw = cells.get("type", "").lower()
-        is_term = row_type_raw in ("term", "semester", "quarter", "trimester") or (
-            not row_type_raw
-            and name is not None
-            and any(k in name.lower() for k in _TERM_KEYWORDS)
-        )
+        # Untyped rows: an explicit CLOSURE word wins first ("Half Term
+        # Break" / "Midterm Break" are breaks, never terms), then a
+        # word-bounded term keyword, then a bare term_number cell (a
+        # term-table export whose only signal is the number column).
+        if row_type_raw:
+            is_term = row_type_raw in ("term", "semester", "quarter", "trimester")
+        elif name is not None and _CLOSURE_RE.search(name):
+            is_term = False
+        elif name is not None and _TERM_RE.search(name):
+            is_term = True
+        else:
+            is_term = "term_number" in cells
         if row_type_raw and not is_term and row_type_raw not in ("break", "holiday", "closure", "summer"):
             problems.append(
                 f"row {line_no}: unknown type {row_type_raw!r} (use term or break)"
@@ -349,10 +412,22 @@ def parse_csv_calendar(content: str) -> ParsedCalendar:
                         f"row {line_no}: term_number {cells['term_number']!r} is not an integer"
                     )
                     continue
+                if not (1 <= term_number <= MAX_TERM_NUMBER):
+                    problems.append(
+                        f"row {line_no}: term_number {term_number} is out of range "
+                        f"(1..{MAX_TERM_NUMBER})"
+                    )
+                    continue
             else:
                 auto_term_number += 1
                 term_number = auto_term_number
                 auto_numbered = True
+                if term_number > MAX_TERM_NUMBER:
+                    problems.append(
+                        f"row {line_no}: more than {MAX_TERM_NUMBER} term rows — "
+                        "number them explicitly or split the file"
+                    )
+                    continue
             result.terms.append(
                 {
                     "term_number": term_number,

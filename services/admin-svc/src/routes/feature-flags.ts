@@ -24,6 +24,8 @@ import {
   ENTERPRISE_FLAG_META,
   type FlagMeta,
   type FlagRiskBand,
+  killSwitchEnvVar,
+  readBooleanFromSource,
   resolveEnterpriseFlags,
 } from "@aivo/feature-flags";
 
@@ -112,7 +114,12 @@ export function registerFeatureFlagRoutes(app: FastifyInstance, db: any): void {
 
       const enterprise: FlagSnapshot[] = Object.values(ENTERPRISE_FLAG_META).map((meta) => ({
         ...meta,
-        active: overrides[meta.key] ?? resolved[meta.key],
+        // Kill wins over EVERYTHING, an ON override included — the console
+        // must report the enforced state, or an operator mid-incident sees
+        // "active" on a feature the kill env has already stopped.
+        active: readBooleanFromSource(env, killSwitchEnvVar(meta.key), false)
+          ? false
+          : (overrides[meta.key] ?? resolved[meta.key]),
       }));
 
       const sprintPipeline = SPRINT_PIPELINE_FLAGS.map((meta) => ({

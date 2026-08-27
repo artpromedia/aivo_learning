@@ -578,3 +578,54 @@ def test_rebase_preserves_elapsed_weeks_and_relays_future_onto_new_calendar(fixt
         assert again["state"] == "in_sync"
     finally:
         db.close()
+
+
+def test_rebase_guards_boundary_override_and_empty_scope(fixture_rows):
+    import asyncio
+
+    from fastapi import HTTPException
+
+    from brain_svc.routes.pacing import RebasePacingRequest, rebase_pacing_plan
+
+    ids = fixture_rows
+    db = SessionLocal()
+    try:
+        # A parent may rebase but NEVER move the boundary into the past —
+        # elapsed weeks are a record, not a draft (adversarial-review fix).
+        parent = _RouteAuth("PARENT")
+        parent.sub = ids["parent_user"]
+        with pytest.raises(HTTPException) as exc:
+            asyncio.run(
+                rebase_pacing_plan(
+                    ids["l1"],
+                    RebasePacingRequest(subject="math", on="2026-08-24"),
+                    db=db,
+                    auth=parent,
+                )
+            )
+        assert exc.value.status_code == 403
+
+        # A corrupt/NULL stored scope must refuse (422), never delete the
+        # remaining week map and insert nothing.
+        db.execute(
+            text(
+                """UPDATE learner_pacing_plans
+                   SET source_scope_sequence = NULL, rebase_state = 'rebase_required'
+                   WHERE id = :pid"""
+            ),
+            {"pid": ids["l2_plan"]},
+        )
+        db.commit()
+        with pytest.raises(HTTPException) as exc:
+            asyncio.run(
+                rebase_pacing_plan(
+                    ids["l2"],
+                    RebasePacingRequest(subject="math"),
+                    db=db,
+                    auth=_RouteAuth("service"),
+                )
+            )
+        assert exc.value.status_code == 422
+        assert "regenerate" in str(exc.value.detail)
+    finally:
+        db.close()
