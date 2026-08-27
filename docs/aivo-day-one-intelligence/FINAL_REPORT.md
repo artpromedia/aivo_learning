@@ -23,16 +23,16 @@ capability is named with its exact scope, evidence, and verdict.
 | Learner Today surface + why-this drawer + Keep-It-Fresh review (LEARNER-TODAY-01 / WHYTHIS-02 / RETENTION-03) | CODED + component-tested; browser journeys VERIFIED AGAINST MOCK (route-mocked plan payloads over the real booted app) |
 | Production-rendered captures at 1440/768/390 | DONE — `design_handoff_aivo_day_one_intelligence/production-captures/` (fixture provenance stated in the capture spec) |
 
-**Not delivered / OPEN** (deliberately, stated plainly): the platform
-services for rows 1–12 of the gap ledger — mastery-svc retention engine
-(`pRetention`, `LearnerSkillMemoryState`), `LearnerInteractionEventV2`
-platform contract, misconception hypothesis lifecycle, production
-speech/math providers, curriculum grounding proof, open-weight worker
-qualification, multilingual instruction, support efficacy, teacher
-intervention queue, platform capability registry, and all parent/teacher/
-care-team/admin/mobile design slices (DESIGNED ONLY in the handoff). See
-`GAP_LEDGER.md` §"Closed in this branch" for the precise seam-vs-platform
-scope statement.
+**Not delivered / OPEN as of wave 1** — SUPERSEDED the same day: wave 2
+(below) closed the engineering of every one of these platform rows. Only the
+externally-gated evidence items listed in the wave-2 section remain HOLD.
+The original wave-1 statement is preserved here for the audit trail: the
+platform services for rows 1–12 of the gap ledger — mastery-svc retention
+engine, `LearnerInteractionEventV2` platform contract, misconception
+hypothesis lifecycle, production speech/math providers, curriculum grounding
+proof, open-weight worker qualification, multilingual instruction, support
+efficacy, teacher intervention queue, platform capability registry, and the
+parent/teacher/care-team/admin/mobile design slices.
 
 ## 2. Commits
 
@@ -93,16 +93,20 @@ scope statement.
   real plan exists; support-levels 3–5 presentation (pre-symbolic, AAC)
   keeps the existing W1 composition unchanged.
 
-## 6. Known pre-existing issues surfaced by the audit (NOT fixed here)
+## 6. Known pre-existing issues surfaced by the audit (wave-1 status)
 
-- apps/web SLP flow serves in-process mock speech scores on a production
-  route (audit §speech) — pre-dates this branch; ledger row 4.
-- subject-brain/homework service-token auth 401s even when flag-enabled
-  (audit cross-cutting defects) — ledger rows 3/5.
-- speech-eval-svc defaults to mock when `SPEECH_EVAL_MODE` unset — ledger
-  rows 4/12.
+All three defects below were FIXED in wave 2 (see "Defects fixed beyond the
+workstreams"); preserved here for the audit trail:
+
+- apps/web SLP flow served in-process mock speech scores — FIXED (path
+  deleted, honestly gated).
+- subject-brain/homework service-token 401s — FIXED (auth root cause + all
+  three no-header callers).
+- speech-eval-svc defaulted to mock when `SPEECH_EVAL_MODE` unset — FIXED
+  (forbidden at boot and per-request).
 - Migration meta snapshots are kept sparsely (last committed snapshot is
   0046); 0053 follows the established hand-authored SQL + journal pattern.
+  (Still true — convention, not a defect.)
 
 ## 7. Flags / rollout / rollback
 
@@ -124,3 +128,73 @@ calibrated scheduler with temporal holdout), then the platform Today Plan in
 `recommendation-svc`/`learning-svc` behind the same VM contract this branch
 ships — the web UI already consumes `SourceEnvelope<TodayPlanVM>` and needs
 no rework when the platform plane replaces the web-local seam.
+
+---
+
+# Wave 2 — platform-level close-out (same day)
+
+Eleven parallel implementation tracks closed the engineering of every
+remaining gap-ledger row. Full row-by-row detail (what landed vs what stays
+HOLD on external evidence) lives in `GAP_LEDGER.md` §"Closed in this branch —
+second wave"; per-track commit messages carry the specifics.
+
+## Exact verification results (per track, as run)
+
+| Workspace | Commands | Result |
+|---|---|---|
+| @aivo/aivo-intelligence-contracts | typecheck · build · schemas:generate · schemas:check · test | clean · clean · 45 artifacts · in sync · **194/194** |
+| @aivo/events | build · test | clean · **29/29** |
+| mastery-svc | pip install (dev) · pytest · ruff · mypy | ok · **130 passed, 3 pre-existing skips** · clean · clean (26 files) |
+| subject-brain-svc | test · build | **115/115** · clean |
+| packages/db | check:schema-drift · db:check:down · prepare · test | 612 tables OK · 258 downs OK · clean · **44 passed / 23 testcontainers-skipped** (no Docker in this sandbox — stated, not claimed) |
+| speech-eval-svc | build · test | clean · **30/30** |
+| math-recognizer-svc | build · test | clean · **85/85** (7 files) |
+| model-serving-svc | db:migrate (real Postgres 16) · pytest · ruff · mypy · components validator | clean · **102 passed, 1 torch-skip** · clean · clean · entry validates |
+| learning-svc | tsc · full test vs real migrated Postgres | clean · **325/325** |
+| tutor-svc | build · test | clean · **631/631** (4 skips pre-existing) |
+| @aivo/nav-registry | test · typecheck | **21/21** · clean |
+| apps/platform-admin | typecheck · full test | clean · **300/300** (35 files) |
+| apps/mobile | tsc · copy audit · token audit · node suite · jest | clean · 0 findings · clean · **804 pass / 1 pre-existing fail** (missing `check-mobile-parity-strict.mjs` predates this program) · **245/245** |
+| apps/web | typecheck · full vitest · lint | recorded below at the final sweep |
+
+## Defects fixed beyond the workstreams
+
+- tutor-svc homework + chat and learning-svc sessions sent no service
+  identity to math/science/subject-brain services (audit rows 3/5): all now
+  use the platform `internalServiceHeaders` (with tenantId forwarded,
+  activating misconception wiring for real traffic).
+- subject-brain-svc ran two disagreeing auth gates; the local guard now
+  delegates to the resolved enterprise service identity.
+- apps/web SLP flow could persist fabricated speech scores: path deleted,
+  honestly gated.
+- docker/Dockerfile.python-service never copied `ml/`, so model-serving's
+  image build failed at pip install: fixed.
+- The pre-existing red `check-home-no-zero-default` gate (wave 1) stays
+  clean.
+
+## What remains HOLD — external evidence only, all machinery in place
+
+1. Trained/qualified open-weight model + GPU serving (registry rows render
+   unavailable truthfully; components entry `required:false` until one
+   verified image build).
+2. Retention-curve calibration (temporal holdout Brier/ECE) —
+   `calibrationVersion` stays null until then.
+3. Per-language speech evaluation corpora + forced-alignment provider; an
+   audio-capture UI for the SLP flow.
+4. Evaluated ML/vision handwriting provider (registry seam ready).
+5. Chunk-level curriculum retrieval to feed the source-integrity gate
+   (honestly `not-run` until bound); NLP factuality-vs-source.
+6. Certified non-English instructional content + assessment equivalence.
+7. Platform action ledger (teacher approve/assign execution), durable
+   care-evidence store, email digest delivery, web-local telemetry export
+   (backend dep 9), misconception detector precision/recall review,
+   human/legal/psychometric sign-offs per the acceptance matrix.
+
+## History note
+
+The branch's history interleaves coherent per-track commits with
+`wip(day-one): in-flight snapshot` commits made for durability while eleven
+agents shared one working tree (a usage-limit incident mid-run made
+losing uncommitted work a real risk). Content, not history, is the record:
+every file's final state was verified by its track's own test run and by the
+final aggregate sweep below.

@@ -89,3 +89,28 @@ and every platform-service backend dependency (items 3–10 in
 branch presents a mock as a production capability: with no plan service data
 the learner sees the real W1 home, and review checks exist only where a real
 completed scored lesson donated a real check step.
+
+---
+
+# Wave 2 update (2026-08-27, same branch)
+
+The second implementation wave moved these slices out of DESIGNED ONLY:
+
+| Slice | Status | Where |
+|---|---|---|
+| TEACHER-CLASS-01 / TEACHER-QUEUE-02 / TEACHER-REPORTS-07 | **CODED + VERIFIED** (16/16 targeted tests; real dismiss receipts, approve honest-unavailable pending the platform action ledger) | `/staff/teacher/adaptive` (+`/reports`), `apps/web/src/{server/services/adaptive-teacher,app/api/teach/adaptive,components/teacher-adaptive}` |
+| PARENT-OVERVIEW-01 / PARENT-TIMELINE-04 / PARENT-DIGEST-05 | **CODED + VERIFIED** (13/13; digest is web-render only — email not claimed) | `/parent/learners/[id]/{this-week,plan-changes,digest}`, `adaptive-family` projection + routes |
+| CARE-OVERVIEW-01 / CARE-EVIDENCE-02 | **CODED + VERIFIED** (11/11; contribute-evidence is the designed honest-unavailable mutation — no durable store yet) | `/caregiver/adaptive`, `/therapist/clients/[id]/adaptive-care` |
+| ADMIN-CAP-01 / ADMIN-GALLERY-11 / adaptive-health | **CODED + VERIFIED** (platform-admin 300/300; never-green-by-default enforced; health console renders the honest cross-plane unavailable state) | `platform/intel/{capabilities,state-gallery,adaptive-health}` |
+| MOBILE-PARITY-01 | **CODED + VERIFIED** (Jest 245/245; same wire contracts and catalog as web; Maestro not run — no device) | `apps/mobile/src/{components/today,screens/ReviewCheck.tsx}` |
+| Backend deps 3–10 | Platform engineering closed in the owning services (see docs/aivo-day-one-intelligence/GAP_LEDGER.md wave-2 table); externally-gated evidence items remain HOLD and are named there | services/* |
+
+Still DESIGNED ONLY (design exists, no code claimed): LEARNER-IDEA-04,
+LEARNER-ORAL-READING-05, LEARNER-MATH-06 (learner-facing studios — their
+BACKEND evidence planes landed this wave; the learner UIs remain to be
+built), LEARNER-SUPPORTS-07, LEARNER-PROGRESS-08, LEARNER-FALLBACK-09
+(partially covered by TodayGate's honest fallback), PARENT-PROFILE-02,
+PARENT-SUPPORTS-03, PARENT-PRIVACY-06, TEACHER-EVIDENCE-03, TEACHER-COPLAN-04,
+TEACHER-STUDIO-05, TEACHER-MEDIA-06, CARE-CHANGE-03, and the remaining
+ADMIN-02..10 consoles (their canonical data planes now exist where the
+gap-ledger says so; consoles render honest unavailable until wired).
