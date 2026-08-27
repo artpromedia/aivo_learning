@@ -36,6 +36,7 @@ import {
   RESOLVED_TARGET_SCHEMA_VERSION,
 } from "@aivo/aivo-intelligence-contracts";
 import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import {
   reportDownstreamFailure,
   type DowntreamCallContext,
@@ -470,6 +471,34 @@ export function canonicalTargetForPlanner(
 export async function resolveInstructionalTarget(
   opts: ResolveTargetOptions,
 ): Promise<ResolvedTargetBundle> {
+  // curriculumTargetV2 KILL SWITCH (default ON — the canonical target IS the
+  // shipped path). Killed → no resolver/focus calls; sessions persist an
+  // honest feature_disabled degraded provenance, never a fabricated claim.
+  if (!resolveEnterpriseFlags(process.env).curriculumTargetV2) {
+    const target = buildResolvedTarget({
+      context: null,
+      learnerId: opts.learnerId,
+      tenantId: opts.tenantId,
+      subject: opts.subject,
+      externalFocusEntry: null,
+      supplementalRequested: opts.supplementalRequested === true,
+    });
+    target.degradation = {
+      code: "feature_disabled",
+      retryable: false,
+      messageKey: "states.FEATURE_DISABLED",
+    };
+    const provenance = curriculumProvenanceValues(null);
+    provenance.curriculumProvenance = { degradationReason: "feature_disabled" };
+    return {
+      context: null,
+      target,
+      provenance,
+      externalFocusEntry: null,
+      focusEnabled: false,
+      canonicalForPlanner: null,
+    };
+  }
   const context = await fetchCurriculumContext(
     opts.learnerId,
     opts.subject,

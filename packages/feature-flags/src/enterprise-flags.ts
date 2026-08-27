@@ -59,6 +59,15 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   classroomSyncSubmissions: "AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS",
   classroomSyncFocus: "AIVO_FEATURE_CLASSROOM_SYNC_FOCUS",
   classroomSyncNotifications: "AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS",
+  // Syllabus-sync + holiday-learning program (design handoff S0-S6).
+  // curriculumTargetV2 is a KILL SWITCH (default ON — the primary Lesson
+  // Shell's canonical-resolver integration IS the shipped path); the four
+  // surface flags are dark-launch rollout gates.
+  curriculumTargetV2: "AIVO_FEATURE_CURRICULUM_TARGET_V2",
+  whyLessonPanel: "AIVO_FEATURE_WHY_LESSON_PANEL",
+  holidayPlans: "AIVO_FEATURE_HOLIDAY_PLANS",
+  districtReadinessCenter: "AIVO_FEATURE_DISTRICT_READINESS_CENTER",
+  teacherWillTeachPreview: "AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW",
   // Personalized Lesson Explainer (ADR 0017): the optional ~90s pre-lesson
   // preview. Kill switch AIVO_KILL_LESSON_EXPLAINERS derives automatically.
   personalizedLessonExplainers: "AIVO_FEATURE_LESSON_EXPLAINERS",
@@ -243,6 +252,24 @@ export function resolveEnterpriseFlags(
     classroomSyncNotifications: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.classroomSyncNotifications,
+      false,
+    ),
+    // Syllabus-sync program: kill switch defaults ON; surfaces dark-launch.
+    curriculumTargetV2: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.curriculumTargetV2,
+      true,
+    ),
+    whyLessonPanel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.whyLessonPanel, false),
+    holidayPlans: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.holidayPlans, false),
+    districtReadinessCenter: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter,
+      false,
+    ),
+    teacherWillTeachPreview: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.teacherWillTeachPreview,
       false,
     ),
     personalizedLessonExplainers: readBooleanFromSource(
@@ -695,6 +722,56 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Enables Google Classroom Cloud Pub/Sub change-feed registrations and the push endpoint. OFF → polling reconciliation only (the reliability fallback that always stays on).",
     surface: "integrations",
     riskBand: "medium",
+    defaultValue: false,
+  },
+  curriculumTargetV2: {
+    key: "curriculumTargetV2",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.curriculumTargetV2,
+    label: "Canonical instructional target (Lesson Shell)",
+    description:
+      "KILL SWITCH for the primary Lesson Shell's live curriculum resolution (brain-svc resolver + Classroom Sync focus overlay). Default TRUE — the canonical target IS the shipped path. Flipping OFF stops the resolver/focus calls for new lesson prepares; sessions persist an honest feature_disabled degraded provenance instead of a fabricated school-sync claim.",
+    surface: "ai",
+    riskBand: "high",
+    defaultValue: true,
+  },
+  whyLessonPanel: {
+    key: "whyLessonPanel",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.whyLessonPanel,
+    label: "Learner Why-This-Lesson panel",
+    description:
+      "The learner-facing 'Same goal, different path' panel (goal card + adaptation card + provenance) behind the existing WhyLesson chip. OFF → the chip renders its legacy single sentence verbatim; no dead surface.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  holidayPlans: {
+    key: "holidayPlans",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.holidayPlans,
+    label: "Parent holiday learning plans",
+    description:
+      "Parent-approved break-learning plans: hub eligibility card, creation wizard, active daily plan, replan, and the learner's holiday launch card. OFF → the surfaces are absent (never dead buttons); server-side drafts persist untouched and active plans keep serving until their effective end per rollout notes.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  districtReadinessCenter: {
+    key: "districtReadinessCenter",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter,
+    label: "District readiness + calendar center",
+    description:
+      "The Readiness/Curriculum/Calendar tabs of the district integrations console (server-computed readiness rollup, LMS convergence review, calendar hierarchy). OFF → the current console renders verbatim; readiness endpoints stay admin-readable.",
+    surface: "enterprise",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  teacherWillTeachPreview: {
+    key: "teacherWillTeachPreview",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.teacherWillTeachPreview,
+    label: "Teacher will-teach-today preview",
+    description:
+      "The teacher workspace tab that previews exactly what AIVO will teach each learner today (per-learner delivery/adaptations/source/degradation, team-authorization gated). OFF → the tab is absent.",
+    surface: "ux",
+    riskBand: "low",
     defaultValue: false,
   },
   personalizedLessonExplainers: {
