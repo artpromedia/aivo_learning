@@ -1,0 +1,1361 @@
+{
+ "version": "v3",
+ "base": {
+  "repo": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+  "branch": "main"
+ },
+ "prototypes": [
+  "AIVO Day One.dc.html",
+  "AIVO Day One Mobile.dc.html"
+ ],
+ "slices": [
+  {
+   "sliceId": "00-FOUNDATIONS",
+   "feature": "Shared state vocabulary, envelopes, receipts, view models, chip/toast primitives",
+   "roles": [
+    "all"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "n/a (package)",
+   "targetFiles": "packages/adaptive-states/** + apps/web adapter/primitives",
+   "components": [
+    "StateChip",
+    "ReceiptToast"
+   ],
+   "i18nNamespace": "states.*",
+   "states": [
+    "n/a"
+   ],
+   "permissions": "none — pure presentation contracts",
+   "tests": [
+    "vitest unit (included)"
+   ],
+   "visualEvidence": "n/a",
+   "dependencies": [],
+   "parallelSafety": "Session A owns; others read-only",
+   "status": "coded-not-verified",
+   "codeSlice": "code-slices/00-FOUNDATIONS/",
+   "blocker": null
+  },
+  {
+   "sliceId": "LEARNER-TODAY-01",
+   "feature": "Learner Today plan",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "mobile",
+    "tablet"
+   ],
+   "journeyEntry": "/learner",
+   "targetFiles": "apps/web/src/app/learner/(app)/page.tsx + components/learner/today/*",
+   "components": [
+    "TodayPlanCard",
+    "EvidenceFreshnessBadge",
+    "FallbackNotice"
+   ],
+   "i18nNamespace": "aivo.learner.today",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "coded-not-verified",
+   "blocker": "backend endpoints (28-… items 1-2) — UI ships typed unavailable states",
+   "codeSlice": "code-slices/LEARNER-TODAY-01/"
+  },
+  {
+   "sliceId": "LEARNER-WHYTHIS-02",
+   "feature": "Why-this drawer",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "mobile",
+    "tablet"
+   ],
+   "journeyEntry": "/learner?why={itemId}",
+   "targetFiles": "apps/web/src/components/learner/WhyThisDrawer.tsx",
+   "components": [
+    "WhyThisDrawer"
+   ],
+   "i18nNamespace": "aivo.learner.whyThis",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-TODAY-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "coded-not-verified",
+   "blocker": "backend endpoints (28-… items 1-2) — UI ships typed unavailable states",
+   "codeSlice": "code-slices/LEARNER-WHYTHIS-02/"
+  },
+  {
+   "sliceId": "LEARNER-RETENTION-03",
+   "feature": "Keep-It-Fresh review",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "mobile",
+    "tablet"
+   ],
+   "journeyEntry": "/learner/review/[checkId]",
+   "targetFiles": "apps/web/src/app/learner/(app)/review/[checkId]/page.tsx",
+   "components": [
+    "ReviewDueCard",
+    "UncertaintyState"
+   ],
+   "i18nNamespace": "aivo.learner.review",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-TODAY-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "coded-not-verified",
+   "blocker": "backend endpoints (28-… items 1-2) — UI ships typed unavailable states",
+   "codeSlice": "code-slices/LEARNER-RETENTION-03/"
+  },
+  {
+   "sliceId": "LEARNER-IDEA-04",
+   "feature": "Idea check (misconception repair)",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "mobile",
+    "tablet"
+   ],
+   "journeyEntry": "/learner/idea/[probeId]",
+   "targetFiles": "apps/web/src/app/learner/(app)/idea/[probeId]/page.tsx",
+   "components": [
+    "IdeaCheckCard"
+   ],
+   "i18nNamespace": "aivo.learner.idea",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-TODAY-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "LEARNER-ORAL-READING-05",
+   "feature": "Oral Reading Studio",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "tablet",
+    "mobile"
+   ],
+   "journeyEntry": "/learner/reading/[passageId]",
+   "targetFiles": "apps/web/src/app/learner/(app)/reading/[passageId]/page.tsx",
+   "components": [
+    "SpeechConfidenceToken",
+    "RecognitionConfirmation"
+   ],
+   "i18nNamespace": "aivo.learner.reading",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-TODAY-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "LEARNER-MATH-06",
+   "feature": "Math Work Studio",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "tablet",
+    "mobile"
+   ],
+   "journeyEntry": "/learner/homework (existing) + /learner/math-work",
+   "targetFiles": "apps/web/src/app/learner/(app)/homework/* + components/learner/math/*",
+   "components": [
+    "RecognitionConfirmation",
+    "ResponseModePicker"
+   ],
+   "i18nNamespace": "aivo.learner.mathWork",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-TODAY-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "LEARNER-SUPPORTS-07",
+   "feature": "My Supports (access/lang/interests)",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "mobile",
+    "tablet"
+   ],
+   "journeyEntry": "/learner/supports",
+   "targetFiles": "apps/web/src/app/learner/(app)/supports/page.tsx (extends special-needs + settings)",
+   "components": [
+    "SupportAppliedChip",
+    "LocaleCapabilityCard"
+   ],
+   "i18nNamespace": "aivo.learner.supports",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "LEARNER-PROGRESS-08",
+   "feature": "My Progress",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "mobile",
+    "tablet"
+   ],
+   "journeyEntry": "/learner/progress",
+   "targetFiles": "apps/web/src/app/learner/(app)/progress/page.tsx",
+   "components": [
+    "IndependentSupportedRetainedState"
+   ],
+   "i18nNamespace": "aivo.learner.progress",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "LEARNER-FALLBACK-09",
+   "feature": "Model/content unavailable",
+   "roles": [
+    "learner"
+   ],
+   "platforms": [
+    "web",
+    "mobile",
+    "tablet"
+   ],
+   "journeyEntry": "inline + /learner/preparing/[itemId]",
+   "targetFiles": "apps/web/src/components/learner/FallbackNotice.tsx",
+   "components": [
+    "FallbackNotice"
+   ],
+   "i18nNamespace": "aivo.learner.fallback",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-TODAY-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "PARENT-OVERVIEW-01",
+   "feature": "Family intelligence overview",
+   "roles": [
+    "parent"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "/parent/home",
+   "targetFiles": "apps/web/src/app/parent/home/page.tsx",
+   "components": [
+    "CurriculumTargetChip",
+    "EvidenceFreshnessBadge"
+   ],
+   "i18nNamespace": "aivo.parent.overview",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "PARENT-PROFILE-02",
+   "feature": "Profile revision review",
+   "roles": [
+    "parent"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "/parent/learners/[id]/learning-profile",
+   "targetFiles": "apps/web/src/app/parent/learners/[learnerId]/learning-profile/page.tsx",
+   "components": [
+    "ProfileRevisionDiff",
+    "OperationReceipt"
+   ],
+   "i18nNamespace": "aivo.parent.profile",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "PARENT-SUPPORTS-03",
+   "feature": "Supports That Help",
+   "roles": [
+    "parent"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "/parent/learners/[id]/supports",
+   "targetFiles": "apps/web/src/app/parent/learners/[learnerId]/supports/page.tsx",
+   "components": [
+    "SupportEfficacyCard"
+   ],
+   "i18nNamespace": "aivo.parent.supports",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "PARENT-TIMELINE-04",
+   "feature": "Why AIVO changed",
+   "roles": [
+    "parent"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "/parent/learners/[id]/plan-changes",
+   "targetFiles": "apps/web/src/app/parent/learners/[learnerId]/plan-changes/page.tsx",
+   "components": [
+    "OperationReceipt"
+   ],
+   "i18nNamespace": "aivo.parent.planChanges",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "PARENT-DIGEST-05",
+   "feature": "Weekly digest (web+email)",
+   "roles": [
+    "parent"
+   ],
+   "platforms": [
+    "web",
+    "email",
+    "mobile"
+   ],
+   "journeyEntry": "/parent/digest",
+   "targetFiles": "apps/web/src/app/parent/digest/page.tsx + email template",
+   "components": [
+    "EvidenceFreshnessBadge"
+   ],
+   "i18nNamespace": "aivo.parent.digest",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "PARENT-OVERVIEW-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "PARENT-PRIVACY-06",
+   "feature": "Privacy & media",
+   "roles": [
+    "parent"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "/parent/privacy",
+   "targetFiles": "apps/web/src/app/parent/privacy/page.tsx (extend consent/export/delete)",
+   "components": [
+    "OperationReceipt"
+   ],
+   "i18nNamespace": "aivo.parent.privacy",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "TEACHER-CLASS-01",
+   "feature": "Class overview",
+   "roles": [
+    "teacher"
+   ],
+   "platforms": [
+    "web",
+    "tablet"
+   ],
+   "journeyEntry": "/staff (class overview)",
+   "targetFiles": "apps/web/src/app/(staff)/staff/* + components/staff/class-map/*",
+   "components": [
+    "IndependentSupportedRetainedState"
+   ],
+   "i18nNamespace": "aivo.teacher.class",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "TEACHER-QUEUE-02",
+   "feature": "Intervention queue",
+   "roles": [
+    "teacher"
+   ],
+   "platforms": [
+    "web",
+    "tablet"
+   ],
+   "journeyEntry": "/staff/interventions",
+   "targetFiles": "apps/web/src/app/(staff)/staff/interventions/page.tsx",
+   "components": [
+    "InterventionQueueRow",
+    "OperationReceipt"
+   ],
+   "i18nNamespace": "aivo.teacher.queue",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "TEACHER-CLASS-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "TEACHER-EVIDENCE-03",
+   "feature": "Learner evidence workspace",
+   "roles": [
+    "teacher"
+   ],
+   "platforms": [
+    "web",
+    "tablet"
+   ],
+   "journeyEntry": "/staff/learners/[id]/evidence",
+   "targetFiles": "apps/web/src/app/(staff)/learners/[id]/evidence/page.tsx",
+   "components": [
+    "UncertaintyState"
+   ],
+   "i18nNamespace": "aivo.teacher.evidence",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "TEACHER-COPLAN-04",
+   "feature": "Week co-planner",
+   "roles": [
+    "teacher"
+   ],
+   "platforms": [
+    "web",
+    "tablet"
+   ],
+   "journeyEntry": "/staff/learners/[id]/coplan",
+   "targetFiles": "apps/web/src/app/(staff)/learners/[id]/coplan/page.tsx",
+   "components": [
+    "TodayPlanCard(teacher variant)"
+   ],
+   "i18nNamespace": "aivo.teacher.coplan",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-TODAY-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "TEACHER-STUDIO-05",
+   "feature": "Content studio",
+   "roles": [
+    "teacher"
+   ],
+   "platforms": [
+    "web"
+   ],
+   "journeyEntry": "/staff/studio",
+   "targetFiles": "existing teacher content tooling — extend, do not duplicate",
+   "components": [
+    "GroundingReceiptSummary"
+   ],
+   "i18nNamespace": "aivo.teacher.studio",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "TEACHER-MEDIA-06",
+   "feature": "Reading & math review",
+   "roles": [
+    "teacher"
+   ],
+   "platforms": [
+    "web",
+    "tablet"
+   ],
+   "journeyEntry": "/staff/media-review",
+   "targetFiles": "apps/web/src/app/(staff)/staff/media-review/page.tsx",
+   "components": [
+    "SpeechConfidenceToken",
+    "RecognitionConfirmation"
+   ],
+   "i18nNamespace": "aivo.teacher.media",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-ORAL-READING-05",
+    "LEARNER-MATH-06"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "TEACHER-REPORTS-07",
+   "feature": "Skills & retention report",
+   "roles": [
+    "teacher"
+   ],
+   "platforms": [
+    "web"
+   ],
+   "journeyEntry": "/staff/reports",
+   "targetFiles": "apps/web/src/app/(staff)/staff/reports/*",
+   "components": [
+    "EvidenceFreshnessBadge"
+   ],
+   "i18nNamespace": "aivo.teacher.reports",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "CARE-OVERVIEW-01",
+   "feature": "Scoped care overview",
+   "roles": [
+    "caregiver",
+    "therapist"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "/therapist · /caregiver",
+   "targetFiles": "apps/web/src/app/{therapist,caregiver}/page.tsx",
+   "components": [
+    "CareTeamEvidenceCard"
+   ],
+   "i18nNamespace": "aivo.care.overview",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "CARE-EVIDENCE-02",
+   "feature": "Contribute evidence",
+   "roles": [
+    "caregiver",
+    "therapist"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "/care/contribute",
+   "targetFiles": "apps/web/src/app/(care)/contribute/page.tsx",
+   "components": [
+    "CareTeamEvidenceCard"
+   ],
+   "i18nNamespace": "aivo.care.contribute",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "CARE-OVERVIEW-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "CARE-CHANGE-03",
+   "feature": "Review support change",
+   "roles": [
+    "caregiver",
+    "therapist"
+   ],
+   "platforms": [
+    "web",
+    "mobile"
+   ],
+   "journeyEntry": "/care/support-changes/[id]",
+   "targetFiles": "apps/web/src/app/(care)/support-changes/[id]/page.tsx",
+   "components": [
+    "SupportEfficacyCard",
+    "OperationReceipt"
+   ],
+   "i18nNamespace": "aivo.care.change",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "CARE-OVERVIEW-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  },
+  {
+   "sliceId": "ADMIN-CAP-01",
+   "feature": "Capability Matrix",
+   "roles": [
+    "platform-admin"
+   ],
+   "platforms": [
+    "platform-admin"
+   ],
+   "journeyEntry": "/platform/intel/capabilities",
+   "targetFiles": "apps/platform-admin/src/app/platform/intel/capabilities/page.tsx",
+   "components": [
+    "CapabilityStateBadge",
+    "OperationReceipt"
+   ],
+   "i18nNamespace": "aivo.admin.capabilities",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": "aggregate telemetry feeds (28-…)"
+  },
+  {
+   "sliceId": "ADMIN-OPS-02..09",
+   "feature": "State/Retention/Misconception/Multimodal/Grounding/Locale/Efficacy/PlanHealth",
+   "roles": [
+    "platform-admin"
+   ],
+   "platforms": [
+    "platform-admin"
+   ],
+   "journeyEntry": "/platform/intel/*",
+   "targetFiles": "apps/platform-admin/src/app/platform/intel/{state-health,retention,misconceptions,multimodal,grounding,locales,support-efficacy,plan-health}/page.tsx",
+   "components": [
+    "CapabilityStateBadge"
+   ],
+   "i18nNamespace": "aivo.admin.intel",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "ADMIN-CAP-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": "aggregate telemetry feeds (28-…)"
+  },
+  {
+   "sliceId": "ADMIN-INCIDENTS-10",
+   "feature": "Incidents & audit + guarded actions",
+   "roles": [
+    "platform-admin"
+   ],
+   "platforms": [
+    "platform-admin",
+    "mobile-readonly"
+   ],
+   "journeyEntry": "/platform/intel/incidents",
+   "targetFiles": "apps/platform-admin/src/app/platform/intel/incidents/page.tsx",
+   "components": [
+    "OperationReceipt"
+   ],
+   "i18nNamespace": "aivo.admin.incidents",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "ADMIN-CAP-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": "aggregate telemetry feeds (28-…)"
+  },
+  {
+   "sliceId": "ADMIN-GALLERY-11",
+   "feature": "State gallery",
+   "roles": [
+    "platform-admin"
+   ],
+   "platforms": [
+    "platform-admin"
+   ],
+   "journeyEntry": "/platform/intel/states",
+   "targetFiles": "apps/platform-admin/src/app/platform/intel/states/page.tsx",
+   "components": [
+    "all badges"
+   ],
+   "i18nNamespace": "aivo.admin.gallery",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": "aggregate telemetry feeds (28-…)"
+  },
+  {
+   "sliceId": "MOBILE-PARITY-01",
+   "feature": "Phone + AIVO Pad compositions",
+   "roles": [
+    "learner",
+    "parent",
+    "platform-admin"
+   ],
+   "platforms": [
+    "mobile",
+    "tablet"
+   ],
+   "journeyEntry": "apps/mobile navigation",
+   "targetFiles": "apps/mobile/App.tsx + src/screens/*",
+   "components": [
+    "shared view models"
+   ],
+   "i18nNamespace": "aivo.mobile.parity",
+   "states": [
+    "loading",
+    "live",
+    "partial",
+    "stale",
+    "unavailable",
+    "not-enough-evidence",
+    "degraded",
+    "empty",
+    "populated"
+   ],
+   "permissions": "role-gated server-side; client renders capability states only",
+   "tests": [
+    "unit: view model",
+    "component: material states",
+    "route: role gate negative",
+    "e2e: journey",
+    "axe: WCAG 2.2 AA",
+    "visual: 1440/1024/768/390"
+   ],
+   "visualEvidence": "prototype frames (fixture) — production baselines pending",
+   "dependencies": [
+    "LEARNER-TODAY-01",
+    "PARENT-OVERVIEW-01"
+   ],
+   "parallelSafety": "see 26-IMPLEMENTATION-SESSIONS ownership",
+   "status": "designed",
+   "blocker": null
+  }
+ ]
+}
