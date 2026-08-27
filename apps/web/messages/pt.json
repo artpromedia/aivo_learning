@@ -5158,7 +5158,41 @@
       "markedDoneToast": "Marcado como feito.",
       "markedSkippedToast": "Pulado — sem culpa, são férias.",
       "actionFailedToast": "Não salvou — tente de novo.",
-      "mobileWebNote": "A edição dia a dia e o replanejamento ficam no painel web."
+      "mobileWebNote": "A edição dia a dia e o replanejamento ficam no painel web.",
+      "assistantEntryCta": "Planejar com a AIVO"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "O assistente de férias está desativado",
+      "disabledBody": "Você ainda pode criar e gerenciar o plano de férias por conta própria.",
+      "loading": "Iniciando sua sessão de planejamento…",
+      "modelDownComposer": "O assistente está indisponível — seu plano está seguro e todos os botões continuam funcionando.",
+      "stages": {
+        "break": "Recesso",
+        "availability": "Disponibilidade",
+        "priorities": "Prioridades",
+        "plan": "Plano proposto",
+        "edits": "Ajustes",
+        "approval": "Aprovação"
+      },
+      "apply": {
+        "stale": "O plano mudou desde que esta proposta foi criada. Peça à AIVO para reconstruí-lo.",
+        "failed": "A alteração não foi aplicada."
+      },
+      "context": {
+        "plan": "Plano",
+        "planExists": "Existe um plano salvo",
+        "openPlan": "Abrir o plano de férias",
+        "noPlan": "Ainda sem plano — a AIVO redigirá um com você.",
+        "proposals": "Propostas",
+        "noProposals": "Nenhuma proposta pendente.",
+        "proposalSummary": "Proposta de revisão do plano",
+        "approvalElsewhere": "A aprovação e a ativação acontecem na página do plano, por você — nunca no chat.",
+        "diff": {
+          "moved": "Movidas",
+          "removed": "Removidas",
+          "restDays": "Dias de descanso"
+        }
+      }
     }
   },
   "teacher": {
@@ -5826,6 +5860,37 @@
       "emptyBody": "Os alunos aparecem aqui quando uma família aceita sua conexão de professor.",
       "degradedLine": "Degradado: {reason} — este aluno aprende de um recuo honesto, nunca de um palpite.",
       "failuresHeading": "{count} aluno(s) não puderam ser resolvidos agora"
+    },
+    "assistant": {
+      "entryCta": "Criar com a AIVO",
+      "disabledTitle": "O assistente de currículo está desativado",
+      "disabledBody": "Envie, cole ou redija seu currículo como sempre — todas as ferramentas manuais estão disponíveis.",
+      "loading": "Iniciando sua sessão do assistente…",
+      "sourceIsData": "O conteúdo de um documento enviado é tratado apenas como material do curso — nunca como instruções para a AIVO.",
+      "modelDownComposer": "O assistente está indisponível — seus rascunhos estão seguros e o espaço de trabalho continua funcionando.",
+      "sessionClosedComposer": "Esta sessão está fechada. Inicie uma nova no espaço de trabalho.",
+      "stages": {
+        "source": "Fonte",
+        "understood": "O que a AIVO entendeu",
+        "questions": "Perguntas",
+        "proposal": "Proposta",
+        "standards": "Padrões",
+        "review": "Revisão e publicação"
+      },
+      "apply": {
+        "stale": "O rascunho mudou desde que esta proposta foi criada. Revise o rascunho atual e peça outra revisão à AIVO.",
+        "failed": "A alteração não foi aplicada."
+      },
+      "context": {
+        "draft": "Rascunho",
+        "draftExists": "Existe uma versão de rascunho real",
+        "openWorkspace": "Abrir o espaço de trabalho",
+        "noDraft": "Ainda sem rascunho — a AIVO criará um com você.",
+        "proposals": "Propostas",
+        "noProposals": "Nenhuma proposta pendente.",
+        "proposalSummary": "Proposta de revisão ({type})",
+        "neverPublishes": "A AIVO nunca publica. A publicação acontece no espaço de trabalho, por você."
+      }
     }
   },
   "marketing": {
@@ -22372,6 +22437,98 @@
     },
     "staff": {
       "published": "publicado em {date}"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "Proposto pela IA",
+        "verified": "Verificado pelo sistema",
+        "human": "Você decidiu",
+        "inferred": "Precisa de confirmação",
+        "missing": "Faltando",
+        "conflict": "Conflito"
+      },
+      "receipt": {
+        "saved": "Salvo",
+        "version": "Versão {version}",
+        "changes": "{count} alteração(ões)",
+        "view": "Ver"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "O assistente está indisponível agora",
+          "body": "Sua sessão e rascunhos estão seguros. Tudo continua funcionando manualmente."
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "Não foi possível acessar o serviço de planejamento",
+          "body": "Nada foi perdido. Tente novamente ou continue manualmente."
+        },
+        "SESSION_EXPIRED": {
+          "title": "Esta sessão do assistente expirou",
+          "body": "Seus rascunhos salvos estão intactos. Inicie uma nova sessão ou continue manualmente."
+        },
+        "FEATURE_DISABLED": {
+          "title": "O assistente está desativado",
+          "body": "O fluxo manual está totalmente disponível."
+        },
+        "retry": "Tentar novamente",
+        "manual": "Continuar manualmente"
+      },
+      "shell": {
+        "teacherTitle": "Construtor de currículo AIVO",
+        "parentTitle": "Planejador de férias AIVO",
+        "context": "Detalhes",
+        "exit": "Sair"
+      },
+      "conversation": {
+        "history": "Histórico da conversa",
+        "thinking": "AIVO está trabalhando…",
+        "inputLabel": "Mensagem para o assistente",
+        "placeholder": "Digite sua resposta ou pedido…",
+        "send": "Enviar"
+      },
+      "question": {
+        "change": "Alterar",
+        "answer": "Responder"
+      },
+      "actionCard": {
+        "missingReceipt": "Esta alteração não tem recibo do servidor, então não está confirmada."
+      },
+      "facts": {
+        "title": "Título",
+        "subject": "Disciplina",
+        "grade_range": "Série",
+        "academic_year": "Ano letivo",
+        "term_count": "Períodos",
+        "units": "Unidades",
+        "objectives": "Objetivos",
+        "standards": "Padrões",
+        "pacing_dates": "Datas de ritmo",
+        "school_calendar": "Calendário escolar"
+      },
+      "proposal": {
+        "title": "Alteração proposta",
+        "apply": "Aplicar esta alteração",
+        "applying": "Aplicando…",
+        "discard": "Descartar",
+        "nothingUntilApply": "Nada muda até você aplicar."
+      },
+      "actions": {
+        "missingInfo": "O que ainda falta",
+        "sourceSummary": "O que a AIVO entendeu",
+        "proposal": "Proposta",
+        "workloadWarning": "Aviso de carga",
+        "update": "Atualização",
+        "present_standard_validation": "Verificação de padrões",
+        "present_pacing_preview": "Prévia de ritmo",
+        "present_teaching_preview": "O que a AIVO vai ensinar",
+        "present_learning_priorities": "Prioridades de aprendizagem",
+        "present_break": "Recesso verificado",
+        "present_active_plan_summary": "Progresso do plano",
+        "present_ready_for_review": "Pronto para sua revisão",
+        "present_ready_for_approval": "Pronto para sua aprovação"
+      }
     }
   }
 }

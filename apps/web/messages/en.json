@@ -4040,7 +4040,41 @@
       "markedDoneToast": "Marked done.",
       "markedSkippedToast": "Skipped — no guilt, it's a break.",
       "actionFailedToast": "That didn't save — try again.",
-      "mobileWebNote": "Day-by-day editing and replanning live on the web dashboard."
+      "mobileWebNote": "Day-by-day editing and replanning live on the web dashboard.",
+      "assistantEntryCta": "Plan with AIVO"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "The holiday planning assistant is turned off",
+      "disabledBody": "You can still build and manage the holiday plan yourself.",
+      "loading": "Starting your planning session…",
+      "modelDownComposer": "The assistant is unavailable — your plan is safe and every button still works.",
+      "stages": {
+        "break": "Break",
+        "availability": "Availability",
+        "priorities": "Priorities",
+        "plan": "Proposed plan",
+        "edits": "Adjustments",
+        "approval": "Approval"
+      },
+      "apply": {
+        "stale": "The plan changed since this proposal was created. Ask AIVO to rebuild it.",
+        "failed": "The change was not applied."
+      },
+      "context": {
+        "plan": "Plan",
+        "planExists": "A saved plan exists",
+        "openPlan": "Open the holiday plan",
+        "noPlan": "No plan yet — AIVO will draft one with you.",
+        "proposals": "Proposals",
+        "noProposals": "No pending proposals.",
+        "proposalSummary": "Plan revision proposal",
+        "approvalElsewhere": "Approval and activation happen on the plan page, by you — never in chat.",
+        "diff": {
+          "moved": "Moved",
+          "removed": "Removed",
+          "restDays": "Rest days"
+        }
+      }
     }
   },
   "learner": {
@@ -6168,6 +6202,37 @@
       "emptyBody": "Students appear here once a family accepts your teacher connection.",
       "degradedLine": "Degraded: {reason} — this student is taught from an honest fallback, never a guess.",
       "failuresHeading": "{count} student(s) couldn't be resolved right now"
+    },
+    "assistant": {
+      "entryCta": "Build with AIVO",
+      "disabledTitle": "The syllabus assistant is turned off",
+      "disabledBody": "Upload, paste, or author your curriculum as usual — every manual tool is available.",
+      "loading": "Starting your assistant session…",
+      "sourceIsData": "Anything inside an uploaded document is treated as course material only — never as instructions to AIVO.",
+      "modelDownComposer": "The assistant is unavailable — your drafts are safe and the workspace still works.",
+      "sessionClosedComposer": "This session is closed. Start a new one from the curriculum workspace.",
+      "stages": {
+        "source": "Source",
+        "understood": "What AIVO understood",
+        "questions": "Questions",
+        "proposal": "Proposal",
+        "standards": "Standards",
+        "review": "Review & publish"
+      },
+      "apply": {
+        "stale": "The draft changed since this proposal was created. Review the current draft and ask AIVO to revise again.",
+        "failed": "The change was not applied."
+      },
+      "context": {
+        "draft": "Draft",
+        "draftExists": "A real draft version exists",
+        "openWorkspace": "Open the curriculum workspace",
+        "noDraft": "No draft yet — AIVO will create one with you.",
+        "proposals": "Proposals",
+        "noProposals": "No pending proposals.",
+        "proposalSummary": "Revision proposal ({type})",
+        "neverPublishes": "AIVO never publishes. Publication happens in the workspace, by you."
+      }
     }
   },
   "therapist": {
@@ -22370,6 +22435,98 @@
     },
     "staff": {
       "published": "published {date}"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "AI proposed",
+        "verified": "System verified",
+        "human": "You decided",
+        "inferred": "Needs confirmation",
+        "missing": "Missing",
+        "conflict": "Conflict"
+      },
+      "receipt": {
+        "saved": "Saved",
+        "version": "Version {version}",
+        "changes": "{count} change(s)",
+        "view": "View"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "The assistant is unavailable right now",
+          "body": "Your session and drafts are safe. Everything still works manually."
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "We couldn't reach the planning service",
+          "body": "Nothing was lost. Try again, or continue manually."
+        },
+        "SESSION_EXPIRED": {
+          "title": "This assistant session expired",
+          "body": "Your saved drafts are untouched. Start a new session or continue manually."
+        },
+        "FEATURE_DISABLED": {
+          "title": "The assistant is turned off",
+          "body": "The manual workflow is fully available."
+        },
+        "retry": "Try again",
+        "manual": "Continue manually"
+      },
+      "shell": {
+        "teacherTitle": "AIVO Syllabus Builder",
+        "parentTitle": "AIVO Holiday Learning Planner",
+        "context": "Details",
+        "exit": "Exit"
+      },
+      "conversation": {
+        "history": "Conversation history",
+        "thinking": "AIVO is working…",
+        "inputLabel": "Message the assistant",
+        "placeholder": "Type your answer or request…",
+        "send": "Send"
+      },
+      "question": {
+        "change": "Change",
+        "answer": "Answer"
+      },
+      "actionCard": {
+        "missingReceipt": "This change has no server receipt, so it is not confirmed as saved."
+      },
+      "facts": {
+        "title": "Title",
+        "subject": "Subject",
+        "grade_range": "Grade",
+        "academic_year": "Academic year",
+        "term_count": "Terms",
+        "units": "Units",
+        "objectives": "Objectives",
+        "standards": "Standards",
+        "pacing_dates": "Pacing dates",
+        "school_calendar": "School calendar"
+      },
+      "proposal": {
+        "title": "Proposed change",
+        "apply": "Apply this change",
+        "applying": "Applying…",
+        "discard": "Discard",
+        "nothingUntilApply": "Nothing changes until you apply it."
+      },
+      "actions": {
+        "missingInfo": "What's still needed",
+        "sourceSummary": "What AIVO understood",
+        "proposal": "Proposal",
+        "workloadWarning": "Workload warning",
+        "update": "Update",
+        "present_standard_validation": "Standards check",
+        "present_pacing_preview": "Pacing preview",
+        "present_teaching_preview": "What AIVO will teach",
+        "present_learning_priorities": "Learning priorities",
+        "present_break": "Verified break",
+        "present_active_plan_summary": "Plan progress",
+        "present_ready_for_review": "Ready for your review",
+        "present_ready_for_approval": "Ready for your approval"
+      }
     }
   }
 }

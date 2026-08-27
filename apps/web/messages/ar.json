@@ -5158,7 +5158,41 @@
       "markedDoneToast": "عُلّم كمنجز.",
       "markedSkippedToast": "تم التخطي — بلا شعور بالذنب، إنها عطلة.",
       "actionFailedToast": "لم يُحفظ — حاول مرة أخرى.",
-      "mobileWebNote": "التحرير اليومي وإعادة التخطيط متاحان في لوحة الويب."
+      "mobileWebNote": "التحرير اليومي وإعادة التخطيط متاحان في لوحة الويب.",
+      "assistantEntryCta": "خطط مع AIVO"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "مساعد تخطيط العطلة متوقف",
+      "disabledBody": "لا يزال بإمكانك إنشاء خطة العطلة وإدارتها بنفسك.",
+      "loading": "جارٍ بدء جلسة التخطيط…",
+      "modelDownComposer": "المساعد غير متاح — خطتك في أمان وكل زر لا يزال يعمل.",
+      "stages": {
+        "break": "العطلة",
+        "availability": "التوفر",
+        "priorities": "الأولويات",
+        "plan": "الخطة المقترحة",
+        "edits": "التعديلات",
+        "approval": "الموافقة"
+      },
+      "apply": {
+        "stale": "تغيرت الخطة منذ إنشاء هذا الاقتراح. اطلب من AIVO إعادة بنائها.",
+        "failed": "لم يُطبق التغيير."
+      },
+      "context": {
+        "plan": "الخطة",
+        "planExists": "توجد خطة محفوظة",
+        "openPlan": "افتح خطة العطلة",
+        "noPlan": "لا خطة بعد — سيُعدّ AIVO واحدة معك.",
+        "proposals": "الاقتراحات",
+        "noProposals": "لا اقتراحات معلقة.",
+        "proposalSummary": "اقتراح مراجعة الخطة",
+        "approvalElsewhere": "الموافقة والتفعيل يتمان في صفحة الخطة، وبيدك أنت — وليس في الدردشة أبدًا.",
+        "diff": {
+          "moved": "منقولة",
+          "removed": "محذوفة",
+          "restDays": "أيام راحة"
+        }
+      }
     }
   },
   "teacher": {
@@ -5826,6 +5860,37 @@
       "emptyBody": "يظهر الطلاب هنا عندما تقبل عائلة اتصالك كمعلم.",
       "degradedLine": "متدهور: {reason} — يتعلم هذا الطالب من بديل صادق، وليس تخمينًا أبدًا.",
       "failuresHeading": "تعذّر حلّ {count} من الطلاب الآن"
+    },
+    "assistant": {
+      "entryCta": "أنشئ مع AIVO",
+      "disabledTitle": "مساعد المناهج متوقف",
+      "disabledBody": "ارفع منهجك أو الصقه أو اكتبه كالمعتاد — جميع الأدوات اليدوية متاحة.",
+      "loading": "جارٍ بدء جلسة المساعد…",
+      "sourceIsData": "محتوى أي مستند مرفوع يُعامل كمادة دراسية فقط — وليس أبدًا كتعليمات لـ AIVO.",
+      "modelDownComposer": "المساعد غير متاح — مسوداتك في أمان ومساحة العمل لا تزال تعمل.",
+      "sessionClosedComposer": "هذه الجلسة مغلقة. ابدأ جلسة جديدة من مساحة العمل.",
+      "stages": {
+        "source": "المصدر",
+        "understood": "ما فهمه AIVO",
+        "questions": "أسئلة",
+        "proposal": "اقتراح",
+        "standards": "المعايير",
+        "review": "المراجعة والنشر"
+      },
+      "apply": {
+        "stale": "تغيرت المسودة منذ إنشاء هذا الاقتراح. راجع المسودة الحالية واطلب من AIVO مراجعة جديدة.",
+        "failed": "لم يُطبق التغيير."
+      },
+      "context": {
+        "draft": "المسودة",
+        "draftExists": "توجد نسخة مسودة حقيقية",
+        "openWorkspace": "افتح مساحة العمل",
+        "noDraft": "لا مسودة بعد — سينشئ AIVO واحدة معك.",
+        "proposals": "الاقتراحات",
+        "noProposals": "لا اقتراحات معلقة.",
+        "proposalSummary": "اقتراح مراجعة ({type})",
+        "neverPublishes": "AIVO لا ينشر أبدًا. النشر يتم في مساحة العمل، وبيدك أنت."
+      }
     }
   },
   "marketing": {
@@ -22372,6 +22437,98 @@
     },
     "staff": {
       "published": "نُشر في {date}"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "اقتراح الذكاء الاصطناعي",
+        "verified": "تحقق النظام منه",
+        "human": "قرارك",
+        "inferred": "بحاجة إلى تأكيد",
+        "missing": "مفقود",
+        "conflict": "تعارض"
+      },
+      "receipt": {
+        "saved": "تم الحفظ",
+        "version": "الإصدار {version}",
+        "changes": "{count} تغيير",
+        "view": "عرض"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "المساعد غير متاح الآن",
+          "body": "جلستك ومسوداتك في أمان. كل شيء لا يزال يعمل يدويًا."
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "تعذر الوصول إلى خدمة التخطيط",
+          "body": "لم يُفقد أي شيء. حاول مرة أخرى أو تابع يدويًا."
+        },
+        "SESSION_EXPIRED": {
+          "title": "انتهت صلاحية جلسة المساعد هذه",
+          "body": "مسوداتك المحفوظة سليمة. ابدأ جلسة جديدة أو تابع يدويًا."
+        },
+        "FEATURE_DISABLED": {
+          "title": "المساعد متوقف",
+          "body": "المسار اليدوي متاح بالكامل."
+        },
+        "retry": "إعادة المحاولة",
+        "manual": "المتابعة يدويًا"
+      },
+      "shell": {
+        "teacherTitle": "منشئ المناهج AIVO",
+        "parentTitle": "مخطط التعلم في العطلة AIVO",
+        "context": "التفاصيل",
+        "exit": "خروج"
+      },
+      "conversation": {
+        "history": "سجل المحادثة",
+        "thinking": "AIVO يعمل…",
+        "inputLabel": "مراسلة المساعد",
+        "placeholder": "اكتب إجابتك أو طلبك…",
+        "send": "إرسال"
+      },
+      "question": {
+        "change": "تغيير",
+        "answer": "إجابة"
+      },
+      "actionCard": {
+        "missingReceipt": "هذا التغيير بلا إيصال من الخادم، لذا لم يتأكد حفظه."
+      },
+      "facts": {
+        "title": "العنوان",
+        "subject": "المادة",
+        "grade_range": "الصف",
+        "academic_year": "العام الدراسي",
+        "term_count": "الفصول",
+        "units": "الوحدات",
+        "objectives": "الأهداف",
+        "standards": "المعايير",
+        "pacing_dates": "تواريخ التقدم",
+        "school_calendar": "التقويم المدرسي"
+      },
+      "proposal": {
+        "title": "تغيير مقترح",
+        "apply": "تطبيق هذا التغيير",
+        "applying": "جارٍ التطبيق…",
+        "discard": "تجاهل",
+        "nothingUntilApply": "لا يتغير شيء حتى تطبقه بنفسك."
+      },
+      "actions": {
+        "missingInfo": "ما الذي ما زال مطلوبًا",
+        "sourceSummary": "ما فهمه AIVO",
+        "proposal": "اقتراح",
+        "workloadWarning": "تحذير عبء العمل",
+        "update": "تحديث",
+        "present_standard_validation": "فحص المعايير",
+        "present_pacing_preview": "معاينة التقدم",
+        "present_teaching_preview": "ما سيعلّمه AIVO",
+        "present_learning_priorities": "أولويات التعلم",
+        "present_break": "عطلة موثقة",
+        "present_active_plan_summary": "تقدم الخطة",
+        "present_ready_for_review": "جاهز لمراجعتك",
+        "present_ready_for_approval": "جاهز لموافقتك"
+      }
     }
   }
 }

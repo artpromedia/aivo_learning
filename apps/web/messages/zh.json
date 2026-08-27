@@ -5158,7 +5158,41 @@
       "markedDoneToast": "已标记完成。",
       "markedSkippedToast": "已跳过——不用愧疚，这是假期。",
       "actionFailedToast": "没有保存成功——请再试一次。",
-      "mobileWebNote": "逐日编辑和重新规划请在网页端进行。"
+      "mobileWebNote": "逐日编辑和重新规划请在网页端进行。",
+      "assistantEntryCta": "与 AIVO 一起规划"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "假期规划助手已关闭",
+      "disabledBody": "您仍然可以自己创建和管理假期计划。",
+      "loading": "正在启动规划会话…",
+      "modelDownComposer": "助手不可用 — 您的计划安全，每个按钮仍然可用。",
+      "stages": {
+        "break": "假期",
+        "availability": "可用时间",
+        "priorities": "优先级",
+        "plan": "建议计划",
+        "edits": "调整",
+        "approval": "批准"
+      },
+      "apply": {
+        "stale": "自此提议创建以来计划已更改。请让 AIVO 重新生成。",
+        "failed": "更改未应用。"
+      },
+      "context": {
+        "plan": "计划",
+        "planExists": "已存在保存的计划",
+        "openPlan": "打开假期计划",
+        "noPlan": "还没有计划 — AIVO 将与您一起起草。",
+        "proposals": "提议",
+        "noProposals": "没有待处理的提议。",
+        "proposalSummary": "计划修订提议",
+        "approvalElsewhere": "批准与启用在计划页面由您完成 — 绝不在聊天中。",
+        "diff": {
+          "moved": "已移动",
+          "removed": "已移除",
+          "restDays": "休息日"
+        }
+      }
     }
   },
   "teacher": {
@@ -5826,6 +5860,37 @@
       "emptyBody": "家庭接受您的教师连接后，学生会出现在这里。",
       "degradedLine": "降级：{reason} —— 这名学生学的是诚实的兜底内容，绝不是猜测。",
       "failuresHeading": "{count} 名学生目前无法解析"
+    },
+    "assistant": {
+      "entryCta": "与 AIVO 一起构建",
+      "disabledTitle": "课程大纲助手已关闭",
+      "disabledBody": "像往常一样上传、粘贴或编写课程 — 所有手动工具均可用。",
+      "loading": "正在启动助手会话…",
+      "sourceIsData": "上传文档中的内容仅作为课程材料处理 — 绝不会作为对 AIVO 的指令。",
+      "modelDownComposer": "助手不可用 — 您的草稿安全，工作区仍然可用。",
+      "sessionClosedComposer": "此会话已关闭。请从课程工作区开始新会话。",
+      "stages": {
+        "source": "来源",
+        "understood": "AIVO 的理解",
+        "questions": "问题",
+        "proposal": "提议",
+        "standards": "标准",
+        "review": "审核与发布"
+      },
+      "apply": {
+        "stale": "自此提议创建以来草稿已更改。请查看当前草稿并让 AIVO 重新修订。",
+        "failed": "更改未应用。"
+      },
+      "context": {
+        "draft": "草稿",
+        "draftExists": "已存在真实的草稿版本",
+        "openWorkspace": "打开课程工作区",
+        "noDraft": "还没有草稿 — AIVO 将与您一起创建。",
+        "proposals": "提议",
+        "noProposals": "没有待处理的提议。",
+        "proposalSummary": "修订提议（{type}）",
+        "neverPublishes": "AIVO 绝不发布。发布在工作区由您完成。"
+      }
     }
   },
   "marketing": {
@@ -22372,6 +22437,98 @@
     },
     "staff": {
       "published": "发布于 {date}"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "AI 提议",
+        "verified": "系统已验证",
+        "human": "您已决定",
+        "inferred": "需要确认",
+        "missing": "缺失",
+        "conflict": "冲突"
+      },
+      "receipt": {
+        "saved": "已保存",
+        "version": "版本 {version}",
+        "changes": "{count} 项更改",
+        "view": "查看"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "助手暂时不可用",
+          "body": "您的会话和草稿都安全。所有功能仍可手动使用。"
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "无法连接规划服务",
+          "body": "没有任何丢失。请重试或手动继续。"
+        },
+        "SESSION_EXPIRED": {
+          "title": "此助手会话已过期",
+          "body": "您保存的草稿完好无损。请开始新会话或手动继续。"
+        },
+        "FEATURE_DISABLED": {
+          "title": "助手已关闭",
+          "body": "手动流程完全可用。"
+        },
+        "retry": "重试",
+        "manual": "手动继续"
+      },
+      "shell": {
+        "teacherTitle": "AIVO 课程大纲构建器",
+        "parentTitle": "AIVO 假期学习规划器",
+        "context": "详情",
+        "exit": "退出"
+      },
+      "conversation": {
+        "history": "会话历史",
+        "thinking": "AIVO 正在处理…",
+        "inputLabel": "向助手发送消息",
+        "placeholder": "输入您的回答或请求…",
+        "send": "发送"
+      },
+      "question": {
+        "change": "更改",
+        "answer": "回答"
+      },
+      "actionCard": {
+        "missingReceipt": "此更改没有服务器回执，因此未确认保存。"
+      },
+      "facts": {
+        "title": "标题",
+        "subject": "学科",
+        "grade_range": "年级",
+        "academic_year": "学年",
+        "term_count": "学期数",
+        "units": "单元",
+        "objectives": "学习目标",
+        "standards": "标准",
+        "pacing_dates": "进度日期",
+        "school_calendar": "校历"
+      },
+      "proposal": {
+        "title": "提议的更改",
+        "apply": "应用此更改",
+        "applying": "应用中…",
+        "discard": "放弃",
+        "nothingUntilApply": "在您应用之前不会有任何更改。"
+      },
+      "actions": {
+        "missingInfo": "仍需补充的信息",
+        "sourceSummary": "AIVO 的理解",
+        "proposal": "提议",
+        "workloadWarning": "负荷警告",
+        "update": "更新",
+        "present_standard_validation": "标准检查",
+        "present_pacing_preview": "进度预览",
+        "present_teaching_preview": "AIVO 将教什么",
+        "present_learning_priorities": "学习优先级",
+        "present_break": "已验证的假期",
+        "present_active_plan_summary": "计划进度",
+        "present_ready_for_review": "待您审核",
+        "present_ready_for_approval": "待您批准"
+      }
     }
   }
 }

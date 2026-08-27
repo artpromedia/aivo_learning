@@ -515,7 +515,15 @@ function EndedSummary({ learnerId, planId }: { learnerId: string; planId: string
 
 /* --------------------------------- Root ---------------------------------- */
 
-export function HolidayPlanClient({ learnerId }: { learnerId: string }) {
+export function HolidayPlanClient({
+  learnerId,
+  assistantEnabled = false,
+}: {
+  learnerId: string;
+  /** Server-resolved planningAssistant && holidayLearningAssistant — off,
+   *  the entry point is absent and the hub is unchanged. */
+  assistantEnabled?: boolean;
+}) {
   const t = useTranslations("parent.holiday");
   const eligibility = useResult(() => getHolidayEligibility(learnerId), [learnerId]);
   const plans = useResult(() => listHolidayPlans(learnerId), [learnerId]);
@@ -527,7 +535,18 @@ export function HolidayPlanClient({ learnerId }: { learnerId: string }) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="mt-4 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        {assistantEnabled ? (
+          <a
+            href={`/parent/learners/${learnerId}/holiday/assistant`}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-violet-300 bg-violet-50 px-4 text-[13px] font-extrabold text-violet-800 hover:bg-violet-100"
+          >
+            <span aria-hidden="true">✦</span>
+            {t("assistantEntryCta")}
+          </a>
+        ) : null}
+      </div>
       <DataStateBoundary result={plans} onRetry={plans.reload} loadingLabel={t("loading")}>
         {(list) => {
           const live = list.plans.find((p) => LIVE_STATUSES.has(p.status));

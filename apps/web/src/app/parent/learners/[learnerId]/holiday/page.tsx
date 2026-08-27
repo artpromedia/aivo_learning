@@ -24,5 +24,10 @@ export default async function HolidayPlanPage({
     const t = await getTranslations("parent.holiday");
     return <EmptyState title={t("disabledTitle")} body={t("disabledBody")} variant="feature" />;
   }
-  return <HolidayPlanClient learnerId={learnerId} />;
+  return (
+    <HolidayPlanClient
+      learnerId={learnerId}
+      assistantEnabled={Boolean(flags.planningAssistant && flags.holidayLearningAssistant)}
+    />
+  );
 }

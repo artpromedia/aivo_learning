@@ -5158,7 +5158,41 @@
       "markedDoneToast": "完了にしました。",
       "markedSkippedToast": "スキップしました。休みなので気にしないで。",
       "actionFailedToast": "保存できませんでした。もう一度お試しください。",
-      "mobileWebNote": "日ごとの編集と組み直しはウェブのダッシュボードで行えます。"
+      "mobileWebNote": "日ごとの編集と組み直しはウェブのダッシュボードで行えます。",
+      "assistantEntryCta": "AIVO と計画する"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "休暇プランアシスタントは無効です",
+      "disabledBody": "休暇プランは引き続きご自身で作成・管理できます。",
+      "loading": "計画セッションを開始しています…",
+      "modelDownComposer": "アシスタントは利用できません — プランは安全で、すべてのボタンが使えます。",
+      "stages": {
+        "break": "休暇",
+        "availability": "空き時間",
+        "priorities": "優先事項",
+        "plan": "提案プラン",
+        "edits": "調整",
+        "approval": "承認"
+      },
+      "apply": {
+        "stale": "この提案の作成後にプランが変更されました。AIVO に再作成を依頼してください。",
+        "failed": "変更は適用されませんでした。"
+      },
+      "context": {
+        "plan": "プラン",
+        "planExists": "保存済みのプランがあります",
+        "openPlan": "休暇プランを開く",
+        "noPlan": "まだプランはありません — AIVO が一緒に作成します。",
+        "proposals": "提案",
+        "noProposals": "保留中の提案はありません。",
+        "proposalSummary": "プラン修正提案",
+        "approvalElsewhere": "承認と有効化はプランページであなたが行います — チャットでは決して行われません。",
+        "diff": {
+          "moved": "移動",
+          "removed": "削除",
+          "restDays": "休息日"
+        }
+      }
     }
   },
   "teacher": {
@@ -5826,6 +5860,37 @@
       "emptyBody": "ご家庭が教師接続を承認すると、生徒がここに表示されます。",
       "degradedLine": "劣化：{reason} — この生徒は誠実なフォールバックから学んでおり、推測ではありません。",
       "failuresHeading": "{count}名の生徒をいま解決できませんでした"
+    },
+    "assistant": {
+      "entryCta": "AIVO と作成",
+      "disabledTitle": "シラバスアシスタントは無効です",
+      "disabledBody": "これまで通りカリキュラムをアップロード・貼り付け・作成できます — 手動ツールはすべて利用可能です。",
+      "loading": "アシスタントセッションを開始しています…",
+      "sourceIsData": "アップロードされた文書の内容は教材としてのみ扱われ、AIVO への指示にはなりません。",
+      "modelDownComposer": "アシスタントは利用できません — 下書きは安全で、ワークスペースは引き続き使えます。",
+      "sessionClosedComposer": "このセッションは終了しています。ワークスペースから新しく始めてください。",
+      "stages": {
+        "source": "ソース",
+        "understood": "AIVO の理解",
+        "questions": "質問",
+        "proposal": "提案",
+        "standards": "スタンダード",
+        "review": "レビューと公開"
+      },
+      "apply": {
+        "stale": "この提案の作成後に下書きが変更されました。現在の下書きを確認し、AIVO に再修正を依頼してください。",
+        "failed": "変更は適用されませんでした。"
+      },
+      "context": {
+        "draft": "下書き",
+        "draftExists": "実際の下書きバージョンがあります",
+        "openWorkspace": "ワークスペースを開く",
+        "noDraft": "まだ下書きはありません — AIVO が一緒に作成します。",
+        "proposals": "提案",
+        "noProposals": "保留中の提案はありません。",
+        "proposalSummary": "修正提案（{type}）",
+        "neverPublishes": "AIVO は決して公開しません。公開はワークスペースであなたが行います。"
+      }
     }
   },
   "marketing": {
@@ -22372,6 +22437,98 @@
     },
     "staff": {
       "published": "{date} に公開"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "AI の提案",
+        "verified": "システム検証済み",
+        "human": "あなたの決定",
+        "inferred": "要確認",
+        "missing": "未入力",
+        "conflict": "競合"
+      },
+      "receipt": {
+        "saved": "保存済み",
+        "version": "バージョン {version}",
+        "changes": "{count} 件の変更",
+        "view": "表示"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "アシスタントは現在利用できません",
+          "body": "セッションと下書きは安全です。すべて手動で引き続き使えます。"
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "計画サービスに接続できませんでした",
+          "body": "何も失われていません。再試行するか、手動で続けてください。"
+        },
+        "SESSION_EXPIRED": {
+          "title": "このアシスタントセッションは期限切れです",
+          "body": "保存済みの下書きはそのままです。新しいセッションを始めるか、手動で続けてください。"
+        },
+        "FEATURE_DISABLED": {
+          "title": "アシスタントは無効です",
+          "body": "手動のワークフローは完全に利用できます。"
+        },
+        "retry": "再試行",
+        "manual": "手動で続ける"
+      },
+      "shell": {
+        "teacherTitle": "AIVO シラバスビルダー",
+        "parentTitle": "AIVO 休暇学習プランナー",
+        "context": "詳細",
+        "exit": "終了"
+      },
+      "conversation": {
+        "history": "会話履歴",
+        "thinking": "AIVO が処理中…",
+        "inputLabel": "アシスタントへのメッセージ",
+        "placeholder": "回答やリクエストを入力…",
+        "send": "送信"
+      },
+      "question": {
+        "change": "変更",
+        "answer": "回答"
+      },
+      "actionCard": {
+        "missingReceipt": "この変更にはサーバーの受領記録がないため、保存は確認されていません。"
+      },
+      "facts": {
+        "title": "タイトル",
+        "subject": "教科",
+        "grade_range": "学年",
+        "academic_year": "学年度",
+        "term_count": "学期数",
+        "units": "単元",
+        "objectives": "学習目標",
+        "standards": "スタンダード",
+        "pacing_dates": "進度日程",
+        "school_calendar": "学校カレンダー"
+      },
+      "proposal": {
+        "title": "提案された変更",
+        "apply": "この変更を適用",
+        "applying": "適用中…",
+        "discard": "破棄",
+        "nothingUntilApply": "適用するまで何も変わりません。"
+      },
+      "actions": {
+        "missingInfo": "まだ必要な情報",
+        "sourceSummary": "AIVO の理解",
+        "proposal": "提案",
+        "workloadWarning": "負荷の警告",
+        "update": "更新",
+        "present_standard_validation": "スタンダード確認",
+        "present_pacing_preview": "進度プレビュー",
+        "present_teaching_preview": "AIVO が教える内容",
+        "present_learning_priorities": "学習の優先事項",
+        "present_break": "検証済みの休暇",
+        "present_active_plan_summary": "計画の進捗",
+        "present_ready_for_review": "レビュー待ち",
+        "present_ready_for_approval": "承認待ち"
+      }
     }
   }
 }

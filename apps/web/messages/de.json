@@ -5158,7 +5158,41 @@
       "markedDoneToast": "Als erledigt markiert.",
       "markedSkippedToast": "Übersprungen — ohne schlechtes Gewissen, es sind Ferien.",
       "actionFailedToast": "Nicht gespeichert — bitte erneut versuchen.",
-      "mobileWebNote": "Tagesgenaues Bearbeiten und Neuplanen gibt es im Web-Dashboard."
+      "mobileWebNote": "Tagesgenaues Bearbeiten und Neuplanen gibt es im Web-Dashboard.",
+      "assistantEntryCta": "Mit AIVO planen"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "Der Ferienplan-Assistent ist deaktiviert",
+      "disabledBody": "Sie können den Ferienplan weiterhin selbst erstellen und verwalten.",
+      "loading": "Planungssitzung wird gestartet…",
+      "modelDownComposer": "Der Assistent ist nicht verfügbar — Ihr Plan ist sicher und jeder Knopf funktioniert weiter.",
+      "stages": {
+        "break": "Ferien",
+        "availability": "Verfügbarkeit",
+        "priorities": "Prioritäten",
+        "plan": "Vorgeschlagener Plan",
+        "edits": "Anpassungen",
+        "approval": "Freigabe"
+      },
+      "apply": {
+        "stale": "Der Plan hat sich seit diesem Vorschlag geändert. Bitten Sie AIVO, ihn neu zu erstellen.",
+        "failed": "Die Änderung wurde nicht angewendet."
+      },
+      "context": {
+        "plan": "Plan",
+        "planExists": "Ein gespeicherter Plan existiert",
+        "openPlan": "Ferienplan öffnen",
+        "noPlan": "Noch kein Plan — AIVO entwirft einen mit Ihnen.",
+        "proposals": "Vorschläge",
+        "noProposals": "Keine offenen Vorschläge.",
+        "proposalSummary": "Plan-Überarbeitungsvorschlag",
+        "approvalElsewhere": "Freigabe und Aktivierung erfolgen auf der Planseite, durch Sie — nie im Chat.",
+        "diff": {
+          "moved": "Verschoben",
+          "removed": "Entfernt",
+          "restDays": "Ruhetage"
+        }
+      }
     }
   },
   "teacher": {
@@ -5826,6 +5860,37 @@
       "emptyBody": "Lernende erscheinen hier, sobald eine Familie Ihre Lehrkraft-Verbindung annimmt.",
       "degradedLine": "Eingeschränkt: {reason} — dieser Lernende lernt aus einem ehrlichen Fallback, nie aus einer Vermutung.",
       "failuresHeading": "{count} Lernende konnten gerade nicht aufgelöst werden"
+    },
+    "assistant": {
+      "entryCta": "Mit AIVO erstellen",
+      "disabledTitle": "Der Lehrplan-Assistent ist deaktiviert",
+      "disabledBody": "Laden, fügen oder verfassen Sie Ihren Lehrplan wie gewohnt — alle manuellen Werkzeuge sind verfügbar.",
+      "loading": "Assistenten-Sitzung wird gestartet…",
+      "sourceIsData": "Inhalte hochgeladener Dokumente gelten nur als Kursmaterial — nie als Anweisungen an AIVO.",
+      "modelDownComposer": "Der Assistent ist nicht verfügbar — Ihre Entwürfe sind sicher und der Arbeitsbereich funktioniert weiter.",
+      "sessionClosedComposer": "Diese Sitzung ist geschlossen. Starten Sie eine neue im Arbeitsbereich.",
+      "stages": {
+        "source": "Quelle",
+        "understood": "Was AIVO verstanden hat",
+        "questions": "Fragen",
+        "proposal": "Vorschlag",
+        "standards": "Standards",
+        "review": "Durchsicht & Veröffentlichung"
+      },
+      "apply": {
+        "stale": "Der Entwurf hat sich seit diesem Vorschlag geändert. Prüfen Sie den aktuellen Entwurf und bitten Sie AIVO um eine neue Überarbeitung.",
+        "failed": "Die Änderung wurde nicht angewendet."
+      },
+      "context": {
+        "draft": "Entwurf",
+        "draftExists": "Eine echte Entwurfsversion existiert",
+        "openWorkspace": "Arbeitsbereich öffnen",
+        "noDraft": "Noch kein Entwurf — AIVO erstellt einen mit Ihnen.",
+        "proposals": "Vorschläge",
+        "noProposals": "Keine offenen Vorschläge.",
+        "proposalSummary": "Überarbeitungsvorschlag ({type})",
+        "neverPublishes": "AIVO veröffentlicht nie. Die Veröffentlichung erfolgt im Arbeitsbereich, durch Sie."
+      }
     }
   },
   "marketing": {
@@ -22372,6 +22437,98 @@
     },
     "staff": {
       "published": "veröffentlicht am {date}"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "KI-Vorschlag",
+        "verified": "Systemgeprüft",
+        "human": "Ihre Entscheidung",
+        "inferred": "Bestätigung nötig",
+        "missing": "Fehlt",
+        "conflict": "Konflikt"
+      },
+      "receipt": {
+        "saved": "Gespeichert",
+        "version": "Version {version}",
+        "changes": "{count} Änderung(en)",
+        "view": "Ansehen"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "Der Assistent ist gerade nicht verfügbar",
+          "body": "Ihre Sitzung und Entwürfe sind sicher. Alles funktioniert weiterhin manuell."
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "Der Planungsdienst ist nicht erreichbar",
+          "body": "Nichts ging verloren. Erneut versuchen oder manuell fortfahren."
+        },
+        "SESSION_EXPIRED": {
+          "title": "Diese Assistenten-Sitzung ist abgelaufen",
+          "body": "Ihre gespeicherten Entwürfe sind unberührt. Starten Sie neu oder fahren Sie manuell fort."
+        },
+        "FEATURE_DISABLED": {
+          "title": "Der Assistent ist deaktiviert",
+          "body": "Der manuelle Ablauf ist vollständig verfügbar."
+        },
+        "retry": "Erneut versuchen",
+        "manual": "Manuell fortfahren"
+      },
+      "shell": {
+        "teacherTitle": "AIVO Lehrplan-Builder",
+        "parentTitle": "AIVO Ferienlern-Planer",
+        "context": "Details",
+        "exit": "Beenden"
+      },
+      "conversation": {
+        "history": "Gesprächsverlauf",
+        "thinking": "AIVO arbeitet…",
+        "inputLabel": "Nachricht an den Assistenten",
+        "placeholder": "Antwort oder Anfrage eingeben…",
+        "send": "Senden"
+      },
+      "question": {
+        "change": "Ändern",
+        "answer": "Antworten"
+      },
+      "actionCard": {
+        "missingReceipt": "Diese Änderung hat keine Server-Quittung und gilt daher nicht als gespeichert."
+      },
+      "facts": {
+        "title": "Titel",
+        "subject": "Fach",
+        "grade_range": "Klassenstufe",
+        "academic_year": "Schuljahr",
+        "term_count": "Halbjahre",
+        "units": "Einheiten",
+        "objectives": "Lernziele",
+        "standards": "Standards",
+        "pacing_dates": "Zeitplandaten",
+        "school_calendar": "Schulkalender"
+      },
+      "proposal": {
+        "title": "Vorgeschlagene Änderung",
+        "apply": "Änderung anwenden",
+        "applying": "Wird angewendet…",
+        "discard": "Verwerfen",
+        "nothingUntilApply": "Nichts ändert sich, bis Sie es anwenden."
+      },
+      "actions": {
+        "missingInfo": "Was noch fehlt",
+        "sourceSummary": "Was AIVO verstanden hat",
+        "proposal": "Vorschlag",
+        "workloadWarning": "Belastungswarnung",
+        "update": "Aktualisierung",
+        "present_standard_validation": "Standards-Prüfung",
+        "present_pacing_preview": "Zeitplan-Vorschau",
+        "present_teaching_preview": "Was AIVO unterrichten wird",
+        "present_learning_priorities": "Lernprioritäten",
+        "present_break": "Geprüfte Ferien",
+        "present_active_plan_summary": "Planfortschritt",
+        "present_ready_for_review": "Bereit zur Durchsicht",
+        "present_ready_for_approval": "Bereit zur Freigabe"
+      }
     }
   }
 }

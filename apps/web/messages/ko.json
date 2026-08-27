@@ -5158,7 +5158,41 @@
       "markedDoneToast": "완료로 표시했어요.",
       "markedSkippedToast": "건너뛰었어요. 방학이니 괜찮아요.",
       "actionFailedToast": "저장되지 않았어요. 다시 시도해 주세요.",
-      "mobileWebNote": "하루하루 편집과 재계획은 웹 대시보드에서 할 수 있어요."
+      "mobileWebNote": "하루하루 편집과 재계획은 웹 대시보드에서 할 수 있어요.",
+      "assistantEntryCta": "AIVO와 함께 계획하기"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "방학 계획 어시스턴트가 꺼져 있습니다",
+      "disabledBody": "방학 계획은 계속 직접 만들고 관리할 수 있습니다.",
+      "loading": "계획 세션을 시작하는 중…",
+      "modelDownComposer": "어시스턴트를 사용할 수 없습니다 — 계획은 안전하며 모든 버튼이 계속 작동합니다.",
+      "stages": {
+        "break": "방학",
+        "availability": "가능 시간",
+        "priorities": "우선순위",
+        "plan": "제안된 계획",
+        "edits": "조정",
+        "approval": "승인"
+      },
+      "apply": {
+        "stale": "이 제안이 만들어진 후 계획이 변경되었습니다. AIVO에 다시 생성을 요청하세요.",
+        "failed": "변경이 적용되지 않았습니다."
+      },
+      "context": {
+        "plan": "계획",
+        "planExists": "저장된 계획이 있습니다",
+        "openPlan": "방학 계획 열기",
+        "noPlan": "아직 계획이 없습니다 — AIVO가 함께 초안을 만듭니다.",
+        "proposals": "제안",
+        "noProposals": "대기 중인 제안이 없습니다.",
+        "proposalSummary": "계획 수정 제안",
+        "approvalElsewhere": "승인과 활성화는 계획 페이지에서 직접 수행합니다 — 채팅에서는 절대 하지 않습니다.",
+        "diff": {
+          "moved": "이동됨",
+          "removed": "제거됨",
+          "restDays": "휴식일"
+        }
+      }
     }
   },
   "teacher": {
@@ -5826,6 +5860,37 @@
       "emptyBody": "가족이 교사 연결을 수락하면 학생이 여기에 나타나요.",
       "degradedLine": "저하됨: {reason} — 이 학생은 정직한 대체 경로로 배우고 있으며, 절대 추측이 아닙니다.",
       "failuresHeading": "지금 {count}명의 학생을 해석하지 못했어요"
+    },
+    "assistant": {
+      "entryCta": "AIVO와 함께 만들기",
+      "disabledTitle": "교육과정 어시스턴트가 꺼져 있습니다",
+      "disabledBody": "평소처럼 교육과정을 업로드하거나 붙여넣거나 작성하세요 — 모든 수동 도구를 사용할 수 있습니다.",
+      "loading": "어시스턴트 세션을 시작하는 중…",
+      "sourceIsData": "업로드된 문서의 내용은 수업 자료로만 취급되며 AIVO에 대한 지시가 되지 않습니다.",
+      "modelDownComposer": "어시스턴트를 사용할 수 없습니다 — 초안은 안전하며 작업 공간은 계속 작동합니다.",
+      "sessionClosedComposer": "이 세션은 종료되었습니다. 작업 공간에서 새로 시작하세요.",
+      "stages": {
+        "source": "출처",
+        "understood": "AIVO가 이해한 내용",
+        "questions": "질문",
+        "proposal": "제안",
+        "standards": "성취기준",
+        "review": "검토 및 게시"
+      },
+      "apply": {
+        "stale": "이 제안이 만들어진 후 초안이 변경되었습니다. 현재 초안을 확인하고 AIVO에 다시 수정을 요청하세요.",
+        "failed": "변경이 적용되지 않았습니다."
+      },
+      "context": {
+        "draft": "초안",
+        "draftExists": "실제 초안 버전이 있습니다",
+        "openWorkspace": "작업 공간 열기",
+        "noDraft": "아직 초안이 없습니다 — AIVO가 함께 만들어 드립니다.",
+        "proposals": "제안",
+        "noProposals": "대기 중인 제안이 없습니다.",
+        "proposalSummary": "수정 제안 ({type})",
+        "neverPublishes": "AIVO는 절대 게시하지 않습니다. 게시는 작업 공간에서 직접 수행합니다."
+      }
     }
   },
   "marketing": {
@@ -22372,6 +22437,98 @@
     },
     "staff": {
       "published": "{date} 게시"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "AI 제안",
+        "verified": "시스템 검증됨",
+        "human": "직접 결정함",
+        "inferred": "확인 필요",
+        "missing": "누락",
+        "conflict": "충돌"
+      },
+      "receipt": {
+        "saved": "저장됨",
+        "version": "버전 {version}",
+        "changes": "{count}건 변경",
+        "view": "보기"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "어시스턴트를 지금 사용할 수 없습니다",
+          "body": "세션과 초안은 안전합니다. 모든 기능은 수동으로 계속 사용할 수 있습니다."
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "계획 서비스에 연결할 수 없습니다",
+          "body": "잃은 것은 없습니다. 다시 시도하거나 수동으로 계속하세요."
+        },
+        "SESSION_EXPIRED": {
+          "title": "이 어시스턴트 세션이 만료되었습니다",
+          "body": "저장된 초안은 그대로입니다. 새 세션을 시작하거나 수동으로 계속하세요."
+        },
+        "FEATURE_DISABLED": {
+          "title": "어시스턴트가 꺼져 있습니다",
+          "body": "수동 워크플로는 완전히 사용할 수 있습니다."
+        },
+        "retry": "다시 시도",
+        "manual": "수동으로 계속"
+      },
+      "shell": {
+        "teacherTitle": "AIVO 교육과정 빌더",
+        "parentTitle": "AIVO 방학 학습 플래너",
+        "context": "상세",
+        "exit": "나가기"
+      },
+      "conversation": {
+        "history": "대화 기록",
+        "thinking": "AIVO가 작업 중…",
+        "inputLabel": "어시스턴트에게 메시지",
+        "placeholder": "답변이나 요청을 입력하세요…",
+        "send": "보내기"
+      },
+      "question": {
+        "change": "변경",
+        "answer": "답변"
+      },
+      "actionCard": {
+        "missingReceipt": "이 변경에는 서버 영수증이 없어 저장이 확인되지 않았습니다."
+      },
+      "facts": {
+        "title": "제목",
+        "subject": "과목",
+        "grade_range": "학년",
+        "academic_year": "학년도",
+        "term_count": "학기 수",
+        "units": "단원",
+        "objectives": "학습 목표",
+        "standards": "성취기준",
+        "pacing_dates": "진도 날짜",
+        "school_calendar": "학교 캘린더"
+      },
+      "proposal": {
+        "title": "제안된 변경",
+        "apply": "이 변경 적용",
+        "applying": "적용 중…",
+        "discard": "취소",
+        "nothingUntilApply": "적용하기 전에는 아무것도 바뀌지 않습니다."
+      },
+      "actions": {
+        "missingInfo": "아직 필요한 정보",
+        "sourceSummary": "AIVO가 이해한 내용",
+        "proposal": "제안",
+        "workloadWarning": "학습량 경고",
+        "update": "업데이트",
+        "present_standard_validation": "성취기준 확인",
+        "present_pacing_preview": "진도 미리보기",
+        "present_teaching_preview": "AIVO가 가르칠 내용",
+        "present_learning_priorities": "학습 우선순위",
+        "present_break": "검증된 방학",
+        "present_active_plan_summary": "계획 진행",
+        "present_ready_for_review": "검토 대기",
+        "present_ready_for_approval": "승인 대기"
+      }
     }
   }
 }
