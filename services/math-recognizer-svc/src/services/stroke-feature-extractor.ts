@@ -6,7 +6,9 @@ export interface InkStrokePoint {
 
 export interface InkStrokeLike {
   id?: string;
-  points: InkStrokePoint[];
+  /** Full point arrays, or a privacy-minimized point count (what
+   * learning-svc's scratch-pad delegation actually sends). */
+  points: InkStrokePoint[] | number;
   tool?: string;
 }
 
@@ -34,6 +36,10 @@ export function extractStrokeFeatures(strokes: InkStrokeLike[] | undefined): Str
   for (const stroke of strokes) {
     if (stroke.tool === "eraser") {
       hasErasers = true;
+    }
+    if (typeof stroke.points === "number") {
+      totalPoints += Number.isFinite(stroke.points) ? Math.max(0, stroke.points) : 0;
+      continue;
     }
     totalPoints += stroke.points.length;
     for (let i = 1; i < stroke.points.length; i++) {

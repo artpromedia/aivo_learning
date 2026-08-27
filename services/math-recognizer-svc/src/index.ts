@@ -4,10 +4,12 @@ import { bootEnvContract } from "./boot-env.js";
 
 export { buildApp } from "./server.js";
 export * from "./services/provider-interface.js";
+export * from "./services/provider-registry.js";
 export * from "./services/rule-based-recognizer.js";
 export * from "./services/expression-parser.js";
 export * from "./services/geometry-work-analyzer.js";
 export * from "./services/stroke-feature-extractor.js";
+export * from "./services/verification.js";
 
 const PORT = parseInt(process.env.PORT || process.env.MATH_RECOGNIZER_PORT || "3062", 10);
 

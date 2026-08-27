@@ -647,7 +647,10 @@ export function analyzeStatement(normalizedText: string): StatementAnalysis {
     if (left.status === "parsed" && right.status === "parsed") {
       internalLinks.push(compareExpressions(left.poly, right.poly));
     } else {
-      const bad = left.status !== "parsed" ? left : right;
+      const bad = (left.status !== "parsed" ? left : right) as Exclude<
+        SegmentParse,
+        { status: "parsed" }
+      >;
       internalLinks.push(
         bad.status === "invalid"
           ? { status: "invalid", detail: bad.reason }
