@@ -1740,8 +1740,8 @@
         "tag": "言语 · 发音 {target}",
         "title": "跟我一起说",
         "trials": "目前已进行 {count} 次试验",
-        "unavailableTitle": "还没准备好",
-        "unavailableBody": "此环境暂未连接实时语音评分功能。请对着上方的声音大声练习——这里暂时不会给出任何评分。"
+        "unavailableTitle": "练习模式——不计分",
+        "unavailableBody": "实时语音评分在此环境中尚未接入，所以这里的一切都不会被评分。跟着上面的发音大声练习，想用几次“听示范”都可以。"
       },
       "dys": {
         "adaptsTitle": "按等级适配",

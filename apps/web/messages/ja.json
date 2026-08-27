@@ -1739,7 +1739,9 @@
         "privacy": "きろくはあなたのセラピストだけに使われます · 1回ごとのデータがIEPの発話目標に活かされます。",
         "tag": "スピーチ · こうおん {target}",
         "title": "いっしょにいってみよう",
-        "trials": "これまで{count}回ちょうせん"
+        "trials": "これまで{count}回ちょうせん",
+        "unavailableTitle": "れんしゅうモード — さいてんなし",
+        "unavailableBody": "このかんきょうでは、はつおんのさいてんはつながっていないよ。だから、ここでは何もさいてんされないんだ。上の音を声に出してれんしゅうして、「おてほんをきく」は何回つかってもいいよ。"
       },
       "dys": {
         "adaptsTitle": "レベルにあわせてかわるよ",
@@ -2572,6 +2574,107 @@
       "wasDueStillOpen": "{day} 期限 — まだ提出できます",
       "dueOn": "{day} 提出",
       "restrictedAttachment": "{provider} の添付ファイル"
+    },
+    "today": {
+      "greeting": "おはようございます、{name}さん",
+      "greetingYoung": "こんにちは、{name}さん！",
+      "greetingNoName": "おはようございます",
+      "madeForYou": "今日のきみへのプラン · 約{minutes}分",
+      "howMade": "AIVOがこのプランを作った理由",
+      "progress": "{total}件中{done}件完了",
+      "noTimers": "終わったものはずっと緑のまま — タイマーも時計とのにらめっこもないよ。",
+      "readAloud": "読み上げ",
+      "required": "必須",
+      "review": "復習",
+      "flexible": "自由",
+      "resume": "再開",
+      "done": "完了",
+      "preparing": "準備中",
+      "start": "開始",
+      "choose": "選ぶ",
+      "revisit": "もう一度見る",
+      "whyThis": "なぜこれが次なの？",
+      "metaLine": "{tutor} · {subject} · 約{minutes}分",
+      "metaLineNoSubject": "{tutor} · 約{minutes}分",
+      "titles": {
+        "buildNext": "{tutor}との次のステップ",
+        "choicePick": "次に何をするか選んでね",
+        "resetBreak": "静かにひと休み"
+      },
+      "kinds": {
+        "finished": "今日終わった",
+        "resume": "始めたことを終わらせよう",
+        "due": "授業の課題",
+        "review": "忘れないようにしよう",
+        "idea": "考えを試してみよう",
+        "choice": "きみの選択",
+        "build": "次のステップを作ろう",
+        "reset": "ひと休みしよう"
+      },
+      "planUnavailableTitle": "プランを準備しています",
+      "planUnavailableBody": "AIVOは今、今日のプランに接続できません。終わった学習はちゃんと保存されているから安心してね。少ししてからもう一度お試しください。",
+      "retry": "もう一度試す",
+      "partialBanner": "一部のエビデンスはまだ同期中です。カードにはAIVOが確認できる最新の状態を表示します — 0%として表示されることはありません。",
+      "degradedBanner": "AIVOは今、代替の学習活動で動いています。プランはそのまま完全な状態を保ち、サービスが戻ると更新されます。",
+      "choiceSaved": "選択を保存したよ — 今日のプランに追加されたよ"
+    },
+    "whyThis": {
+      "title": "なぜこれが次なの",
+      "toward": "きみが目指していること",
+      "whyNow": "なぜ今なの",
+      "help": "AIVOがどう手伝うか",
+      "unchanged": "変わらないこと",
+      "chooseHow": "始め方を選んでね",
+      "close": "閉じる",
+      "startNow": "今すぐ始める",
+      "choose": "選ぶ",
+      "bodies": {
+        "resumeWhyNow": "これはもう始めているよ — あと少しのステップで終わるよ。",
+        "reviewToward": "{subject}で学んだことを忘れないようにするよ。",
+        "reviewWhyNow": "これは約{days}日前に学んだね — ちょっと思い出すだけで、記憶に残りやすくなるよ。",
+        "reviewHelp": "もし忘れていても大丈夫。AIVOが少しサポートを加えて、もう少し早くまた出してくれるよ。",
+        "buildWhyNow": "次の小さなステップに進む準備ができているよ。",
+        "buildHelp": "AIVOは小さく始めて、必要になったらすぐにサポートを足してくれるよ。",
+        "choiceToward": "次に何をするかはきみが選ぶよ — どれを選んでも目標はそのままだよ。",
+        "choiceWhyNow": "順番の一部はきみが決められるよ。必須の学習はそのままプランに残るよ。",
+        "resetToward": "少し落ち着くと、学ぶのがもっと楽しくなるよ。",
+        "resetWhyNow": "休憩もプランの一部だよ — 罰では決してないよ。",
+        "unchangedGoal": "きみの学習目標はまったく変わらないよ。"
+      },
+      "footers": {
+        "reviewShort": "復習はわざと短くしてあるよ。",
+        "planSafe": "選択で変わるのは順番と例だけ — 学ぶ内容そのものは変わらないよ。"
+      }
+    },
+    "review": {
+      "kicker": "忘れないようにしよう",
+      "noRush": "あせらなくて大丈夫 — これはAIVOが、きみの中に何が残っているかを知る手がかりになるよ。挑戦したあとにサポートが出てくるよ。",
+      "learnedAgo": "これは{days}日前に学んだよ · 約{minutes}分",
+      "skip": "今はスキップ",
+      "backToday": "今日の画面に戻る",
+      "rememberedTitle": "覚えていたね！",
+      "rememberedBody": "それは{days}日間、きみの中に残っていたよ。AIVOはこの考えに、また約{next}後に軽く挨拶しに来るよ。",
+      "almostTitle": "もう少しだったね",
+      "almostBody": "少しサポートがあってできたね — それもちゃんとカウントされるよ。AIVOは約{next}後にもう一度出して、しっかり定着させるよ。",
+      "restoredTitle": "もう一度しっかり覚えよう",
+      "restoredBody": "前はこれを覚えていたね — 考えは時々忘れてしまうこともあるけれど、それこそが復習の役目だよ。このステップには、もう少しサポートを追加したよ。",
+      "tryAgain": "サポートつきでもう一度挑戦する",
+      "chipRemembered": "あとで思い出せた",
+      "chipAlmost": "もう少し",
+      "chipRestored": "サポート再開",
+      "chipNext": "次の復習 · {next}",
+      "nextDays": "1週間",
+      "nextWeeks": "数週間",
+      "queued": "端末に保存済み · あとで同期",
+      "queuedTitle": "きみの答えは保存されているよ",
+      "queuedBody": "接続が戻ったらAIVOが確認するよ — 何も失われないし、確認するまで採点されることもないよ。",
+      "queuedRetry": "もう一度同期する",
+      "answeredTitle": "この復習は終わったよ",
+      "answeredBody": "これはもう答えたね — AIVOがまたあとでこの考えを出してくれるよ。",
+      "supportKicker": "もう少しサポート",
+      "footer": "復習は「覚えていた」「もう少し」「また出すね」と記録されるだけ — 合格や不合格ではないよ。",
+      "unavailableTitle": "この復習はまだ準備できていません",
+      "unavailableBody": "今日の画面からほかのものを選んでね — これはまたAIVOが出してくれるよ。"
     }
   },
   "parent": {
@@ -18354,7 +18457,8 @@
       "qa": {
         "message": "ケアチームにメッセージを送る",
         "notifications": "通知",
-        "access": "あなたのアクセス範囲"
+        "access": "あなたのアクセス範囲",
+        "adaptive": "アダプティブ学習"
       }
     },
     "learnersPicker": {
@@ -21259,6 +21363,30 @@
     },
     "restricted": {
       "body": "この部分は共有されていません。"
+    },
+    "data": {
+      "live": "最新",
+      "partial": "一部",
+      "stale": "やや古い",
+      "unavailable": "利用できません",
+      "unsupported": "非対応",
+      "not-enough-evidence": "エビデンス収集中",
+      "not-run": "未実施",
+      "degraded": "代替運用中"
+    },
+    "skill": {
+      "not-assessed": "未評価",
+      "emerging": "芽生え期",
+      "building": "育成中",
+      "independent": "自力",
+      "independent-uncertain": "自力・確認中",
+      "supported": "サポート付き",
+      "remembered-later": "あとで思い出せた",
+      "review-due": "復習期限",
+      "fragile": "不安定",
+      "lapsed-restored": "サポート再開",
+      "checking-pattern": "パターン確認中",
+      "resolved": "解消ずみ"
     }
   },
   "org": {
@@ -22039,6 +22167,323 @@
       "pace_slow": "ゆっくり着実に",
       "pace_steady": "ちょうどよい中間のペース",
       "pace_fast": "テンポよく — どんどん進もう"
+    }
+  },
+  "teacherAdaptive": {
+    "overview": {
+      "title": "クラス概要",
+      "subtitle": "学習者への次の一手を、エビデンスに基づいてご提案します — 要注意リストではありません。",
+      "reportsLink": "レポート",
+      "asOf": "{time}時点",
+      "loading": "クラス概要を読み込み中…",
+      "stripLabel": "クラスの注目ポイント",
+      "unavailable": {
+        "title": "クラス概要は現在利用できません",
+        "body": "クラスの予測を読み込めませんでした。学習者のデータに問題があるわけではありません — しばらくしてからもう一度お試しください。"
+      },
+      "emptyRoster": {
+        "title": "連携済みの学習者はまだいません",
+        "body": "学習者が名簿に連携されると、ここにクラスの兆候が表示されます。"
+      },
+      "strip": {
+        "rosterCount": "学習者",
+        "reviewsOverdue": "レビュー期限超過",
+        "fragileRetention": "不安定な定着",
+        "staleEvidence": "古くなったエビデンス",
+        "noEvidenceYet": "エビデンスなし",
+        "positiveSignals": "良い兆候"
+      }
+    },
+    "queue": {
+      "title": "対応キュー",
+      "grade": "{grade}年生",
+      "empty": {
+        "title": "今すぐ対応が必要なことはありません",
+        "body": "新しいエビデンスが届くと、ここに兆候が表示されます。"
+      },
+      "type": {
+        "reviewOverdue": "レビュー期限超過",
+        "fragileRetention": "不安定な定着",
+        "staleEvidence": "古くなったエビデンス",
+        "supportEffective": "サポートが効果的"
+      },
+      "urgency": {
+        "high": "高",
+        "medium": "中",
+        "low": "低",
+        "info": "兆候"
+      },
+      "reason": {
+        "reviewsDue": "レビュー待ち：{count}件",
+        "oldestOverdueDays": "最も長いもので{days}日待っています",
+        "restoredRecent": "最近サポートを再開したスキル：{count}件",
+        "noSessionsYet": "完了したセッションはまだ記録されていません",
+        "lastSessionDaysAgo": "最後に完了したセッションは{days}日前です",
+        "rememberedRecent": "今週自力で思い出せたスキル：{count}件"
+      },
+      "proposed": {
+        "scheduleReviewTime": "レビューの時間を確保してください — 期限を迎えたチェックの準備ができています。",
+        "planRefresher": "短い復習を計画してください — 最近のレビューでサポートが再開されました。",
+        "checkIn": "様子を確認してください — 判断できる新しいエビデンスがありません。",
+        "keepCurrentSupports": "現在のサポートを継続してください — 自力での想起がうまくいっています。"
+      },
+      "evidence": {
+        "label": "エビデンス",
+        "freshest": "最新 {date}",
+        "noFreshness": "日付付きのエビデンスなし",
+        "checkIds": "チェックID",
+        "viewLearner": "学習者を見る"
+      },
+      "status": {
+        "open": "未対応",
+        "dismissed": "却下済み",
+        "dismissedWithReason": "却下済み — {reason}"
+      },
+      "actions": {
+        "approve": "承認",
+        "dismiss": "却下",
+        "dismissReasonLabel": "却下する理由を教えてください",
+        "dismissReasonPlaceholder": "理由（必須）",
+        "dismissConfirm": "却下を記録する",
+        "dismissCancel": "そのままにする",
+        "approveUnavailableTitle": "承認機能はまだ連携されていません",
+        "approveUnavailableBody": "承認を記録する台帳がまだ利用できないため、AIVOは記録されたふりをしません。提案されたアクションは引き続きここに表示されます。",
+        "dismissUnavailableTitle": "この却下はまだ記録できません",
+        "dismissUnavailableBody": "この学習者に却下を紐づける記録がまだないため、何も保存されていません。行は正直に「未対応」のまま表示されます。",
+        "dismissRecorded": "却下を記録しました",
+        "actionFailed": "記録できませんでした — 何も保存されていません"
+      }
+    },
+    "report": {
+      "title": "レポート",
+      "subtitle": "活動は習熟度ではなく、習熟度は記憶の定着でもありません — 各列はそれぞれ独自のエビデンスに基づいています。",
+      "backToOverview": "クラス概要",
+      "grade": "{grade}年生",
+      "columns": {
+        "learner": "学習者",
+        "activity": "活動",
+        "immediate": "直後の成功",
+        "retention": "時間を置いた定着",
+        "freshness": "鮮度"
+      },
+      "activity": {
+        "sessions": "完了したセッション {count}件",
+        "last": "最終 {date}"
+      },
+      "immediate": {
+        "lessons": "結果のあるレッスン {count}件",
+        "stars": "獲得したスター {count}個",
+        "independent": "自力 {solo}件 · サポート付き {supported}件"
+      },
+      "retention": {
+        "remembered": "覚えていた {count}件",
+        "almost": "もう少し {count}件",
+        "restored": "サポート再開 {count}件",
+        "dueNow": "今すぐ必要 {count}件"
+      },
+      "unknown": "不明",
+      "unknownDetail": "エビデンスが記録されていません — 「不明」と表示され、決してゼロとしては表示されません。",
+      "noFreshness": "—",
+      "empty": {
+        "title": "レポートできる学習者はまだいません",
+        "body": "学習者が名簿に連携されると、ここに行が表示されます。"
+      },
+      "loading": "レポートを読み込み中…",
+      "unavailable": {
+        "title": "レポートは現在利用できません",
+        "body": "レポートの予測を読み込めませんでした。不明な項目は不明のままです — ゼロで埋めることは決してありません。"
+      }
+    },
+    "denied": {
+      "title": "このエリアは教師専用です",
+      "body": "アダプティブ・クラスビューは、教師に連携された学習者に限定されています。",
+      "action": "ホームに戻る"
+    }
+  },
+  "parentAdaptive": {
+    "common": {
+      "unavailableTitle": "この画面は現在ご利用いただけません",
+      "unavailableBody": "お子さまの学習に問題があるわけではありません — 今はエビデンスを読み込めないだけなので、作った数字を表示するのではなく、何も表示していません。しばらくしてからもう一度お試しください。",
+      "viewPlanChanges": "プランが変わった理由",
+      "viewDigest": "週間ダイジェスト",
+      "viewOverview": "今週の概要を開く"
+    },
+    "overview": {
+      "title": "{name}さんの今週の学習",
+      "subtitle": "起きたこと、定着したこと、これから来ること — 実際のエビデンスがある部分だけを表示します",
+      "activity": {
+        "eyebrow": "今週の活動",
+        "daysLabel": "これまでの学習日数",
+        "empty": "今週はまだ完了した活動が記録されていません。{name}さんが1つ終えると、ここに表示されます — 何もない週をゼロとして表示することは決してありません。"
+      },
+      "skills": {
+        "eyebrow": "取り組んだスキル",
+        "empty": "今週はまだ練習したスキルがありません。"
+      },
+      "levels": {
+        "eyebrow": "目標に向けて — 目標レベルと提示レベル",
+        "goal": "目標：{band}",
+        "goalUnknown": "目標：まだ設定されていません",
+        "presentedAt": "提示レベル：{band}",
+        "presentedAtUnknown": "提示レベル：まだ測定されていません",
+        "note": "提示レベルは能力ではなく、アクセスのしやすさに関するものです — {name}さんは、追加のサポートが役立つ場面でも、学年レベルの目標に向けて取り組み続けています。",
+        "unavailableBody": "現在、{name}さんのレベルの進み具合を読み込めないため、推測ではなく何も表示していません。学年レベルの目標自体は変わっていません。"
+      },
+      "remembered": {
+        "eyebrow": "あとで思い出せたこと",
+        "item": "{title} — {days}日後も覚えていました",
+        "itemNoDays": "{title} — あとの確認でも覚えていました",
+        "empty": "今週はまだ、時間を置いた確認が行われていません。実際に間隔を空けてから再確認したときに、ここに表示されます。"
+      },
+      "broughtBack": {
+        "eyebrow": "もう一度取り上げていること",
+        "item": "{title} — 考えがもう一度定着するまで、サポートを再開しています",
+        "note": "サポートを再開するのは、システムがきちんと機能している証拠であり、後退ではありません。",
+        "empty": "今週は追加のサポートが必要なものはありませんでした。"
+      },
+      "upcoming": {
+        "eyebrow": "これから",
+        "scheduledFor": "予定 · {date}",
+        "empty": "今後7日間に期限を迎える、または予定されているレビューはありません。"
+      },
+      "choices": {
+        "eyebrow": "選んだこと",
+        "item": "{name}さんは{tutor}と学ぶことを選びました",
+        "empty": "{name}さんは今週、プランの選択をしていません。選択によって変わるのは順番と内容だけで、目標が変わることはありません。"
+      }
+    },
+    "planChanges": {
+      "title": "AIVOがプランを変えた理由",
+      "subtitle": "{name}さんのプランに実際に加えられたすべての変更を、その根拠とともに — そして変わらなかったことも。",
+      "emptyTitle": "プランの変更はまだ記録されていません",
+      "emptyBody": "AIVOがレビューを予定したり、サポートを再開したり、{name}さんの選択を適用したりすると、その変更が理由とともにここに表示されます。実際に起きるまでは何も表示されません。",
+      "stayedSame": "変わらなかったこと：{what}",
+      "rows": {
+        "reviewScheduled": {
+          "what": "レビューを予定しました",
+          "tag": "定着",
+          "why": "{subject}の気軽な再確認を、レッスンの約{days}日後に予定しました。何が定着したかを確かめるためです。"
+        },
+        "supportRestored": {
+          "what": "サポートを再開しました",
+          "tag": "サポート",
+          "why": "{subject}のある考えが自力ではまだ戻りきっていなかったため、サポートを再開し、次の確認を早めました（{days}日後）。これはシステムがきちんと機能している証拠であり、後退ではありません。"
+        },
+        "reviewVerified": {
+          "what": "レビューで確認できました",
+          "tag": "定着",
+          "why": "{subject}のある考えは、{days}日後も自力で覚えていました — 実際の確認によって裏付けられた、しっかりした記憶です。"
+        },
+        "choiceApplied": {
+          "what": "学習者の選択を適用しました",
+          "tag": "選択",
+          "why": "選ばれたのは{tutor}だったため、そのステップは{tutor}に紐づけられました。選択によって変わるのは順番と内容だけで、目標が変わることはありません。"
+        },
+        "planComposed": {
+          "what": "1日のプランを作成しました",
+          "tag": "プラン",
+          "why": "{date}向けに、実際の情報源から{count}件の活動を組み合わせたプランを作成しました — 作り話は一切ありません。"
+        }
+      },
+      "unchanged": {
+        "curriculumTarget": "カリキュラムの目標 — 学年レベルの目標は一度も変わっていません",
+        "goalsAndSupports": "目標とサポート",
+        "weekPlan": "週間プランのそのほかすべて"
+      }
+    },
+    "digest": {
+      "title": "{name}さんの1週間",
+      "range": "{from} – {to}",
+      "learningDays": "学習日数：{count}日",
+      "webOnlyNote": "このダイジェストは、実際のエビデンスをもとにこのWeb画面上で表示されています。メールでの配信はこの画面には含まれません。",
+      "emptyTitle": "今週はエビデンスが十分ではありません",
+      "emptyBody": "今週、{name}さんの学習エビデンスは記録されませんでした。そのため、このダイジェストには数字を一切表示していません — 何もない週をゼロとして表示することは決してありません。",
+      "sections": {
+        "celebrations": "お祝いしたいこと — エビデンスに基づく",
+        "newLearning": "新しく学んだこと",
+        "rememberedLater": "あとで思い出せたこと",
+        "supportsHelped": "役立ったサポート",
+        "upcoming": "これから"
+      },
+      "items": {
+        "rememberedSkill": "{title}は{days}日後も定着していました — これはしっかりした記憶であり、運ではありません。",
+        "rememberedSkillNoDays": "{title}は時間を置いた確認でも定着していました。",
+        "activitiesCompleted": "今週は{count}件の活動を完了しました（{subjects}）。",
+        "startedSkill": "{title}に取り組みました（{subject}）。",
+        "heldOnto": "{title} ✓（{days}日）",
+        "heldOntoNoDays": "{title} ✓（時間を置いた確認）",
+        "supportedRetryLanded": "{title} — サポート付きの再挑戦がうまくいきました。サポートがしっかり役割を果たしました。",
+        "supportBack": "{title} — 考えがもう一度定着するまで、サポートを再開しています。",
+        "reviewDue": "{title}のレビューが今すぐ準備できています。",
+        "reviewScheduled": "{title}のレビューは約{days}日後に行われます。"
+      },
+      "missingTitle": "エビデンスがない部分",
+      "missingBody": "今週のこれらの部分には記録されたエビデンスがないため、何も表示していません — ゼロや作られたパーセンテージを表示するのではなく、正直にお伝えします。"
+    }
+  },
+  "careAdaptive": {
+    "page": {
+      "title": "アダプティブ学習",
+      "subtitle": "{learner}さんのアダプティブ学習の状況です — 集計された事実のみを、あなたのケアの役割のために共有しています。",
+      "therapistSubtitle": "このクライアントのアダプティブ学習について、ケースロードの範囲でご覧いただける情報です — 集計された事実のみです。",
+      "noLearnerTitle": "学習者が選択されていません",
+      "noLearnerBody": "サポートしている学習者を選択すると、その学習者のアダプティブ概要がここに表示されます。"
+    },
+    "overview": {
+      "unavailableTitle": "この概要は現在ご利用いただけません",
+      "unavailableBody": "学習者の取り組みに問題があるわけではありません — 今は表示できないだけです。しばらくしてからもう一度お試しください。",
+      "reviewTitle": "レビュー予定",
+      "reviewDueNow": "今すぐ必要 {count}件",
+      "reviewNoneDue": "今すぐ必要なものはありません。",
+      "reviewNext": "次のレビューは{date}ごろ · さらに{ahead}件を予定",
+      "reviewNoUpcoming": "今後のレビューはまだ予定されていません。",
+      "outcomesTitle": "最近のレビュー · 過去{days}日間",
+      "outcomeAlmost": "もう少し",
+      "outcomesNone": "この期間にはレビューへの回答がありませんでした — これは事実であり、評価ではありません。",
+      "restoredNote": "「サポート再開」とは、その考えにもう少し助けを加えて、確認の時期を早めることを意味します — システムがきちんと機能している証拠であり、後退ではありません。",
+      "planTitle": "今日のプラン",
+      "planPresent": "今日は{count}件の活動を含むプランが作成されました。",
+      "planAbsent": "今日はまだプランが作成されていません — プランは学習者が「今日」の画面を開くと表示されます。",
+      "practiceTitle": "練習 · 過去{days}日間",
+      "practiceCount": "完了したレッスン {count}件。",
+      "practiceSubjects": "教科：{subjects}",
+      "practiceNone": "この期間に完了したレッスンはありません。",
+      "aggregateNote": "この画面は集計された事実のみを共有しています — 学習者の回答や問題の内容が共有されることは決してありません。"
+    },
+    "evidence": {
+      "title": "エビデンスを提供する",
+      "masteryGuarantee": "共有していただいた内容は、サポートやアクセスの状況を把握するために使われます — 学業の習熟度に使われることは決してありません。AIVOが大人からの報告をもとに学習者を採点することはありません。",
+      "settingLabel": "どこで観察しましたか？",
+      "setting": {
+        "home": "自宅",
+        "school": "学校",
+        "clinic": "クリニック",
+        "community": "地域"
+      },
+      "observedLabel": "何を観察しましたか？",
+      "observedPlaceholder": "見たことを、ご自身の言葉で説明してください。",
+      "supportLabel": "使用したサポート（あれば）",
+      "supportPlaceholder": "例：絵カードスケジュール、防音ヘッドホン",
+      "outcomeLabel": "結果はどうでしたか？",
+      "outcome": {
+        "worked-well": "うまくいった",
+        "mixed": "まちまち",
+        "did-not-help": "役立たなかった",
+        "not-sure": "わからない"
+      },
+      "confidenceLabel": "どのくらい確かですか？",
+      "confidence": {
+        "high": "とても確か",
+        "medium": "まあまあ確か",
+        "low": "あまり確かではない"
+      },
+      "submit": "観察を共有する",
+      "submitting": "共有中…",
+      "attributionNote": "あなたの名前と役割を添えて共有されます。",
+      "unavailableTitle": "ケア観察の記録はまだご利用いただけません",
+      "unavailableBody": "何も保存されていません — 入力した内容はそのまま残っています。ケアエビデンスのサービスが連携されると利用できるようになります。",
+      "errorBody": "今はこれを共有できませんでした。入力した内容はそのまま残っています — もう一度お試しください。",
+      "receipt": "共有済み · 受付番号 {id}"
     }
   }
 }

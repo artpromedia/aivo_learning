@@ -177,6 +177,8 @@
   ],
   "identicalAllowed": [
     "Flexible",
+    "Fragile",
+    "Signal",
     "{from} – {to}",
     "AIVO Hardware",
     "AIVO Learning Suite",

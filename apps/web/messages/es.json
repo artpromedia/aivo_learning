@@ -1740,8 +1740,8 @@
         "tag": "Habla · Articulación {target}",
         "title": "Dilo conmigo",
         "trials": "{count} intentos hasta ahora",
-        "unavailableTitle": "No disponible todavía",
-        "unavailableBody": "La puntuación de voz en vivo aún no está conectada en este entorno. Practica en voz alta con el sonido de arriba: nada de esto se está puntuando ahora mismo."
+        "unavailableTitle": "Modo práctica — sin puntuación",
+        "unavailableBody": "La puntuación de voz en vivo no está conectada en este entorno, así que nada de lo que hagas aquí se puntúa. Practica en voz alta con el sonido de arriba y usa «Escuchar el modelo» todas las veces que quieras."
       },
       "dys": {
         "adaptsTitle": "Se adapta según el nivel",

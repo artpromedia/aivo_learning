@@ -1740,8 +1740,8 @@
         "tag": "Fala · Articulação {target}",
         "title": "Diga comigo",
         "trials": "{count} tentativas até agora",
-        "unavailableTitle": "Ainda não disponível",
-        "unavailableBody": "A pontuação de fala ao vivo ainda não está conectada neste ambiente. Pratique em voz alta com o som acima — nada aqui está sendo pontuado agora."
+        "unavailableTitle": "Modo de prática — sem pontuação",
+        "unavailableBody": "A pontuação de fala ao vivo não está conectada neste ambiente, então nada aqui está sendo pontuado. Pratique em voz alta com o som acima e use “Ouvir o modelo” quantas vezes quiser."
       },
       "dys": {
         "adaptsTitle": "Adapta-se por nível",

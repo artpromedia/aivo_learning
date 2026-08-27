@@ -1740,8 +1740,8 @@
         "tag": "Parole · Articulation {target}",
         "title": "Dis-le avec moi",
         "trials": "{count} essais jusqu'à présent",
-        "unavailableTitle": "Pas encore disponible",
-        "unavailableBody": "La reconnaissance vocale en direct n’est pas encore connectée dans cet environnement. Entraîne-toi à voix haute avec le son ci-dessus — rien n’est noté ici pour l’instant."
+        "unavailableTitle": "Mode entraînement — sans score",
+        "unavailableBody": "La notation vocale en direct n’est pas connectée dans cet environnement, donc rien n’est noté ici. Entraîne-toi à voix haute avec le son ci-dessus, et utilise « Écouter le modèle » aussi souvent que tu veux."
       },
       "dys": {
         "adaptsTitle": "S'adapte selon le niveau",
