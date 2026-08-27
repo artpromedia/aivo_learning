@@ -63,8 +63,11 @@ export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) 
     <div
       className={
         "flex items-center gap-4 rounded-3xl border bg-white p-4 shadow-sm " +
+        // No opacity mute on completed cards: axe blends ancestor opacity
+        // into every child's computed colors (emerald-700 → 4.31:1 on CI),
+        // so the muted look comes from the tint + ghost CTA alone.
         (completed
-          ? "border-emerald-100 bg-emerald-50/30 opacity-90 "
+          ? "border-emerald-100 bg-emerald-50/30 "
           : unavailable
             ? "border-dashed border-slate-200 bg-slate-50/60 "
             : "border-slate-100 ")
@@ -92,7 +95,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) 
               (item.required && !completed
                 ? "bg-red-50 text-red-700"
                 : completed
-                  ? "bg-emerald-50 text-emerald-700"
+                  ? "bg-emerald-50 text-emerald-800"
                   : unavailable
                     ? "bg-slate-100 text-slate-600"
                     : "bg-violet-50 text-violet-600")
