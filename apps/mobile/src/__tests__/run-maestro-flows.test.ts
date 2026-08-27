@@ -174,6 +174,21 @@ test("classifyAttempt: verdict-bearing JUnit beats exit codes; no verdict = infr
   assert.equal(classifyAttempt({ exitCode: 137, timedOut: true, junitText: null, logText: "" }), "infrastructure");
   // Green JUnit but nonzero exit: harness died after the verdict — infra.
   assert.equal(classifyAttempt({ exitCode: 1, timedOut: false, junitText: green, logText: "" }), "infrastructure");
+  // Run 237: Maestro funnels driver deaths into a JUnit <failure> node — an
+  // infra signature INSIDE the failure text must beat the product verdict.
+  const driverDead =
+    '<testsuite><testcase name="x"><failure>maestro.android.DeviceServerDiedException: Device server died during \'deviceInfo\' ' +
+    "(8805ms since last byte): StatusRuntimeException: UNAVAILABLE\nCaused by: java.io.IOException: Command failed (tcp:41953): closed</failure></testcase></testsuite>";
+  assert.equal(
+    classifyAttempt({ exitCode: 1, timedOut: false, junitText: driverDead, logText: "" }),
+    "infrastructure",
+  );
+  // A genuine assertion failure stays FINAL even when the log carries
+  // incidental driver noise from teardown.
+  assert.equal(
+    classifyAttempt({ exitCode: 1, timedOut: false, junitText: red, logText: "" }),
+    "product-failure",
+  );
 });
 
 test("merged JUnit marks every non-passed status as a failure (JUnit-naive consumers stay honest)", () => {

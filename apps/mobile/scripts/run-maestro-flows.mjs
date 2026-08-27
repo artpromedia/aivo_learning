@@ -41,6 +41,12 @@ export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 export const INFRA_SIGNATURES = [
   /IOSDriverTimeoutException/i,
   /MaestroDriverStartupException/i,
+  // Android driver/gRPC channel deaths (run 237: DeviceServerDiedException at
+  // 'deviceInfo' 769ms in — the flow never reached the app, yet Maestro wrote
+  // the exception into a JUnit <failure> node).
+  /DeviceServerDiedException/i,
+  /StatusRuntimeException:\s*UNAVAILABLE/i,
+  /Command failed \(tcp:\d+\): closed/i,
   /device .* not found/i,
   /device offline/i,
   /adb: no devices/i,
@@ -62,7 +68,14 @@ export const INFRA_SIGNATURES = [
 export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
   const hasVerdict = typeof junitText === "string" && /<testcase[\s>]/.test(junitText);
   const hasFailure = hasVerdict && /<(failure|error)[\s>/]/.test(junitText);
-  if (hasFailure) return "product-failure";
+  if (hasFailure) {
+    // A <failure> node is a PRODUCT verdict only when the app actually said
+    // no. Maestro also funnels driver deaths into the same node — judge the
+    // failure text (and the attempt log) against the infra signatures first.
+    const evidence = `${junitText}\n${typeof logText === "string" ? logText : ""}`;
+    if (INFRA_SIGNATURES.some((re) => re.test(evidence))) return "infrastructure";
+    return "product-failure";
+  }
   if (exitCode === 0 && hasVerdict && !timedOut) return "passed";
   if (hasVerdict && exitCode === 0 && timedOut) return "infrastructure"; // killed while flushing
   if (hasVerdict && exitCode !== 0) {
