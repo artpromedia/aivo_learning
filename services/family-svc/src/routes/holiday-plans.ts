@@ -1082,6 +1082,110 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     },
   );
 
+  // First-class single-item move (PA-GAP-8): atomic date change on a DRAFT
+  // plan with the same window + per-day workload validation as a full edit,
+  // without the replace-everything payload. ACTIVE plans move items through
+  // the marks route (`movedToDate`) — this is the draft-editing path.
+  app.post(
+    "/api/family/learners/:learnerId/holiday-plans/:planId/items/:itemId/move",
+    { schema: holidaySchema("moveHolidayPlanItem", "POST /api/family/learners/:learnerId/holiday-plans/:planId/items/:itemId/move", { body: passthroughObject }) },
+    async (request, reply) => {
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      const { learnerId, planId, itemId } = request.params as {
+        learnerId: string;
+        planId: string;
+        itemId: string;
+      };
+      if (!isUuid(planId) || !isUuid(itemId)) {
+        return reply.code(400).send({ error: "Invalid id" });
+      }
+      const body = (request.body ?? {}) as { toDate?: unknown; expectedVersion?: unknown };
+      const toDate = String(body.toDate ?? "");
+      if (!ISO_DATE.test(toDate)) {
+        return reply.code(400).send({ error: "toDate must be a YYYY-MM-DD date" });
+      }
+      const plan = await loadPlan(learnerId, planId);
+      if (!plan) return reply.code(404).send({ error: "Plan not found" });
+      if (plan.status !== "DRAFT") {
+        return reply.code(409).send({ error: `A ${plan.status} plan cannot be edited — replan instead`, code: "not_draft" });
+      }
+      const expectedVersion = Number.parseInt(String(body.expectedVersion ?? ""), 10);
+      if (!Number.isFinite(expectedVersion)) {
+        return reply.code(400).send({ error: "expectedVersion is required" });
+      }
+      if (expectedVersion !== plan.planVersion) {
+        return reply.code(409).send({
+          error: "The plan changed since you loaded it — reload and retry",
+          code: "version_conflict",
+          currentVersion: plan.planVersion,
+        });
+      }
+      if (toDate < String(plan.startDate) || toDate > String(plan.endDate)) {
+        return reply.code(422).send({ error: "The new date is outside the break window", code: "day_outside_break" });
+      }
+      const [item] = await db
+        .select()
+        .from(holidayLearningPlanItems)
+        .where(
+          and(
+            eq(holidayLearningPlanItems.id, itemId),
+            eq(holidayLearningPlanItems.planId, plan.id),
+          ),
+        );
+      if (!item) return reply.code(404).send({ error: "Item not found" });
+      if (String(item.plannedDate) === toDate) {
+        return reply.code(200).send({ moved: false, planVersion: plan.planVersion, toDate });
+      }
+      const siblings = await db
+        .select()
+        .from(holidayLearningPlanItems)
+        .where(eq(holidayLearningPlanItems.planId, plan.id));
+      const targetMinutes = siblings
+        .filter((s: any) => String(s.plannedDate) === toDate && s.id !== itemId)
+        .reduce((n: number, s: any) => n + (Number(s.minutes) || 0), 0);
+      const cap = workloadCapForGrade(ctx.learner.gradeLevel);
+      if (targetMinutes + (Number(item.minutes) || 0) > cap) {
+        return reply.code(422).send({
+          error: `${toDate} would exceed the ${cap}-minute daily cap for this grade`,
+          code: "day_over_cap",
+        });
+      }
+      const nextOrder =
+        siblings
+          .filter((s: any) => String(s.plannedDate) === toDate)
+          .reduce((m: number, s: any) => Math.max(m, Number(s.orderIndex) || 0), -1) + 1;
+      const newVersion = plan.planVersion + 1;
+      await db.transaction(async (tx: any) => {
+        await tx
+          .update(holidayLearningPlanItems)
+          .set({ plannedDate: toDate, orderIndex: nextOrder, updatedAt: new Date() })
+          .where(eq(holidayLearningPlanItems.id, itemId));
+        await tx
+          .update(holidayLearningPlans)
+          .set({ planVersion: newVersion, updatedAt: new Date() })
+          .where(eq(holidayLearningPlans.id, plan.id));
+        await writeProgressEvent(tx, {
+          plan,
+          eventType: "plan_edited",
+          idempotencyKey: `holiday-item-moved|${plan.id}|${itemId}|v${newVersion}`,
+          payload: { actorId: ctx.claims.sub, version: newVersion, itemId, toDate },
+        });
+      });
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "HOLIDAY_PLAN_EDITED",
+        tenantId: ctx.learner.tenantId ?? null,
+        learnerId,
+        resourceId: plan.id,
+        details: { version: newVersion, movedItemId: itemId, toDate },
+        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+      });
+      return { moved: true, itemId, toDate, planVersion: newVersion };
+    },
+  );
+
   // ── Lifecycle transitions (contract matrix via transitionHolidayPlan) ────
   function sendTransitionFailure(reply: FastifyReply, outcome: any) {
     if (outcome.code === "plan_not_found") return reply.code(404).send({ error: outcome.message });

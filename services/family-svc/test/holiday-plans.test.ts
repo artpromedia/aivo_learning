@@ -502,3 +502,94 @@ test("caregivers read the plan but cannot mutate; other parents see nothing", { 
   const strangerRead = await app.inject({ method: "GET", url: `${base}/${plan.id}`, headers: stranger.headers });
   assert.ok([403, 404].includes(strangerRead.statusCode), String(strangerRead.statusCode));
 });
+
+test("first-class item move: atomic date change with window/cap/version validation (PA-GAP-8)", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { holidayLearningPlanItems } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const world = await setupWorld(db);
+  const base = `/api/family/learners/${world.learner.id}/holiday-plans`;
+  const secondDay = new Date(new Date(`${world.breakStart}T00:00:00Z`).getTime() + 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const created = await app.inject({
+    method: "POST",
+    url: base,
+    headers: world.headers,
+    payload: {
+      breakId: world.brk.id,
+      days: [activityDay(world.breakStart), activityDay(secondDay, 30, { subject: "reading" })],
+    },
+  });
+  assert.equal(created.statusCode, 201, created.body);
+  const plan = created.json();
+  const items = await db
+    .select()
+    .from(holidayLearningPlanItems)
+    .where(eq(holidayLearningPlanItems.planId, plan.id));
+  const mathItem = items.find((i: any) => i.subject === "math")!;
+  const moveUrl = `${base}/${plan.id}/items/${mathItem.id}/move`;
+
+  // Outside the break window → 422, nothing changes.
+  const outside = await app.inject({
+    method: "POST",
+    url: moveUrl,
+    headers: world.headers,
+    payload: { toDate: "2030-01-01", expectedVersion: 1 },
+  });
+  assert.equal(outside.statusCode, 422);
+  assert.equal(outside.json().code, "day_outside_break");
+
+  // Onto a day already at 30/40 cap minutes with a 15-minute item → 422.
+  const overCap = await app.inject({
+    method: "POST",
+    url: moveUrl,
+    headers: world.headers,
+    payload: { toDate: secondDay, expectedVersion: 1 },
+  });
+  assert.equal(overCap.statusCode, 422, overCap.body);
+  assert.equal(overCap.json().code, "day_over_cap");
+
+  // Stale expectedVersion → 409 version_conflict.
+  const stale = await app.inject({
+    method: "POST",
+    url: moveUrl,
+    headers: world.headers,
+    payload: { toDate: world.breakEnd, expectedVersion: 7 },
+  });
+  assert.equal(stale.statusCode, 409);
+  assert.equal(stale.json().code, "version_conflict");
+
+  // Valid move → item lands, version bumps.
+  const moved = await app.inject({
+    method: "POST",
+    url: moveUrl,
+    headers: world.headers,
+    payload: { toDate: world.breakEnd, expectedVersion: 1 },
+  });
+  assert.equal(moved.statusCode, 200, moved.body);
+  assert.equal(moved.json().moved, true);
+  assert.equal(moved.json().planVersion, 2);
+  const [after] = await db
+    .select()
+    .from(holidayLearningPlanItems)
+    .where(eq(holidayLearningPlanItems.id, mathItem.id));
+  assert.equal(String(after.plannedDate), world.breakEnd);
+
+  // A non-DRAFT plan refuses the move.
+  const approved = await app.inject({
+    method: "POST",
+    url: `${base}/${plan.id}/approve`,
+    headers: world.headers,
+    payload: { reminderPreference: "none" },
+  });
+  assert.equal(approved.statusCode, 200, approved.body);
+  const onApproved = await app.inject({
+    method: "POST",
+    url: moveUrl,
+    headers: world.headers,
+    payload: { toDate: world.breakStart, expectedVersion: 2 },
+  });
+  assert.equal(onApproved.statusCode, 409);
+  assert.equal(onApproved.json().code, "not_draft");
+});

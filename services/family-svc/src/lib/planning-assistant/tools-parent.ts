@@ -852,12 +852,21 @@ registerTool({
   },
   redact: (r) => r,
   async handler(ctx, args) {
-    return reviseDraft(ctx, (items) => {
-      const target = items.find((i) => i.id === args.itemId);
-      if (!target) return { error: "item_not_found" };
-      target.plannedDate = args.toDate;
-      return { items, note: `moved ${target.subject} to ${args.toDate}` };
-    });
+    // First-class move route (PA-GAP-8): atomic, window + cap re-validated
+    // by the manual plane, version-checked.
+    const learnerId = requireLearner(ctx);
+    const plan = await loadOwnPlanRaw(ctx);
+    if (!plan) return { error: "no_plan", message: "create the draft plan first" };
+    const res = await selfInject(
+      ctx,
+      "POST",
+      `/api/family/learners/${learnerId}/holiday-plans/${plan.id}/items/${args.itemId}/move`,
+      { toDate: args.toDate, expectedVersion: plan.planVersion },
+    );
+    if (res.status !== 200) {
+      return { error: res.body?.code ?? "move_failed", status: res.status, detail: res.body?.error ?? null };
+    }
+    return { moved: res.body?.moved ?? true, toDate: args.toDate, planVersion: res.body?.planVersion };
   },
 });
 
