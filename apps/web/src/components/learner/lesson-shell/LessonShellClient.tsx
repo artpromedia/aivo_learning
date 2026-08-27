@@ -53,7 +53,7 @@ import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
-import { WhyLessonChip } from "./WhyLessonChip";
+import { WhyLessonPanel } from "./WhyLessonPanel";
 import { WhyThisChip } from "./WhyThisChip";
 import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
@@ -83,15 +83,22 @@ export interface LessonShellClientProps {
    * fallback is permanent either way.
    */
   realSpeechCapture?: boolean;
+  /**
+   * Syllabus-sync S1 (whyLessonPanel flag): render the full server-assembled
+   * "Same goal, different path" panel. Off → legacy WhyLessonChip verbatim.
+   */
+  whyLessonPanel?: boolean;
+  /** Syllabus-sync WS11: launch this parent-approved holiday-plan item. */
+  holidayPlanItemId?: string;
 }
 
-export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realSpeechCapture = false }: LessonShellClientProps) {
+export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realSpeechCapture = false, whyLessonPanel = false, holidayPlanItemId }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const router = useRouter();
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
   // consent) — the agent applier refuses capture-type surfaces without it.
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture });
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId });
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -489,8 +496,12 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
-        {/* Curriculum transparency: reads the run's persisted provenance. */}
-        {view.sessionId && <WhyLessonChip sessionId={view.sessionId} learnerId={learnerId} />}
+        {/* Curriculum transparency: reads the run's persisted provenance.
+            whyLessonPanel on → full descriptor panel; off/no descriptor →
+            the legacy chip renders verbatim inside WhyLessonPanel. */}
+        {view.sessionId && (
+          <WhyLessonPanel sessionId={view.sessionId} learnerId={learnerId} enabled={whyLessonPanel} />
+        )}
         {step.isCheck && step.noHintPenalty && (
           <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
             {t("noHintPenaltyBadge")}

@@ -88,6 +88,8 @@ async function setupWorld(db: any) {
     .values({
       tenantId: tenant.id,
       learnerId: learner.id,
+      scopeType: "LEARNER",
+      scopeId: learner.id,
       name: "AY calendar",
       academicYear: "2026-27",
       timezone: "America/Chicago",

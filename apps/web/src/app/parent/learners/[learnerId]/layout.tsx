@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ChevronLeft } from "lucide-react";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
 import { resolveParentLearnerAccess } from "@/server/services/family/access";
 import { Avatar } from "@/components/primitives/Avatar";
@@ -81,7 +82,12 @@ export default async function LearnerProfileLayout({
         </Button>
       </div>
 
-      <LearnerTabs learnerId={learnerId} />
+      <LearnerTabs
+        learnerId={learnerId}
+        // Syllabus-sync S4: the Holiday tab exists only while the
+        // holidayPlans flag is on — off, the surface is absent (never dead).
+        showHoliday={resolveEnterpriseFlags(process.env as Record<string, string | undefined>).holidayPlans}
+      />
 
       <div className="mt-5">{children}</div>
     </div>

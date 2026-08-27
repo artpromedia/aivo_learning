@@ -370,7 +370,7 @@ describeIf("classroom-sync readiness + convergence routes (real Postgres)", () =
       .set({ lastIncrementalSyncAt: new Date() })
       .where(eq(integrationSyncCursors.connectionId, connectionAId));
     const [learner] = await db.select().from(learners).where(eq(learners.tenantId, tenantId)).limit(1);
-    await db.insert(schoolCalendars).values({ tenantId, learnerId: learner.id, name: "2026–27" });
+    await db.insert(schoolCalendars).values({ tenantId, learnerId: learner.id, scopeType: "LEARNER", scopeId: learner.id, name: "2026–27" } as any);
     const [source] = await db
       .insert(curriculumSources)
       .values({ tenantId, authorityType: "school", authorityName: "WS6 School", sourceType: "authored", createdBy: adminId })

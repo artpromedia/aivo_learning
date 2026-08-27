@@ -19,8 +19,9 @@
  * caregivers/PLATFORM_ADMIN read-only. Mutations are parent-owner only.
  */
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, or } from "drizzle-orm";
 import {
+  classroomEnrollments,
   holidayLearningPlanItems,
   holidayLearningPlans,
   holidayLearningPreferences,
@@ -572,6 +573,50 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     return ctx;
   }
 
+  /**
+   * Calendars that govern this learner through the 0241 scope hierarchy
+   * (LEARNER > CLASSROOM > SCHOOL > DISTRICT), newest first, tenant-guarded.
+   * Membership comes from the learner row + live classroom enrollments —
+   * never from color, naming, or the mere presence of a school id.
+   */
+  async function governingCalendars(learnerId: string) {
+    const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+    if (!learner) return [] as (typeof schoolCalendars.$inferSelect)[];
+    const enrollments = await db
+      .select({ classroomId: classroomEnrollments.classroomId })
+      .from(classroomEnrollments)
+      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)));
+    const classroomIds = enrollments.map((e: { classroomId: string }) => String(e.classroomId));
+    const scopeConds = [
+      and(eq(schoolCalendars.scopeType, "LEARNER"), eq(schoolCalendars.learnerId, learnerId)),
+    ];
+    if (classroomIds.length > 0) {
+      scopeConds.push(and(eq(schoolCalendars.scopeType, "CLASSROOM"), inArray(schoolCalendars.scopeId, classroomIds)));
+    }
+    if (learner.schoolId) {
+      scopeConds.push(and(eq(schoolCalendars.scopeType, "SCHOOL"), eq(schoolCalendars.scopeId, String(learner.schoolId))));
+    }
+    if (learner.districtId) {
+      scopeConds.push(and(eq(schoolCalendars.scopeType, "DISTRICT"), eq(schoolCalendars.scopeId, String(learner.districtId))));
+    }
+    return await db
+      .select()
+      .from(schoolCalendars)
+      .where(and(eq(schoolCalendars.tenantId, learner.tenantId), or(...scopeConds)))
+      .orderBy(desc(schoolCalendars.createdAt));
+  }
+
+  /** Precedence pick: newest calendar of the most specific scope. */
+  function pickEffectiveCalendar<T extends { id: string; timezone: string; scopeType?: string | null }>(
+    rows: T[],
+  ): T | null {
+    for (const scope of ["LEARNER", "CLASSROOM", "SCHOOL", "DISTRICT"]) {
+      const hit = rows.find((r) => String(r.scopeType ?? "LEARNER") === scope);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
   async function loadOwnBreak(learnerId: string, breakId: string) {
     const [row] = await db
       .select({
@@ -582,12 +627,15 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         startDate: schoolCalendarBreaks.startDate,
         endDate: schoolCalendarBreaks.endDate,
         timezone: schoolCalendars.timezone,
-        calendarLearnerId: schoolCalendars.learnerId,
       })
       .from(schoolCalendarBreaks)
       .innerJoin(schoolCalendars, eq(schoolCalendars.id, schoolCalendarBreaks.calendarId))
       .where(eq(schoolCalendarBreaks.id, breakId));
-    if (!row || row.calendarLearnerId !== learnerId) return null;
+    if (!row) return null;
+    // The break must sit on a calendar that actually governs this learner
+    // (any level of the scope hierarchy) — never someone else's calendar.
+    const governing = await governingCalendars(learnerId);
+    if (!governing.some((c: { id: string }) => String(c.id) === String(row.calendarId))) return null;
     return row;
   }
 
@@ -638,12 +686,9 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const ctx = await readContext(request, reply);
       if (!ctx) return;
       const { learnerId } = request.params as { learnerId: string };
-      const [calendar] = await db
-        .select()
-        .from(schoolCalendars)
-        .where(eq(schoolCalendars.learnerId, learnerId))
-        .orderBy(desc(schoolCalendars.createdAt))
-        .limit(1);
+      // 0241 hierarchy: the effective calendar may be the learner's own or
+      // inherited from classroom/school/district (most specific wins).
+      const calendar = pickEffectiveCalendar(await governingCalendars(learnerId));
       if (!calendar) {
         return { eligible: false, reason: "no_calendar" };
       }

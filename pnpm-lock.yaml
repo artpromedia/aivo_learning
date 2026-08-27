@@ -195,6 +195,9 @@ importers:
       '@aivo/admin-contracts':
         specifier: workspace:*
         version: link:../../packages/admin-contracts
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/billing-entitlements':
         specifier: workspace:*
         version: link:../../packages/billing-entitlements

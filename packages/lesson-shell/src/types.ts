@@ -637,6 +637,11 @@ export const SHELL_EVENT_TYPES = [
   "stage_answer_submit",
   "stage_idle",
   "stage_help_request",
+  // Syllabus-sync S1 curriculum-transparency telemetry (durable, per
+  // session): panel open/close + every honest degraded render.
+  "why_lesson_opened",
+  "why_lesson_closed",
+  "curriculum_degraded_rendered",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 

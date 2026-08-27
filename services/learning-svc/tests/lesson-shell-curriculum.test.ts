@@ -326,7 +326,7 @@ test("holiday-plan item launches through the canonical shell and completes on se
   const today = new Date().toISOString().slice(0, 10);
   const [calendar] = await db
     .insert(schoolCalendars)
-    .values({ tenantId: fam.tenantId, learnerId: fam.learnerId, name: "cal", timezone: "America/Chicago" } as any)
+    .values({ tenantId: fam.tenantId, learnerId: fam.learnerId, scopeType: "LEARNER", scopeId: fam.learnerId, name: "cal", timezone: "America/Chicago" } as any)
     .returning();
   const [brk] = await db
     .insert(schoolCalendarBreaks)
@@ -426,7 +426,7 @@ test("a paused holiday plan refuses the launch with a typed reason", { skip: SKI
   const today = new Date().toISOString().slice(0, 10);
   const [calendar] = await db
     .insert(schoolCalendars)
-    .values({ tenantId: fam.tenantId, learnerId: fam.learnerId, name: "cal", timezone: "America/Chicago" } as any)
+    .values({ tenantId: fam.tenantId, learnerId: fam.learnerId, scopeType: "LEARNER", scopeId: fam.learnerId, name: "cal", timezone: "America/Chicago" } as any)
     .returning();
   const [brk] = await db
     .insert(schoolCalendarBreaks)
