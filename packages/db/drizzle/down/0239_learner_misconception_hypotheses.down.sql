@@ -8,13 +8,12 @@
 --   * every learner-specific misconception hypothesis, its evidence trail,
 --     and its transition audit log are discarded — export first if rolling
 --     back after real detector/lifecycle use.
---   * `curriculum_misconceptions` (0211) is intentionally left alone here:
---     the 3 rows 0239 seeds (perimeter_for_area, radius_diameter_swap,
---     denominator_addition) are curriculum VOCABULARY, not per-learner
---     attribution — leaving them in place after rollback is inert (nothing
---     references them once learner_misconception_hypotheses is dropped) and
---     avoids deleting rows a later migration or curriculum-svc import may
---     have started depending on by the same id.
+--   * the 3 vocabulary rows 0239 seeds into `curriculum_misconceptions`
+--     (perimeter_for_area, radius_diameter_swap, denominator_addition) are
+--     deleted by exact id below — the migration-cycle gate requires
+--     row-count-stable rollbacks, and the table shipped with zero rows
+--     before 0239, so these ids can only be 0239's seeds. Nothing
+--     references them once learner_misconception_hypotheses is dropped.
 DROP INDEX IF EXISTS "idx_learner_misconception_hyp_events_learner";
 --> statement-breakpoint
 DROP INDEX IF EXISTS "idx_learner_misconception_hyp_events_hypothesis";
@@ -36,3 +35,6 @@ DROP INDEX IF EXISTS "idx_learner_misconception_hypotheses_learner";
 DROP INDEX IF EXISTS "uq_learner_misconception_hypothesis_identity";
 --> statement-breakpoint
 DROP TABLE IF EXISTS "learner_misconception_hypotheses";
+--> statement-breakpoint
+DELETE FROM "curriculum_misconceptions"
+WHERE "id" IN ('perimeter_for_area', 'radius_diameter_swap', 'denominator_addition');

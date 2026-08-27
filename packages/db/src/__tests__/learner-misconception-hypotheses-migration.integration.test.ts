@@ -15,6 +15,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import postgres from "postgres";
@@ -167,10 +168,23 @@ describe("0239_learner_misconception_hypotheses — schema + constraints", () =>
 });
 
 describe("0239_learner_misconception_hypotheses — up/down round trip (real CLI runners)", () => {
-  it("db:migrate:down --steps 1 drops the three tables; db:migrate restores them", async (ctx) => {
+  it("db:migrate:down through 0239 drops the three tables; db:migrate restores them", async (ctx) => {
     if (!db || !client) return ctx.skip(skipReason);
 
-    const down = runCli("src/migrate-down.ts", ["--steps", "1", "--yes"]);
+    // Steps are computed from the journal so migrations landing AFTER 0239
+    // (e.g. 0240_learner_skill_memory) don't silently turn this into a
+    // round trip of the wrong migration.
+    const journal = JSON.parse(
+      readFileSync(
+        path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "drizzle", "meta", "_journal.json"),
+        "utf8",
+      ),
+    ) as { entries: { tag: string }[] };
+    const idx = journal.entries.findIndex((e) => e.tag === "0239_learner_misconception_hypotheses");
+    expect(idx, "0239 must be journaled").toBeGreaterThanOrEqual(0);
+    const steps = journal.entries.length - idx;
+
+    const down = runCli("src/migrate-down.ts", ["--steps", String(steps), "--yes"]);
     expect(down.status, down.output).toBe(0);
 
     const afterDown = await client!<{ table_name: string }[]>`
