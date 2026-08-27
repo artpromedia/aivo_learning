@@ -461,16 +461,21 @@ export async function readWeeklyDigest(
 
   const celebrations: DigestItemVM[] = [];
   for (const r of o.remembered.items) {
-    celebrations.push({
-      id: "cel-rem:" + r.checkId,
-      key: "rememberedSkill",
-      params: {
-        title: r.lessonTitle ?? r.subject,
-        // The catalog string only mentions days when they were measured.
-        days: r.delayDays ?? 0,
-        measured: r.delayDays != null ? "yes" : "no",
-      },
-    });
+    // A day count appears ONLY when it was actually measured — the no-days
+    // key variant renders without one rather than inventing a number.
+    celebrations.push(
+      r.delayDays != null
+        ? {
+            id: "cel-rem:" + r.checkId,
+            key: "rememberedSkill",
+            params: { title: r.lessonTitle ?? r.subject, days: r.delayDays },
+          }
+        : {
+            id: "cel-rem:" + r.checkId,
+            key: "rememberedSkillNoDays",
+            params: { title: r.lessonTitle ?? r.subject },
+          },
+    );
   }
   if (o.completed.items.length > 0) {
     const subjects = [...new Set(o.completed.items.map((c) => c.subject))];
@@ -487,15 +492,19 @@ export async function readWeeklyDigest(
     params: { title: sk.lessonTitle ?? sk.skillCode, subject: sk.subject },
   }));
 
-  const rememberedLater: DigestItemVM[] = o.remembered.items.map((r) => ({
-    id: "rem:" + r.checkId,
-    key: "heldOnto",
-    params: {
-      title: r.lessonTitle ?? r.subject,
-      days: r.delayDays ?? 0,
-      measured: r.delayDays != null ? "yes" : "no",
-    },
-  }));
+  const rememberedLater: DigestItemVM[] = o.remembered.items.map((r) =>
+    r.delayDays != null
+      ? {
+          id: "rem:" + r.checkId,
+          key: "heldOnto" as const,
+          params: { title: r.lessonTitle ?? r.subject, days: r.delayDays },
+        }
+      : {
+          id: "rem:" + r.checkId,
+          key: "heldOntoNoDays" as const,
+          params: { title: r.lessonTitle ?? r.subject },
+        },
+  );
 
   const supportsHelped: DigestItemVM[] = o.broughtBack.items.map((b) => ({
     id: "sup:" + b.checkId,
