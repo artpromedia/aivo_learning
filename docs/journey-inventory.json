@@ -2,36 +2,36 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 304,
+    "routes": 312,
     "personas": {
       "any_authenticated": 2,
-      "caregiver": 15,
+      "caregiver": 16,
       "district_admin": 34,
       "internal": 1,
-      "learner": 19,
+      "learner": 20,
       "org_admin": 6,
-      "parent": 63,
+      "parent": 66,
       "public": 92,
       "school_admin": 15,
-      "staff": 30,
+      "staff": 32,
       "teacher": 16,
-      "therapist": 11
+      "therapist": 12
     },
-    "controls": 649,
-    "serviceWired": 442,
+    "controls": 650,
+    "serviceWired": 443,
     "nextLocal": 207,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 304,
-        "apis": 237,
-        "controls": 649
+        "routes": 312,
+        "apis": 251,
+        "controls": 650
       },
       "platform-admin": {
-        "routes": 53,
+        "routes": 56,
         "apis": 14,
-        "controls": 455
+        "controls": 471
       },
       "help-center": {
         "routes": 14,
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 80,
-        "registered": 80,
+        "screens": 81,
+        "registered": 81,
         "controls": 311
       }
     },
     "repo": {
-      "routes": 371,
-      "apis": 261,
-      "screens": 80,
-      "controls": 1485
+      "routes": 382,
+      "apis": 275,
+      "screens": 81,
+      "controls": 1502
     }
   },
   "routes": [
@@ -1590,6 +1590,20 @@
       ]
     },
     {
+      "route": "/caregiver/adaptive",
+      "file": "apps/web/src/app/caregiver/adaptive/page.tsx",
+      "persona": "caregiver",
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        }
+      ]
+    },
+    {
       "route": "/caregiver/assignments",
       "file": "apps/web/src/app/caregiver/assignments/page.tsx",
       "persona": "caregiver",
@@ -2713,6 +2727,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/learner/review/[checkId]",
+      "file": "apps/web/src/app/learner/(app)/review/[checkId]/page.tsx",
+      "persona": "learner",
+      "controls": []
     },
     {
       "route": "/learner/rewards",
@@ -4266,6 +4286,12 @@
       ]
     },
     {
+      "route": "/parent/learners/[learnerId]/digest",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/digest/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/parent/learners/[learnerId]/edit",
       "file": "apps/web/src/app/parent/learners/[learnerId]/edit/page.tsx",
       "persona": "parent",
@@ -4447,6 +4473,12 @@
       "controls": []
     },
     {
+      "route": "/parent/learners/[learnerId]/plan-changes",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/plan-changes/page.tsx",
+      "persona": "parent",
+      "controls": []
+    },
+    {
       "route": "/parent/learners/[learnerId]/progress",
       "file": "apps/web/src/app/parent/learners/[learnerId]/progress/page.tsx",
       "persona": "parent",
@@ -4584,6 +4616,12 @@
           "auditWired": true
         }
       ]
+    },
+    {
+      "route": "/parent/learners/[learnerId]/this-week",
+      "file": "apps/web/src/app/parent/learners/[learnerId]/this-week/page.tsx",
+      "persona": "parent",
+      "controls": []
     },
     {
       "route": "/parent/learners/[learnerId]/work",
@@ -5652,6 +5690,18 @@
       ]
     },
     {
+      "route": "/staff/teacher/adaptive",
+      "file": "apps/web/src/app/(staff)/staff/teacher/adaptive/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
+      "route": "/staff/teacher/adaptive/reports",
+      "file": "apps/web/src/app/(staff)/staff/teacher/adaptive/reports/page.tsx",
+      "persona": "staff",
+      "controls": []
+    },
+    {
       "route": "/student/[learnerId]/plan",
       "file": "apps/web/src/app/student/[learnerId]/plan/page.tsx",
       "persona": "learner",
@@ -6332,6 +6382,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/therapist/clients/[learnerId]/adaptive-care",
+      "file": "apps/web/src/app/therapist/clients/[learnerId]/adaptive-care/page.tsx",
+      "persona": "therapist",
+      "controls": []
     },
     {
       "route": "/therapist/goals",
@@ -8195,6 +8251,77 @@
         ]
       },
       {
+        "route": "/platform/intel/adaptive-health",
+        "file": "apps/platform-admin/src/app/platform/intel/adaptive-health/page.tsx",
+        "persona": "operator",
+        "controls": [
+          {
+            "name": "dismissPlatformNotification",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "DELETE",
+            "path": "admin/api/admin-svc/notifications/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getGeneratedLessonsFlag",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/feature-flags",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getNotificationsPage",
+            "kind": "read",
+            "wire": "bff-service",
+            "method": "GET",
+            "path": "admin/api/admin-svc/notifications${qs ? ",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCase",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getUsageTrends",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/platform/usage-trends?days=*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markAllPlatformNotificationsRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/read-all",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/read",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationUnread",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/unread",
+            "store": "services/admin-svc"
+          }
+        ]
+      },
+      {
         "route": "/platform/intel/alerts",
         "file": "apps/platform-admin/src/app/platform/intel/alerts/page.tsx",
         "persona": "operator",
@@ -8276,6 +8403,77 @@
       {
         "route": "/platform/intel/campaigns",
         "file": "apps/platform-admin/src/app/platform/intel/campaigns/page.tsx",
+        "persona": "operator",
+        "controls": [
+          {
+            "name": "dismissPlatformNotification",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "DELETE",
+            "path": "admin/api/admin-svc/notifications/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getGeneratedLessonsFlag",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/feature-flags",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getNotificationsPage",
+            "kind": "read",
+            "wire": "bff-service",
+            "method": "GET",
+            "path": "admin/api/admin-svc/notifications${qs ? ",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getSupportCase",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/support/tickets/*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "getUsageTrends",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin-svc/platform/usage-trends?days=*",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markAllPlatformNotificationsRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/read-all",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationRead",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/read",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "markPlatformNotificationUnread",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/notifications/*/unread",
+            "store": "services/admin-svc"
+          }
+        ]
+      },
+      {
+        "route": "/platform/intel/capabilities",
+        "file": "apps/platform-admin/src/app/platform/intel/capabilities/page.tsx",
         "persona": "operator",
         "controls": [
           {
@@ -8911,6 +9109,12 @@
             "store": "services/admin-svc"
           }
         ]
+      },
+      {
+        "route": "/platform/intel/state-gallery",
+        "file": "apps/platform-admin/src/app/platform/intel/state-gallery/page.tsx",
+        "persona": "operator",
+        "controls": []
       },
       {
         "route": "/platform/intel/sync",
@@ -13032,6 +13236,12 @@
         ]
       },
       {
+        "screen": "ReviewCheck",
+        "file": "apps/mobile/src/screens/ReviewCheck.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
         "screen": "Rewards",
         "file": "apps/mobile/src/screens/Rewards.tsx",
         "registered": true,
@@ -13791,6 +14001,8 @@
       "/staff/caseload",
       "/staff/provider",
       "/staff/teacher",
+      "/staff/teacher/adaptive",
+      "/staff/teacher/adaptive/reports",
       "/teacher",
       "/teacher/assignments",
       "/teacher/calendar",

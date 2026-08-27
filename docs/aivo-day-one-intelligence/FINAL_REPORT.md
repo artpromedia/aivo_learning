@@ -214,3 +214,41 @@ final aggregate sweep below.
   every workflow failed at `pnpm install --frozen-lockfile`
   (ERR_PNPM_OUTDATED_LOCKFILE); lockfile updated. Baseline: main's CI was
   green at the base SHA 195371d9.
+
+## Release-gate closure (post-sweep burndown, exact)
+
+`node scripts/run-all-audits.mjs` — **48/48 gates PASS, 0 findings at every
+severity** (from 11 failing gates / 51 findings after wave-2 integration).
+What each failing gate needed, all verified by fresh gate runs:
+
+- **audit-trail:audit** — the 5 new web mutation routes (care evidence,
+  retention respond, plan start/choose, teach queue action) now append the
+  house audit record via `@/server/core/audit` on durable mutations only;
+  subject-brain-svc's 3 misconception POSTs emit real `@aivo/audit-client`
+  events (injectable client, id-only details), with new emission tests
+  (subject-brain 117/117).
+- **forms:audit** — ContributeEvidenceForm lands unexpected submit throws in
+  its visible degraded state instead of a stuck "submitting".
+- **check:no-coming-soon** — SLP practice copy rewritten to present-state
+  ("Practice mode — no scoring"), no future promises.
+- **prod:gaps / route:audit / journeys:inventory** — teacher-adaptive calls
+  use literal route strings; caregiver home links `/caregiver/adaptive`; the
+  three `platform/intel/*` consoles are linked from the intel hub; journey
+  inventory regenerated (312 routes / 650 controls, PASS).
+- **mobile:role-audit, mobile:parity:strict, check:mobile-web-parity,
+  ux:parity** — five parity rows map the new web routes to real mounted
+  native screens (repo's documented collapse conventions); the learner-home
+  read-divergence closed via the strict checker's own case-(B) allowlist for
+  its single-hop blind spot (LearnerHomeV2 reads sit behind TodayGate; same
+  four reads both sides). Mobile suite **810/810**, including the
+  read-parity test that was red on CI.
+- **i18n:audit** — the full Day-One backlog (327 keys × 9 locales ≈ 2,943
+  strings: learner Today/WhyThis/Review, states.*, teacherAdaptive.*,
+  parentAdaptive.*, careAdaptive.*, caregiver QA link) translated into es,
+  fr, de, pt, zh, ja, ko, ar, hi following each catalog's register and
+  terminology; the two reworded SLP strings re-translated everywhere;
+  four verified homographs/ICU-templates added to `identicalAllowed`
+  (Flexible, Fragile, Signal, `{from} – {to}`). `pnpm i18n:check` clean;
+  audit backlog 0 missing / 0 empty / 0 EN-identical.
+  (`pnpm i18n:mt` itself needs ANTHROPIC_API_KEY, which this environment
+  does not have — translations were authored and validated directly.)
