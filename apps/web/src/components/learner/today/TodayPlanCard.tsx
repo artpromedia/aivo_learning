@@ -1,0 +1,131 @@
+"use client";
+/**
+ * One Today-plan card (LEARNER-TODAY-01,
+ * design_handoff_aivo_day_one_intelligence). Kind eyebrow + real tutor
+ * identity + learner-safe title + honest status chip. `preparing` renders as
+ * a calm dashed card with no primary CTA — never an error, never a dead
+ * button. Red chips mark required work only, never learner performance.
+ */
+import { useTranslations } from "next-intl";
+import { TutorAvatar } from "@aivo/learner-ui";
+import type { TodayPlanItemVM } from "@aivo/adaptive-states";
+
+const KIND_COLOR: Record<TodayPlanItemVM["kind"], string> = {
+  finished: "text-emerald-500",
+  resume: "text-violet-600",
+  due: "text-emerald-600",
+  review: "text-amber-700",
+  idea: "text-orange-600",
+  choice: "text-cyan-600",
+  build: "text-slate-400",
+  reset: "text-pink-600",
+};
+
+export interface TodayPlanCardProps {
+  item: TodayPlanItemVM;
+  onStart: (item: TodayPlanItemVM) => void;
+  onWhyThis: (item: TodayPlanItemVM) => void;
+}
+
+export function TodayPlanCard({ item, onStart, onWhyThis }: TodayPlanCardProps) {
+  const t = useTranslations("learner.today");
+  const completed = item.itemState === "completed";
+  const unavailable = item.itemState === "unavailable";
+  const title = item.title ?? (item.titleKey ? t("titles." + item.titleKey, item.titleParams ?? {}) : "");
+  const meta = item.tutor.subjectLabel
+    ? t("metaLine", { tutor: item.tutor.name, subject: item.tutor.subjectLabel, minutes: item.estMinutes })
+    : t("metaLineNoSubject", { tutor: item.tutor.name, minutes: item.estMinutes });
+  const statusKey = completed
+    ? "done"
+    : unavailable
+      ? "preparing"
+      : item.required
+        ? "required"
+        : item.kind === "review"
+          ? "review"
+          : item.kind === "choice"
+            ? "flexible"
+            : item.kind === "resume"
+              ? "resume"
+              : "start";
+  const ctaKey = completed
+    ? "revisit"
+    : item.kind === "choice"
+      ? "choose"
+      : item.kind === "resume"
+        ? "resume"
+        : "start";
+  const primaryCta = !completed && item.kind !== "choice";
+
+  return (
+    <div
+      className={
+        "flex items-center gap-4 rounded-3xl border bg-white p-4 shadow-sm " +
+        (completed
+          ? "border-emerald-100 bg-emerald-50/30 opacity-90 "
+          : unavailable
+            ? "border-dashed border-slate-200 bg-slate-50/60 "
+            : "border-slate-100 ")
+      }
+      data-testid={"plan-card-" + item.kind}
+    >
+      <TutorAvatar
+        name={item.tutor.name}
+        src={"/images/tutors/" + item.tutor.id + ".png"}
+        tintColor={item.tutor.tint}
+        size={52}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={
+              "text-[10.5px] font-extrabold uppercase tracking-[0.12em] " + KIND_COLOR[item.kind]
+            }
+          >
+            {t("kinds." + item.kind)}
+          </span>
+          <span
+            className={
+              "rounded-full px-2.5 py-0.5 text-[11px] font-extrabold " +
+              (item.required && !completed
+                ? "bg-red-50 text-red-600"
+                : completed
+                  ? "bg-emerald-50 text-emerald-600"
+                  : unavailable
+                    ? "bg-slate-100 text-slate-500"
+                    : "bg-violet-50 text-violet-600")
+            }
+          >
+            {t(statusKey)}
+          </span>
+        </div>
+        <h3 className="mt-0.5 font-heading text-lg font-semibold text-slate-900">{title}</h3>
+        <p className="mt-0.5 text-[13px] font-bold text-slate-400">{meta}</p>
+      </div>
+      {item.whyThis ? (
+        <button
+          type="button"
+          aria-label={t("whyThis")}
+          onClick={() => onWhyThis(item)}
+          className="h-11 w-11 shrink-0 rounded-full border border-slate-100 bg-white text-[15px] font-extrabold text-violet-600 hover:bg-violet-50 focus-visible:ring-[3px] focus-visible:ring-violet-400 focus-visible:ring-offset-2"
+        >
+          ?
+        </button>
+      ) : null}
+      {unavailable ? null : (
+        <button
+          type="button"
+          onClick={() => onStart(item)}
+          className={
+            "min-h-[44px] shrink-0 rounded-full px-5 text-[13px] font-extrabold transition hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:ring-offset-2 motion-reduce:transform-none " +
+            (primaryCta
+              ? "bg-gradient-to-r from-violet-500 to-violet-600 text-white shadow-2xl shadow-purple-900/40 focus-visible:ring-violet-400"
+              : "border border-slate-200 bg-white text-slate-600 focus-visible:ring-slate-300")
+          }
+        >
+          {t(ctaKey)}
+        </button>
+      )}
+    </div>
+  );
+}

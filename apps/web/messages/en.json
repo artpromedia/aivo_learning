@@ -5006,6 +5006,107 @@
       "wasDueStillOpen": "was due {day} — still open",
       "dueOn": "Due {day}",
       "restrictedAttachment": "Attachment from {provider}"
+    },
+    "today": {
+      "greeting": "Good morning, {name}",
+      "greetingYoung": "Hi, {name}!",
+      "greetingNoName": "Good morning",
+      "madeForYou": "Made for you today · about {minutes} minutes",
+      "howMade": "How AIVO made this plan",
+      "progress": "{done} of {total} done",
+      "noTimers": "Finished items stay green — no timers, no clock-watching.",
+      "readAloud": "Read aloud",
+      "required": "Required",
+      "review": "Review",
+      "flexible": "Flexible",
+      "resume": "Resume",
+      "done": "Done",
+      "preparing": "Preparing",
+      "start": "Start",
+      "choose": "Choose",
+      "revisit": "Revisit",
+      "whyThis": "Why this next?",
+      "metaLine": "{tutor} · {subject} · about {minutes} min",
+      "metaLineNoSubject": "{tutor} · about {minutes} min",
+      "titles": {
+        "buildNext": "Next step with {tutor}",
+        "choicePick": "You pick what's next",
+        "resetBreak": "A quiet reset break"
+      },
+      "kinds": {
+        "finished": "Done today",
+        "resume": "Finish what you started",
+        "due": "Due for class",
+        "review": "Keep it fresh",
+        "idea": "Let's test an idea",
+        "choice": "Your choice",
+        "build": "Build the next step",
+        "reset": "Take a reset"
+      },
+      "planUnavailableTitle": "Your plan is catching up",
+      "planUnavailableBody": "AIVO can't reach today's plan right now. Your finished work is safe. Try again in a moment.",
+      "retry": "Try again",
+      "partialBanner": "Some evidence is still syncing. Cards show the freshest state AIVO can verify — nothing is shown as 0%.",
+      "degradedBanner": "AIVO is running on fallback activities right now. Plans stay complete and update when service returns.",
+      "choiceSaved": "Choice saved — added to today"
+    },
+    "whyThis": {
+      "title": "Why this next",
+      "toward": "What you're working toward",
+      "whyNow": "Why now",
+      "help": "How AIVO will help",
+      "unchanged": "What stays the same",
+      "chooseHow": "Choose how to begin",
+      "close": "Close",
+      "startNow": "Start now",
+      "choose": "Choose",
+      "bodies": {
+        "resumeWhyNow": "You started this — a few small steps finish it.",
+        "reviewToward": "Keeping your {subject} ideas fresh.",
+        "reviewWhyNow": "You learned this about {days} days ago — a quick hello helps it stay with you.",
+        "reviewHelp": "If it slipped, AIVO adds a little support and brings it back sooner.",
+        "buildWhyNow": "You're ready for the next small step.",
+        "buildHelp": "AIVO starts small and adds support the moment you want it.",
+        "choiceToward": "You pick what's next — every choice keeps your goals.",
+        "choiceWhyNow": "Some of the order is yours to choose. Required work stays on the plan.",
+        "resetToward": "Learning feels better after a calm minute.",
+        "resetWhyNow": "Breaks are part of the plan — never a penalty.",
+        "unchangedGoal": "Your learning goals stay exactly the same."
+      },
+      "footers": {
+        "reviewShort": "Reviews are short on purpose.",
+        "planSafe": "Choices change order and examples — never what you're learning."
+      }
+    },
+    "review": {
+      "kicker": "Keep it fresh",
+      "noRush": "No rush — this helps AIVO see what stayed with you. Support appears after you try.",
+      "learnedAgo": "You learned this {days} days ago · about {minutes} minutes",
+      "skip": "Skip for now",
+      "backToday": "Back to Today",
+      "rememberedTitle": "You remembered!",
+      "rememberedBody": "That stayed with you for {days} days. AIVO will say a friendly hello to this idea again in about {next}.",
+      "almostTitle": "Almost there",
+      "almostBody": "You got it with a little support — that counts. AIVO will bring it back in about {next} to help it stick.",
+      "restoredTitle": "Let's help it stay fresh",
+      "restoredBody": "You remembered this before — sometimes ideas slip, and that's exactly what reviews are for. We added a little more support for this step.",
+      "tryAgain": "Try one more time with support",
+      "chipRemembered": "Remembered later",
+      "chipAlmost": "Almost there",
+      "chipRestored": "Support restored",
+      "chipNext": "Next review · {next}",
+      "nextDays": "a week",
+      "nextWeeks": "a few weeks",
+      "queued": "Saved on device · syncs later",
+      "queuedTitle": "Your answer is saved",
+      "queuedBody": "AIVO will check it when the connection returns — nothing is lost, and nothing is marked without the check.",
+      "queuedRetry": "Try syncing again",
+      "answeredTitle": "This review is done",
+      "answeredBody": "You already answered this one — AIVO will bring the idea back later.",
+      "supportKicker": "A little more support",
+      "footer": "Reviews are marked “remembered,” “almost there,” or “we’ll bring it back” — never pass/fail.",
+      "unavailableTitle": "This review isn't ready",
+      "unavailableBody": "Choose anything else from Today — AIVO will bring this back."
     }
   },
   "lesson": {
@@ -21279,6 +21380,30 @@
     },
     "restricted": {
       "body": "This part hasn't been shared with you."
+    },
+    "data": {
+      "live": "Live",
+      "partial": "Partial",
+      "stale": "Getting stale",
+      "unavailable": "Unavailable",
+      "unsupported": "Not supported",
+      "not-enough-evidence": "Not enough evidence",
+      "not-run": "Not run yet",
+      "degraded": "Running on fallback"
+    },
+    "skill": {
+      "not-assessed": "Not assessed",
+      "emerging": "Emerging",
+      "building": "Building",
+      "independent": "Independent",
+      "independent-uncertain": "Independent · checking",
+      "supported": "With support",
+      "remembered-later": "Remembered later",
+      "review-due": "Review due",
+      "fragile": "Fragile",
+      "lapsed-restored": "Support restored",
+      "checking-pattern": "Checking a pattern",
+      "resolved": "Resolved"
     }
   },
   "org": {
