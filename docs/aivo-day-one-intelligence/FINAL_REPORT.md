@@ -198,3 +198,19 @@ agents shared one working tree (a usage-limit incident mid-run made
 losing uncommitted work a real risk). Content, not history, is the record:
 every file's final state was verified by its track's own test run and by the
 final aggregate sweep below.
+
+## Final aggregate sweep (post-integration, exact)
+
+- `pnpm --filter @aivo/web typecheck` — clean.
+- `pnpm --filter @aivo/web exec vitest run` — **361 files passed (361); 3095
+  tests passed (3095), 0 failed** (grew from 354/3051 at wave 1: every
+  wave-2 web surface adds its tests and nothing regressed).
+- `pnpm --filter @aivo/web lint` — PASS (anti-mock + no-fabricated-success
+  gates included).
+- learning-svc full suite vs real Postgres, post-integration edits —
+  **325/325**.
+- e2e ui-chromium (booted app): learner journeys + captures — **8/8**.
+- CI root-cause fix: subject-brain-svc's new deps had no lockfile entry, so
+  every workflow failed at `pnpm install --frozen-lockfile`
+  (ERR_PNPM_OUTDATED_LOCKFILE); lockfile updated. Baseline: main's CI was
+  green at the base SHA 195371d9.
