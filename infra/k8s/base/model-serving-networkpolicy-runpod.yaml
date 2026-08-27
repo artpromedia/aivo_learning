@@ -1,0 +1,53 @@
+# =============================================================================
+# model-serving-svc → Runpod runtimes — the NETWORK-half amendment (ADR 0023)
+# to the no-egress posture in model-serving-networkpolicy.yaml.
+# -----------------------------------------------------------------------------
+# NOT applied by default. Apply explicitly, and only when the gateway's
+# runtime URLs point at the Runpod fleet (infra/runpod/):
+#
+#   kubectl apply -f infra/k8s/base/model-serving-networkpolicy-runpod.yaml
+#
+# What this is and is not:
+#   * Runpod pods are AIVO's OWN runtimes on rented GPUs — the self-hosted
+#     plane, not a hosted LLM provider. Charter invariant 13 is about the
+#     latter and stays enforced: egress.py's HOSTED_PROVIDER_DENYLIST always
+#     wins, and AIVO_MODEL_EGRESS_ALLOWLIST=proxy.runpod.net is the tight,
+#     name-level screen (suffix-matched per pod hostname).
+#   * Vanilla NetworkPolicy (flannel) cannot express "only
+#     *.proxy.runpod.net", so this rule is TCP 443 to anywhere — deliberately
+#     wider than the code half, which is why applying it is a human decision
+#     recorded here rather than a default. If the CNI ever gains FQDN
+#     policies (e.g. Cilium toFQDNs), replace the 0.0.0.0/0 block with
+#     toFQDNs: ["*.proxy.runpod.net"] and delete this caveat.
+#   * Additive: NetworkPolicies union, so the base policy's DNS/postgres/
+#     in-cluster-runtime allowances continue to apply alongside this one.
+# =============================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: model-serving-svc-egress-runpod
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: model-serving-svc
+    aivo.dev/opt-in: runpod-runtimes
+spec:
+  podSelector:
+    matchLabels:
+      app: model-serving-svc
+  policyTypes:
+    - Egress
+  egress:
+    # HTTPS to the Runpod proxy (name-level restriction lives in egress.py's
+    # allowlist — both halves stay fail-closed for everything but 443).
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            # Never toward the cluster/VPC itself on 443 — this rule is for
+            # the internet-facing proxy only.
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443

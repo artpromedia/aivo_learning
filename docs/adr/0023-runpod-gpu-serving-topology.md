@@ -1,0 +1,149 @@
+# ADR 0023 — Runpod GPU serving topology: two RTX 6000 Ada replicas
+
+- **Status:** accepted
+- **Date:** 2026-08-27
+- **Owners:** model program / platform infrastructure
+
+## Context
+
+AIVO expects multiple school and family pilots to run at the same time
+(~4,200 registered users, ~1,500 regularly active pilot users, a planned
+~50-school U.S. pilot footprint, family trials, and potential Gulf-region
+activity across time zones). The current model strategy is 7B–8B class
+models. Production GPU capacity is rented from Runpod Secure Cloud.
+
+The metric that sizes this fleet is **simultaneous active generations**,
+not enrollment: classroom activity synchronizes bursts (a teacher starts
+the whole class on an exercise at once). The load-test ladder that must
+pass before learner traffic: 25 / 50 / 100 / 200 concurrent generations,
+with 300 as a failure/overflow probe
+(`e2e/load/k6-model-concurrency.js`).
+
+An earlier working recommendation was a single RTX 5090 — attractive for
+raw single-request speed, but wrong for a multi-tenant educational
+production environment where VRAM headroom, batching, concurrent
+sessions, ECC memory, predictable availability and redundancy matter
+more. Runpod's own sizing example makes the memory reality concrete: a
+Llama-3.1-8B-class model in BF16 serving 50 concurrent ~4,096-token
+requests needs roughly 16GB weights + 25GB KV cache + ~6GB runtime ≈
+**47GB** — a single 48GB card is at its limit before uneven prompt
+lengths, vision requests, longer outputs, or any safety margin.
+
+Prices in effect at decision time (Runpod Secure Cloud, 730 h/month):
+
+| Configuration             | $/hr  | ~$/month 24/7 |
+| ------------------------- | ----: | ------------: |
+| 1× RTX 6000 Ada 48GB      | $0.84 |       $613.20 |
+| 1× A100 PCIe 80GB         | $1.39 |     $1,014.70 |
+| 2× RTX 6000 Ada           | $1.68 |     $1,226.40 |
+| 1× A100 + 1× RTX 6000 Ada | $2.23 |     $1,627.90 |
+| 2× A100 PCIe              | $2.78 |     $2,029.40 |
+| 1× RTX PRO 6000 Blackwell 96GB | $2.09 | $1,525.70 |
+
+Name care: the $0.84 card is the **RTX 6000 Ada** (48GB ECC GDDR6,
+960GB/s, 4th-gen Tensor Cores, native FP8). The **RTX PRO 6000
+Blackwell** (96GB GDDR7, ~1.6TB/s server edition) is a different, newer
+product — worth benchmarking later, but it costs more than two Adas and
+is still one failure domain.
+
+## Decision
+
+**Start production on 2× RTX 6000 Ada 48GB Secure Cloud pods
+(≈$1,226/month), both running the SAME general model**, declared in
+`infra/runpod/fleet.json` and provisioned by `infra/runpod/provision.mjs`.
+
+For ~21% more than one A100 PCIe (+$211.70/month), two Adas buy what one
+big GPU cannot:
+
+- two independently deployable inference replicas — no complete outage
+  when one GPU/pod fails;
+- rolling model releases without taking tutoring offline (replica B
+  carries the `shadow`/canary stage, is validated, then swaps to primary
+  — the gateway's stage ladder and rollback pointer, ADR 0018/0201,
+  already model exactly this);
+- traffic distribution across simultaneous pilots and per-region routing
+  headroom;
+- 96GB aggregate VRAM — **aggregate, not pooled**: each invocation must
+  fit one 48GB card, acceptable for 7B–8B models and a named revisit
+  trigger below;
+- native Ada FP8 inference (current vLLM guidance favors FP8 on Ada,
+  W4A16/INT8 on Ampere) — quantization is enabled per model only after
+  its quality is validated.
+
+Supporting cast, also declared in `fleet.json`:
+
+- **Specialists stay scale-to-zero**: `aivo-math`
+  (Qwen2.5-Math-7B-Instruct) and `aivo-code` (Qwen2.5-Coder-7B-Instruct)
+  as 24GB Serverless Flex endpoints, min workers 0, until utilization
+  justifies dedicated GPUs.
+- **Overflow**: a 48GB Serverless Flex endpoint on the same general
+  model, min 0 / max 2, absorbing bursts past the always-on pair
+  (cold-start caveat: schedule a warm window during school hours if
+  first-hit latency shows).
+- **Never mix training and live inference**: fine-tuning runs on a
+  separate ephemeral pod (A100 class for anything beyond LoRA-on-7B) and
+  terminates. `fleet.json` contains no training pod by design.
+- Do **not** dedicate one replica to math and the other to ELA — that
+  silently deletes the redundancy this topology exists to buy.
+
+### Costed alternatives, kept on the shelf
+
+- **Single-GPU budget (~$1,022/month)**: 1× A100 PCIe 80GB always-on +
+  the same scale-to-zero overflow/specialists + 100GB network storage
+  (~$7). The right shape when only one always-on GPU can be funded: 80GB
+  HBM2e at >2TB/s is nearly the same cost per VRAM-GB as the Ada with
+  over twice the bandwidth — strongest for BF16, long context, large
+  batches, or an unvalidated quantization story. It remains ONE failure
+  domain, one deployment bottleneck; overflow must already be configured
+  or a pod failure takes the tutor platform's primary model down.
+- **Higher-assurance (~$1,628/month)**: 1× A100 (large-memory primary) +
+  1× RTX 6000 Ada (independent backup, canary, quantized-Ada lane).
+  The conservative launch shape once multiple simultaneous pilots carry
+  real reputational risk; modest relative to several pilots failing on a
+  queued or OOM'd inference service.
+- **Rejected as the start**: 1× RTX 5090 (single consumer-class failure
+  domain, no ECC, no concurrency headroom); 1× RTX 6000 Ada alone (47GB
+  of the 48GB budget consumed at the 50-generation stage); 2× A100
+  (premature for a 7B–8B stack); 1× RTX PRO 6000 Blackwell (costs more
+  than the chosen pair, one failure domain — benchmark later).
+
+## Consequences
+
+- **The gateway stays the gate.** Capacity is not permission: `/invoke`
+  answers `UnavailableStateEnvelope` until an active canary/production
+  binding exists, and ADR 0018 refuses bindings without a verified
+  training receipt; base-model adaptation additionally requires
+  `APPROVED_BASE_MODELS` (deliberately empty today) to name the base.
+  Standing up this fleet neither serves learners nor bypasses
+  governance.
+- **Traffic today is active/standby + shadow, not load-spread.** The
+  gateway resolves ONE runtime URL per model id
+  (`AIVO_MODEL_RUNTIME_<ID>_URL`, plus a shadow URL), so replica A
+  carries traffic while B carries shadow/canary and failover. The
+  "~25 requests per GPU" split therefore needs a runtime-side balancer
+  in front of the pair before the 100+ stages of the ladder rely on
+  both cards — until it exists, replica A ALONE must clear the
+  50-generation stage, which is exactly what the 48GB sizing above says
+  it can, barely. Building that balancer (an in-cluster proxy labeled
+  `app.aivo.dev/role: model-runtime`, or per-region model routing) is
+  the named follow-up of this ADR.
+- **Specialists need a contracts decision before they route.** The
+  frozen `AIVO_MODEL_FAMILY` has no `aivo-math`/`aivo-code`; adding
+  them is a deliberate change to
+  `packages/aivo-intelligence-contracts` and its pinned Python twin,
+  with scorecards and receipts like any other id — the endpoints can
+  exist first, unrouted.
+- **Egress posture widens by one reviewable notch.** Code half:
+  `AIVO_MODEL_EGRESS_ALLOWLIST=proxy.runpod.net` (the hosted-provider
+  denylist still always wins). Network half: the opt-in
+  `infra/k8s/base/model-serving-networkpolicy-runpod.yaml` (TCP 443,
+  applied explicitly, FQDN-scoped the day the CNI can express it).
+  Runtime pods authenticate the internet-facing proxy hop with a path
+  secret (`/t/<token>/…`, `infra/runpod/serving/adapter.py`) since the
+  gateway sends no auth header to runtimes; moving that hop onto
+  WireGuard is the strengthening path if the fleet grows.
+- **Revisit triggers**: a model above ~8B qualifying for production
+  (→ A100/Blackwell class); sustained specialist utilization
+  (→ dedicated GPU); the ladder's 100-generation stage exceeding p95
+  bounds on one replica (→ the balancer, or a third replica); Runpod
+  price moves that invert the cost table above.

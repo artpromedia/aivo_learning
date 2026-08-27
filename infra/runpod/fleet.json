@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "notes": [
+    "Single source of truth for the AIVO Runpod fleet (ADR 0023). provision.mjs consumes this file.",
+    "Values of the form <set-me:…> are deliberate blanks: the provisioner refuses to apply while any remain.",
+    "Secrets never live in this file — {\"fromEnv\": \"NAME\"} is resolved from the provisioner's environment at apply time.",
+    "GPU type ids are Runpod display ids; verify availability for your data centers with `provision.mjs gpus` before applying.",
+    "There is deliberately NO training pod here: fine-tuning runs on a separate ephemeral pod and terminates (README: never mix training and live inference)."
+  ],
+  "defaults": {
+    "cloudType": "SECURE",
+    "dataCenterIds": [],
+    "dataCenterNote": "Empty = let Runpod place within the cloud type. Pin per-region before provisioning for tenants with data-residency requirements."
+  },
+  "networkVolumes": [
+    {
+      "name": "aivo-models",
+      "sizeInGb": 100,
+      "note": "Model-weight cache only (~$7/mo standard network storage). Never learner data."
+    }
+  ],
+  "pods": [
+    {
+      "name": "aivo-general-a",
+      "role": "primary inference replica (gateway model id: aivo-educore)",
+      "gpuTypeId": "NVIDIA RTX 6000 Ada Generation",
+      "gpuCount": 1,
+      "imageName": "<set-me:registry/aivo-runtime-vllm:tag>",
+      "containerDiskInGb": 30,
+      "networkVolume": "aivo-models",
+      "volumeMountPath": "/models",
+      "ports": ["8000/http"],
+      "env": {
+        "AIVO_MODEL_ID": "aivo-educore",
+        "AIVO_MODEL_VERSION": "<set-me:model-version>",
+        "AIVO_ARTIFACT_DIGEST": "<set-me:sha256-of-served-snapshot>",
+        "AIVO_VLLM_MODEL": "<set-me:hf-model-id-with-approved-license>",
+        "AIVO_VLLM_MAX_MODEL_LEN": "8192",
+        "AIVO_VLLM_GPU_MEMORY_UTILIZATION": "0.92",
+        "AIVO_VLLM_QUANTIZATION": "",
+        "AIVO_VLLM_EXTRA_ARGS": "",
+        "HF_HOME": "/models/hf",
+        "HF_TOKEN": { "fromEnv": "HF_TOKEN" },
+        "AIVO_RUNTIME_TOKEN": { "fromEnv": "AIVO_RUNTIME_TOKEN" }
+      }
+    },
+    {
+      "name": "aivo-general-b",
+      "role": "second replica: shadow/canary + failover for the same model",
+      "gpuTypeId": "NVIDIA RTX 6000 Ada Generation",
+      "gpuCount": 1,
+      "imageName": "<set-me:registry/aivo-runtime-vllm:tag>",
+      "containerDiskInGb": 30,
+      "networkVolume": "aivo-models",
+      "volumeMountPath": "/models",
+      "ports": ["8000/http"],
+      "env": {
+        "AIVO_MODEL_ID": "aivo-educore",
+        "AIVO_MODEL_VERSION": "<set-me:model-version>",
+        "AIVO_ARTIFACT_DIGEST": "<set-me:sha256-of-served-snapshot>",
+        "AIVO_VLLM_MODEL": "<set-me:hf-model-id-with-approved-license>",
+        "AIVO_VLLM_MAX_MODEL_LEN": "8192",
+        "AIVO_VLLM_GPU_MEMORY_UTILIZATION": "0.92",
+        "AIVO_VLLM_QUANTIZATION": "",
+        "AIVO_VLLM_EXTRA_ARGS": "",
+        "HF_HOME": "/models/hf",
+        "HF_TOKEN": { "fromEnv": "HF_TOKEN" },
+        "AIVO_RUNTIME_TOKEN": { "fromEnv": "AIVO_RUNTIME_TOKEN" }
+      }
+    }
+  ],
+  "serverless": [
+    {
+      "name": "aivo-general-overflow",
+      "role": "burst absorber for the general model; NOT yet a gateway runtime (see ADR 0023 consequences)",
+      "vramClass": "48GB",
+      "gpuTypeIds": ["NVIDIA RTX 6000 Ada Generation", "NVIDIA L40S", "NVIDIA A40"],
+      "workersMin": 0,
+      "workersMax": 2,
+      "idleTimeoutSeconds": 120,
+      "scalerType": "QUEUE_DELAY",
+      "scalerValue": 4,
+      "template": {
+        "imageName": "runpod/worker-v1-vllm:stable",
+        "imageNote": "Pin the current tag from github.com/runpod-workers/worker-vllm before applying.",
+        "containerDiskInGb": 30,
+        "env": {
+          "MODEL_NAME": "<set-me:same-model-as-pods>",
+          "MAX_MODEL_LEN": "8192",
+          "HF_TOKEN": { "fromEnv": "HF_TOKEN" }
+        }
+      }
+    },
+    {
+      "name": "aivo-math",
+      "role": "math specialist, scale-to-zero until utilization justifies dedicated capacity",
+      "vramClass": "24GB",
+      "gpuTypeIds": ["NVIDIA GeForce RTX 4090", "NVIDIA RTX A5000", "NVIDIA L4"],
+      "workersMin": 0,
+      "workersMax": 1,
+      "idleTimeoutSeconds": 120,
+      "scalerType": "QUEUE_DELAY",
+      "scalerValue": 4,
+      "template": {
+        "imageName": "runpod/worker-v1-vllm:stable",
+        "imageNote": "Pin the current tag from github.com/runpod-workers/worker-vllm before applying.",
+        "containerDiskInGb": 30,
+        "env": {
+          "MODEL_NAME": "Qwen/Qwen2.5-Math-7B-Instruct",
+          "MAX_MODEL_LEN": "4096",
+          "HF_TOKEN": { "fromEnv": "HF_TOKEN" }
+        }
+      }
+    },
+    {
+      "name": "aivo-code",
+      "role": "coding specialist, scale-to-zero until utilization justifies dedicated capacity",
+      "vramClass": "24GB",
+      "gpuTypeIds": ["NVIDIA GeForce RTX 4090", "NVIDIA RTX A5000", "NVIDIA L4"],
+      "workersMin": 0,
+      "workersMax": 1,
+      "idleTimeoutSeconds": 120,
+      "scalerType": "QUEUE_DELAY",
+      "scalerValue": 4,
+      "template": {
+        "imageName": "runpod/worker-v1-vllm:stable",
+        "imageNote": "Pin the current tag from github.com/runpod-workers/worker-vllm before applying.",
+        "containerDiskInGb": 30,
+        "env": {
+          "MODEL_NAME": "Qwen/Qwen2.5-Coder-7B-Instruct",
+          "MAX_MODEL_LEN": "8192",
+          "HF_TOKEN": { "fromEnv": "HF_TOKEN" }
+        }
+      }
+    }
+  ]
+}
