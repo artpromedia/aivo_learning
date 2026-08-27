@@ -27,10 +27,19 @@ describe("subprocessor register integrity", () => {
     expect(sendgrid.note).toContain("Postmark");
   });
 
-  it("contract verification is honestly pending everywhere until an operator records it", () => {
+  it("contract status is honest in both directions — pending rows carry no review date, verified rows carry evidence", () => {
     for (const r of SUBPROCESSOR_REGISTER.records) {
-      expect(["verification_pending", "pending"]).toContain(r.contractStatus);
-      expect(r.securityReviewDate).toBeNull();
+      expect(["verification_pending", "pending", "verified"]).toContain(r.contractStatus);
+      if (r.contractStatus === "verified") {
+        // Operator attestation of 2026-08-26 (external-blockers row 6): a
+        // verified claim must name its evidence and review date.
+        expect(r.securityReviewDate).not.toBeNull();
+        expect(r.attestations.length).toBeGreaterThan(0);
+      } else {
+        // Public certifications (e.g. PCI) may be listed while the DPA
+        // verification itself is still pending — but never a review date.
+        expect(r.securityReviewDate).toBeNull();
+      }
     }
   });
 
