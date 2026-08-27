@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { TUTORS } from "@aivo/brand";
 import { tutorSessions, learners } from "@aivo/db";
+import { internalServiceHeaders } from "@aivo/security";
 import { createLogger, recordSubjectBrainCall } from "@aivo/observability";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import {
@@ -104,6 +105,8 @@ async function fetchSubjectBrainContextForChat(input: {
   topic?: string;
   brainContext: Record<string, unknown>;
   functioningLevel?: string;
+  /** Activates learner-specific misconception hypothesis wiring downstream. */
+  tenantId?: string;
 }): Promise<Record<string, unknown> | undefined> {
   if (!advancedContentGeneratorsEnabled()) return undefined;
   if (!input.subject) {
@@ -111,9 +114,16 @@ async function fetchSubjectBrainContextForChat(input: {
     return undefined;
   }
   try {
+    // subject-brain-svc's enterprise auth hook requires the platform service
+    // identity headers; the bare content-type call 401'd on every request
+    // (Day-One audit, gap-ledger row 3).
     const res = await fetch(`${SUBJECT_BRAIN_SVC_URL}/api/subject-brain/context`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: internalServiceHeaders({
+        serviceName: "tutor-svc",
+        audience: "subject-brain-svc",
+        ...(input.tenantId ? { tenantId: input.tenantId } : {}),
+      }),
       body: JSON.stringify(input),
     });
     if (!res.ok) {
@@ -455,6 +465,7 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
       if (liveSubject) {
         const subjectBrain = await fetchSubjectBrainContextForChat({
           learnerId: session.learnerId,
+          tenantId: session.tenantId ?? undefined,
           subject: liveSubject,
           topic:
             typeof (liveBrainContext as { curriculum_focus?: { topic?: unknown } }).curriculum_focus
