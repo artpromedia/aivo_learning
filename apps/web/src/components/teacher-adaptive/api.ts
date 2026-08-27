@@ -66,9 +66,12 @@ async function getEnvelope<T>(path: string): Promise<SourceEnvelope<T>> {
   }
 }
 
-export const fetchClassOverview = () => getEnvelope<ClassOverviewStripVM>(BASE + "/class-overview");
-export const fetchTeacherQueue = () => getEnvelope<TeacherQueueVM>(BASE + "/queue");
-export const fetchTeacherReport = () => getEnvelope<TeacherReportVM>(BASE + "/report");
+// Literal route paths at the call sites (not BASE-concatenated) so the
+// route↔caller wiring stays statically traceable end to end.
+export const fetchClassOverview = () =>
+  getEnvelope<ClassOverviewStripVM>("/api/teach/adaptive/class-overview");
+export const fetchTeacherQueue = () => getEnvelope<TeacherQueueVM>("/api/teach/adaptive/queue");
+export const fetchTeacherReport = () => getEnvelope<TeacherReportVM>("/api/teach/adaptive/report");
 
 export type QueueMutationResult = MutationResult<{ receipt: OperationReceipt }>;
 

@@ -24,6 +24,7 @@
  *     Delayed-verification resolution (the only path to `resolved`).
  */
 import type { FastifyInstance } from "fastify";
+import { audited } from "@aivo/audit-client";
 import {
   getHypothesisWithEvidenceChain,
   ingestDetectorEvidence,
@@ -79,7 +80,28 @@ export function registerMisconceptionRoutes(app: FastifyInstance, options: Misco
 
   app.post<{ Body: EvidenceBody }>(
     "/api/subject-brain/misconceptions/evidence",
-    { preHandler: requireServiceToken },
+    {
+      preHandler: requireServiceToken,
+      // Hash-chained audit event per mutation (auto-emitted onResponse by the
+      // registerAuditHook wiring in server.ts): actor = the calling service
+      // identity from the enterprise auth context, outcome from the status
+      // code. Ids only in details — never free text.
+      ...audited("subject_brain.misconception.evidence_ingested", {
+        entityType: "misconception_hypothesis",
+        entityId: (req) => (req.body as EvidenceBody | undefined)?.misconceptionId,
+        details: (req) => {
+          const b = req.body as EvidenceBody | undefined;
+          return {
+            tenantId: b?.tenantId,
+            learnerId: b?.learnerId,
+            skillId: b?.skillId,
+            evidenceId: b?.evidenceId,
+            sourceService: b?.sourceService,
+          };
+        },
+        detailsAllowlist: ["tenantId", "learnerId", "skillId", "evidenceId", "sourceService"],
+      }),
+    },
     async (request, reply) => {
       if (!repository) return reply.code(503).send(UNCONFIGURED);
       const b = request.body;
@@ -170,7 +192,18 @@ export function registerMisconceptionRoutes(app: FastifyInstance, options: Misco
     Body: { tenantId?: string; remediationRecipeId?: string; remediationVersion?: string; verificationDueAt?: string };
   }>(
     "/api/subject-brain/misconceptions/:id/remediation",
-    { preHandler: requireServiceToken },
+    {
+      preHandler: requireServiceToken,
+      ...audited("subject_brain.misconception.remediation_started", {
+        entityType: "misconception_hypothesis",
+        entityId: (req) => (req.params as { id?: string } | undefined)?.id,
+        details: (req) => {
+          const b = req.body as { tenantId?: string; remediationRecipeId?: string } | undefined;
+          return { tenantId: b?.tenantId, remediationRecipeId: b?.remediationRecipeId };
+        },
+        detailsAllowlist: ["tenantId", "remediationRecipeId"],
+      }),
+    },
     async (request, reply) => {
       if (!repository) return reply.code(503).send(UNCONFIGURED);
       const { tenantId, remediationRecipeId, remediationVersion, verificationDueAt } = request.body ?? {};
@@ -193,7 +226,18 @@ export function registerMisconceptionRoutes(app: FastifyInstance, options: Misco
 
   app.post<{ Params: { id: string }; Body: { tenantId?: string; verificationEvidenceId?: string } }>(
     "/api/subject-brain/misconceptions/:id/verify",
-    { preHandler: requireServiceToken },
+    {
+      preHandler: requireServiceToken,
+      ...audited("subject_brain.misconception.verified", {
+        entityType: "misconception_hypothesis",
+        entityId: (req) => (req.params as { id?: string } | undefined)?.id,
+        details: (req) => {
+          const b = req.body as { tenantId?: string; verificationEvidenceId?: string } | undefined;
+          return { tenantId: b?.tenantId, verificationEvidenceId: b?.verificationEvidenceId };
+        },
+        detailsAllowlist: ["tenantId", "verificationEvidenceId"],
+      }),
+    },
     async (request, reply) => {
       if (!repository) return reply.code(503).send(UNCONFIGURED);
       const { tenantId, verificationEvidenceId } = request.body ?? {};

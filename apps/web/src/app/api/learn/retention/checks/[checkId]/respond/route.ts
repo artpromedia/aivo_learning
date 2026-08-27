@@ -17,6 +17,7 @@ import { and, eq } from "drizzle-orm";
 import type { Step } from "@aivo/lesson-shell";
 import type { ReviewOutcome } from "@aivo/adaptive-states";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import {
@@ -91,6 +92,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ checkId
           )
       )[0];
     if (!event) return fail("CONFLICT", "Could not record the response", 409);
+
+    if (!replayed) {
+      // Hash-chained audit trail row for the durable mutation just written
+      // (the ledger insert above). Replays write nothing, so they audit
+      // nothing — one mutation, one audit event.
+      await appendAudit(db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "retention_check_responded",
+        resource: `retention-check/${check.id}`,
+        subjectId: auth.actor.id,
+        details: { eventId: event.id, choiceId: body.choiceId },
+      });
+    }
 
     if (replayed || settled) {
       // Deterministic re-read: the recorded outcome, never a second scoring.

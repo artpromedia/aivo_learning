@@ -9,6 +9,7 @@
 import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { authorizeLearnerRead, fail, guard, ok } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
 import type { StoredPlanItem } from "@/server/services/adaptive-plan/composer";
@@ -76,6 +77,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ itemId:
           )
       )[0];
     if (!event) return fail("CONFLICT", "Could not record the start", 409);
+    if (inserted.length > 0) {
+      // Hash-chained audit trail row for the ledger insert above; an
+      // idempotent replay writes nothing and therefore audits nothing.
+      await appendAudit(db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "plan_item_started",
+        resource: `plan/${plan.id}/item/${itemId}`,
+        subjectId: auth.actor.id,
+        details: { eventId: event.id },
+      });
+    }
     return ok({
       receipt: {
         id: "OP-" + event.id,

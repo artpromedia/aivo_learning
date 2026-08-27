@@ -8,7 +8,8 @@
  * needs/service.ts) is the single source of truth for whether a genuine
  * score can be produced; the panel renders accordingly:
  *   - scoringAvailable:false → no mic/"My turn" action, an honest
- *     "not available yet" state, no privacy line about recorded trials;
+ *     practice-only (nothing-is-scored) state, no privacy line about
+ *     recorded trials;
  *   - scoringAvailable:true  → the existing practice flow (mic action,
  *     feedback banner) renders and posts a real trial through the API.
  */
@@ -128,8 +129,8 @@ describe("SpecialNeedsExperience — SLP honesty gate", () => {
     await goToSlpTab();
 
     expect(findButton("My turn")).toBeUndefined();
-    expect(text()).toContain("Not available yet");
-    expect(text()).toContain("nothing here is being scored right now");
+    expect(text()).toContain("Practice mode — no scoring");
+    expect(text()).toContain("nothing here is being scored");
     // The "recorded for your therapist" privacy line implies real recording — must not show when nothing is recorded.
     expect(text()).not.toContain("Recorded only for your therapist");
     // Rendering must never itself call the record endpoint.
@@ -144,7 +145,7 @@ describe("SpecialNeedsExperience — SLP honesty gate", () => {
     await render(<SpecialNeedsExperience learnerId="liam" />);
     await goToSlpTab();
 
-    expect(text()).not.toContain("Not available yet");
+    expect(text()).not.toContain("Practice mode — no scoring");
     const tryButton = findButton("My turn");
     expect(tryButton).toBeTruthy();
     expect(text()).toContain("Great job!");

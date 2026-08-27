@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions } from "@aivo/security";
+import { createServiceAuditClient, registerAuditHook, type AuditClient } from "@aivo/audit-client";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
@@ -21,6 +22,14 @@ export interface BuildAppOptions {
    * other routes stay fully DB-free.
    */
   misconceptionRepository?: MisconceptionRepository;
+  /**
+   * Inject the audit client (tests assert emission through a recording
+   * transport). Defaults to the platform-standard HTTP client from env
+   * (AUDIT_SVC_URL + INTERNAL_SERVICE_TOKEN); best-effort no-op transport
+   * when audit-svc is unconfigured (local/test), so wiring never breaks a
+   * service that runs without audit-svc.
+   */
+  auditClient?: AuditClient;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -34,6 +43,12 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   if (!options.skipAuth) {
     registerEnterpriseAuthHook(app, { sourceService: "subject-brain-svc" });
   }
+  // Auto-emit audit events for routes annotated with `audited(...)` (the
+  // misconception lifecycle mutations). Actor/tenant resolve from the
+  // enterprise auth context the hook above establishes; emission is
+  // best-effort and no-ops when AUDIT_SVC_URL is unset.
+  const auditClient = options.auditClient ?? createServiceAuditClient();
+  registerAuditHook(app, auditClient);
   const misconceptionRepository =
     options.misconceptionRepository ??
     (process.env.DATABASE_URL ? new DrizzleMisconceptionRepository(createDb(process.env.DATABASE_URL)) : undefined);

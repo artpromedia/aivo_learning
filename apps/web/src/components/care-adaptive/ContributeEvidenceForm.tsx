@@ -49,14 +49,21 @@ export function ContributeEvidenceForm({ learnerId }: { learnerId: string | null
     e.preventDefault();
     if (!canSubmit) return;
     setSubmit({ kind: "submitting" });
-    const result = await submitCareEvidence(learnerId, {
-      setting,
-      observed: observed.trim(),
-      supportUsed: supportUsed.trim(),
-      outcome,
-      confidence,
-    });
-    setSubmit({ kind: "result", result });
+    try {
+      const result = await submitCareEvidence(learnerId, {
+        setting,
+        observed: observed.trim(),
+        supportUsed: supportUsed.trim(),
+        outcome,
+        confidence,
+      });
+      setSubmit({ kind: "result", result });
+    } catch {
+      // submitCareEvidence resolves typed results for every wire failure it
+      // anticipates; anything that still throws must land in the visible
+      // error state — never a form stuck on "submitting" with input lost.
+      setSubmit({ kind: "result", result: { ok: false, state: "degraded", reason: "unexpected-error" } });
+    }
   };
 
   return (

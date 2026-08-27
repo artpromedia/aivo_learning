@@ -21,6 +21,7 @@
  */
 import { NextResponse } from "next/server";
 import { authorize, fail, guard } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
 import {
@@ -70,6 +71,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     // The contribution is valid and the actor is authorized — but no durable
     // care-evidence store serves this plane yet, so the honest answer is the
     // typed unavailable state, never an optimistic success or a fake receipt.
+    // The ATTEMPT is still compliance-relevant (a care-team adult tried to
+    // contribute evidence about this learner), so it lands in the hash-chained
+    // audit trail with outcome Blocked — a truthful record that nothing was
+    // persisted. No free-text (`observed`/`supportUsed`) enters the log.
+    await appendAudit(db, {
+      tenantId: auth.actor.tenantId,
+      actorId: auth.actor.id,
+      actorRole: auth.actor.role,
+      action: "care_evidence_contribution_declined",
+      resource: `care/learner/${learnerId}/evidence`,
+      subjectId: learnerId,
+      outcome: "Blocked",
+      details: {
+        reason: "care-evidence-store-unconfigured",
+        setting: body.setting as string,
+        outcome: body.outcome as string,
+        confidence: body.confidence as string,
+      },
+    });
     return fail(
       "SERVICE_UNCONFIGURED",
       "Recording care observations isn't available yet — nothing was saved.",

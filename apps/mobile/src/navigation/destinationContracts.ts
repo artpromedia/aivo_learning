@@ -236,6 +236,18 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useApp("],
   },
   {
+    // Parent weekly-digest deep link (PARENT-DIGEST-05) collapses onto the
+    // reports surface: the learner scope arrives through the guardian
+    // learner picker (active learner), the same way the surface scopes its
+    // own top-level /parent/reports route.
+    component: "ParentReports",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useGuardianLearners("],
+  },
+  {
     component: "ParentIepReview",
     consumes: ["learnerId"],
     optionalQuery: [],

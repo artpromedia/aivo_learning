@@ -18,6 +18,7 @@
  */
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
+import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import { recordQueueDismiss } from "@/server/services/adaptive-teacher/projection";
 import type { QueueActionRequest, QueueRowType } from "@/server/services/adaptive-teacher/types";
@@ -72,6 +73,20 @@ export async function POST(req: Request) {
     });
     if (outcome === "forbidden") {
       return fail("FORBIDDEN", "Learner is not on your connected roster", 403);
+    }
+    if (outcome.recorded) {
+      // Hash-chained audit trail row for the durable dismissal just written
+      // to the plan-events ledger. The typed-unavailable outcome persisted
+      // nothing, so it audits nothing.
+      await appendAudit(db, {
+        tenantId: auth.actor.tenantId,
+        actorId: auth.actor.id,
+        actorRole: auth.actor.role,
+        action: "teacher_queue_row_dismissed",
+        resource: `teach/adaptive/queue/${body.rowId}`,
+        subjectId: body.learnerId,
+        details: { rowType: body.rowType, receiptId: outcome.receipt.id },
+      });
     }
     return ok({ outcome });
   });

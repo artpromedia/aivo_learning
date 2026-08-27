@@ -491,6 +491,10 @@ function CaregiverHomeV2Content({
                 icon: "🔔",
               },
               { id: "access", label: t("qa.access"), href: "/caregiver/access", icon: "🛡" },
+              /* Scoped adaptive overview + contribute evidence
+                 (CARE-OVERVIEW-01 / CARE-EVIDENCE-02) — server-side
+                 relationship scope; permission-safe for every caregiver. */
+              { id: "adaptive", label: t("qa.adaptive"), href: "/caregiver/adaptive", icon: "✨" },
             ]}
           />
         </>

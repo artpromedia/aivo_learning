@@ -9,12 +9,31 @@
  * around a pure function.
  */
 import { describe, expect, it } from "vitest";
+import { createAuditClient, type AuditEventInput, type AuditTransport } from "@aivo/audit-client";
 import { buildApp } from "../server.js";
 import { InMemoryMisconceptionRepository } from "./support/in-memory-misconception-repository.js";
 import { serviceHeaders } from "./support/service-headers.js";
 
 const TENANT = "11111111-1111-1111-1111-111111111111";
 const LEARNER = "22222222-2222-2222-2222-222222222222";
+
+/**
+ * Recording audit client: the REAL producer-side client (`createAuditClient`
+ * — schema validation + allowlist redaction included) over an in-memory
+ * transport, so tests assert exactly what audit-svc would receive.
+ */
+function recordingAudit(): { events: AuditEventInput[]; client: ReturnType<typeof createAuditClient> } {
+  const events: AuditEventInput[] = [];
+  const transport: AuditTransport = {
+    async send(event) {
+      events.push(event);
+    },
+  };
+  return { events, client: createAuditClient({ transport }) };
+}
+
+/** onResponse hooks (the audit auto-emit) run after inject resolves — flush. */
+const flushAudit = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 describe("auth defect fix — requireServiceToken now composes with registerEnterpriseAuthHook", () => {
   it("401s with no headers at all", async () => {
@@ -251,6 +270,107 @@ describe("remediation + verify routes", () => {
     });
     expect(tooEarly.statusCode).toBe(422);
 
+    await app.close();
+  });
+});
+
+describe("audit emission — every misconception mutation appends an audit event", () => {
+  it("emits subject_brain.misconception.evidence_ingested with the service actor, tenant, and entity ids", async () => {
+    const { events, client } = recordingAudit();
+    const app = await buildApp({
+      misconceptionRepository: new InMemoryMisconceptionRepository(),
+      auditClient: client,
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/subject-brain/misconceptions/evidence",
+      headers: serviceHeaders("math-recognizer-svc"),
+      payload: {
+        tenantId: TENANT,
+        learnerId: LEARNER,
+        subjectId: "math",
+        skillId: "skill.area.rectangle",
+        misconceptionId: "perimeter_for_area",
+        evidenceId: "ev-1",
+        specificity: "high",
+        reasonCode: "perimeter_instead_of_area",
+        sourceService: "math-recognizer-svc",
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    await flushAudit();
+
+    expect(events).toHaveLength(1);
+    const event = events[0]!;
+    expect(event.action).toBe("subject_brain.misconception.evidence_ingested");
+    expect(event.outcome).toBe("success");
+    // Actor: the authenticated service identity from the enterprise context.
+    expect(event.actor.id).toBe("service:math-recognizer-svc");
+    expect(event.actor.role).toBe("service");
+    // Tenant: from the service call's x-tenant-id scope header.
+    expect(event.tenant_id).toBe("tenant-1");
+    // Subject/entity ids per the house schema.
+    expect(event.entity).toEqual({ type: "misconception_hypothesis", id: "perimeter_for_area" });
+    expect(event.details.tenantId).toBe(TENANT);
+    expect(event.details.learnerId).toBe(LEARNER);
+    expect(event.details.evidenceId).toBe("ev-1");
+    await app.close();
+  });
+
+  it("emits remediation_started and verified events keyed to the hypothesis id (failure outcome recorded too)", async () => {
+    const { events, client } = recordingAudit();
+    const repo = new InMemoryMisconceptionRepository();
+    const app = await buildApp({ misconceptionRepository: repo, auditClient: client });
+
+    const evidenceRes = await app.inject({
+      method: "POST",
+      url: "/api/subject-brain/misconceptions/evidence",
+      headers: serviceHeaders(),
+      payload: {
+        tenantId: TENANT,
+        learnerId: LEARNER,
+        subjectId: "math",
+        skillId: "skill.a",
+        misconceptionId: "perimeter_for_area",
+        evidenceId: "ev-1",
+        specificity: "high",
+        reasonCode: "perimeter_instead_of_area",
+      },
+    });
+    const id = evidenceRes.json().hypothesis.id;
+
+    const dueAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+    const remediation = await app.inject({
+      method: "POST",
+      url: `/api/subject-brain/misconceptions/${id}/remediation`,
+      headers: serviceHeaders(),
+      payload: { tenantId: TENANT, remediationRecipeId: "recipe-1", remediationVersion: "1", verificationDueAt: dueAt },
+    });
+    expect(remediation.statusCode).toBe(200);
+
+    const tooEarly = await app.inject({
+      method: "POST",
+      url: `/api/subject-brain/misconceptions/${id}/verify`,
+      headers: serviceHeaders(),
+      payload: { tenantId: TENANT, verificationEvidenceId: "ev-verify" },
+    });
+    expect(tooEarly.statusCode).toBe(422);
+    await flushAudit();
+
+    const actions = events.map((e) => e.action);
+    expect(actions).toEqual([
+      "subject_brain.misconception.evidence_ingested",
+      "subject_brain.misconception.remediation_started",
+      "subject_brain.misconception.verified",
+    ]);
+    const remediationEvent = events[1]!;
+    expect(remediationEvent.outcome).toBe("success");
+    expect(remediationEvent.entity).toEqual({ type: "misconception_hypothesis", id });
+    expect(remediationEvent.details.remediationRecipeId).toBe("recipe-1");
+    // The refused verify (422) is still an audited attempt — outcome failure.
+    const verifyEvent = events[2]!;
+    expect(verifyEvent.outcome).toBe("failure");
+    expect(verifyEvent.entity).toEqual({ type: "misconception_hypothesis", id });
     await app.close();
   });
 });
