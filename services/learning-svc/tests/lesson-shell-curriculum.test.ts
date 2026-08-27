@@ -317,3 +317,146 @@ test("approved external focus is persisted with provider provenance", { skip: SK
     restoreFetch();
   }
 });
+
+test("holiday-plan item launches through the canonical shell and completes on session completion", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const { holidayLearningPlans, holidayLearningPlanItems, schoolCalendars, schoolCalendarBreaks } =
+    await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const today = new Date().toISOString().slice(0, 10);
+  const [calendar] = await db
+    .insert(schoolCalendars)
+    .values({ tenantId: fam.tenantId, learnerId: fam.learnerId, name: "cal", timezone: "America/Chicago" } as any)
+    .returning();
+  const [brk] = await db
+    .insert(schoolCalendarBreaks)
+    .values({ calendarId: calendar.id, kind: "holiday", name: "Winter break", startDate: today, endDate: today } as any)
+    .returning();
+  const [plan] = await db
+    .insert(holidayLearningPlans)
+    .values({
+      tenantId: fam.tenantId,
+      learnerId: fam.learnerId,
+      calendarId: calendar.id,
+      breakId: brk.id,
+      planVersion: 1,
+      status: "ACTIVE",
+      startDate: today,
+      endDate: today,
+      timezone: "America/Chicago",
+      parentApprovedBy: null,
+      parentApprovedAt: new Date(),
+      activatedAt: new Date(),
+    } as any)
+    .returning();
+  const [item] = await db
+    .insert(holidayLearningPlanItems)
+    .values({
+      planId: plan.id,
+      plannedDate: today,
+      orderIndex: 0,
+      subject: "math",
+      activityType: "review",
+      minutes: 15,
+      objectiveIds: [],
+      standardCodes: [],
+      adaptationPlan: { objectiveText: "Keep unit rates strong over break." },
+      rationale: "Your class worked on this in the fall.",
+      status: "planned",
+    } as any)
+    .returning();
+
+  installFetchStub((url) => {
+    if (url.includes("/curriculum-context")) return jsonResponse(resolvedContext(fam.learnerId, fam.tenantId));
+    return jsonResponse({}, { status: 404 });
+  });
+  try {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/learning/lesson-shell/prepare",
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+      payload: { learnerId: fam.learnerId, tutorSlug: "nova", holidayPlanItemId: item.id },
+    });
+    const body = res.json();
+    assert.equal(body.status, "ready", JSON.stringify(body).slice(0, 300));
+    // The plan item's objective IS the immediate target (WS3 rule F).
+    assert.equal(body.whyLesson.goal.objectiveText, "Keep unit rates strong over break.");
+    assert.ok(body.whyLesson.holidayContext);
+    assert.equal(body.whyLesson.holidayContext.planDay, 1);
+    assert.equal(body.whyLesson.holidayContext.approvedByParent, true);
+
+    // Launch marked the item started (idempotent progress event).
+    const [afterStart] = await db
+      .select()
+      .from(holidayLearningPlanItems)
+      .where(eq(holidayLearningPlanItems.id, item.id));
+    assert.equal(afterStart.status, "planned"); // start marks progress, not status
+    const [row] = await db
+      .select()
+      .from((await import("@aivo/db")).lessonSessions)
+      .where(eq((await import("@aivo/db")).lessonSessions.id, body.sessionId));
+    const prov = row.curriculumProvenance as Record<string, any>;
+    assert.equal(prov.holiday.itemId, item.id);
+    assert.equal(prov.holiday.planId, plan.id);
+
+    // Completing the session commits the item completion BEFORE responding.
+    const complete = await app.inject({
+      method: "POST",
+      url: `/api/learning/lesson-shell/${body.sessionId}/complete`,
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+      payload: {},
+    });
+    assert.equal(complete.statusCode, 200, complete.body);
+    assert.equal(complete.json().holiday?.committed, true);
+    const [afterComplete] = await db
+      .select()
+      .from(holidayLearningPlanItems)
+      .where(eq(holidayLearningPlanItems.id, item.id));
+    assert.equal(afterComplete.status, "completed");
+    assert.ok(afterComplete.completedAt);
+  } finally {
+    restoreFetch();
+  }
+});
+
+test("a paused holiday plan refuses the launch with a typed reason", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const { holidayLearningPlans, holidayLearningPlanItems, schoolCalendars, schoolCalendarBreaks } =
+    await import("@aivo/db");
+  const today = new Date().toISOString().slice(0, 10);
+  const [calendar] = await db
+    .insert(schoolCalendars)
+    .values({ tenantId: fam.tenantId, learnerId: fam.learnerId, name: "cal", timezone: "America/Chicago" } as any)
+    .returning();
+  const [brk] = await db
+    .insert(schoolCalendarBreaks)
+    .values({ calendarId: calendar.id, kind: "holiday", name: "Break", startDate: today, endDate: today } as any)
+    .returning();
+  const [plan] = await db
+    .insert(holidayLearningPlans)
+    .values({
+      tenantId: fam.tenantId, learnerId: fam.learnerId, calendarId: calendar.id, breakId: brk.id,
+      planVersion: 1, status: "PAUSED", startDate: today, endDate: today, timezone: "America/Chicago",
+    } as any)
+    .returning();
+  const [item] = await db
+    .insert(holidayLearningPlanItems)
+    .values({
+      planId: plan.id, plannedDate: today, orderIndex: 0, subject: "math", activityType: "review",
+      minutes: 10, objectiveIds: [], standardCodes: [], adaptationPlan: {}, status: "planned",
+    } as any)
+    .returning();
+  installFetchStub(() => jsonResponse({}, { status: 404 }));
+  try {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/learning/lesson-shell/prepare",
+      headers: { authorization: `Bearer ${fam.parentToken}` },
+      payload: { learnerId: fam.learnerId, tutorSlug: "nova", holidayPlanItemId: item.id },
+    });
+    assert.equal(res.statusCode, 409);
+    assert.equal(res.json().code, "holiday_plan_not_active");
+  } finally {
+    restoreFetch();
+  }
+});
