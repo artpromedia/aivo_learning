@@ -12,7 +12,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, utimesSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -239,6 +239,94 @@ test("FileLeaseStore rejects a compare-and-set whose slot moved underneath it", 
   // Our write against the version we read must now be refused.
   assert.equal(await store.compareAndSet(RESOURCE, stale, { ...first.lease, owner: "repo/1/1#c" }), false);
   assert.equal((await store.read(RESOURCE)).record.owner, "repo/1/1#b", "the winner's record is untouched");
+});
+
+test("FileLeaseStore REPLACE path is atomic too — racing stale takeovers produce one winner", async () => {
+  // Regression: the free-slot path is guarded by O_EXCL, but a takeover of an
+  // EXPIRED record goes through replace. That path used to read, compare, write
+  // and rename across `await`s, so two racers both observed the same version
+  // and both renamed — each believing it held the lease.
+  const dir = mkdtempSync(path.join(os.tmpdir(), "fixture-lease-replace-"));
+  const store = new FileLeaseStore(dir);
+  await store.compareAndSet(RESOURCE, null, {
+    resource: RESOURCE, owner: "repo/1/1#dead", leaseId: "old", tenantId: TENANT,
+    acquiredAt: "2026-08-28T09:00:00.000Z", expiresAt: "2026-08-28T09:20:00.000Z",
+  });
+
+  const lanes = Array.from({ length: 8 }, (_, i) => manager(store, { owner: `repo/1/1#lane-${i}` }));
+  const results = await Promise.all(lanes.map((m) => m.acquire(RESOURCE)));
+  const winners = results.filter((r) => r.acquired);
+  assert.equal(winners.length, 1, "8 lanes racing to take over one EXPIRED lease, one winner");
+  assert.equal(winners[0].reason, "stale-takeover");
+  assert.equal((await store.read(RESOURCE)).record.leaseId, winners[0].lease.leaseId, "the store holds the winner");
+  assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith(".tmp") || f.endsWith(".lock")), [], "no temp or lock files left behind");
+});
+
+test("FileLeaseStore RELEASE races cannot delete a successor's record", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "fixture-lease-release-"));
+  const store = new FileLeaseStore(dir);
+  const mine = manager(store, { owner: "repo/1/1#a" });
+  await mine.acquire(RESOURCE);
+  const staleVersion = (await store.read(RESOURCE)).version;
+  // Someone legitimately replaces the record after we read its version.
+  await store.compareAndSet(RESOURCE, staleVersion, {
+    resource: RESOURCE, owner: "repo/1/1#b", leaseId: "successor", tenantId: TENANT,
+    acquiredAt: "2026-08-28T10:00:00.000Z", expiresAt: "2026-08-28T10:20:00.000Z",
+  });
+  // Our delete against the version we read must be refused.
+  assert.equal(await store.compareAndSet(RESOURCE, staleVersion, null), false);
+  assert.equal((await store.read(RESOURCE)).record.leaseId, "successor", "the successor's lease survives");
+});
+
+test("a broken lock is recovered, so a process that died mid-write cannot wedge the resource", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "fixture-lease-lock-"));
+  const store = new FileLeaseStore(dir);
+  await manager(store, { owner: "repo/1/1#a" }).acquire(RESOURCE);
+  const version = (await store.read(RESOURCE)).version;
+
+  // A dead process left its lock behind, aged past the staleness window.
+  const lockFile = readdirSync(dir).find((f) => f.endsWith(".lease.json")) + ".lock";
+  writeFileSync(path.join(dir, lockFile), "");
+  const old = Date.now() / 1000 - FileLeaseStore.LOCK_STALE_MS / 1000 - 60;
+  utimesSync(path.join(dir, lockFile), old, old);
+
+  assert.equal(
+    await store.compareAndSet(RESOURCE, version, {
+      resource: RESOURCE, owner: "repo/1/1#b", leaseId: "after-crash", tenantId: TENANT,
+      acquiredAt: "2026-08-28T10:00:00.000Z", expiresAt: "2026-08-28T10:20:00.000Z",
+    }),
+    true,
+    "a stale lock is broken exactly once and the write proceeds",
+  );
+  assert.equal((await store.read(RESOURCE)).record.leaseId, "after-crash");
+
+  // A FRESH lock, by contrast, is honored — we lose rather than clobber.
+  writeFileSync(path.join(dir, lockFile), "");
+  assert.equal(
+    await store.compareAndSet(RESOURCE, (await store.read(RESOURCE)).version, null),
+    false,
+    "a live lock means another writer owns the record right now",
+  );
+});
+
+test("a release that loses every compare-and-set reports `contended`, never a false success", async () => {
+  // A store that always rejects the delete: the lease really is still out there.
+  const record = {
+    resource: RESOURCE, owner: "repo/1/1#a", leaseId: "stuck", tenantId: TENANT,
+    acquiredAt: "2026-08-28T10:00:00.000Z", expiresAt: "2026-08-28T10:20:00.000Z",
+  };
+  const store = {
+    async read() {
+      return { record, version: "v1" };
+    },
+    async compareAndSet() {
+      return false;
+    },
+  };
+  const outcome = await manager(store, { owner: "repo/1/1#a" }).release(RESOURCE);
+  assert.equal(outcome.released, false);
+  assert.equal(outcome.reason, "contended", "a failed release must not masquerade as `not-held`");
+  assert.equal(outcome.heldBy.leaseId, "stuck");
 });
 
 test("createRouteLeaseStore forwards read/cas to the staging fixture-lease route", async () => {

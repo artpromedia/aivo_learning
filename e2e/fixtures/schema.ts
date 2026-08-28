@@ -164,8 +164,12 @@ export interface FixtureLease {
 export interface FixtureMutableLease {
   /** Logical resource — an ALIAS-scoped name, never a raw identifier. */
   resource: string;
-  /** `held` = this lane owns it; `refused` = another live lane does. */
-  status: "held" | "refused";
+  /**
+   * `held`     — this lane owns it right now (a preflight keeps it across its flow).
+   * `released` — this lane held it and gave it back (the seeding verbs cycle it).
+   * `refused`  — another live lane owns it, so this run mutated nothing.
+   */
+  status: "held" | "released" | "refused";
   /** How it was obtained: a free slot, our own lease again, or a dead lane's expired one. */
   acquisition?: "fresh" | "reentrant" | "stale-takeover";
   leaseId?: string;
@@ -366,7 +370,9 @@ export function assertValidManifest(m: JourneyFixtureManifest): void {
     if (!l.resource || looksLikeCredential(l.resource)) {
       errors.push(`lease.mutable resource "${l.resource}" must be an alias-scoped label, never an address or identifier`);
     }
-    if (!["held", "refused"].includes(l.status)) errors.push(`lease.mutable.${l.resource}.status must be held|refused`);
+    if (!["held", "released", "refused"].includes(l.status)) {
+      errors.push(`lease.mutable.${l.resource}.status must be held|released|refused`);
+    }
   }
   const h = m.stateHashes;
   if (h) {

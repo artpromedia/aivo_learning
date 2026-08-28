@@ -89,8 +89,16 @@ family\'s learner sharing the fixture parent (`Mia`, `E2E Notes`,
 `Sam e2e-kid` — none of which end in the marker) is reported as
 `roster.nonE2ePreserved` and left alone. The removal path is guarded twice:
 the controller refuses to hand a non-E2E learner to the capability at all, and
-`family-svc POST /api/__test__/e2e-learner-remove` re-derives the stored name
-and answers **409 `not_in_e2e_namespace`** for anything else.
+`family-svc POST /api/__test__/e2e-learner-remove` pins the marker server-side
+(`E2E_LEARNER_NAME_MARKER`), re-derives the stored name, and answers **409
+`not_in_e2e_namespace`** for anything else — a caller passing a different marker
+gets **409 `marker_mismatch`** and deletes nothing.
+
+Removal counts are **measured, not reported**: `extraRemoved` is the difference
+between what the run found and what the final roster re-read still lists, so a
+route answering "already absent" for a web-local ghost the web roster still
+shows cannot be counted as a repair. Duplicate repair likewise prefers a
+family-svc-canonical survivor, so a ghost can never outlive the real learner.
 
 ## Lease model
 
@@ -100,6 +108,14 @@ Two distinct leases:
 expiresAt}` is recorded in the manifest. `namespace` defaults to
 `<platform>-<GITHUB_RUN_ID>-<attempt>` (locally `<platform>-local-<user>`);
 TTLs come from `required-state.yaml` `leases.ttlMinutes`.
+
+**Two lease disciplines.** `preflight` **holds** its lease across the device
+flow that follows — that is the exclusivity the flow depends on, and the lane's
+own cleanup step releases it. Every other converging verb (`provision`,
+`reset`, `converge`) **cycles**: it holds the lease only while it writes and
+releases it before returning. The shared seeding job finishes long before the
+lane jobs start, so a lease left behind by it would refuse every lane preflight
+until the TTL ran out — a green plane going red on nothing but timing.
 
 **The exclusive mutable-identity lease** (`mutableLeases:` in
 `required-state.yaml`, implemented in `scripts/ops/fixture-lease.mts`) is what

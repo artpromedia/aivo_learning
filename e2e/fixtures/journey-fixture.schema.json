@@ -92,8 +92,10 @@
               "status": {
                 "enum": [
                   "held",
+                  "released",
                   "refused"
-                ]
+                ],
+                "description": "held = this lane owns it now; released = it held and gave it back; refused = another live lane owns it."
               },
               "acquisition": {
                 "enum": [

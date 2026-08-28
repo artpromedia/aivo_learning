@@ -449,7 +449,12 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
   // learner makes the delete fail, and the route reports that honestly
   // (`removed: false` + the constraint) rather than cascading into data it does
   // not own.
-  const E2E_NAME_MARKER_MAX = 32;
+  // The namespace marker is pinned SERVER-SIDE. Taking it from the request body
+  // alone would have made this guard only as good as the caller that trips it:
+  // a caller passing "Smith" would make every "John Smith" under the fixture
+  // parent deletable, and this route would comply. The caller must now AGREE
+  // with the deployment's marker, which is the whole point of a second guard.
+  const E2E_NAME_MARKER = (process.env.E2E_LEARNER_NAME_MARKER || "E2E").trim();
   app.post("/api/__test__/e2e-learner-remove", async (request, reply) => {
     if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
       return reply.code(404).send({ error: "Not found" });
@@ -460,10 +465,21 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
     if (!UUID_RE.test(learnerId)) {
       return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_id_must_be_uuid" });
     }
-    if (!marker || marker.length > E2E_NAME_MARKER_MAX || /\s/.test(marker)) {
+    if (!marker || /\s/.test(marker)) {
       return reply
         .code(422)
         .send({ error: "unprocessable_fixture", detail: "name_marker_required_single_token" });
+    }
+    if (marker.toLowerCase() !== E2E_NAME_MARKER.toLowerCase()) {
+      // The caller believes a different namespace is E2E-managed than this
+      // deployment does. Refuse rather than delete under either belief.
+      return reply.code(409).send({
+        removed: false,
+        reason: "marker_mismatch",
+        detail:
+          "refusing to remove: the caller's E2E namespace marker does not match this deployment's " +
+          "(E2E_LEARNER_NAME_MARKER) — the guard is server-side and the caller does not get to widen it",
+      });
     }
     try {
       const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
@@ -476,13 +492,13 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       const storedName = String(learner.name ?? "").trim();
       const tokens = storedName.split(/\s+/).filter(Boolean);
       const inNamespace =
-        tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === marker.toLowerCase();
+        tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === E2E_NAME_MARKER.toLowerCase();
       if (!inNamespace) {
         return reply.code(409).send({
           removed: false,
           reason: "not_in_e2e_namespace",
           detail:
-            `refusing to remove learner ${learnerId}: its stored name does not end in the E2E marker "${marker}" — ` +
+            `refusing to remove learner ${learnerId}: its stored name does not end in the E2E marker "${E2E_NAME_MARKER}" — ` +
             "this route only ever touches E2E-managed records",
         });
       }
@@ -600,8 +616,16 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       // RELEASE: delete only while the row is still at the caller's version.
       if (body.record === null || body.record === undefined) {
         if (expectedVersion === null) {
-          // "Delete the empty slot" — already true, so the caller has won.
-          return reply.code(200).send({ ok: true });
+          // "Remove the record, expecting the slot to be EMPTY." That only
+          // holds if it really is empty — a row present means the caller's
+          // expected version has moved and it lost, exactly as every other
+          // store implementation reports it.
+          const [row] = await db
+            .select({ resource: e2eFixtureLeases.resource })
+            .from(e2eFixtureLeases)
+            .where(eq(e2eFixtureLeases.resource, resource))
+            .limit(1);
+          return reply.code(200).send({ ok: !row });
         }
         const deleted = await db
           .delete(e2eFixtureLeases)

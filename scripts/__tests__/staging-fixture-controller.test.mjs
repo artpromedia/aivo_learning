@@ -373,6 +373,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         for (const acc of state.accounts.values()) {
           const learner = acc.learners.find((l) => l.id === input.learnerId);
           if (!learner) continue;
+          // PRODUCTION-LIKE: family-svc resolves the learner in ITS OWN store.
+          // A web-local ghost (a row the web roster lists but the canonical
+          // store has never seen) is "already absent" from where this route
+          // looks — it answers success and the web roster still lists it.
+          if (learner.canonical === false) {
+            return { removed: true, detail: "already_absent" };
+          }
           const tokens = String(learner.firstName ?? "").trim().split(/\s+/).filter(Boolean);
           const inNamespace =
             tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === input.nameMarker.toLowerCase();
@@ -891,6 +898,18 @@ test("prod-matching namespace is rejected before any API call", async () => {
     await assert.rejects(runController(...opts("provision", api, { namespace })), ProductionRejectionError);
   }
   assert.equal(calls.register.length, 0, "no API call was made");
+});
+
+test("a canonical roster row outside the E2E namespace fails closed", () => {
+  // Such a row could never be resolved (the roster search only considers
+  // E2E-managed learners) nor repaired, so every run would fail with a
+  // confusing "missing alias" instead of naming the real problem: the contract.
+  const broken = REQUIRED_STATE.replace("        name: Beta E2E", "        name: Beta");
+  assert.notEqual(broken, REQUIRED_STATE, "the contract fixture was actually edited");
+  assert.throws(
+    () => parseRequiredState(broken),
+    /does not end in the namespace marker "E2E"/,
+  );
 });
 
 test("a contract without rejection rules fails closed", () => {
@@ -1451,6 +1470,72 @@ test("a duplicate ACCEPTED caregiver grant is repaired to the exact grant count"
   assert.equal(result.blockingFailures.length, 0);
 });
 
+test("a web-local GHOST duplicate never survives at the expense of the real learner", async () => {
+  // The roster read is the WEB app's and can list rows family-svc has never
+  // seen. Picking the duplicate survivor purely by smallest id could keep such
+  // a ghost and delete the REAL learner — with its plan assignment, quiz
+  // submissions and teacher link — after which the alias stops resolving.
+  const { api, calls, state, env } = await convergedFixture();
+  const real = parentLearners(state).find((l) => l.firstName === "Alpha E2E");
+  // A ghost with a LEXICOGRAPHICALLY SMALLER id than the real learner.
+  parentLearners(state).push({
+    id: "00000000-0000-4000-8000-000000000001",
+    firstName: "Alpha E2E",
+    gradeBand: "g35",
+    canonical: false,
+  });
+  state.readiness.set("00000000-0000-4000-8000-000000000001", true);
+  calls.removeLearner.length = 0;
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  // The GHOST is the one offered for removal — never the real learner.
+  assert.deepEqual(
+    calls.removeLearner.map((c) => c.learnerId),
+    ["00000000-0000-4000-8000-000000000001"],
+    "only the ghost is offered for removal, whatever its id sorts as",
+  );
+  assert.ok(
+    parentLearners(state).some((l) => l.id === real.id),
+    "the REAL family-svc learner survives, with its plan assignment and content intact",
+  );
+  assert.equal(entryOf(result.manifest, "learner.alpha").resolvedIds.learnerId, real.id, "the alias still resolves to it");
+
+  // family-svc cannot delete a row it never had, so the ghost stays on the web
+  // roster — and the run says so instead of claiming an exactness it did not
+  // reach. Failing here is the point: a ghost duplicate needs the web-local
+  // store repaired, which is not this controller's to do.
+  assert.equal(result.manifest.roster.duplicatesRepaired, 0, "nothing is claimed repaired");
+  assert.equal(pcOf(result, "roster.no-duplicates").status, "fail");
+  assert.match(pcOf(result, "roster.no-duplicates").detail, /learner\.alpha×2/);
+  assert.ok(result.blockingFailures.length > 0, "an unrepairable duplicate blocks the lane");
+});
+
+test("a ghost the removal route cannot see is NOT counted as removed", async () => {
+  // family-svc answers `already_absent` (a success) for a row it has never
+  // seen, while the web roster still lists it. Trusting that boolean counted
+  // the ghost as removed AND still present — a doubled `extraFound` and a
+  // failure message blaming the route. The counts are measured instead.
+  const { api, state, env } = await convergedFixture();
+  parentLearners(state).push({
+    id: "00000000-0000-4000-8000-0000000000ff",
+    firstName: "Ghost E2E",
+    gradeBand: "g35",
+    canonical: false,
+  });
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.deepEqual(result.manifest.roster.extraFound, ["Ghost E2E"], "counted once, not twice");
+  assert.equal(result.manifest.roster.extraRemoved, 0, "nothing actually went away, so nothing is claimed removed");
+  assert.equal(result.manifest.roster.exact, false);
+  assert.equal(result.manifest.roster.actualCount, 4, "the web roster still lists it, and the count says so");
+  const pc = pcOf(result, "roster.no-extra-e2e-managed");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /Ghost E2E/);
+  assert.ok(result.blockingFailures.length > 0, "an extra that cannot be converged away still blocks");
+});
+
 test("NON-E2E data is never deleted, never counted, and never even offered to the removal route", async () => {
   const { api, calls, state, env } = await convergedFixture();
   const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
@@ -1525,6 +1610,49 @@ test("Android changes the subject selection; the iOS preflight restores the requ
   assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, []);
 });
 
+test("the target-unselected postcondition is FALSIFIABLE: a selected configured subject fails the lane", async () => {
+  // Regression: `target` was drawn from the unselected candidates, so
+  // "target is unselected" was true by construction and could never catch the
+  // very contamination it existed to catch. Worse, when the configured subject
+  // was selected the code silently retargeted a different one — publishing a
+  // subject into resolvedEnv that was not the one the flow taps.
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  await api.billing.putSubjects(session, alphaId, ["science"]); // the configured subject, selected
+
+  // A verb that does NOT re-arm mutable state must now report this honestly.
+  const readOnly = await runController(...opts("verify", api, { env, leaseStore, only: ["billing.pro_upgrade_subject"] }));
+  const pc = pcOf(readOnly, "subject-selection.target-unselected");
+  assert.equal(pc.status, "fail", "an inherited selection is caught, not papered over");
+  assert.match(pc.detail, /"Science" is already SELECTED/);
+  assert.match(pc.detail, /previous platform's mutation inherited/);
+  assert.equal(readOnly.manifest.subjectSelection.targetSubject, "Science", "and it never retargets a different subject");
+  assert.equal(entryOf(readOnly.manifest, "billing.pro_upgrade_subject").verification.status, "failed");
+
+  // A preflight, which DOES re-arm, repairs it and passes.
+  const preflight = await runController(
+    ...opts("preflight", api, { env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES }),
+  );
+  assert.equal(pcOf(preflight, "subject-selection.target-unselected").status, "pass");
+  assert.equal(preflight.manifest.subjectSelection.targetSubject, "Science");
+  assert.equal(preflight.manifest.subjectSelection.reset, true);
+});
+
+test("a configured subject missing from the deploy's catalogue fails instead of retargeting", async () => {
+  const { api, env: base } = await convergedFixture();
+  const env = { ...base, MAESTRO_PRO_SUBJECT: "Astrophysics" };
+  const result = await runController(...opts("converge", api, { env }));
+  const pc = pcOf(result, "subject-selection.target-unselected");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /not in this deploy's eligible catalogue/);
+  assert.match(pc.detail, /Science, Coding/);
+  assert.ok(result.blockingFailures.length > 0, "the flow would tap a chip that does not render — stop first");
+  // resolvedEnv must not publish a substitute the flow was never told about.
+  assert.equal(result.manifest.resolvedEnv?.MAESTRO_PRO_SUBJECT, undefined);
+});
+
 test("a lane that does NOT hold the lease writes nothing and fails before Maestro", async () => {
   const leaseStore = new InMemoryLeaseStore();
   const { api, calls, env } = await convergedFixture();
@@ -1565,6 +1693,42 @@ test("two parallel mutable consumers cannot lease the same identity (controller 
   assert.equal(refused.length, 1);
   assert.equal(held[0].blockingFailures.length, 0);
   assert.ok(refused[0].blockingFailures.length > 0, "the loser fails loudly instead of racing the winner");
+});
+
+test("the shared converge RELEASES its lease, so the lane preflights that follow can acquire", async () => {
+  // Regression: converge acquired the mutable lease and never released it. The
+  // seeding job finishes long before the lane jobs start, so every lane
+  // preflight was refused until the 20-minute TTL ran out — a green plane going
+  // red on nothing but how long the app build took.
+  const leaseStore = new InMemoryLeaseStore();
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+
+  const converge = await runController(...opts("converge", made.api, { env, leaseStore, lane: "seed" }));
+  assert.equal(converge.blockingFailures.length, 0);
+  assert.equal(converge.leases[0].status, "released", "it held the lease across its writes, then gave it back");
+  assert.match(converge.leases[0].detail, /then released for the lanes that follow/);
+  assert.deepEqual(converge.audit.leasesHeld, [], "nothing is still held when converge returns");
+  assert.deepEqual(converge.audit.leasesReleased, ["subjects:learner.alpha"]);
+  assert.equal(
+    (await leaseStore.read("subjects:learner.alpha")).record,
+    null,
+    "and the lease is gone by the time converge returns",
+  );
+
+  // The lane preflight that follows acquires cleanly — no TTL wait.
+  const preflight = await runController(
+    ...opts("preflight", made.api, { env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES }),
+  );
+  assert.equal(preflight.blockingFailures.length, 0, "the lane is not blocked by the seeding pass");
+  assert.equal(preflight.leases[0].status, "held");
+  assert.equal(preflight.leases[0].acquisition, "fresh", "a released lease is a FREE slot, not a stale takeover");
+
+  // preflight, by contrast, KEEPS its lease for the device flow that follows.
+  assert.equal(
+    (await leaseStore.read("subjects:learner.alpha")).record.owner.endsWith("#android-shard1"),
+    true,
+  );
 });
 
 test("an ABANDONED lease is recovered by the next lane once it expires", async () => {
@@ -1611,6 +1775,7 @@ test("release is idempotent and never drops another lane's lease", async () => {
 
   await runController(...opts("preflight", api, androidLane));
   const firstRelease = await runController(...opts("cleanup", api, androidLane));
+  assert.equal(firstRelease.leases[0].status, "released", "a lease this lane gave back is `released`, never `refused`");
   assert.match(firstRelease.leases[0].detail, /released by this lane/);
   // Releasing again is a no-op success, not an error.
   const secondRelease = await runController(...opts("cleanup", api, androidLane));
@@ -1644,6 +1809,58 @@ test("repeated convergence produces the SAME canonical hash and the same converg
   assert.equal(second.manifest.stateHashes.before, second.manifest.stateHashes.canonical);
   assert.equal(third.manifest.stateHashes.before, third.manifest.stateHashes.canonical);
   assert.equal(pcOf(third, "state.converged").status, "pass");
+});
+
+test("the BEFORE hash is taken ahead of this run's writes, for every component the run changes", async () => {
+  const { api, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+
+  // Drift each mutable component the controller repairs.
+  await api.billing.putSubjects(session, alphaId, ["science"]);          // subject selection
+  const accepted = state.grants.find((g) => g.status === "ACCEPTED");
+  state.grants.push({ ...accepted, id: "grant-dup-for-before" });        // duplicate grant
+  await api.family.createLearner(session, { firstName: "Ghost E2E", gradeBand: "g35" }); // extra learner
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  // Everything was repaired, so AFTER is canonical…
+  assert.equal(result.manifest.stateHashes.after, result.manifest.stateHashes.canonical);
+  // …and BEFORE is not, because it was captured ahead of the repairs.
+  assert.notEqual(
+    result.manifest.stateHashes.before,
+    result.manifest.stateHashes.canonical,
+    "the BEFORE hash must show the drift the run found, not the state it left behind",
+  );
+  assert.equal(result.manifest.roster.extraRemoved, 1);
+  assert.equal(result.manifest.grants.duplicatesRepaired, 1);
+  assert.equal(result.manifest.subjectSelection.reset, true);
+});
+
+test("the roles component carries only roles a real sign-in PROVED", async () => {
+  // Regression: the projection used to fall back to the contract's own
+  // expectation for an alias nobody signed in as, so the component equalled
+  // canonical by construction and could not contradict anything.
+  const { api, state, env } = await convergedFixture();
+
+  // An identity whose ACTUAL role differs from the contract must be caught.
+  const teacherEmail = derive(PARENT_EMAIL, "e2e-teacher");
+  state.accounts.get(teacherEmail).role = "PARENT";
+  const wrong = await runController(...opts("converge", api, { env }));
+  assert.equal(pcOf(wrong, "roles.exact").status, "fail");
+  assert.match(pcOf(wrong, "roles.exact").detail, /teacher\.primary expected TEACHER, signed in as PARENT/);
+  assert.equal(
+    wrong.manifest.stateHashes.converged,
+    false,
+    "a proven-wrong role moves the observed state away from canonical",
+  );
+  assert.ok(wrong.blockingFailures.length > 0);
+
+  // And a scope that proves NO role says so, rather than claiming agreement.
+  state.accounts.get(teacherEmail).role = "TEACHER";
+  const scoped = await runController(...opts("converge", api, { env, only: ["resource.article"] }));
+  assert.equal(pcOf(scoped, "roles.exact").status, "pass");
+  assert.match(pcOf(scoped, "roles.exact").detail, /no role membership was exercised/);
 });
 
 test("the canonical hash MOVES when the contract moves, and drift shows up as a before/after split", async () => {

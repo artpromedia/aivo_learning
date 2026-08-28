@@ -52,6 +52,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
@@ -81,7 +82,15 @@ export type LeaseOutcome =
 
 export type ReleaseOutcome =
   | { released: true; reason: "released" }
-  | { released: false; reason: "not-held" | "held-by-other"; heldBy?: LeaseRecord };
+  /**
+   * `not-held` — nothing to release (already released, or never acquired): the
+   *   caller's goal is satisfied, so this is an idempotent success.
+   * `held-by-other` — another owner's record is there; we left it alone.
+   * `contended` — we own it but every compare-and-set lost the race. This is a
+   *   genuine FAILURE to release and must never be reported as "nothing to do":
+   *   the lease is still out there and will hold the resource until it expires.
+   */
+  | { released: false; reason: "not-held" | "held-by-other" | "contended"; heldBy?: LeaseRecord };
 
 /**
  * A versioned snapshot. `version` is opaque to the manager: it is whatever the
@@ -277,21 +286,32 @@ export class FixtureLeaseManager {
    * held by ANOTHER live owner is left strictly alone.
    */
   async release(resource: string): Promise<ReleaseOutcome> {
+    let last: LeaseRecord | null = null;
     for (let attempt = 0; attempt < this.maxAttempts; attempt++) {
       const snapshot = await this.store.read(resource);
       const current = snapshot.record;
-      this.held.delete(resource);
-      if (!current) return { released: false, reason: "not-held" };
+      if (!current) {
+        this.held.delete(resource);
+        return { released: false, reason: "not-held" };
+      }
       if (current.owner !== this.owner) {
         // Another owner's EXPIRED record is not ours to delete either — the next
         // acquirer takes it over atomically, which keeps the audit trail intact.
+        this.held.delete(resource);
         return { released: false, reason: "held-by-other", heldBy: current };
       }
+      last = current;
       if (await this.store.compareAndSet(resource, snapshot.version, null)) {
+        this.held.delete(resource);
         return { released: true, reason: "released" };
       }
+      // Lost the compare-and-set: the record moved under us. Re-read and retry.
     }
-    return { released: false, reason: "not-held" };
+    // Every attempt lost. The lease is still OURS and still out there — say so,
+    // rather than reporting the "nothing to release" success that would let a
+    // cleanup step claim it tidied up when it did not. `held` keeps the entry so
+    // releaseAll and the manifest still name it.
+    return { released: false, reason: "contended", ...(last ? { heldBy: last } : {}) };
   }
 
   /** Release every lease this manager holds; never throws (cleanup must not mask the real failure). */
@@ -299,9 +319,17 @@ export class FixtureLeaseManager {
     const out: Array<{ resource: string; outcome: ReleaseOutcome }> = [];
     for (const resource of [...this.held.keys()]) {
       try {
-        out.push({ resource, outcome: await this.release(resource) });
-      } catch {
-        out.push({ resource, outcome: { released: false, reason: "not-held" } });
+        const outcome = await this.release(resource);
+        // A contended release leaves the entry in `held` (it really is still
+        // ours); drop it here so releaseAll cannot loop on the same resource.
+        this.held.delete(resource);
+        out.push({ resource, outcome });
+      } catch (err) {
+        this.held.delete(resource);
+        out.push({
+          resource,
+          outcome: { released: false, reason: "contended" },
+        });
       }
     }
     return out;
@@ -347,6 +375,13 @@ export class InMemoryLeaseStore implements LeaseStore {
  *     the caller is rejected.
  */
 export class FileLeaseStore implements LeaseStore {
+  /**
+   * A lock held longer than this is assumed abandoned by a dead process. It is
+   * deliberately far shorter than any lease TTL: the lock covers one compare
+   * and one rename, never the lease itself.
+   */
+  static readonly LOCK_STALE_MS = 30_000;
+
   private readonly dir: string;
 
   // Declared explicitly (not as a constructor parameter property): the whole
@@ -374,25 +409,80 @@ export class FileLeaseStore implements LeaseStore {
     }
   }
 
+  /**
+   * Run `critical` while holding an exclusive lock on `file`, or return `null`
+   * when the lock cannot be taken.
+   *
+   * Two properties make this a real mutex, and BOTH are load-bearing:
+   *   - `open(O_CREAT|O_EXCL)` is atomic across PROCESSES: exactly one racer
+   *     creates the lock file.
+   *   - `critical` is SYNCHRONOUS, so within one process no other JS turn can
+   *     interleave between its read and its rename. An earlier version did the
+   *     read/compare/rename across `await`s, which let two racers both observe
+   *     the same version and both rename — two lanes each believing they held
+   *     the lease. Do not make this async.
+   *
+   * A lock whose file is older than LOCK_STALE_MS is assumed to belong to a
+   * process that died holding it and is broken exactly once, so a crash cannot
+   * wedge the resource any longer than a dead LEASE does.
+   */
+  private withLock<T>(file: string, critical: () => T): T | null {
+    const lock = `${file}.lock`;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let fd: number;
+      try {
+        fd = openSync(lock, "wx", 0o600);
+      } catch {
+        let age = 0;
+        try {
+          age = Date.now() - statSync(lock).mtimeMs;
+        } catch {
+          continue; // the holder released between our open and our stat — retry
+        }
+        if (attempt === 0 && age > FileLeaseStore.LOCK_STALE_MS) {
+          try {
+            rmSync(lock, { force: true });
+          } catch {
+            /* someone else broke it first — fine, retry */
+          }
+          continue;
+        }
+        return null; // a live holder owns the lock: we lost this race
+      }
+      try {
+        closeSync(fd);
+        return critical();
+      } finally {
+        try {
+          rmSync(lock, { force: true });
+        } catch {
+          /* best effort — a leftover lock goes stale and is broken above */
+        }
+      }
+    }
+    return null;
+  }
+
+  /** Synchronous twin of `read`, for use inside the lock's critical section. */
+  private readSync(resource: string): LeaseSnapshot {
+    try {
+      const raw = readFileSync(this.file(resource), "utf8");
+      return { record: JSON.parse(raw) as LeaseRecord, version: versionOf(raw) };
+    } catch {
+      return { record: null, version: null };
+    }
+  }
+
   async compareAndSet(resource: string, expectedVersion: string | null, record: LeaseRecord | null): Promise<boolean> {
     const file = this.file(resource);
-    if (record === null) {
-      const snapshot = await this.read(resource);
-      if (snapshot.version !== expectedVersion) return false;
-      try {
-        rmSync(file);
-      } catch {
-        /* already gone — the slot is empty either way */
-      }
-      return true;
-    }
-    const serialized = `${JSON.stringify(record, null, 2)}\n`;
-    if (expectedVersion === null) {
-      // O_EXCL: exactly one racer creates the file; every other one fails here.
+
+    // Claiming a FREE slot needs no lock: O_EXCL is itself the compare-and-set,
+    // and it is the cheapest correct path for the common case.
+    if (record !== null && expectedVersion === null) {
       try {
         const fd = openSync(file, "wx", 0o600);
         try {
-          writeFileSync(fd, serialized);
+          writeFileSync(fd, `${JSON.stringify(record, null, 2)}\n`);
         } finally {
           closeSync(fd);
         }
@@ -401,18 +491,27 @@ export class FileLeaseStore implements LeaseStore {
         return false;
       }
     }
-    const current = await this.read(resource);
-    if (current.version !== expectedVersion) return false;
-    const tmp = `${file}.${process.pid}.${randomUUID().slice(0, 8)}.tmp`;
-    writeFileSync(tmp, serialized, { mode: 0o600 });
-    // Re-check immediately before the rename: this narrows the window to the
-    // rename itself, and a loser is caught by the next read's version mismatch.
-    if ((await this.read(resource)).version !== expectedVersion) {
-      rmSync(tmp, { force: true });
-      return false;
-    }
-    renameSync(tmp, file);
-    return true;
+
+    // Every other path REPLACES or REMOVES an existing record, so it must
+    // compare and write as one indivisible step.
+    const won = this.withLock(file, () => {
+      const current = this.readSync(resource);
+      if (current.version !== expectedVersion) return false;
+      if (record === null) {
+        try {
+          rmSync(file);
+        } catch {
+          /* already gone — the slot is empty either way */
+        }
+        return true;
+      }
+      const tmp = `${file}.${process.pid}.${randomUUID().slice(0, 8)}.tmp`;
+      writeFileSync(tmp, `${JSON.stringify(record, null, 2)}\n`, { mode: 0o600 });
+      renameSync(tmp, file);
+      return true;
+    });
+    // A lock we could not take means another racer is mid-write: we lost.
+    return won === true;
   }
 }
 
