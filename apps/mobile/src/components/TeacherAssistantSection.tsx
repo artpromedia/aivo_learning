@@ -82,12 +82,12 @@ const s = StyleSheet.create({
     justifyContent: "center",
     alignSelf: "flex-start",
     borderWidth: 1,
-    borderColor: "#DDD6FE",
-    backgroundColor: "#F5F3FF",
+    borderColor: C.primaryBorderLight,
+    backgroundColor: C.assistantWash,
     borderRadius: 999,
     paddingHorizontal: 16,
   },
-  entryText: { color: "#6D28D9", fontFamily: FONT.adultBold, fontSize: 13.5 },
+  entryText: { color: C.primaryDeep, fontFamily: FONT.adultBold, fontSize: 13.5 },
   panel: {
     borderWidth: 1,
     borderColor: C.border,
@@ -99,6 +99,6 @@ const s = StyleSheet.create({
   headRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   title: { color: C.ink, fontFamily: FONT.adultBold, fontSize: 15 },
   closeBtn: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
-  closeText: { color: "#6D28D9", fontFamily: FONT.adultBold, fontSize: 12.5 },
+  closeText: { color: C.primaryDeep, fontFamily: FONT.adultBold, fontSize: 12.5 },
   note: { color: C.muted, fontFamily: FONT.adult, fontSize: 11.5 },
 });
