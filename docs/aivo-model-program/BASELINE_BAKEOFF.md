@@ -133,8 +133,26 @@ no selected candidate declares NO winner.
 2. Run the capacity probe per candidate and precision (`ml/scripts/capacity_probe.py`)
    on the RTX 6000 Ada 48GB and A100 PCIe 80GB profiles — neither is assumed
    sufficient or required; only `VERIFIED_FIT` counts.
-3. Execute the suite per candidate × precision from `ml/configs/bakeoff/*.json`;
-   attach real held-out item banks by digest.
-4. Record scorecards; `compare_candidates` produces the comparison report and
-   (only with real, hard-gate-clean execution) a selection by
+3. Execute the items per candidate × precision — step 1 of 2, execution only:
+
+   ```bash
+   python3 ml/scripts/run_bakeoff_items.py \
+     --served-model-name <candidate> \
+     --endpoint http://127.0.0.1:8000 \
+     --items <real-held-out-bank.json> \
+     --out execution-record.json
+   ```
+
+   The harness embeds each `text+image` item's digest-pinned fixture as real
+   image bytes and counts `imageItemsExecuted` per category — the numbers the
+   evaluator's modality rule checks. It fails closed per item (missing image,
+   digest mismatch, text item aimed at a vision category) and reports
+   `BLOCKED_REAL_ENV` with zero counts when no endpoint is given. It never
+   grades, so it can never manufacture a pass. Real held-out banks attach by
+   digest; the committed seed items prove the harness shape only and the suite
+   forbids selection on them.
+4. Grade the execution record against the rubrics (educational review — step 2
+   of 2), producing `category_results`; build the `CandidateScorecard` with the
+   record's `imageItemsExecuted`. `compare_candidates` produces the comparison
+   report and (only with real, hard-gate-clean execution) a selection by
    cost-per-successful-response.
