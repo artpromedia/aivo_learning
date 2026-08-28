@@ -124,7 +124,7 @@
         "apps/web/src/server/services/brain/personalization.ts"
       ],
       "evidence": [
-        "web brain routes generation directly to a hosted SDK (and, on the legacy-opt-in only, a per-student LoRA), outside the ai-svc self-hosted-first routing and the model-serving gateway"
+        "apps/web/src/server/brain/llm.ts:199-200 — `const { default: Anthropic } = await import(\"@anthropic-ai/sdk\"); const client = new Anthropic();` — the web brain instantiates the hosted provider SDK directly (and, on the legacy-opt-in only, serves a per-student LoRA), outside the ai-svc self-hosted-first routing and the model-serving gateway"
       ],
       "acceptanceCriteria": [
         "The web brain generation path routes through ai-svc (self-hosted-first) or the model-serving gateway; no direct provider SDK in the app",
@@ -212,13 +212,16 @@
       "status": "HOLD",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
+        "services/learning-svc/src/services/completion-rollup.ts",
+        "services/learning-svc/src/routes/lesson-shell.ts",
         "services/learning-svc/src/services/mastery-signal-emitter.ts",
         "services/recommendation-svc/src",
         "services/brain-svc/src"
       ],
       "evidence": [
-        "write-authority audit flagged learning-svc and recommendation-svc writing brain_states.mastery_levels/accommodations and four parallel mastery systems of record (mastery-svc BKT vs brain_states vs web_skill_masteries vs gradebook_entries)",
-        "HOLD (not FAIL): 'mastery-signal-emitter' naming suggests some paths EMIT governed signals rather than directly writing brain-svc's canonical store; the governed-projection vs competing-writer distinction must be confirmed per writer before remediation"
+        "services/learning-svc/src/services/completion-rollup.ts:239 — db.update(brainStates); services/learning-svc/src/routes/lesson-shell.ts:2187 — db.update(brainStates).set({scaffoldLevels}) — learning-svc writes brain-svc's canonical brain_states rows directly",
+        "write-authority audit additionally flagged recommendation-svc writing brain_states.mastery_levels/accommodations and four parallel mastery systems of record (mastery-svc BKT vs brain_states vs web_skill_masteries vs gradebook_entries)",
+        "HOLD (not FAIL): the governed-projection vs competing-writer distinction must be confirmed per writer before remediation (e.g. mastery-signal-emitter may EMIT governed signals rather than write)"
       ],
       "acceptanceCriteria": [
         "Each writer classified as governed projection (allowed) or competing writer (must route through the owning service)",
@@ -260,9 +263,12 @@
       "severity": "P1",
       "status": "HOLD",
       "owner": "application-security-engineer",
-      "affectedPaths": ["services/brain-svc/src"],
+      "affectedPaths": [
+        "services/brain-svc/src/brain_svc/services/llm_gateway.py",
+        "services/brain-svc/src/brain_svc/routes/playground.py"
+      ],
       "evidence": [
-        "ai/brain audit: brain-svc ships a second model gateway + an admin playground with its own litellm MODEL_MAP that selects hosted providers directly; residual image/ASR/TTS egress is disclosed honestly",
+        "services/brain-svc/src/brain_svc/services/llm_gateway.py:5,76 — brain-svc's own litellm gateway (litellm.acompletion) egressing to hosted providers outside ai-svc's self-hosted-first routing; routes/playground.py:5-10 — admin-only playground calling litellm directly",
         "HOLD pending confirmation of which brain-svc paths are learner-facing generation (must route through ai-svc/model-serving) vs operator tooling"
       ],
       "acceptanceCriteria": [
@@ -302,7 +308,7 @@
       "status": "FAIL",
       "owner": "privacy-engineer",
       "affectedPaths": ["services/ai-svc/src/ai_svc/services/image_generator.py"],
-      "evidence": ["compute_cache_key(concept, model, style) has no tenant/learner component; one shared CACHE_DIR — a concept string becomes a cross-tenant existence oracle"],
+      "evidence": ["services/ai-svc/src/ai_svc/services/image_generator.py — compute_cache_key returns sha256(f\"{model}|{style}|{normalized}\") with no tenant/learner component, and CACHE_DIR is one shared volume (/var/cache/aivo-baseline-images); a concept string becomes a cross-tenant existence oracle. Partial mitigation: the concept is _scrub_pii()-normalized before hashing, so raw PII should not enter the key."],
       "acceptanceCriteria": ["Cache keys and volumes are tenant-scoped; no cross-tenant media reuse"],
       "dependencies": [],
       "rollbackImpact": "Cache-key change; invalidates cache once."
@@ -313,8 +319,8 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "privacy-engineer",
-      "affectedPaths": ["services/ai-svc/src/ai_svc/services/speech_buddy/events.py"],
-      "evidence": ["events.py:92-94 logs the full learner event payload at INFO; raw baseline concept string also logged"],
+      "affectedPaths": ["services/ai-svc/src/ai_svc/speech_buddy/events.py"],
+      "evidence": ["services/ai-svc/src/ai_svc/speech_buddy/events.py:94 — logger.info(\"speech_buddy.event\", extra={\"event\": event_type, \"payload\": payload}) logs the full learner event payload at INFO; raw baseline concept string also logged"],
       "acceptanceCriteria": ["No learner content in logs/metrics/traces; log hashes/ids only (the routing-receipt pattern is the model to follow)"],
       "dependencies": [],
       "rollbackImpact": "Logging change; low risk."
@@ -349,8 +355,8 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "application-security-engineer",
-      "affectedPaths": ["infra/monitoring/", "infra/k8s/"],
-      "evidence": ["the network half has neither enforcement wiring (P1-NETPOLICY-ORPHAN) nor a detective alert on hosted-provider egress"],
+      "affectedPaths": ["infra/grafana/", "infra/prometheus/", "infra/k8s/"],
+      "evidence": ["the network half has neither enforcement wiring (P1-NETPOLICY-ORPHAN) nor a detective alert on hosted-provider egress; monitoring assets live under infra/grafana/ and infra/prometheus/ (the brief's infra/monitoring/ path does not exist in this repo)"],
       "acceptanceCriteria": ["An alert fires on any model-serving egress to a hosted-provider host"],
       "dependencies": [],
       "rollbackImpact": "Monitoring addition."

@@ -36,3 +36,9 @@ PASS: total=0
 # tests 18
 # pass 18
 # fail 0
+
+## pnpm typecheck (full monorepo, turbo) — executed 2026-08-28
+Tasks: 76 successful, 76 total — exit 0
+
+## pnpm lint (full monorepo, turbo) — executed 2026-08-28
+Tasks: 3 successful, 3 total (the 3 packages defining a lint script) — exit 0

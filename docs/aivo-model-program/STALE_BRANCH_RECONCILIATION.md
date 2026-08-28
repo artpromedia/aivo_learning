@@ -19,6 +19,13 @@ are `docs/aivo-model-program/` + this audit — NOT `docs/aivo-educore-productio
 `REIMPLEMENT_AGAINST_CURRENT_MAIN` · `ALREADY_SUPERSEDED` · `DISCARD` ·
 `NEEDS_HUMAN_DECISION`
 
+**Per-file table:** every one of the 359 files is individually classified in
+[`evidence/prompt-01/stale-classification.json`](./evidence/prompt-01/stale-classification.json)
+(`completePerFile`). Tally: NEEDS_HUMAN_DECISION 162 ·
+REIMPLEMENT_AGAINST_CURRENT_MAIN 71 · PORT_AFTER_HARDENING 54 ·
+ALREADY_SUPERSEDED 47 · DISCARD 24 · PORT_WITHOUT_CHANGE 1 (the ported
+`CORRECTION.md`). The table below explains the rationale per group.
+
 ## Summary by group (all 359 files covered)
 
 | Group (files) | Classification | Why |

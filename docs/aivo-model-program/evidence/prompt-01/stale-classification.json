@@ -1,6 +1,2174 @@
 {
+ "startingCommit": "22a45266b1bfbb93537ec2dbd99dae5425be44bf",
  "staleBranch": "origin/claude/aivo-educore-open-weight-production-6qq6b8",
  "mergeBase": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+ "totalFiles": 359,
+ "classificationTally": {
+  "REIMPLEMENT_AGAINST_CURRENT_MAIN": 71,
+  "PORT_AFTER_HARDENING": 54,
+  "NEEDS_HUMAN_DECISION": 162,
+  "DISCARD": 24,
+  "ALREADY_SUPERSEDED": 47,
+  "PORT_WITHOUT_CHANGE": 1
+ },
+ "note": "completePerFile lists every one of the 359 stale-branch files with its classification. 'agent' rows carry per-file detail from the reconciliation audit (see groups); 'rule' rows apply the group classification from STALE_BRANCH_RECONCILIATION.md.",
+ "completePerFile": [
+  {
+   "path": ".github/workflows/ci.yml",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/codeql.yml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/gpu-release-qualification.yml",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/gpu-runtime-qualification.yml",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/gpu-training-smoke.yml",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/ml-runner-image.yml",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "CODEOWNERS",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/__tests__/absorbed-redirects.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/campaigns/page.tsx",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/datasets/page.tsx",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/deployments/page.tsx",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/evals/page.tsx",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/__tests__/model-ops-consoles-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/artifacts/[artifactId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/artifacts/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/audit/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/audit/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/bake-offs/[id]/BakeoffRerunClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/bake-offs/[id]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/bake-offs/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/campaigns/[campaignId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/campaigns/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/campaigns/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/candidates/CandidatesClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/candidates/[candidateId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/candidates/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/capacity/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/capacity/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/datasets/[manifestId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/datasets/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/datasets/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/deployments/[deploymentId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/deployments/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/deployments/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/evaluations/[scorecardId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/evaluations/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/incidents/[incidentId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/incidents/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/incidents/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/routing/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/routing/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/tutors/[tutorKey]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/tutors/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/tutors/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ArtifactActionsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ArtifactRegistry.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/AuditClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/BakeoffDetail.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CampaignRunDetail.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CampaignWizard.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CampaignsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CandidateDetail.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CapacityClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CoverageMatrix.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/DatasetsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/DeploymentBits.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/DeploymentsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/EvaluationActionsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/IncidentRecord.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/IncidentsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ModelOpsActions.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ModelOpsBits.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ModelOpsConfirmDialog.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/PrimaryModelPanel.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/RoutingClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ScorecardDetail.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/TutorReadiness.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/artifact-registry-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/bakeoff-detail-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/campaign-wizard-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/candidate-detail-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/datasets-campaigns-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/deployments-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/model-ops-bits.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/model-ops-confirm-dialog.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/routing-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/scorecard-detail-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/tutor-readiness-capacity-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/nav/__tests__/nav-registry.test.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/copy.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-adapter.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-candidates-bakeoffs.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-deployments-routing.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-incident-audit-adapter.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-scorecard-artifact.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-wizard.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/platform-api/model-ops-shared.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/platform-api/model-ops-wizard.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/platform-api/model-ops.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/__tests__/model-ops-candidate-caps.test.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/__tests__/model-ops.test.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/__tests__/role-matrix.test.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/intel.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/model-ops.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/roles.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ci/components.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/01-IA-AND-ROUTES.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/02-ROLES-AND-PERMISSIONS.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/03-STATE-VOCABULARY.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/04-CONFIRMATION-LANGUAGE.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/05-DATA-CONTRACTS.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/06-ACCESSIBILITY-AND-ACCEPTANCE.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/07-CAMPAIGN-BUILDER-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/08-DEPLOYMENT-LADDER-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/09-TUTOR-READINESS-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/10-ROUTING-POLICY-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/11-GPU-CAPACITY-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/12-INCIDENT-AUDIT-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/CONTEXT.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/README.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/Model Operations.dc.html",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/Model Ops Mobile.dc.html",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/State Gallery.dc.html",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/ios-frame.jsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/support.js",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/01-overview.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/02-candidates.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/03-bakeoff.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/04-training-data.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/05-campaigns.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/06-campaign-wizard-step1.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/07-campaign-wizard-review.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/08-evaluations.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/09-artifacts-lineage.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/10-deployments.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/11-deployments-guarded-confirm.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/12-tutor-readiness.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/13-routing.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/14-capacity-cost.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/15-incidents.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/16-audit.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/17-mobile-readonly.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/18-state-gallery.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "docker/Dockerfile.ml-runner",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "docker/Dockerfile.model-serving",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/ADMIN_ACCEPTANCE.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/BASE_MODEL_APPROVAL_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/CURRENT_STATE_AUDIT.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/E2E_ACCEPTANCE.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/EVALUATION_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/FINAL_REPORT.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/GAP_LEDGER.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/GPU_ARCHITECTURE.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/OPEN_WEIGHT_STRATEGY.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/ROLLBACK_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/ROLLOUT_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/SECURITY_AND_PRIVACY.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/SERVING_ARCHITECTURE.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/TRAINING_DATA_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/ai-svc.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/contracts-pkg.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/db-schema.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/docs-adr.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/infra-ci.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/ml-python.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/model-serving.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/platform-admin.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/tests-evidence.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/tutor-stack.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/tutor-agent-program/FINAL_REPORT.md",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "docs/tutor-agent-program/FOURTEEN_TUTOR_MATRIX.md",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "infra/helm/aivo-service/templates/networkpolicy.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/helm/aivo-service/values-production.yaml",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/helm/aivo-service/values.yaml",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/alerts.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/binding-configmap.example.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/external-secret.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/kustomization.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/networkpolicy.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/vllm-educore.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/external-secret.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/kustomization.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/namespace.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/networkpolicy.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/overlays/four-gpu/kustomization.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/overlays/four-gpu/patch-gpu.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/overlays/single-gpu/kustomization.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/overlays/single-gpu/patch-gpu.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/pvcs.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/training-campaign-job.yaml",
+   "gitStatus": "R057",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/terraform/modules/object-storage/main.tf",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/README.md",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/educhat-reference.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/llama-3.1-8b-instruct.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/mistral-7b-instruct-v0.3.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/qwen2.5-coder-7b-instruct.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/qwen2.5-math-7b-instruct.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/qwen3-8b.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/artifacts/aivo-educore-v0.1.0/CORRECTION.md",
+   "gitStatus": "A",
+   "classification": "PORT_WITHOUT_CHANGE",
+   "source": "reconciliation-doc",
+   "note": "Ported on this branch (cross-references adapted to the canonical ledger)."
+  },
+  {
+   "path": "ml/requirements-adaptation.txt",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/acquire_base_model.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/generate_tiny_fixture.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/gpu_qualification.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/gpu_smoke.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/review_queue.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/scripts/run_tutor_engine_campaign.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/__init__.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/cache.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/policy.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/providers.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/receipts.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/service.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/__init__.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/base.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/llama.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/mistral.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/qwen.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/bakeoff.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/campaign.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/corpus/bias_analysis.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/corpus/edu_quality.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/corpus/tutor_agent.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/__init__.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/benchmarks.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/runners.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/scorecard.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/suite.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/export.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/__init__.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/device_plan.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/dist_checkpoint.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/fsdp.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/profiles.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/receipts.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/recipes.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/training/quantize.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/training/track_a.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/fixtures/fixtures_manifest.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-llama31/LICENSE.txt",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-llama31/README.md",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-llama31/config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-llama31/tokenizer_config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-mistral7b/LICENSE.txt",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-mistral7b/README.md",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-mistral7b/config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-mistral7b/tokenizer_config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/LICENSE.txt",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/README.md",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/generation_config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/model.safetensors",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/model_card.md",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/special_tokens_map.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/tokenizer.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/tokenizer_config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/test_acquisition.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_adapters.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_bakeoff.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_edu_quality.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_eval_repair.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_evals.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/test_export_runtime.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/test_fixture_integrity.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_gpu.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_receipts.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/test_recipes.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_review_queue.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_track_a.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_tutor_agent_corpus.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AccessBarrierEvent.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ActionCandidate.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AdaptivePolicyOutcome.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoDeploymentQualification.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoEduCoreArtifact.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoModelCard.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoModelLineage.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoQuantizationReport.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoTrainingStageReceipt.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ApiErrorEnvelope.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AppliedDecisionReceipt.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AssessmentEvidence.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelApproval.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelCandidate.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelCompatibilityReport.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelSecurityReview.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelSnapshot.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelTerms.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BrainIdentity.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/CandidateBakeOff.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/CandidateComparisonReport.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/CapabilityReadiness.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ContentArtifactRef.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/CurriculumNodeRef.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/GovernedProfileRevisionRef.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/GpuExecutionProfile.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/LearnerGoalProgressState.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/LearnerRubricState.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/LearnerSkillState.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelCandidateEvaluation.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelCapacitySnapshot.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelDeploymentBinding.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelRoutingPolicy.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelRoutingReceipt.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelScorecardRef.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelSelectionDecision.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelTrainingRecipe.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/NextBestLearningActionDecision.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ObservedStateCheckpointRef.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/PurposeGrant.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TrainingCampaignRecord.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TrainingDatasetManifestRecord.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TrainingSourceRecord.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentActionCandidate.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentDecision.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentObservation.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentOutcome.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentProfile.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentReadiness.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentScorecard.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentToolCall.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentToolResult.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTrainingExample.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTrajectory.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTurnEnvelope.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorCapabilityPack.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/UnavailableStateEnvelope.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/VersionPins.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/educore-production.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/educore-production.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/fixtures.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/index.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/model-plane.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/schema.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/version.ts",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/drizzle/0225_educore_production.sql",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/drizzle/down/0225_educore_production.down.sql",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/drizzle/meta/_journal.json",
+   "gitStatus": "M",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/src/schema/index.ts",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/src/schema/model-deployments.ts",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/src/schema/model-program.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "scripts/ci/check-no-large-weights.mjs",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/src/ai_svc/services/llm_gateway.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/src/ai_svc/services/routing_receipts.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/src/ai_svc/services/self_hosted_route.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/tests/test_routing_receipts.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/tests/test_self_hosted_route.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/Dockerfile",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/__init__.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/server.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/verify.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/qualify.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/contracts.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/educore_contracts.py",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/main.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/routes/educore.py",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_e2e_model_program.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_educore_api.py",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_educore_contracts.py",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_gateway.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_receipt_gate.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_vllm_runtime_contract.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  }
+ ],
  "groups": [
   {
    "group": "contracts + db stale files",
@@ -1112,375 +3280,6 @@
      "currentMainEquivalent": "docs/tutor-agent-program/FOURTEEN_TUTOR_MATRIX.md (HEAD)",
      "mergeConflictRisk": "medium",
      "rationale": "Same pattern: stale caveat edits about campaign/artifact state that current main has already reconciled independently. Do not apply the stale diff; HEAD is canonical. The 14-tutor matrix must remain configurations of one shared portfolio \u2014 no per-tutor model/adapter \u2014 which the stale edit does not change but neither improves over HEAD."
-    }
-   ]
-  },
-  {
-   "group": "services + infra + CI stale files (origin/claude/aivo-educore-open-weight-production-6qq6b8 vs main HEAD 22a45266)",
-   "files": [
-    {
-     "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/server.py",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "vLLM AsyncLLMEngine serving app; absent in current main (main has no GPU runtime, only egress.py in-code enforcement). Security posture is strong by design: trust_remote_code=False set explicitly (line ~60), no dynamic LoRA, single structured /invoke+/generate (no raw model/tokenizer access), docs_url/redoc_url disabled, engine build fails closed off-GPU (no silent CPU fallback), every response carries digest attribution, errors are structured envelopes (never fabricated output). Not a second inference gateway \u2014 it is the runtime behind model-serving-svc's one gateway. Never built/served in CI, so runtime behavior is unproven.",
-     "currentMainEquivalent": "none \u2014 main serves inference only through services/model-serving-svc/routes/invoke.py which proxies to AIVO_MODEL_RUNTIME_<MODEL>_URL; no runtime image exists",
-     "schemaCompatibility": "n/a (no DB)",
-     "securityPosture": "PASS by design (trust_remote_code=False, no dynamic LoRA, no raw access, structured errors, fail-closed engine); BLOCKED_REAL_ENV for actual serving proof \u2014 never executed on a GPU",
-     "requiredHardening": "host=0.0.0.0 bind relies entirely on NetworkPolicy \u2014 keep it paired with infra/k8s/inference/networkpolicy.yaml; add per-request body-size/timeout limits; prove the fake-engine contract against a real vLLM build before promotion",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/verify.py",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Bundle digest-verification gate: canonical-JSON self-digest, per-file sha256, weights-match-artifactDigest, and expected-digest binding, all fail-closed via BundleVerificationError. No unsafe torch.load/pickle. Solid supply-chain control absent in current main.",
-     "currentMainEquivalent": "none \u2014 main verifies training receipts at deployment registration (routes/deployments.py) but has no runtime-side bundle re-verification",
-     "schemaCompatibility": "n/a",
-     "securityPosture": "PASS by design; BLOCKED_REAL_ENV for real bundle/S3 fetch proof",
-     "requiredHardening": "exercise fetch_bundle S3 path against a real object store; confirm boto3 pin",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/__init__.py",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Package init for the runtime module; travels with server.py/verify.py. No standalone concern.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS",
-     "mergeConflictRisk": "none"
-    },
-    {
-     "path": "services/model-serving-svc/runtime-vllm/qualify.py",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "GPU qualification harness for the runtime image; absent in main. Only meaningful when actually run on a GPU host \u2014 CPU/synthetic execution does not prove GPU readiness.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS by design",
-     "requiredHardening": "BLOCKED_REAL_ENV \u2014 must run on [self-hosted,gpu,cuda]; no such runner exists in this repo per the workflow honesty headers",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "services/model-serving-svc/runtime-vllm/Dockerfile",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Base pinned to vllm/vllm-openai:v0.10.1, non-root uid 10001, minimal boto3 add. The file's own comment states it has NEVER been built in this repository's CI (GAP_LEDGER EP-X5) \u2014 a Dockerfile does not prove the image builds.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS by design (non-root, docs disabled downstream, trust_remote_code handled in app); BLOCKED_REAL_ENV for build/scan proof",
-     "requiredHardening": "pin base by @sha256 digest (currently tag-only, comment concedes the digest is unverified); build + Trivy/Grype scan in the ml-runner-image workflow before use",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "services/model-serving-svc/tests/test_vllm_runtime_contract.py",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Contract test injecting a fake engine \u2014 exercises verification/attribution/drain contract on CPU. Legitimate fixture use of a fake engine (not misrepresented as GPU proof). Travels with the runtime package.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS (honest CPU contract test)",
-     "requiredHardening": "keep clearly labeled as contract-only; does not substitute for gpu-runtime-qualification",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "services/model-serving-svc/src/model_serving_svc/routes/educore.py",
-     "classification": "NEEDS_HUMAN_DECISION",
-     "rationale": "1704-line parallel model-program governance surface (base-model snapshots, terms, security-review, compatibility-report, decision-v2, bakeoffs, artifact registration, qualifications, routing-policies, campaign stage-receipts). NOT a prohibited second inference gateway \u2014 it stays inside model-serving-svc and is registry/governance only. But it OVERLAPS and conflicts with main's mature routes/model_program.py (1597 lines): main already owns /internal/model-program/base-models/{id}/decision and /evaluation, while stale introduces a competing /decision-v2 with different immutability semantics ('revoked allowed at any time' vs main's decision flow). Depends on educore_contracts + migration 0225 (hard-conflicting) + a new model-deployments schema. Reconciling two decision models is a design/ownership call, not a mechanical port.",
-     "currentMainEquivalent": "services/model-serving-svc/src/model_serving_svc/routes/model_program.py (sources, manifests, base-models, evaluation, decision, campaigns lifecycle)",
-     "schemaCompatibility": "INCOMPATIBLE as-is \u2014 requires migration 0225_educore_production.sql which collides with main's 0225_help_attachment_scan_lifecycle (main is at 0242); tables/columns must be renumbered and reconciled against 17 intervening migrations",
-     "securityPosture": "HOLD \u2014 governance logic (trust_remote_code blocked until remote-code review; two-person distinct-id checks) is well-designed but unverifiable until the schema conflict is resolved",
-     "requiredHardening": "decide whether decision-v2/bakeoff/routing-policy/qualification capabilities extend model_program.py or replace it; renumber migration; delete or merge the duplicate decision path",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "services/model-serving-svc/src/model_serving_svc/educore_contracts.py",
-     "classification": "NEEDS_HUMAN_DECISION",
-     "rationale": "Python twin-literal of packages/aivo-intelligence-contracts/src/educore-production.ts (409 lines of vocabularies). Only meaningful if the educore-production contract package and its schema/migration are adopted, which is itself unresolved and migration-conflicting. Not superseded by anything in main (main has no equivalent), but cannot be ported in isolation from the educore route/schema decision.",
-     "currentMainEquivalent": "partial \u2014 model_serving_svc/contracts.py holds AIVO_MODEL_FAMILY/DEPLOYMENT_STAGES; no educore vocabulary equivalent",
-     "schemaCompatibility": "tied to the same 0225 migration conflict as educore.py",
-     "securityPosture": "HOLD",
-     "requiredHardening": "gate behind the educore.py adoption decision; re-run schema-parity tests against whatever contract version main freezes",
-     "mergeConflictRisk": "medium"
-    },
-    {
-     "path": "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale version carries two genuinely valuable controls main lacks: EP-25 attribution verification (a runtime that stamps its own artifactDigest must AGREE with the binding row or the gateway REFUSES with 502 rather than mis-attribute) and EP-26 stage-aware canary selection (deterministic x-aivo-rollout-key cohort against AIVO_MODEL_ROLLOUT_PERCENT_<MODEL>, so a canary activated last cannot silently take 100%). Current main's invoke.py has DIVERGED substantially: it added egress-policy enforcement (check_egress), a shadow-invoke dark-launch endpoint, and serves canary/production by 'activated_at DESC LIMIT 1' with no percentage split. Porting stale wholesale would regress egress + shadow. The two controls should be re-applied on top of current main.",
-     "currentMainEquivalent": "services/model-serving-svc/src/model_serving_svc/routes/invoke.py (HEAD) \u2014 egress-integrated, shadow-invoke, no rollout percentage, no runtime-attribution verification",
-     "schemaCompatibility": "reads model_deployment_bindings (present in main) \u2014 compatible",
-     "securityPosture": "HOLD \u2014 main currently has NO percentage guard on canary (a canary binding activated last serves all traffic) and NO runtime-vs-binding attribution check; both are real gaps the stale code closes",
-     "requiredHardening": "reimplement EP-25 (502 on digest disagreement) and EP-26 (percentage cohort) against HEAD's egress+shadow implementation; do not copy the merge-base file",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale adds a GPU-release promotion gate: a receipt whose signed run block records gpu_profile=='cpu-proof' (or the pre-field default) can register offline/shadow but is refused (422 'gpu-profile-cannot-justify-traffic') at staging/canary/production. This is a truthful invariant (a CPU pipeline demo must not justify production traffic) that current main does NOT enforce. But main's deployments.py has diverged; re-apply the check onto main's receipt-gate rather than porting the merge-base file.",
-     "currentMainEquivalent": "services/model-serving-svc/src/model_serving_svc/routes/deployments.py (HEAD) \u2014 has the training-receipt signature/artifact/synthetic-corpus gate but no gpu_profile promotion gate",
-     "schemaCompatibility": "depends on TrainingRun.gpu_profile field in the signed receipt \u2014 verify main's receipt contract carries it before enforcing",
-     "securityPosture": "HOLD \u2014 main can currently promote a cpu-proof-trained artifact to production; the stale gate closes that, a worthwhile hardening",
-     "requiredHardening": "confirm receipt run block exposes gpu_profile in main; re-add the staging+ refusal; add matching test",
-     "mergeConflictRisk": "medium"
-    },
-    {
-     "path": "services/model-serving-svc/src/model_serving_svc/contracts.py",
-     "classification": "ALREADY_SUPERSEDED",
-     "rationale": "Stale adds 'aivo-math' and 'aivo-code' to AIVO_MODEL_FAMILY (reserved specialist ids). Current main HEAD deliberately removed them from the tuple. Main's version is authoritative; the stale addition was rejected/superseded.",
-     "currentMainEquivalent": "contracts.py AIVO_MODEL_FAMILY without aivo-math/aivo-code",
-     "schemaCompatibility": "compatible",
-     "securityPosture": "PASS \u2014 no change needed",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "services/model-serving-svc/src/model_serving_svc/main.py",
-     "classification": "ALREADY_SUPERSEDED",
-     "rationale": "Stale one-line change wires the educore router into the app. Current main deliberately does not import/include educore. The router wiring only returns if the educore.py governance-surface decision is made; main.py as it stands is authoritative.",
-     "currentMainEquivalent": "main.py including deployments, invoke, model_program, readiness routers (no educore)",
-     "securityPosture": "PASS",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "services/model-serving-svc/tests/test_receipt_gate.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale adds test_cpu_proof_receipt_stops_at_shadow, which exercises the gpu-profile promotion gate that main does not have (main's HEAD dropped this test). The test should return together with the deployments.py gpu-gate reimplementation, not be ported standalone.",
-     "currentMainEquivalent": "tests/test_receipt_gate.py (HEAD) without the cpu-proof test",
-     "schemaCompatibility": "DATABASE_URL-gated integration test \u2014 BLOCKED_REAL_ENV without a registry DB",
-     "securityPosture": "HOLD \u2014 follows the deployments.py decision",
-     "requiredHardening": "re-add alongside the gpu_profile gate reimplementation",
-     "mergeConflictRisk": "medium"
-    },
-    {
-     "path": "services/model-serving-svc/tests/test_gateway.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale modifications add gpu_profile parameters to signed_receipt_for and EP-25/EP-26 gateway assertions coupled to the stale invoke.py/deployments.py changes. Main's test_gateway.py has diverged. Re-derive the new assertions on top of main's helpers.",
-     "currentMainEquivalent": "tests/test_gateway.py (HEAD)",
-     "securityPosture": "HOLD",
-     "requiredHardening": "reimplement with EP-25/EP-26 once those land on main",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "services/model-serving-svc/tests/test_e2e_model_program.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale modifications extend the E2E to cover educore/gpu-profile flows. Coupled to the educore surface and gpu-gate; main's E2E has moved. Not a clean port.",
-     "currentMainEquivalent": "tests/test_e2e_model_program.py (HEAD)",
-     "securityPosture": "HOLD",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "services/model-serving-svc/tests/test_educore_api.py",
-     "classification": "NEEDS_HUMAN_DECISION",
-     "rationale": "927-line test suite for the stale educore.py route. Travels with the educore governance-surface adoption decision; meaningless until that route and its migration are reconciled.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "HOLD",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "services/model-serving-svc/tests/test_educore_contracts.py",
-     "classification": "NEEDS_HUMAN_DECISION",
-     "rationale": "Tests the educore_contracts twin-literal against frozen schema artifacts. Follows the educore_contracts adoption decision and the contract-package version main ultimately freezes.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "HOLD",
-     "mergeConflictRisk": "medium"
-    },
-    {
-     "path": "services/ai-svc/src/ai_svc/services/self_hosted_route.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale adds rollout_cohort_key (deterministic sha256 tenant cohort forwarded as x-aivo-rollout-key, EP-31) and last_fallback_reason/_last_fallback_reasons (EP-28 receipt cause). Current main's self_hosted_route.py has independently matured (rollout percentage, tenant eligibility allowlists, SLO-based canary halt) but does NOT forward the cohort key to the serving gateway nor record a nameable fallback reason. ai-svc remains orchestration-only (does not independently select providers) in both. The two stale helpers should be re-applied onto main's version.",
-     "currentMainEquivalent": "services/ai-svc/src/ai_svc/services/self_hosted_route.py (HEAD) \u2014 rollout/tenant/SLO-halt, no cohort-key forwarding, no last_fallback_reason",
-     "schemaCompatibility": "n/a",
-     "securityPosture": "HOLD \u2014 cohort-key forwarding is what lets ai-svc and the gateway agree on one canary cohort; its absence in main means the EP-26 gateway split (also missing) has no shared key",
-     "requiredHardening": "re-add rollout_cohort_key + last_fallback_reason on HEAD; confirm the key carries no learner/raw-tenant id (stale construction is safe: hash of model+tenant only)",
-     "mergeConflictRisk": "medium"
-    },
-    {
-     "path": "services/ai-svc/src/ai_svc/services/llm_gateway.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale adds the EP-28 _build_model_route receipt block (fallbackChain in SERVING_ROUTE_KINDS naming, plus familyMember/aivoModelVersion/baseModelRef/artifactDigest/deploymentId from the serving plane's own response, omitting anything not derivable). Valuable, honestly-built observability but tightly coupled to educore-production.ts vocabulary that main does not carry. Main's llm_gateway has diverged.",
-     "currentMainEquivalent": "services/ai-svc/src/ai_svc/services/llm_gateway.py (HEAD) \u2014 simpler routing receipt without the model_route serving-attribution block",
-     "schemaCompatibility": "depends on educore-production.ts SERVING_ROUTE_KINDS \u2014 absent in main",
-     "securityPosture": "HOLD",
-     "requiredHardening": "reimplement against whatever routing-receipt contract main freezes; do not import the educore vocabulary wholesale",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "services/ai-svc/src/ai_svc/services/routing_receipts.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale adds validate_model_route and rolloutCohort handling (156 lines heavier than main). Coupled to the educore contract vocabulary. Main's routing_receipts.py is the leaner authoritative version.",
-     "currentMainEquivalent": "services/ai-svc/src/ai_svc/services/routing_receipts.py (HEAD)",
-     "schemaCompatibility": "educore contract coupling \u2014 incompatible without the package",
-     "securityPosture": "HOLD",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "services/ai-svc/tests/test_routing_receipts.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Exists in both branches; stale version asserts the model_route/rolloutCohort receipt behavior. Follows the routing_receipts/llm_gateway reimplementation.",
-     "currentMainEquivalent": "services/ai-svc/tests/test_routing_receipts.py (HEAD)",
-     "securityPosture": "HOLD",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "services/ai-svc/tests/test_self_hosted_route.py",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Exists in both; stale version asserts cohort-key/last_fallback_reason behavior. Follows the self_hosted_route reimplementation.",
-     "currentMainEquivalent": "services/ai-svc/tests/test_self_hosted_route.py (HEAD)",
-     "securityPosture": "HOLD",
-     "mergeConflictRisk": "medium"
-    },
-    {
-     "path": "docker/Dockerfile.model-serving",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Multistage build, non-root USER appuser, EXPOSE 3000. Absent in current main (main builds Python services via docker/Dockerfile.python-service). Net-new; verify it is not a redundant second build path for model-serving-svc.",
-     "currentMainEquivalent": "docker/Dockerfile.python-service (generic Python service image)",
-     "securityPosture": "PASS by design (non-root, multistage); BLOCKED_REAL_ENV for build proof",
-     "requiredHardening": "pin base python:3.12-slim by @sha256; confirm it does not duplicate Dockerfile.python-service; scan image",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "docker/Dockerfile.ml-runner",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "GPU training-runner image, multistage, non-root USER 10001. Net-new; only exercised by the ml-runner-image + GPU workflows, which have never run (no GPU runner).",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS by design; BLOCKED_REAL_ENV for build/GPU proof",
-     "requiredHardening": "pin base by digest; build + scan in ml-runner-image.yml before any GPU workflow depends on it",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "infra/k8s/inference/networkpolicy.yaml",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Default-deny NetworkPolicy for vllm-educore pods: ingress ONLY from model-serving-svc gateway and monitoring namespace on 8000; egress ONLY to kube-dns and the minio object store on 9000. Mirrors the gateway egress policy from the runtime side \u2014 the runtime can never reach hosted LLM providers. Strong, complements (does not conflict with) main's infra/k8s/base/model-serving-networkpolicy.yaml.",
-     "currentMainEquivalent": "infra/k8s/base/model-serving-networkpolicy.yaml (gateway-side); no runtime-side policy exists",
-     "securityPosture": "PASS by design \u2014 this is the network half of no-egress enforcement; not deployed/verified in a real cluster",
-     "requiredHardening": "confirm namespace label assumptions (aivo-prod, monitoring, minio) match the target cluster before apply",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "infra/k8s/inference/vllm-educore.yaml",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "vLLM Deployment + ClusterIP Service (port 8000, NOT LoadBalancer/NodePort \u2014 no public exposure) + PodDisruptionBudget. Pod hardening: runAsNonRoot, allowPrivilegeEscalation:false, readOnlyRootFilesystem:true, dropped capabilities, seccomp RuntimeDefault, init-container bundle verify before ready. Directly refutes the 'public ports' concern.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS by design (ClusterIP + hardened securityContext); BLOCKED_REAL_ENV for deploy/GPU proof",
-     "requiredHardening": "deploy + gpu-runtime-qualification on a real GPU host; verify image digest matches the built runtime image",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "infra/k8s/inference/ (alerts.yaml, binding-configmap.example.yaml, external-secret.yaml, kustomization.yaml)",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Supporting inference manifests (Prometheus alerts, example binding configmap, external-secret for object-store creds, kustomization). Net-new, self-contained, travel with vllm-educore.yaml/networkpolicy.yaml.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS by design (secrets via ExternalSecret, example configmap only); unverified against a cluster",
-     "requiredHardening": "wire external-secret to the real secret store; validate kustomize build",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "infra/k8s/training/ (namespace, networkpolicy, pvcs, training-campaign-job, external-secret, kustomization, overlays/{single-gpu,four-gpu})",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "GPU training-job manifests with single-/four-GPU overlays, dedicated namespace, PVCs, and a training NetworkPolicy. Net-new; the single-GPU-vs-four-GPU overlay pattern respects the shared-portfolio invariant (configurations, not per-tutor jobs). Never scheduled on a real GPU.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS by design (namespaced, network-policied); BLOCKED_REAL_ENV \u2014 no GPU runner has ever executed a campaign job",
-     "requiredHardening": "validate GPU resource requests/limits and node selectors against the actual cluster; run gpu-training-smoke before trusting",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "infra/helm/aivo-service/templates/networkpolicy.yaml",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Generic per-service NetworkPolicy template driven by .Values.networkPolicy.ingress/egress with policyTypes toggles. Absent in main's aivo-service chart. Beneficial default-deny scaffolding, but its effect depends entirely on values wiring.",
-     "currentMainEquivalent": "none in the aivo-service chart (main relies on raw infra/k8s/base policies)",
-     "securityPosture": "HOLD \u2014 template is safe but inert until values populate ingress/egress; an empty values block yields no isolation",
-     "requiredHardening": "ensure every service's values-*.yaml sets restrictive egress; verify against main's 622-commits-ahead values files",
-     "mergeConflictRisk": "medium"
-    },
-    {
-     "path": "infra/helm/aivo-service/values*.yaml (stale changes)",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale value changes add networkPolicy blocks to accompany the new template. Main's values-*.yaml set (values-production*, values-staging*, per-service files) has diverged 622 commits; stale edits cannot be dropped in without reconciling each file.",
-     "currentMainEquivalent": "infra/helm/aivo-service/values*.yaml (HEAD)",
-     "securityPosture": "HOLD",
-     "requiredHardening": "re-apply the networkPolicy value additions per-file onto current main values",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "infra/terraform/modules/object-storage/main.tf",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Adds a WORM (Object-Lock) 'models' bucket for content-addressed model bundles, a non-locked 'training-corpora' bucket (source revocation must be able to delete), SSE-KMS keys for both, and a read_only consumer flag on the consumer map. Well-designed and privacy-consistent (immutable artifacts, deletable corpora). Absent in current main's module. Module has diverged, and the stale change restructures the consumers block (adds read_only to every consumer) so it will not apply cleanly.",
-     "currentMainEquivalent": "infra/terraform/modules/object-storage/main.tf (HEAD) \u2014 no models/training-corpora buckets, no read_only consumer field",
-     "schemaCompatibility": "n/a (IaC) \u2014 but the consumers-map restructure must be merged, not overwritten",
-     "securityPosture": "PASS by design (Object-Lock WORM on models, KMS, least-privilege read_only consumers); not applied/verified",
-     "requiredHardening": "rebase the bucket+consumer additions onto current main's module; plan/validate against real backend before apply",
-     "mergeConflictRisk": "medium"
-    },
-    {
-     "path": ".github/workflows/codeql.yml",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "CodeQL security scanning workflow, absent in current main. Standard, broadly beneficial security tooling; low coupling to the educore program.",
-     "currentMainEquivalent": "none found in .github/workflows",
-     "securityPosture": "PASS \u2014 additive security control",
-     "requiredHardening": "confirm main has no other SAST already covering these languages to avoid duplicate cost; verify language matrix matches the repo",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": ".github/workflows/gpu-runtime-qualification.yml",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Builds and qualifies the vLLM runtime image on [self-hosted,gpu,cuda]; workflow_dispatch only. Carries an explicit HONESTY HEADER stating no such runner exists \u2014 it has never run. Honestly gated, not fabricated evidence.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS (honest, gated); BLOCKED_REAL_ENV for actual qualification results",
-     "requiredHardening": "provision a real GPU runner before treating any output as proof; keep the honesty header until then",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": ".github/workflows/gpu-release-qualification.yml",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "GPU release-qualification gate; same honest self-hosted-GPU gating as above, never executed.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS (honest, gated); BLOCKED_REAL_ENV",
-     "requiredHardening": "real GPU runner required; do not wire as a required check until a runner exists",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": ".github/workflows/gpu-training-smoke.yml",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Smoke test for a GPU training campaign; self-hosted-GPU gated, never executed.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS (honest, gated); BLOCKED_REAL_ENV",
-     "requiredHardening": "real GPU runner required",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": ".github/workflows/ml-runner-image.yml",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Builds/publishes the ml-runner training image. Net-new; only meaningful once the Dockerfile.ml-runner build is proven and a registry target is configured.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "PASS by design; BLOCKED_REAL_ENV for build/push proof",
-     "requiredHardening": "add image scanning + digest pinning; confirm registry credentials/secret wiring",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": ".github/workflows/ci.yml",
-     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
-     "rationale": "Stale adds a 'No-weights-in-Git gate' step (node scripts/ci/check-no-large-weights.mjs) and EduCore install steps. The weights gate is worthwhile, but main's ci.yml has diverged 622 commits (it already runs model-serving-svc CPU pytest with its own matrix). Re-apply the no-weights gate step onto current main's ci.yml rather than porting the stale file.",
-     "currentMainEquivalent": ".github/workflows/ci.yml (HEAD) \u2014 no weights gate, no educore install steps",
-     "securityPosture": "HOLD \u2014 the weights gate is a real supply-chain control main lacks",
-     "requiredHardening": "add the no-weights gate step to main's ci.yml; drop the educore-specific install steps unless the educore stack is adopted",
-     "mergeConflictRisk": "high"
-    },
-    {
-     "path": "scripts/ci/check-no-large-weights.mjs",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Node gate refusing any tracked weight-shaped file (.pt/.bin/.safetensors/.ckpt/.gguf/.onnx/.pth) over a 2 MiB fixture budget outside allowlisted fixture prefixes, with two grandfathered CPU-proof artifact paths. Self-contained (git ls-files + statSync), read-only, beneficial. Only caveat: the GRANDFATHERED set and FIXTURE_PREFIXES assume specific paths (ml/artifacts/aivo-educore-v0.1.0/*, ml/tests/fixtures/) exist in the target tree.",
-     "currentMainEquivalent": "none \u2014 main has no large-weights guard in scripts/ci",
-     "securityPosture": "PASS \u2014 additive supply-chain control",
-     "requiredHardening": "verify grandfathered/fixture paths exist in current main; wire into main's ci.yml (see ci.yml entry)",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "CODEOWNERS",
-     "classification": "PORT_AFTER_HARDENING",
-     "rationale": "Review-routing for model-program paths (/ml, /services/model-serving-svc, /packages/db/drizzle, contracts, ai-svc routing). Main has NO CODEOWNERS at all. Honest header concedes GitHub only enforces it when branch protection 'Require review from Code Owners' is enabled (not verifiable from the tree) and that it is a single-maintainer repo. Beneficial governance, but some referenced paths (packages/db/src/schema/model-deployments.ts) do not yet exist in main.",
-     "currentMainEquivalent": "none",
-     "securityPosture": "HOLD \u2014 documented-only until branch protection enables code-owner review; not enforced by the tree",
-     "requiredHardening": "prune ownership lines whose paths do not exist in main (model-deployments.ts); confirm @artpromedia handles resolve; enabling 'Require review from Code Owners' is a repo-settings action outside this tree",
-     "mergeConflictRisk": "low"
-    },
-    {
-     "path": "packages/db/src/schema/model-deployments.ts",
-     "classification": "NEEDS_HUMAN_DECISION",
-     "rationale": "Net-new 50-line schema referenced by educore.py/CODEOWNERS but absent in main. Depends on the conflicting 0225 migration and may duplicate model_deployment_bindings already defined in main's model-program schema. Not in my primary service scope, flagged because educore.py and CODEOWNERS depend on it; ownership/dedup is a data-governance decision.",
-     "currentMainEquivalent": "model_deployment_bindings table (defined in main via model-program schema/migrations, not this file)",
-     "schemaCompatibility": "INCOMPATIBLE \u2014 rides the 0225 migration conflict; risks a second learner/deployment-state writer if it duplicates existing tables",
-     "securityPosture": "HOLD",
-     "requiredHardening": "prove it does not create a duplicate deployment-state schema; renumber migration; reconcile with existing bindings table",
-     "mergeConflictRisk": "high"
     }
    ]
   }
