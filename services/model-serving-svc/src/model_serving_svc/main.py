@@ -9,11 +9,33 @@ this codebase.
 """
 from __future__ import annotations
 
+import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from model_serving_svc.routes import deployments, invoke, model_program, readiness
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Fail closed at boot (P0): in production, an unsafe model-plane
+    configuration — a hosted endpoint on the self-hosted plane, an unpinned
+    revision, remote code, dynamic LoRA, or a per-learner adapter — stops the
+    process rather than serving in a compromised posture. Outside production
+    the same violations are logged as warnings. Only the ENVIRONMENT is
+    checked here (registry bindings are checked by the preflight CLI /
+    readiness surface, since the DB may not be reachable at import)."""
+    from model_serving_svc.config_validator import assert_production_safe, is_production
+
+    violations = assert_production_safe()  # raises in production on any violation
+    if violations and not is_production():
+        logger = logging.getLogger("model-serving-svc.config_validator")
+        for v in violations:
+            logger.warning("model-plane config violation [%s]: %s %s", v.code, v.message, v.detail)
+    yield
+
 
 app = FastAPI(
     title="AIVO Model Serving Gateway",
@@ -21,6 +43,7 @@ app = FastAPI(
     description="The one authenticated internal gateway for self-hosted AIVO model inference. "
     "Serves only from registered, contract-validated deployment bindings; honest unavailable "
     "states otherwise.",
+    lifespan=lifespan,
 )
 
 app.include_router(deployments.router, prefix="/api/model-serving", tags=["deployments"])

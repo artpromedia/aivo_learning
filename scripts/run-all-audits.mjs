@@ -120,6 +120,11 @@ export const GATES = [
   // import, P0 stale com.aivo.pad.app bundle id. Self-tests its own
   // detection power against scripts/ci/__fixtures__/focus-truth on every run.
   { key: "audit:focus-truth",      findings: ".sweep/findings-focus-truth.json" },
+  // Red-Team Foundation P0 — the machine-readable model-program truth file may
+  // not contradict code constants, committed artifacts, canonical docs,
+  // deployment manifests, or registry fixtures. A fabricated production-
+  // readiness claim fails the release gate.
+  { key: "audit:model-program-truth", findings: ".sweep/findings-model-program-truth.json" },
   // FIRST-RELEASE SCOPE: AIVO Focus is excluded from the initial store
   // submission (packages/mobile-store-contract MOBILE_RELEASE_PROFILES). P0 on
   // a committed Focus module config (which would autolink the FamilyControls /

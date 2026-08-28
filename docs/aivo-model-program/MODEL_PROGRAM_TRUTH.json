@@ -1,0 +1,128 @@
+{
+  "$comment": "Machine-readable truth file for the AIVO open-weight model program (Red-Team Foundation, P0). This file is the single source of truth for what the program has actually achieved. Its assertions are cross-checked against code, artifacts, deployment manifests and registry fixtures by scripts/ci/check-model-program-truth.mjs, which fails CI on any contradiction. Statuses use the fixed vocabulary; a toy CPU run, a synthetic fixture, a mocked response, or a generated JSON file is NEVER PASS.",
+  "schemaVersion": "1.0.0",
+  "statusVocabulary": ["PASS", "FAIL", "HOLD", "BLOCKED_REAL_ENV", "NOT_APPLICABLE"],
+  "startingCommit": "22a45266b1bfbb93537ec2dbd99dae5425be44bf",
+  "auditPrompt": "Red-Team Audit, Fresh-Main Reconciliation, and P0 Foundation (Prompt 01)",
+  "overallProductionDecision": "HOLD",
+
+  "baseModelApproval": {
+    "status": "HOLD",
+    "approvedBaseModels": [],
+    "note": "No base model is approved. APPROVED_BASE_MODELS is an empty dict; a track-a (from-approved-base) campaign cannot pass config validation until a base model is added with a completed compatibility + security + license review.",
+    "evidence": [
+      "ml/src/aivo_ml/training/config.py:32",
+      "ml/src/aivo_ml/training/config.py:172"
+    ]
+  },
+
+  "realCorpusAvailability": {
+    "status": "HOLD",
+    "productionScaleCorpusAvailable": false,
+    "note": "A real (non-synthetic) corpus manifest exists only for the toy CPU proof run (corpusDataOrigin=real, ~3072 documents, vocab 640). No production-scale, license-cleared training corpus has been acquired. Curriculum sync ships modelTrainingUseAllowed=false for every source, so synchronized curriculum is not training data.",
+    "toyCorpusManifestDigest": "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/campaign.json",
+      "ml/artifacts/aivo-educore-v0.1.0/tokenizer.provenance.json",
+      "docs/aivo-model-program/DATA_RIGHTS_PLAN.md"
+    ]
+  },
+
+  "trainedArtifactAvailability": {
+    "status": "BLOCKED_REAL_ENV",
+    "productionGradeArtifactAvailable": false,
+    "note": "One REAL but TOY artifact exists: aivo-educore v0.1.0-cpu-real-data — a from-scratch (track-b) decoder trained on CPU, with signed HMAC receipts for pretrain (1200 steps) and SFT (800 steps) and an honest loss history. It proves the training/receipt/export machinery end-to-end; it does NOT prove educational quality, safety, or GPU/production readiness. No production-grade artifact exists. A production-grade artifact requires real GPU training, which is BLOCKED_REAL_ENV in this repository (no GPU credentials).",
+    "artifacts": [
+      {
+        "modelId": "aivo-educore",
+        "modelVersion": "0.1.0-cpu-real-data",
+        "kind": "toy-cpu-engineering-proof",
+        "path": "ml/artifacts/aivo-educore-v0.1.0/",
+        "track": "track-b",
+        "receiptsSigned": true,
+        "provesProductionReadiness": false
+      }
+    ],
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/pretrain/receipt.json",
+      "ml/artifacts/aivo-educore-v0.1.0/sft/receipt.json",
+      "ml/artifacts/aivo-educore-v0.1.0/scorecard.json"
+    ]
+  },
+
+  "baselineEvaluationStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "realEvaluationRun": false,
+    "note": "A scorecard exists for the toy artifact, but ALL 14 evaluation categories have status=not_run (runner errors, missing loss functions, missing seeded secrets). No educational-quality or safety category has produced a real result. The scorecard carries no passed/qualified/stage claim. A real baseline evaluation requires a runnable model and eval fixtures on real GPUs.",
+    "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data",
+    "categoriesRun": 0,
+    "categoriesTotal": 14,
+    "evidence": [
+      "ml/artifacts/aivo-educore-v0.1.0/scorecard.json",
+      "ml/artifacts/aivo-educore-v0.1.0/qualification_blockers.json"
+    ]
+  },
+
+  "gpuQualificationStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "note": "No real GPU qualification has been performed. No GPU credentials or hosts are available in this repository/CI environment. GPU smoke and FSDP2 qualification drivers exist on the stale branch but have never been executed against real GPUs. This is BLOCKED_REAL_ENV, never PASS.",
+    "evidence": [
+      "docs/aivo-model-program/MODEL_FAMILY_PLAN.md"
+    ]
+  },
+
+  "productionPromotionStatus": {
+    "status": "HOLD",
+    "activeTrafficBindings": 0,
+    "note": "No model is promoted to any traffic stage (canary/production). There are zero active canary/production deployment bindings, no production scorecards under docs/quality/model-scorecards/, and hosted providers remain the only working inference path. The deployment registry fails closed: a traffic-stage binding requires a real-data scorecard, a rollback target, and a verified signed receipt (ADR 0018).",
+    "evidence": [
+      "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+      "services/model-serving-svc/src/model_serving_svc/contracts.py",
+      "packages/db/drizzle/0215_binding_receipt_gate.sql"
+    ]
+  },
+
+  "prohibitions": {
+    "perLearnerModelWeights": {
+      "prohibited": true,
+      "enforcement": "The canonical self-hosted gateway (model-serving-svc) accepts family-level artifacts only; the binding contract has no learner/tenant/adapter dimension. The web brain path's per-student LoRA is retired to a logged legacy-opt-in and returns null by default. The production config validator refuses any per-learner/per-tenant adapter registration.",
+      "evidence": [
+        "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
+        "services/model-serving-svc/src/model_serving_svc/config_validator.py",
+        "packages/aivo-intelligence-contracts/src/model-plane.ts"
+      ]
+    },
+    "hostedProviderEgressOnSelfHostedPlane": {
+      "prohibited": true,
+      "enforcement": "Egress denylist (always wins) + default-deny allowlist in model-serving-svc/egress.py; the invoke gateway refuses a runtime URL that egresses to a hosted provider; the production config validator refuses a hosted endpoint configured for the self-hosted plane.",
+      "evidence": [
+        "services/model-serving-svc/src/model_serving_svc/egress.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py"
+      ]
+    },
+    "secondModelGateway": {
+      "prohibited": true,
+      "enforcement": "model-serving-svc is the single application inference boundary; ai-svc routes to it and never selects an external provider independently.",
+      "evidence": [
+        "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
+      ]
+    }
+  },
+
+  "canonicalDocs": [
+    "docs/aivo-model-program/CURRENT_STATE_AUDIT.md",
+    "docs/aivo-model-program/MODEL_FAMILY_PLAN.md",
+    "docs/aivo-model-program/DATA_RIGHTS_PLAN.md",
+    "docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md",
+    "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
+    "docs/aivo-model-program/REDTEAM_READINESS_AUDIT.md"
+  ],
+
+  "blockedRealEnvItems": [
+    "Real GPU training of any production-grade artifact",
+    "Real GPU qualification (smoke + FSDP2)",
+    "Real baseline evaluation across the 14 educational-quality and safety categories",
+    "Production-scale, license-cleared corpus acquisition",
+    "Model serving proven against a real vLLM/ONNX runtime under load"
+  ]
+}

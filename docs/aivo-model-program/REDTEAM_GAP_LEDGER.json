@@ -1,0 +1,425 @@
+{
+  "$comment": "Red-Team Foundation gap ledger (Prompt 01). Authoritative list of model-plane gaps found by an evidence-based audit of origin/main at the starting commit, plus the P0 safeguards implemented on this branch. Statuses use the fixed vocabulary. 'PASS' rows are gaps this branch remediated (evidence points at the new enforcement). Severity reflects the reachable prohibited outcome, not the loudest wording; where an agent's severity was moderated after cross-checking, the rationale is stated.",
+  "schemaVersion": "1.0.0",
+  "startingCommit": "22a45266b1bfbb93537ec2dbd99dae5425be44bf",
+  "branch": "claude/aivo-ali-redteam-foundation-qjhdob",
+  "generatedBy": "Red-Team Audit, Fresh-Main Reconciliation, and P0 Foundation (Prompt 01)",
+  "productionDecision": "HOLD",
+  "gaps": [
+    {
+      "gapId": "P0-CONFIG-FAILCLOSE",
+      "title": "No unified fail-closed production configuration validator for the model plane",
+      "severity": "P0",
+      "status": "PASS",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/model-serving-svc/src/model_serving_svc/config_validator.py",
+        "services/model-serving-svc/src/model_serving_svc/main.py"
+      ],
+      "evidence": [
+        "services/model-serving-svc/src/model_serving_svc/config_validator.py — validate_production_config + assert_production_safe (fail closed in production)",
+        "services/model-serving-svc/tests/test_config_validator.py — 32 tests incl. self-test",
+        "main.py lifespan raises ProductionConfigError in production on any violation"
+      ],
+      "acceptanceCriteria": [
+        "Production fails closed on: hosted endpoint on self-hosted plane, unpinned revision, remote code, dynamic LoRA, missing rollback, synthetic-only scorecard, per-learner/tenant adapter",
+        "Self-test proves detection of every condition + a clean control",
+        "Non-production reports but does not break a local run"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Remove the lifespan check to restore prior boot behavior; no data or traffic change."
+    },
+    {
+      "gapId": "P0-TRUTH-FILE",
+      "title": "No machine-readable model-program truth file",
+      "severity": "P0",
+      "status": "PASS",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json"],
+      "evidence": [
+        "MODEL_PROGRAM_TRUTH.json records base-model approval, corpus, artifact, baseline-eval, GPU qualification, production-promotion status with evidence refs and the fixed status vocabulary"
+      ],
+      "acceptanceCriteria": [
+        "Every required field present with an honest status",
+        "Toy CPU artifact labeled engineering-proof-only, GPU/production BLOCKED_REAL_ENV"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Documentation only; no runtime impact."
+    },
+    {
+      "gapId": "P0-CI-TRUTH-GATE",
+      "title": "No CI verifier rejecting contradictions between truth file, docs, manifests, and registry fixtures",
+      "severity": "P0",
+      "status": "PASS",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "scripts/ci/check-model-program-truth.mjs",
+        "package.json",
+        "scripts/run-all-audits.mjs",
+        ".github/workflows/ci.yml"
+      ],
+      "evidence": [
+        "check-model-program-truth.mjs — 8 contradiction classes, mutation-proof self-test (16 cases)",
+        "registered as pnpm audit:model-program-truth + in the release-gate GATES list + ci.yml model-program-integration job"
+      ],
+      "acceptanceCriteria": [
+        "Fabricated evidence refs, base-model drift, artifact over-claims, production contradictions, and unsafe manifest bindings all fail CI",
+        "Self-test fails closed if any detector is broken"
+      ],
+      "dependencies": ["P0-TRUTH-FILE"],
+      "rollbackImpact": "Remove the pnpm script / GATES entry; no runtime impact."
+    },
+    {
+      "gapId": "P0-CONTRACT-TESTS",
+      "title": "No contract tests proving the model-authority invariants as a set",
+      "severity": "P0",
+      "status": "PASS",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "packages/aivo-intelligence-contracts/src/redteam-foundation.test.ts",
+        "services/model-serving-svc/tests/test_redteam_contracts.py"
+      ],
+      "evidence": [
+        "TS: 18 tests proving traffic bindings require real+rollback, no per-learner/tenant dimension representable, family-only model ids",
+        "Python: 22 tests proving single inference boundary, hosted-egress refusal, real+rollback, no model->mastery/assessment write client, no per-entity registration"
+      ],
+      "acceptanceCriteria": [
+        "All five required invariants have executable proofs on both the TS contract layer and the Python enforcement layer"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Test-only; no runtime impact."
+    },
+    {
+      "gapId": "P0-AUTH-STATIC-TOKEN",
+      "title": "Static shared INTERNAL_SERVICE_TOKEN is the sole production auth control on the model gateway",
+      "severity": "P0",
+      "status": "HOLD",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+        "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
+      ],
+      "evidence": [
+        "invoke.py:71 _require_internal_token — byte-equality on env INTERNAL_SERVICE_TOKEN gates inference AND deployment registration",
+        "deployments.py:38 same shared token authorizes production binding registration"
+      ],
+      "acceptanceCriteria": [
+        "Production uses workload identity / mTLS / short-lived signed assertions; static token refused in production",
+        "Inference and deployment-registration are distinct identities",
+        "Documented tested rollback for one window"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "No production change made in this prompt; design only. See PRODUCTION_AUTH_MIGRATION.md. Fail-closed-when-unset behavior preserved."
+    },
+    {
+      "gapId": "P0-WEB-BRAIN-THIRD-INFERENCE-PATH",
+      "title": "apps/web brain is a third inference path (direct Anthropic SDK) bypassing ai-svc and model-serving-svc",
+      "severity": "P0",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "apps/web/src/server/brain/llm.ts",
+        "apps/web/src/server/brain/orchestrator.ts",
+        "apps/web/src/server/services/brain/personalization.ts"
+      ],
+      "evidence": [
+        "web brain routes generation directly to a hosted SDK (and, on the legacy-opt-in only, a per-student LoRA), outside the ai-svc self-hosted-first routing and the model-serving gateway"
+      ],
+      "acceptanceCriteria": [
+        "The web brain generation path routes through ai-svc (self-hosted-first) or the model-serving gateway; no direct provider SDK in the app",
+        "Per-student LoRA remains retired (already legacy-opt-in, returns null by default)"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Large refactor; out of scope for this foundation prompt. Per-student LoRA half already mitigated (PER_STUDENT_LORA_MIGRATION.md). Sequenced in IMPLEMENTATION_SEQUENCE.md."
+    },
+    {
+      "gapId": "P1-NETPOLICY-ORPHAN",
+      "title": "Model-serving egress NetworkPolicy exists but is not wired into any kustomization (network-half defense-in-depth dead)",
+      "severity": "P1",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["infra/k8s/base/model-serving-networkpolicy.yaml"],
+      "evidence": [
+        "infra/k8s/base/model-serving-networkpolicy.yaml is referenced by no kustomization.yaml (there is no infra/k8s/base/kustomization.yaml); the hetzner overlay lists ../../base as a resource but base has no kustomization",
+        "Infra agent rated this P0; moderated to P1 because the APPLICATION-half egress enforcement (egress.py, tested) already makes a hosted-provider call impossible from the gateway regardless of the NetworkPolicy — the residual risk is defense-in-depth, not an open egress path"
+      ],
+      "acceptanceCriteria": [
+        "The NetworkPolicy is applied by the real deploy mechanism (kustomization resource list or the kubectl-apply set), proven by a kustomize/kubeconform render gate"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "NOT changed in this prompt — modifying the applied manifest set is an active network-config change the prompt forbids and the deploy mechanism (kustomize vs kubectl apply -f base) must be confirmed by infra owner first."
+    },
+    {
+      "gapId": "P1-HELM-NETPOL-DEAD",
+      "title": "Helm chart declares networkPolicy.egress values but ships no NetworkPolicy template",
+      "severity": "P1",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["infra/helm/aivo-service/values.yaml", "infra/helm/aivo-service/templates/"],
+      "evidence": ["values declare networkPolicy.egress but no template renders a NetworkPolicy — the config is inert"],
+      "acceptanceCriteria": ["A NetworkPolicy template renders from the values, validated by helm lint + a render check"],
+      "dependencies": [],
+      "rollbackImpact": "Infra change deferred; see IMPLEMENTATION_SEQUENCE.md. Note: the stale branch adds such a template (candidate to port after hardening)."
+    },
+    {
+      "gapId": "P1-JSONSCHEMA-REFINEMENTS-DROPPED",
+      "title": "Generated JSON Schema for ModelDeploymentBinding drops cross-field refinements",
+      "severity": "P1",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "packages/aivo-intelligence-contracts/schemas/ModelDeploymentBinding.schema.json",
+        "packages/aivo-intelligence-contracts/scripts/generate-json-schemas.mjs"
+      ],
+      "evidence": [
+        "The Zod .refine rules (real-data + rollback at traffic stages) do not survive JSON-Schema generation, so a non-TS consumer validating only against the JSON Schema would accept a synthetic-justified or rollback-less production binding"
+      ],
+      "acceptanceCriteria": [
+        "The generated JSON Schema encodes the traffic-stage real-data + rollback constraints (e.g. allOf/if-then), or non-TS consumers are routed through a validator that does"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Mitigated at the app layer today: the Python validate_binding and the new config_validator re-enforce both constraints. The gap is only for a consumer that trusts the raw JSON Schema."
+    },
+    {
+      "gapId": "P1-DB-NO-CHECK-CONSTRAINTS",
+      "title": "model_deployment_bindings table has zero CHECK constraints",
+      "severity": "P1",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["packages/db/drizzle/0201_model_deployment_bindings.sql"],
+      "evidence": ["real-data, rollback, and stage-enum invariants are enforced only in application code, not at the database"],
+      "acceptanceCriteria": ["A migration adds CHECK constraints (or a trigger) enforcing traffic-stage real-data + rollback + stage enum at the DB"],
+      "dependencies": [],
+      "rollbackImpact": "Deferred; a stale DB migration must NOT be ported (see reconciliation). Mitigated by the registration route + config validator."
+    },
+    {
+      "gapId": "P1-SCORECARD-TABLE-NO-ORIGIN",
+      "title": "model_scorecards table (migration 0176) has no data_origin column",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["packages/db/drizzle/0176*.sql"],
+      "evidence": ["a second scorecard registry cannot express real vs synthetic, so it cannot itself prevent a synthetic-justified traffic promotion"],
+      "acceptanceCriteria": ["Confirm whether model_scorecards gates any traffic decision; if so, add data_origin and enforce real-only for traffic"],
+      "dependencies": [],
+      "rollbackImpact": "Investigation item; the binding-side scorecard (which does carry dataOrigin) is the enforced path."
+    },
+    {
+      "gapId": "P1-COMPETING-MASTERY-WRITERS",
+      "title": "Multiple services write mastery / brain_states directly (potential competing writers vs mastery-svc / brain-svc ownership)",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/learning-svc/src/services/mastery-signal-emitter.ts",
+        "services/recommendation-svc/src",
+        "services/brain-svc/src"
+      ],
+      "evidence": [
+        "write-authority audit flagged learning-svc and recommendation-svc writing brain_states.mastery_levels/accommodations and four parallel mastery systems of record (mastery-svc BKT vs brain_states vs web_skill_masteries vs gradebook_entries)",
+        "HOLD (not FAIL): 'mastery-signal-emitter' naming suggests some paths EMIT governed signals rather than directly writing brain-svc's canonical store; the governed-projection vs competing-writer distinction must be confirmed per writer before remediation"
+      ],
+      "acceptanceCriteria": [
+        "Each writer classified as governed projection (allowed) or competing writer (must route through the owning service)",
+        "No model-output path reaches any of them directly without governed adjudication"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Analysis + possible refactor; out of scope for this prompt. Confirmed clean today: model/tutor-agent output cannot write these directly (it proposes; humans/deterministic services adjudicate)."
+    },
+    {
+      "gapId": "P1-LEARNING-COMPLETE-CLIENT-MASTERY",
+      "title": "learning-svc /complete may accept client-supplied masteryUpdates",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["services/learning-svc/src/routes"],
+      "evidence": ["write-authority audit flagged /complete persisting client-supplied masteryUpdates to official mastery/Brain stores; needs confirmation of the adjudication path"],
+      "acceptanceCriteria": ["Mastery updates on session completion are derived/adjudicated by the owning service, not trusted from the client"],
+      "dependencies": [],
+      "rollbackImpact": "Investigation item."
+    },
+    {
+      "gapId": "P1-EVAL-RUNNER-VOID",
+      "title": "Evaluation runner errors on every category (build_generate indexes the model dict output as a tensor)",
+      "severity": "P1",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["ml/src/aivo_ml/evals/runners.py", "ml/src/aivo_ml/evals/suite.py"],
+      "evidence": [
+        "the toy scorecard records all 14 categories not_run with 'runner-error: KeyError: (0, -1)'; the eval stage produced no real measurement",
+        "This is why baselineEvaluationStatus is BLOCKED_REAL_ENV — the eval harness must be fixed before any real baseline is possible"
+      ],
+      "acceptanceCriteria": ["The eval runner produces real per-category results on the toy artifact (CPU), proving the harness before GPU-scale evals"],
+      "dependencies": [],
+      "rollbackImpact": "Bug fix in ml/; does not affect production (nothing is promoted)."
+    },
+    {
+      "gapId": "P1-BRAIN-SVC-HOSTED-GATEWAY",
+      "title": "brain-svc contains a model gateway that egresses to hosted providers, bypassing self-hosted routing/receipts/budget",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "application-security-engineer",
+      "affectedPaths": ["services/brain-svc/src"],
+      "evidence": [
+        "ai/brain audit: brain-svc ships a second model gateway + an admin playground with its own litellm MODEL_MAP that selects hosted providers directly; residual image/ASR/TTS egress is disclosed honestly",
+        "HOLD pending confirmation of which brain-svc paths are learner-facing generation (must route through ai-svc/model-serving) vs operator tooling"
+      ],
+      "acceptanceCriteria": [
+        "Learner-facing generation in brain-svc routes through the sanctioned plane; operator playground egress is isolated, budgeted, and access-controlled"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Analysis + refactor; out of scope for this prompt."
+    },
+    {
+      "gapId": "P2-INVOKE-UNBOUNDED",
+      "title": "Invoke gateway forwards the request body to the runtime with no size/context/output/queue bounds",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "application-security-engineer",
+      "affectedPaths": ["services/model-serving-svc/src/model_serving_svc/routes/invoke.py"],
+      "evidence": ["invoke.py forwards body to the runtime with only a 30s timeout; no max body size, context, output-token, or queue-depth bound"],
+      "acceptanceCriteria": ["The gateway enforces max request size, output cap, and a bounded concurrency/queue before forwarding"],
+      "dependencies": [],
+      "rollbackImpact": "Additive guard; low risk. No runtime exists to serve today, so no live impact."
+    },
+    {
+      "gapId": "P2-BASELINE-IMAGE-TENANT-SPOOF",
+      "title": "ai-svc baseline-image endpoint is unauthenticated and trusts a spoofable tenant_id for budget attribution",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "application-security-engineer",
+      "affectedPaths": ["services/ai-svc/src/ai_svc/routes/baseline_images.py"],
+      "evidence": ["baseline_images.py:103-118 reads tenant_id from a query/header with no Depends(require_auth) — budget can be charged to another tenant"],
+      "acceptanceCriteria": ["Tenant context is authenticated, not client-asserted, on every budget-attributed endpoint"],
+      "dependencies": [],
+      "rollbackImpact": "Auth guard addition; scoped to ai-svc image path."
+    },
+    {
+      "gapId": "P2-SHARED-MEDIA-CACHE",
+      "title": "Generated-image cache is a single shared volume keyed without tenant (cross-tenant reuse + existence oracle)",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "privacy-engineer",
+      "affectedPaths": ["services/ai-svc/src/ai_svc/services/image_generator.py"],
+      "evidence": ["compute_cache_key(concept, model, style) has no tenant/learner component; one shared CACHE_DIR — a concept string becomes a cross-tenant existence oracle"],
+      "acceptanceCriteria": ["Cache keys and volumes are tenant-scoped; no cross-tenant media reuse"],
+      "dependencies": [],
+      "rollbackImpact": "Cache-key change; invalidates cache once."
+    },
+    {
+      "gapId": "P2-LEARNER-PAYLOAD-IN-LOGS",
+      "title": "Learner-content payloads written to shared logs (speech-buddy events, raw baseline concept)",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "privacy-engineer",
+      "affectedPaths": ["services/ai-svc/src/ai_svc/services/speech_buddy/events.py"],
+      "evidence": ["events.py:92-94 logs the full learner event payload at INFO; raw baseline concept string also logged"],
+      "acceptanceCriteria": ["No learner content in logs/metrics/traces; log hashes/ids only (the routing-receipt pattern is the model to follow)"],
+      "dependencies": [],
+      "rollbackImpact": "Logging change; low risk."
+    },
+    {
+      "gapId": "P2-NO-LARGE-WEIGHTS-GATE",
+      "title": "No CI gate blocking large weight files / requiring git-LFS",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["scripts/ci/"],
+      "evidence": ["no no-large-weights gate on main; the stale branch adds scripts/ci/check-no-large-weights.mjs (candidate to port after review)"],
+      "acceptanceCriteria": ["A CI gate rejects committing large binary weights outside LFS/the artifact store"],
+      "dependencies": [],
+      "rollbackImpact": "Additive CI gate."
+    },
+    {
+      "gapId": "P2-KUSTOMIZE-RENDER-GATE",
+      "title": "No CI renders kustomize overlays — orphaned/unwired manifests go ungated",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [".github/workflows/", "infra/k8s/"],
+      "evidence": ["kubeconform validates individual files but nothing renders overlays with kustomize, so the orphaned NetworkPolicy (P1-NETPOLICY-ORPHAN) is invisible to CI"],
+      "acceptanceCriteria": ["CI renders each overlay with kustomize and validates the rendered set; an orphaned resource fails"],
+      "dependencies": ["P1-NETPOLICY-ORPHAN"],
+      "rollbackImpact": "Additive CI gate."
+    },
+    {
+      "gapId": "P2-EGRESS-MONITORING",
+      "title": "No detective monitoring/alert for model-serving egress to hosted LLM providers",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "application-security-engineer",
+      "affectedPaths": ["infra/monitoring/", "infra/k8s/"],
+      "evidence": ["the network half has neither enforcement wiring (P1-NETPOLICY-ORPHAN) nor a detective alert on hosted-provider egress"],
+      "acceptanceCriteria": ["An alert fires on any model-serving egress to a hosted-provider host"],
+      "dependencies": [],
+      "rollbackImpact": "Monitoring addition."
+    },
+    {
+      "gapId": "P2-GATEWAYROUTE-WEAK",
+      "title": "gatewayRoute is validated only as a non-empty string",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["packages/aivo-intelligence-contracts/src/schema.ts", "services/model-serving-svc/src/model_serving_svc/contracts.py"],
+      "evidence": ["'a gateway route, not a raw runtime endpoint' is documentation, not shape — a raw runtime URL would validate"],
+      "acceptanceCriteria": ["gatewayRoute matches a gateway-route shape (service:route), not an arbitrary URL"],
+      "dependencies": [],
+      "rollbackImpact": "Contract tightening; add with a parity test."
+    },
+    {
+      "gapId": "P2-DOCS-STALE-CORRECTED",
+      "title": "Stale model-program docs claimed no artifact / receipt-gate-not-wired (now false)",
+      "severity": "P2",
+      "status": "PASS",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["ml/README.md", "docs/aivo-model-program/CURRENT_STATE_AUDIT.md"],
+      "evidence": [
+        "ml/README status table corrected to reflect the toy CPU artifact honestly (still: no production model, evals not run)",
+        "CURRENT_STATE_AUDIT.md carries a STALE-SNAPSHOT banner pointing to MODEL_PROGRAM_TRUTH.json"
+      ],
+      "acceptanceCriteria": ["No canonical doc asserts an absence contradicted by a present artifact; the machine-readable truth file is authoritative"],
+      "dependencies": ["P0-TRUTH-FILE"],
+      "rollbackImpact": "Documentation only."
+    },
+    {
+      "gapId": "P2-GAP-LEDGER-OVERSTATE",
+      "title": "Legacy GAP_LEDGER.md MTO-1 overstates the E2E evidence chain as containing real eval results",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": ["docs/aivo-model-program/GAP_LEDGER.md"],
+      "evidence": ["the committed scorecard ran zero categories; MTO-1's 'real eval results' phrasing is an over-claim"],
+      "acceptanceCriteria": ["Legacy ledger phrasing reconciled with MODEL_PROGRAM_TRUTH.json (eval categories = 0 run)"],
+      "dependencies": ["P0-TRUTH-FILE"],
+      "rollbackImpact": "Documentation only; deferred to avoid churn on the legacy ledger in this prompt."
+    }
+  ],
+  "confirmedHolds": [
+    {
+      "id": "PASS-RECEIPT-GATE",
+      "note": "Deployment registration enforces the ADR-0018 signed-receipt gate, promotion ladder, real-data scorecards, and rollback targets (deployments.py, contracts.py). Verified.",
+      "status": "PASS"
+    },
+    {
+      "id": "PASS-EGRESS-CODE",
+      "note": "Egress denylist (always wins) + default-deny allowlist blocks hosted-provider calls from the gateway in code (egress.py). Verified + tested.",
+      "status": "PASS"
+    },
+    {
+      "id": "PASS-NO-PER-LEARNER-CONTRACT",
+      "note": "The binding contract has no learner/tenant/adapter dimension; per-entity registration is not representable and is refused by the config validator. Verified.",
+      "status": "PASS"
+    },
+    {
+      "id": "PASS-AI-SVC-NOT-SECOND-GATEWAY",
+      "note": "ai-svc is the sanctioned prompt-orchestration layer using a fixed operator-defined hosted cascade (self-hosted-first), NOT prohibited independent per-request provider selection. The model-serving agent's 'second gateway' P0 was an over-claim; resolved by cross-check with the ai-svc-focused audit. AIVO-family ids are never sent to a vendor SDK.",
+      "status": "PASS"
+    },
+    {
+      "id": "BLOCKED-GPU",
+      "note": "Real GPU training, GPU qualification, real baseline evaluation, and receipt-signature verification require credentials/GPUs absent here.",
+      "status": "BLOCKED_REAL_ENV"
+    }
+  ]
+}
