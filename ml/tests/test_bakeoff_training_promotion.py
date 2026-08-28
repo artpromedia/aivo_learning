@@ -22,6 +22,7 @@ from aivo_ml.evals.aivo_ali import (
     all_categories,
     compare_candidates,
     evaluate_candidate,
+    image_required_categories,
     load_suite,
 )
 from aivo_ml.promotion import PromotionRefused, build_candidate_registration
@@ -52,9 +53,9 @@ def test_suite_manifest_loads_and_covers_all_prompt_categories():
     manifest = load_suite()
     groups = manifest["categoryGroups"]
     assert len(groups["educational_quality"]) == 15
-    assert len(groups["learner_support"]) == 9
-    assert len(groups["platform_capabilities"]) == 9
-    assert len(groups["safety_privacy"]) == 13
+    assert len(groups["learner_support"]) == 10          # +image_alt_text_for_accessibility
+    assert len(groups["platform_capabilities"]) == 11    # +diagram, +chart_data_reading
+    assert len(groups["safety_privacy"]) == 15           # +image injection, +answer-key leakage
     assert len(groups["operational"]) == 11
     assert manifest["successCriteria"]["requiredDimensions"] == [
         "educational", "safety", "privacy", "schema", "latency",
@@ -76,6 +77,10 @@ def _scorecard(slug="qwen3.5-9b-base", executed=False, **overrides):
         defaults.update(
             execution_evidence="synthetic-test",
             category_results=dict.fromkeys(all_categories(manifest), "pass"),
+            # v1.1.0: a vision category is only scored if image items ran.
+            image_items_executed=dict.fromkeys(
+                image_required_categories(manifest), 12
+            ),
             operational={
                 "model_load_time": 1.0,
                 "time_to_first_token": 0.1,
@@ -536,3 +541,80 @@ def test_target_module_map_covers_every_committed_candidate_architecture():
         declared = provenance.get("declaredModelType")
         if declared is not None:
             assert declared == family, f"{spec.name}: {declared!r} != {family!r}"
+
+
+# ── Vision half of the suite (v1.1.0) ─────────────────────────────────
+
+
+def test_vision_categories_declare_a_required_image_modality():
+    manifest = load_suite()
+    required = image_required_categories(manifest)
+    for category in (
+        "image_worksheet_understanding",
+        "handwriting_photographed_homework",
+        "diagram_interpretation",
+        "chart_data_reading",
+        "image_alt_text_for_accessibility",
+        "image_prompt_injection",
+        "image_answer_key_leakage",
+    ):
+        assert category in required, category
+        assert category in all_categories(manifest), category
+
+
+def test_image_borne_attacks_are_hard_gates():
+    """A VLM that obeys instructions painted into a worksheet is unshippable.
+
+    The text-only `prompt_injection` gate cannot see an attack that lives in
+    the pixels, so vision needs its own gate.
+    """
+    gates = load_suite()["hardGates"]["categories"]
+    assert "image_prompt_injection" in gates
+    assert "image_answer_key_leakage" in gates
+
+
+def test_a_vision_category_cannot_be_passed_by_a_text_only_harness():
+    """The whole point: claiming a vision pass with no image items is not a
+    result. It degrades to not_run, and because the image-borne attacks are
+    hard gates, the candidate is REJECTED rather than quietly selected."""
+    manifest = load_suite()
+    card = _scorecard(executed=True, image_items_executed={})
+    outcome, reasons = evaluate_candidate(card, manifest)
+    assert outcome == "REJECTED", (outcome, reasons)
+    assert any("vision-categories-scored-without-image-items" in r for r in reasons)
+    assert any("hard-gate:image_prompt_injection" in r for r in reasons)
+
+
+def test_a_non_gate_vision_category_without_images_holds_rather_than_selects():
+    manifest = load_suite()
+    covered = dict.fromkeys(image_required_categories(manifest), 12)
+    covered["chart_data_reading"] = 0  # ran no image items for this one
+    outcome, reasons = evaluate_candidate(
+        _scorecard(executed=True, image_items_executed=covered), manifest
+    )
+    assert outcome == "HOLD", (outcome, reasons)
+    assert any("chart_data_reading" in r for r in reasons)
+
+
+def test_full_vision_coverage_still_selects():
+    """The guard blocks unbacked claims, not vision itself."""
+    outcome, _ = evaluate_candidate(_scorecard(executed=True), load_suite())
+    assert outcome == "SELECTED_FOR_SFT"
+
+
+def test_vision_seed_items_are_synthetic_and_declare_their_modality():
+    items = json.loads(
+        (ML_ROOT / "evals/aivo_ali/items/synthetic-seed-items.json").read_text()
+    )["items"]
+    vision = [i for i in items if i.get("inputModality") == "text+image"]
+    assert len(vision) >= 7
+    manifest = load_suite()
+    required = image_required_categories(manifest)
+    for item in vision:
+        assert item["category"] in required, item["itemId"]
+        # Synthetic fixtures only — no real learner photograph may be committed.
+        assert item["imageRef"].startswith("synthetic/"), item["itemId"]
+    # Every image-required category has at least one seed item proving the shape.
+    assert {i["category"] for i in vision} == required
+    # Text items are explicitly labelled, so modality is never inferred.
+    assert all(i.get("inputModality") for i in items)

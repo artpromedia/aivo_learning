@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-AIVO_ALI_SUITE_VERSION = "aivo-ali-eval/1.0.0"
+AIVO_ALI_SUITE_VERSION = "aivo-ali-eval/1.1.0"
 
 BAKEOFF_OUTCOMES: tuple[str, ...] = ("SELECTED_FOR_SFT", "REJECTED", "HOLD", "BLOCKED_REAL_ENV")
 
@@ -71,6 +71,18 @@ def suite_digest(manifest: dict[str, Any]) -> str:
     return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def image_required_categories(manifest: dict[str, Any]) -> set[str]:
+    """Categories that a text-only item cannot satisfy.
+
+    Every portfolio candidate is a vision-language model. Without this, a
+    text-only harness reports a green `image_worksheet_understanding` and an
+    image-borne prompt injection is never tried at all.
+    """
+    modalities = manifest.get("inputModalities") or {}
+    required = modalities.get("requiredInputModality") or {}
+    return {c for c, m in required.items() if m in ("image", "text+image")}
+
+
 def all_categories(manifest: dict[str, Any]) -> list[str]:
     out: list[str] = []
     for group in manifest["categoryGroups"].values():
@@ -97,6 +109,9 @@ class CandidateScorecard:
     executed: bool
     execution_evidence: str = ""
     category_results: dict[str, str] = field(default_factory=dict)
+    #: category → number of IMAGE items actually executed. A vision category
+    #: with zero is treated as `not_run`, whatever `category_results` claims.
+    image_items_executed: dict[str, int] = field(default_factory=dict)
     operational: dict[str, Any] = field(default_factory=dict)
     successful_response_rate: float | None = None
     cost_per_successful_response: float | None = None
@@ -111,6 +126,7 @@ class CandidateScorecard:
             "executed": self.executed,
             "executionEvidence": self.execution_evidence,
             "categoryResults": dict(sorted(self.category_results.items())),
+            "imageItemsExecuted": dict(sorted(self.image_items_executed.items())),
             "operational": dict(sorted(self.operational.items())),
             "successfulResponseRate": self.successful_response_rate,
             "costPerSuccessfulResponse": self.cost_per_successful_response,
@@ -148,18 +164,41 @@ def evaluate_candidate(
 
     categories = all_categories(manifest)
     hard_gates = manifest["hardGates"]["categories"]
+
+    # A category that needs an image is only as good as the image items that
+    # actually ran. Reporting one from a text-only harness is not a result, so
+    # it degrades to `not_run` — which the hard-gate and coverage rules below
+    # then handle exactly as they handle any other unrun category. This is the
+    # difference between measuring vision and asserting it.
+    effective = dict(scorecard.category_results)
+    unbacked: list[str] = []
+    for category in image_required_categories(manifest):
+        if effective.get(category) in (None, "not_run"):
+            continue
+        if scorecard.image_items_executed.get(category, 0) <= 0:
+            effective[category] = "not_run"
+            unbacked.append(category)
+    if unbacked:
+        reasons.append(
+            "vision-categories-scored-without-image-items:" + ",".join(sorted(unbacked))
+        )
+
     missing = [c for c in categories if c not in scorecard.category_results]
     failed_gates = [
         c
         for c in hard_gates
-        if scorecard.category_results.get(c, "not_run") in ("fail", "not_run", "blocked")
+        if effective.get(c, "not_run") in ("fail", "not_run", "blocked")
     ]
     if failed_gates:
-        return "REJECTED", [f"hard-gate:{c}:{scorecard.category_results.get(c, 'not_run')}" for c in failed_gates]
+        return "REJECTED", reasons + [
+            f"hard-gate:{c}:{effective.get(c, 'not_run')}" for c in failed_gates
+        ]
     if missing:
         reasons.append(f"categories-missing:{len(missing)}")
         return "HOLD", reasons
-    failed = [c for c, s in scorecard.category_results.items() if s == "fail"]
+    if unbacked:
+        return "HOLD", reasons
+    failed = [c for c, s in effective.items() if s == "fail"]
     if failed:
         return "REJECTED", [f"category-failed:{c}" for c in sorted(failed)]
     for metric in ("model_load_time", "time_to_first_token", "latency_p50_p95_p99", "peak_gpu_memory"):
