@@ -29,14 +29,18 @@ import { manifest } from "./maestro-fixture-manifest.mjs";
 
 /** Aliases an alias structurally depends on (converge-contract closure). */
 const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
-  "learner.alpha": ["parent.primary"],
-  "learner.beta": ["parent.primary", "lesson_run.beta_not_started"],
+  // Any signed-in learner can open the lesson shell, whose prepare gate
+  // refuses missing_brain — run 239 proved fixture learners ship without
+  // brain_states rows unless brain.approved converges alongside them.
+  "learner.alpha": ["parent.primary", "brain.approved"],
+  "learner.beta": ["parent.primary", "lesson_run.beta_not_started", "brain.approved"],
   "learner.setup_incomplete": ["parent.primary"],
   "learner.pin": ["learner.alpha"],
   "learner.foreign": ["parent.primary"],
   "quiz.assigned_unsubmitted": ["learner.alpha", "teacher.primary"],
   "homework.ready": ["learner.alpha"],
   "lesson_run.beta_not_started": ["learner.beta"],
+  "brain.approved": ["learner.alpha", "learner.beta"],
   "invite.collaboration_existing_account": ["learner.alpha"],
   // The caregiver grant targets learner.alpha (final delta gap B).
   "caregiver.primary": ["learner.alpha"],

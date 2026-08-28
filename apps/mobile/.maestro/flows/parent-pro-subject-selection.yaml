@@ -49,6 +49,18 @@ tags:
     element:
       text: "Manage learning plan"
     direction: DOWN
+# Select the FIXTURE learner before touching subjects: the picker defaults to
+# the parent's first chip (run 239: "Mia"), while billing.pro_upgrade_subject
+# converges Alpha's entitlement — saving another learner's subjects rejects
+# and the picker resets to 0 chosen. Alpha's chip sits at the END of the row.
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_LEARNER_NAME}
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- tapOn:
+    text: ${MAESTRO_LEARNER_NAME}
 # Pro picker — the server-provided eligible subjects render as chips with a
 # server-authoritative "n / limit chosen" counter.
 - scrollUntilVisible:

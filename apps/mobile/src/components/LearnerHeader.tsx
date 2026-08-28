@@ -50,12 +50,18 @@ export function LearnerHeader({ name = "Jordan", tablet }: { name?: string; tabl
       </View>
 
       <Modal visible={menu} transparent animationType="fade" onRequestClose={() => setMenu(false)}>
-        <Pressable style={s.scrim} onPress={() => setMenu(false)}>
+        {/* accessible={false} on BOTH wrappers: an iOS Pressable is accessible
+            by default and collapses its subtree into one XCUITest element —
+            every child testID (learner-sign-out) vanished from the tree the
+            driver queries; run 239 lost all nine iOS walk-outs to a Sign out
+            that was plainly on screen. Android never collapses, which is why
+            only iOS failed. */}
+        <Pressable accessible={false} style={s.scrim} onPress={() => setMenu(false)}>
           {/* Sheet absorbs the press so taps inside don't trigger the scrim's close.
               It scrolls: ten nav rows + three preference blocks + sign-out overflow
               every phone viewport, and a clipped sign-out is unreachable (run 236
               lost all nine iOS walk-outs to exactly that). */}
-          <Pressable style={s.sheet} onPress={undefined}>
+          <Pressable accessible={false} style={s.sheet} onPress={undefined}>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.sheetContent} testID="learner-menu-sheet">
             <Text style={s.sheetName}>{t("greeting", { name })}</Text>
             {NAV.map((it) => {
