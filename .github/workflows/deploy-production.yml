@@ -642,6 +642,25 @@ jobs:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
 
+  # ---------------------------------------------------------------------------
+  # Pre-deploy PENDING-MIGRATION gate — the production twin of staging's.
+  # Proves the production database's head is at or above EVERY journal entry
+  # in the release before any service rolls onto it. Read-only and fail
+  # closed; it NEVER applies migrations (production migrations stay a
+  # reviewer-approved migrations.yml dispatch).
+  # ---------------------------------------------------------------------------
+  verify-migrations-current:
+    needs: verify-promotion
+    uses: ./.github/workflows/reusable-db-migrate.yml
+    with:
+      environment: production
+      action: validate # validated but unused — verify_pending owns this run
+      namespace: aivo-prod
+      verify_pending: true
+    secrets:
+      KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+
   publish-scorecard-secret:
     needs: [verify-promotion, preflight, verify-certification]
     runs-on: ubuntu-latest
@@ -784,6 +803,8 @@ jobs:
     # job never silently passes.
     # verify-identity-schema (G5) gates here too: identity-svc must never
     # roll onto a database missing the 0228 Clerk schema.
+    # verify-migrations-current generalises that to the whole release: no
+    # service rolls onto a database with ANY pending migration.
     needs:
       [
         verify-promotion,
@@ -791,6 +812,7 @@ jobs:
         verify-manifest,
         verify-certification,
         verify-identity-schema,
+        verify-migrations-current,
         verify-mobile-evidence,
         publish-scorecard-secret,
       ]

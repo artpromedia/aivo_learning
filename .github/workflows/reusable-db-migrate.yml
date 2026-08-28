@@ -19,6 +19,11 @@ name: reusable-db-migrate
 #     gate (verify:clerk-schema --require-clerk) over the same cluster tunnel —
 #     read-only, no backup, no journal backfill, no migration. Used by the
 #     deploy pipelines as pre-deploy gate G5; it never applies anything.
+#   - verify_pending=true runs ONLY the general pending-migration gate
+#     (backfill-drizzle-journal --expect-clean): every journal entry must be
+#     at or below the DB head. Same read-only contract as verify_only; it is
+#     the schema-agnostic successor to per-migration gates like G5 and never
+#     applies anything.
 
 on:
   workflow_call:
@@ -37,6 +42,11 @@ on:
         required: true
       verify_only:
         description: "Run ONLY the identity-svc Clerk schema gate (verify:clerk-schema --require-clerk) — read-only; skips backup, backfill and migration. `action` is validated but otherwise ignored."
+        type: boolean
+        required: false
+        default: false
+      verify_pending:
+        description: "Run ONLY the pending-migration gate (--expect-clean): fail closed when any journal entry is newer than the DB head. Read-only; never applies anything. `action` is validated but otherwise ignored."
         type: boolean
         required: false
         default: false
@@ -202,7 +212,7 @@ jobs:
       # entries (verified before commit). Both write a full classification
       # report into migrations-audit/ (picked up by the artifact upload).
       - name: Backfill drizzle journal (evidence-based, fail closed)
-        if: ${{ !inputs.verify_only && (inputs.action == 'backfill-journal' || inputs.action == 'backfill-journal-heal') }}
+        if: ${{ !inputs.verify_only && !inputs.verify_pending && (inputs.action == 'backfill-journal' || inputs.action == 'backfill-journal-heal') }}
         env:
           ACTION: ${{ inputs.action }}
           ENVIRONMENT: ${{ inputs.environment }}
@@ -239,7 +249,7 @@ jobs:
             --report "migrations-audit/${stamp}-${ENVIRONMENT}-${ACTION}.json"
 
       - name: Run migration preflight (fail closed)
-        if: ${{ !inputs.verify_only && inputs.action != 'backfill-journal' && inputs.action != 'backfill-journal-heal' }}
+        if: ${{ !inputs.verify_only && !inputs.verify_pending && inputs.action != 'backfill-journal' && inputs.action != 'backfill-journal-heal' }}
         env:
           ENVIRONMENT: ${{ inputs.environment }}
           ACTION: ${{ inputs.action }}
@@ -269,6 +279,42 @@ jobs:
           # DATABASE_URL arrives via GITHUB_ENV from the tunnel step above.
           bash scripts/migrations/migration-preflight.sh --env "${ENVIRONMENT}" --action "${ACTION}"
 
+      # Pre-deploy PENDING-MIGRATION gate (verify_pending path). The
+      # schema-agnostic successor to the per-migration G5 gate: instead of
+      # naming one migration, it proves the target database's head is at or
+      # above EVERY journal entry in the release being deployed.
+      #
+      # Deploy — Staging #683 is why this exists: 0243_learner_subject_programs
+      # shipped in code and deployed, but was never applied, so every read of
+      # `learners` 500'd (drizzle selects every mapped column, so one missing
+      # column fails the whole query) and journey-evidence went red with three
+      # failures that looked like product defects. Read-only by design — this
+      # gate NEVER applies migrations; the operator dispatches migrations.yml.
+      - name: Verify no pending migrations (read-only gate — fail closed)
+        if: ${{ inputs.verify_pending }}
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          # DATABASE_URL arrives via GITHUB_ENV from the tunnel step above.
+          pnpm --filter @aivo/db run build:if-stale
+          if ! node packages/db/scripts/backfill-drizzle-journal.mjs --expect-clean; then
+            {
+              echo "### Pending-migration gate: FAILED — ${ENVIRONMENT}"
+              echo ""
+              echo "This release carries migrations the ${ENVIRONMENT} database has not applied"
+              echo "(each pending migration is named in the step log above). Deploying now would"
+              echo "roll out code whose queries reference columns/tables that do not exist yet:"
+              echo "drizzle selects every mapped column, so ONE missing column 500s every read of"
+              echo "that table."
+              echo ""
+              echo "**Dispatch \`migrations.yml\` (environment=${ENVIRONMENT}, action=migrate) first,"
+              echo "then re-run this deploy.** This gate never auto-applies migrations."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "### Pending-migration gate: OK — ${ENVIRONMENT} is at or above every journal entry in this release." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Tunnel diagnostics (relay pod state, connect log, namespace services)
         if: failure()
         env:
@@ -285,10 +331,11 @@ jobs:
       # (if: always) so we capture the audit record, and it is a HARD ERROR when
       # no evidence file is present — a migration that ran without leaving a
       # durable audit record is a compliance gap, not a warning.
-      # verify_only is exempt: the read-only schema gate touches nothing and
-      # writes no migrations-audit/ file, so requiring one would always fail.
+      # The read-only gates (verify_only, verify_pending) are exempt: they touch
+      # nothing and write no migrations-audit/ file, so requiring one would
+      # always fail.
       - name: Upload migration-cycle evidence (missing evidence is an ERROR)
-        if: ${{ always() && !inputs.verify_only }}
+        if: ${{ always() && !inputs.verify_only && !inputs.verify_pending }}
         uses: actions/upload-artifact@v4
         with:
           name: migration-audit-${{ inputs.environment }}-${{ inputs.action }}-${{ github.run_id }}
