@@ -823,3 +823,103 @@ test("dispute flags the affiliation without dropping it", { skip: SKIP }, async 
   assert.equal(dispute.statusCode, 200);
   assert.equal(dispute.json().affiliation.affiliationStatus, "disputed");
 });
+
+/**
+ * CTX E2E-10 — a later in_school-family→homeschool change (hub editor, not
+ * an assessment retake) goes through the SAME canonical command with an
+ * effective date: history stays append-only with the earlier snapshot
+ * intact, replaced subject-program rows are end-dated (never deleted) and
+ * keep their original assessment provenance, and the school linkage is
+ * cleared without touching completed history.
+ */
+test("E2E-10: later mode change end-dates subject programs and preserves provenance", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+  const { learnerAffiliationHistory, learnerSubjectPrograms } = await import("@aivo/db");
+  const { eq, asc } = await import("drizzle-orm");
+
+  // Initial confirmation, as the assessment projection issues it: hybrid
+  // with a school-owned math program and a home-owned reading program.
+  const first = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      schoolingMode: "hybrid",
+      districtId: "2711280",
+      confirmed: true,
+      effectiveFrom: "2026-08-01",
+      sourceRef: "assessment:e2e10:v1",
+      curriculumFramework: "common_core",
+      scheduleRhythm: "traditional_year",
+      subjectPrograms: [
+        { subject: "math", providerKind: "school", curriculumAuthority: "school", authorityRole: "primary", confirmed: true },
+        { subject: "reading", providerKind: "home", curriculumAuthority: "parent", authorityRole: "primary", confirmed: true },
+      ],
+    },
+  });
+  assert.equal(first.statusCode, 200);
+
+  // The later change: homeschool from a new effective date, math now
+  // parent-owned. Reading is NOT resupplied — its row must stay live.
+  const change = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      schoolingMode: "homeschool",
+      confirmed: true,
+      effectiveFrom: "2027-01-05",
+      sourceRef: "context_update:e2e10:v2",
+      scheduleRhythm: "year_round",
+      subjectPrograms: [
+        { subject: "math", providerKind: "home", curriculumAuthority: "parent", authorityRole: "primary", confirmed: true },
+      ],
+    },
+  });
+  assert.equal(change.statusCode, 200);
+  const aff = change.json().affiliation;
+  assert.equal(aff.schoolingMode, "homeschool");
+  // Leaving a school-bound mode clears the school linkage.
+  assert.equal(aff.schoolId ?? null, null);
+  assert.equal(aff.externalSchool ?? null, null);
+
+  // History is append-only and the change row snapshots BOTH sides.
+  const history = await db
+    .select()
+    .from(learnerAffiliationHistory)
+    .where(eq(learnerAffiliationHistory.learnerId, learner.id))
+    .orderBy(asc(learnerAffiliationHistory.createdAt));
+  assert.equal(history.length, 2);
+  assert.equal((history[0].next as any).schoolingMode, "hybrid");
+  assert.equal(history[1].changeType, "mode_changed");
+  assert.equal((history[1].previous as any).schoolingMode, "hybrid");
+  assert.equal((history[1].next as any).schoolingMode, "homeschool");
+  assert.equal((history[1].evidence as any).sourceRef, "context_update:e2e10:v2");
+  assert.equal((history[1].evidence as any).effectiveFrom, "2027-01-05");
+
+  // Subject programs: nothing deleted. The replaced math row is end-dated
+  // at the change's effective date and KEEPS its assessment provenance;
+  // the new math row starts there; the untouched reading row stays live.
+  const programs = await db
+    .select()
+    .from(learnerSubjectPrograms)
+    .where(eq(learnerSubjectPrograms.learnerId, learner.id));
+  assert.equal(programs.length, 3);
+  const math = programs
+    .filter((p: any) => p.subject === "math")
+    .sort((a: any, b: any) => String(a.effectiveFrom).localeCompare(String(b.effectiveFrom)));
+  assert.equal(math.length, 2);
+  assert.equal(math[0].effectiveTo, "2027-01-05");
+  assert.equal(math[0].curriculumAuthority, "school");
+  assert.equal(math[0].sourceKind, "assessment");
+  assert.equal(math[0].sourceRef, "assessment:e2e10:v1");
+  assert.equal(math[1].effectiveTo, null);
+  assert.equal(math[1].effectiveFrom, "2027-01-05");
+  assert.equal(math[1].curriculumAuthority, "parent");
+  assert.equal(math[1].sourceKind, "context_update");
+  assert.equal(math[1].sourceRef, "context_update:e2e10:v2");
+  const [reading] = programs.filter((p: any) => p.subject === "reading");
+  assert.equal(reading.effectiveTo, null);
+  assert.equal(reading.sourceRef, "assessment:e2e10:v1");
+});

@@ -1165,4 +1165,34 @@ test("CTX: session creation pins the resolved education context; the wire expose
   });
   assert.equal(got.statusCode, 200, got.body);
   assert.equal(got.json().educationContext.complete, true);
+
+  // Hybrid world (E2E-3): the parent-confirmed subject map is IN the pinned
+  // summary line the model receives — the assistant uses the mapping, never
+  // re-asks who owns which subject.
+  const hybrid = await parentWorld(db);
+  await db
+    .update(learners)
+    .set({
+      schoolingMode: "hybrid",
+      affiliationStatus: "confirmed",
+      parentConfirmedAt: new Date(),
+      affiliationConfirmedBy: hybrid.parent.id,
+      externalSchool: { name: "Cedar Charter", type: "charter", city: "Austin", state: "TX" },
+      subjectSourcePolicies: { math: "school", reading: "home" },
+      academicYear: "2026-2027",
+    } as any)
+    .where(eq(learners.id, hybrid.learner.id));
+  const created3 = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${hybrid.learner.id}/holiday-assistant/sessions`,
+    headers: hybrid.headers,
+    payload: {},
+  });
+  assert.equal(created3.statusCode, 201, created3.body);
+  const wire3 = created3.json();
+  assert.equal(wire3.educationContext.schoolingMode, "hybrid");
+  assert.equal(wire3.educationContext.complete, true);
+  assert.equal(wire3.educationContext.facts.subject_sources, "confirmed");
+  assert.match(wire3.educationContext.summaryLine, /mode=hybrid/);
+  assert.match(wire3.educationContext.summaryLine, /subjects=math:school,reading:home/);
 });
