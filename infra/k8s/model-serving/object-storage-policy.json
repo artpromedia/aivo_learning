@@ -1,0 +1,57 @@
+{
+  "$comment": "Declared requirements for the AUTHORITATIVE model-artifact store (Prompt 03, WS4). RunPod network storage is a serving cache only; these properties belong to the object store outside RunPod. Values marked null are provisioned by the infra owner — a null does NOT mean the property is optional, it means it is not yet provisioned (BLOCKED_REAL_ENV).",
+  "policyVersion": 1,
+  "authoritativeStore": {
+    "provider": null,
+    "bucket": "aivo-model-artifacts",
+    "region": null,
+    "versioning": { "required": true, "enabled": null },
+    "retention": {
+      "required": true,
+      "mode": "compliance-or-governance",
+      "minimumDays": 365,
+      "configured": null
+    },
+    "serverSideEncryption": { "required": true, "algorithm": "aws:kms-or-equivalent", "enabled": null },
+    "contentAddressedPaths": {
+      "required": true,
+      "layout": "snapshots/<modelId>/<immutableRevision>/<files>  +  adapters/<adapterName>/<adapterDigest>/"
+    },
+    "immutableManifests": { "required": true, "manifest": "acquisition_manifest.json (Prompt 02)" },
+    "signedReceipts": { "required": true, "signer": "AIVO_TRAINING_RECEIPT_KEY_V<N>" },
+    "accessLogging": { "required": true, "enabled": null },
+    "separateIdentities": {
+      "required": true,
+      "training": {
+        "principal": "aivo-model-training",
+        "permissions": ["s3:PutObject", "s3:GetObject", "s3:ListBucket"],
+        "secretNames": ["AIVO_MODEL_OBJECT_STORE_ACCESS_KEY", "AIVO_MODEL_OBJECT_STORE_SECRET_KEY"]
+      },
+      "serving": {
+        "principal": "aivo-model-serving",
+        "permissions": ["s3:GetObject", "s3:ListBucket"],
+        "note": "READ-ONLY: the serving identity can never write an artifact",
+        "secretNames": ["AIVO_MODEL_OBJECT_STORE_ACCESS_KEY", "AIVO_MODEL_OBJECT_STORE_SECRET_KEY"]
+      }
+    }
+  },
+  "servingCache": {
+    "location": "RunPod network volume / k8s PVC aivo-model-cache",
+    "role": "cache-only",
+    "writers": ["aivo-model-cache-sync (the ONE controlled synchronizer)"],
+    "readers": ["aivo-ali-inference-a", "aivo-ali-inference-b"],
+    "readOnlyToInferenceReplicas": true,
+    "revalidateHashesBeforeLoad": true,
+    "corruptCacheBlocksReadiness": true,
+    "automaticCrossRegionSync": false
+  },
+  "restorePath": {
+    "testedOutsideRunPod": null,
+    "procedure": [
+      "1. Re-acquire or re-download the snapshot from the authoritative object store to any host.",
+      "2. python3 infra/runpod/scripts/sync_model_cache.py verify --cache-dir <dir> --expected-digest sha256:… (recomputes every hash from bytes).",
+      "3. Re-point the binding configmap at the restored cache entry and roll the replicas.",
+      "The cache is always reconstructable: no artifact exists only inside RunPod."
+    ]
+  }
+}

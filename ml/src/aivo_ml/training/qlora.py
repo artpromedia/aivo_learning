@@ -68,12 +68,40 @@ PER_ENTITY_MARKERS: tuple[str, ...] = (
 #: Verified per-architecture candidate module lists. These are CANDIDATES:
 #: a real run keeps only the names present in the loaded model.
 ARCHITECTURE_TARGET_MODULE_CANDIDATES: dict[str, tuple[str, ...]] = {
+    # Keys are the `model_type` a checkpoint's own config.json declares —
+    # NOT a human-chosen family name. `ministral_3` was invented and never
+    # matched anything: both Ministral candidates declare `mistral3`, so a
+    # QLoRA run against either was refused as an unknown family.
     "qwen3_5": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
     "qwen2": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
-    "ministral_3": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
+    "mistral3": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
     "mistral": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
     "llama": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
 }
+
+#: Module-path segments that mark the VISION half of a multimodal
+#: checkpoint. Every current candidate is a vision-language model, and the
+#: attention/MLP projection names are identical in both towers — so a bare
+#: leaf-name target list attaches LoRA to the vision encoder as well as the
+#: language model. Adaptation teaches tutoring behaviour; it is not meant to
+#: re-train image understanding, which is more expensive and risks degrading
+#: a capability the checkpoint already has. The vision tower is therefore
+#: FROZEN by default and adapting it must be asked for explicitly.
+VISION_SUBTREE_MARKERS: tuple[str, ...] = (
+    "visual",
+    "vision_tower",
+    "vision_model",
+    "vision_encoder",
+    "image_encoder",
+    "multi_modal_projector",
+    "mm_projector",
+    "image_newline",
+)
+
+
+def is_vision_module(qualified_name: str) -> bool:
+    """True when a module path lies inside the vision half of the model."""
+    return any(seg in VISION_SUBTREE_MARKERS for seg in qualified_name.split("."))
 
 RUN_STATUSES: tuple[str, ...] = ("dry_run", "completed", "failed", "cancelled", "refused", "blocked_real_env")
 
@@ -119,6 +147,7 @@ def validate_adapter_name(name: str) -> list[str]:
 def verify_target_modules(
     architecture_family: str,
     model: Any | None = None,
+    adapt_vision_tower: bool = False,
 ) -> dict[str, Any]:
     """The LoRA target modules, verified against the ACTUAL model.
 
@@ -126,6 +155,14 @@ def verify_target_modules(
     candidate names that actually exist — the returned list is VERIFIED.
     Without a model the candidates are returned labeled unverified; a
     real training run refuses an unverified list.
+
+    Every current candidate is a vision-language model whose vision tower
+    reuses the same projection names as the language model. ``targetModules``
+    therefore carries FULLY-QUALIFIED module paths, not bare leaf names: a
+    bare name like ``q_proj`` matches by suffix and would silently attach
+    LoRA to the vision encoder too. ``adapt_vision_tower=True`` opts into
+    adapting vision as well, and is recorded in the result so the choice is
+    visible in the receipt rather than implied.
     """
     candidates = ARCHITECTURE_TARGET_MODULE_CANDIDATES.get(architecture_family)
     if candidates is None:
@@ -144,15 +181,32 @@ def verify_target_modules(
             ],
         }
     present: set[str] = set()
+    qualified: list[str] = []
+    vision_excluded = 0
     for module_name, _ in model.named_modules():
         leaf = module_name.rsplit(".", 1)[-1]
-        if leaf in candidates:
-            present.add(leaf)
+        if leaf not in candidates:
+            continue
+        if not adapt_vision_tower and is_vision_module(module_name):
+            vision_excluded += 1
+            continue
+        present.add(leaf)
+        qualified.append(module_name)
     missing = [c for c in candidates if c not in present]
+    issues = [f"candidate-module-absent-in-model:{m}" for m in missing]
+    if not qualified:
+        issues.append(
+            "no-target-modules-resolved: nothing outside the vision tower matched"
+        )
     return {
-        "verified": not missing,
-        "targetModules": sorted(present),
-        "issues": [f"candidate-module-absent-in-model:{m}" for m in missing],
+        "verified": not issues,
+        # Fully-qualified paths: PEFT matches a bare name by suffix, which
+        # would reach into the vision tower.
+        "targetModules": sorted(qualified),
+        "targetModuleLeaves": sorted(present),
+        "visionTowerAdapted": bool(adapt_vision_tower),
+        "visionModulesExcluded": vision_excluded,
+        "issues": issues,
     }
 
 
@@ -171,6 +225,10 @@ class QLoRAConfig:
     lora_r: int = 16
     lora_alpha: int = 32
     lora_dropout: float = 0.05
+    #: Adapt the vision tower as well as the language model. Default FALSE:
+    #: adaptation teaches tutoring behaviour, not image understanding. Opting
+    #: in is a deliberate, receipted choice.
+    adapt_vision_tower: bool = False
     learning_rate: float = 2e-4
     max_steps: int = 1000
     batch_size: int = 1
@@ -192,6 +250,7 @@ class QLoRAConfig:
             "loraR": self.lora_r,
             "loraAlpha": self.lora_alpha,
             "loraDropout": self.lora_dropout,
+            "adaptVisionTower": self.adapt_vision_tower,
             "learningRate": self.learning_rate,
             "maxSteps": self.max_steps,
             "batchSize": self.batch_size,
@@ -398,7 +457,7 @@ def _execute_real_run(
     guard before this point has passed (deps, CUDA, authority, approvals)."""
     import torch
     from peft import LoraConfig, get_peft_model
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from transformers import AutoModel as _AutoModel, AutoTokenizer, BitsAndBytesConfig
 
     torch.manual_seed(config.seed)
     try:
@@ -407,7 +466,10 @@ def _execute_real_run(
             bnb_4bit_quant_type="nf4",
             bnb_4bit_compute_dtype=torch.bfloat16,
         )
-        model = AutoModelForCausalLM.from_pretrained(
+        # Every current candidate is a *ForConditionalGeneration checkpoint;
+        # AutoModelForCausalLM cannot instantiate one. AutoModel dispatches on
+        # the config's own architectures entry, so it loads either shape.
+        model = _AutoModel.from_pretrained(
             config.base_snapshot_dir,
             local_files_only=True,
             trust_remote_code=False,
@@ -417,7 +479,9 @@ def _execute_real_run(
         AutoTokenizer.from_pretrained(
             config.base_snapshot_dir, local_files_only=True, trust_remote_code=False
         )
-        modules = verify_target_modules(config.architecture_family, model)
+        modules = verify_target_modules(
+            config.architecture_family, model, adapt_vision_tower=config.adapt_vision_tower
+        )
         if not modules["verified"]:
             return _receipt(
                 config, "refused", started_at, modules["issues"],
@@ -449,7 +513,12 @@ def _execute_real_run(
             "completed",
             started_at,
             [],
-            metrics={"targetModules": modules["targetModules"]},
+            metrics={
+                "targetModules": modules["targetModules"],
+                "targetModuleLeaves": modules["targetModuleLeaves"],
+                "visionTowerAdapted": modules["visionTowerAdapted"],
+                "visionModulesExcluded": modules["visionModulesExcluded"],
+            },
             adapter_digest=adapter_digest,
             keyring=keyring,
             allow_unsigned=allow_unsigned,

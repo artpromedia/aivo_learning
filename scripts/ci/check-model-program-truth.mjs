@@ -42,6 +42,11 @@
  *     or carries a per-learner/per-tenant adapter dimension (the static-file
  *     twin of the model-serving config validator).
  *
+ *   TRUTH-SERVING-OVERCLAIM — servingPlaneStatus declares itself HOLD/BLOCKED
+ *     while asserting a created RunPod resource, a built inference image, a GPU
+ *     measurement, a measured cost, or live shadow/canary traffic — or claims
+ *     PASS with none of those facts behind it.
+ *
  * SELF-TEST (mutation-proof): every invocation FIRST replays planted
  * contradictions through the same detectors and fails closed if any planted
  * case is missed or a clean control is flagged. Run `--self-test` for detail.
@@ -204,6 +209,56 @@ export function checkArtifactHonesty(truth, scorecardByPath) {
         evidence: `${art.path}scorecard.json`,
       });
     }
+  }
+  return findings;
+}
+
+/** The serving plane (Prompt 03) may only claim what it can evidence.
+ *
+ * A BLOCKED/HOLD serving status is the honest resting state: nothing has been
+ * deployed or measured. The contradiction is the OVERCLAIM direction — the
+ * block asserting a deployment, a built image, a GPU measurement or a cost
+ * figure while still declaring itself blocked, or claiming PASS with none of
+ * the underlying facts. Either shape means the file is lying about the plane
+ * it is supposed to describe.
+ */
+export function checkServingPlaneOverclaim(truth) {
+  const sp = truth.servingPlaneStatus;
+  if (!sp || typeof sp !== "object") return [];
+  const findings = [];
+  const blocked = HOLD_STATUSES.has(sp.status);
+  const claims = [
+    ["runpodResourcesCreated", Number(sp.runpodResourcesCreated) > 0, "a RunPod resource was created"],
+    ["inferenceImageBuilt", sp.inferenceImageBuilt === true, "the inference image was built"],
+    ["gpuMeasurementsExist", sp.gpuMeasurementsExist === true, "GPU measurements exist"],
+    [
+      "costPerSuccessfulInteraction",
+      sp.costPerSuccessfulInteraction != null,
+      "a cost per successful interaction was measured",
+    ],
+    ["shadowRunning", sp.shadowRunning === true, "shadow traffic is running"],
+    ["canaryRunning", sp.canaryRunning === true, "a canary is running"],
+  ];
+  const asserted = claims.filter(([, held]) => held);
+
+  if (blocked) {
+    for (const [field, , what] of asserted) {
+      findings.push({
+        code: "TRUTH-SERVING-OVERCLAIM",
+        message:
+          `servingPlaneStatus.status=${sp.status} declares the serving plane unproven, ` +
+          `but ${field} asserts ${what}`,
+        evidence: `${TRUTH_FILE}:servingPlaneStatus.${field}`,
+      });
+    }
+  } else if (sp.status === "PASS" && asserted.length === 0) {
+    findings.push({
+      code: "TRUTH-SERVING-OVERCLAIM",
+      message:
+        "servingPlaneStatus.status=PASS but no underlying fact is asserted: a passing " +
+        "serving plane requires a created resource, a built image and a real measurement",
+      evidence: `${TRUTH_FILE}:servingPlaneStatus`,
+    });
   }
   return findings;
 }
@@ -549,6 +604,51 @@ function runSelfTest() {
   );
   expect("unsafe-binding-clean", checkUnsafeBindings([]), null);
 
+  // Serving plane (Prompt 03)
+  expect(
+    "serving-blocked-but-deployed",
+    checkServingPlaneOverclaim({
+      servingPlaneStatus: { status: "BLOCKED_REAL_ENV", runpodResourcesCreated: 2 },
+    }),
+    "TRUTH-SERVING-OVERCLAIM",
+  );
+  expect(
+    "serving-blocked-but-costed",
+    checkServingPlaneOverclaim({
+      servingPlaneStatus: { status: "HOLD", costPerSuccessfulInteraction: 0.004 },
+    }),
+    "TRUTH-SERVING-OVERCLAIM",
+  );
+  expect(
+    "serving-pass-without-facts",
+    checkServingPlaneOverclaim({
+      servingPlaneStatus: {
+        status: "PASS",
+        runpodResourcesCreated: 0,
+        inferenceImageBuilt: false,
+        gpuMeasurementsExist: false,
+        costPerSuccessfulInteraction: null,
+      },
+    }),
+    "TRUTH-SERVING-OVERCLAIM",
+  );
+  expect(
+    "serving-blocked-clean",
+    checkServingPlaneOverclaim({
+      servingPlaneStatus: {
+        status: "BLOCKED_REAL_ENV",
+        runpodResourcesCreated: 0,
+        inferenceImageBuilt: false,
+        gpuMeasurementsExist: false,
+        costPerSuccessfulInteraction: null,
+        shadowRunning: false,
+        canaryRunning: false,
+      },
+    }),
+    null,
+  );
+  expect("serving-absent-clean", checkServingPlaneOverclaim({}), null);
+
   return { ok: problems.length === 0, problems, detail };
 }
 
@@ -617,6 +717,7 @@ function main() {
   }
   const trafficBindings = collectTrafficBindings();
   findings.push(...checkProductionContradiction(truth, trafficBindings));
+  findings.push(...checkServingPlaneOverclaim(truth));
   findings.push(...checkDocClaims(truth, collectDocs(truth)));
   findings.push(...checkUnsafeBindings(trafficBindings));
 

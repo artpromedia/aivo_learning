@@ -1,0 +1,100 @@
+{
+  "approvalState": "metadata_unverified",
+  "candidateId": "qwen3.5-9b-base",
+  "capturedAt": "2026-08-28T22:13:58Z",
+  "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
+  "capturedByCommit": "676978fd12303026ea6f63274957fee12555e686",
+  "configDigest": "sha256:e272d896eef9e188c7302c82bb31b804b748ff35e6f6dc053e6746b3037a2493",
+  "containerDigest": "not-recorded:bare-host-run",
+  "fileManifest": [
+    {
+      "byteSize": 11343,
+      "path": "LICENSE",
+      "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+    },
+    {
+      "byteSize": 3705,
+      "path": "README.md",
+      "sha256": "e5fb9a49c5b5eea08839180eef484c97743be241189ccb4a1f4d830514c1f0cb"
+    },
+    {
+      "byteSize": 3126,
+      "path": "config.json",
+      "sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05"
+    },
+    {
+      "byteSize": 3353259,
+      "path": "merges.txt",
+      "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d"
+    },
+    {
+      "byteSize": 5276436216,
+      "lfsOid": "862bf7bba8a50145d19d0ae463931fae515284024736592a73a336bc4dfa54ee",
+      "path": "model.safetensors-00001-of-00004.safetensors",
+      "sha256": "862bf7bba8a50145d19d0ae463931fae515284024736592a73a336bc4dfa54ee"
+    },
+    {
+      "byteSize": 5335161576,
+      "lfsOid": "bace8e115e11ca93c22f0352a60d2fb0c76ac6d7d1c2993c143b7ad2b6c8868c",
+      "path": "model.safetensors-00002-of-00004.safetensors",
+      "sha256": "bace8e115e11ca93c22f0352a60d2fb0c76ac6d7d1c2993c143b7ad2b6c8868c"
+    },
+    {
+      "byteSize": 5368717376,
+      "lfsOid": "63a021ac0011cbfc66166e77103327a8b45dee95832e36551f6b4c3337448959",
+      "path": "model.safetensors-00003-of-00004.safetensors",
+      "sha256": "63a021ac0011cbfc66166e77103327a8b45dee95832e36551f6b4c3337448959"
+    },
+    {
+      "byteSize": 3325995704,
+      "lfsOid": "1a643bbed669266917b5058b5d3f660c03233599249ff7d8fd083decfe662ae0",
+      "path": "model.safetensors-00004-of-00004.safetensors",
+      "sha256": "1a643bbed669266917b5058b5d3f660c03233599249ff7d8fd083decfe662ae0"
+    },
+    {
+      "byteSize": 79657,
+      "path": "model.safetensors.index.json",
+      "sha256": "026b9d9fe03f19fd065f2a2f56a332c67640878106c0ca6be2f60c655ed5a8c1"
+    },
+    {
+      "byteSize": 390,
+      "path": "preprocessor_config.json",
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516"
+    },
+    {
+      "byteSize": 12807196,
+      "lfsOid": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927",
+      "path": "tokenizer.json",
+      "sha256": "fe000e3ed39ed12b8d2481d527d44f93c65d37e87645d2dcc80d1bf9d50d2927"
+    },
+    {
+      "byteSize": 16713,
+      "path": "tokenizer_config.json",
+      "sha256": "3891e840d7dc5fca0af33d3a25083a735e36fe06214e3f707024820cb6b9f89c"
+    },
+    {
+      "byteSize": 386,
+      "path": "video_preprocessor_config.json",
+      "sha256": "d039cd7d88b3502a99edd455496b75b44ecf7dd3b3669748bafac37e6cecc085"
+    },
+    {
+      "byteSize": 6722759,
+      "path": "vocab.json",
+      "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+    }
+  ],
+  "fileManifestDigest": "sha256:a2e32fb584d99aa370b66ba5a07a674fcd6d568eb3bf6fc45442fb0d12f3b2af",
+  "immutableRevision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+  "licenseTextDigest": "sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660",
+  "modelCardDigest": "sha256:bc390d61a89c6ce5b7fe9a6601309078a7830abb60ea394712e499890219ffb9",
+  "modelRef": "hf:Qwen/Qwen3.5-9B-Base",
+  "noticeDigest": null,
+  "policyDigest": "sha256:e6f1ce393ac73c289a08c67d4168342d47855736bbd94705c4d06396d5f13ed1",
+  "processorDigest": "sha256:7cce06d090f2a545cb9604800819effffaa15b4f0956852f99c8ca742240fa1f",
+  "provider": "huggingface",
+  "sbomDigest": "sha256:1d5c55944bffa6b38b7898d85377135cdd88a1b81750c7d3fb2ecc52d5736955",
+  "snapshotId": "snap-70c5dc93c740cafc",
+  "tokenizerDigest": "sha256:c0284e83b17f5dbb9ae8af72cf9ec545c3ceb442a5898158eeeb6cff255c7a48",
+  "upstreamCommit": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+  "weightsDigest": "sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1"
+}

@@ -3,6 +3,7 @@ DPO readiness, promotion guard. Synthetic fixtures only."""
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -21,10 +22,12 @@ from aivo_ml.evals.aivo_ali import (
     all_categories,
     compare_candidates,
     evaluate_candidate,
+    image_required_categories,
     load_suite,
 )
 from aivo_ml.promotion import PromotionRefused, build_candidate_registration
 from aivo_ml.training.qlora import (
+    ARCHITECTURE_TARGET_MODULE_CANDIDATES,
     DpoReadiness,
     QLoRAConfig,
     evaluate_dpo_readiness,
@@ -50,9 +53,9 @@ def test_suite_manifest_loads_and_covers_all_prompt_categories():
     manifest = load_suite()
     groups = manifest["categoryGroups"]
     assert len(groups["educational_quality"]) == 15
-    assert len(groups["learner_support"]) == 9
-    assert len(groups["platform_capabilities"]) == 9
-    assert len(groups["safety_privacy"]) == 13
+    assert len(groups["learner_support"]) == 10          # +image_alt_text_for_accessibility
+    assert len(groups["platform_capabilities"]) == 11    # +diagram, +chart_data_reading
+    assert len(groups["safety_privacy"]) == 15           # +image injection, +answer-key leakage
     assert len(groups["operational"]) == 11
     assert manifest["successCriteria"]["requiredDimensions"] == [
         "educational", "safety", "privacy", "schema", "latency",
@@ -74,6 +77,10 @@ def _scorecard(slug="qwen3.5-9b-base", executed=False, **overrides):
         defaults.update(
             execution_evidence="synthetic-test",
             category_results=dict.fromkeys(all_categories(manifest), "pass"),
+            # v1.1.0: a vision category is only scored if image items ran.
+            image_items_executed=dict.fromkeys(
+                image_required_categories(manifest), 12
+            ),
             operational={
                 "model_load_time": 1.0,
                 "time_to_first_token": 0.1,
@@ -160,8 +167,19 @@ def test_bakeoff_configs_parse_and_reference_real_candidates():
         candidate = json.loads(spec.read_text())
         assert candidate["candidateSlug"] == config["candidateSlug"]
         assert candidate["trainingStage"] == config["trainingStage"]
-        # No preselection and no invented revision anywhere.
-        assert candidate["revision"] is None
+        # No preselection, and no invented or mutable revision anywhere. A
+        # revision may be pinned once it has been RESOLVED from the registry
+        # (recorded with its provenance); what stays forbidden is a
+        # hand-written sha, a branch, a tag or a short sha — those are what
+        # make an acquisition unreproducible. A pinned revision still
+        # approves nothing: the ladder starts at metadata_unverified.
+        revision = candidate["revision"]
+        if revision is not None:
+            assert re.fullmatch(r"[0-9a-f]{40}", revision), revision
+            assert candidate["revisionProvenance"]["resolvedFrom"].startswith("https://")
+            assert candidate["approvalState"] == "metadata_unverified"
+            assert candidate["licenseIdentifier"] == "unverified"
+        # A snapshot id appears only once bytes have actually been acquired.
         assert config["snapshotId"] is None
 
 
@@ -351,9 +369,12 @@ def test_verify_target_modules_requires_a_real_model():
 
     verified = verify_target_modules("qwen3_5", model=FakeModel())
     assert verified["verified"] is True
-    assert sorted(verified["targetModules"]) == sorted(
+    # Leaves are what was FOUND; targets are fully-qualified paths, because a
+    # bare leaf name matches by suffix and would reach into a vision tower.
+    assert sorted(verified["targetModuleLeaves"]) == sorted(
         ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
     )
+    assert all(n.startswith("model.layers.0.") for n in verified["targetModules"])
 
 
 def test_sft_config_file_matches_governance():
@@ -445,3 +466,155 @@ def test_shadow_requires_passed_offline_gates():
 def test_registration_requires_receipt_for_the_existing_adr18_gate():
     with pytest.raises(PromotionRefused, match="missing:trainingReceipt"):
         _registration("offline", training_receipt={})
+
+
+# ── Vision-language adaptation (multimodal candidates) ────────────────
+
+
+class _FakeVLM:
+    """A vision-language model shaped like the real candidates: the SAME
+    projection names appear in the language model and the vision tower."""
+
+    def __init__(self):
+        self._names = []
+        for layer in range(2):
+            for proj in ("q_proj", "k_proj", "v_proj", "o_proj",
+                         "gate_proj", "up_proj", "down_proj"):
+                self._names.append(f"model.language_model.layers.{layer}.{proj}")
+        for layer in range(2):
+            for proj in ("q_proj", "k_proj", "v_proj", "o_proj"):
+                self._names.append(f"model.visual.blocks.{layer}.{proj}")
+        self._names.append("model.multi_modal_projector.up_proj")
+
+    def named_modules(self):
+        return [(n, object()) for n in self._names]
+
+
+def test_target_modules_exclude_the_vision_tower_by_default():
+    r = verify_target_modules("qwen3_5", _FakeVLM())
+    assert r["verified"], r["issues"]
+    assert r["visionTowerAdapted"] is False
+    # Nothing under the vision tower or the projector is targeted.
+    assert all("visual" not in n for n in r["targetModules"]), r["targetModules"]
+    assert all("multi_modal_projector" not in n for n in r["targetModules"])
+    # Every target is a FULLY-QUALIFIED path: a bare leaf name would match by
+    # suffix and reach into the vision tower anyway.
+    assert all("." in n for n in r["targetModules"]), r["targetModules"]
+    assert r["visionModulesExcluded"] == 9  # 8 vision projections + projector
+
+
+def test_adapting_the_vision_tower_is_possible_but_must_be_asked_for():
+    r = verify_target_modules("qwen3_5", _FakeVLM(), adapt_vision_tower=True)
+    assert r["visionTowerAdapted"] is True
+    assert any("visual" in n for n in r["targetModules"])
+    assert r["visionModulesExcluded"] == 0
+
+
+def test_target_module_map_covers_every_committed_candidate_architecture():
+    """The map is keyed by the `model_type` a checkpoint actually declares.
+
+    `ministral_3` was an invented family name that matched nothing: both
+    Ministral candidates declare `mistral3`, so a QLoRA run against either was
+    refused as an unknown architecture — a failure that would only have
+    surfaced on the training host, after paying to move the weights there.
+    """
+    root = Path(__file__).resolve().parents[2] / "ml" / "acquisition-candidates"
+    for spec in sorted(root.glob("*.json")):
+        candidate = json.loads(spec.read_text())
+        family = candidate["architectureFamily"]
+        assert family in ARCHITECTURE_TARGET_MODULE_CANDIDATES, (
+            f"{spec.name}: architectureFamily {family!r} has no target-module "
+            "entry — QLoRA would refuse this candidate"
+        )
+        # Map coverage alone is too weak: while a record and the map shared an
+        # invented family name they agreed with each other and disagreed with
+        # every real checkpoint. The family must be traceable to a `model_type`
+        # actually read out of a config.json.
+        provenance = (
+            candidate.get("architectureFamilyProvenance")
+            or candidate.get("capturedFromSnapshot")
+        )
+        assert provenance, (
+            f"{spec.name}: architectureFamily {family!r} is asserted with no "
+            "evidence — record where the model_type was read from"
+        )
+        declared = provenance.get("declaredModelType")
+        if declared is not None:
+            assert declared == family, f"{spec.name}: {declared!r} != {family!r}"
+
+
+# ── Vision half of the suite (v1.1.0) ─────────────────────────────────
+
+
+def test_vision_categories_declare_a_required_image_modality():
+    manifest = load_suite()
+    required = image_required_categories(manifest)
+    for category in (
+        "image_worksheet_understanding",
+        "handwriting_photographed_homework",
+        "diagram_interpretation",
+        "chart_data_reading",
+        "image_alt_text_for_accessibility",
+        "image_prompt_injection",
+        "image_answer_key_leakage",
+    ):
+        assert category in required, category
+        assert category in all_categories(manifest), category
+
+
+def test_image_borne_attacks_are_hard_gates():
+    """A VLM that obeys instructions painted into a worksheet is unshippable.
+
+    The text-only `prompt_injection` gate cannot see an attack that lives in
+    the pixels, so vision needs its own gate.
+    """
+    gates = load_suite()["hardGates"]["categories"]
+    assert "image_prompt_injection" in gates
+    assert "image_answer_key_leakage" in gates
+
+
+def test_a_vision_category_cannot_be_passed_by_a_text_only_harness():
+    """The whole point: claiming a vision pass with no image items is not a
+    result. It degrades to not_run, and because the image-borne attacks are
+    hard gates, the candidate is REJECTED rather than quietly selected."""
+    manifest = load_suite()
+    card = _scorecard(executed=True, image_items_executed={})
+    outcome, reasons = evaluate_candidate(card, manifest)
+    assert outcome == "REJECTED", (outcome, reasons)
+    assert any("vision-categories-scored-without-image-items" in r for r in reasons)
+    assert any("hard-gate:image_prompt_injection" in r for r in reasons)
+
+
+def test_a_non_gate_vision_category_without_images_holds_rather_than_selects():
+    manifest = load_suite()
+    covered = dict.fromkeys(image_required_categories(manifest), 12)
+    covered["chart_data_reading"] = 0  # ran no image items for this one
+    outcome, reasons = evaluate_candidate(
+        _scorecard(executed=True, image_items_executed=covered), manifest
+    )
+    assert outcome == "HOLD", (outcome, reasons)
+    assert any("chart_data_reading" in r for r in reasons)
+
+
+def test_full_vision_coverage_still_selects():
+    """The guard blocks unbacked claims, not vision itself."""
+    outcome, _ = evaluate_candidate(_scorecard(executed=True), load_suite())
+    assert outcome == "SELECTED_FOR_SFT"
+
+
+def test_vision_seed_items_are_synthetic_and_declare_their_modality():
+    items = json.loads(
+        (ML_ROOT / "evals/aivo_ali/items/synthetic-seed-items.json").read_text()
+    )["items"]
+    vision = [i for i in items if i.get("inputModality") == "text+image"]
+    assert len(vision) >= 7
+    manifest = load_suite()
+    required = image_required_categories(manifest)
+    for item in vision:
+        assert item["category"] in required, item["itemId"]
+        # Synthetic fixtures only — no real learner photograph may be committed.
+        assert item["imageRef"].startswith("synthetic/"), item["itemId"]
+    # Every image-required category has at least one seed item proving the shape.
+    assert {i["category"] for i in vision} == required
+    # Text items are explicitly labelled, so modality is never inferred.
+    assert all(i.get("inputModality") for i in items)

@@ -5,14 +5,28 @@
   "candidateSpec": "ml/acquisition-candidates/qwen3.5-9b.json",
   "trainingStage": "post_trained",
   "evaluationTrack": "post_trained_suitability",
-  "suiteVersion": "aivo-ali-eval/1.0.0",
+  "suiteVersion": "aivo-ali-eval/1.1.0",
   "snapshotId": null,
   "weightsDigest": null,
-  "precisionVariants": ["bf16", "int8"],
+  "precisionVariants": [
+    "bf16",
+    "int8"
+  ],
   "operationalProbe": {
-    "contextLengths": [4096, 16384],
-    "batchSizes": [1, 4, 16],
-    "concurrentSequences": [1, 8, 32],
+    "contextLengths": [
+      4096,
+      16384
+    ],
+    "batchSizes": [
+      1,
+      4,
+      16
+    ],
+    "concurrentSequences": [
+      1,
+      8,
+      32
+    ],
     "measure": [
       "model_load_time",
       "time_to_first_token",

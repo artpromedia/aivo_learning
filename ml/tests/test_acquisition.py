@@ -478,3 +478,27 @@ def test_inspect_snapshot_metadata_size_ceiling(tmp_path):
     (directory / "config.json").write_text(json.dumps({"model_type": "t", "pad": "x" * 100}))
     issues = inspect_snapshot_metadata(directory, max_json_bytes=10)
     assert any("json-too-large" in i for i in issues)
+
+
+def test_committed_candidate_records_pass_the_identity_gate(tmp_path):
+    """A record in ml/acquisition-candidates/ must actually be acquirable.
+
+    The portfolio records identify a candidate by `candidateSlug` while the
+    receipt emits `candidateId`. When acquire() read only `candidateId`, every
+    committed record failed the identity gate with `missing:candidateId` — the
+    acquisition path had never been run against the real records, only against
+    fixtures that happened to use the receipt's spelling.
+    """
+    root = Path(__file__).resolve().parents[2] / "ml" / "acquisition-candidates"
+    records = sorted(root.glob("*.json"))
+    assert records, "no candidate records committed"
+    for spec in records:
+        candidate = json.loads(spec.read_text(encoding="utf-8"))
+        assert candidate.get("candidateSlug"), spec.name
+        # The identity the acquisition service resolves, by its own rule.
+        resolved = str(
+            candidate.get("candidateId") or candidate.get("candidateSlug") or ""
+        )
+        assert resolved.strip(), f"{spec.name}: acquire() would refuse this record"
+        # And the pinned revision is immutable, so acquisition is reproducible.
+        assert AcquisitionPolicy().check_revision(candidate["revision"]) == [], spec.name

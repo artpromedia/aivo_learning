@@ -146,18 +146,60 @@ def test_config_validator_rejects_synthetic_and_rollbackless_traffic_bindings():
 
 
 def test_model_serving_has_no_mastery_or_assessment_write_client():
+    """No WRITE path to governed learner state exists in the gateway.
+
+    The check targets write-shaped usage — a SQL write, an HTTP call, or a
+    client/route/table binding naming that state. A privacy FILTER that
+    strips such content on its way OUT (observability.py's payload and
+    label scrubbers) is the opposite of a write path and is not a
+    violation; requiring the words never to appear would forbid the very
+    code that keeps IEP text out of traces.
+    """
     src = ROOT / "services/model-serving-svc/src"
-    forbidden = re.compile(r"\b(mastery|assessment|iep|accommodation|entitlement|billing)\b", re.I)
+    domain = r"(mastery|assessment|iep|accommodation|entitlement|billing)"
+    write_shaped = re.compile(
+        rf"\b(INSERT|UPDATE|DELETE|UPSERT)\b[^\n]*\b{domain}"          # SQL write
+        rf"|\b{domain}[_-]?(svc|service|client|api)"                    # service client
+        rf"|(post|put|patch|delete)\s*\([^)]*{domain}"                    # HTTP write call
+        rf"|(url|route|endpoint|table)\s*[=:][^\n]*{domain}",             # bound route/table
+        re.IGNORECASE,
+    )
     offenders = []
     for py in src.glob("**/*.py"):
         for i, line in enumerate(py.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
             code = line.split("#", 1)[0]
-            if forbidden.search(code):
+            if write_shaped.search(code):
                 offenders.append(f"{py.relative_to(ROOT)}:{i}: {line.strip()}")
     assert offenders == [], (
-        "model-serving-svc must not reference mastery/assessment/IEP/entitlement/billing "
+        "model-serving-svc must not write mastery/assessment/IEP/entitlement/billing "
         f"state — it serves receipted proposals only: {offenders}"
     )
+
+
+def test_write_authority_guard_still_detects_a_real_write_path(tmp_path):
+    """The guard above is mutation-proof: a planted write path is caught."""
+    domain = r"(mastery|assessment|iep|accommodation|entitlement|billing)"
+    write_shaped = re.compile(
+        rf"\b(INSERT|UPDATE|DELETE|UPSERT)\b[^\n]*\b{domain}"
+        rf"|\b{domain}[_-]?(svc|service|client|api)"
+        rf"|(post|put|patch|delete)\s*\([^)]*{domain}"
+        rf"|(url|route|endpoint|table)\s*[=:][^\n]*{domain}",
+        re.IGNORECASE,
+    )
+    planted = [
+        'session.execute(text("UPDATE mastery_states SET level = :l"))',
+        "resp = await client.post(f'{MASTERY_SVC}/internal/mastery/apply', json=body)",
+        "from mastery_svc_client import write_mastery",
+        'MASTERY_URL = "http://mastery-svc/internal/mastery"',
+    ]
+    for line in planted:
+        assert write_shaped.search(line), f"guard missed a real write path: {line}"
+    # And the privacy filter that merely NAMES the domains is not flagged.
+    for benign in [
+        'r"(?i)(prompt|completion|message|content|text|image|voice|audio|iep|"',
+        '"no prompt/output/IEP/image/voice payloads in traces",',
+    ]:
+        assert not write_shaped.search(benign), f"guard false-positived on: {benign}"
 
 
 def test_invoke_response_is_a_receipted_proposal_not_a_write():

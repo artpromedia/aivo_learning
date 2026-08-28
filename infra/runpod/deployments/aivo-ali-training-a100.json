@@ -1,0 +1,31 @@
+{
+  "$comment": "The TRAINING hypothesis: one TEMPORARY A100 PCIe 80GB Secure Cloud Pod, terminated after each qualified campaign. Not a proven decision. TEMPLATE: digests null until pinned; plan REFUSES until then. Uses the TRAINING object-store identity, never the serving one.",
+  "name": "aivo-ali-training-a100",
+  "workload": "training",
+  "cloudType": "SECURE_CLOUD",
+  "gpuProfile": "a100-pcie-80gb",
+  "gpuCount": 1,
+  "imageDigest": null,
+  "modelSnapshotDigest": null,
+  "adapterDigests": [],
+  "region": "us",
+  "dataCenterIds": ["US-KS-2"],
+  "costCeilingUsdPerHour": 2.5,
+  "maxReplicas": 1,
+  "replicaIndex": 0,
+  "containerDiskGb": 80,
+  "volumeGb": 400,
+  "volumeMountPath": "/models",
+  "volumeReadOnly": false,
+  "ports": [],
+  "secretRefs": [
+    { "envVar": "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY", "secretName": "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY" },
+    { "envVar": "AIVO_MODEL_OBJECT_STORE_SECRET_KEY", "secretName": "AIVO_MODEL_OBJECT_STORE_SECRET_KEY" },
+    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V1" }
+  ],
+  "env": {
+    "AIVO_REPLICA_NAME": "aivo-ali-training-a100",
+    "AIVO_WORKLOAD": "training"
+  },
+  "idempotencyKey": "aivo-ali-training-a100-v1"
+}

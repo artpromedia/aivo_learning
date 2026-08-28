@@ -129,6 +129,10 @@ export const GATES = [
   // deployment manifests, or registry fixtures. A fabricated production-
   // readiness claim fails the release gate.
   { key: "audit:model-program-truth", findings: ".sweep/findings-model-program-truth.json" },
+  // Prompt-03 serving plane — manifests and the inference image must keep
+  // the posture the runbooks claim: digest-pinned images, no raw vLLM port,
+  // loopback-bound runtime, read-only serving cache, default-deny network.
+  { key: "audit:model-serving-manifests", findings: ".sweep/findings-model-serving-manifests.json" },
   // FIRST-RELEASE SCOPE: AIVO Focus is excluded from the initial store
   // submission (packages/mobile-store-contract MOBILE_RELEASE_PROFILES). P0 on
   // a committed Focus module config (which would autolink the FamilyControls /

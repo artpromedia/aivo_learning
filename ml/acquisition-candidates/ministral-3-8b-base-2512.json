@@ -3,9 +3,9 @@
   "candidateSlug": "ministral-3-8b-base-2512",
   "modelRef": "hf:mistralai/Ministral-3-8B-Base-2512",
   "provider": "huggingface",
-  "revision": null,
+  "revision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
   "displayName": "Ministral 3 8B Base 2512",
-  "architectureFamily": "ministral_3",
+  "architectureFamily": "mistral3",
   "modelType": "dense_causal_lm",
   "trainingStage": "base",
   "evaluationTrack": "base_bakeoff",
@@ -16,10 +16,28 @@
   "approvalState": "metadata_unverified",
   "metadataVerified": false,
   "notes": [
-    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null — captured by acquisition tooling from the immutable snapshot, never asserted here.",
+    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null \u2014 captured by acquisition tooling from the immutable snapshot, never asserted here.",
     "BASE-stage candidate on the base_bakeoff track. It is compared ONLY against other base-stage candidates; comparing it against an instruction-tuned checkpoint as though they represent the same training stage is prohibited.",
     "Upstream metadata declares Apache-2.0. That declaration approves NOTHING: license_reviewed requires a legal review of the FROZEN license text captured in the immutable snapshot.",
     "No winner is preselected. The bake-off outcome (SELECTED_FOR_SFT / REJECTED / HOLD / BLOCKED_REAL_ENV) requires real model execution against the versioned aivo_ali evaluation suite.",
     "Acquisition requires an explicit full 40-hex commit sha; 'main'/'latest'/tags/short shas are refused by policy before any byte moves."
-  ]
+  ],
+  "revisionProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/mistralai/Ministral-3-8B-Base-2512",
+    "resolvedAt": "2026-08-28",
+    "method": "HEAD commit sha reported by the Hugging Face model API",
+    "note": "Resolved from the live registry, never hand-written. This pins WHICH bytes acquisition will fetch; it asserts nothing about license, safety or quality. The snapshot digest, parameter count, context length and tokenizer identity are still captured from the acquired bytes, and the approval ladder is unchanged: this record remains metadata_unverified."
+  },
+  "upstreamDeclaredLicense": "apache-2.0",
+  "upstreamGated": false,
+  "architectureFamilyProvenance": {
+    "resolvedFrom": "https://huggingface.co/mistralai/Ministral-3-8B-Base-2512/raw/main/config.json",
+    "resolvedAt": "2026-08-28",
+    "declaredModelType": "mistral3",
+    "architectures": [
+      "Mistral3ForConditionalGeneration"
+    ],
+    "correctedFrom": "ministral_3",
+    "note": "The record previously asserted a hand-chosen family name that no checkpoint declares. architectureFamily must equal the `model_type` in the checkpoint's own config.json, because that is the key the QLoRA target-module map is looked up by."
+  }
 }
