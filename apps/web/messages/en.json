@@ -17831,7 +17831,8 @@
           "webHint": "To upload the document and review its claims, open AIVO on the web and go to Onboarding → Official record. This screen updates once it's reviewed.",
           "continue": "Continue",
           "skip": "I don't have one / skip for now"
-        }
+        },
+        "continueToPlan": "Continue to choose a plan"
       },
       "homework": {
         "genericError": "Hmm, that didn't work — let's try again.",
@@ -21662,7 +21663,8 @@
       "subjectHome": "Home",
       "confirmLabel": "I confirm this reflects our current arrangement.",
       "notReady": "I'm not ready to confirm yet",
-      "confirmHint": "Confirming lets Aivo plan against this context. Not ready? It stays visibly unconfirmed until you are — nothing is guessed."
+      "confirmHint": "Confirming lets Aivo plan against this context. Not ready? It stays visibly unconfirmed until you are — nothing is guessed.",
+      "needsAnswer": "Needs an answer"
     }
   },
   "nav": {

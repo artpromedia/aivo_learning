@@ -7,7 +7,6 @@ import { PinPad } from "@mobile/components/PinPad";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
 import { Baseline } from "@mobile/screens/Baseline";
-import { SchoolStep } from "@mobile/components/onboarding/SchoolStep";
 import { PlanStep } from "@mobile/components/onboarding/PlanStep";
 import { ContributorsStep } from "@mobile/components/onboarding/ContributorsStep";
 import { OfficialRecordStep } from "@mobile/components/onboarding/OfficialRecordStep";
@@ -37,13 +36,14 @@ const IEPS: { key: string; label: string }[] = [
   { key: "yes", label: "Yes" }, { key: "no", label: "No" }, { key: "unsure", label: "Not sure" },
 ];
 
-/** Web-sequence parity: addLearner → school → plan → assessment → contributors → officialRecord → baseline → review → pin. */
-type Phase = "addLearner" | "school" | "plan" | "assessment" | "contributors" | "officialRecord" | "baseline" | "review" | "pin";
+/** Web-sequence parity (CTX: the school station left the sequence — the
+ *  Parent Assessment's education-context step owns the initial capture):
+ *  addLearner → plan → assessment → contributors → officialRecord → baseline → review → pin. */
+type Phase = "addLearner" | "plan" | "assessment" | "contributors" | "officialRecord" | "baseline" | "review" | "pin";
 
 /**
  * First-run onboarding — REAL, persisted flow with full web-sequence parity:
- * creates a guardian-scoped learner, connects the school/curriculum
- * affiliation (identity-svc, skippable → standards fallback), records an
+ * creates a guardian-scoped learner, records an
  * EXPLICIT plan choice (Free server-confirmed, or paid via StoreKit/Stripe —
  * the step completes only on server-visible plan state), threads the learner
  * through the SHARED assessment, invites baseline contributors (invite+require
@@ -66,8 +66,8 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   // and must throw to the ErrorBoundary — never issue backend calls with "".
   const userId = useSessionUserId();
   // When a guardian arrives from an accepted invite, the learner is already
-  // provisioned — skip straight to the shared assessment (the school and plan
-  // stations belong to the inviting parent's flow).
+  // provisioned — skip straight to the shared assessment (the plan station
+  // belongs to the inviting parent's flow).
   const entry: "full" | "invite" = initialLearnerId ? "invite" : "full";
   const [phase, setPhase] = React.useState<Phase>(initialLearnerId ? "assessment" : "addLearner");
   const [name, setName] = React.useState(initialName ?? "");
@@ -148,7 +148,10 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     setErr(false);
     const res = await api.createLearner({ firstName: name.trim(), grade: grade ?? undefined, iep: iep ?? undefined });
     setBusy(false);
-    if (res.status === "success" && res.data) { setLearnerId(res.data.id); advance("school", res.data.id); }
+    // Next: Choose-plan. School & curriculum is NOT asked here anymore — the
+    // assessment's education-context step is the single initial capture
+    // surface (CTX non-duplication).
+    if (res.status === "success" && res.data) { setLearnerId(res.data.id); advance("plan", res.data.id); }
     else setErr(true);
   };
 
@@ -161,24 +164,6 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     );
   }
 
-  if (phase === "school") {
-    return (
-      <View style={{ flex: 1, backgroundColor: "#fff" }}>
-        <Header onCancel={onCancel} />
-        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <StationBar phase={phase} />
-          <View style={s.card}>
-            <SchoolStep
-              learnerId={learnerId}
-              who={who}
-              onConfirmed={() => advance("plan", learnerId)}
-              onSkip={() => advance("plan", learnerId)}
-            />
-          </View>
-        </ScrollView>
-      </View>
-    );
-  }
   if (phase === "plan") {
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
@@ -303,7 +288,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
           <Text style={s.privacyText}>{t("privacy")}</Text>
         </View>
         {err ? <Text style={s.error}>{t("addError")}</Text> : null}
-        <Cta label={busy ? t("adding") : `${t("continueToSchool")}  →`} disabled={!name.trim() || busy} onPress={createLearner} />
+        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!name.trim() || busy} onPress={createLearner} />
       </View>
     </ScrollView>
   );
@@ -420,11 +405,10 @@ function Header({ onCancel }: { onCancel: () => void }) {
   );
 }
 
-/** Localized label key (full dotted path) for each of the 9 stations. Reuses
+/** Localized label key (full dotted path) for each of the 8 stations. Reuses
  *  the web stepper's message keys where they exist. */
 const STATION_LABEL_KEYS: Record<OnboardingStep, string> = {
   addLearner: "onboarding.steps.addLearner",
-  school: "onboarding.steps.school",
   plan: "onboarding.steps.plan",
   assessment: "onboarding.steps.assessment",
   contributors: "mobile.pages.onboarding.stepContributors",

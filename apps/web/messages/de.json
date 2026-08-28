@@ -16944,7 +16944,8 @@
           "webHint": "Um das Dokument hochzuladen und seine Angaben zu prüfen, öffnen Sie AIVO im Web und gehen Sie zu Onboarding → Offizielles Dokument. Dieser Bildschirm wird aktualisiert, sobald die Prüfung abgeschlossen ist.",
           "continue": "Weiter",
           "skip": "Ich habe keins / vorerst überspringen"
-        }
+        },
+        "continueToPlan": "Weiter zur Tarifauswahl"
       },
       "homework": {
         "genericError": "Hmm, das hat nicht geklappt – versuchen wir es noch mal.",
@@ -21642,7 +21643,8 @@
       "subjectHome": "Zuhause",
       "confirmLabel": "Ich bestätige, dass dies unserer aktuellen Situation entspricht.",
       "notReady": "Ich bin noch nicht bereit zu bestätigen",
-      "confirmHint": "Mit Ihrer Bestätigung kann Aivo auf dieser Grundlage planen. Noch nicht bereit? Es bleibt sichtbar unbestätigt, bis Sie es sind — nichts wird geraten."
+      "confirmHint": "Mit Ihrer Bestätigung kann Aivo auf dieser Grundlage planen. Noch nicht bereit? Es bleibt sichtbar unbestätigt, bis Sie es sind — nichts wird geraten.",
+      "needsAnswer": "Antwort erforderlich"
     }
   },
   "nav": {

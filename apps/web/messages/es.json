@@ -16944,7 +16944,8 @@
           "webHint": "Para subir el documento y revisar sus datos, abre AIVO en la web y ve a Incorporación → Registro oficial. Esta pantalla se actualiza una vez que se revise.",
           "continue": "Continuar",
           "skip": "No tengo uno / omitir por ahora"
-        }
+        },
+        "continueToPlan": "Continuar para elegir un plan"
       },
       "homework": {
         "genericError": "Mmm, eso no funcionó. ¡Intentémoslo de nuevo!",
@@ -21642,7 +21643,8 @@
       "subjectHome": "Hogar",
       "confirmLabel": "Confirmo que esto refleja nuestro arreglo actual.",
       "notReady": "Aún no estoy listo para confirmar",
-      "confirmHint": "Confirmar permite a Aivo planificar con este contexto. ¿No estás listo? Quedará visiblemente sin confirmar hasta que lo estés — nada se adivina."
+      "confirmHint": "Confirmar permite a Aivo planificar con este contexto. ¿No estás listo? Quedará visiblemente sin confirmar hasta que lo estés — nada se adivina.",
+      "needsAnswer": "Necesita una respuesta"
     }
   },
   "nav": {

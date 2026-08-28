@@ -16944,7 +16944,8 @@
           "webHint": "Pour téléverser le document et vérifier ses informations, ouvrez AIVO sur le web et accédez à Intégration → Document officiel. Cet écran se met à jour une fois la vérification terminée.",
           "continue": "Continuer",
           "skip": "Je n'en ai pas / passer pour l'instant"
-        }
+        },
+        "continueToPlan": "Continuer vers le choix du forfait"
       },
       "homework": {
         "genericError": "Hmm, ça n’a pas marché — réessayons.",
@@ -21642,7 +21643,8 @@
       "subjectHome": "Maison",
       "confirmLabel": "Je confirme que cela reflète notre organisation actuelle.",
       "notReady": "Je ne suis pas encore prêt à confirmer",
-      "confirmHint": "Confirmer permet à Aivo de planifier sur cette base. Pas prêt ? Cela reste visiblement non confirmé jusqu'à ce que vous le soyez — rien n'est deviné."
+      "confirmHint": "Confirmer permet à Aivo de planifier sur cette base. Pas prêt ? Cela reste visiblement non confirmé jusqu'à ce que vous le soyez — rien n'est deviné.",
+      "needsAnswer": "Réponse requise"
     }
   },
   "nav": {

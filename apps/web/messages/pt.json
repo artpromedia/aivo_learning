@@ -16944,7 +16944,8 @@
           "webHint": "Para enviar o documento e revisar suas informações, abra o AIVO na web e acesse Integração → Registro oficial. Esta tela será atualizada assim que a revisão for feita.",
           "continue": "Continuar",
           "skip": "Não tenho um / pular por enquanto"
-        }
+        },
+        "continueToPlan": "Continuar para escolher um plano"
       },
       "homework": {
         "genericError": "Hmm, isso não funcionou — vamos tentar de novo.",
@@ -21642,7 +21643,8 @@
       "subjectHome": "Casa",
       "confirmLabel": "Confirmo que isso reflete nosso arranjo atual.",
       "notReady": "Ainda não estou pronto para confirmar",
-      "confirmHint": "Confirmar permite que a Aivo planeje com este contexto. Não está pronto? Fica visivelmente não confirmado até você estar — nada é adivinhado."
+      "confirmHint": "Confirmar permite que a Aivo planeje com este contexto. Não está pronto? Fica visivelmente não confirmado até você estar — nada é adivinhado.",
+      "needsAnswer": "Precisa de uma resposta"
     }
   },
   "nav": {
