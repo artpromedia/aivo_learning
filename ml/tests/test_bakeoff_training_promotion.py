@@ -3,6 +3,7 @@ DPO readiness, promotion guard. Synthetic fixtures only."""
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -160,8 +161,19 @@ def test_bakeoff_configs_parse_and_reference_real_candidates():
         candidate = json.loads(spec.read_text())
         assert candidate["candidateSlug"] == config["candidateSlug"]
         assert candidate["trainingStage"] == config["trainingStage"]
-        # No preselection and no invented revision anywhere.
-        assert candidate["revision"] is None
+        # No preselection, and no invented or mutable revision anywhere. A
+        # revision may be pinned once it has been RESOLVED from the registry
+        # (recorded with its provenance); what stays forbidden is a
+        # hand-written sha, a branch, a tag or a short sha — those are what
+        # make an acquisition unreproducible. A pinned revision still
+        # approves nothing: the ladder starts at metadata_unverified.
+        revision = candidate["revision"]
+        if revision is not None:
+            assert re.fullmatch(r"[0-9a-f]{40}", revision), revision
+            assert candidate["revisionProvenance"]["resolvedFrom"].startswith("https://")
+            assert candidate["approvalState"] == "metadata_unverified"
+            assert candidate["licenseIdentifier"] == "unverified"
+        # A snapshot id appears only once bytes have actually been acquired.
         assert config["snapshotId"] is None
 
 

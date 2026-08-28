@@ -3,7 +3,7 @@
   "candidateSlug": "ministral-3-8b-instruct-2512",
   "modelRef": "hf:mistralai/Ministral-3-8B-Instruct-2512",
   "provider": "huggingface",
-  "revision": null,
+  "revision": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
   "displayName": "Ministral 3 8B Instruct 2512 (post-trained)",
   "architectureFamily": "ministral_3",
   "modelType": "dense_causal_lm",
@@ -16,10 +16,18 @@
   "approvalState": "metadata_unverified",
   "metadataVerified": false,
   "notes": [
-    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null — captured by acquisition tooling from the immutable snapshot, never asserted here.",
+    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null \u2014 captured by acquisition tooling from the immutable snapshot, never asserted here.",
     "POST-TRAINED checkpoint on the post_trained_suitability track: evaluated for IMMEDIATE tutoring suitability. It is the matching post-trained checkpoint of ministral-3-8b-base-2512 and is NEVER compared against a base-stage candidate as though they represent the same training stage.",
     "Upstream metadata declares Apache-2.0. That declaration approves NOTHING: license_reviewed requires a legal review of the FROZEN license text captured in the immutable snapshot.",
     "Suitability conclusions require real model execution against the versioned aivo_ali evaluation suite; without real execution the outcome is BLOCKED_REAL_ENV.",
     "Acquisition requires an explicit full 40-hex commit sha; 'main'/'latest'/tags/short shas are refused by policy before any byte moves."
-  ]
+  ],
+  "revisionProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/mistralai/Ministral-3-8B-Instruct-2512",
+    "resolvedAt": "2026-08-28",
+    "method": "HEAD commit sha reported by the Hugging Face model API",
+    "note": "Resolved from the live registry, never hand-written. This pins WHICH bytes acquisition will fetch; it asserts nothing about license, safety or quality. The snapshot digest, parameter count, context length and tokenizer identity are still captured from the acquired bytes, and the approval ladder is unchanged: this record remains metadata_unverified."
+  },
+  "upstreamDeclaredLicense": "apache-2.0",
+  "upstreamGated": false
 }
