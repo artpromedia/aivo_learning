@@ -41,7 +41,9 @@ export interface HolidayBreakRef {
 export interface HolidayEligibility {
   eligible: boolean;
   reason?: "no_calendar" | "no_upcoming_break" | string;
-  upcomingBreak?: HolidayBreakRef & { kind: string };
+  /** `scope` LEARNER = a family-defined §F period; other scopes = a real
+   *  school break (the wizard's "school break" option uses only those). */
+  upcomingBreak?: HolidayBreakRef & { kind: string; scope?: string };
 }
 
 export interface HolidayPreferences {

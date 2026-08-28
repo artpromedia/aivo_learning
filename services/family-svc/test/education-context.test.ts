@@ -24,11 +24,13 @@ async function bootstrap() {
   const { provisionTestDatabase } = await import("@aivo/db");
   const { initKeys } = await import("@aivo/security");
   const { registerEducationContextRoutes } = await import("../src/routes/education-context.js");
+  const { registerCurriculumHubRoutes } = await import("../src/routes/curriculum-hub.js");
   await initKeys();
   const { db, teardown } = await provisionTestDatabase();
   const app = Fastify({ logger: false });
   (app as any).db = db;
   await registerEducationContextRoutes(app);
+  await registerCurriculumHubRoutes(app);
   await app.ready();
   _teardown = async () => {
     await app.close();
@@ -239,4 +241,45 @@ test("route: parents read their own learner; cross-family is 404", { skip: SKIP 
     headers: other.headers,
   });
   assert.equal(foreign.statusCode, 404);
+});
+
+test("hub route: a CAREGIVER token reads the hub ONLY with an ACCEPTED care link (review fix C8)", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { users, learnerCaregivers } = await import("@aivo/db");
+  const w = await world(db, { schoolingMode: "in_school", districtId: "2711280" });
+
+  // A caregiver from ANOTHER family (no link) — the role alone must not
+  // open the hub's canonical context + school identity.
+  const [stranger] = await db
+    .insert(users)
+    .values({ tenantId: w.tenant.id, name: "Unlinked Caregiver", role: "CAREGIVER", email: `${uniq("cgx")}@test.local` } as any)
+    .returning();
+  const strangerHeaders = {
+    authorization: `Bearer ${await tokenFor({ sub: stranger.id, tenantId: w.tenant.id, role: "CAREGIVER", email: stranger.email })}`,
+  };
+  const denied = await app.inject({
+    method: "GET",
+    url: `/api/family/learners/${w.learner.id}/curriculum`,
+    headers: strangerHeaders,
+  });
+  assert.equal(denied.statusCode, 403, denied.body);
+
+  // The SAME token with an ACCEPTED learner_caregivers link reads the hub
+  // (read-only).
+  await db.insert(learnerCaregivers).values({
+    tenantId: w.tenant.id,
+    learnerId: w.learner.id,
+    caregiverEmail: stranger.email,
+    caregiverUserId: stranger.id,
+    invitedBy: w.parent.id,
+    status: "ACCEPTED",
+    acceptedAt: new Date(),
+  } as any);
+  const allowed = await app.inject({
+    method: "GET",
+    url: `/api/family/learners/${w.learner.id}/curriculum`,
+    headers: strangerHeaders,
+  });
+  assert.equal(allowed.statusCode, 200, allowed.body);
+  assert.equal(allowed.json().readOnly, true);
 });

@@ -158,13 +158,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
 
     const submittedRow = await db.transaction(async (txRaw) => {
       const tx = txRaw as unknown as typeof db;
+      // expectedVersion pins the increment to the version this request READ
+      // (and baked into the projection sourceRef): a concurrent submit that
+      // already advanced it yields null → typed conflict, never an event or
+      // outbox row carrying a version whose projection never happened.
       const row = await markSubmitted(tx, {
         learnerId,
         respondentId: auth.actor.id,
         relationship,
         instrumentVersion: usesConstructCells ? ROLE_INSTRUMENT_VERSION : "legacy-instrument/1",
         locale: typeof body?.locale === "string" ? body.locale.slice(0, 20) : undefined,
+        expectedVersion: current.submissionVersion,
       });
+      if (!row) return null;
       await enqueueAssessmentSync(tx, {
         tenantId: auth.actor.tenantId,
         learnerId,
@@ -190,6 +196,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       });
       return row;
     });
+
+    if (!submittedRow) {
+      // A concurrent request already submitted this version (double-click /
+      // queued mobile retry). The other request's submit is the record —
+      // answering conflict here keeps events, outbox rows and provenance
+      // one-per-submission instead of stamping a phantom version.
+      return fail(
+        "SUBMIT_CONFLICT",
+        "This assessment was just submitted by another request. Refresh to see the submitted state.",
+        409,
+      );
+    }
 
     // Submission is auditable and attributable (append-only; never fails the submit).
     try {

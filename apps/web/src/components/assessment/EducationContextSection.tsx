@@ -142,20 +142,28 @@ export function EducationContextSection({
   }, []);
 
   // Rehydrate a previously collected binding as the embedded form's prefill
-  // (resume keeps the picked district / typed school). Snapshot once per
-  // mount — the form owns its own state after that.
-  const initialBinding = React.useMemo(() => {
+  // (resume keeps the picked district / typed school). Frozen at the FIRST
+  // render where the school card is actually applicable — on a resumed
+  // draft that render happens only after the runner's async answer
+  // hydration, so the prefill sees the saved binding (a mount-time snapshot
+  // would memoize the pre-hydration empty bag and the form's report effect
+  // would then wipe the saved cell). The form owns its own state after that.
+  const initialBindingRef = React.useRef<Record<string, unknown> | null | undefined>(undefined);
+  if (schoolBound && initialBindingRef.current === undefined) {
     const parsed = parseCellJson(cellsRef.current.getCell(S, "EDU-SCHOOL").v);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-    const rec = parsed as CollectedSchoolBinding;
-    return {
-      ...(rec.districtId ? { districtId: rec.districtId, districtName: rec.districtName ?? "" } : {}),
-      ...(rec.externalSchool?.name ? { externalSchool: rec.externalSchool } : {}),
-      ...(rec.gradeLevel ? { gradeLevel: rec.gradeLevel } : {}),
-      ...(rec.classroomHint ? { classroomHint: rec.classroomHint } : {}),
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      initialBindingRef.current = null;
+    } else {
+      const rec = parsed as CollectedSchoolBinding;
+      initialBindingRef.current = {
+        ...(rec.districtId ? { districtId: rec.districtId, districtName: rec.districtName ?? "" } : {}),
+        ...(rec.externalSchool?.name ? { externalSchool: rec.externalSchool } : {}),
+        ...(rec.gradeLevel ? { gradeLevel: rec.gradeLevel } : {}),
+        ...(rec.classroomHint ? { classroomHint: rec.classroomHint } : {}),
+      };
+    }
+  }
+  const initialBinding = initialBindingRef.current ?? null;
 
   const yearCell = getCell(S, "EDU-YEAR");
   const yearValue = typeof yearCell.v === "string" ? yearCell.v : "";
@@ -300,9 +308,13 @@ export function EducationContextSection({
                 aria-pressed={getCell(S, "EDU-SCHOOL").k === "unsure"}
                 onClick={() => {
                   const cur = cellsRef.current.getCell(S, "EDU-SCHOOL");
+                  // v is PRESERVED under the unsure mark (the server ignores
+                  // v while k is set) so toggling the chip off restores the
+                  // collected binding instead of stranding a form that still
+                  // displays a district the cell no longer carries.
                   setCell(S, "EDU-SCHOOL", {
                     k: cur.k === "unsure" ? null : "unsure",
-                    v: cur.k === "unsure" ? (cur.v ?? null) : null,
+                    v: cur.v ?? null,
                   });
                 }}
                 className={cn(

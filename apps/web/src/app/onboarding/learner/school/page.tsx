@@ -30,7 +30,15 @@ export default function SchoolStepPage() {
   const qpPlan = params.get("plan");
   const carriedPlan = qpPlan && isSignupPlanId(qpPlan) ? qpPlan : null;
 
-  const planUrl = `/onboarding/plan?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}${carriedPlan ? `&plan=${carriedPlan}` : ""}`;
+  // Continue to Choose-plan ONLY for a legacy onboarding deep link (it
+  // carries the learner NAME and/or a signup plan). A later change opened
+  // from the Curriculum hub or an assistant's context strip carries just
+  // learnerId — an already-subscribed parent must land back on the hub,
+  // never in the signup billing step.
+  const isOnboardingFlow = Boolean(name || carriedPlan);
+  const doneUrl = isOnboardingFlow
+    ? `/onboarding/plan?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}${carriedPlan ? `&plan=${carriedPlan}` : ""}`
+    : `/parent/learners/${encodeURIComponent(learnerId)}/curriculum`;
 
   return (
     <div
@@ -60,11 +68,11 @@ export default function SchoolStepPage() {
             onConfirmed={() => {
               // Persisted PATCH succeeded — only now claim success.
               toast(ts("confirmedToast", { name: name || tc("aLearner") }), { tone: "success" });
-              router.push(planUrl);
+              router.push(doneUrl);
             }}
             onSkip={() => {
               toast(ts("skippedToast"));
-              router.push(planUrl);
+              router.push(doneUrl);
             }}
           />
         </div>

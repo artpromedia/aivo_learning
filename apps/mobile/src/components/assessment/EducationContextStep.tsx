@@ -124,9 +124,19 @@ export function EducationContextStep({
   const years = React.useMemo(() => academicYearOptions(), []);
   const subjects = parseSubjectMap(bag["EDU-SUBJECTS"]);
 
-  // Snapshot the rehydrated binding ONCE per mount — the embedded collect
-  // form owns its own state afterwards and reports every change back.
-  const initialBinding = React.useMemo(() => parseSchoolBinding(bag["EDU-SCHOOL"]), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Rehydrated binding for the embedded collect form's prefill — frozen at
+  // the FIRST render where the school block is actually applicable. On a
+  // resumed draft that render happens only after AssessmentForm's async
+  // hydration (mode arrives with it), so the prefill sees the saved
+  // binding; a mount-time snapshot would freeze the pre-hydration empty bag
+  // and SchoolStep's report effect would then "" -clear the saved cell.
+  const initialBindingRef = React.useRef<ReturnType<typeof parseSchoolBinding> | undefined>(
+    undefined,
+  );
+  if (schoolBound && initialBindingRef.current === undefined) {
+    initialBindingRef.current = parseSchoolBinding(bag["EDU-SCHOOL"]);
+  }
+  const initialBinding = initialBindingRef.current ?? null;
 
   const pickMode = (m: string) => {
     set("EDU-MODE", m);

@@ -646,12 +646,14 @@ test("§F: a family period becomes a real LEARNER-scope break; rest_only yields 
   assert.equal(elig.json().eligible, true);
   assert.equal(elig.json().upcomingBreak.breakId, period.breakId);
 
-  // Idempotent-by-shape: the same dates return the SAME break, no duplicate.
+  // Idempotent-by-shape: an IDENTICAL resend (double-tap) returns the SAME
+  // break, no duplicate. (Same dates with a different type/name is a 409
+  // period_conflict — pinned in the review-fixes test below.)
   const again = await app.inject({
     method: "POST",
     url: `/api/family/learners/${learner.id}/learning-periods`,
     headers,
-    payload: { periodType: "rest_period", startDate: start, endDate: end },
+    payload: { periodType: "family_break", name: "Spring family week", startDate: start, endDate: end },
   });
   assert.equal(again.statusCode, 200, again.body);
   assert.equal(again.json().breakId, period.breakId);
@@ -729,4 +731,93 @@ test("§F: school_break is NOT family-creatable; invalid dates and past periods 
     payload: { periodType: "family_break", startDate: start, endDate: end },
   });
   assert.equal(cg.statusCode, 403);
+});
+
+test("§F review fixes: impossible dates 400; same-dates different type 409; family periods never shadow school breaks", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { tenants, users, learners, schoolCalendars, schoolCalendarBreaks } = await import("@aivo/db");
+  const [tenant] = await db.insert(tenants).values({ name: uniq("lpx"), type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "Fix Parent", role: "PARENT", email: `${uniq("lpxp")}@test.local`, emailVerified: true } as any)
+    .returning();
+  const [kidUser] = await db
+    .insert(users)
+    .values({ tenantId: tenant.id, name: "Bo", role: "LEARNER", email: `${uniq("lpxk")}@test.local` } as any)
+    .returning();
+  const districtId = uniq("dist");
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId: tenant.id, userId: kidUser.id, parentId: parent.id, name: "Bo", gradeLevel: "5", schoolingMode: "in_school", districtId } as any)
+    .returning();
+  const headers = {
+    authorization: `Bearer ${await tokenFor({ sub: parent.id, tenantId: tenant.id, role: "PARENT", email: parent.email })}`,
+    "content-type": "application/json",
+  };
+  const url = `/api/family/learners/${learner.id}/learning-periods`;
+  const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 10);
+
+  // C11: regex-passing but impossible calendar dates are the TYPED 400,
+  // never a Postgres date-range 500.
+  for (const payload of [
+    { periodType: "family_break", startDate: "2026-02-30", endDate: day(45) },
+    { periodType: "family_break", startDate: day(40), endDate: "2026-13-05" },
+  ]) {
+    const bad = await app.inject({ method: "POST", url, headers, payload });
+    assert.equal(bad.statusCode, 400, bad.body);
+    assert.equal(bad.json().code, "invalid_period_dates");
+  }
+
+  // A DISTRICT calendar with a NEAR school break (day 10-14).
+  const [districtCal] = await db
+    .insert(schoolCalendars)
+    .values({ tenantId: tenant.id, scopeType: "DISTRICT", scopeId: districtId, name: "District calendar" } as any)
+    .returning();
+  await db
+    .insert(schoolCalendarBreaks)
+    .values({ calendarId: districtCal.id, kind: "break", name: "Fall break", startDate: day(10), endDate: day(14) } as any);
+
+  // A LATER family period (day 40-45) on the learner's own calendar.
+  const created = await app.inject({
+    method: "POST",
+    url,
+    headers,
+    payload: { periodType: "family_break", name: "Family trip", startDate: day(40), endDate: day(45) },
+  });
+  assert.equal(created.statusCode, 201, created.body);
+
+  // C9: eligibility surfaces the EARLIEST break across every governing
+  // calendar — the learner-scope family calendar must not shadow the
+  // district's nearer school break.
+  const elig = await app.inject({
+    method: "GET",
+    url: `/api/family/learners/${learner.id}/holiday-plans/eligibility`,
+    headers,
+  });
+  assert.equal(elig.statusCode, 200, elig.body);
+  assert.equal(elig.json().eligible, true);
+  assert.equal(elig.json().upcomingBreak.name, "Fall break");
+  assert.equal(elig.json().upcomingBreak.scope, "DISTRICT");
+
+  // C10: the same dates with a DIFFERENT period type (or name) conflict —
+  // never silently fused into the other period's break row.
+  const conflict = await app.inject({
+    method: "POST",
+    url,
+    headers,
+    payload: { periodType: "rest_period", name: "Rest week", startDate: day(40), endDate: day(45) },
+  });
+  assert.equal(conflict.statusCode, 409, conflict.body);
+  assert.equal(conflict.json().code, "period_conflict");
+  assert.ok(conflict.json().existing?.breakId ?? conflict.json().existing?.name);
+
+  // An IDENTICAL resend still reuses (double-tap safe).
+  const again = await app.inject({
+    method: "POST",
+    url,
+    headers,
+    payload: { periodType: "family_break", name: "Family trip", startDate: day(40), endDate: day(45) },
+  });
+  assert.equal(again.statusCode, 200, again.body);
+  assert.equal(again.json().reused, true);
 });

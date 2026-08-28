@@ -209,7 +209,15 @@ for (const file of [
 ]) {
   mustNotMatch(
     file,
-    [/learner_?assessments/i, /assessmentResponses/, /\bresponses\s*:\s*.*assessment/i],
+    [
+      /learner_?assessments/i,
+      // parent_assessments / parentAssessments is the OTHER raw-answers
+      // table family-svc can reach (it reads it legitimately elsewhere for
+      // engagement reporting) — the context planes must never touch it.
+      /parent_?assessments/i,
+      /assessmentResponses/,
+      /\bresponses\s*:\s*.*assessment/i,
+    ],
     "runtime services must never re-parse raw parent-assessment answers",
   );
 }

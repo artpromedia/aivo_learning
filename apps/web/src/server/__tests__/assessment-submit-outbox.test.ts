@@ -45,12 +45,12 @@ const therapist = { id: "ppl-reyes", role: "therapist" as const, tenantId: T };
 
 async function submitFor(actor: { id: string; role: "parent" | "caregiver" | "teacher" | "therapist"; tenantId: string }, learnerId: string, relationship?: string) {
   await getOrCreateAssessment(db, actor, learnerId);
-  const row = await markSubmitted(db, {
+  const row = (await markSubmitted(db, {
     learnerId,
     respondentId: actor.id,
     relationship: relationship ?? actor.role,
     instrumentVersion: "role-instrument/1.0.0",
-  });
+  }))!; // no expectedVersion → unconditional; the row always exists here
   await enqueueAssessmentSync(db, {
     tenantId: actor.tenantId,
     learnerId,

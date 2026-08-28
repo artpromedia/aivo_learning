@@ -325,3 +325,53 @@ test("§H: the descriptor carries contextKind (and omits it when the mode was ne
   assert.ok(uncaptured);
   assert.equal("contextKind" in uncaptured!, false);
 });
+
+test("§H review fix: a homeschool_framework lesson carries a REAL goal + homeschool contextKind", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: {
+      schoolingMode: "homeschool",
+      curriculumSource: "homeschool_framework",
+      curriculumProvenance: {
+        unit: "Life cycles and habitats",
+        objectiveText: "Describe how habitats meet living things' needs.",
+        gradeLevel: "3",
+      },
+      startedAt: new Date("2026-08-27T12:00:00.000Z"),
+    },
+  });
+  assert.ok(d);
+  // The home plan's goal is REAL — never a degraded "ask my teacher" card.
+  assert.equal(d.goal.unitTitle, "Life cycles and habitats");
+  assert.equal(d.goal.objectiveText, "Describe how habitats meet living things' needs.");
+  assert.equal(d.degraded, undefined);
+  assert.equal(d.contextKind, "homeschool");
+  assert.equal(d.goalUnchanged, true);
+});
+
+test("§H review fix: a degraded home-context lesson asks the PARENT, never a teacher", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: {
+      schoolingMode: "homeschool",
+      curriculumSource: "grade_level_fallback",
+      curriculumProvenance: {
+        degradationReason: "no_authoritative_curriculum_source",
+        gradeLevel: "3",
+      },
+      startedAt: new Date(),
+    },
+  });
+  assert.ok(d);
+  assert.ok(d.degraded);
+  assert.equal(d.degraded.askPath, "parent", "a schoolless learner has no teacher to ask");
+  // Independent (not_in_school) behaves the same.
+  const ind = assembleWhyLessonDescriptor({
+    row: {
+      schoolingMode: "not_in_school",
+      curriculumSource: "grade_level_fallback",
+      curriculumProvenance: { degradationReason: "no_authoritative_curriculum_source" },
+      startedAt: new Date(),
+    },
+  });
+  assert.ok(ind?.degraded);
+  assert.equal(ind.degraded.askPath, "parent");
+});

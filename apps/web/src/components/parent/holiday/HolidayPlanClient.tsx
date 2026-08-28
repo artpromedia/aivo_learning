@@ -853,7 +853,11 @@ export function HolidayPlanClient({
           return (
             <DataStateBoundary result={eligibility} onRetry={eligibility.reload} loadingLabel={t("loading")}>
               {(elig) => {
-                const brk = elig.eligible ? (elig.upcomingBreak ?? null) : null;
+                // Only a real SCHOOL-side break may wear the wizard's
+                // "school break" option — a family-defined §F period on the
+                // learner's own calendar (scope LEARNER) is not one.
+                const upcoming = elig.eligible ? (elig.upcomingBreak ?? null) : null;
+                const brk = upcoming && upcoming.scope !== "LEARNER" ? upcoming : null;
                 // §F wizard steps come FIRST: family-defined periods work
                 // with or without a school calendar, so ineligibility no
                 // longer blocks planning.

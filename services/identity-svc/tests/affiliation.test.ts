@@ -923,3 +923,113 @@ test("E2E-10: later mode change end-dates subject programs and preserves provena
   assert.equal(reading.effectiveTo, null);
   assert.equal(reading.sourceRef, "assessment:e2e10:v1");
 });
+
+/**
+ * Review fix C1 — a reused Idempotency-Key whose MATERIAL fields changed is
+ * a new request: the replay guard compares the recorded request fingerprint,
+ * so a corrected school under a stale key is written, never silently
+ * answered from persisted state. (Incidental drift still replays — pinned
+ * by the earlier Idempotency-Key test.)
+ */
+test("a reused Idempotency-Key with changed material fields writes, never replays", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+  const key = `assessment:${learner.id}:v1`;
+  const first = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}`, "idempotency-key": key },
+    payload: { schoolingMode: "in_school", districtId: "2711280", confirmed: true },
+  });
+  assert.equal(first.statusCode, 200, first.body);
+
+  // Same key, DIFFERENT district — the corrected-school retry after a
+  // partial failure. Must be a real write.
+  const corrected = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}`, "idempotency-key": key },
+    payload: { schoolingMode: "in_school", districtId: "0622710", confirmed: true },
+  });
+  assert.equal(corrected.statusCode, 200, corrected.body);
+  assert.notEqual(corrected.json().idempotent, true, "a changed material payload must not replay");
+  assert.equal(corrected.json().affiliation.districtId, "0622710");
+
+  const { learnerAffiliationHistory } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const history = await db
+    .select()
+    .from(learnerAffiliationHistory)
+    .where(eq(learnerAffiliationHistory.learnerId, learner.id));
+  assert.equal(history.length, 2, "the correction appends its own history row");
+});
+
+/**
+ * Review fix C2 — a write whose ONLY change is in the normalized subject
+ * programs must not be swallowed by the snapshot no-op replay (the
+ * affiliation snapshot carries nothing derived from supplemental entries).
+ */
+test("a subject-program-only change is written, not answered as a no-op", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db);
+  const base = {
+    schoolingMode: "hybrid",
+    districtId: "2711280",
+    confirmed: true,
+    subjectSourcePolicies: { math: "school" },
+    subjectPrograms: [
+      { subject: "math", providerKind: "school", curriculumAuthority: "school", authorityRole: "primary", confirmed: true },
+    ],
+  };
+  const first = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: base,
+  });
+  assert.equal(first.statusCode, 200, first.body);
+
+  // Identical snapshot fields; the ONLY delta is a supplemental tutor
+  // program (supplemental entries never enter subjectSourcePolicies).
+  const withTutor = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      ...base,
+      subjectPrograms: [
+        ...base.subjectPrograms,
+        { subject: "science", providerKind: "private_tutor", providerName: "Dr. Chen", curriculumAuthority: "private_tutor", authorityRole: "supplemental", confirmed: true },
+      ],
+    },
+  });
+  assert.equal(withTutor.statusCode, 200, withTutor.body);
+  assert.notEqual(withTutor.json().idempotent, true, "a subject-program delta must be written");
+
+  const { learnerSubjectPrograms } = await import("@aivo/db");
+  const { and, eq, isNull } = await import("drizzle-orm");
+  const live = await db
+    .select()
+    .from(learnerSubjectPrograms)
+    .where(and(eq(learnerSubjectPrograms.learnerId, learner.id), isNull(learnerSubjectPrograms.effectiveTo)));
+  const science = live.find((p: any) => p.subject === "science");
+  assert.ok(science, "the supplemental tutor program reaches the canonical table");
+  assert.equal(science.authorityRole, "supplemental");
+  assert.equal(science.providerName, "Dr. Chen");
+
+  // And a byte-identical THIRD send (no delta at all) still replays.
+  const identical = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/affiliation`,
+    headers: { authorization: `Bearer ${parentToken}` },
+    payload: {
+      ...base,
+      subjectPrograms: [
+        ...base.subjectPrograms,
+        { subject: "science", providerKind: "private_tutor", providerName: "Dr. Chen", curriculumAuthority: "private_tutor", authorityRole: "supplemental", confirmed: true },
+      ],
+    },
+  });
+  assert.equal(identical.statusCode, 200, identical.body);
+  assert.equal(identical.json().idempotent, true, "an identical resend still replays");
+});

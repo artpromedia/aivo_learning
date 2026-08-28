@@ -566,6 +566,52 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           ? rawIdempotencyKey.trim().slice(0, 200)
           : null;
 
+      // Material request fingerprint: the fields whose silent loss would
+      // corrupt the canonical context. A key replay is honored ONLY when
+      // these match the change the key recorded — incidental drift (display
+      // name, classroom hint) still replays, but a retry that CHANGED the
+      // school, mode, dates, or subject programs is a new request, never a
+      // stale-state replay. Keys not supplied are omitted (undefined and
+      // explicit null must not collapse).
+      const normalizedProgramsInput = subjectProgramsInput
+        ? subjectProgramsInput
+            .map((entry) => ({
+              subject: String(entry.subject ?? "").trim().toLowerCase(),
+              providerKind: String(entry.providerKind),
+              providerName:
+                typeof entry.providerName === "string" && entry.providerName.trim()
+                  ? entry.providerName.trim()
+                  : null,
+              curriculumAuthority: String(entry.curriculumAuthority),
+              authorityRole: entry.authorityRole === "supplemental" ? "supplemental" : "primary",
+              confirmed: confirmed && entry.confirmed !== false,
+            }))
+            .sort((a, b) =>
+              `${a.subject}|${a.authorityRole}|${a.providerKind}|${a.providerName ?? ""}`.localeCompare(
+                `${b.subject}|${b.authorityRole}|${b.providerKind}|${b.providerName ?? ""}`,
+              ),
+            )
+        : undefined;
+      const requestFingerprint = canonicalJson({
+        schoolingMode,
+        confirmed,
+        dispute,
+        ...(body.districtId !== undefined ? { districtId: body.districtId || null } : {}),
+        ...(body.schoolId !== undefined ? { schoolId: body.schoolId || null } : {}),
+        ...(body.externalSchool !== undefined ? { externalSchool: body.externalSchool ?? null } : {}),
+        ...(body.academicYear !== undefined ? { academicYear: body.academicYear || null } : {}),
+        ...(body.subjectSourcePolicies !== undefined
+          ? { subjectSourcePolicies: body.subjectSourcePolicies ?? {} }
+          : {}),
+        ...(body.curriculumFramework !== undefined
+          ? { curriculumFramework: body.curriculumFramework || null }
+          : {}),
+        ...(body.jurisdiction !== undefined ? { jurisdiction: body.jurisdiction || null } : {}),
+        ...(body.scheduleRhythm !== undefined ? { scheduleRhythm: body.scheduleRhythm || null } : {}),
+        ...(effectiveFromDate ? { effectiveFrom: effectiveFromDate } : {}),
+        ...(normalizedProgramsInput ? { subjectPrograms: normalizedProgramsInput } : {}),
+      });
+
       // School/district identity only applies to modes that can be
       // school-bound; a homeschool confirmation never records a district
       // connection (invariant 5).
@@ -717,13 +763,21 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
               .where(eq(learnerAffiliationHistory.learnerId, learnerId))
               .orderBy(desc(learnerAffiliationHistory.createdAt))
               .limit(1);
-            const latestKey =
+            const latestEvidence =
               latest && latest.evidence && typeof latest.evidence === "object"
-                ? (latest.evidence as Record<string, unknown>).idempotencyKey
+                ? (latest.evidence as Record<string, unknown>)
                 : undefined;
-            // Replay only for the SAME actor's retry — another user reusing
-            // a key is a new request, never a replay.
-            if (latestKey === idempotencyKey && latest.changedBy === user.sub) {
+            const latestKey = latestEvidence?.idempotencyKey;
+            const latestFingerprint = latestEvidence?.requestFingerprint;
+            // Replay only for the SAME actor's retry of the SAME material
+            // request — another user reusing a key, or a retry whose
+            // material fields changed (a corrected school under a reused
+            // key), is a new request, never a stale-state replay.
+            if (
+              latestKey === idempotencyKey &&
+              latest.changedBy === user.sub &&
+              (latestFingerprint === undefined || latestFingerprint === requestFingerprint)
+            ) {
               return { kind: "idempotent", learner };
             }
           }
@@ -740,7 +794,59 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             sameConfirmationActor &&
             canonicalJson(affiliationSnapshot(prospective)) === canonicalJson(previous)
           ) {
-            return { kind: "idempotent", learner };
+            // The snapshot carries nothing derived from the normalized
+            // subject-program rows, so a write whose ONLY change is there
+            // (e.g. adding a supplemental tutor program) must not be
+            // answered as a no-op: compare the supplied programs to the
+            // LIVE rows before replaying.
+            let programsMatchLive = true;
+            if (normalizedProgramsInput) {
+              const liveRows = await tx
+                .select({
+                  subject: learnerSubjectPrograms.subject,
+                  providerKind: learnerSubjectPrograms.providerKind,
+                  providerName: learnerSubjectPrograms.providerName,
+                  curriculumAuthority: learnerSubjectPrograms.curriculumAuthority,
+                  authorityRole: learnerSubjectPrograms.authorityRole,
+                  confirmationStatus: learnerSubjectPrograms.confirmationStatus,
+                })
+                .from(learnerSubjectPrograms)
+                .where(
+                  and(
+                    eq(learnerSubjectPrograms.learnerId, learnerId),
+                    isNull(learnerSubjectPrograms.effectiveTo),
+                  ),
+                );
+              type NormalizedProgram = {
+                subject: string;
+                providerKind: string;
+                providerName: string | null;
+                curriculumAuthority: string;
+                authorityRole: string;
+                confirmed: boolean;
+              };
+              const normalizedLive = liveRows
+                .map(
+                  (row: Record<string, unknown>): NormalizedProgram => ({
+                    subject: String(row.subject),
+                    providerKind: String(row.providerKind),
+                    providerName: (row.providerName as string | null) ?? null,
+                    curriculumAuthority: String(row.curriculumAuthority),
+                    authorityRole: String(row.authorityRole),
+                    confirmed: row.confirmationStatus === "confirmed",
+                  }),
+                )
+                .sort((a: NormalizedProgram, b: NormalizedProgram) =>
+                  `${a.subject}|${a.authorityRole}|${a.providerKind}|${a.providerName ?? ""}`.localeCompare(
+                    `${b.subject}|${b.authorityRole}|${b.providerKind}|${b.providerName ?? ""}`,
+                  ),
+                );
+              programsMatchLive =
+                canonicalJson(normalizedLive) === canonicalJson(normalizedProgramsInput);
+            }
+            if (programsMatchLive) {
+              return { kind: "idempotent", learner };
+            }
           }
 
           await tx.update(learners).set(update).where(eq(learners.id, learnerId));
@@ -822,6 +928,10 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             evidence: {
               ...(body.evidence && typeof body.evidence === "object" ? body.evidence : {}),
               ...(idempotencyKey ? { idempotencyKey } : {}),
+              // Material-fields fingerprint of THIS request — the replay
+              // guard: a later retry reusing the key replays only when its
+              // material fields still match this recorded change.
+              requestFingerprint,
               ...(typeof body.sourceRef === "string" && body.sourceRef.trim()
                 ? { sourceRef: body.sourceRef.trim() }
                 : {}),
