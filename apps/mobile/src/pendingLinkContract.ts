@@ -35,3 +35,24 @@ export function withinHoldTtl(receivedAt: string, now: number = Date.now()): boo
   const age = now - Date.parse(receivedAt);
   return Number.isFinite(age) && age <= HOLD_TTL_MS;
 }
+
+/**
+ * Parse a persisted invite-token record (the SecureStore payload written by
+ * savePendingInviteToken). Returns the token only while the hold is still
+ * inside its intended lifecycle — well-formed AND within the TTL — and null
+ * for anything else: cleared (null raw), malformed JSON, wrong shape, or
+ * expired. Pure so the node runner can pin the lifecycle without
+ * expo-secure-store.
+ */
+export function parsePendingInviteRecord(
+  raw: string | null | undefined,
+  now: number = Date.now(),
+): string | null {
+  if (!raw) return null;
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw); } catch { return null; }
+  const p = parsed as Record<string, unknown> | null;
+  if (!p || typeof p.token !== "string" || typeof p.receivedAt !== "string") return null;
+  if (!withinHoldTtl(p.receivedAt, now)) return null;
+  return p.token;
+}

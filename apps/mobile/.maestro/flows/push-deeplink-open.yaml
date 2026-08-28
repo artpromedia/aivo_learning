@@ -64,8 +64,12 @@ tags:
       # Collaboration invite: sign-in required, token held for post-auth application.
       - assertVisible:
           id: "auth-invite-gate-signin-cta"
+      # The dismissal/back action carries ONE stable id on every gate branch
+      # (and on the Welcome surface): auth-invite-back-to-sign-in. It clears
+      # the held token from memory AND secure persistence — a dismissed invite
+      # must not reappear on the next launch.
       - assertVisible:
-          id: "auth-invite-gate-home"
+          id: "auth-invite-back-to-sign-in"
 # Neither branch = an unavailable state or nothing at all: fail loudly, named.
 - assertNotVisible:
     id: "auth-invite-unavailable-expired"

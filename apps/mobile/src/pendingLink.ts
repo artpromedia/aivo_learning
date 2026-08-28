@@ -9,6 +9,7 @@ import * as SecureStore from "expo-secure-store";
 import {
   HOLD_TTL_MS,
   isValidPendingLink,
+  parsePendingInviteRecord,
   withinHoldTtl,
   type PendingDeepLink,
 } from "@mobile/pendingLinkContract";
@@ -59,12 +60,7 @@ export async function takePendingInviteToken(): Promise<string | null> {
   const raw = await SecureStore.getItemAsync(INVITE_KEY);
   if (!raw) return null;
   await SecureStore.deleteItemAsync(INVITE_KEY);
-  let parsed: unknown;
-  try { parsed = JSON.parse(raw); } catch { return null; }
-  const p = parsed as Record<string, unknown> | null;
-  if (!p || typeof p.token !== "string" || typeof p.receivedAt !== "string") return null;
-  if (!withinHoldTtl(p.receivedAt)) return null;
-  return p.token;
+  return parsePendingInviteRecord(raw);
 }
 
 export async function clearPendingInviteToken(): Promise<void> {

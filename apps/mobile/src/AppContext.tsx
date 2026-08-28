@@ -11,16 +11,21 @@ import {
   activeDestination,
   canGoBack as canGoBackOf,
   currentEntry,
-  deserializeNav,
   goBack as goBackIn,
   initialNavState,
   navigate as navigateIn,
-  pruneForRole,
   serializeNav,
   type NavigateOptions,
   type NavState,
 } from "@mobile/navigation/navState";
 import { contextualScreens, topLevelScreens } from "@mobile/navigation/destinations";
+import {
+  attemptNavRestore,
+  invalidatePersistedNav,
+  isPersistableNav,
+  navStateKey,
+  SessionNavAuthority,
+} from "@mobile/navigation/sessionLifecycle";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import type { RouteIntent, RouteIntentSource } from "@mobile/routeParity";
 import { commandLedger } from "@mobile/routeCommand";
@@ -51,16 +56,8 @@ export type { PendingDeepLink } from "@mobile/pendingLink";
 
 export type Scenario = "populated" | "empty" | "error";
 
-/**
- * Where the shell resumed from, per signed-in user AND role.
- *
- * Keyed by role as well as user because a multi-role account (ADR 0020) must
- * never come back into the *other* role's last screen — and because the
- * restored trail is re-validated against the current role's declared
- * destinations before it is rendered (`pruneForRole`), a stale or tampered
- * value can only ever collapse to the role's home.
- */
-const navStateKey = (userId: string, role: Role) => `aivo.nav.${userId}.${role}`;
+// The per-user+role persisted-trail key (`navStateKey`) and the session
+// lifecycle rules that govern it live in navigation/sessionLifecycle.ts.
 
 /**
  * The guardian's learner choice survives app restarts.
@@ -258,12 +255,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Monotonic navigation generation (handoff §01.3 / Prompt 3 defect 1): every
-  // EXPLICIT navigation bumps it, and the async persisted-nav restore below
-  // only applies when the generation it captured is still current. That is the
-  // structural guarantee that a delayed SecureStore read can never overwrite a
-  // newer route — precedence is decided by data, not by effect ordering.
-  const navGeneration = React.useRef(0);
+  // ── Session/navigation authority (run 33147208992 repair) ────────────────
+  // Every session declares its ORIGIN (cold restore vs explicit sign-in vs
+  // role switch) and every change of navigation authority bumps a monotonic
+  // EPOCH; every explicit navigation bumps a monotonic GENERATION. The async
+  // persisted-nav restore below captures both at start and only applies when
+  // neither has moved — the structural guarantee that a delayed SecureStore
+  // read can never overwrite a newer route, and that ONLY a cold restore may
+  // resume a persisted trail. Precedence is decided by data, not by effect
+  // ordering (handoff §01.3 / Prompt 3 defect 1).
+  const authority = React.useRef(new SessionNavAuthority());
 
   const navigate = React.useCallback(
     (target: string, options: NavigateOptions = {}) => {
@@ -280,7 +281,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         emitNavEvent("route_intent_parked", { reason: "focus_mode", screen: target });
         return;
       }
-      navGeneration.current += 1;
+      authority.current.noteExplicitNavigation();
       if (options.intent) {
         emitNavEvent("route_intent_applied", { source: options.intent.source, screen: target });
         const ageDays = (Date.now() - Date.parse(options.intent.receivedAt)) / 86_400_000;
@@ -302,7 +303,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setScreen = React.useCallback(
     (target: string) => {
       if (!interceptNav({ kind: "navigate", targetScreen: target })) return;
-      navGeneration.current += 1;
+      authority.current.noteExplicitNavigation();
       setNav((prev) => {
         const top = currentEntry(prev);
         return navigateIn(prev, target, topLevel, { detail: top.detail, stageTutor: top.stageTutor });
@@ -350,16 +351,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const popNow = React.useCallback(() => {
-    navGeneration.current += 1;
+    authority.current.noteExplicitNavigation();
     setNav((prev) => goBackIn(prev) ?? prev);
   }, []);
 
   /** Drop ALL history and start again at home. Every session transition
    *  (sign-in, sign-out, role switch) uses this: pushing "home" onto the
    *  previous session's stack would leave another user's — or another role's —
-   *  screens one back-press away. */
+   *  screens one back-press away. Bumps the authority epoch: a nav reset IS a
+   *  new navigation authority, so any in-flight persisted-trail read dies. */
   const resetNav = React.useCallback(() => {
-    navRestored.current = null;
+    authority.current.noteNavigationReset();
     guards.current.clear();
     setNav(initialNavState("home"));
   }, []);
@@ -393,63 +395,96 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, [authRole, goBack]);
 
-  // Restore the last route for this user+role, validated against what the role
-  // may actually reach today.
+  // Restore the last route for this user+role — but ONLY when this session is
+  // a cold restore. An explicit sign-in (password, PIN, MFA, invite accept) and
+  // a role switch start at the canonical role home: restoring the previous
+  // session's trail after an explicit sign-in is exactly how unrelated E2E
+  // journeys — and real household members sharing a device — all began on the
+  // same stale homework-session screen (run 33147208992; iOS Keychain survives
+  // clearState).
   //
   // PRECEDENCE (handoff §01.3, R3): a persisted restore is rung P3. Rungs P1
   // (launch intent) and P2 (held pre-auth link) apply through `navigate`,
-  // which bumps `navGeneration` — so if ANY explicit navigation landed while
-  // this SecureStore read was in flight, the read's result is stale and is
-  // DROPPED rather than merged. Role home (P4) is simply the initial state
-  // when neither an intent nor a restorable trail exists.
-  const navRestored = React.useRef<string | null>(null);
+  // which bumps the authority's generation — so if ANY explicit navigation
+  // landed while the SecureStore read was in flight, or the session itself
+  // changed (epoch), the read's result is stale and is DROPPED rather than
+  // merged. Role home (P4) is simply the initial state when neither an intent
+  // nor a restorable trail exists.
+  //
+  // `restoreDecision` additionally gates PERSISTENCE: nothing is written for a
+  // key until the restore decision for that key has completed, so the initial
+  // "home" state can never overwrite a trail we are still deciding whether to
+  // restore.
+  const restoreDecision = React.useRef<{ key: string; decided: boolean } | null>(null);
   React.useEffect(() => {
     const userId = currentUser?.userId;
     if (!userId || !authRole) return;
     const key = navStateKey(userId, authRole);
-    if (navRestored.current === key) return;
-    navRestored.current = key;
-    const generationAtStart = navGeneration.current;
+    if (restoreDecision.current?.key === key && restoreDecision.current.decided) return;
+    if (!authority.current.mayRestorePersistedNav()) {
+      // Explicit sign-in / role switch: the fresh role home IS the navigation
+      // authority. The decision is complete without touching storage, and the
+      // persist effect below may begin (overwriting the stale trail is the
+      // correct outcome for a new explicit session).
+      restoreDecision.current = { key, decided: true };
+      emitNavEvent("nav_source", { rung: "P4" });
+      return;
+    }
+    if (restoreDecision.current?.key === key) return; // read already in flight
+    restoreDecision.current = { key, decided: false };
     let alive = true;
-    void SecureStore.getItemAsync(key)
-      .then((raw) => {
-        const restored = deserializeNav(raw);
-        if (!alive) return;
-        if (!restored) {
-          emitNavEvent("nav_source", { rung: "P4" });
-          return;
-        }
-        if (navGeneration.current !== generationAtStart) {
-          // A newer route (launch intent, held link, user tap) won while the
-          // read was in flight — restoring now would overwrite it (the
-          // cold-quiz-link → learner-home defect from E2E run 111).
-          emitNavEvent("route_intent_dropped", { reason: "restore_superseded" });
-          return;
-        }
-        setNav(pruneForRole(restored, topLevelScreens(authRole), contextualScreens(authRole)));
+    void attemptNavRestore({
+      authority: authority.current,
+      key,
+      read: (k) => SecureStore.getItemAsync(k),
+      topLevel: topLevelScreens(authRole),
+      contextual: contextualScreens(authRole),
+    }).then((outcome) => {
+      // The decision completed — persistence may begin — even when the result
+      // itself is stale (`alive` false / superseded).
+      if (restoreDecision.current?.key === key) restoreDecision.current = { key, decided: true };
+      if (!alive) return;
+      if (outcome.kind === "restored") {
+        setNav(outcome.nav);
         emitNavEvent("nav_source", { rung: "P3" });
-      })
-      .catch(() => {
-        /* storage unavailable — start at home, which is always valid */
-      });
+      } else if (outcome.kind === "superseded") {
+        // A newer route (launch intent, held link, user tap) or a newer
+        // session won while the read was in flight — restoring now would
+        // overwrite it (the cold-quiz-link → learner-home defect from E2E
+        // run 111, and the stale-homework-session defect from run 33147208992).
+        emitNavEvent("route_intent_dropped", { reason: "restore_superseded" });
+      } else if (outcome.kind === "nothing_persisted") {
+        emitNavEvent("nav_source", { rung: "P4" });
+      }
+      // "unavailable": storage unreadable — start at home, which is always valid.
+    });
     return () => { alive = false; };
   }, [currentUser?.userId, authRole]);
 
-  // Persist it. Skipped until a restore has been attempted for this key so the
-  // initial "home" state can't overwrite a route we are about to restore.
+  // Persist it. Skipped until the restore DECISION for this key has completed
+  // (never overwrite a trail we may be about to restore), and skipped while a
+  // transient surface (deep-link recovery) is on top — those must never become
+  // a relaunch destination.
   React.useEffect(() => {
     const userId = currentUser?.userId;
     if (!userId || !authRole) return;
     const key = navStateKey(userId, authRole);
-    if (navRestored.current !== key) return;
+    if (restoreDecision.current?.key !== key || !restoreDecision.current.decided) return;
+    if (!isPersistableNav(nav)) return;
     void SecureStore.setItemAsync(key, serializeNav(nav)).catch(() => {});
   }, [nav, currentUser?.userId, authRole]);
 
   // Rehydrate a persisted token on cold start (the Splash covers this latency).
+  // This is the ONE session start that may resume a persisted trail — and only
+  // if no explicit sign-in beat it to establishing the session.
   React.useEffect(() => {
     let alive = true;
     restoreSession().then((u) => {
-      if (alive && u) { setCurrentUser(u); setAuthRole(currentActiveRole() ?? u.role); }
+      if (!alive || !u) return;
+      if (authority.current.origin !== null) return; // an explicit session already owns navigation
+      authority.current.beginSession("cold_restore");
+      setCurrentUser(u);
+      setAuthRole(currentActiveRole() ?? u.role);
     });
     return () => { alive = false; };
   }, []);
@@ -503,6 +538,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // once the protected session has ended. Tokens are already cleared
           // by the auth layer either way — nothing here extends a session.
           if (!interceptNav({ kind: "session_expiry", targetScreen: null })) return;
+          authority.current.endSession();
           setCurrentUser(null); setAuthRole(null);
         }
       });
@@ -513,6 +549,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const signIn = React.useCallback(async (email: string, password: string) => {
     const res = await authSignIn(email, password);
     if (res.ok) {
+      authority.current.beginSession("explicit_password_sign_in");
       setCurrentUser(res.user);
       setAuthRole(res.user.role);
       resetNav();
@@ -532,7 +569,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // the signed-in state — a wrong/locked/expired result changes nothing here.
   const verifyMfa = React.useCallback(async (mfaToken: string, code: string) => {
     const res = await authVerifyMfa(mfaToken, code);
-    if (res.ok) { setCurrentUser(res.user); setAuthRole(res.user.role); resetNav(); }
+    if (res.ok) {
+      authority.current.beginSession("explicit_mfa_sign_in");
+      setCurrentUser(res.user); setAuthRole(res.user.role); resetNav();
+    }
     return res;
   }, [resetNav]);
 
@@ -541,6 +581,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // depend on WHICH provider authenticated the adult.
   const completeClerkSignIn = React.useCallback(
     (user: AuthUser, opts?: { parentOnboarding?: boolean }) => {
+      // A Clerk session and a password session are indistinguishable from here
+      // on — including their navigation authority.
+      authority.current.beginSession("explicit_password_sign_in");
       setCurrentUser(user);
       setAuthRole(user.role);
       resetNav();
@@ -562,7 +605,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const signInLearner = React.useCallback(async (parentId: string, learnerId: string, pin: string) => {
     const res = await authPinLogin(parentId, learnerId, pin);
-    if (res.ok) { setCurrentUser(res.user); setAuthRole("learner"); resetNav(); return res; }
+    if (res.ok) {
+      authority.current.beginSession("explicit_pin_sign_in");
+      setCurrentUser(res.user); setAuthRole("learner"); resetNav();
+      return res;
+    }
     // NO fail-open. A network error / 503 must NOT grant a learner session — the
     // old "demo fallback" let anyone enter a sibling's stage by entering any PIN
     // in airplane mode. Every non-ok result (wrong PIN, locked, offline) is
@@ -571,6 +618,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [resetNav]);
   const logout = React.useCallback(() => {
     if (!interceptNav({ kind: "logout", targetScreen: null })) return;
+    // Invalidate the signed-out user+role's persisted trail (and ONLY that
+    // key — never a global wipe): the next sign-in on this device, by the same
+    // household member or another, must start at its role home rather than
+    // this session's last screen. The epoch bump kills any in-flight restore.
+    const userId = currentUser?.userId;
+    if (userId && authRole) {
+      void invalidatePersistedNav((k) => SecureStore.deleteItemAsync(k), userId, authRole);
+    }
+    authority.current.endSession();
     void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null);
     // A held link must never apply to the next user (handoff §01.1): drop the
     // in-memory route hold and both persisted holds. The in-memory INVITE
@@ -580,11 +636,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setPendingDeepLinkState(null);
     void clearPendingLink();
     void clearPendingInviteToken();
-  }, [resetNav, interceptNav]);
+  }, [resetNav, interceptNav, currentUser?.userId, authRole]);
 
   const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
     const r = await authAcceptInvite(token, password);
     if (r.ok) {
+      authority.current.beginSession("explicit_password_sign_in");
       setPendingInviteToken(null);
       setCurrentUser(r.user);
       setAuthRole(r.user.role);
@@ -609,6 +666,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!interceptNav({ kind: "role_switch", targetScreen: null })) return;
     const ok = await authSetActiveRole(r, availableRoles);
     if (ok) {
+      // A role switch starts at the selected role's home — it may not restore
+      // even the NEW role's persisted trail, let alone the old role's.
+      authority.current.beginSession("role_switch");
       setActiveLearnerIdState(null); setAuthRole(r); resetNav();
       // Clear the PERSISTED holds on a role switch (handoff §01.1). The
       // in-memory pendingDeepLink survives on purpose: the wrong-role

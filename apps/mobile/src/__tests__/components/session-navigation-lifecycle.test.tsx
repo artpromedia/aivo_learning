@@ -1,0 +1,263 @@
+/**
+ * Session/navigation lifecycle — REAL AppProvider wiring (run 33147208992).
+ *
+ * The pure lifecycle rules are pinned in src/__tests__/session-lifecycle.test.ts;
+ * this suite proves the React glue in AppContext actually obeys them, because
+ * the original defect lived in that glue: `resetNav()` cleared the
+ * restored-key marker, so an EXPLICIT sign-in re-ran the persisted-trail
+ * restore and every E2E journey woke up on the previous session's
+ * homework-session screen (iOS Keychain survives Maestro clearState).
+ *
+ * Only the process edges are mocked (identity-svc auth calls, device family
+ * memory, push registration, crash breadcrumbs). SecureStore is a real
+ * in-memory map with a controllable per-key gate so the "delayed Keychain
+ * read" is simulated deterministically — no timers, no arbitrary delays.
+ */
+import * as React from "react";
+import { Text } from "react-native";
+import { render, screen, act, waitFor } from "@testing-library/react-native";
+import * as SecureStore from "expo-secure-store";
+
+jest.mock("@mobile/auth", () => ({
+  signIn: jest.fn(async () => ({ ok: false, status: 401, message: "nope" })),
+  verifyMfa: jest.fn(async () => ({ ok: false, status: 401, message: "nope" })),
+  pinLogin: jest.fn(async () => ({ ok: false, status: 401, message: "nope" })),
+  signOut: jest.fn(async () => undefined),
+  acceptInviteWithPassword: jest.fn(async () => ({ ok: false, status: 400, message: "nope" })),
+  setActiveRole: jest.fn(async () => true),
+  currentActiveRole: jest.fn(() => null),
+  ensureFreshToken: jest.fn(async () => "ok"),
+  restoreSession: jest.fn(async () => null),
+}));
+jest.mock("@mobile/familyDevice", () => ({
+  rememberDeviceFamily: jest.fn(async () => undefined),
+}));
+jest.mock("@mobile/push", () => ({
+  resetPushRegistration: jest.fn(),
+}));
+jest.mock("@mobile/crashReport", () => ({
+  noteScreenContext: jest.fn(),
+}));
+
+import { AppProvider, useApp } from "@mobile/AppContext";
+import { navStateKey } from "@mobile/navigation/sessionLifecycle";
+import {
+  currentEntry,
+  deserializeNav,
+  initialNavState,
+  navigate as composeNav,
+  serializeNav,
+} from "@mobile/navigation/navState";
+import { topLevelScreens } from "@mobile/navigation/destinations";
+import {
+  restoreSession,
+  pinLogin,
+  signIn as authSignIn,
+  currentActiveRole,
+  type AuthUser,
+} from "@mobile/auth";
+
+const LEARNER: AuthUser = { userId: "liam", role: "learner", firstName: "Liam", availableRoles: ["learner"] };
+const PARENT: AuthUser = { userId: "dana", role: "parent", tenantId: "fam-1", firstName: "Dana", availableRoles: ["parent", "teacher"] };
+
+// ---------------------------------------------------------------------------
+// SecureStore fake: in-memory map + controllable per-key read gate.
+// ---------------------------------------------------------------------------
+
+const store = new Map<string, string>();
+const readGates = new Map<string, Promise<void>>();
+
+beforeEach(() => {
+  store.clear();
+  readGates.clear();
+  jest.clearAllMocks();
+  (SecureStore.getItemAsync as jest.Mock).mockImplementation(async (k: string) => {
+    const gate = readGates.get(k);
+    if (gate) await gate;
+    return store.get(k) ?? null;
+  });
+  (SecureStore.setItemAsync as jest.Mock).mockImplementation(async (k: string, v: string) => {
+    store.set(k, v);
+  });
+  (SecureStore.deleteItemAsync as jest.Mock).mockImplementation(async (k: string) => {
+    store.delete(k);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Probe: exposes the live context imperatively; renders the current screen id.
+// ---------------------------------------------------------------------------
+
+let app: ReturnType<typeof useApp>;
+function Probe() {
+  app = useApp();
+  return <Text testID="probe-screen">{app.screen}</Text>;
+}
+
+const renderShell = () => render(<AppProvider><Probe /></AppProvider>);
+
+const flush = () => act(async () => {});
+
+/** The stale trail the contaminated E2E flows kept waking up on. */
+const learnerHomeworkTrail = () =>
+  composeNav(initialNavState("home"), "homework-session", topLevelScreens("learner"), {});
+
+const parentDeepTrail = () =>
+  composeNav(initialNavState("home"), "learner-detail", topLevelScreens("parent"), {
+    detail: { kind: "learner", id: "l-1", title: "Ada" },
+  });
+
+const expectScreen = (id: string) => expect(screen.getByTestId("probe-screen")).toHaveTextContent(id);
+
+// ---------------------------------------------------------------------------
+
+test("A: a cold relaunch while still signed in restores the allowed prior screen", async () => {
+  store.set(navStateKey("liam", "learner"), serializeNav(learnerHomeworkTrail()));
+  (restoreSession as jest.Mock).mockResolvedValue(LEARNER);
+  (currentActiveRole as jest.Mock).mockReturnValue("learner");
+
+  renderShell();
+  await waitFor(() => expect(app.currentUser?.userId).toBe("liam"));
+  await waitFor(() => expectScreen("homework-session"));
+});
+
+test("B: logout → same learner PIN starts learner home, not the old homework session", async () => {
+  (pinLogin as jest.Mock).mockResolvedValue({ ok: true, user: LEARNER });
+  renderShell();
+  await flush();
+  const key = navStateKey("liam", "learner");
+
+  // Explicit sign-in #1 lands on learner home, then the learner works into a
+  // homework session and the trail persists.
+  await act(async () => { await app.signInLearner("dana", "liam", "1234"); });
+  expectScreen("home");
+  act(() => { app.navigate("homework-session"); });
+  expectScreen("homework-session");
+  await waitFor(() => {
+    const persisted = deserializeNav(store.get(key));
+    expect(persisted && currentEntry(persisted).screen).toBe("homework-session");
+  });
+
+  // Logout invalidates the user+role navigation key (F, wiring level).
+  act(() => { app.logout(); });
+  expect(app.currentUser).toBeNull();
+  await waitFor(() => expect(store.has(key)).toBe(false));
+
+  // The Keychain outlives everything on iOS — simulate a stale trail that
+  // somehow survived (crash before invalidation, old app version).
+  store.set(key, serializeNav(learnerHomeworkTrail()));
+
+  // Explicit sign-in #2 with the SAME PIN: learner home. Always.
+  await act(async () => { await app.signInLearner("dana", "liam", "1234"); });
+  expectScreen("home");
+  await flush(); // any stray async restore must not land afterwards…
+  expectScreen("home");
+  // …and the persisted trail now reflects the NEW session's authority.
+  await waitFor(() => {
+    const persisted = deserializeNav(store.get(key));
+    expect(persisted && currentEntry(persisted).screen).toBe("home");
+  });
+});
+
+test("C: logout → same parent password starts parent home", async () => {
+  (authSignIn as jest.Mock).mockResolvedValue({ ok: true, user: PARENT });
+  renderShell();
+  await flush();
+  const key = navStateKey("dana", "parent");
+
+  await act(async () => { await app.signIn("dana@example.com", "pw"); });
+  expectScreen("home");
+  act(() => { app.navigate("learner-detail", { detail: { kind: "learner", id: "l-1", title: "Ada" } }); });
+  expectScreen("learner-detail");
+  await waitFor(() => expect(store.has(key)).toBe(true));
+
+  act(() => { app.logout(); });
+  await waitFor(() => expect(store.has(key)).toBe(false));
+  store.set(key, serializeNav(parentDeepTrail())); // stale Keychain survivor
+
+  await act(async () => { await app.signIn("dana@example.com", "pw"); });
+  expectScreen("home");
+  await flush();
+  expectScreen("home");
+});
+
+test("D: a delayed SecureStore read cannot overwrite a newer explicit navigation", async () => {
+  const key = navStateKey("liam", "learner");
+  store.set(key, serializeNav(learnerHomeworkTrail()));
+  // Hold the nav-key read open — the session establishes, the restore hangs.
+  let releaseRead!: () => void;
+  readGates.set(key, new Promise<void>((r) => { releaseRead = r; }));
+  (restoreSession as jest.Mock).mockResolvedValue(LEARNER);
+  (currentActiveRole as jest.Mock).mockReturnValue("learner");
+
+  renderShell();
+  await waitFor(() => expect(app.currentUser?.userId).toBe("liam"));
+  expectScreen("home"); // restore still in flight
+
+  // The user (or a deep link) navigates while the Keychain read is pending.
+  act(() => { app.navigate("quizzes"); });
+  expectScreen("quizzes");
+
+  act(() => releaseRead());
+  await flush();
+  await flush();
+  // The stale homework-session trail resolved AFTER the explicit navigation —
+  // it must be discarded, not merged.
+  expectScreen("quizzes");
+});
+
+test("E: role switch starts the new role's home and cannot restore either role's old trail", async () => {
+  const parentKey = navStateKey("dana", "parent");
+  const teacherKey = navStateKey("dana", "teacher");
+  store.set(parentKey, serializeNav(parentDeepTrail()));
+  store.set(
+    teacherKey,
+    serializeNav(composeNav(initialNavState("home"), "learner-detail", topLevelScreens("teacher"), {})),
+  );
+  (restoreSession as jest.Mock).mockResolvedValue(PARENT);
+  (currentActiveRole as jest.Mock).mockReturnValue("parent");
+
+  renderShell();
+  // Cold restore is legitimate: the parent resumes their prior screen.
+  await waitFor(() => expectScreen("learner-detail"));
+
+  const readsBefore = (SecureStore.getItemAsync as jest.Mock).mock.calls.filter(([k]) => k === teacherKey).length;
+  await act(async () => { await app.switchRole("teacher"); });
+  expect(app.role).toBe("teacher");
+  expectScreen("home");
+  await flush();
+  expectScreen("home"); // the persisted teacher trail must not land late
+  const readsAfter = (SecureStore.getItemAsync as jest.Mock).mock.calls.filter(([k]) => k === teacherKey).length;
+  expect(readsAfter).toBe(readsBefore); // the switch never even read it
+});
+
+test("F: logout leaves other household members' navigation keys untouched", async () => {
+  const siblingKey = navStateKey("mia", "learner");
+  store.set(siblingKey, serializeNav(learnerHomeworkTrail()));
+  (pinLogin as jest.Mock).mockResolvedValue({ ok: true, user: LEARNER });
+
+  renderShell();
+  await flush();
+  await act(async () => { await app.signInLearner("dana", "liam", "1234"); });
+  act(() => { app.navigate("stage"); });
+  await waitFor(() => expect(store.has(navStateKey("liam", "learner"))).toBe(true));
+
+  act(() => { app.logout(); });
+  await waitFor(() => expect(store.has(navStateKey("liam", "learner"))).toBe(false));
+  expect(store.has(siblingKey)).toBe(true); // never a global wipe
+});
+
+test("two consecutive explicit sign-ins both start at the role home (DONE-WHEN gate)", async () => {
+  (pinLogin as jest.Mock).mockResolvedValue({ ok: true, user: LEARNER });
+  renderShell();
+  await flush();
+
+  for (let round = 1; round <= 2; round++) {
+    await act(async () => { await app.signInLearner("dana", "liam", "1234"); });
+    expectScreen("home");
+    act(() => { app.navigate("homework-session"); });
+    expectScreen("homework-session");
+    act(() => { app.logout(); });
+    await flush();
+  }
+});
