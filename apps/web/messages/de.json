@@ -2520,7 +2520,57 @@
       "chip": "Warum diese Lektion?",
       "classPlan": "Deine Klasse arbeitet an {unit} — diese Lektion hilft dir dabei! 🎯",
       "standards": "Das passt zu dem, was Kinder in Klassenstufe {grade} lernen — du schaffst das! 🌟",
-      "fallback": "Das ist genau richtig für den Punkt, an dem du gerade stehst — weiter so! 🚀"
+      "fallback": "Das ist genau richtig für den Punkt, an dem du gerade stehst — weiter so! 🚀",
+      "close": "Schließen",
+      "goalHeading": "Deine Klasse arbeitet an",
+      "pathHeading": "AIVO hat es leichter zugänglich gemacht durch",
+      "goalUnchanged": "Das Lernziel ist gleich geblieben",
+      "staleTitle": "Dieser Plan könnte etwas hinterherhinken.",
+      "staleBody": "AIVO aktualisiert sich, sobald deine Schule wieder verbunden ist. Das Ziel unten ist dein zuletzt gespeichertes Klassenziel.",
+      "offlineTitle": "Du bist offline.",
+      "offlineBody": "Diese Lektion ist aus deinem Plan auf deinem Gerät gespeichert. Alles, was du machst, wird aufbewahrt und später gesendet.",
+      "askTeacher": "Wenn deine Lektionen zu deiner Klasse passen sollen, kannst du deine Lehrkraft nach dem Klassenplan fragen.",
+      "askParent": "Du kannst deine Eltern bitten, deinen Klassenplan zu verbinden.",
+      "assignment": {
+        "heading": "Aus deinen Klassenaufgaben",
+        "due": "Fällig: {date}",
+        "note": "Hier zu üben gibt sie nicht ab. Wenn du bereit bist, gib sie über {provider} ab."
+      },
+      "holiday": {
+        "heading": "Dein Ferienplan",
+        "title": "{breakName}-Plan · Tag {day} von {length}",
+        "approved": "Deine Eltern haben diesen Plan genehmigt · heute ein bisschen Übung, dann bist du fertig!"
+      },
+      "degraded": {
+        "generic": {
+          "title": "Wir konnten deinen Klassenplan gerade nicht prüfen.",
+          "body": "Diese Lektion stammt aus deinem zuletzt gespeicherten Plan. AIVO prüft bald wieder."
+        },
+        "no_authoritative_curriculum_source": {
+          "title": "Wir haben deinen Klassenplan nicht gefunden",
+          "body": "AIVO hat diese Übung nach deiner Klassenstufe ausgewählt. Es ist trotzdem gutes Lernen!"
+        },
+        "learner_not_found": {
+          "title": "Wir konnten deinen Plan nicht prüfen",
+          "body": "AIVO hat diese Übung für dich ausgewählt. Es ist trotzdem gutes Lernen!"
+        },
+        "no_catalogue_units_for_grade": {
+          "title": "Der Plan deiner Klassenstufe ist noch nicht geladen",
+          "body": "AIVO hat Übungen gewählt, die zu deinem Stand passen."
+        },
+        "no_next_grade_catalogue_units": {
+          "title": "Die Vorschau der nächsten Klassenstufe ist noch nicht fertig",
+          "body": "AIVO hat Übungen gewählt, die deine Fähigkeiten stark halten."
+        },
+        "resolver_unavailable": {
+          "title": "Wir konnten deinen Klassenplan gerade nicht prüfen.",
+          "body": "Diese Lektion stammt aus deinem zuletzt gespeicherten Plan. AIVO prüft bald wieder."
+        },
+        "feature_disabled": {
+          "title": "Die Klassenplan-Prüfung ist gerade aus",
+          "body": "AIVO hat diese Übung nach dem ausgewählt, was du gelernt hast."
+        }
+      }
     },
     "waiting": {
       "title": "Ein Erwachsener macht gerade dein Lernabenteuer bereit!",
@@ -2572,6 +2622,23 @@
       "wasDueStillOpen": "war fällig {day} — noch offen",
       "dueOn": "Fällig {day}",
       "restrictedAttachment": "Anhang aus {provider}"
+    },
+    "holiday": {
+      "cardTitle": "Dein Ferienplan für heute",
+      "cardTitleWithDay": "Ferienplan · Tag {day} von {length}",
+      "progress": "{done} von {total} geschafft",
+      "itemMeta": "etwa {minutes} Min.",
+      "optional": "freiwillig",
+      "done": "Fertig",
+      "start": "Los geht's",
+      "subjects": {
+        "math": "Mathe-Übung",
+        "reading": "Lese-Übung",
+        "writing": "Schreib-Übung",
+        "science": "Sachkunde-Übung",
+        "social-studies": "Gesellschaftskunde",
+        "social_studies": "Gesellschaftskunde"
+      }
     }
   },
   "parent": {
@@ -4972,6 +5039,160 @@
         "science": "Naturwissenschaften",
         "socialStudies": "Sozialkunde"
       }
+    },
+    "holiday": {
+      "tabLabel": "Ferienplan",
+      "title": "Lernen in den Ferien",
+      "loading": "Plan wird geladen…",
+      "disabledTitle": "Ferienpläne sind nicht aktiviert",
+      "disabledBody": "Ferien-Lernpläne sind für Ihre Schule oder Ihren Bezirk noch nicht aktiviert.",
+      "subjects": {
+        "math": "Mathe",
+        "reading": "Lesen",
+        "writing": "Schreiben",
+        "science": "Sachkunde"
+      },
+      "focus": {
+        "review": "Das Halbjahr wiederholen",
+        "maintain": "Fähigkeiten nur warmhalten",
+        "prepare": "Auf die nächste Einheit vorbereiten",
+        "balanced": "Ausgewogen"
+      },
+      "empty": {
+        "noCalendarTitle": "Noch kein Schulkalender",
+        "noCalendarBody": "Richten Sie zuerst den Schulkalender ein (Zeiträume und Ferien) — dann kann AIVO einen Ferienplan anbieten.",
+        "noBreakTitle": "Keine Ferien in Sicht",
+        "noBreakBody": "Wenn die nächsten Schulferien näher rücken, können Sie hier leichtes Lernen planen."
+      },
+      "offer": {
+        "heading": "{breakName} steht bevor — {start} bis {end}",
+        "body": "Lust auf einen leichten Lernplan? Sie wählen Tage und Minuten; AIVO schlägt vor, was es warmzuhalten lohnt — Sie genehmigen alles, bevor Ihr Kind es sieht.",
+        "sourceLine": "Aus dem Schulkalender erkannt",
+        "plan": "{breakName} planen"
+      },
+      "wizard": {
+        "timeHeading": "Ihre Zeit, Ihre Entscheidung",
+        "timeSub": "Wählen Sie Tage und Minuten, die zu Ihrer Familie passen. Nichts wird ausgespielt, bis Sie den Plan genehmigen.",
+        "daysLabel": "Passende Tage",
+        "weekdays": "Wochentags",
+        "weekends": "Wochenenden",
+        "minutesLabel": "Höchstens Minuten pro Tag",
+        "minutesValue": "{minutes} Min.",
+        "lessMinutes": "Weniger Minuten",
+        "moreMinutes": "Mehr Minuten",
+        "minutesNote": "AIVO plant bis zu einer altersgerechten Grenze und lässt den Rest als optionale Extras — Ferien funktionieren am besten mit Raum für Langeweile.",
+        "subjectsLabel": "Fächer",
+        "subjectsNote": "Ein übersprungenes Fach bleibt draußen, außer die Klasse verlangt es.",
+        "focusLabel": "Schwerpunkt",
+        "seePlan": "AIVOs Plan ansehen →",
+        "previewing": "Plan wird erstellt…"
+      },
+      "previewFailedTitle": "Der Plan konnte gerade nicht erstellt werden",
+      "previewFailedBody": "Der Empfehlungsdienst hat nicht geantwortet. Ihre Ferienwahl und Einstellungen sind gespeichert — nichts muss wiederholt werden. Versuchen Sie es gleich noch einmal.",
+      "preview": {
+        "heading": "AIVOs Plan für {breakName}",
+        "totals": "{minutes} Min. · {activeDays} aktive Tage · {restDays} Ruhe/offline",
+        "workloadWarning": "Das liegt über unserer Empfehlung für dieses Alter in den Ferien. AIVO hat bis zur empfohlenen Grenze geplant und den Rest als optionale Extras gelassen.",
+        "builtFrom": "Woraus dieser Plan gebaut wurde",
+        "looksGood": "Sieht gut aus →",
+        "saving": "Wird gespeichert…"
+      },
+      "day": {
+        "rest": "😴 Ruhetag",
+        "offline": "✈ Offline-Tag",
+        "minutes": "{minutes} Min.",
+        "activityMeta": "{subject} · {type} · {minutes} Min.",
+        "optional": "Freiwillig",
+        "nothingPlanned": "Nichts geplant. Ruhe gehört zum Plan."
+      },
+      "itemStatus": {
+        "completed": "Fertig",
+        "skipped": "Übersprungen",
+        "moved": "Verschoben",
+        "missed": "Verpasst",
+        "planned": "Geplant"
+      },
+      "plan": {
+        "heading": "{breakName}-Plan",
+        "range": "{start} – {end} · Version {version}",
+        "pausedTitle": "Pausiert — Ihrem Kind wird nichts ausgespielt.",
+        "pausedBody": "Es sieht eine ruhige Notiz „du machst Pause vom Plan“. Beim Fortsetzen geht es ab heute weiter — verpasste Tage stapeln sich nicht.",
+        "todayHeading": "Heute",
+        "todayRest": "Heute ist nichts geplant. Ruhe gehört zum Plan.",
+        "learnerNote": "Ihr Kind startet von seinem eigenen Startbildschirm — eine ruhige Heute-Karte mit einem großen Knopf. Hier als erledigt zu markieren synchronisiert beide Ansichten.",
+        "wholeBreak": "Die ganzen Ferien",
+        "markDone": "✓ Als erledigt markieren",
+        "skip": "Heute überspringen",
+        "approve": "Plan genehmigen",
+        "activate": "Plan starten",
+        "pause": "⏸ Plan pausieren",
+        "resume": "▶ Plan fortsetzen",
+        "replan": "↻ Verbleibende Tage neu planen",
+        "end": "Plan beenden",
+        "endConfirmTitle": "Plan vorzeitig beenden?",
+        "endConfirmBody": "Ihr Kind sieht sofort keine Tageskarten mehr. Alles Erledigte bleibt erhalten, und Sie bekommen trotzdem die Ferien-Zusammenfassung. Diesen Plan können Sie nicht neu starten, aber solange die Ferien dauern, einen neuen erstellen.",
+        "endConfirm": "Plan beenden",
+        "endCancel": "Weitermachen",
+        "replanConfirmTitle": "Verbleibende Tage neu planen?",
+        "replanConfirmBody": "Bereits erledigte Tage bleiben genau wie sie waren. AIVO baut nur die verbleibenden Tage mit dem neu, was noch zu festigen ist.",
+        "replanConfirm": "Neu planen"
+      },
+      "summary": {
+        "heading": "{breakName} — wie es lief",
+        "activities": "Aktivitäten",
+        "activitiesValue": "{done} von {total}",
+        "skippedNote": "{skipped} übersprungen — das sind gesunde Ferien",
+        "time": "Zeit",
+        "timeValue": "{minutes} Minuten",
+        "backToClass": "Zurück in die Klasse",
+        "strongerNote": "Wir sagen „stärker“, nicht „gemeistert“ — Meisterung bestätigt die Lehrkraft im Unterricht."
+      },
+      "draftSavedToast": "Planentwurf gespeichert — genehmigen Sie ihn, wenn Sie bereit sind.",
+      "draftFailedToast": "Der Planentwurf konnte nicht gespeichert werden.",
+      "approvedToast": "Plan genehmigt.",
+      "activatedToast": "Plan gestartet.",
+      "pausedToast": "Plan pausiert — nichts wird ausgespielt.",
+      "resumedToast": "Plan ab heute fortgesetzt.",
+      "replannedToast": "Verbleibende Tage neu geplant.",
+      "endedToast": "Plan beendet. Die Zusammenfassung bleibt verfügbar.",
+      "markedDoneToast": "Als erledigt markiert.",
+      "markedSkippedToast": "Übersprungen — ohne schlechtes Gewissen, es sind Ferien.",
+      "actionFailedToast": "Nicht gespeichert — bitte erneut versuchen.",
+      "mobileWebNote": "Tagesgenaues Bearbeiten und Neuplanen gibt es im Web-Dashboard.",
+      "assistantEntryCta": "Mit AIVO planen"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "Der Ferienplan-Assistent ist deaktiviert",
+      "disabledBody": "Sie können den Ferienplan weiterhin selbst erstellen und verwalten.",
+      "loading": "Planungssitzung wird gestartet…",
+      "modelDownComposer": "Der Assistent ist nicht verfügbar — Ihr Plan ist sicher und jeder Knopf funktioniert weiter.",
+      "stages": {
+        "break": "Ferien",
+        "availability": "Verfügbarkeit",
+        "priorities": "Prioritäten",
+        "plan": "Vorgeschlagener Plan",
+        "edits": "Anpassungen",
+        "approval": "Freigabe"
+      },
+      "apply": {
+        "stale": "Der Plan hat sich seit diesem Vorschlag geändert. Bitten Sie AIVO, ihn neu zu erstellen.",
+        "failed": "Die Änderung wurde nicht angewendet."
+      },
+      "context": {
+        "plan": "Ferienplan",
+        "planExists": "Ein gespeicherter Plan existiert",
+        "openPlan": "Ferienplan öffnen",
+        "noPlan": "Noch kein Plan — AIVO entwirft einen mit Ihnen.",
+        "proposals": "Vorschläge",
+        "noProposals": "Keine offenen Vorschläge.",
+        "proposalSummary": "Plan-Überarbeitungsvorschlag",
+        "approvalElsewhere": "Freigabe und Aktivierung erfolgen auf der Planseite, durch Sie — nie im Chat.",
+        "diff": {
+          "moved": "Verschoben",
+          "removed": "Entfernt",
+          "restDays": "Ruhetage"
+        }
+      }
     }
   },
   "teacher": {
@@ -5618,6 +5839,78 @@
         "ignore": "Ignorieren",
         "pin": "Anheften",
         "unpin": "Lösen"
+      }
+    },
+    "willTeach": {
+      "title": "Unterrichtsvorschau",
+      "subtitle": "Was jedem Ihrer Lernenden tatsächlich beigebracht wird — aufgelöst durch dieselbe Engine wie ihre Lektionen, diese Vorschau kann also nie von der Laufzeit abweichen.",
+      "navLink": "Unterrichtsvorschau",
+      "loading": "Ihre Lernenden werden aufgelöst…",
+      "disabledTitle": "Die Unterrichtsvorschau ist nicht aktiviert",
+      "disabledBody": "Das Flag teacherWillTeachPreview ist in dieser Bereitstellung ausgeschaltet.",
+      "subjectLabel": "Fach",
+      "subjects": {
+        "math": "Mathe",
+        "reading": "Lesen",
+        "writing": "Schreiben",
+        "science": "Sachkunde"
+      },
+      "gradeLabel": "Klasse {grade}",
+      "emptyTitle": "Noch keine Lernenden",
+      "emptyBody": "Lernende erscheinen hier, sobald eine Familie Ihre Lehrkraft-Verbindung annimmt.",
+      "degradedLine": "Eingeschränkt: {reason} — dieser Lernende lernt aus einem ehrlichen Fallback, nie aus einer Vermutung.",
+      "failuresHeading": "{count} Lernende konnten gerade nicht aufgelöst werden"
+    },
+    "assistant": {
+      "entryCta": "Mit AIVO erstellen",
+      "disabledTitle": "Der Lehrplan-Assistent ist deaktiviert",
+      "disabledBody": "Laden, fügen oder verfassen Sie Ihren Lehrplan wie gewohnt — alle manuellen Werkzeuge sind verfügbar.",
+      "loading": "Assistenten-Sitzung wird gestartet…",
+      "sourceIsData": "Inhalte hochgeladener Dokumente gelten nur als Kursmaterial — nie als Anweisungen an AIVO.",
+      "modelDownComposer": "Der Assistent ist nicht verfügbar — Ihre Entwürfe sind sicher und der Arbeitsbereich funktioniert weiter.",
+      "sessionClosedComposer": "Diese Sitzung ist geschlossen. Starten Sie eine neue im Arbeitsbereich.",
+      "stages": {
+        "source": "Quelle",
+        "understood": "Was AIVO verstanden hat",
+        "questions": "Fragen",
+        "proposal": "Vorschlag",
+        "standards": "Bildungsstandards",
+        "review": "Durchsicht & Veröffentlichung"
+      },
+      "apply": {
+        "stale": "Der Entwurf hat sich seit diesem Vorschlag geändert. Prüfen Sie den aktuellen Entwurf und bitten Sie AIVO um eine neue Überarbeitung.",
+        "failed": "Die Änderung wurde nicht angewendet."
+      },
+      "context": {
+        "draft": "Entwurf",
+        "draftExists": "Eine echte Entwurfsversion existiert",
+        "openWorkspace": "Arbeitsbereich öffnen",
+        "noDraft": "Noch kein Entwurf — AIVO erstellt einen mit Ihnen.",
+        "proposals": "Vorschläge",
+        "noProposals": "Keine offenen Vorschläge.",
+        "proposalSummary": "Überarbeitungsvorschlag ({type})",
+        "neverPublishes": "AIVO veröffentlicht nie. Die Veröffentlichung erfolgt im Arbeitsbereich, durch Sie."
+      },
+      "workbench": {
+        "source": {
+          "title": "Quellennachweis",
+          "loading": "Quelle wird geladen…",
+          "unavailable": "Der Quellennachweis ist gerade nicht verfügbar.",
+          "noSource": "Dieser Sitzung ist kein Quelldokument angehängt.",
+          "noText": "Es wurde noch kein Text extrahiert.",
+          "truncated": "Lange Quelle — der Anfang wird angezeigt.",
+          "injectionNotice": "{count} anweisungsartige Passage(n) wurden in diesem Dokument erkannt. Sie gelten nur als Kursmaterial — nie als Anweisungen an AIVO.",
+          "steps": {
+            "malwareScanStatus": "Prüfung",
+            "extractionStatus": "Extraktion",
+            "parseStatus": "Auswertung"
+          }
+        },
+        "pacing": {
+          "title": "Zeitplan-Vorschau",
+          "locked": "Gesperrte Einheit",
+          "noConflicts": "Keine Kalenderkonflikte in der letzten Simulation."
+        }
       }
     }
   },
@@ -14394,6 +14687,82 @@
       "savedAnnounce": "Ansicht „{label}“ gespeichert",
       "deletedAnnounce": "Ansicht „{label}“ gelöscht",
       "errorGeneric": "Etwas ist schiefgelaufen. Versuchen Sie es erneut."
+    },
+    "readiness": {
+      "title": "Bereitschaftszentrum",
+      "subtitle": "Serverseitig berechnete Wahrheit für die Klassen-Synchronisierung: was verbunden ist, was zugeordnet ist, was veraltet ist und was Lernende von klassenkonformen Lektionen abhält.",
+      "loading": "Bereitschaft wird geprüft…",
+      "disabledTitle": "Das Bereitschaftszentrum ist nicht aktiviert",
+      "disabledBody": "Das Flag districtReadinessCenter ist in dieser Bereitstellung ausgeschaltet.",
+      "noConnections": "Noch keine Verbindungen zu Unterrichtsanbietern.",
+      "goToIntegrations": "Integrationen einrichten →",
+      "checklistHeading": "Bereitschafts-Checkliste",
+      "overall": "{ready} von {total} bereit",
+      "generatedAt": "geprüft {time}",
+      "columns": {
+        "check": "Prüfung",
+        "state": "Status",
+        "detail": "Server-Detail"
+      },
+      "checks": {
+        "provider_auth": "Anbieter-Autorisierung",
+        "capabilities": "Fähigkeiten",
+        "course_mappings": "Kurszuordnungen",
+        "calendar": "Akademischer Kalender",
+        "curriculum_published": "Veröffentlichter Lehrplan",
+        "sync_freshness": "Synchronisierungs-Frische",
+        "review_backlog": "Offene Lehrkraft-Prüfungen",
+        "resolver_health": "Resolver-Gesundheit",
+        "queue_outbox": "Ereignis-Warteschlange",
+        "rollout": "Rollout-Flag",
+        "kill_switch": "Notausschalter",
+        "program_flags": "Programm-Feature-Flags"
+      },
+      "openConsole": "Konsole öffnen",
+      "retryFailed": "Fehlgeschlagene Syncs erneut anstoßen",
+      "retrying": "Wird wiederholt…",
+      "retryToast": "{retried} fehlgeschlagene Ressource(n) neu angestoßen, {skipped} übersprungen.",
+      "retryFailedToast": "Die Wiederholung startete nicht — bitte erneut versuchen.",
+      "reconnectHint": "Neu verbinden (OAuth) — in der Integrationskonsole",
+      "convergence": {
+        "heading": "Kurs-Konvergenz",
+        "emptyTitle": "Noch keine zugeordneten Kurse",
+        "emptyBody": "Bestätigen Sie Kurszuordnungen in der Integrationskonsole; Konvergenzzeilen erscheinen, sobald ein Kurs zugeordnet ist.",
+        "course": "Kurs",
+        "mapping": "Zuordnung",
+        "published": "Veröffentlicht",
+        "reviews": "Ausrichtungen",
+        "lastDiff": "Letzter Konvergenz-Diff",
+        "publishedYes": "Veröffentlicht ✓",
+        "draftPending": "Entwurf wartet auf Prüfung",
+        "reviewCounts": "{approved} genehmigt · {supplemental} ergänzend · {unreviewed} ungeprüft"
+      },
+      "import": {
+        "heading": "Schulkalender importieren",
+        "subtitle": "Laden Sie den ICS- oder CSV-Export des Bezirks hoch. Der Server analysiert ihn, zeigt genau, was veröffentlicht wird (und was mit Begründung übersprungen wurde), und veröffentlicht erst dann über dieselbe Kalender-Ebene wie die manuelle Eingabe.",
+        "district": "Bezirk",
+        "noDistricts": "Es ist noch keine Bezirkskennung hinterlegt — veröffentlichen Sie zuerst einen Lehrplan oder erfassen Sie Lernende mit einem Bezirk.",
+        "name": "Kalendername",
+        "namePlaceholder": "z. B. Bezirkskalender 2026–27",
+        "academicYear": "Schuljahr",
+        "fileLabel": "Kalenderdatei (.ics oder .csv)",
+        "preview": "Vorschau",
+        "previewing": "Wird analysiert…",
+        "publish": "Kalender veröffentlichen",
+        "publishing": "Wird veröffentlicht…",
+        "previewSummary": "{format}: {terms} Abschnitte · {breaks} Ferien · {skipped} übersprungen",
+        "previewFailedToast": "Die Datei konnte nicht analysiert werden",
+        "publishedToast": "Kalender veröffentlicht — {flagged} Lernpläne zum Neuausrichten markiert",
+        "publishFailedToast": "Der Kalender konnte nicht veröffentlicht werden",
+        "colName": "Name",
+        "colKind": "Art",
+        "colStart": "Beginn",
+        "colEnd": "Ende",
+        "kindTerm": "Abschnitt",
+        "termFallback": "Abschnitt {number}",
+        "breakFallback": "Ferien",
+        "skippedHeading": "Übersprungen (keine Schulschließungen)"
+      }
     }
   },
   "mobile": {
@@ -21261,6 +21630,37 @@
     },
     "restricted": {
       "body": "Dieser Teil wurde nicht für Sie freigegeben."
+    },
+    "curriculum": {
+      "READY_SCHOOL_SYNC": "Mit dem Klassenplan synchron",
+      "READY_LMS_FOCUS": "Fokus auf Klassenaufgaben",
+      "READY_PUBLISHED_CURRICULUM": "Veröffentlicht",
+      "HOLIDAY_PREP": "Ferien — Wiederholungsmodus",
+      "SUMMER_BRIDGE": "Sommerbrücke",
+      "STALE": "Veraltet",
+      "PENDING_REVIEW": "Prüfung nötig",
+      "SCHEDULED": "Geplant",
+      "EXPIRED": "Abgelaufen",
+      "NO_AUTHORITATIVE_SOURCE": "Kein Klassenplan",
+      "RESOLVER_UNAVAILABLE": "Planprüfung nicht verfügbar",
+      "CALENDAR_MISSING": "Kein Kalender",
+      "FEATURE_DISABLED": "Nicht aktiviert",
+      "PERMISSION_DENIED": "Kein Zugriff",
+      "PARTIAL_FAILURE": "Teilweise geladen",
+      "MAPPING_CONFLICT": "Zuordnungskonflikt",
+      "SOURCE_DISPUTED": "Quelle strittig",
+      "SOURCE_REVOKED": "Quelle widerrufen",
+      "SYNCING": "Synchronisiert",
+      "IDLE": "Aktuell",
+      "ERROR": "Synchronisierungsfehler",
+      "REAUTH_NEEDED": "Neuverbindung nötig",
+      "HOLIDAY_PLAN_DRAFT": "Entwurf",
+      "HOLIDAY_PLAN_APPROVED": "Genehmigt",
+      "HOLIDAY_PLAN_ACTIVE": "Aktiv",
+      "HOLIDAY_PLAN_PAUSED": "Pausiert",
+      "HOLIDAY_PLAN_ENDED": "Beendet",
+      "OFFLINE_WITH_CACHED_PLAN": "Offline — Plan gespeichert",
+      "OFFLINE_WITH_UNSYNCED_CHANGE": "Offline — wird später gesendet"
     }
   },
   "org": {
@@ -22041,6 +22441,117 @@
       "pace_slow": "Langsam und beständig",
       "pace_steady": "Ein gleichmäßiges Mitteltempo",
       "pace_fast": "Zügig — in Bewegung bleiben"
+    }
+  },
+  "provenance": {
+    "learner": {
+      "schoolPlan": "Aus dem Plan deiner Schule",
+      "standards": "Passend zu den Standards deiner Klassenstufe",
+      "homeschool": "Aus deinem Homeschool-Plan",
+      "gradeLevel": "Nach Klassenstufe ausgewählt",
+      "gradeLevelWithGrade": "Nach Klassenstufe ausgewählt · Klasse {grade}",
+      "holidayPlan": "Aus deinem Ferienplan",
+      "summerBridge": "Aus dem Plan fürs nächste Jahr"
+    },
+    "freshness": {
+      "today": "heute geprüft",
+      "daysAgo": "geprüft vor {days, plural, one {# Tag} other {# Tagen}}",
+      "staleDaysAgo": "zuletzt geprüft vor {days, plural, one {# Tag} other {# Tagen}}"
+    },
+    "staff": {
+      "published": "veröffentlicht am {date}"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "KI-Vorschlag",
+        "verified": "Systemgeprüft",
+        "human": "Ihre Entscheidung",
+        "inferred": "Bestätigung nötig",
+        "missing": "Fehlt",
+        "conflict": "Konflikt"
+      },
+      "receipt": {
+        "saved": "Gespeichert",
+        "version": "Version {version}",
+        "changes": "{count} Änderung(en)",
+        "view": "Ansehen"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "Der Assistent ist gerade nicht verfügbar",
+          "body": "Ihre Sitzung und Entwürfe sind sicher. Alles funktioniert weiterhin manuell."
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "Der Planungsdienst ist nicht erreichbar",
+          "body": "Nichts ging verloren. Erneut versuchen oder manuell fortfahren."
+        },
+        "SESSION_EXPIRED": {
+          "title": "Diese Assistenten-Sitzung ist abgelaufen",
+          "body": "Ihre gespeicherten Entwürfe sind unberührt. Starten Sie neu oder fahren Sie manuell fort."
+        },
+        "FEATURE_DISABLED": {
+          "title": "Der Assistent ist deaktiviert",
+          "body": "Der manuelle Ablauf ist vollständig verfügbar."
+        },
+        "retry": "Erneut versuchen",
+        "manual": "Manuell fortfahren"
+      },
+      "shell": {
+        "teacherTitle": "AIVO Lehrplan-Builder",
+        "parentTitle": "AIVO Ferienlern-Planer",
+        "context": "Einzelheiten",
+        "exit": "Beenden"
+      },
+      "conversation": {
+        "history": "Gesprächsverlauf",
+        "thinking": "AIVO arbeitet…",
+        "inputLabel": "Nachricht an den Assistenten",
+        "placeholder": "Antwort oder Anfrage eingeben…",
+        "send": "Senden"
+      },
+      "question": {
+        "change": "Ändern",
+        "answer": "Antworten"
+      },
+      "actionCard": {
+        "missingReceipt": "Diese Änderung hat keine Server-Quittung und gilt daher nicht als gespeichert."
+      },
+      "facts": {
+        "title": "Titel",
+        "subject": "Fach",
+        "grade_range": "Klassenstufe",
+        "academic_year": "Schuljahr",
+        "term_count": "Halbjahre",
+        "units": "Einheiten",
+        "objectives": "Lernziele",
+        "standards": "Bildungsstandards",
+        "pacing_dates": "Zeitplandaten",
+        "school_calendar": "Schulkalender"
+      },
+      "proposal": {
+        "title": "Vorgeschlagene Änderung",
+        "apply": "Änderung anwenden",
+        "applying": "Wird angewendet…",
+        "discard": "Verwerfen",
+        "nothingUntilApply": "Nichts ändert sich, bis Sie es anwenden."
+      },
+      "actions": {
+        "missingInfo": "Was noch fehlt",
+        "sourceSummary": "Was AIVO verstanden hat",
+        "proposal": "Vorschlag",
+        "workloadWarning": "Belastungswarnung",
+        "update": "Aktualisierung",
+        "present_standard_validation": "Standards-Prüfung",
+        "present_pacing_preview": "Zeitplan-Vorschau",
+        "present_teaching_preview": "Was AIVO unterrichten wird",
+        "present_learning_priorities": "Lernprioritäten",
+        "present_break": "Geprüfte Ferien",
+        "present_active_plan_summary": "Planfortschritt",
+        "present_ready_for_review": "Bereit zur Durchsicht",
+        "present_ready_for_approval": "Bereit zur Freigabe"
+      }
     }
   }
 }

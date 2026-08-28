@@ -17,12 +17,12 @@ export default async function TutorStagePage({
   searchParams,
 }: {
   params: Promise<{ tutorId: string }>;
-  searchParams: Promise<{ mode?: string }>;
+  searchParams: Promise<{ mode?: string; holidayItem?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { tutorId } = await params;
-  const { mode } = await searchParams;
+  const { mode, holidayItem } = await searchParams;
   // ADR-003 §1 / AIVO-P1-14: real microphone capture on speak steps requires
   // BOTH the org flag AND a recorded per-learner speech-capture consent — the
   // general onboarding consent does not cover recording a child's voice.
@@ -40,6 +40,13 @@ export default async function TutorStagePage({
       tutorSlug={tutorId}
       mode={mode === "homework" ? "homework" : "lesson"}
       realSpeechCapture={flags.stageRealSpeechCapture && speechCaptureConsented}
+      // Syllabus-sync S1: full "Same goal, different path" panel. Off (or no
+      // server descriptor) → the legacy WhyLessonChip renders verbatim.
+      whyLessonPanel={flags.whyLessonPanel}
+      // Syllabus-sync WS11: a holiday-card launch pins the parent-approved
+      // item; the SERVER validates plan state — a bad/paused id surfaces as
+      // an honest error, never a silent normal lesson.
+      holidayPlanItemId={flags.holidayPlans && holidayItem ? holidayItem : undefined}
     />
   );
 }

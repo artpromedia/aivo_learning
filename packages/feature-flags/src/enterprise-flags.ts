@@ -59,6 +59,21 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   classroomSyncSubmissions: "AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS",
   classroomSyncFocus: "AIVO_FEATURE_CLASSROOM_SYNC_FOCUS",
   classroomSyncNotifications: "AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS",
+  // Syllabus-sync + holiday-learning program (design handoff S0-S6).
+  // curriculumTargetV2 is a KILL SWITCH (default ON — the primary Lesson
+  // Shell's canonical-resolver integration IS the shipped path); the four
+  // surface flags are dark-launch rollout gates.
+  curriculumTargetV2: "AIVO_FEATURE_CURRICULUM_TARGET_V2",
+  whyLessonPanel: "AIVO_FEATURE_WHY_LESSON_PANEL",
+  holidayPlans: "AIVO_FEATURE_HOLIDAY_PLANS",
+  districtReadinessCenter: "AIVO_FEATURE_DISTRICT_READINESS_CENTER",
+  teacherWillTeachPreview: "AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW",
+  // Planning Assistant program: platform master + one flag per workflow.
+  // Both workflows require planningAssistant AND their own flag; kill
+  // switches derive automatically and are honored by this base resolver.
+  planningAssistant: "AIVO_FEATURE_PLANNING_ASSISTANT",
+  syllabusAssistant: "AIVO_FEATURE_SYLLABUS_ASSISTANT",
+  holidayLearningAssistant: "AIVO_FEATURE_HOLIDAY_LEARNING_ASSISTANT",
   // Personalized Lesson Explainer (ADR 0017): the optional ~90s pre-lesson
   // preview. Kill switch AIVO_KILL_LESSON_EXPLAINERS derives automatically.
   personalizedLessonExplainers: "AIVO_FEATURE_LESSON_EXPLAINERS",
@@ -88,12 +103,44 @@ export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
 
 export type EnterpriseFeatureFlags = Record<EnterpriseFlagKey, boolean>;
 
+/**
+ * Kill-switch env name for a manifest flag: `AIVO_KILL_<NAME>` derives from
+ * the flag env by dropping the `AIVO_FEATURE_` prefix (same derivation as
+ * tenant-flags' killSwitchEnvVar — kept here so the BASE resolver can apply
+ * it; tenant-flags re-exports this one).
+ */
+export function enterpriseKillSwitchEnvVar(key: EnterpriseFlagKey): string {
+  return `AIVO_KILL_${ENTERPRISE_FLAG_ENV_VARS[key].replace(/^AIVO_FEATURE_/, "")}`;
+}
+
+/**
+ * Kill switches are applied HERE, in the one base resolver, not only in the
+ * tenant-override layer: every server gate that calls bare
+ * `resolveEnterpriseFlags(process.env)` (holiday routes, WhyLesson
+ * assembly, will-teach, readiness rollup) must honor `AIVO_KILL_<NAME>`,
+ * or the documented "one env stops the feature everywhere at once"
+ * contract silently holds only for tenant-resolved callers. Kill wins over
+ * the feature env AND the default; the tenant resolver re-applies it after
+ * overrides (idempotent), keeping "kill beats an ON override" intact.
+ */
+function applyKillSwitches(
+  source: Record<string, string | undefined>,
+  flags: EnterpriseFeatureFlags,
+): EnterpriseFeatureFlags {
+  for (const key of Object.keys(ENTERPRISE_FLAG_ENV_VARS) as EnterpriseFlagKey[]) {
+    if (readBooleanFromSource(source, enterpriseKillSwitchEnvVar(key), false)) {
+      flags[key] = false;
+    }
+  }
+  return flags;
+}
+
 export function resolveEnterpriseFlags(
   source: Record<string, string | undefined> = typeof process !== "undefined" && process?.env
     ? (process.env as Record<string, string | undefined>)
     : {},
 ): EnterpriseFeatureFlags {
-  return {
+  return applyKillSwitches(source, {
     problemSessionLedger: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.problemSessionLedger,
@@ -245,6 +292,39 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.classroomSyncNotifications,
       false,
     ),
+    // Syllabus-sync program: kill switch defaults ON; surfaces dark-launch.
+    curriculumTargetV2: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.curriculumTargetV2,
+      true,
+    ),
+    whyLessonPanel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.whyLessonPanel, false),
+    holidayPlans: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.holidayPlans, false),
+    districtReadinessCenter: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter,
+      false,
+    ),
+    teacherWillTeachPreview: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.teacherWillTeachPreview,
+      false,
+    ),
+    planningAssistant: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.planningAssistant,
+      false,
+    ),
+    syllabusAssistant: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.syllabusAssistant,
+      false,
+    ),
+    holidayLearningAssistant: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.holidayLearningAssistant,
+      false,
+    ),
     personalizedLessonExplainers: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.personalizedLessonExplainers,
@@ -261,7 +341,7 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
       false,
     ),
-  };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -694,6 +774,86 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     description:
       "Enables Google Classroom Cloud Pub/Sub change-feed registrations and the push endpoint. OFF → polling reconciliation only (the reliability fallback that always stays on).",
     surface: "integrations",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  curriculumTargetV2: {
+    key: "curriculumTargetV2",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.curriculumTargetV2,
+    label: "Canonical instructional target (Lesson Shell)",
+    description:
+      "KILL SWITCH for the primary Lesson Shell's live curriculum resolution (brain-svc resolver + Classroom Sync focus overlay). Default TRUE — the canonical target IS the shipped path. Flipping OFF stops the resolver/focus calls for new lesson prepares; sessions persist an honest feature_disabled degraded provenance instead of a fabricated school-sync claim.",
+    surface: "ai",
+    riskBand: "high",
+    defaultValue: true,
+  },
+  whyLessonPanel: {
+    key: "whyLessonPanel",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.whyLessonPanel,
+    label: "Learner Why-This-Lesson panel",
+    description:
+      "The learner-facing 'Same goal, different path' panel (goal card + adaptation card + provenance) behind the existing WhyLesson chip. OFF → the chip renders its legacy single sentence verbatim; no dead surface.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  holidayPlans: {
+    key: "holidayPlans",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.holidayPlans,
+    label: "Parent holiday learning plans",
+    description:
+      "Parent-approved break-learning plans: hub eligibility card, creation wizard, active daily plan, replan, and the learner's holiday launch card. OFF → the surfaces are absent (never dead buttons); server-side drafts persist untouched and active plans keep serving until their effective end per rollout notes.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  districtReadinessCenter: {
+    key: "districtReadinessCenter",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.districtReadinessCenter,
+    label: "District readiness + calendar center",
+    description:
+      "The Readiness/Curriculum/Calendar tabs of the district integrations console (server-computed readiness rollup, LMS convergence review, calendar hierarchy). OFF → the current console renders verbatim; readiness endpoints stay admin-readable.",
+    surface: "enterprise",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  teacherWillTeachPreview: {
+    key: "teacherWillTeachPreview",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.teacherWillTeachPreview,
+    label: "Teacher will-teach-today preview",
+    description:
+      "The teacher workspace tab that previews exactly what AIVO will teach each learner today (per-learner delivery/adaptations/source/degradation, team-authorization gated). OFF → the tab is absent.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
+  planningAssistant: {
+    key: "planningAssistant",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.planningAssistant,
+    label: "Planning Assistant platform",
+    description:
+      "Master gate for the adult planning-assistant platform (bounded AI, family-svc-orchestrated). Both workflows additionally require their own flag. OFF → assistant routes answer 409 feature_disabled and surfaces render the labeled disabled state; the manual teacher intake and parent holiday workflows are untouched. Kill: AIVO_KILL_PLANNING_ASSISTANT stops new AI turns everywhere at once; persisted drafts, proposals, and active holiday plans stay readable and manually editable.",
+    surface: "ai",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  syllabusAssistant: {
+    key: "syllabusAssistant",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.syllabusAssistant,
+    label: "Teacher Syllabus Builder assistant",
+    description:
+      "The teacher_syllabus assistant workflow (Guide me / Build with AIVO): conversation-driven curriculum drafting into REAL NEEDS_REVIEW versions. The assistant can never publish — PublishSheet stays the only publish path. Requires planningAssistant. OFF → entry points absent; upload/paste/author/review/publish unchanged.",
+    surface: "ai",
+    riskBand: "medium",
+    defaultValue: false,
+  },
+  holidayLearningAssistant: {
+    key: "holidayLearningAssistant",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.holidayLearningAssistant,
+    label: "Parent Holiday Planner assistant",
+    description:
+      "The parent_holiday_learning assistant workflow: conversational holiday-plan drafting over the deterministic planner. Approval and activation stay separate authenticated commands — never assistant turns. Requires planningAssistant. OFF → assistant entry absent; the manual break/preferences/preview/approve flow (holidayPlans flag) unchanged; an ACTIVE plan keeps running.",
+    surface: "ai",
     riskBand: "medium",
     defaultValue: false,
   },

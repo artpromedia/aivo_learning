@@ -1321,6 +1321,177 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-27. 0242 is purely additive (five new
+  // planning_assistant_* tables). The reverse drops them child-first —
+  // discarding assistant sessions/turns/tool receipts/proposals recorded
+  // while 0242 was live; migrate-down auto-exports all five tables first
+  // (destructive-exports.json), so the rollback is lossless-by-default.
+  "0242_planning_assistant": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: purely additive forward migration (five new tables).
+-- Drops discard planning-assistant sessions, visible turns, tool receipts,
+-- proposals, and approval decisions recorded while 0242 was live — the
+-- migrate-down runner exports all five tables to JSONL before applying
+-- this. Child tables drop first so no FK blocks the parent drops.
+DROP INDEX IF EXISTS "planning_assistant_approvals_proposal_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_approvals";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_proposals_session_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_proposals";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_tool_runs_idem_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_tool_runs_session_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_tool_runs";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_turns_client_event_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_turns_seq_uq";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_turns";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_sessions_expires_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_sessions_learner_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_sessions_actor_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "planning_assistant_sessions_tenant_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "planning_assistant_sessions";
+`,
+  // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-27. 0241 widens school_calendars to hierarchical scopes
+  // (scope_type/scope_id, learner_id NULL-able for non-LEARNER rows), adds the
+  // pacing_curriculum_event_log consumer table, and pins curriculum
+  // assignment/version + rebase_state onto learner_pacing_plans. The reverse
+  // deletes ONLY calendars unrepresentable in the pre-0241 shape (scoped
+  // rows with no learner_id) before restoring learner_id NOT NULL; every
+  // row that names a learner is preserved exactly.
+  "0241_hierarchical_calendars_pacing_sync": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: forward migration is additive except learner_id
+-- DROP NOT NULL. Non-LEARNER calendars (district/school/classroom rows
+-- created while 0241 was live) cannot exist in the pre-0241 shape, so they
+-- are deleted — export school_calendars scope_type <> 'LEARNER' first if a
+-- rollback happens after districts published shared calendars. Dropping the
+-- event log discards processed-event bookkeeping only; outbox rows on the
+-- producer side remain the durable source. Dropping the plan pins discards
+-- sync provenance, not the plans themselves.
+ALTER TABLE "learner_pacing_plans" DROP CONSTRAINT IF EXISTS "learner_pacing_plans_rebase_state_check";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "learner_pacing_plans_curriculum_assignment_idx";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "rebase_state";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_synced_at";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_authority";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_version_id";
+--> statement-breakpoint
+ALTER TABLE "learner_pacing_plans" DROP COLUMN IF EXISTS "curriculum_assignment_id";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "pacing_curriculum_event_log";
+--> statement-breakpoint
+-- Only calendars UNREPRESENTABLE in the pre-0241 shape (no learner_id)
+-- must go; a scoped row that still names a learner survives the NOT NULL
+-- restore. Detach holiday plans from the rows being removed first (their
+-- FKs have no ON DELETE behavior; the plans themselves are kept).
+UPDATE "holiday_learning_plans" SET "break_id" = NULL
+ WHERE "break_id" IN (
+   SELECT b."id" FROM "school_calendar_breaks" b
+   JOIN "school_calendars" c ON c."id" = b."calendar_id"
+   WHERE c."scope_type" <> 'LEARNER' AND c."learner_id" IS NULL);
+--> statement-breakpoint
+UPDATE "holiday_learning_plans" SET "calendar_id" = NULL
+ WHERE "calendar_id" IN (
+   SELECT "id" FROM "school_calendars"
+   WHERE "scope_type" <> 'LEARNER' AND "learner_id" IS NULL);
+--> statement-breakpoint
+DELETE FROM "school_calendars" WHERE "scope_type" <> 'LEARNER' AND "learner_id" IS NULL;
+--> statement-breakpoint
+DROP INDEX IF EXISTS "school_calendars_scope_idx";
+--> statement-breakpoint
+ALTER TABLE "school_calendars" DROP CONSTRAINT IF EXISTS "school_calendars_learner_scope_check";
+--> statement-breakpoint
+ALTER TABLE "school_calendars" DROP CONSTRAINT IF EXISTS "school_calendars_scope_type_check";
+--> statement-breakpoint
+ALTER TABLE "school_calendars" ALTER COLUMN "learner_id" SET NOT NULL;
+--> statement-breakpoint
+ALTER TABLE "school_calendars" DROP COLUMN IF EXISTS "scope_id";
+--> statement-breakpoint
+ALTER TABLE "school_calendars" DROP COLUMN IF EXISTS "scope_type";
+`,
+  // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-27. 0240 creates four brand-new holiday-learning tables
+  // and their indexes — nothing pre-existing is touched, so the reverse is
+  // pure DROPs in dependency order (progress events → items → plans →
+  // preferences). Dropping them DOES discard any holiday plans, marks, and
+  // preferences recorded while 0240 was live — export holiday_learning_*
+  // first if a rollback happens after real family onboarding.
+  "0240_holiday_learning_domain": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: purely additive forward migration (four new tables).
+-- Drops discard holiday-learning plans/items/marks/preferences recorded
+-- while 0240 was live — export the holiday_learning_* tables before rolling
+-- back a deployment that saw real parent activity. Child tables drop first
+-- so no FK blocks the parent drops.
+DROP INDEX IF EXISTS "holiday_learning_progress_events_plan_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_progress_events_idem_uq";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "holiday_learning_progress_events";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_plan_items_plan_day_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "holiday_learning_plan_items";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_plans_live_per_break_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_plans_break_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_plans_learner_status_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "holiday_learning_plans";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "holiday_learning_preferences_learner_uq";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "holiday_learning_preferences";
+`,
+  // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-27. 0239 is additive (two nullable columns + two partial
+  // unique indexes) plus a derivable backfill of authority_level from the
+  // publish `reason`. The mechanical reverse flagged the backfill UPDATE as
+  // irreversible, but the column it wrote is itself dropped by this down —
+  // no pre-0239 data existed in it, so the reverse is complete without a
+  // backup restore. Index drops restore the pre-0239 duplicate exposure
+  // (documented; the publication op's advisory locks still serialize).
+  "0239_curriculum_publication_hardening": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: purely additive forward migration. Dropping
+-- authority_level discards only values derived from (still-present)
+-- \`reason\`, and idempotency_key only values the hardened publication op
+-- wrote — the legacy publish paths never read either column. Dropping the
+-- partial unique indexes re-exposes the historical duplicate-live-row
+-- window; the publication operation's advisory locks continue to serialize
+-- writers even without the DB backstop.
+DROP INDEX IF EXISTS "curriculum_assignments_idem_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "curriculum_assignments_live_exact_uq";
+--> statement-breakpoint
+ALTER TABLE "curriculum_assignments" DROP COLUMN IF EXISTS "idempotency_key";
+--> statement-breakpoint
+ALTER TABLE "curriculum_assignments" DROP COLUMN IF EXISTS "authority_level";
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-08-25. Everything in 0231 is additive EXCEPT the
   // idx_iep_profiles_learner_lifecycle widening: 0010 created it on
   // (learner_id, lifecycle_state) and 0231 drops/recreates it with

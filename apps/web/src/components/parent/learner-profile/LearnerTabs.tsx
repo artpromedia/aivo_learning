@@ -21,18 +21,22 @@ const TABS = [
   { key: "readiness", seg: "readiness" },
 ];
 
-export function LearnerTabs({ learnerId }: { learnerId: string }) {
+export function LearnerTabs({ learnerId, showHoliday = false }: { learnerId: string; showHoliday?: boolean }) {
   const t = useTranslations("parent.learnerProfile.tabs");
   // The Curriculum tab's label lives in the parent.curriculum namespace
   // (parent.learnerProfile.tabs has no curriculum key) — next-intl throws on
   // missing keys, so it is special-cased instead of guessed.
   const tCurriculum = useTranslations("parent.curriculum");
+  // Holiday tab (syllabus-sync S4): rendered only when the server layout
+  // resolved the holidayPlans flag on — flag off, the surface is absent.
+  const tHoliday = useTranslations("parent.holiday");
   const pathname = usePathname();
   const base = `/parent/learners/${learnerId}`;
 
+  const tabs = showHoliday ? [...TABS, { key: "holiday", seg: "holiday" }] : TABS;
   return (
     <div className="-mx-1 mt-3.5 flex gap-1.5 overflow-x-auto px-1 pb-1" role="tablist">
-      {TABS.map(({ key, seg }) => {
+      {tabs.map(({ key, seg }) => {
         const href = seg ? `${base}/${seg}` : base;
         const active = seg ? pathname === href || pathname.startsWith(href + "/") : pathname === base;
         return (
@@ -47,7 +51,7 @@ export function LearnerTabs({ learnerId }: { learnerId: string }) {
               active ? "bg-primary text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
             )}
           >
-            {key === "curriculum" ? tCurriculum("title") : t(key)}
+            {key === "curriculum" ? tCurriculum("title") : key === "holiday" ? tHoliday("tabLabel") : t(key)}
           </Link>
         );
       })}

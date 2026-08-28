@@ -36,6 +36,7 @@ import type { HomeworkAssignment, LessonRun } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
+import { HolidayTodayCard } from "@/components/learner/HolidayTodayCard";
 import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -121,7 +122,7 @@ function ReadAloudButton({ label, text, size = 48 }: { label: string; text: stri
   );
 }
 
-export function LearnerHomeV2({ userId, name }: { userId: string; name: string }) {
+export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: string; name: string; holidayPlans?: boolean }) {
   const t = useTranslations("learner.home");
   const th = useTranslations("home.common");
   const tt = useTranslations("tutors");
@@ -247,6 +248,11 @@ export function LearnerHomeV2({ userId, name }: { userId: string; name: string }
           </div>
           <ReadAloudButton label={t("readAloud")} text={`${greeting}. ${sub}`} />
         </div>
+
+        {/* Syllabus-sync S5: today's holiday-plan card — renders only while
+            the server says a parent-approved plan is ACTIVE with items for
+            today; otherwise the home stays exactly as it was. */}
+        {holidayPlans && <HolidayTodayCard learnerId={userId} />}
 
         {isLoading ? (
           <HomeSkeleton label={th("loadingHome")} />

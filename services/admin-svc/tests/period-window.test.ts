@@ -100,6 +100,8 @@ test("period=term/year with a REAL current term → calendar-resolved window", {
       .values({
         tenantId: tenant.id,
         learnerId: learner.id,
+        scopeType: "LEARNER",
+        scopeId: learner.id,
         academicYear: "2026-2027",
       } as any)
       .returning();

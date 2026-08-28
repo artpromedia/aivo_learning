@@ -195,6 +195,9 @@ importers:
       '@aivo/admin-contracts':
         specifier: workspace:*
         version: link:../../packages/admin-contracts
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/billing-entitlements':
         specifier: workspace:*
         version: link:../../packages/billing-entitlements
@@ -586,6 +589,9 @@ importers:
       '@aivo/admin-contracts':
         specifier: workspace:*
         version: link:../admin-contracts
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../aivo-intelligence-contracts
       '@aivo/security':
         specifier: workspace:*
         version: link:../security
@@ -837,6 +843,9 @@ importers:
 
   packages/lesson-shell:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../aivo-intelligence-contracts
       '@aivo/billing-entitlements':
         specifier: workspace:*
         version: link:../billing-entitlements

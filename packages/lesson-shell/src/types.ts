@@ -10,6 +10,7 @@
  * levels — accommodation state travels only as boolean render flags.
  */
 import { z } from "zod";
+import type { WhyLessonDescriptor } from "@aivo/aivo-intelligence-contracts";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
@@ -483,6 +484,24 @@ export interface TutorShellIdentity {
 
 export interface PrepareLessonResponse {
   status: PrepareStatus;
+  /**
+   * Server-assembled "Same goal, different path" decision payload
+   * (syllabus-sync WS3). Clients render it VERBATIM — no client-side
+   * inference; null/absent → the chip renders its legacy single sentence.
+   */
+  whyLesson?: WhyLessonDescriptor | null;
+  /**
+   * Canonical instructional-target truth for this serve: resolution state,
+   * delivery mode, source, and typed degradation. Server-persisted values —
+   * never a client guess (state-matrix.md rule).
+   */
+  curriculum?: {
+    schoolingMode: string | null;
+    deliveryMode: string;
+    curriculumSource: string | null;
+    resolutionState: "resolved" | "degraded" | "unavailable";
+    degradation: { code: string; retryable: boolean; messageKey: string } | null;
+  };
   sessionId?: string;
   lesson?: Lesson;
   /** Index of the first not-yet-answered step (resume support). */
@@ -618,6 +637,11 @@ export const SHELL_EVENT_TYPES = [
   "stage_answer_submit",
   "stage_idle",
   "stage_help_request",
+  // Syllabus-sync S1 curriculum-transparency telemetry (durable, per
+  // session): panel open/close + every honest degraded render.
+  "why_lesson_opened",
+  "why_lesson_closed",
+  "curriculum_degraded_rendered",
 ] as const;
 export type ShellEventType = (typeof SHELL_EVENT_TYPES)[number];
 

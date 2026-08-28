@@ -62,14 +62,29 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   // re-applies it when a NEW delivery arrives (learner-A → learner-B style
   // re-entry) — after that the user tabs freely and no re-render or duplicate
   // delivery ever yanks the tab back.
+  // Subview aliases: web workflows that live INSIDE a tab natively. "holiday"
+  // (web /parent/learners/[id]/holiday, syllabus-sync S4/S5) enters the
+  // curriculum tab, where the holiday plan card + controls render.
+  const SUBVIEW_ALIASES: Record<string, TabId> = {
+    holiday: "curriculum",
+    // Web …/holiday/assistant → the curriculum tab, where the inline
+    // HolidayAssistantSection is the native assistant surface.
+    "holiday-assistant": "curriculum",
+  };
   const requestedTabOf = (i: typeof intent): TabId | null =>
-    i?.subview && (TAB_IDS as readonly string[]).includes(i.subview) ? (i.subview as TabId) : null;
+    i?.subview && (TAB_IDS as readonly string[]).includes(i.subview)
+      ? (i.subview as TabId)
+      : (i?.subview && SUBVIEW_ALIASES[i.subview]) || null;
   const command = useRouteCommand("learner-detail");
   // A subview this screen cannot honor renders the named recovery state — a
   // silent default tab would make a broken link indistinguishable from a
   // working one (handoff §04.3).
   const unsupportedSubview =
-    intent?.subview && !(TAB_IDS as readonly string[]).includes(intent.subview) ? intent.subview : null;
+    intent?.subview &&
+    !(TAB_IDS as readonly string[]).includes(intent.subview) &&
+    !SUBVIEW_ALIASES[intent.subview]
+      ? intent.subview
+      : null;
   const [subviewDismissed, setSubviewDismissed] = React.useState(false);
   const [tab, setTab] = React.useState<TabId>(requestedTabOf(intent) ?? "overview");
   // Deeplink subviews land on LATE tabs (homework is 7 of 8) that sit offscreen

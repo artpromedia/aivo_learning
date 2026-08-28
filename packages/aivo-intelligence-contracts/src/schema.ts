@@ -74,6 +74,41 @@ import {
   TRAINING_MANIFEST_STATUSES,
   TRAINING_SOURCE_CLASSES,
 } from "./model-program.js";
+import {
+  CALENDAR_BREAK_KINDS,
+  CALENDAR_SCOPES,
+  CALENDAR_STATES,
+  CURRICULUM_AUTHORITY_TYPES,
+  CURRICULUM_SOURCE_STATUSES,
+  CURRICULUM_TARGET_SOURCES,
+  EXTERNAL_FOCUS_MODES,
+  EXTERNAL_PROVIDERS,
+  HOLIDAY_TARGET_MODES,
+  OBJECTIVE_REQUIREMENTS,
+  RESOLVED_TARGET_SCHEMA_VERSION,
+  RUNTIME_ALIGNMENT_STATUSES,
+  SCHOOLING_MODES,
+  SOURCE_VERIFICATION_STATUSES,
+  TARGET_DEGRADATION_CODES,
+  TARGET_DELIVERY_MODES,
+  TARGET_RESOLUTION_STATES,
+  isRetryableDegradation,
+} from "./instructional-target.js";
+import {
+  WHY_LESSON_ADAPTATION_KINDS,
+  WHY_LESSON_ASK_PATHS,
+  isLearnerSafeText,
+} from "./why-lesson.js";
+import {
+  HOLIDAY_ACTIVITY_STATUSES,
+  HOLIDAY_ACTIVITY_TYPES,
+  HOLIDAY_DAY_KINDS,
+  HOLIDAY_FOCUS_MODES,
+  HOLIDAY_PLAN_STATUSES,
+  HOLIDAY_REMINDER_PREFERENCES,
+  HOLIDAY_SOURCE_KINDS,
+  HOLIDAY_TIME_WINDOWS,
+} from "./holiday-plan.js";
 
 /* ----------------------------- Primitives ----------------------------- */
 
@@ -1038,6 +1073,330 @@ export const adaptationExplanationSchema = z
     }
   });
 
+/* ----------------- Resolved instructional target (V1.4) ----------------- */
+
+/**
+ * The canonical instructional-target resolution (V1.4). Structural honesty
+ * rules are encoded as refinements:
+ *  - a `resolved` state must carry an authoritative curriculum source;
+ *  - degraded/unavailable states MUST carry a typed degradation whose
+ *    retryability matches the closed vocabulary;
+ *  - a published claim requires the exact version + assignment pins.
+ */
+const resolvedObjectiveSchema = z
+  .object({
+    id: id,
+    text: z.string().min(1),
+    requirement: z.enum(OBJECTIVE_REQUIREMENTS),
+    cognitiveLevel: z.string().min(1).nullable(),
+    skillRefs: z.array(z.string().min(1)),
+    standardCodes: z.array(z.string().min(1)),
+  })
+  .strict();
+
+export const resolvedInstructionalTargetSchema = z
+  .object({
+    schemaVersion: z.literal(RESOLVED_TARGET_SCHEMA_VERSION),
+    tenantId: id,
+    learnerId: id,
+    subject: z.string().min(1),
+    resolvedAt: rfc3339,
+    effectiveDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    timezone: z.string().min(1),
+    resolutionState: z.enum(TARGET_RESOLUTION_STATES),
+    deliveryMode: z.enum(TARGET_DELIVERY_MODES),
+    schoolingMode: z.enum(SCHOOLING_MODES).nullable(),
+    curriculum: z
+      .object({
+        sourceType: z.enum(CURRICULUM_TARGET_SOURCES),
+        sourceId: z.string().min(1).nullable(),
+        sourceStatus: z.enum(CURRICULUM_SOURCE_STATUSES),
+        authorityType: z.enum(CURRICULUM_AUTHORITY_TYPES).nullable(),
+        authorityName: z.string().min(1).nullable(),
+        verificationStatus: z.enum(SOURCE_VERIFICATION_STATUSES).nullable(),
+        curriculumVersionId: z.string().min(1).nullable(),
+        assignmentId: z.string().min(1).nullable(),
+        academicYear: z.string().min(1).nullable(),
+        termNumber: z.number().int().nullable(),
+        gradeTarget: z.string().min(1).nullable(),
+        courseCode: z.string().min(1).nullable(),
+        courseName: z.string().min(1).nullable(),
+        unitId: z.string().min(1).nullable(),
+        unitTitle: z.string().min(1).nullable(),
+        activeObjectiveIds: z.array(z.string().min(1)),
+        objectives: z.array(resolvedObjectiveSchema),
+        validatedStandards: z.array(z.string().min(1)),
+        effectiveFrom: z.string().min(1).nullable(),
+        effectiveTo: z.string().min(1).nullable(),
+      })
+      .strict(),
+    pacing: z
+      .object({
+        calendarId: z.string().min(1).nullable(),
+        calendarScope: z.enum(CALENDAR_SCOPES).nullable(),
+        pacingPlanId: z.string().min(1).nullable(),
+        pacingWeekId: z.string().min(1).nullable(),
+        calendarState: z.enum(CALENDAR_STATES),
+        weekStart: z.string().min(1).nullable(),
+        weekEnd: z.string().min(1).nullable(),
+        breakId: z.string().min(1).nullable(),
+        breakKind: z.enum(CALENDAR_BREAK_KINDS).nullable(),
+      })
+      .strict(),
+    externalFocus: z
+      .object({
+        sourceItemId: id,
+        provider: z.enum(EXTERNAL_PROVIDERS),
+        courseId: z.string().min(1),
+        title: z.string().min(1),
+        dueAt: rfc3339.nullable(),
+        reviewStatus: z.enum(RUNTIME_ALIGNMENT_STATUSES),
+        focusMode: z.enum(EXTERNAL_FOCUS_MODES),
+        rationale: z.string().min(1),
+        objectiveIds: z.array(z.string().min(1)),
+        standardIds: z.array(z.string().min(1)),
+      })
+      .strict()
+      .nullable(),
+    holiday: z
+      .object({
+        holidayPlanId: z.string().min(1).nullable(),
+        holidayPlanItemId: z.string().min(1).nullable(),
+        mode: z.enum(HOLIDAY_TARGET_MODES),
+        priorUnitReview: z.boolean(),
+        upcomingUnitPreview: z.boolean(),
+        summerBridgeOptIn: z.boolean(),
+      })
+      .strict()
+      .nullable(),
+    degradation: z
+      .object({
+        code: z.enum(TARGET_DEGRADATION_CODES),
+        retryable: z.boolean(),
+        messageKey: z.string().min(1),
+      })
+      .strict()
+      .nullable(),
+    provenance: z
+      .object({
+        resolverVersion: z.string().min(1),
+        sourceVersion: z.string().min(1).nullable(),
+        assignmentVersion: z.string().min(1).nullable(),
+        externalSyncRunId: z.string().min(1).nullable(),
+        resolutionHash: z.string().regex(/^sha256:[0-9a-f]{64}$/),
+      })
+      .strict(),
+  })
+  .strict()
+  .superRefine((t, ctx) => {
+    if (t.resolutionState === "resolved" && t.curriculum.sourceType === "grade_level_fallback") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "a resolved state cannot sit on the grade-level fallback — that is degraded",
+      });
+    }
+    if (t.resolutionState !== "resolved" && t.degradation === null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "degraded/unavailable resolutions must carry a typed degradation",
+      });
+    }
+    if (t.degradation && t.degradation.retryable !== isRetryableDegradation(t.degradation.code)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "degradation.retryable must match the closed retryability classification",
+      });
+    }
+    if (
+      t.curriculum.sourceStatus === "published" &&
+      (t.curriculum.curriculumVersionId === null || t.curriculum.assignmentId === null)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "a published claim requires exact curriculumVersionId + assignmentId pins",
+      });
+    }
+    if (t.holiday?.mode === "summer_bridge" && !t.holiday.summerBridgeOptIn) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "summer_bridge requires the explicit parent opt-in",
+      });
+    }
+  });
+
+/* ----------------------- WhyLessonDescriptor (V1.4) --------------------- */
+
+export const whyLessonDescriptorSchema = z
+  .object({
+    goal: z
+      .object({
+        unitTitle: z.string().min(1).nullable(),
+        objectiveText: z.string().min(1).nullable(),
+        classLabel: z.string().min(1).nullable(),
+        gradeBand: z.string().min(1).nullable(),
+      })
+      .strict(),
+    adaptations: z.array(
+      z
+        .object({
+          kind: z.enum(WHY_LESSON_ADAPTATION_KINDS),
+          learnerSafeLabel: z.string().min(1),
+        })
+        .strict(),
+    ),
+    goalUnchanged: z.literal(true),
+    assignmentContext: z
+      .object({
+        title: z.string().min(1),
+        dueAt: rfc3339.nullable(),
+        provider: z.enum(EXTERNAL_PROVIDERS),
+        alternateUrl: z.string().min(1).nullable(),
+      })
+      .strict()
+      .optional(),
+    holidayContext: z
+      .object({
+        planDay: z.number().int().min(1),
+        planLength: z.number().int().min(1),
+        breakName: z.string().min(1),
+        approvedByParent: z.literal(true),
+      })
+      .strict()
+      .optional(),
+    source: z.string().min(1),
+    checkedAt: rfc3339.optional(),
+    degraded: z
+      .object({
+        reason: z.string().min(1),
+        askPath: z.enum(WHY_LESSON_ASK_PATHS),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict()
+  .superRefine((d, ctx) => {
+    const texts = [
+      d.goal.unitTitle,
+      d.goal.objectiveText,
+      d.goal.classLabel,
+      ...d.adaptations.map((a) => a.learnerSafeLabel),
+      d.assignmentContext?.title,
+    ].filter((t): t is string => typeof t === "string");
+    for (const t of texts) {
+      if (!isLearnerSafeText(t)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "descriptor text failed the learner-safe gate (forbidden pattern)",
+        });
+      }
+    }
+    if (d.degraded && (d.goal.unitTitle || d.goal.objectiveText)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "a degraded descriptor must not claim a goal (no goal = no claim)",
+      });
+    }
+  });
+
+/* --------------------------- HolidayPlan (V1.4) ------------------------- */
+
+export const holidayPlanSchema = z
+  .object({
+    id: id,
+    learnerId: id,
+    breakRef: z
+      .object({
+        calendarId: id,
+        breakId: id,
+        name: z.string().min(1),
+        startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        timezone: z.string().min(1),
+      })
+      .strict(),
+    status: z.enum(HOLIDAY_PLAN_STATUSES),
+    version: z.number().int().min(1),
+    preferences: z
+      .object({
+        availableDays: z.array(z.string().min(1)),
+        preferredTimes: z.array(z.enum(HOLIDAY_TIME_WINDOWS)),
+        maxMinutesPerDay: z.number().int().min(0),
+        restDays: z.array(z.string().min(1)),
+        offlineDays: z.array(z.string().min(1)),
+        emphasizeSubjects: z.array(z.string().min(1)),
+        excludeSubjects: z.array(z.string().min(1)),
+        focus: z.enum(HOLIDAY_FOCUS_MODES),
+      })
+      .strict(),
+    days: z.array(
+      z
+        .object({
+          date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+          kind: z.enum(HOLIDAY_DAY_KINDS),
+          activities: z.array(
+            z
+              .object({
+                id: id,
+                subject: z.string().min(1),
+                tutor: z.string().min(1),
+                objectiveId: z.string().min(1).nullable(),
+                objectiveText: z.string().min(1),
+                activityType: z.enum(HOLIDAY_ACTIVITY_TYPES),
+                minutes: z.number().int().min(1),
+                whySelected: z.string().min(1),
+                adaptationExpected: z.string().min(1),
+                optional: z.boolean(),
+                status: z.enum(HOLIDAY_ACTIVITY_STATUSES),
+                sourceRef: z
+                  .object({ kind: z.enum(HOLIDAY_SOURCE_KINDS), label: z.string().min(1) })
+                  .strict(),
+              })
+              .strict(),
+          ),
+        })
+        .strict(),
+    ),
+    totals: z
+      .object({
+        plannedMinutes: z.number().int().min(0),
+        activeDays: z.number().int().min(0),
+        restDays: z.number().int().min(0),
+      })
+      .strict(),
+    workloadWarning: z.object({ reason: z.string().min(1) }).strict().optional(),
+    approval: z
+      .object({
+        approvedBy: id,
+        approvedAt: rfc3339,
+        reminderPreference: z.enum(HOLIDAY_REMINDER_PREFERENCES),
+      })
+      .strict()
+      .optional(),
+    provenance: z
+      .object({
+        recommendationInputs: z.array(z.string().min(1)),
+        generatedAt: rfc3339,
+      })
+      .strict(),
+  })
+  .strict()
+  .superRefine((p, ctx) => {
+    if ((p.status === "ACTIVE" || p.status === "PAUSED") && !p.approval) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "no plan becomes active without explicit parent approval",
+      });
+    }
+    for (const day of p.days) {
+      if (day.kind === "rest" && day.activities.length > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "rest days are preserved — a rest day carries no activities",
+        });
+      }
+    }
+  });
+
 /* ------------------------------ Registry ------------------------------- */
 
 /**
@@ -1084,6 +1443,9 @@ export const CONTRACT_SCHEMAS = {
   ApiErrorEnvelope: apiErrorEnvelopeSchema,
   UnavailableStateEnvelope: unavailableStateEnvelopeSchema,
   AdaptationExplanation: adaptationExplanationSchema,
+  ResolvedInstructionalTarget: resolvedInstructionalTargetSchema,
+  WhyLessonDescriptor: whyLessonDescriptorSchema,
+  HolidayPlan: holidayPlanSchema,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

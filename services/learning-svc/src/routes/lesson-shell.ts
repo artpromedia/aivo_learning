@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import {
+  adaptiveLessonPlans,
   brainStates,
   enqueueAdaptiveEvent,
   learnerAccessibilityPrefs,
@@ -121,6 +122,11 @@ import {
   planAdaptiveLesson,
   type PlannedAdaptiveLesson,
 } from "../services/adaptive-lesson-planner.js";
+import {
+  resolveInstructionalTarget,
+  type ResolvedTargetBundle,
+} from "../services/instructional-target.js";
+import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
 import {
   applyScaffoldEvidence,
   scaffoldLevelFor,
@@ -368,12 +374,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           startFresh: { type: "boolean" },
         },
       },
-      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 503: LOOSE },
+      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const body = request.body as {
       learnerId: string; tutorSlug: string; mode?: "lesson" | "homework";
       resumeSessionId?: string; startFresh?: boolean;
+      /** Explicit supplemental-practice launch (WS3 rule C). */
+      supplemental?: boolean;
+      /** Launch a parent-approved holiday-plan item (WS3 rule F). */
+      holidayPlanItemId?: string;
     };
     const mode = body.mode === "homework" ? "homework" : "lesson";
 
@@ -586,6 +596,125 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       log: request.log,
     });
 
+    // CANONICAL INSTRUCTIONAL TARGET (syllabus-sync WS3): resolve the ONE
+    // authoritative target — live brain-svc resolver + policy-filtered
+    // Classroom Sync focus — BEFORE any lesson/skill/template selection.
+    // The same decision plane the general sessions route uses; failure is a
+    // typed unavailable target persisted as degraded provenance, never a
+    // silent generic lesson.
+    const targetBundle: ResolvedTargetBundle = await resolveInstructionalTarget({
+      learnerId,
+      subject: identity.subject,
+      tenantId,
+      supplementalRequested: body.supplemental === true,
+      ctx: { learnerId, correlationId: (request as any).id },
+    });
+    // Holiday-plan item launch (WS3 rule F): a parent-approved ACTIVE plan
+    // item is the IMMEDIATE target. Verified server-side (plan is this
+    // learner's and ACTIVE); an invalid launch is a typed refusal, never a
+    // silently different lesson.
+    let holidayLaunch: {
+      planId: string;
+      itemId: string;
+      planDay: number | null;
+      planLength: number;
+      objectiveText: string | null;
+      objectiveIds: string[];
+      versionId: string | null;
+      unitId: string | null;
+      subject: string;
+    } | null = null;
+    if (typeof body.holidayPlanItemId === "string" && body.holidayPlanItemId) {
+      const { holidayLearningPlanItems, holidayLearningPlans, markHolidayPlanItem } = await import("@aivo/db");
+      const [item] = await db
+        .select()
+        .from(holidayLearningPlanItems)
+        .where(eq(holidayLearningPlanItems.id, body.holidayPlanItemId));
+      const [plan] = item
+        ? await db.select().from(holidayLearningPlans).where(eq(holidayLearningPlans.id, item.planId))
+        : [null];
+      if (!item || !plan || plan.learnerId !== learnerId) {
+        return reply.code(404).send({ error: "Holiday plan item not found", code: "holiday_item_not_found" });
+      }
+      if (plan.status !== "ACTIVE") {
+        return reply.code(409).send({
+          error: `The holiday plan is ${String(plan.status).toLowerCase()} — ask your parent to resume it`,
+          code: "holiday_plan_not_active",
+        });
+      }
+      const allItems = await db
+        .select({ plannedDate: holidayLearningPlanItems.plannedDate })
+        .from(holidayLearningPlanItems)
+        .where(eq(holidayLearningPlanItems.planId, plan.id));
+      const dates = [...new Set(allItems.map((r: { plannedDate: unknown }) => String(r.plannedDate)))].sort();
+      const dayIndex = dates.indexOf(String(item.plannedDate));
+      const adaptationPlan = (item.adaptationPlan ?? {}) as Record<string, unknown>;
+      holidayLaunch = {
+        planId: plan.id,
+        itemId: item.id,
+        planDay: dayIndex >= 0 ? dayIndex + 1 : null,
+        planLength: dates.length,
+        objectiveText:
+          typeof adaptationPlan.objectiveText === "string" && adaptationPlan.objectiveText
+            ? String(adaptationPlan.objectiveText)
+            : null,
+        objectiveIds: Array.isArray(item.objectiveIds)
+          ? (item.objectiveIds as unknown[]).filter((v): v is string => typeof v === "string")
+          : [],
+        versionId: (item.curriculumVersionId as string | null) ?? null,
+        unitId: (item.unitId as string | null) ?? null,
+        subject: String(item.subject ?? identity.subject),
+      };
+      // The launch itself is the durable "started" progress mark (idempotent
+      // per item — a relaunch does not duplicate).
+      await markHolidayPlanItem(db, {
+        itemId: item.id,
+        planId: plan.id,
+        learnerId,
+        tenantId: plan.tenantId ?? null,
+        action: "start",
+        movedToDate: null,
+        idempotencyKey: `holiday-start|${item.id}`,
+        actorKind: "learner",
+      });
+    }
+    const externalFocusEntry = holidayLaunch ? null : targetBundle.externalFocusEntry;
+    const externalFocusRun = externalFocusEntry !== null && body.supplemental !== true;
+    // Persisted provenance blob: resolver provenance + the exact external
+    // focus identity when one steers this session (mirrors sessions.ts).
+    const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
+    const holidayProv = holidayLaunch
+      ? {
+          holiday: {
+            planId: holidayLaunch.planId,
+            itemId: holidayLaunch.itemId,
+            planDay: holidayLaunch.planDay,
+            planLength: holidayLaunch.planLength,
+          },
+        }
+      : {};
+    const curriculumProvenanceBlob: Record<string, unknown> = externalFocusRun
+      ? {
+          ...targetBundle.provenance.curriculumProvenance,
+          ...holidayProv,
+          externalFocus: {
+            queueEntryId: externalFocusEntry!.id,
+            sourceType: externalFocusEntry!.sourceType,
+            selectionReason: externalFocusEntry!.priorityReason,
+            itemId: externalFocusEntry!.item?.id ?? null,
+            itemTitle: externalFocusEntry!.item?.title ?? null,
+            itemKind: externalFocusEntry!.item?.itemKind ?? null,
+            alternateUrl: externalFocusEntry!.item?.alternateUrl ?? null,
+            dueAt: externalFocusEntry!.dueAt,
+            provider: (focusProv.provider as string | undefined) ?? null,
+            connectionId: (focusProv.connectionId as string | undefined) ?? null,
+            externalCourseId: (focusProv.externalCourseId as string | undefined) ?? null,
+            alignmentId: (focusProv.alignmentId as string | undefined) ?? null,
+            reviewStatus: (focusProv.reviewStatus as string | undefined) ?? null,
+          },
+        }
+      : { ...targetBundle.provenance.curriculumProvenance, ...holidayProv };
+
     // Selection + composition (deterministic; failure = tutor_unavailable, never a chat fallback).
     let composed;
     let selection;
@@ -697,6 +826,30 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           tutorSlug,
           subject: identity.subject,
           alignment,
+          // WS3: the live resolver's published objective is preserved by the
+          // planner — internal graphs map/enrich it, never replace it. A
+          // holiday-plan item launch pins the ITEM's objective (rule F).
+          canonicalCurriculumTarget: holidayLaunch
+            ? {
+                curriculumVersionId: holidayLaunch.versionId,
+                unitId: holidayLaunch.unitId,
+                unitTitle: targetBundle.canonicalForPlanner?.unitTitle ?? null,
+                objectiveId: holidayLaunch.objectiveIds[0] ?? null,
+                objectiveText: holidayLaunch.objectiveText,
+                standardCodes: targetBundle.canonicalForPlanner?.standardCodes ?? [],
+                framework: targetBundle.canonicalForPlanner?.framework ?? null,
+                gradeTarget: targetBundle.canonicalForPlanner?.gradeTarget ?? learnerRow.gradeLevel ?? null,
+                sourceType: targetBundle.canonicalForPlanner?.sourceType ?? "teacher_uploaded_plan",
+                skillRefs: [],
+              }
+            : targetBundle.canonicalForPlanner,
+          schoolingMode:
+            (targetBundle.provenance.schoolingMode as
+              | "in_school"
+              | "homeschool"
+              | "hybrid"
+              | "not_in_school"
+              | null) ?? undefined,
           learnerGradeLevel: learnerRow.gradeLevel ?? null,
           functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
           activeAccommodations: (brainNorm.active_accommodations as string[]) ?? [],
@@ -1037,6 +1190,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           brainApprovalStatus: (brainRow as any).approvalStatus ?? null,
           profileRevisionId: (brainRow as any).learningProfileRevisionId ?? null,
           brainContextSnapshot: { adaptationProvenance: adaptation.provenance, difficultyBand: adaptation.difficultyBand },
+          // ---- Curriculum provenance (syllabus-sync WS3, migration 0132/0182):
+          // the SAME canonical pins the general sessions route persists — a
+          // shell lesson is never silently un-attributed again. Supplemental
+          // launches claim no published provenance; an external-focus run pins
+          // the alignment's canonical ids from the queue row.
+          schoolingMode: targetBundle.provenance.schoolingMode,
+          deliveryMode: targetBundle.provenance.deliveryMode,
+          curriculumSource: targetBundle.provenance.curriculumSource,
+          curriculumProvenance: curriculumProvenanceBlob,
+          pacingPlanId: targetBundle.provenance.pacingPlanId,
+          pacingWeekId: targetBundle.provenance.pacingWeekId,
+          effectiveDate: targetBundle.provenance.effectiveDate,
+          curriculumVersionId:
+            body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId,
+          curriculumUnitId:
+            body.supplemental === true ? null : targetBundle.provenance.curriculumUnitId,
+          curriculumObjectiveIds:
+            body.supplemental === true ? [] : targetBundle.provenance.curriculumObjectiveIds,
           sessionData,
           masteryBefore: { [effectiveSkillCode]: shellState.masteryStart },
           // ---- Lesson source provenance (ADR 0014, migration 0188) ----
@@ -1242,6 +1413,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
+    // Server-assembled "Same goal, different path" descriptor from the
+    // PERSISTED provenance just committed (clients render verbatim).
+    const whyLesson = assembleWhyLessonDescriptor({
+      row: {
+        curriculumSource: targetBundle.provenance.curriculumSource,
+        curriculumProvenance: curriculumProvenanceBlob,
+        schoolingMode: targetBundle.provenance.schoolingMode,
+        deliveryMode: targetBundle.provenance.deliveryMode,
+        curriculumVersionId:
+          body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId,
+        startedAt: session.startedAt ?? new Date(),
+      },
+      accessPlan: adaptivePlan?.accessPlan ?? null,
+      objectiveText: holidayLaunch?.objectiveText ?? targetBundle.canonicalForPlanner?.objectiveText ?? null,
+      holidayContext:
+        holidayLaunch && holidayLaunch.planDay !== null
+          ? {
+              planDay: holidayLaunch.planDay,
+              planLength: holidayLaunch.planLength,
+              breakName: "School break",
+              approvedByParent: true,
+            }
+          : null,
+    });
+
     return state("ready", {
       sessionId: session.id,
       lesson: composed.lesson,
@@ -1249,6 +1445,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       renderProfile: adaptation.renderProfile,
       shellState: pickShellState(shellState),
       usage,
+      whyLesson,
+      curriculum: {
+        schoolingMode: targetBundle.provenance.schoolingMode,
+        deliveryMode: targetBundle.provenance.deliveryMode,
+        curriculumSource: targetBundle.provenance.curriculumSource,
+        resolutionState: targetBundle.target.resolutionState,
+        degradation: targetBundle.target.degradation,
+      },
       // Honest serve provenance (ADR 0014): the client renders truthful
       // source labels from these — never from template-id heuristics. No
       // model names reach learner UI (contentModel deliberately omitted).
@@ -1615,6 +1819,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
 
     const alreadyCompleted = row.status === "COMPLETED";
+    let holidayCompletion: { itemId: string; itemStatus: string | null; committed: boolean } | null = null;
     const now = new Date();
     const state = tickClock(shellData.state.completedAt ? shellData.state : { ...shellData.state, completedAt: now.toISOString() }, now);
 
@@ -1725,6 +1930,40 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           sessionData: { ...(row.sessionData as Record<string, unknown>), lessonShell: { ...shellData, state } },
         })
         .where(eq(lessonSessions.id, sessionId));
+
+      // 2b. Holiday-plan item completion (WS3 rule F): a session launched
+      // from a plan item auto-completes it HERE, before any response — the
+      // client never celebrates ahead of the committed completion write.
+      // Idempotent per (item, session); a failure is surfaced in the
+      // response as pendingHolidayCompletion so the surface can retry the
+      // explicit item route rather than faking success.
+      const holidayRef = ((row as any).curriculumProvenance as Record<string, unknown> | null)?.holiday as
+        | { planId?: unknown; itemId?: unknown }
+        | undefined;
+      if (holidayRef && typeof holidayRef.itemId === "string" && typeof holidayRef.planId === "string") {
+        try {
+          const { markHolidayPlanItem } = await import("@aivo/db");
+          const marked = await markHolidayPlanItem(db, {
+            itemId: holidayRef.itemId,
+            planId: holidayRef.planId,
+            learnerId: row.learnerId,
+            tenantId: row.tenantId ?? null,
+            action: "complete",
+            movedToDate: null,
+            idempotencyKey: `holiday-complete|${holidayRef.itemId}|${sessionId}`,
+            actorKind: "learner",
+          });
+          holidayCompletion = marked.ok
+            ? { itemId: holidayRef.itemId, itemStatus: marked.itemStatus, committed: true }
+            : { itemId: holidayRef.itemId, itemStatus: null, committed: false };
+        } catch (err) {
+          request.log.warn(
+            { event: "lesson_shell.holiday_complete_failed", err: String(err) },
+            "holiday item completion write failed (client must retry the item route)",
+          );
+          holidayCompletion = { itemId: String(holidayRef.itemId), itemStatus: null, committed: false };
+        }
+      }
 
       // 3. mastery evidence: per-skill correctness from the shell outcomes.
       const graded = state.outcomes.filter((o) => o.result === "correct" || o.result === "incorrect" || o.result === "support");
@@ -2149,7 +2388,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       });
     }
 
-    return { sessionId, status: "COMPLETED", summary };
+    return {
+      sessionId,
+      status: "COMPLETED",
+      summary,
+      ...(holidayCompletion ? { holiday: holidayCompletion } : {}),
+    };
   });
 
   // ---- Reads ---------------------------------------------------------------
@@ -2163,6 +2407,32 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!access) return;
     const shellData = shellOf(row);
     if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+    // WhyLesson from PERSISTED provenance + the session's adaptive plan
+    // (best-effort: an unreadable plan degrades to no adaptation rows).
+    let accessPlan: Record<string, unknown> | null = null;
+    try {
+      const [planRow] = await db
+        .select({ accessPlan: adaptiveLessonPlans.accessPlan })
+        .from(adaptiveLessonPlans)
+        .where(eq(adaptiveLessonPlans.lessonSessionId, sessionId))
+        .orderBy(desc(adaptiveLessonPlans.createdAt))
+        .limit(1);
+      accessPlan = (planRow?.accessPlan as Record<string, unknown> | null) ?? null;
+    } catch {
+      /* plan unreadable → descriptor without adaptation rows */
+    }
+    const whyLesson = assembleWhyLessonDescriptor({
+      row: {
+        curriculumSource: (row as any).curriculumSource ?? null,
+        curriculumProvenance:
+          ((row as any).curriculumProvenance as Record<string, unknown> | null) ?? null,
+        schoolingMode: (row as any).schoolingMode ?? null,
+        deliveryMode: (row as any).deliveryMode ?? null,
+        curriculumVersionId: (row as any).curriculumVersionId ?? null,
+        startedAt: row.startedAt ?? null,
+      },
+      accessPlan: accessPlan as never,
+    });
     return {
       sessionId: row.id,
       status: row.status,
@@ -2174,6 +2444,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       shellState: pickShellState(shellData.state),
       startedAt: row.startedAt?.toISOString?.() ?? null,
       completedAt: row.completedAt?.toISOString?.() ?? null,
+      // Persisted curriculum truth (server values, never client guesses).
+      schoolingMode: (row as any).schoolingMode ?? null,
+      deliveryMode: (row as any).deliveryMode ?? null,
+      curriculumSource: (row as any).curriculumSource ?? null,
+      curriculumProvenance:
+        ((row as any).curriculumProvenance as Record<string, unknown> | null) ?? null,
+      whyLesson,
     };
   });
 

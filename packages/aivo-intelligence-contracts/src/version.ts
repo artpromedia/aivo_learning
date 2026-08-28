@@ -14,7 +14,7 @@
  */
 
 /** Semantic version of the frozen contract set. Additive changes bump minor. */
-export const CONTRACT_VERSION = "1.3.0" as const;
+export const CONTRACT_VERSION = "1.4.0" as const;
 
 /** Stable identifier used in manifests, receipts, and event envelopes. */
 export const CONTRACT_ID = "aivo-intelligence-contracts" as const;

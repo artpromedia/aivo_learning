@@ -86,6 +86,18 @@ describe("resolveEnterpriseFlags", () => {
       classroomSyncSubmissions: false,
       classroomSyncFocus: false,
       classroomSyncNotifications: false,
+      // Syllabus-sync program: canonical target is a KILL SWITCH (absent =
+      // shipped/on); the four surfaces are dark-launch rollout gates.
+      curriculumTargetV2: true,
+      whyLessonPanel: false,
+      holidayPlans: false,
+      // Planning Assistant program: platform master + per-workflow flags,
+      // all dark by default (staged rollout; manual paths unaffected).
+      planningAssistant: false,
+      syllabusAssistant: false,
+      holidayLearningAssistant: false,
+      districtReadinessCenter: false,
+      teacherWillTeachPreview: false,
       // Personalized Lesson Explainer (ADR 0017): dark launch — OFF until
       // evaluation + operational readiness complete.
       personalizedLessonExplainers: false,
@@ -119,6 +131,36 @@ describe("resolveEnterpriseFlags", () => {
     // GA capability enabled; only an explicit falsy value turns it off.
     expect(flags.districtEnterpriseMode).toBe(true);
     expect(flags.delegatedAdminRbacV2).toBe(false);
+  });
+
+  // The BASE resolver applies AIVO_KILL_* itself: every server gate that
+  // calls bare resolveEnterpriseFlags(process.env) — holiday routes,
+  // WhyLesson assembly, will-teach, readiness — must honor a kill without
+  // going through the tenant-override resolver, or "one env stops the
+  // feature everywhere at once" is a lie for exactly those gates.
+  describe("kill switches in the base resolver", () => {
+    it("a kill env forces an env-enabled flag off", () => {
+      const flags = resolveEnterpriseFlags({
+        [ENTERPRISE_FLAG_ENV_VARS.holidayPlans]: "true",
+        AIVO_KILL_HOLIDAY_PLANS: "1",
+      });
+      expect(flags.holidayPlans).toBe(false);
+    });
+
+    it("a kill env forces a default-ON kill-switch flag off", () => {
+      expect(resolveEnterpriseFlags({}).curriculumTargetV2).toBe(true);
+      expect(
+        resolveEnterpriseFlags({ AIVO_KILL_CURRICULUM_TARGET_V2: "true" }).curriculumTargetV2,
+      ).toBe(false);
+    });
+
+    it("a falsy kill value changes nothing", () => {
+      const flags = resolveEnterpriseFlags({
+        [ENTERPRISE_FLAG_ENV_VARS.holidayPlans]: "true",
+        AIVO_KILL_HOLIDAY_PLANS: "0",
+      });
+      expect(flags.holidayPlans).toBe(true);
+    });
   });
 
   // delegatedAdminRbacV2 mirrors packages/security/src/flags.ts

@@ -1,0 +1,197 @@
+[
+  {
+    "id": "PA-GAP-1",
+    "severity": "P0",
+    "requirement": "Shared versioned planning-assistant contracts (workflow, session status, turn kinds, tool classes, turn request/response) with no hidden chain-of-thought.",
+    "currentImplementation": "aivo-intelligence-contracts carries tutor-agent serving modes only; ai-svc agent contracts are tutor-shaped (AgentTurnRequest).",
+    "missingBehavior": "Planning-specific typed contracts consumable by family-svc (TS) and ai-svc (Pydantic).",
+    "ownerService": "packages/aivo-intelligence-contracts + services/ai-svc",
+    "files": [
+      "packages/aivo-intelligence-contracts/src/planning-assistant.ts",
+      "services/ai-svc/src/ai_svc/planning/contracts.py"
+    ],
+    "migration": false,
+    "tests": "contracts unit tests (TS) + pydantic strictness tests (py)",
+    "status": "IMPLEMENTED",
+    "evidence": "packages/aivo-intelligence-contracts/src/planning-assistant.ts (workflows, 16 statuses, turn kinds, tool classes, 16 prohibited ops, wire types; 195 pkg tests) + services/ai-svc/src/ai_svc/planning/contracts.py (PlanningTurnRequest/Response, model_tier=plan, envelope, roundtrip caps)."
+  },
+  {
+    "id": "PA-GAP-2",
+    "severity": "P0",
+    "requirement": "Strict role-specific action unions (teacher 10 kinds, parent 9 kinds) with extra=forbid, bounded lengths, discriminated unions; unknown anything fails validation.",
+    "currentImplementation": "Tutor action union exists (8 learner-facing kinds) \u2014 wrong vocabulary for adult planning.",
+    "missingBehavior": "planning action unions + reply parser with allowlists.",
+    "ownerService": "ai-svc",
+    "files": [
+      "services/ai-svc/src/ai_svc/planning/actions.py"
+    ],
+    "migration": false,
+    "tests": "tests/test_planning_actions.py (strictness matrix)",
+    "status": "IMPLEMENTED",
+    "evidence": "services/ai-svc/src/ai_svc/planning/actions.py \u2014 TeacherAction (10 kinds) / ParentAction (9 kinds) discriminated unions, extra=forbid, bounded lengths, parse_planning_reply with action/tool allowlists; tests/test_planning_actions.py (11 tests)."
+  },
+  {
+    "id": "PA-GAP-3",
+    "severity": "P0",
+    "requirement": "Internal bounded planning turn endpoint POST /api/ai/planning-assistant/turn (model_tier=plan, envelope, roundtrip cap, validation retry, quality gate, typed fallback, serving receipt, injection-hardened system prompt).",
+    "currentImplementation": "tutor-agent /turn exists; no planning route.",
+    "missingBehavior": "planning turn loop + prompts + route.",
+    "ownerService": "ai-svc",
+    "files": [
+      "services/ai-svc/src/ai_svc/planning/loop.py",
+      "services/ai-svc/src/ai_svc/planning/prompts.py",
+      "services/ai-svc/src/ai_svc/routes/planning_assistant.py"
+    ],
+    "migration": false,
+    "tests": "tests/test_planning_loop.py (fallbacks, retry, gate, caps, receipt)",
+    "status": "IMPLEMENTED",
+    "evidence": "services/ai-svc/src/ai_svc/planning/{loop,prompts}.py + routes/planning_assistant.py \u2014 POST /api/ai/planning-assistant/turn behind X-Internal-Auth, one validation retry, quality gate, prompt version planning-turn/2026-08-27.1; tests/test_planning_loop.py (9 tests); full ai-svc suite 857 passed."
+  },
+  {
+    "id": "PA-GAP-4",
+    "severity": "P0",
+    "requirement": "Assistant session persistence: sessions/turns/tool_runs/proposals/approvals with idempotency, tenant scoping, no hidden reasoning stored.",
+    "currentImplementation": "No assistant persistence exists.",
+    "missingBehavior": "Migration 0242 + Drizzle schema + reversible down + destructive-export manifest entries.",
+    "ownerService": "packages/db",
+    "files": [
+      "packages/db/drizzle/0242_planning_assistant.sql",
+      "packages/db/src/schema/planning-assistant.ts"
+    ],
+    "migration": true,
+    "tests": "db:check:down + verify-reversibility; family-svc realdb session tests",
+    "status": "IMPLEMENTED",
+    "evidence": "packages/db/drizzle/0242_planning_assistant.sql + schema/planning-assistant.ts (5 tables) + down/0242_planning_assistant.down.sql + destructive-exports.json entries; db:verify:reversibility PASS with planning_assistant_* tables in the rollback window; drift check 618 OK."
+  },
+  {
+    "id": "PA-GAP-5",
+    "severity": "P0",
+    "requirement": "family-svc orchestrator: role-separated session routes (teacher curriculum assistant, parent holiday assistant), auth-derived tenant, server-side tool execution, bounded roundtrips, audit.",
+    "currentImplementation": "No adult assistant orchestration; tutor-svc orchestrator is learner-session-bound.",
+    "missingBehavior": "planning-assistant routes + orchestrator + tool registry.",
+    "ownerService": "family-svc",
+    "files": [
+      "services/family-svc/src/routes/planning-assistant.ts",
+      "services/family-svc/src/lib/planning-assistant/orchestrator.ts",
+      "services/family-svc/src/lib/planning-assistant/tool-registry.ts"
+    ],
+    "migration": false,
+    "tests": "test/planning-assistant.test.ts (real Postgres) \u2014 auth, tenancy, tools, proposals, idempotency, model-down",
+    "status": "IMPLEMENTED",
+    "evidence": "services/family-svc/src/routes/planning-assistant.ts (role-separated teacher/parent session families, flag-gated 409, turn/apply/cancel) + lib/planning-assistant/orchestrator.ts (idempotency, optimistic lock, 3-roundtrip cap, boundary re-validation, MODEL_UNAVAILABLE fallback); test/planning-assistant.test.ts (17 realdb tests)."
+  },
+  {
+    "id": "PA-GAP-6",
+    "severity": "P0",
+    "requirement": "Server-owned tool registry with tool classes (read/draft_write/approval_required/prohibited); publish/approve/activate absent from registries.",
+    "currentImplementation": "None for planning.",
+    "missingBehavior": "Registry with teacher 12 read + 7 draft-write tools; parent 11 read + 7 draft-write tools; prohibited lists enforced structurally.",
+    "ownerService": "family-svc",
+    "files": [
+      "services/family-svc/src/lib/planning-assistant/tool-registry.ts",
+      "services/family-svc/src/lib/planning-assistant/tools-teacher.ts",
+      "services/family-svc/src/lib/planning-assistant/tools-parent.ts"
+    ],
+    "migration": false,
+    "tests": "registry unit tests + planning-assistant:no-unbounded-actions gate",
+    "status": "IMPLEMENTED",
+    "evidence": "lib/planning-assistant/tool-registry.ts \u2014 registerTool refuses the 16 prohibited ops structurally, read/draft_write only, arg validation, idempotency keys, timeouts, redaction, durable tool-run receipts; self-injection of existing authenticated routes; registry refusal tests + red-team RT-1/3/4."
+  },
+  {
+    "id": "PA-GAP-7",
+    "severity": "P0",
+    "requirement": "Teacher syllabus assistant: guided draft creation into REAL curriculum documents/versions, deterministic completeness checker, document prompt-injection defense, standards pending-until-validated, pacing simulation, will-teach preview, draft application with diff + receipt.",
+    "currentImplementation": "Manual intake + ReviewEditor + PublishSheet exist; parse pipeline exists.",
+    "missingBehavior": "Assistant-side glue: completeness checker, injection defense on extracted text, guided authoring path, proposal apply.",
+    "ownerService": "family-svc (+ ai-svc parse reuse)",
+    "files": [
+      "services/family-svc/src/lib/planning-assistant/completeness.ts",
+      "services/family-svc/src/lib/planning-assistant/source-sanitizer.ts",
+      "services/family-svc/src/lib/planning-assistant/tools-teacher.ts"
+    ],
+    "migration": false,
+    "tests": "completeness + sanitizer unit tests; realdb guided-draft + apply tests; red-team injection tests",
+    "status": "IMPLEMENTED",
+    "evidence": "lib/planning-assistant/{tools-teacher.ts,completeness.ts,source-sanitizer.ts} \u2014 guided drafts create REAL documents + NEEDS_REVIEW versions via the ReviewEditor's PUT route (standards stamped pending); deterministic 10-fact completeness; NFKC+markup-strip sanitizer with UNTRUSTED delimiters + signal detection; test/planning-assistant-teacher.test.ts (4 realdb tests) + 15 unit tests."
+  },
+  {
+    "id": "PA-GAP-8",
+    "severity": "P1",
+    "requirement": "Holiday domain deltas the assistant needs: item move endpoint, plan-diff proposal application, preference drafts.",
+    "currentImplementation": "Full holiday domain live (0240): plans/items/preferences/progress events, approve/activate/pause/resume/replan/archive, marks with movedToDate.",
+    "missingBehavior": "Item move as a first-class route; assistant proposal\u2192plan-revision application path.",
+    "ownerService": "family-svc + learning-svc",
+    "files": [
+      "services/family-svc/src/routes/holiday-plans.ts",
+      "services/family-svc/src/lib/planning-assistant/tools-parent.ts"
+    ],
+    "migration": false,
+    "tests": "holiday-plans suite extension + assistant realdb tests",
+    "status": "IMPLEMENTED",
+    "evidence": "routes/holiday-plans.ts POST /:planId/items/:itemId/move (window+cap+version validated, audited) wired into move_holiday_plan_item; proposal apply replays typed changes through the same tool transforms with planVersion staleness (holiday suite 9/9; assistant apply tests)."
+  },
+  {
+    "id": "PA-GAP-9",
+    "severity": "P0",
+    "requirement": "Deterministic planner owns targets/workload; AI only explains/collects/proposes. Privacy-safe AssistantLearnerPlanningSummary (no diagnoses, no raw narrative, pinned profile revision).",
+    "currentImplementation": "holiday_planner.py is already the deterministic authority (prior program).",
+    "missingBehavior": "Derived learner planning summary endpoint in brain-svc for assistant context.",
+    "ownerService": "brain-svc",
+    "files": [
+      "services/brain-svc/src/brain_svc/routes/planning_summary.py"
+    ],
+    "migration": false,
+    "tests": "test_planning_summary.py \u2014 field allowlist, no-diagnosis, revision pinning",
+    "status": "IMPLEMENTED",
+    "evidence": "services/brain-svc/src/brain_svc/routes/planning_summary.py \u2014 closed 18-field allowlist (runtime-asserted), functional accommodation labels only, service-role only; tests/test_planning_summary.py (7 tests incl. hostile brain-state leak checks). Deterministic planner remains the only target/workload authority (create_holiday_plan_draft only from the server-pinned preview)."
+  },
+  {
+    "id": "PA-GAP-10",
+    "severity": "P0",
+    "requirement": "Web UI: teacher assistant (stages 1-8 incl. workbench wrapping ReviewEditor) + parent holiday planner (stages 1-8) + shared component kit, i18n x10, flags with labeled disabled states, manual fallback everywhere.",
+    "currentImplementation": "Teacher syllabus page + parent hub + holiday pages exist (manual paths).",
+    "missingBehavior": "Assistant surfaces.",
+    "ownerService": "apps/web",
+    "files": [
+      "apps/web/src/components/planning-assistant/*",
+      "apps/web/src/app/teacher/syllabus/assistant/page.tsx",
+      "apps/web/src/app/parent/learners/[learnerId]/holiday-plan/page.tsx"
+    ],
+    "migration": false,
+    "tests": "component vitest suites; i18n ratchet",
+    "status": "IMPLEMENTED",
+    "evidence": "apps/web/src/components/planning-assistant/* (authority chips, PersistedReceipt, fallback banner, cards, conversation, shell, ActionRenderer, both clients) + /teacher/syllabus/assistant and /parent/learners/:id/holiday/assistant pages, flag-gated server-side with entry points; i18n en+9 locales; 11 component tests."
+  },
+  {
+    "id": "PA-GAP-11",
+    "severity": "P1",
+    "requirement": "Mobile parity for both assistant workflows + learner holiday launch untouched.",
+    "currentImplementation": "TeacherSyllabus + CurriculumTab + holiday cards + TutorStage exist.",
+    "missingBehavior": "Assistant screens + parity contracts.",
+    "ownerService": "apps/mobile",
+    "files": [
+      "apps/mobile/src/components/planning-assistant/*",
+      "apps/mobile/src/screens/*"
+    ],
+    "migration": false,
+    "tests": "jest suites + parity gates",
+    "status": "IMPLEMENTED",
+    "evidence": "apps/mobile/src/components/{PlanningAssistantChat,HolidayAssistantSection,TeacherAssistantSection}.tsx over the SAME shared api module; mounted on the parent curriculum hub + teacher syllabus screen; learner holiday launch untouched; 4 native tests."
+  },
+  {
+    "id": "PA-GAP-12",
+    "severity": "P0",
+    "requirement": "Security hardening + red-team suite + audit events + metrics + planning-assistant:no-unbounded-actions release gate + flags with kill switches.",
+    "currentImplementation": "Gate framework + audit rails + flag manifest exist.",
+    "missingBehavior": "All planning-assistant-specific instances.",
+    "ownerService": "cross-cutting",
+    "files": [
+      "scripts/check-planning-assistant-no-unbounded-actions.mjs",
+      "services/family-svc/test/planning-assistant-redteam.test.ts"
+    ],
+    "migration": false,
+    "tests": "red-team suite + gate in GATES + release:gate",
+    "status": "IMPLEMENTED",
+    "evidence": "test/planning-assistant-redteam.test.ts (10 hostile-model scenarios, all typed refusals) + PLANNING_ASSISTANT_* audit events on every session/turn/fallback/apply/cancel + scripts/check-planning-assistant-no-unbounded-actions.mjs registered as release gate planning-assistant:no-unbounded-actions (passing)."
+  }
+]

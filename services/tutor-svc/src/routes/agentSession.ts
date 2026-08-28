@@ -69,6 +69,7 @@ import { getActiveCurriculumFocus } from "./curriculum.js";
 import {
   fetchCurriculumContext,
   isAuthoritativeCurriculumContext,
+  legacyUploadsFallbackEnabled,
   toCurriculumFocus,
 } from "../lib/curriculum-context.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
@@ -512,13 +513,23 @@ export function registerAgentSessionRoutes(
       (async (learnerId: string, subject: string) => {
         // Shared-resolver first (assignment-backed precedence), legacy
         // weekly-focus upload only when the resolver has nothing
-        // authoritative — same adoption as chat/homework sessions.
+        // authoritative AND the WS4 legacy-fallback flag is still on —
+        // same adoption as chat/homework sessions.
         try {
           const context = await fetchCurriculumContext(learnerId, subject);
           if (context && isAuthoritativeCurriculumContext(context)) {
             return toCurriculumFocus(context);
           }
-          return await getActiveCurriculumFocus(db, learnerId, subject);
+          if (!legacyUploadsFallbackEnabled()) return null;
+          const focus = await getActiveCurriculumFocus(db, learnerId, subject);
+          if (focus) {
+            logger.info("tutor_legacy_curriculum_focus_used", {
+              learnerId,
+              subject,
+              surface: "agent_session_open",
+            });
+          }
+          return focus;
         } catch {
           return null;
         }

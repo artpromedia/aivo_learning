@@ -1,0 +1,761 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.4.0/ResolvedInstructionalTarget.schema.json",
+  "contractVersion": "1.4.0",
+  "$ref": "#/definitions/ResolvedInstructionalTarget",
+  "definitions": {
+    "ResolvedInstructionalTarget": {
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "number",
+          "const": 1
+        },
+        "tenantId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learnerId": {
+          "$ref": "#/definitions/ResolvedInstructionalTarget/properties/tenantId"
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolvedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "effectiveDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolutionState": {
+          "type": "string",
+          "enum": [
+            "resolved",
+            "degraded",
+            "unavailable"
+          ]
+        },
+        "deliveryMode": {
+          "type": "string",
+          "enum": [
+            "school_sync",
+            "holiday_prep",
+            "summer_bridge",
+            "homeschool_adaptive",
+            "independent_adaptive",
+            "hybrid_school",
+            "hybrid_home",
+            "degraded_fallback"
+          ]
+        },
+        "schoolingMode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "in_school",
+                "homeschool",
+                "hybrid",
+                "not_in_school"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "curriculum": {
+          "type": "object",
+          "properties": {
+            "sourceType": {
+              "type": "string",
+              "enum": [
+                "teacher_uploaded_plan",
+                "school_curriculum",
+                "district_curriculum",
+                "homeschool_framework",
+                "jurisdictional_curriculum",
+                "grade_level_fallback"
+              ]
+            },
+            "sourceId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceStatus": {
+              "type": "string",
+              "enum": [
+                "published",
+                "legacy_active_upload",
+                "standards_catalogue",
+                "parent_selected",
+                "fallback"
+              ]
+            },
+            "authorityType": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "jurisdiction",
+                    "district",
+                    "school",
+                    "classroom_teacher",
+                    "parent_homeschool",
+                    "platform"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "authorityName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "verificationStatus": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "unverified",
+                    "verified",
+                    "disputed",
+                    "revoked"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "curriculumVersionId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignmentId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "academicYear": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "termNumber": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "gradeTarget": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "courseCode": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "courseName": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "unitId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "unitTitle": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "activeObjectiveIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "objectives": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/ResolvedInstructionalTarget/properties/tenantId"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "requirement": {
+                    "type": "string",
+                    "enum": [
+                      "required",
+                      "optional"
+                    ]
+                  },
+                  "cognitiveLevel": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "skillRefs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "standardCodes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "text",
+                  "requirement",
+                  "cognitiveLevel",
+                  "skillRefs",
+                  "standardCodes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "validatedStandards": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "effectiveFrom": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "effectiveTo": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "sourceType",
+            "sourceId",
+            "sourceStatus",
+            "authorityType",
+            "authorityName",
+            "verificationStatus",
+            "curriculumVersionId",
+            "assignmentId",
+            "academicYear",
+            "termNumber",
+            "gradeTarget",
+            "courseCode",
+            "courseName",
+            "unitId",
+            "unitTitle",
+            "activeObjectiveIds",
+            "objectives",
+            "validatedStandards",
+            "effectiveFrom",
+            "effectiveTo"
+          ],
+          "additionalProperties": false
+        },
+        "pacing": {
+          "type": "object",
+          "properties": {
+            "calendarId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calendarScope": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "DISTRICT",
+                    "SCHOOL",
+                    "CLASSROOM",
+                    "LEARNER"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pacingPlanId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pacingWeekId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "calendarState": {
+              "type": "string",
+              "enum": [
+                "instruction",
+                "holiday",
+                "summer",
+                "none"
+              ]
+            },
+            "weekStart": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "weekEnd": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "breakId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "breakKind": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "holiday",
+                    "break",
+                    "summer"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "calendarId",
+            "calendarScope",
+            "pacingPlanId",
+            "pacingWeekId",
+            "calendarState",
+            "weekStart",
+            "weekEnd",
+            "breakId",
+            "breakKind"
+          ],
+          "additionalProperties": false
+        },
+        "externalFocus": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "sourceItemId": {
+                  "$ref": "#/definitions/ResolvedInstructionalTarget/properties/tenantId"
+                },
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "google_classroom",
+                    "canvas_lms",
+                    "schoology"
+                  ]
+                },
+                "courseId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dueAt": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/ResolvedInstructionalTarget/properties/resolvedAt"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviewStatus": {
+                  "type": "string",
+                  "enum": [
+                    "APPROVED",
+                    "EDITED",
+                    "SUPPLEMENTAL"
+                  ]
+                },
+                "focusMode": {
+                  "type": "string",
+                  "enum": [
+                    "priority",
+                    "supplemental"
+                  ]
+                },
+                "rationale": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "objectiveIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "standardIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "required": [
+                "sourceItemId",
+                "provider",
+                "courseId",
+                "title",
+                "dueAt",
+                "reviewStatus",
+                "focusMode",
+                "rationale",
+                "objectiveIds",
+                "standardIds"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "holiday": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "holidayPlanId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "holidayPlanItemId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "plan_item",
+                    "holiday_prep",
+                    "summer_bridge"
+                  ]
+                },
+                "priorUnitReview": {
+                  "type": "boolean"
+                },
+                "upcomingUnitPreview": {
+                  "type": "boolean"
+                },
+                "summerBridgeOptIn": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "holidayPlanId",
+                "holidayPlanItemId",
+                "mode",
+                "priorUnitReview",
+                "upcomingUnitPreview",
+                "summerBridgeOptIn"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "degradation": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "learner_not_found",
+                    "no_authoritative_curriculum_source",
+                    "no_catalogue_units_for_grade",
+                    "no_next_grade_catalogue_units",
+                    "no_school_calendar",
+                    "no_school_pacing_plan",
+                    "schooling_mode_unclassified",
+                    "source_not_eligible",
+                    "tenant_isolation_rejected",
+                    "feature_disabled",
+                    "resolver_unavailable",
+                    "resolver_error",
+                    "standard_validation_unavailable",
+                    "catalogue_unavailable_standards_dropped",
+                    "external_focus_unavailable",
+                    "sync_stale"
+                  ]
+                },
+                "retryable": {
+                  "type": "boolean"
+                },
+                "messageKey": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "retryable",
+                "messageKey"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "resolverVersion": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sourceVersion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "assignmentVersion": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "externalSyncRunId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "resolutionHash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "resolverVersion",
+            "sourceVersion",
+            "assignmentVersion",
+            "externalSyncRunId",
+            "resolutionHash"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "tenantId",
+        "learnerId",
+        "subject",
+        "resolvedAt",
+        "effectiveDate",
+        "timezone",
+        "resolutionState",
+        "deliveryMode",
+        "schoolingMode",
+        "curriculum",
+        "pacing",
+        "externalFocus",
+        "holiday",
+        "degradation",
+        "provenance"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

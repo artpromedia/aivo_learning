@@ -20,6 +20,10 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (unsafe-request handling, tool-error discipline, functioning-level
     # free-text ban, delivery-level readability target).
     "agent_turn": "agent-turn/2026-08-13.2",
+    # planning/prompts.py — adult planning-assistant turn
+    # (POST /api/ai/planning-assistant/turn). Fourteen containment rules,
+    # workflow-scoped action briefs, untrusted-source discipline.
+    "planning_turn": "planning-turn/2026-08-27.1",
     # services/baseline_generator.py — baseline assessment generation
     "baseline": "baseline/2026-07-04.1",
     # services/prompt_builder.py — blueprint-constrained baseline item

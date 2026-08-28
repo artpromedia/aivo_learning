@@ -1,0 +1,241 @@
+{
+  "product": "AIVO Planning Assistant",
+  "modes": [
+    "teacher-syllabus-builder",
+    "parent-holiday-learning-planner"
+  ],
+  "prototypes": [
+    "Teacher Syllabus Builder.dc.html",
+    "Parent Holiday Planner.dc.html"
+  ],
+  "requirements": [
+    {
+      "id": "T-ENTRY",
+      "role": "teacher",
+      "route": "/teacher/syllabus",
+      "component": "TeacherCurriculumPage + IntakeModal(Guide me)",
+      "api": "existing intake endpoints",
+      "i18n": "teacher.assistant.entry",
+      "telemetry": "assistant_teacher_entry_opened",
+      "test": "e2e/teacher-assistant-entry",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "T-S1-SOURCE",
+      "role": "teacher",
+      "route": "/teacher/syllabus/assistant",
+      "component": "SourcePipelineCard + AssistantFallbackBanner",
+      "api": "uploadCurriculumDocument / listCurriculumDocuments / retryCurriculumParse",
+      "i18n": "teacher.assistant.source",
+      "telemetry": "assistant_teacher_source_state",
+      "test": "unit/source-pipeline-states",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "T-S2-FACTS",
+      "role": "teacher",
+      "route": "/teacher/syllabus/assistant",
+      "component": "MissingInformationChecklist",
+      "api": "ai-svc session facts",
+      "i18n": "teacher.assistant.facts",
+      "telemetry": "assistant_teacher_fact_confirmed",
+      "test": "unit/fact-status-chips",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "T-S3-QUESTIONS",
+      "role": "teacher",
+      "route": "/teacher/syllabus/assistant",
+      "component": "AssistantQuestionCard",
+      "api": "ai-svc session answer",
+      "i18n": "teacher.assistant.questions",
+      "telemetry": "assistant_teacher_question_answered",
+      "test": "unit/question-controls",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "T-S4-PROPOSAL",
+      "role": "teacher",
+      "route": "/teacher/syllabus/assistant/[sessionId]/workbench",
+      "component": "CurriculumProposalEditor + SourceEvidencePanel + ProposalDiff + PersistedReceipt",
+      "api": "getCurriculumVersion / saveCurriculumVersionUnits",
+      "i18n": "teacher.assistant.proposal",
+      "telemetry": "assistant_teacher_draft_change_applied",
+      "test": "integration/proposal-diff-receipt",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "T-S5-STANDARDS",
+      "role": "teacher",
+      "route": "…/workbench#standards",
+      "component": "StandardsValidationPanel",
+      "api": "validateCurriculumStandards",
+      "i18n": "teacher.assistant.standards",
+      "telemetry": "assistant_teacher_standard_replaced",
+      "test": "unit/standards-six-states",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "T-S6-PACING",
+      "role": "teacher",
+      "route": "…/workbench#pacing",
+      "component": "PacingTimeline",
+      "api": "brain-svc pacing",
+      "i18n": "teacher.assistant.pacing",
+      "telemetry": "assistant_teacher_pacing_rebalanced",
+      "test": "integration/pacing-locks",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "T-S7-WILLTEACH",
+      "role": "teacher",
+      "route": "/teacher/will-teach",
+      "component": "WhatAivoWillTeachPreview",
+      "api": "curriculum_resolver",
+      "i18n": "teacher.willTeach",
+      "telemetry": "assistant_teacher_preview_viewed",
+      "test": "visual/will-teach-split",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "T-S8-PUBLISH",
+      "role": "teacher",
+      "route": "…/workbench#publish",
+      "component": "PublishSummary → existing PublishSheet",
+      "api": "publishCurriculumVersion (server-authoritative)",
+      "i18n": "teacher.curriculum.publish",
+      "telemetry": "curriculum_published (existing)",
+      "test": "e2e/assistant-cannot-publish",
+      "flag": "planning_assistant_teacher",
+      "status": "designed"
+    },
+    {
+      "id": "P-ENTRY",
+      "role": "parent",
+      "route": "/parent/learners/[id]/curriculum",
+      "component": "Holiday planner cards",
+      "api": "curriculum-hub",
+      "i18n": "parent.holiday.entry",
+      "telemetry": "assistant_parent_entry_opened",
+      "test": "e2e/parent-planner-entry",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "P-S1-BREAK",
+      "role": "parent",
+      "route": "…/holiday-plan",
+      "component": "HolidayBreakCard",
+      "api": "family-svc calendar read",
+      "i18n": "parent.holiday.break",
+      "telemetry": "assistant_parent_break_confirmed",
+      "test": "unit/break-card-states",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "P-S2-AVAIL",
+      "role": "parent",
+      "route": "…/holiday-plan",
+      "component": "HolidayAvailabilityForm",
+      "api": "holiday-plan draft",
+      "i18n": "parent.holiday.availability",
+      "telemetry": "assistant_parent_availability_saved",
+      "test": "unit/availability-form",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "P-S3-PRIORITIES",
+      "role": "parent",
+      "route": "…/holiday-plan",
+      "component": "LearningPrioritiesPanel",
+      "api": "brain-svc priorities (privacy-filtered)",
+      "i18n": "parent.holiday.priorities",
+      "telemetry": "assistant_parent_priorities_viewed",
+      "test": "unit/priorities-privacy-filter",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "P-S4-PLAN",
+      "role": "parent",
+      "route": "…/holiday-plan",
+      "component": "HolidayPlanCalendar/Agenda + WorkloadSummary + WhyThisRecommendation",
+      "api": "holiday-plan propose",
+      "i18n": "parent.holiday.plan",
+      "telemetry": "assistant_parent_plan_proposed",
+      "test": "visual/plan-views",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "P-S5-EDIT",
+      "role": "parent",
+      "route": "…/holiday-plan",
+      "component": "ProposalDiff + PersistedReceipt",
+      "api": "holiday-plan diff/apply",
+      "i18n": "parent.holiday.edit",
+      "telemetry": "assistant_parent_change_applied",
+      "test": "integration/diff-no-silent-stack",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "P-S6-APPROVE",
+      "role": "parent",
+      "route": "…/holiday-plan/approve",
+      "component": "HolidayPlanApprovalSummary",
+      "api": "holiday-plan approve",
+      "i18n": "parent.holiday.approve",
+      "telemetry": "assistant_parent_plan_approved",
+      "test": "e2e/approve-outside-chat",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "P-S7-ACTIVE",
+      "role": "parent",
+      "route": "…/holiday-plan/active",
+      "component": "Today list + pause/resume/replan",
+      "api": "holiday-plan items + lesson-shell launch",
+      "i18n": "parent.holiday.active",
+      "telemetry": "assistant_parent_activity_started",
+      "test": "e2e/launch-via-lesson-shell",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "P-S8-SUMMARY",
+      "role": "parent",
+      "route": "…/holiday-plan/summary",
+      "component": "End-of-break summary",
+      "api": "holiday-plan summary + evidence",
+      "i18n": "parent.holiday.summary",
+      "telemetry": "assistant_parent_summary_viewed",
+      "test": "unit/no-mastery-from-completion",
+      "flag": "planning_assistant_parent",
+      "status": "designed"
+    },
+    {
+      "id": "X-STATES",
+      "role": "all",
+      "route": "all",
+      "component": "AssistantFallbackBanner + state matrix",
+      "api": "server-computed states",
+      "i18n": "assistant.shared.states",
+      "telemetry": "assistant_state_rendered",
+      "test": "visual/state-matrix",
+      "flag": "both",
+      "status": "designed"
+    }
+  ]
+}

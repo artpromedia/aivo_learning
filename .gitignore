@@ -113,3 +113,7 @@ migrations-audit/
 # GitHub's 100MB limit; scratch scripts carry ad-hoc prod SQL the gates forbid)
 scripts/ops/tmp-iosdbg/
 scripts/ops/tmp-*
+
+# Destructive-rollback safety exports (src/migrate-down.ts writes row dumps
+# here before applying a down migration that destroys data)
+packages/db/.rollback-exports/

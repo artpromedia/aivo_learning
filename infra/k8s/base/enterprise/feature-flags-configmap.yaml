@@ -133,6 +133,20 @@ data:
   AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_FOCUS: "false"
   AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "false"
+  # ── Syllabus Sync + Holiday Learning (design handoff S0–S6) ──────────────
+  # curriculumTargetV2 is a KILL SWITCH (default TRUE — the canonical
+  # instructional target IS the shipped Lesson Shell path); the surface
+  # flags dark-launch per docs/curriculum-sync-holiday-learning/rollout.md.
+  AIVO_FEATURE_CURRICULUM_TARGET_V2: "true"
+  AIVO_FEATURE_WHY_LESSON_PANEL: "false"
+  AIVO_FEATURE_HOLIDAY_PLANS: "false"
+  AIVO_FEATURE_DISTRICT_READINESS_CENTER: "false"
+  AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "false"
+  # Planning Assistant program (dark launch; kill switches derive as
+  # AIVO_KILL_<NAME> and are honored by the base resolver).
+  AIVO_FEATURE_PLANNING_ASSISTANT: "false"
+  AIVO_FEATURE_SYLLABUS_ASSISTANT: "false"
+  AIVO_FEATURE_HOLIDAY_LEARNING_ASSISTANT: "false"
   # ── Personalized Lesson Explainer (ADR 0017) ─────────────────────────────
   # Dark launch: OFF until evaluation and operational readiness complete
   # (docs/personalized-lesson-explainer.md §rollout). Incident control:

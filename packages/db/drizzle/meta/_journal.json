@@ -1674,6 +1674,34 @@
       "when": 1788000200004,
       "tag": "0238_language_preferences_authority",
       "breakpoints": true
+    },
+    {
+      "idx": 237,
+      "version": "7",
+      "when": 1788000200005,
+      "tag": "0239_curriculum_publication_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 238,
+      "version": "7",
+      "when": 1788000200006,
+      "tag": "0240_holiday_learning_domain",
+      "breakpoints": true
+    },
+    {
+      "idx": 239,
+      "version": "7",
+      "when": 1788000200007,
+      "tag": "0241_hierarchical_calendars_pacing_sync",
+      "breakpoints": true
+    },
+    {
+      "idx": 240,
+      "version": "7",
+      "when": 1788000200008,
+      "tag": "0242_planning_assistant",
+      "breakpoints": true
     }
   ]
 }

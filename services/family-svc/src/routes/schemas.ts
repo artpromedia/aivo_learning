@@ -9,14 +9,14 @@
  * improving client typing.
  */
 
-const errorResponse = {
+export const errorResponse = {
   type: "object",
   required: ["error"],
   additionalProperties: true,
   properties: { error: { type: "string" } },
 } as const;
 
-const passthroughObject = {
+export const passthroughObject = {
   type: "object",
   additionalProperties: true,
 } as const;
@@ -1999,4 +1999,24 @@ export const getRubricStateSchema = {
     },
     403: errorResponse,
   },
+} as const;
+
+// ---------------------------------------------------------------------------
+// Teacher will-teach preview (syllabus-sync S3): per-learner resolved
+// instructional targets through the SAME canonical resolver lessons use.
+// ---------------------------------------------------------------------------
+export const teacherWillTeachSchema = {
+  tags: ["Curriculum"],
+  operationId: "getTeacherWillTeach",
+  summary: "GET /api/teacher/will-teach",
+  querystring: {
+    type: "object",
+    properties: {
+      subject: { type: "string", minLength: 1, maxLength: 64 },
+      on: { type: "string", maxLength: 10 },
+    },
+    required: ["subject"],
+    additionalProperties: false,
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 409: passthroughObject, 503: errorResponse },
 } as const;

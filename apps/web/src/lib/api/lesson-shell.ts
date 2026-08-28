@@ -94,6 +94,9 @@ export function prepareLessonShell(input: {
   mode?: "lesson" | "homework";
   resumeSessionId?: string;
   startFresh?: boolean;
+  /** Syllabus-sync WS11: launch a parent-approved holiday-plan item — the
+   *  server validates the plan is ACTIVE and pins the item's objective. */
+  holidayPlanItemId?: string;
 }): Promise<Result<PrepareLessonResponse>> {
   return dual<PrepareLessonResponse>("/api/learning/lesson-shell/prepare", "/api/lesson-shell/prepare", input);
 }

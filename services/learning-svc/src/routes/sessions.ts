@@ -52,6 +52,16 @@ import {
   type DowntreamCallContext,
 } from "../lib/downstream.js";
 import {
+  AUTHORITATIVE_CURRICULUM_SOURCES,
+  curriculumProvenanceValues,
+  fetchCurriculumContext,
+  fetchExternalInstructionalFocus,
+  objectiveDetailsFrom,
+  selectExternalFocusEntry,
+  type ExternalFocusEntry,
+} from "../services/instructional-target.js";
+import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
+import {
   createSessionSchema,
   completeSessionSchema,
   updateGradebookSchema,
@@ -142,189 +152,11 @@ async function fetchBrainContext(
   return {};
 }
 
-// ---- Curriculum-Mode E2E: shared curriculum-context resolver -----------
-// Every lesson run resolves its curriculum context from the ONE server-side
-// resolver in brain-svc (schooling mode × calendar state × source precedence)
-// instead of this service re-deriving curriculum on its own. The resolved
-// context is persisted as provenance on the lesson_sessions row so "why this
-// lesson / which curriculum / grade+term / mode" is answerable later. Failure
-// is non-fatal: the lesson still generates, but provenance records the gap.
-async function fetchCurriculumContext(
-  learnerId: string,
-  subject: string,
-  ctx: DowntreamCallContext = {},
-): Promise<Record<string, unknown> | null> {
-  const endpoint = "GET /api/brain/:learnerId/curriculum-context";
-  const token = process.env.INTERNAL_SERVICE_TOKEN;
-  const headers: Record<string, string> = {};
-  if (token) headers["X-Service-Token"] = token;
-  try {
-    const res = await fetch(
-      `${BRAIN_SVC_URL}/api/brain/${encodeURIComponent(learnerId)}/curriculum-context?subject=${encodeURIComponent(subject)}`,
-      { headers },
-    );
-    if (res.ok) {
-      return (await res.json()) as Record<string, unknown>;
-    }
-    reportDownstreamFailure({
-      service: "brain-svc",
-      endpoint,
-      statusCode: res.status,
-      correlationId: ctx.correlationId,
-      learnerId: ctx.learnerId ?? learnerId,
-      tracker: ctx.tracker,
-    });
-  } catch (err) {
-    reportDownstreamFailure({
-      service: "brain-svc",
-      endpoint,
-      correlationId: ctx.correlationId,
-      learnerId: ctx.learnerId ?? learnerId,
-      err,
-      tracker: ctx.tracker,
-    });
-  }
-  return null;
-}
-
-// ---- Classroom Sync (ADR 0016): external instructional-focus overlay ----
-// The published-curriculum resolver above stays authoritative for WHAT the
-// curriculum is; integration-svc's internal focus route serves the OVERLAY —
-// approved external classwork (teacher pin > due-soon > new material) that
-// may shape the next session while AIVO_FEATURE_CLASSROOM_SYNC_FOCUS is on.
-// Failure or an empty list degrades to the resolver alone; this call can
-// never invent authority (focusEnabled: false ends the story).
-const INTEGRATION_SVC_URL = process.env.INTEGRATION_SVC_URL ?? "http://localhost:3068";
-
-interface ExternalFocusEntry {
-  id: string;
-  sourceType: string;
-  priority: number;
-  priorityReason: string;
-  state: string;
-  dueAt: string | null;
-  item: { id: string; title: string; itemKind: string; alternateUrl: string | null } | null;
-  provenance: Record<string, unknown>;
-}
-
-async function fetchExternalInstructionalFocus(
-  learnerId: string,
-  subject: string,
-  ctx: DowntreamCallContext = {},
-): Promise<{ focusEnabled: boolean; entries: ExternalFocusEntry[] } | null> {
-  const endpoint = "GET /api/internal/classroom-sync/learners/:learnerId/instructional-focus";
-  const token = process.env.INTERNAL_SERVICE_TOKEN;
-  if (!token) return null; // No service identity → no overlay, never a guess.
-  try {
-    const res = await fetch(
-      `${INTEGRATION_SVC_URL}/api/internal/classroom-sync/learners/${encodeURIComponent(learnerId)}/instructional-focus?subject=${encodeURIComponent(subject)}`,
-      { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(2_500) },
-    );
-    if (res.ok) return (await res.json()) as { focusEnabled: boolean; entries: ExternalFocusEntry[] };
-    // 404/503 = integration-svc absent or dark — a normal degraded state,
-    // only unexpected statuses are worth a downstream-failure report.
-    if (res.status !== 404 && res.status !== 503) {
-      reportDownstreamFailure({
-        service: "integration-svc",
-        endpoint,
-        statusCode: res.status,
-        correlationId: ctx.correlationId,
-        learnerId: ctx.learnerId ?? learnerId,
-        tracker: ctx.tracker,
-      });
-    }
-  } catch {
-    // Timeout/unreachable: overlay silently absent; resolver truth stands.
-  }
-  return null;
-}
-
-/**
- * Map a resolved curriculum context onto the lesson_sessions provenance
- * columns. Always returns a writable object — when the resolver is
- * unreachable we still stamp a `degraded_fallback`/`resolver_unavailable`
- * provenance so the run is never silently un-attributed.
- */
-function curriculumProvenanceValues(
-  context: Record<string, unknown> | null,
-): {
-  schoolingMode: string | null;
-  deliveryMode: string;
-  curriculumSource: string | null;
-  curriculumProvenance: Record<string, unknown>;
-  pacingPlanId: string | null;
-  pacingWeekId: string | null;
-  effectiveDate: string | null;
-  curriculumVersionId: string | null;
-  curriculumUnitId: string | null;
-  curriculumObjectiveIds: string[];
-} {
-  if (!context) {
-    return {
-      schoolingMode: null,
-      deliveryMode: "degraded_fallback",
-      curriculumSource: "grade_level_fallback",
-      curriculumProvenance: { degradationReason: "resolver_unavailable" },
-      pacingPlanId: null,
-      pacingWeekId: null,
-      effectiveDate: null,
-      curriculumVersionId: null,
-      curriculumUnitId: null,
-      curriculumObjectiveIds: [],
-    };
-  }
-  const prov = (context.provenance as Record<string, unknown> | undefined) ?? {};
-  const asStr = (v: unknown): string | null => (typeof v === "string" && v ? v : null);
-  // GEN-ED Curriculum Alignment: pin the exact PUBLISHED curriculum consumed.
-  // The resolver's provenance ids win; objectiveDetails ids are the fallback
-  // when an older resolver omits provenance.objectiveIds entirely.
-  const provObjectiveIds = Array.isArray(prov.objectiveIds)
-    ? (prov.objectiveIds as unknown[]).filter((v): v is string => typeof v === "string" && v !== "")
-    : null;
-  return {
-    schoolingMode: asStr(context.schoolingMode),
-    deliveryMode: asStr(context.deliveryMode) ?? "degraded_fallback",
-    curriculumSource: asStr(context.curriculumSource),
-    curriculumProvenance: prov,
-    pacingPlanId: asStr(prov.pacingPlanId),
-    pacingWeekId: asStr(prov.pacingWeekId),
-    effectiveDate: asStr(prov.effectiveDate),
-    curriculumVersionId: asStr(context.curriculumVersionId) ?? asStr(prov.curriculumVersionId),
-    curriculumUnitId: asStr(prov.unitId) ?? asStr(context.activeUnitId),
-    curriculumObjectiveIds:
-      provObjectiveIds ??
-      objectiveDetailsFrom(context)
-        .map((o) => o.id)
-        .filter((id): id is string => id !== null),
-  };
-}
-
-// ---- GEN-ED Curriculum Alignment (Phase 7): curriculum-grounded topic -----
-// Sources that carry an authoritative curriculum-synced published plan. When
-// one resolves, the lesson topic comes from the published objective/unit; a
-// client-chosen topic may only override it via the explicit `supplemental`
-// mode — and a supplemental run must not claim the published-objective
-// provenance it does not follow.
-const AUTHORITATIVE_CURRICULUM_SOURCES = new Set([
-  "teacher_uploaded_plan",
-  "school_curriculum",
-  "district_curriculum",
-]);
-
-type ObjectiveDetail = { id: string | null; text: string | null; standardCodes: string[] };
-
-function objectiveDetailsFrom(context: Record<string, unknown> | null): ObjectiveDetail[] {
-  if (!context || !Array.isArray(context.objectiveDetails)) return [];
-  return (context.objectiveDetails as unknown[])
-    .filter((o): o is Record<string, unknown> => !!o && typeof o === "object")
-    .map((o) => ({
-      id: typeof o.id === "string" && o.id ? o.id : null,
-      text: typeof o.text === "string" && o.text ? o.text : null,
-      standardCodes: Array.isArray(o.standardCodes)
-        ? (o.standardCodes as unknown[]).filter((c): c is string => typeof c === "string")
-        : [],
-    }));
-}
+// ---- Curriculum-Mode E2E + Classroom Sync focus (syllabus-sync WS4) -----
+// The resolver call, focus overlay, provenance-column mapping, and the
+// deterministic combination policy live in the ONE shared decision plane
+// (services/instructional-target.ts) — the SAME module the primary Adaptive
+// Lesson Shell uses, so the two runtimes cannot diverge again.
 
 // ---- Sprint 02 adapter: problem-session ledger -------------------------
 // When `AIVO_FEATURE_PROBLEM_SESSION_LEDGER` is on, fire-and-forget create
@@ -962,15 +794,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     let externalFocusEntry: ExternalFocusEntry | null = null;
     if (!supplementalRun) {
       const focus = await fetchExternalInstructionalFocus(learnerId, subject, downstreamCtx);
-      if (focus?.focusEnabled) {
-        externalFocusEntry =
-          focus.entries.find(
-            (entry) =>
-              entry.provenance?.supplemental !== true &&
-              typeof entry.item?.title === "string" &&
-              entry.item.title.length > 0,
-          ) ?? null;
-      }
+      externalFocusEntry = selectExternalFocusEntry(focus, {});
     }
     const externalFocusRun = externalFocusEntry !== null;
 
@@ -1776,6 +1600,20 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         curriculumSource: row.curriculumSource ?? null,
         curriculumProvenance:
           (row.curriculumProvenance as Record<string, unknown> | null) ?? null,
+        // Server-assembled "Same goal, different path" descriptor (WS3) —
+        // built strictly from the persisted columns above; null → the chip
+        // renders its legacy single sentence, never a guess.
+        whyLesson: assembleWhyLessonDescriptor({
+          row: {
+            curriculumSource: row.curriculumSource ?? null,
+            curriculumProvenance:
+              (row.curriculumProvenance as Record<string, unknown> | null) ?? null,
+            schoolingMode: row.schoolingMode ?? null,
+            deliveryMode: row.deliveryMode ?? null,
+            curriculumVersionId: row.curriculumVersionId ?? null,
+            startedAt: row.startedAt ?? null,
+          },
+        }),
         stagePlan: { beats },
         beatProgress: (sessionData.beatProgress as Record<string, unknown> | undefined) ?? null,
       };

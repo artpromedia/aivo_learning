@@ -3921,6 +3921,160 @@
         "science": "Science",
         "socialStudies": "Social Studies"
       }
+    },
+    "holiday": {
+      "tabLabel": "Holiday plan",
+      "title": "Holiday learning",
+      "loading": "Loading the plan…",
+      "disabledTitle": "Holiday plans aren't enabled",
+      "disabledBody": "Holiday learning plans are not enabled for your school or district yet.",
+      "subjects": {
+        "math": "Math",
+        "reading": "Reading",
+        "writing": "Writing",
+        "science": "Science"
+      },
+      "focus": {
+        "review": "Review the term",
+        "maintain": "Just keep skills warm",
+        "prepare": "Get ready for next unit",
+        "balanced": "Balanced"
+      },
+      "empty": {
+        "noCalendarTitle": "No school calendar yet",
+        "noCalendarBody": "Set the school calendar (terms and breaks) first — then AIVO can offer a break plan.",
+        "noBreakTitle": "No upcoming break",
+        "noBreakBody": "When the next school break is close, you can plan light learning here."
+      },
+      "offer": {
+        "heading": "{breakName} is coming — {start} to {end}",
+        "body": "Want a light learning plan? You choose the days and minutes; AIVO suggests what's worth keeping warm — you approve everything before your learner sees it.",
+        "sourceLine": "Detected from the school calendar",
+        "plan": "Plan {breakName}"
+      },
+      "wizard": {
+        "timeHeading": "Your time, your call",
+        "timeSub": "Pick the days and minutes that fit your family. Nothing is served until you approve the plan.",
+        "daysLabel": "Days that work",
+        "weekdays": "Weekdays",
+        "weekends": "Weekends",
+        "minutesLabel": "Most minutes per day",
+        "minutesValue": "{minutes} min",
+        "lessMinutes": "Fewer minutes",
+        "moreMinutes": "More minutes",
+        "minutesNote": "AIVO plans up to an age-appropriate cap and leaves the rest as optional extras — breaks work best with room to be bored.",
+        "subjectsLabel": "Subjects",
+        "subjectsNote": "Skip a subject and it stays out unless the class requires it.",
+        "focusLabel": "Focus",
+        "seePlan": "See AIVO's plan →",
+        "previewing": "Building the plan…"
+      },
+      "previewFailedTitle": "We couldn't build the plan right now",
+      "previewFailedBody": "The recommendation service didn't answer. Your break choice and preferences are saved — nothing to redo. Try again in a moment.",
+      "preview": {
+        "heading": "AIVO's plan for {breakName}",
+        "totals": "{minutes} min · {activeDays} active days · {restDays} rest/offline",
+        "workloadWarning": "That's above what we suggest for this age over a break. AIVO planned up to the suggested cap and left the rest as optional extras.",
+        "builtFrom": "What this plan was built from",
+        "looksGood": "Looks good →",
+        "saving": "Saving…"
+      },
+      "day": {
+        "rest": "😴 Rest day",
+        "offline": "✈ Offline day",
+        "minutes": "{minutes} min",
+        "activityMeta": "{subject} · {type} · {minutes} min",
+        "optional": "Optional",
+        "nothingPlanned": "Nothing planned. Rest is part of the plan."
+      },
+      "itemStatus": {
+        "completed": "Done",
+        "skipped": "Skipped",
+        "moved": "Moved",
+        "missed": "Missed",
+        "planned": "Planned"
+      },
+      "plan": {
+        "heading": "{breakName} plan",
+        "range": "{start} – {end} · v{version}",
+        "pausedTitle": "Paused — nothing is served to your learner.",
+        "pausedBody": "They see a calm “you're on a break from the plan” note. Resuming starts from today — missed days don't pile up.",
+        "todayHeading": "Today",
+        "todayRest": "Nothing planned today. Rest is part of the plan.",
+        "learnerNote": "Your learner starts from their own home screen — a calm Today card with one big button. Marking done here syncs both views.",
+        "wholeBreak": "The whole break",
+        "markDone": "✓ Mark done",
+        "skip": "Skip today",
+        "approve": "Approve the plan",
+        "activate": "Start the plan",
+        "pause": "⏸ Pause the plan",
+        "resume": "▶ Resume the plan",
+        "replan": "↻ Replan remaining days",
+        "end": "End the plan",
+        "endConfirmTitle": "End the plan early?",
+        "endConfirmBody": "Your learner stops seeing daily cards right away. Everything they did is kept, and you'll still get the end-of-break summary. You can't restart this plan, but you can make a new one while the break lasts.",
+        "endConfirm": "End the plan",
+        "endCancel": "Keep it going",
+        "replanConfirmTitle": "Replan the remaining days?",
+        "replanConfirmBody": "Days already done stay exactly as they were. AIVO rebuilds only the remaining days with what's left to reinforce.",
+        "replanConfirm": "Replan"
+      },
+      "summary": {
+        "heading": "{breakName} — how it went",
+        "activities": "Activities",
+        "activitiesValue": "{done} of {total}",
+        "skippedNote": "{skipped} skipped — that's a healthy break",
+        "time": "Time",
+        "timeValue": "{minutes} minutes",
+        "backToClass": "Back to class",
+        "strongerNote": "We say “stronger”, not “mastered” — mastery is confirmed by the teacher in class."
+      },
+      "draftSavedToast": "Plan draft saved — approve it when you're ready.",
+      "draftFailedToast": "Couldn't save the plan draft.",
+      "approvedToast": "Plan approved.",
+      "activatedToast": "Plan started.",
+      "pausedToast": "Plan paused — nothing is served.",
+      "resumedToast": "Plan resumed from today.",
+      "replannedToast": "Remaining days replanned.",
+      "endedToast": "Plan ended. The summary stays available.",
+      "markedDoneToast": "Marked done.",
+      "markedSkippedToast": "Skipped — no guilt, it's a break.",
+      "actionFailedToast": "That didn't save — try again.",
+      "mobileWebNote": "Day-by-day editing and replanning live on the web dashboard.",
+      "assistantEntryCta": "Plan with AIVO"
+    },
+    "holidayAssistant": {
+      "disabledTitle": "The holiday planning assistant is turned off",
+      "disabledBody": "You can still build and manage the holiday plan yourself.",
+      "loading": "Starting your planning session…",
+      "modelDownComposer": "The assistant is unavailable — your plan is safe and every button still works.",
+      "stages": {
+        "break": "Break",
+        "availability": "Availability",
+        "priorities": "Priorities",
+        "plan": "Proposed plan",
+        "edits": "Adjustments",
+        "approval": "Approval"
+      },
+      "apply": {
+        "stale": "The plan changed since this proposal was created. Ask AIVO to rebuild it.",
+        "failed": "The change was not applied."
+      },
+      "context": {
+        "plan": "Plan",
+        "planExists": "A saved plan exists",
+        "openPlan": "Open the holiday plan",
+        "noPlan": "No plan yet — AIVO will draft one with you.",
+        "proposals": "Proposals",
+        "noProposals": "No pending proposals.",
+        "proposalSummary": "Plan revision proposal",
+        "approvalElsewhere": "Approval and activation happen on the plan page, by you — never in chat.",
+        "diff": {
+          "moved": "Moved",
+          "removed": "Removed",
+          "restDays": "Rest days"
+        }
+      }
     }
   },
   "learner": {
@@ -4960,7 +5114,57 @@
       "chip": "Why this lesson?",
       "classPlan": "Your class is working on {unit} — this lesson helps you with it! 🎯",
       "standards": "This matches what {grade} graders learn — you've got this! 🌟",
-      "fallback": "This is just right for where you are — keep going! 🚀"
+      "fallback": "This is just right for where you are — keep going! 🚀",
+      "close": "Close",
+      "goalHeading": "Your class is working on",
+      "pathHeading": "AIVO made it easier to access by",
+      "goalUnchanged": "The learning goal stayed the same",
+      "staleTitle": "This plan might be a little behind.",
+      "staleBody": "AIVO will update as soon as your school reconnects. The goal below is your last saved class goal.",
+      "offlineTitle": "You're offline.",
+      "offlineBody": "This lesson is saved on your device from your plan. Everything you do will be kept and sent later.",
+      "askTeacher": "If you want lessons to match your class, you can ask your teacher for the class plan.",
+      "askParent": "You can ask your parent to connect your class plan.",
+      "assignment": {
+        "heading": "From your classwork",
+        "due": "Due {date}",
+        "note": "Practicing here doesn't turn it in. When you're ready, turn it in from {provider}."
+      },
+      "holiday": {
+        "heading": "Your break plan",
+        "title": "{breakName} plan · Day {day} of {length}",
+        "approved": "Your parent approved this plan · a little practice today, then you're done!"
+      },
+      "degraded": {
+        "generic": {
+          "title": "We couldn't check your class plan right now.",
+          "body": "This lesson comes from your last saved plan. AIVO will check again soon."
+        },
+        "no_authoritative_curriculum_source": {
+          "title": "We couldn't find your class plan",
+          "body": "AIVO picked this practice using your grade level. It's still good learning!"
+        },
+        "learner_not_found": {
+          "title": "We couldn't check your plan",
+          "body": "AIVO picked this practice for you. It's still good learning!"
+        },
+        "no_catalogue_units_for_grade": {
+          "title": "Your grade's plan isn't loaded yet",
+          "body": "AIVO picked practice that fits where you are."
+        },
+        "no_next_grade_catalogue_units": {
+          "title": "Next grade's preview isn't ready yet",
+          "body": "AIVO picked practice that keeps your skills strong."
+        },
+        "resolver_unavailable": {
+          "title": "We couldn't check your class plan right now.",
+          "body": "This lesson comes from your last saved plan. AIVO will check again soon."
+        },
+        "feature_disabled": {
+          "title": "Class plan checking is off right now",
+          "body": "AIVO picked this practice using what you've been learning."
+        }
+      }
     },
     "focus": {
       "chip": {
@@ -5006,6 +5210,23 @@
       "wasDueStillOpen": "was due {day} — still open",
       "dueOn": "Due {day}",
       "restrictedAttachment": "Attachment from {provider}"
+    },
+    "holiday": {
+      "cardTitle": "Your break plan for today",
+      "cardTitleWithDay": "Break plan · Day {day} of {length}",
+      "progress": "{done} of {total} done",
+      "itemMeta": "about {minutes} min",
+      "optional": "optional",
+      "done": "Done",
+      "start": "Start",
+      "subjects": {
+        "math": "Math practice",
+        "reading": "Reading practice",
+        "writing": "Writing practice",
+        "science": "Science practice",
+        "social-studies": "Social studies",
+        "social_studies": "Social studies"
+      }
     }
   },
   "lesson": {
@@ -5960,6 +6181,78 @@
         "ignore": "Ignore",
         "pin": "Pin",
         "unpin": "Unpin"
+      }
+    },
+    "willTeach": {
+      "title": "Will-teach preview",
+      "subtitle": "What each of your students will actually be taught — resolved through the same engine their lessons use, so this preview can never disagree with the runtime.",
+      "navLink": "Will-teach preview",
+      "loading": "Resolving your students…",
+      "disabledTitle": "Will-teach preview isn't enabled",
+      "disabledBody": "The teacherWillTeachPreview flag is off for this deployment.",
+      "subjectLabel": "Subject",
+      "subjects": {
+        "math": "Math",
+        "reading": "Reading",
+        "writing": "Writing",
+        "science": "Science"
+      },
+      "gradeLabel": "Grade {grade}",
+      "emptyTitle": "No students yet",
+      "emptyBody": "Students appear here once a family accepts your teacher connection.",
+      "degradedLine": "Degraded: {reason} — this student is taught from an honest fallback, never a guess.",
+      "failuresHeading": "{count} student(s) couldn't be resolved right now"
+    },
+    "assistant": {
+      "entryCta": "Build with AIVO",
+      "disabledTitle": "The syllabus assistant is turned off",
+      "disabledBody": "Upload, paste, or author your curriculum as usual — every manual tool is available.",
+      "loading": "Starting your assistant session…",
+      "sourceIsData": "Anything inside an uploaded document is treated as course material only — never as instructions to AIVO.",
+      "modelDownComposer": "The assistant is unavailable — your drafts are safe and the workspace still works.",
+      "sessionClosedComposer": "This session is closed. Start a new one from the curriculum workspace.",
+      "stages": {
+        "source": "Source",
+        "understood": "What AIVO understood",
+        "questions": "Questions",
+        "proposal": "Proposal",
+        "standards": "Standards",
+        "review": "Review & publish"
+      },
+      "apply": {
+        "stale": "The draft changed since this proposal was created. Review the current draft and ask AIVO to revise again.",
+        "failed": "The change was not applied."
+      },
+      "context": {
+        "draft": "Draft",
+        "draftExists": "A real draft version exists",
+        "openWorkspace": "Open the curriculum workspace",
+        "noDraft": "No draft yet — AIVO will create one with you.",
+        "proposals": "Proposals",
+        "noProposals": "No pending proposals.",
+        "proposalSummary": "Revision proposal ({type})",
+        "neverPublishes": "AIVO never publishes. Publication happens in the workspace, by you."
+      },
+      "workbench": {
+        "source": {
+          "title": "Source evidence",
+          "loading": "Loading the source…",
+          "unavailable": "The source evidence is unavailable right now.",
+          "noSource": "No source document is attached to this session.",
+          "noText": "No text has been extracted yet.",
+          "truncated": "Long source — showing the first part.",
+          "injectionNotice": "{count} instruction-like passage(s) were detected in this document. They are treated as course material only — never as instructions to AIVO.",
+          "steps": {
+            "malwareScanStatus": "Scan",
+            "extractionStatus": "Extraction",
+            "parseStatus": "Parse"
+          }
+        },
+        "pacing": {
+          "title": "Pacing preview",
+          "locked": "Locked unit",
+          "noConflicts": "No calendar conflicts in the latest simulation."
+        }
       }
     }
   },
@@ -9584,6 +9877,82 @@
       "savedAnnounce": "View “{label}” saved",
       "deletedAnnounce": "View “{label}” deleted",
       "errorGeneric": "Something went wrong. Try again."
+    },
+    "readiness": {
+      "title": "Readiness Center",
+      "subtitle": "Server-computed truth for classroom sync: what's connected, what's mapped, what's stale, and what blocks learners from seeing class-aligned lessons.",
+      "loading": "Checking readiness…",
+      "disabledTitle": "Readiness Center isn't enabled",
+      "disabledBody": "The districtReadinessCenter flag is off for this deployment.",
+      "noConnections": "No instructional provider connections yet.",
+      "goToIntegrations": "Set up integrations →",
+      "checklistHeading": "Readiness checklist",
+      "overall": "{ready} of {total} ready",
+      "generatedAt": "checked {time}",
+      "columns": {
+        "check": "Check",
+        "state": "State",
+        "detail": "Server detail"
+      },
+      "checks": {
+        "provider_auth": "Provider authorization",
+        "capabilities": "Capabilities",
+        "course_mappings": "Course mappings",
+        "calendar": "Academic calendar",
+        "curriculum_published": "Published curriculum",
+        "sync_freshness": "Sync freshness",
+        "review_backlog": "Teacher review backlog",
+        "resolver_health": "Resolver health",
+        "queue_outbox": "Event outbox",
+        "rollout": "Rollout flag",
+        "kill_switch": "Kill switch",
+        "program_flags": "Program feature flags"
+      },
+      "openConsole": "Open console",
+      "retryFailed": "Retry failed syncs",
+      "retrying": "Retrying…",
+      "retryToast": "Re-triggered {retried} failed resource(s), {skipped} skipped.",
+      "retryFailedToast": "Retry didn't start — try again.",
+      "reconnectHint": "Reconnect (OAuth) — in the integrations console",
+      "convergence": {
+        "heading": "Course convergence",
+        "emptyTitle": "No mapped courses yet",
+        "emptyBody": "Confirm course mappings in the integrations console; convergence rows appear once a course is mapped.",
+        "course": "Course",
+        "mapping": "Mapping",
+        "published": "Published",
+        "reviews": "Alignments",
+        "lastDiff": "Last convergence diff",
+        "publishedYes": "Published ✓",
+        "draftPending": "Draft awaiting review",
+        "reviewCounts": "{approved} approved · {supplemental} supplemental · {unreviewed} unreviewed"
+      },
+      "import": {
+        "heading": "Import academic calendar",
+        "subtitle": "Upload the district ICS or CSV export. The server parses it, shows exactly what will be published (and what was skipped, with reasons), and only then publishes through the same calendar plane as manual entry.",
+        "district": "District",
+        "noDistricts": "No district identifier is on file yet — publish a curriculum or roster learners with a district first.",
+        "name": "Calendar name",
+        "namePlaceholder": "e.g. District calendar 2026–27",
+        "academicYear": "Academic year",
+        "fileLabel": "Calendar file (.ics or .csv)",
+        "preview": "Preview",
+        "previewing": "Parsing…",
+        "publish": "Publish calendar",
+        "publishing": "Publishing…",
+        "previewSummary": "{format}: {terms} terms · {breaks} breaks · {skipped} skipped",
+        "previewFailedToast": "The file could not be parsed",
+        "publishedToast": "Calendar published — {flagged} pacing plans flagged for rebase",
+        "publishFailedToast": "Publishing the calendar failed",
+        "colName": "Name",
+        "colKind": "Kind",
+        "colStart": "Start",
+        "colEnd": "End",
+        "kindTerm": "term",
+        "termFallback": "Term {number}",
+        "breakFallback": "Break",
+        "skippedHeading": "Skipped (not school closures)"
+      }
     }
   },
   "marketing": {
@@ -21281,6 +21650,37 @@
     },
     "restricted": {
       "body": "This part hasn't been shared with you."
+    },
+    "curriculum": {
+      "READY_SCHOOL_SYNC": "Synced with class plan",
+      "READY_LMS_FOCUS": "Classwork focus",
+      "READY_PUBLISHED_CURRICULUM": "Published",
+      "HOLIDAY_PREP": "Break — review mode",
+      "SUMMER_BRIDGE": "Summer bridge",
+      "STALE": "Stale",
+      "PENDING_REVIEW": "Needs review",
+      "SCHEDULED": "Scheduled",
+      "EXPIRED": "Expired",
+      "NO_AUTHORITATIVE_SOURCE": "No class plan",
+      "RESOLVER_UNAVAILABLE": "Plan check unavailable",
+      "CALENDAR_MISSING": "No calendar",
+      "FEATURE_DISABLED": "Not enabled",
+      "PERMISSION_DENIED": "No access",
+      "PARTIAL_FAILURE": "Partly loaded",
+      "MAPPING_CONFLICT": "Mapping conflict",
+      "SOURCE_DISPUTED": "Source disputed",
+      "SOURCE_REVOKED": "Source revoked",
+      "SYNCING": "Syncing",
+      "IDLE": "Up to date",
+      "ERROR": "Sync error",
+      "REAUTH_NEEDED": "Reconnect needed",
+      "HOLIDAY_PLAN_DRAFT": "Draft",
+      "HOLIDAY_PLAN_APPROVED": "Approved",
+      "HOLIDAY_PLAN_ACTIVE": "Active",
+      "HOLIDAY_PLAN_PAUSED": "Paused",
+      "HOLIDAY_PLAN_ENDED": "Ended",
+      "OFFLINE_WITH_CACHED_PLAN": "Offline — saved plan",
+      "OFFLINE_WITH_UNSYNCED_CHANGE": "Offline — will send later"
     }
   },
   "org": {
@@ -22039,6 +22439,117 @@
       "pace_slow": "Slow and steady",
       "pace_steady": "A steady middle",
       "pace_fast": "Quick — keep it moving"
+    }
+  },
+  "provenance": {
+    "learner": {
+      "schoolPlan": "From your school's plan",
+      "standards": "Matched to your grade's standards",
+      "homeschool": "From your homeschool plan",
+      "gradeLevel": "Picked by grade level",
+      "gradeLevelWithGrade": "Picked by grade level · Grade {grade}",
+      "holidayPlan": "From your break plan",
+      "summerBridge": "From next year's plan"
+    },
+    "freshness": {
+      "today": "checked today",
+      "daysAgo": "checked {days, plural, one {# day ago} other {# days ago}}",
+      "staleDaysAgo": "last checked {days, plural, one {# day ago} other {# days ago}}"
+    },
+    "staff": {
+      "published": "published {date}"
+    }
+  },
+  "assistant": {
+    "shared": {
+      "authority": {
+        "ai": "AI proposed",
+        "verified": "System verified",
+        "human": "You decided",
+        "inferred": "Needs confirmation",
+        "missing": "Missing",
+        "conflict": "Conflict"
+      },
+      "receipt": {
+        "saved": "Saved",
+        "version": "Version {version}",
+        "changes": "{count} change(s)",
+        "view": "View"
+      },
+      "fallback": {
+        "MODEL_UNAVAILABLE": {
+          "title": "The assistant is unavailable right now",
+          "body": "Your session and drafts are safe. Everything still works manually."
+        },
+        "SERVICE_UNAVAILABLE": {
+          "title": "We couldn't reach the planning service",
+          "body": "Nothing was lost. Try again, or continue manually."
+        },
+        "SESSION_EXPIRED": {
+          "title": "This assistant session expired",
+          "body": "Your saved drafts are untouched. Start a new session or continue manually."
+        },
+        "FEATURE_DISABLED": {
+          "title": "The assistant is turned off",
+          "body": "The manual workflow is fully available."
+        },
+        "retry": "Try again",
+        "manual": "Continue manually"
+      },
+      "shell": {
+        "teacherTitle": "AIVO Syllabus Builder",
+        "parentTitle": "AIVO Holiday Learning Planner",
+        "context": "Details",
+        "exit": "Exit"
+      },
+      "conversation": {
+        "history": "Conversation history",
+        "thinking": "AIVO is working…",
+        "inputLabel": "Message the assistant",
+        "placeholder": "Type your answer or request…",
+        "send": "Send"
+      },
+      "question": {
+        "change": "Change",
+        "answer": "Answer"
+      },
+      "actionCard": {
+        "missingReceipt": "This change has no server receipt, so it is not confirmed as saved."
+      },
+      "facts": {
+        "title": "Title",
+        "subject": "Subject",
+        "grade_range": "Grade",
+        "academic_year": "Academic year",
+        "term_count": "Terms",
+        "units": "Units",
+        "objectives": "Objectives",
+        "standards": "Standards",
+        "pacing_dates": "Pacing dates",
+        "school_calendar": "School calendar"
+      },
+      "proposal": {
+        "title": "Proposed change",
+        "apply": "Apply this change",
+        "applying": "Applying…",
+        "discard": "Discard",
+        "nothingUntilApply": "Nothing changes until you apply it."
+      },
+      "actions": {
+        "missingInfo": "What's still needed",
+        "sourceSummary": "What AIVO understood",
+        "proposal": "Proposal",
+        "workloadWarning": "Workload warning",
+        "update": "Update",
+        "present_standard_validation": "Standards check",
+        "present_pacing_preview": "Pacing preview",
+        "present_teaching_preview": "What AIVO will teach",
+        "present_learning_priorities": "Learning priorities",
+        "present_break": "Verified break",
+        "present_active_plan_summary": "Plan progress",
+        "present_ready_for_review": "Ready for your review",
+        "present_ready_for_approval": "Ready for your approval"
+      }
     }
   }
 }

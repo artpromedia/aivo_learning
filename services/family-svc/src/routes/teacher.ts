@@ -351,6 +351,13 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   // reports what actually happened: "aligned" (>=1 subject matched) or "stored" (no match).
   // bodyLimit: the UI advertises files up to 20 MB; base64 JSON inflates ~4/3, so allow 30 MB.
   app.post("/api/family/teacher/syllabus", { schema: postTeacherSyllabusSchema, bodyLimit: 30 * 1024 * 1024 }, async (request, reply) => {
+    // Legacy-write deprecation (syllabus-sync WS7): syllabus_uploads is a
+    // display-only store superseded by the canonical curriculum pipeline
+    // (0181 backfilled it). Behavior is unchanged through the sunset window;
+    // responses carry RFC 8594 Deprecation/Sunset headers.
+    reply.header("Deprecation", "true");
+    reply.header("Sunset", "Tue, 30 Jun 2026 00:00:00 GMT");
+    reply.header("Link", '<docs/curriculum-sync-holiday-learning/target-architecture.md>; rel="deprecation"');
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     const body = (request.body ?? {}) as { filename?: string; contentBase64?: string; contentType?: string };

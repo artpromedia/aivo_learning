@@ -19,6 +19,8 @@ import { registerTeacherRoutes } from "./routes/teacher.js";
 import { registerCurriculumRequestRoutes } from "./routes/curriculum-requests.js";
 import { registerCurriculumWorkspaceRoutes } from "./routes/curriculum-workspace.js";
 import { registerCurriculumHubRoutes } from "./routes/curriculum-hub.js";
+import { registerHolidayPlanRoutes } from "./routes/holiday-plans.js";
+import { registerPlanningAssistantRoutes } from "./routes/planning-assistant.js";
 import { registerTeacherGradebookRoutes } from "./routes/teacher-gradebook.js";
 import { registerTeacherQuizRoutes } from "./routes/teacher-quizzes.js";
 import { registerTherapistRoutes } from "./routes/therapist.js";
@@ -99,6 +101,8 @@ export async function buildApp() {
   await registerCurriculumRequestRoutes(app);
   await registerCurriculumWorkspaceRoutes(app);
   await registerCurriculumHubRoutes(app);
+  await registerHolidayPlanRoutes(app);
+  await registerPlanningAssistantRoutes(app);
   await registerTeacherGradebookRoutes(app);
   await registerTeacherQuizRoutes(app);
   await registerTherapistRoutes(app);
@@ -204,6 +208,31 @@ async function start() {
   };
   let timer = setTimeout(sweep, PARSE_SWEEP_MS + Math.floor(Math.random() * 5000));
   timer.unref();
+
+  // Planning-assistant session TTL sweep (WS17): open sessions past their
+  // expiry transition to terminal EXPIRED (routes already fail closed on
+  // touch — this keeps the open set honest between touches). Cheap no-op
+  // when nothing expired; convergent across replicas.
+  const { expireStaleAssistantSessions } = await import("./lib/planning-assistant/sweeper.js");
+  const ASSISTANT_SWEEP_MS = Number.parseInt(
+    process.env.PLANNING_ASSISTANT_SWEEP_MS || "300000",
+    10,
+  );
+  const assistantSweep = async () => {
+    try {
+      const r = await expireStaleAssistantSessions((app as any).db);
+      if (r.expired > 0) {
+        logger.info({ expired: r.expired, byWorkflow: r.byWorkflow }, "planning-assistant sessions expired");
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "planning-assistant session sweep failed");
+    } finally {
+      assistantTimer = setTimeout(assistantSweep, ASSISTANT_SWEEP_MS + Math.floor(Math.random() * 15000));
+      assistantTimer.unref();
+    }
+  };
+  let assistantTimer = setTimeout(assistantSweep, ASSISTANT_SWEEP_MS + Math.floor(Math.random() * 15000));
+  assistantTimer.unref();
 }
 
 const isMain = (() => {

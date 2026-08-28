@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@aivo/admin-contracts": "workspace:*",
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/security": "workspace:*",
     "argon2": "^0.44.0",
     "drizzle-orm": "^0.45.2",

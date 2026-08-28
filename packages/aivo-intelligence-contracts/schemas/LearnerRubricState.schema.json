@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.3.0/LearnerRubricState.schema.json",
-  "contractVersion": "1.3.0",
+  "$id": "https://contracts.aivolearning.com/1.4.0/LearnerRubricState.schema.json",
+  "contractVersion": "1.4.0",
   "$ref": "#/definitions/LearnerRubricState",
   "definitions": {
     "LearnerRubricState": {

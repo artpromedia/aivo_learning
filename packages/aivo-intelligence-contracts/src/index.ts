@@ -26,3 +26,7 @@ export * from "./policy-registry.js";
 export * from "./privacy.js";
 export * from "./pins.js";
 export * from "./scorecard-adapters.js";
+export * from "./instructional-target.js";
+export * from "./why-lesson.js";
+export * from "./holiday-plan.js";
+export * from "./planning-assistant.js";

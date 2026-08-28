@@ -1,0 +1,196 @@
+/**
+ * WhyLessonDescriptor assembly (syllabus-sync WS3 / design slice S1).
+ *
+ * Server-assembled "Same goal, different path" payload: clients render it
+ * verbatim, with NO client-side inference. Built strictly from PERSISTED
+ * provenance (lesson_sessions curriculum columns + the adaptive plan's
+ * access plan) — never from live guesses at read time.
+ *
+ * Contract rules enforced here (component-contracts.md §3):
+ *  - goalUnchanged is literally true — when the goal was not preserved
+ *    (supplemental runs claim no published provenance) the goal card is
+ *    empty rather than false;
+ *  - degraded states carry `degraded` and never claim a goal;
+ *  - every text field passes the learner-safe gate (no diagnostic labels,
+ *    IEP text, model names, raw ids, filenames, addresses).
+ */
+import {
+  isLearnerSafeText,
+  learnerSafeUnitTitle,
+  type WhyLessonAdaptation,
+  type WhyLessonDescriptor,
+} from "@aivo/aivo-intelligence-contracts";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { AUTHORITATIVE_CURRICULUM_SOURCES } from "./instructional-target.js";
+
+/** Sources whose goal card may claim "your class is working on". */
+const CLASS_GOAL_SOURCES = AUTHORITATIVE_CURRICULUM_SOURCES;
+
+/** Degradation reasons that offer the ask-my-teacher path. */
+const TEACHER_ASK_REASONS = new Set([
+  "no_authoritative_curriculum_source",
+  "no_school_pacing_plan",
+  "no_school_calendar",
+]);
+
+interface AccessPlanLike {
+  languageComplexity?: string;
+  readingDemand?: string;
+  visualSupport?: string;
+  audioSupport?: boolean;
+  responseMode?: string;
+  choiceCount?: number;
+  stepSize?: string;
+  examplesRequired?: number;
+}
+
+/**
+ * Derived support descriptions ONLY — plain first-person-adjacent learner
+ * language, never diagnosis/IEP vocabulary. Rows mirror the S1 design's
+ * path card (order matters: language → chunking → visual → scaffold →
+ * response → audio).
+ */
+export function deriveAdaptationRows(
+  accessPlan: AccessPlanLike | null | undefined,
+  opts: { gradeTarget?: string | null } = {},
+): WhyLessonAdaptation[] {
+  if (!accessPlan) return [];
+  const rows: WhyLessonAdaptation[] = [];
+  const grade = opts.gradeTarget ?? null;
+  if (
+    accessPlan.languageComplexity &&
+    grade &&
+    accessPlan.languageComplexity !== grade
+  ) {
+    rows.push({ kind: "language", learnerSafeLabel: "Shorter sentences and everyday words" });
+  }
+  if (accessPlan.stepSize === "micro" || accessPlan.stepSize === "small") {
+    rows.push({ kind: "chunking", learnerSafeLabel: "Problems broken into small steps" });
+  }
+  if (accessPlan.visualSupport && accessPlan.visualSupport !== "none") {
+    rows.push({ kind: "modality", learnerSafeLabel: "Pictures and visuals you can see" });
+  }
+  if ((accessPlan.examplesRequired ?? 0) > 0) {
+    rows.push({ kind: "scaffold", learnerSafeLabel: "A worked example before you try" });
+  }
+  if (accessPlan.responseMode && accessPlan.responseMode !== "any") {
+    rows.push({ kind: "response", learnerSafeLabel: "Answer in the way that works for you" });
+  } else if ((accessPlan.choiceCount ?? 0) > 0) {
+    rows.push({ kind: "response", learnerSafeLabel: "Answer by choosing or typing" });
+  }
+  if (accessPlan.audioSupport) {
+    rows.push({ kind: "support", learnerSafeLabel: "Read it to me is always there" });
+  }
+  return rows.filter((r) => isLearnerSafeText(r.learnerSafeLabel));
+}
+
+export interface WhyLessonRowLike {
+  curriculumSource?: string | null;
+  curriculumProvenance?: Record<string, unknown> | null;
+  schoolingMode?: string | null;
+  deliveryMode?: string | null;
+  curriculumVersionId?: string | null;
+  curriculumUnitId?: string | null;
+  curriculumObjectiveIds?: unknown;
+  effectiveDate?: string | null;
+  startedAt?: Date | string | null;
+}
+
+export interface AssembleWhyLessonArgs {
+  row: WhyLessonRowLike;
+  accessPlan?: AccessPlanLike | null;
+  /** Learner-safe class label (e.g. "Grade 6 Math") — optional. */
+  classLabel?: string | null;
+  /** Objective text when known at assembly time (prepare path). */
+  objectiveText?: string | null;
+  holidayContext?: WhyLessonDescriptor["holidayContext"] | null;
+}
+
+function asStr(v: unknown): string | null {
+  return typeof v === "string" && v ? v : null;
+}
+
+/**
+ * Assemble the descriptor, or null when nothing truthful can be said
+ * (no provenance at all → the chip renders its legacy sentence).
+ *
+ * The whyLessonPanel surface flag gates assembly HERE — one server truth
+ * for web and mobile alike: flag off → `whyLesson: null` on every read,
+ * and both clients render the legacy chip verbatim. Kill switch
+ * AIVO_KILL_WHY_LESSON_PANEL therefore works everywhere at once.
+ */
+export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLessonDescriptor | null {
+  if (!resolveEnterpriseFlags(process.env as Record<string, string | undefined>).whyLessonPanel) {
+    return null;
+  }
+  const { row } = args;
+  const source = asStr(row.curriculumSource);
+  if (!source) return null;
+  const prov = row.curriculumProvenance ?? {};
+  const degradationReason = asStr(prov.degradationReason);
+  const authoritative = CLASS_GOAL_SOURCES.has(source);
+
+  const unitTitle = authoritative ? learnerSafeUnitTitle(prov.unit) : null;
+  const objectiveCandidate = authoritative
+    ? (args.objectiveText ?? asStr((prov as Record<string, unknown>).objectiveText))
+    : null;
+  const objectiveText =
+    objectiveCandidate && isLearnerSafeText(objectiveCandidate) && objectiveCandidate.length <= 200
+      ? objectiveCandidate
+      : null;
+  const gradeBand = asStr(prov.gradeLevel);
+  const classLabel =
+    args.classLabel && isLearnerSafeText(args.classLabel) ? args.classLabel : null;
+
+  const hasGoal = unitTitle !== null || objectiveText !== null;
+  const degraded =
+    !hasGoal && (degradationReason || !authoritative)
+      ? {
+          reason: degradationReason ?? "no_authoritative_curriculum_source",
+          askPath: (TEACHER_ASK_REASONS.has(degradationReason ?? "no_authoritative_curriculum_source")
+            ? "teacher"
+            : "none") as "teacher" | "parent" | "none",
+        }
+      : undefined;
+  if (!hasGoal && !degraded) return null;
+
+  const adaptations = deriveAdaptationRows(args.accessPlan, { gradeTarget: gradeBand });
+
+  // Provider assignment context — from the persisted externalFocus provenance
+  // (never live): title + due + deep link, provider-attributed.
+  let assignmentContext: WhyLessonDescriptor["assignmentContext"];
+  const focus = prov.externalFocus as Record<string, unknown> | undefined;
+  if (focus && typeof focus === "object") {
+    const title = asStr(focus.itemTitle) ?? asStr(focus.title);
+    const provider = asStr(focus.provider);
+    if (title && provider && isLearnerSafeText(title)) {
+      assignmentContext = {
+        title,
+        dueAt: asStr(focus.dueAt),
+        provider: provider as NonNullable<WhyLessonDescriptor["assignmentContext"]>["provider"],
+        alternateUrl: asStr(focus.alternateUrl),
+      };
+    }
+  }
+
+  const checkedAt = (() => {
+    const started = row.startedAt;
+    if (started instanceof Date) return started.toISOString();
+    if (typeof started === "string" && started) return new Date(started).toISOString();
+    return undefined;
+  })();
+
+  const descriptor: WhyLessonDescriptor = {
+    goal: degraded
+      ? { unitTitle: null, objectiveText: null, classLabel: null, gradeBand }
+      : { unitTitle, objectiveText, classLabel, gradeBand },
+    adaptations,
+    goalUnchanged: true,
+    ...(assignmentContext ? { assignmentContext } : {}),
+    ...(args.holidayContext ? { holidayContext: args.holidayContext } : {}),
+    source,
+    ...(checkedAt ? { checkedAt } : {}),
+    ...(degraded ? { degraded } : {}),
+  };
+  return descriptor;
+}

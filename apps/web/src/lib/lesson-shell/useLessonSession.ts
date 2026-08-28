@@ -667,6 +667,14 @@ export function useLessonSession(options: {
   /** Playback surface for explainer engagement events (default "web"). */
   explainerSurface?: "web" | "phone" | "tablet" | "pad";
   /**
+   * Syllabus-sync WS11: launch this parent-approved holiday-plan item
+   * through the canonical shell. The SERVER validates the plan is ACTIVE
+   * and belongs to the learner (404/409 surface as honest error states);
+   * the item's objective becomes the lesson goal and completion auto-marks
+   * the item durably before the celebration renders.
+   */
+  holidayPlanItemId?: string;
+  /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
    * Absence means best-effort only — never fabricated success either way.
@@ -682,6 +690,7 @@ export function useLessonSession(options: {
     captureConsent = false,
     explainerSurface = "web",
     queueExplainerEvent,
+    holidayPlanItemId,
   } = options;
 
   const [status, setStatus] = React.useState<LessonShellStatus>("loading");
@@ -945,6 +954,7 @@ export function useLessonSession(options: {
       learnerId,
       tutorSlug,
       mode,
+      ...(holidayPlanItemId ? { holidayPlanItemId } : {}),
       ...startOptsRef.current,
     }).then((result) => {
       if (cancelled) return;
@@ -1043,7 +1053,7 @@ export function useLessonSession(options: {
     return () => {
       cancelled = true;
     };
-  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug]);
+  }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId]);
 
   // Auto read-aloud accommodation: speak each new step's prompt. This ONE
   // effect is also the auditory switch_modality mechanic (spec §2): an
