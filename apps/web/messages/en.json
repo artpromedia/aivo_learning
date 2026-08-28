@@ -4060,7 +4060,46 @@
       "markedSkippedToast": "Skipped — no guilt, it's a break.",
       "actionFailedToast": "That didn't save — try again.",
       "mobileWebNote": "Day-by-day editing and replanning live on the web dashboard.",
-      "assistantEntryCta": "Plan with AIVO"
+      "assistantEntryCta": "Plan with AIVO",
+      "period": {
+        "heading": "What are you planning?",
+        "helper": "The Holiday Planner generalizes: any period, any context — school break is just one option.",
+        "types": {
+          "school_break": "School break",
+          "family_break": "Family break",
+          "homeschool_term": "Homeschool term",
+          "year_round_cycle": "Year-round cycle",
+          "travel_period": "Travel period",
+          "weekly_routine": "Weekly routine",
+          "summer_preparation": "Summer preparation",
+          "custom_range": "Custom date range",
+          "rest_period": "Rest period"
+        },
+        "noSchoolBreak": "No upcoming school break on the calendar — family-defined periods are always available.",
+        "startLabel": "Starts",
+        "endLabel": "Ends",
+        "nameLabel": "Name (optional)",
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "creating": "Saving…",
+        "createFailed": "We couldn't save this period. Nothing was changed — please try again.",
+        "goalHeading": "What should this period accomplish?",
+        "goals": {
+          "rest_only": "Rest only",
+          "maintain_routine": "Maintain the routine",
+          "review": "Review",
+          "catch_up": "Catch up",
+          "prepare_next_unit": "Prepare the next unit",
+          "prepare_next_grade": "Prepare the next grade",
+          "complete_required_work": "Complete required work",
+          "balanced": "Balanced",
+          "project_enrichment": "Projects & enrichment",
+          "custom": "Custom"
+        },
+        "restNote": "Picking Rest only builds a plan with zero activities — a protected rest period is a first-class outcome, not a failure.",
+        "restCreate": "Create rest plan",
+        "planFamilyCta": "Plan a family period"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "The holiday planning assistant is turned off",
@@ -5137,7 +5176,7 @@
       "close": "Close",
       "goalHeading": "Your class is working on",
       "pathHeading": "AIVO made it easier to access by",
-      "goalUnchanged": "The learning goal stayed the same",
+      "goalUnchanged": "AIVO changed the way it is presented to fit how you learn. The learning goal stayed the same.",
       "staleTitle": "This plan might be a little behind.",
       "staleBody": "AIVO will update as soon as your school reconnects. The goal below is your last saved class goal.",
       "offlineTitle": "You're offline.",
@@ -5183,6 +5222,13 @@
           "title": "Class plan checking is off right now",
           "body": "AIVO picked this practice using what you've been learning."
         }
+      },
+      "contextHeading": {
+        "in_school": "Your class is working on",
+        "homeschool": "Part of your home learning plan — the one your family built",
+        "hybrid_school_subject": "From your school program",
+        "hybrid_home_subject": "From your home learning plan",
+        "independent": "Chosen from your learning goals"
       }
     },
     "focus": {
@@ -6272,6 +6318,21 @@
           "locked": "Locked unit",
           "noConflicts": "No calendar conflicts in the latest simulation."
         }
+      },
+      "ownership": {
+        "ownedBy": "Owned by",
+        "proposedBy": "Proposed by",
+        "approvedBy": "Approved by",
+        "appliesTo": "Applies to",
+        "effective": "Effective",
+        "you": "You (teacher)",
+        "aivoDraft": "AIVO draft ({count})",
+        "none": "Nothing yet",
+        "pendingYou": "You — pending",
+        "applied": "You — applied",
+        "currentDraft": "This syllabus draft",
+        "notYet": "No draft yet",
+        "onApproval": "On approval"
       }
     }
   },
@@ -22660,6 +22721,9 @@
           "curriculum_framework": "curriculum framework",
           "schedule_rhythm": "schedule rhythm"
         }
+      },
+      "ownership": {
+        "title": "Ownership"
       }
     }
   }

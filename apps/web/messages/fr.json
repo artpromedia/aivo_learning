@@ -2538,7 +2538,7 @@
       "close": "Fermer",
       "goalHeading": "Ta classe travaille sur",
       "pathHeading": "AIVO l'a rendu plus accessible avec",
-      "goalUnchanged": "L'objectif d'apprentissage n'a pas changé",
+      "goalUnchanged": "AIVO a changé la présentation pour s'adapter à ta façon d'apprendre. L'objectif d'apprentissage est resté le même.",
       "staleTitle": "Ce plan est peut-être un peu en retard.",
       "staleBody": "AIVO se mettra à jour dès que ton école se reconnectera. L'objectif ci-dessous est ton dernier objectif de classe enregistré.",
       "offlineTitle": "Tu es hors ligne.",
@@ -2584,6 +2584,13 @@
           "title": "La vérification du plan de classe est désactivée",
           "body": "AIVO a choisi cet entraînement selon ce que tu as appris."
         }
+      },
+      "contextHeading": {
+        "in_school": "Ta classe travaille sur",
+        "homeschool": "Une partie de ton plan d'apprentissage à la maison — celui que ta famille a construit",
+        "hybrid_school_subject": "De ton programme scolaire",
+        "hybrid_home_subject": "De ton plan d'apprentissage à la maison",
+        "independent": "Choisi parmi tes objectifs d'apprentissage"
       }
     },
     "waiting": {
@@ -5178,7 +5185,46 @@
       "markedSkippedToast": "Passé — sans culpabilité, ce sont les vacances.",
       "actionFailedToast": "Non enregistré — réessayez.",
       "mobileWebNote": "L'édition jour par jour et la replanification se font sur le tableau de bord web.",
-      "assistantEntryCta": "Planifier avec AIVO"
+      "assistantEntryCta": "Planifier avec AIVO",
+      "period": {
+        "heading": "Que planifiez-vous ?",
+        "helper": "Le planificateur de vacances se généralise : toute période, tout contexte — les vacances scolaires ne sont qu'une option.",
+        "types": {
+          "school_break": "Vacances scolaires",
+          "family_break": "Pause familiale",
+          "homeschool_term": "Période d'instruction en famille",
+          "year_round_cycle": "Cycle toute l'année",
+          "travel_period": "Période de voyage",
+          "weekly_routine": "Routine hebdomadaire",
+          "summer_preparation": "Préparation de l'été",
+          "custom_range": "Plage de dates personnalisée",
+          "rest_period": "Période de repos"
+        },
+        "noSchoolBreak": "Aucunes vacances scolaires à venir au calendrier — les périodes définies par la famille restent toujours disponibles.",
+        "startLabel": "Début",
+        "endLabel": "Fin",
+        "nameLabel": "Nom (facultatif)",
+        "continue": "Continuer",
+        "cancel": "Annuler",
+        "creating": "Enregistrement…",
+        "createFailed": "Impossible d'enregistrer cette période. Rien n'a été modifié — veuillez réessayer.",
+        "goalHeading": "Que doit accomplir cette période ?",
+        "goals": {
+          "rest_only": "Repos uniquement",
+          "maintain_routine": "Maintenir la routine",
+          "review": "Réviser",
+          "catch_up": "Rattraper",
+          "prepare_next_unit": "Préparer la prochaine unité",
+          "prepare_next_grade": "Préparer la classe suivante",
+          "complete_required_work": "Terminer le travail requis",
+          "balanced": "Équilibré",
+          "project_enrichment": "Projets et enrichissement",
+          "custom": "Personnalisé"
+        },
+        "restNote": "Choisir Repos uniquement crée un plan sans aucune activité — une période de repos protégée est un résultat à part entière, pas un échec.",
+        "restCreate": "Créer un plan de repos",
+        "planFamilyCta": "Planifier une période familiale"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "L'assistant de planification des vacances est désactivé",
@@ -5930,6 +5976,21 @@
           "locked": "Unité verrouillée",
           "noConflicts": "Aucun conflit de calendrier dans la dernière simulation."
         }
+      },
+      "ownership": {
+        "ownedBy": "Propriétaire",
+        "proposedBy": "Proposé par",
+        "approvedBy": "Approuvé par",
+        "appliesTo": "S'applique à",
+        "effective": "Prise d'effet",
+        "you": "Vous (enseignant)",
+        "aivoDraft": "Brouillon AIVO ({count})",
+        "none": "Rien pour l'instant",
+        "pendingYou": "Vous — en attente",
+        "applied": "Vous — appliqué",
+        "currentDraft": "Ce brouillon de programme",
+        "notYet": "Pas encore de brouillon",
+        "onApproval": "À l'approbation"
       }
     }
   },
@@ -22662,6 +22723,9 @@
           "curriculum_framework": "cadre pédagogique",
           "schedule_rhythm": "rythme du calendrier"
         }
+      },
+      "ownership": {
+        "title": "Responsabilités"
       }
     }
   }

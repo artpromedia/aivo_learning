@@ -2538,7 +2538,7 @@
       "close": "Cerrar",
       "goalHeading": "Tu clase está trabajando en",
       "pathHeading": "AIVO lo hizo más accesible con",
-      "goalUnchanged": "La meta de aprendizaje no cambió",
+      "goalUnchanged": "AIVO cambió la forma de presentarlo para adaptarse a cómo aprendes. La meta de aprendizaje siguió igual.",
       "staleTitle": "Este plan podría estar un poco atrasado.",
       "staleBody": "AIVO se actualizará en cuanto tu escuela se reconecte. La meta de abajo es tu última meta de clase guardada.",
       "offlineTitle": "Estás sin conexión.",
@@ -2584,6 +2584,13 @@
           "title": "La revisión del plan de clase está apagada",
           "body": "AIVO eligió esta práctica según lo que has estado aprendiendo."
         }
+      },
+      "contextHeading": {
+        "in_school": "Tu clase está trabajando en",
+        "homeschool": "Parte de tu plan de aprendizaje en casa — el que armó tu familia",
+        "hybrid_school_subject": "De tu programa escolar",
+        "hybrid_home_subject": "De tu plan de aprendizaje en casa",
+        "independent": "Elegido de tus metas de aprendizaje"
       }
     },
     "waiting": {
@@ -5178,7 +5185,46 @@
       "markedSkippedToast": "Omitido — sin culpa, son vacaciones.",
       "actionFailedToast": "No se guardó — inténtalo de nuevo.",
       "mobileWebNote": "La edición día a día y el replaneo están en el panel web.",
-      "assistantEntryCta": "Planificar con AIVO"
+      "assistantEntryCta": "Planificar con AIVO",
+      "period": {
+        "heading": "¿Qué estás planificando?",
+        "helper": "El planificador de vacaciones se generaliza: cualquier periodo, cualquier contexto — el receso escolar es solo una opción.",
+        "types": {
+          "school_break": "Receso escolar",
+          "family_break": "Descanso familiar",
+          "homeschool_term": "Periodo de educación en casa",
+          "year_round_cycle": "Ciclo de todo el año",
+          "travel_period": "Periodo de viaje",
+          "weekly_routine": "Rutina semanal",
+          "summer_preparation": "Preparación de verano",
+          "custom_range": "Rango de fechas personalizado",
+          "rest_period": "Periodo de descanso"
+        },
+        "noSchoolBreak": "No hay receso escolar próximo en el calendario — los periodos definidos por la familia siempre están disponibles.",
+        "startLabel": "Comienza",
+        "endLabel": "Termina",
+        "nameLabel": "Nombre (opcional)",
+        "continue": "Continuar",
+        "cancel": "Cancelar",
+        "creating": "Guardando…",
+        "createFailed": "No pudimos guardar este periodo. No se cambió nada — inténtalo de nuevo.",
+        "goalHeading": "¿Qué debe lograr este periodo?",
+        "goals": {
+          "rest_only": "Solo descanso",
+          "maintain_routine": "Mantener la rutina",
+          "review": "Repasar",
+          "catch_up": "Ponerse al día",
+          "prepare_next_unit": "Preparar la próxima unidad",
+          "prepare_next_grade": "Preparar el próximo grado",
+          "complete_required_work": "Completar el trabajo requerido",
+          "balanced": "Equilibrado",
+          "project_enrichment": "Proyectos y enriquecimiento",
+          "custom": "Personalizado"
+        },
+        "restNote": "Elegir Solo descanso crea un plan con cero actividades — un periodo de descanso protegido es un resultado de primera clase, no un fracaso.",
+        "restCreate": "Crear plan de descanso",
+        "planFamilyCta": "Planificar un periodo familiar"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "El asistente de vacaciones está desactivado",
@@ -5930,6 +5976,21 @@
           "locked": "Unidad bloqueada",
           "noConflicts": "Sin conflictos de calendario en la última simulación."
         }
+      },
+      "ownership": {
+        "ownedBy": "Titular",
+        "proposedBy": "Propuesto por",
+        "approvedBy": "Aprobado por",
+        "appliesTo": "Se aplica a",
+        "effective": "Vigencia",
+        "you": "Tú (docente)",
+        "aivoDraft": "Borrador de AIVO ({count})",
+        "none": "Nada aún",
+        "pendingYou": "Tú — pendiente",
+        "applied": "Tú — aplicado",
+        "currentDraft": "Este borrador de programa",
+        "notYet": "Sin borrador aún",
+        "onApproval": "Al aprobarse"
       }
     }
   },
@@ -22662,6 +22723,9 @@
           "curriculum_framework": "marco curricular",
           "schedule_rhythm": "ritmo del calendario"
         }
+      },
+      "ownership": {
+        "title": "Titularidad"
       }
     }
   }

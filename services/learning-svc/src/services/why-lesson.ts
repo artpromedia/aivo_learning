@@ -18,6 +18,7 @@ import {
   isLearnerSafeText,
   learnerSafeUnitTitle,
   type WhyLessonAdaptation,
+  type WhyLessonContextKind,
   type WhyLessonDescriptor,
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
@@ -111,6 +112,32 @@ function asStr(v: unknown): string | null {
 }
 
 /**
+ * §H wording context — from the PERSISTED schooling mode + winning source.
+ * Server-chosen, closed vocabulary; hybrid splits per subject by whether
+ * the source is school-authoritative. Never inferred from the absence of a
+ * school (mode null → undefined → clients use the generic heading).
+ */
+export function contextKindFor(
+  schoolingMode: string | null | undefined,
+  source: string,
+): WhyLessonContextKind | undefined {
+  switch (schoolingMode) {
+    case "in_school":
+      return "in_school";
+    case "homeschool":
+      return "homeschool";
+    case "hybrid":
+      return AUTHORITATIVE_CURRICULUM_SOURCES.has(source)
+        ? "hybrid_school_subject"
+        : "hybrid_home_subject";
+    case "not_in_school":
+      return "independent";
+    default:
+      return undefined;
+  }
+}
+
+/**
  * Assemble the descriptor, or null when nothing truthful can be said
  * (no provenance at all → the chip renders its legacy sentence).
  *
@@ -180,6 +207,8 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
     return undefined;
   })();
 
+  const contextKind = contextKindFor(row.schoolingMode, source);
+
   const descriptor: WhyLessonDescriptor = {
     goal: degraded
       ? { unitTitle: null, objectiveText: null, classLabel: null, gradeBand }
@@ -189,6 +218,7 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
     ...(assignmentContext ? { assignmentContext } : {}),
     ...(args.holidayContext ? { holidayContext: args.holidayContext } : {}),
     source,
+    ...(contextKind ? { contextKind } : {}),
     ...(checkedAt ? { checkedAt } : {}),
     ...(degraded ? { degraded } : {}),
   };

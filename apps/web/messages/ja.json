@@ -2538,7 +2538,7 @@
       "close": "閉じる",
       "goalHeading": "クラスで学んでいること",
       "pathHeading": "AIVO はこうやって取り組みやすくしました",
-      "goalUnchanged": "学習のゴールは変わっていません",
+      "goalUnchanged": "AIVO はきみの学び方に合わせて見せ方を変えました。学習のゴールは同じままです。",
       "staleTitle": "この計画は少し古いかもしれません。",
       "staleBody": "学校が再接続したらすぐに AIVO が更新します。下のゴールは最後に保存されたクラスのゴールです。",
       "offlineTitle": "オフラインです。",
@@ -2584,6 +2584,13 @@
           "title": "クラス計画の確認はいまオフです",
           "body": "AIVO がこれまでの学びをもとにこの練習を選びました。"
         }
+      },
+      "contextHeading": {
+        "in_school": "きみのクラスが取り組んでいるのは",
+        "homeschool": "おうちの学習プランの一部 — 家族がつくったプランだよ",
+        "hybrid_school_subject": "学校のプログラムから",
+        "hybrid_home_subject": "おうちの学習プランから",
+        "independent": "きみの学習ゴールから選ばれました"
       }
     },
     "waiting": {
@@ -5178,7 +5185,46 @@
       "markedSkippedToast": "スキップしました。休みなので気にしないで。",
       "actionFailedToast": "保存できませんでした。もう一度お試しください。",
       "mobileWebNote": "日ごとの編集と組み直しはウェブのダッシュボードで行えます。",
-      "assistantEntryCta": "AIVO と計画する"
+      "assistantEntryCta": "AIVO と計画する",
+      "period": {
+        "heading": "何を計画しますか?",
+        "helper": "ホリデープランナーは一般化されました:どんな期間・どんなコンテキストでも — 学校休暇は選択肢のひとつにすぎません。",
+        "types": {
+          "school_break": "学校休暇",
+          "family_break": "家族休暇",
+          "homeschool_term": "ホームスクール学期",
+          "year_round_cycle": "通年サイクル",
+          "travel_period": "旅行期間",
+          "weekly_routine": "週間ルーティン",
+          "summer_preparation": "夏の準備",
+          "custom_range": "カスタム期間",
+          "rest_period": "休息期間"
+        },
+        "noSchoolBreak": "カレンダーに今後の学校休暇はありません — 家族が定義する期間はいつでも利用できます。",
+        "startLabel": "開始",
+        "endLabel": "終了",
+        "nameLabel": "名前(任意)",
+        "continue": "続ける",
+        "cancel": "キャンセル",
+        "creating": "保存中…",
+        "createFailed": "この期間を保存できませんでした。何も変更されていません — もう一度お試しください。",
+        "goalHeading": "この期間で何を達成しますか?",
+        "goals": {
+          "rest_only": "休息のみ",
+          "maintain_routine": "ルーティン維持",
+          "review": "復習",
+          "catch_up": "遅れを取り戻す",
+          "prepare_next_unit": "次の単元の準備",
+          "prepare_next_grade": "次学年の準備",
+          "complete_required_work": "必須課題を完了",
+          "balanced": "バランス型",
+          "project_enrichment": "プロジェクトと発展学習",
+          "custom": "カスタム"
+        },
+        "restNote": "「休息のみ」を選ぶと活動ゼロのプランになります — 守られた休息期間は立派な成果であり、失敗ではありません。",
+        "restCreate": "休息プランを作成",
+        "planFamilyCta": "家族の期間を計画"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "休暇プランアシスタントは無効です",
@@ -5930,6 +5976,21 @@
           "locked": "ロック済み単元",
           "noConflicts": "最新のシミュレーションにカレンダー競合はありません。"
         }
+      },
+      "ownership": {
+        "ownedBy": "所有者",
+        "proposedBy": "提案者",
+        "approvedBy": "承認者",
+        "appliesTo": "適用先",
+        "effective": "発効",
+        "you": "あなた(教師)",
+        "aivoDraft": "AIVO ドラフト({count})",
+        "none": "まだありません",
+        "pendingYou": "あなた — 保留中",
+        "applied": "あなた — 適用済み",
+        "currentDraft": "このシラバス案",
+        "notYet": "まだドラフトなし",
+        "onApproval": "承認時"
       }
     }
   },
@@ -22662,6 +22723,9 @@
           "curriculum_framework": "カリキュラム枠組み",
           "schedule_rhythm": "年間リズム"
         }
+      },
+      "ownership": {
+        "title": "オーナーシップ"
       }
     }
   }

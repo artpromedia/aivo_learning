@@ -2538,7 +2538,7 @@
       "close": "关闭",
       "goalHeading": "你的班级正在学习",
       "pathHeading": "AIVO 通过这些方式让它更容易上手",
-      "goalUnchanged": "学习目标没有变",
+      "goalUnchanged": "AIVO 调整了呈现方式来适合你的学习方式。学习目标没有变。",
       "staleTitle": "这个计划可能有点滞后。",
       "staleBody": "等你的学校重新连接后 AIVO 会立刻更新。下面的目标是你最近保存的班级目标。",
       "offlineTitle": "你现在离线。",
@@ -2584,6 +2584,13 @@
           "title": "班级计划检查目前已关闭",
           "body": "AIVO 根据你最近学的内容挑选了这次练习。"
         }
+      },
+      "contextHeading": {
+        "in_school": "你的班级正在学习",
+        "homeschool": "这是你家庭学习计划的一部分——由你的家人制定",
+        "hybrid_school_subject": "来自你的学校课程",
+        "hybrid_home_subject": "来自你的家庭学习计划",
+        "independent": "根据你的学习目标选择"
       }
     },
     "waiting": {
@@ -5178,7 +5185,46 @@
       "markedSkippedToast": "已跳过——不用愧疚，这是假期。",
       "actionFailedToast": "没有保存成功——请再试一次。",
       "mobileWebNote": "逐日编辑和重新规划请在网页端进行。",
-      "assistantEntryCta": "与 AIVO 一起规划"
+      "assistantEntryCta": "与 AIVO 一起规划",
+      "period": {
+        "heading": "你要规划什么?",
+        "helper": "假期规划器已通用化:任何时段、任何环境——学校假期只是其中一个选项。",
+        "types": {
+          "school_break": "学校假期",
+          "family_break": "家庭假期",
+          "homeschool_term": "在家教育学段",
+          "year_round_cycle": "全年周期",
+          "travel_period": "旅行时段",
+          "weekly_routine": "每周惯例",
+          "summer_preparation": "暑期准备",
+          "custom_range": "自定义日期范围",
+          "rest_period": "休息时段"
+        },
+        "noSchoolBreak": "日历上没有即将到来的学校假期——家庭定义的时段始终可用。",
+        "startLabel": "开始",
+        "endLabel": "结束",
+        "nameLabel": "名称(可选)",
+        "continue": "继续",
+        "cancel": "取消",
+        "creating": "保存中…",
+        "createFailed": "无法保存此时段。未做任何更改——请重试。",
+        "goalHeading": "这个时段应达成什么?",
+        "goals": {
+          "rest_only": "仅休息",
+          "maintain_routine": "保持常规",
+          "review": "复习",
+          "catch_up": "补进度",
+          "prepare_next_unit": "预习下一单元",
+          "prepare_next_grade": "为下一年级做准备",
+          "complete_required_work": "完成必做作业",
+          "balanced": "均衡安排",
+          "project_enrichment": "项目与拓展",
+          "custom": "自定义"
+        },
+        "restNote": "选择「仅休息」会生成零活动的计划——受保护的休息时段是正当的成果,而不是失败。",
+        "restCreate": "创建休息计划",
+        "planFamilyCta": "规划家庭时段"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "假期规划助手已关闭",
@@ -5930,6 +5976,21 @@
           "locked": "已锁定单元",
           "noConflicts": "最新模拟中没有校历冲突。"
         }
+      },
+      "ownership": {
+        "ownedBy": "拥有者",
+        "proposedBy": "提议者",
+        "approvedBy": "批准者",
+        "appliesTo": "适用于",
+        "effective": "生效",
+        "you": "你(教师)",
+        "aivoDraft": "AIVO 草案({count})",
+        "none": "暂无",
+        "pendingYou": "你——待定",
+        "applied": "你——已应用",
+        "currentDraft": "此教学大纲草案",
+        "notYet": "尚无草案",
+        "onApproval": "批准后"
       }
     }
   },
@@ -22662,6 +22723,9 @@
           "curriculum_framework": "课程框架",
           "schedule_rhythm": "学年节奏"
         }
+      },
+      "ownership": {
+        "title": "归属"
       }
     }
   }

@@ -293,3 +293,35 @@ test("focus policy: supplemental items only through an explicit supplemental lau
   assert.equal(selectExternalFocusEntry({ focusEnabled: false, entries }, {}), null);
   assert.equal(selectExternalFocusEntry(null, {}), null);
 });
+
+// ---------------------------------------------------------------------------
+// §H context wording (education-contexts): server-chosen, closed vocabulary.
+// ---------------------------------------------------------------------------
+
+test("§H: contextKind derives from the PERSISTED schooling mode + winning source", async () => {
+  const { contextKindFor } = await import("../src/services/why-lesson.js");
+  assert.equal(contextKindFor("in_school", "teacher_uploaded_plan"), "in_school");
+  assert.equal(contextKindFor("homeschool", "homeschool_framework"), "homeschool");
+  // Hybrid splits per subject by whether the source is school-authoritative.
+  assert.equal(contextKindFor("hybrid", "school_curriculum"), "hybrid_school_subject");
+  assert.equal(contextKindFor("hybrid", "homeschool_framework"), "hybrid_home_subject");
+  assert.equal(contextKindFor("not_in_school", "grade_level_fallback"), "independent");
+  // Never inferred from the absence of a school: mode null → undefined.
+  assert.equal(contextKindFor(null, "teacher_uploaded_plan"), undefined);
+  assert.equal(contextKindFor("unknown", "teacher_uploaded_plan"), undefined);
+});
+
+test("§H: the descriptor carries contextKind (and omits it when the mode was never captured)", () => {
+  const school = assembleWhyLessonDescriptor({
+    row: AUTHORITATIVE_ROW,
+    objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+  });
+  assert.equal(school?.contextKind, "in_school");
+
+  const uncaptured = assembleWhyLessonDescriptor({
+    row: { ...AUTHORITATIVE_ROW, schoolingMode: null },
+    objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+  });
+  assert.ok(uncaptured);
+  assert.equal("contextKind" in uncaptured!, false);
+});

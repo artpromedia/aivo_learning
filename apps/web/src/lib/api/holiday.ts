@@ -191,13 +191,50 @@ export async function previewHolidayPlan(
   );
 }
 
+/**
+ * Family-defined learning period (education-contexts §F): creates a REAL
+ * break row on the learner's own LEARNER-scope calendar, so every existing
+ * planner invariant applies unchanged. School breaks are not creatable —
+ * they come only from school calendars.
+ */
+export interface LearningPeriod {
+  periodType: string;
+  calendarId: string;
+  breakId: string;
+  kind: string;
+  name: string | null;
+  startDate: string;
+  endDate: string;
+  timezone: string;
+  reused?: boolean;
+}
+
+export async function createLearningPeriod(
+  learnerId: string,
+  body: { periodType: string; name?: string; startDate: string; endDate: string },
+): Promise<Result<LearningPeriod>> {
+  return viaServiceWrite<LearningPeriod, LearningPeriod>(
+    FAMILY,
+    `/api/family/learners/${encodeURIComponent(learnerId)}/learning-periods`,
+    { method: "POST", body },
+    (w) => w,
+    down,
+  );
+}
+
 export async function createHolidayPlanDraft(
   learnerId: string,
   body: {
     breakId: string;
     preferences: Partial<HolidayPreferences>;
     days: HolidayPlanDay[];
-    provenance?: { recommendationInputs: string[]; generatedAt: string | null };
+    provenance?: {
+      recommendationInputs: string[];
+      generatedAt: string | null;
+      /** §F closed-vocabulary provenance tags (what was planned and why). */
+      periodType?: string;
+      periodGoal?: string;
+    };
     workloadWarning?: { reason: string } | null;
     generationPolicyVersion?: string | null;
     rationale?: string | null;

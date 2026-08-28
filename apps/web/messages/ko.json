@@ -2538,7 +2538,7 @@
       "close": "닫기",
       "goalHeading": "우리 반이 배우고 있는 것",
       "pathHeading": "AIVO가 이렇게 더 쉽게 만들었어요",
-      "goalUnchanged": "학습 목표는 그대로예요",
+      "goalUnchanged": "AIVO는 네가 배우는 방식에 맞춰 보여 주는 방법을 바꿨어. 학습 목표는 그대로야.",
       "staleTitle": "이 계획은 조금 뒤처졌을 수 있어요.",
       "staleBody": "학교가 다시 연결되면 AIVO가 바로 업데이트해요. 아래 목표는 마지막으로 저장된 학급 목표예요.",
       "offlineTitle": "지금 오프라인이에요.",
@@ -2584,6 +2584,13 @@
           "title": "학급 계획 확인이 꺼져 있어요",
           "body": "AIVO가 지금까지 배운 내용을 바탕으로 이 연습을 골랐어요."
         }
+      },
+      "contextHeading": {
+        "in_school": "너희 반이 지금 배우는 것",
+        "homeschool": "가정 학습 계획의 일부야 — 너희 가족이 만든 계획이지",
+        "hybrid_school_subject": "학교 프로그램에서",
+        "hybrid_home_subject": "가정 학습 계획에서",
+        "independent": "너의 학습 목표에서 골랐어"
       }
     },
     "waiting": {
@@ -5178,7 +5185,46 @@
       "markedSkippedToast": "건너뛰었어요. 방학이니 괜찮아요.",
       "actionFailedToast": "저장되지 않았어요. 다시 시도해 주세요.",
       "mobileWebNote": "하루하루 편집과 재계획은 웹 대시보드에서 할 수 있어요.",
-      "assistantEntryCta": "AIVO와 함께 계획하기"
+      "assistantEntryCta": "AIVO와 함께 계획하기",
+      "period": {
+        "heading": "무엇을 계획하나요?",
+        "helper": "휴가 플래너가 일반화되었습니다: 어떤 기간, 어떤 환경이든 — 학교 방학은 여러 선택지 중 하나일 뿐입니다.",
+        "types": {
+          "school_break": "학교 방학",
+          "family_break": "가족 휴식",
+          "homeschool_term": "홈스쿨 학기",
+          "year_round_cycle": "연중 주기",
+          "travel_period": "여행 기간",
+          "weekly_routine": "주간 루틴",
+          "summer_preparation": "여름 준비",
+          "custom_range": "사용자 지정 기간",
+          "rest_period": "휴식 기간"
+        },
+        "noSchoolBreak": "캘린더에 다가오는 학교 방학이 없습니다 — 가족이 정의한 기간은 언제든 사용할 수 있습니다.",
+        "startLabel": "시작",
+        "endLabel": "종료",
+        "nameLabel": "이름(선택)",
+        "continue": "계속",
+        "cancel": "취소",
+        "creating": "저장 중…",
+        "createFailed": "이 기간을 저장하지 못했습니다. 아무것도 변경되지 않았습니다 — 다시 시도해 주세요.",
+        "goalHeading": "이 기간에 무엇을 이루고 싶나요?",
+        "goals": {
+          "rest_only": "휴식만",
+          "maintain_routine": "루틴 유지",
+          "review": "복습",
+          "catch_up": "따라잡기",
+          "prepare_next_unit": "다음 단원 준비",
+          "prepare_next_grade": "다음 학년 준비",
+          "complete_required_work": "필수 과제 완료",
+          "balanced": "균형 잡힌 계획",
+          "project_enrichment": "프로젝트와 심화",
+          "custom": "사용자 지정"
+        },
+        "restNote": "'휴식만'을 선택하면 활동이 전혀 없는 계획이 만들어집니다 — 보호된 휴식 기간은 실패가 아니라 당당한 성과입니다.",
+        "restCreate": "휴식 계획 만들기",
+        "planFamilyCta": "가족 기간 계획하기"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "방학 계획 어시스턴트가 꺼져 있습니다",
@@ -5930,6 +5976,21 @@
           "locked": "잠긴 단원",
           "noConflicts": "최신 시뮬레이션에 캘린더 충돌이 없습니다."
         }
+      },
+      "ownership": {
+        "ownedBy": "소유자",
+        "proposedBy": "제안자",
+        "approvedBy": "승인자",
+        "appliesTo": "적용 대상",
+        "effective": "발효",
+        "you": "당신(교사)",
+        "aivoDraft": "AIVO 초안({count})",
+        "none": "아직 없음",
+        "pendingYou": "당신 — 대기 중",
+        "applied": "당신 — 적용됨",
+        "currentDraft": "이 강의계획 초안",
+        "notYet": "아직 초안 없음",
+        "onApproval": "승인 시"
       }
     }
   },
@@ -22662,6 +22723,9 @@
           "curriculum_framework": "교육과정 체계",
           "schedule_rhythm": "학사 리듬"
         }
+      },
+      "ownership": {
+        "title": "소유권"
       }
     }
   }

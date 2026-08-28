@@ -225,3 +225,39 @@ export function EducationContextStrip({
     </section>
   );
 }
+
+/**
+ * Pinned ownership strip (education-contexts §E): who owns, who proposed,
+ * who approves, whom it applies to, when it takes effect — rendered from
+ * SERVER-known facts only, in the shared authority vocabulary. The builder
+ * stages are shared across roles; terminology and the final action adapt,
+ * never the review rigor.
+ */
+export function OwnershipStrip({
+  rows,
+}: {
+  rows: Array<{ label: string; value: string; authority?: AssistantAuthority }>;
+}) {
+  const t = useTranslations("assistant.shared.ownership");
+  return (
+    <section
+      data-testid="assistant-ownership-strip"
+      className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2"
+    >
+      <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
+        {t("title")}
+      </h2>
+      <dl className="mt-1 flex flex-col gap-1">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-2 text-xs">
+            <dt className="shrink-0 font-semibold text-slate-500">{row.label}</dt>
+            <dd className="flex min-w-0 items-center gap-1.5 text-right font-bold text-slate-800">
+              {row.authority ? <AssistantSourceBadge authority={row.authority} /> : null}
+              <span className="truncate">{row.value}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

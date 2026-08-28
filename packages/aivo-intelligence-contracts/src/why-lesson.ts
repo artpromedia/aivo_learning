@@ -68,6 +68,23 @@ export interface WhyLessonHolidayContext {
 export const WHY_LESSON_ASK_PATHS = ["teacher", "parent", "none"] as const;
 export type WhyLessonAskPath = (typeof WHY_LESSON_ASK_PATHS)[number];
 
+/**
+ * Education-contexts §H: the chip/panel's FIRST line adapts to the
+ * learner's server-side context — chosen HERE, never client-inferred, and
+ * the learner UI never shows curriculum authority, versions, approval
+ * chains, or calendars. The fixed second line ("AIVO changed the way it is
+ * presented to fit how you learn. The learning goal stayed the same.")
+ * renders with every goal claim regardless of kind.
+ */
+export const WHY_LESSON_CONTEXT_KINDS = [
+  "in_school",
+  "homeschool",
+  "hybrid_school_subject",
+  "hybrid_home_subject",
+  "independent",
+] as const;
+export type WhyLessonContextKind = (typeof WHY_LESSON_CONTEXT_KINDS)[number];
+
 export interface WhyLessonDegraded {
   /** A TargetDegradationCode, mapped by the UI through states.* keys. */
   reason: string;
@@ -89,6 +106,13 @@ export interface WhyLessonDescriptor {
   holidayContext?: WhyLessonHolidayContext;
   /** Resolver vocabulary verbatim (CurriculumTargetSource). */
   source: string;
+  /**
+   * §H wording context — derived server-side from the learner's canonical
+   * schooling mode + the winning source (hybrid splits per subject).
+   * Absent when the mode was never captured; clients fall back to the
+   * generic heading.
+   */
+  contextKind?: WhyLessonContextKind;
   /** Freshness instant; omitted when unknown (never guessed, never zero). */
   checkedAt?: string;
   degraded?: WhyLessonDegraded;

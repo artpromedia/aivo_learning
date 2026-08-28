@@ -2538,7 +2538,7 @@
       "close": "إغلاق",
       "goalHeading": "صفّك يعمل على",
       "pathHeading": "جعلها AIVO أسهل من خلال",
-      "goalUnchanged": "هدف التعلم لم يتغير",
+      "goalUnchanged": "غيّرت AIVO طريقة العرض لتناسب طريقتك في التعلم. هدف التعلم بقي كما هو.",
       "staleTitle": "قد تكون هذه الخطة متأخرة قليلًا.",
       "staleBody": "سيُحدِّث AIVO فور إعادة اتصال مدرستك. الهدف أدناه هو آخر هدف صفّي محفوظ.",
       "offlineTitle": "أنت دون اتصال.",
@@ -2584,6 +2584,13 @@
           "title": "فحص خطة الصف متوقف حاليًا",
           "body": "اختار AIVO هذا التدريب بناءً على ما كنت تتعلمه."
         }
+      },
+      "contextHeading": {
+        "in_school": "صفّك يعمل الآن على",
+        "homeschool": "جزء من خطة تعلمك المنزلية — الخطة التي بنتها عائلتك",
+        "hybrid_school_subject": "من برنامجك المدرسي",
+        "hybrid_home_subject": "من خطة تعلمك المنزلية",
+        "independent": "اختير من أهداف تعلمك"
       }
     },
     "waiting": {
@@ -5178,7 +5185,46 @@
       "markedSkippedToast": "تم التخطي — بلا شعور بالذنب، إنها عطلة.",
       "actionFailedToast": "لم يُحفظ — حاول مرة أخرى.",
       "mobileWebNote": "التحرير اليومي وإعادة التخطيط متاحان في لوحة الويب.",
-      "assistantEntryCta": "خطط مع AIVO"
+      "assistantEntryCta": "خطط مع AIVO",
+      "period": {
+        "heading": "ما الذي تخطط له؟",
+        "helper": "أصبح مخطّط العطلات عامًا: أي فترة وأي سياق — عطلة المدرسة مجرد خيار واحد.",
+        "types": {
+          "school_break": "عطلة مدرسية",
+          "family_break": "استراحة عائلية",
+          "homeschool_term": "فصل تعليم منزلي",
+          "year_round_cycle": "دورة على مدار العام",
+          "travel_period": "فترة سفر",
+          "weekly_routine": "روتين أسبوعي",
+          "summer_preparation": "استعداد للصيف",
+          "custom_range": "نطاق تواريخ مخصص",
+          "rest_period": "فترة راحة"
+        },
+        "noSchoolBreak": "لا توجد عطلة مدرسية قادمة في التقويم — الفترات التي تحددها العائلة متاحة دائمًا.",
+        "startLabel": "تبدأ",
+        "endLabel": "تنتهي",
+        "nameLabel": "الاسم (اختياري)",
+        "continue": "متابعة",
+        "cancel": "إلغاء",
+        "creating": "جارٍ الحفظ…",
+        "createFailed": "تعذّر حفظ هذه الفترة. لم يتغير شيء — يرجى المحاولة مرة أخرى.",
+        "goalHeading": "ما الذي ينبغي أن تحققه هذه الفترة؟",
+        "goals": {
+          "rest_only": "راحة فقط",
+          "maintain_routine": "الحفاظ على الروتين",
+          "review": "مراجعة",
+          "catch_up": "تعويض الفائت",
+          "prepare_next_unit": "التحضير للوحدة التالية",
+          "prepare_next_grade": "التحضير للصف التالي",
+          "complete_required_work": "إنهاء العمل المطلوب",
+          "balanced": "متوازن",
+          "project_enrichment": "مشاريع وإثراء",
+          "custom": "مخصص"
+        },
+        "restNote": "اختيار «راحة فقط» ينشئ خطة بلا أي أنشطة — فترة الراحة المحمية نتيجة كاملة الأهلية، وليست فشلًا.",
+        "restCreate": "إنشاء خطة راحة",
+        "planFamilyCta": "خطط لفترة عائلية"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "مساعد تخطيط العطلة متوقف",
@@ -5930,6 +5976,21 @@
           "locked": "وحدة مقفلة",
           "noConflicts": "لا تعارضات في التقويم في آخر محاكاة."
         }
+      },
+      "ownership": {
+        "ownedBy": "المالك",
+        "proposedBy": "اقترحه",
+        "approvedBy": "وافق عليه",
+        "appliesTo": "ينطبق على",
+        "effective": "السريان",
+        "you": "أنت (المعلم)",
+        "aivoDraft": "مسودة AIVO ({count})",
+        "none": "لا شيء بعد",
+        "pendingYou": "أنت — قيد الانتظار",
+        "applied": "أنت — مطبَّق",
+        "currentDraft": "مسودة المنهج هذه",
+        "notYet": "لا مسودة بعد",
+        "onApproval": "عند الموافقة"
       }
     }
   },
@@ -22662,6 +22723,9 @@
           "curriculum_framework": "الإطار المنهجي",
           "schedule_rhythm": "إيقاع الجدول"
         }
+      },
+      "ownership": {
+        "title": "الملكية"
       }
     }
   }

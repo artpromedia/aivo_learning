@@ -2538,7 +2538,7 @@
       "close": "Schließen",
       "goalHeading": "Deine Klasse arbeitet an",
       "pathHeading": "AIVO hat es leichter zugänglich gemacht durch",
-      "goalUnchanged": "Das Lernziel ist gleich geblieben",
+      "goalUnchanged": "AIVO hat die Darstellung an deine Art zu lernen angepasst. Das Lernziel ist gleich geblieben.",
       "staleTitle": "Dieser Plan könnte etwas hinterherhinken.",
       "staleBody": "AIVO aktualisiert sich, sobald deine Schule wieder verbunden ist. Das Ziel unten ist dein zuletzt gespeichertes Klassenziel.",
       "offlineTitle": "Du bist offline.",
@@ -2584,6 +2584,13 @@
           "title": "Die Klassenplan-Prüfung ist gerade aus",
           "body": "AIVO hat diese Übung nach dem ausgewählt, was du gelernt hast."
         }
+      },
+      "contextHeading": {
+        "in_school": "Deine Klasse arbeitet gerade an",
+        "homeschool": "Teil deines Lernplans zuhause — den deine Familie erstellt hat",
+        "hybrid_school_subject": "Aus deinem Schulprogramm",
+        "hybrid_home_subject": "Aus deinem Lernplan zuhause",
+        "independent": "Aus deinen Lernzielen ausgewählt"
       }
     },
     "waiting": {
@@ -5178,7 +5185,46 @@
       "markedSkippedToast": "Übersprungen — ohne schlechtes Gewissen, es sind Ferien.",
       "actionFailedToast": "Nicht gespeichert — bitte erneut versuchen.",
       "mobileWebNote": "Tagesgenaues Bearbeiten und Neuplanen gibt es im Web-Dashboard.",
-      "assistantEntryCta": "Mit AIVO planen"
+      "assistantEntryCta": "Mit AIVO planen",
+      "period": {
+        "heading": "Was planen Sie?",
+        "helper": "Der Ferienplaner verallgemeinert: jede Periode, jeder Kontext — Schulferien sind nur eine Option.",
+        "types": {
+          "school_break": "Schulferien",
+          "family_break": "Familienpause",
+          "homeschool_term": "Hausunterrichts-Abschnitt",
+          "year_round_cycle": "Ganzjahreszyklus",
+          "travel_period": "Reisezeitraum",
+          "weekly_routine": "Wochenroutine",
+          "summer_preparation": "Sommervorbereitung",
+          "custom_range": "Eigener Datumsbereich",
+          "rest_period": "Ruhezeitraum"
+        },
+        "noSchoolBreak": "Keine bevorstehenden Schulferien im Kalender — familiendefinierte Perioden sind immer verfügbar.",
+        "startLabel": "Beginn",
+        "endLabel": "Ende",
+        "nameLabel": "Name (optional)",
+        "continue": "Weiter",
+        "cancel": "Abbrechen",
+        "creating": "Wird gespeichert…",
+        "createFailed": "Diese Periode konnte nicht gespeichert werden. Nichts wurde geändert — bitte erneut versuchen.",
+        "goalHeading": "Was soll diese Periode erreichen?",
+        "goals": {
+          "rest_only": "Nur Ruhe",
+          "maintain_routine": "Routine beibehalten",
+          "review": "Wiederholen",
+          "catch_up": "Aufholen",
+          "prepare_next_unit": "Nächste Einheit vorbereiten",
+          "prepare_next_grade": "Nächste Klassenstufe vorbereiten",
+          "complete_required_work": "Pflichtaufgaben abschließen",
+          "balanced": "Ausgewogen",
+          "project_enrichment": "Projekte & Vertiefung",
+          "custom": "Eigenes Ziel"
+        },
+        "restNote": "„Nur Ruhe“ erstellt einen Plan mit null Aktivitäten — eine geschützte Ruhephase ist ein vollwertiges Ergebnis, kein Scheitern.",
+        "restCreate": "Ruheplan erstellen",
+        "planFamilyCta": "Familienperiode planen"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "Der Ferienplan-Assistent ist deaktiviert",
@@ -5930,6 +5976,21 @@
           "locked": "Gesperrte Einheit",
           "noConflicts": "Keine Kalenderkonflikte in der letzten Simulation."
         }
+      },
+      "ownership": {
+        "ownedBy": "Verantwortlich",
+        "proposedBy": "Vorgeschlagen von",
+        "approvedBy": "Genehmigt von",
+        "appliesTo": "Gilt für",
+        "effective": "Wirksam",
+        "you": "Sie (Lehrkraft)",
+        "aivoDraft": "AIVO-Entwurf ({count})",
+        "none": "Noch nichts",
+        "pendingYou": "Sie — ausstehend",
+        "applied": "Sie — angewendet",
+        "currentDraft": "Dieser Lehrplan-Entwurf",
+        "notYet": "Noch kein Entwurf",
+        "onApproval": "Bei Genehmigung"
       }
     }
   },
@@ -22662,6 +22723,9 @@
           "curriculum_framework": "Lehrplanrahmen",
           "schedule_rhythm": "Jahresrhythmus"
         }
+      },
+      "ownership": {
+        "title": "Zuständigkeit"
       }
     }
   }

@@ -150,6 +150,9 @@ export type FamilyAuditEventType =
   // helper does not see (preferences, draft create/edit, replan, marks).
   | "HOLIDAY_PREFERENCES_SAVED"
   | "HOLIDAY_PLAN_CREATED"
+  // Family-defined learning period (education-contexts §F): a LEARNER-scope
+  // calendar break created by the parent for the generalized planner.
+  | "LEARNING_PERIOD_CREATED"
   | "HOLIDAY_PLAN_EDITED"
   | "HOLIDAY_PLAN_APPROVED"
   | "HOLIDAY_PLAN_ACTIVATED"
