@@ -1553,7 +1553,7 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
     if req.calendar_id:
         if str(req.calendar_id) not in candidate_ids:
             raise HTTPException(status_code=404, detail="No school calendar for this learner")
-        cal = next(c for c in candidates if str(c["id"]) == str(req.calendar_id))
+        cal: dict | None = next(c for c in candidates if str(c["id"]) == str(req.calendar_id))
     else:
         cal = select_effective_calendar(candidates)
     if not cal:

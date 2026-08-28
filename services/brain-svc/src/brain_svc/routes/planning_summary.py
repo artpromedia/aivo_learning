@@ -133,7 +133,7 @@ async def get_planning_summary(
     # the deterministic holiday planner uses. Reinforcement = closing-term
     # unmastered required objectives; prerequisites = next-unit prereqs.
     notes: list[str] = []
-    today = db.execute(text("SELECT CURRENT_DATE::text AS d")).mappings().first()
+    today = db.execute(text("SELECT CURRENT_DATE::text AS d")).mappings().one()
     unmastered, prereqs = _holiday_curriculum_inputs(
         db, learner_id, learner, str(today["d"]), notes
     )

@@ -94,6 +94,29 @@ async function bootstrap() {
 
 const log = { info: () => undefined, warn: () => undefined } as any;
 
+/**
+ * The outbox contract is at-least-once EVENTUAL delivery. The drain is
+ * source-scoped and parallel test files enqueue onto the same source —
+ * invite emails AND curriculum-publication rows for brain-svc (which fail
+ * retryable here: BRAIN_SVC_URL is unset in tests) — so one 25-row batch
+ * may not include our row. Tick until the predicate holds, bounded.
+ */
+async function tickUntil(
+  b: Awaited<ReturnType<typeof bootstrap>>,
+  deliver: Parameters<typeof b.runIdentityOutboxTick>[1],
+  done: () => boolean | Promise<boolean>,
+  maxTicks = 12,
+) {
+  const total = { requeued: 0, claimed: 0, delivered: 0, retried: 0, deadLettered: 0, scrubbed: 0 };
+  for (let i = 0; i < maxTicks; i++) {
+    if (await done()) break;
+    const t = await b.runIdentityOutboxTick(b.db, deliver, log);
+    for (const k of Object.keys(total) as (keyof typeof total)[]) total[k] += t[k];
+    if (t.claimed === 0) break;
+  }
+  return total;
+}
+
 test("invite → queued → delivered lifecycle, with idempotent create", { skip: SKIP }, async () => {
   const b = await bootstrap();
   try {
@@ -146,7 +169,7 @@ test("invite → queued → delivered lifecycle, with idempotent create", { skip
       }) as any,
       log,
     });
-    const tick = await b.runIdentityOutboxTick(b.db, deliver, log);
+    const tick = await tickUntil(b, deliver, () => sent.some((m) => m.to === email));
     assert.ok(tick.delivered >= 1);
     // The drain is source-scoped and the suite runs files in parallel, so
     // other tests' invite emails may ride the same batch — pin to ours.
@@ -216,7 +239,13 @@ test("failed delivery → email_failed → resend rotates and recovers", { skip:
       .update(b.adaptiveEventOutbox)
       .set({ maxAttempts: 1 })
       .where(b.sql`${b.adaptiveEventOutbox.payload} ->> 'inviteId' = ${inviteId}`);
-    const tick = await b.runIdentityOutboxTick(b.db, failingDeliver, log);
+    const tick = await tickUntil(b, failingDeliver, async () => {
+      const [row] = await b.db
+        .select()
+        .from(b.adaptiveEventOutbox)
+        .where(b.sql`${b.adaptiveEventOutbox.payload} ->> 'inviteId' = ${inviteId}`);
+      return row?.status === "dead_letter";
+    });
     assert.ok(tick.deadLettered >= 1);
 
     const list = await b.app.inject({
@@ -261,7 +290,7 @@ test("failed delivery → email_failed → resend rotates and recovers", { skip:
       }) as any,
       log,
     });
-    await b.runIdentityOutboxTick(b.db, okDeliver, log);
+    await tickUntil(b, okDeliver, () => sent.some((m) => m.to === email));
     const mine = sent.filter((m) => m.to === email);
     assert.equal(mine.length, 1);
     assert.notEqual(mine[0].inviteUrl, firstUrl);
