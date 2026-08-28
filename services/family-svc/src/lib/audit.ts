@@ -77,6 +77,10 @@ export type FamilyAuditEventType =
   // Staging-only fixture mutation (test-helpers pro-entitlement converge) —
   // audited like every product write; the route never exists in production.
   | "E2E_FIXTURE_PRO_ENTITLEMENT"
+  // Staging-only fixture teardown: an E2E-managed learner removed from the
+  // canonical roster during namespace convergence. Same contract as its
+  // sibling above — a real destructive write, so it is audited like one.
+  | "E2E_FIXTURE_LEARNER_REMOVED"
   | "ADMINISTRATIVE_OVERRIDE"
   | "CONSENT_RECORDED"
   | "CONSENT_WITHDRAWN"
