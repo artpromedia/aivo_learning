@@ -311,6 +311,19 @@ jobs:
           ref: ${{ steps.release.outputs.sha }}
           persist-credentials: false
 
+      # The E2E harness proves ITSELF before any device spends a minute:
+      # per-flow classification, the simulator provisioning ladder, the
+      # certification identities and the lane-result classes are all
+      # unit-tested (incident 2026-08-28 — a broken harness must fail here,
+      # not as a 40-minute device mystery).
+      - name: E2E harness self-test (provisioning ladder, certification, lane result)
+        working-directory: ${{ github.workspace }}
+        run: |
+          node --test \
+            scripts/ci/__tests__/e2e-certification.test.mjs \
+            scripts/ci/__tests__/e2e-lane-result.test.mjs \
+            scripts/e2e/__tests__/boot-ios-simulator.test.mjs
+
       # Matrix + tag calculation live in apps/mobile/scripts/e2e-plan.mjs and
       # are UNIT-TESTED (src/__tests__/e2e-plan.test.ts). Planning FAILS on a
       # zero-flow selection instead of reporting a suite that ran nothing as
@@ -1426,6 +1439,9 @@ jobs:
             # first-flow death at ~18:54Z was already gone from an 19:05Z
             # dump, so the kill could only be inferred from a later one.
             adb logcat -G 16M || true
+            # Device metadata for the evidence artifact (one self-contained
+            # line — see the per-line-shell NOTE above).
+            node -e 'const{execSync:x}=require("node:child_process");const g=c=>{try{return x(c,{encoding:"utf8"}).trim()}catch{return null}};require("node:fs").writeFileSync(process.env.RUNNER_TEMP+"/device-info.json",JSON.stringify({platform:"android",lane:"android-shard"+(process.env.SHARD_ID||""),formFactor:"phone",avdProfile:"pixel_7",model:g("adb shell getprop ro.product.model"),apiLevel:g("adb shell getprop ro.build.version.sdk"),osVersion:g("adb shell getprop ro.build.version.release"),locale:g("adb shell getprop persist.sys.locale")||g("adb shell settings get system system_locales"),fontScale:g("adb shell settings get system font_scale"),density:g("adb shell wm density"),serial:g("adb get-serialno"),a11y:false},null,2)+"\n")'
             # Per-flow runner (Prompt 4 WS1.4/WS3): one maestro process per
             # flow, hard per-flow cap, journal + merged JUnit rewritten after
             # EVERY flow (a kill can no longer erase completed evidence), at
@@ -1439,6 +1455,20 @@ jobs:
       # Machine-readable results on EVERY run, pass or fail (directive Phase
       # 6.2) — a green run with no evidence is not evidence. The journal +
       # per-flow JUnit/logs feed the certification manifest (WS6).
+      - name: Write the machine-readable lane result
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        run: |
+          node scripts/ci/e2e-lane-result.mjs \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --planned-flows "$SHARD_FLOWS" \
+            --lane "android-shard$SHARD_ID" --platform android \
+            --device-info "$RUNNER_TEMP/device-info.json" \
+            --out "$RUNNER_TEMP/lane-result.json"
+
       - name: Upload shard results (journal + per-flow JUnit + merged report)
         if: always()
         uses: actions/upload-artifact@v4
@@ -1447,13 +1477,15 @@ jobs:
           path: |
             ${{ runner.temp }}/maestro-report
             ${{ runner.temp }}/maestro-android-report.xml
+            ${{ runner.temp }}/lane-result.json
+            ${{ runner.temp }}/device-info.json
           retention-days: 30
           if-no-files-found: warn
 
       - name: Upload logcat (device-side diagnostics)
-        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
-        # per-flow debug evidence Maestro wrote before the kill.
-        if: failure() || cancelled()
+        # always(): success-side logcat proves a green lane really executed on
+        # a healthy device; cancelled runs (#76/#78) keep partial evidence.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-android-logcat-shard${{ matrix.shard.id }}-${{ github.sha }}-${{ github.run_attempt }}
@@ -1472,9 +1504,10 @@ jobs:
       # one-character digit secrets, which could never be replaced safely,
       # no longer exist).
       - name: Scrub credentials from Maestro debug output
-        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # always(): the debug output uploads on success AND failure now — the
+        # scrub must cover both. Cancelled runs (#76/#78) keep the partial
         # per-flow debug evidence Maestro wrote before the kill.
-        if: failure() || cancelled()
+        if: always()
         env:
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
@@ -1519,9 +1552,9 @@ jobs:
       # Maestro writes screenshots + view hierarchies for failed flows — the
       # only way to debug a device failure after the runner is gone.
       - name: Upload Maestro debug output
-        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
-        # per-flow debug evidence Maestro wrote before the kill.
-        if: failure() || cancelled()
+        # always(): uploads on success too (incident 2026-08-28 — diagnostics
+        # must exist for BOTH outcomes); cancelled runs keep partial evidence.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-android-debug-shard${{ matrix.shard.id }}-${{ github.sha }}
@@ -1805,6 +1838,7 @@ jobs:
           MAESTRO_CLI_NO_ANALYTICS: "1"
           DEVICE_LABEL: ${{ matrix.device.label }}
           DEVICE_A11Y: ${{ matrix.device.a11y }}
+          DEVICE_PROFILE: ${{ matrix.device.profile }}
           SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
           MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
@@ -1829,7 +1863,22 @@ jobs:
             sleep 15
             adb shell am force-stop "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
             adb logcat -G 16M || true
+            node -e 'const{execSync:x}=require("node:child_process");const g=c=>{try{return x(c,{encoding:"utf8"}).trim()}catch{return null}};const l=process.env.DEVICE_LABEL||"";require("node:fs").writeFileSync(process.env.RUNNER_TEMP+"/device-info.json",JSON.stringify({platform:"android",lane:"android-device-"+l,formFactor:/tablet/i.test(l)?"tablet":"phone",avdProfile:process.env.DEVICE_PROFILE||null,model:g("adb shell getprop ro.product.model"),apiLevel:g("adb shell getprop ro.build.version.sdk"),osVersion:g("adb shell getprop ro.build.version.release"),locale:g("adb shell getprop persist.sys.locale")||g("adb shell settings get system system_locales"),fontScale:g("adb shell settings get system font_scale"),density:g("adb shell wm density"),serial:g("adb get-serialno"),a11y:process.env.DEVICE_A11Y==="true"},null,2)+"\n")'
             MRC=0; node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SMOKE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --budget-seconds 2400 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+
+      - name: Write the machine-readable lane result
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          SMOKE_FLOWS: ${{ needs.plan.outputs.android_smoke_flows }}
+          DEVICE_LABEL: ${{ matrix.device.label }}
+        run: |
+          node scripts/ci/e2e-lane-result.mjs \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --planned-flows "$SMOKE_FLOWS" \
+            --lane "android-device-$DEVICE_LABEL" --platform android \
+            --device-info "$RUNNER_TEMP/device-info.json" \
+            --out "$RUNNER_TEMP/lane-result.json"
 
       - name: Generate + validate the device certification manifest
         if: always()
@@ -1866,8 +1915,58 @@ jobs:
           path: |
             ${{ runner.temp }}/e2e-certification-android-device-${{ matrix.device.label }}.json
             ${{ runner.temp }}/maestro-report
+            ${{ runner.temp }}/lane-result.json
+            ${{ runner.temp }}/device-info.json
+            ${{ runner.temp }}/logcat.txt
           retention-days: 90
           if-no-files-found: warn
+
+      # Maestro's own debug output (screenshots, view hierarchies, command
+      # journal) — scrubbed before upload for the same reason as the shard
+      # lanes: artifact contents are never log-masked.
+      - name: Scrub credentials from Maestro debug output
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          SCRUB_VALUES: |-
+            ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+            ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+            ${{ secrets.MAESTRO_LEARNER_PIN }}
+        run: |
+          python3 - <<'EOF'
+          import os, pathlib
+          values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          roots = [pathlib.Path.home() / ".maestro" / "tests",
+                   pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
+          scrubbed = files = 0
+          for root in roots:
+              if not root.is_dir():
+                  continue
+              for f in root.rglob("*"):
+                  if not f.is_file() or f.suffix in {".png", ".mp4"}:
+                      continue
+                  try:
+                      text = f.read_text(errors="surrogateescape")
+                  except OSError:
+                      continue
+                  out = text
+                  for v in values:
+                      out = out.replace(v, "[scrubbed]")
+                  if out != text:
+                      f.write_text(out, errors="surrogateescape")
+                      scrubbed += 1
+                  files += 1
+          print(f"scrubbed {scrubbed} of {files} files")
+          EOF
+
+      - name: Upload Maestro debug output (screenshots + view hierarchies)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-android-device-debug-${{ matrix.device.label }}-${{ github.run_attempt }}
+          path: ~/.maestro/tests
+          retention-days: 7
+          if-no-files-found: ignore
 
   # ── iOS simulator build (Prompt 4 WS3) ─────────────────────────────────────
   # Starts at t≈0, in PARALLEL with the whole Android pipeline — the 2026-08-25
@@ -2143,51 +2242,36 @@ jobs:
       # simctl happens to return". The choice is printed and recorded so two
       # runs are comparable.
       - name: Boot simulator (deterministic pick) and install the app
-        # SIM_UDID (a simctl-reported device id from this runner) is the only
-        # GITHUB_ENV write — no external data (see the `on:` note).
+        # SIM_* (simctl-reported values from this runner) are the only
+        # GITHUB_ENV writes — no external data (see the `on:` note).
         run: | # zizmor: ignore[github-env]
+          set -euo pipefail
           # Prefer the runtime whose MAJOR matches the SDK the app was built
           # with (the pinned Xcode). The old pick took the globally newest
           # runtime, which put an iOS-18-SDK build on the runner's bleeding-
           # edge iOS 26.2 simulator — that runtime collapsed in BOTH of its
           # device runs (#72: backboardd IOSurface kernel errors mid-suite;
           # #76: DeviceUnreachable at setPermissions before any flow ran).
-          # Fall back to the newest installed runtime only when no SDK-major
-          # match exists, so the pick stays deterministic on every image.
+          # boot-ios-simulator.mjs keeps that pick, then owns boot →
+          # bootstatus under a hard cap with the bounded corrupted-runtime
+          # ladder (erase → re-create; incident 2026-08-28). Nothing installs
+          # or runs before a confirmed healthy boot.
           SDK_MAJOR=$(xcodebuild -showsdks 2>/dev/null | sed -n 's/.*iphonesimulator\([0-9]*\).*/\1/p' | head -1)
           echo "Build SDK major: ${SDK_MAJOR:-unknown}"
-          PICK=$(xcrun simctl list devices available -j | SDK_MAJOR="$SDK_MAJOR" python3 -c "
-          import json, os, re, sys
-          sdk = int(os.environ.get('SDK_MAJOR') or 0)
-          devices = json.load(sys.stdin)['devices']
-          candidates = []
-          for runtime, devs in devices.items():
-              m = re.search(r'iOS-(\d+)-(\d+)', runtime)
-              if not m: continue
-              ver = (int(m.group(1)), int(m.group(2)))
-              for d in devs:
-                  if not d.get('isAvailable'): continue
-                  nm = re.fullmatch(r'iPhone (\d+)( Pro Max| Pro| Plus)?', d['name'])
-                  if not nm: continue
-                  rank = {None: 0, ' Plus': 1, ' Pro': 2, ' Pro Max': 3}[nm.group(2)]
-                  candidates.append(((1 if ver[0] == sdk else 0), ver, int(nm.group(1)), rank, d['name'], runtime, d['udid']))
-          if not candidates: raise SystemExit('no available iPhone simulator')
-          best = max(candidates)
-          print(f'{best[6]}\t{best[4]}\t{best[5]}')")
-          UDID=$(printf '%s' "$PICK" | cut -f1)
-          NAME=$(printf '%s' "$PICK" | cut -f2)
-          RUNTIME=$(printf '%s' "$PICK" | cut -f3)
-          echo "Selected simulator: $NAME ($RUNTIME) $UDID"
-          {
-            echo "SIM_UDID=$UDID"
-            echo "SIM_NAME=$NAME"
-            echo "SIM_RUNTIME=$RUNTIME"
-          } >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
+          node "$GITHUB_WORKSPACE/scripts/e2e/boot-ios-simulator.mjs" \
+            --pick newest-iphone \
+            --sdk-major "${SDK_MAJOR:-0}" \
+            --lane "ios-shard${SHARD_ID:-}" \
+            --github-env "$GITHUB_ENV" \
+            --device-info-out "$RUNNER_TEMP/device-info.json" \
+            --log-out "$RUNNER_TEMP/sim-provision.log" \
+            --lane-result-out "$RUNNER_TEMP/lane-result.json"
           unzip -q "$RUNNER_TEMP/app/ios-simulator-app.zip" -d "$RUNNER_TEMP/app-unpacked"
           APP=$(find "$RUNNER_TEMP/app-unpacked" -maxdepth 1 -name '*.app' | head -1)
-          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl install "$SIM_UDID" "$APP" 2>&1 | tee "$RUNNER_TEMP/app-install.log"
+          xcrun simctl listapps "$SIM_UDID" > "$RUNNER_TEMP/installed-apps.txt" 2>&1 || true
+        env:
+          SHARD_ID: ${{ matrix.shard.id }}
 
       # Android and iOS deliberately ship under DIFFERENT application ids
       # (app.json: android.package vs ios.bundleIdentifier — the shared id was
@@ -2325,14 +2409,37 @@ jobs:
             --merged-junit "$RUNNER_TEMP/maestro-ios-report.xml" \
             --suite-name "ios-shard$SHARD_ID" \
             --per-flow-timeout 480 --budget-seconds 2700 \
-            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl boot $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
+            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
-          if [ "$MRC" -ne 0 ]; then
-            # Simulator system+app log for the failure window (directive
-            # Phase 6.3) — best-effort, never masks the real exit code.
+          exit $MRC
+
+      # Diagnostics on SUCCESS and failure (incident 2026-08-28): simulator
+      # log window + the machine-readable lane result (infra_failure /
+      # product_test_failure / test_plan_failure).
+      - name: Collect simulator diagnostics (success and failure)
+        if: always()
+        run: |
+          if [ -n "${SIM_UDID:-}" ]; then
             xcrun simctl spawn "$SIM_UDID" log show --style compact --last 45m > "$RUNNER_TEMP/simulator-log.txt" 2>/dev/null || true
           fi
-          exit $MRC
+          CS_LOG="$HOME/Library/Logs/CoreSimulator/CoreSimulator.log"
+          if [ -f "$CS_LOG" ]; then
+            tail -c 2000000 "$CS_LOG" > "$RUNNER_TEMP/coresimulator.log" || true
+          fi
+
+      - name: Write the machine-readable lane result
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        run: |
+          node scripts/ci/e2e-lane-result.mjs \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --planned-flows "$SHARD_FLOWS" \
+            --lane "ios-shard$SHARD_ID" --platform ios \
+            --device-info "$RUNNER_TEMP/device-info.json" \
+            --out "$RUNNER_TEMP/lane-result.json"
 
       - name: Upload shard results (journal + per-flow JUnit + merged report)
         if: always()
@@ -2342,17 +2449,24 @@ jobs:
           path: |
             ${{ runner.temp }}/maestro-report
             ${{ runner.temp }}/maestro-ios-report.xml
+            ${{ runner.temp }}/lane-result.json
+            ${{ runner.temp }}/device-info.json
+            ${{ runner.temp }}/sim-provision.log
+            ${{ runner.temp }}/app-install.log
+            ${{ runner.temp }}/installed-apps.txt
           retention-days: 30
           if-no-files-found: warn
 
       - name: Upload simulator log (device-side diagnostics)
-        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
-        # per-flow debug evidence Maestro wrote before the kill.
-        if: failure() || cancelled()
+        # always(): success-side logs prove a green lane really executed on a
+        # healthy device; cancelled runs (#76/#78) keep partial evidence.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-ios-simlog-shard${{ matrix.shard.id }}-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/simulator-log.txt
+          path: |
+            ${{ runner.temp }}/simulator-log.txt
+            ${{ runner.temp }}/coresimulator.log
           retention-days: 7
           if-no-files-found: ignore
 
@@ -2367,9 +2481,10 @@ jobs:
       # digit secrets, which could never be replaced safely, no longer
       # exist).
       - name: Scrub credentials from Maestro debug output
-        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
+        # always(): the debug output uploads on success AND failure now — the
+        # scrub must cover both. Cancelled runs (#76/#78) keep the partial
         # per-flow debug evidence Maestro wrote before the kill.
-        if: failure() || cancelled()
+        if: always()
         env:
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
@@ -2412,9 +2527,9 @@ jobs:
           EOF
 
       - name: Upload Maestro debug output
-        # cancelled() too: externally cancelled runs (#76/#78) keep the partial
-        # per-flow debug evidence Maestro wrote before the kill.
-        if: failure() || cancelled()
+        # always(): uploads on success too (incident 2026-08-28 — diagnostics
+        # must exist for BOTH outcomes); cancelled runs keep partial evidence.
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: maestro-ios-debug-shard${{ matrix.shard.id }}-${{ github.sha }}
@@ -2689,40 +2804,53 @@ jobs:
           name: ios-app-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/app
 
-      - name: Boot the matrix device, apply a11y settings, install the app
+      - name: Boot the matrix device (create/select → bootstatus-verified, bounded recovery)
         env:
           DEVICE_NAME: ${{ matrix.device.device }}
-          DEVICE_A11Y: ${{ matrix.device.a11y }}
-        # SIM_UDID (a simctl-reported device id from this runner) is the only
-        # GITHUB_ENV write — no external data (see the `on:` note).
+          DEVICE_LABEL: ${{ matrix.device.label }}
+        # SIM_* (simctl-reported values from this runner) are the only
+        # GITHUB_ENV writes — no external data (see the `on:` note).
+        # boot-ios-simulator.mjs owns the corrupted-runtime ladder (incident
+        # 2026-08-28: "Data Migration Failed" on this lane): boot →
+        # bootstatus -b under a hard cap; unhealthy → shutdown+erase+boot;
+        # still unhealthy → delete+re-create from the intended device
+        # type/runtime+boot; still unhealthy → exit 86 (infra_failure lane
+        # result, never a product verdict). NOTHING below runs before a
+        # confirmed healthy boot.
         run: | # zizmor: ignore[github-env]
           set -euo pipefail
-          UDID=$(xcrun simctl list devices available -j | DEVICE_NAME="$DEVICE_NAME" python3 -c "
-          import json, os, sys
-          name = os.environ['DEVICE_NAME']
-          devices = json.load(sys.stdin)['devices']
-          matches = []
-          for runtime, devs in devices.items():
-              if 'iOS' not in runtime: continue
-              for d in devs:
-                  if d.get('isAvailable') and d['name'] == name:
-                      matches.append((runtime, d['udid']))
-          if not matches: raise SystemExit(f'no available simulator named {name!r}')
-          print(max(matches)[1])")
-          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
+          node "$GITHUB_WORKSPACE/scripts/e2e/boot-ios-simulator.mjs" \
+            --device-name "$DEVICE_NAME" \
+            --lane "ios-device-$DEVICE_LABEL" \
+            --github-env "$GITHUB_ENV" \
+            --device-info-out "$RUNNER_TEMP/device-info.json" \
+            --log-out "$RUNNER_TEMP/sim-provision.log" \
+            --lane-result-out "$RUNNER_TEMP/lane-result.json" \
+            --a11y "${{ matrix.device.a11y }}"
+
+      - name: Apply a11y settings (verified) and install the app
+        env:
+          DEVICE_A11Y: ${{ matrix.device.a11y }}
+        run: |
+          set -euo pipefail
+          UDID="$SIM_UDID"
           if [ "$DEVICE_A11Y" = "true" ]; then
             # Accessibility smoke (WS5): large Dynamic Type + reduced motion.
-            # These must SUCCEED — a silently-ignored setting would fake the
-            # a11y certification.
-            xcrun simctl ui "$UDID" content-size accessibility-medium
+            # `content_size` is the SUPPORTED simctl ui subcommand (the old
+            # `content-size` spelling exits 117 — the 2026-08-28 incident);
+            # read-back verifies it took: a silently-ignored setting would
+            # fake the a11y certification.
+            xcrun simctl ui "$UDID" content_size accessibility-medium
+            APPLIED=$(xcrun simctl ui "$UDID" content_size | tr -d '[:space:]')
+            [ "$APPLIED" = "accessibility-medium" ] || { echo "::error title=content_size did not apply::simulator reports '$APPLIED' — the a11y certification would be a lie."; exit 1; }
             xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
-            echo "a11y applied: content-size accessibility-medium + ReduceMotionEnabled"
+            node -e 'const fs=require("node:fs");const p=process.env.RUNNER_TEMP+"/device-info.json";const j=JSON.parse(fs.readFileSync(p,"utf8"));j.contentSize="accessibility-medium";j.reduceMotion=true;fs.writeFileSync(p,JSON.stringify(j,null,2)+"\n")'
+            echo "a11y applied + verified: content_size accessibility-medium, ReduceMotionEnabled"
           fi
           unzip -q "$RUNNER_TEMP/app/ios-simulator-app.zip" -d "$RUNNER_TEMP/app-unpacked"
           APP=$(find "$RUNNER_TEMP/app-unpacked" -maxdepth 1 -name '*.app' | head -1)
-          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl install "$UDID" "$APP" 2>&1 | tee "$RUNNER_TEMP/app-install.log"
+          xcrun simctl listapps "$UDID" > "$RUNNER_TEMP/installed-apps.txt" 2>&1 || true
 
       - name: Point Maestro flows at the iOS bundle id
         run: |
@@ -2760,9 +2888,39 @@ jobs:
             --merged-junit "$RUNNER_TEMP/maestro-ios-device-report.xml" \
             --suite-name "ios-device-$DEVICE_LABEL" \
             --per-flow-timeout 480 --budget-seconds 2100 \
-            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl boot $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
+            --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
           exit $MRC
+
+      # Diagnostics are collected on SUCCESS and failure (incident 2026-08-28:
+      # the red small-iphone lane uploaded nothing a human could diagnose
+      # with) — the simulator's own log window, install state, and the
+      # machine-readable lane result distinguishing infra_failure /
+      # product_test_failure / test_plan_failure.
+      - name: Collect simulator diagnostics (success and failure)
+        if: always()
+        run: |
+          if [ -n "${SIM_UDID:-}" ]; then
+            xcrun simctl spawn "$SIM_UDID" log show --style compact --last 45m > "$RUNNER_TEMP/simulator-log.txt" 2>/dev/null || true
+          fi
+          CS_LOG="$HOME/Library/Logs/CoreSimulator/CoreSimulator.log"
+          if [ -f "$CS_LOG" ]; then
+            tail -c 2000000 "$CS_LOG" > "$RUNNER_TEMP/coresimulator.log" || true
+          fi
+
+      - name: Write the machine-readable lane result
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
+          DEVICE_LABEL: ${{ matrix.device.label }}
+        run: |
+          node scripts/ci/e2e-lane-result.mjs \
+            --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
+            --planned-flows "$SMOKE_FLOWS" \
+            --lane "ios-device-$DEVICE_LABEL" --platform ios \
+            --device-info "$RUNNER_TEMP/device-info.json" \
+            --out "$RUNNER_TEMP/lane-result.json"
 
       - name: Generate + validate the device certification manifest
         if: always()
@@ -2799,8 +2957,62 @@ jobs:
           path: |
             ${{ runner.temp }}/e2e-certification-ios-device-${{ matrix.device.label }}.json
             ${{ runner.temp }}/maestro-report
+            ${{ runner.temp }}/lane-result.json
+            ${{ runner.temp }}/device-info.json
+            ${{ runner.temp }}/sim-provision.log
+            ${{ runner.temp }}/app-install.log
+            ${{ runner.temp }}/installed-apps.txt
+            ${{ runner.temp }}/simulator-log.txt
+            ${{ runner.temp }}/coresimulator.log
           retention-days: 90
           if-no-files-found: warn
+
+      # Maestro's own debug output (screenshots, view hierarchies, command
+      # journal) — scrubbed before upload for the same reason as the shard
+      # lanes: artifact contents are never log-masked.
+      - name: Scrub credentials from Maestro debug output
+        if: always()
+        working-directory: ${{ github.workspace }}
+        env:
+          SCRUB_VALUES: |-
+            ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+            ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+            ${{ secrets.MAESTRO_LEARNER_PIN }}
+        run: |
+          python3 - <<'EOF'
+          import os, pathlib
+          values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          roots = [pathlib.Path.home() / ".maestro" / "tests",
+                   pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
+          scrubbed = files = 0
+          for root in roots:
+              if not root.is_dir():
+                  continue
+              for f in root.rglob("*"):
+                  if not f.is_file() or f.suffix in {".png", ".mp4"}:
+                      continue
+                  try:
+                      text = f.read_text(errors="surrogateescape")
+                  except OSError:
+                      continue
+                  out = text
+                  for v in values:
+                      out = out.replace(v, "[scrubbed]")
+                  if out != text:
+                      f.write_text(out, errors="surrogateescape")
+                      scrubbed += 1
+                  files += 1
+          print(f"scrubbed {scrubbed} of {files} files")
+          EOF
+
+      - name: Upload Maestro debug output (screenshots + view hierarchies)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-ios-device-debug-${{ matrix.device.label }}-${{ github.run_attempt }}
+          path: ~/.maestro/tests
+          retention-days: 7
+          if-no-files-found: ignore
 
   # ── Honest aggregate + certification fan-in (Prompt 4 WS6/WS7) ─────────────
   # ONE terminal status for the whole run, computed from what actually

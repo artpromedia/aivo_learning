@@ -53,13 +53,35 @@ export function verifyOne(cert, { sha }) {
   }
   const flows = Array.isArray(cert.flows) ? cert.flows : [];
   const passed = flows.filter((f) => f.status === "passed");
+  const failed = flows.filter((f) => f.status === "failed");
+  const notExecuted = flows.filter((f) => f.status === "not-executed");
+  const missing = flows.filter((f) => f.status === "missing");
+  const executed = passed.length + failed.length;
   if (flows.length === 0) problems.push("manifest carries zero flows — a suite that ran nothing certifies nothing");
+  // A lane with zero EXECUTED tests must never be green even when the flow
+  // list is nonempty (all-missing / all-not-executed: run 33147208992's
+  // small-iphone lane never started the runner).
+  if (flows.length > 0 && executed === 0) {
+    problems.push("zero flows executed (all missing or not-executed) — provisioning died before any test ran");
+  }
   if (passed.length !== flows.length) {
     problems.push(`${flows.length - passed.length} flow(s) did not pass (complete flag notwithstanding)`);
   }
   const c = cert.counts ?? {};
-  if (c.passed !== passed.length || c.planned !== flows.length) {
-    problems.push(`counts disagree with flow records (counts=${JSON.stringify(c)}, records=${flows.length}/${passed.length} passed)`);
+  // Full count identities — every recorded number must agree with the
+  // per-flow records: planned == passed+failed+notExecuted+missing and
+  // each individual count matches (a hand-edited counts block is caught).
+  if (
+    c.passed !== passed.length ||
+    c.planned !== flows.length ||
+    (c.failed ?? 0) !== failed.length ||
+    (c.notExecuted ?? 0) !== notExecuted.length ||
+    (c.missing ?? 0) !== missing.length
+  ) {
+    problems.push(`counts disagree with flow records (counts=${JSON.stringify(c)}, records planned=${flows.length} passed=${passed.length} failed=${failed.length} notExecuted=${notExecuted.length} missing=${missing.length})`);
+  }
+  if (flows.length !== executed + notExecuted.length + missing.length) {
+    problems.push(`flow accounting broken: planned ${flows.length} != executed ${executed} + notExecuted ${notExecuted.length} + missing ${missing.length}`);
   }
   if (!cert.artifact || typeof cert.artifact.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(cert.artifact.sha256)) {
     problems.push("native artifact hash missing — evidence is not bound to a binary");
@@ -69,6 +91,36 @@ export function verifyOne(cert, { sha }) {
     problems.push("mandatory-journey coverage register missing");
   }
   return problems;
+}
+
+/**
+ * Failure classes present in a manifest's flow records (incident 2026-08-28):
+ *   infra_failure         — flows whose failure classification is
+ *                           "infrastructure" (device/driver/install death)
+ *   product_test_failure  — flows with classification "product-failure"
+ *                           (the app executed; an assertion failed)
+ *   test_plan_failure     — zero planned flows, zero executed flows, missing
+ *                           records, or not-executed flows
+ * The verdict fails on ALL of them; the classes make the red diagnosable
+ * without reading logs.
+ */
+export function classifyCertFailures(cert) {
+  const flows = Array.isArray(cert.flows) ? cert.flows : [];
+  const classes = new Set();
+  for (const f of flows) {
+    if (f.status !== "failed") continue;
+    if (f.classification === "infrastructure") classes.add("infra_failure");
+    else classes.add("product_test_failure");
+  }
+  const executed = flows.filter((f) => f.status === "passed" || f.status === "failed").length;
+  if (
+    flows.length === 0 ||
+    executed === 0 ||
+    flows.some((f) => f.status === "missing" || f.status === "not-executed")
+  ) {
+    classes.add("test_plan_failure");
+  }
+  return [...classes].sort();
 }
 
 /**
@@ -139,6 +191,18 @@ if (isMain) {
   };
 
   const res = await verifySet({ dir, sha, requirePlatforms, requireSuite, loadSelection });
+  // Per-manifest failure classes (infra_failure / product_test_failure /
+  // test_plan_failure) — printed for BOTH outcomes so a red verdict is
+  // diagnosable from the job log alone (incident 2026-08-28).
+  for (const f of readdirSync(dir).filter((f) => /^e2e-certification-.*\.json$/.test(f)).sort()) {
+    try {
+      const cert = JSON.parse(readFileSync(join(dir, f), "utf8"));
+      const classes = classifyCertFailures(cert);
+      console.error(`${f}: failureClasses=${classes.length ? classes.join(",") : "none"} counts=${JSON.stringify(cert.counts ?? {})}`);
+    } catch {
+      /* unparseable — already a named problem above */
+    }
+  }
   if (!res.certified) {
     for (const p of res.problems) console.error(`::error title=E2E certification NOT satisfied::${p}`);
     console.error(`SHA ${sha} is NOT certified for [${requirePlatforms.join(", ")}]${requireSuite ? ` (suite ${requireSuite})` : ""}.`);

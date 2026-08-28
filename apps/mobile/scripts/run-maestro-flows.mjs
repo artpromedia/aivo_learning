@@ -50,6 +50,11 @@ export const INFRA_SIGNATURES = [
   /device .* not found/i,
   /device offline/i,
   /adb: no devices/i,
+  // iOS device/driver loss mid-handshake (run #82: "Device became unreachable
+  // during deviceInfo" while the XCUITest driver was still installing; run
+  // #76: DeviceUnreachable at setPermissions before any flow ran).
+  /Device became unreachable/i,
+  /DeviceUnreachable/i,
   /Unable to launch app/i,
   /Failed to install/i,
   /UiAutomator .*(crash|died|not responding)/i,
