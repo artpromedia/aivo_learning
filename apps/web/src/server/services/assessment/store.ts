@@ -12,6 +12,8 @@ import { isAdmin } from "@/server/core/rbac";
 import { assertCanReadLearner } from "@/server/core/scope";
 
 export interface AssessmentDto {
+  /** Row id — keys the sync outbox + education-context projection sourceRef. */
+  id: string;
   learnerId: string;
   answers: Record<string, unknown>;
   completedSections: string[];
@@ -54,6 +56,7 @@ function toDto(row: typeof learnerAssessments.$inferSelect): AssessmentDto {
       ? "submitted"
       : row.syncStatus;
   return {
+    id: row.id,
     learnerId: row.learnerId,
     answers: (row.responses as Record<string, unknown>) ?? {},
     completedSections: (row.completedSections as string[]) ?? [],

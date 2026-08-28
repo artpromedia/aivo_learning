@@ -20976,7 +20976,8 @@
       "coachDefault": "Responda apenas o que você mesmo viu.",
       "continueCta": "Continuar",
       "syncFailedBlockedBody": "Ainda não conseguimos confirmar a sincronização com o registro da equipe de cuidado. Tente novamente agora ou volte depois — suas respostas estão salvas com segurança.",
-      "retrySync": "Tentar sincronizar novamente"
+      "retrySync": "Tentar sincronizar novamente",
+      "contextProjectionFailed": "Não foi possível salvar o contexto de aprendizagem no seu perfil familiar, então nada foi enviado. Tente novamente."
     },
     "review": {
       "headerTitle": "Perfil de aprendizagem de {name}",
@@ -21066,6 +21067,13 @@
             "eyebrow": "Perfil de acesso",
             "title": "Como {name} responde melhor.",
             "sub": "Todo método de resposta é uma resposta completa."
+          },
+          "educationContext": {
+            "eyebrow": "Contexto de aprendizagem",
+            "title": "Onde acontece a aprendizagem de {name}.",
+            "sub": "Isto ancora o plano de {name}: quem define o currículo, o ritmo do ano letivo e qualquer vínculo escolar. Você confirma — a Aivo nunca adivinha.",
+            "info": "Você pode atualizar isso a qualquer momento no Hub de currículo — sem refazer a avaliação.",
+            "coach": "Responda pelo momento atual. Se as coisas estão mudando, «Ainda não sei» é uma resposta honesta e nada fica travado."
           }
         },
         "caregiver": {
@@ -21240,6 +21248,36 @@
             "method": {
               "label": "Método de resposta",
               "stem": "Como {name} responde a perguntas com mais conforto?"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "Modalidade de ensino",
+              "stem": "Como {name} estuda neste momento?"
+            },
+            "EDU-YEAR": {
+              "label": "Ano letivo",
+              "stem": "De qual ano letivo se trata?"
+            },
+            "EDU-RHYTHM": {
+              "label": "Ritmo do calendário",
+              "stem": "Qual ritmo o ano de aprendizagem de {name} segue?"
+            },
+            "EDU-FRAME": {
+              "label": "Referencial curricular (opcional)",
+              "stem": "Vocês seguem algum referencial curricular específico?"
+            },
+            "EDU-SCHOOL": {
+              "label": "Vínculo escolar",
+              "stem": "A qual escola ou distrito {name} está vinculado?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "Fontes por matéria",
+              "stem": "Para cada matéria, quem conduz: a escola ou a casa?"
+            },
+            "EDU-CONFIRM": {
+              "label": "Confirmação",
+              "stem": "Isso reflete o arranjo atual de vocês?"
             }
           }
         },
@@ -21527,7 +21565,37 @@
         "visual_supports": "Apoios visuais",
         "reduced_choices": "Opções reduzidas",
         "aac_always_available": "AAC sempre disponível",
-        "sensory_breaks": "Pausas sensoriais"
+        "sensory_breaks": "Pausas sensoriais",
+        "in_school": "Matriculado em uma escola",
+        "homeschool": "Educação domiciliar",
+        "hybrid": "Uma mistura de escola e casa",
+        "not_in_school": "Sem escola no momento",
+        "unknown": "Ainda não sei",
+        "traditional_year": "Ano letivo tradicional",
+        "year_round": "O ano todo",
+        "semesters": "Semestres",
+        "trimesters": "Trimestres",
+        "quarters": "Quatro períodos",
+        "custom_cycles": "Nossos próprios ciclos",
+        "rolling": "Contínuo — sem períodos fixos",
+        "us_common_core": "Common Core (EUA)",
+        "state_standards": "Os padrões do nosso estado",
+        "uk_national_curriculum": "Currículo Nacional do Reino Unido",
+        "ib": "Bacharelado Internacional (IB)",
+        "classical": "Clássico",
+        "charlotte_mason": "Charlotte Mason",
+        "montessori": "Montessori",
+        "unit_studies": "Estudos por unidades",
+        "eclectic": "Eclético — misturamos",
+        "confirm_accurate": "Sim — confirmo que está correto",
+        "math": "Matemática",
+        "reading": "Leitura",
+        "writing": "Escrita",
+        "science": "Ciências",
+        "social_studies": "Estudos sociais",
+        "arts": "Artes",
+        "world_languages": "Idiomas",
+        "physical_education": "Educação física"
       },
       "settings": {
         "home": "Casa",
@@ -21564,6 +21632,17 @@
         "steps": "Com ajuda passo a passo",
         "physical": "Com apoio físico"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "Não tenho certeza — pular por enquanto",
+      "schoolNaNote": "Esta escolha não precisa de vínculo escolar. A Aivo não perguntará nada relacionado à escola, e nada aqui alega alinhamento escolar.",
+      "subjectsHint": "Toque em quem conduz cada matéria. Você pode refinar provedores e programas depois no Hub de currículo — ele não perguntará de novo.",
+      "subjectsProgress": "{mapped} de {total} matérias mapeadas",
+      "subjectSchool": "Escola",
+      "subjectHome": "Casa",
+      "confirmLabel": "Confirmo que isso reflete nosso arranjo atual.",
+      "notReady": "Ainda não estou pronto para confirmar",
+      "confirmHint": "Confirmar permite que a Aivo planeje com este contexto. Não está pronto? Fica visivelmente não confirmado até você estar — nada é adivinhado."
     }
   },
   "nav": {

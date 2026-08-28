@@ -20976,7 +20976,8 @@
       "coachDefault": "직접 본 것만 답해 주세요.",
       "continueCta": "계속하기",
       "syncFailedBlockedBody": "케어팀 기록으로의 동기화를 아직 확인하지 못했어요. 지금 다시 시도하시거나 나중에 다시 오세요 — 답변은 안전하게 저장되어 있어요.",
-      "retrySync": "동기화 다시 시도"
+      "retrySync": "동기화 다시 시도",
+      "contextProjectionFailed": "학습 환경을 가족 프로필에 저장하지 못해 아무것도 제출되지 않았습니다. 다시 시도해 주세요."
     },
     "review": {
       "headerTitle": "{name}의 학습 프로필",
@@ -21066,6 +21067,13 @@
             "eyebrow": "접근 프로필",
             "title": "{name}이(가) 가장 잘 답하는 방법.",
             "sub": "어떤 응답 방법이든 온전한 답변입니다."
+          },
+          "educationContext": {
+            "eyebrow": "학습 환경",
+            "title": "{name}의 학습이 이루어지는 곳.",
+            "sub": "이것이 {name}의 계획의 기준이 됩니다: 교육과정을 정하는 주체, 학년도의 리듬, 학교와의 연결. 확인은 보호자가 합니다 — Aivo는 절대 추측하지 않습니다.",
+            "info": "커리큘럼 허브에서 언제든지 업데이트할 수 있습니다 — 평가를 다시 할 필요가 없습니다.",
+            "coach": "지금 상황에 맞게 답해 주세요. 상황이 변하는 중이라면 '아직 잘 모르겠어요'도 정직한 답이며 아무것도 고정되지 않습니다."
           }
         },
         "caregiver": {
@@ -21240,6 +21248,36 @@
             "method": {
               "label": "응답 방법",
               "stem": "{name}은(는) 어떤 방법으로 질문에 가장 편하게 답하나요?"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "취학 형태",
+              "stem": "{name}은(는) 지금 어떻게 교육받고 있나요?"
+            },
+            "EDU-YEAR": {
+              "label": "학년도",
+              "stem": "어느 학년도인가요?"
+            },
+            "EDU-RHYTHM": {
+              "label": "학사 리듬",
+              "stem": "{name}의 학습 연도는 어떤 리듬을 따르나요?"
+            },
+            "EDU-FRAME": {
+              "label": "교육과정 체계(선택)",
+              "stem": "특정 교육과정 체계를 따르나요?"
+            },
+            "EDU-SCHOOL": {
+              "label": "학교 연결",
+              "stem": "{name}은(는) 어느 학교나 학군과 연결되어 있나요?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "과목별 주체",
+              "stem": "각 과목은 누가 이끄나요 — 학교인가요, 가정인가요?"
+            },
+            "EDU-CONFIRM": {
+              "label": "확인",
+              "stem": "현재 상황과 일치하나요?"
             }
           }
         },
@@ -21527,7 +21565,37 @@
         "visual_supports": "시각 지원",
         "reduced_choices": "선택지 줄이기",
         "aac_always_available": "AAC 상시 제공",
-        "sensory_breaks": "감각 휴식"
+        "sensory_breaks": "감각 휴식",
+        "in_school": "학교에 재학 중",
+        "homeschool": "홈스쿨링",
+        "hybrid": "학교와 가정의 혼합",
+        "not_in_school": "현재 학교에 다니지 않음",
+        "unknown": "아직 잘 모르겠어요",
+        "traditional_year": "전통적인 학년도",
+        "year_round": "연중 운영",
+        "semesters": "2학기제",
+        "trimesters": "3학기제",
+        "quarters": "4학기제",
+        "custom_cycles": "자체 주기",
+        "rolling": "롤링 — 고정 학기 없음",
+        "us_common_core": "공통 핵심 기준(미국)",
+        "state_standards": "우리 주의 기준",
+        "uk_national_curriculum": "영국 국가 교육과정",
+        "ib": "국제 바칼로레아(IB)",
+        "classical": "클래시컬 교육",
+        "charlotte_mason": "샬럿 메이슨",
+        "montessori": "몬테소리",
+        "unit_studies": "단원 학습",
+        "eclectic": "절충식 — 혼합 사용",
+        "confirm_accurate": "네 — 정확함을 확인합니다",
+        "math": "수학",
+        "reading": "읽기",
+        "writing": "쓰기",
+        "science": "과학",
+        "social_studies": "사회",
+        "arts": "예술",
+        "world_languages": "외국어",
+        "physical_education": "체육"
       },
       "settings": {
         "home": "가정",
@@ -21564,6 +21632,17 @@
         "steps": "단계별 도움이 있으면",
         "physical": "신체적 지원이 있으면"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "잘 모르겠어요 — 일단 건너뛰기",
+      "schoolNaNote": "이 선택에는 학교 연결이 필요 없습니다. Aivo는 학교 관련 질문을 하지 않으며, 여기의 어떤 것도 학교 정렬을 주장하지 않습니다.",
+      "subjectsHint": "각 과목을 누가 이끄는지 탭하세요. 제공자와 프로그램은 나중에 커리큘럼 허브에서 세부 조정할 수 있으며 다시 묻지 않습니다.",
+      "subjectsProgress": "{total}개 과목 중 {mapped}개 지정됨",
+      "subjectSchool": "학교",
+      "subjectHome": "가정",
+      "confirmLabel": "이것이 현재 상황을 반영함을 확인합니다.",
+      "notReady": "아직 확인할 준비가 안 됐어요",
+      "confirmHint": "확인하면 Aivo가 이 정보를 바탕으로 계획할 수 있습니다. 준비가 안 되셨나요? 확인 전까지는 '미확인'으로 명확히 표시됩니다 — 추측하지 않습니다."
     }
   },
   "nav": {

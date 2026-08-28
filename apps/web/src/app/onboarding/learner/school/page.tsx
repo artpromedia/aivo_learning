@@ -1,18 +1,19 @@
 "use client";
 
 /**
- * Parent onboarding — "School & curriculum" (step 3, right after Add
- * learner). Connects the learner's schooling mode + district/school so
- * lessons can follow what their class is working on. Skippable at every
- * point: the parent can always connect a school later from the Curriculum
- * tab (the skip toast says exactly that).
+ * "School & curriculum" — the standalone FULL canonical context editor
+ * (SchoolAffiliationForm in editor mode). No longer a numbered onboarding
+ * step: the Parent Assessment's education-context section owns the INITIAL
+ * capture (CTX non-duplication — exactly one onboarding surface asks the
+ * schooling mode), and this page serves later changes ("Update learning
+ * context" from the Curriculum hub) plus legacy deep links, which continue
+ * on to Choose-plan when they carry onboarding params.
  */
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/primitives";
-import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { SchoolAffiliationForm } from "@/components/parent/curriculum/SchoolAffiliationForm";
 import { isSignupPlanId } from "@/lib/api/signupPlan";
 
@@ -31,14 +32,6 @@ export default function SchoolStepPage() {
 
   const planUrl = `/onboarding/plan?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}${carriedPlan ? `&plan=${carriedPlan}` : ""}`;
 
-  const steps: Step[] = [
-    { label: t("steps.aboutYou"), state: "done" },
-    { label: t("steps.addLearner"), state: "done" },
-    { label: t("steps.school"), state: "active", num: "3" },
-    { label: t("steps.plan"), state: "todo", num: "4" },
-    { label: t("steps.assessment"), state: "todo", num: "5" },
-  ];
-
   return (
     <div
       className="theme-warm flex min-h-screen flex-col items-center px-5 text-ink"
@@ -55,10 +48,6 @@ export default function SchoolStepPage() {
       </header>
 
       <main className="flex w-full max-w-[640px] flex-1 flex-col pb-10">
-        <div className="mb-[22px]">
-          <StepperRow steps={steps} />
-        </div>
-
         <div className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
           <h1 className="font-heading text-[26px] font-bold text-ink">
             {name ? ts("title", { name }) : ts("titleGeneric")}

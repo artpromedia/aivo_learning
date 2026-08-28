@@ -20976,7 +20976,8 @@
       "coachDefault": "ご自身で見たことだけを回答してください。",
       "continueCta": "次へ",
       "syncFailedBlockedBody": "ケアチームの記録との同期をまだ確認できていません。今すぐ再試行するか、後ほどお戻りください — 回答は安全に保存されています。",
-      "retrySync": "同期を再試行"
+      "retrySync": "同期を再試行",
+      "contextProjectionFailed": "学習コンテキストをご家族のプロフィールに保存できなかったため、送信されませんでした。もう一度お試しください。"
     },
     "review": {
       "headerTitle": "{name}さんの学習プロフィール",
@@ -21066,6 +21067,13 @@
             "eyebrow": "アクセスプロフィール",
             "title": "{name}さんがいちばん答えやすい方法。",
             "sub": "どの回答方法も完全な回答です。"
+          },
+          "educationContext": {
+            "eyebrow": "学習コンテキスト",
+            "title": "{name}の学びの場について。",
+            "sub": "これが{name}のプランの土台になります:カリキュラムを決める人、学年のリズム、学校とのつながり。確認するのはあなたです — Aivo が推測することはありません。",
+            "info": "カリキュラムハブからいつでも更新できます — アセスメントをやり直す必要はありません。",
+            "coach": "今の状況で答えてください。状況が変わりつつあるなら、「まだわからない」も正直な答えで、何も固定されません。"
           }
         },
         "caregiver": {
@@ -21240,6 +21248,36 @@
             "method": {
               "label": "回答方法",
               "stem": "{name}さんがいちばん楽に質問に答えられる方法は？"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "就学形態",
+              "stem": "{name}は今どのように学んでいますか?"
+            },
+            "EDU-YEAR": {
+              "label": "学年度",
+              "stem": "どの学年度についてですか?"
+            },
+            "EDU-RHYTHM": {
+              "label": "年間リズム",
+              "stem": "{name}の学習年はどんなリズムですか?"
+            },
+            "EDU-FRAME": {
+              "label": "カリキュラム枠組み(任意)",
+              "stem": "特定のカリキュラム枠組みに沿っていますか?"
+            },
+            "EDU-SCHOOL": {
+              "label": "学校とのつながり",
+              "stem": "{name}はどの学校・学区とつながっていますか?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "教科の担い手",
+              "stem": "各教科は学校と家庭のどちらが主導しますか?"
+            },
+            "EDU-CONFIRM": {
+              "label": "確認",
+              "stem": "これは現在の状況に合っていますか?"
             }
           }
         },
@@ -21527,7 +21565,37 @@
         "visual_supports": "視覚支援",
         "reduced_choices": "選択肢を減らす",
         "aac_always_available": "AACを常に利用可能に",
-        "sensory_breaks": "感覚休憩"
+        "sensory_breaks": "感覚休憩",
+        "in_school": "学校に在籍",
+        "homeschool": "ホームスクール",
+        "hybrid": "学校と家庭の併用",
+        "not_in_school": "現在は就学していない",
+        "unknown": "まだわからない",
+        "traditional_year": "従来型の学年",
+        "year_round": "通年制",
+        "semesters": "2学期制",
+        "trimesters": "3学期制",
+        "quarters": "4学期制",
+        "custom_cycles": "独自のサイクル",
+        "rolling": "ローリング — 固定学期なし",
+        "us_common_core": "コモンコア(米国)",
+        "state_standards": "州の基準",
+        "uk_national_curriculum": "英国ナショナルカリキュラム",
+        "ib": "国際バカロレア(IB)",
+        "classical": "クラシカル教育",
+        "charlotte_mason": "シャーロット・メイソン",
+        "montessori": "モンテッソーリ",
+        "unit_studies": "ユニットスタディ",
+        "eclectic": "折衷式 — 組み合わせ",
+        "confirm_accurate": "はい — 正確であることを確認します",
+        "math": "算数・数学",
+        "reading": "読解",
+        "writing": "作文",
+        "science": "理科",
+        "social_studies": "社会",
+        "arts": "芸術",
+        "world_languages": "外国語",
+        "physical_education": "体育"
       },
       "settings": {
         "home": "家庭",
@@ -21564,6 +21632,17 @@
         "steps": "一つずつの手助けがあれば",
         "physical": "身体的なサポートがあれば"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "わからない — いったんスキップ",
+      "schoolNaNote": "この選択に学校とのつながりは不要です。Aivo が学校関連の質問をすることはなく、ここで学校準拠をうたうこともありません。",
+      "subjectsHint": "各教科の担い手をタップしてください。提供者やプログラムは後でカリキュラムハブで調整できます — 再度たずねられることはありません。",
+      "subjectsProgress": "{total}教科中{mapped}教科を設定済み",
+      "subjectSchool": "学校",
+      "subjectHome": "家庭",
+      "confirmLabel": "これが現在の状況を反映していることを確認します。",
+      "notReady": "まだ確認する準備ができていません",
+      "confirmHint": "確認すると、Aivo はこのコンテキストに基づいて計画できます。まだなら、確認するまで「未確認」と明示されます — 推測はしません。"
     }
   },
   "nav": {

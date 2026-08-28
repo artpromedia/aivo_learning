@@ -20976,7 +20976,8 @@
       "coachDefault": "只回答你亲眼看到的。",
       "continueCta": "继续",
       "syncFailedBlockedBody": "我们暂时无法确认与关爱团队记录的同步。您可以立即重试，也可以稍后再来——您的回答已安全保存。",
-      "retrySync": "重试同步"
+      "retrySync": "重试同步",
+      "contextProjectionFailed": "无法将学习环境保存到您的家庭档案,因此未提交任何内容。请重试。"
     },
     "review": {
       "headerTitle": "{name}的学习档案",
@@ -21066,6 +21067,13 @@
             "eyebrow": "辅助方式档案",
             "title": "{name}用什么方式回答最好。",
             "sub": "每种回答方式都是完整的回答。"
+          },
+          "educationContext": {
+            "eyebrow": "学习环境",
+            "title": "{name}的学习在哪里进行。",
+            "sub": "这将确定{name}的计划基础:谁制定课程、学年节奏,以及任何学校关联。由您来确认——Aivo 绝不猜测。",
+            "info": "您可以随时在课程中心更新这些信息——无需重做评估。",
+            "coach": "按现在的情况回答。如果情况还在变化,「我还不确定」是诚实的答案,不会锁定任何内容。"
           }
         },
         "caregiver": {
@@ -21240,6 +21248,36 @@
             "method": {
               "label": "回答方式",
               "stem": "{name}用哪种方式回答问题最自在？"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "就学方式",
+              "stem": "{name}目前如何接受教育?"
+            },
+            "EDU-YEAR": {
+              "label": "学年",
+              "stem": "这是哪个学年?"
+            },
+            "EDU-RHYTHM": {
+              "label": "学年节奏",
+              "stem": "{name}的学习年度遵循什么节奏?"
+            },
+            "EDU-FRAME": {
+              "label": "课程框架(可选)",
+              "stem": "你们遵循某个特定的课程框架吗?"
+            },
+            "EDU-SCHOOL": {
+              "label": "学校关联",
+              "stem": "{name}与哪所学校或学区相关联?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "科目来源",
+              "stem": "每个科目由谁主导——学校还是家庭?"
+            },
+            "EDU-CONFIRM": {
+              "label": "确认",
+              "stem": "这是否符合你们目前的安排?"
             }
           }
         },
@@ -21527,7 +21565,37 @@
         "visual_supports": "视觉支持",
         "reduced_choices": "减少选项",
         "aac_always_available": "AAC 始终可用",
-        "sensory_breaks": "感官休息"
+        "sensory_breaks": "感官休息",
+        "in_school": "在学校就读",
+        "homeschool": "在家教育",
+        "hybrid": "学校与家庭结合",
+        "not_in_school": "目前未入学",
+        "unknown": "我还不确定",
+        "traditional_year": "传统学年",
+        "year_round": "全年制",
+        "semesters": "两学期制",
+        "trimesters": "三学期制",
+        "quarters": "四学期制",
+        "custom_cycles": "自定周期",
+        "rolling": "滚动式——无固定学期",
+        "us_common_core": "共同核心标准(美国)",
+        "state_standards": "我们州的标准",
+        "uk_national_curriculum": "英国国家课程",
+        "ib": "国际文凭(IB)",
+        "classical": "古典教育",
+        "charlotte_mason": "夏洛特·梅森",
+        "montessori": "蒙台梭利",
+        "unit_studies": "单元学习",
+        "eclectic": "折中式——混合使用",
+        "confirm_accurate": "是——我确认无误",
+        "math": "数学",
+        "reading": "阅读",
+        "writing": "写作",
+        "science": "科学",
+        "social_studies": "社会研究",
+        "arts": "艺术",
+        "world_languages": "外语",
+        "physical_education": "体育"
       },
       "settings": {
         "home": "家里",
@@ -21564,6 +21632,17 @@
         "steps": "需要逐步帮助",
         "physical": "需要肢体协助"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "我不确定——暂时跳过",
+      "schoolNaNote": "此选择不需要任何学校关联。Aivo 不会询问任何与学校相关的问题,这里也不会声称与学校对齐。",
+      "subjectsHint": "点选每个科目由谁主导。之后可以在课程中心细化提供方和课程——不会再次询问。",
+      "subjectsProgress": "已分配 {mapped}/{total} 个科目",
+      "subjectSchool": "学校",
+      "subjectHome": "家庭",
+      "confirmLabel": "我确认这符合我们目前的安排。",
+      "notReady": "我还没准备好确认",
+      "confirmHint": "确认后,Aivo 才能据此规划。还没准备好?在您确认之前,它会明确显示为未确认——绝不猜测。"
     }
   },
   "nav": {

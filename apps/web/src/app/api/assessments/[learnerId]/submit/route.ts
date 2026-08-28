@@ -16,6 +16,12 @@ import {
   type AssessorRole,
   type RoleAssessmentAnswers,
 } from "@/lib/assessment/constructs";
+import {
+  buildEducationContextProjection,
+  projectEducationContext,
+  type EducationContextProjectionOutcome,
+} from "@/server/services/assessment/education-context";
+import { getServiceSession } from "@/lib/services/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -84,6 +90,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     } else if (Object.keys(answers).length === 0) {
       missing = ["any_section"];
     }
+
+    // Education-context projection (CTX program) — parent submissions carry
+    // the structured context section; its mode-dependent requirements (a
+    // confirmed school-bound context must bind to a school; a confirmed
+    // hybrid must map ≥1 subject; no two primaries per subject) surface
+    // through the SAME 422 INCOMPLETE contract so the parent sees one
+    // complete list.
+    const projection =
+      role === "parent"
+        ? buildEducationContextProjection(answers)
+        : { present: false, problems: [], payload: null, confirmed: false };
+    for (const p of projection.problems) if (!missing.includes(p)) missing.push(p);
+
     if (missing.length > 0) {
       return NextResponse.json(
         {
@@ -104,6 +123,38 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
       typeof body?.relationship === "string" && body.relationship.trim()
         ? body.relationship.trim().slice(0, 80)
         : role;
+
+    // Project the structured education context into the canonical learner
+    // context (identity-svc's affiliation command) BEFORE marking submitted:
+    // a projection failure blocks the submit, so "assessment submitted but
+    // canonical context missing" cannot happen. `sourceRef` uses the NEXT
+    // submissionVersion and doubles as the Idempotency-Key — a retry after a
+    // partial failure (projected, then the local tx failed) replays
+    // idempotently instead of rewriting history.
+    let contextOutcome: EducationContextProjectionOutcome = {
+      kind: "skipped",
+      reason: projection.present ? "not_parent" : "no_section",
+    };
+    if (projection.present && projection.payload) {
+      const session = await getServiceSession();
+      const sourceRef = `assessment:${current.id}:v${current.submissionVersion + 1}`;
+      contextOutcome = session
+        ? await projectEducationContext({
+            session,
+            learnerId,
+            payload: projection.payload,
+            sourceRef,
+          })
+        : { kind: "failed", reason: "no_session" };
+      if (contextOutcome.kind === "failed") {
+        // Typed, honest failure — NOTHING was submitted; the parent retries.
+        return fail(
+          "CONTEXT_PROJECTION_FAILED",
+          "We couldn’t save the learning context to the family profile, so the assessment was not submitted. Nothing was lost — please try again.",
+          502,
+        );
+      }
+    }
 
     const submittedRow = await db.transaction(async (txRaw) => {
       const tx = txRaw as unknown as typeof db;
@@ -153,6 +204,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
           assessmentId: submittedRow.id,
           submissionVersion: submittedRow.submissionVersion,
           relationship,
+          educationContextProjection: contextOutcome.kind,
+          ...(contextOutcome.kind === "skipped" ? { projectionSkipped: contextOutcome.reason } : {}),
         },
       });
     } catch {
@@ -170,6 +223,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     return ok({
       ...fresh,
       syncStatus: visibleSyncStatus({ submitted: fresh.submitted, syncStatus: fresh.syncStatus }),
+      // Honest projection outcome ("projected" | "skipped"): a failed
+      // projection never reaches this response — it blocked the submit.
+      educationContext: contextOutcome.kind,
     });
   });
 }
