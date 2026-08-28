@@ -22,6 +22,39 @@ Prompt 01). The first release is ONE shared pedagogy adapter
 baseline evidence proves domain separation is necessary
 (`ml/configs/sft/README.md`, `MODEL_LINEAGE.md`).
 
+### 1a. Multimodal candidates — the vision tower is FROZEN by default
+
+Every candidate in the portfolio is a vision-language model
+(`Qwen3_5ForConditionalGeneration`, `Mistral3ForConditionalGeneration`). Both
+towers use the same projection names — `q_proj`, `k_proj`, `v_proj`, `o_proj`,
+`gate_proj`, `up_proj`, `down_proj` — so a bare leaf-name target list matches
+by suffix and attaches LoRA to the vision encoder as well as the language
+model.
+
+Two rules follow, both enforced in code rather than stated:
+
+* `verify_target_modules()` returns **fully-qualified module paths**, never
+  bare leaf names, and skips anything under a vision subtree
+  (`VISION_SUBTREE_MARKERS`: `visual`, `vision_tower`, `vision_model`,
+  `vision_encoder`, `image_encoder`, `multi_modal_projector`, `mm_projector`,
+  `image_newline`).
+* `QLoRAConfig.adapt_vision_tower` defaults to **False**. Adaptation teaches
+  tutoring behaviour; it is not meant to re-train image understanding, which
+  costs more and risks degrading a capability the checkpoint already ships.
+  Opting in is explicit and lands in the run receipt as `visionTowerAdapted`
+  alongside `visionModulesExcluded`, so the choice is auditable after the fact.
+
+`architectureFamily` on a candidate record MUST equal the `model_type` the
+checkpoint's own `config.json` declares — that string is the key this map is
+looked up by. The records once carried an invented `ministral_3` that no
+checkpoint declares; because the target-module map carried the same invented
+name, the two agreed with each other and disagreed with reality, and a QLoRA
+run against either Ministral candidate would have been refused as an unknown
+architecture on the training host, after paying to move the weights there. Both
+are now `mistral3`, each with `architectureFamilyProvenance` recording the
+config the value was read from, and the test asserts the family is backed by a
+`declaredModelType` rather than merely present in the map.
+
 ## 2. Dry run is the default
 
 ```bash

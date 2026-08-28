@@ -26,6 +26,7 @@ from aivo_ml.evals.aivo_ali import (
 )
 from aivo_ml.promotion import PromotionRefused, build_candidate_registration
 from aivo_ml.training.qlora import (
+    ARCHITECTURE_TARGET_MODULE_CANDIDATES,
     DpoReadiness,
     QLoRAConfig,
     evaluate_dpo_readiness,
@@ -363,9 +364,12 @@ def test_verify_target_modules_requires_a_real_model():
 
     verified = verify_target_modules("qwen3_5", model=FakeModel())
     assert verified["verified"] is True
-    assert sorted(verified["targetModules"]) == sorted(
+    # Leaves are what was FOUND; targets are fully-qualified paths, because a
+    # bare leaf name matches by suffix and would reach into a vision tower.
+    assert sorted(verified["targetModuleLeaves"]) == sorted(
         ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
     )
+    assert all(n.startswith("model.layers.0.") for n in verified["targetModules"])
 
 
 def test_sft_config_file_matches_governance():
@@ -457,3 +461,78 @@ def test_shadow_requires_passed_offline_gates():
 def test_registration_requires_receipt_for_the_existing_adr18_gate():
     with pytest.raises(PromotionRefused, match="missing:trainingReceipt"):
         _registration("offline", training_receipt={})
+
+
+# ── Vision-language adaptation (multimodal candidates) ────────────────
+
+
+class _FakeVLM:
+    """A vision-language model shaped like the real candidates: the SAME
+    projection names appear in the language model and the vision tower."""
+
+    def __init__(self):
+        self._names = []
+        for layer in range(2):
+            for proj in ("q_proj", "k_proj", "v_proj", "o_proj",
+                         "gate_proj", "up_proj", "down_proj"):
+                self._names.append(f"model.language_model.layers.{layer}.{proj}")
+        for layer in range(2):
+            for proj in ("q_proj", "k_proj", "v_proj", "o_proj"):
+                self._names.append(f"model.visual.blocks.{layer}.{proj}")
+        self._names.append("model.multi_modal_projector.up_proj")
+
+    def named_modules(self):
+        return [(n, object()) for n in self._names]
+
+
+def test_target_modules_exclude_the_vision_tower_by_default():
+    r = verify_target_modules("qwen3_5", _FakeVLM())
+    assert r["verified"], r["issues"]
+    assert r["visionTowerAdapted"] is False
+    # Nothing under the vision tower or the projector is targeted.
+    assert all("visual" not in n for n in r["targetModules"]), r["targetModules"]
+    assert all("multi_modal_projector" not in n for n in r["targetModules"])
+    # Every target is a FULLY-QUALIFIED path: a bare leaf name would match by
+    # suffix and reach into the vision tower anyway.
+    assert all("." in n for n in r["targetModules"]), r["targetModules"]
+    assert r["visionModulesExcluded"] == 9  # 8 vision projections + projector
+
+
+def test_adapting_the_vision_tower_is_possible_but_must_be_asked_for():
+    r = verify_target_modules("qwen3_5", _FakeVLM(), adapt_vision_tower=True)
+    assert r["visionTowerAdapted"] is True
+    assert any("visual" in n for n in r["targetModules"])
+    assert r["visionModulesExcluded"] == 0
+
+
+def test_target_module_map_covers_every_committed_candidate_architecture():
+    """The map is keyed by the `model_type` a checkpoint actually declares.
+
+    `ministral_3` was an invented family name that matched nothing: both
+    Ministral candidates declare `mistral3`, so a QLoRA run against either was
+    refused as an unknown architecture — a failure that would only have
+    surfaced on the training host, after paying to move the weights there.
+    """
+    root = Path(__file__).resolve().parents[2] / "ml" / "acquisition-candidates"
+    for spec in sorted(root.glob("*.json")):
+        candidate = json.loads(spec.read_text())
+        family = candidate["architectureFamily"]
+        assert family in ARCHITECTURE_TARGET_MODULE_CANDIDATES, (
+            f"{spec.name}: architectureFamily {family!r} has no target-module "
+            "entry — QLoRA would refuse this candidate"
+        )
+        # Map coverage alone is too weak: while a record and the map shared an
+        # invented family name they agreed with each other and disagreed with
+        # every real checkpoint. The family must be traceable to a `model_type`
+        # actually read out of a config.json.
+        provenance = (
+            candidate.get("architectureFamilyProvenance")
+            or candidate.get("capturedFromSnapshot")
+        )
+        assert provenance, (
+            f"{spec.name}: architectureFamily {family!r} is asserted with no "
+            "evidence — record where the model_type was read from"
+        )
+        declared = provenance.get("declaredModelType")
+        if declared is not None:
+            assert declared == family, f"{spec.name}: {declared!r} != {family!r}"

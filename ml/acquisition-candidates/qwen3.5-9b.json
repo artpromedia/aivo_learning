@@ -29,5 +29,15 @@
     "note": "Resolved from the live registry, never hand-written. This pins WHICH bytes acquisition will fetch; it asserts nothing about license, safety or quality. The snapshot digest, parameter count, context length and tokenizer identity are still captured from the acquired bytes, and the approval ladder is unchanged: this record remains metadata_unverified."
   },
   "upstreamDeclaredLicense": "apache-2.0",
-  "upstreamGated": false
+  "upstreamGated": false,
+  "architectureFamilyProvenance": {
+    "resolvedFrom": "https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/config.json",
+    "resolvedAt": "2026-08-28",
+    "declaredModelType": "qwen3_5",
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "correctedFrom": null,
+    "note": "Confirmed, not corrected: the record already matched the declared model_type. Recorded so the claim rests on bytes read from the checkpoint rather than on agreement with the target-module map."
+  }
 }

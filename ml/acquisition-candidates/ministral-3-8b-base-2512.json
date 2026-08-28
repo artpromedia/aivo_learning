@@ -5,7 +5,7 @@
   "provider": "huggingface",
   "revision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
   "displayName": "Ministral 3 8B Base 2512",
-  "architectureFamily": "ministral_3",
+  "architectureFamily": "mistral3",
   "modelType": "dense_causal_lm",
   "trainingStage": "base",
   "evaluationTrack": "base_bakeoff",
@@ -29,5 +29,15 @@
     "note": "Resolved from the live registry, never hand-written. This pins WHICH bytes acquisition will fetch; it asserts nothing about license, safety or quality. The snapshot digest, parameter count, context length and tokenizer identity are still captured from the acquired bytes, and the approval ladder is unchanged: this record remains metadata_unverified."
   },
   "upstreamDeclaredLicense": "apache-2.0",
-  "upstreamGated": false
+  "upstreamGated": false,
+  "architectureFamilyProvenance": {
+    "resolvedFrom": "https://huggingface.co/mistralai/Ministral-3-8B-Base-2512/raw/main/config.json",
+    "resolvedAt": "2026-08-28",
+    "declaredModelType": "mistral3",
+    "architectures": [
+      "Mistral3ForConditionalGeneration"
+    ],
+    "correctedFrom": "ministral_3",
+    "note": "The record previously asserted a hand-chosen family name that no checkpoint declares. architectureFamily must equal the `model_type` in the checkpoint's own config.json, because that is the key the QLoRA target-module map is looked up by."
+  }
 }
