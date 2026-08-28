@@ -6,7 +6,8 @@
   ],
   "prototypes": [
     "Teacher Syllabus Builder.dc.html",
-    "Parent Holiday Planner.dc.html"
+    "Parent Holiday Planner.dc.html",
+    "Education Contexts.dc.html"
   ],
   "requirements": [
     {
@@ -72,7 +73,7 @@
     {
       "id": "T-S5-STANDARDS",
       "role": "teacher",
-      "route": "…/workbench#standards",
+      "route": "\u2026/workbench#standards",
       "component": "StandardsValidationPanel",
       "api": "validateCurriculumStandards",
       "i18n": "teacher.assistant.standards",
@@ -84,7 +85,7 @@
     {
       "id": "T-S6-PACING",
       "role": "teacher",
-      "route": "…/workbench#pacing",
+      "route": "\u2026/workbench#pacing",
       "component": "PacingTimeline",
       "api": "brain-svc pacing",
       "i18n": "teacher.assistant.pacing",
@@ -108,8 +109,8 @@
     {
       "id": "T-S8-PUBLISH",
       "role": "teacher",
-      "route": "…/workbench#publish",
-      "component": "PublishSummary → existing PublishSheet",
+      "route": "\u2026/workbench#publish",
+      "component": "PublishSummary \u2192 existing PublishSheet",
       "api": "publishCurriculumVersion (server-authoritative)",
       "i18n": "teacher.curriculum.publish",
       "telemetry": "curriculum_published (existing)",
@@ -132,7 +133,7 @@
     {
       "id": "P-S1-BREAK",
       "role": "parent",
-      "route": "…/holiday-plan",
+      "route": "\u2026/holiday-plan",
       "component": "HolidayBreakCard",
       "api": "family-svc calendar read",
       "i18n": "parent.holiday.break",
@@ -144,7 +145,7 @@
     {
       "id": "P-S2-AVAIL",
       "role": "parent",
-      "route": "…/holiday-plan",
+      "route": "\u2026/holiday-plan",
       "component": "HolidayAvailabilityForm",
       "api": "holiday-plan draft",
       "i18n": "parent.holiday.availability",
@@ -156,7 +157,7 @@
     {
       "id": "P-S3-PRIORITIES",
       "role": "parent",
-      "route": "…/holiday-plan",
+      "route": "\u2026/holiday-plan",
       "component": "LearningPrioritiesPanel",
       "api": "brain-svc priorities (privacy-filtered)",
       "i18n": "parent.holiday.priorities",
@@ -168,7 +169,7 @@
     {
       "id": "P-S4-PLAN",
       "role": "parent",
-      "route": "…/holiday-plan",
+      "route": "\u2026/holiday-plan",
       "component": "HolidayPlanCalendar/Agenda + WorkloadSummary + WhyThisRecommendation",
       "api": "holiday-plan propose",
       "i18n": "parent.holiday.plan",
@@ -180,7 +181,7 @@
     {
       "id": "P-S5-EDIT",
       "role": "parent",
-      "route": "…/holiday-plan",
+      "route": "\u2026/holiday-plan",
       "component": "ProposalDiff + PersistedReceipt",
       "api": "holiday-plan diff/apply",
       "i18n": "parent.holiday.edit",
@@ -192,7 +193,7 @@
     {
       "id": "P-S6-APPROVE",
       "role": "parent",
-      "route": "…/holiday-plan/approve",
+      "route": "\u2026/holiday-plan/approve",
       "component": "HolidayPlanApprovalSummary",
       "api": "holiday-plan approve",
       "i18n": "parent.holiday.approve",
@@ -204,7 +205,7 @@
     {
       "id": "P-S7-ACTIVE",
       "role": "parent",
-      "route": "…/holiday-plan/active",
+      "route": "\u2026/holiday-plan/active",
       "component": "Today list + pause/resume/replan",
       "api": "holiday-plan items + lesson-shell launch",
       "i18n": "parent.holiday.active",
@@ -216,7 +217,7 @@
     {
       "id": "P-S8-SUMMARY",
       "role": "parent",
-      "route": "…/holiday-plan/summary",
+      "route": "\u2026/holiday-plan/summary",
       "component": "End-of-break summary",
       "api": "holiday-plan summary + evidence",
       "i18n": "parent.holiday.summary",
@@ -235,6 +236,102 @@
       "telemetry": "assistant_state_rendered",
       "test": "visual/state-matrix",
       "flag": "both",
+      "status": "designed"
+    },
+    {
+      "id": "CTX-A-ENTRY",
+      "role": "parent",
+      "route": "/onboarding/learner/school (+ Curriculum tab re-entry)",
+      "component": "SchoolAffiliationForm (extended to 5 modes) + SchoolStep mobile twin",
+      "api": "existing learner affiliation/context resource (extended enum)",
+      "i18n": "parent.context.entry",
+      "telemetry": "context_selected",
+      "test": "unit/context-per-learner-no-sibling-copy",
+      "flag": "education_contexts",
+      "status": "designed"
+    },
+    {
+      "id": "CTX-B-HOMESCHOOL",
+      "role": "parent",
+      "route": "onboarding step 3 disclosure + curriculum-tab finish-setup card",
+      "component": "HomeschoolSetup + HomeEducatorBuilder entry",
+      "api": "home-curriculum resource + intake endpoints",
+      "i18n": "parent.context.homeschool",
+      "telemetry": "homeschool_setup_completed",
+      "test": "e2e/no-teacher-lms-screens",
+      "flag": "education_contexts",
+      "status": "designed"
+    },
+    {
+      "id": "CTX-C-HYBRID",
+      "role": "parent",
+      "route": "onboarding step 3 disclosure + curriculum-tab finish-setup card",
+      "component": "HybridSubjectMap",
+      "api": "subject-mapping resource w/ conflict states",
+      "i18n": "parent.context.hybrid",
+      "telemetry": "hybrid_subject_resolved",
+      "test": "unit/completion-gate+conflict",
+      "flag": "education_contexts",
+      "status": "designed"
+    },
+    {
+      "id": "CTX-D-INDEPENDENT",
+      "role": "parent",
+      "route": "onboarding step 3 disclosure + curriculum-tab finish-setup card",
+      "component": "IndependentSetup",
+      "api": "goals/placement/custom-calendar",
+      "i18n": "parent.context.independent",
+      "telemetry": "independent_setup_completed",
+      "test": "unit/never-school-aligned-label",
+      "flag": "education_contexts",
+      "status": "designed"
+    },
+    {
+      "id": "CTX-E-ROLES",
+      "role": "all",
+      "route": "builder (all)",
+      "component": "OwnershipStrip + role-adapted CTAs",
+      "api": "role/permission service",
+      "i18n": "assistant.shared.ownership",
+      "telemetry": "builder_role_rendered",
+      "test": "unit/five-role-permission-matrix",
+      "flag": "education_contexts",
+      "status": "designed"
+    },
+    {
+      "id": "CTX-F-PERIODS",
+      "role": "parent",
+      "route": "\u2026/period-plan",
+      "component": "PeriodTypePicker + PeriodGoalPicker",
+      "api": "period-planner context behavior",
+      "i18n": "parent.period.setup",
+      "telemetry": "period_type_selected",
+      "test": "integration/context-behavior-matrix",
+      "flag": "education_contexts",
+      "status": "designed"
+    },
+    {
+      "id": "CTX-G-EMPTY",
+      "role": "all",
+      "route": "all",
+      "component": "Context empty states (8)",
+      "api": "server-computed",
+      "i18n": "assistant.shared.empty",
+      "telemetry": "empty_state_rendered",
+      "test": "visual/empty-states-real-actions",
+      "flag": "education_contexts",
+      "status": "designed"
+    },
+    {
+      "id": "CTX-H-LEARNER",
+      "role": "learner",
+      "route": "lesson shell",
+      "component": "WhyLessonChip context wording",
+      "api": "context-keyed copy",
+      "i18n": "learner.whyThis.*",
+      "telemetry": "why_this_viewed",
+      "test": "unit/wording-per-context+universal-line",
+      "flag": "education_contexts",
       "status": "designed"
     }
   ]

@@ -143,6 +143,20 @@ export function buildContextSummary(session: PlanningSessionRow): string {
   const lines: string[] = [
     `workflow=${session.workflow} state=${session.status}`,
   ];
+  // CONFIRMED education context, pinned at session create from the
+  // canonical learner record. The assistant uses it without re-asking;
+  // when incomplete, the ONLY correct move is pointing the adult at the
+  // assessment/context editor — never collecting foundational context in
+  // chat (schooling mode / curriculum authority are unreachable by tools).
+  const eduCtx = snap.educationContext as { summaryLine?: string; complete?: boolean } | undefined;
+  if (eduCtx?.summaryLine) {
+    lines.push(`educationContext: ${eduCtx.summaryLine}`);
+    if (eduCtx.complete === false) {
+      lines.push(
+        "NOTE: foundational education context is incomplete — direct the adult to the learning-context editor; do NOT collect it in chat.",
+      );
+    }
+  }
   if (session.workflow === "teacher_syllabus") {
     lines.push(
       `document=${session.curriculumDocumentId ? "attached" : "none"}`,

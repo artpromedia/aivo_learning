@@ -1321,6 +1321,28 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-28. 0243 is purely additive (one nullable learners
+  // column + one new table). The reverse drops learner_subject_programs —
+  // discarding normalized subject-program records captured while 0243 was
+  // live; migrate-down auto-exports the table first
+  // (destructive-exports.json). Dropping the schedule_rhythm column loses
+  // only that scalar (also covered by the learners export entry).
+  "0243_learner_subject_programs": `
+-- Hand-reviewed reverse (see generator OVERRIDES map).
+--
+-- Rollback analysis: purely additive forward migration (one nullable
+-- column + one table). The migrate-down runner exports
+-- learner_subject_programs (and the learners rhythm column) to JSONL
+-- before applying this.
+DROP INDEX IF EXISTS "learner_subject_programs_live_primary_uq";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "learner_subject_programs_learner_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "learner_subject_programs";
+--> statement-breakpoint
+ALTER TABLE "learners" DROP COLUMN IF EXISTS "schedule_rhythm";
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-08-27. 0242 is purely additive (five new
   // planning_assistant_* tables). The reverse drops them child-first —
   // discarding assistant sessions/turns/tool receipts/proposals recorded

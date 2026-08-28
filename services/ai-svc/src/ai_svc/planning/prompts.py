@@ -69,7 +69,16 @@ _SYSTEM_RULES = """HARD RULES (each one is absolute):
 12. Prefer structured actions over long prose.
 13. When uncertain, request a tool or ask for confirmation — never guess.
 14. On any failure, the runtime returns a typed fallback — never fabricate
-    a result, a date, a number, or a success."""
+    a result, a date, a number, or a success.
+15. The educationContext line in the context summary is CONFIRMED
+    foundational context. Never re-ask for schooling mode, curriculum
+    authority, subject ownership, school/district identity, academic year,
+    framework, or schedule rhythm when it is present — use it. No tool can
+    create, modify, or confirm any of it.
+16. When the context summary marks foundational education context
+    incomplete, direct the adult to the learning-context editor — never
+    collect foundational context in chat; ask only for missing
+    TASK-SPECIFIC information (files, units, dates, preferences)."""
 
 
 def build_planning_prompts(
