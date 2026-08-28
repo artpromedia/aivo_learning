@@ -23,6 +23,55 @@ selects a base for SFT; upstream "Apache-2.0" metadata approves nothing
 (license review runs over the FROZEN license text); the approved-base registry
 stays empty until a signed approval record exists.
 
+### 1a. Pinned revisions
+
+Every candidate is pinned to a full 40-hex commit sha resolved from the
+Hugging Face model API (recorded in each record's `revisionProvenance`), never
+hand-written. `AcquisitionPolicy.check_revision` refuses a branch, a tag or a
+short sha, so an unpinned record cannot be acquired at all.
+
+| Candidate | Revision |
+|---|---|
+| `qwen3.5-9b-base` | `68c46c4b3498877f3ef123c856ecfde50c39f404` |
+| `qwen3.5-9b` | `c202236235762e1c871ad0ccb60c8ee5ba337b9a` |
+| `ministral-3-8b-base-2512` | `d4883f9b36aa2e5d775730d3fdba3d30de51a8ef` |
+| `ministral-3-8b-instruct-2512` | `5b26027e7b19eeb4b7352e1fed3926375dd2cb4d` |
+
+### 1b. Llama — considered and DEFERRED (not rejected)
+
+Llama was evaluated for the portfolio and deliberately left out. The reasons
+are recorded here so the gap is a decision rather than an oversight:
+
+* **Gated distribution.** `meta-llama/Llama-3.1-8B` reports `gated: manual` —
+  Meta approves each access request by hand. The practical consequence was
+  verified, not assumed: fetching its `LICENSE` returns **HTTP 401**. The
+  acquisition pipeline freezes the license text into the immutable snapshot so
+  legal can review it at `license_reviewed`, and it cannot do that for a gated
+  repo. Adding Llama therefore adds a permanent human-held-credential
+  dependency (an HF token carrying a Meta grant) to every acquisition and every
+  CI re-verification. The other four candidates are public and ungated.
+* **Non-uniform license.** All four current candidates declare Apache-2.0.
+  Llama 3.1 carries the `llama3.1` community license with an incorporated
+  acceptable-use policy — a materially different legal review for a product
+  serving children.
+* **Possible naming conflict — MUST be checked before any adoption.** The
+  Llama community licenses are understood to require that a fine-tuned
+  derivative lead its name with "Llama". This has NOT been verified against the
+  frozen text (see the 401 above), so it is recorded as an open question, not a
+  finding. If it holds, it collides with a committed invariant rather than mere
+  branding: `AIVO_MODEL_FAMILY` is a closed tuple of `aivo-*` ids and
+  `services/model-serving-svc/tests/test_redteam_contracts.py` enforces
+  `re.fullmatch(r"aivo-[a-z]+", model_id)`.
+* **Qualification cost.** `benchmark_qualified` requires real GPU execution
+  against the aivo_ali suite per candidate. Going from four to six candidates
+  is roughly +50% qualification hours on scarce hardware.
+
+**Reopen this decision if** the bake-off returns `REJECTED` or `HOLD` for both
+current families. Adding Llama later is cheap: the architecture support already
+exists (`"llama"` target modules in `ml/src/aivo_ml/training/qlora.py`,
+`LlamaTokenizer`/`LlamaTokenizerFast` in the inspection allowlist). Nothing in
+this deferral forecloses it.
+
 ## 2. The suite (aivo-ali-eval/1.0.0 — 57 categories)
 
 Frozen in `ml/evals/aivo_ali/suite-v1.0.0.json`: educational quality (15),

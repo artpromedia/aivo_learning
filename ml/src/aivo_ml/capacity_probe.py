@@ -103,6 +103,13 @@ class ProbeSpec:
 def spec_from_snapshot_config(config: dict[str, Any], **overrides: Any) -> ProbeSpec:
     """Build a spec from a snapshot's config.json — VERIFIED fields, not
     an assumed module list. Missing fields raise; nothing is guessed."""
+    # A multimodal checkpoint nests the language-model geometry under
+    # `text_config` and keeps only the vision/token wiring at the top level
+    # (Qwen3_5ForConditionalGeneration is one). Reading the top level alone
+    # made every VLM config unreadable, so the probe refused the very
+    # snapshots it most needs to size — a vision tower is exactly what pushes
+    # a run past a GPU's memory. Prefer the text sub-config when present.
+    config = {**config, **config["text_config"]} if "text_config" in config else config
     required = ("hidden_size", "num_hidden_layers", "vocab_size")
     missing = [k for k in required if k not in config]
     if missing:

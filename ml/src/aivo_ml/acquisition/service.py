@@ -166,7 +166,16 @@ def acquire(
     """
     cache_root = Path(cache_root)
     started_at = now()
-    candidate_id = str(candidate.get("candidateId") or "")
+    # The portfolio records (specVersion 2) identify a candidate by
+    # `candidateSlug`; the acquisition receipt and snapshot manifest have
+    # always emitted `candidateId`. Those are the same identity under two
+    # names, and the split meant a committed candidate record could never
+    # actually be acquired. Accept either on input — `candidateId` wins
+    # when both are present — and keep emitting `candidateId`, which is
+    # the signed field downstream verifiers read.
+    candidate_id = str(
+        candidate.get("candidateId") or candidate.get("candidateSlug") or ""
+    )
     provider_name = str(candidate.get("provider") or "")
     model_ref = str(candidate.get("modelRef") or "")
     repo, ref_revision = parse_model_ref(model_ref)
@@ -206,7 +215,10 @@ def acquire(
     # ── 1. Identity + policy gates, before any byte moves ─────────────
     issues = policy.validate()
     if not candidate_id.strip():
-        issues.append("missing:candidateId")
+        issues.append(
+            "missing:candidateId: the record carries neither candidateId nor "
+            "candidateSlug"
+        )
     if not repo.strip() or "/" not in repo:
         issues.append(f"malformed-repo-in-modelRef:{repo!r}: expected org/name")
     issues.extend(policy.check_provider(provider_name))

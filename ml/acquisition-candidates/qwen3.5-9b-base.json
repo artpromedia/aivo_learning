@@ -6,12 +6,12 @@
   "revision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
   "displayName": "Qwen3.5 9B Base",
   "architectureFamily": "qwen3_5",
-  "modelType": "dense_causal_lm",
+  "modelType": "multimodal_conditional_generation",
   "trainingStage": "base",
   "evaluationTrack": "base_bakeoff",
-  "parameterCountM": null,
-  "contextLength": null,
-  "tokenizerRef": null,
+  "parameterCountM": 9653,
+  "contextLength": 262144,
+  "tokenizerRef": "Qwen2Tokenizer",
   "licenseIdentifier": "unverified",
   "approvalState": "metadata_unverified",
   "metadataVerified": false,
@@ -29,5 +29,21 @@
     "note": "Resolved from the live registry, never hand-written. This pins WHICH bytes acquisition will fetch; it asserts nothing about license, safety or quality. The snapshot digest, parameter count, context length and tokenizer identity are still captured from the acquired bytes, and the approval ladder is unchanged: this record remains metadata_unverified."
   },
   "upstreamDeclaredLicense": "apache-2.0",
-  "upstreamGated": false
+  "upstreamGated": false,
+  "capturedFromSnapshot": {
+    "snapshotId": null,
+    "weightsDigest": null,
+    "licenseTextDigest": null,
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "visionTowerPresent": true,
+    "visionTensors": 333,
+    "totalTensors": 775,
+    "textLayers": 32,
+    "textHiddenSize": 4096,
+    "numKeyValueHeads": 4,
+    "vocabSize": 248320,
+    "note": "Captured from the acquired bytes, not from upstream metadata. CORRECTION: the intent record asserted modelType=dense_causal_lm; the snapshot is a VISION-LANGUAGE model (Qwen3_5ForConditionalGeneration, vision_config present, 333 of 775 tensors in the vision tower). This changes capacity sizing, the vLLM vision flags and whether the vision tower is frozen during adaptation. Recorded here so the bake-off compares what was actually acquired."
+  }
 }
