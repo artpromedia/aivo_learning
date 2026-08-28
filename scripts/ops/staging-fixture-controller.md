@@ -12,7 +12,7 @@ node --experimental-strip-types scripts/ops/staging-fixture-controller.mts <verb
   --base https://staging.aivolearning.com \
   [--namespace <ns>] [--platform shared|android|ios|web] \
   [--manifest-out <path>] [--revision rYYYY-MM-DD.N] [--json] [--audit-log <path>] \
-  [--only <alias1,alias2,...>] [--secrets-out <path>]
+  [--only <alias1,alias2,...>] [--secrets-out <path>] [--lane <label>] [--lease-dir <path>]
 ```
 
 Credentials come from **env only** (never argv — argv leaks into `ps`):
@@ -57,20 +57,93 @@ with `::add-mask::` before exporting it into the job.
 | --- | --- | --- |
 | `provision` | Converge everything convergeable: parent register (409-tolerated) → verified login; learners **alpha + beta** created only when absent (canonical grade bands `g35`/`k2`, screened against the family-svc canonical feed); foreign-tenant family; learner PIN via the guardian PIN route; collaboration invite minted only when no unconsumed one is inside TTL; caregiver/therapist accounts, identity invite, quiz, homework, and lesson session via the **staging fixture routes** (needs `FIXTURE_AUTH_TOKEN`); caregiver-grant restriction; billing/resource reads. | any failed alias fails the run |
 | `verify` | Read-only semantic health per the `verify:` blocks — **no mutations** (no registers, no creates, no fixture-route POSTs — those are converge WRITES, so the content fixture aliases report honestly that `verify` cannot converge them). Learner-PIN verification is a **config read** (`POST /api/auth/learner-profiles`, 409 `PIN_REQUIRED` = unset) — **never a sign-in attempt** (identity-svc's brute-force guard counts every attempt). | any failed alias fails the run |
-| `reset` | Re-arm mutated content state: re-converge the quiz via `/api/__test__/quiz-fixture` (clears submissions), replace the homework assignment (`replaceExisting: true`), re-seed the lesson session, deselect the Pro subject. | content aliases only |
+| `reset` | Re-arm mutated content state: re-converge the quiz via `/api/__test__/quiz-fixture` (clears submissions), replace the homework assignment (`replaceExisting: true`), re-seed the lesson session, and write the subject selection back to the **exact** canonical set. | content aliases only |
 | `renew` | Re-lease per-suite tokens: pending collaboration invitations are revoked and a **fresh** one is minted via the real parent product route; a fresh identity invite is minted via `/api/__test__/mint-invite` with `ttl = leases.inviteTtlMinutes`. Tokens are fingerprinted in the manifest and exported raw only via `--secrets-out`; the lease window is re-computed from now + `ttlMinutes`. | invite aliases only |
 | `cleanup` | Mark the lease complete and remove per-run artifacts (pending invitations this controller created). **Never deletes the durable family accounts or learners.** | artifact-removal errors only |
+| `preflight` | **Lane-local reconvergence, run immediately before a mutable device flow.** Acquires the EXCLUSIVE mutable-identity lease, re-arms the mutable state (subject selection) to the exact canonical set, re-asserts the exact E2E roster and grants, and **fails the job before Maestro starts** when the contract cannot be established. Creates nothing new: it repairs identities that already exist (readiness evidence, duplicates, extras) and reports honestly when one is missing. | roster + mutable aliases, and **every failed postcondition** |
 | `converge` | Full convergence in ONE pass (mobile E2E delta, gap C — the non-PR CI lane's verb): `provision` semantics (create missing durable accounts/learners/PIN) **plus** `reset` semantics (quiz submissions cleared, homework `replaceExisting: true`, fresh lesson session, Pro subject deselected) **plus** fresh per-suite invite leases (both invite aliases rotate, like `renew`). Every selected alias is verified in the same pass; `renew` remains invitation-lease-only and is never a provisioning verb. | any failed selected alias fails the run |
+
+## The exact canonical contract
+
+`required-state.yaml`\'s `canonical:` block is the machine-readable contract:
+the exact roster (aliases, names, grade bands, onboarding state, and the exact
+`rosterCount`), the exact grant count and scopes, the entitlement, the exact
+subject selection, the expected role memberships, and — just as importantly —
+`allowedToVary`, the records the contract deliberately does not describe.
+
+Convergence is an **equality over the E2E namespace**, not a subset check. A
+learner is E2E-managed **iff its stored display name\'s last token is the
+namespace marker** (`Alpha E2E`, `Ghost E2E`). Inside that namespace:
+
+- a required alias must resolve **exactly once** — duplicates are repaired down
+  to a deterministic survivor (smallest id, so every lane repairs in the same
+  direction),
+- an **unexpected** E2E-managed learner is removed; when the repair route is
+  unavailable it is **reported and the verb fails** — it is never tolerated,
+  which is exactly what the old subset check did wrong,
+- a **duplicate ACCEPTED caregiver grant** is revoked down to the contract\'s
+  `grantCount`.
+
+Outside that namespace nothing is ever counted, repaired, or deleted. A real
+family\'s learner sharing the fixture parent (`Mia`, `E2E Notes`,
+`Sam e2e-kid` — none of which end in the marker) is reported as
+`roster.nonE2ePreserved` and left alone. The removal path is guarded twice:
+the controller refuses to hand a non-E2E learner to the capability at all, and
+`family-svc POST /api/__test__/e2e-learner-remove` re-derives the stored name
+and answers **409 `not_in_e2e_namespace`** for anything else.
 
 ## Lease model
 
-A run holds a lease `{namespace, platform, createdAt, expiresAt}` recorded in
-the manifest. `namespace` defaults to `<platform>-<GITHUB_RUN_ID>-<attempt>`
-(locally `<platform>-local-<user>`); TTLs come from `required-state.yaml`
-(`leases.ttlMinutes` for the lease, `inviteTtlMinutes` for per-suite tokens).
-Separate platform leases preserve fixture isolation; until per-platform staging
-identities exist, android→ios serialization in `mobile-e2e.yml` carries the
-isolation and both lease from `shared`.
+Two distinct leases:
+
+**The run lease** `{namespace, platform, lane, leaseOwner, createdAt,
+expiresAt}` is recorded in the manifest. `namespace` defaults to
+`<platform>-<GITHUB_RUN_ID>-<attempt>` (locally `<platform>-local-<user>`);
+TTLs come from `required-state.yaml` `leases.ttlMinutes`.
+
+**The exclusive mutable-identity lease** (`mutableLeases:` in
+`required-state.yaml`, implemented in `scripts/ops/fixture-lease.mts`) is what
+actually isolates a mutable flow. Job serialization prevented concurrent
+*writes* but never reconverged state between consumers — an Android run that
+saved a Pro subject handed that selection to iOS — and it does nothing at all
+for parallel shards. A lane now takes exclusive ownership of the identity it is
+about to mutate:
+
+- **unique owner** — `${repo}/${runId}/${attempt}#${lane}`; shards, platforms,
+  attempts and runs are all distinct lanes (`--lane android-shard2`),
+- **atomic acquisition** — one compare-and-set against the exact version read
+  (`INSERT ... ON CONFLICT DO NOTHING` / `UPDATE ... WHERE version = $n`), so
+  of two racing lanes exactly one wins and the loser is told it lost,
+- **expiry** — `mutableLeases.ttlMinutes`; a lane that dies never wedges staging,
+- **stale recovery** — the next lane takes an expired lease over, recorded as
+  `stale-takeover`, never a silent overwrite,
+- **idempotent release** — releasing twice, or releasing a lease you never held,
+  succeeds; another owner\'s live lease is left strictly alone,
+- **no cross-tenant access** — a lease minted under another tenant is refused
+  outright, expired or not.
+
+The store is the shared authority every runner reaches:
+`family-svc POST /api/__test__/fixture-lease` (table
+`e2e_fixture_leases`, migration `0244`). `--lease-dir <path>` gives a local run
+a real, `O_EXCL`-atomic store on a shared directory with no staging dependency.
+A lane whose lease is **refused writes nothing** and fails before Maestro.
+
+## Manifest evidence
+
+Beyond the per-alias entries, every manifest now carries:
+
+| field | what it answers |
+| --- | --- |
+| `stateHashes.{before,canonical,after}` | `canonical` is derived from the contract alone; `before`/`after` hash the observed E2E-namespace projection. `after === canonical` **is** the convergence claim, and repeated convergence reproduces the same `after` (the idempotence proof). A run that read nothing cannot claim convergence — `state.converged` fails instead. |
+| `roster` | `expectedCount` / `actualCount`, resolved aliases, `extraFound` + `extraRemoved`, `duplicatesRepaired`, and `nonE2ePreserved` (data deliberately untouched). |
+| `grants` | expected vs actual ACCEPTED grant count, duplicates repaired, the withheld permission key. |
+| `subjectSelection` | plan, the exact selected set, the target subject, whether it is **unselected**, and whether this run re-armed it. |
+| `lease.lane` / `lease.leaseOwner` / `lease.mutable[]` | which lane holds which mutable resource, how it was acquired, and when it expires. |
+| `postconditions[]` | every named assertion with pass/fail detail. A failed postcondition **blocks** any verb that converges anything. |
+
+Aliases are sanitized labels throughout — `assertValidManifest` rejects a lane,
+lease owner, roster name or subject label that looks like an address or an
+opaque credential, on top of the existing secret self-scan.
 
 ## Production rejection (fail closed, no bypass)
 

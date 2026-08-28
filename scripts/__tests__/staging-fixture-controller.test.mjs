@@ -42,6 +42,7 @@ import {
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
 import { buildFixturesApi, writeSecretsOut } from "../ops/staging-fixture-controller.mts";
+import { InMemoryLeaseStore } from "../ops/fixture-lease.mts";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -126,6 +127,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     createCollab: [],
     removeInvite: [],
     patchPermissions: [],
+    revokeGrant: [],
+    removeLearner: [],
     putSubjects: [],
     acceptInvite: [],
     teamInvite: [],
@@ -323,6 +326,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         const g = state.grants.find((x) => x.id === grantId);
         if (g) g.permissions = permissions;
       },
+      async revoke(session, grantId) {
+        calls.revokeGrant.push(grantId);
+        state.grants = state.grants.filter((g) => g.id !== grantId);
+      },
     },
     billing: {
       async planIds() {
@@ -356,12 +363,39 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         return [...state.resourceSlugs];
       },
     },
+    // NAMESPACE-GUARDED roster repair, faked exactly like the staging route:
+    // the STORED name decides, never the caller's claim, so a learner outside
+    // the E2E namespace is refused here just as family-svc refuses it with 409
+    // not_in_e2e_namespace.
+    roster: {
+      async removeLearner(session, input) {
+        calls.removeLearner.push({ ...input });
+        for (const acc of state.accounts.values()) {
+          const learner = acc.learners.find((l) => l.id === input.learnerId);
+          if (!learner) continue;
+          const tokens = String(learner.firstName ?? "").trim().split(/\s+/).filter(Boolean);
+          const inNamespace =
+            tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === input.nameMarker.toLowerCase();
+          if (!inNamespace) {
+            return { removed: false, detail: `not_in_e2e_namespace: "${learner.firstName}"` };
+          }
+          acc.learners = acc.learners.filter((l) => l.id !== input.learnerId);
+          return { removed: true, detail: `removed "${learner.firstName}"` };
+        }
+        return { removed: true, detail: "already_absent" };
+      },
+    },
     audit: {
       async post() {
         return true;
       },
     },
   };
+
+  // A staging deployment without the roster-repair route: extras must then be
+  // REPORTED and the verb must FAIL — never silently tolerated.
+  if (capabilities.roster === false) delete api.roster;
+  if (capabilities.grantRevoke === false) delete api.grants.revoke;
 
   if (capabilities.fixtures) {
     // The staging /api/__test__ fixture routes, faked at the capability seam.
@@ -457,14 +491,36 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   return { api, calls, state };
 }
 
-function opts(verb, api, { env = plantedEnv(), namespace = "shared-424242-1", base = BASE, platform = "shared", only = undefined } = {}) {
+function opts(
+  verb,
+  api,
+  {
+    env = plantedEnv(),
+    namespace = "shared-424242-1",
+    base = BASE,
+    platform = "shared",
+    only = undefined,
+    lane = undefined,
+    now = undefined,
+    leaseStore = undefined,
+  } = {},
+) {
   return [
-    { verb, base, namespace, platform, requiredStateText: REQUIRED_STATE, env, only },
-    { api },
+    { verb, base, namespace, platform, requiredStateText: REQUIRED_STATE, env, only, lane, now },
+    { api, ...(leaseStore ? { leaseStore } : {}) },
   ];
 }
 
 const entryOf = (manifest, alias) => manifest.entries.find((e) => e.alias === alias);
+
+/** The alias subset a lane preflight converges — mirrors mobile-e2e.yml's --only. */
+const PREFLIGHT_ALIASES = [
+  "parent.primary",
+  "learner.alpha",
+  "learner.beta",
+  "learner.setup_incomplete",
+  "billing.pro_upgrade_subject",
+];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Idempotent convergence
@@ -1284,4 +1340,413 @@ test("buildFixturesApi calls the exact BFF /api/__test__ routes with x-fixture-a
     assert.match(err.message, /infra\/k8s\/web\/overlays\/staging/);
     return true;
   });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// EXACT E2E-NAMESPACE CONVERGENCE
+//
+// The original defect: verification asked "are the required learners PRESENT?"
+// — a SUBSET test that passed happily with stale E2E learners still on the
+// roster, so a device flow could greet, tap, or hand off to a learner no
+// contract described. These prove the question is now an EQUALITY, and that the
+// equality's blast radius stops exactly at the E2E namespace.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Converge an empty staging to the canonical state and return the fake + ids. */
+async function convergedFixture(extra = {}) {
+  const made = makeFakeApi({ capabilities: { fixtures: true, ...(extra.capabilities ?? {}) } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const first = await runController(...opts("converge", made.api, { env, ...extra.opts }));
+  return { ...made, env, first };
+}
+
+const parentLearners = (state) => state.accounts.get(PARENT_EMAIL).learners;
+const pcOf = (result, name) => result.postconditions.find((pc) => pc.name === name);
+
+test("an EXTRA E2E-managed learner is converged away (exactly, and only inside the namespace)", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  // Drift: a previous buggy converge minted an orphan inside the E2E namespace.
+  const orphan = await api.family.createLearner(session, { firstName: "Ghost E2E", gradeBand: "g35" });
+  assert.equal(parentLearners(state).length, 4, "staging now carries one learner too many");
+  calls.removeLearner.length = 0;
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.equal(result.blockingFailures.length, 0, "convergence repairs the drift rather than failing");
+  assert.deepEqual(
+    calls.removeLearner.map((c) => c.expectedName),
+    ["Ghost E2E"],
+    "ONLY the unexpected E2E-managed learner is removed",
+  );
+  assert.equal(parentLearners(state).length, 3, "the roster is exact again");
+  assert.equal(result.manifest.roster.actualCount, 3);
+  assert.equal(result.manifest.roster.expectedCount, 3);
+  assert.equal(result.manifest.roster.extraRemoved, 1);
+  assert.deepEqual(result.manifest.roster.extraFound, ["Ghost E2E"], "the manifest names what it removed");
+  assert.equal(result.manifest.roster.exact, true);
+  assert.equal(pcOf(result, "roster.no-extra-e2e-managed").status, "pass");
+  assert.equal(result.audit.rosterExtrasRemoved, 1);
+  assert.ok(!parentLearners(state).some((l) => l.id === orphan.id));
+});
+
+test("an extra E2E-managed learner FAILS the preflight when it cannot be converged away", async () => {
+  // Same drift, on a deployment WITHOUT the roster-repair route: the extra must
+  // stop the lane, never be tolerated the way the old subset check tolerated it.
+  const { api, state, env } = await convergedFixture({ capabilities: { roster: false } });
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  await api.family.createLearner(session, { firstName: "Ghost E2E", gradeBand: "g35" });
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.ok(result.blockingFailures.length > 0, "an unexpected E2E learner BLOCKS — it is never tolerated");
+  const pc = pcOf(result, "roster.no-extra-e2e-managed");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /Ghost E2E/);
+  assert.match(pc.detail, /no roster-repair capability is wired/);
+  assert.equal(result.manifest.roster.exact, false);
+  assert.equal(entryOf(result.manifest, "parent.primary").verification.status, "failed");
+  assert.equal(parentLearners(state).length, 4, "nothing was deleted on the deployment that cannot repair");
+});
+
+test("a DUPLICATE canonical learner is repaired down to exactly one, deterministically", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const before = parentLearners(state).find((l) => l.firstName === "Alpha E2E");
+  // Drift: a retried converge minted a SECOND "Alpha E2E".
+  const dup = await api.family.createLearner(session, { firstName: "Alpha E2E", gradeBand: "g35" });
+  state.readiness.set(dup.id, true);
+  assert.equal(parentLearners(state).filter((l) => l.firstName === "Alpha E2E").length, 2);
+  calls.removeLearner.length = 0;
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.equal(result.blockingFailures.length, 0);
+  assert.equal(parentLearners(state).filter((l) => l.firstName === "Alpha E2E").length, 1, "exactly one alpha remains");
+  assert.equal(result.manifest.roster.duplicatesRepaired, 1);
+  assert.equal(pcOf(result, "roster.no-duplicates").status, "pass");
+  // Deterministic survivor (smallest id): every lane repairs in the SAME
+  // direction, so two lanes can never fight over which copy to keep.
+  const survivor = parentLearners(state).find((l) => l.firstName === "Alpha E2E");
+  assert.equal(survivor.id, [before.id, dup.id].sort()[0]);
+  assert.equal(entryOf(result.manifest, "learner.alpha").resolvedIds.learnerId, survivor.id);
+});
+
+test("a duplicate ACCEPTED caregiver grant is repaired to the exact grant count", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const original = state.grants.filter((g) => g.relationship === "caregiver" && g.status === "ACCEPTED");
+  assert.equal(original.length, 1);
+  // Drift: a retried acceptance left a second ACCEPTED grant for the same holder.
+  state.grants.push({ ...original[0], id: "grant-duplicate-zzz" });
+  calls.revokeGrant.length = 0;
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.deepEqual(calls.revokeGrant, ["grant-duplicate-zzz"], "the surplus grant is revoked, the survivor kept");
+  assert.equal(result.manifest.grants.actualCount, 1);
+  assert.equal(result.manifest.grants.expectedCount, 1);
+  assert.equal(result.manifest.grants.duplicatesRepaired, 1);
+  assert.equal(result.manifest.grants.exact, true);
+  assert.equal(pcOf(result, "grants.exact").status, "pass");
+  assert.equal(result.blockingFailures.length, 0);
+});
+
+test("NON-E2E data is never deleted, never counted, and never even offered to the removal route", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  // A real family shares the fixture parent. None of these are E2E-managed:
+  // a single-token name, a name that merely CONTAINS the marker, and a name
+  // whose marker is not the LAST token.
+  const bystanders = [];
+  for (const name of ["Mia", "E2E Notes", "Sam e2e-kid", "Priya Sharma"]) {
+    bystanders.push(await api.family.createLearner(session, { firstName: name, gradeBand: "k2" }));
+  }
+  calls.removeLearner.length = 0;
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.deepEqual(calls.removeLearner, [], "the removal route is never called for anything outside the namespace");
+  for (const b of bystanders) {
+    assert.ok(parentLearners(state).some((l) => l.id === b.id), `bystander "${b.firstName}" survives untouched`);
+  }
+  assert.equal(result.manifest.roster.actualCount, 3, "bystanders are not counted against the exact roster");
+  assert.equal(result.manifest.roster.nonE2ePreserved, 4, "they are reported as deliberately preserved");
+  assert.equal(result.manifest.roster.exact, true);
+  assert.equal(pcOf(result, "roster.non-e2e-preserved").status, "pass");
+  assert.equal(result.blockingFailures.length, 0, "real data on the fixture parent does not fail the contract");
+
+  // And the guard holds even if a caller asks directly for a non-E2E learner.
+  const refused = await api.roster.removeLearner(session, {
+    learnerId: bystanders[0].id,
+    expectedName: "Mia",
+    nameMarker: "E2E",
+  });
+  assert.equal(refused.removed, false);
+  assert.match(refused.detail, /not_in_e2e_namespace/);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MUTABLE STATE: Android must never contaminate iOS
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("Android changes the subject selection; the iOS preflight restores the required initial state", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, state, env } = await convergedFixture();
+  const androidLane = { env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES };
+  const iosLane = { env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES };
+
+  // 1. Android's preflight: holds the lease and starts from the canonical state.
+  const androidPreflight = await runController(...opts("preflight", api, androidLane));
+  assert.equal(androidPreflight.blockingFailures.length, 0);
+  assert.equal(androidPreflight.manifest.subjectSelection.targetUnselected, true);
+  assert.deepEqual(androidPreflight.manifest.subjectSelection.selected, [], "the flow starts with nothing selected");
+
+  // 2. The Android device flow SAVES a subject and dies before its revert step
+  //    — exactly the run that used to poison every later consumer.
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  const alphaId = parentLearners(state).find((l) => l.firstName === "Alpha E2E").id;
+  await api.billing.putSubjects(session, alphaId, ["science"]);
+  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected.map((o) => o.name), ["Science"]);
+
+  // 3. Android's lane releases its lease when the job ends.
+  await runController(...opts("cleanup", api, androidLane));
+
+  // 4. iOS's preflight reconverges: the contaminated selection is re-armed.
+  const iosPreflight = await runController(...opts("preflight", api, iosLane));
+  assert.equal(iosPreflight.blockingFailures.length, 0, "iOS starts clean instead of inheriting Android's write");
+  assert.equal(iosPreflight.manifest.subjectSelection.reset, true, "the manifest records that it re-armed the state");
+  assert.deepEqual(iosPreflight.manifest.subjectSelection.selected, [], "back to the exact canonical set");
+  assert.equal(iosPreflight.manifest.subjectSelection.targetUnselected, true);
+  assert.equal(iosPreflight.manifest.subjectSelection.targetSubject, "Science");
+  assert.equal(pcOf(iosPreflight, "subject-selection.exact").status, "pass");
+  assert.equal(pcOf(iosPreflight, "subject-selection.target-unselected").status, "pass");
+  assert.equal(iosPreflight.audit.subjectSelectionReset, true);
+  // The live state agrees with the manifest — this is a real write, not a claim.
+  assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, []);
+});
+
+test("a lane that does NOT hold the lease writes nothing and fails before Maestro", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, calls, env } = await convergedFixture();
+  const common = { env, leaseStore, only: PREFLIGHT_ALIASES };
+
+  const android = await runController(
+    ...opts("preflight", api, { ...common, lane: "android-shard1", platform: "android" }),
+  );
+  assert.equal(android.blockingFailures.length, 0);
+  calls.putSubjects.length = 0;
+
+  // A second lane races in while Android still holds the identity.
+  const ios = await runController(...opts("preflight", api, { ...common, lane: "ios-shard1", platform: "ios" }));
+
+  assert.ok(ios.blockingFailures.length > 0, "the lane stops BEFORE Maestro rather than mutating a leased identity");
+  assert.match(ios.blockingFailures[0].detail, /lease\.exclusive FAILED/);
+  assert.match(pcOf(ios, "lease.exclusive").detail, /is held by .*#android-shard1/);
+  assert.deepEqual(calls.putSubjects, [], "a lane without the lease writes NOTHING");
+  assert.equal(ios.manifest.lease.mutable[0].status, "refused");
+  assert.equal(android.manifest.lease.mutable[0].status, "held");
+  assert.equal(android.manifest.lease.lane, "android-shard1");
+  assert.match(android.manifest.lease.leaseOwner, /#android-shard1$/);
+});
+
+test("two parallel mutable consumers cannot lease the same identity (controller level)", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const lane = (name, platform) =>
+    opts("preflight", api, { env, leaseStore, lane: name, platform, only: PREFLIGHT_ALIASES });
+
+  const [a, b] = await Promise.all([
+    runController(...lane("android-shard1", "android")),
+    runController(...lane("android-shard2", "android")),
+  ]);
+  const held = [a, b].filter((r) => r.leases.every((l) => l.status === "held"));
+  const refused = [a, b].filter((r) => r.leases.some((l) => l.status === "refused"));
+  assert.equal(held.length, 1, "exactly one shard may hold the mutable identity");
+  assert.equal(refused.length, 1);
+  assert.equal(held[0].blockingFailures.length, 0);
+  assert.ok(refused[0].blockingFailures.length > 0, "the loser fails loudly instead of racing the winner");
+});
+
+test("an ABANDONED lease is recovered by the next lane once it expires", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  // required-state.yaml: mutableLeases.ttlMinutes = 20.
+  const at = (iso) => () => new Date(iso);
+  const dead = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES,
+      now: at("2026-08-28T10:00:00.000Z"),
+    }),
+  );
+  assert.equal(dead.leases[0].status, "held");
+  assert.equal(dead.leases[0].expiresAt, "2026-08-28T10:20:00.000Z");
+
+  // The lane dies without releasing. Inside the TTL the identity stays locked.
+  const tooEarly = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES,
+      now: at("2026-08-28T10:19:00.000Z"),
+    }),
+  );
+  assert.equal(tooEarly.leases[0].status, "refused", "a live lease is honored right up to its expiry");
+
+  // Past the expiry the next lane recovers it — recorded as a takeover, and the
+  // lane converges normally, so an interrupted run never wedges the plane.
+  const recovered = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES,
+      now: at("2026-08-28T10:21:00.000Z"),
+    }),
+  );
+  assert.equal(recovered.leases[0].status, "held");
+  assert.equal(recovered.leases[0].acquisition, "stale-takeover");
+  assert.equal(recovered.blockingFailures.length, 0);
+  assert.equal(pcOf(recovered, "lease.exclusive").status, "pass");
+});
+
+test("release is idempotent and never drops another lane's lease", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const androidLane = { env, leaseStore, lane: "android-shard1", platform: "android", only: PREFLIGHT_ALIASES };
+
+  await runController(...opts("preflight", api, androidLane));
+  const firstRelease = await runController(...opts("cleanup", api, androidLane));
+  assert.match(firstRelease.leases[0].detail, /released by this lane/);
+  // Releasing again is a no-op success, not an error.
+  const secondRelease = await runController(...opts("cleanup", api, androidLane));
+  assert.match(secondRelease.leases[0].detail, /nothing to release/);
+  assert.equal(secondRelease.blockingFailures.length, 0);
+
+  // iOS takes the freed identity; Android's cleanup must now leave it alone.
+  await runController(...opts("preflight", api, { env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES }));
+  const intruding = await runController(...opts("cleanup", api, androidLane));
+  assert.match(intruding.leases[0].detail, /left alone: held by .*#ios-shard1/);
+  assert.equal((await leaseStore.read("subjects:learner.alpha")).record.owner.endsWith("#ios-shard1"), true);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IDEMPOTENCE: the same contract, the same hash, every time
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("repeated convergence produces the SAME canonical hash and the same converged state", async () => {
+  const { api, env, first } = await convergedFixture();
+  const second = await runController(...opts("converge", api, { env }));
+  const third = await runController(...opts("converge", api, { env }));
+
+  for (const r of [first, second, third]) {
+    assert.equal(r.manifest.stateHashes.converged, true, "every pass ends at the intended canonical state");
+    assert.equal(r.manifest.stateHashes.after, r.manifest.stateHashes.canonical);
+  }
+  assert.equal(second.manifest.stateHashes.canonical, first.manifest.stateHashes.canonical, "the intended state is contract-derived and stable");
+  assert.equal(second.manifest.stateHashes.after, first.manifest.stateHashes.after, "convergence is idempotent");
+  assert.equal(third.manifest.stateHashes.after, second.manifest.stateHashes.after);
+  // An already-converged run observes the canonical state going IN, not just coming out.
+  assert.equal(second.manifest.stateHashes.before, second.manifest.stateHashes.canonical);
+  assert.equal(third.manifest.stateHashes.before, third.manifest.stateHashes.canonical);
+  assert.equal(pcOf(third, "state.converged").status, "pass");
+});
+
+test("the canonical hash MOVES when the contract moves, and drift shows up as a before/after split", async () => {
+  const { api, state, env } = await convergedFixture();
+  const session = await api.family.login(PARENT_EMAIL, PARENT_PW);
+  await api.family.createLearner(session, { firstName: "Ghost E2E", gradeBand: "g35" });
+
+  const repair = await runController(...opts("converge", api, { env }));
+  assert.notEqual(repair.manifest.stateHashes.before, repair.manifest.stateHashes.canonical, "the drift is visible in the BEFORE hash");
+  assert.equal(repair.manifest.stateHashes.after, repair.manifest.stateHashes.canonical, "and gone from the AFTER hash");
+  assert.equal(repair.audit.beforeStateHash, repair.manifest.stateHashes.before);
+  assert.equal(repair.audit.afterStateHash, repair.manifest.stateHashes.after);
+
+  // A contract change moves the intended hash — evidence produced against the
+  // old contract can never masquerade as satisfying the new one.
+  const bumped = REQUIRED_STATE.replace("      - alias: learner.beta\n        name: Beta E2E", "      - alias: learner.beta\n        name: Beta Renamed E2E");
+  assert.notEqual(bumped, REQUIRED_STATE, "the contract fixture was actually edited");
+  const other = await runController(
+    { verb: "verify", base: BASE, namespace: "shared-424242-1", platform: "shared", requiredStateText: bumped, env },
+    { api },
+  );
+  assert.notEqual(other.manifest.stateHashes.canonical, repair.manifest.stateHashes.canonical);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// MANIFEST hygiene for the new fields
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("the manifest reports lease owner, exact counts and postconditions — and still carries no credential", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const result = await runController(
+    ...opts("preflight", api, { env, leaseStore, lane: "android-shard2", platform: "android", only: PREFLIGHT_ALIASES }),
+  );
+  const m = result.manifest;
+
+  assert.doesNotThrow(() => assertValidManifest(m));
+  assert.equal(m.lease.lane, "android-shard2");
+  assert.match(m.lease.leaseOwner, /^artpromedia\/AIVO-LEARNING-ENTERPRISE-READY\/424242\/1#android-shard2$/);
+  assert.equal(m.roster.expectedCount, 3);
+  assert.equal(m.roster.actualCount, 3);
+  assert.equal(typeof m.subjectSelection.targetUnselected, "boolean");
+  assert.ok(m.postconditions.length > 0);
+  assert.ok(m.postconditions.every((pc) => pc.name && pc.detail && ["pass", "fail"].includes(pc.status)));
+  assert.match(m.stateHashes.canonical, /^sha256:[0-9a-f]{16}$/);
+
+  // Sanitized aliases, never credentials: no SECRET-named planted value and no
+  // address of any kind appears anywhere in the serialized manifest. (The repo
+  // slug is deliberately present — it is half of the lease owner, and it is not
+  // a secret.)
+  const serialized = result.serializedManifest;
+  for (const [name, value] of Object.entries(plantedEnv())) {
+    if (isSecretEnvName(name) && typeof value === "string" && value.length >= 4) {
+      assert.ok(!serialized.includes(value), `manifest must not contain the planted secret ${name}`);
+    }
+  }
+  assert.ok(!serialized.includes("@"), "no address (parent, caregiver, or derived) may appear in a manifest");
+});
+
+test("a subsystem this run never read is ABSENT from the manifest, not reported as 0 of N", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const result = await runController(
+    ...opts("preflight", api, { env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES }),
+  );
+  // The lane preflight reads the roster and the mutable selection, but is not
+  // asked about the caregiver grant — so there is no grants report to
+  // misread as "0 of 1 grants missing".
+  assert.ok(result.manifest.roster, "the roster IS this lane's business");
+  assert.ok(result.manifest.subjectSelection, "so is the mutable selection");
+  assert.equal(result.manifest.grants, undefined, "the un-read grant subsystem is absent, not reported as failing");
+  assert.ok(!result.postconditions.some((pc) => pc.name === "grants.exact"));
+
+  // The full converge, which IS asked about grants, reports them.
+  const full = await runController(...opts("converge", api, { env }));
+  assert.equal(full.manifest.grants.actualCount, 1);
+});
+
+test("a manifest may not claim a convergence its own hashes contradict", () => {
+  const base = {
+    schemaVersion: 1,
+    fixtureRevision: "r2026-08-28.1",
+    environment: "staging",
+    lease: { namespace: "n", platform: "shared", createdAt: "2026-08-28T10:00:00.000Z", expiresAt: "2026-08-28T12:00:00.000Z" },
+    owner: "local:test",
+    generatedAt: "2026-08-28T10:00:00.000Z",
+    entries: [{ alias: "parent.primary", resolvedIds: {}, expectedState: {}, fingerprints: {}, verification: { status: "verified", detail: "ok" }, action: "reused" }],
+    cleanup: { status: "not-required" },
+  };
+  assert.throws(
+    () =>
+      assertValidManifest({
+        ...base,
+        stateHashes: { before: "sha256:aaaaaaaaaaaaaaaa", canonical: "sha256:bbbbbbbbbbbbbbbb", after: "sha256:cccccccccccccccc", converged: true },
+      }),
+    /converged must equal/,
+  );
+  assert.throws(
+    () => assertValidManifest({ ...base, lease: { ...base.lease, leaseOwner: "parent+e2e@example.com" } }),
+    /looks like an address or a credential/,
+  );
+  assert.throws(
+    () => assertValidManifest({ ...base, roster: { expectedCount: 3, actualCount: 4, aliasesResolved: [], extraFound: ["Ghost E2E"], extraRemoved: 0, duplicatesRepaired: 0, nonE2ePreserved: 0, exact: true } }),
+    /roster.exact must equal/,
+  );
 });

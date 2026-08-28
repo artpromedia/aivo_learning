@@ -61,7 +61,9 @@ name: Mobile E2E
 #   MAESTRO_QUIZ_ID                   a PUBLISHED, not-yet-submitted quiz assigned to MAESTRO_LEARNER_NAME
 #   MAESTRO_ASSIGNMENT_ID             a READY (ingested) homework assignment for MAESTRO_LEARNER_NAME
 #   MAESTRO_RESOURCE_SLUG             a resource guide slug WITH a written article (e.g. building-reading-stamina-at-home)
-#   MAESTRO_PRO_SUBJECT               eligible, currently unselected Pro subject (e.g. Science; full suite)
+#   MAESTRO_PRO_SUBJECT               eligible, currently unselected Pro subject (e.g. Science; full suite).
+#                                     The per-platform mutable-fixture preflight RE-ARMS this before the flow
+#                                     runs, so an Android selection can never be inherited by iOS.
 #   MAESTRO_SCHOOL_ZIP                (optional; defaults to 76063) US ZIP resolving to MULTIPLE NCES districts
 #   MAESTRO_SCHOOL_DISTRICT           (optional; defaults to Mansfield ISD) district candidate to pick in the control flow
 #   MAESTRO_EXTERNAL_SCHOOL           (optional; defaults to Collin Powell Elementary) out-of-directory school name
@@ -316,13 +318,15 @@ jobs:
       # certification identities and the lane-result classes are all
       # unit-tested (incident 2026-08-28 — a broken harness must fail here,
       # not as a 40-minute device mystery).
-      - name: E2E harness self-test (provisioning ladder, certification, lane result)
+      - name: E2E harness self-test (provisioning ladder, certification, lane result, fixture lifecycle)
         working-directory: ${{ github.workspace }}
         run: |
           node --test \
             scripts/ci/__tests__/e2e-certification.test.mjs \
             scripts/ci/__tests__/e2e-lane-result.test.mjs \
-            scripts/e2e/__tests__/boot-ios-simulator.test.mjs
+            scripts/e2e/__tests__/boot-ios-simulator.test.mjs \
+            scripts/__tests__/staging-fixture-controller.test.mjs \
+            scripts/__tests__/fixture-lease.test.mjs
 
       # Matrix + tag calculation live in apps/mobile/scripts/e2e-plan.mjs and
       # are UNIT-TESTED (src/__tests__/e2e-plan.test.ts). Planning FAILS on a
@@ -1349,6 +1353,68 @@ jobs:
             echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
           done < "$SEC"
 
+      # ── MUTABLE-FIXTURE PREFLIGHT (blocking, runs BEFORE Maestro) ────────
+      # Serializing android→ios stopped concurrent WRITES but never reconverged
+      # state between consumers: an Android run that saved a Pro subject (or
+      # died between its save and its revert) handed that selection straight to
+      # iOS, and the pro-subject flow then opened with its target ALREADY
+      # selected. Job ordering also does nothing for parallel shards.
+      #
+      # This step closes both. For the ONE shard that carries a mutable flow it:
+      #   1. acquires the EXCLUSIVE lease on the mutable identity (atomic — two
+      #      lanes can never hold it, however they are scheduled),
+      #   2. re-arms the subject selection to the exact canonical set, so the
+      #      flow always starts with its target subject UNSELECTED,
+      #   3. re-asserts the EXACT E2E roster (no stale or duplicate learners),
+      #   4. FAILS THIS JOB if any of that cannot be established — before a
+      #      single Maestro flow runs, instead of as a mid-flow mystery.
+      # Every other shard inherits the exact canonical fixture from
+      # seed-preflight's converge and needs no lease of its own.
+      - name: Reconverge mutable fixture state (android preflight, blocking)
+        if: github.event_name != 'pull_request'
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          # The preflight must converge the account the FLOWS sign in as, so it
+          # uses this lane's own parent sourcing (the same expression the Maestro
+          # step below uses). If a platform-specific parent ever diverges from
+          # the one the shared converge seeded, this step FAILS loudly on a
+          # non-exact roster instead of re-arming a different family's state.
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          # MAESTRO_PRO_SUBJECT is deliberately NOT declared here. The subject
+          # the flow taps is AMBIENT job env from the manifest-adoption step —
+          # the value the canonical converge actually resolved — and a
+          # step-level env key (even an empty one) OVERRIDES GITHUB_ENV, so
+          # declaring it would shadow that with a stale repo var (gap D) and
+          # this preflight would re-arm a DIFFERENT subject than the one the
+          # flow taps.
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        run: |
+          set -euo pipefail
+          # Only the shard carrying a mutable flow reconverges (and it is the
+          # only one that needs the exclusive lease).
+          case " $SHARD_FLOWS " in
+            *" parent-pro-subject-selection.yaml "*) ;;
+            *) echo "No mutable flow in this shard — the shared canonical fixture already applies."; exit 0 ;;
+          esac
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::the mutable-fixture preflight leases and reconverges through the staging fixture routes — there is no fallback that could honestly claim exclusivity."
+            exit 1
+          fi
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts preflight \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
+            --platform android \
+            --lane "android-shard${SHARD_ID}" \
+            --only parent.primary,learner.alpha,learner.beta,learner.setup_incomplete,billing.pro_upgrade_subject \
+            --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
+            --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
+
       - name: Android emulator — install APK and run this shard's flows (per-flow runner)
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -1455,6 +1521,40 @@ jobs:
       # Machine-readable results on EVERY run, pass or fail (directive Phase
       # 6.2) — a green run with no evidence is not evidence. The journal +
       # per-flow JUnit/logs feed the certification manifest (WS6).
+      # The lease is released as soon as this lane's flows finish, so the next
+      # platform can acquire it immediately instead of waiting out the TTL.
+      # Release is idempotent and owner-scoped: it can never drop another lane's
+      # lease, and an abandoned one expires on its own.
+      - name: Release mutable fixture lease (android)
+        if: always() && github.event_name != 'pull_request'
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        run: |
+          set -euo pipefail
+          case " $SHARD_FLOWS " in
+            *" parent-pro-subject-selection.yaml "*) ;;
+            *) exit 0 ;;
+          esac
+          [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          # Never fail the job on cleanup: the flow result is the signal, and an
+          # unreleased lease expires by itself.
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
+            --platform android \
+            --lane "android-shard${SHARD_ID}" \
+            --only parent.primary \
+            --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
+            echo "::notice title=Lease release best-effort::the mutable-fixture lease was not released cleanly; it expires on its own and the next lane recovers it."
+
       - name: Write the machine-readable lane result
         if: always()
         working-directory: ${{ github.workspace }}
@@ -2371,6 +2471,68 @@ jobs:
             echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
           done < "$SEC"
 
+      # ── MUTABLE-FIXTURE PREFLIGHT (blocking, runs BEFORE Maestro) ────────
+      # Serializing android→ios stopped concurrent WRITES but never reconverged
+      # state between consumers: an Android run that saved a Pro subject (or
+      # died between its save and its revert) handed that selection straight to
+      # iOS, and the pro-subject flow then opened with its target ALREADY
+      # selected. Job ordering also does nothing for parallel shards.
+      #
+      # This step closes both. For the ONE shard that carries a mutable flow it:
+      #   1. acquires the EXCLUSIVE lease on the mutable identity (atomic — two
+      #      lanes can never hold it, however they are scheduled),
+      #   2. re-arms the subject selection to the exact canonical set, so the
+      #      flow always starts with its target subject UNSELECTED,
+      #   3. re-asserts the EXACT E2E roster (no stale or duplicate learners),
+      #   4. FAILS THIS JOB if any of that cannot be established — before a
+      #      single Maestro flow runs, instead of as a mid-flow mystery.
+      # Every other shard inherits the exact canonical fixture from
+      # seed-preflight's converge and needs no lease of its own.
+      - name: Reconverge mutable fixture state (ios preflight, blocking)
+        if: github.event_name != 'pull_request'
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          # The preflight must converge the account the FLOWS sign in as, so it
+          # uses this lane's own parent sourcing (the same expression the Maestro
+          # step below uses). If a platform-specific parent ever diverges from
+          # the one the shared converge seeded, this step FAILS loudly on a
+          # non-exact roster instead of re-arming a different family's state.
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          # MAESTRO_PRO_SUBJECT is deliberately NOT declared here. The subject
+          # the flow taps is AMBIENT job env from the manifest-adoption step —
+          # the value the canonical converge actually resolved — and a
+          # step-level env key (even an empty one) OVERRIDES GITHUB_ENV, so
+          # declaring it would shadow that with a stale repo var (gap D) and
+          # this preflight would re-arm a DIFFERENT subject than the one the
+          # flow taps.
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        run: |
+          set -euo pipefail
+          # Only the shard carrying a mutable flow reconverges (and it is the
+          # only one that needs the exclusive lease).
+          case " $SHARD_FLOWS " in
+            *" parent-pro-subject-selection.yaml "*) ;;
+            *) echo "No mutable flow in this shard — the shared canonical fixture already applies."; exit 0 ;;
+          esac
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::the mutable-fixture preflight leases and reconverges through the staging fixture routes — there is no fallback that could honestly claim exclusivity."
+            exit 1
+          fi
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts preflight \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
+            --platform ios \
+            --lane "ios-shard${SHARD_ID}" \
+            --only parent.primary,learner.alpha,learner.beta,learner.setup_incomplete,billing.pro_upgrade_subject \
+            --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
+            --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
+
       - name: Run this shard's flows (per-flow runner, iOS-safe subset)
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
@@ -2416,6 +2578,40 @@ jobs:
       # Diagnostics on SUCCESS and failure (incident 2026-08-28): simulator
       # log window + the machine-readable lane result (infra_failure /
       # product_test_failure / test_plan_failure).
+      # The lease is released as soon as this lane's flows finish, so the next
+      # platform can acquire it immediately instead of waiting out the TTL.
+      # Release is idempotent and owner-scoped: it can never drop another lane's
+      # lease, and an abandoned one expires on its own.
+      - name: Release mutable fixture lease (ios)
+        if: always() && github.event_name != 'pull_request'
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
+          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+          SHARD_FLOWS: ${{ matrix.shard.flows }}
+        run: |
+          set -euo pipefail
+          case " $SHARD_FLOWS " in
+            *" parent-pro-subject-selection.yaml "*) ;;
+            *) exit 0 ;;
+          esac
+          [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          # Never fail the job on cleanup: the flow result is the signal, and an
+          # unreleased lease expires by itself.
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
+            --platform ios \
+            --lane "ios-shard${SHARD_ID}" \
+            --only parent.primary \
+            --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
+            echo "::notice title=Lease release best-effort::the mutable-fixture lease was not released cleanly; it expires on its own and the next lane recovers it."
+
       - name: Collect simulator diagnostics (success and failure)
         if: always()
         run: |

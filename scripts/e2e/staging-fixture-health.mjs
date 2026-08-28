@@ -342,12 +342,15 @@ if (parentToken && foreignLearner) {
 }
 
 // ── 7f. Remaining suite-scoped contracts, honest about their mechanism ──────
-// Pro-subject eligibility and the caregiver withheld-section are POLICY reads
-// their flows assert end-to-end; blocking preflight probes would mutate the
-// very state under test (subject selection) or duplicate the flow's own
-// assertion. They gate through presence + the flows, never as silent passes.
+// This read-only health gate deliberately does NOT probe subject eligibility:
+// the state is MUTABLE, and the authority on it is the per-lane
+// `staging-fixture-controller preflight`, which re-arms the exact canonical
+// selection (and holds the exclusive lease on it) seconds before the flow runs
+// on each platform — a read here would be stale by the time Maestro starts.
+// The caregiver withheld-section is a policy read its own flow asserts
+// end-to-end. Both gate through presence, never as silent passes.
 record("SHAPE", "pro subject fixture", !isRequired("MAESTRO_PRO_SUBJECT") || Boolean(process.env.MAESTRO_PRO_SUBJECT),
-  "eligibility is asserted by parent-pro-subject-selection itself (a preflight write would mutate the state under test)",
+  "the selection is re-armed to the canonical set by the per-lane preflight (staging-fixture-controller preflight), which also asserts it is UNSELECTED before Maestro starts",
   "MAESTRO_PRO_SUBJECT");
 record("SHAPE", "caregiver withheld section fixture", !isRequired("MAESTRO_CAREGIVER_UNGRANTED_SECTION") || Boolean(process.env.MAESTRO_CAREGIVER_UNGRANTED_SECTION),
   "the restriction is asserted by caregiver-restricted-section itself",

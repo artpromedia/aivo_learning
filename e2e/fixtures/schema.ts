@@ -145,6 +145,104 @@ export interface FixtureLease {
   platform: "android" | "ios" | "web" | "shared";
   createdAt: string; // ISO-8601
   expiresAt: string; // ISO-8601
+  /**
+   * The LANE that owns this run's mutable fixtures — `android-shard2`,
+   * `ios-preflight`, `seed`. Shards of one job and platforms of one run are
+   * distinct lanes, so the owner below is unique per consumer.
+   */
+  lane?: string;
+  /**
+   * Owner of the EXCLUSIVE mutable-identity leases this run holds:
+   * `${repo}/${runId}/${attempt}#${lane}`. Never an address or a token.
+   */
+  leaseOwner?: string;
+  /** Per-resource exclusive leases held (or refused) for the mutable identities. */
+  mutable?: FixtureMutableLease[];
+}
+
+/** One exclusive lease over a mutable fixture identity (e.g. `subjects:learner.alpha`). */
+export interface FixtureMutableLease {
+  /** Logical resource — an ALIAS-scoped name, never a raw identifier. */
+  resource: string;
+  /** `held` = this lane owns it; `refused` = another live lane does. */
+  status: "held" | "refused";
+  /** How it was obtained: a free slot, our own lease again, or a dead lane's expired one. */
+  acquisition?: "fresh" | "reentrant" | "stale-takeover";
+  leaseId?: string;
+  expiresAt?: string;
+  detail?: string;
+}
+
+/**
+ * Exact-convergence accounting for the E2E-managed namespace. Every count here
+ * is an EQUALITY the preflight asserts — never a floor. `nonE2ePreserved`
+ * records how many records the controller deliberately left alone: data outside
+ * the namespace is never counted against the contract and never removed.
+ */
+export interface FixtureRosterReport {
+  /** Exact number of E2E-managed learners the contract requires. */
+  expectedCount: number;
+  /** Exact number found under the canonical parent after convergence. */
+  actualCount: number;
+  /** Canonical aliases resolved exactly once. */
+  aliasesResolved: string[];
+  /** Extra E2E-managed learners found (sanitized names) — removed, or the reason convergence failed. */
+  extraFound: string[];
+  extraRemoved: number;
+  /** Canonical aliases that appeared more than once; the surplus is repaired. */
+  duplicatesRepaired: number;
+  /** Records OUTSIDE the E2E namespace that were observed and deliberately left untouched. */
+  nonE2ePreserved: number;
+  exact: boolean;
+}
+
+/** Exact grant accounting for the canonical caregiver grant. */
+export interface FixtureGrantReport {
+  expectedCount: number;
+  actualCount: number;
+  duplicatesRepaired: number;
+  /** The permission key the contract WITHHOLDS (absent from the grant). */
+  withheldKey?: string;
+  exact: boolean;
+}
+
+/** The mutable subject selection, as the ordinary billing read reports it. */
+export interface FixtureSubjectSelectionReport {
+  planId: string;
+  /** The subject the Pro flow will select — it MUST start unselected. */
+  targetSubject?: string;
+  /** EXACT selected set after convergence (display names, never ids of other tenants). */
+  selected: string[];
+  targetUnselected: boolean;
+  /** True when this run rewrote the selection to the canonical set. */
+  reset: boolean;
+}
+
+/**
+ * A named postcondition the run asserted. A `fail` on a blocking verb stops the
+ * lane BEFORE Maestro starts — that is the whole point of the preflight.
+ */
+export interface FixturePostcondition {
+  name: string;
+  status: "pass" | "fail";
+  detail: string;
+}
+
+/**
+ * Content-addressed state hashes. `canonical` is derived from the contract
+ * alone, so it changes only when required-state.yaml changes; `before` and
+ * `after` hash the OBSERVED E2E-namespace projection. Converged ⇔
+ * `after === canonical`, and repeated convergence must reproduce the same
+ * `after` — that is the idempotence proof.
+ */
+export interface FixtureStateHashes {
+  /** Observed projection at each subsystem's FIRST read this run (pre-mutation). */
+  before: string;
+  /** The intended canonical projection, derived from required-state.yaml. */
+  canonical: string;
+  /** Observed projection after convergence. */
+  after: string;
+  converged: boolean;
 }
 
 export interface JourneyFixtureManifest {
@@ -166,6 +264,16 @@ export interface JourneyFixtureManifest {
    * only through --secrets-out.
    */
   resolvedEnv?: Record<string, string>;
+  /** before/canonical/after hashes of the E2E-namespace projection. */
+  stateHashes?: FixtureStateHashes;
+  /** Exact roster accounting for the E2E-managed namespace. */
+  roster?: FixtureRosterReport;
+  /** Exact grant accounting for the canonical caregiver grant. */
+  grants?: FixtureGrantReport;
+  /** Mutable subject-selection state (the Pro flow's starting condition). */
+  subjectSelection?: FixtureSubjectSelectionReport;
+  /** Every postcondition this run asserted, with pass/fail detail. */
+  postconditions?: FixturePostcondition[];
   cleanup: {
     status: "pending" | "reset" | "renewed" | "complete" | "not-required";
     detail?: string;
@@ -185,6 +293,17 @@ export function isSecretEnvName(name: string): boolean {
     SECRET_ENV_NAMES.has(name) ||
     /PASSWORD|TOKEN|PIN|SECRET|COOKIE|AUTHORIZATION/i.test(name)
   );
+}
+
+/**
+ * True when a manifest-visible LABEL looks like something that must never be in
+ * a manifest: an email address, or a long opaque credential-shaped blob. Lane
+ * names, lease owners, aliases and subject labels are all checked against it.
+ */
+export function looksLikeCredential(value: string): boolean {
+  if (typeof value !== "string") return true;
+  if (value.includes("@")) return true; // an address is never a label
+  return /^[A-Za-z0-9+/_-]{40,}={0,2}$/.test(value); // opaque token shape
 }
 
 /**
@@ -229,6 +348,54 @@ export function assertValidManifest(m: JourneyFixtureManifest): void {
     if (isSecretEnvName(k)) errors.push(`resolvedEnv.${k} is secret-named — secrets travel only via --secrets-out`);
     if (typeof v !== "string" || v.length === 0 || v.length > 512 || /[\r\n]/.test(v)) {
       errors.push(`resolvedEnv.${k} must be a non-empty single-line string`);
+    }
+  }
+
+  // ── Lease + exact-convergence reporting ───────────────────────────────────
+  // Manifests are uploaded as CI artifacts and read by humans, so every field
+  // added here is checked for the two things that must never reach one: an
+  // address (the aliases are sanitized labels, never accounts) and a
+  // credential-shaped value.
+  if (m.lease?.leaseOwner !== undefined && looksLikeCredential(m.lease.leaseOwner)) {
+    errors.push("lease.leaseOwner must be a sanitized run/lane label — it looks like an address or a credential");
+  }
+  if (m.lease?.lane !== undefined && !/^[a-z0-9._-]{1,64}$/.test(m.lease.lane)) {
+    errors.push(`lease.lane "${m.lease.lane}" must be a short sanitized label ([a-z0-9._-], ≤64)`);
+  }
+  for (const l of m.lease?.mutable ?? []) {
+    if (!l.resource || looksLikeCredential(l.resource)) {
+      errors.push(`lease.mutable resource "${l.resource}" must be an alias-scoped label, never an address or identifier`);
+    }
+    if (!["held", "refused"].includes(l.status)) errors.push(`lease.mutable.${l.resource}.status must be held|refused`);
+  }
+  const h = m.stateHashes;
+  if (h) {
+    for (const [name, value] of Object.entries({ before: h.before, canonical: h.canonical, after: h.after })) {
+      if (!/^sha256:[0-9a-f]{16}$/.test(value)) {
+        errors.push(`stateHashes.${name} must be sha256:<16 hex>, got "${value}"`);
+      }
+    }
+    if (h.converged !== (h.after === h.canonical)) {
+      errors.push("stateHashes.converged must equal (after === canonical) — a manifest may never claim a convergence its hashes contradict");
+    }
+  }
+  if (m.roster) {
+    if (m.roster.exact !== (m.roster.actualCount === m.roster.expectedCount && m.roster.extraFound.length === m.roster.extraRemoved)) {
+      errors.push("roster.exact must equal (actualCount === expectedCount AND every extra was removed)");
+    }
+    for (const name of m.roster.extraFound) {
+      if (looksLikeCredential(name)) errors.push("roster.extraFound entries must be sanitized display names, never addresses");
+    }
+  }
+  if (m.grants && m.grants.exact !== (m.grants.actualCount === m.grants.expectedCount)) {
+    errors.push("grants.exact must equal (actualCount === expectedCount)");
+  }
+  for (const s of m.subjectSelection?.selected ?? []) {
+    if (looksLikeCredential(s)) errors.push("subjectSelection.selected entries must be subject labels, never addresses");
+  }
+  for (const p of m.postconditions ?? []) {
+    if (!p.name || !["pass", "fail"].includes(p.status)) {
+      errors.push(`postcondition "${p.name}" must carry a name and status pass|fail`);
     }
   }
   if (errors.length) {

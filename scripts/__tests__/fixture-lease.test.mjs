@@ -1,0 +1,279 @@
+/**
+ * Unit tests for the mutable-fixture lease manager
+ * (scripts/ops/fixture-lease.mts). No network, no clock dependency: time is
+ * injected, and the stores are exercised with real concurrent promises.
+ *
+ * The five safety properties the mobile E2E lanes depend on:
+ *   1. two parallel consumers can never hold the same identity,
+ *   2. an expired lease is recovered (an interrupted run never wedges staging),
+ *   3. release is idempotent and never steals another owner's live lease,
+ *   4. owners are unique per run AND per lane/shard,
+ *   5. a lease minted under another tenant is refused outright.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readdirSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import {
+  FixtureLeaseManager,
+  FileLeaseStore,
+  InMemoryLeaseStore,
+  createRouteLeaseStore,
+  isExpired,
+  leaseOwner,
+  sanitizeLane,
+} from "../ops/fixture-lease.mts";
+
+const RESOURCE = "subjects:learner.alpha";
+const TENANT = "tenant-primary-0001";
+
+function at(iso) {
+  return () => new Date(iso);
+}
+
+function manager(store, { owner = "repo/1/1#android-shard1", tenantId = TENANT, ttlMinutes = 20, now = at("2026-08-28T10:00:00.000Z"), staleTakeover = true } = {}) {
+  return new FixtureLeaseManager({ store, owner, tenantId, ttlMinutes, now, staleTakeover });
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Mutual exclusion
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("two parallel mutable consumers cannot lease the same identity", async () => {
+  const store = new InMemoryLeaseStore();
+  const android = manager(store, { owner: "repo/1/1#android-shard1" });
+  const ios = manager(store, { owner: "repo/1/1#ios-shard1" });
+
+  // Both race for the SAME resource at the same instant.
+  const [a, b] = await Promise.all([android.acquire(RESOURCE), ios.acquire(RESOURCE)]);
+  const winners = [a, b].filter((r) => r.acquired);
+  const losers = [a, b].filter((r) => !r.acquired);
+  assert.equal(winners.length, 1, "exactly one lane may hold the mutable identity");
+  assert.equal(losers.length, 1, "the other lane is refused, not queued behind a silent overwrite");
+  assert.equal(losers[0].reason, "held");
+  assert.match(losers[0].detail, /is held by repo\/1\/1#(android|ios)-shard1/);
+  assert.equal(losers[0].heldBy.owner, winners[0].lease.owner, "the loser is told exactly who holds it");
+
+  // And the loser still cannot get in on a later attempt while the lease lives.
+  const retry = await (winners[0].lease.owner.includes("android") ? ios : android).acquire(RESOURCE);
+  assert.equal(retry.acquired, false, "a live lease is not acquirable by a second lane, ever");
+});
+
+test("many parallel acquirers produce exactly one holder", async () => {
+  const store = new InMemoryLeaseStore();
+  const lanes = Array.from({ length: 12 }, (_, i) => manager(store, { owner: `repo/1/1#lane-${i}` }));
+  const results = await Promise.all(lanes.map((m) => m.acquire(RESOURCE)));
+  assert.equal(results.filter((r) => r.acquired).length, 1, "12 racing lanes, one winner");
+  const holder = (await store.read(RESOURCE)).record;
+  assert.equal(holder.resource, RESOURCE);
+  assert.equal(results.find((r) => r.acquired).lease.leaseId, holder.leaseId, "the store holds the winner's record");
+});
+
+test("re-acquiring your OWN live lease is re-entrant and extends the expiry", async () => {
+  const store = new InMemoryLeaseStore();
+  const first = await manager(store, { now: at("2026-08-28T10:00:00.000Z") }).acquire(RESOURCE);
+  assert.equal(first.reason, "fresh");
+  const again = await manager(store, { now: at("2026-08-28T10:05:00.000Z") }).acquire(RESOURCE);
+  assert.equal(again.acquired, true);
+  assert.equal(again.reason, "reentrant", "an interrupted run repairs itself without dropping its own lease");
+  assert.ok(
+    Date.parse(again.lease.expiresAt) > Date.parse(first.lease.expiresAt),
+    "re-acquisition extends the expiry",
+  );
+  assert.notEqual(again.lease.leaseId, first.lease.leaseId, "a renewal mints a NEW lease id");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Expiry / stale recovery
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("expired lease recovery works: the next lane takes over a dead lane's lease", async () => {
+  const store = new InMemoryLeaseStore();
+  const dead = manager(store, { owner: "repo/1/1#android-shard1", ttlMinutes: 20, now: at("2026-08-28T10:00:00.000Z") });
+  const acquired = await dead.acquire(RESOURCE);
+  assert.equal(acquired.acquired, true);
+  assert.equal(acquired.lease.expiresAt, "2026-08-28T10:20:00.000Z");
+
+  // The lane dies without releasing. 19 minutes later the lease is still live.
+  const tooEarly = await manager(store, { owner: "repo/1/1#ios-shard1", now: at("2026-08-28T10:19:00.000Z") }).acquire(RESOURCE);
+  assert.equal(tooEarly.acquired, false, "a live lease is honored right up to its expiry");
+
+  // One minute past expiry, the next lane recovers it — recorded as a takeover.
+  const recovered = await manager(store, { owner: "repo/1/1#ios-shard1", now: at("2026-08-28T10:21:00.000Z") }).acquire(RESOURCE);
+  assert.equal(recovered.acquired, true);
+  assert.equal(recovered.reason, "stale-takeover", "recovery is recorded, never a silent overwrite");
+  assert.equal(recovered.lease.owner, "repo/1/1#ios-shard1");
+  assert.notEqual(recovered.lease.leaseId, acquired.lease.leaseId);
+});
+
+test("staleTakeover:false refuses to recover an expired lease (contract opt-out)", async () => {
+  const store = new InMemoryLeaseStore();
+  await manager(store, { owner: "repo/1/1#a", now: at("2026-08-28T10:00:00.000Z") }).acquire(RESOURCE);
+  const blocked = await manager(store, {
+    owner: "repo/1/1#b",
+    now: at("2026-08-28T11:00:00.000Z"),
+    staleTakeover: false,
+  }).acquire(RESOURCE);
+  assert.equal(blocked.acquired, false);
+  assert.match(blocked.detail, /staleTakeover is disabled/);
+});
+
+test("isExpired treats an unparseable expiry as expired (fail safe, never wedged)", () => {
+  const now = new Date("2026-08-28T10:00:00.000Z");
+  assert.equal(isExpired({ expiresAt: "not-a-date" }, now), true);
+  assert.equal(isExpired({ expiresAt: "2026-08-28T09:59:59.000Z" }, now), true);
+  assert.equal(isExpired({ expiresAt: "2026-08-28T10:00:01.000Z" }, now), false);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Release
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("release is idempotent and never steals another owner's live lease", async () => {
+  const store = new InMemoryLeaseStore();
+  const mine = manager(store, { owner: "repo/1/1#android-shard1" });
+  await mine.acquire(RESOURCE);
+
+  assert.deepEqual(await mine.release(RESOURCE), { released: true, reason: "released" });
+  // Releasing twice is a no-op success, not an error.
+  assert.deepEqual(await mine.release(RESOURCE), { released: false, reason: "not-held" });
+  assert.equal((await store.read(RESOURCE)).record, null);
+
+  // Another lane's live lease survives our release attempt untouched.
+  const theirs = manager(store, { owner: "repo/1/1#ios-shard1" });
+  const held = await theirs.acquire(RESOURCE);
+  const attempt = await mine.release(RESOURCE);
+  assert.equal(attempt.released, false);
+  assert.equal(attempt.reason, "held-by-other");
+  assert.equal((await store.read(RESOURCE)).record.leaseId, held.lease.leaseId, "their lease is intact");
+});
+
+test("releaseAll drops every lease this manager holds and reports each one", async () => {
+  const store = new InMemoryLeaseStore();
+  const m = manager(store);
+  await m.acquire("subjects:learner.alpha");
+  await m.acquire("subjects:learner.beta");
+  assert.equal(m.heldLeases().length, 2);
+  const results = await m.releaseAll();
+  assert.deepEqual(
+    results.map((r) => [r.resource, r.outcome.released]).sort(),
+    [["subjects:learner.alpha", true], ["subjects:learner.beta", true]],
+  );
+  assert.equal(m.heldLeases().length, 0);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Tenant safety
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("a lease minted under a DIFFERENT tenant is refused — even when expired", async () => {
+  const store = new InMemoryLeaseStore();
+  await manager(store, { owner: "repo/1/1#foreign", tenantId: "tenant-foreign-9999", now: at("2026-08-28T10:00:00.000Z") }).acquire(RESOURCE);
+
+  const live = await manager(store, { tenantId: TENANT, now: at("2026-08-28T10:05:00.000Z") }).acquire(RESOURCE);
+  assert.equal(live.acquired, false);
+  assert.equal(live.reason, "cross-tenant");
+  assert.match(live.detail, /DIFFERENT tenant/);
+
+  // Expiry does NOT unlock a cross-tenant record: a tenant mix-up must fail
+  // loudly rather than hand one tenant's identity to another tenant's lane.
+  const expired = await manager(store, { tenantId: TENANT, now: at("2026-08-29T10:00:00.000Z") }).acquire(RESOURCE);
+  assert.equal(expired.acquired, false);
+  assert.equal(expired.reason, "cross-tenant");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Owner identity
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("owners are unique per run, per attempt, and per lane", () => {
+  const base = { GITHUB_REPOSITORY: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY", GITHUB_RUN_ID: "424242", GITHUB_RUN_ATTEMPT: "1" };
+  const androidS1 = leaseOwner("android-shard1", base);
+  const androidS2 = leaseOwner("android-shard2", base);
+  const ios = leaseOwner("ios-shard1", base);
+  const rerun = leaseOwner("android-shard1", { ...base, GITHUB_RUN_ATTEMPT: "2" });
+  const otherRun = leaseOwner("android-shard1", { ...base, GITHUB_RUN_ID: "424243" });
+  const all = new Set([androidS1, androidS2, ios, rerun, otherRun]);
+  assert.equal(all.size, 5, "shard, platform, attempt and run each produce a distinct owner");
+  assert.equal(androidS1, "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/424242/1#android-shard1");
+  assert.equal(leaseOwner("local", { USER: "Ada Lovelace" }), "local:ada-lovelace#local");
+});
+
+test("lane labels are sanitized — an owner never carries an address or a token", () => {
+  assert.equal(sanitizeLane("Android Shard #2"), "android-shard-2");
+  assert.equal(sanitizeLane(""), "lane");
+  assert.equal(sanitizeLane("---"), "lane");
+  assert.ok(!sanitizeLane("parent+e2e@example.com").includes("@"), "no address survives sanitization");
+  assert.ok(sanitizeLane("x".repeat(200)).length <= 64);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Stores
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("FileLeaseStore arbitrates between processes-worth of racers via O_EXCL", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "fixture-lease-"));
+  const store = new FileLeaseStore(dir);
+  const lanes = Array.from({ length: 8 }, (_, i) => manager(store, { owner: `repo/1/1#lane-${i}` }));
+  const results = await Promise.all(lanes.map((m) => m.acquire(RESOURCE)));
+  assert.equal(results.filter((r) => r.acquired).length, 1, "one file, one winner");
+  assert.equal(readdirSync(dir).filter((f) => f.endsWith(".lease.json")).length, 1, "no temp files left behind");
+
+  const winner = lanes[results.findIndex((r) => r.acquired)];
+  assert.equal((await winner.release(RESOURCE)).released, true);
+  assert.equal(readdirSync(dir).filter((f) => f.endsWith(".lease.json")).length, 0, "release removes the slot");
+
+  // The freed slot is immediately claimable, by anyone.
+  assert.equal((await lanes[0].acquire(RESOURCE)).acquired, true);
+});
+
+test("FileLeaseStore rejects a compare-and-set whose slot moved underneath it", async () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "fixture-lease-cas-"));
+  const store = new FileLeaseStore(dir);
+  const first = await manager(store, { owner: "repo/1/1#a" }).acquire(RESOURCE);
+  const stale = (await store.read(RESOURCE)).version;
+  // Someone else replaces the record (a legitimate stale takeover elsewhere).
+  await store.compareAndSet(RESOURCE, stale, { ...first.lease, owner: "repo/1/1#b", leaseId: "other" });
+  // Our write against the version we read must now be refused.
+  assert.equal(await store.compareAndSet(RESOURCE, stale, { ...first.lease, owner: "repo/1/1#c" }), false);
+  assert.equal((await store.read(RESOURCE)).record.owner, "repo/1/1#b", "the winner's record is untouched");
+});
+
+test("createRouteLeaseStore forwards read/cas to the staging fixture-lease route", async () => {
+  const seen = [];
+  const store = createRouteLeaseStore(async (op, body) => {
+    seen.push({ op, ...body });
+    if (op === "read") return { record: null, version: null };
+    return { ok: true };
+  });
+  const m = manager(store, { owner: "repo/1/1#preflight" });
+  const got = await m.acquire(RESOURCE);
+  assert.equal(got.acquired, true);
+  assert.deepEqual(seen.map((s) => s.op), ["read", "cas"], "one read, one atomic compare-and-set");
+  assert.equal(seen[1].expectedVersion, null, "the CAS carries the exact version the read returned");
+  assert.equal(seen[1].record.resource, RESOURCE);
+  assert.equal(seen[1].record.tenantId, TENANT, "the route receives the tenant so it can scope the row");
+});
+
+test("a lost compare-and-set never overwrites the winner", async () => {
+  // A store that accepts the first CAS and then reports the slot as moved.
+  let record = null;
+  let accepted = 0;
+  const store = {
+    async read() {
+      return { record, version: record ? "v-frozen" : null };
+    },
+    async compareAndSet(_resource, _expected, next) {
+      if (accepted++ > 0) return false; // every later racer loses
+      record = next;
+      return true;
+    },
+  };
+  const winner = await manager(store, { owner: "repo/1/1#winner" }).acquire(RESOURCE);
+  assert.equal(winner.acquired, true);
+  const loser = await manager(store, { owner: "repo/1/1#loser" }).acquire(RESOURCE);
+  assert.equal(loser.acquired, false, "the loser is refused rather than clobbering the held lease");
+  assert.equal(record.owner, "repo/1/1#winner", "the winner's record survives the race");
+});

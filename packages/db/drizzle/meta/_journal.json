@@ -1709,6 +1709,13 @@
       "when": 1788000200009,
       "tag": "0243_learner_subject_programs",
       "breakpoints": true
+    },
+    {
+      "idx": 242,
+      "version": "7",
+      "when": 1788000200010,
+      "tag": "0244_e2e_fixture_leases",
+      "breakpoints": true
     }
   ]
 }

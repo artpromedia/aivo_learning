@@ -17,9 +17,9 @@
  * FAMILY_TEST_MODE one: FIXTURE_AUTH_TOKEN must be set and presented on every
  * request via the x-fixture-auth header (else an anonymous 404).
  */
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { eq, and, desc, inArray } from "drizzle-orm";
+import { eq, and, desc, inArray, sql } from "drizzle-orm";
 import {
   createDb,
   tenants,
@@ -31,6 +31,7 @@ import {
   quizQuestions,
   quizSubmissions,
   quizResponses,
+  e2eFixtureLeases,
 } from "@aivo/db";
 import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -427,6 +428,221 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
     } catch (err: any) {
       app.log.error({ err: err?.message }, "pro-entitlement fixture failed");
       return reply.code(500).send({ error: err?.message ?? "pro entitlement fixture failed" });
+    }
+  });
+
+  // ── E2E-NAMESPACE ROSTER REPAIR (extra guard: FIXTURE_AUTH_TOKEN) ────────
+  // The one route that can REMOVE a learner, and it exists solely to make the
+  // E2E roster EXACT: unexpected E2E-managed learners (the orphans a buggy
+  // converge minted) and duplicates of a canonical alias.
+  //
+  // The caller is NEVER trusted. This route re-derives the learner's stored
+  // name from the database and refuses anything whose LAST name token is not
+  // the E2E marker — so a bug, a typo, or a mistaken id in the controller can
+  // only ever reach a learner the E2E contract owns. A real family's learner
+  // sharing the fixture parent is outside the namespace and is refused with
+  // 409 `not_in_e2e_namespace`.
+  //
+  // Removal is a bounded transaction: the dependent rows THIS service's own
+  // fixture routes create (plan assignment, teacher link, quiz submissions and
+  // their responses) then the learner row. Anything else still referencing the
+  // learner makes the delete fail, and the route reports that honestly
+  // (`removed: false` + the constraint) rather than cascading into data it does
+  // not own.
+  const E2E_NAME_MARKER_MAX = 32;
+  app.post("/api/__test__/e2e-learner-remove", async (request, reply) => {
+    if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
+      return reply.code(404).send({ error: "Not found" });
+    }
+    const body = (request.body ?? {}) as { learnerId?: string; expectedName?: string; nameMarker?: string };
+    const learnerId = (body.learnerId ?? "").trim();
+    const marker = (body.nameMarker ?? "").trim();
+    if (!UUID_RE.test(learnerId)) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_id_must_be_uuid" });
+    }
+    if (!marker || marker.length > E2E_NAME_MARKER_MAX || /\s/.test(marker)) {
+      return reply
+        .code(422)
+        .send({ error: "unprocessable_fixture", detail: "name_marker_required_single_token" });
+    }
+    try {
+      const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+      if (!learner) {
+        // Already gone is the state the caller wanted — idempotent by design.
+        return reply.code(200).send({ removed: true, reason: "already_absent", detail: "learner does not exist" });
+      }
+
+      // THE GUARD: the stored name decides, not the caller's claim.
+      const storedName = String(learner.name ?? "").trim();
+      const tokens = storedName.split(/\s+/).filter(Boolean);
+      const inNamespace =
+        tokens.length >= 2 && tokens[tokens.length - 1].toLowerCase() === marker.toLowerCase();
+      if (!inNamespace) {
+        return reply.code(409).send({
+          removed: false,
+          reason: "not_in_e2e_namespace",
+          detail:
+            `refusing to remove learner ${learnerId}: its stored name does not end in the E2E marker "${marker}" — ` +
+            "this route only ever touches E2E-managed records",
+        });
+      }
+      // Second guard: the caller's expectation must match what is stored, so a
+      // stale roster read can never remove a learner that has since been renamed.
+      const expected = (body.expectedName ?? "").trim();
+      if (expected && expected.toLowerCase() !== storedName.toLowerCase()) {
+        return reply.code(409).send({
+          removed: false,
+          reason: "name_mismatch",
+          detail: `refusing to remove learner ${learnerId}: caller expected a different stored name (stale roster read)`,
+        });
+      }
+
+      await db.transaction(async (tx) => {
+        const submissionIds = (
+          await tx.select({ id: quizSubmissions.id }).from(quizSubmissions).where(eq(quizSubmissions.learnerId, learnerId))
+        ).map((r) => r.id);
+        if (submissionIds.length > 0) {
+          await tx.delete(quizResponses).where(inArray(quizResponses.submissionId, submissionIds));
+          await tx.delete(quizSubmissions).where(inArray(quizSubmissions.id, submissionIds));
+        }
+        await tx.delete(learnerTeachers).where(eq(learnerTeachers.learnerId, learnerId));
+        await tx.delete(learnerPlanAssignments).where(eq(learnerPlanAssignments.learnerId, learnerId));
+        await tx.delete(learners).where(eq(learners.id, learnerId));
+      });
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "E2E_FIXTURE_LEARNER_REMOVED",
+        tenantId: learner.tenantId,
+        learnerId,
+        resourceId: learnerId,
+        actor: { userId: learner.parentId ?? null, role: "system" },
+        details: { storedName, marker, reason: "e2e_namespace_convergence" },
+      });
+      return reply.code(200).send({
+        removed: true,
+        reason: "removed",
+        detail: `E2E-managed learner "${storedName}" removed from the canonical roster`,
+      });
+    } catch (err: any) {
+      // A foreign key still pointing at this learner is a legitimate outcome:
+      // report it verbatim so the preflight fails with the real cause instead
+      // of this route cascading into rows it does not own.
+      app.log.error({ err: err?.message }, "e2e-learner-remove failed");
+      return reply.code(200).send({
+        removed: false,
+        reason: "delete_failed",
+        detail: `learner ${learnerId} could not be removed: ${err?.message ?? "unknown error"}`,
+      });
+    }
+  });
+
+  // ── EXCLUSIVE MUTABLE-FIXTURE LEASES (extra guard: FIXTURE_AUTH_TOKEN) ────
+  // The single shared authority the E2E lanes arbitrate through. Every write is
+  // ONE statement whose WHERE clause carries the version the caller read, so two
+  // lanes racing for the same resource cannot both win: the loser affects zero
+  // rows and is told it lost. See packages/db/drizzle/0244_e2e_fixture_leases.sql.
+  //
+  // The route stores and returns records verbatim; expiry, stale takeover,
+  // re-entrancy and tenant refusal are decided by the caller
+  // (scripts/ops/fixture-lease.mts), which is unit-tested against these exact
+  // semantics. The route's own job is the atomicity, and only that.
+  const LEASE_RESOURCE_RE = /^[A-Za-z0-9:._-]{1,128}$/;
+  app.post("/api/__test__/fixture-lease", async (request, reply) => {
+    if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
+      return reply.code(404).send({ error: "Not found" });
+    }
+    const body = (request.body ?? {}) as {
+      op?: string;
+      resource?: string;
+      expectedVersion?: string | null;
+      record?: {
+        resource?: string;
+        owner?: string;
+        leaseId?: string;
+        tenantId?: string;
+        acquiredAt?: string;
+        expiresAt?: string;
+      } | null;
+    };
+    const resource = (body.resource ?? "").trim();
+    if (!LEASE_RESOURCE_RE.test(resource)) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "resource_must_be_a_short_logical_name" });
+    }
+
+    const readRow = async () => {
+      const [row] = await db.select().from(e2eFixtureLeases).where(eq(e2eFixtureLeases.resource, resource)).limit(1);
+      if (!row) return { record: null, version: null };
+      return {
+        record: {
+          resource: row.resource,
+          owner: row.owner,
+          leaseId: row.leaseId,
+          tenantId: row.tenantId,
+          acquiredAt: new Date(row.acquiredAt).toISOString(),
+          expiresAt: new Date(row.expiresAt).toISOString(),
+        },
+        version: String(row.version),
+      };
+    };
+
+    try {
+      if (body.op === "read") {
+        return reply.code(200).send(await readRow());
+      }
+      if (body.op !== "cas") {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "op_must_be_read_or_cas" });
+      }
+
+      const expectedVersion = body.expectedVersion ?? null;
+
+      // RELEASE: delete only while the row is still at the caller's version.
+      if (body.record === null || body.record === undefined) {
+        if (expectedVersion === null) {
+          // "Delete the empty slot" — already true, so the caller has won.
+          return reply.code(200).send({ ok: true });
+        }
+        const deleted = await db
+          .delete(e2eFixtureLeases)
+          .where(and(eq(e2eFixtureLeases.resource, resource), eq(e2eFixtureLeases.version, Number(expectedVersion))))
+          .returning({ resource: e2eFixtureLeases.resource });
+        return reply.code(200).send({ ok: deleted.length === 1 });
+      }
+
+      const rec = body.record;
+      if (!rec.owner || !rec.expiresAt || !UUID_RE.test(rec.tenantId ?? "")) {
+        return reply.code(422).send({ error: "unprocessable_fixture", detail: "record_requires_owner_tenantId_expiresAt" });
+      }
+      const values = {
+        resource,
+        owner: String(rec.owner).slice(0, 256),
+        leaseId: UUID_RE.test(rec.leaseId ?? "") ? rec.leaseId! : randomUUID(),
+        tenantId: rec.tenantId!,
+        acquiredAt: new Date(rec.acquiredAt ?? Date.now()),
+        expiresAt: new Date(rec.expiresAt),
+      };
+
+      if (expectedVersion === null) {
+        // CLAIM A FREE SLOT: exactly one concurrent inserter can win.
+        const inserted = await db
+          .insert(e2eFixtureLeases)
+          .values({ ...values, version: 1 })
+          .onConflictDoNothing({ target: e2eFixtureLeases.resource })
+          .returning({ resource: e2eFixtureLeases.resource });
+        return reply.code(200).send({ ok: inserted.length === 1 });
+      }
+
+      // REPLACE (renewal or stale takeover): one statement, guarded by version.
+      const updated = await db
+        .update(e2eFixtureLeases)
+        .set({ ...values, version: sql`${e2eFixtureLeases.version} + 1` })
+        .where(and(eq(e2eFixtureLeases.resource, resource), eq(e2eFixtureLeases.version, Number(expectedVersion))))
+        .returning({ resource: e2eFixtureLeases.resource });
+      return reply.code(200).send({ ok: updated.length === 1 });
+    } catch (err: any) {
+      app.log.error({ err: err?.message }, "fixture-lease failed");
+      return reply.code(500).send({ error: err?.message ?? "fixture lease failed" });
     }
   });
 }

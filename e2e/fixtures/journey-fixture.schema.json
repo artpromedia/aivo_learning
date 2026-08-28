@@ -5,41 +5,141 @@
   "description": "Manifest emitted by the staging fixture controller and consumed by Android Maestro, iOS Maestro, web Playwright, and journey-evidence suites. Carries logical aliases resolved to concrete staging IDs plus non-secret fingerprints. A manifest never contains a password, PIN, session token, invitation token, or access token.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "fixtureRevision", "environment", "lease", "owner", "generatedAt", "entries", "cleanup"],
+  "required": [
+    "schemaVersion",
+    "fixtureRevision",
+    "environment",
+    "lease",
+    "owner",
+    "generatedAt",
+    "entries",
+    "cleanup"
+  ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": {
+      "const": 1
+    },
     "fixtureRevision": {
       "type": "string",
       "pattern": "^r\\d{4}-\\d{2}-\\d{2}\\.\\d+$",
       "description": "Revision of required-state.yaml this manifest satisfies (e.g. r2026-08-20.1)."
     },
     "environment": {
-      "enum": ["staging", "local", "ci-ephemeral"],
+      "enum": [
+        "staging",
+        "local",
+        "ci-ephemeral"
+      ],
       "description": "production is intentionally not a member — the controller rejects production hosts and namespaces."
     },
     "lease": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["namespace", "platform", "createdAt", "expiresAt"],
+      "required": [
+        "namespace",
+        "platform",
+        "createdAt",
+        "expiresAt"
+      ],
       "properties": {
-        "namespace": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "platform": { "enum": ["android", "ios", "web", "shared"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "expiresAt": { "type": "string", "format": "date-time" }
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "platform": {
+          "enum": [
+            "android",
+            "ios",
+            "web",
+            "shared"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lane": {
+          "type": "string",
+          "pattern": "^[a-z0-9._-]{1,64}$",
+          "description": "The lane that owns this run's mutable fixtures (android-shard2, ios-preflight, seed). Shards and platforms are distinct lanes."
+        },
+        "leaseOwner": {
+          "type": "string",
+          "maxLength": 256,
+          "description": "Owner of the exclusive mutable-identity leases: ${repo}/${runId}/${attempt}#${lane}. Never an address or a token."
+        },
+        "mutable": {
+          "type": "array",
+          "description": "Exclusive leases held (or refused) over the mutable fixture identities.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "resource",
+              "status"
+            ],
+            "properties": {
+              "resource": {
+                "type": "string",
+                "maxLength": 128,
+                "description": "Alias-scoped logical resource, e.g. subjects:learner.alpha."
+              },
+              "status": {
+                "enum": [
+                  "held",
+                  "refused"
+                ]
+              },
+              "acquisition": {
+                "enum": [
+                  "fresh",
+                  "reentrant",
+                  "stale-takeover"
+                ]
+              },
+              "leaseId": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
       }
     },
     "owner": {
       "type": "string",
       "description": "Owning workflow run (repo/runId/attempt) or `local:<operator>`."
     },
-    "generatedAt": { "type": "string", "format": "date-time" },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
     "entries": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["alias", "resolvedIds", "expectedState", "fingerprints", "verification", "action"],
+        "required": [
+          "alias",
+          "resolvedIds",
+          "expectedState",
+          "fingerprints",
+          "verification",
+          "action"
+        ],
         "properties": {
           "alias": {
             "enum": [
@@ -66,18 +166,32 @@
           },
           "resolvedIds": {
             "type": "object",
-            "additionalProperties": { "type": "string", "maxLength": 512 },
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 512
+            },
             "propertyNames": {
-              "not": { "pattern": "(?i)password|token|pin|secret|cookie|authorization" }
+              "not": {
+                "pattern": "(?i)password|token|pin|secret|cookie|authorization"
+              }
             }
           },
           "expectedState": {
             "type": "object",
-            "additionalProperties": { "type": ["string", "number", "boolean"] }
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
           },
           "fingerprints": {
             "type": "object",
-            "additionalProperties": { "type": "string", "pattern": "^sha256:[0-9a-f]{12}$" },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{12}$"
+            },
             "description": "sha256:<first 12 hex> of secret values — drift detection without disclosure."
           },
           "verification": {
@@ -85,17 +199,48 @@
             "oneOf": [
               {
                 "additionalProperties": false,
-                "required": ["status", "detail"],
-                "properties": { "status": { "enum": ["verified", "failed"] }, "detail": { "type": "string" } }
+                "required": [
+                  "status",
+                  "detail"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "verified",
+                      "failed"
+                    ]
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                }
               },
               {
                 "additionalProperties": false,
-                "required": ["status", "reason"],
-                "properties": { "status": { "const": "unverified" }, "reason": { "type": "string" } }
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "unverified"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
               }
             ]
           },
-          "action": { "enum": ["reused", "created", "repaired", "reset", "renewed"] }
+          "action": {
+            "enum": [
+              "reused",
+              "created",
+              "repaired",
+              "reset",
+              "renewed"
+            ]
+          }
         }
       }
     },
@@ -104,16 +249,210 @@
       "description": "Non-secret env bridge for the run's VERIFIED state: MAESTRO_* names → controller-resolved identities (ids, names, slugs). Secret-named env vars never appear here.",
       "additionalProperties": false,
       "patternProperties": {
-        "^MAESTRO_[A-Z0-9_]+$": { "type": "string", "minLength": 1, "maxLength": 512 }
+        "^MAESTRO_[A-Z0-9_]+$": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
       }
     },
     "cleanup": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["status"],
+      "required": [
+        "status"
+      ],
       "properties": {
-        "status": { "enum": ["pending", "reset", "renewed", "complete", "not-required"] },
-        "detail": { "type": "string" }
+        "status": {
+          "enum": [
+            "pending",
+            "reset",
+            "renewed",
+            "complete",
+            "not-required"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "stateHashes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "canonical",
+        "after",
+        "converged"
+      ],
+      "description": "Content-addressed hashes of the E2E-namespace projection. converged == (after === canonical); repeated convergence must reproduce the same after hash.",
+      "properties": {
+        "before": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{16}$",
+          "description": "Observed projection at each subsystem's first read this run (pre-mutation)."
+        },
+        "canonical": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{16}$",
+          "description": "Intended canonical projection, derived from required-state.yaml alone."
+        },
+        "after": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{16}$",
+          "description": "Observed projection after convergence."
+        },
+        "converged": {
+          "type": "boolean"
+        }
+      }
+    },
+    "roster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedCount",
+        "actualCount",
+        "aliasesResolved",
+        "extraFound",
+        "extraRemoved",
+        "duplicatesRepaired",
+        "nonE2ePreserved",
+        "exact"
+      ],
+      "description": "Exact-convergence accounting for the E2E-managed namespace. Counts are equalities, never floors; nonE2ePreserved records data deliberately left untouched.",
+      "properties": {
+        "expectedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actualCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "aliasesResolved": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extraFound": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "description": "Sanitized display names of unexpected E2E-managed learners."
+        },
+        "extraRemoved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicatesRepaired": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nonE2ePreserved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exact": {
+          "type": "boolean"
+        }
+      }
+    },
+    "grants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expectedCount",
+        "actualCount",
+        "duplicatesRepaired",
+        "exact"
+      ],
+      "properties": {
+        "expectedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "actualCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicatesRepaired": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "withheldKey": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "exact": {
+          "type": "boolean"
+        }
+      }
+    },
+    "subjectSelection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planId",
+        "selected",
+        "targetUnselected",
+        "reset"
+      ],
+      "description": "The mutable subject selection as the ordinary billing read reports it. targetUnselected MUST be true before the Pro subject-selection flow on every platform.",
+      "properties": {
+        "planId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "targetSubject": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "selected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "targetUnselected": {
+          "type": "boolean"
+        },
+        "reset": {
+          "type": "boolean"
+        }
+      }
+    },
+    "postconditions": {
+      "type": "array",
+      "description": "Named postconditions this run asserted. A fail on a blocking verb stops the lane before Maestro starts.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "status",
+          "detail"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
       }
     }
   }

@@ -44,7 +44,12 @@ manifestVersion: 1
 revision: r2026-08-25.1
 # Must match e2e/fixtures/required-state.yaml `revision` (the closure
 # aggregator rejects evidence produced against any other fixture revision).
-fixtureRevision: r2026-08-20.1
+# r2026-08-28.1: the fixture contract gained its machine-readable `canonical:`
+# block — the EXACT roster/grant/subject-selection state every lane starts from
+# — plus `mutableLeases:`. Convergence is now an equality over the E2E-managed
+# namespace instead of a subset check, so manifests produced before this
+# revision cannot stand as evidence for it.
+fixtureRevision: r2026-08-28.1
 requiredRoles: [parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
 
 journeys:

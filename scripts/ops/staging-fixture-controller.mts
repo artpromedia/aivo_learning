@@ -93,6 +93,7 @@ import {
   type FixtureService,
 } from "./staging-fixture-controller-core.mts";
 import { FIXTURE_ALIASES, type FixtureAlias } from "../../e2e/fixtures/schema.ts";
+import { FileLeaseStore, createRouteLeaseStore, type LeaseStore } from "./fixture-lease.mts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REQUIRED_STATE_PATH = path.resolve(HERE, "../../e2e/fixtures/required-state.yaml");
@@ -112,6 +113,10 @@ interface CliArgs {
   auditLog: string | null;
   only: FixtureAlias[] | null;
   secretsOut: string | null;
+  /** Consuming lane (`android-shard2`, `ios-preflight`) — the lease owner's distinguishing half. */
+  lane: string | null;
+  /** Local lease directory; without it (and without the fixture route) `preflight` fails honestly. */
+  leaseDir: string | null;
 }
 
 function usage(): never {
@@ -126,6 +131,10 @@ function usage(): never {
       "  renew       re-lease per-suite tokens (invite aliases) + extend the lease expiry — LEASE-ONLY, never provisions",
       "  converge    full convergence in one pass: provision + reset semantics + fresh",
       "              per-suite invite leases, every selected alias verified (non-PR CI lane)",
+      "  preflight   LANE-LOCAL reconvergence run immediately before a mutable device flow: acquires the",
+      "              EXCLUSIVE mutable-identity lease, re-arms the mutable state (subject selection) to the",
+      "              exact canonical set, re-asserts the exact E2E roster, and FAILS before Maestro starts",
+      "              whenever the contract cannot be established. Creates nothing new.",
       "  cleanup     release the lease, remove per-run artifacts (never durable accounts)",
       "",
       "flags:",
@@ -140,6 +149,10 @@ function usage(): never {
       "                          unknown names exit 2 with the valid list)",
       "  --secrets-out <path>    write per-suite RAW tokens leased THIS run as NAME=value lines, file mode 600",
       "                          (env names per e2e/fixtures/schema.ts ALIAS_ENV_BRIDGE; never printed, never in the manifest)",
+      "  --lane <label>          consuming lane (android-shard2, ios-preflight, seed) — distinguishes shards and",
+      "                          platforms so two lanes never share a mutable-identity lease owner (default: platform)",
+      "  --lease-dir <path>      LOCAL lease store (a shared directory, atomic via O_EXCL). Hosted CI leases through",
+      "                          the staging fixture-lease route instead, which FIXTURE_AUTH_TOKEN unlocks.",
       "",
       "credentials come from env ONLY (E2E_STAGING_PARENT_EMAIL/PASSWORD, MAESTRO_LEARNER_PIN (4 digits;",
       "legacy MAESTRO_LEARNER_PIN_D1..D4 also accepted), MAESTRO_{CAREGIVER,TEACHER,THERAPIST}_{EMAIL,PASSWORD}, ...);",
@@ -186,6 +199,8 @@ function parseArgs(argv: string[]): CliArgs {
     auditLog: get("--audit-log"),
     only,
     secretsOut: get("--secrets-out"),
+    lane: get("--lane"),
+    leaseDir: get("--lease-dir"),
   };
 }
 
@@ -378,6 +393,28 @@ export function buildFixturesApi(
       );
       if (!j.planId) throw new Error("web /api/__test__/pro-entitlement answered without a planId");
       return { planId: j.planId, status: j.status ?? null };
+    },
+    async removeLearner(input) {
+      // NAMESPACE-GUARDED removal. The route re-derives the learner's stored
+      // name and refuses (409 not_in_e2e_namespace) anything whose last token
+      // is not the marker — the caller's assertion is never taken on trust,
+      // because a bug on this side would delete a real family's learner.
+      const j = await testRoute<{ removed?: boolean; reason?: string; detail?: string }>(
+        "family-svc",
+        "e2e-learner-remove",
+        input,
+        [200, 409],
+      );
+      return { removed: j.removed === true, detail: j.detail ?? j.reason ?? "" };
+    },
+    async lease(op, body) {
+      const j = await testRoute<{ record?: unknown; version?: string | null; ok?: boolean }>(
+        "family-svc",
+        "fixture-lease",
+        { op, ...body },
+        [200, 409],
+      );
+      return j;
     },
   };
 }
@@ -574,6 +611,13 @@ function buildLiveApi(base: string, env: Record<string, string | undefined>): Co
         const r = await req("PATCH", `/api/bff/family/api/access/grants/${encodeURIComponent(grantId)}/permissions`, { permissions }, session);
         if (r.status >= 300) throw new Error(`grant permissions patch failed: HTTP ${r.status}`);
       },
+      async revoke(session, grantId) {
+        // The parent's OWN revoke route — used only to repair DUPLICATE grants
+        // so the caregiver contract stays exactly one ACCEPTED grant. A 404
+        // means it is already gone, which is the state we wanted.
+        const r = await req("DELETE", `/api/bff/family/api/access/grants/${encodeURIComponent(grantId)}`, undefined, session);
+        if (r.status >= 300 && r.status !== 404) throw new Error(`grant revoke failed: HTTP ${r.status}`);
+      },
     },
     billing: {
       async planIds(session) {
@@ -655,7 +699,39 @@ function buildLiveApi(base: string, env: Record<string, string | undefined>): Co
     // module). A wired route answering 404 fails with `staging-test-mode:`.
     ...(env.FIXTURE_AUTH_TOKEN ? { fixtures: buildFixturesApi(base, env.FIXTURE_AUTH_TOKEN) } : {}),
   };
+  // The roster-repair capability is the fixture route, surfaced under its own
+  // group so core's namespace guard sits between the convergence logic and the
+  // only call that can delete anything.
+  if (api.fixtures?.removeLearner) {
+    const removeLearner = api.fixtures.removeLearner.bind(api.fixtures);
+    api.roster = {
+      async removeLearner(_session, input) {
+        return removeLearner(input);
+      },
+    };
+  }
   return api;
+}
+
+/**
+ * The lease store hosted CI uses: the staging fixture-lease route, reached with
+ * the same header-authenticated transport as every other fixture route. Absent
+ * FIXTURE_AUTH_TOKEN there is no store — and `preflight`, which must hold an
+ * exclusive lease, then fails honestly instead of pretending it holds one.
+ * `--lease-dir` gives local runs a real (O_EXCL-atomic) store on a shared
+ * directory without any staging dependency.
+ */
+export function buildLeaseStore(api: ControllerApi, leaseDir: string | null): LeaseStore | undefined {
+  if (leaseDir) return new FileLeaseStore(path.resolve(leaseDir));
+  const lease = api.fixtures?.lease;
+  if (!lease) return undefined;
+  return createRouteLeaseStore(async (op, body) =>
+    lease(op, {
+      resource: body.resource,
+      ...(body.expectedVersion !== undefined ? { expectedVersion: body.expectedVersion } : {}),
+      ...(body.record !== undefined ? { record: body.record } : {}),
+    }),
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -671,6 +747,8 @@ async function main(): Promise<void> {
 
   log(`staging-fixture-controller ${args.verb} → ${args.base} (namespace=${namespace}, platform=${args.platform})`);
 
+  const api = buildLiveApi(args.base, process.env);
+  const leaseStore = buildLeaseStore(api, args.leaseDir);
   const result = await runController(
     {
       verb: args.verb,
@@ -681,8 +759,9 @@ async function main(): Promise<void> {
       requiredStateText,
       env: process.env,
       only: args.only ?? undefined,
+      lane: args.lane ?? undefined,
     },
-    { api: buildLiveApi(args.base, process.env), log },
+    { api, log, ...(leaseStore ? { leaseStore } : {}) },
   );
 
   // Local audit record (append-only JSONL) — written even when the verb failed.
@@ -713,10 +792,45 @@ async function main(): Promise<void> {
     log(`${mark} [${e.action}] ${e.alias} — ${detail}`);
   }
 
-  if (result.blockingFailures.length > 0) {
+  // Exact-convergence summary: the counts, the leases, and every postcondition.
+  // A lane that stops here should be able to read WHY off this block alone.
+  const m = result.manifest;
+  if (m.roster) {
     log(
-      `\n✗ ${args.verb} FAILED for ${result.blockingFailures.length} alias(es): ` +
-        result.blockingFailures.map((f) => f.alias).join(", "),
+      `\nroster: ${m.roster.actualCount}/${m.roster.expectedCount} E2E-managed (${m.roster.aliasesResolved.join(", ") || "none"}); ` +
+        `extras removed ${m.roster.extraRemoved}, duplicates repaired ${m.roster.duplicatesRepaired}, ` +
+        `${m.roster.nonE2ePreserved} non-E2E record(s) preserved`,
+    );
+  }
+  if (m.grants) log(`grants: ${m.grants.actualCount}/${m.grants.expectedCount} ACCEPTED (duplicates repaired ${m.grants.duplicatesRepaired})`);
+  if (m.subjectSelection) {
+    log(
+      `subjects: plan=${m.subjectSelection.planId || "?"} selected=[${m.subjectSelection.selected.join(", ") || "none"}] ` +
+        `target="${m.subjectSelection.targetSubject ?? "?"}" unselected=${m.subjectSelection.targetUnselected}` +
+        `${m.subjectSelection.reset ? " (re-armed this run)" : ""}`,
+    );
+  }
+  for (const l of m.lease.mutable ?? []) {
+    log(`lease ${l.status === "held" ? "✓" : "✗"} ${l.resource} — ${l.detail ?? l.status}`);
+  }
+  if (m.stateHashes) {
+    log(`state: before=${m.stateHashes.before} after=${m.stateHashes.after} canonical=${m.stateHashes.canonical} converged=${m.stateHashes.converged}`);
+  }
+  for (const pc of result.postconditions) {
+    log(`${pc.status === "pass" ? "✓" : "✗"} postcondition ${pc.name} — ${pc.detail}`);
+  }
+
+  if (result.blockingFailures.length > 0) {
+    // BLOCKING aliases only: on a scoped verb the other failures are recorded
+    // in the manifest but were never this run's job to fix.
+    const failedAliases = [...new Set(result.blockingFailures.map((f) => f.alias))].filter((alias) =>
+      result.manifest.entries.some((e) => e.alias === alias && e.verification.status === "failed"),
+    );
+    const failedPostconditions = result.postconditions.filter((pc) => pc.status === "fail").map((pc) => pc.name);
+    log(
+      `\n✗ ${args.verb} FAILED — ` +
+        `${failedAliases.length} alias(es): ${failedAliases.join(", ") || "(none)"}` +
+        (failedPostconditions.length > 0 ? `; ${failedPostconditions.length} postcondition(s): ${failedPostconditions.join(", ")}` : ""),
     );
     log(
       "  (`fixture-auth:` = provide FIXTURE_AUTH_TOKEN to this run; `staging-test-mode:` = enable the named " +
