@@ -1,0 +1,128 @@
+# Model cache + the ONE controlled synchronizer (Prompt 03, WS4).
+#
+# Artifact-storage posture:
+#   * the AUTHORITATIVE artifacts live in the approved object store
+#     (versioned, retained, server-side encrypted, content-addressed,
+#     immutable manifests, signed receipts, access-logged) — this PVC is a
+#     SERVING CACHE, reconstructable at any time;
+#   * exactly ONE writer: the cache-sync CronJob below. Inference replicas
+#     mount the same volume READ-ONLY (see inference-replicas.yaml);
+#   * every sync re-verifies hashes from bytes and freezes the entry
+#     read-only; a mismatch leaves NO partial entry, so a corrupt cache
+#     blocks readiness rather than serving bad weights;
+#   * no automatic cross-region replication: one sync targets one region's
+#     volume, explicitly.
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aivo-model-cache
+  namespace: aivo-model-serving
+spec:
+  accessModes: [ReadOnlyMany, ReadWriteOnce]
+  resources:
+    requests:
+      storage: 400Gi
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aivo-model-cache-sync
+  namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/name: aivo-model-cache-sync
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: aivo-model-cache-sync
+  namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/name: aivo-model-cache-sync
+spec:
+  # On demand in practice (`kubectl create job --from=cronjob/...`); the
+  # schedule is a safety re-verification, not a content-changing sync.
+  schedule: "17 4 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: aivo-model-cache-sync
+        spec:
+          restartPolicy: Never
+          serviceAccountName: aivo-model-cache-sync
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: sync
+              image: ghcr.io/artpromedia/aivo-ali-inference@sha256:0000000000000000000000000000000000000000000000000000000000000000
+              command: [python3, /opt/aivo/infra/runpod/scripts/sync_model_cache.py, sync]
+              args:
+                - --snapshot=$(AIVO_SNAPSHOT_PATH)
+                - --cache-volume=/models
+                - --expected-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)
+                - --region=$(AIVO_REGION)
+              env:
+                - name: AIVO_SNAPSHOT_PATH
+                  valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: snapshotPath } }
+                - name: AIVO_MODEL_SNAPSHOT_DIGEST
+                  valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: modelSnapshotDigest } }
+                - name: AIVO_REGION
+                  valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: region } }
+                # SERVING-read identity — never the training principal.
+                - name: AIVO_MODEL_OBJECT_STORE_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef: { name: aivo-model-object-store-serving, key: accessKeyId }
+                - name: AIVO_MODEL_OBJECT_STORE_SECRET_KEY
+                  valueFrom:
+                    secretKeyRef: { name: aivo-model-object-store-serving, key: secretAccessKey }
+                - name: AIVO_TRAINING_RECEIPT_KEY_V1
+                  valueFrom: { secretKeyRef: { name: aivo-model-signing, key: receiptKeyV1 } }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: ["ALL"] }
+              volumeMounts:
+                # The ONLY writable mount of this volume in the cluster.
+                - { name: model-cache, mountPath: /models }
+                - { name: tmp, mountPath: /tmp }
+          volumes:
+            - name: model-cache
+              persistentVolumeClaim: { claimName: aivo-model-cache }
+            - { name: tmp, emptyDir: {} }
+---
+# Binding configmaps: the digest-pinned identity each replica serves.
+# Values are PLACEHOLDERS until a real acquired snapshot and built image
+# exist; the runtime refuses to become ready on a mismatch.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-binding-a
+  namespace: aivo-model-serving
+data:
+  deploymentId: "dep-aivo-educore-PLACEHOLDER-shadow"
+  imageDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  modelSnapshotDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  snapshotPath: "snapshots/aivo-educore/PLACEHOLDER"
+  region: "us"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-binding-b
+  namespace: aivo-model-serving
+data:
+  deploymentId: "dep-aivo-educore-PLACEHOLDER-shadow"
+  imageDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  modelSnapshotDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  snapshotPath: "snapshots/aivo-educore/PLACEHOLDER"
+  region: "us"

@@ -1,0 +1,50 @@
+{
+  "$comment": "Container supply-chain record for the Aivo ALI inference image (Prompt 03, WS4). Every field marked null is UNPROVEN in this environment: no image has been built here (no registry credentials, no builder). A null is BLOCKED_REAL_ENV, never an implied pass — CI refuses a deployment config whose imageDigest is unpinned, so a null here cannot silently ship.",
+  "recordVersion": 1,
+  "image": {
+    "name": "ghcr.io/artpromedia/aivo-ali-inference",
+    "dockerfile": "docker/Dockerfile.ali-inference",
+    "sourceCommit": null,
+    "imageDigest": null,
+    "buildTimestamp": null,
+    "baseImage": {
+      "ref": "vllm/vllm-openai",
+      "pinnedByDigest": true,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "note": "PLACEHOLDER pin — an operator substitutes the digest they reviewed; a floating tag is refused by CI."
+    }
+  },
+  "pins": {
+    "vllm": "from the pinned base image digest",
+    "cudaRuntime": "from the pinned base image digest",
+    "safetensors": "0.5.3",
+    "numpy": "2.2.6",
+    "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 4.57.1, peft 0.15.2, accelerate 1.7.0, bitsandbytes 0.45.5, datasets 3.6.0)"
+  },
+  "attestations": {
+    "sbom": { "required": true, "format": "CycloneDX", "digest": null },
+    "vulnerabilityScan": { "required": true, "tool": "trivy-or-grype", "digest": null, "maxSeverityAllowed": "HIGH-with-review" },
+    "signature": { "required": true, "tool": "cosign", "identity": null }
+  },
+  "runtimePosture": {
+    "nonRoot": true,
+    "runAsUser": 10001,
+    "readOnlyRootFilesystem": true,
+    "capabilitiesDropped": ["ALL"],
+    "writablePaths": ["/tmp", "/var/run/aivo", "/dev/shm"],
+    "sshDaemon": false,
+    "developmentTools": false,
+    "latestTagUsed": false,
+    "modelWeightsBakedIn": false,
+    "secretsInLayers": false
+  },
+  "verificationCommands": [
+    "docker build -f docker/Dockerfile.ali-inference -t aivo-ali-inference .",
+    "docker buildx imagetools inspect ghcr.io/artpromedia/aivo-ali-inference:<tag> --format '{{json .Manifest.Digest}}'",
+    "syft ghcr.io/artpromedia/aivo-ali-inference@<digest> -o cyclonedx-json > sbom.json && sha256sum sbom.json",
+    "trivy image --exit-code 1 --severity CRITICAL ghcr.io/artpromedia/aivo-ali-inference@<digest>",
+    "cosign sign --yes ghcr.io/artpromedia/aivo-ali-inference@<digest>",
+    "cosign verify ghcr.io/artpromedia/aivo-ali-inference@<digest> --certificate-identity-regexp '.*artpromedia.*'"
+  ],
+  "status": "BLOCKED_REAL_ENV: no image built in this environment (no registry credentials or builder); every digest above is null and no deployment can pin one."
+}

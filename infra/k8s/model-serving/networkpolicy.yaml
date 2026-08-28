@@ -1,0 +1,118 @@
+# Fail-closed network policy for the Aivo inference replicas.
+#
+# The NETWORK half of the two-half egress control (the application half is
+# services/model-serving-svc/src/model_serving_svc/egress.py). Together:
+# a hosted-provider call is impossible from code AND from the network.
+#
+# Posture:
+#   * default deny for ALL ingress and egress in the namespace;
+#   * the ONLY ingress to a replica is model-serving-svc → proxy :9090;
+#     nothing may reach the raw vLLM port (it is loopback-bound anyway);
+#   * egress is limited to in-cluster DNS and the object-store/metrics
+#     endpoints — no route to any hosted LLM provider exists;
+#   * the model-cache synchronizer is the only workload with object-store
+#     WRITE-side egress, and it is a separate identity from the replicas.
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: aivo-model-serving
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  # No rules = deny everything. Every allowance below is explicit.
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aivo-ali-inference-ingress
+  namespace: aivo-model-serving
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: aivo-ali-inference
+  policyTypes: [Ingress]
+  ingress:
+    # ONLY the gateway may call a replica, and only on the proxy port.
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: aivo-services }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: model-serving-svc }
+      ports:
+        - { protocol: TCP, port: 9090 }
+    # Prometheus scrape of the proxy's /metrics.
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: aivo-observability }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: prometheus }
+      ports:
+        - { protocol: TCP, port: 9090 }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aivo-ali-inference-egress
+  namespace: aivo-model-serving
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: aivo-ali-inference
+  policyTypes: [Egress]
+  egress:
+    # Cluster DNS only.
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # OTel collector for traces/metrics (no payloads ever leave).
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: aivo-observability }
+          podSelector:
+            matchLabels: { app.kubernetes.io/name: otel-collector }
+      ports:
+        - { protocol: TCP, port: 4317 }
+  # NOTE: there is deliberately NO egress rule to the public internet.
+  # Inference replicas never reach a hosted LLM provider, a model hub, or
+  # the object store: the snapshot arrives via the read-only cache volume
+  # written by the separate synchronizer identity below.
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aivo-model-cache-sync-egress
+  namespace: aivo-model-serving
+spec:
+  # The ONE controlled writer of the serving cache. Separate identity from
+  # the inference replicas, with the only object-store egress allowance.
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: aivo-model-cache-sync
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: kube-system }
+          podSelector:
+            matchLabels: { k8s-app: kube-dns }
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # Object store (authoritative artifacts) over TLS only.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.0.0/16   # link-local / cloud metadata
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - { protocol: TCP, port: 443 }

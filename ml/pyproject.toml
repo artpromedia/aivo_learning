@@ -28,6 +28,9 @@ pythonpath = ["src"]
 python_version = "3.11"
 # The CI gate runs `python -m mypy` from this directory with no path
 # argument (reusable-python-validate.yml), so the files list lives here.
-files = ["src"]
-mypy_path = "src"
+# `runtime` is the Prompt-03 serving layer (vLLM posture, startup gate,
+# response adapter). It ships to the inference Pod, so it is typechecked
+# with the rest of the package rather than sitting outside the gate.
+files = ["src", "runtime"]
+mypy_path = "src:runtime:../infra/runpod"
 ignore_missing_imports = true

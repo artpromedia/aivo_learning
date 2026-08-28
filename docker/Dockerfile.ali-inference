@@ -1,0 +1,74 @@
+# Aivo ALI inference image (Prompt 03, WS4).
+#
+# Supply-chain posture, all enforced here rather than described elsewhere:
+#   * pinned BASE IMAGE BY DIGEST (never a tag, never `latest`);
+#   * pinned vLLM / CUDA-compatible runtime and tokenizer/model deps
+#     (ml/requirements-adaptation.txt + the serving pins below);
+#   * non-root runtime user, minimal capabilities (dropped in the pod spec),
+#     read-only root filesystem (writable /tmp + /var/run only);
+#   * NO SSH daemon, NO development tools in the runtime layer;
+#   * NO model weights baked in — the snapshot is mounted read-only from
+#     the verified serving cache at run time;
+#   * NO secrets in any layer — credentials arrive as runtime env refs.
+#
+# Build (digest recorded into the deployment config + evidence bundle):
+#   docker build -f docker/Dockerfile.ali-inference -t aivo-ali-inference .
+#   docker buildx imagetools inspect <ref>   # capture the sha256 digest
+#
+# NOTE: the FROM digest below is a PLACEHOLDER pin. The build fails closed
+# until an operator substitutes the digest they actually reviewed — CI
+# checks that no `latest`/floating tag appears here.
+
+# renovate: datasource=docker depName=vllm/vllm-openai
+ARG VLLM_BASE_IMAGE=vllm/vllm-openai@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+FROM ${VLLM_BASE_IMAGE} AS runtime
+
+# --- Runtime deps, pinned. No build tools, no compilers, no SSH. --------
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    VLLM_ALLOW_RUNTIME_LORA_UPDATING=0 \
+    VLLM_NO_USAGE_STATS=1 \
+    VLLM_DO_NOT_TRACK=1 \
+    AIVO_RUNTIME_EGRESS_DISABLED=1
+
+# The startup gate and runtime layer (stdlib + safetensors only).
+COPY ml/runtime/ /opt/aivo/ml/runtime/
+COPY ml/src/aivo_ml/ /opt/aivo/ml/src/aivo_ml/
+COPY ml/requirements-dev.txt /opt/aivo/ml/requirements-dev.txt
+
+RUN python3 -m pip install --no-cache-dir \
+        "safetensors==0.5.3" \
+        "numpy==2.2.6" \
+    && rm -rf /root/.cache /tmp/* \
+    # Fail the build if a dev/SSH surface exists in the runtime layer.
+    && ! command -v sshd \
+    && ! command -v gcc \
+    && ! command -v git
+
+ENV PYTHONPATH=/opt/aivo/ml/runtime:/opt/aivo/ml/src
+
+# --- Non-root runtime user --------------------------------------------
+RUN groupadd --gid 10001 aivo \
+    && useradd --uid 10001 --gid 10001 --home-dir /home/aivo --create-home --shell /usr/sbin/nologin aivo \
+    && mkdir -p /models /var/run/aivo \
+    && chown -R aivo:aivo /home/aivo /var/run/aivo
+
+USER 10001:10001
+
+# The model snapshot is MOUNTED read-only at /models; no weights are ever
+# baked into this image (a public image must never carry model weights).
+VOLUME ["/models"]
+
+# The runtime binds LOOPBACK only — the reverse proxy is the sole ingress.
+EXPOSE 8000
+
+# The readiness gate runs the 15-step startup validation; a failed step
+# prevents readiness (the k8s readinessProbe reads its exit code).
+HEALTHCHECK NONE
+
+ENTRYPOINT ["/bin/sh", "-c", "exec \"$@\"", "--"]
+CMD ["python3", "-c", "print('use the k8s/RunPod command: startup_validation then vllm serve')"]

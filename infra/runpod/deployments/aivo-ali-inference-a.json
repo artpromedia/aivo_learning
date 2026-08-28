@@ -1,0 +1,31 @@
+{
+  "$comment": "Replica A of the two-independent-Pods inference HYPOTHESIS (not a proven decision). TEMPLATE: imageDigest / modelSnapshotDigest are null on purpose — `deploy.py plan` REFUSES this file until an operator fills the real pinned digests from the built image and the acquired snapshot. Secrets are NAMES only; RunPod substitutes values server-side.",
+  "name": "aivo-ali-inference-a",
+  "workload": "inference",
+  "cloudType": "SECURE_CLOUD",
+  "gpuProfile": "rtx-6000-ada-48gb",
+  "gpuCount": 1,
+  "imageDigest": null,
+  "modelSnapshotDigest": null,
+  "adapterDigests": [],
+  "region": "us",
+  "dataCenterIds": ["US-KS-2"],
+  "costCeilingUsdPerHour": 1.2,
+  "maxReplicas": 2,
+  "replicaIndex": 0,
+  "containerDiskGb": 60,
+  "volumeGb": 200,
+  "volumeMountPath": "/models",
+  "volumeReadOnly": true,
+  "ports": [],
+  "secretRefs": [
+    { "envVar": "AIVO_RUNTIME_PROXY_TOKEN", "secretName": "AIVO_RUNTIME_PROXY_TOKEN" },
+    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V1" }
+  ],
+  "env": {
+    "AIVO_REPLICA_NAME": "aivo-ali-inference-a",
+    "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0"
+  },
+  "idempotencyKey": "aivo-ali-inference-a-v1"
+}

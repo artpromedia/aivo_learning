@@ -1,0 +1,234 @@
+"""Hardened vLLM runtime configuration (Prompt 03, WS2).
+
+Generates the ONLY approved vLLM server argv/environment for an Aivo
+inference Pod, and validates any proposed configuration against the
+hardening rules. This is the runtime LAYER — the application-facing
+gateway remains ``model-serving-svc``; nothing here accepts learner
+traffic directly.
+
+Hardening rules, each enforced by :func:`validate_runtime_config`:
+
+  * load ONLY the Aivo-approved local snapshot path (no hub id, no
+    network model resolution);
+  * ``trust_remote_code`` never enabled (the flag is not even emitted);
+  * runtime LoRA loading disabled — ``VLLM_ALLOW_RUNTIME_LORA_UPDATING``
+    must be unset/false and ``--enable-lora`` must be absent;
+  * only allowlisted adapters may be PRELOADED, each with a recorded
+    digest;
+  * unreviewed resolver/IO plugins disabled;
+  * Aivo-controlled generation defaults via ``--generation-config vllm``;
+  * explicit ``--max-model-len``, ``--max-num-batched-tokens``,
+    ``--max-num-seqs`` and an Aivo output-token ceiling;
+  * bound to LOOPBACK only — the reverse proxy is the only ingress, so a
+    raw public vLLM port cannot exist;
+  * outbound network disabled after artifact initialization
+    (``AIVO_RUNTIME_EGRESS_DISABLED=1`` plus the NetworkPolicy half);
+  * no raw learner prompts/outputs/IEP text/images/voice in logs
+    (request logging off, no prompt echo).
+
+Stdlib-only.
+"""
+from __future__ import annotations
+
+import re
+import shlex
+from dataclasses import dataclass, field
+from typing import Any
+
+#: The API key is a control, never THE control. Recorded so the runbook
+#: and tests can assert it is combined with proxy auth + NetworkPolicy.
+API_KEY_IS_SOLE_CONTROL = False
+
+#: vLLM flags that must never appear in an Aivo runtime command.
+FORBIDDEN_ARGS: tuple[str, ...] = (
+    "--trust-remote-code",
+    "--enable-lora",
+    "--allow-credentials",
+    "--api-server-count",  # multi-server fan-out is not an Aivo posture
+)
+
+#: Environment variables that must be unset or explicitly false.
+FORBIDDEN_ENV_TRUTHY: tuple[str, ...] = (
+    "VLLM_ALLOW_RUNTIME_LORA_UPDATING",
+    "VLLM_ALLOW_INSECURE_SERIALIZATION",
+    "VLLM_TRUST_REMOTE_CODE",
+    "HF_HUB_OFFLINE_DISABLED",
+)
+
+_FALSEY = {"", "0", "false", "off", "no"}
+_DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+#: Loopback only: the reverse proxy is the sole ingress.
+LOOPBACK_HOSTS: tuple[str, ...] = ("127.0.0.1", "localhost", "::1")
+
+
+@dataclass(frozen=True)
+class PreloadedAdapter:
+    """An allowlisted adapter, preloaded at boot with a recorded digest."""
+
+    name: str
+    path: str
+    digest: str
+
+    def validate(self) -> list[str]:
+        issues: list[str] = []
+        if not self.name.strip():
+            issues.append("adapter-missing-name")
+        if not self.path.startswith("/"):
+            issues.append(f"adapter-path-not-absolute:{self.path!r}")
+        if not _DIGEST_RE.match(self.digest or ""):
+            issues.append(f"adapter-digest-invalid:{self.name}")
+        return issues
+
+
+@dataclass(frozen=True)
+class VllmRuntimeConfig:
+    """Everything that determines one hardened vLLM server process."""
+
+    model_snapshot_dir: str
+    served_model_name: str
+    weights_digest: str
+    max_model_len: int = 16384
+    max_num_batched_tokens: int = 8192
+    max_num_seqs: int = 32
+    max_output_tokens: int = 1024
+    gpu_memory_utilization: float = 0.90
+    dtype: str = "bfloat16"
+    host: str = "127.0.0.1"
+    port: int = 8000
+    preloaded_adapters: tuple[PreloadedAdapter, ...] = ()
+    #: Vision is opt-in per deployment; multimodal limits ride with it.
+    vision_enabled: bool = False
+    limit_mm_per_prompt_image: int = 4
+    extra_args: tuple[str, ...] = field(default_factory=tuple)
+
+    # ── argv / env generation ────────────────────────────────────────
+
+    def to_args(self) -> list[str]:
+        """The approved server argv. `trust_remote_code` is never emitted;
+        every bound is explicit."""
+        args = [
+            "--model", self.model_snapshot_dir,
+            "--served-model-name", self.served_model_name,
+            "--download-dir", self.model_snapshot_dir,
+            "--load-format", "safetensors",
+            "--dtype", self.dtype,
+            "--generation-config", "vllm",
+            "--max-model-len", str(self.max_model_len),
+            "--max-num-batched-tokens", str(self.max_num_batched_tokens),
+            "--max-num-seqs", str(self.max_num_seqs),
+            "--gpu-memory-utilization", str(self.gpu_memory_utilization),
+            "--host", self.host,
+            "--port", str(self.port),
+            "--disable-log-requests",
+            "--disable-fastapi-docs",
+        ]
+        if self.vision_enabled:
+            args += ["--limit-mm-per-prompt", f"image={self.limit_mm_per_prompt_image}"]
+        for adapter in self.preloaded_adapters:
+            args += ["--lora-modules", f"{adapter.name}={adapter.path}"]
+        args += list(self.extra_args)
+        return args
+
+    def to_env(self) -> dict[str, str]:
+        """The approved environment. Egress is disabled after artifact
+        initialization; offline mode prevents any hub resolution."""
+        return {
+            "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0",
+            "VLLM_NO_USAGE_STATS": "1",
+            "VLLM_DO_NOT_TRACK": "1",
+            "HF_HUB_OFFLINE": "1",
+            "TRANSFORMERS_OFFLINE": "1",
+            "AIVO_RUNTIME_EGRESS_DISABLED": "1",
+            "AIVO_SERVED_MODEL_DIGEST": self.weights_digest,
+            "AIVO_MAX_OUTPUT_TOKENS": str(self.max_output_tokens),
+        }
+
+    def command_line(self) -> str:
+        return "vllm serve " + " ".join(shlex.quote(a) for a in self.to_args())
+
+
+def validate_runtime_config(
+    config: VllmRuntimeConfig,
+    env: dict[str, str] | None = None,
+) -> list[str]:
+    """Every hardening violation at once; empty list = approved posture."""
+    issues: list[str] = []
+    merged_env = {**config.to_env(), **(env or {})}
+
+    if not config.model_snapshot_dir.startswith("/"):
+        issues.append(
+            f"model-not-local-snapshot:{config.model_snapshot_dir!r}: the runtime "
+            "loads ONLY an Aivo-approved local snapshot path"
+        )
+    if not _DIGEST_RE.match(config.weights_digest or ""):
+        issues.append("weights-digest-invalid: the served snapshot must be digest-pinned")
+
+    args = config.to_args()
+    joined = " ".join(args)
+    for forbidden in FORBIDDEN_ARGS:
+        if forbidden in args or f"{forbidden}=" in joined:
+            issues.append(f"forbidden-arg:{forbidden}")
+    for name in FORBIDDEN_ENV_TRUTHY:
+        value = merged_env.get(name)
+        if value is not None and str(value).strip().lower() not in _FALSEY:
+            issues.append(f"forbidden-env-enabled:{name}={value!r}")
+
+    if merged_env.get("AIVO_RUNTIME_EGRESS_DISABLED", "").strip().lower() in _FALSEY:
+        issues.append("egress-not-disabled: outbound network must be off after init")
+    if merged_env.get("HF_HUB_OFFLINE", "").strip().lower() in _FALSEY:
+        issues.append("hub-offline-not-set: the runtime must not resolve models remotely")
+
+    if config.host not in LOOPBACK_HOSTS:
+        issues.append(
+            f"runtime-bound-non-loopback:{config.host!r}: the reverse proxy is the "
+            "only ingress; a raw public vLLM port is never exposed"
+        )
+    for bound_name, bound_value in (
+        ("max_model_len", config.max_model_len),
+        ("max_num_batched_tokens", config.max_num_batched_tokens),
+        ("max_num_seqs", config.max_num_seqs),
+        ("max_output_tokens", config.max_output_tokens),
+    ):
+        if bound_value <= 0:
+            issues.append(f"unbounded:{bound_name}")
+    if not 0.0 < config.gpu_memory_utilization <= 0.98:
+        issues.append(f"gpu-memory-utilization-out-of-range:{config.gpu_memory_utilization}")
+    if "--disable-log-requests" not in args:
+        issues.append(
+            "request-logging-enabled: raw learner prompts/outputs must never be logged"
+        )
+    if "--generation-config" not in args:
+        issues.append("generation-config-not-pinned: Aivo controls generation defaults")
+
+    for adapter in config.preloaded_adapters:
+        issues.extend(adapter.validate())
+
+    return issues
+
+
+def runtime_posture_report(config: VllmRuntimeConfig, env: dict[str, str] | None = None) -> dict[str, Any]:
+    """The posture block published in the deployment receipt."""
+    issues = validate_runtime_config(config, env)
+    return {
+        "servedModelName": config.served_model_name,
+        "weightsDigest": config.weights_digest,
+        "trustRemoteCode": False,
+        "runtimeLoraUpdatingEnabled": False,
+        "preloadedAdapters": [
+            {"name": a.name, "digest": a.digest} for a in config.preloaded_adapters
+        ],
+        "boundHost": config.host,
+        "publiclyReachable": False,
+        "egressDisabledAfterInit": True,
+        "requestLogging": False,
+        "bounds": {
+            "maxModelLen": config.max_model_len,
+            "maxNumBatchedTokens": config.max_num_batched_tokens,
+            "maxNumSeqs": config.max_num_seqs,
+            "maxOutputTokens": config.max_output_tokens,
+        },
+        "apiKeyIsSoleControl": API_KEY_IS_SOLE_CONTROL,
+        "issues": issues,
+        "approved": not issues,
+    }

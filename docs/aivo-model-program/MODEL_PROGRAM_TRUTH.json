@@ -120,7 +120,13 @@
     "docs/aivo-model-program/DATASET_RELEASE_RUNBOOK.md",
     "docs/aivo-model-program/BASELINE_BAKEOFF.md",
     "docs/aivo-model-program/QLORA_TRAINING_RUNBOOK.md",
-    "docs/aivo-model-program/MODEL_LINEAGE.md"
+    "docs/aivo-model-program/MODEL_LINEAGE.md",
+    "docs/aivo-model-program/RUNPOD_DEPLOYMENT_RUNBOOK.md",
+    "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md",
+    "docs/aivo-model-program/CAPACITY_QUALIFICATION.md",
+    "docs/aivo-model-program/SHADOW_CANARY_RUNBOOK.md",
+    "docs/aivo-model-program/ROLLBACK_RUNBOOK.md",
+    "docs/aivo-model-program/COST_MODEL.md"
   ],
 
   "blockedRealEnvItems": [
@@ -128,6 +134,29 @@
     "Real GPU qualification (smoke + FSDP2)",
     "Real baseline evaluation across the 14 educational-quality and safety categories",
     "Production-scale, license-cleared corpus acquisition",
-    "Model serving proven against a real vLLM/ONNX runtime under load"
-  ]
+    "Model serving proven against a real vLLM/ONNX runtime under load",
+    "RunPod Secure Cloud Pod creation (no AIVO_RUNPOD_API_KEY)",
+    "Aivo ALI inference image build, SBOM, scan and signature (no builder/registry credentials)",
+    "Two-replica failover demonstration (no deployment)",
+    "GPU benchmark and load-test matrix execution (no GPU endpoint)",
+    "Cost per successful learner interaction (no real measurements)",
+    "Shadow and canary rollout (no registered candidate)"
+  ],
+
+  "servingPlaneStatus": {
+    "status": "BLOCKED_REAL_ENV",
+    "runpodResourcesCreated": 0,
+    "inferenceImageBuilt": false,
+    "gpuMeasurementsExist": false,
+    "costPerSuccessfulInteraction": null,
+    "shadowRunning": false,
+    "canaryRunning": false,
+    "note": "The RunPod control plane, private vLLM runtime, replica manifests, startup validation, tenant isolation, load-test matrix, cost model and shadow/canary controller are implemented and proven against local fakes. NOTHING has been deployed or measured: no RunPod API key, no object-store credentials, no GPU and no built image exist in this environment.",
+    "evidence": [
+      "infra/runpod/aivo_runpod/lifecycle.py",
+      "ml/runtime/startup_validation.py",
+      "infra/k8s/model-serving/supply-chain-record.json",
+      "docs/aivo-model-program/CAPACITY_QUALIFICATION.md"
+    ]
+  }
 }
