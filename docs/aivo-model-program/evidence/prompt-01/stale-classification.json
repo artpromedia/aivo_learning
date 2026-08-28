@@ -1,0 +1,3287 @@
+{
+ "startingCommit": "22a45266b1bfbb93537ec2dbd99dae5425be44bf",
+ "staleBranch": "origin/claude/aivo-educore-open-weight-production-6qq6b8",
+ "mergeBase": "3feaa4928fec75d38be25d75d99e91175a7c93a8",
+ "totalFiles": 359,
+ "classificationTally": {
+  "REIMPLEMENT_AGAINST_CURRENT_MAIN": 71,
+  "PORT_AFTER_HARDENING": 54,
+  "NEEDS_HUMAN_DECISION": 162,
+  "DISCARD": 24,
+  "ALREADY_SUPERSEDED": 47,
+  "PORT_WITHOUT_CHANGE": 1
+ },
+ "note": "completePerFile lists every one of the 359 stale-branch files with its classification. 'agent' rows carry per-file detail from the reconciliation audit (see groups); 'rule' rows apply the group classification from STALE_BRANCH_RECONCILIATION.md.",
+ "completePerFile": [
+  {
+   "path": ".github/workflows/ci.yml",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/codeql.yml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/gpu-release-qualification.yml",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/gpu-runtime-qualification.yml",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/gpu-training-smoke.yml",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": ".github/workflows/ml-runner-image.yml",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "CODEOWNERS",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/__tests__/absorbed-redirects.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/campaigns/page.tsx",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/datasets/page.tsx",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/deployments/page.tsx",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/intel/evals/page.tsx",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/__tests__/model-ops-consoles-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/artifacts/[artifactId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/artifacts/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/audit/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/audit/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/bake-offs/[id]/BakeoffRerunClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/bake-offs/[id]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/bake-offs/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/campaigns/[campaignId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/campaigns/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/campaigns/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/candidates/CandidatesClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/candidates/[candidateId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/candidates/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/capacity/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/capacity/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/datasets/[manifestId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/datasets/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/datasets/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/deployments/[deploymentId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/deployments/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/deployments/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/evaluations/[scorecardId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/evaluations/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/incidents/[incidentId]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/incidents/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/incidents/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/routing/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/routing/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/tutors/[tutorKey]/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/tutors/loading.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/app/platform/model-ops/tutors/page.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ArtifactActionsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ArtifactRegistry.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/AuditClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/BakeoffDetail.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CampaignRunDetail.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CampaignWizard.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CampaignsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CandidateDetail.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CapacityClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/CoverageMatrix.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/DatasetsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/DeploymentBits.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/DeploymentsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/EvaluationActionsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/IncidentRecord.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/IncidentsClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ModelOpsActions.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ModelOpsBits.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ModelOpsConfirmDialog.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/PrimaryModelPanel.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/RoutingClient.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/ScorecardDetail.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/TutorReadiness.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/artifact-registry-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/bakeoff-detail-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/campaign-wizard-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/candidate-detail-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/datasets-campaigns-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/deployments-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/model-ops-bits.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/model-ops-confirm-dialog.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/routing-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/scorecard-detail-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/model-ops/__tests__/tutor-readiness-capacity-render.test.tsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/nav/__tests__/nav-registry.test.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/components/nav/platform-admin-nav.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/copy.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-adapter.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-candidates-bakeoffs.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-deployments-routing.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-incident-audit-adapter.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-scorecard-artifact.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/__tests__/model-ops-wizard.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/platform-api/model-ops-shared.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/platform-api/model-ops-wizard.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/platform-api/model-ops.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/__tests__/model-ops-candidate-caps.test.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/__tests__/model-ops.test.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/__tests__/role-matrix.test.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/intel.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/model-ops.ts",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "apps/platform-admin/src/lib/rbac/roles.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ci/components.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/01-IA-AND-ROUTES.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/02-ROLES-AND-PERMISSIONS.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/03-STATE-VOCABULARY.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/04-CONFIRMATION-LANGUAGE.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/05-DATA-CONTRACTS.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/06-ACCESSIBILITY-AND-ACCEPTANCE.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/07-CAMPAIGN-BUILDER-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/08-DEPLOYMENT-LADDER-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/09-TUTOR-READINESS-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/10-ROUTING-POLICY-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/11-GPU-CAPACITY-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/12-INCIDENT-AUDIT-SPEC.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/CONTEXT.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/README.md",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/Model Operations.dc.html",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/Model Ops Mobile.dc.html",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/State Gallery.dc.html",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/ios-frame.jsx",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/prototypes/support.js",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/01-overview.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/02-candidates.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/03-bakeoff.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/04-training-data.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/05-campaigns.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/06-campaign-wizard-step1.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/07-campaign-wizard-review.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/08-evaluations.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/09-artifacts-lineage.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/10-deployments.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/11-deployments-guarded-confirm.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/12-tutor-readiness.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/13-routing.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/14-capacity-cost.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/15-incidents.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/16-audit.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/17-mobile-readonly.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "design_handoff_aivo_educore/screens/18-state-gallery.png",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "docker/Dockerfile.ml-runner",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "docker/Dockerfile.model-serving",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/ADMIN_ACCEPTANCE.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/BASE_MODEL_APPROVAL_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/CURRENT_STATE_AUDIT.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/E2E_ACCEPTANCE.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/EVALUATION_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/FINAL_REPORT.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/GAP_LEDGER.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/GPU_ARCHITECTURE.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/OPEN_WEIGHT_STRATEGY.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/ROLLBACK_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/ROLLOUT_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/SECURITY_AND_PRIVACY.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/SERVING_ARCHITECTURE.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/TRAINING_DATA_PLAN.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/ai-svc.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/contracts-pkg.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/db-schema.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/docs-adr.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/infra-ci.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/ml-python.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/model-serving.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/platform-admin.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/tests-evidence.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/aivo-educore-production/subsystem-audits/tutor-stack.md",
+   "gitStatus": "A",
+   "classification": "DISCARD",
+   "source": "rule"
+  },
+  {
+   "path": "docs/tutor-agent-program/FINAL_REPORT.md",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "docs/tutor-agent-program/FOURTEEN_TUTOR_MATRIX.md",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "infra/helm/aivo-service/templates/networkpolicy.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/helm/aivo-service/values-production.yaml",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/helm/aivo-service/values.yaml",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/alerts.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/binding-configmap.example.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/external-secret.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/kustomization.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/networkpolicy.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/inference/vllm-educore.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/external-secret.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/kustomization.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/namespace.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/networkpolicy.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/overlays/four-gpu/kustomization.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/overlays/four-gpu/patch-gpu.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/overlays/single-gpu/kustomization.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/overlays/single-gpu/patch-gpu.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/pvcs.yaml",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/k8s/training/training-campaign-job.yaml",
+   "gitStatus": "R057",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "infra/terraform/modules/object-storage/main.tf",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/README.md",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/educhat-reference.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/llama-3.1-8b-instruct.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/mistral-7b-instruct-v0.3.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/qwen2.5-coder-7b-instruct.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/qwen2.5-math-7b-instruct.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/acquisition-candidates/qwen3-8b.json",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "rule"
+  },
+  {
+   "path": "ml/artifacts/aivo-educore-v0.1.0/CORRECTION.md",
+   "gitStatus": "A",
+   "classification": "PORT_WITHOUT_CHANGE",
+   "source": "reconciliation-doc",
+   "note": "Ported on this branch (cross-references adapted to the canonical ledger)."
+  },
+  {
+   "path": "ml/requirements-adaptation.txt",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/acquire_base_model.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/generate_tiny_fixture.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/gpu_qualification.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/gpu_smoke.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/scripts/review_queue.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/scripts/run_tutor_engine_campaign.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/__init__.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/cache.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/policy.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/providers.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/receipts.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/acquisition/service.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/__init__.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/base.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/llama.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/mistral.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/adapters/qwen.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/bakeoff.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/campaign.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/corpus/bias_analysis.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/corpus/edu_quality.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/corpus/tutor_agent.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/__init__.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/benchmarks.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/runners.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/scorecard.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/evals/suite.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/export.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/__init__.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/device_plan.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/dist_checkpoint.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/fsdp.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/gpu/profiles.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/receipts.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/recipes.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/src/aivo_ml/training/quantize.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/src/aivo_ml/training/track_a.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/fixtures/fixtures_manifest.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-llama31/LICENSE.txt",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-llama31/README.md",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-llama31/config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-llama31/tokenizer_config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-mistral7b/LICENSE.txt",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-mistral7b/README.md",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-mistral7b/config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-mistral7b/tokenizer_config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/LICENSE.txt",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/README.md",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/generation_config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/model.safetensors",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/model_card.md",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/special_tokens_map.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/tokenizer.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/fixtures/tiny-qwen2/tokenizer_config.json",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/test_acquisition.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_adapters.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_bakeoff.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_edu_quality.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_eval_repair.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_evals.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/test_export_runtime.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/test_fixture_integrity.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_gpu.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_receipts.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "ml/tests/test_recipes.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_review_queue.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_track_a.py",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "ml/tests/test_tutor_agent_corpus.py",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AccessBarrierEvent.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ActionCandidate.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AdaptivePolicyOutcome.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoDeploymentQualification.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoEduCoreArtifact.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoModelCard.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoModelLineage.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoQuantizationReport.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AivoTrainingStageReceipt.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ApiErrorEnvelope.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AppliedDecisionReceipt.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/AssessmentEvidence.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelApproval.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelCandidate.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelCompatibilityReport.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelSecurityReview.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelSnapshot.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BaseModelTerms.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/BrainIdentity.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/CandidateBakeOff.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/CandidateComparisonReport.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/CapabilityReadiness.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ContentArtifactRef.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/CurriculumNodeRef.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/GovernedProfileRevisionRef.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/GpuExecutionProfile.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/LearnerGoalProgressState.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/LearnerRubricState.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/LearnerSkillState.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelCandidateEvaluation.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelCapacitySnapshot.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelDeploymentBinding.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelRoutingPolicy.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelRoutingReceipt.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelScorecardRef.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelSelectionDecision.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ModelTrainingRecipe.schema.json",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/NextBestLearningActionDecision.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/ObservedStateCheckpointRef.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/PurposeGrant.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TrainingCampaignRecord.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TrainingDatasetManifestRecord.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TrainingSourceRecord.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentActionCandidate.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentDecision.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentObservation.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentOutcome.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentProfile.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentReadiness.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentScorecard.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentToolCall.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentToolResult.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTrainingExample.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTrajectory.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTurnEnvelope.schema.json",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/TutorCapabilityPack.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/UnavailableStateEnvelope.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/schemas/VersionPins.schema.json",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/educore-production.test.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/educore-production.ts",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/fixtures.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/index.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/model-plane.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/schema.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "packages/aivo-intelligence-contracts/src/version.ts",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/drizzle/0225_educore_production.sql",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/drizzle/down/0225_educore_production.down.sql",
+   "gitStatus": "A",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/drizzle/meta/_journal.json",
+   "gitStatus": "M",
+   "classification": "NEEDS_HUMAN_DECISION",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/src/schema/index.ts",
+   "gitStatus": "M",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/src/schema/model-deployments.ts",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "agent"
+  },
+  {
+   "path": "packages/db/src/schema/model-program.ts",
+   "gitStatus": "M",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "agent"
+  },
+  {
+   "path": "scripts/ci/check-no-large-weights.mjs",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/src/ai_svc/services/llm_gateway.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/src/ai_svc/services/routing_receipts.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/src/ai_svc/services/self_hosted_route.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/tests/test_routing_receipts.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/ai-svc/tests/test_self_hosted_route.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/Dockerfile",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/__init__.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/server.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/aivo_vllm_runtime/verify.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/runtime-vllm/qualify.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/contracts.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/educore_contracts.py",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/main.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/routes/educore.py",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_e2e_model_program.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_educore_api.py",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_educore_contracts.py",
+   "gitStatus": "A",
+   "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_gateway.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_receipt_gate.py",
+   "gitStatus": "M",
+   "classification": "ALREADY_SUPERSEDED",
+   "source": "rule"
+  },
+  {
+   "path": "services/model-serving-svc/tests/test_vllm_runtime_contract.py",
+   "gitStatus": "A",
+   "classification": "PORT_AFTER_HARDENING",
+   "source": "rule"
+  }
+ ],
+ "groups": [
+  {
+   "group": "contracts + db stale files",
+   "files": [
+    {
+     "path": "packages/db/drizzle/0225_educore_production.sql",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "packages/db/drizzle/0225_help_attachment_scan_lifecycle.sql (main already owns migration number 0225; journal runs to 0242_planning_assistant)",
+     "schemaCompatibility": "Direct migration-number collision. Main's 0225 is help_attachment_scan_lifecycle; this stale file reuses 0225 for an unrelated EduCore base-model/routing/qualification domain. It ALTERs base_model_registry (widen status varchar(16)->varchar(24), add provider/immutable_revision/terms_typed/etc.) and creates model_routing_policies, deployment_qualifications, training_stage_receipts. Main's base_model_registry is still varchar(16) legacy vocabulary, so the intent is NOT superseded, but the number is taken.",
+     "securityPosture": "Design is governance-sound (tri-state terms UNVERIFIED fails closed, DB-level two-person CHECKs, content-addressed sha256 char(71) digests, insert-only evidence) but cannot be applied under a colliding number.",
+     "rationale": "Renumbering to the next free slot (0243+) and re-sequencing in the journal is a human decision requiring DBA review; applying as 0225 would corrupt the migration ledger. Do NOT copy as-authoritative."
+    },
+    {
+     "path": "packages/db/drizzle/down/0225_educore_production.down.sql",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "packages/db/drizzle/down/0225_help_attachment_scan_lifecycle.down.sql (occupies the 0225 down slot)",
+     "schemaCompatibility": "Down-migration filename collides with main's existing 0225_help_attachment_scan_lifecycle.down.sql. DROPs model_routing_policies, deployment_qualifications, training_stage_receipts.",
+     "securityPosture": "n/a beyond parent migration.",
+     "rationale": "Must be renumbered in lockstep with its up-migration; cannot land at 0225. Human/DBA decision."
+    },
+    {
+     "path": "packages/db/drizzle/meta/_journal.json",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "packages/db/drizzle/meta/_journal.json (main journal has idx 223..240, tags 0225_help_attachment_scan_lifecycle .. 0242_planning_assistant)",
+     "schemaCompatibility": "Stale journal appends idx 223 tag 0225_educore_production immediately after idx 222 (0224_help_support_attachments) and contains NOTHING past it. Main's journal already assigns idx 223 to 0225_help_attachment_scan_lifecycle and continues through idx 240. Merging the stale journal as-is truncates 18 real migrations (0225..0242) and double-books idx 223.",
+     "securityPosture": "n/a.",
+     "rationale": "Journal is the authoritative migration ledger; any edit must be regenerated by drizzle after the migration is renumbered. This is the single highest-risk file in the group. Human decision required; never copy."
+    },
+    {
+     "path": "packages/db/src/schema/model-deployments.ts",
+     "classification": "PORT_AFTER_HARDENING",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "No equivalent \u2014 model_deployment_bindings table (migrations 0201_model_deployment_bindings.sql + 0215_binding_receipt_gate.sql, both present in main) is NOT mapped in packages/db/src/schema in current main.",
+     "schemaCompatibility": "Faithful drizzle mirror of an already-existing table; comment states it 'changes NOTHING about the table, it only maps it.' Closes a real schema-parity gap that still exists in main. New file, so no git conflict.",
+     "securityPosture": "Safe: read-only mapping, introduces no new writer, no new gateway, no new learner-state DB. Preserves receipt_status verified|unverified_legacy gate semantics from 0215 rather than grandfathering.",
+     "rationale": "Genuinely useful and non-superseded. Harden by re-verifying every column type/nullability against main's current 0201/0215 SQL (timestamps WITHOUT time zone, artifact_digest text vs char(71), receipt_status varchar(20)) before adding, since 622 commits may have altered the table."
+    },
+    {
+     "path": "packages/db/src/schema/index.ts",
+     "classification": "PORT_AFTER_HARDENING",
+     "mergeConflictRisk": "low",
+     "currentMainEquivalent": "packages/db/src/schema/index.ts (main exports ./model-program.js at line 116; no model-deployments export)",
+     "schemaCompatibility": "Single added line: export * from './model-deployments.js'. Only meaningful if model-deployments.ts is ported.",
+     "securityPosture": "n/a.",
+     "rationale": "Trivial one-line barrel export; re-apply onto current main's evolved index (context around it has moved) only together with model-deployments.ts."
+    },
+    {
+     "path": "packages/db/src/schema/model-program.ts",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "medium",
+     "currentMainEquivalent": "packages/db/src/schema/model-program.ts (main's baseModelRegistry still status varchar(16), legacy candidate|evaluating|approved|rejected; no provider/immutable_revision/terms_typed columns)",
+     "schemaCompatibility": "Stale adds a doc-comment and widens baseModelRegistry.status to varchar(24) plus references migration 0225's added columns. The TS change is inseparable from the colliding 0225 migration. Main never adopted the EduCore extension, so it is not superseded, but it cannot be ported without first landing a renumbered migration.",
+     "securityPosture": "Extension is governance-positive (BASE_MODEL_APPROVAL_STATES, revocation path, approval expiry) but only meaningful once the backing migration exists.",
+     "rationale": "Re-apply the column widening and new columns as a fresh migration at the next free number against main's current model-program.ts, not by porting the stale edit."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/src/version.ts",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "packages/aivo-intelligence-contracts/src/version.ts line 17: CONTRACT_VERSION = '1.4.0'",
+     "schemaCompatibility": "Stale bumps CONTRACT_VERSION 1.2.0 -> 1.3.0. Main has already advanced to 1.4.0. Porting would REVERT the contract version.",
+     "securityPosture": "n/a.",
+     "rationale": "Main's version already exceeds the stale value; the same single line was edited on both branches so a merge conflicts, but the resolution is unambiguous: keep 1.4.0. Discard the stale change."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/src/educore-production.ts",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "No equivalent \u2014 main's index.ts exports model-plane.js + model-program.js and 10 newer modules (explanation, codecs, policy-registry, privacy, pins, scorecard-adapters, instructional-target, why-lesson, holiday-plan, planning-assistant) but never educore-production.js.",
+     "schemaCompatibility": "1084-line new vocabulary/codec module (BASE_MODEL_APPROVAL_STATES, ROUTING predicate attributes, bakeoff/selection, GPU profile, quantization) that all the added schema JSONs are generated from. Absent from main; overlaps main's model-plane.ts (AIVO_MODEL_FAMILY, DEPLOYMENT_STAGES, ModelDeploymentBinding) and model-program.ts (trainingCampaigns, baseModelRegistry) which have independently matured.",
+     "securityPosture": "Strong governance intent: two-person selection, insert-only evidence, tri-state terms fail-closed, content-addressed digests, single routing-policy plane with a 14-tutor tutorScope (consistent with one shared portfolio + one control plane, NOT one model per tutor \u2014 no boundary violation). ModelSelectionDecision keeps selection as a human two-person decision, not an autonomous model/ai-svc action.",
+     "rationale": "Domain design is reusable and boundary-compatible, but the module is emitted at 1.3.0 and duplicates concepts main already owns; it must be re-derived against main's 1.4.0 model-plane/model-program (dedup vs existing types, rebase version) rather than dropped in."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/src/educore-production.test.ts",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None.",
+     "schemaCompatibility": "Test bound to educore-production.ts; cannot compile without it.",
+     "securityPosture": "n/a.",
+     "rationale": "Follows its source module; re-author alongside the reconciled 1.4.0 implementation. A passing stale unit test does not prove compatibility with current main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/src/schema.ts",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "packages/aivo-intelligence-contracts/src/schema.ts (main's version registers 1.4.0 schema set; no educore imports)",
+     "schemaCompatibility": "Large import/registration block pulling ~30 EduCore vocab symbols from educore-production.js plus CAMPAIGN_MANIFEST_ROLES. Main's schema.ts has moved for 1.4.0 (new modules). Import region conflicts.",
+     "securityPosture": "n/a.",
+     "rationale": "Registration must be regenerated against main's 1.4.0 schema registry once the EduCore source is reconciled; the stale edit conflicts and references absent symbols."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/src/model-plane.ts",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "medium",
+     "currentMainEquivalent": "packages/aivo-intelligence-contracts/src/model-plane.ts (main owns AIVO_MODEL_FAMILY, DEPLOYMENT_STAGES, ModelDeploymentBinding; lacks aivo-math/aivo-code)",
+     "schemaCompatibility": "Stale edits overlap main's independently-evolved model-plane. Main's AIVO_MODEL_FAMILY has 10 members and does not include aivo-math/aivo-code that the stale work introduces.",
+     "securityPosture": "Keeps single model-plane boundary; no second gateway introduced.",
+     "rationale": "Re-apply the intended additions (new model-family members, routing hooks) onto main's current model-plane.ts rather than porting the stale revision."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/src/model-program.ts",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "medium",
+     "currentMainEquivalent": "packages/aivo-intelligence-contracts/src/model-program.ts (main version; independently matured training-campaign vocab)",
+     "schemaCompatibility": "Adds CAMPAIGN_MANIFEST_ROLES and EduCore linkage consumed by schema.ts. Main's model-program has moved.",
+     "securityPosture": "n/a.",
+     "rationale": "Re-derive additions against current main; do not port stale over the evolved file."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/src/fixtures.ts",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "medium",
+     "currentMainEquivalent": "packages/aivo-intelligence-contracts/src/fixtures.ts (main version at 1.4.0)",
+     "schemaCompatibility": "Adds EduCore fixtures referencing educore-production types absent from main.",
+     "securityPosture": "Synthetic fixtures only \u2014 not production evidence.",
+     "rationale": "Regenerate fixtures against the reconciled 1.4.0 contracts; stale fixtures reference missing types and a stale version."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/src/index.ts",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "low",
+     "currentMainEquivalent": "packages/aivo-intelligence-contracts/src/index.ts (exports 21 modules incl. model-plane, model-program, and 10 newer; no educore-production)",
+     "schemaCompatibility": "Single added line: export * from './educore-production.js'. Main's barrel has grown well past the stale context.",
+     "securityPosture": "n/a.",
+     "rationale": "One-line export re-applied onto current main only after educore-production.ts is reconciled; meaningless in isolation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ModelDeploymentBinding.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at contractVersion 1.4.0",
+     "schemaCompatibility": "Generated artifact; stale bumps $id 1.2.0->1.3.0 AND adds fields (8/4 diff). Main regenerated it at 1.4.0. Field intent not in main.",
+     "securityPosture": "n/a.",
+     "rationale": "Schema JSONs are generated from the TS codecs; regenerate at 1.4.0 after reconciling source. Both branches edited the header lines -> conflict."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ModelScorecardRef.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Generated artifact; 5/3 diff = version bump plus a semantic field addition not in main.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 from reconciled source; do not port stale generated JSON."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentDecision.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0 (model-family enum lacks aivo-math/aivo-code)",
+     "schemaCompatibility": "Generated artifact; adds aivo-math and aivo-code to the model-family enum (real addition absent from main) on top of the 1.3.0 bump.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after adding the new model-family members to the shared source; stale JSON is a generated artifact and conflicts on the header."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentProfile.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Generated artifact; 5/3 diff (version bump + field add) not reflected in main.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 from reconciled source."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTurnEnvelope.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Generated artifact; 5/3 diff (version bump + field add) not in main.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 from reconciled source."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AivoDeploymentQualification.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None (new schema)",
+     "schemaCompatibility": "New generated schema at 1.3.0, emitted from absent educore-production.ts; depends on the colliding 0225 deployment_qualifications table.",
+     "securityPosture": "Governance-positive (qualification gate) but unusable until source + migration reconciled.",
+     "rationale": "Regenerate at 1.4.0 once educore-production.ts and a renumbered migration land; do not add stale generated JSON alone."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AivoEduCoreArtifact.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New 247-line generated schema at 1.3.0 from absent source.",
+     "securityPosture": "Content-addressed artifact lineage \u2014 sound design.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AivoModelCard.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AivoModelLineage.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AivoQuantizationReport.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AivoTrainingStageReceipt.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None (backed by colliding 0225 training_stage_receipts table)",
+     "schemaCompatibility": "New 159-line generated schema at 1.3.0 from absent source; depends on renumbered migration.",
+     "securityPosture": "Insert-only signed receipt evidence \u2014 sound.",
+     "rationale": "Regenerate at 1.4.0 after source + migration reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/BaseModelApproval.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "Two-person approval design \u2014 sound.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/BaseModelCandidate.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/BaseModelCompatibilityReport.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/BaseModelSecurityReview.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "Mandatory security-review gate \u2014 sound.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/BaseModelSnapshot.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "Content-addressed insert-only snapshot \u2014 sound.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/BaseModelTerms.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "Tri-state terms, UNVERIFIED fails closed \u2014 sound.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/CandidateBakeOff.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New 149-line generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/CandidateComparisonReport.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/GpuExecutionProfile.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New 72-line generated schema at 1.3.0 from absent source. A schema describing GPU execution is a contract only; it proves no GPU readiness.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation; do not treat as GPU-readiness evidence."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ModelCandidateEvaluation.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New 135-line generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ModelCapacitySnapshot.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New 271-line generated schema at 1.3.0 from absent source.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ModelRoutingPolicy.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None (main's routing lives in model-plane.ts / model-serving-svc boundary)",
+     "schemaCompatibility": "New 168-line generated schema at 1.3.0 from absent source; taskClass rules with a tutorScope enum of the 14 tutors (nova, sage, spark, chrono, pixel, echo, harmony, atlas, cadence, ...).",
+     "securityPosture": "Boundary-COMPATIBLE: one routing-policy plane keyed by taskClass with per-tutor scope is a single control plane configuring a shared portfolio, NOT one model/adapter per tutor. draft|applied|superseded states keep it governed. Must still be reconciled so it does not become a SECOND selection authority alongside model-serving-svc.",
+     "rationale": "Regenerate at 1.4.0 and confirm the routing plane is realized inside the model-serving-svc / model-plane boundary, not a parallel gateway."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ModelRoutingReceipt.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New 155-line generated schema at 1.3.0 from absent source.",
+     "securityPosture": "Receipt = audit evidence of a routing decision; sound if emitted by the single model boundary.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ModelSelectionDecision.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New 78-line generated schema at 1.3.0 from absent source; binds selectedBy + secondApprover + comparisonReportDigest (sha256).",
+     "securityPosture": "Governance-positive: model selection is an explicit two-person HUMAN decision over a digest-bound comparison report \u2014 consistent with ai-svc NOT selecting providers autonomously and models only PROPOSING, not writing authorization state.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation; design honors ownership boundaries."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ModelTrainingRecipe.schema.json",
+     "classification": "REIMPLEMENT_AGAINST_CURRENT_MAIN",
+     "mergeConflictRisk": "none",
+     "currentMainEquivalent": "None",
+     "schemaCompatibility": "New 207-line generated schema at 1.3.0 from absent source. A recipe schema is a contract, not proof a model was trained.",
+     "securityPosture": "n/a.",
+     "rationale": "Regenerate at 1.4.0 after source reconciliation; do not treat as training evidence."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AccessBarrierEvent.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at contractVersion 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2 diff: $id + contractVersion 1.2.0->1.3.0 only). Main already at 1.4.0.",
+     "securityPosture": "n/a.",
+     "rationale": "Porting reverts the version. Both branches edited the same two header lines -> conflict; keep main's 1.4.0. Discard stale."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ActionCandidate.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AdaptivePolicyOutcome.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ApiErrorEnvelope.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AppliedDecisionReceipt.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/AssessmentEvidence.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0 (assessment-svc-owned contract)",
+     "schemaCompatibility": "Pure version bump (2/2), no structural change to assessment-owned evidence \u2014 stale did not attempt to change ownership semantics.",
+     "securityPosture": "No ownership-boundary violation; only the version header moved.",
+     "rationale": "Superseded by main's 1.4.0; keep main. Discard stale."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/BrainIdentity.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/CapabilityReadiness.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ContentArtifactRef.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/CurriculumNodeRef.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/GovernedProfileRevisionRef.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/LearnerGoalProgressState.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0 (mastery-svc-owned)",
+     "schemaCompatibility": "Pure version bump (2/2); no change to learner-state semantics.",
+     "securityPosture": "No new learner-state writer introduced.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/LearnerRubricState.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/LearnerSkillState.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/NextBestLearningActionDecision.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/ObservedStateCheckpointRef.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/PurposeGrant.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TrainingCampaignRecord.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TrainingDatasetManifestRecord.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TrainingSourceRecord.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentActionCandidate.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentObservation.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentOutcome.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentReadiness.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentScorecard.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentToolCall.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentToolResult.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTrainingExample.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorAgentTrajectory.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/TutorCapabilityPack.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/UnavailableStateEnvelope.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    },
+    {
+     "path": "packages/aivo-intelligence-contracts/schemas/VersionPins.schema.json",
+     "classification": "ALREADY_SUPERSEDED",
+     "mergeConflictRisk": "high",
+     "currentMainEquivalent": "same path at 1.4.0",
+     "schemaCompatibility": "Pure version bump (2/2).",
+     "securityPosture": "n/a.",
+     "rationale": "Superseded by main's 1.4.0; keep main."
+    }
+   ]
+  },
+  {
+   "group": "ml/ stale files \u2014 open-weight \"Track A\" subsystem (origin/claude/aivo-educore-open-weight-production-6qq6b8) vs current main HEAD 22a45266",
+   "files": [
+    {
+     "path": "ml/src/aivo_ml/acquisition/policy.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Fail-closed acquisition policy for fetching open-weight base models. Absent on current main (main has no acquisition/ package). Strategy-gating: only meaningful if Aivo adopts the open-weight 'Track A' acquire+adapt path, which main deliberately did not merge (622 commits past merge-base; main trains aivo-educore from scratch). Code quality high; if Track A is adopted, PORT_AFTER_HARDENING.",
+     "currentMainEquivalent": "none (no acquisition/ on main)",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Declares itself a twin of educore-production.ts BASE_MODEL_PROVIDERS/GIT_SHA_RE; that contract file does NOT exist on main's packages/aivo-intelligence-contracts/src. Twin literals unverifiable against main.",
+     "securityPosture": "Strong. Closed provider allowlist ('huggingface' only, policy.py:41), TRUST_REMOTE_CODE=False as a module CONSTANT not a config field (policy.py:45), immutable 40-hex revision required (branches/tags refused), safetensors-only, pickle-family + archive + double-extension refusal, no-credentials-in-URL check.",
+     "requiredHardening": "Port+reconcile educore-production.ts contract to main before treating as authoritative; keep gates stdlib-only."
+    },
+    {
+     "path": "ml/src/aivo_ml/acquisition/providers.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Provider abstraction (LocalDirProvider tested on CPU; HuggingFaceProvider). Net-new; belongs to unadopted Track A strategy. NOT a runtime model gateway \u2014 this is offline base-weight fetching, so it does not violate the model-serving-svc/no-second-gateway boundary.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Self-contained; no schema dependency beyond acquisition package.",
+     "securityPosture": "HF token read from $HF_TOKEN at call time only, never stored/logged/in-receipt; https enforced on hub endpoint; streamed size-guard deletes partial on refusal.",
+     "requiredHardening": "HuggingFaceProvider hub calls are UNEXERCISED (no network in CI) \u2014 BLOCKED_REAL_ENV; must be proven against the live hub before any acquisition-readiness claim."
+    },
+    {
+     "path": "ml/src/aivo_ml/acquisition/service.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "acquire() orchestration: fail-closed policy+provider+cache+receipt pipeline producing a BaseModelSnapshot twin. Net-new, Track A only. Writing a snapshot grants no approval (approval is a separate dated human decision) \u2014 respects the propose-not-authorize boundary.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Snapshot doc is a twin of BaseModelSnapshot in educore-production.ts (absent on main).",
+     "securityPosture": "Strong: listing policed before any fetch, a forbidden format taints the whole repo, streamed sha256 re-verified offline, every exit writes a receipt.",
+     "requiredHardening": "Reconcile BaseModelSnapshot shape with a main-side contract; prove end-to-end against a real approved base (none approved \u2014 BLOCKED_REAL_ENV)."
+    },
+    {
+     "path": "ml/src/aivo_ml/acquisition/receipts.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Acquisition receipt with structural credential hygiene. Net-new, Track A only. Good honesty pattern (every exit writes a receipt; failed carries issues).",
+     "currentMainEquivalent": "none (main has ml/src/aivo_ml/receipts.py for training receipts, different scope)",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Independent of educore-production.ts at import level.",
+     "securityPosture": "Strong: source URLs redacted to scheme+host at construction; validate() scans every serialized string for hf_/bearer/authorization/userinfo tokens; write_receipt() refuses fail-closed on credential material.",
+     "requiredHardening": "None intrinsic; carries UNSIGNED semantics honestly (signing deferred)."
+    },
+    {
+     "path": "ml/src/aivo_ml/acquisition/cache.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Content-addressed local snapshot cache with offline re-verification and role digests. Net-new, Track A only. Stdlib-only, tamper-detecting.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Self-contained.",
+     "securityPosture": "Path-traversal guards on snapshot_dir components; verify_cache recomputes every digest from bytes and flags unmanifested strays.",
+     "requiredHardening": "None intrinsic."
+    },
+    {
+     "path": "ml/src/aivo_ml/acquisition/__init__.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Package surface for acquisition; net-new, Track A only. Honest CPU-proof docstring (LocalDirProvider exercised; hub calls not).",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Re-exports the fail-closed gates; heavy deps stay lazy.",
+     "requiredHardening": "Ships/blocks with the rest of the acquisition package as a unit."
+    },
+    {
+     "path": "ml/src/aivo_ml/adapters/base.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Per-architecture-family loading contract for external open-weight bases. Net-new, Track A only. Abstract base holding shared load/verify/fingerprint/export mechanics; a new family still needs a reviewed subclass + registry entry (no generic loader by design).",
+     "currentMainEquivalent": "none (main loads no external bases)",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "ARCHITECTURE_FAMILIES/BASE_MODEL_TYPES are twins of educore-production.ts (absent on main).",
+     "securityPosture": "Strong and audit-relevant: trust_remote_code=False ALWAYS as shared constant (base.py:324 tokenizer, base.py:366 model), local_files_only=True (never reaches network), architecture-substitution refusal (a Llama config under a Qwen adapter refuses), safetensors-only export with post-write pickle refusal. Adapters are per MODEL-ARCHITECTURE family, NOT per learner/tenant/household \u2014 no prohibited per-learner adapter.",
+     "requiredHardening": "Weight-load path proven only on tiny random-weight fixture \u2014 no production base loaded (BLOCKED_REAL_ENV); reconcile family literals with a main-side contract."
+    },
+    {
+     "path": "ml/src/aivo_ml/adapters/__init__.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "CLOSED adapter registry: exactly one reviewed adapter per architecture family (qwen3_dense, qwen2_5_dense, llama_3_1, mistral_7b), asserts registry mirrors ARCHITECTURE_FAMILIES, adapter_for() raises UnreviewedArchitecture on miss (fail-closed, no default). Net-new, Track A only.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Strong: no generic 'any architecture' adapter; 'adapter per family' means architecture family, NOT a learner's family \u2014 no prohibited per-learner/tenant adapter, no dynamic LoRA registry.",
+     "requiredHardening": "Reconcile ARCHITECTURE_FAMILIES with a main-side contract."
+    },
+    {
+     "path": "ml/src/aivo_ml/adapters/llama.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Llama 3.1 family adapter (config expectations only; mechanics in base). Net-new, Track A only. Exercised on a CONFIG-ONLY tiny fixture; no Llama weights ever loaded.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Inherits base fail-closed posture; per-architecture, not per-learner.",
+     "requiredHardening": "No real Llama base loaded \u2014 BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/src/aivo_ml/adapters/mistral.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Mistral 7B family adapter. Net-new, Track A only. Config-only fixture; no Mistral weights loaded.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Inherits base fail-closed posture; per-architecture, not per-learner.",
+     "requiredHardening": "No real Mistral base loaded \u2014 BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/src/aivo_ml/adapters/qwen.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Qwen dense adapter serving both qwen3_dense and qwen2_5_dense as DISTINCT registry entries (a Qwen2 checkpoint presented as qwen3 refuses). Net-new, Track A only. Exercised on tiny-qwen2 random-weight fixture (full load/verify/fingerprint/export).",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Per-architecture-family shared class, not per-learner; architecture-mismatch refused not coerced.",
+     "requiredHardening": "No production Qwen base loaded \u2014 BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/src/aivo_ml/gpu/profiles.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Seven GpuExecutionProfile twin documents. Net-new, Track A/GPU program only. custom-reviewed escape hatch requires a reviewRef (fail-closed, unusable until a review is attached).",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Twin of GpuExecutionProfile/GPU_PROFILE_IDS in educore-production.ts (absent on main); imports from ml/src/aivo_ml/recipes.py which is also stale-only.",
+     "securityPosture": "fp8_experimental deliberately absent from loadable set (no silent fallback).",
+     "requiredHardening": "Reconcile with a main-side contract."
+    },
+    {
+     "path": "ml/src/aivo_ml/gpu/device_plan.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "env+profile -> DevicePlan with fail-closed CUDA gate. Net-new, Track A/GPU only. No silent CPU fallback: a gpuCount>=1 profile on a CPU host produces 'cuda-unavailable' and NO plan.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Honest: refuses to let a 'GPU' run quietly train on CPU (which would make the receipt lie).",
+     "requiredHardening": "CUDA-present branch (device enumeration, cuda seeding, NCCL capture) UNEXERCISED in CI \u2014 BLOCKED_REAL_ENV; GPU release lane must prove it."
+    },
+    {
+     "path": "ml/src/aivo_ml/gpu/fsdp.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "FSDP2 (fully_shard) wrapping + NCCL health check. Net-new. Multi-rank plan without an initialized process group raises (won't silently train N divergent copies). Couples to model.blocks (AivoLM layout).",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Single-rank passthrough documented; health check runs on gloo in CPU lane.",
+     "requiredHardening": "Multi-rank FSDP2 real sharding/mixed-precision/NCCL UNEXERCISED in CI \u2014 BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/src/aivo_ml/gpu/dist_checkpoint.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "torch.distributed.checkpoint save/load, rank-safe (never a rank-0 monolithic gather). Net-new. Resume refuses a checkpoint written under a different config digest.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "listingDigest tamper/truncation check; config-digest resume guard.",
+     "requiredHardening": "Multi-rank sharded save/load + mid-run recovery UNEXERCISED in CI \u2014 BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/src/aivo_ml/gpu/__init__.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "GPU package surface. Net-new, Track A/GPU only. Ships/blocks with the gpu package as a unit.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "CPU-provable, CUDA-guarded design stated honestly.",
+     "requiredHardening": "GPU lanes BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/src/aivo_ml/recipes.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Versioned training-recipe policy (TRAINING_RECIPE_IDS, PRECISION_MODES, GPU_PROFILE_IDS, SHARDING_MODES twins). Net-new, Track A only. Encodes base-state posture (candidate_qlora_screen/evaluation_only require candidate with offline promotion ceiling; all other recipes require approved_base).",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "All literals are twins of educore-production.ts (absent on main); gpu/profiles.py and bakeoff.py both import from here, so it must port as a unit with them.",
+     "securityPosture": "Pre-approval screening runs are isolated at 'offline' promotion ceiling \u2014 nothing screened pre-approval can carry traffic.",
+     "requiredHardening": "Reconcile recipe/precision/profile literals with a main-side contract."
+    },
+    {
+     "path": "ml/src/aivo_ml/bakeoff.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Candidate bake-off orchestration documents (17 hard gates; did_not_run disqualifies like fail; disqualified candidate gets zero dimension rows; selection needs two distinct human operators). Net-new, Track A only. Imports recipes.py.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Twin of CandidateBakeOff/CandidateComparisonReport/ModelSelectionDecision in educore-production.ts (absent on main).",
+     "securityPosture": "No self-approval; hard gates fail closed when the caller can't produce a result. Honest: no real bake-off has run (no approved base).",
+     "requiredHardening": "Reconcile bake-off gate vocabulary with a main-side contract."
+    },
+    {
+     "path": "ml/src/aivo_ml/training/track_a.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "load_approved_base(): the 14-check fail-closed gate from registry docs to an in-memory external base. Net-new; main's training/ has no track_a. Core of the open-weight strategy main did not adopt.",
+     "currentMainEquivalent": "none (main training/: config,distill,dpo,model,pretrain,quantize,sft)",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Twins BaseModelCandidate/BaseModelSnapshot/BaseModelTerms (absent on main); imports adapters + acquisition.policy.",
+     "securityPosture": "Strong and audit-relevant: step 14 keeps trust_remote_code False as a constant AND refuses any config/tokenizer_config carrying auto_map custom code (track_a.py:240); random-init refusal proves disk provenance (a tensor's sha256 from the loaded model must equal the same tensor read from the safetensors file); commercialUse/derivativeModels 'unverified' blocks like 'prohibited'.",
+     "requiredHardening": "No approved base exists; full pipeline proven only on tiny fixtures \u2014 BLOCKED_REAL_ENV for any real-base claim."
+    },
+    {
+     "path": "ml/src/aivo_ml/corpus/edu_quality.py",
+     "classification": "PORT_AFTER_HARDENING",
+     "rationale": "Educational-quality (FineWeb-Edu-class) classifier report with structural rights-independence. More standalone than the Track A modules (stdlib-only: copy/hashlib/json/math/re; imports no acquisition/recipes/contract twins), so it is useful to a corpus build regardless of Track A vs from-scratch. Net-new on main (main corpus/ has no edu_quality.py).",
+     "currentMainEquivalent": "none (main corpus/ lacks edu_quality)",
+     "mergeConflictRisk": "low",
+     "schemaCompatibility": "apply_quality_report only annotates a manifest; must verify main's corpus/manifest.py document shape before wiring.",
+     "securityPosture": "Strong: imports no rights/license/grant machinery; refuses (RightsIndependenceError) to touch any license/rights/grant/consent-shaped field and proves rights fields are byte-identical before/after \u2014 a quality report can never launder rights.",
+     "requiredHardening": "Reconcile the manifest annotation key/shape against current main's corpus manifest module; classifier itself is unvalidated on real edu data (fixture-only)."
+    },
+    {
+     "path": "ml/src/aivo_ml/corpus/bias_analysis.py",
+     "classification": "PORT_AFTER_HARDENING",
+     "rationale": "Corpus bias-analysis report across six program dimensions. Standalone (stdlib-only), honesty-first: a dimension the metadata cannot measure is reported not_measured with a reason, NEVER a fabricated zero. Useful independent of Track A. Net-new on main.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "low",
+     "schemaCompatibility": "Consumes tutor_agent manifest metadata distributions; must confirm main's corpus/tutor_agent.py REQUIRED_DISTRIBUTIONS shape matches.",
+     "securityPosture": "Anti-fabrication design (not_measured != zero) directly serves audit truthfulness.",
+     "requiredHardening": "Verify against current main's tutor_agent manifest schema before treating counts as authoritative."
+    },
+    {
+     "path": "ml/src/aivo_ml/evals/benchmarks.py",
+     "classification": "PORT_AFTER_HARDENING",
+     "rationale": "Benchmark-pin discipline (exact revision, content digest, license, split, contamination-check digest). Standalone (stdlib-only). Enforces evaluation_only usage \u2014 training use is unrepresentable. Useful to any eval program. Net-new on main (main evals/: runners,scorecard,suite).",
+     "currentMainEquivalent": "none (main evals/ lacks benchmarks.py)",
+     "mergeConflictRisk": "low",
+     "schemaCompatibility": "References 'suite-v2 runners' that refuse unpinned benchmarks; must confirm main's evals/runners.py exposes/honors the pin.",
+     "securityPosture": "Strong: benchmark text can never be routed into a training mixture (usage must be evaluation_only); pin binds a real contamination scan, not a vacuous one.",
+     "requiredHardening": "Wire into main's evals/runners.py and confirm the not_run-on-unpinned refusal is actually enforced there."
+    },
+    {
+     "path": "ml/scripts/acquire_base_model.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Track A acquisition CLI (register-intent / acquire / verify). Net-new. --revision required and must be immutable 40-hex; grants no approval. Only meaningful if Track A adopted.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Mirrors the acquisition package fail-closed gates.",
+     "requiredHardening": "acquire mode needs live hub + real revision \u2014 BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/scripts/gpu_qualification.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Multi-GPU (4-rank, torchrun) release-qualification driver: FSDP2 shard + DCP checkpoint + simulated-preemption resume + export. Net-new, Track A/GPU only. Uses trust_remote_code=False.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Fail-closed: requires CUDA and the full rank count; a partial node refuses rather than qualifying with fewer ranks. Qualifies plumbing on the tiny fixture, not model quality.",
+     "requiredHardening": "Requires a real 4-GPU node \u2014 never executed here; BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/scripts/gpu_smoke.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Single-GPU training smoke: CUDA device plan, real BF16 QLoRA step on tiny-qwen2, DCP checkpoint/kill/resume, export+digest verify. Net-new, Track A/GPU only.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "trust_remote_code=False (gpu_smoke.py:58,60,92). The PEFT LoraConfig use (r=4, gpu_smoke.py:54/63/95) is a per-MODEL smoke-test adapter on the fixture \u2014 NOT a per-learner/tenant adapter; no dynamic per-learner LoRA. Fail-closed device plan first act (cannot smoke on CPU).",
+     "requiredHardening": "Requires a CUDA host \u2014 not executed here; BLOCKED_REAL_ENV."
+    },
+    {
+     "path": "ml/scripts/generate_tiny_fixture.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Deterministic generator of repo-owned tiny model fixtures (tiny-qwen2 loadable random weights; tiny-llama31/tiny-mistral7b config-only) so PR CI never downloads production candidates. Net-new, Track A test tooling. Low-risk generator but only needed if the adapter/loader tests are adopted.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Honest: fixture weights are RANDOM seeded init, never trained \u2014 proves plumbing, not capability.",
+     "requiredHardening": "Ships with the adapters/fixtures test set as a unit."
+    },
+    {
+     "path": "ml/acquisition-candidates/*.json (educhat-reference, llama-3.1-8b-instruct, mistral-7b-instruct-v0.3, qwen2.5-coder-7b-instruct, qwen2.5-math-7b-instruct, qwen3-8b)",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Intent-only BaseModelCandidate specs (approvalState 'candidate', metadataVerified false, license 'unverified', all digests/params null). Net-new; entire directory absent on main. Data is only meaningful under the Track A contract vocabulary (architectureFamily qwen3_dense etc.). Honest and fail-closed, but orphaned without the strategy + contract.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "schemaCompatibility": "Fields (architectureFamily/modelType/approvalState) are educore-production.ts vocabulary, absent on main.",
+     "securityPosture": "License posture fails closed (unverified blocks like prohibited); asserts nothing captured only by acquisition tooling. No approval implied.",
+     "requiredHardening": "Discard if Track A not adopted; otherwise port with the contract."
+    },
+    {
+     "path": "ml/tests/fixtures/* (fixtures_manifest.json, tiny-qwen2/*, tiny-llama31/*, tiny-mistral7b/*)",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Repo-owned tiny fixtures for the adapter/loader/track_a/fixture_integrity tests. Net-new; absent on main. Legitimate test fixtures (random weights, honest CPU-scale) \u2014 flagged only insofar as they exist solely to support the unadopted Track A test suite.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Fixtures are honestly random/config-only; not misrepresented as production evidence.",
+     "requiredHardening": "Port only alongside the adapters/track_a modules and generate_tiny_fixture.py they support."
+    },
+    {
+     "path": "ml/tests/test_{acquisition,adapters,bakeoff,edu_quality,eval_repair,fixture_integrity,gpu,recipes,review_queue,track_a}.py",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "CPU test suites for the Track A subsystem (acquisition 577L, adapters 204L, bakeoff 291L, gpu 309L, recipes 246L, track_a 294L, fixture_integrity 193L, review_queue 225L, eval_repair 146L, edu_quality 141L). They import modules that do not exist on main, so they cannot run against main as-is. Classification follows the module each tests: test_edu_quality (and the eval_repair/benchmark honesty tests) follow PORT_AFTER_HARDENING with their standalone modules; the rest follow the NEEDS_HUMAN_DECISION Track A gate.",
+     "currentMainEquivalent": "none (these test targets absent on main)",
+     "mergeConflictRisk": "none",
+     "securityPosture": "Genuine CPU tests (no network); several pin the security-posture strings verbatim (pickle refusal, trust_remote_code, credential-leak). Not misrepresented as GPU/real-base evidence.",
+     "requiredHardening": "Port each test only with the module it exercises; do not import them into main's test run until the corresponding modules land."
+    },
+    {
+     "path": "ml/artifacts/aivo-educore-v0.1.0/CORRECTION.md",
+     "classification": "PORT_AFTER_HARDENING",
+     "rationale": "Honesty record: v0.1.0's campaign.json 'real evaluation' claim is false because all 14 scorecard categories are not_run (11 crashed KeyError, 3 lacked assets). This substance is STILL a live gap on current main \u2014 main's scorecard.json shows 14 'status: not_run' while campaign.json still asserts 'real evaluation'. Valuable truthfulness artifact that main lacks. Absent on current main.",
+     "currentMainEquivalent": "none (no CORRECTION.md under main's artifacts/aivo-educore-v0.1.0/)",
+     "mergeConflictRisk": "low",
+     "schemaCompatibility": "It corrects an immutable content-addressed artifact directory that exists on both branches; safe as an additive sidecar.",
+     "securityPosture": "Pro-truthfulness; states 'pipeline demonstration only, must never be described as an evaluated model, no scorecard here may justify any traffic stage.'",
+     "requiredHardening": "Its quoted honesty string has drifted (main's campaign.json honesty text was independently expanded) and it cites stale GAP_LEDGER EP-41/EP-46 that are not on main \u2014 re-quote against main's current campaign.json and fix/repoint the EP references before landing."
+    },
+    {
+     "path": "ml/requirements-adaptation.txt",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "rationale": "Track A adaptation deps (transformers>=4.44, safetensors>=0.4, peft>=0.11, accelerate>=0.30), installed in its own pip invocation separate from requirements.txt. Net-new; absent on main. Only needed if Track A (HF hub talk + real safetensors load) is adopted.",
+     "currentMainEquivalent": "none",
+     "mergeConflictRisk": "none",
+     "securityPosture": "peft is present only for candidate QLoRA screening (per-model), not per-learner LoRA; acquisition gates themselves are stdlib-only and run without this file.",
+     "requiredHardening": "Discard if Track A not adopted; otherwise keep isolated from the CPU-torch-pinned requirements.txt as documented."
+    }
+   ]
+  },
+  {
+   "group": "apps/platform-admin model-ops + docs/design stale files",
+   "files": [
+    {
+     "path": "apps/platform-admin/src/app/platform/model-ops/** (page.tsx, loading.tsx, and per-console pages: artifacts, audit, bake-offs, campaigns, candidates, capacity, datasets, deployments, evaluations, incidents, routing, tutors, plus [id] detail routes \u2014 ~30 files)",
+     "classification": "ALREADY_SUPERSEDED",
+     "currentMainEquivalent": "apps/platform-admin/src/app/platform/intel/** (campaigns, datasets, deployments, evals, sources, licenses, policy, review, alerts, page.tsx)",
+     "schemaCompatibility": "Consoles pass real reader results (read.data ?? []) to clients \u2014 verified in candidates/page.tsx (getModelOpsCandidates) and page.tsx (12 independent Promise.all reads). NOT mocked/synthetic.",
+     "securityPosture": "Reads are honest OverviewSourceResult envelopes; no fabricated rows. But render is Unavailable in every real env for most consoles because backends are unserved.",
+     "mergeConflictRisk": "low",
+     "rationale": "New files with no path collision, but current main deliberately kept and evolved the intel/* console family and never adopted a model-ops IA. These are a rename/duplicate of intel. Reintroducing them creates a competing parallel admin IA whose redirects (below) would break live intel pages. Not production evidence: honest readers, but consoles for backends model-serving-svc does not serve (only sources/manifests/base-models/campaigns exist; candidates, bake-offs, eval-suites, scorecards, artifacts, deployments, routing, capacity, incidents are all http_404). Do not port as authoritative."
+    },
+    {
+     "path": "apps/platform-admin/src/app/platform/model-ops/__tests__/model-ops-consoles-render.test.tsx and src/components/model-ops/__tests__/** (12 render/dialog tests)",
+     "classification": "ALREADY_SUPERSEDED",
+     "currentMainEquivalent": "apps/platform-admin intel console tests",
+     "securityPosture": "Toy React render tests \u2014 prove component renders, not that backend serves data or that the IA is adopted.",
+     "mergeConflictRisk": "none",
+     "rationale": "Tests for the superseded model-ops components. Green render tests are not evidence the model-ops surface is real or wanted; they exercise the same unadopted IA. Discard with the components they cover."
+    },
+    {
+     "path": "apps/platform-admin/src/components/model-ops/** (~30 components: PrimaryModelPanel, ArtifactRegistry, BakeoffDetail, CandidateDetail, DeploymentsClient, RoutingClient, CapacityClient, IncidentsClient, CampaignWizard, CoverageMatrix, ScorecardDetail, TutorReadiness, ModelOps* bits, ConfirmDialog, etc.)",
+     "classification": "ALREADY_SUPERSEDED",
+     "currentMainEquivalent": "apps/platform-admin/src/components/intel/** (IntelChrome, etc.)",
+     "schemaCompatibility": "Grepped for hardcoded fixtures: none. ArtifactRegistry line 220 is a display-label array, not fake data. Components consume server reader output.",
+     "securityPosture": "No fabricated data; honest presentational components.",
+     "mergeConflictRisk": "low",
+     "rationale": "Presentational + client islands for the superseded model-ops consoles. They reuse intel chrome (imports @/components/intel/IntelChrome) so they are not even a clean replacement. Current main did not adopt this IA."
+    },
+    {
+     "path": "apps/platform-admin/src/lib/platform-api/model-ops.ts, model-ops-shared.ts, model-ops-wizard.ts",
+     "classification": "ALREADY_SUPERSEDED",
+     "currentMainEquivalent": "apps/platform-admin/src/lib/platform-api/intel.ts (reads /model-program/manifests, /campaigns, /base-models with the same honest-envelope pattern) and model-readiness.ts",
+     "schemaCompatibility": "Reader is honest (no fixtures, machine reason codes) but targets endpoints model-serving-svc does not serve: /model-program/candidates, /bake-offs, /eval-suites, /scorecards, /artifacts, /manifests/coverage, /api/model-serving/deployments, /api/model-serving/model-program/routing-policies. Only sources/manifests/base-models/campaigns exist (services/model-serving-svc/src/model_serving_svc/routes/model_program.py GET routes).",
+     "securityPosture": "Truthful degradation, no invented state \u2014 good pattern, wrong surface.",
+     "mergeConflictRisk": "low",
+     "rationale": "The data layer is well-built and honest, but it is aspirational UI ahead of backend: 8 of ~13 read models 404 in any real environment. Current main's intel.ts already wires the served subset. Do not port as authoritative \u2014 it would present a mostly-Unavailable console family and duplicate intel.ts."
+    },
+    {
+     "path": "apps/platform-admin/src/lib/rbac/model-ops.ts and src/lib/rbac/__tests__/model-ops.test.ts, model-ops-candidate-caps.test.ts",
+     "classification": "ALREADY_SUPERSEDED",
+     "currentMainEquivalent": "apps/platform-admin/src/lib/rbac/intel.ts (fine-grained intel console caps)",
+     "securityPosture": "RBAC map for model-ops-* console keys that current main's console registry does not define.",
+     "mergeConflictRisk": "low",
+     "rationale": "New RBAC module keyed to the unadopted model-ops console keys. Current main's fine-grained console RBAC lives in rbac/intel.ts against intel-* keys. Not portable without adopting the whole model-ops IA."
+    },
+    {
+     "path": "apps/platform-admin/src/lib/rbac/roles.ts (MODIFIED)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "apps/platform-admin/src/lib/rbac/roles.ts (HEAD \u2014 still defines intel-datasets, intel-campaigns, intel-evals, intel-deployments in ROLE_ACCESS, CONSOLE_PERMISSION and the role matrix)",
+     "schemaCompatibility": "Stale diff REMOVES intel-datasets/intel-campaigns/intel-evals/intel-deployments grants and substitutes 13 model-ops-* keys across super/devops/finance/security roles.",
+     "securityPosture": "Applying would delete access grants current main still relies on (regression + broken console gating).",
+     "mergeConflictRisk": "high",
+     "rationale": "Direct conflict/regression against current main's authoritative roles.ts. The stale edit strips intel console keys that current main's pages, role-matrix and permission map still use. Current main roles.ts is authoritative; do not copy the stale version."
+    },
+    {
+     "path": "apps/platform-admin/src/lib/rbac/intel.ts (MODIFIED)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "apps/platform-admin/src/lib/rbac/intel.ts (HEAD)",
+     "securityPosture": "Stale edits fine-grained intel RBAC to serve the model-ops rename.",
+     "mergeConflictRisk": "high",
+     "rationale": "Current main has independently evolved rbac/intel.ts over 622 commits. The stale modification exists to support the intel->model-ops absorption current main rejected. Keep current main; do not apply stale diff."
+    },
+    {
+     "path": "apps/platform-admin/src/lib/rbac/__tests__/role-matrix.test.ts (MODIFIED)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "apps/platform-admin/src/lib/rbac/__tests__/role-matrix.test.ts (HEAD)",
+     "mergeConflictRisk": "high",
+     "rationale": "Asserts the stale roles.ts model-ops matrix. Would fail/replace current main's intel-key assertions. Discard with roles.ts."
+    },
+    {
+     "path": "apps/platform-admin/src/app/platform/intel/campaigns/page.tsx, datasets/page.tsx, deployments/page.tsx, evals/page.tsx (MODIFIED to redirects)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "Same paths in HEAD are full functional consoles (e.g. IntelCampaignsPage reads getIntelCampaigns and renders the registry).",
+     "schemaCompatibility": "Stale replaces each page body with redirect('/platform/model-ops/...').",
+     "securityPosture": "Applying deletes working current-main intel consoles and points users at model-ops routes that don't exist in main.",
+     "mergeConflictRisk": "high",
+     "rationale": "Destructive rename. Current main's intel pages are live, data-backed consoles; the stale redirects would erase them in favor of an unadopted destination. Do not port."
+    },
+    {
+     "path": "apps/platform-admin/src/app/platform/intel/__tests__/absorbed-redirects.test.ts (ADDED)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "none (intel consoles are not redirects in main)",
+     "mergeConflictRisk": "medium",
+     "rationale": "Tests the intel->model-ops absorption redirects current main rejected. Would fail against main's real intel pages."
+    },
+    {
+     "path": "apps/platform-admin/src/components/nav/platform-admin-nav.ts (MODIFIED) and components/nav/__tests__/nav-registry.test.ts (MODIFIED)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "platform-admin-nav.ts (HEAD) with intel nav entries",
+     "securityPosture": "Nav copy/registry rewired to model-ops labels.",
+     "mergeConflictRisk": "high",
+     "rationale": "Nav + copy changes that surface the model-ops rename. Conflicts with current main's intel navigation. Current main nav is authoritative."
+    },
+    {
+     "path": "docs/aivo-educore-production/{FINAL_REPORT,CURRENT_STATE_AUDIT,GAP_LEDGER,ADMIN_ACCEPTANCE,E2E_ACCEPTANCE,ROLLOUT_PLAN,ROLLBACK_PLAN,BASE_MODEL_APPROVAL_PLAN}.md (ADDED)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "docs/tutor-agent-program/{FINAL_REPORT,CURRENT_STATE_AUDIT,GAP_LEDGER,ROLLBACK_PLAN,IMPLEMENTATION_PLAN}.md",
+     "securityPosture": "Point-in-time audit/acceptance/plan docs written at merge-base, now 622 commits stale.",
+     "mergeConflictRisk": "none",
+     "rationale": "New docs (no collision) but they must NOT become canonical: they describe the model-ops/open-weight rollout current main structured differently, and current main already maintains an equivalent canonical doc set under docs/tutor-agent-program. More detailed does not mean authoritative. Retain only as branch history."
+    },
+    {
+     "path": "docs/aivo-educore-production/{OPEN_WEIGHT_STRATEGY,GPU_ARCHITECTURE,SERVING_ARCHITECTURE,TRAINING_DATA_PLAN,EVALUATION_PLAN,SECURITY_AND_PRIVACY}.md (ADDED)",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "currentMainEquivalent": "partially: services/model-serving-svc (serving), ml/ (training), plus current-main tutor-agent-program docs",
+     "securityPosture": "Architecture/strategy prose; some reusable substance (GPU/serving/privacy) but tied to the model-ops framing.",
+     "requiredHardening": "A human must reconcile against current main's actual model-serving-svc and ml/ implementation before adopting any statement as canonical; verify claims (endpoints, GPU readiness, receipts) against code, not prose.",
+     "mergeConflictRisk": "none",
+     "rationale": "These carry potentially reusable architecture/privacy substance, but are unverified planning prose describing a surface current main built differently. Do not auto-canonicalize; route to a human for selective salvage."
+    },
+    {
+     "path": "docs/aivo-educore-production/subsystem-audits/** (ai-svc, contracts-pkg, db-schema, docs-adr, infra-ci, ml-python, model-serving, platform-admin, tests-evidence, tutor-stack \u2014 10 files, ADDED)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "none current; superseded by ongoing per-service state",
+     "securityPosture": "Per-subsystem audits captured at merge-base SHA \u2014 now 622 commits stale, e.g. the platform-admin audit predates current intel/ evolution.",
+     "mergeConflictRisk": "none",
+     "rationale": "Point-in-time audits that are no longer accurate against HEAD. Would mislead if treated as current state. Historical only."
+    },
+    {
+     "path": "design_handoff_aivo_educore/{01-IA-AND-ROUTES..12-INCIDENT-AUDIT-SPEC}.md, CONTEXT.md, README.md (14 spec docs, ADDED)",
+     "classification": "NEEDS_HUMAN_DECISION",
+     "currentMainEquivalent": "none \u2014 these specify the model-ops IA current main did not adopt (it kept intel)",
+     "securityPosture": "Design/build specs (routes, roles, data-contracts, confirmation language) for the model-ops consoles.",
+     "requiredHardening": "Do not treat as canonical contracts. Spec 01 services table and 05-DATA-CONTRACTS assert model-serving read models (candidates/bake-offs/scorecards/deployments/routing) that model-serving-svc does not serve; a human must decide whether to build those backends or retire the specs.",
+     "mergeConflictRisk": "none",
+     "rationale": "Design reference for an admin IA current main deliberately did not build. Useful as design history but would wrongly become canonical build/data contracts if adopted as-is."
+    },
+    {
+     "path": "design_handoff_aivo_educore/prototypes/** (Model Operations.dc.html, Model Ops Mobile.dc.html, State Gallery.dc.html, ios-frame.jsx, support.js, _ds/** bundle+css)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "none",
+     "securityPosture": "Design-canvas prototype artifacts (.dc.html) + vendored design-system bundle; not runtime code.",
+     "mergeConflictRisk": "none",
+     "rationale": "Pure design prototypes for the unadopted model-ops surface. Not production code and not a build input; retain as design history only. Do not import into the app."
+    },
+    {
+     "path": "design_handoff_aivo_educore/screens/*.png (18 screenshots: overview, candidates, bakeoff, training-data, campaigns, wizard, evaluations, artifacts-lineage, deployments, tutor-readiness, routing, capacity-cost, incidents, audit, mobile, state-gallery)",
+     "classification": "DISCARD",
+     "currentMainEquivalent": "none",
+     "securityPosture": "Static design mockup images \u2014 no code impact, no data.",
+     "mergeConflictRisk": "none",
+     "rationale": "Design artifacts (rendered mockups of the model-ops consoles). Harmless but reference-only for an unadopted IA; not evidence of a shipped surface and not canonical. Keep as design history if desired, do not treat as product state."
+    },
+    {
+     "path": "docs/tutor-agent-program/FINAL_REPORT.md (MODIFIED)",
+     "classification": "ALREADY_SUPERSEDED",
+     "currentMainEquivalent": "docs/tutor-agent-program/FINAL_REPORT.md (HEAD) \u2014 already states camp-aivo-educore-0.1.0-cpu-real-data produced a receipt-signed artifact at ml/artifacts/aivo-educore-v0.1.0/",
+     "schemaCompatibility": "Stale diff is a strikethrough 'STALE PARAGRAPH corrected 2026-08-15' edit adding the toy CPU campaign caveat.",
+     "mergeConflictRisk": "medium",
+     "rationale": "Current main already integrated the corrected campaign facts in its own rewrite (line 26). The stale strikethrough edit is redundant and would conflict textually. Current main's FINAL_REPORT is authoritative."
+    },
+    {
+     "path": "docs/tutor-agent-program/FOURTEEN_TUTOR_MATRIX.md (MODIFIED)",
+     "classification": "ALREADY_SUPERSEDED",
+     "currentMainEquivalent": "docs/tutor-agent-program/FOURTEEN_TUTOR_MATRIX.md (HEAD)",
+     "mergeConflictRisk": "medium",
+     "rationale": "Same pattern: stale caveat edits about campaign/artifact state that current main has already reconciled independently. Do not apply the stale diff; HEAD is canonical. The 14-tutor matrix must remain configurations of one shared portfolio \u2014 no per-tutor model/adapter \u2014 which the stale edit does not change but neither improves over HEAD."
+    }
+   ]
+  }
+ ]
+}

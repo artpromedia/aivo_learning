@@ -475,7 +475,22 @@ jobs:
               tests/test_receipt_gate.py \
               tests/test_gateway.py \
               tests/test_readiness.py \
+              tests/test_config_validator.py \
               tests/test_e2e_model_program.py )
+
+      - name: Production config validator — fail-closed preflight (P0)
+        run: |
+          # The validator must prove its own detection power, then certify the
+          # committed config. Both invocations must exit 0.
+          ( cd services/model-serving-svc && PYTHONPATH=src \
+              python -m model_serving_svc.config_validator --self-test )
+          ( cd services/model-serving-svc && PYTHONPATH=src \
+              python -m model_serving_svc.config_validator )
+
+      - name: Model-program truth gate — no fabricated readiness claims (P0)
+        run: |
+          node scripts/ci/check-model-program-truth.mjs --self-test
+          pnpm audit:model-program-truth
 
   # Fail-closed completeness guard for the matrix above: EVERY services/* that
   # ships a pyproject.toml must be in the python-validate matrix (and the
