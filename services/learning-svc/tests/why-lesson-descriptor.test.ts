@@ -293,3 +293,85 @@ test("focus policy: supplemental items only through an explicit supplemental lau
   assert.equal(selectExternalFocusEntry({ focusEnabled: false, entries }, {}), null);
   assert.equal(selectExternalFocusEntry(null, {}), null);
 });
+
+// ---------------------------------------------------------------------------
+// §H context wording (education-contexts): server-chosen, closed vocabulary.
+// ---------------------------------------------------------------------------
+
+test("§H: contextKind derives from the PERSISTED schooling mode + winning source", async () => {
+  const { contextKindFor } = await import("../src/services/why-lesson.js");
+  assert.equal(contextKindFor("in_school", "teacher_uploaded_plan"), "in_school");
+  assert.equal(contextKindFor("homeschool", "homeschool_framework"), "homeschool");
+  // Hybrid splits per subject by whether the source is school-authoritative.
+  assert.equal(contextKindFor("hybrid", "school_curriculum"), "hybrid_school_subject");
+  assert.equal(contextKindFor("hybrid", "homeschool_framework"), "hybrid_home_subject");
+  assert.equal(contextKindFor("not_in_school", "grade_level_fallback"), "independent");
+  // Never inferred from the absence of a school: mode null → undefined.
+  assert.equal(contextKindFor(null, "teacher_uploaded_plan"), undefined);
+  assert.equal(contextKindFor("unknown", "teacher_uploaded_plan"), undefined);
+});
+
+test("§H: the descriptor carries contextKind (and omits it when the mode was never captured)", () => {
+  const school = assembleWhyLessonDescriptor({
+    row: AUTHORITATIVE_ROW,
+    objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+  });
+  assert.equal(school?.contextKind, "in_school");
+
+  const uncaptured = assembleWhyLessonDescriptor({
+    row: { ...AUTHORITATIVE_ROW, schoolingMode: null },
+    objectiveText: "Use ratio reasoning to solve unit-rate problems.",
+  });
+  assert.ok(uncaptured);
+  assert.equal("contextKind" in uncaptured!, false);
+});
+
+test("§H review fix: a homeschool_framework lesson carries a REAL goal + homeschool contextKind", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: {
+      schoolingMode: "homeschool",
+      curriculumSource: "homeschool_framework",
+      curriculumProvenance: {
+        unit: "Life cycles and habitats",
+        objectiveText: "Describe how habitats meet living things' needs.",
+        gradeLevel: "3",
+      },
+      startedAt: new Date("2026-08-27T12:00:00.000Z"),
+    },
+  });
+  assert.ok(d);
+  // The home plan's goal is REAL — never a degraded "ask my teacher" card.
+  assert.equal(d.goal.unitTitle, "Life cycles and habitats");
+  assert.equal(d.goal.objectiveText, "Describe how habitats meet living things' needs.");
+  assert.equal(d.degraded, undefined);
+  assert.equal(d.contextKind, "homeschool");
+  assert.equal(d.goalUnchanged, true);
+});
+
+test("§H review fix: a degraded home-context lesson asks the PARENT, never a teacher", () => {
+  const d = assembleWhyLessonDescriptor({
+    row: {
+      schoolingMode: "homeschool",
+      curriculumSource: "grade_level_fallback",
+      curriculumProvenance: {
+        degradationReason: "no_authoritative_curriculum_source",
+        gradeLevel: "3",
+      },
+      startedAt: new Date(),
+    },
+  });
+  assert.ok(d);
+  assert.ok(d.degraded);
+  assert.equal(d.degraded.askPath, "parent", "a schoolless learner has no teacher to ask");
+  // Independent (not_in_school) behaves the same.
+  const ind = assembleWhyLessonDescriptor({
+    row: {
+      schoolingMode: "not_in_school",
+      curriculumSource: "grade_level_fallback",
+      curriculumProvenance: { degradationReason: "no_authoritative_curriculum_source" },
+      startedAt: new Date(),
+    },
+  });
+  assert.ok(ind?.degraded);
+  assert.equal(ind.degraded.askPath, "parent");
+});

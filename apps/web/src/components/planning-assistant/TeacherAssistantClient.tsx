@@ -22,7 +22,13 @@ import {
   type AssistantProposalWire,
   type AssistantApplyReceipt,
 } from "@/lib/api/planning-assistant";
-import { AssistantFallbackBanner, AssistantSourceBadge, PersistedReceipt } from "./authority";
+import {
+  AssistantFallbackBanner,
+  AssistantSourceBadge,
+  EducationContextStrip,
+  OwnershipStrip,
+  PersistedReceipt,
+} from "./authority";
 import { ProposalDiff } from "./cards";
 import { AssistantConversation, type AssistantChatMessage } from "./conversation";
 import { ActionRenderer, type StructuredAction } from "./ActionRenderer";
@@ -176,6 +182,36 @@ export function TeacherAssistantClient({
       }
       context={
         <div className="flex flex-col gap-3">
+          {/* Pinned canonical learning context. No editor link here — only
+              the learner's family confirms foundational context. */}
+          <EducationContextStrip context={session?.educationContext ?? null} />
+          {/* §E ownership strip: who owns, who proposed, who approves —
+              server-known facts in the shared authority vocabulary. */}
+          <OwnershipStrip
+            rows={[
+              { label: t("ownership.ownedBy"), value: t("ownership.you"), authority: "human" },
+              {
+                label: t("ownership.proposedBy"),
+                value:
+                  draftProposals.length > 0
+                    ? t("ownership.aivoDraft", { count: draftProposals.length })
+                    : t("ownership.none"),
+                authority: draftProposals.length > 0 ? "ai" : undefined,
+              },
+              {
+                label: t("ownership.approvedBy"),
+                value: applyReceipt ? t("ownership.applied") : t("ownership.pendingYou"),
+                authority: applyReceipt ? "human" : "inferred",
+              },
+              {
+                label: t("ownership.appliesTo"),
+                value: session?.curriculumVersionId
+                  ? t("ownership.currentDraft")
+                  : t("ownership.notYet"),
+              },
+              { label: t("ownership.effective"), value: t("ownership.onApproval") },
+            ]}
+          />
           {session?.curriculumDocumentId ? (
             <section>
               <h2 className="mb-1 text-sm font-bold text-slate-900">{t("workbench.source.title")}</h2>

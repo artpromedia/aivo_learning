@@ -1089,3 +1089,110 @@ test("required items are never silently deleted — the tool refuses with altern
     .where(eq(holidayLearningPlanItems.id, optional.id));
   assert.equal(gone.length, 0, "the optional item is removed via the manual plane");
 });
+
+// ---------------------------------------------------------------------------
+// Education context (CTX): pinned at create, exposed on the wire, honest.
+// ---------------------------------------------------------------------------
+
+test("CTX: session creation pins the resolved education context; the wire exposes it honestly", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { learners, planningAssistantSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+
+  // Default world: in_school with NO confirmed school binding — the pinned
+  // context must be honestly incomplete (affiliation unsettled), never
+  // silently "fine".
+  const unsettled = await parentWorld(db);
+  const created = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${unsettled.learner.id}/holiday-assistant/sessions`,
+    headers: unsettled.headers,
+    payload: {},
+  });
+  assert.equal(created.statusCode, 201, created.body);
+  const wire = created.json();
+  assert.ok(wire.educationContext, "the session wire must expose the pinned context");
+  assert.equal(wire.educationContext.schoolingMode, "in_school");
+  assert.equal(wire.educationContext.complete, false);
+  assert.ok(wire.educationContext.missing.includes("affiliation"));
+  assert.match(wire.educationContext.summaryLine, /mode=in_school/);
+  assert.match(wire.educationContext.summaryLine, /context=incomplete/);
+
+  // The snapshot is PINNED on the row (the model's context comes from the
+  // session, never a per-turn re-parse of assessment answers).
+  const [row] = await db
+    .select()
+    .from(planningAssistantSessions)
+    .where(eq(planningAssistantSessions.id, wire.id));
+  assert.equal(
+    (row.contextSnapshot as any).educationContext.schoolingMode,
+    "in_school",
+  );
+
+  // Confirmed homeschool world: complete context, no school facts asked.
+  const settled = await parentWorld(db);
+  await db
+    .update(learners)
+    .set({
+      schoolingMode: "homeschool",
+      affiliationStatus: "confirmed",
+      parentConfirmedAt: new Date(),
+      affiliationConfirmedBy: settled.parent.id,
+      academicYear: "2026-2027",
+      scheduleRhythm: "year_round",
+    } as any)
+    .where(eq(learners.id, settled.learner.id));
+  const created2 = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${settled.learner.id}/holiday-assistant/sessions`,
+    headers: settled.headers,
+    payload: {},
+  });
+  assert.equal(created2.statusCode, 201, created2.body);
+  const wire2 = created2.json();
+  assert.equal(wire2.educationContext.schoolingMode, "homeschool");
+  assert.equal(wire2.educationContext.complete, true);
+  assert.deepEqual(wire2.educationContext.missing, []);
+  assert.equal(wire2.educationContext.facts.affiliation, "not_applicable");
+  assert.match(wire2.educationContext.summaryLine, /context=confirmed/);
+  assert.match(wire2.educationContext.summaryLine, /rhythm=year_round/);
+
+  // GET returns the same pinned context (resume keeps it visible).
+  const got = await app.inject({
+    method: "GET",
+    url: `/api/family/learners/${settled.learner.id}/holiday-assistant/sessions/${wire2.id}`,
+    headers: settled.headers,
+  });
+  assert.equal(got.statusCode, 200, got.body);
+  assert.equal(got.json().educationContext.complete, true);
+
+  // Hybrid world (E2E-3): the parent-confirmed subject map is IN the pinned
+  // summary line the model receives — the assistant uses the mapping, never
+  // re-asks who owns which subject.
+  const hybrid = await parentWorld(db);
+  await db
+    .update(learners)
+    .set({
+      schoolingMode: "hybrid",
+      affiliationStatus: "confirmed",
+      parentConfirmedAt: new Date(),
+      affiliationConfirmedBy: hybrid.parent.id,
+      externalSchool: { name: "Cedar Charter", type: "charter", city: "Austin", state: "TX" },
+      subjectSourcePolicies: { math: "school", reading: "home" },
+      academicYear: "2026-2027",
+    } as any)
+    .where(eq(learners.id, hybrid.learner.id));
+  const created3 = await app.inject({
+    method: "POST",
+    url: `/api/family/learners/${hybrid.learner.id}/holiday-assistant/sessions`,
+    headers: hybrid.headers,
+    payload: {},
+  });
+  assert.equal(created3.statusCode, 201, created3.body);
+  const wire3 = created3.json();
+  assert.equal(wire3.educationContext.schoolingMode, "hybrid");
+  assert.equal(wire3.educationContext.complete, true);
+  assert.equal(wire3.educationContext.facts.subject_sources, "confirmed");
+  assert.match(wire3.educationContext.summaryLine, /mode=hybrid/);
+  assert.match(wire3.educationContext.summaryLine, /subjects=math:school,reading:home/);
+});

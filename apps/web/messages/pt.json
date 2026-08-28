@@ -1468,7 +1468,21 @@
       "statusVersion": "Versão da fonte: {version}",
       "statusCheckFailed": "Não foi possível verificar a conexão do currículo agora. Você pode vê-la a qualquer momento na aba Currículo.",
       "statusActionsHint": "Você pode solicitar o currículo do distrito, convidar um professor ou enviar um plano de conteúdos na aba Currículo.",
-      "statusContinue": "Continuar"
+      "statusContinue": "Continuar",
+      "context": {
+        "legend": "Contexto de aprendizagem",
+        "frameworkLabel": "Referencial curricular",
+        "rhythmLabel": "Ritmo do calendário",
+        "effectiveLabel": "Quando esta mudança entra em vigor?",
+        "effectiveHint": "Opcional. Registros passados mantêm o contexto original — o histórico nunca é reescrito.",
+        "none": "Nenhum / não sei",
+        "subjectsLegend": "Quem conduz cada matéria?",
+        "subjectsHint": "A divisão híbrida — conduzida pela escola ou pela casa. O construtor de currículo lê isso e não perguntará de novo.",
+        "subjectsProgress": "{mapped} de {total} matérias mapeadas",
+        "subjectSchool": "Escola",
+        "subjectHome": "Casa",
+        "subjectsRequired": "Mapeie pelo menos uma matéria para confirmar um arranjo híbrido."
+      }
     },
     "officialRecord": {
       "title": "Adicionar um registro oficial",
@@ -2524,7 +2538,7 @@
       "close": "Fechar",
       "goalHeading": "Sua turma está trabalhando em",
       "pathHeading": "A AIVO facilitou o acesso com",
-      "goalUnchanged": "A meta de aprendizagem continuou a mesma",
+      "goalUnchanged": "A AIVO mudou a forma de apresentar para se adaptar ao seu jeito de aprender. A meta de aprendizagem continuou a mesma.",
       "staleTitle": "Este plano pode estar um pouco atrasado.",
       "staleBody": "A AIVO vai atualizar assim que sua escola reconectar. A meta abaixo é sua última meta de turma salva.",
       "offlineTitle": "Você está offline.",
@@ -2570,6 +2584,13 @@
           "title": "A verificação do plano de turma está desligada",
           "body": "A AIVO escolheu esta prática com base no que você vem aprendendo."
         }
+      },
+      "contextHeading": {
+        "in_school": "Sua turma está trabalhando em",
+        "homeschool": "Parte do seu plano de aprendizagem em casa — o que sua família montou",
+        "hybrid_school_subject": "Do seu programa escolar",
+        "hybrid_home_subject": "Do seu plano de aprendizagem em casa",
+        "independent": "Escolhido a partir das suas metas de aprendizagem"
       }
     },
     "waiting": {
@@ -4402,7 +4423,7 @@
       "requestAgain": "Solicitar novamente",
       "cancelRequest": "Cancelar solicitação",
       "resendRequest": "Reenviar",
-      "changeSchool": "Alterar escola ou localização",
+      "changeSchool": "Atualizar o contexto de aprendizagem",
       "history": "Histórico do currículo",
       "affiliationHistory": "Mudanças de escola",
       "upcoming": "Começa em {date}",
@@ -4450,6 +4471,11 @@
         "jurisdictional_curriculum": "Padrões estaduais",
         "homeschool_framework": "O referencial que você escolheu",
         "grade_level_fallback": "Base do nível da série"
+      },
+      "contextSetup": {
+        "title": "Conclua a configuração do contexto de aprendizagem",
+        "body": "Só o que falta é solicitado — nada confirmado é perguntado de novo. Faltando: {facts}.",
+        "cta": "Concluir agora"
       }
     },
     "readiness": {
@@ -5159,7 +5185,46 @@
       "markedSkippedToast": "Pulado — sem culpa, são férias.",
       "actionFailedToast": "Não salvou — tente de novo.",
       "mobileWebNote": "A edição dia a dia e o replanejamento ficam no painel web.",
-      "assistantEntryCta": "Planejar com a AIVO"
+      "assistantEntryCta": "Planejar com a AIVO",
+      "period": {
+        "heading": "O que você está planejando?",
+        "helper": "O planejador de férias se generaliza: qualquer período, qualquer contexto — o recesso escolar é só uma opção.",
+        "types": {
+          "school_break": "Recesso escolar",
+          "family_break": "Pausa em família",
+          "homeschool_term": "Período de educação domiciliar",
+          "year_round_cycle": "Ciclo do ano todo",
+          "travel_period": "Período de viagem",
+          "weekly_routine": "Rotina semanal",
+          "summer_preparation": "Preparação de verão",
+          "custom_range": "Intervalo de datas personalizado",
+          "rest_period": "Período de descanso"
+        },
+        "noSchoolBreak": "Nenhum recesso escolar próximo no calendário — períodos definidos pela família estão sempre disponíveis.",
+        "startLabel": "Início",
+        "endLabel": "Fim",
+        "nameLabel": "Nome (opcional)",
+        "continue": "Continuar",
+        "cancel": "Cancelar",
+        "creating": "Salvando…",
+        "createFailed": "Não foi possível salvar este período. Nada foi alterado — tente novamente.",
+        "goalHeading": "O que este período deve alcançar?",
+        "goals": {
+          "rest_only": "Apenas descanso",
+          "maintain_routine": "Manter a rotina",
+          "review": "Revisar",
+          "catch_up": "Recuperar o atraso",
+          "prepare_next_unit": "Preparar a próxima unidade",
+          "prepare_next_grade": "Preparar a próxima série",
+          "complete_required_work": "Concluir o trabalho obrigatório",
+          "balanced": "Equilibrado",
+          "project_enrichment": "Projetos e enriquecimento",
+          "custom": "Personalizado"
+        },
+        "restNote": "Escolher Apenas descanso cria um plano com zero atividades — um período de descanso protegido é um resultado de primeira classe, não uma falha.",
+        "restCreate": "Criar plano de descanso",
+        "planFamilyCta": "Planejar um período familiar"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "O assistente de férias está desativado",
@@ -5911,6 +5976,21 @@
           "locked": "Unidade bloqueada",
           "noConflicts": "Sem conflitos de calendário na última simulação."
         }
+      },
+      "ownership": {
+        "ownedBy": "Titular",
+        "proposedBy": "Proposto por",
+        "approvedBy": "Aprovado por",
+        "appliesTo": "Aplica-se a",
+        "effective": "Vigência",
+        "you": "Você (professor)",
+        "aivoDraft": "Rascunho da AIVO ({count})",
+        "none": "Nada ainda",
+        "pendingYou": "Você — pendente",
+        "applied": "Você — aplicado",
+        "currentDraft": "Este rascunho de programa",
+        "notYet": "Nenhum rascunho ainda",
+        "onApproval": "Na aprovação"
       }
     }
   },
@@ -16459,7 +16539,7 @@
         "parentEmailPlaceholder": "responsavel@email.com",
         "tabCurriculum": "Currículo",
         "curriculumConnectHint": "Conecte a escola pela AIVO na web — esta aba é atualizada automaticamente assim que estiver configurada.",
-        "curriculumChangeSchoolHint": "Para alterar a escola ou a localização, use a AIVO na web.",
+        "curriculumChangeSchoolHint": "Para atualizar o contexto de aprendizagem — modalidade, escola, fontes por matéria — use o AIVO na web.",
         "tabHomework": "Lição de casa",
         "tabGradebook": "Boletim",
         "editProfile": "Editar perfil",
@@ -16945,7 +17025,8 @@
           "webHint": "Para enviar o documento e revisar suas informações, abra o AIVO na web e acesse Integração → Registro oficial. Esta tela será atualizada assim que a revisão for feita.",
           "continue": "Continuar",
           "skip": "Não tenho um / pular por enquanto"
-        }
+        },
+        "continueToPlan": "Continuar para escolher um plano"
       },
       "homework": {
         "genericError": "Hmm, isso não funcionou — vamos tentar de novo.",
@@ -20978,7 +21059,8 @@
       "coachDefault": "Responda apenas o que você mesmo viu.",
       "continueCta": "Continuar",
       "syncFailedBlockedBody": "Ainda não conseguimos confirmar a sincronização com o registro da equipe de cuidado. Tente novamente agora ou volte depois — suas respostas estão salvas com segurança.",
-      "retrySync": "Tentar sincronizar novamente"
+      "retrySync": "Tentar sincronizar novamente",
+      "contextProjectionFailed": "Não foi possível salvar o contexto de aprendizagem no seu perfil familiar, então nada foi enviado. Tente novamente."
     },
     "review": {
       "headerTitle": "Perfil de aprendizagem de {name}",
@@ -21068,6 +21150,13 @@
             "eyebrow": "Perfil de acesso",
             "title": "Como {name} responde melhor.",
             "sub": "Todo método de resposta é uma resposta completa."
+          },
+          "educationContext": {
+            "eyebrow": "Contexto de aprendizagem",
+            "title": "Onde acontece a aprendizagem de {name}.",
+            "sub": "Isto ancora o plano de {name}: quem define o currículo, o ritmo do ano letivo e qualquer vínculo escolar. Você confirma — a Aivo nunca adivinha.",
+            "info": "Você pode atualizar isso a qualquer momento no Hub de currículo — sem refazer a avaliação.",
+            "coach": "Responda pelo momento atual. Se as coisas estão mudando, «Ainda não sei» é uma resposta honesta e nada fica travado."
           }
         },
         "caregiver": {
@@ -21242,6 +21331,36 @@
             "method": {
               "label": "Método de resposta",
               "stem": "Como {name} responde a perguntas com mais conforto?"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "Modalidade de ensino",
+              "stem": "Como {name} estuda neste momento?"
+            },
+            "EDU-YEAR": {
+              "label": "Ano letivo",
+              "stem": "De qual ano letivo se trata?"
+            },
+            "EDU-RHYTHM": {
+              "label": "Ritmo do calendário",
+              "stem": "Qual ritmo o ano de aprendizagem de {name} segue?"
+            },
+            "EDU-FRAME": {
+              "label": "Referencial curricular (opcional)",
+              "stem": "Vocês seguem algum referencial curricular específico?"
+            },
+            "EDU-SCHOOL": {
+              "label": "Vínculo escolar",
+              "stem": "A qual escola ou distrito {name} está vinculado?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "Fontes por matéria",
+              "stem": "Para cada matéria, quem conduz: a escola ou a casa?"
+            },
+            "EDU-CONFIRM": {
+              "label": "Confirmação",
+              "stem": "Isso reflete o arranjo atual de vocês?"
             }
           }
         },
@@ -21529,7 +21648,37 @@
         "visual_supports": "Apoios visuais",
         "reduced_choices": "Opções reduzidas",
         "aac_always_available": "AAC sempre disponível",
-        "sensory_breaks": "Pausas sensoriais"
+        "sensory_breaks": "Pausas sensoriais",
+        "in_school": "Matriculado em uma escola",
+        "homeschool": "Educação domiciliar",
+        "hybrid": "Uma mistura de escola e casa",
+        "not_in_school": "Sem escola no momento",
+        "unknown": "Ainda não sei",
+        "traditional_year": "Ano letivo tradicional",
+        "year_round": "O ano todo",
+        "semesters": "Semestres",
+        "trimesters": "Trimestres",
+        "quarters": "Quatro períodos",
+        "custom_cycles": "Nossos próprios ciclos",
+        "rolling": "Contínuo — sem períodos fixos",
+        "us_common_core": "Common Core (EUA)",
+        "state_standards": "Os padrões do nosso estado",
+        "uk_national_curriculum": "Currículo Nacional do Reino Unido",
+        "ib": "Bacharelado Internacional (IB)",
+        "classical": "Clássico",
+        "charlotte_mason": "Charlotte Mason",
+        "montessori": "Montessori",
+        "unit_studies": "Estudos por unidades",
+        "eclectic": "Eclético — misturamos",
+        "confirm_accurate": "Sim — confirmo que está correto",
+        "math": "Matemática",
+        "reading": "Leitura",
+        "writing": "Escrita",
+        "science": "Ciências",
+        "social_studies": "Estudos sociais",
+        "arts": "Artes",
+        "world_languages": "Idiomas",
+        "physical_education": "Educação física"
       },
       "settings": {
         "home": "Casa",
@@ -21566,6 +21715,18 @@
         "steps": "Com ajuda passo a passo",
         "physical": "Com apoio físico"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "Não tenho certeza — pular por enquanto",
+      "schoolNaNote": "Esta escolha não precisa de vínculo escolar. A Aivo não perguntará nada relacionado à escola, e nada aqui alega alinhamento escolar.",
+      "subjectsHint": "Toque em quem conduz cada matéria. Você pode refinar provedores e programas depois no Hub de currículo — ele não perguntará de novo.",
+      "subjectsProgress": "{mapped} de {total} matérias mapeadas",
+      "subjectSchool": "Escola",
+      "subjectHome": "Casa",
+      "confirmLabel": "Confirmo que isso reflete nosso arranjo atual.",
+      "notReady": "Ainda não estou pronto para confirmar",
+      "confirmHint": "Confirmar permite que a Aivo planeje com este contexto. Não está pronto? Fica visivelmente não confirmado até você estar — nada é adivinhado.",
+      "needsAnswer": "Precisa de uma resposta"
     }
   },
   "nav": {
@@ -22551,6 +22712,22 @@
         "present_active_plan_summary": "Progresso do plano",
         "present_ready_for_review": "Pronto para sua revisão",
         "present_ready_for_approval": "Pronto para sua aprovação"
+      },
+      "educationContext": {
+        "title": "Contexto de aprendizagem",
+        "incomplete": "Ainda não totalmente confirmado — o assistente usa apenas o que está confirmado e nunca pergunta de novo. Pendente: {facts}.",
+        "editorCta": "Atualizar o contexto de aprendizagem",
+        "facts": {
+          "schooling_mode": "modalidade de ensino",
+          "affiliation": "vínculo escolar",
+          "subject_sources": "fontes por matéria",
+          "academic_year": "ano letivo",
+          "curriculum_framework": "referencial curricular",
+          "schedule_rhythm": "ritmo do calendário"
+        }
+      },
+      "ownership": {
+        "title": "Titularidade"
       }
     }
   }

@@ -97,6 +97,22 @@ jest.mock("@mobile/shared", () => {
       ...actual.api,
       getCurriculumHub: jest.fn(async () => ({ status: "success", data: mockHub })),
       listCurriculumRequests: jest.fn(async () => ({ status: "success", data: [mockRequestRow] })),
+      // CTX canonical resolved context (web context-setup-card parity):
+      // incomplete → the finish-setup note must render ONLY the missing facts.
+      getEducationContext: jest.fn(async () => ({
+        status: "success",
+        data: {
+          learnerId: "l1",
+          schoolingMode: "in_school",
+          academicYear: "2026-2027",
+          curriculumFramework: null,
+          scheduleRhythm: null,
+          subjectSourcePolicies: {},
+          facts: { schooling_mode: "confirmed", affiliation: "unconfirmed" },
+          complete: false,
+          missing: ["affiliation"],
+        },
+      })),
       resendCurriculumRequest: (id: string) => mockResend(id as never),
       cancelCurriculumRequest: (id: string) => mockCancel(id as never),
     },
@@ -136,5 +152,20 @@ describe("CurriculumTab (parent curriculum hub)", () => {
     // Second (confirm) tap performs the write.
     fireEvent.press(screen.getByText("Cancel request"));
     await waitFor(() => expect(mockCancel).toHaveBeenCalledWith("req-1"));
+  });
+
+  it("CTX: an incomplete canonical context renders the finish-setup note naming ONLY the missing facts", async () => {
+    render(<CurriculumTab learnerId="l1" name="Ana" />);
+    await screen.findByText("Springfield USD");
+
+    // Same copy as the web context-setup-card, missing facts interpolated
+    // with the shared fact labels ("affiliation" → "school connection").
+    expect(await screen.findByTestId("context-setup-card")).toBeTruthy();
+    expect(screen.getByText("Finish setting up the learning context")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Only what's missing is asked — nothing you've confirmed is asked again. Missing: school connection.",
+      ),
+    ).toBeTruthy();
   });
 });

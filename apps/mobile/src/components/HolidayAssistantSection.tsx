@@ -24,7 +24,15 @@ import {
 } from "@/lib/api/planning-assistant";
 import { PlanningAssistantChat, type AssistantChatApi } from "./PlanningAssistantChat";
 
-export function HolidayAssistantSection({ learnerId }: { learnerId: string }) {
+export function HolidayAssistantSection({
+  learnerId,
+  onUpdateContext,
+}: {
+  learnerId: string;
+  /** Opens the canonical learning-context editor (Curriculum tab) when
+   *  the pinned context needs confirmation — the chat never re-asks. */
+  onUpdateContext?: () => void;
+}) {
   const t = useTranslations("parent.holidayAssistant");
   const te = useTranslations("parent.holiday");
   const [open, setOpen] = React.useState(false);
@@ -69,7 +77,12 @@ export function HolidayAssistantSection({ learnerId }: { learnerId: string }) {
         </Pressable>
       </View>
       <Text style={s.note}>{t("context.approvalElsewhere")}</Text>
-      <PlanningAssistantChat api={api} manualLabel={t("context.openPlan")} onManual={() => setOpen(false)} />
+      <PlanningAssistantChat
+        api={api}
+        manualLabel={t("context.openPlan")}
+        onManual={() => setOpen(false)}
+        onUpdateContext={onUpdateContext}
+      />
     </View>
   );
 }

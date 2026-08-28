@@ -20,6 +20,13 @@ interface WhyLessonDescriptorMirror {
   assignmentContext?: { title: string; dueAt: string | null; provider: string; alternateUrl: string | null };
   holidayContext?: { planDay: number; planLength: number; breakName: string; approvedByParent: true };
   source: string;
+  /** §H server-chosen wording context (closed vocabulary; optional). */
+  contextKind?:
+    | "in_school"
+    | "homeschool"
+    | "hybrid_school_subject"
+    | "hybrid_home_subject"
+    | "independent";
   checkedAt?: string;
   degraded?: { reason: string; askPath: "teacher" | "parent" | "none" };
 }
@@ -133,7 +140,10 @@ function WhyLessonSheet({
     <View style={st.sheet} accessibilityRole="text">
       {showGoal ? (
         <View style={st.goalCard}>
-          <Text style={st.goalEyebrow}>{t("goalHeading")}</Text>
+          <Text style={st.goalEyebrow}>
+            {/* §H: first line adapts to the server-chosen context kind. */}
+            {descriptor.contextKind ? t(`contextHeading.${descriptor.contextKind}`) : t("goalHeading")}
+          </Text>
           {descriptor.goal.unitTitle ? <Text style={st.goalTitle}>{descriptor.goal.unitTitle}</Text> : null}
           {descriptor.goal.objectiveText ? <Text style={st.goalBody}>{descriptor.goal.objectiveText}</Text> : null}
           {descriptor.goal.classLabel ? <Text style={st.goalClass}>{descriptor.goal.classLabel}</Text> : null}

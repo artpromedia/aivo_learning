@@ -1502,7 +1502,21 @@
       "statusVersion": "Source version: {version}",
       "statusCheckFailed": "We couldn't check the curriculum connection right now. You can see it any time in the Curriculum tab.",
       "statusActionsHint": "You can request the district curriculum, invite a teacher, or upload a scope and sequence from the Curriculum tab.",
-      "statusContinue": "Continue"
+      "statusContinue": "Continue",
+      "context": {
+        "legend": "Learning context",
+        "frameworkLabel": "Curriculum framework",
+        "rhythmLabel": "Schedule rhythm",
+        "effectiveLabel": "When does this change take effect?",
+        "effectiveHint": "Optional. Past records keep their original context — history is never rewritten.",
+        "none": "None / not sure",
+        "subjectsLegend": "Who leads each subject?",
+        "subjectsHint": "The hybrid split — school-led vs home-led. The Curriculum Builder reads this and won't ask again.",
+        "subjectsProgress": "{mapped} of {total} subjects mapped",
+        "subjectSchool": "School",
+        "subjectHome": "Home",
+        "subjectsRequired": "Map at least one subject to confirm a hybrid arrangement."
+      }
     },
     "officialRecord": {
       "title": "Add an official record",
@@ -3470,7 +3484,7 @@
       "requestAgain": "Request again",
       "cancelRequest": "Cancel request",
       "resendRequest": "Resend",
-      "changeSchool": "Change school or location",
+      "changeSchool": "Update learning context",
       "history": "Curriculum history",
       "affiliationHistory": "School changes",
       "upcoming": "Starting {date}",
@@ -3518,6 +3532,11 @@
         "jurisdictional_curriculum": "State standards",
         "homeschool_framework": "Your chosen framework",
         "grade_level_fallback": "Grade-level baseline"
+      },
+      "contextSetup": {
+        "title": "Finish setting up the learning context",
+        "body": "Only what's missing is asked — nothing you've confirmed is asked again. Missing: {facts}.",
+        "cta": "Complete it now"
       }
     },
     "focus": {
@@ -4041,7 +4060,46 @@
       "markedSkippedToast": "Skipped — no guilt, it's a break.",
       "actionFailedToast": "That didn't save — try again.",
       "mobileWebNote": "Day-by-day editing and replanning live on the web dashboard.",
-      "assistantEntryCta": "Plan with AIVO"
+      "assistantEntryCta": "Plan with AIVO",
+      "period": {
+        "heading": "What are you planning?",
+        "helper": "The Holiday Planner generalizes: any period, any context — school break is just one option.",
+        "types": {
+          "school_break": "School break",
+          "family_break": "Family break",
+          "homeschool_term": "Homeschool term",
+          "year_round_cycle": "Year-round cycle",
+          "travel_period": "Travel period",
+          "weekly_routine": "Weekly routine",
+          "summer_preparation": "Summer preparation",
+          "custom_range": "Custom date range",
+          "rest_period": "Rest period"
+        },
+        "noSchoolBreak": "No upcoming school break on the calendar — family-defined periods are always available.",
+        "startLabel": "Starts",
+        "endLabel": "Ends",
+        "nameLabel": "Name (optional)",
+        "continue": "Continue",
+        "cancel": "Cancel",
+        "creating": "Saving…",
+        "createFailed": "We couldn't save this period. Nothing was changed — please try again.",
+        "goalHeading": "What should this period accomplish?",
+        "goals": {
+          "rest_only": "Rest only",
+          "maintain_routine": "Maintain the routine",
+          "review": "Review",
+          "catch_up": "Catch up",
+          "prepare_next_unit": "Prepare the next unit",
+          "prepare_next_grade": "Prepare the next grade",
+          "complete_required_work": "Complete required work",
+          "balanced": "Balanced",
+          "project_enrichment": "Projects & enrichment",
+          "custom": "Custom"
+        },
+        "restNote": "Picking Rest only builds a plan with zero activities — a protected rest period is a first-class outcome, not a failure.",
+        "restCreate": "Create rest plan",
+        "planFamilyCta": "Plan a family period"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "The holiday planning assistant is turned off",
@@ -5118,7 +5176,7 @@
       "close": "Close",
       "goalHeading": "Your class is working on",
       "pathHeading": "AIVO made it easier to access by",
-      "goalUnchanged": "The learning goal stayed the same",
+      "goalUnchanged": "AIVO changed the way it is presented to fit how you learn. The learning goal stayed the same.",
       "staleTitle": "This plan might be a little behind.",
       "staleBody": "AIVO will update as soon as your school reconnects. The goal below is your last saved class goal.",
       "offlineTitle": "You're offline.",
@@ -5164,6 +5222,13 @@
           "title": "Class plan checking is off right now",
           "body": "AIVO picked this practice using what you've been learning."
         }
+      },
+      "contextHeading": {
+        "in_school": "Your class is working on",
+        "homeschool": "Part of your home learning plan — the one your family built",
+        "hybrid_school_subject": "From your school program",
+        "hybrid_home_subject": "From your home learning plan",
+        "independent": "Chosen from your learning goals"
       }
     },
     "focus": {
@@ -6253,6 +6318,21 @@
           "locked": "Locked unit",
           "noConflicts": "No calendar conflicts in the latest simulation."
         }
+      },
+      "ownership": {
+        "ownedBy": "Owned by",
+        "proposedBy": "Proposed by",
+        "approvedBy": "Approved by",
+        "appliesTo": "Applies to",
+        "effective": "Effective",
+        "you": "You (teacher)",
+        "aivoDraft": "AIVO draft ({count})",
+        "none": "Nothing yet",
+        "pendingYou": "You — pending",
+        "applied": "You — applied",
+        "currentDraft": "This syllabus draft",
+        "notYet": "No draft yet",
+        "onApproval": "On approval"
       }
     }
   },
@@ -17305,7 +17385,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "Curriculum",
         "curriculumConnectHint": "Connect the school from AIVO on the web — this tab updates automatically once it's set up.",
-        "curriculumChangeSchoolHint": "To change the school or location, use AIVO on the web.",
+        "curriculumChangeSchoolHint": "To update the learning context — schooling mode, school, subject sources — use AIVO on the web.",
         "tabHomework": "Homework",
         "tabGradebook": "Gradebook",
         "editProfile": "Edit profile",
@@ -17832,7 +17912,8 @@
           "webHint": "To upload the document and review its claims, open AIVO on the web and go to Onboarding → Official record. This screen updates once it's reviewed.",
           "continue": "Continue",
           "skip": "I don't have one / skip for now"
-        }
+        },
+        "continueToPlan": "Continue to choose a plan"
       },
       "homework": {
         "genericError": "Hmm, that didn't work — let's try again.",
@@ -20998,7 +21079,8 @@
       "syncFailedBlockedBody": "We couldn't confirm the sync to the care-team record yet. Retry now, or come back later — your answers are safely saved.",
       "retrySync": "Retry sync",
       "coachReview": "Look everything over — you can edit any section. Submitting adds your perspective to the whole picture.",
-      "coachDefault": "Only answer what you've seen yourself."
+      "coachDefault": "Only answer what you've seen yourself.",
+      "contextProjectionFailed": "We couldn't save the learning context to your family profile, so nothing was submitted. Please try again."
     },
     "review": {
       "headerTitle": "{name}'s learning profile",
@@ -21088,6 +21170,13 @@
             "eyebrow": "Access profile",
             "title": "How {name} answers best.",
             "sub": "Every response method is a full answer."
+          },
+          "educationContext": {
+            "eyebrow": "Learning context",
+            "title": "Where {name}'s learning happens.",
+            "sub": "This anchors {name}'s plan: who sets the curriculum, the school year rhythm, and any school connection. You confirm it — Aivo never guesses.",
+            "info": "You can update this any time from the Curriculum hub — no need to redo the assessment.",
+            "coach": "Answer for right now. If things are in flux, “I'm not sure yet” is an honest answer and nothing gets locked in."
           }
         },
         "caregiver": {
@@ -21262,6 +21351,36 @@
             "method": {
               "label": "Response method",
               "stem": "How does {name} answer questions most comfortably?"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "Schooling mode",
+              "stem": "How is {name} schooled right now?"
+            },
+            "EDU-YEAR": {
+              "label": "Academic year",
+              "stem": "Which academic year is this?"
+            },
+            "EDU-RHYTHM": {
+              "label": "Schedule rhythm",
+              "stem": "What rhythm does {name}'s learning year follow?"
+            },
+            "EDU-FRAME": {
+              "label": "Curriculum framework (optional)",
+              "stem": "Do you follow a particular curriculum framework?"
+            },
+            "EDU-SCHOOL": {
+              "label": "School connection",
+              "stem": "Which school or district is {name} connected to?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "Subject sources",
+              "stem": "For each subject, who leads it — the school or home?"
+            },
+            "EDU-CONFIRM": {
+              "label": "Confirmation",
+              "stem": "Does this reflect your current arrangement?"
             }
           }
         },
@@ -21549,7 +21668,37 @@
         "visual_supports": "Visual supports",
         "reduced_choices": "Reduced choices",
         "aac_always_available": "AAC always available",
-        "sensory_breaks": "Sensory breaks"
+        "sensory_breaks": "Sensory breaks",
+        "in_school": "Enrolled in a school",
+        "homeschool": "Homeschooled",
+        "hybrid": "A mix of school and home",
+        "not_in_school": "Not in school right now",
+        "unknown": "I'm not sure yet",
+        "traditional_year": "Traditional school year",
+        "year_round": "Year-round",
+        "semesters": "Semesters",
+        "trimesters": "Trimesters",
+        "quarters": "Quarters",
+        "custom_cycles": "Our own cycles",
+        "rolling": "Rolling — no fixed terms",
+        "us_common_core": "Common Core (US)",
+        "state_standards": "Our state's standards",
+        "uk_national_curriculum": "UK National Curriculum",
+        "ib": "International Baccalaureate",
+        "classical": "Classical",
+        "charlotte_mason": "Charlotte Mason",
+        "montessori": "Montessori",
+        "unit_studies": "Unit studies",
+        "eclectic": "Eclectic — we mix",
+        "confirm_accurate": "Yes — I confirm this is accurate",
+        "math": "Math",
+        "reading": "Reading",
+        "writing": "Writing",
+        "science": "Science",
+        "social_studies": "Social studies",
+        "arts": "Arts",
+        "world_languages": "World languages",
+        "physical_education": "Physical education"
       },
       "settings": {
         "home": "Home",
@@ -21586,6 +21735,18 @@
         "steps": "With step-by-step help",
         "physical": "With physical support"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "I'm not sure — skip for now",
+      "schoolNaNote": "No school connection is needed for this choice. Aivo won't ask anything school-related, and nothing here claims a school alignment.",
+      "subjectsHint": "Tap who leads each subject. You can fine-tune providers and programs later in the Curriculum hub — it won't ask you again.",
+      "subjectsProgress": "{mapped} of {total} subjects mapped",
+      "subjectSchool": "School",
+      "subjectHome": "Home",
+      "confirmLabel": "I confirm this reflects our current arrangement.",
+      "notReady": "I'm not ready to confirm yet",
+      "confirmHint": "Confirming lets Aivo plan against this context. Not ready? It stays visibly unconfirmed until you are — nothing is guessed.",
+      "needsAnswer": "Needs an answer"
     }
   },
   "nav": {
@@ -22549,6 +22710,22 @@
         "present_active_plan_summary": "Plan progress",
         "present_ready_for_review": "Ready for your review",
         "present_ready_for_approval": "Ready for your approval"
+      },
+      "educationContext": {
+        "title": "Learning context",
+        "incomplete": "Not fully confirmed yet — the assistant uses only what's confirmed and never re-asks. Unsettled: {facts}.",
+        "editorCta": "Update learning context",
+        "facts": {
+          "schooling_mode": "schooling mode",
+          "affiliation": "school connection",
+          "subject_sources": "subject sources",
+          "academic_year": "academic year",
+          "curriculum_framework": "curriculum framework",
+          "schedule_rhythm": "schedule rhythm"
+        }
+      },
+      "ownership": {
+        "title": "Ownership"
       }
     }
   }

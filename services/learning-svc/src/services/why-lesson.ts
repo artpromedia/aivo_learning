@@ -18,6 +18,7 @@ import {
   isLearnerSafeText,
   learnerSafeUnitTitle,
   type WhyLessonAdaptation,
+  type WhyLessonContextKind,
   type WhyLessonDescriptor,
 } from "@aivo/aivo-intelligence-contracts";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
@@ -26,11 +27,29 @@ import { AUTHORITATIVE_CURRICULUM_SOURCES } from "./instructional-target.js";
 /** Sources whose goal card may claim "your class is working on". */
 const CLASS_GOAL_SOURCES = AUTHORITATIVE_CURRICULUM_SOURCES;
 
+/**
+ * The parent-approved home framework carries a REAL goal (§H: a homeschool /
+ * independent / hybrid-home lesson must reach its context heading + the
+ * universal goal-unchanged line, not a degraded card telling a schoolless
+ * learner to "ask my teacher"). jurisdictional_curriculum is goal-capable
+ * ONLY in a home-authority context — for an in-school (or unknown) learner
+ * a standards-derived goal would masquerade as the class's plan, which the
+ * standards-source pin forbids. grade_level_fallback stays non-goal.
+ */
+const HOME_GOAL_SOURCES = new Set(["homeschool_framework"]);
+
 /** Degradation reasons that offer the ask-my-teacher path. */
 const TEACHER_ASK_REASONS = new Set([
   "no_authoritative_curriculum_source",
   "no_school_pacing_plan",
   "no_school_calendar",
+]);
+
+/** Context kinds whose ask-path adult is the parent, not a teacher. */
+const PARENT_ASK_CONTEXTS = new Set<WhyLessonContextKind>([
+  "homeschool",
+  "hybrid_home_subject",
+  "independent",
 ]);
 
 interface AccessPlanLike {
@@ -111,6 +130,32 @@ function asStr(v: unknown): string | null {
 }
 
 /**
+ * §H wording context — from the PERSISTED schooling mode + winning source.
+ * Server-chosen, closed vocabulary; hybrid splits per subject by whether
+ * the source is school-authoritative. Never inferred from the absence of a
+ * school (mode null → undefined → clients use the generic heading).
+ */
+export function contextKindFor(
+  schoolingMode: string | null | undefined,
+  source: string,
+): WhyLessonContextKind | undefined {
+  switch (schoolingMode) {
+    case "in_school":
+      return "in_school";
+    case "homeschool":
+      return "homeschool";
+    case "hybrid":
+      return AUTHORITATIVE_CURRICULUM_SOURCES.has(source)
+        ? "hybrid_school_subject"
+        : "hybrid_home_subject";
+    case "not_in_school":
+      return "independent";
+    default:
+      return undefined;
+  }
+}
+
+/**
  * Assemble the descriptor, or null when nothing truthful can be said
  * (no provenance at all → the chip renders its legacy sentence).
  *
@@ -129,9 +174,19 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
   const prov = row.curriculumProvenance ?? {};
   const degradationReason = asStr(prov.degradationReason);
   const authoritative = CLASS_GOAL_SOURCES.has(source);
+  // §H: home-authority sources carry a real goal too — the learner-facing
+  // card renders it under the context-adapted heading; only the generic
+  // fallback (and explicit degradation) reaches the degraded card.
+  const contextKind = contextKindFor(row.schoolingMode, source);
+  const goalCapable =
+    authoritative ||
+    HOME_GOAL_SOURCES.has(source) ||
+    (source === "jurisdictional_curriculum" &&
+      contextKind !== undefined &&
+      PARENT_ASK_CONTEXTS.has(contextKind));
 
-  const unitTitle = authoritative ? learnerSafeUnitTitle(prov.unit) : null;
-  const objectiveCandidate = authoritative
+  const unitTitle = goalCapable ? learnerSafeUnitTitle(prov.unit) : null;
+  const objectiveCandidate = goalCapable
     ? (args.objectiveText ?? asStr((prov as Record<string, unknown>).objectiveText))
     : null;
   const objectiveText =
@@ -144,12 +199,17 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
 
   const hasGoal = unitTitle !== null || objectiveText !== null;
   const degraded =
-    !hasGoal && (degradationReason || !authoritative)
+    !hasGoal && (degradationReason || !goalCapable)
       ? {
           reason: degradationReason ?? "no_authoritative_curriculum_source",
-          askPath: (TEACHER_ASK_REASONS.has(degradationReason ?? "no_authoritative_curriculum_source")
-            ? "teacher"
-            : "none") as "teacher" | "parent" | "none",
+          // The ask-path adult follows the CONTEXT: a homeschool /
+          // independent / hybrid-home learner has no teacher to ask —
+          // their adult is the parent.
+          askPath: (contextKind && PARENT_ASK_CONTEXTS.has(contextKind)
+            ? "parent"
+            : TEACHER_ASK_REASONS.has(degradationReason ?? "no_authoritative_curriculum_source")
+              ? "teacher"
+              : "none") as "teacher" | "parent" | "none",
         }
       : undefined;
   if (!hasGoal && !degraded) return null;
@@ -189,6 +249,7 @@ export function assembleWhyLessonDescriptor(args: AssembleWhyLessonArgs): WhyLes
     ...(assignmentContext ? { assignmentContext } : {}),
     ...(args.holidayContext ? { holidayContext: args.holidayContext } : {}),
     source,
+    ...(contextKind ? { contextKind } : {}),
     ...(checkedAt ? { checkedAt } : {}),
     ...(degraded ? { degraded } : {}),
   };

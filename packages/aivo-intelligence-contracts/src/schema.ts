@@ -97,6 +97,7 @@ import {
 import {
   WHY_LESSON_ADAPTATION_KINDS,
   WHY_LESSON_ASK_PATHS,
+  WHY_LESSON_CONTEXT_KINDS,
   isLearnerSafeText,
 } from "./why-lesson.js";
 import {
@@ -1264,6 +1265,7 @@ export const whyLessonDescriptorSchema = z
       .strict()
       .optional(),
     source: z.string().min(1),
+    contextKind: z.enum(WHY_LESSON_CONTEXT_KINDS).optional(),
     checkedAt: rfc3339.optional(),
     degraded: z
       .object({

@@ -9,7 +9,10 @@ import {
   real,
   boolean,
   uniqueIndex,
+  date,
+  index,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { functioningLevelEnum } from "./enums.js";
 import { users } from "./users.js";
 import { tenants } from "./tenants.js";
@@ -56,6 +59,10 @@ export const learners = pgTable("learners", {
   subjectSourcePolicies: jsonb("subject_source_policies").default({}),
   // optional | enabled | disabled — controls summer-bridge participation.
   summerBridgePreference: varchar("summer_bridge_preference", { length: 20 }).default("optional"),
+  // Canonical schedule rhythm (education-context CTX delta, migration 0243):
+  // traditional_year | year_round | semesters | trimesters | quarters |
+  // custom_cycles | rolling. NULL = never captured.
+  scheduleRhythm: varchar("schedule_rhythm", { length: 24 }),
   // ---- GEN-ED Curriculum Alignment (migration 0180): parent-confirmed ----
   // school affiliation. Location RESOLUTION only suggests candidates; the
   // affiliation becomes authoritative when a parent (or provisioning admin)
@@ -708,3 +715,59 @@ export const efSessionOutcomes = pgTable("ef_session_outcomes", {
   attentionMinutes: integer("attention_minutes").notNull().default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+
+/**
+ * Normalized learner-subject-program records (education-context CTX delta,
+ * migration 0243). `learners.subject_source_policies` ({subject:
+ * "school"|"home"}) stays the fast-path map and remains authoritative where
+ * sufficient; rows here exist ONLY for what that map cannot represent:
+ * co-op / virtual-program / private-tutor providers, multiple providers per
+ * subject, primary-versus-supplemental authority, per-record confirmation,
+ * and effective-dated transitions. Written exclusively by the
+ * education-context projection service (assessment submission or the
+ * canonical context editor) — never by an assistant tool, and never as a
+ * second education-context profile.
+ */
+export const learnerSubjectPrograms = pgTable(
+  "learner_subject_programs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learners.id, { onDelete: "cascade" }),
+    subject: varchar("subject", { length: 64 }).notNull(),
+    /** school | home | co_op | virtual_program | private_tutor | other */
+    providerKind: varchar("provider_kind", { length: 24 }).notNull(),
+    providerName: varchar("provider_name", { length: 255 }),
+    /** school | district | parent | co_op | virtual_program | private_tutor | jurisdiction */
+    curriculumAuthority: varchar("curriculum_authority", { length: 32 }).notNull(),
+    /** primary | supplemental */
+    authorityRole: varchar("authority_role", { length: 16 }).notNull().default("primary"),
+    /** unconfirmed | confirmed | disputed */
+    confirmationStatus: varchar("confirmation_status", { length: 16 })
+      .notNull()
+      .default("unconfirmed"),
+    confirmedBy: uuid("confirmed_by").references(() => users.id),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    /** Effective-dated transitions: NULL effectiveTo = currently in force. */
+    effectiveFrom: date("effective_from"),
+    effectiveTo: date("effective_to"),
+    /** assessment | context_update | backfill */
+    sourceKind: varchar("source_kind", { length: 24 }).notNull().default("assessment"),
+    /** The assessment submission / context update that produced this row. */
+    sourceRef: varchar("source_ref", { length: 128 }),
+    notes: jsonb("notes").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("learner_subject_programs_learner_idx").on(t.learnerId, t.subject),
+    // At most one LIVE primary program per (learner, subject) — enforced as a
+    // partial unique index in SQL (authority_role='primary' AND
+    // effective_to IS NULL); declared here for drift parity.
+    uniqueIndex("learner_subject_programs_live_primary_uq")
+      .on(t.learnerId, t.subject)
+      .where(sql`"authority_role" = 'primary' AND "effective_to" IS NULL`),
+  ],
+);

@@ -6,7 +6,8 @@
   ],
   "prototypes": [
     "Teacher Syllabus Builder.dc.html",
-    "Parent Holiday Planner.dc.html"
+    "Parent Holiday Planner.dc.html",
+    "Education Contexts.dc.html"
   ],
   "requirements": [
     {
@@ -236,6 +237,104 @@
       "test": "visual/state-matrix",
       "flag": "both",
       "status": "designed"
+    },
+    {
+      "id": "CTX-A-ENTRY",
+      "role": "parent",
+      "route": "Parent Assessment educationContext section (initial) + /onboarding/learner/school + Curriculum hub \"Update learning context\" (later changes)",
+      "component": "EducationContextSection (web) / EducationContextStep (mobile) + SchoolAffiliationForm & SchoolStep collect variant (mode supplied, never re-asked)",
+      "api": "PATCH /api/users/learners/:id/affiliation (the ONE canonical context command) + GET /api/family/learners/:id/education-context",
+      "i18n": "parent.context.entry",
+      "telemetry": "context_selected",
+      "test": "identity-svc tests/affiliation.test.ts + web education-context-projection.test.ts + assessment-submit-context-projection.test.ts + mobile education-context-step.test.tsx",
+      "flag": "education_contexts",
+      "status": "implemented",
+      "notes": "Non-duplication correction applied: the Parent Assessment owns initial capture; there is NO separate education-context wizard. Per-learner capture, no sibling copy; scripts/check-education-context-non-duplication.mjs gates the boundary in CI."
+    },
+    {
+      "id": "CTX-B-HOMESCHOOL",
+      "role": "parent",
+      "route": "onboarding step 3 disclosure + curriculum-tab finish-setup card",
+      "component": "Assessment educationContext section (homeschool branch: no district search, no school-sync claim) + Curriculum hub finish-setup card + home-educator builder preload from canonical context",
+      "api": "canonical affiliation command (homeschool never records a school connection) + family resolver",
+      "i18n": "parent.context.homeschool",
+      "telemetry": "homeschool_setup_completed",
+      "test": "identity-svc \"homeschool confirmation never records a school/district connection\" + family education-context.test.ts + planning-assistant.test.ts CTX block",
+      "flag": "education_contexts",
+      "status": "implemented"
+    },
+    {
+      "id": "CTX-C-HYBRID",
+      "role": "parent",
+      "route": "Assessment EDU-SUBJECTS grid (initial) + hub editor hybrid subject grid (later changes)",
+      "component": "EducationContextSection subject map + SchoolAffiliationForm editor hybrid grid (completion-gated confirm, explicit two-primary conflict 422)",
+      "api": "learner_subject_programs (normalized, effective-dated) + subjectSourcePolicies fast path; 422 subject_primary_conflict",
+      "i18n": "parent.context.hybrid",
+      "telemetry": "hybrid_subject_resolved",
+      "test": "web education-context-projection.test.ts (two-primaries, hybrid gate) + SchoolAffiliationForm.test.tsx + family planning-assistant.test.ts hybrid summaryLine",
+      "flag": "education_contexts",
+      "status": "implemented"
+    },
+    {
+      "id": "CTX-D-INDEPENDENT",
+      "role": "parent",
+      "route": "onboarding step 3 disclosure + curriculum-tab finish-setup card",
+      "component": "Assessment not_in_school branch (no school claim, never \"school-aligned\") + hub finish-setup card",
+      "api": "canonical affiliation command (not_in_school clears school linkage)",
+      "i18n": "parent.context.independent",
+      "telemetry": "independent_setup_completed",
+      "test": "web education-context-projection.test.ts + family education-context.test.ts (not_applicable facts)",
+      "flag": "education_contexts",
+      "status": "implemented"
+    },
+    {
+      "id": "CTX-E-ROLES",
+      "role": "all",
+      "route": "builder (all)",
+      "component": "OwnershipStrip (ownedBy/proposedBy/approvedBy/appliesTo/effective, server-known facts) + role terminology on assistant surfaces",
+      "api": "session wire (proposals/receipts) — no separate role service",
+      "i18n": "assistant.shared.ownership",
+      "telemetry": "builder_role_rendered",
+      "test": "web planning-assistant.test.tsx strip tests",
+      "flag": "education_contexts",
+      "status": "implemented",
+      "notes": "PARTIAL: the shared ownership strip + role vocabulary shipped; distinct authoring flows for all five roles (e.g. co-op instructor multi-family propose-only builder) remain future work."
+    },
+    {
+      "id": "CTX-F-PERIODS",
+      "role": "parent",
+      "route": "/parent/holiday (period wizard: Q1 period type, Q2 period goal)",
+      "component": "PeriodTypeStep + GoalStep in HolidayPlanClient (family periods create LEARNER-scope calendar+breaks; rest-only is a complete plan)",
+      "api": "POST /api/family/learners/:id/learning-periods + create-draft periodType/periodGoal provenance",
+      "i18n": "parent.period.setup",
+      "telemetry": "period_type_selected",
+      "test": "family holiday-plans.test.ts §F block + web period-wizard.test.tsx",
+      "flag": "education_contexts",
+      "status": "implemented"
+    },
+    {
+      "id": "CTX-G-EMPTY",
+      "role": "all",
+      "route": "all",
+      "component": "Curriculum hub finish-setup card (only missing facts) + holiday empty state with real period-plan action + assistant incomplete-context strip linking the canonical editor",
+      "api": "server-computed",
+      "i18n": "assistant.shared.empty",
+      "telemetry": "empty_state_rendered",
+      "test": "family curriculum-hub-states.test.ts + web period-wizard.test.tsx empty-state test",
+      "flag": "education_contexts",
+      "status": "implemented"
+    },
+    {
+      "id": "CTX-H-LEARNER",
+      "role": "learner",
+      "route": "lesson shell",
+      "component": "WhyLessonPanel (web) + WhyLessonChip (mobile): contextHeading.{in_school|homeschool|hybrid_school_subject|hybrid_home_subject|independent} chosen SERVER-side; universal goalUnchanged line always shown",
+      "api": "learning-svc why-lesson descriptor contextKind (closed vocabulary, contextKindFor)",
+      "i18n": "learner.whyLesson.contextHeading.* + learner.whyLesson.goalUnchanged",
+      "telemetry": "why_this_viewed",
+      "test": "learning-svc why-lesson-descriptor.test.ts §H tests",
+      "flag": "education_contexts",
+      "status": "implemented"
     }
   ]
 }

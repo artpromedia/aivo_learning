@@ -91,6 +91,9 @@ const PROHIBITED = [
   "change_grade",
   "change_diagnosis",
   "change_iep",
+  "change_schooling_mode",
+  "set_education_context",
+  "confirm_affiliation",
 ];
 
 // ---------------------------------------------------------------------------

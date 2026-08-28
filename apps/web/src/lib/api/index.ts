@@ -5675,6 +5675,9 @@ export interface LearnerAffiliation {
   affiliationStatus: string | null;
   classroomHint: string | null;
   subjectSourcePolicies: Record<string, string> | null;
+  /** Education-context CTX fields (identity affiliation snapshot). */
+  curriculumFramework?: string | null;
+  scheduleRhythm?: string | null;
   parentConfirmedAt?: string | null;
 }
 
@@ -5693,6 +5696,10 @@ export const confirmAffiliation = (
     subjectSourcePolicies?: Record<string, string>;
     evidence?: Record<string, unknown>;
     dispute?: boolean;
+    /** Education-context CTX fields — same command, extended payload. */
+    curriculumFramework?: string;
+    scheduleRhythm?: string;
+    effectiveFrom?: string;
   },
 ) =>
   viaServiceWrite<{ learnerId: string; affiliation: LearnerAffiliation; confirmed: boolean }, { learnerId: string; affiliation: LearnerAffiliation; confirmed: boolean } | null>(
@@ -5740,6 +5747,10 @@ export interface CurriculumHub {
     schoolId: string | null;
     externalSchool: Record<string, unknown> | null;
     academicYear: string | null;
+    /** Education-context CTX fields (prefill for the canonical editor). */
+    curriculumFramework?: string | null;
+    scheduleRhythm?: string | null;
+    subjectSourcePolicies?: Record<string, string> | null;
     status: string | null;
     confirmed: boolean;
     parentConfirmedAt: string | null;
@@ -5757,6 +5768,27 @@ export const getCurriculumHub = (learnerId: ID) =>
     (w) => (w && Array.isArray(w.subjects) ? w : null),
     () => unavailable<CurriculumHub | null>(
       "FAMILY_SERVICE_UNAVAILABLE", "Curriculum status is unavailable right now.", "AIVO-CURR-503"));
+
+/** The canonical resolved education context (CTX) — fact-by-fact states. */
+export interface ResolvedEducationContextWire {
+  learnerId: string;
+  schoolingMode: string | null;
+  academicYear: string | null;
+  curriculumFramework: string | null;
+  scheduleRhythm: string | null;
+  subjectSourcePolicies: Record<string, string>;
+  facts: Record<string, string>;
+  complete: boolean;
+  missing: string[];
+}
+
+export const getEducationContext = (learnerId: ID) =>
+  viaService<ResolvedEducationContextWire, ResolvedEducationContextWire | null>(
+    "family",
+    `/api/family/learners/${encodeURIComponent(learnerId)}/education-context`,
+    (w) => (w && w.learnerId ? w : null),
+    () => unavailable<ResolvedEducationContextWire | null>(
+      "FAMILY_SERVICE_UNAVAILABLE", "Learning context is unavailable right now.", "AIVO-CTX-503"));
 
 export interface CurriculumRequest {
   id: string;

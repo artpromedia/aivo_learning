@@ -23,6 +23,14 @@ import {
   submittedDisplay,
 } from "@mobile/lib/assessmentSubmission";
 import { assessmentSubmitOutbox, flushAssessmentSubmits } from "@mobile/lib/offline";
+import {
+  EDU_IDS,
+  EDU_SECTION_KEY,
+  EducationContextStep,
+  validateEduBag,
+  type EduBag,
+} from "@mobile/components/assessment/EducationContextStep";
+import { EDUCATION_SCHOOL_BOUND_MODES } from "@/lib/assessment/constructs";
 
 /**
  * Mobile runner for the SHARED learner assessment instrument. The parent (in
@@ -47,8 +55,24 @@ import { assessmentSubmitOutbox, flushAssessmentSubmits } from "@mobile/lib/offl
  *  from GET /api/assessments/:learnerId, and duplicate bare ids across
  *  sections (e.g. `mode` in both communicationMode and deviceInteraction)
  *  can never collide. */
-const REVIEW_STEP = TOTAL;
 const SECTION_KEYS = SECTIONS.map((s) => s.key);
+
+/** Which EDU-* answers count toward the education step's review progress
+ *  (mode-dependent: school binding only for school-bound modes, the subject
+ *  map only for hybrid; EDU-FRAME is optional and never counted). */
+function eduProgressOf(bag: EduBag): { answered: number; total: number } {
+  const mode = (bag["EDU-MODE"] ?? "").trim();
+  const applicable = [
+    "EDU-MODE",
+    "EDU-YEAR",
+    "EDU-RHYTHM",
+    ...(EDUCATION_SCHOOL_BOUND_MODES.has(mode) ? ["EDU-SCHOOL"] : []),
+    ...(mode === "hybrid" ? ["EDU-SUBJECTS"] : []),
+    "EDU-CONFIRM",
+  ] as const;
+  const answered = applicable.filter((id) => !!(bag[id as keyof EduBag] ?? "").trim()).length;
+  return { answered, total: applicable.length };
+}
 
 const ATTESTATION_KEY: Partial<Record<Role, string>> = {
   parent: "attestationParent",
@@ -80,8 +104,18 @@ export function AssessmentForm({
   onSubmitted?: (syncStatus: string) => void;
 }) {
   const t = useTranslations("mobile.components.assessmentForm");
+  const ti = useTranslations("assessmentEcosystem.instrument");
   const loaded = useResult(() => api.getOrCreateParentAssessment(learnerId), [learnerId]);
   const [answers, setAnswers] = React.useState<AssessmentAnswers>({});
+  // CTX program: the PARENT assessment opens with the education-context step
+  // (the one onboarding surface that asks the schooling mode); other roles
+  // keep the unchanged section flow. All step math derives from stepKeys.
+  const hasEdu = respondentRole === "parent";
+  const stepKeys = React.useMemo(
+    () => (hasEdu ? [EDU_SECTION_KEY, ...SECTION_KEYS] : SECTION_KEYS),
+    [hasEdu],
+  );
+  const reviewStep = stepKeys.length;
   const [step, setStep] = React.useState(0);
   const [errors, setErrors] = React.useState<Set<string>>(new Set());
   const [saving, setSaving] = React.useState(false);
@@ -195,18 +229,19 @@ export function AssessmentForm({
     // as a re-submission of the SAME assessment (idempotent), never a duplicate.
     const res = await api.submitAssessment(learnerId, { relationship: respondentRole });
     setSubmitting(false);
-    const outcome = classifySubmitResult(res, SECTION_KEYS);
+    const outcome = classifySubmitResult(res, stepKeys);
     if (outcome.kind === "submitted") {
       acceptAck(outcome.syncStatus);
       return;
     }
     if (outcome.kind === "incomplete") {
-      // 422 INCOMPLETE: jump to the first section with a missing answer and
-      // flag its unanswered questions.
+      // 422 INCOMPLETE: jump to the first step with a missing answer and
+      // flag its unanswered questions (education-context problems included —
+      // the server's mode-dependent context gaps land on step 0).
       setIncompleteNotice(true);
       if (outcome.firstMissingStep >= 0) {
         setStep(outcome.firstMissingStep);
-        setErrors(new Set(missingIdsForSection(outcome.missing, SECTION_KEYS[outcome.firstMissingStep])));
+        setErrors(new Set(missingIdsForSection(outcome.missing, stepKeys[outcome.firstMissingStep])));
       }
       return;
     }
@@ -218,7 +253,7 @@ export function AssessmentForm({
       return;
     }
     setSubmitFailed(true);
-  }, [attested, submitting, learnerId, respondentRole, acceptAck]);
+  }, [attested, submitting, learnerId, respondentRole, acceptAck, stepKeys]);
 
   if (loaded.status === "loading") {
     return <View style={s.center}><ActivityIndicator color={C.primary} /></View>;
@@ -295,8 +330,45 @@ export function AssessmentForm({
     );
   }
 
-  const isReview = step === REVIEW_STEP;
-  const section = isReview ? null : SECTIONS[step];
+  const isReview = step === reviewStep;
+  const isEduStep = hasEdu && !isReview && step === 0;
+  const section = isReview || isEduStep ? null : SECTIONS[hasEdu ? step - 1 : step];
+
+  /** Education-context answers as bare EDU-* ids ("" = explicitly cleared). */
+  const eduBag: EduBag = {};
+  for (const id of EDU_IDS) {
+    const v = answers[`${EDU_SECTION_KEY}.${id}`];
+    if (typeof v === "string") eduBag[id] = v;
+  }
+  const setEdu = (id: (typeof EDU_IDS)[number], value: string) => {
+    setErrors((e) => {
+      const n = new Set(e);
+      n.delete(id);
+      return n;
+    });
+    setAnswers((prev) => ({ ...prev, [`${EDU_SECTION_KEY}.${id}`]: value }));
+  };
+
+  // Save the education-context step (bare ids under the educationContext
+  // section — the server re-namespaces and the ONE submit-time projection
+  // persists it canonically), after the same mode-dependent checks the
+  // server's 422 would raise.
+  const advanceEdu = async () => {
+    const problems = validateEduBag(eduBag);
+    if (problems.length) {
+      setErrors(new Set(problems));
+      return;
+    }
+    setSaving(true);
+    setSaveErr(false);
+    const res = await api.patchAssessmentSection(learnerId, EDU_SECTION_KEY, eduBag);
+    setSaving(false);
+    if (res.status !== "success") {
+      setSaveErr(true);
+      return;
+    }
+    setStep(1);
+  };
 
   /** This section's answers keyed by BARE question id — the PATCH body
    *  contract (the server re-namespaces them as `${section}.${field}`). */
@@ -347,10 +419,11 @@ export function AssessmentForm({
   // ── Review + attestation + explicit submit ────────────────────────────────
   if (isReview) {
     const attestationKey = ATTESTATION_KEY[respondentRole] ?? "attestationGeneric";
+    const eduProgress = hasEdu ? eduProgressOf(eduBag) : null;
     return (
       <View style={{ flex: 1 }}>
         <View style={s.progress}>
-          {Array.from({ length: TOTAL + 1 }).map((_, i) => (
+          {Array.from({ length: reviewStep + 1 }).map((_, i) => (
             <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
           ))}
         </View>
@@ -360,6 +433,31 @@ export function AssessmentForm({
           <Text style={s.sub}>{t("reviewSub")}</Text>
 
           <View style={{ marginTop: 16, gap: 10 }}>
+            {eduProgress ? (
+              <Pressable
+                onPress={() => setStep(0)}
+                accessibilityRole="button"
+                accessibilityLabel={t("editSectionA11y", {
+                  section: ti("sections.parent.educationContext.eyebrow", { name }),
+                })}
+                style={s.reviewRow}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text style={s.reviewRowTitle}>
+                    {ti("sections.parent.educationContext.eyebrow", { name })}
+                  </Text>
+                  <Text
+                    style={[
+                      s.reviewRowCount,
+                      eduProgress.answered < eduProgress.total && { color: C.warnInk },
+                    ]}
+                  >
+                    {t("reviewAnswered", { answered: eduProgress.answered, total: eduProgress.total })}
+                  </Text>
+                </View>
+                <Text style={s.reviewRowEdit}>{t("edit")}</Text>
+              </Pressable>
+            ) : null}
             {SECTIONS.map((sec, i) => {
               const done = answeredCount(sec);
               const total = sec.questions.length;
@@ -367,7 +465,7 @@ export function AssessmentForm({
               return (
                 <Pressable
                   key={sec.key}
-                  onPress={() => setStep(i)}
+                  onPress={() => setStep(hasEdu ? i + 1 : i)}
                   accessibilityRole="button"
                   accessibilityLabel={t("editSectionA11y", { section: SECTION_COPY[sec.key]?.eyebrow ?? sec.key })}
                   style={s.reviewRow}
@@ -400,8 +498,8 @@ export function AssessmentForm({
           {submitFailed ? <Text style={s.fieldErr}>{t("submitFailed")}</Text> : null}
         </ScrollView>
         <View style={s.footer}>
-          <Pressable onPress={() => setStep(TOTAL - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
-          <Text style={s.stepLabel}>{t("stepOf", { step: TOTAL + 1, total: TOTAL + 1 })}</Text>
+          <Pressable onPress={() => setStep(reviewStep - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
+          <Text style={s.stepLabel}>{t("stepOf", { step: reviewStep + 1, total: reviewStep + 1 })}</Text>
           <Pressable
             onPress={() => { void doSubmit(); }}
             disabled={!attested || submitting}
@@ -425,6 +523,44 @@ export function AssessmentForm({
     );
   }
 
+  // ── Education-context step (parent only, step 0 — CTX program) ────────────
+  if (isEduStep) {
+    return (
+      <View style={{ flex: 1 }}>
+        <View style={s.progress}>
+          {Array.from({ length: reviewStep + 1 }).map((_, i) => (
+            <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
+          ))}
+        </View>
+        <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+          <EducationContextStep
+            learnerId={learnerId}
+            who={name}
+            bag={eduBag}
+            set={setEdu}
+            errors={errors}
+          />
+          {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
+          {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
+        </ScrollView>
+        <View style={s.footer}>
+          <View style={{ width: 60 }} />
+          <Text style={s.stepLabel}>{t("stepOf", { step: 1, total: reviewStep + 1 })}</Text>
+          <Pressable
+            onPress={() => void advanceEdu()}
+            disabled={saving}
+            accessibilityRole="button"
+            style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}
+          >
+            <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+              <Text style={s.ctaText}>{saving ? t("saving") : t("continue")}</Text>
+            </LinearGradient>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   // ── Section questionnaire ─────────────────────────────────────────────────
   if (!section) return null;
   const copy = SECTION_COPY[section.key];
@@ -432,7 +568,7 @@ export function AssessmentForm({
   return (
     <View style={{ flex: 1 }}>
       <View style={s.progress}>
-        {Array.from({ length: TOTAL + 1 }).map((_, i) => (
+        {Array.from({ length: reviewStep + 1 }).map((_, i) => (
           <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
         ))}
       </View>
@@ -481,10 +617,10 @@ export function AssessmentForm({
         {step > 0 ? (
           <Pressable onPress={() => setStep(step - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
         ) : <View style={{ width: 60 }} />}
-        <Text style={s.stepLabel}>{t("stepOf", { step: step + 1, total: TOTAL + 1 })}</Text>
+        <Text style={s.stepLabel}>{t("stepOf", { step: step + 1, total: reviewStep + 1 })}</Text>
         <Pressable onPress={advance} disabled={saving} accessibilityRole="button" style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-            <Text style={s.ctaText}>{saving ? t("saving") : step < TOTAL - 1 ? t("continue") : t("review")}</Text>
+            <Text style={s.ctaText}>{saving ? t("saving") : step < reviewStep - 1 ? t("continue") : t("review")}</Text>
           </LinearGradient>
         </Pressable>
       </View>

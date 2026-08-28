@@ -60,6 +60,10 @@ import {
   recordAssistantTurn,
 } from "../lib/planning-assistant/metrics.js";
 import { sanitizeSourceExcerpt } from "../lib/planning-assistant/source-sanitizer.js";
+import {
+  educationContextSummaryLine,
+  resolveEducationContext,
+} from "../lib/education-context.js";
 import { errorResponse, passthroughObject } from "./schemas.js";
 
 const OPEN_STATUSES = [
@@ -136,6 +140,14 @@ function sessionWire(row: any, extra: Record<string, unknown> = {}) {
     lastErrorCode: row.lastErrorCode ?? null,
     expiresAt: row.expiresAt ? new Date(row.expiresAt).toISOString() : null,
     createdAt: new Date(row.createdAt).toISOString(),
+    // Pinned education context (mode + fact states) so clients render the
+    // confirmed summary — and a link to the assessment/context editor when
+    // incomplete — instead of the assistant improvising questions.
+    educationContext:
+      ((row.contextSnapshot as Record<string, unknown>)?.educationContext as Record<
+        string,
+        unknown
+      >) ?? null,
     ...extra,
   };
 }
@@ -376,6 +388,10 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
           ? body.classroomId
           : null;
 
+      // When the session is learner-linked (via the parent's curriculum
+      // request), the CONFIRMED education context rides along — the
+      // assistant never re-asks foundational questions.
+      const eduCtx = learnerId ? await resolveEducationContext(db, learnerId, new Date()) : null;
       const [session] = await db
         .insert(planningAssistantSessions)
         .values({
@@ -390,7 +406,17 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
           status: "CREATED",
           locale: typeof body.locale === "string" ? body.locale.slice(0, 16) : null,
           tokenLimit: SESSION_TOKEN_LIMIT,
-          contextSnapshot: {},
+          contextSnapshot: eduCtx
+            ? {
+                educationContext: {
+                  schoolingMode: eduCtx.schoolingMode,
+                  complete: eduCtx.complete,
+                  missing: eduCtx.missing,
+                  facts: eduCtx.facts,
+                  summaryLine: educationContextSummaryLine(eduCtx),
+                },
+              }
+            : {},
           expiresAt: new Date(Date.now() + SESSION_TTL_HOURS * 3_600_000),
         })
         .returning();
@@ -723,6 +749,10 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         .where(eq(holidayLearningPlans.learnerId, learnerId))
         .orderBy(desc(holidayLearningPlans.createdAt))
         .limit(1);
+      // CONFIRMED education context is pinned at session start — the
+      // assistant uses it without re-asking; incomplete context renders a
+      // link to the assessment/context editor, never an improvised question.
+      const eduCtx = await resolveEducationContext(db, learnerId, new Date());
       const [session] = await db
         .insert(planningAssistantSessions)
         .values({
@@ -737,7 +767,20 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
           tokenLimit: SESSION_TOKEN_LIMIT,
           // The learner's verified grade seeds workload policy — from the
           // learner ROW, never the client or the model.
-          contextSnapshot: { gradeLevel: ctx.learner.gradeLevel ?? null },
+          contextSnapshot: {
+            gradeLevel: ctx.learner.gradeLevel ?? null,
+            ...(eduCtx
+              ? {
+                  educationContext: {
+                    schoolingMode: eduCtx.schoolingMode,
+                    complete: eduCtx.complete,
+                    missing: eduCtx.missing,
+                    facts: eduCtx.facts,
+                    summaryLine: educationContextSummaryLine(eduCtx),
+                  },
+                }
+              : {}),
+          },
           expiresAt: new Date(Date.now() + SESSION_TTL_HOURS * 3_600_000),
         })
         .returning();

@@ -512,7 +512,11 @@
     "{start} – {end}",
     "{learner} — {requirement}",
     "Campus",
-    "~{minutes} min"
+    "~{minutes} min",
+    "Montessori",
+    "Charlotte Mason",
+    "Arts",
+    "Confirmation"
   ],
   "tutorNames": [
     "Nova",

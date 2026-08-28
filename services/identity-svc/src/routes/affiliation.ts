@@ -17,11 +17,12 @@
  */
 import { FastifyInstance } from "fastify";
 import crypto from "crypto";
-import { and, desc, eq, ilike } from "drizzle-orm";
+import { and, desc, eq, ilike, isNull } from "drizzle-orm";
 import {
   appendAudit,
   auditEvents,
   learnerAffiliationHistory,
+  learnerSubjectPrograms,
   learners,
   schools,
 } from "@aivo/db";
@@ -36,6 +37,36 @@ import { lookupCurriculumAsync } from "../services/curriculum-lookup.js";
 import { checkEndpointRateLimit } from "../lib/invite-rate-limit.js";
 
 const SCHOOLING_MODES = ["in_school", "homeschool", "hybrid", "not_in_school"] as const;
+
+// Education-context CTX delta — closed vocabularies mirroring
+// @aivo/aivo-intelligence-contracts education-context.ts (the
+// education-context release gate pins the two lists in sync).
+const SCHEDULE_RHYTHMS = [
+  "traditional_year",
+  "year_round",
+  "semesters",
+  "trimesters",
+  "quarters",
+  "custom_cycles",
+  "rolling",
+] as const;
+const SUBJECT_PROVIDER_KINDS = [
+  "school",
+  "home",
+  "co_op",
+  "virtual_program",
+  "private_tutor",
+  "other",
+] as const;
+const SUBJECT_CURRICULUM_AUTHORITIES = [
+  "school",
+  "district",
+  "parent",
+  "co_op",
+  "virtual_program",
+  "private_tutor",
+  "jurisdiction",
+] as const;
 
 const CONFIRMATION_SOURCES = ["parent_selection", "admin_provisioning", "roster_import"] as const;
 
@@ -146,6 +177,11 @@ function affiliationSnapshot(row: Record<string, any>): Record<string, unknown> 
     affiliationStatus: row.affiliationStatus ?? row.affiliation_status ?? null,
     classroomHint: row.classroomHint ?? row.classroom_hint ?? null,
     subjectSourcePolicies: row.subjectSourcePolicies ?? row.subject_source_policies ?? null,
+    // Education-context CTX delta fields — in the snapshot so history
+    // previous/next and idempotency cover them.
+    curriculumFramework: row.curriculumFramework ?? row.curriculum_framework ?? null,
+    jurisdiction: row.jurisdiction ?? null,
+    scheduleRhythm: row.scheduleRhythm ?? row.schedule_rhythm ?? null,
   };
 }
 
@@ -367,6 +403,35 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             subjectSourcePolicies: { type: "object", additionalProperties: { type: "string" } },
             evidence: { type: "object" },
             dispute: { type: "boolean" },
+            // Education-context CTX delta — same command, extended fields.
+            curriculumFramework: { type: ["string", "null"], maxLength: 100 },
+            jurisdiction: { type: ["string", "null"], maxLength: 120 },
+            scheduleRhythm: { type: ["string", "null"], maxLength: 24 },
+            /** ISO date a context CHANGE takes effect (end-dates live
+             *  subject programs and stamps the new ones). */
+            effectiveFrom: { type: "string", maxLength: 10 },
+            /** The assessment submission / context update producing this
+             *  projection, e.g. "assessment:<id>:v<version>". */
+            sourceRef: { type: "string", maxLength: 128 },
+            /** Normalized multi-provider subject programs (replaces the
+             *  LIVE rows for each supplied subject). */
+            subjectPrograms: {
+              type: "array",
+              maxItems: 24,
+              items: {
+                type: "object",
+                required: ["subject", "providerKind", "curriculumAuthority"],
+                additionalProperties: false,
+                properties: {
+                  subject: { type: "string", minLength: 1, maxLength: 64 },
+                  providerKind: { type: "string", maxLength: 24 },
+                  providerName: { type: ["string", "null"], maxLength: 255 },
+                  curriculumAuthority: { type: "string", maxLength: 32 },
+                  authorityRole: { type: "string", maxLength: 16 },
+                  confirmed: { type: "boolean" },
+                },
+              },
+            },
           },
         },
         response: {
@@ -446,6 +511,52 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           ? "parent_selection"
           : "admin_provisioning";
 
+      // Education-context CTX delta validation (closed vocabularies — free
+      // text can never populate structured context fields).
+      if (
+        body.scheduleRhythm !== undefined &&
+        body.scheduleRhythm !== null &&
+        body.scheduleRhythm !== "" &&
+        !(SCHEDULE_RHYTHMS as readonly string[]).includes(String(body.scheduleRhythm))
+      ) {
+        return reply.status(400).send({ error: "invalid_schedule_rhythm" });
+      }
+      const subjectProgramsInput: Array<Record<string, unknown>> | undefined = Array.isArray(
+        body.subjectPrograms,
+      )
+        ? body.subjectPrograms
+        : undefined;
+      if (subjectProgramsInput) {
+        const primaries = new Set<string>();
+        for (const entry of subjectProgramsInput) {
+          const subject = String(entry.subject ?? "").trim().toLowerCase();
+          if (!subject) return reply.status(400).send({ error: "invalid_subject_program" });
+          if (!(SUBJECT_PROVIDER_KINDS as readonly string[]).includes(String(entry.providerKind))) {
+            return reply.status(400).send({ error: "invalid_subject_provider" });
+          }
+          if (
+            !(SUBJECT_CURRICULUM_AUTHORITIES as readonly string[]).includes(
+              String(entry.curriculumAuthority),
+            )
+          ) {
+            return reply.status(400).send({ error: "invalid_subject_authority" });
+          }
+          const role = entry.authorityRole === "supplemental" ? "supplemental" : "primary";
+          if (role === "primary") {
+            // Two primary sources claiming one subject is the explicit
+            // hybrid conflict — resolved by the parent, never persisted.
+            if (primaries.has(subject)) {
+              return reply.status(422).send({ error: "subject_primary_conflict" });
+            }
+            primaries.add(subject);
+          }
+        }
+      }
+      const effectiveFromDate =
+        typeof body.effectiveFrom === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.effectiveFrom)
+          ? body.effectiveFrom
+          : null;
+
       // Optional client retry token. Recorded in the history row's evidence;
       // a replay carrying the key of the latest recorded change is answered
       // from persisted state without new writes.
@@ -454,6 +565,52 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         typeof rawIdempotencyKey === "string" && rawIdempotencyKey.trim()
           ? rawIdempotencyKey.trim().slice(0, 200)
           : null;
+
+      // Material request fingerprint: the fields whose silent loss would
+      // corrupt the canonical context. A key replay is honored ONLY when
+      // these match the change the key recorded — incidental drift (display
+      // name, classroom hint) still replays, but a retry that CHANGED the
+      // school, mode, dates, or subject programs is a new request, never a
+      // stale-state replay. Keys not supplied are omitted (undefined and
+      // explicit null must not collapse).
+      const normalizedProgramsInput = subjectProgramsInput
+        ? subjectProgramsInput
+            .map((entry) => ({
+              subject: String(entry.subject ?? "").trim().toLowerCase(),
+              providerKind: String(entry.providerKind),
+              providerName:
+                typeof entry.providerName === "string" && entry.providerName.trim()
+                  ? entry.providerName.trim()
+                  : null,
+              curriculumAuthority: String(entry.curriculumAuthority),
+              authorityRole: entry.authorityRole === "supplemental" ? "supplemental" : "primary",
+              confirmed: confirmed && entry.confirmed !== false,
+            }))
+            .sort((a, b) =>
+              `${a.subject}|${a.authorityRole}|${a.providerKind}|${a.providerName ?? ""}`.localeCompare(
+                `${b.subject}|${b.authorityRole}|${b.providerKind}|${b.providerName ?? ""}`,
+              ),
+            )
+        : undefined;
+      const requestFingerprint = canonicalJson({
+        schoolingMode,
+        confirmed,
+        dispute,
+        ...(body.districtId !== undefined ? { districtId: body.districtId || null } : {}),
+        ...(body.schoolId !== undefined ? { schoolId: body.schoolId || null } : {}),
+        ...(body.externalSchool !== undefined ? { externalSchool: body.externalSchool ?? null } : {}),
+        ...(body.academicYear !== undefined ? { academicYear: body.academicYear || null } : {}),
+        ...(body.subjectSourcePolicies !== undefined
+          ? { subjectSourcePolicies: body.subjectSourcePolicies ?? {} }
+          : {}),
+        ...(body.curriculumFramework !== undefined
+          ? { curriculumFramework: body.curriculumFramework || null }
+          : {}),
+        ...(body.jurisdiction !== undefined ? { jurisdiction: body.jurisdiction || null } : {}),
+        ...(body.scheduleRhythm !== undefined ? { scheduleRhythm: body.scheduleRhythm || null } : {}),
+        ...(effectiveFromDate ? { effectiveFrom: effectiveFromDate } : {}),
+        ...(normalizedProgramsInput ? { subjectPrograms: normalizedProgramsInput } : {}),
+      });
 
       // School/district identity only applies to modes that can be
       // school-bound; a homeschool confirmation never records a district
@@ -549,6 +706,26 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
                 ? body.subjectSourcePolicies
                 : {};
           }
+          // Education-context CTX delta fields — same undefined-skip
+          // semantics as every other field of this command.
+          if (body.curriculumFramework !== undefined) {
+            update.curriculumFramework = body.curriculumFramework || null;
+          }
+          if (body.jurisdiction !== undefined) update.jurisdiction = body.jurisdiction || null;
+          if (body.scheduleRhythm !== undefined) {
+            update.scheduleRhythm = body.scheduleRhythm || null;
+          }
+          if (typeof body.sourceRef === "string" && body.sourceRef.trim()) {
+            // The assessment submission / context update that produced this
+            // projection — recorded on the canonical row (the resolver
+            // surfaces it) and in the history evidence below.
+            const alignment =
+              learner.curriculumAlignment && typeof learner.curriculumAlignment === "object"
+                ? { ...(learner.curriculumAlignment as Record<string, unknown>) }
+                : {};
+            alignment.educationContextSourceRef = body.sourceRef.trim();
+            update.curriculumAlignment = alignment;
+          }
 
           // School-bound invariant: an in_school/hybrid affiliation must
           // bind to SOMETHING — a district, a tenant school, or an external
@@ -586,13 +763,21 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
               .where(eq(learnerAffiliationHistory.learnerId, learnerId))
               .orderBy(desc(learnerAffiliationHistory.createdAt))
               .limit(1);
-            const latestKey =
+            const latestEvidence =
               latest && latest.evidence && typeof latest.evidence === "object"
-                ? (latest.evidence as Record<string, unknown>).idempotencyKey
+                ? (latest.evidence as Record<string, unknown>)
                 : undefined;
-            // Replay only for the SAME actor's retry — another user reusing
-            // a key is a new request, never a replay.
-            if (latestKey === idempotencyKey && latest.changedBy === user.sub) {
+            const latestKey = latestEvidence?.idempotencyKey;
+            const latestFingerprint = latestEvidence?.requestFingerprint;
+            // Replay only for the SAME actor's retry of the SAME material
+            // request — another user reusing a key, or a retry whose
+            // material fields changed (a corrected school under a reused
+            // key), is a new request, never a stale-state replay.
+            if (
+              latestKey === idempotencyKey &&
+              latest.changedBy === user.sub &&
+              (latestFingerprint === undefined || latestFingerprint === requestFingerprint)
+            ) {
               return { kind: "idempotent", learner };
             }
           }
@@ -609,10 +794,117 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             sameConfirmationActor &&
             canonicalJson(affiliationSnapshot(prospective)) === canonicalJson(previous)
           ) {
-            return { kind: "idempotent", learner };
+            // The snapshot carries nothing derived from the normalized
+            // subject-program rows, so a write whose ONLY change is there
+            // (e.g. adding a supplemental tutor program) must not be
+            // answered as a no-op: compare the supplied programs to the
+            // LIVE rows before replaying.
+            let programsMatchLive = true;
+            if (normalizedProgramsInput) {
+              const liveRows = await tx
+                .select({
+                  subject: learnerSubjectPrograms.subject,
+                  providerKind: learnerSubjectPrograms.providerKind,
+                  providerName: learnerSubjectPrograms.providerName,
+                  curriculumAuthority: learnerSubjectPrograms.curriculumAuthority,
+                  authorityRole: learnerSubjectPrograms.authorityRole,
+                  confirmationStatus: learnerSubjectPrograms.confirmationStatus,
+                })
+                .from(learnerSubjectPrograms)
+                .where(
+                  and(
+                    eq(learnerSubjectPrograms.learnerId, learnerId),
+                    isNull(learnerSubjectPrograms.effectiveTo),
+                  ),
+                );
+              type NormalizedProgram = {
+                subject: string;
+                providerKind: string;
+                providerName: string | null;
+                curriculumAuthority: string;
+                authorityRole: string;
+                confirmed: boolean;
+              };
+              const normalizedLive = liveRows
+                .map(
+                  (row: Record<string, unknown>): NormalizedProgram => ({
+                    subject: String(row.subject),
+                    providerKind: String(row.providerKind),
+                    providerName: (row.providerName as string | null) ?? null,
+                    curriculumAuthority: String(row.curriculumAuthority),
+                    authorityRole: String(row.authorityRole),
+                    confirmed: row.confirmationStatus === "confirmed",
+                  }),
+                )
+                .sort((a: NormalizedProgram, b: NormalizedProgram) =>
+                  `${a.subject}|${a.authorityRole}|${a.providerKind}|${a.providerName ?? ""}`.localeCompare(
+                    `${b.subject}|${b.authorityRole}|${b.providerKind}|${b.providerName ?? ""}`,
+                  ),
+                );
+              programsMatchLive =
+                canonicalJson(normalizedLive) === canonicalJson(normalizedProgramsInput);
+            }
+            if (programsMatchLive) {
+              return { kind: "idempotent", learner };
+            }
           }
 
           await tx.update(learners).set(update).where(eq(learners.id, learnerId));
+
+          // Normalized subject-program records (CTX delta): the supplied
+          // subjects REPLACE their live rows — the old ones are end-dated
+          // (never deleted: effective-dated history), the new ones start at
+          // effectiveFrom (or today). The partial unique index refuses a
+          // second live primary, so a conflict can never slip through even
+          // under concurrency.
+          let subjectProgramsWritten = 0;
+          if (subjectProgramsInput) {
+            const startDate = effectiveFromDate ?? now.toISOString().slice(0, 10);
+            const subjectsTouched = [
+              ...new Set(
+                subjectProgramsInput.map((e) => String(e.subject).trim().toLowerCase()),
+              ),
+            ];
+            for (const subject of subjectsTouched) {
+              await tx
+                .update(learnerSubjectPrograms)
+                .set({ effectiveTo: startDate, updatedAt: now })
+                .where(
+                  and(
+                    eq(learnerSubjectPrograms.learnerId, learnerId),
+                    eq(learnerSubjectPrograms.subject, subject),
+                    isNull(learnerSubjectPrograms.effectiveTo),
+                  ),
+                );
+            }
+            for (const entry of subjectProgramsInput) {
+              const entryConfirmed = confirmed && entry.confirmed !== false;
+              await tx.insert(learnerSubjectPrograms).values({
+                learnerId,
+                subject: String(entry.subject).trim().toLowerCase(),
+                providerKind: String(entry.providerKind),
+                providerName:
+                  typeof entry.providerName === "string" && entry.providerName.trim()
+                    ? entry.providerName.trim()
+                    : null,
+                curriculumAuthority: String(entry.curriculumAuthority),
+                authorityRole: entry.authorityRole === "supplemental" ? "supplemental" : "primary",
+                confirmationStatus: entryConfirmed ? "confirmed" : "unconfirmed",
+                confirmedBy: entryConfirmed ? user.sub : null,
+                confirmedAt: entryConfirmed ? now : null,
+                effectiveFrom: startDate,
+                sourceKind:
+                  typeof body.sourceRef === "string" && body.sourceRef.startsWith("assessment:")
+                    ? "assessment"
+                    : "context_update",
+                sourceRef:
+                  typeof body.sourceRef === "string" && body.sourceRef.trim()
+                    ? body.sourceRef.trim()
+                    : null,
+              });
+              subjectProgramsWritten += 1;
+            }
+          }
 
           const changeType = dispute
             ? "disputed"
@@ -636,6 +928,15 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             evidence: {
               ...(body.evidence && typeof body.evidence === "object" ? body.evidence : {}),
               ...(idempotencyKey ? { idempotencyKey } : {}),
+              // Material-fields fingerprint of THIS request — the replay
+              // guard: a later retry reusing the key replays only when its
+              // material fields still match this recorded change.
+              requestFingerprint,
+              ...(typeof body.sourceRef === "string" && body.sourceRef.trim()
+                ? { sourceRef: body.sourceRef.trim() }
+                : {}),
+              ...(effectiveFromDate ? { effectiveFrom: effectiveFromDate } : {}),
+              ...(subjectProgramsWritten > 0 ? { subjectProgramsWritten } : {}),
             },
           });
 

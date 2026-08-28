@@ -1702,6 +1702,13 @@
       "when": 1788000200008,
       "tag": "0242_planning_assistant",
       "breakpoints": true
+    },
+    {
+      "idx": 241,
+      "version": "7",
+      "when": 1788000200009,
+      "tag": "0243_learner_subject_programs",
+      "breakpoints": true
     }
   ]
 }

@@ -96,6 +96,10 @@ export const GATES = [
   // loop, boundary re-validation, visible-only persistence, receipt-anchored
   // applies, untrusted-source defense.
   { key: "planning-assistant:no-unbounded-actions", findings: ".sweep/findings-check-planning-assistant-no-unbounded-actions.json" },
+  // CTX program — Parent Assessment owns initial education-context capture:
+  // one mode-ask surface, one canonical store, resolver-only reads,
+  // projection-before-submit, append-only history, assistants read-only.
+  { key: "education-context:non-duplication", findings: ".sweep/findings-check-education-context-non-duplication.json" },
   { key: "platform-admin:no-fixtures", findings: ".sweep/findings-check-platform-admin-no-fixtures.json" },
   // Gates from the parallel remediation line (PR #7) — every auditor keeps
   // its own evidence file; the union of both suites is the release floor.

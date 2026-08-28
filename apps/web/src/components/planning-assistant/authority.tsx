@@ -170,3 +170,94 @@ export function AssistantProgress({
     </ol>
   );
 }
+
+/**
+ * Pinned education-context strip (CTX program). Renders the session's
+ * canonical learning-context summary with the verified badge, and — when
+ * the context is not fully confirmed — an HONEST note naming the
+ * unsettled facts plus a link to the canonical editor (parent surfaces
+ * only). The assistant itself never re-asks or edits foundational
+ * context; this strip is how the missing pieces get resolved.
+ */
+export function EducationContextStrip({
+  context,
+  editorHref,
+}: {
+  context: {
+    schoolingMode: string | null;
+    complete: boolean;
+    missing: string[];
+    summaryLine: string;
+  } | null;
+  /** Canonical context editor (parent surfaces); omit for teacher views. */
+  editorHref?: string;
+}) {
+  const t = useTranslations("assistant.shared.educationContext");
+  if (!context) return null;
+  const KNOWN_FACTS = new Set([
+    "schooling_mode",
+    "affiliation",
+    "subject_sources",
+    "academic_year",
+    "curriculum_framework",
+    "schedule_rhythm",
+  ]);
+  const missingLabels = context.missing.map((f) =>
+    KNOWN_FACTS.has(f) ? t(`facts.${f}`) : f.replace(/_/g, " "),
+  );
+  return (
+    <section data-testid="assistant-education-context">
+      <h2 className="mb-1 text-sm font-bold text-slate-900">{t("title")}</h2>
+      <p className="flex items-start gap-2 text-sm text-slate-700">
+        <AssistantSourceBadge authority={context.complete ? "verified" : "inferred"} />
+        <span className="min-w-0">{context.summaryLine}</span>
+      </p>
+      {!context.complete ? (
+        <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <p>{t("incomplete", { facts: missingLabels.join(", ") })}</p>
+          {editorHref ? (
+            <a href={editorHref} className="mt-1 inline-block font-semibold underline">
+              {t("editorCta")}
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * Pinned ownership strip (education-contexts §E): who owns, who proposed,
+ * who approves, whom it applies to, when it takes effect — rendered from
+ * SERVER-known facts only, in the shared authority vocabulary. The builder
+ * stages are shared across roles; terminology and the final action adapt,
+ * never the review rigor.
+ */
+export function OwnershipStrip({
+  rows,
+}: {
+  rows: Array<{ label: string; value: string; authority?: AssistantAuthority }>;
+}) {
+  const t = useTranslations("assistant.shared.ownership");
+  return (
+    <section
+      data-testid="assistant-ownership-strip"
+      className="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2"
+    >
+      <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
+        {t("title")}
+      </h2>
+      <dl className="mt-1 flex flex-col gap-1">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-center justify-between gap-2 text-xs">
+            <dt className="shrink-0 font-semibold text-slate-500">{row.label}</dt>
+            <dd className="flex min-w-0 items-center gap-1.5 text-right font-bold text-slate-800">
+              {row.authority ? <AssistantSourceBadge authority={row.authority} /> : null}
+              <span className="truncate">{row.value}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

@@ -12,6 +12,8 @@ import { isAdmin } from "@/server/core/rbac";
 import { assertCanReadLearner } from "@/server/core/scope";
 
 export interface AssessmentDto {
+  /** Row id — keys the sync outbox + education-context projection sourceRef. */
+  id: string;
   learnerId: string;
   answers: Record<string, unknown>;
   completedSections: string[];
@@ -54,6 +56,7 @@ function toDto(row: typeof learnerAssessments.$inferSelect): AssessmentDto {
       ? "submitted"
       : row.syncStatus;
   return {
+    id: row.id,
     learnerId: row.learnerId,
     answers: (row.responses as Record<string, unknown>) ?? {},
     completedSections: (row.completedSections as string[]) ?? [],
@@ -105,8 +108,16 @@ export async function markSubmitted(
     instrumentVersion?: string | null;
     locale?: string | null;
     now?: Date;
+    /**
+     * The submissionVersion the caller READ before submitting. When set, the
+     * increment applies only if the row still carries it — a concurrent
+     * submit that already advanced the version yields `null` instead of
+     * silently stamping a version the caller's projection sourceRef never
+     * recorded (double-click / queued-retry race).
+     */
+    expectedVersion?: number;
   },
-): Promise<typeof learnerAssessments.$inferSelect> {
+): Promise<typeof learnerAssessments.$inferSelect | null> {
   const now = args.now ?? new Date();
   const [updated] = await tx
     .update(learnerAssessments)
@@ -125,10 +136,13 @@ export async function markSubmitted(
       and(
         eq(learnerAssessments.learnerId, args.learnerId),
         eq(learnerAssessments.respondentId, args.respondentId),
+        ...(args.expectedVersion !== undefined
+          ? [eq(learnerAssessments.submissionVersion, args.expectedVersion)]
+          : []),
       ),
     )
     .returning();
-  return updated;
+  return updated ?? null;
 }
 
 /** Merge one section's answers into the caller's assessment; tracks completed sections. */

@@ -1468,7 +1468,21 @@
       "statusVersion": "来源版本：{version}",
       "statusCheckFailed": "目前无法检查课程连接。您可以随时在“课程”标签页中查看。",
       "statusActionsHint": "您可以在“课程”标签页中申请学区课程、邀请教师或上传教学计划。",
-      "statusContinue": "继续"
+      "statusContinue": "继续",
+      "context": {
+        "legend": "学习环境",
+        "frameworkLabel": "课程框架",
+        "rhythmLabel": "学年节奏",
+        "effectiveLabel": "此变更何时生效?",
+        "effectiveHint": "可选。过往记录保留其原始环境——历史绝不会被改写。",
+        "none": "无/不确定",
+        "subjectsLegend": "每个科目由谁主导?",
+        "subjectsHint": "混合分工——学校主导或家庭主导。课程构建器会读取此设置,不会再次询问。",
+        "subjectsProgress": "已分配 {mapped}/{total} 个科目",
+        "subjectSchool": "学校",
+        "subjectHome": "家庭",
+        "subjectsRequired": "至少分配一个科目才能确认混合安排。"
+      }
     },
     "officialRecord": {
       "title": "添加正式记录",
@@ -2524,7 +2538,7 @@
       "close": "关闭",
       "goalHeading": "你的班级正在学习",
       "pathHeading": "AIVO 通过这些方式让它更容易上手",
-      "goalUnchanged": "学习目标没有变",
+      "goalUnchanged": "AIVO 调整了呈现方式来适合你的学习方式。学习目标没有变。",
       "staleTitle": "这个计划可能有点滞后。",
       "staleBody": "等你的学校重新连接后 AIVO 会立刻更新。下面的目标是你最近保存的班级目标。",
       "offlineTitle": "你现在离线。",
@@ -2570,6 +2584,13 @@
           "title": "班级计划检查目前已关闭",
           "body": "AIVO 根据你最近学的内容挑选了这次练习。"
         }
+      },
+      "contextHeading": {
+        "in_school": "你的班级正在学习",
+        "homeschool": "这是你家庭学习计划的一部分——由你的家人制定",
+        "hybrid_school_subject": "来自你的学校课程",
+        "hybrid_home_subject": "来自你的家庭学习计划",
+        "independent": "根据你的学习目标选择"
       }
     },
     "waiting": {
@@ -4402,7 +4423,7 @@
       "requestAgain": "再次请求",
       "cancelRequest": "取消请求",
       "resendRequest": "重新发送",
-      "changeSchool": "更改学校或位置",
+      "changeSchool": "更新学习环境",
       "history": "课程历史",
       "affiliationHistory": "学校变更记录",
       "upcoming": "{date} 开始",
@@ -4450,6 +4471,11 @@
         "jurisdictional_curriculum": "州标准",
         "homeschool_framework": "您选择的课程框架",
         "grade_level_fallback": "年级水平基础内容"
+      },
+      "contextSetup": {
+        "title": "完成学习环境设置",
+        "body": "只询问缺少的内容——已确认的不会再次询问。缺少:{facts}。",
+        "cta": "立即完成"
       }
     },
     "readiness": {
@@ -5159,7 +5185,46 @@
       "markedSkippedToast": "已跳过——不用愧疚，这是假期。",
       "actionFailedToast": "没有保存成功——请再试一次。",
       "mobileWebNote": "逐日编辑和重新规划请在网页端进行。",
-      "assistantEntryCta": "与 AIVO 一起规划"
+      "assistantEntryCta": "与 AIVO 一起规划",
+      "period": {
+        "heading": "你要规划什么?",
+        "helper": "假期规划器已通用化:任何时段、任何环境——学校假期只是其中一个选项。",
+        "types": {
+          "school_break": "学校假期",
+          "family_break": "家庭假期",
+          "homeschool_term": "在家教育学段",
+          "year_round_cycle": "全年周期",
+          "travel_period": "旅行时段",
+          "weekly_routine": "每周惯例",
+          "summer_preparation": "暑期准备",
+          "custom_range": "自定义日期范围",
+          "rest_period": "休息时段"
+        },
+        "noSchoolBreak": "日历上没有即将到来的学校假期——家庭定义的时段始终可用。",
+        "startLabel": "开始",
+        "endLabel": "结束",
+        "nameLabel": "名称(可选)",
+        "continue": "继续",
+        "cancel": "取消",
+        "creating": "保存中…",
+        "createFailed": "无法保存此时段。未做任何更改——请重试。",
+        "goalHeading": "这个时段应达成什么?",
+        "goals": {
+          "rest_only": "仅休息",
+          "maintain_routine": "保持常规",
+          "review": "复习",
+          "catch_up": "补进度",
+          "prepare_next_unit": "预习下一单元",
+          "prepare_next_grade": "为下一年级做准备",
+          "complete_required_work": "完成必做作业",
+          "balanced": "均衡安排",
+          "project_enrichment": "项目与拓展",
+          "custom": "自定义"
+        },
+        "restNote": "选择「仅休息」会生成零活动的计划——受保护的休息时段是正当的成果,而不是失败。",
+        "restCreate": "创建休息计划",
+        "planFamilyCta": "规划家庭时段"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "假期规划助手已关闭",
@@ -5911,6 +5976,21 @@
           "locked": "已锁定单元",
           "noConflicts": "最新模拟中没有校历冲突。"
         }
+      },
+      "ownership": {
+        "ownedBy": "拥有者",
+        "proposedBy": "提议者",
+        "approvedBy": "批准者",
+        "appliesTo": "适用于",
+        "effective": "生效",
+        "you": "你(教师)",
+        "aivoDraft": "AIVO 草案({count})",
+        "none": "暂无",
+        "pendingYou": "你——待定",
+        "applied": "你——已应用",
+        "currentDraft": "此教学大纲草案",
+        "notYet": "尚无草案",
+        "onApproval": "批准后"
       }
     }
   },
@@ -16459,7 +16539,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "课程",
         "curriculumConnectHint": "请在网页版 AIVO 中连接学校——设置完成后，此标签页会自动更新。",
-        "curriculumChangeSchoolHint": "如需更改学校或位置，请使用网页版 AIVO。",
+        "curriculumChangeSchoolHint": "要更新学习环境(就学方式、学校、科目来源),请在网页版 AIVO 中操作。",
         "tabHomework": "作业",
         "tabGradebook": "成绩册",
         "editProfile": "编辑资料",
@@ -16945,7 +17025,8 @@
           "webHint": "如需上传文档并审核其内容，请在网页端打开 AIVO，前往“入门引导 → 官方记录”。审核完成后本页面会自动更新。",
           "continue": "继续",
           "skip": "我没有 / 暂时跳过"
-        }
+        },
+        "continueToPlan": "继续选择方案"
       },
       "homework": {
         "genericError": "嗯,好像不太顺利——我们再试一次吧。",
@@ -20978,7 +21059,8 @@
       "coachDefault": "只回答你亲眼看到的。",
       "continueCta": "继续",
       "syncFailedBlockedBody": "我们暂时无法确认与关爱团队记录的同步。您可以立即重试，也可以稍后再来——您的回答已安全保存。",
-      "retrySync": "重试同步"
+      "retrySync": "重试同步",
+      "contextProjectionFailed": "无法将学习环境保存到您的家庭档案,因此未提交任何内容。请重试。"
     },
     "review": {
       "headerTitle": "{name}的学习档案",
@@ -21068,6 +21150,13 @@
             "eyebrow": "辅助方式档案",
             "title": "{name}用什么方式回答最好。",
             "sub": "每种回答方式都是完整的回答。"
+          },
+          "educationContext": {
+            "eyebrow": "学习环境",
+            "title": "{name}的学习在哪里进行。",
+            "sub": "这将确定{name}的计划基础:谁制定课程、学年节奏,以及任何学校关联。由您来确认——Aivo 绝不猜测。",
+            "info": "您可以随时在课程中心更新这些信息——无需重做评估。",
+            "coach": "按现在的情况回答。如果情况还在变化,「我还不确定」是诚实的答案,不会锁定任何内容。"
           }
         },
         "caregiver": {
@@ -21242,6 +21331,36 @@
             "method": {
               "label": "回答方式",
               "stem": "{name}用哪种方式回答问题最自在？"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "就学方式",
+              "stem": "{name}目前如何接受教育?"
+            },
+            "EDU-YEAR": {
+              "label": "学年",
+              "stem": "这是哪个学年?"
+            },
+            "EDU-RHYTHM": {
+              "label": "学年节奏",
+              "stem": "{name}的学习年度遵循什么节奏?"
+            },
+            "EDU-FRAME": {
+              "label": "课程框架(可选)",
+              "stem": "你们遵循某个特定的课程框架吗?"
+            },
+            "EDU-SCHOOL": {
+              "label": "学校关联",
+              "stem": "{name}与哪所学校或学区相关联?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "科目来源",
+              "stem": "每个科目由谁主导——学校还是家庭?"
+            },
+            "EDU-CONFIRM": {
+              "label": "确认",
+              "stem": "这是否符合你们目前的安排?"
             }
           }
         },
@@ -21529,7 +21648,37 @@
         "visual_supports": "视觉支持",
         "reduced_choices": "减少选项",
         "aac_always_available": "AAC 始终可用",
-        "sensory_breaks": "感官休息"
+        "sensory_breaks": "感官休息",
+        "in_school": "在学校就读",
+        "homeschool": "在家教育",
+        "hybrid": "学校与家庭结合",
+        "not_in_school": "目前未入学",
+        "unknown": "我还不确定",
+        "traditional_year": "传统学年",
+        "year_round": "全年制",
+        "semesters": "两学期制",
+        "trimesters": "三学期制",
+        "quarters": "四学期制",
+        "custom_cycles": "自定周期",
+        "rolling": "滚动式——无固定学期",
+        "us_common_core": "共同核心标准(美国)",
+        "state_standards": "我们州的标准",
+        "uk_national_curriculum": "英国国家课程",
+        "ib": "国际文凭(IB)",
+        "classical": "古典教育",
+        "charlotte_mason": "夏洛特·梅森",
+        "montessori": "蒙台梭利",
+        "unit_studies": "单元学习",
+        "eclectic": "折中式——混合使用",
+        "confirm_accurate": "是——我确认无误",
+        "math": "数学",
+        "reading": "阅读",
+        "writing": "写作",
+        "science": "科学",
+        "social_studies": "社会研究",
+        "arts": "艺术",
+        "world_languages": "外语",
+        "physical_education": "体育"
       },
       "settings": {
         "home": "家里",
@@ -21566,6 +21715,18 @@
         "steps": "需要逐步帮助",
         "physical": "需要肢体协助"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "我不确定——暂时跳过",
+      "schoolNaNote": "此选择不需要任何学校关联。Aivo 不会询问任何与学校相关的问题,这里也不会声称与学校对齐。",
+      "subjectsHint": "点选每个科目由谁主导。之后可以在课程中心细化提供方和课程——不会再次询问。",
+      "subjectsProgress": "已分配 {mapped}/{total} 个科目",
+      "subjectSchool": "学校",
+      "subjectHome": "家庭",
+      "confirmLabel": "我确认这符合我们目前的安排。",
+      "notReady": "我还没准备好确认",
+      "confirmHint": "确认后,Aivo 才能据此规划。还没准备好?在您确认之前,它会明确显示为未确认——绝不猜测。",
+      "needsAnswer": "需要回答"
     }
   },
   "nav": {
@@ -22551,6 +22712,22 @@
         "present_active_plan_summary": "计划进度",
         "present_ready_for_review": "待您审核",
         "present_ready_for_approval": "待您批准"
+      },
+      "educationContext": {
+        "title": "学习环境",
+        "incomplete": "尚未完全确认——助手只使用已确认的信息,绝不重复询问。待确认:{facts}。",
+        "editorCta": "更新学习环境",
+        "facts": {
+          "schooling_mode": "就学方式",
+          "affiliation": "学校关联",
+          "subject_sources": "科目来源",
+          "academic_year": "学年",
+          "curriculum_framework": "课程框架",
+          "schedule_rhythm": "学年节奏"
+        }
+      },
+      "ownership": {
+        "title": "归属"
       }
     }
   }

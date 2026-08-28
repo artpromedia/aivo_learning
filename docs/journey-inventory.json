@@ -17,8 +17,8 @@
       "teacher": 18,
       "therapist": 11
     },
-    "controls": 650,
-    "serviceWired": 442,
+    "controls": 655,
+    "serviceWired": 447,
     "nextLocal": 208,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
@@ -26,7 +26,7 @@
       "web": {
         "routes": 309,
         "apis": 237,
-        "controls": 650
+        "controls": 655
       },
       "platform-admin": {
         "routes": 53,
@@ -48,7 +48,7 @@
       "routes": 376,
       "apis": 261,
       "screens": 80,
-      "controls": 1486
+      "controls": 1491
     }
   },
   "routes": [
@@ -1493,6 +1493,13 @@
       "persona": "any_authenticated",
       "controls": [
         {
+          "name": "confirmAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+          "auditWired": null
+        },
+        {
           "name": "getOrCreateParentAssessment",
           "wire": "next-local",
           "store": "web-bff",
@@ -1505,6 +1512,13 @@
           "store": "web-bff",
           "path": "/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}",
           "auditWired": true
+        },
+        {
+          "name": "resolveAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/affiliations/resolve",
+          "auditWired": null
         },
         {
           "name": "submitAssessment",
@@ -3388,6 +3402,13 @@
       "persona": "parent",
       "controls": [
         {
+          "name": "confirmAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/users/learners/${encodeURIComponent(learnerId)}/affiliation",
+          "auditWired": null
+        },
+        {
           "name": "getOrCreateParentAssessment",
           "wire": "next-local",
           "store": "web-bff",
@@ -3407,6 +3428,13 @@
           "store": "web-bff",
           "path": "/api/assessments/${encodeURIComponent(id)}/${encodeURIComponent(section)}",
           "auditWired": true
+        },
+        {
+          "name": "resolveAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/affiliations/resolve",
+          "auditWired": null
         },
         {
           "name": "submitAssessment",
@@ -4240,6 +4268,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(learnerId)}/curriculum",
+          "auditWired": null
+        },
+        {
+          "name": "getEducationContext",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(learnerId)}/education-context",
           "auditWired": null
         },
         {

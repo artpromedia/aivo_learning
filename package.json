@@ -121,6 +121,7 @@
     "adaptive:no-bypass": "node scripts/check-adaptive-no-bypass.mjs",
     "curriculum-target:no-bypass": "node scripts/check-curriculum-target-no-bypass.mjs",
     "planning-assistant:no-unbounded-actions": "node scripts/check-planning-assistant-no-unbounded-actions.mjs",
+    "education-context:non-duplication": "node scripts/check-education-context-non-duplication.mjs",
     "main-brain:invariants": "node scripts/check-main-brain-invariants.mjs",
     "model:scorecards": "node scripts/check-model-scorecards.mjs",
     "ports:contract": "node scripts/check-service-port-contract.mjs",

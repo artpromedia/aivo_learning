@@ -30,3 +30,4 @@ export * from "./instructional-target.js";
 export * from "./why-lesson.js";
 export * from "./holiday-plan.js";
 export * from "./planning-assistant.js";
+export * from "./education-context.js";

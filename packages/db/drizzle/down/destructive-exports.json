@@ -1,17 +1,35 @@
 {
-  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails — so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
+  "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
   "0242_planning_assistant": [
-    { "table": "planning_assistant_sessions" },
-    { "table": "planning_assistant_turns" },
-    { "table": "planning_assistant_tool_runs" },
-    { "table": "planning_assistant_proposals" },
-    { "table": "planning_assistant_approvals" }
+    {
+      "table": "planning_assistant_sessions"
+    },
+    {
+      "table": "planning_assistant_turns"
+    },
+    {
+      "table": "planning_assistant_tool_runs"
+    },
+    {
+      "table": "planning_assistant_proposals"
+    },
+    {
+      "table": "planning_assistant_approvals"
+    }
   ],
   "0240_holiday_learning_domain": [
-    { "table": "holiday_learning_preferences" },
-    { "table": "holiday_learning_plans" },
-    { "table": "holiday_learning_plan_items" },
-    { "table": "holiday_learning_progress_events" }
+    {
+      "table": "holiday_learning_preferences"
+    },
+    {
+      "table": "holiday_learning_plans"
+    },
+    {
+      "table": "holiday_learning_plan_items"
+    },
+    {
+      "table": "holiday_learning_progress_events"
+    }
   ],
   "0241_hierarchical_calendars_pacing_sync": [
     {
@@ -26,7 +44,9 @@
       "table": "school_calendar_breaks",
       "where": "calendar_id IN (SELECT id FROM school_calendars WHERE scope_type <> 'LEARNER' AND learner_id IS NULL)"
     },
-    { "table": "pacing_curriculum_event_log" },
+    {
+      "table": "pacing_curriculum_event_log"
+    },
     {
       "table": "learner_pacing_plans",
       "columns": [
@@ -41,8 +61,25 @@
     },
     {
       "table": "holiday_learning_plans",
-      "columns": ["id", "break_id", "calendar_id"],
+      "columns": [
+        "id",
+        "break_id",
+        "calendar_id"
+      ],
       "where": "break_id IS NOT NULL OR calendar_id IS NOT NULL"
+    }
+  ],
+  "0243_learner_subject_programs": [
+    {
+      "table": "learner_subject_programs"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "schedule_rhythm"
+      ],
+      "where": "schedule_rhythm IS NOT NULL"
     }
   ]
 }

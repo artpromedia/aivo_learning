@@ -311,3 +311,51 @@ describe("workbench panels", () => {
     expect(conflicts.textContent).toContain("Fall break");
   });
 });
+
+describe("EducationContextStrip (CTX)", () => {
+  it("incomplete context: inferred badge, named unsettled facts, canonical-editor link", async () => {
+    const { EducationContextStrip } = await import("./authority");
+    await render(
+      <EducationContextStrip
+        context={{
+          schoolingMode: "in_school",
+          complete: false,
+          missing: ["affiliation", "subject_sources"],
+          summaryLine: "mode=in_school affiliation=unconfirmed context=incomplete(affiliation)",
+        }}
+        editorHref="/onboarding/learner/school?learnerId=l1"
+      />,
+    );
+    const strip = document.querySelector('[data-testid="assistant-education-context"]')!;
+    expect(strip.textContent).toContain("mode=in_school");
+    expect(strip.textContent).toContain("Needs confirmation");
+    // Human fact names, not raw ids.
+    expect(strip.textContent).toContain("school connection");
+    expect(strip.textContent).toContain("subject sources");
+    const link = strip.querySelector("a")!;
+    expect(link.getAttribute("href")).toBe("/onboarding/learner/school?learnerId=l1");
+    expect(link.textContent).toContain("Update learning context");
+  });
+
+  it("complete context: verified badge, no amber note; null context renders nothing", async () => {
+    const { EducationContextStrip } = await import("./authority");
+    await render(
+      <EducationContextStrip
+        context={{
+          schoolingMode: "homeschool",
+          complete: true,
+          missing: [],
+          summaryLine: "mode=homeschool context=confirmed",
+        }}
+      />,
+    );
+    const strip = document.querySelector('[data-testid="assistant-education-context"]')!;
+    expect(strip.textContent).toContain("System verified");
+    expect(strip.textContent).not.toContain("Update learning context");
+
+    await render(<EducationContextStrip context={null} />);
+    expect(
+      document.querySelectorAll('[data-testid="assistant-education-context"]').length,
+    ).toBe(1); // only the first render's strip — null renders nothing
+  });
+});

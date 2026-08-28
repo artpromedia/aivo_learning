@@ -38,6 +38,8 @@ import {
   HOLIDAY_FOCUS_MODES,
   HOLIDAY_REMINDER_PREFERENCES,
   HOLIDAY_TIME_WINDOWS,
+  LEARNING_PERIOD_GOALS,
+  LEARNING_PERIOD_TYPES,
   TUTOR_SUBJECTS,
   canonicalizeSubject,
   type HolidayPlanStatus,
@@ -55,6 +57,24 @@ const RECOMMEND_TIMEOUT_MS = 6000;
 const ELIGIBILITY_HORIZON_DAYS = 60;
 
 const LIVE_PLAN_STATUSES = ["DRAFT", "APPROVED", "ACTIVE", "PAUSED"] as const;
+
+/**
+ * Family-defined learning periods (education-contexts §F): every period
+ * type EXCEPT school_break can be created by the family — school breaks
+ * come only from school calendars, never invented client-side.
+ */
+const FAMILY_PERIOD_TYPES: readonly string[] = LEARNING_PERIOD_TYPES.filter(
+  (t) => t !== "school_break",
+);
+/** Longest creatable family period (a full year-round cycle + slack). */
+const MAX_PERIOD_DAYS = 400;
+
+/** Break `kind` stays inside the documented trio — planners key off it. */
+function breakKindForPeriod(periodType: string): "holiday" | "break" | "summer" {
+  return periodType === "summer_preparation" ? "summer" : "break";
+}
+
+const IANA_TZ_RE = /^[A-Za-z_]+\/[A-Za-z_+-]+(?:\/[A-Za-z_+-]+)?$/;
 
 /** Per-parent limiter on the recommendation fan-out (brain-svc call). */
 const PREVIEW_RATE = { scope: "holiday-plans:preview", burst: 10, windowSeconds: 60 } as const;
@@ -614,16 +634,11 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       .orderBy(desc(schoolCalendars.createdAt));
   }
 
-  /** Precedence pick: newest calendar of the most specific scope. */
-  function pickEffectiveCalendar<T extends { id: string; timezone: string; scopeType?: string | null }>(
-    rows: T[],
-  ): T | null {
-    for (const scope of ["LEARNER", "CLASSROOM", "SCHOOL", "DISTRICT"]) {
-      const hit = rows.find((r) => String(r.scopeType ?? "LEARNER") === scope);
-      if (hit) return hit;
-    }
-    return null;
-  }
+  // NOTE deliberately no single-calendar "precedence pick" for eligibility:
+  // §F auto-creates a LEARNER calendar for family periods, and letting it
+  // SHADOW the school/district calendar would hide real school breaks from
+  // the eligibility answer. Breaks are unioned across every governing
+  // calendar instead (loadOwnBreak already accepts any governing calendar).
 
   async function loadOwnBreak(learnerId: string, breakId: string) {
     const [row] = await db
@@ -694,12 +709,16 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const ctx = await readContext(request, reply);
       if (!ctx) return;
       const { learnerId } = request.params as { learnerId: string };
-      // 0241 hierarchy: the effective calendar may be the learner's own or
-      // inherited from classroom/school/district (most specific wins).
-      const calendar = pickEffectiveCalendar(await governingCalendars(learnerId));
-      if (!calendar) {
+      // 0241 hierarchy: EVERY governing calendar contributes breaks. The
+      // earliest upcoming break wins — a §F family period on the learner's
+      // own calendar never shadows a real school break that follows it.
+      const calendars = await governingCalendars(learnerId);
+      if (calendars.length === 0) {
         return { eligible: false, reason: "no_calendar" };
       }
+      const calendarById = new Map(
+        calendars.map((c: { id: string }) => [String(c.id), c] as const),
+      );
       const today = todayIso();
       const horizon = plusDaysIso(today, ELIGIBILITY_HORIZON_DAYS);
       const [upcoming] = await db
@@ -707,7 +726,10 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         .from(schoolCalendarBreaks)
         .where(
           and(
-            eq(schoolCalendarBreaks.calendarId, calendar.id),
+            inArray(
+              schoolCalendarBreaks.calendarId,
+              calendars.map((c: { id: string }) => c.id),
+            ),
             gte(schoolCalendarBreaks.endDate, today),
             lte(schoolCalendarBreaks.startDate, horizon),
           ),
@@ -717,6 +739,11 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       if (!upcoming) {
         return { eligible: false, reason: "no_upcoming_break" };
       }
+      const calendar = calendarById.get(String(upcoming.calendarId)) as {
+        id: string;
+        timezone: string;
+        scopeType?: string | null;
+      };
       return {
         eligible: true,
         upcomingBreak: {
@@ -727,8 +754,171 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
           startDate: upcoming.startDate,
           endDate: upcoming.endDate,
           timezone: calendar.timezone,
+          // Which scope supplied this break: LEARNER = a family-defined §F
+          // period; CLASSROOM/SCHOOL/DISTRICT = a real school break. The
+          // wizard's "school break" option must never wear a family period.
+          scope: String(calendar.scopeType ?? "LEARNER"),
         },
       };
+    },
+  );
+
+  // ── Family-defined learning periods (education-contexts §F) ──────────────
+  // The planner generalizes beyond school breaks: a family break, homeschool
+  // term, travel period, rest period, etc. becomes a REAL break row on the
+  // learner's own LEARNER-scope calendar, so every existing planner
+  // invariant (breakId gate, live-per-break uniqueness, brain recommend)
+  // applies unchanged. School breaks are NOT creatable here — they come
+  // only from school calendars.
+  app.post(
+    "/api/family/learners/:learnerId/learning-periods",
+    { schema: holidaySchema("createLearningPeriod", "POST /api/family/learners/:learnerId/learning-periods", { params: learnerParams }) },
+    async (request, reply) => {
+      const ctx = await ownerContext(request, reply);
+      if (!ctx) return;
+      const { learnerId } = request.params as { learnerId: string };
+      const body = (request.body ?? {}) as {
+        periodType?: unknown;
+        name?: unknown;
+        startDate?: unknown;
+        endDate?: unknown;
+        timezone?: unknown;
+      };
+
+      const periodType = String(body.periodType ?? "");
+      if (!FAMILY_PERIOD_TYPES.includes(periodType)) {
+        return reply.code(400).send({ error: "invalid_period_type", code: "invalid_period_type" });
+      }
+      const startDate = String(body.startDate ?? "");
+      const endDate = String(body.endDate ?? "");
+      const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+      // Shape AND real-calendar-date: "2026-02-30" passes the regex but
+      // parses to NaN/rolls over — it must be the typed 400, never a
+      // Postgres date-range 500 at insert time.
+      const isRealDate = (iso: string) => {
+        const t = Date.parse(`${iso}T00:00:00Z`);
+        return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === iso;
+      };
+      if (
+        !dateRe.test(startDate) ||
+        !dateRe.test(endDate) ||
+        !isRealDate(startDate) ||
+        !isRealDate(endDate) ||
+        endDate < startDate
+      ) {
+        return reply.code(400).send({ error: "invalid_period_dates", code: "invalid_period_dates" });
+      }
+      if (endDate < todayIso()) {
+        return reply.code(400).send({ error: "period_already_over", code: "period_already_over" });
+      }
+      const spanDays =
+        (Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86_400_000;
+      if (spanDays > MAX_PERIOD_DAYS) {
+        return reply.code(400).send({ error: "period_too_long", code: "period_too_long" });
+      }
+      const name =
+        typeof body.name === "string" && body.name.trim()
+          ? body.name.trim().slice(0, 120)
+          : periodType.replace(/_/g, " ");
+      const timezone =
+        typeof body.timezone === "string" && IANA_TZ_RE.test(body.timezone)
+          ? body.timezone
+          : null;
+
+      // The learner's own LEARNER-scope calendar (newest), created on first
+      // use — governingCalendars ranks LEARNER first, so family periods win
+      // precedence over inherited school calendars by construction.
+      let [calendar] = await db
+        .select()
+        .from(schoolCalendars)
+        .where(and(eq(schoolCalendars.scopeType, "LEARNER"), eq(schoolCalendars.learnerId, learnerId)))
+        .orderBy(desc(schoolCalendars.createdAt))
+        .limit(1);
+      if (!calendar) {
+        [calendar] = await db
+          .insert(schoolCalendars)
+          .values({
+            tenantId: ctx.learner.tenantId,
+            scopeType: "LEARNER",
+            scopeId: learnerId,
+            learnerId,
+            name: "Family learning calendar",
+            ...(timezone ? { timezone } : {}),
+          })
+          .returning();
+      }
+
+      // Idempotent-by-shape: an IDENTICAL existing period (same dates, same
+      // kind, same name — a double-tap retry) is returned, not duplicated.
+      // Same dates with a DIFFERENT kind or name is a conflicting request:
+      // silently returning the other period would hand back a break whose
+      // kind the planners key off wrongly, and the live-plan-per-break gate
+      // would then fuse two distinct periods into one breakId.
+      const [sameDates] = await db
+        .select()
+        .from(schoolCalendarBreaks)
+        .where(
+          and(
+            eq(schoolCalendarBreaks.calendarId, calendar.id),
+            eq(schoolCalendarBreaks.startDate, startDate),
+            eq(schoolCalendarBreaks.endDate, endDate),
+          ),
+        )
+        .limit(1);
+      if (
+        sameDates &&
+        (sameDates.kind !== breakKindForPeriod(periodType) || sameDates.name !== name)
+      ) {
+        return reply.code(409).send({
+          error: "period_conflict",
+          code: "period_conflict",
+          existing: {
+            breakId: sameDates.id,
+            kind: sameDates.kind,
+            name: sameDates.name,
+            startDate: sameDates.startDate,
+            endDate: sameDates.endDate,
+          },
+        });
+      }
+      const existing = sameDates;
+      const brk =
+        existing ??
+        (
+          await db
+            .insert(schoolCalendarBreaks)
+            .values({
+              calendarId: calendar.id,
+              kind: breakKindForPeriod(periodType),
+              name,
+              startDate,
+              endDate,
+            })
+            .returning()
+        )[0];
+
+      await emitFamilyAudit({
+        db,
+        request,
+        eventType: "LEARNING_PERIOD_CREATED",
+        tenantId: ctx.learner.tenantId ?? null,
+        learnerId,
+        resourceId: brk.id,
+        details: { periodType, startDate, endDate, calendarId: calendar.id, reused: !!existing },
+        actor: { userId: ctx.claims.sub, role: ctx.claims.role },
+      });
+
+      return reply.code(existing ? 200 : 201).send({
+        periodType,
+        calendarId: calendar.id,
+        breakId: brk.id,
+        kind: brk.kind,
+        name: brk.name,
+        startDate: brk.startDate,
+        endDate: brk.endDate,
+        timezone: calendar.timezone,
+        reused: !!existing,
+      });
     },
   );
 
@@ -890,7 +1080,12 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         breakId?: string;
         preferences?: unknown;
         days?: unknown;
-        provenance?: { recommendationInputs?: unknown; generatedAt?: unknown };
+        provenance?: {
+          recommendationInputs?: unknown;
+          generatedAt?: unknown;
+          periodType?: unknown;
+          periodGoal?: unknown;
+        };
         workloadWarning?: { reason?: unknown } | null;
         generationPolicyVersion?: unknown;
         rationale?: unknown;
@@ -941,6 +1136,17 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
       const snapshot = {
         recommendationInputs: strArray(body.provenance?.recommendationInputs, 32, 120),
         generatedAt: body.provenance?.generatedAt ? String(body.provenance.generatedAt).slice(0, 40) : null,
+        // Learning-period provenance (education-contexts §F): what the
+        // parent was planning and why — closed vocabularies, never free
+        // text; unknown values are dropped, not stored.
+        ...(typeof body.provenance?.periodType === "string" &&
+        (LEARNING_PERIOD_TYPES as readonly string[]).includes(body.provenance.periodType)
+          ? { periodType: body.provenance.periodType }
+          : {}),
+        ...(typeof body.provenance?.periodGoal === "string" &&
+        (LEARNING_PERIOD_GOALS as readonly string[]).includes(body.provenance.periodGoal)
+          ? { periodGoal: body.provenance.periodGoal }
+          : {}),
         ...(body.workloadWarning?.reason
           ? { workloadWarning: { reason: String(body.workloadWarning.reason).slice(0, 300) } }
           : {}),

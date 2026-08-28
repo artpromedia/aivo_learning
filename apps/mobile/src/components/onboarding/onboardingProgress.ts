@@ -27,9 +27,15 @@
  * module runs under `node --experimental-strip-types --test`.
  */
 
+/**
+ * CTX non-duplication: the school station left the sequence — the Parent
+ * Assessment's education-context step owns the initial capture (one surface
+ * asks the schooling mode), and the Curriculum tab's editor handles later
+ * changes. Pre-CTX stored cursors at "school" migrate to "plan" in
+ * `parseStoredProgress`.
+ */
 export const ONBOARDING_STEPS = [
   "addLearner",
-  "school",
   "plan",
   "assessment",
   "contributors",
@@ -53,8 +59,8 @@ export interface OnboardingProgressState {
    */
   freeChosen?: boolean;
   /**
-   * "invite": the guardian arrived from an accepted invite, so the school and
-   * plan stations belong to the inviting parent's flow and are not re-gated.
+   * "invite": the guardian arrived from an accepted invite, so the plan
+   * station belongs to the inviting parent's flow and is not re-gated.
    */
   entry?: "full" | "invite";
   updatedAt: string;
@@ -94,9 +100,12 @@ export function parseStoredProgress(raw: string | null | undefined): OnboardingP
     if (!parsed || typeof parsed !== "object") return null;
     const rec = parsed as Record<string, unknown>;
     if (typeof rec.step !== "string") return null;
-    if (!(ONBOARDING_STEPS as readonly string[]).includes(rec.step)) return null;
+    // Pre-CTX cursors stored at the retired school station resume at plan
+    // (the station that followed it) instead of restarting the whole flow.
+    const step = rec.step === "school" ? "plan" : rec.step;
+    if (!(ONBOARDING_STEPS as readonly string[]).includes(step)) return null;
     return {
-      step: rec.step as OnboardingStep,
+      step: step as OnboardingStep,
       freeChosen: rec.freeChosen === true,
       entry: rec.entry === "invite" ? "invite" : "full",
       updatedAt: typeof rec.updatedAt === "string" ? rec.updatedAt : "",
@@ -197,8 +206,8 @@ export interface ProgressReads {
 
 /**
  * Stored step id → canonical projection stage id, for the stations the
- * projection owns. school/plan/pin have no projection stage: school is
- * skippable, pin is device-local, and plan keeps its client-known check.
+ * projection owns. plan/pin have no projection stage: pin is device-local,
+ * and plan keeps its client-known check.
  * officialRecord is projection-owned: the server marks the stage `optional`
  * when no required document entry exists, which counts as satisfied — the
  * station never gates a resume unless a policy REQUIRES the document.
@@ -283,7 +292,7 @@ async function revalidateWithProjection(
     }
     const stageId = PROJECTION_STAGE_FOR_STEP[station];
     if (stageId && !satisfied(stageId)) return station;
-    // school/pin: skippable/device-local — no server gate (unchanged).
+    // pin: device-local — no server gate (unchanged).
   }
   return target;
 }
@@ -294,7 +303,6 @@ async function revalidateWithProjection(
  *
  * Gate map (skippable stations gate nothing — their absence is legitimate):
  *   addLearner     → api.getLearner returns the learner
- *   school         → skippable (skip = standards fallback); no server gate
  *   plan           → api.getLearnerPlan shows a non-free plan, OR the stored
  *                    record says Free was explicitly chosen (freeChosen)
  *   assessment     → api.getOrCreateParentAssessment reports submitted

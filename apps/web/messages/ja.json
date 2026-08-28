@@ -1468,7 +1468,21 @@
       "statusVersion": "ソースのバージョン: {version}",
       "statusCheckFailed": "現在カリキュラムの接続を確認できません。「カリキュラム」タブからいつでも確認できます。",
       "statusActionsHint": "「カリキュラム」タブから、学区カリキュラムのリクエスト、先生の招待、年間指導計画のアップロードができます。",
-      "statusContinue": "続ける"
+      "statusContinue": "続ける",
+      "context": {
+        "legend": "学習コンテキスト",
+        "frameworkLabel": "カリキュラム枠組み",
+        "rhythmLabel": "年間リズム",
+        "effectiveLabel": "この変更はいつから有効ですか?",
+        "effectiveHint": "任意。過去の記録は元のコンテキストを保持します — 履歴が書き換えられることはありません。",
+        "none": "なし/わからない",
+        "subjectsLegend": "各教科は誰が主導しますか?",
+        "subjectsHint": "ハイブリッドの分担 — 学校主導か家庭主導か。カリキュラムビルダーはこれを読み取り、再度たずねません。",
+        "subjectsProgress": "{total}教科中{mapped}教科を設定済み",
+        "subjectSchool": "学校",
+        "subjectHome": "家庭",
+        "subjectsRequired": "ハイブリッドの取り決めを確認するには、少なくとも1教科を設定してください。"
+      }
     },
     "officialRecord": {
       "title": "公式記録を追加する",
@@ -2524,7 +2538,7 @@
       "close": "閉じる",
       "goalHeading": "クラスで学んでいること",
       "pathHeading": "AIVO はこうやって取り組みやすくしました",
-      "goalUnchanged": "学習のゴールは変わっていません",
+      "goalUnchanged": "AIVO はきみの学び方に合わせて見せ方を変えました。学習のゴールは同じままです。",
       "staleTitle": "この計画は少し古いかもしれません。",
       "staleBody": "学校が再接続したらすぐに AIVO が更新します。下のゴールは最後に保存されたクラスのゴールです。",
       "offlineTitle": "オフラインです。",
@@ -2570,6 +2584,13 @@
           "title": "クラス計画の確認はいまオフです",
           "body": "AIVO がこれまでの学びをもとにこの練習を選びました。"
         }
+      },
+      "contextHeading": {
+        "in_school": "きみのクラスが取り組んでいるのは",
+        "homeschool": "おうちの学習プランの一部 — 家族がつくったプランだよ",
+        "hybrid_school_subject": "学校のプログラムから",
+        "hybrid_home_subject": "おうちの学習プランから",
+        "independent": "きみの学習ゴールから選ばれました"
       }
     },
     "waiting": {
@@ -4402,7 +4423,7 @@
       "requestAgain": "もう一度リクエスト",
       "cancelRequest": "リクエストを取り消す",
       "resendRequest": "再送信",
-      "changeSchool": "学校または所在地を変更",
+      "changeSchool": "学習コンテキストを更新",
       "history": "カリキュラム履歴",
       "affiliationHistory": "学校の変更履歴",
       "upcoming": "{date} に開始予定",
@@ -4450,6 +4471,11 @@
         "jurisdictional_curriculum": "州の学習基準",
         "homeschool_framework": "お選びいただいたフレームワーク",
         "grade_level_fallback": "学年相当のベースライン"
+      },
+      "contextSetup": {
+        "title": "学習コンテキストの設定を完了",
+        "body": "不足している項目だけをおたずねします — 確認済みの内容を再度たずねることはありません。未設定:{facts}。",
+        "cta": "今すぐ完了する"
       }
     },
     "readiness": {
@@ -5159,7 +5185,46 @@
       "markedSkippedToast": "スキップしました。休みなので気にしないで。",
       "actionFailedToast": "保存できませんでした。もう一度お試しください。",
       "mobileWebNote": "日ごとの編集と組み直しはウェブのダッシュボードで行えます。",
-      "assistantEntryCta": "AIVO と計画する"
+      "assistantEntryCta": "AIVO と計画する",
+      "period": {
+        "heading": "何を計画しますか?",
+        "helper": "ホリデープランナーは一般化されました:どんな期間・どんなコンテキストでも — 学校休暇は選択肢のひとつにすぎません。",
+        "types": {
+          "school_break": "学校休暇",
+          "family_break": "家族休暇",
+          "homeschool_term": "ホームスクール学期",
+          "year_round_cycle": "通年サイクル",
+          "travel_period": "旅行期間",
+          "weekly_routine": "週間ルーティン",
+          "summer_preparation": "夏の準備",
+          "custom_range": "カスタム期間",
+          "rest_period": "休息期間"
+        },
+        "noSchoolBreak": "カレンダーに今後の学校休暇はありません — 家族が定義する期間はいつでも利用できます。",
+        "startLabel": "開始",
+        "endLabel": "終了",
+        "nameLabel": "名前(任意)",
+        "continue": "続ける",
+        "cancel": "キャンセル",
+        "creating": "保存中…",
+        "createFailed": "この期間を保存できませんでした。何も変更されていません — もう一度お試しください。",
+        "goalHeading": "この期間で何を達成しますか?",
+        "goals": {
+          "rest_only": "休息のみ",
+          "maintain_routine": "ルーティン維持",
+          "review": "復習",
+          "catch_up": "遅れを取り戻す",
+          "prepare_next_unit": "次の単元の準備",
+          "prepare_next_grade": "次学年の準備",
+          "complete_required_work": "必須課題を完了",
+          "balanced": "バランス型",
+          "project_enrichment": "プロジェクトと発展学習",
+          "custom": "カスタム"
+        },
+        "restNote": "「休息のみ」を選ぶと活動ゼロのプランになります — 守られた休息期間は立派な成果であり、失敗ではありません。",
+        "restCreate": "休息プランを作成",
+        "planFamilyCta": "家族の期間を計画"
+      }
     },
     "holidayAssistant": {
       "disabledTitle": "休暇プランアシスタントは無効です",
@@ -5911,6 +5976,21 @@
           "locked": "ロック済み単元",
           "noConflicts": "最新のシミュレーションにカレンダー競合はありません。"
         }
+      },
+      "ownership": {
+        "ownedBy": "所有者",
+        "proposedBy": "提案者",
+        "approvedBy": "承認者",
+        "appliesTo": "適用先",
+        "effective": "発効",
+        "you": "あなた(教師)",
+        "aivoDraft": "AIVO ドラフト({count})",
+        "none": "まだありません",
+        "pendingYou": "あなた — 保留中",
+        "applied": "あなた — 適用済み",
+        "currentDraft": "このシラバス案",
+        "notYet": "まだドラフトなし",
+        "onApproval": "承認時"
       }
     }
   },
@@ -16459,7 +16539,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "カリキュラム",
         "curriculumConnectHint": "ウェブ版の AIVO から学校を接続してください——設定が完了すると、このタブは自動的に更新されます。",
-        "curriculumChangeSchoolHint": "学校または所在地の変更は、ウェブ版の AIVO をご利用ください。",
+        "curriculumChangeSchoolHint": "学習コンテキスト(就学形態・学校・教科の担い手)の更新は、Web 版 AIVO をご利用ください。",
         "tabHomework": "宿題",
         "tabGradebook": "成績表",
         "editProfile": "プロフィールを編集",
@@ -16945,7 +17025,8 @@
           "webHint": "書類をアップロードして内容を確認するには、ウェブ版のAIVOを開き、オンボーディング → 公式記録 に進んでください。確認が完了すると、この画面が更新されます。",
           "continue": "続ける",
           "skip": "持っていない／今はスキップ"
-        }
+        },
+        "continueToPlan": "プラン選択に進む"
       },
       "homework": {
         "genericError": "うーん、うまくいきませんでした。もう一度試してみましょう。",
@@ -20978,7 +21059,8 @@
       "coachDefault": "ご自身で見たことだけを回答してください。",
       "continueCta": "次へ",
       "syncFailedBlockedBody": "ケアチームの記録との同期をまだ確認できていません。今すぐ再試行するか、後ほどお戻りください — 回答は安全に保存されています。",
-      "retrySync": "同期を再試行"
+      "retrySync": "同期を再試行",
+      "contextProjectionFailed": "学習コンテキストをご家族のプロフィールに保存できなかったため、送信されませんでした。もう一度お試しください。"
     },
     "review": {
       "headerTitle": "{name}さんの学習プロフィール",
@@ -21068,6 +21150,13 @@
             "eyebrow": "アクセスプロフィール",
             "title": "{name}さんがいちばん答えやすい方法。",
             "sub": "どの回答方法も完全な回答です。"
+          },
+          "educationContext": {
+            "eyebrow": "学習コンテキスト",
+            "title": "{name}の学びの場について。",
+            "sub": "これが{name}のプランの土台になります:カリキュラムを決める人、学年のリズム、学校とのつながり。確認するのはあなたです — Aivo が推測することはありません。",
+            "info": "カリキュラムハブからいつでも更新できます — アセスメントをやり直す必要はありません。",
+            "coach": "今の状況で答えてください。状況が変わりつつあるなら、「まだわからない」も正直な答えで、何も固定されません。"
           }
         },
         "caregiver": {
@@ -21242,6 +21331,36 @@
             "method": {
               "label": "回答方法",
               "stem": "{name}さんがいちばん楽に質問に答えられる方法は？"
+            }
+          },
+          "educationContext": {
+            "EDU-MODE": {
+              "label": "就学形態",
+              "stem": "{name}は今どのように学んでいますか?"
+            },
+            "EDU-YEAR": {
+              "label": "学年度",
+              "stem": "どの学年度についてですか?"
+            },
+            "EDU-RHYTHM": {
+              "label": "年間リズム",
+              "stem": "{name}の学習年はどんなリズムですか?"
+            },
+            "EDU-FRAME": {
+              "label": "カリキュラム枠組み(任意)",
+              "stem": "特定のカリキュラム枠組みに沿っていますか?"
+            },
+            "EDU-SCHOOL": {
+              "label": "学校とのつながり",
+              "stem": "{name}はどの学校・学区とつながっていますか?"
+            },
+            "EDU-SUBJECTS": {
+              "label": "教科の担い手",
+              "stem": "各教科は学校と家庭のどちらが主導しますか?"
+            },
+            "EDU-CONFIRM": {
+              "label": "確認",
+              "stem": "これは現在の状況に合っていますか?"
             }
           }
         },
@@ -21529,7 +21648,37 @@
         "visual_supports": "視覚支援",
         "reduced_choices": "選択肢を減らす",
         "aac_always_available": "AACを常に利用可能に",
-        "sensory_breaks": "感覚休憩"
+        "sensory_breaks": "感覚休憩",
+        "in_school": "学校に在籍",
+        "homeschool": "ホームスクール",
+        "hybrid": "学校と家庭の併用",
+        "not_in_school": "現在は就学していない",
+        "unknown": "まだわからない",
+        "traditional_year": "従来型の学年",
+        "year_round": "通年制",
+        "semesters": "2学期制",
+        "trimesters": "3学期制",
+        "quarters": "4学期制",
+        "custom_cycles": "独自のサイクル",
+        "rolling": "ローリング — 固定学期なし",
+        "us_common_core": "コモンコア(米国)",
+        "state_standards": "州の基準",
+        "uk_national_curriculum": "英国ナショナルカリキュラム",
+        "ib": "国際バカロレア(IB)",
+        "classical": "クラシカル教育",
+        "charlotte_mason": "シャーロット・メイソン",
+        "montessori": "モンテッソーリ",
+        "unit_studies": "ユニットスタディ",
+        "eclectic": "折衷式 — 組み合わせ",
+        "confirm_accurate": "はい — 正確であることを確認します",
+        "math": "算数・数学",
+        "reading": "読解",
+        "writing": "作文",
+        "science": "理科",
+        "social_studies": "社会",
+        "arts": "芸術",
+        "world_languages": "外国語",
+        "physical_education": "体育"
       },
       "settings": {
         "home": "家庭",
@@ -21566,6 +21715,18 @@
         "steps": "一つずつの手助けがあれば",
         "physical": "身体的なサポートがあれば"
       }
+    },
+    "educationSection": {
+      "schoolUnsure": "わからない — いったんスキップ",
+      "schoolNaNote": "この選択に学校とのつながりは不要です。Aivo が学校関連の質問をすることはなく、ここで学校準拠をうたうこともありません。",
+      "subjectsHint": "各教科の担い手をタップしてください。提供者やプログラムは後でカリキュラムハブで調整できます — 再度たずねられることはありません。",
+      "subjectsProgress": "{total}教科中{mapped}教科を設定済み",
+      "subjectSchool": "学校",
+      "subjectHome": "家庭",
+      "confirmLabel": "これが現在の状況を反映していることを確認します。",
+      "notReady": "まだ確認する準備ができていません",
+      "confirmHint": "確認すると、Aivo はこのコンテキストに基づいて計画できます。まだなら、確認するまで「未確認」と明示されます — 推測はしません。",
+      "needsAnswer": "回答が必要です"
     }
   },
   "nav": {
@@ -22551,6 +22712,22 @@
         "present_active_plan_summary": "計画の進捗",
         "present_ready_for_review": "レビュー待ち",
         "present_ready_for_approval": "承認待ち"
+      },
+      "educationContext": {
+        "title": "学習コンテキスト",
+        "incomplete": "まだ完全には確認されていません — アシスタントは確認済みの情報のみを使い、再度たずねることはありません。未確定:{facts}。",
+        "editorCta": "学習コンテキストを更新",
+        "facts": {
+          "schooling_mode": "就学形態",
+          "affiliation": "学校とのつながり",
+          "subject_sources": "教科の担い手",
+          "academic_year": "学年度",
+          "curriculum_framework": "カリキュラム枠組み",
+          "schedule_rhythm": "年間リズム"
+        }
+      },
+      "ownership": {
+        "title": "オーナーシップ"
       }
     }
   }

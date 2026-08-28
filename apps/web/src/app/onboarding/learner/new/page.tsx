@@ -59,13 +59,16 @@ export default function AddLearnerPage() {
     }
   };
 
+  // CTX non-duplication: the school step left the onboarding sequence — the
+  // Parent Assessment's education-context section owns the initial capture
+  // (one surface asks the schooling mode; the Curriculum hub's editor
+  // handles later changes). Mirrors PlanStep's 5-step numbering.
   const steps: Step[] = [
     { label: t("steps.aboutYou"), state: "done" },
     { label: t("steps.addLearner"), state: phase === "done" ? "done" : "active", num: "2" },
-    { label: t("steps.school"), state: phase === "done" ? "active" : "todo", num: "3" },
-    { label: t("steps.plan"), state: "todo", num: "4" },
-    { label: t("steps.assessment"), state: "todo", num: "5" },
-    { label: t("steps.ready"), state: "todo", num: "6" },
+    { label: t("steps.plan"), state: phase === "done" ? "active" : "todo", num: "3" },
+    { label: t("steps.assessment"), state: "todo", num: "4" },
+    { label: t("steps.ready"), state: "todo", num: "5" },
   ];
 
   return (
@@ -215,16 +218,14 @@ export default function AddLearnerPage() {
               shape="rounded"
               rightIcon={<ArrowRight className="size-[18px]" aria-hidden />}
               onClick={() =>
-                // Next: the School & curriculum step (GEN-ED Curriculum
-                // Alignment) — skippable there; it forwards learnerId/name and
-                // the signup-carried plan on to Choose-plan.
+                // Next: Choose-plan. School & curriculum is NOT asked here
+                // anymore — the assessment's education-context section is the
+                // single initial capture surface (CTX non-duplication).
                 router.push(
-                  `/onboarding/learner/school?learnerId=${encodeURIComponent(learnerId ?? "")}&name=${encodeURIComponent(name.trim())}${carriedPlan ? `&plan=${carriedPlan}` : ""}`,
+                  `/onboarding/plan?learnerId=${encodeURIComponent(learnerId ?? "")}&name=${encodeURIComponent(name.trim())}${carriedPlan ? `&plan=${carriedPlan}` : ""}`,
                 )
               }
             >
-              {/* Next stop is now the School & curriculum step, not the plan
-                  picker — the generic continue label stays honest. */}
               {tc("actions.continue")}
             </Button>
             <p className="mt-3.5">

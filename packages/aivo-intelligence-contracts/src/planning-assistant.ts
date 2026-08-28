@@ -122,6 +122,9 @@ export const PLANNING_ASSISTANT_PROHIBITED_OPERATIONS = [
   "change_grade",
   "change_diagnosis",
   "change_iep",
+  "change_schooling_mode",
+  "set_education_context",
+  "confirm_affiliation",
 ] as const;
 
 /* --------------------------- Action vocabularies ----------------------- */

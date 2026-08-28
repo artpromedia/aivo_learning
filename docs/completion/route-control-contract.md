@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 309 | 237 | 650 |
+| apps/web | 309 | 237 | 655 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 80 (80 registered) | — | 311 |
-| **Repo** | **376 + 80 screens** | **261** | **1486** |
+| **Repo** | **376 + 80 screens** | **261** | **1491** |
 
 ## apps/web
 
@@ -84,7 +84,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
 | `/aivo-pad/thank-you` | public | — |
 | `/ar` | public | — |
-| `/assessment/[learnerId]` | any_authenticated | getOrCreateParentAssessment (next-local → web-bff)<br>patchAssessmentSection (next-local → web-bff)<br>submitAssessment (next-local → web-bff) |
+| `/assessment/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/blog` | public | — |
 | `/blog/[slug]` | public | — |
 | `/careers` | public | — |
@@ -184,7 +184,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/legal/ferpa` | public | — |
 | `/legal/privacy` | public | — |
 | `/legal/terms` | public | — |
-| `/onboarding/assessment` | parent | getOrCreateParentAssessment (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>patchAssessmentSection (next-local → web-bff)<br>submitAssessment (next-local → web-bff) |
+| `/onboarding/assessment` | parent | confirmAffiliation (service → services/identity-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/onboarding/baseline` | parent | submitBaseline (next-local → web-bff) |
 | `/onboarding/baseline-adaptive` | parent | — |
 | `/onboarding/brain-build` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
@@ -208,7 +208,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/brain-clone-watch` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/brain-profile` | parent | ackBrainProfileChange (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/classwork` | parent | — |
-| `/parent/learners/[learnerId]/curriculum` | parent | cancelCurriculumRequest (service → services/family-svc)<br>confirmAffiliation (service → services/identity-svc)<br>createCurriculumRequest (service → services/family-svc)<br>getCurriculumHub (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>listCurriculumRequests (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>resendCurriculumRequest (service → services/family-svc)<br>resolveAffiliation (service → services/identity-svc) |
+| `/parent/learners/[learnerId]/curriculum` | parent | cancelCurriculumRequest (service → services/family-svc)<br>confirmAffiliation (service → services/identity-svc)<br>createCurriculumRequest (service → services/family-svc)<br>getCurriculumHub (service → services/family-svc)<br>getEducationContext (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>listCurriculumRequests (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>resendCurriculumRequest (service → services/family-svc)<br>resolveAffiliation (service → services/identity-svc) |
 | `/parent/learners/[learnerId]/edit` | parent | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
 | `/parent/learners/[learnerId]/gradebook` | parent | getParentGradebook (service → services/family-svc) |
 | `/parent/learners/[learnerId]/holiday` | parent | — |

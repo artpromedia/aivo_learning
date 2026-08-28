@@ -112,7 +112,11 @@ export function WhyLessonPanelBody({
           className="rounded-[16px] border border-violet-200 bg-violet-50 px-3.5 py-3"
         >
           <p className="text-[11px] font-extrabold uppercase tracking-wide text-violet-500">
-            {t("goalHeading")}
+            {/* §H: the first line adapts to the SERVER-chosen context kind —
+                the learner never sees governance, only whose plan this is. */}
+            {descriptor.contextKind
+              ? t(`contextHeading.${descriptor.contextKind}`)
+              : t("goalHeading")}
           </p>
           {descriptor.goal.unitTitle && (
             <p className="mt-1 text-[15px] font-extrabold text-violet-900">{descriptor.goal.unitTitle}</p>

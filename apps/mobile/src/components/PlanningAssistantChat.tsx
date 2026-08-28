@@ -54,6 +54,8 @@ const AUTHORITY_STYLE = {
   ai: { bg: C.assistantWash, border: C.primaryBorderLight, fg: C.primaryDeep, symbol: "✦" },
   verified: { bg: C.calmBgCyan, border: C.calmBorderCyan, fg: C.calmFg, symbol: "●" },
   human: { bg: C.successWash, border: C.successBorderMint, fg: C.successInkDeep, symbol: "✓" },
+  // Not-fully-confirmed context (web authority palette parity).
+  inferred: { bg: C.warnWashCream, border: C.warnBorder, fg: C.warnInkDeep, symbol: "◐" },
 } as const;
 
 export function AuthorityChip({ authority }: { authority: keyof typeof AUTHORITY_STYLE }) {
@@ -75,10 +77,14 @@ export function PlanningAssistantChat({
   api,
   manualLabel,
   onManual,
+  onUpdateContext,
 }: {
   api: AssistantChatApi;
   manualLabel: string;
   onManual: () => void;
+  /** Opens the canonical learning-context editor (parent surfaces only) —
+   *  the assistant itself never asks for or edits foundational context. */
+  onUpdateContext?: () => void;
 }) {
   const t = useTranslations("assistant.shared");
   const [session, setSession] = React.useState<AssistantSessionWire | null>(null);
@@ -170,9 +176,47 @@ export function PlanningAssistantChat({
       ? (lastAction.options as Array<Record<string, unknown>>).map((o) => String(o.label ?? o.value ?? ""))
       : [];
   const drafts = (session?.proposals ?? []).filter((p) => p.status === "DRAFT");
+  const eduCtx = session?.educationContext ?? null;
+  const KNOWN_FACTS = new Set([
+    "schooling_mode",
+    "affiliation",
+    "subject_sources",
+    "academic_year",
+    "curriculum_framework",
+    "schedule_rhythm",
+  ]);
 
   return (
     <View style={{ gap: 10 }} testID="planning-assistant-chat">
+      {/* Pinned canonical learning context (CTX): the confirmed summary, and
+          an honest needs-confirmation note — the assistant never re-asks. */}
+      {eduCtx ? (
+        <View style={s.contextStrip} testID="assistant-education-context">
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+            <AuthorityChip authority={eduCtx.complete ? "verified" : "inferred"} />
+            <Text style={s.contextTitle}>{t("educationContext.title")}</Text>
+          </View>
+          <Text style={s.contextLine}>{eduCtx.summaryLine}</Text>
+          {!eduCtx.complete ? (
+            <View style={s.contextIncomplete}>
+              <Text style={s.contextIncompleteText}>
+                {t("educationContext.incomplete", {
+                  facts: eduCtx.missing
+                    .map((f) =>
+                      KNOWN_FACTS.has(f) ? t(`educationContext.facts.${f}`) : f.replace(/_/g, " "),
+                    )
+                    .join(", "),
+                })}
+              </Text>
+              {onUpdateContext ? (
+                <Pressable accessibilityRole="button" onPress={onUpdateContext}>
+                  <Text style={s.contextEditCta}>{t("educationContext.editorCta")}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
       {degraded ? (
         <View style={s.fallback} testID="assistant-fallback">
           <Text style={s.noticeTitle}>{t(`fallback.${degraded}.title`)}</Text>
@@ -280,6 +324,12 @@ const chip = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
+  contextStrip: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 11, gap: 6 },
+  contextTitle: { fontWeight: "800", fontSize: 12.5, color: C.slateInk },
+  contextLine: { fontSize: 12.5, color: C.slateInk2, fontWeight: "600", lineHeight: 18 },
+  contextIncomplete: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderSand, borderRadius: RADIUS.md, padding: 9, gap: 5 },
+  contextIncompleteText: { fontSize: 11.5, color: C.warnInk, fontWeight: "600", lineHeight: 16 },
+  contextEditCta: { fontSize: 12, color: C.primary, fontWeight: "800" },
   muted: { color: C.muted, fontFamily: FONT.adult, fontSize: 13 },
   mutedSmall: { color: C.muted, fontFamily: FONT.adult, fontSize: 11 },
   noticeCard: {

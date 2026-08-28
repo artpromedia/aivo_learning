@@ -173,6 +173,16 @@
           "type": "string",
           "minLength": 1
         },
+        "contextKind": {
+          "type": "string",
+          "enum": [
+            "in_school",
+            "homeschool",
+            "hybrid_school_subject",
+            "hybrid_home_subject",
+            "independent"
+          ]
+        },
         "checkedAt": {
           "$ref": "#/definitions/WhyLessonDescriptor/properties/assignmentContext/properties/dueAt/anyOf/0"
         },

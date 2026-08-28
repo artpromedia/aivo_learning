@@ -46,6 +46,9 @@ export const PROHIBITED_OPERATIONS: readonly string[] = [
   "change_grade",
   "change_diagnosis",
   "change_iep",
+  "change_schooling_mode",
+  "set_education_context",
+  "confirm_affiliation",
 ];
 
 export type PlanningWorkflowId = "teacher_syllabus" | "parent_holiday_learning";

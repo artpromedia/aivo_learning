@@ -197,3 +197,52 @@ test("apply renders success ONLY from the server receipt; stale refusals stay ho
   );
   expect(await screen.findByTestId("persisted-receipt")).toBeTruthy();
 });
+
+test("CTX: the pinned education context renders honestly — confirmed vs needs-confirmation", async () => {
+  // Incomplete context: the strip names the unsettled facts and never lets
+  // the assistant re-ask them in chat.
+  (createParentAssistantSession as jest.Mock).mockResolvedValue({
+    status: "success",
+    data: sessionWire({
+      educationContext: {
+        schoolingMode: "in_school",
+        complete: false,
+        missing: ["affiliation"],
+        facts: { schooling_mode: "confirmed", affiliation: "unconfirmed" },
+        summaryLine: "mode=in_school affiliation=unconfirmed context=incomplete(affiliation)",
+      },
+    }),
+  });
+  render(<HolidayAssistantSection learnerId={learnerId} />);
+  fireEvent.press(await screen.findByTestId("holiday-assistant-entry"));
+  const strip = await screen.findByTestId("assistant-education-context");
+  expect(strip).toBeTruthy();
+  expect(screen.getByText(/mode=in_school/)).toBeTruthy();
+  expect(screen.getByText("◐ Needs confirmation")).toBeTruthy();
+  expect(screen.getByText(/school connection/)).toBeTruthy();
+
+  screen.unmount();
+  jest.clearAllMocks();
+  (getAssistantAvailability as jest.Mock).mockResolvedValue({
+    status: "success",
+    data: { teacherWorkflow: true, parentWorkflow: true },
+  });
+  // Complete context: the verified badge, no amber note.
+  (createParentAssistantSession as jest.Mock).mockResolvedValue({
+    status: "success",
+    data: sessionWire({
+      educationContext: {
+        schoolingMode: "homeschool",
+        complete: true,
+        missing: [],
+        facts: { schooling_mode: "confirmed", affiliation: "not_applicable" },
+        summaryLine: "mode=homeschool context=confirmed",
+      },
+    }),
+  });
+  render(<HolidayAssistantSection learnerId={learnerId} />);
+  fireEvent.press(await screen.findByTestId("holiday-assistant-entry"));
+  await screen.findByTestId("assistant-education-context");
+  expect(screen.getByText("● System verified")).toBeTruthy();
+  expect(screen.queryByText(/school connection/)).toBeNull();
+});
