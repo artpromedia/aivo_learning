@@ -1,0 +1,81 @@
+# GPU qualification for the secure-intake program (Prompt 02).
+#
+# Runs ONLY when a self-hosted GPU runner and its secrets are actually
+# present. When they are NOT, the preflight job prints BLOCKED_REAL_ENV
+# and FAILS — a missing GPU is an honest blocker, never a silent skip and
+# never a green check. Deliberately NOT a pull_request-triggered workflow:
+# an environment gap must not block unrelated merges, but anyone reading
+# this workflow's runs sees the true state.
+name: model-intake-gpu-qualification
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "0 6 * * 1" # weekly visibility of the BLOCKED_REAL_ENV state
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    name: GPU runner + secrets preflight (BLOCKED_REAL_ENV when absent)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      gpu-available: ${{ steps.check.outputs.gpu-available }}
+    steps:
+      - id: check
+        env:
+          HAS_GPU_RUNNER: ${{ vars.AIVO_GPU_RUNNER_AVAILABLE || 'false' }}
+          HAS_RECEIPT_KEY: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V1 != '' }}
+        run: |
+          if [ "${HAS_GPU_RUNNER}" = "true" ] && [ "${HAS_RECEIPT_KEY}" = "true" ]; then
+            echo "gpu-available=true" >> "$GITHUB_OUTPUT"
+            echo "GPU runner and secrets present; qualification will run."
+          else
+            echo "gpu-available=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## BLOCKED_REAL_ENV"
+              echo ""
+              echo "GPU qualification CANNOT run:"
+              echo "- self-hosted GPU runner available: ${HAS_GPU_RUNNER}"
+              echo "- signing key configured: ${HAS_RECEIPT_KEY}"
+              echo ""
+              echo "This is an honest blocker, not a pass. Provision the"
+              echo "self-hosted GPU runner (set repo variable"
+              echo "AIVO_GPU_RUNNER_AVAILABLE=true) and the"
+              echo "AIVO_TRAINING_RECEIPT_KEY_V1 secret to unblock."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "BLOCKED_REAL_ENV: GPU runner/secrets absent — failing honestly (never a silent skip, never success)."
+            exit 1
+          fi
+
+  gpu-qualification:
+    name: Capacity probe + allocation verification on real GPUs
+    needs: preflight
+    if: needs.preflight.outputs.gpu-available == 'true'
+    runs-on: [self-hosted, gpu]
+    timeout-minutes: 60
+    env:
+      AIVO_TRAINING_RECEIPT_KEY_V1: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V1 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install adaptation toolchain (pinned)
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install -r ml/requirements.txt
+          pip install -r ml/requirements-dev.txt
+          pip install -r ml/requirements-adaptation.txt
+      - name: Capacity probe with REAL allocation verification
+        run: |
+          # The probe exits non-zero unless the allocation test VERIFIED_FIT
+          # on this device — an estimate alone is never evidence.
+          python3 ml/scripts/capacity_probe.py \
+            --snapshot-config ml/tests/fixtures/probe-snapshot-config.json \
+            --quantization nf4 --mode sft --adapter-params 40000000 \
+            || { echo "capacity probe did not verify on this device"; exit 1; }
+      - name: GPU-lane acquisition + training suites
+        run: |
+          ( cd ml && python -m pytest -q tests )

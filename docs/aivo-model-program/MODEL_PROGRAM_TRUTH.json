@@ -115,7 +115,12 @@
     "docs/aivo-model-program/DATA_RIGHTS_PLAN.md",
     "docs/aivo-model-program/TRAINING_AND_PROMOTION_RUNBOOK.md",
     "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
-    "docs/aivo-model-program/REDTEAM_READINESS_AUDIT.md"
+    "docs/aivo-model-program/REDTEAM_READINESS_AUDIT.md",
+    "docs/aivo-model-program/MODEL_ACQUISITION_RUNBOOK.md",
+    "docs/aivo-model-program/DATASET_RELEASE_RUNBOOK.md",
+    "docs/aivo-model-program/BASELINE_BAKEOFF.md",
+    "docs/aivo-model-program/QLORA_TRAINING_RUNBOOK.md",
+    "docs/aivo-model-program/MODEL_LINEAGE.md"
   ],
 
   "blockedRealEnvItems": [

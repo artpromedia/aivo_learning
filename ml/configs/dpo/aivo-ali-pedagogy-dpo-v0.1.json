@@ -1,0 +1,34 @@
+{
+  "$comment": "DPO READINESS configuration only (Prompt 02, WS6). Nothing in the repository runs DPO. A DPO run may start only when every precondition below is evidenced true, and it produces a SEPARATE receipt and a SEPARATE candidate artifact from the SFT adapter.",
+  "configVersion": 1,
+  "candidateAdapter": "aivo-ali-pedagogy-v0.1",
+  "dpoAdapterName": "aivo-ali-pedagogy-dpo-v0.1",
+  "preconditions": {
+    "sft_evaluation_gate_passed": false,
+    "preference_data_educator_reviewed": false,
+    "preferences_linked_to_task_and_rubric": false,
+    "preference_dataset_passed_rights_and_privacy_gates": false,
+    "release_authority_approved": false,
+    "hardware_probe_confirmed_capacity": false
+  },
+  "preferenceDataRequirements": {
+    "linkage": "every (preferred, rejected) pair is linked to a task id and a rubric id",
+    "review": "educator-reviewed before release",
+    "gates": "the SAME rights and privacy release gates as the SFT dataset (ml/src/aivo_ml/corpus/release_gates.py)"
+  },
+  "training": {
+    "beta": 0.1,
+    "learningRate": 0.00005,
+    "maxSteps": 500,
+    "batchSize": 1,
+    "gradientAccumulation": 16,
+    "sequenceLength": 2048,
+    "precision": "bf16",
+    "quantization": "nf4"
+  },
+  "outputs": {
+    "format": "safetensors-only",
+    "separateReceipt": true,
+    "separateCandidateArtifact": true
+  }
+}

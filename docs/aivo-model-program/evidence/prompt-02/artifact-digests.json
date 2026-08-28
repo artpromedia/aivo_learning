@@ -1,0 +1,20 @@
+{
+ "$comment": "Reproducible identity anchors for Prompt 02. The default acquisition policy digest and the frozen eval-suite digest are deterministic; file digests are over the committed bytes. The synthetic smoke snapshot digests are recorded in command-results.md (ephemeral fixtures, deterministic content).",
+ "aivoAliSuiteDigest": "sha256:79b1ea155c85abf2d1453aa132c1f211dffd952e71d82cf546fa7fb2ad8a988c",
+ "aivoAliSuiteVersion": "aivo-ali-eval/1.0.0",
+ "defaultAcquisitionPolicyDigest": "sha256:e6f1ce393ac73c289a08c67d4168342d47855736bbd94705c4d06396d5f13ed1",
+ "fileDigests": {
+  "ml/acquisition-candidates/ministral-3-8b-base-2512.json": "sha256:ca90838516090127ff71fff850f59210a54a9c062bc1e612c71a18dbe256f7db",
+  "ml/acquisition-candidates/ministral-3-8b-instruct-2512.json": "sha256:9344f4975db5a9e2fac78ae1497f10ae1d0649262537460f1d5e701119f5771f",
+  "ml/acquisition-candidates/qwen3.5-9b-base.json": "sha256:d49428e007fa08abc34af9138d6ea2db4d3de16bdb78fbc11a92718d02865841",
+  "ml/acquisition-candidates/qwen3.5-9b.json": "sha256:1a32f0902ce109964f34d4eceb221593496822b8b9d732f28cdf3ddf95ea8c27",
+  "ml/configs/bakeoff/ministral-3-8b-base-2512.bakeoff.json": "sha256:6467fc7fd72f21c1a9ff29371f7b452674a7253337bd88a326621ec9ab71176a",
+  "ml/configs/bakeoff/ministral-3-8b-instruct-2512.suitability.json": "sha256:07825adf576e6de40290a65be84ccdaccf9977c11731eb228f916e3e1e9f04e0",
+  "ml/configs/bakeoff/qwen3.5-9b-base.bakeoff.json": "sha256:32db9d78ba440b4991a45a68841f184eea691733c1ed53d016e4083c7315ea2f",
+  "ml/configs/bakeoff/qwen3.5-9b.suitability.json": "sha256:cf913f769fecfe0fd88d2461702c2aafb33c5b1976f38bebd497935605bd535b",
+  "ml/configs/dpo/aivo-ali-pedagogy-dpo-v0.1.json": "sha256:e7951fcc00e9153032a0e0d0d0783413ad034e20a6c84ddc24f368e1579e1789",
+  "ml/configs/sft/aivo-ali-pedagogy-v0.1.json": "sha256:0abfadd3c86db89c86483f84c57176a80a582181e49ca4d4759b47bf123c3c6e",
+  "ml/evals/aivo_ali/suite-v1.0.0.json": "sha256:d68b90965eae2541aae6a30228fb0935c11784d924431eba51209a36ec2fb59c"
+ },
+ "startingCommit": "344982ecf089735ac07a3485b12c46a147fbeb77"
+}

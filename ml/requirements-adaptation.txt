@@ -1,0 +1,18 @@
+# Adaptation-stage (QLoRA SFT / DPO readiness) dependencies — PINNED.
+# Installed SEPARATELY from requirements.txt (which pins the torch CPU
+# wheel index; a -r include would apply that index here and fail
+# resolution). Real training hosts install this ON TOP of their
+# CUDA-matched torch build; the pins are exact so a training container is
+# reproducible from this file + the container digest in the receipt.
+#
+# The governance gates (acquisition, release gates, dry-run planning,
+# receipts) deliberately do NOT require this file: they are stdlib +
+# safetensors only and fail closed with honest BLOCKED_REAL_ENV when the
+# heavy stack is absent.
+transformers==4.57.1
+peft==0.15.2
+safetensors==0.5.3
+accelerate==1.7.0
+bitsandbytes==0.45.5
+datasets==3.6.0
+numpy==2.2.6

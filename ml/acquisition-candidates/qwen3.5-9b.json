@@ -1,0 +1,25 @@
+{
+  "specVersion": 2,
+  "candidateSlug": "qwen3.5-9b",
+  "modelRef": "hf:Qwen/Qwen3.5-9B",
+  "provider": "huggingface",
+  "revision": null,
+  "displayName": "Qwen3.5 9B (post-trained)",
+  "architectureFamily": "qwen3_5",
+  "modelType": "dense_causal_lm",
+  "trainingStage": "post_trained",
+  "evaluationTrack": "post_trained_suitability",
+  "parameterCountM": null,
+  "contextLength": null,
+  "tokenizerRef": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "metadata_unverified",
+  "metadataVerified": false,
+  "notes": [
+    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null — captured by acquisition tooling from the immutable snapshot, never asserted here.",
+    "POST-TRAINED checkpoint on the post_trained_suitability track: evaluated for IMMEDIATE tutoring suitability. It is the matching post-trained checkpoint of qwen3.5-9b-base and is NEVER compared against a base-stage candidate as though they represent the same training stage.",
+    "Upstream metadata declares Apache-2.0. That declaration approves NOTHING: license_reviewed requires a legal review of the FROZEN license text captured in the immutable snapshot.",
+    "Suitability conclusions require real model execution against the versioned aivo_ali evaluation suite; without real execution the outcome is BLOCKED_REAL_ENV.",
+    "Acquisition requires an explicit full 40-hex commit sha; 'main'/'latest'/tags/short shas are refused by policy before any byte moves."
+  ]
+}
