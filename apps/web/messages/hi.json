@@ -22630,6 +22630,19 @@
         "present_active_plan_summary": "योजना प्रगति",
         "present_ready_for_review": "आपकी समीक्षा के लिए तैयार",
         "present_ready_for_approval": "आपकी स्वीकृति के लिए तैयार"
+      },
+      "educationContext": {
+        "title": "सीखने का संदर्भ",
+        "incomplete": "अभी पूरी तरह पुष्ट नहीं — सहायक केवल पुष्ट जानकारी का उपयोग करता है और दोबारा नहीं पूछता। लंबित: {facts}।",
+        "editorCta": "सीखने का संदर्भ अपडेट करें",
+        "facts": {
+          "schooling_mode": "स्कूली शिक्षा का तरीका",
+          "affiliation": "स्कूल से जुड़ाव",
+          "subject_sources": "विषयों के स्रोत",
+          "academic_year": "शैक्षणिक वर्ष",
+          "curriculum_framework": "पाठ्यचर्या ढांचा",
+          "schedule_rhythm": "कार्यक्रम की लय"
+        }
       }
     }
   }

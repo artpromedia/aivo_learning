@@ -22628,6 +22628,19 @@
         "present_active_plan_summary": "Plan progress",
         "present_ready_for_review": "Ready for your review",
         "present_ready_for_approval": "Ready for your approval"
+      },
+      "educationContext": {
+        "title": "Learning context",
+        "incomplete": "Not fully confirmed yet — the assistant uses only what's confirmed and never re-asks. Unsettled: {facts}.",
+        "editorCta": "Update learning context",
+        "facts": {
+          "schooling_mode": "schooling mode",
+          "affiliation": "school connection",
+          "subject_sources": "subject sources",
+          "academic_year": "academic year",
+          "curriculum_framework": "curriculum framework",
+          "schedule_rhythm": "schedule rhythm"
+        }
       }
     }
   }

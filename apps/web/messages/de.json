@@ -22630,6 +22630,19 @@
         "present_active_plan_summary": "Planfortschritt",
         "present_ready_for_review": "Bereit zur Durchsicht",
         "present_ready_for_approval": "Bereit zur Freigabe"
+      },
+      "educationContext": {
+        "title": "Lernkontext",
+        "incomplete": "Noch nicht vollständig bestätigt — der Assistent nutzt nur Bestätigtes und fragt nie erneut. Offen: {facts}.",
+        "editorCta": "Lernkontext aktualisieren",
+        "facts": {
+          "schooling_mode": "Beschulungsform",
+          "affiliation": "Schulverbindung",
+          "subject_sources": "Fachquellen",
+          "academic_year": "Schuljahr",
+          "curriculum_framework": "Lehrplanrahmen",
+          "schedule_rhythm": "Jahresrhythmus"
+        }
       }
     }
   }

@@ -22630,6 +22630,19 @@
         "present_active_plan_summary": "Avancement du plan",
         "present_ready_for_review": "Prêt pour votre relecture",
         "present_ready_for_approval": "Prêt pour votre approbation"
+      },
+      "educationContext": {
+        "title": "Contexte d'apprentissage",
+        "incomplete": "Pas encore entièrement confirmé — l'assistant n'utilise que ce qui est confirmé et ne redemande jamais. À régler : {facts}.",
+        "editorCta": "Mettre à jour le contexte d'apprentissage",
+        "facts": {
+          "schooling_mode": "mode de scolarisation",
+          "affiliation": "lien scolaire",
+          "subject_sources": "sources par matière",
+          "academic_year": "année scolaire",
+          "curriculum_framework": "cadre pédagogique",
+          "schedule_rhythm": "rythme du calendrier"
+        }
       }
     }
   }

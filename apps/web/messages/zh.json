@@ -22630,6 +22630,19 @@
         "present_active_plan_summary": "计划进度",
         "present_ready_for_review": "待您审核",
         "present_ready_for_approval": "待您批准"
+      },
+      "educationContext": {
+        "title": "学习环境",
+        "incomplete": "尚未完全确认——助手只使用已确认的信息,绝不重复询问。待确认:{facts}。",
+        "editorCta": "更新学习环境",
+        "facts": {
+          "schooling_mode": "就学方式",
+          "affiliation": "学校关联",
+          "subject_sources": "科目来源",
+          "academic_year": "学年",
+          "curriculum_framework": "课程框架",
+          "schedule_rhythm": "学年节奏"
+        }
       }
     }
   }

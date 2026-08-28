@@ -22630,6 +22630,19 @@
         "present_active_plan_summary": "Progresso do plano",
         "present_ready_for_review": "Pronto para sua revisão",
         "present_ready_for_approval": "Pronto para sua aprovação"
+      },
+      "educationContext": {
+        "title": "Contexto de aprendizagem",
+        "incomplete": "Ainda não totalmente confirmado — o assistente usa apenas o que está confirmado e nunca pergunta de novo. Pendente: {facts}.",
+        "editorCta": "Atualizar o contexto de aprendizagem",
+        "facts": {
+          "schooling_mode": "modalidade de ensino",
+          "affiliation": "vínculo escolar",
+          "subject_sources": "fontes por matéria",
+          "academic_year": "ano letivo",
+          "curriculum_framework": "referencial curricular",
+          "schedule_rhythm": "ritmo do calendário"
+        }
       }
     }
   }

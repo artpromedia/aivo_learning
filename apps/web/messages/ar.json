@@ -22630,6 +22630,19 @@
         "present_active_plan_summary": "تقدم الخطة",
         "present_ready_for_review": "جاهز لمراجعتك",
         "present_ready_for_approval": "جاهز لموافقتك"
+      },
+      "educationContext": {
+        "title": "سياق التعلّم",
+        "incomplete": "لم يُؤكَّد بالكامل بعد — يستخدم المساعد ما تم تأكيده فقط ولا يعيد السؤال أبدًا. غير محسوم: {facts}.",
+        "editorCta": "تحديث سياق التعلّم",
+        "facts": {
+          "schooling_mode": "نمط الدراسة",
+          "affiliation": "الارتباط المدرسي",
+          "subject_sources": "مصادر المواد",
+          "academic_year": "السنة الدراسية",
+          "curriculum_framework": "الإطار المنهجي",
+          "schedule_rhythm": "إيقاع الجدول"
+        }
       }
     }
   }

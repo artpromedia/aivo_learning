@@ -21,7 +21,12 @@ import {
   type AssistantApplyReceipt,
   type AssistantProposalWire,
 } from "@/lib/api/planning-assistant";
-import { AssistantFallbackBanner, AssistantSourceBadge, PersistedReceipt } from "./authority";
+import {
+  AssistantFallbackBanner,
+  AssistantSourceBadge,
+  EducationContextStrip,
+  PersistedReceipt,
+} from "./authority";
 import { ProposalDiff } from "./cards";
 import { AssistantConversation, type AssistantChatMessage } from "./conversation";
 import { ActionRenderer, type StructuredAction } from "./ActionRenderer";
@@ -156,6 +161,12 @@ export function ParentHolidayAssistantClient({ learnerId }: { learnerId: string 
       }
       context={
         <div className="flex flex-col gap-3">
+          {/* Pinned canonical learning context — the assistant never re-asks
+              confirmed facts; unsettled ones link to the canonical editor. */}
+          <EducationContextStrip
+            context={session?.educationContext ?? null}
+            editorHref={`/onboarding/learner/school?learnerId=${encodeURIComponent(learnerId)}`}
+          />
           <section>
             <h2 className="mb-1 text-sm font-bold text-slate-900">{t("context.plan")}</h2>
             {session?.holidayPlanId ? (

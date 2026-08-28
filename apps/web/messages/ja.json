@@ -22630,6 +22630,19 @@
         "present_active_plan_summary": "計画の進捗",
         "present_ready_for_review": "レビュー待ち",
         "present_ready_for_approval": "承認待ち"
+      },
+      "educationContext": {
+        "title": "学習コンテキスト",
+        "incomplete": "まだ完全には確認されていません — アシスタントは確認済みの情報のみを使い、再度たずねることはありません。未確定:{facts}。",
+        "editorCta": "学習コンテキストを更新",
+        "facts": {
+          "schooling_mode": "就学形態",
+          "affiliation": "学校とのつながり",
+          "subject_sources": "教科の担い手",
+          "academic_year": "学年度",
+          "curriculum_framework": "カリキュラム枠組み",
+          "schedule_rhythm": "年間リズム"
+        }
       }
     }
   }

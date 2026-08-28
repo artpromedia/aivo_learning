@@ -22630,6 +22630,19 @@
         "present_active_plan_summary": "계획 진행",
         "present_ready_for_review": "검토 대기",
         "present_ready_for_approval": "승인 대기"
+      },
+      "educationContext": {
+        "title": "학습 환경",
+        "incomplete": "아직 완전히 확인되지 않았습니다 — 도우미는 확인된 정보만 사용하며 다시 묻지 않습니다. 미확정: {facts}.",
+        "editorCta": "학습 환경 업데이트",
+        "facts": {
+          "schooling_mode": "취학 형태",
+          "affiliation": "학교 연결",
+          "subject_sources": "과목별 주체",
+          "academic_year": "학년도",
+          "curriculum_framework": "교육과정 체계",
+          "schedule_rhythm": "학사 리듬"
+        }
       }
     }
   }

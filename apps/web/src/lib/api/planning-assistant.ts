@@ -78,6 +78,19 @@ export interface AssistantSessionWire {
   proposals?: AssistantProposalWire[];
   /** Latest succeeded redacted outputs of workbench read tools, by name. */
   workbench?: Record<string, unknown>;
+  /**
+   * Pinned resolved education context (CTX program): the canonical facts the
+   * session was created against. Clients render the confirmed summary and an
+   * honest needs-confirmation note (with a link to the canonical editor) —
+   * the assistant itself never re-asks or edits foundational context.
+   */
+  educationContext?: {
+    schoolingMode: string | null;
+    complete: boolean;
+    missing: string[];
+    facts: Record<string, string>;
+    summaryLine: string;
+  } | null;
 }
 
 /** Source evidence: pipeline state + the SANITIZED delimited excerpt. */
