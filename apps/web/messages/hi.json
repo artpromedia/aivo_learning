@@ -1468,7 +1468,21 @@
       "statusVersion": "स्रोत संस्करण: {version}",
       "statusCheckFailed": "अभी पाठ्यक्रम कनेक्शन की जाँच नहीं हो सकी। आप इसे कभी भी पाठ्यक्रम टैब में देख सकते हैं।",
       "statusActionsHint": "आप पाठ्यक्रम टैब से ज़िले का पाठ्यक्रम माँग सकते हैं, किसी शिक्षक को आमंत्रित कर सकते हैं, या पढ़ाई की योजना अपलोड कर सकते हैं।",
-      "statusContinue": "जारी रखें"
+      "statusContinue": "जारी रखें",
+      "context": {
+        "legend": "सीखने का संदर्भ",
+        "frameworkLabel": "पाठ्यचर्या ढांचा",
+        "rhythmLabel": "कार्यक्रम की लय",
+        "effectiveLabel": "यह बदलाव कब से लागू होगा?",
+        "effectiveHint": "वैकल्पिक। पुराने रिकॉर्ड अपना मूल संदर्भ बनाए रखते हैं — इतिहास कभी दोबारा नहीं लिखा जाता।",
+        "none": "कोई नहीं / पक्का नहीं",
+        "subjectsLegend": "हर विषय का नेतृत्व कौन करता है?",
+        "subjectsHint": "हाइब्रिड बंटवारा — स्कूल के नेतृत्व में या घर के। पाठ्यक्रम निर्माता इसे पढ़ता है और दोबारा नहीं पूछेगा।",
+        "subjectsProgress": "{total} में से {mapped} विषय निर्धारित",
+        "subjectSchool": "स्कूल",
+        "subjectHome": "घर",
+        "subjectsRequired": "हाइब्रिड व्यवस्था की पुष्टि के लिए कम से कम एक विषय निर्धारित करें।"
+      }
     },
     "officialRecord": {
       "title": "एक आधिकारिक रिकॉर्ड जोड़ें",
@@ -4402,7 +4416,7 @@
       "requestAgain": "फिर से अनुरोध करें",
       "cancelRequest": "अनुरोध रद्द करें",
       "resendRequest": "फिर से भेजें",
-      "changeSchool": "स्कूल या स्थान बदलें",
+      "changeSchool": "सीखने का संदर्भ अपडेट करें",
       "history": "पाठ्यक्रम इतिहास",
       "affiliationHistory": "स्कूल बदलाव",
       "upcoming": "{date} से शुरू होगा",
@@ -4450,6 +4464,11 @@
         "jurisdictional_curriculum": "राज्य मानक",
         "homeschool_framework": "आपका चुना हुआ फ़्रेमवर्क",
         "grade_level_fallback": "ग्रेड-स्तर बेसलाइन"
+      },
+      "contextSetup": {
+        "title": "सीखने के संदर्भ की सेटअप पूरी करें",
+        "body": "केवल जो कमी है वही पूछा जाता है — पुष्ट की गई कोई बात दोबारा नहीं पूछी जाती। कमी: {facts}।",
+        "cta": "अभी पूरा करें"
       }
     },
     "readiness": {
@@ -16458,7 +16477,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "पाठ्यक्रम",
         "curriculumConnectHint": "वेब पर AIVO से स्कूल जोड़ें — सेटअप पूरा होते ही यह टैब अपने आप अपडेट हो जाता है।",
-        "curriculumChangeSchoolHint": "स्कूल या स्थान बदलने के लिए वेब पर AIVO का उपयोग करें।",
+        "curriculumChangeSchoolHint": "सीखने का संदर्भ — स्कूली शिक्षा का तरीका, स्कूल, विषयों के स्रोत — अपडेट करने के लिए वेब पर AIVO का उपयोग करें।",
         "tabHomework": "होमवर्क",
         "tabGradebook": "ग्रेडबुक",
         "editProfile": "प्रोफ़ाइल संपादित करें",

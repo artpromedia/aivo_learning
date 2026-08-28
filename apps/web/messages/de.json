@@ -1468,7 +1468,21 @@
       "statusVersion": "Quellversion: {version}",
       "statusCheckFailed": "Die Lehrplan-Verbindung konnte gerade nicht geprüft werden. Sie können sie jederzeit im Lehrplan-Tab einsehen.",
       "statusActionsHint": "Über den Lehrplan-Tab können Sie den Bezirkslehrplan anfordern, eine Lehrkraft einladen oder einen Stoffverteilungsplan hochladen.",
-      "statusContinue": "Weiter"
+      "statusContinue": "Weiter",
+      "context": {
+        "legend": "Lernkontext",
+        "frameworkLabel": "Lehrplanrahmen",
+        "rhythmLabel": "Jahresrhythmus",
+        "effectiveLabel": "Ab wann gilt diese Änderung?",
+        "effectiveHint": "Optional. Vergangene Einträge behalten ihren ursprünglichen Kontext — die Historie wird nie umgeschrieben.",
+        "none": "Keiner / unsicher",
+        "subjectsLegend": "Wer führt welches Fach?",
+        "subjectsHint": "Die Hybrid-Aufteilung — schulgeführt oder zuhausegeführt. Der Lehrplan-Builder liest das und fragt nicht erneut.",
+        "subjectsProgress": "{mapped} von {total} Fächern zugeordnet",
+        "subjectSchool": "Schule",
+        "subjectHome": "Zuhause",
+        "subjectsRequired": "Ordnen Sie mindestens ein Fach zu, um eine Hybrid-Regelung zu bestätigen."
+      }
     },
     "officialRecord": {
       "title": "Ein offizielles Dokument hinzufügen",
@@ -4402,7 +4416,7 @@
       "requestAgain": "Erneut anfragen",
       "cancelRequest": "Anfrage zurückziehen",
       "resendRequest": "Erneut senden",
-      "changeSchool": "Schule oder Standort ändern",
+      "changeSchool": "Lernkontext aktualisieren",
       "history": "Lehrplan-Verlauf",
       "affiliationHistory": "Schulwechsel",
       "upcoming": "Ab dem {date}",
@@ -4450,6 +4464,11 @@
         "jurisdictional_curriculum": "Standards des Bundesstaats",
         "homeschool_framework": "Ihr gewählter Rahmen",
         "grade_level_fallback": "Basis der Klassenstufe"
+      },
+      "contextSetup": {
+        "title": "Lernkontext fertig einrichten",
+        "body": "Nur Fehlendes wird abgefragt — Bestätigtes wird nie erneut gefragt. Offen: {facts}.",
+        "cta": "Jetzt vervollständigen"
       }
     },
     "readiness": {
@@ -16458,7 +16477,7 @@
         "parentEmailPlaceholder": "eltern@email.com",
         "tabCurriculum": "Lehrplan",
         "curriculumConnectHint": "Verbinden Sie die Schule über AIVO im Web — dieser Tab aktualisiert sich automatisch, sobald alles eingerichtet ist.",
-        "curriculumChangeSchoolHint": "Um Schule oder Standort zu ändern, nutzen Sie AIVO im Web.",
+        "curriculumChangeSchoolHint": "Zum Aktualisieren des Lernkontexts — Beschulungsform, Schule, Fachquellen — nutzen Sie AIVO im Web.",
         "tabHomework": "Hausaufgaben",
         "tabGradebook": "Notenbuch",
         "editProfile": "Profil bearbeiten",

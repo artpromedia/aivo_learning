@@ -1468,7 +1468,21 @@
       "statusVersion": "Version de la source : {version}",
       "statusCheckFailed": "Impossible de vérifier la connexion du programme pour le moment. Vous pouvez la consulter à tout moment depuis l’onglet Programme.",
       "statusActionsHint": "Vous pouvez demander le programme du district, inviter un enseignant ou téléverser une progression pédagogique depuis l’onglet Programme.",
-      "statusContinue": "Continuer"
+      "statusContinue": "Continuer",
+      "context": {
+        "legend": "Contexte d'apprentissage",
+        "frameworkLabel": "Cadre pédagogique",
+        "rhythmLabel": "Rythme du calendrier",
+        "effectiveLabel": "Quand ce changement prend-il effet ?",
+        "effectiveHint": "Facultatif. Les enregistrements passés gardent leur contexte d'origine — l'historique n'est jamais réécrit.",
+        "none": "Aucun / pas sûr",
+        "subjectsLegend": "Qui pilote chaque matière ?",
+        "subjectsHint": "La répartition hybride — pilotée par l'école ou par la maison. Le créateur de programme la lit et ne redemandera pas.",
+        "subjectsProgress": "{mapped} matières sur {total} attribuées",
+        "subjectSchool": "École",
+        "subjectHome": "Maison",
+        "subjectsRequired": "Attribuez au moins une matière pour confirmer une organisation hybride."
+      }
     },
     "officialRecord": {
       "title": "Ajouter un document officiel",
@@ -4402,7 +4416,7 @@
       "requestAgain": "Redemander",
       "cancelRequest": "Annuler la demande",
       "resendRequest": "Renvoyer",
-      "changeSchool": "Changer d’école ou de localisation",
+      "changeSchool": "Mettre à jour le contexte d'apprentissage",
       "history": "Historique du programme",
       "affiliationHistory": "Changements d’école",
       "upcoming": "À partir du {date}",
@@ -4450,6 +4464,11 @@
         "jurisdictional_curriculum": "Standards de l’État",
         "homeschool_framework": "Le cadre que vous avez choisi",
         "grade_level_fallback": "Base du niveau scolaire"
+      },
+      "contextSetup": {
+        "title": "Terminez la configuration du contexte d'apprentissage",
+        "body": "Seul ce qui manque est demandé — rien de confirmé n'est redemandé. Manquant : {facts}.",
+        "cta": "Compléter maintenant"
       }
     },
     "readiness": {
@@ -16458,7 +16477,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "Programme",
         "curriculumConnectHint": "Connectez l’école depuis AIVO sur le web — cet onglet se mettra à jour automatiquement une fois la connexion configurée.",
-        "curriculumChangeSchoolHint": "Pour changer d’école ou de localisation, utilisez AIVO sur le web.",
+        "curriculumChangeSchoolHint": "Pour mettre à jour le contexte d'apprentissage — mode de scolarisation, école, sources par matière — utilisez AIVO sur le web.",
         "tabHomework": "Devoirs",
         "tabGradebook": "Carnet de notes",
         "editProfile": "Modifier le profil",

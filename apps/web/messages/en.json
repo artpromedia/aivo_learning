@@ -1502,7 +1502,21 @@
       "statusVersion": "Source version: {version}",
       "statusCheckFailed": "We couldn't check the curriculum connection right now. You can see it any time in the Curriculum tab.",
       "statusActionsHint": "You can request the district curriculum, invite a teacher, or upload a scope and sequence from the Curriculum tab.",
-      "statusContinue": "Continue"
+      "statusContinue": "Continue",
+      "context": {
+        "legend": "Learning context",
+        "frameworkLabel": "Curriculum framework",
+        "rhythmLabel": "Schedule rhythm",
+        "effectiveLabel": "When does this change take effect?",
+        "effectiveHint": "Optional. Past records keep their original context — history is never rewritten.",
+        "none": "None / not sure",
+        "subjectsLegend": "Who leads each subject?",
+        "subjectsHint": "The hybrid split — school-led vs home-led. The Curriculum Builder reads this and won't ask again.",
+        "subjectsProgress": "{mapped} of {total} subjects mapped",
+        "subjectSchool": "School",
+        "subjectHome": "Home",
+        "subjectsRequired": "Map at least one subject to confirm a hybrid arrangement."
+      }
     },
     "officialRecord": {
       "title": "Add an official record",
@@ -3470,7 +3484,7 @@
       "requestAgain": "Request again",
       "cancelRequest": "Cancel request",
       "resendRequest": "Resend",
-      "changeSchool": "Change school or location",
+      "changeSchool": "Update learning context",
       "history": "Curriculum history",
       "affiliationHistory": "School changes",
       "upcoming": "Starting {date}",
@@ -3518,6 +3532,11 @@
         "jurisdictional_curriculum": "State standards",
         "homeschool_framework": "Your chosen framework",
         "grade_level_fallback": "Grade-level baseline"
+      },
+      "contextSetup": {
+        "title": "Finish setting up the learning context",
+        "body": "Only what's missing is asked — nothing you've confirmed is asked again. Missing: {facts}.",
+        "cta": "Complete it now"
       }
     },
     "focus": {
@@ -17304,7 +17323,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "Curriculum",
         "curriculumConnectHint": "Connect the school from AIVO on the web — this tab updates automatically once it's set up.",
-        "curriculumChangeSchoolHint": "To change the school or location, use AIVO on the web.",
+        "curriculumChangeSchoolHint": "To update the learning context — schooling mode, school, subject sources — use AIVO on the web.",
         "tabHomework": "Homework",
         "tabGradebook": "Gradebook",
         "editProfile": "Edit profile",

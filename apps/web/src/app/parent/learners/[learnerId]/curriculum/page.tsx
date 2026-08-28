@@ -55,6 +55,10 @@ export default function CurriculumTab() {
   const hub = useResult(() => api.getCurriculumHub(learnerId), [learnerId]);
   const requests = useResult(() => api.listCurriculumRequests(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
+  // Canonical resolved education context (CTX): drives the finish-setup
+  // card, which asks ONLY for the missing facts — never a re-assessment.
+  const eduCtx = useResult(() => api.getEducationContext(learnerId), [learnerId]);
+  const tEdu = useTranslations("assistant.shared.educationContext");
   const name = learner.data?.firstName ?? tc("aLearner");
 
   const [changeOpen, setChangeOpen] = React.useState(false);
@@ -131,11 +135,17 @@ export default function CurriculumTab() {
           districtName: aff.districtName,
           externalSchool: (aff.externalSchool ?? null) as api.LearnerAffiliation["externalSchool"],
           academicYear: aff.academicYear,
+          // Education-context CTX prefill — the canonical editor reopens
+          // with the stored truth; nothing is re-captured from scratch.
+          curriculumFramework: aff.curriculumFramework ?? null,
+          scheduleRhythm: aff.scheduleRhythm ?? null,
+          subjectSourcePolicies: aff.subjectSourcePolicies ?? null,
         }}
         onConfirmed={() => {
           setChangeOpen(false);
           toast(tSchool("confirmedToast", { name }), { tone: "success" });
           reloadAll();
+          eduCtx.reload();
         }}
       />
     </Modal>
@@ -181,6 +191,34 @@ export default function CurriculumTab() {
         <div role="note" className="flex items-start gap-2.5 rounded-[14px] border border-default bg-surface px-4 py-3">
           <Eye className="mt-0.5 size-[18px] shrink-0 text-muted" aria-hidden />
           <p className="text-[13px] font-bold leading-relaxed text-muted-strong">{t("readOnly", { name })}</p>
+        </div>
+      )}
+
+      {/* ---- finish-setup card (CTX): ONLY the missing facts, one real
+              action into the canonical editor — never a re-assessment ---- */}
+      {!readOnly && eduCtx.status === "success" && eduCtx.data && !eduCtx.data.complete && (
+        <div
+          role="note"
+          data-testid="context-setup-card"
+          className="flex flex-wrap items-center gap-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-[13.5px] font-extrabold text-amber-900">{t("contextSetup.title")}</p>
+            <p className="mt-0.5 text-[13px] leading-relaxed text-amber-900">
+              {t("contextSetup.body", {
+                facts: eduCtx.data.missing
+                  .map((f) =>
+                    ["schooling_mode", "affiliation", "subject_sources", "academic_year", "curriculum_framework", "schedule_rhythm"].includes(f)
+                      ? tEdu(`facts.${f}`)
+                      : f.replace(/_/g, " "),
+                  )
+                  .join(", "),
+              })}
+            </p>
+          </div>
+          <Button size="sm" shape="rounded" onClick={() => setChangeOpen(true)}>
+            {t("contextSetup.cta")}
+          </Button>
         </div>
       )}
 

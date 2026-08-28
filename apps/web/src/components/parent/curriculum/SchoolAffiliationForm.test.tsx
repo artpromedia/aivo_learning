@@ -201,3 +201,69 @@ describe("typed confirmation failures", () => {
     expect(onConfirmed).not.toHaveBeenCalled();
   });
 });
+
+describe("learning-context editor fields (CTX)", () => {
+  it("hybrid confirmation is GATED on the subject map, and the payload carries the context fields", async () => {
+    const onConfirmed = vi.fn();
+    render(<SchoolAffiliationForm learnerId="l1" learnerName="Ana" onConfirmed={onConfirmed} />);
+    await click(buttonByText("A mix of both"));
+    await typeInto(document.body.querySelector('input[autocomplete="postal-code"]') as HTMLInputElement, "76063");
+    await click(buttonByText("Find school districts"));
+    const card = [...document.body.querySelectorAll('[role="radio"]')].find((el) =>
+      (el.textContent ?? "").includes("Mansfield ISD"),
+    )!;
+    await click(card);
+    await click(document.body.querySelector('input[type="checkbox"]') as HTMLInputElement);
+
+    // Hybrid completion gate: no subject mapped → confirm stays disabled.
+    expect(bodyText()).toContain("Map at least one subject to confirm a hybrid arrangement.");
+    expect(buttonByText("Confirm school").disabled).toBe(true);
+
+    // Map Math → School via the grid, pick framework + rhythm + date.
+    const mathRow = [...document.body.querySelectorAll('[role="group"]')].find(
+      (el) => el.getAttribute("aria-label") === "Math",
+    )!;
+    await click([...mathRow.querySelectorAll("button")].find((b) => b.textContent === "School")!);
+    expect(bodyText()).toContain("1 of 8 subjects mapped");
+    expect(buttonByText("Confirm school").disabled).toBe(false);
+
+    const selects = [...document.body.querySelectorAll("select")];
+    const frameworkSelect = selects.find((s) =>
+      [...s.options].some((o) => o.value === "state_standards"),
+    ) as HTMLSelectElement;
+    const rhythmSelect = selects.find((s) =>
+      [...s.options].some((o) => o.value === "semesters"),
+    ) as HTMLSelectElement;
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!;
+      setter.call(frameworkSelect, "state_standards");
+      frameworkSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      setter.call(rhythmSelect, "semesters");
+      rhythmSelect.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    await click(buttonByText("Confirm school"));
+    expect(mockConfirm).toHaveBeenCalledTimes(1);
+    const [, payload] = mockConfirm.mock.calls[0] as unknown as [string, Record<string, unknown>];
+    expect(payload.schoolingMode).toBe("hybrid");
+    expect(payload.curriculumFramework).toBe("state_standards");
+    expect(payload.scheduleRhythm).toBe("semesters");
+    expect(payload.subjectSourcePolicies).toEqual({ math: "school" });
+    expect(onConfirmed).toHaveBeenCalledTimes(1);
+  });
+
+  it("collect variant hides the learning-context fieldset (the assessment owns those questions)", async () => {
+    render(
+      <SchoolAffiliationForm
+        learnerId="l1"
+        learnerName="Ana"
+        variant="collect"
+        fixedMode="in_school"
+        onCollect={vi.fn()}
+      />,
+    );
+    expect(bodyText()).not.toContain("Curriculum framework");
+    expect(bodyText()).not.toContain("Schedule rhythm");
+    expect(document.body.querySelector('input[type="date"]')).toBeNull();
+  });
+});

@@ -1468,7 +1468,21 @@
       "statusVersion": "Versión de la fuente: {version}",
       "statusCheckFailed": "No pudimos comprobar la conexión del plan de estudios en este momento. Puedes verla cuando quieras en la pestaña Plan de estudios.",
       "statusActionsHint": "Puedes solicitar el plan de estudios del distrito, invitar a un docente o subir un programa de contenidos desde la pestaña Plan de estudios.",
-      "statusContinue": "Continuar"
+      "statusContinue": "Continuar",
+      "context": {
+        "legend": "Contexto de aprendizaje",
+        "frameworkLabel": "Marco curricular",
+        "rhythmLabel": "Ritmo del calendario",
+        "effectiveLabel": "¿Cuándo entra en vigor este cambio?",
+        "effectiveHint": "Opcional. Los registros pasados conservan su contexto original — el historial nunca se reescribe.",
+        "none": "Ninguno / no estoy seguro",
+        "subjectsLegend": "¿Quién lidera cada materia?",
+        "subjectsHint": "La división híbrida — liderada por la escuela o por el hogar. El Creador de currículo lo lee y no volverá a preguntar.",
+        "subjectsProgress": "{mapped} de {total} materias asignadas",
+        "subjectSchool": "Escuela",
+        "subjectHome": "Hogar",
+        "subjectsRequired": "Asigna al menos una materia para confirmar un arreglo híbrido."
+      }
     },
     "officialRecord": {
       "title": "Agregar un registro oficial",
@@ -4402,7 +4416,7 @@
       "requestAgain": "Solicitar de nuevo",
       "cancelRequest": "Cancelar solicitud",
       "resendRequest": "Reenviar",
-      "changeSchool": "Cambiar de escuela o ubicación",
+      "changeSchool": "Actualizar el contexto de aprendizaje",
       "history": "Historial del plan de estudios",
       "affiliationHistory": "Cambios de escuela",
       "upcoming": "A partir del {date}",
@@ -4450,6 +4464,11 @@
         "jurisdictional_curriculum": "Estándares estatales",
         "homeschool_framework": "El marco que elegiste",
         "grade_level_fallback": "Base del nivel de grado"
+      },
+      "contextSetup": {
+        "title": "Termina de configurar el contexto de aprendizaje",
+        "body": "Solo se pide lo que falta — nada de lo confirmado se vuelve a preguntar. Falta: {facts}.",
+        "cta": "Completarlo ahora"
       }
     },
     "readiness": {
@@ -16458,7 +16477,7 @@
         "parentEmailPlaceholder": "madre@email.com",
         "tabCurriculum": "Plan de estudios",
         "curriculumConnectHint": "Conecta la escuela desde AIVO en la web — esta pestaña se actualizará automáticamente cuando esté configurada.",
-        "curriculumChangeSchoolHint": "Para cambiar la escuela o la ubicación, usa AIVO en la web.",
+        "curriculumChangeSchoolHint": "Para actualizar el contexto de aprendizaje — modalidad, escuela, fuentes por materia — usa AIVO en la web.",
         "tabHomework": "Tareas",
         "tabGradebook": "Calificaciones",
         "editProfile": "Editar perfil",

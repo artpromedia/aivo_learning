@@ -150,7 +150,7 @@ describe("selected-district confirmation (control path)", () => {
 });
 
 describe("non-school-bound modes", () => {
-  it("sends ONLY the mode and the confirmation — never school identity", () => {
+  it("never sends school identity — but the academic year (any mode has one) rides", () => {
     for (const schoolingMode of ["homeschool", "not_in_school", "unknown"]) {
       const payload = buildAffiliationPayload({
         schoolingMode,
@@ -159,8 +159,66 @@ describe("non-school-bound modes", () => {
         externalSchoolName: "Should Be Ignored",
         academicYear: "2026-2027",
       });
-      expect(payload).toEqual({ schoolingMode, confirmed: true });
+      expect(payload).toEqual({ schoolingMode, confirmed: true, academicYear: "2026-2027" });
+      expect("districtId" in payload).toBe(false);
+      expect("externalSchool" in payload).toBe(false);
+      expect("classroomHint" in payload).toBe(false);
     }
+  });
+});
+
+describe("education-context fields (CTX 'Update learning context' editor)", () => {
+  it("framework / rhythm / effectiveFrom / hybrid subject map ride on any mode", () => {
+    const payload = buildAffiliationPayload({
+      schoolingMode: "homeschool",
+      schoolBound: false,
+      curriculumFramework: "charlotte_mason",
+      scheduleRhythm: "year_round",
+      effectiveFrom: "2026-09-01",
+      academicYear: "2026-2027",
+    });
+    expect(payload).toEqual({
+      schoolingMode: "homeschool",
+      confirmed: true,
+      academicYear: "2026-2027",
+      curriculumFramework: "charlotte_mason",
+      scheduleRhythm: "year_round",
+      effectiveFrom: "2026-09-01",
+    });
+
+    const hybrid = buildAffiliationPayload({
+      schoolingMode: "hybrid",
+      schoolBound: true,
+      pickedCandidate: CANDIDATE,
+      pickedRank: 0,
+      candidateCount: 1,
+      queryKind: "zip",
+      subjectSourcePolicies: { math: "school", reading: "home" },
+      scheduleRhythm: "semesters",
+    });
+    expect(hybrid.subjectSourcePolicies).toEqual({ math: "school", reading: "home" });
+    expect(hybrid.scheduleRhythm).toBe("semesters");
+  });
+
+  it('"" is an EXPLICIT clear; undefined leaves stored values alone', () => {
+    const cleared = buildAffiliationPayload({
+      schoolingMode: "homeschool",
+      schoolBound: false,
+      curriculumFramework: "",
+      scheduleRhythm: "",
+    });
+    // Present-and-empty rides through (the identity command maps "" → null).
+    expect(cleared.curriculumFramework).toBe("");
+    expect(cleared.scheduleRhythm).toBe("");
+
+    const untouched = buildAffiliationPayload({
+      schoolingMode: "homeschool",
+      schoolBound: false,
+    });
+    expect("curriculumFramework" in untouched).toBe(false);
+    expect("scheduleRhythm" in untouched).toBe(false);
+    expect("effectiveFrom" in untouched).toBe(false);
+    expect("subjectSourcePolicies" in untouched).toBe(false);
   });
 });
 

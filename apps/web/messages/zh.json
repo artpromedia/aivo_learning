@@ -1468,7 +1468,21 @@
       "statusVersion": "来源版本：{version}",
       "statusCheckFailed": "目前无法检查课程连接。您可以随时在“课程”标签页中查看。",
       "statusActionsHint": "您可以在“课程”标签页中申请学区课程、邀请教师或上传教学计划。",
-      "statusContinue": "继续"
+      "statusContinue": "继续",
+      "context": {
+        "legend": "学习环境",
+        "frameworkLabel": "课程框架",
+        "rhythmLabel": "学年节奏",
+        "effectiveLabel": "此变更何时生效?",
+        "effectiveHint": "可选。过往记录保留其原始环境——历史绝不会被改写。",
+        "none": "无/不确定",
+        "subjectsLegend": "每个科目由谁主导?",
+        "subjectsHint": "混合分工——学校主导或家庭主导。课程构建器会读取此设置,不会再次询问。",
+        "subjectsProgress": "已分配 {mapped}/{total} 个科目",
+        "subjectSchool": "学校",
+        "subjectHome": "家庭",
+        "subjectsRequired": "至少分配一个科目才能确认混合安排。"
+      }
     },
     "officialRecord": {
       "title": "添加正式记录",
@@ -4402,7 +4416,7 @@
       "requestAgain": "再次请求",
       "cancelRequest": "取消请求",
       "resendRequest": "重新发送",
-      "changeSchool": "更改学校或位置",
+      "changeSchool": "更新学习环境",
       "history": "课程历史",
       "affiliationHistory": "学校变更记录",
       "upcoming": "{date} 开始",
@@ -4450,6 +4464,11 @@
         "jurisdictional_curriculum": "州标准",
         "homeschool_framework": "您选择的课程框架",
         "grade_level_fallback": "年级水平基础内容"
+      },
+      "contextSetup": {
+        "title": "完成学习环境设置",
+        "body": "只询问缺少的内容——已确认的不会再次询问。缺少:{facts}。",
+        "cta": "立即完成"
       }
     },
     "readiness": {
@@ -16458,7 +16477,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "课程",
         "curriculumConnectHint": "请在网页版 AIVO 中连接学校——设置完成后，此标签页会自动更新。",
-        "curriculumChangeSchoolHint": "如需更改学校或位置，请使用网页版 AIVO。",
+        "curriculumChangeSchoolHint": "要更新学习环境(就学方式、学校、科目来源),请在网页版 AIVO 中操作。",
         "tabHomework": "作业",
         "tabGradebook": "成绩册",
         "editProfile": "编辑资料",

@@ -381,6 +381,14 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
         schoolId: learner.schoolId ?? null,
         externalSchool: learner.externalSchool ?? null,
         academicYear: learner.academicYear ?? null,
+        // Education-context CTX fields — prefill for the hub's canonical
+        // "Update learning context" editor (same command, no re-capture).
+        curriculumFramework: learner.curriculumFramework ?? null,
+        scheduleRhythm: learner.scheduleRhythm ?? null,
+        subjectSourcePolicies: (learner.subjectSourcePolicies ?? null) as Record<
+          string,
+          string
+        > | null,
         status: learner.affiliationStatus ?? null,
         confirmed: learner.affiliationStatus === "confirmed",
         parentConfirmedAt: learner.parentConfirmedAt ?? null,

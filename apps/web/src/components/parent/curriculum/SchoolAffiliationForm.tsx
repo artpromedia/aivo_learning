@@ -27,6 +27,11 @@ import {
   hasSchoolBinding,
   type ConfirmFailure,
 } from "@/lib/onboarding/build-affiliation-payload";
+import {
+  EDUCATION_CURRICULUM_FRAMEWORKS,
+  EDUCATION_SCHEDULE_RHYTHMS,
+  EDUCATION_SUBJECTS,
+} from "@/lib/assessment/constructs";
 import { Button, Badge, Input, Label } from "@/components/primitives";
 import { FieldError } from "@/components/states/FieldError";
 import { RateLimited } from "@/components/states/SyncStates";
@@ -92,6 +97,8 @@ export function SchoolAffiliationForm({
   onCollect,
 }: SchoolAffiliationFormProps) {
   const t = useTranslations("onboarding.school");
+  // Framework/rhythm option labels are shared with the assessment section.
+  const ti = useTranslations("assessmentEcosystem.instrument");
   const name = learnerName?.trim() || "";
   const collect = variant === "collect";
 
@@ -118,6 +125,14 @@ export function SchoolAffiliationForm({
   const [grade, setGrade] = React.useState(initial?.gradeLevel ?? "");
   const [year, setYear] = React.useState(initial?.academicYear ?? DEFAULT_ACADEMIC_YEAR);
   const [classroomHint, setClassroomHint] = React.useState(initial?.classroomHint ?? "");
+  // Education-context CTX fields (editor only): framework / rhythm /
+  // effective date / hybrid subject map — same canonical command on confirm.
+  const [frameworkChoice, setFrameworkChoice] = React.useState(initial?.curriculumFramework ?? "");
+  const [rhythm, setRhythm] = React.useState(initial?.scheduleRhythm ?? "");
+  const [effectiveFrom, setEffectiveFrom] = React.useState("");
+  const [subjectPolicies, setSubjectPolicies] = React.useState<Record<string, string>>(
+    () => ({ ...((initial?.subjectSourcePolicies as Record<string, string>) ?? {}) }),
+  );
   const [checked, setChecked] = React.useState(false);
   const [confirming, setConfirming] = React.useState(false);
   const [confirmErr, setConfirmErr] = React.useState<ConfirmFailure | null>(null);
@@ -258,6 +273,12 @@ export function SchoolAffiliationForm({
         gradeLevel: grade,
         classroomHint,
         queryKind: resolved?.queryKind ?? null,
+        // Education-context CTX fields: the state reflects the parent's
+        // intent verbatim ("" = explicit clear); hybrid carries its map.
+        curriculumFramework: frameworkChoice,
+        scheduleRhythm: rhythm,
+        ...(effectiveFrom ? { effectiveFrom } : {}),
+        ...(mode === "hybrid" ? { subjectSourcePolicies: subjectPolicies } : {}),
       }),
     );
     setConfirming(false);
@@ -268,8 +289,13 @@ export function SchoolAffiliationForm({
     }
   };
 
+  // Hybrid completion gate (CTX): a hybrid confirmation needs the subject
+  // map — who leads each subject is the authority-bearing fact.
+  const hybridMapComplete = mode !== "hybrid" || Object.keys(subjectPolicies).length > 0;
+
   const canConfirmSchoolBound =
     checked &&
+    hybridMapComplete &&
     hasSchoolBinding({
       pickedCandidate: picked >= 0 ? candidates[picked] : null,
       externalSchoolName: externalName,
@@ -325,6 +351,133 @@ export function SchoolAffiliationForm({
         </div>
       </div>
       )}
+
+      {/* ---- learning-context details (editor only, CTX): framework /
+              rhythm / effective date, plus the hybrid subject map. Same
+              canonical command on confirm; the assessment owns INITIAL
+              capture, this owns later changes. ---- */}
+      {!collect && mode ? (
+        <fieldset className="space-y-3 rounded-[14px] border border-default bg-surface p-4">
+          <legend className="px-1 text-[13px] font-extrabold text-ink">{t("context.legend")}</legend>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor={`${checkboxId}-year`}>{t("yearLabel")}</Label>
+              <select
+                id={`${checkboxId}-year`}
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {YEARS.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label htmlFor={`${checkboxId}-framework`}>{t("context.frameworkLabel")}</Label>
+              <select
+                id={`${checkboxId}-framework`}
+                value={frameworkChoice}
+                onChange={(e) => setFrameworkChoice(e.target.value)}
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <option value="">{t("context.none")}</option>
+                {EDUCATION_CURRICULUM_FRAMEWORKS.map((f) => (
+                  <option key={f} value={f}>
+                    {ti(`opts.${f}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label htmlFor={`${checkboxId}-rhythm`}>{t("context.rhythmLabel")}</Label>
+              <select
+                id={`${checkboxId}-rhythm`}
+                value={rhythm}
+                onChange={(e) => setRhythm(e.target.value)}
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <option value="">{t("context.none")}</option>
+                {EDUCATION_SCHEDULE_RHYTHMS.map((r) => (
+                  <option key={r} value={r}>
+                    {ti(`opts.${r}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor={`${checkboxId}-effective`}>{t("context.effectiveLabel")}</Label>
+              <input
+                id={`${checkboxId}-effective`}
+                type="date"
+                value={effectiveFrom}
+                onChange={(e) => setEffectiveFrom(e.target.value)}
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              />
+              <p className="mt-1 text-[12px] text-muted-faint">{t("context.effectiveHint")}</p>
+            </div>
+          </div>
+
+          {mode === "hybrid" ? (
+            <div>
+              <p className="text-[13px] font-extrabold text-ink">{t("context.subjectsLegend")}</p>
+              <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{t("context.subjectsHint")}</p>
+              <p className="mt-1 text-[12px] font-bold text-muted-faint" aria-live="polite">
+                {t("context.subjectsProgress", {
+                  mapped: Object.keys(subjectPolicies).length,
+                  total: EDUCATION_SUBJECTS.length,
+                })}
+              </p>
+              <div className="mt-2 space-y-2">
+                {EDUCATION_SUBJECTS.map((subject) => {
+                  const current = subjectPolicies[subject];
+                  return (
+                    <div
+                      key={subject}
+                      className="flex items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-default bg-card px-3 py-2"
+                    >
+                      <span className="text-[13.5px] font-extrabold text-ink">{ti(`opts.${subject}`)}</span>
+                      <div className="flex gap-1.5" role="group" aria-label={ti(`opts.${subject}`)}>
+                        {(["school", "home"] as const).map((source) => {
+                          const on = current === source;
+                          return (
+                            <button
+                              key={source}
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() =>
+                                setSubjectPolicies((prev) => {
+                                  const next = { ...prev };
+                                  if (on) delete next[subject];
+                                  else next[subject] = source;
+                                  return next;
+                                })
+                              }
+                              className={cn(
+                                "rounded-full border-[1.5px] px-3 py-1.5 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                                on ? "border-primary bg-primary/5 text-primary" : "border-default bg-card text-muted",
+                              )}
+                            >
+                              {t(source === "school" ? "context.subjectSchool" : "context.subjectHome")}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {Object.keys(subjectPolicies).length === 0 ? (
+                // Hybrid completion gate — the confirm CTA stays disabled
+                // until at least one subject has an owner.
+                <p className="mt-2 text-[12.5px] font-bold text-amber-700">{t("context.subjectsRequired")}</p>
+              ) : null}
+            </div>
+          ) : null}
+        </fieldset>
+      ) : null}
 
       {/* ---- non-school modes: NO district search, ever (the collect host
               renders its own no-school note) ---- */}
@@ -574,24 +727,9 @@ export function SchoolAffiliationForm({
                 ))}
               </select>
             </div>
-            {/* collect: the assessment's own EDU-YEAR question owns the year */}
-            {!collect && (
-            <div>
-              <Label htmlFor={`${checkboxId}-year`}>{t("yearLabel")}</Label>
-              <select
-                id={`${checkboxId}-year`}
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                {YEARS.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-            </div>
-            )}
+            {/* The academic year lives in the learning-context fieldset
+                above (every mode has one); collect mode's year belongs to
+                the assessment's own EDU-YEAR question. */}
             <div className="sm:col-span-2">
               <Label htmlFor={`${checkboxId}-classroom`}>{t("classroomLabel")}</Label>
               <Input

@@ -1468,7 +1468,21 @@
       "statusVersion": "Versão da fonte: {version}",
       "statusCheckFailed": "Não foi possível verificar a conexão do currículo agora. Você pode vê-la a qualquer momento na aba Currículo.",
       "statusActionsHint": "Você pode solicitar o currículo do distrito, convidar um professor ou enviar um plano de conteúdos na aba Currículo.",
-      "statusContinue": "Continuar"
+      "statusContinue": "Continuar",
+      "context": {
+        "legend": "Contexto de aprendizagem",
+        "frameworkLabel": "Referencial curricular",
+        "rhythmLabel": "Ritmo do calendário",
+        "effectiveLabel": "Quando esta mudança entra em vigor?",
+        "effectiveHint": "Opcional. Registros passados mantêm o contexto original — o histórico nunca é reescrito.",
+        "none": "Nenhum / não sei",
+        "subjectsLegend": "Quem conduz cada matéria?",
+        "subjectsHint": "A divisão híbrida — conduzida pela escola ou pela casa. O construtor de currículo lê isso e não perguntará de novo.",
+        "subjectsProgress": "{mapped} de {total} matérias mapeadas",
+        "subjectSchool": "Escola",
+        "subjectHome": "Casa",
+        "subjectsRequired": "Mapeie pelo menos uma matéria para confirmar um arranjo híbrido."
+      }
     },
     "officialRecord": {
       "title": "Adicionar um registro oficial",
@@ -4402,7 +4416,7 @@
       "requestAgain": "Solicitar novamente",
       "cancelRequest": "Cancelar solicitação",
       "resendRequest": "Reenviar",
-      "changeSchool": "Alterar escola ou localização",
+      "changeSchool": "Atualizar o contexto de aprendizagem",
       "history": "Histórico do currículo",
       "affiliationHistory": "Mudanças de escola",
       "upcoming": "Começa em {date}",
@@ -4450,6 +4464,11 @@
         "jurisdictional_curriculum": "Padrões estaduais",
         "homeschool_framework": "O referencial que você escolheu",
         "grade_level_fallback": "Base do nível da série"
+      },
+      "contextSetup": {
+        "title": "Conclua a configuração do contexto de aprendizagem",
+        "body": "Só o que falta é solicitado — nada confirmado é perguntado de novo. Faltando: {facts}.",
+        "cta": "Concluir agora"
       }
     },
     "readiness": {
@@ -16458,7 +16477,7 @@
         "parentEmailPlaceholder": "responsavel@email.com",
         "tabCurriculum": "Currículo",
         "curriculumConnectHint": "Conecte a escola pela AIVO na web — esta aba é atualizada automaticamente assim que estiver configurada.",
-        "curriculumChangeSchoolHint": "Para alterar a escola ou a localização, use a AIVO na web.",
+        "curriculumChangeSchoolHint": "Para atualizar o contexto de aprendizagem — modalidade, escola, fontes por matéria — use o AIVO na web.",
         "tabHomework": "Lição de casa",
         "tabGradebook": "Boletim",
         "editProfile": "Editar perfil",

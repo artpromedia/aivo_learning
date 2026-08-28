@@ -1468,7 +1468,21 @@
       "statusVersion": "출처 버전: {version}",
       "statusCheckFailed": "지금은 커리큘럼 연결을 확인할 수 없어요. 커리큘럼 탭에서 언제든지 확인할 수 있어요.",
       "statusActionsHint": "커리큘럼 탭에서 교육구 커리큘럼 요청, 교사 초대, 진도 계획 업로드를 할 수 있어요.",
-      "statusContinue": "계속"
+      "statusContinue": "계속",
+      "context": {
+        "legend": "학습 환경",
+        "frameworkLabel": "교육과정 체계",
+        "rhythmLabel": "학사 리듬",
+        "effectiveLabel": "이 변경은 언제부터 적용되나요?",
+        "effectiveHint": "선택 사항. 과거 기록은 원래 맥락을 유지합니다 — 이력은 절대 다시 쓰이지 않습니다.",
+        "none": "없음/잘 모름",
+        "subjectsLegend": "각 과목은 누가 이끄나요?",
+        "subjectsHint": "하이브리드 분담 — 학교 주도 또는 가정 주도. 커리큘럼 빌더가 이를 읽으며 다시 묻지 않습니다.",
+        "subjectsProgress": "{total}개 과목 중 {mapped}개 지정됨",
+        "subjectSchool": "학교",
+        "subjectHome": "가정",
+        "subjectsRequired": "하이브리드 방식을 확인하려면 과목을 하나 이상 지정하세요."
+      }
     },
     "officialRecord": {
       "title": "공식 기록 추가하기",
@@ -4402,7 +4416,7 @@
       "requestAgain": "다시 요청하기",
       "cancelRequest": "요청 취소",
       "resendRequest": "다시 보내기",
-      "changeSchool": "학교 또는 위치 변경",
+      "changeSchool": "학습 환경 업데이트",
       "history": "커리큘럼 기록",
       "affiliationHistory": "학교 변경 이력",
       "upcoming": "{date}에 시작해요",
@@ -4450,6 +4464,11 @@
         "jurisdictional_curriculum": "주 성취기준",
         "homeschool_framework": "직접 선택한 프레임워크",
         "grade_level_fallback": "학년 수준 기본 과정"
+      },
+      "contextSetup": {
+        "title": "학습 환경 설정 완료하기",
+        "body": "부족한 항목만 묻습니다 — 확인된 내용은 다시 묻지 않습니다. 누락: {facts}.",
+        "cta": "지금 완료하기"
       }
     },
     "readiness": {
@@ -16458,7 +16477,7 @@
         "parentEmailPlaceholder": "parent@email.com",
         "tabCurriculum": "커리큘럼",
         "curriculumConnectHint": "웹 버전 AIVO에서 학교를 연결해 주세요 — 설정이 끝나면 이 탭이 자동으로 업데이트돼요.",
-        "curriculumChangeSchoolHint": "학교나 위치를 변경하려면 웹 버전 AIVO를 이용해 주세요.",
+        "curriculumChangeSchoolHint": "학습 환경(취학 형태, 학교, 과목별 주체)을 업데이트하려면 웹의 AIVO를 이용하세요.",
         "tabHomework": "숙제",
         "tabGradebook": "성적부",
         "editProfile": "프로필 수정",
