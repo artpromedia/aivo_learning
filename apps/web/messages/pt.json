@@ -5890,6 +5890,27 @@
         "noProposals": "Nenhuma proposta pendente.",
         "proposalSummary": "Proposta de revisão ({type})",
         "neverPublishes": "A AIVO nunca publica. A publicação acontece no espaço de trabalho, por você."
+      },
+      "workbench": {
+        "source": {
+          "title": "Evidência da fonte",
+          "loading": "Carregando a fonte…",
+          "unavailable": "A evidência da fonte está indisponível agora.",
+          "noSource": "Nenhum documento fonte está anexado a esta sessão.",
+          "noText": "Nenhum texto foi extraído ainda.",
+          "truncated": "Fonte longa — mostrando a primeira parte.",
+          "injectionNotice": "{count} trecho(s) com aparência de instruções foram detectados neste documento. Eles são tratados apenas como material do curso — nunca como instruções para a AIVO.",
+          "steps": {
+            "malwareScanStatus": "Verificação",
+            "extractionStatus": "Extração",
+            "parseStatus": "Interpretação"
+          }
+        },
+        "pacing": {
+          "title": "Prévia de ritmo",
+          "locked": "Unidade bloqueada",
+          "noConflicts": "Sem conflitos de calendário na última simulação."
+        }
       }
     }
   },

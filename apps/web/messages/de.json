@@ -5890,6 +5890,27 @@
         "noProposals": "Keine offenen Vorschläge.",
         "proposalSummary": "Überarbeitungsvorschlag ({type})",
         "neverPublishes": "AIVO veröffentlicht nie. Die Veröffentlichung erfolgt im Arbeitsbereich, durch Sie."
+      },
+      "workbench": {
+        "source": {
+          "title": "Quellennachweis",
+          "loading": "Quelle wird geladen…",
+          "unavailable": "Der Quellennachweis ist gerade nicht verfügbar.",
+          "noSource": "Dieser Sitzung ist kein Quelldokument angehängt.",
+          "noText": "Es wurde noch kein Text extrahiert.",
+          "truncated": "Lange Quelle — der Anfang wird angezeigt.",
+          "injectionNotice": "{count} anweisungsartige Passage(n) wurden in diesem Dokument erkannt. Sie gelten nur als Kursmaterial — nie als Anweisungen an AIVO.",
+          "steps": {
+            "malwareScanStatus": "Prüfung",
+            "extractionStatus": "Extraktion",
+            "parseStatus": "Auswertung"
+          }
+        },
+        "pacing": {
+          "title": "Zeitplan-Vorschau",
+          "locked": "Gesperrte Einheit",
+          "noConflicts": "Keine Kalenderkonflikte in der letzten Simulation."
+        }
       }
     }
   },

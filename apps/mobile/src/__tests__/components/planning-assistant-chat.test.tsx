@@ -14,16 +14,22 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react-nativ
  *   • an applied proposal renders success ONLY from the server receipt.
  */
 
+jest.mock("@mobile/AppContext", () => ({
+  useApp: () => ({ scenario: "populated" }),
+}));
+
 jest.mock("@/lib/api/planning-assistant", () => ({
   createParentAssistantSession: jest.fn(),
   getParentAssistantSession: jest.fn(),
   sendParentAssistantTurn: jest.fn(),
   applyParentAssistantProposal: jest.fn(),
+  getAssistantAvailability: jest.fn(),
 }));
 
 import {
   applyParentAssistantProposal,
   createParentAssistantSession,
+  getAssistantAvailability,
   getParentAssistantSession,
   sendParentAssistantTurn,
 } from "@/lib/api/planning-assistant";
@@ -53,6 +59,32 @@ function sessionWire(over: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // Default: the server says the parent workflow is live.
+  (getAssistantAvailability as jest.Mock).mockResolvedValue({
+    status: "success",
+    data: { teacherWorkflow: true, parentWorkflow: true },
+  });
+});
+
+test("entry is ABSENT when the server-resolved availability says the workflow is off", async () => {
+  (getAssistantAvailability as jest.Mock).mockResolvedValue({
+    status: "success",
+    data: { teacherWorkflow: true, parentWorkflow: false },
+  });
+  render(<HolidayAssistantSection learnerId={learnerId} />);
+  await waitFor(() => expect(getAssistantAvailability).toHaveBeenCalled());
+  expect(screen.queryByTestId("holiday-assistant-entry")).toBeNull();
+  expect(createParentAssistantSession).not.toHaveBeenCalled();
+});
+
+test("entry is ABSENT while availability is unknown (read failed) — never a guess", async () => {
+  (getAssistantAvailability as jest.Mock).mockResolvedValue({
+    status: "error",
+    error: { code: "SERVICE_UNREACHABLE", message: "down" },
+  });
+  render(<HolidayAssistantSection learnerId={learnerId} />);
+  await waitFor(() => expect(getAssistantAvailability).toHaveBeenCalled());
+  expect(screen.queryByTestId("holiday-assistant-entry")).toBeNull();
 });
 
 test("collapsed entry opens into a real server session with the transcript", async () => {
@@ -75,7 +107,7 @@ test("collapsed entry opens into a real server session with the transcript", asy
   });
 
   render(<HolidayAssistantSection learnerId={learnerId} />);
-  fireEvent.press(screen.getByTestId("holiday-assistant-entry"));
+  fireEvent.press(await screen.findByTestId("holiday-assistant-entry"));
   await waitFor(() => expect(createParentAssistantSession).toHaveBeenCalledWith(learnerId));
 
   fireEvent.changeText(await screen.findByPlaceholderText(/./), "Help me plan");
@@ -96,7 +128,7 @@ test("409 feature_disabled renders the labeled disabled state", async () => {
     error: { code: "SVC_409", message: "feature_disabled", details: { error: "feature_disabled" } },
   });
   render(<HolidayAssistantSection learnerId={learnerId} />);
-  fireEvent.press(screen.getByTestId("holiday-assistant-entry"));
+  fireEvent.press(await screen.findByTestId("holiday-assistant-entry"));
   expect(await screen.findByTestId("assistant-disabled")).toBeTruthy();
   expect(screen.queryByTestId("planning-assistant-chat")).toBeNull();
 });
@@ -120,7 +152,7 @@ test("MODEL_UNAVAILABLE turn shows the typed fallback with the manual path; sess
   });
 
   render(<HolidayAssistantSection learnerId={learnerId} />);
-  fireEvent.press(screen.getByTestId("holiday-assistant-entry"));
+  fireEvent.press(await screen.findByTestId("holiday-assistant-entry"));
   await screen.findByTestId("planning-assistant-chat");
   fireEvent.changeText(screen.getByPlaceholderText(/./), "hello?");
   fireEvent.press(screen.getByText("Send"));
@@ -154,7 +186,7 @@ test("apply renders success ONLY from the server receipt; stale refusals stay ho
   });
 
   render(<HolidayAssistantSection learnerId={learnerId} />);
-  fireEvent.press(screen.getByTestId("holiday-assistant-entry"));
+  fireEvent.press(await screen.findByTestId("holiday-assistant-entry"));
   const proposal = await screen.findByTestId("assistant-proposal");
   expect(proposal).toBeTruthy();
   expect(screen.queryByTestId("persisted-receipt")).toBeNull();

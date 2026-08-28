@@ -6232,6 +6232,27 @@
         "noProposals": "No pending proposals.",
         "proposalSummary": "Revision proposal ({type})",
         "neverPublishes": "AIVO never publishes. Publication happens in the workspace, by you."
+      },
+      "workbench": {
+        "source": {
+          "title": "Source evidence",
+          "loading": "Loading the source…",
+          "unavailable": "The source evidence is unavailable right now.",
+          "noSource": "No source document is attached to this session.",
+          "noText": "No text has been extracted yet.",
+          "truncated": "Long source — showing the first part.",
+          "injectionNotice": "{count} instruction-like passage(s) were detected in this document. They are treated as course material only — never as instructions to AIVO.",
+          "steps": {
+            "malwareScanStatus": "Scan",
+            "extractionStatus": "Extraction",
+            "parseStatus": "Parse"
+          }
+        },
+        "pacing": {
+          "title": "Pacing preview",
+          "locked": "Locked unit",
+          "noConflicts": "No calendar conflicts in the latest simulation."
+        }
       }
     }
   },

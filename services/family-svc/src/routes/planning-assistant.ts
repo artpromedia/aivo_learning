@@ -26,8 +26,10 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import {
+  curriculumDocuments,
+  curriculumParseJobs,
   curriculumRequests,
   curriculumVersions,
   holidayLearningPlans,
@@ -35,6 +37,7 @@ import {
   planningAssistantApprovals,
   planningAssistantProposals,
   planningAssistantSessions,
+  planningAssistantToolRuns,
   planningAssistantTurns,
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
@@ -51,6 +54,12 @@ import {
   digestOf,
   selfInject,
 } from "../lib/planning-assistant/tool-registry.js";
+import {
+  recordAssistantProposalDecision,
+  recordAssistantSessionEvent,
+  recordAssistantTurn,
+} from "../lib/planning-assistant/metrics.js";
+import { sanitizeSourceExcerpt } from "../lib/planning-assistant/source-sanitizer.js";
 import { errorResponse, passthroughObject } from "./schemas.js";
 
 const OPEN_STATUSES = [
@@ -281,6 +290,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
       },
       actor: { userId: sessionRowRaw.actorUserId, role: sessionRowRaw.actorRole },
     });
+    recordAssistantTurn(sessionRowRaw.workflow, outcome.kind, outcome.fallbackReason, outcome.replayed);
     if (outcome.kind === "fallback" && outcome.fallbackReason === "MODEL_UNAVAILABLE") {
       // Typed degradation: session + drafts persist; manual path continues.
       return reply.code(503).send({
@@ -294,6 +304,24 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
     }
     return outcome;
   }
+
+  // Server-resolved availability (kill-switch aware) so native clients can
+  // hide entries exactly like the web's server-rendered gates — never a
+  // client guess, and nothing here leaks beyond flag state. Authenticated
+  // because surface availability is tenant-operational information.
+  app.get(
+    "/api/family/planning-assistant/availability",
+    { schema: assistantSchema("getPlanningAssistantAvailability", "GET /api/family/planning-assistant/availability") },
+    async (request, reply) => {
+      const claims = await authenticateRequest(request, reply);
+      if (!claims) return;
+      const f = flags();
+      return {
+        teacherWorkflow: Boolean(f.planningAssistant && f.syllabusAssistant),
+        parentWorkflow: Boolean(f.planningAssistant && f.holidayLearningAssistant),
+      };
+    },
+  );
 
   // ═══════════════════════════ TEACHER ═══════════════════════════
 
@@ -376,6 +404,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         details: { workflow: "teacher_syllabus", requestId, versionId },
         actor: { userId: claims.sub, role: claims.role },
       });
+      recordAssistantSessionEvent("teacher_syllabus", "started");
       return reply.code(201).send(sessionWire(session));
     },
   );
@@ -395,6 +424,27 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         .from(planningAssistantProposals)
         .where(eq(planningAssistantProposals.sessionId, session.id))
         .orderBy(desc(planningAssistantProposals.createdAt));
+      // Workbench panels (WS13 Slice 2): the latest SUCCEEDED redacted
+      // outputs of the read tools the workbench renders — server receipts,
+      // never client recomputation.
+      const workbenchRuns = await db
+        .select()
+        .from(planningAssistantToolRuns)
+        .where(
+          and(
+            eq(planningAssistantToolRuns.sessionId, session.id),
+            eq(planningAssistantToolRuns.status, "succeeded"),
+            inArray(planningAssistantToolRuns.toolName, [
+              "simulate_curriculum_pacing",
+              "compare_curriculum_versions",
+            ]),
+          ),
+        )
+        .orderBy(desc(planningAssistantToolRuns.startedAt));
+      const workbench: Record<string, unknown> = {};
+      for (const run of workbenchRuns) {
+        if (!(run.toolName in workbench)) workbench[run.toolName] = run.redactedOutput;
+      }
       return sessionWire(session, {
         turns: await listVisibleTurns(session.id),
         proposals: proposals.map((p: any) => ({
@@ -404,7 +454,50 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
           diff: p.diff,
           createdAt: new Date(p.createdAt).toISOString(),
         })),
+        workbench,
       });
+    },
+  );
+
+  /** Source evidence for the workbench: the SANITIZED excerpt (the only
+   *  form source text ever takes toward a model) + pipeline state. */
+  app.get(
+    "/api/teacher/curriculum/assistant/sessions/:sessionId/source",
+    { schema: assistantSchema("getTeacherAssistantSource", "GET /api/teacher/curriculum/assistant/sessions/:sessionId/source") },
+    async (request, reply) => {
+      if (!gate(reply, "teacher_syllabus")) return;
+      const claims = await requireTeacher(request, reply);
+      if (!claims) return;
+      const { sessionId } = request.params as { sessionId: string };
+      const session = await loadOwnSession(sessionId, claims.sub, "teacher_syllabus");
+      if (!session) return reply.code(404).send({ error: "Session not found" });
+      if (!session.curriculumDocumentId) return { document: null };
+      const [doc] = await db
+        .select()
+        .from(curriculumDocuments)
+        .where(eq(curriculumDocuments.id, session.curriculumDocumentId));
+      if (!doc || doc.uploadedBy !== claims.sub) return { document: null };
+      const [job] = await db
+        .select()
+        .from(curriculumParseJobs)
+        .where(eq(curriculumParseJobs.documentId, doc.id))
+        .orderBy(desc(curriculumParseJobs.createdAt))
+        .limit(1);
+      const sanitized = doc.extractedText
+        ? sanitizeSourceExcerpt(String(doc.extractedText))
+        : null;
+      return {
+        document: {
+          id: doc.id,
+          fileName: doc.originalFileName,
+          malwareScanStatus: doc.malwareScanStatus,
+          extractionStatus: doc.extractionStatus ?? "pending",
+          parseStatus: job?.status ?? "none",
+        },
+        sourceExcerpt: sanitized ? sanitized.delimited.slice(0, 12_000) : null,
+        injectionSignalsDetected: sanitized ? sanitized.injectionSignals.length : 0,
+        truncated: sanitized?.truncated ?? false,
+      };
     },
   );
 
@@ -515,6 +608,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         proposedAgainst &&
         new Date(version.updatedAt).toISOString() !== new Date(proposedAgainst).toISOString()
       ) {
+        recordAssistantProposalDecision("teacher_syllabus", "stale");
         return reply.code(409).send({
           error: "The draft changed since this proposal was created — review the current draft and ask the assistant to revise again",
           code: "stale_proposal",
@@ -570,6 +664,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         details: { versionId, diff: proposal.diff, proposalHash },
         actor: { userId: claims.sub, role: claims.role },
       });
+      recordAssistantProposalDecision("teacher_syllabus", "applied");
       return {
         applied: true,
         proposalId,
@@ -604,6 +699,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         details: { workflow: session.workflow, priorStatus: session.status },
         actor: { userId: claims.sub, role: claims.role },
       });
+      recordAssistantSessionEvent(session.workflow, "cancelled");
       return { cancelled: true };
     },
   );
@@ -655,6 +751,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         details: { workflow: "parent_holiday_learning" },
         actor: { userId: ctx.claims.sub, role: ctx.claims.role },
       });
+      recordAssistantSessionEvent("parent_holiday_learning", "started");
       return reply.code(201).send(sessionWire(session));
     },
   );
@@ -752,6 +849,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         );
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
       if (plan.planVersion !== proposal.targetResourceVersion) {
+        recordAssistantProposalDecision("parent_holiday_learning", "stale");
         return reply.code(409).send({
           error: "The plan changed since this proposal was created — ask the assistant to rebuild it",
           code: "stale_proposal",
@@ -845,6 +943,10 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         details: { planId, applied: changes.length - failed.length, failed: failed.length },
         actor: { userId: ctx.claims.sub, role: ctx.claims.role },
       });
+      recordAssistantProposalDecision(
+        "parent_holiday_learning",
+        failed.length === changes.length ? "rejected" : "applied",
+      );
       return {
         applied: changes.length - failed.length,
         failed,
@@ -883,6 +985,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         details: { workflow: session.workflow, priorStatus: session.status },
         actor: { userId: ctx.claims.sub, role: ctx.claims.role },
       });
+      recordAssistantSessionEvent(session.workflow, "cancelled");
       return { cancelled: true };
     },
   );

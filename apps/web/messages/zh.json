@@ -5890,6 +5890,27 @@
         "noProposals": "没有待处理的提议。",
         "proposalSummary": "修订提议（{type}）",
         "neverPublishes": "AIVO 绝不发布。发布在工作区由您完成。"
+      },
+      "workbench": {
+        "source": {
+          "title": "来源证据",
+          "loading": "正在加载来源…",
+          "unavailable": "来源证据暂时不可用。",
+          "noSource": "此会话未附加来源文档。",
+          "noText": "尚未提取任何文本。",
+          "truncated": "来源较长 — 仅显示开头部分。",
+          "injectionNotice": "在此文档中检测到 {count} 处类似指令的段落。它们仅被视为课程材料 — 绝不会作为对 AIVO 的指令。",
+          "steps": {
+            "malwareScanStatus": "扫描",
+            "extractionStatus": "提取",
+            "parseStatus": "解析"
+          }
+        },
+        "pacing": {
+          "title": "进度预览",
+          "locked": "已锁定单元",
+          "noConflicts": "最新模拟中没有校历冲突。"
+        }
       }
     }
   },

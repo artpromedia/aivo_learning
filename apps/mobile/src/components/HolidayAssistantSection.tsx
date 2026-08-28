@@ -12,12 +12,15 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useTranslations } from "@mobile/i18n";
+import { useData } from "@mobile/useData";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import {
   applyParentAssistantProposal,
   createParentAssistantSession,
+  getAssistantAvailability,
   getParentAssistantSession,
   sendParentAssistantTurn,
+  type AssistantAvailability,
 } from "@/lib/api/planning-assistant";
 import { PlanningAssistantChat, type AssistantChatApi } from "./PlanningAssistantChat";
 
@@ -25,6 +28,14 @@ export function HolidayAssistantSection({ learnerId }: { learnerId: string }) {
   const t = useTranslations("parent.holidayAssistant");
   const te = useTranslations("parent.holiday");
   const [open, setOpen] = React.useState(false);
+  // Server-resolved availability (kill-switch aware) — flag off, read
+  // failed, or still loading → the entry is simply absent, hub unchanged
+  // (same behavior as the web's server-rendered gate).
+  const availability = useData<AssistantAvailability | null>(
+    () => getAssistantAvailability(),
+    [],
+    null as never,
+  );
   const api = React.useMemo<AssistantChatApi>(
     () => ({
       create: () => createParentAssistantSession(learnerId),
@@ -34,6 +45,8 @@ export function HolidayAssistantSection({ learnerId }: { learnerId: string }) {
     }),
     [learnerId],
   );
+
+  if (availability.status !== "success" || !availability.data?.parentWorkflow) return null;
 
   if (!open) {
     return (

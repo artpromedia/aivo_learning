@@ -5890,6 +5890,27 @@
         "noProposals": "保留中の提案はありません。",
         "proposalSummary": "修正提案（{type}）",
         "neverPublishes": "AIVO は決して公開しません。公開はワークスペースであなたが行います。"
+      },
+      "workbench": {
+        "source": {
+          "title": "ソースの根拠",
+          "loading": "ソースを読み込み中…",
+          "unavailable": "ソースの根拠は現在利用できません。",
+          "noSource": "このセッションにはソース文書が添付されていません。",
+          "noText": "まだテキストは抽出されていません。",
+          "truncated": "長いソースのため冒頭のみ表示しています。",
+          "injectionNotice": "この文書で指示のような箇所が {count} 件検出されました。教材としてのみ扱われ、AIVO への指示にはなりません。",
+          "steps": {
+            "malwareScanStatus": "スキャン",
+            "extractionStatus": "抽出",
+            "parseStatus": "解析"
+          }
+        },
+        "pacing": {
+          "title": "進度プレビュー",
+          "locked": "ロック済み単元",
+          "noConflicts": "最新のシミュレーションにカレンダー競合はありません。"
+        }
       }
     }
   },

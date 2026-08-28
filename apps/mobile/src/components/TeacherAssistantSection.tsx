@@ -10,18 +10,29 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { useTranslations } from "@mobile/i18n";
+import { useData } from "@mobile/useData";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import {
   applyTeacherAssistantProposal,
   createTeacherAssistantSession,
+  getAssistantAvailability,
   getTeacherAssistantSession,
   sendTeacherAssistantTurn,
+  type AssistantAvailability,
 } from "@/lib/api/planning-assistant";
 import { PlanningAssistantChat, type AssistantChatApi } from "./PlanningAssistantChat";
 
 export function TeacherAssistantSection() {
   const t = useTranslations("teacher.assistant");
   const [open, setOpen] = React.useState(false);
+  // Server-resolved availability (kill-switch aware) — flag off, read
+  // failed, or still loading → the entry is simply absent (same behavior
+  // as the web's server-rendered gate).
+  const availability = useData<AssistantAvailability | null>(
+    () => getAssistantAvailability(),
+    [],
+    null as never,
+  );
   const api = React.useMemo<AssistantChatApi>(
     () => ({
       create: () => createTeacherAssistantSession({}),
@@ -31,6 +42,8 @@ export function TeacherAssistantSection() {
     }),
     [],
   );
+
+  if (availability.status !== "success" || !availability.data?.teacherWorkflow) return null;
 
   if (!open) {
     return (

@@ -35,6 +35,24 @@ function factsOf(action: StructuredAction): Array<{
   }));
 }
 
+/** Deterministic counts carried on the action — rendered verbatim. */
+function CountRow({ action, keys }: { action: StructuredAction; keys: string[] }) {
+  const entries = keys
+    .filter((key) => typeof action[key] === "number")
+    .map((key) => ({ key, value: Number(action[key]) }));
+  if (entries.length === 0) return null;
+  return (
+    <dl data-testid="action-counts" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      {entries.map((entry) => (
+        <div key={entry.key} className="flex items-baseline gap-1.5">
+          <dt className="text-slate-500">{entry.key}</dt>
+          <dd className="font-semibold text-slate-800">{entry.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function ActionRenderer({
   action,
   onAnswer,
@@ -86,12 +104,25 @@ export function ActionRenderer({
       );
     case "present_curriculum_proposal":
     case "present_holiday_plan":
+      return <AssistantActionCard kind="proposal" title={t("proposal")} body={summary} />;
     case "present_version_diff":
     case "present_plan_diff":
-      return <AssistantActionCard kind="proposal" title={t("proposal")} body={summary} />;
+      return (
+        <AssistantActionCard kind="proposal" title={t("proposal")} body={summary}>
+          <CountRow
+            action={action}
+            keys={action.kind === "present_version_diff" ? ["added", "removed", "changed"] : ["moved", "removed", "added"]}
+          />
+        </AssistantActionCard>
+      );
     case "present_workload_warning":
       return <AssistantActionCard kind="refusal" title={t("workloadWarning")} body={summary} />;
     case "present_standard_validation":
+      return (
+        <AssistantActionCard kind="info" title={t(action.kind)} body={summary}>
+          <CountRow action={action} keys={["valid", "invalid", "pending"]} />
+        </AssistantActionCard>
+      );
     case "present_pacing_preview":
     case "present_teaching_preview":
     case "present_learning_priorities":

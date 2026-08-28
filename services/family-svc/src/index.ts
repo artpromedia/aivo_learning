@@ -208,6 +208,31 @@ async function start() {
   };
   let timer = setTimeout(sweep, PARSE_SWEEP_MS + Math.floor(Math.random() * 5000));
   timer.unref();
+
+  // Planning-assistant session TTL sweep (WS17): open sessions past their
+  // expiry transition to terminal EXPIRED (routes already fail closed on
+  // touch — this keeps the open set honest between touches). Cheap no-op
+  // when nothing expired; convergent across replicas.
+  const { expireStaleAssistantSessions } = await import("./lib/planning-assistant/sweeper.js");
+  const ASSISTANT_SWEEP_MS = Number.parseInt(
+    process.env.PLANNING_ASSISTANT_SWEEP_MS || "300000",
+    10,
+  );
+  const assistantSweep = async () => {
+    try {
+      const r = await expireStaleAssistantSessions((app as any).db);
+      if (r.expired > 0) {
+        logger.info({ expired: r.expired, byWorkflow: r.byWorkflow }, "planning-assistant sessions expired");
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "planning-assistant session sweep failed");
+    } finally {
+      assistantTimer = setTimeout(assistantSweep, ASSISTANT_SWEEP_MS + Math.floor(Math.random() * 15000));
+      assistantTimer.unref();
+    }
+  };
+  let assistantTimer = setTimeout(assistantSweep, ASSISTANT_SWEEP_MS + Math.floor(Math.random() * 15000));
+  assistantTimer.unref();
 }
 
 const isMain = (() => {

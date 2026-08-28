@@ -76,6 +76,22 @@ export interface AssistantSessionWire {
   createdAt: string;
   turns?: AssistantTurnWire[];
   proposals?: AssistantProposalWire[];
+  /** Latest succeeded redacted outputs of workbench read tools, by name. */
+  workbench?: Record<string, unknown>;
+}
+
+/** Source evidence: pipeline state + the SANITIZED delimited excerpt. */
+export interface AssistantSourceEvidence {
+  document: {
+    id: string;
+    fileName: string;
+    malwareScanStatus: string;
+    extractionStatus: string;
+    parseStatus: string;
+  } | null;
+  sourceExcerpt: string | null;
+  injectionSignalsDetected: number;
+  truncated: boolean;
 }
 
 /** One user-visible turn outcome — action or a TYPED fallback, never both. */
@@ -110,6 +126,22 @@ export interface ParentApplyResult {
   failed: Array<Record<string, unknown>>;
   planVersion: number;
   receipt: AssistantApplyReceipt;
+}
+
+/** Server-resolved (kill-switch aware) surface availability — the native
+ *  clients' equivalent of the web's server-rendered flag gates. */
+export interface AssistantAvailability {
+  teacherWorkflow: boolean;
+  parentWorkflow: boolean;
+}
+
+export async function getAssistantAvailability(): Promise<Result<AssistantAvailability>> {
+  return viaService<AssistantAvailability, AssistantAvailability>(
+    FAMILY,
+    "/api/family/planning-assistant/availability",
+    (w) => w,
+    down,
+  );
 }
 
 /* ------------------------------ Teacher mode ----------------------------- */
@@ -150,6 +182,17 @@ export async function sendTeacherAssistantTurn(
     FAMILY,
     `${TEACHER_BASE}/${encodeURIComponent(sessionId)}/turns`,
     { method: "POST", body },
+    (w) => w,
+    down,
+  );
+}
+
+export async function getTeacherAssistantSourceEvidence(
+  sessionId: string,
+): Promise<Result<AssistantSourceEvidence>> {
+  return viaService<AssistantSourceEvidence, AssistantSourceEvidence>(
+    FAMILY,
+    `${TEACHER_BASE}/${encodeURIComponent(sessionId)}/source`,
     (w) => w,
     down,
   );

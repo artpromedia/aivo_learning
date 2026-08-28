@@ -5890,6 +5890,27 @@
         "noProposals": "대기 중인 제안이 없습니다.",
         "proposalSummary": "수정 제안 ({type})",
         "neverPublishes": "AIVO는 절대 게시하지 않습니다. 게시는 작업 공간에서 직접 수행합니다."
+      },
+      "workbench": {
+        "source": {
+          "title": "출처 증거",
+          "loading": "출처를 불러오는 중…",
+          "unavailable": "출처 증거를 지금 사용할 수 없습니다.",
+          "noSource": "이 세션에는 출처 문서가 첨부되어 있지 않습니다.",
+          "noText": "아직 추출된 텍스트가 없습니다.",
+          "truncated": "긴 출처 — 앞부분만 표시합니다.",
+          "injectionNotice": "이 문서에서 지시문처럼 보이는 구절 {count}개가 감지되었습니다. 수업 자료로만 취급되며 AIVO에 대한 지시가 되지 않습니다.",
+          "steps": {
+            "malwareScanStatus": "검사",
+            "extractionStatus": "추출",
+            "parseStatus": "분석"
+          }
+        },
+        "pacing": {
+          "title": "진도 미리보기",
+          "locked": "잠긴 단원",
+          "noConflicts": "최신 시뮬레이션에 캘린더 충돌이 없습니다."
+        }
       }
     }
   },

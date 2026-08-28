@@ -28,6 +28,7 @@ import { AssistantConversation, type AssistantChatMessage } from "./conversation
 import { ActionRenderer, type StructuredAction } from "./ActionRenderer";
 import { PlanningAssistantShell } from "./shell";
 import { useAssistantSession } from "./useAssistantSession";
+import { PacingPreviewPanel, SourceEvidencePanel, type PacingSimulation } from "./workbench";
 
 const STAGE_OF_STATUS: Record<string, string> = {
   CREATED: "source",
@@ -175,6 +176,17 @@ export function TeacherAssistantClient({
       }
       context={
         <div className="flex flex-col gap-3">
+          {session?.curriculumDocumentId ? (
+            <section>
+              <h2 className="mb-1 text-sm font-bold text-slate-900">{t("workbench.source.title")}</h2>
+              <SourceEvidencePanel sessionId={session.id} />
+            </section>
+          ) : null}
+          {session?.workbench?.simulate_curriculum_pacing ? (
+            <PacingPreviewPanel
+              simulation={session.workbench.simulate_curriculum_pacing as unknown as PacingSimulation}
+            />
+          ) : null}
           <section>
             <h2 className="mb-1 text-sm font-bold text-slate-900">{t("context.draft")}</h2>
             {session?.curriculumVersionId ? (

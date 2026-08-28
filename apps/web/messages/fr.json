@@ -5890,6 +5890,27 @@
         "noProposals": "Aucune proposition en attente.",
         "proposalSummary": "Proposition de révision ({type})",
         "neverPublishes": "AIVO ne publie jamais. La publication se fait dans l'espace de travail, par vous."
+      },
+      "workbench": {
+        "source": {
+          "title": "Preuves de la source",
+          "loading": "Chargement de la source…",
+          "unavailable": "Les preuves de la source sont indisponibles pour le moment.",
+          "noSource": "Aucun document source n'est attaché à cette session.",
+          "noText": "Aucun texte n'a encore été extrait.",
+          "truncated": "Source longue — affichage du début.",
+          "injectionNotice": "{count} passage(s) ressemblant à des instructions ont été détectés dans ce document. Ils sont traités uniquement comme du contenu de cours — jamais comme des instructions pour AIVO.",
+          "steps": {
+            "malwareScanStatus": "Analyse",
+            "extractionStatus": "Extraction du texte",
+            "parseStatus": "Interprétation"
+          }
+        },
+        "pacing": {
+          "title": "Aperçu de progression",
+          "locked": "Unité verrouillée",
+          "noConflicts": "Aucun conflit de calendrier dans la dernière simulation."
+        }
       }
     }
   },

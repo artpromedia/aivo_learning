@@ -27,6 +27,7 @@ import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { planningAssistantToolRuns } from "@aivo/db";
+import { recordAssistantToolRun } from "./metrics.js";
 
 export const PROHIBITED_OPERATIONS: readonly string[] = [
   "publish_curriculum",
@@ -182,13 +183,17 @@ export async function executeTool(
   turnId: string | null,
 ): Promise<ToolExecution> {
   const tool = getTool(name);
-  const fail = (errorCode: string, message: string): ToolExecution => ({
-    ok: false,
-    replayed: false,
-    result: { error: errorCode, message },
-    errorCode,
-    toolRunId: null,
-  });
+  const fail = (errorCode: string, message: string): ToolExecution => {
+    // Pre-execution refusal (unknown/wrong-workflow/state/role/args).
+    recordAssistantToolRun(ctx.session.workflow, "refused");
+    return {
+      ok: false,
+      replayed: false,
+      result: { error: errorCode, message },
+      errorCode,
+      toolRunId: null,
+    };
+  };
 
   if (!tool) return fail("unknown_tool", `tool "${name}" does not exist`);
   if (tool.workflow !== ctx.session.workflow) {
@@ -224,6 +229,7 @@ export async function executeTool(
       await ctx.db.update(planningAssistantToolRuns)
         .set({ status: "replayed" })
         .where(eq(planningAssistantToolRuns.id, prior.id));
+      recordAssistantToolRun(ctx.session.workflow, "replayed");
       return {
         ok: true,
         replayed: true,
@@ -263,6 +269,7 @@ export async function executeTool(
         completedAt: new Date(),
       })
       .where(eq(planningAssistantToolRuns.id, run.id));
+    recordAssistantToolRun(ctx.session.workflow, "succeeded");
     return { ok: true, replayed: false, result: redacted, errorCode: null, toolRunId: run.id };
   } catch (err) {
     const errorCode =
@@ -274,6 +281,7 @@ export async function executeTool(
     await ctx.db.update(planningAssistantToolRuns)
       .set({ status: "failed", errorCode, completedAt: new Date() })
       .where(eq(planningAssistantToolRuns.id, run.id));
+    recordAssistantToolRun(ctx.session.workflow, "failed");
     // A failed tool result is EXPLICIT — the model is told it produced
     // nothing and must never act as if it succeeded (prompt policy).
     return {

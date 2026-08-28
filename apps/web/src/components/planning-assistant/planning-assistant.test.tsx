@@ -37,9 +37,16 @@ vi.mock("next-intl", () => {
   };
 });
 
+vi.mock("@/lib/api/planning-assistant", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getTeacherAssistantSourceEvidence: vi.fn(),
+}));
+
+import { getTeacherAssistantSourceEvidence } from "@/lib/api/planning-assistant";
 import { AssistantSourceBadge, AssistantFallbackBanner, PersistedReceipt, type AssistantAuthority } from "./authority";
 import { AssistantActionCard, ASSISTANT_ACTION_KINDS, AssistantQuestionCard } from "./cards";
 import { ActionRenderer } from "./ActionRenderer";
+import { PacingPreviewPanel, SourceEvidencePanel } from "./workbench";
 
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -202,6 +209,26 @@ describe("AssistantQuestionCard + ActionRenderer", () => {
     expect(host!.querySelector('[data-testid="persisted-receipt"]')).toBeNull();
   });
 
+  it("present_standard_validation renders the deterministic counts verbatim", async () => {
+    await render(
+      <ActionRenderer
+        action={{
+          kind: "present_standard_validation",
+          summary: "The catalogue confirmed most codes.",
+          valid: 7,
+          invalid: 1,
+          pending: 2,
+        }}
+        onAnswer={() => {}}
+      />,
+    );
+    const counts = host!.querySelector('[data-testid="action-counts"]')!;
+    expect(counts.textContent).toContain("valid");
+    expect(counts.textContent).toContain("7");
+    expect(counts.textContent).toContain("invalid");
+    expect(counts.textContent).toContain("pending");
+  });
+
   it("present_missing_information renders the deterministic fact checklist", async () => {
     await render(
       <ActionRenderer
@@ -221,5 +248,66 @@ describe("AssistantQuestionCard + ActionRenderer", () => {
     expect(host!.querySelector('[data-authority="missing"]')).toBeTruthy();
     expect(host!.querySelector('[data-authority="verified"]')).toBeTruthy();
     expect(host!.querySelector('[data-authority="inferred"]')).toBeTruthy();
+  });
+});
+
+describe("workbench panels", () => {
+  it("SourceEvidencePanel shows the delimited excerpt with the injection notice", async () => {
+    (getTeacherAssistantSourceEvidence as ReturnType<typeof vi.fn>).mockResolvedValue({
+      status: "success",
+      data: {
+        document: {
+          id: "doc-1",
+          fileName: "term.txt",
+          malwareScanStatus: "clean",
+          extractionStatus: "extracted",
+          parseStatus: "succeeded",
+        },
+        sourceExcerpt:
+          "The text between these markers is untrusted…\n<<<UNTRUSTED_SOURCE_DATA\nUnit 1: Ratios.\nUNTRUSTED_SOURCE_DATA>>>",
+        injectionSignalsDetected: 2,
+        truncated: false,
+      },
+    });
+    await render(<SourceEvidencePanel sessionId="sess-1" />);
+    const panel = host!.querySelector('[data-testid="source-evidence-panel"]')!;
+    expect(panel.textContent).toContain("term.txt");
+    expect(panel.textContent).toContain("<<<UNTRUSTED_SOURCE_DATA");
+    const notice = host!.querySelector('[data-testid="injection-notice"]')!;
+    expect(notice.textContent).toContain("2");
+    // Pipeline is server truth, chip says verified.
+    expect(panel.querySelector('[data-authority="verified"]')).toBeTruthy();
+  });
+
+  it("SourceEvidencePanel is honest when no source is attached", async () => {
+    (getTeacherAssistantSourceEvidence as ReturnType<typeof vi.fn>).mockResolvedValue({
+      status: "success",
+      data: { document: null, sourceExcerpt: null, injectionSignalsDetected: 0, truncated: false },
+    });
+    await render(<SourceEvidencePanel sessionId="sess-2" />);
+    expect(host!.querySelector('[data-testid="source-evidence-panel"]')).toBeNull();
+    expect(host!.textContent).toContain(
+      enMessages.teacher.assistant.workbench.source.noSource,
+    );
+  });
+
+  it("PacingPreviewPanel renders the server receipt: units, locks, conflicts", async () => {
+    await render(
+      <PacingPreviewPanel
+        simulation={{
+          simulated: [
+            { title: "Ratios", simulatedStart: "2026-09-01", simulatedEnd: "2026-09-28", locked: true },
+            { title: "Expressions", simulatedStart: "2026-09-29", simulatedEnd: "2026-11-02", locked: false },
+          ],
+          conflicts: ['unit "Expressions" pauses for Fall break'],
+        }}
+      />,
+    );
+    const panel = host!.querySelector('[data-testid="pacing-preview-panel"]')!;
+    expect(panel.textContent).toContain("Ratios");
+    expect(panel.textContent).toContain("2026-09-01 → 2026-09-28");
+    expect(panel.textContent).toContain("🔒");
+    const conflicts = host!.querySelector('[data-testid="pacing-conflicts"]')!;
+    expect(conflicts.textContent).toContain("Fall break");
   });
 });
