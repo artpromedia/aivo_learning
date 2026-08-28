@@ -1,0 +1,25 @@
+{
+  "specVersion": 2,
+  "candidateSlug": "qwen3.5-9b-base",
+  "modelRef": "hf:Qwen/Qwen3.5-9B-Base",
+  "provider": "huggingface",
+  "revision": null,
+  "displayName": "Qwen3.5 9B Base",
+  "architectureFamily": "qwen3_5",
+  "modelType": "dense_causal_lm",
+  "trainingStage": "base",
+  "evaluationTrack": "base_bakeoff",
+  "parameterCountM": null,
+  "contextLength": null,
+  "tokenizerRef": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "metadata_unverified",
+  "metadataVerified": false,
+  "notes": [
+    "Intent-only spec: revision, parameter count, context length and tokenizer identity are deliberately null — captured by acquisition tooling from the immutable snapshot, never asserted here.",
+    "BASE-stage candidate on the base_bakeoff track. It is compared ONLY against other base-stage candidates; comparing it against an instruction-tuned checkpoint as though they represent the same training stage is prohibited.",
+    "Upstream metadata declares Apache-2.0. That declaration approves NOTHING: license_reviewed requires a legal review of the FROZEN license text captured in the immutable snapshot.",
+    "No winner is preselected. The bake-off outcome (SELECTED_FOR_SFT / REJECTED / HOLD / BLOCKED_REAL_ENV) requires real model execution against the versioned aivo_ali evaluation suite.",
+    "Acquisition requires an explicit full 40-hex commit sha; 'main'/'latest'/tags/short shas are refused by policy before any byte moves."
+  ]
+}

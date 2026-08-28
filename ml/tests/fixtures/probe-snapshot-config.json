@@ -1,0 +1,11 @@
+{
+  "$comment": "SYNTHETIC config.json fixture for the capacity probe (9B-class shape). Not a real model config; used by the GPU qualification lane and probe tests.",
+  "model_type": "synthetic-probe-fixture",
+  "hidden_size": 4096,
+  "num_hidden_layers": 40,
+  "num_attention_heads": 32,
+  "num_key_value_heads": 8,
+  "head_dim": 128,
+  "intermediate_size": 14336,
+  "vocab_size": 150000
+}

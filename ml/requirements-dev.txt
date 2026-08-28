@@ -4,3 +4,8 @@
 pytest>=8.0
 mypy>=1.8
 ruff>=0.15
+# Mandatory for the secure-intake acquisition tests: safetensors validation
+# is a BLOCKER (never a warning), so the validator must be present in every
+# environment that runs the acquisition suite.
+safetensors>=0.5
+numpy>=1.26
