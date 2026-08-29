@@ -244,7 +244,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     // No OCR-edit affordance exists (no endpoint) — no editable title/rows.
     expect(host.querySelector("[contenteditable]")).toBeNull();
 
-    const confirm = buttonByText("Looks right — let's start");
+    const confirm = buttonByText("Looks right, let's start");
     expect(confirm).toBeTruthy();
     await act(async () => {
       confirm!.click();

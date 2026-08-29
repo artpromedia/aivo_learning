@@ -105,10 +105,12 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
   {
     // Design handoff D4: the learner's settings destination is My Learning
     // Setup (/learner/setup). /learner/settings still resolves, as a redirect
-    // to this route, so existing deep links keep working. The mobile screen id
-    // is unchanged: the native Settings screen hosts the same four sections.
-    role: "learner", id: "settings", route: "/learner/setup", mobileScreen: "settings",
-    labelKey: "learner.nav.setup", nativeLabelKey: "mobile.nav.settings",
+    // to this route, so existing deep links keep working. The mobile screen is
+    // the dedicated "setup" surface (screens/LearnerSetup.tsx): the adult
+    // shaped Settings screen is retired from the learner shell, exactly as the
+    // web page retired the adult profile form.
+    role: "learner", id: "settings", route: "/learner/setup", mobileScreen: "setup",
+    labelKey: "learner.nav.setup", nativeLabelKey: "mobile.nav.setup",
     icon: "Settings", nativeIcon: "settings",
     learnerScoped: false, priority: 2, desktopSection: "utility", tablet: "drawer", phoneTab: null,
     deepLink: "/learner/setup",

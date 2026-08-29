@@ -1,17 +1,17 @@
 /**
- * Agent-action status language — the learner-visible "what just happened"
+ * Agent-action status language, the learner-visible "what just happened"
  * line for each accepted agent action.
  *
- * Design: AIVO Learner Shell spec §2 — typed action states (Phase 1: agent
+ * Design: AIVO Learner Shell spec §2, typed action states (Phase 1: agent
  * actions VISIBLE and confirmed in the lesson shell). Each accepted action
  * maps to ONE approved, calm status sentence; the shell shows it through a
  * single polite live region (AgentStatusLine) only when the action REALLY
- * applied — never for refused or server-plan-only decisions, and never as a
+ * applied, never for refused or server-plan-only decisions, and never as a
  * spinner or provider text.
  */
 
 /**
- * The closed agent action vocabulary — MUST stay in lockstep with
+ * The closed agent action vocabulary, MUST stay in lockstep with
  * `@aivo/tutor-sdk` `AGENT_ACTION_KINDS` (src/agent-policy.ts) and ai-svc
  * `ACTION_KINDS` (agent/actions.py). Pinned here as literals because
  * @aivo/lesson-shell does not depend on @aivo/tutor-sdk (the SDK sits above
@@ -40,9 +40,9 @@ export type AgentStatusActionKind = (typeof AGENT_STATUS_ACTION_KINDS)[number];
  *   - switch_modality → statusSwitchModality  "Switching to a more helpful activity"
  *   - insert_scaffold → statusInsertScaffold  "Getting a helper ready"
  *   - offer_break     → breakOfferTitle       "Want a quick break?"
- *   - end_early       → statusEndEarly        "Let's wrap up here — great work today"
+ *   - end_early       → statusEndEarly        "Let's wrap up here, great work today"
  *   - present_surface → statusPresentSurface  "Setting up your workspace"
- *   - say             → null — the message itself IS the status (rendered in
+ *   - say             → null, the message itself IS the status (rendered in
  *                       full through the coach `say` bubble, never summarized).
  */
 export const AGENT_ACTION_STATUS_KEYS: Record<AgentStatusActionKind, string | null> = {
@@ -67,7 +67,7 @@ export const AGENT_ACTION_STATUS_EN: Record<AgentStatusActionKind, string | null
   switch_modality: "Switching to a more helpful activity",
   insert_scaffold: "Getting a helper ready",
   offer_break: "Want a quick break?",
-  end_early: "Let's wrap up here — great work today",
+  end_early: "Let's wrap up here, great work today",
   present_surface: "Setting up your workspace",
   say: null,
 };
