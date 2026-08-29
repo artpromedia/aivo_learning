@@ -347,7 +347,7 @@
       "trust": "AIVOは全国の学区から信頼され、家庭のデータを安全に守っています。"
     },
     "profile": {
-      "title": "プロフィールを選んでね",
+      "title": "きょう学ぶのはだれかな？",
       "subtitle": "アバターを選んで、PIN を入力してね。",
       "enterPin": "PIN を入力してね",
       "signin": "サインイン",
@@ -356,9 +356,20 @@
       "encourageBody": "あせらなくて大丈夫。きみの学びと成長をここで応援しているよ。",
       "clear": "消す",
       "badPin": "そのPINは使用できませんでした。もう一度お試しください。",
-      "lockedTryLater": "試行回数が多すぎます。少し待ってからもう一度お試しください。",
-      "unavailable": "今はサインインできません。しばらくしてからもう一度お試しください。",
-      "addProfileNote": "新しいプロフィールはおとなが設定します。「プロフィールを追加」は先に保護者のサインインに進みます。"
+      "lockedTryLater": "サインインを少しの間おやすみしているよ。少ししたらまた試すか、おとなの人に聞いてね。",
+      "unavailable": "いまはサインインできないよ。きみの PIN のせいじゃないよ。少ししてからやってみてね。",
+      "addProfileNote": "新しいプロフィールはおとなが設定します。「プロフィールを追加」は先に保護者のサインインに進みます。",
+      "padLabel": "数字キー",
+      "deleteDigit": "さいごの数字を消す",
+      "pinProgress": "{total} 個中 {count} 個入力したよ",
+      "pinIncomplete": "数字を {total} 個ぜんぶ入れてから、サインインを押してね。",
+      "pickFirst": "まず、だれが学ぶかをえらんでね。",
+      "helpLine": "PIN をわすれたら、おとなの人に聞いてね。ヘルプはいつでも使えるよ。",
+      "help": {
+        "title": "おとなの人に助けてもらう？",
+        "body": "おとなの人が新しい PIN を作れるよ。何もなくならないし、きみの学習はぶじだよ。",
+        "cta": "おとなの人はここからサインイン"
+      }
     },
     "admin": {
       "badge": "管理者",
@@ -851,11 +862,11 @@
     "learner": {
       "who": "今日はだれが学ぶのかな？",
       "pinPrompt": "PIN を入力してスタートしよう。",
-      "wrong": "PIN が合わなかったよ。もう一度やってみよう — きっとできるよ！",
-      "locked": "ちょっとひと休みしよう。今は回数が多すぎたみたい — 助けがほしいときは大人に聞いてね。",
+      "wrong": "その PIN は合わなかったみたい。もういちどやってみよう、きみならできるよ。",
+      "locked": "ちょっとひと休みしよう。サインインはいまお休み中だから、助けがほしいときはおとなの人に聞いてね。",
       "adultOnly": "大人専用",
-      "exitBody": "この操作で端末を保護者や先生に返します。学習者の進み具合は保存されています。",
-      "exitCta": "大人用サインインに切り替える",
+      "exitBody": "学習者のセッションを終了して、大人用サインインに戻ります。学習者の作業はその場で保存されています。",
+      "exitCta": "学習者セッションを終了",
       "exitBack": "学習に戻る",
       "brandAlt": "Aivo Learning のロゴ",
       "unaffected": "学習者はそのまま学習を続けられます。PIN でのサインインは、この件の影響を受けません。"
@@ -1556,7 +1567,30 @@
         "pickTutor": "先生をえらぼう",
         "pickTutorBody": "いっしょに学びたい先生をえらんで、新しいクエストをはじめよう。",
         "pickTutorCta": "先生に会ってみる",
-        "orDifferentTutor": "べつの先生をえらぶ"
+        "orDifferentTutor": "べつの先生をえらぶ",
+        "kickerContinue": "{tutor}と続ける",
+        "kickerStart": "{tutor}と始める",
+        "kickerHomework": "まずは宿題から",
+        "kickerPick": "はじめよう",
+        "startTitle": "新しいことを始めよう",
+        "homeworkTitle": "宿題が待っているよ。",
+        "homeworkCta": "宿題を開く",
+        "stepOf": "ステップ {step} / {total}",
+        "savedAtStep": "ステップ {step} で保存したよ。",
+        "whyThis": "どうしてこれ？",
+        "dueToday": "きょうまで",
+        "dueTomorrow": "あしたまで",
+        "dueOn": "{date} まで",
+        "duePast": "{date} まででした。まだ取り組めるよ。",
+        "readyOffline": "オフラインでもできるよ",
+        "needsInternet": "インターネットが必要だよ",
+        "why": {
+          "resumeSaved": "ステップ {step} / {total} で保存したからだよ。",
+          "dueSoon": "しめ切りが近いからだよ。",
+          "classGoal": "クラスでいま取り組んでいることだからだよ。",
+          "nextSkill": "きみの次のステップだからだよ。",
+          "pickTutor": "いっしょに学ぶ相手をえらんで始めよう。"
+        }
       },
       "homework": {
         "waiting": "しゅくだいが{count, plural, other {#つ}}まっているよ"
@@ -1572,7 +1606,7 @@
         "rewardsStars": "{stars} ⭐ ゲット"
       },
       "errorTitle": "おっと！ クエストが見つからなかったよ",
-      "errorBody": "だいじょうぶ — たまにあることだよ。もういちどやってみよう。",
+      "errorBody": "だいじょうぶ、たまにあることだよ。もういちどやってみよう。",
       "errorRetry": "もういちどやってみる",
       "errorHelp": "おとなの人にきく",
       "greetingMorning": "おはよう、{name}",
@@ -1580,7 +1614,7 @@
       "greetingBack": "おかえり、{name}",
       "greetingHi": "こんにちは、{name}",
       "subDefault": "今週もいい調子だね。",
-      "subOffline": "オフラインで学習中 — ぜんぶちゃんとカウントされるよ。",
+      "subOffline": "オフラインで学習中、ぜんぶちゃんとカウントされるよ。",
       "subEmpty": "いつでも始められるよ。あせらなくて大丈夫。",
       "subBack": "前回の続きから始めよう。",
       "offlineBanner": "オフラインです。学習はこの端末に保存され、あとで同期されます。",
@@ -1589,7 +1623,7 @@
       "missionKickerNew": "次のおすすめ",
       "savedChip": "前回の場所を保存済み",
       "stageMeterAria": "全{total}ステージ中{current}番目、{stage}",
-      "stageMeterLabel": "{stage} — 全{total}ステージ中{current}番目",
+      "stageMeterLabel": "{stage} · 全{total}ステージ中{current}番目",
       "ctaContinue": "{tutor}と続ける",
       "ctaResume": "レッスンを再開",
       "ctaGo": "すすむ",
@@ -1630,7 +1664,24 @@
       "presymThen": "つぎ",
       "presymPlay": "{tutor}とあそぶ",
       "presymHelp": "たすけて",
-      "presymBreak": "きゅうけい"
+      "presymBreak": "きゅうけい",
+      "subOneThing": "きょう始める「ひとつ」はこれだよ。",
+      "offline": {
+        "banner": "オフラインだよ。きみの学習はこの端末にちゃんとあるよ。",
+        "willSync": "オンラインにもどったら同期するよ。"
+      },
+      "stale": {
+        "asOf": "{when} 時点の情報だよ。"
+      },
+      "alsoToday": {
+        "title": "きょうはほかにも",
+        "open": "開く",
+        "homeworkTitle": "宿題：{subject}",
+        "dueToday": "きょうまで",
+        "dueTomorrow": "あしたまで",
+        "dueOn": "{date} まで",
+        "duePast": "{date} まででした。まだ取り組めるよ。"
+      }
     },
     "stages": {
       "back": "ホーム",
@@ -1817,7 +1868,165 @@
       "out": "はいて…",
       "startBreathing": "いきをはじめる",
       "subtitle": "ここでいつでもひと休みできるよ。",
-      "title": "おちつくじかんをとろう"
+      "title": "おちつくじかんをとろう",
+      "return": "じゅんびができたらでいいよ、あわてなくて大丈夫。",
+      "done": "おわったよ",
+      "hub": {
+        "title": "おちつきスペース",
+        "home": "ホーム",
+        "subtitle": "必要なものを使ってね。",
+        "subtitleSaved": "レッスンは保存してあるよ。必要なものを使ってね。",
+        "toolsAria": "おちつきツール",
+        "lowStimOn": "低刺激モード オン",
+        "lowStimOff": "低刺激モード オフ",
+        "returnLesson": "レッスンにもどる",
+        "returnHome": "ホームにもどる",
+        "offline": "オフラインだよ。ここのツールはぜんぶ使えるよ。"
+      },
+      "tools": {
+        "breathe": {
+          "label": "呼吸",
+          "sub": "すって、はいて、止めないよ"
+        },
+        "quietTimer": {
+          "label": "静かなタイマー",
+          "sub": "やわらかい光とすごす"
+        },
+        "grounding": {
+          "label": "まわりを見る",
+          "sub": "見えるものを5つさがす"
+        },
+        "move": {
+          "label": "動く",
+          "sub": "ぶるぶるっとほぐす"
+        },
+        "stretch": {
+          "label": "ストレッチ",
+          "sub": "ゆっくり、らくに"
+        },
+        "calmAudio": {
+          "label": "おちつく音",
+          "sub": "雨、波、ハミング"
+        },
+        "lowStim": {
+          "label": "低刺激モード",
+          "sub": "ぜんぶ暗めにするよ"
+        },
+        "aacNeed": {
+          "label": "〜がほしい…",
+          "sub": "シンボルで教えてね"
+        },
+        "getMyAdult": {
+          "label": "おとなの人をよぶ",
+          "sub": "すぐにメッセージするよ"
+        }
+      },
+      "breathe": {
+        "title": "呼吸",
+        "in": "すって",
+        "out": "はいて",
+        "line": "すって…はいて。それだけでいいよ。",
+        "noTimer": "タイマーはないよ。好きなだけいてね。",
+        "steppedNote": "動きを少なくしているから、円は少しずつ変わるよ。",
+        "voiceOn": "いっしょに声を出すよ",
+        "voiceOff": "音なし"
+      },
+      "quietTimer": {
+        "title": "静かなタイマー",
+        "body": "好きなだけ、光といっしょにすごしてね。",
+        "noCount": "何も数えていないよ。ここのことは何も記録されないよ。",
+        "stillNote": "動きを少なくしているから、光はじっとしているよ。"
+      },
+      "grounding": {
+        "title": "まわりを見る",
+        "s1": "見えるものを5つさがしてね。",
+        "s2": "さわれるものを4つさがしてね。",
+        "s3": "聞こえるものを3つさがしてね。",
+        "s4": "においがするものを2つさがしてね。",
+        "s5": "ゆっくり1回、呼吸してね。"
+      },
+      "move": {
+        "title": "動く",
+        "s1": "手をぶるぶるっとふってね。",
+        "s2": "かたを後ろに回してね。",
+        "s3": "その場で足ぶみするか、足でトントンしてね。",
+        "s4": "できるだけ高く手をのばしてね。",
+        "s5": "もういちど、ぜんぶぶるぶるっとふってね。"
+      },
+      "stretch": {
+        "title": "ストレッチ",
+        "s1": "両手をゆっくり、らくに上げてね。",
+        "s2": "頭をかた方にたおして、次は反対にたおしてね。",
+        "s3": "かたを後ろに2回、回してね。",
+        "s4": "うでをだらんと下ろして、休ませてね。"
+      },
+      "steps": {
+        "back": "もどる",
+        "next": "つぎへ",
+        "noRush": "やりたい分だけでいいよ。とちゅうでやめても大丈夫。"
+      },
+      "sounds": {
+        "title": "おちつく音",
+        "pickAria": "音をえらぶ",
+        "play": "音を鳴らす",
+        "stop": "音を止める",
+        "playingNow": "音が流れているよ。",
+        "silent": "音は流れていないよ。",
+        "noAudio": "この端末ではここで音を出せないよ。絵がリズムを見せてくれるよ。",
+        "rain": {
+          "label": "雨",
+          "caption": "やわらかく、いっていの雨。かみなりはないよ。"
+        },
+        "waves": {
+          "label": "波",
+          "caption": "ゆっくり寄せて、また引いていく波。"
+        },
+        "hum": {
+          "label": "ハミング",
+          "caption": "低くてあたたかい、ずっと同じハミング。"
+        }
+      },
+      "lowStim": {
+        "title": "低刺激モード",
+        "body": "おちつきスペースを暗めにして、動きを止めるよ。",
+        "on": "低刺激モード オン",
+        "off": "低刺激モード オフ",
+        "scope": "変わるのはおちつきスペースだけだよ。ぜんぶの画面を変えたいときは「わたしの学習設定」へ。"
+      },
+      "aac": {
+        "title": "〜がほしい…",
+        "groupAria": "お願いできること",
+        "chosen": "{need}がほしいです。",
+        "footer": "「おとなの人をよぶ」は、いつでもすぐに信頼できるおとなにメッセージするよ。設定に関係なく動くよ。",
+        "needs": {
+          "aBreak": "きゅうけい",
+          "help": "助け",
+          "bathroom": "トイレ",
+          "water": "お水",
+          "quiet": "静かにしたい",
+          "feelBad": "気分がよくない",
+          "getMyAdult": "おとなの人をよぶ",
+          "imOkay": "もう大丈夫"
+        }
+      },
+      "adult": {
+        "title": "おとなの人をよぶ",
+        "body": "信頼できるおとなにすぐメッセージするよ。理由は言わなくていいよ。",
+        "button": "おとなの人にメッセージする",
+        "tryAgain": "もういちどやってみる",
+        "sending": "メッセージを送っているよ。",
+        "sent": "おとなの人にメッセージが届いたよ。",
+        "sentSub": "きみのところに来てくれるよ。",
+        "queuedOffline": "オフラインだよ。オンラインにもどったら送るよ。",
+        "queuedWaiting": "まだ送れていないよ。送れるまでやり続けるよ。",
+        "queuedNotSeen": "まだだれも見ていないよ。いますぐ必要なら、近くのおとなの人に伝えてね。",
+        "noAdult": "きみのアカウントには、まだおとなの人が設定されていないよ。",
+        "noAdultSub": "近くのおとなの人に伝えるか、先生に聞いてね。",
+        "failed": "これは送れなかったよ。",
+        "failedSub": "「もういちどやってみる」を押すか、近くのおとなの人に伝えてね。",
+        "pending": "{count, plural, other {#件のメッセージが送信を待っているよ。}}",
+        "alwaysWorks": "このボタンは、オンラインでもオフラインでもいつでも使えるよ。"
+      }
     },
     "rewards": {
       "back": "ホーム",
@@ -1917,7 +2126,49 @@
       "sending": "そうしんちゅう…",
       "submitQuiz": "クイズをそうしん  →",
       "answerPlaceholder": "きみのこたえ",
-      "submitError": "うまくいかなかったみたい。もう一度やってみよう。"
+      "submitError": "あれ、うまくいかなかったみたい。もういちどやってみよう。",
+      "runner": {
+        "backToList": "クイズ一覧にもどる",
+        "unavailableTitle": "このクイズはいま開けないよ",
+        "unavailableBody": "少ししてからもういちど試すか、クイズ一覧にもどってね。",
+        "questionOf": "問題 {n} / {total}",
+        "progressLabel": "このクイズの問題",
+        "noTimeLimit": "時間せいげんなし",
+        "noTimeLimitNote": "タイマーはないよ。好きなだけ時間をかけてね。",
+        "breakCta": "きゅうけい",
+        "breakTitle": "きゅうけい中",
+        "breakBody": "クイズはここで待っているよ。じゅんびができたらもどってきてね。",
+        "breakBack": "もどる準備ができたよ",
+        "finishLater": "あとで終わらせる",
+        "finishLaterTitle": "あとの分を保存したよ",
+        "finishLaterBody": "答えとマークは保存されているよ。いつでもこのクイズの続きができるよ。",
+        "finishLaterUnsaved": "答えはこの画面だけにあるよ。このタブを開いたままにするか、もういちど保存してみてね。",
+        "saveRetry": "もういちど保存する",
+        "resumed": "おかえり！答えはそのまま残っているよ。",
+        "readAloud": "この問題を読んで",
+        "flag": "あとでもどってくる",
+        "unflag": "マークを外す",
+        "flagged": "あとでもどるマークつき",
+        "flagAnnounced": "問題 {n} に、あとでもどるマークをつけたよ。",
+        "unflagAnnounced": "問題 {n} のマークを外したよ。",
+        "prev": "もどる",
+        "next": "つぎへ",
+        "reviewCta": "終わる前に見なおす",
+        "reviewTitle": "終わる前に",
+        "reviewBody": "「終わる」をえらぶまで、何も送られないよ。",
+        "reviewAnswered": "{count, plural, other {答えた問題 #問}}",
+        "reviewUnanswered": "{count, plural, other {まだ答えていない問題 #問}}",
+        "reviewFlagged": "{count, plural, other {マークをつけた問題 #問}}",
+        "reviewGoBack": "続きをやる",
+        "goToQuestion": "問題 {n} へ行く",
+        "resultTitle": "きみのスコア",
+        "resultPoints": "{max} 点中 {score} 点",
+        "answerYourAnswer": "きみの答え",
+        "trueLabel": "○ 正しい",
+        "falseLabel": "× ちがう",
+        "savedNote": "進むたびに保存しているよ。",
+        "notSavedNote": "まだ保存できていないよ。答えはこの画面だけにあるよ。"
+      }
     },
     "lesson": {
       "stages": {
@@ -2329,7 +2580,7 @@
         "keyWords": "大切なことば",
         "sceneOf": "シーン {current}/{total} · {label}",
         "remaining": "あと {seconds} 秒",
-        "pausedLine": "一時停止中 — ゆっくりどうぞ",
+        "pausedLine": "いったんストップ、ゆっくりでいいよ",
         "completedLine": "準備はできたよ。いっしょにやってみよう！",
         "watchAgain": "もう一度見る",
         "settledLine": "プレビューはいつでも見られます",
@@ -2339,7 +2590,7 @@
         "readPreview": "プレビューを読む",
         "soundToggle": "サウンド",
         "reportLink": "プレビューに問題がありますか？",
-        "reportBody": "レッスンはそのまま続きます — プレビューを直すための情報です。",
+        "reportBody": "レッスンはそのまま続くよ。これはプレビューを直すために使うだけだよ。",
         "reportSend": "送信",
         "reportCancel": "キャンセル",
         "reportThanks": "ありがとう！レッスンは続きます。",
@@ -2353,7 +2604,18 @@
         "a11ySeek": "{duration}中{position}；シーン {current}、{label}",
         "contentLanguageNote": "このプレビューは英語です",
         "fullscreen": "全画面",
-        "exitFullscreen": "全画面を終了"
+        "exitFullscreen": "全画面を終了",
+        "skipToLesson": "レッスンにとぶ",
+        "optionalIntro": "見なくてもいい紹介 · レッスンにはカウントされないよ",
+        "sceneCount": "シーン {current} / {total}",
+        "sceneNumber": "シーン {n}",
+        "sceneStrip": "このプレビューのシーン",
+        "captionsOffChip": "字幕 オフ",
+        "reducedMotionOn": "動き少なめ オン",
+        "transcriptHeading": "文字おこし",
+        "transcriptLine": "{n} · {text}",
+        "readTranscriptAloud": "文字おこしを読み上げる",
+        "stopTranscriptAloud": "読み上げを止める"
       },
       "stagePlan": {
         "ready": "ごあいさつ + きもちチェック",
@@ -2390,7 +2652,12 @@
         "resumed": "▶ 再開",
         "complete": "🎉 できた！",
         "resumedBanner": "おかえり！さっきのつづきからだよ。",
-        "reconnectingBanner": "再接続中… きみの作業は安全だよ。何もなくならないよ。"
+        "reconnectingBanner": "再接続中… きみの作業は安全だよ。何もなくならないよ。",
+        "error": {
+          "prepare": "このレッスンを開けませんでした。もういちどやってみてね。",
+          "save": "このレッスンはまだ保存できていません。もういちどやってみてね。",
+          "answer": "これは保存できませんでした。もういちどやってみてね。"
+        }
       },
       "feedbackOkTitle": "じぶんで考えて解けたね！",
       "feedbackRetryTitle": "よく考えたね — あと少し",
@@ -2419,13 +2686,31 @@
         "saveExitSub": "あとでつづきから",
         "hintHeader": "ヒント {n}／{total}",
         "nextHint": "つぎのヒント",
-        "reviewWithTutor": "じぶんの答えを{tutor}とふりかえる"
+        "reviewWithTutor": "じぶんの答えを{tutor}とふりかえる",
+        "repeat": "もういちど言って",
+        "repeatSub": "このステップをもういちど聞く"
       },
       "presym": {
         "hearIt": "聞いてみる",
         "tapFor": "タップで{word}",
         "help": "たすけて",
-        "break": "休けい"
+        "break": "休けい",
+        "tiles": {
+          "nova": "もっと！",
+          "sage": "おはなし",
+          "spark": "パシャン",
+          "chrono": "チクタク",
+          "pixel": "ピッ",
+          "echo": "おと",
+          "harmony": "ぽかぽか",
+          "atlas": "せかい",
+          "cadence": "ドン",
+          "vigor": "ゴー",
+          "lingua": "Hola",
+          "forge": "まわす",
+          "compass": "つぎ",
+          "muse": "いろ"
+        }
       },
       "myLesson": "じぶんのレッスン",
       "aacAria": "すぐ使えることば",
@@ -2462,7 +2747,52 @@
         "howToStep4": "このページを再読み込みして、もういちどマイクを押してください。",
         "howToNote": "AIVO が自分でオンにすることはできません — ブラウザは、人が操作したときだけマイクをオンにできます。"
       },
-      "hearWord": "「{word}」を聞く"
+      "hearWord": "「{word}」を聞く",
+      "languageFallback": "このレッスンはいまは英語です。きみの言語は {language} に設定されています。",
+      "responseMethod": {
+        "title": "どうやって答えたい？",
+        "intro": "すきな方法をえらんでね。いつでも変えられるよ。",
+        "close": "閉じる",
+        "current": "いま使っているよ",
+        "notSaved": "このレッスンではいま使っています。次回の分は保存できませんでした。",
+        "adultSetUp": "おとなの人が {method} をきみのために設定したよ。",
+        "adultNote": "いまはすきな方法で答えて大丈夫だよ。",
+        "adultChange": "変えたいときはおとなの人にたのんでね",
+        "methods": {
+          "tap": {
+            "label": "タップでえらぶ",
+            "sub": "大きなボタン。タップかスキャンでえらべるよ。"
+          },
+          "voice": {
+            "label": "声で言う",
+            "sub": "答えを声に出して言ってね。"
+          },
+          "type": {
+            "label": "文字を打つ",
+            "sub": "キーボードで答えを打ってね。"
+          },
+          "move": {
+            "label": "動かす",
+            "sub": "動かすピースがあるステップでは、ドラッグ＆ドロップで答えられるよ。"
+          },
+          "aac": {
+            "label": "AAC ボード",
+            "sub": "シンボルで答えるよ。よく使うことばは画面に出たままだよ。"
+          },
+          "switch": {
+            "label": "スイッチで操作",
+            "sub": "1つか2つのスイッチで、順番にえらんでいけるよ。"
+          },
+          "partner": {
+            "label": "パートナーと",
+            "sub": "パートナーが選択肢を読んで、きみが合図するよ。答えの重みは同じだよ。"
+          },
+          "look": {
+            "label": "見る・えらぶ",
+            "sub": "大きなまと。どんなえらび方でもちゃんとカウントされるよ。"
+          }
+        }
+      }
     },
     "scratchPad": {
       "toolbarLabel": "描画ツール",
@@ -2547,7 +2877,9 @@
       "supports": "私のサポート",
       "settings": "設定",
       "classwork": "わたしの課題",
-      "ariaLabel": "学習者ナビゲーション"
+      "ariaLabel": "学習者ナビゲーション",
+      "work": "わたしの学習",
+      "setup": "わたしの設定"
     },
     "whyLesson": {
       "chip": "なんでこのレッスン？",
@@ -2622,7 +2954,9 @@
       "chip": {
         "on": "フォーカス ON 🎯",
         "minutesLeft": "残り {minutes} 分",
-        "a11y": "フォーカス ON、{tier}、残り {minutes} 分"
+        "a11y": "フォーカス ON、{tier}、残り {minutes} 分",
+        "a11yState": "フォーカス、{state}",
+        "a11yStateTime": "フォーカス、{state}、残り {minutes} 分"
       },
       "guard": {
         "title": "一つずつやろう 🎯",
@@ -2631,7 +2965,91 @@
         "askAdult": "大人に聞く",
         "askAdultHint": "近くの大人が終わらせるのを手伝ってくれたり、大人の AIVO アプリからフォーカスを終了できたりします。"
       },
-      "degraded": "フォーカスのおたすけ機能はオフになったけど、レッスンはまだ守られているよ。"
+      "degraded": "フォーカスはおやすみ中だよ。この端末が保護をオフにしたよ。きみの学習はぶじだよ。",
+      "emergency": "いますぐ助けをよぶ",
+      "scope": {
+        "tab": "フォーカス オン、このタブだけ",
+        "appPinned": "フォーカス オン、このアプリを固定中",
+        "managedDevice": "フォーカス オン、この端末はフォーカス用に設定ずみ",
+        "detail": {
+          "tab": "AIVO はこのタブをきみの学習に向けておくよ。ほかは何も変わらないよ。",
+          "appPinned": "このアプリは画面に固定されていて、前に出たままだよ。ほかは何も変わらないよ。",
+          "managedDevice": "おとなの人がこの端末をフォーカス用に設定したから、きみの学習に向いたままだよ。"
+        }
+      },
+      "state": {
+        "engaged": "フォーカス オン",
+        "break": "きゅうけい中",
+        "released": "終わったよ",
+        "degraded": "フォーカスおやすみ中",
+        "recovery": "おとなの人が必要",
+        "quarantine": "この端末では使えないよ",
+        "offlineExpiry": "フォーカスまもなく終了",
+        "adultRelease": "おとなの人が終了したよ"
+      },
+      "card": {
+        "break": {
+          "title": "きゅうけい中だよ",
+          "body": "きゅうけいのあいだもフォーカスは続いているよ。レッスンの場所は保存してあるよ。"
+        },
+        "released": {
+          "title": "フォーカスが終わったよ",
+          "body": "このフォーカスセッションは終わったよ。AIVO の中を自由に動けるよ。"
+        },
+        "degraded": {
+          "title": "フォーカスはおやすみ中だよ",
+          "keepGoing": "そのまま続けて大丈夫。きみの学習は保存されているよ。"
+        },
+        "recovery": {
+          "title": "フォーカスをもういちど始めるにはおとなの人が必要だよ",
+          "body": "この端末ではフォーカスをもういちど始められなかったよ。きみの学習は保存されていて、何もなくなっていないよ。"
+        },
+        "quarantine": {
+          "title": "この端末ではいまフォーカスを使えないよ",
+          "body": "べつの端末で学習を続けるか、おとなの人に助けてもらってね。きみの学習は保存されているよ。"
+        },
+        "offlineExpiry": {
+          "title": "フォーカスは予定の時間に終わったよ",
+          "body": "この端末が確認できなかったから、フォーカスは決めてあった時間に終わったよ。時間が増えることはなかったよ。"
+        },
+        "adultRelease": {
+          "title": "おとなの人がこのフォーカスを終わらせたよ",
+          "body": "AIVO の中を自由に動けるよ。"
+        },
+        "unknown": {
+          "title": "フォーカスの状態を確認できなかったよ",
+          "body": "そのまま続けて大丈夫。ヘルプはいつでもここにあるよ。"
+        },
+        "startedAt": "{time} に始まったよ。",
+        "endedAt": "{time} に終わったよ。",
+        "endedBy": "{who}が終わらせたよ。",
+        "endedByAt": "{time} に{who}が終わらせたよ。",
+        "adultCanRestart": "おとなの人は自分の AIVO アプリからフォーカスをまた始められるよ。",
+        "backToLesson": "レッスンにもどる",
+        "goHome": "ホームへ行く",
+        "close": "閉じる"
+      },
+      "reason": {
+        "capability_not_verified": "この端末はフォーカスを保てるかどうかを確認できなかったよ。",
+        "capability_downgraded": "この端末は保護の一部をオフにしたよ。"
+      },
+      "by": {
+        "parent": "おうちのおとなの人",
+        "caregiver": "きみを助けてくれるおとなの人",
+        "teacher": "きみの先生",
+        "district_admin": "学校の人",
+        "platform_support": "AIVO サポートの人"
+      },
+      "assist": {
+        "hint": "理由は言わなくていいよ。",
+        "sending": "メッセージを送っているよ。",
+        "sent": "おとなの人にメッセージが届いたよ。",
+        "queuedOffline": "オフラインだよ。オンラインにもどったら送るよ。",
+        "queuedNotSeen": "まだ送れていないよ。だれも見ていないよ。",
+        "noAdult": "きみのアカウントには、まだおとなの人が設定されていないよ。",
+        "failed": "これは送れなかったよ。もういちどやってみてね。",
+        "tryAgain": "もういちどやってみる"
+      }
     },
     "classwork": {
       "title": "わたしの課題",
@@ -2645,13 +3063,13 @@
       "notConnectedBody": "学校が教室を接続すると、課題がここに表示されます。",
       "emptyTitle": "いまは何もありません 🎈",
       "emptyBody": "学校からの新しい課題がここに表示されます。",
-      "trustNote": "AIVOは練習のおてつだい — 提出はGoogle Classroomでします。",
+      "trustNote": "AIVO は練習を手伝うよ。提出はいつもどおり Google Classroom でしてね。",
       "untitled": "課題",
-      "removedAtSource": "先生が削除しました — 何も失われません",
+      "removedAtSource": "先生が取り下げたよ、なくなったものはないよ",
       "checkInSource": "{provider} で確認",
       "back": "わたしの課題にもどる",
       "points": "{points} 点",
-      "noSourceStatus": "AIVOには提出状況が見えません — {provider} で確認してね。",
+      "noSourceStatus": "AIVO からは提出の状態が見えないよ。{provider} で確認してね。",
       "attachments": "添付ファイル",
       "practiceCta": "AIVOで練習する",
       "practiceStarting": "練習を準備中…",
@@ -2659,7 +3077,7 @@
       "openIn": "{provider} で開く",
       "linkBrokenTitle": "リンクを開けませんでした",
       "linkBrokenBody": "課題は一覧から開けます。",
-      "wasDueStillOpen": "{day} 期限 — まだ提出できます",
+      "wasDueStillOpen": "{day} まででした、まだ取り組めるよ",
       "dueOn": "{day} 提出",
       "restrictedAttachment": "{provider} の添付ファイル"
     },
@@ -2678,6 +3096,390 @@
         "science": "理科の練習",
         "social-studies": "社会",
         "social_studies": "社会"
+      }
+    },
+    "work": {
+      "title": "わたしの学習",
+      "subtitle": "クラスとチューターからのやることが、ぜんぶここにあるよ。",
+      "tabsLabel": "学習のしぼりこみ",
+      "tabToday": "きょう",
+      "tabUpcoming": "これから",
+      "tabNeedsLook": "みてほしいもの",
+      "tabDone": "おわった",
+      "listLabel": "このリストの学習",
+      "emptyTitle": "いまはここには何もないよ",
+      "emptyBody": "クラスとチューターからの学習がここに出てくるよ。",
+      "emptyDoneTitle": "おわったものはまだないよ",
+      "emptyDoneBody": "おわった学習がここに出てくるよ。",
+      "trustNote": "練習はここで。提出はクラスのやり方でしてね。",
+      "addHomework": "宿題を追加",
+      "openQuizzes": "クイズをぜんぶ見る",
+      "aivoLabel": "AIVO から",
+      "aivoShort": "A",
+      "homeworkTitle": "宿題：{subject}",
+      "homeworkTitleGeneric": "宿題",
+      "homeworkContext": "チューターから",
+      "quizContext": "クイズ",
+      "state": {
+        "ready": "始められるよ",
+        "started": "始めたところ",
+        "done": "おわった",
+        "new": "新しい"
+      },
+      "response": {
+        "label": "答え方",
+        "sayIt": "声で言う",
+        "listening": "聞いているよ…",
+        "readToMe": "読んで",
+        "repeat": "もういちど言って",
+        "micDenied": "このサイトではマイクがオフになっています。かわりに文字で答えられるよ。"
+      },
+      "dueToday": "きょうまで",
+      "dueTomorrow": "あしたまで",
+      "dueOn": "{date} まで",
+      "duePast": "{date} まででした。まだ取り組めるよ。",
+      "removedAtSource": "先生が取り下げたよ、なくなったものはないよ",
+      "untitled": "クラスの課題",
+      "notConnectedTitle": "学校のクラスルームはまだつながっていないよ",
+      "notConnectedBody": "学校がクラスルームをつなげると、その課題もここに出てくるよ。",
+      "classworkUnavailable": "クラスの課題はいま読み込めませんでした。ほかはぜんぶここにあるよ。",
+      "homeworkUnavailable": "チューターの宿題はいま読み込めませんでした。ほかはぜんぶここにあるよ。",
+      "quizzesUnavailable": "クイズはいま読み込めませんでした。ほかはぜんぶここにあるよ。"
+    },
+    "brandLogoAlt": "AIVO Learning",
+    "safeUnknown": {
+      "banner": "きょうはサポートがぜんぶオンだよ。おとなの人がいつでも設定を変えられるよ。",
+      "supportsAria": "きみのサポート",
+      "supports": {
+        "break": "きゅうけいする",
+        "readAloud": "読み上げ",
+        "iNeed": "〜がほしい…",
+        "saveExit": "保存して終了"
+      }
+    },
+    "discovery": {
+      "seeAll": "{count}人のチューターをぜんぶ見る",
+      "catalogTitle": "チームぜんいん",
+      "catalogNote": "{count, plural, other {チューター#人}} · どの教科もいつでも使えるよ",
+      "tier": {
+        "core": "コア",
+        "expansion": "ひろがり"
+      },
+      "preview": "プレビュー",
+      "previewAria": "{name}をプレビュー",
+      "themeChip": "例にはきみの「すき」を使うよ：{interest}",
+      "why": {
+        "label": "理由：",
+        "readyRun": "これはもう始められるよ。",
+        "interest": {
+          "caregiver_pick": "例には {interest} を使うよ。おとなの人が追加してくれたよ。",
+          "self_pick": "例には {interest} を使うよ。きみがえらんだものだよ。",
+          "iep_signal": "例には {interest} を使うよ。きみの学習プランに入っているよ。",
+          "engagement": "例には {interest} を使うよ。ずっと取り組んできたものだよ。",
+          "system_default": "例には {interest} を使うよ。最初のおすすめだから、変えられるよ。"
+        }
+      },
+      "interest": {
+        "trigger": "このおすすめのえらび方",
+        "dialogTitle": "{interest} のえらび方",
+        "close": "閉じる",
+        "shapesExamples": "変わるのは例だけだよ。",
+        "source": {
+          "caregiver_pick": "おとなの人がこの「すき」を追加したよ。",
+          "self_pick": "きみがこの「すき」をえらんだよ。",
+          "iep_signal": "この「すき」はきみの学習プランから来たよ。",
+          "engagement": "きみがずっと取り組んできた「すき」だよ。",
+          "system_default": "これは最初のおすすめだよ。"
+        },
+        "use": "この「すき」を使う",
+        "onNow": "いまオン",
+        "notToday": "きょうはやめておく",
+        "somethingDifferent": "べつのものにする",
+        "stop": "この「すき」を使うのをやめる",
+        "goalNote": "クラスの目標は変わらないよ。変わるのは例だけだよ。",
+        "saving": "えらんだものを保存中",
+        "savedUse": "{interest} をオンにしたよ。",
+        "savedNotToday": "{interest} はきょうはお休みだよ。",
+        "savedSwap": "{interest} はお休みだよ。次のものが用意できたよ。",
+        "savedStop": "{interest} をオフにしたよ。",
+        "stillOff": "{interest} はオフのままだよ。おとなの人がまたオンにできるよ。",
+        "failed": "保存できなかったから、何も変わっていないよ。もういちどやってみてね。"
+      }
+    },
+    "preview": {
+      "samplesTitle": "いっしょにできそうな3つのこと",
+      "honesty": "プレビューは自由に見て大丈夫。回数にはカウントされないよ。",
+      "samples": {
+        "math_workspace": {
+          "a": "数直線でジャンプ",
+          "b": "メモ帳で考えてみる",
+          "c": "合うものをえらぶ"
+        },
+        "reading_room": {
+          "a": "短いお話を読む",
+          "b": "新しいことばに出会う",
+          "c": "何があったか話す"
+        },
+        "discovery_lab": {
+          "a": "絵をじっくり見る",
+          "b": "次に何が起こるか言う",
+          "c": "気づいたことを分ける"
+        },
+        "time_machine": {
+          "a": "むかしの場所に行ってみる",
+          "b": "できごとを順番にならべる",
+          "c": "何が変わったか言う"
+        },
+        "code_studio": {
+          "a": "手順を順番にならべる",
+          "b": "パターンを見つける",
+          "c": "こわれたステップをさがす"
+        },
+        "voice_room": {
+          "a": "いっしょに言ってみる",
+          "b": "聞いてから、やってみる",
+          "c": "短いお話をする"
+        },
+        "calm_corner": {
+          "a": "気持ちに名前をつける",
+          "b": "落ち着く呼吸をひとつ",
+          "c": "助けのたのみ方を練習する"
+        },
+        "explorer_deck": {
+          "a": "地図で見つける",
+          "b": "ルートをたどる",
+          "c": "2つの場所をくらべる"
+        },
+        "music_studio": {
+          "a": "手びょうしでリズム",
+          "b": "パッドをタップ、読まなくて大丈夫",
+          "c": "聞いて合わせるゲーム"
+        },
+        "movement_mat": {
+          "a": "数に合わせて動く",
+          "b": "ストレッチできゅうけい",
+          "c": "バランスにちょうせん"
+        },
+        "language_cafe": {
+          "a": "あいさつをおぼえる",
+          "b": "聞いてから、言ってみる",
+          "c": "ことばと絵を合わせる"
+        },
+        "maker_bench": {
+          "a": "設計図から作る",
+          "b": "はかって、たしかめる",
+          "c": "ぐらぐらを直す"
+        },
+        "planning_desk": {
+          "a": "次の一歩を計画する",
+          "b": "短いチェックリストを作る",
+          "c": "大きな仕事を小分けにする"
+        },
+        "art_studio": {
+          "a": "色まぜをためす",
+          "b": "形からスケッチする",
+          "c": "作ったものについて話す"
+        }
+      }
+    },
+    "setup": {
+      "title": "わたしの学習設定",
+      "subtitle": "どの端末でも、レッスンの見え方・聞こえ方・聞き取り方をここで決めるよ。",
+      "loading": "設定を用意しているよ。",
+      "readFailed": "設定をいま開けませんでした。保存したえらびはちゃんと残っているよ。",
+      "retry": "もういちどやってみる",
+      "saved": "保存したよ。",
+      "waitingToSave": "保存待ちだよ。オンラインにもどったら保存されるよ。",
+      "saveFailed": "この変更は保存できなかったよ。もういちどやってみてね。",
+      "needsAdult": "これはおとなの人のOKが必要だよ。",
+      "notYours": "これはここでは変えられないものだよ。",
+      "floor": {
+        "title": "いつでもここに",
+        "chip": "オフにできないよ",
+        "body": "これはみんなのために、いつでもオンのままだよ。",
+        "items": {
+          "help": "ヘルプ",
+          "break": "きゅうけい",
+          "readAloud": "読み上げ",
+          "repeat": "もういちど",
+          "showDifferently": "べつの見せ方",
+          "scratchpad": "メモ帳",
+          "aacInput": "AAC",
+          "saveExit": "保存して終了",
+          "emergencyHelp": "きんきゅうヘルプ"
+        }
+      },
+      "prefs": {
+        "title": "わたしのこのみ",
+        "body": "いつでも変えられて、すぐに反映されるよ。",
+        "on": "オン",
+        "off": "オフ",
+        "pending": "保存待ち",
+        "adultSet": "おとなの人がオンにしたよ",
+        "rows": {
+          "largeText": {
+            "label": "文字を大きく、ゆったり",
+            "sub": "大きな文字と広めのすきま"
+          },
+          "dyslexiaFriendlyFont": {
+            "label": "読みやすい文字",
+            "sub": "読みやすい形のフォント"
+          },
+          "readAloud": {
+            "label": "読み上げてほしい",
+            "sub": "ことばを声で聞けるよ"
+          },
+          "captionsAlwaysOn": {
+            "label": "動画に字幕",
+            "sub": "いつでも表示するよ"
+          },
+          "visualSupports": {
+            "label": "絵がさき",
+            "sub": "ことばの前に絵で見せてね"
+          },
+          "audioFirst": {
+            "label": "音がさき",
+            "sub": "文字ではなく音から始めるよ"
+          },
+          "shorterSteps": {
+            "label": "短いステップ",
+            "sub": "小さく分けて、ひとつずつ"
+          },
+          "extraWaitTime": {
+            "label": "待ち時間を長く",
+            "sub": "次に進むまでの時間をゆっくりに"
+          },
+          "breakReminders": {
+            "label": "きゅうけいのお知らせ",
+            "sub": "ひと休みの合図だよ"
+          },
+          "extraHints": {
+            "label": "ヒント多め",
+            "sub": "ヒントは増えるけど、答えは言わないよ"
+          },
+          "reducedMotion": {
+            "label": "動きを少なく",
+            "sub": "画面が動かず、じっとしているよ"
+          },
+          "highContrast": {
+            "label": "コントラスト強め",
+            "sub": "色とふちをくっきりと"
+          },
+          "calmAudioCues": {
+            "label": "やさしい音",
+            "sub": "おちつきスペースの静かな合図"
+          },
+          "hapticsEnabled": {
+            "label": "ブルッと合図",
+            "sub": "何かあったとき、小さくふるえるよ"
+          },
+          "quietCelebration": {
+            "label": "静かなおいわい",
+            "sub": "できたことはシンプルな一行で知らせるよ"
+          },
+          "keyboardOptimized": {
+            "label": "キーボードで答える",
+            "sub": "タイピングとTabキー向けの作りだよ"
+          },
+          "aacEnabled": {
+            "label": "シンボルで答える",
+            "sub": "きみのボードやスイッチを使ってね"
+          }
+        },
+        "aacMethod": {
+          "label": "ボードの使い方",
+          "sub": "きみに合う方法をえらんでね",
+          "options": {
+            "touch": "タッチ",
+            "switch_1": "スイッチ1つ",
+            "switch_2": "スイッチ2つ",
+            "partner_assisted": "パートナーと",
+            "eye_gaze": "目で",
+            "head_pointer": "ヘッドポインター"
+          }
+        },
+        "scanDelay": {
+          "label": "スキャンの速さ",
+          "sub": "それぞれの選択肢が待ってくれる時間",
+          "value": "{seconds} 秒",
+          "min": "はやめ",
+          "max": "ゆっくり"
+        }
+      },
+      "session": {
+        "title": "きょうだけ",
+        "chip": "夜にはもどるよ",
+        "body": "このセッションだけのクイック切りかえだよ。",
+        "onState": "きょうはオン",
+        "offState": "オフ",
+        "items": {
+          "quietCelebration": "音を少なく",
+          "reducedMotion": "動きを少なく",
+          "extraWaitTime": "ゆっくりペース",
+          "aacEnabled": "シンボルで答える"
+        }
+      },
+      "adult": {
+        "title": "おとなの人といっしょに",
+        "body": "変えるのに、まずおとなの人のOKが必要なものもあるよ。",
+        "empty": "いまはおとなの人を待っているものはないよ。",
+        "askedWithName": "{name} にお願いしたよ · {when} から待っているよ",
+        "askedNoName": "おとなの人のOKを待っているよ · {when} にお願いしたよ",
+        "askedNoDate": "おとなの人のOKを待っているよ",
+        "turnOff": "「{support}」をオフにする",
+        "cancel": "お願いを取り消す",
+        "cancelAria": "{support} のお願いを取り消す",
+        "ask": "おとなの人にお願いする",
+        "askAria": "{support} についておとなの人にお願いする",
+        "adultSetBody": "おとなの人が設定したよ · 変えたいときはおとなの人に聞いてね",
+        "askFailed": "お願いが届かなかったよ。もういちどやってみてね。",
+        "cancelFailed": "そのお願いをいま取り消せませんでした。"
+      }
+    },
+    "recognition": {
+      "back": "ホーム",
+      "title": "わたしのできた！",
+      "titleScholar": "あゆみ",
+      "loading": "きみの「できた！」を用意しているよ…",
+      "errorTitle": "「できた！」をいま開けませんでした",
+      "errorBody": "きみの「できた！」はぶじだよ。少ししてからもういちどやってみてね。",
+      "listLabel": "きみの「できた！」",
+      "empty": "学ぶうちに「できた！」がここに出てくるよ。",
+      "celebrationsOn": "おいわい オン",
+      "celebrationsQuiet": "静かなおいわい オン",
+      "quietHint": "静かモードは、紙ふぶきと動きと音をオフにするよ。「できた！」はちゃんと残るよ。",
+      "quietSaved": "静かなおいわいをオンにしたよ。",
+      "celebrationsSaved": "おいわいをオンにしたよ。",
+      "saveFailed": "保存できなかったよ。もういちどやってみてね。",
+      "privacy": "見られるのはきみときみのおとなの人だけ。ランキングはぜったいにないよ。",
+      "optional": "このページは使わなくてもいいよ。「わたしの学習設定」でオフにできるよ。",
+      "manage": "設定する",
+      "completeQuiet": "レッスンがおわったよ。",
+      "kind": {
+        "effort": "がんばり続けた",
+        "revision": "もっとよくした",
+        "self_advocacy": "必要なことを伝えた",
+        "support_use": "ツールを使えた",
+        "persistence": "あきらめなかった",
+        "independence": "自分でやりきった",
+        "mastery": "新しいことをおぼえた",
+        "personal_goal": "きみの目標"
+      },
+      "kindPlain": {
+        "effort": "努力",
+        "revision": "見直し",
+        "self_advocacy": "自分から伝える力",
+        "support_use": "サポートの活用",
+        "persistence": "ねばり強さ",
+        "independence": "自分の力で",
+        "mastery": "習得",
+        "personal_goal": "自分の目標"
+      },
+      "evidence": {
+        "badge_first_lesson": "はじめてのレッスンをおえたよ",
+        "badge_lessons_10": "レッスンを10個おえたよ",
+        "badge_lessons_25": "レッスンを25個おえたよ",
+        "milestone_lesson_completed": "レッスンをひとつおえたよ"
       }
     }
   },
@@ -14904,7 +15706,8 @@
       "brain": "メインブレイン",
       "badgeLabel": "{label}、新着 {count} 件",
       "classroomSync": "クラス",
-      "classwork": "課題"
+      "classwork": "課題",
+      "work": "わたしの学習"
     },
     "actions": {
       "close": "閉じる",
@@ -20441,7 +21244,7 @@
       },
       "due": {
         "on": "{day} 提出",
-        "past": "{day} 期限 — まだ提出できます"
+        "past": "{day} まででした、まだ取り組めるよ"
       },
       "source": {
         "ASSIGNED": "割り当て済み",
