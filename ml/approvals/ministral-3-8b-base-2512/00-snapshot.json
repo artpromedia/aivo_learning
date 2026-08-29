@@ -1,5 +1,43 @@
 {
-  "approvalState": "metadata_unverified",
+  "approvalState": "license_reviewed",
+  "approvals": [
+    {
+      "decidedAt": "2026-08-29T00:00:00Z",
+      "fromState": "metadata_unverified",
+      "rationale": "Automated inspection returned no issues; verified directly against the bytes: weights are safetensors-only (4 HF shards; no pickle-family file and no .py anywhere in the snapshot); config.json declares no auto_map, so no remote-code hook exists; verify_cache re-hashed all 14 files and every digest matched. The 17.8GB consolidated.safetensors duplicate was recorded and NOT acquired (redundant beside the sharded weights). MATERIAL FINDINGS the reviewer must weigh: (1) VISION-LANGUAGE model (Mistral3ForConditionalGeneration, vision_config present, 218 of 531 tensors in the vision tower) \u2014 image/video parsing is additional attack surface; (2) tekken.json (Mistral-native tokenizer data) and params.json (Mistral-native config) are present in the snapshot as data files; the serving/training stack reads only the HF-format files. Cleared by the release authority in session 01Xgjg5X.",
+      "reviewKind": "security",
+      "reviewer": "ofemekapongofem@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:e9827be415c4c2be41ebe6a61a121be0bcff53990684f797b1107bf7bc0dadc0",
+        "signature": "dba4b069029e4a98692be08b66bec043fc150e735186b9686cf3a8783a8906b6",
+        "signedAt": "2026-08-29T02:35:40Z",
+        "signer": "ofemekapongofem@gmail.com"
+      },
+      "snapshotId": "snap-abe1f074b331f4f5",
+      "toState": "security_reviewed",
+      "weightsDigest": "sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679"
+    },
+    {
+      "decidedAt": "2026-08-29T00:00:00Z",
+      "fromState": "security_reviewed",
+      "rationale": "UNLIKE qwen3.5-9b-base, this repository ships NO standalone LICENSE file. The license role was satisfied by the acquisition service's declaration path: the FROZEN model card in this snapshot declares license: apache-2.0 in its YAML front matter (recorded in the snapshot document's licenseDeclaration; licenseTextDigest is null and honestly so). The declared identifier is on the closed MODEL_CARD_LICENSE_DECLARATION_ALLOWLIST. Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card (modelCardDigest sha256:7bf2b008327e1b27164a675099380ec516c1b42c59ff67e389333ec296276ed0). Apache-2.0 permits commercial use and derivative works and imposes no derivative-naming requirement, so it does not conflict with the closed aivo-* model-family contract. Cleared by the release authority in session 01Xgjg5X.",
+      "reviewKind": "legal",
+      "reviewer": "ofemekapongofem@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:9dba0464f12ace310d68ce8ab643c7872e62a990e7b2373dc80731ba6ae32742",
+        "signature": "c6ada8b5d46e975ebb2bf1f81e38e7aa4e23a39bec54c40bdd7bd3808f6ea9a8",
+        "signedAt": "2026-08-29T02:36:24Z",
+        "signer": "ofemekapongofem@gmail.com"
+      },
+      "snapshotId": "snap-abe1f074b331f4f5",
+      "toState": "license_reviewed",
+      "weightsDigest": "sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679"
+    }
+  ],
   "candidateId": "ministral-3-8b-base-2512",
   "capturedAt": "2026-08-29T02:09:35Z",
   "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
