@@ -1,2 +1,15 @@
 # Shell scripts must stay LF (CRLF breaks bash)
 *.sh text eol=lf
+
+# Digest-pinned artifacts. These files' sha256 IS their contract — manifests
+# and seed items pin them, and tests fail closed on any drift. Git's CRLF
+# translation rewrites the bytes at checkout, so on Windows the working tree
+# hashed to a different digest than the one committed (ml/datasets'
+# nova-agent.jsonl: on-disk ec6c95e4… vs pinned ef7f131d…, every one of its
+# 620 newlines converted). Pin the line endings so the bytes are identical on
+# every platform.
+ml/datasets/** text eol=lf
+ml/evals/**/*.json text eol=lf
+
+# The synthetic eval fixtures are digest-pinned images: never transform them.
+*.png binary

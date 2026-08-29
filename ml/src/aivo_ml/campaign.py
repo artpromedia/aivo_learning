@@ -153,7 +153,10 @@ def _resolve_corpus_dir(storage_uri: str, corpus_root: str | Path) -> Path:
     if parsed.scheme != "file":
         raise ValueError(f"unsupported storage uri scheme: {parsed.scheme!r} (file:// only)")
     root = Path(corpus_root).resolve()
-    candidate = Path(parsed.path).resolve()
+    # url2pathname, not Path(parsed.path): the URI path keeps a leading slash
+    # ("/C:/corpora") which Path resolves drive-relative on Windows, and it is
+    # percent-encoded, so a corpus directory containing a space would not match.
+    candidate = Path(urllib.request.url2pathname(parsed.path)).resolve()
     if not candidate.is_relative_to(root):
         raise ValueError(f"storage uri {candidate} escapes corpus root {root}")
     return candidate
