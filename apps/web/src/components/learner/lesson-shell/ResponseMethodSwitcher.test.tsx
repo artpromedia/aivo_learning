@@ -117,7 +117,7 @@ describe("ResponseMethodSwitcher", () => {
     const link = host.querySelector<HTMLAnchorElement>("a")!;
     expect(link).toBeTruthy();
     expect(link.getAttribute("href")).toBe("/learner/setup");
-    expect(host.textContent).toContain("adultChange");
+    expect(host.textContent).toContain("Ask a grown-up to change it");
   });
 
   it("switching between methods an adult did not configure says nothing about adults", () => {
@@ -128,13 +128,13 @@ describe("ResponseMethodSwitcher", () => {
 
   it("says nothing about saving unless a write really did not land", () => {
     render({ current: "tap" });
-    expect(host.textContent).not.toContain("notSaved");
+    expect(host.textContent).not.toContain("did not save");
     act(() => root!.unmount());
     host.remove();
 
     render({ current: "tap", notSaved: true });
     const status = host.querySelector('[role="status"]')!;
-    expect(status.textContent).toContain("notSaved");
+    expect(status.textContent).toContain("It did not save for next time.");
   });
 
   it("is a named modal dialog with focus inside, and Escape closes it", () => {
