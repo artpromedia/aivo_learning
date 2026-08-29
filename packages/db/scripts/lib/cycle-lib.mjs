@@ -223,7 +223,8 @@ export async function bookkeepingCount(adapter) {
  *                 machinery is proven even on PRs that add no migrations.
  *
  * `tags` is the ordered list of forward migration identifiers (journal tags or
- * sorted file basenames). Returns { total, newTags, window, baseline }.
+ * sorted file basenames). `newTags` are Git-new; `windowTags` are every tag the
+ * cycle will execute, including the minimum window.
  */
 export function resolveBaseline({ tags, dirForGit, explicit, baseRef, minWindow = 3 }) {
   const total = tags.length;
@@ -232,7 +233,8 @@ export function resolveBaseline({ tags, dirForGit, explicit, baseRef, minWindow 
     if (!Number.isInteger(b) || b < 0 || b > total) {
       throw new Error(`--baseline must be an integer in [0, ${total}] (got ${explicit})`);
     }
-    return { total, newTags: tags.slice(b), window: total - b, baseline: b };
+    const windowTags = tags.slice(b);
+    return { total, newTags: windowTags, windowTags, window: total - b, baseline: b };
   }
   const ref = baseRef || process.env.BASELINE_REF || "origin/main";
   let newFiles = [];
@@ -267,7 +269,8 @@ export function resolveBaseline({ tags, dirForGit, explicit, baseRef, minWindow 
   const newSet = new Set(newFiles);
   const newTags = tags.filter((t) => newSet.has(t));
   const window = Math.min(total, Math.max(newTags.length, minWindow));
-  return { total, newTags, window, baseline: total - window };
+  const baseline = total - window;
+  return { total, newTags, windowTags: tags.slice(baseline), window, baseline };
 }
 
 // ---------------------------------------------------------------------------

@@ -12,13 +12,15 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 // parity is verified — set HELP_REDIRECTS_PERMANENT=true. See docs/help-center-route-map.json.
 const HELP_CENTER_URL = (process.env.NEXT_PUBLIC_HELP_CENTER_URL ?? "https://help.aivolearning.com").replace(/\/$/, "");
 const HELP_REDIRECTS_PERMANENT = process.env.HELP_REDIRECTS_PERMANENT === "true";
+const serverBuild = process.env.NEXT_BUILD_TARGET === "server";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   // Emit a self-contained server bundle (.next/standalone) so the container/server deploy ships
-  // just that + static assets instead of the whole monorepo + node_modules. See apps/web/Dockerfile.
-  output: "standalone",
+  // just that + static assets instead of the whole monorepo + node_modules. The k6 workflow uses
+  // `next start` directly and opts out of the unused tracing copy with NEXT_BUILD_TARGET=server.
+  ...(serverBuild ? {} : { output: "standalone" }),
   // Monorepo: trace from the repo root so PGlite's WASM and any hoisted deps are copied in.
   outputFileTracingRoot: path.join(__dirname, "../../"),
   // PGlite ships WASM and must not be bundled — it runs in the Node server runtime

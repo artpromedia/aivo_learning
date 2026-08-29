@@ -84,7 +84,7 @@ export function parseSnapshotArgs(argv) {
 
 /**
  * Build the baseline snapshot. Returns
- *   { adapter, plan: {total,newTags,window,baseline}, seeded, skipped }
+ *   { adapter, plan: {total,newTags,windowTags,window,baseline}, seeded, skipped }
  * The caller owns adapter.close().
  */
 export async function buildSanitizedSnapshot(args) {
@@ -128,6 +128,7 @@ async function main() {
     baseline: plan.baseline,
     rollbackWindow: plan.window,
     newMigrations: plan.newTags,
+    windowMigrations: plan.windowTags,
     seededRows: seeded,
     skippedTables: skipped,
   };
