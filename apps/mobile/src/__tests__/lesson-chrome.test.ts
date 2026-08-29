@@ -89,10 +89,11 @@ test("switch-scan hoist: ScanControlBar is exported and mounted inside every she
   assert.match(chat, /<ScanControlBar inline \/>/);
 });
 
-test("the W2 Support sheet carries the prototype-ordered supports, filtered by the shared contract", () => {
+test("the W2 Support sheet carries the prototype-ordered supports, never filtered", () => {
   const shellW2 = read("apps/mobile/src/components/lessonShellW2.tsx");
-  // Canonical item ids, in W2 §4.7 order (scratchpad omitted — no in-lesson
-  // scratchpad surface exists, exactly as on web's SupportTray call).
+  // Canonical item ids, in W2 §4.7 order (scratchpad not composed here: no
+  // in-lesson scratchpad surface exists on native yet, and a dead control is
+  // worse than a missing one).
   const order = ["read_aloud", "show_differently", "hint", "ask_tutor", "break", "aac_input", "save_exit"];
   let last = -1;
   for (const id of order) {
@@ -100,8 +101,13 @@ test("the W2 Support sheet carries the prototype-ordered supports, filtered by t
     assert.ok(at > last, `support item ${id} must appear in W2 §4.7 order`);
     last = at;
   }
-  // Filtering + compaction come from the contract, never hand-coded rules.
-  assert.match(shellW2, /presentation\.hiddenSupportItems\.has\(item\.id\)/);
+  // Rule 6: the sheet NEVER filters. hiddenSupportItems is retired, and
+  // compaction (how an item is drawn) still comes from the shared contract.
+  assert.ok(
+    !shellW2.includes("hiddenSupportItems"),
+    "the retired hiddenSupportItems filter must not come back",
+  );
+  assert.match(shellW2, /const items = all;/);
   assert.match(shellW2, /presentation\.compactSupportLabels/);
   // The ladder's final rung reviews with the tutor — never an answer.
   assert.match(shellW2, /finalRung \? onAskTutor : onHint/);

@@ -10,10 +10,11 @@ import { render, screen, fireEvent } from "@testing-library/react-native";
  *      the app-root scan bar — it must host its OWN Move/Select bar so a
  *      switch user can operate it (SwitchScan hoist pattern, spec §10). Same
  *      for the phone chat sheet.
- *   2. The sheet carries the W2 §4.7 supports in the prototype's fixed order,
- *      filtered by the SHARED lessonShellPresentation contract — Standard
- *      shows full labels + subs; Non-Verbal loses "Show me differently" and
- *      "Ask {tutor}" and collapses labels to their first word.
+ *   2. The sheet carries the W2 §4.7 supports in the prototype's fixed order
+ *      and never filters any of them (rule 6). The SHARED
+ *      lessonShellPresentation contract changes only how they are drawn:
+ *      Standard shows full labels + subs; Non-Verbal keeps every item and
+ *      collapses labels to their first word.
  *   3. The hint entry drives the REAL server ladder seam (onHint), and the
  *      ladder's final rung reviews the attempt with the tutor (onAskTutor) —
  *      never an answer.
@@ -109,12 +110,14 @@ test("Standard profile: the W2 §4.7 supports in prototype order, full labels + 
   expect(handlers.onSaveExit).toHaveBeenCalledTimes(1);
 });
 
-test("Non-Verbal profile: contract filtering removes show-differently + ask-tutor; labels compact to first word", () => {
+test("Non-Verbal profile: rule 6 keeps every support present; labels compact to first word", () => {
   renderSheet({ presentation: lessonShellPresentation("non_verbal", "g35", { narrow: true, sideNavCapable: false }) });
   const ids = screen
     .getAllByTestId(/^support-item-/, Q)
     .map((node) => node.props.testID.replace("support-item-", ""));
-  expect(ids).toEqual(["read_aloud", "hint", "break", "aac_input", "save_exit"]);
+  // show_differently and ask_tutor used to be REMOVED for this profile. The
+  // contract now re-presents them instead: nothing is ever filtered out.
+  expect(ids).toEqual(["read_aloud", "show_differently", "hint", "ask_tutor", "break", "aac_input", "save_exit"]);
   // First-word labels, subs hidden.
   expect(screen.getByText("Read", Q)).toBeTruthy();
   expect(screen.queryByText("Read aloud", Q)).toBeNull();

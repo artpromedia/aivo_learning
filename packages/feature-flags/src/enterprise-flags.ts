@@ -45,7 +45,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   stageRealSpeechCapture: "AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE",
   legacyClientBaseline: "AIVO_FEATURE_LEGACY_CLIENT_BASELINE",
   evidenceProfileSynthesis: "AIVO_FEATURE_EVIDENCE_PROFILE_SYNTHESIS",
-  // ── AIVO Focus (Phase 26 rollout controls — see docs/focus/rollout.md) ──
+  // ── AIVO Focus (Phase 26 rollout controls, see docs/focus/rollout.md) ──
   focusSessions: "AIVO_FEATURE_FOCUS_SESSIONS",
   focusIosShields: "AIVO_FEATURE_FOCUS_IOS_SHIELDS",
   focusAndroidPinning: "AIVO_FEATURE_FOCUS_ANDROID_PINNING",
@@ -60,7 +60,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   classroomSyncFocus: "AIVO_FEATURE_CLASSROOM_SYNC_FOCUS",
   classroomSyncNotifications: "AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS",
   // Syllabus-sync + holiday-learning program (design handoff S0-S6).
-  // curriculumTargetV2 is a KILL SWITCH (default ON — the primary Lesson
+  // curriculumTargetV2 is a KILL SWITCH (default ON: the primary Lesson
   // Shell's canonical-resolver integration IS the shipped path); the four
   // surface flags are dark-launch rollout gates.
   curriculumTargetV2: "AIVO_FEATURE_CURRICULUM_TARGET_V2",
@@ -81,10 +81,17 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // isolation). Requires personalizedLessonExplainers; budget-capped via
   // AIVO_EXPLAINER_SESSION_UNIQUE_DAILY_CAP.
   sessionUniqueExplainers: "AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS",
+  // Explicit pilot gate for the deterministic storyboard explainer. It is an
+  // OR alongside personalizedLessonExplainers (either flag enables the
+  // explainer), so a pilot cohort can be opened without flipping the GA flag.
+  // Rollout gate, so it defaults OFF; the AIVO_KILL_LESSON_EXPLAINERS kill
+  // switch still beats both flags, and this key derives its own
+  // AIVO_KILL_LESSON_EXPLAINER_STORYBOARD_PILOT kill.
+  lessonExplainerStoryboardPilot: "AIVO_FEATURE_LESSON_EXPLAINER_STORYBOARD_PILOT",
   // Ed-Fi SEDM 6.1 early-access export adapter (docs/iep-platform/
   // INTEROPERABILITY_PLAN.md). integration-svc EXPORT-only adapter reading
   // iep-svc's canonical HTTP read APIs (never sped_* tables directly).
-  // Dark-launch default OFF per tenant — the upstream Ed-Fi data-standard
+  // Dark-launch default OFF per tenant: the upstream Ed-Fi data-standard
   // domain is itself early access and unpinned upstream.
   edfiSedm61: "AIVO_FEATURE_EDFI_SEDM_61",
   // District IEP replacement platform cutover (docs/iep-platform/
@@ -95,7 +102,7 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // services/iep-svc replacement route, while reads keep serving during the
   // compatibility window. Always resolved per tenant via the
   // district_settings override this package's tenant-flag resolver already
-  // serves (Sprint B2) — never a global rollout switch.
+  // serves (Sprint B2), never a global rollout switch.
   iepCanonicalCutover: "AIVO_FEATURE_IEP_CANONICAL_CUTOVER",
 } as const;
 
@@ -106,7 +113,7 @@ export type EnterpriseFeatureFlags = Record<EnterpriseFlagKey, boolean>;
 /**
  * Kill-switch env name for a manifest flag: `AIVO_KILL_<NAME>` derives from
  * the flag env by dropping the `AIVO_FEATURE_` prefix (same derivation as
- * tenant-flags' killSwitchEnvVar — kept here so the BASE resolver can apply
+ * tenant-flags' killSwitchEnvVar, kept here so the BASE resolver can apply
  * it; tenant-flags re-exports this one).
  */
 export function enterpriseKillSwitchEnvVar(key: EnterpriseFlagKey): string {
@@ -157,10 +164,10 @@ export function resolveEnterpriseFlags(
       false,
     ),
     // ONE authoritative resolution (kill-switch semantics; see
-    // resolveDistrictEnterpriseMode). Every reader — this manifest,
-    // districtEnterpriseModeEnabled (admin-svc route gate + web layout), and
-    // tenant-svc's 409 gate — resolves through the same function so the
-    // effective state can never fork by call site again (2026-08 outage:
+    // resolveDistrictEnterpriseMode). Every reader resolves through the same
+    // function: this manifest, districtEnterpriseModeEnabled (admin-svc route
+    // gate + web layout), and tenant-svc's 409 gate. The effective state can
+    // never fork by call site again (2026-08 outage:
     // this key defaulted false while districtEnterpriseModeEnabled defaulted
     // production-off/dev-on, and the two disagreed with the flag console's
     // documented GA default of true).
@@ -168,7 +175,7 @@ export function resolveEnterpriseFlags(
     // Enforcement owner: packages/security/src/flags.ts
     // (ADMIN_ENTERPRISE.DELEGATED_ADMIN_RBAC_V2 → identity-svc / admin guards).
     // This manifest key is a read-model of the SAME env var with the SAME
-    // default semantics (ON in production, OFF elsewhere — see
+    // default semantics (ON in production, OFF elsewhere; see
     // loadAdminEnterpriseFlags) so the admin flag console reports the
     // enforced value instead of a stale duplicate.
     delegatedAdminRbacV2: readBooleanFromSource(
@@ -247,7 +254,7 @@ export function resolveEnterpriseFlags(
       true,
     ),
     // AIVO Focus rollout gates: default OFF (server-entitlement-driven
-    // clients see Focus only when the deployment opts a stage in — see
+    // clients see Focus only when the deployment opts a stage in; see
     // docs/focus/rollout.md for the 8-step order these flags gate).
     focusSessions: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.focusSessions, false),
     focusIosShields: readBooleanFromSource(
@@ -268,14 +275,14 @@ export function resolveEnterpriseFlags(
     // Default TRUE (kill-switch, adaptiveBaselineV2 pattern): v2 is THE
     // shipped Focus session protocol; the flag exists so operators can force
     // v1-only acceptance during an incident. In-flight v2 sessions are never
-    // stranded by flipping it — they settle through their idempotent
+    // stranded by flipping it: they settle through their idempotent
     // terminal path (release verify / lazy max-duration expiry).
     focusSessionV2Protocol: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.focusSessionV2Protocol,
       true,
     ),
-    // Classroom Sync (ADR 0044): all default OFF — dark-launch first.
+    // Classroom Sync (ADR 0044): all default OFF, dark-launch first.
     classroomSync: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.classroomSync, false),
     classroomSyncSubmissions: readBooleanFromSource(
       source,
@@ -335,6 +342,13 @@ export function resolveEnterpriseFlags(
       ENTERPRISE_FLAG_ENV_VARS.sessionUniqueExplainers,
       false,
     ),
+    // Rollout gate, not a kill switch: default FALSE so an absent ConfigMap
+    // entry keeps the pilot closed rather than opening it silently.
+    lessonExplainerStoryboardPilot: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.lessonExplainerStoryboardPilot,
+      false,
+    ),
     edfiSedm61: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.edfiSedm61, false),
     iepCanonicalCutover: readBooleanFromSource(
       source,
@@ -361,11 +375,11 @@ export const FOCUS_FLAG_KEYS = [
 ] as const satisfies readonly EnterpriseFlagKey[];
 
 /**
- * `AIVO_KILL_FOCUS` — the ONE env var that stops the whole Focus feature
+ * `AIVO_KILL_FOCUS`, the ONE env var that stops the whole Focus feature
  * family at once (on top of the per-flag `AIVO_KILL_FOCUS_*` switches the
  * tenant resolver already derives via {@link killSwitchEnvVar}-style naming).
  *
- * Semantics (design invariant — a kill can never strand a child):
+ * Semantics (design invariant, a kill can never strand a child):
  *   - Blocks NEW Focus session starts everywhere, instantly.
  *   - NEVER strands active sessions: sessions already running keep their
  *     pinned policy and settle through their idempotent terminal path
@@ -392,7 +406,7 @@ export function isFocusGloballyKilled(
 export const enterpriseFeatureFlags: EnterpriseFeatureFlags = resolveEnterpriseFlags();
 
 // ---------------------------------------------------------------------------
-// districtEnterpriseMode — ONE authoritative deployment contract.
+// districtEnterpriseMode: ONE authoritative deployment contract.
 // ---------------------------------------------------------------------------
 
 /**
@@ -400,7 +414,7 @@ export const enterpriseFeatureFlags: EnterpriseFeatureFlags = resolveEnterpriseF
  * `configError` is the fail-closed signal: the env var was PRESENT but
  * unparseable, so the deployment is misconfigured. Consumers must treat the
  * capability as disabled AND surface the error at boot/readiness (admin-svc
- * /ready reports a failing `district_flag_config` check) — never silently
+ * /ready reports a failing `district_flag_config` check), never silently
  * fall back to a default.
  */
 export interface DistrictEnterpriseModeResolution {
@@ -420,12 +434,12 @@ export interface DistrictEnterpriseModeResolution {
  * school-overview + reports, and the web `/admin/district` console).
  *
  * The district console is GA, so this flag is a KILL SWITCH, not a rollout
- * gate (2026-08 /admin outage repair — the old "OFF in production when
+ * gate (2026-08 /admin outage repair: the old "OFF in production when
  * unset" default made a missing ConfigMap mount silently 404 a shipped
  * customer capability while the web half stayed on):
  *
  *   - ABSENT         → enabled (shipped default), in EVERY NODE_ENV.
- *   - explicit falsy  → disabled — the one deliberate way to turn it off.
+ *   - explicit falsy  → disabled, the one deliberate way to turn it off.
  *   - explicit truthy → enabled.
  *   - INVALID value   → fail closed: `enabled: false` plus `configError`,
  *                       which admin-svc readiness surfaces as a failing
@@ -471,7 +485,7 @@ export function districtEnterpriseModeEnabled(
 }
 
 // ---------------------------------------------------------------------------
-// Sprint 12 — admin surface metadata. Pairs every flag with a human-
+// Sprint 12: admin surface metadata. Pairs every flag with a human-
 // readable label, description, and risk band so the platform-admin
 // feature-flag UI can render a calm read-only inventory instead of
 // guessing what AIVO_FEATURE_... env vars mean.
@@ -484,7 +498,7 @@ export interface FlagMeta {
   envVar: string;
   label: string;
   description: string;
-  /** Where the flag's reach lives — used as the section heading. */
+  /** Where the flag's reach lives, used as the section heading. */
   surface: "ai" | "enterprise" | "integrations" | "ux";
   riskBand: FlagRiskBand;
   defaultValue: boolean;
@@ -612,7 +626,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.tutorAgenticMode,
     label: "Agentic tutor mode (eval-gated, all subjects)",
     description:
-      "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Implemented for all 14 tutors (services/tutor-svc/src/agent + services/ai-svc/src/ai_svc/agent, session route /api/tutors/agent-session); deterministic player when off. Defaults OFF and must stay OFF until live-agent certification passes: production boot verification requires a sealed scorecard bound to the exact deployed image digests (AGENT_SCORECARD_PATH / AGENT_IMAGE_DIGEST) with every enabled tutor passing — the scripted all-14 behavior harness proves guard/ladder plumbing only, not live decision quality.",
+      "In-lesson tutor agent loop: the tutor observes each answer and may insert scaffolds, remediation, or breaks. Implemented for all 14 tutors (services/tutor-svc/src/agent + services/ai-svc/src/ai_svc/agent, session route /api/tutors/agent-session); deterministic player when off. Defaults OFF and must stay OFF until live-agent certification passes: production boot verification requires a sealed scorecard bound to the exact deployed image digests (AGENT_SCORECARD_PATH / AGENT_IMAGE_DIGEST) with every enabled tutor passing. The scripted all-14 behavior harness proves guard/ladder plumbing only, not live decision quality.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,
@@ -642,7 +656,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.baselineLlmPersonalization,
     label: "Baseline LLM personalization",
     description:
-      "Dev/test-only pool generation for the adaptive baseline, governed by the psychometric contract: wholly-generated items have no calibrated blueprint, so they are NEVER served for scored measurement and NEVER move theta in any environment. The flag alone does nothing — pool generation additionally requires AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL=true and is refused outright in production/staging (evaluateScoredPoolPersonalization); when it runs, generated items ride in the session snapshot as held-for-offline-calibration material only, and the reviewed calibrated bank remains the sole scored source. The certified path for AI personalization of SCORED items is the blueprint-preserving presenter under AIVO_BASELINE_ITEM_MODE (sealed-scorecard gated). Kill-switch semantics retained: OFF disables generation everywhere.",
+      "Dev/test-only pool generation for the adaptive baseline, governed by the psychometric contract: wholly-generated items have no calibrated blueprint, so they are NEVER served for scored measurement and NEVER move theta in any environment. The flag alone does nothing: pool generation additionally requires AIVO_BASELINE_ALLOW_UNCALIBRATED_POOL=true and is refused outright in production/staging (evaluateScoredPoolPersonalization); when it runs, generated items ride in the session snapshot as held-for-offline-calibration material only, and the reviewed calibrated bank remains the sole scored source. The certified path for AI personalization of SCORED items is the blueprint-preserving presenter under AIVO_BASELINE_ITEM_MODE (sealed-scorecard gated). Kill-switch semantics retained: OFF disables generation everywhere.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: true,
@@ -652,7 +666,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.generatedLessons,
     label: "Generated lesson scripts (kill switch)",
     description:
-      "Back-compat KILL SWITCH for the LLM Lesson Shell pipeline: explicitly setting this flag false forces AIVO_LESSON_SCRIPT_MODE to authored_only regardless of the mode value — one env flip stops all generation. It never enables generation by itself: AIVO_LESSON_SCRIPT_MODE (authored_only | llm_preferred | llm_required, default authored_only) is the enablement mechanism, and llm modes are certification-gated — learning-svc refuses to boot in production/staging without a sealed generated-lesson scorecard bound to the exact image digest, prompt version, and model policy (docs/quality/generated-lesson-scorecard.schema.json; pnpm lesson:eval:verify). Quality-gated scripts serve from the generated_lesson_scripts ledger; an authored fallback always persists+events its typed reason (lesson.source_served), never silently.",
+      "Back-compat KILL SWITCH for the LLM Lesson Shell pipeline: explicitly setting this flag false forces AIVO_LESSON_SCRIPT_MODE to authored_only regardless of the mode value: one env flip stops all generation. It never enables generation by itself: AIVO_LESSON_SCRIPT_MODE (authored_only | llm_preferred | llm_required, default authored_only) is the enablement mechanism, and llm modes are certification-gated: learning-svc refuses to boot in production/staging without a sealed generated-lesson scorecard bound to the exact image digest, prompt version, and model policy (docs/quality/generated-lesson-scorecard.schema.json; pnpm lesson:eval:verify). Quality-gated scripts serve from the generated_lesson_scripts ledger; an authored fallback always persists+events its typed reason (lesson.source_served), never silently.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,
@@ -692,7 +706,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.focusSessions,
     label: "AIVO Focus sessions (master rollout)",
     description:
-      "Master rollout gate for the AIVO Focus add-on session engine: with it OFF the server refuses to START new Focus sessions and clients render Focus as not-yet-available (client gating is server-entitlement-driven; mobile has no env flags by design). Rollout order + per-step flag flips: docs/focus/rollout.md. Incident control: AIVO_KILL_FOCUS is the global Focus kill — it blocks NEW session starts across the whole family but NEVER strands active sessions, which settle through their idempotent terminal path (completion, verified adult release, or lazy max-duration expiry); emergency exit, breaks, and accessibility tools are never flag-gated.",
+      "Master rollout gate for the AIVO Focus add-on session engine: with it OFF the server refuses to START new Focus sessions and clients render Focus as not-yet-available (client gating is server-entitlement-driven; mobile has no env flags by design). Rollout order + per-step flag flips: docs/focus/rollout.md. Incident control: AIVO_KILL_FOCUS is the global Focus kill: it blocks NEW session starts across the whole family but NEVER strands active sessions, which settle through their idempotent terminal path (completion, verified adult release, or lazy max-duration expiry); emergency exit, breaks, and accessibility tools are never flag-gated.",
     surface: "ux",
     riskBand: "high",
     defaultValue: false,
@@ -702,7 +716,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.focusIosShields,
     label: "Focus iOS Screen Time shields",
     description:
-      "Allows iOS devices to ENGAGE Family Controls / ManagedSettings shields for Focus sessions. OFF → iOS devices run honest Focus Guard only (in_app_focus_only) and readiness never advertises the shield tier. Hard external dependency: Apple's Family Controls DISTRIBUTION entitlement (docs/mobile-app/22-ios-family-controls.md) — readiness reporting stays failed-closed until the grant is recorded, so this flag must stay OFF in production until then. Kill (AIVO_KILL_FOCUS_IOS_SHIELDS or global AIVO_KILL_FOCUS): new sessions start guard-only; active shielded sessions settle normally — shields clear at their DeviceActivity interval end or lazy expiry, never stranding a child.",
+      "Allows iOS devices to ENGAGE Family Controls / ManagedSettings shields for Focus sessions. OFF → iOS devices run honest Focus Guard only (in_app_focus_only) and readiness never advertises the shield tier. Hard external dependency: Apple's Family Controls DISTRIBUTION entitlement (docs/mobile-app/22-ios-family-controls.md). Readiness reporting stays failed-closed until the grant is recorded, so this flag must stay OFF in production until then. Kill (AIVO_KILL_FOCUS_IOS_SHIELDS or global AIVO_KILL_FOCUS): new sessions start guard-only; active shielded sessions settle normally: shields clear at their DeviceActivity interval end or lazy expiry, never stranding a child.",
     surface: "ux",
     riskBand: "high",
     defaultValue: false,
@@ -712,7 +726,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.focusAndroidPinning,
     label: "Focus Android screen pinning",
     description:
-      "Allows standard (unmanaged) Android devices to use OS screen pinning as the Focus protection tier (android_screen_pinning — always labelled as exitable via the device's own gesture, NEVER as a device lock). OFF → standard Android runs Focus Guard only. Kill semantics as the family: blocks new pinned sessions only; a session already pinned finishes and settles via its idempotent terminal path (the OS gesture always remains available to an adult).",
+      "Allows standard (unmanaged) Android devices to use OS screen pinning as the Focus protection tier (android_screen_pinning, always labelled as exitable via the device's own gesture, NEVER as a device lock). OFF → standard Android runs Focus Guard only. Kill semantics as the family: blocks new pinned sessions only; a session already pinned finishes and settles via its idempotent terminal path (the OS gesture always remains available to an adult).",
     surface: "ux",
     riskBand: "medium",
     defaultValue: false,
@@ -722,7 +736,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.focusManagedAndroid,
     label: "Focus managed Android (Device Owner lock task)",
     description:
-      "Enables the managed-Android Focus path: Android Enterprise QR provisioning into Device Owner, the 6-test lock-task verification suite, and the managed_android_lock_task tier ('Device locked to AIVO' may render ONLY after that verification passes — never from purchase or provisioning alone). OFF → no new managed provisioning or lock-task sessions; enrolled fleets keep policy sync. Kill (per-flag or global AIVO_KILL_FOCUS): blocks NEW lock-task sessions; devices already locked release through the verified release rail or lazy max-duration expiry — a kill never strands a locked device.",
+      "Enables the managed-Android Focus path: Android Enterprise QR provisioning into Device Owner, the 6-test lock-task verification suite, and the managed_android_lock_task tier ('Device locked to AIVO' may render ONLY after that verification passes, never from purchase or provisioning alone). OFF → no new managed provisioning or lock-task sessions; enrolled fleets keep policy sync. Kill (per-flag or global AIVO_KILL_FOCUS): blocks NEW lock-task sessions; devices already locked release through the verified release rail or lazy max-duration expiry. A kill never strands a locked device.",
     surface: "enterprise",
     riskBand: "high",
     defaultValue: false,
@@ -732,7 +746,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.focusSessionV2Protocol,
     label: "Focus session protocol v2 acceptance (kill switch)",
     description:
-      "Server acceptance of the Focus session v2 wire protocol (capability-verified session records + release-ack rail). Default TRUE — v2 IS the shipped protocol; this is a KILL SWITCH, not a rollout gate (adaptiveBaselineV2 pattern: a missing configmap must not silently break shipped sessions). Flipping OFF forces v1-only acceptance for NEW sessions; in-flight v2 sessions are never rejected mid-session — they settle through their idempotent terminal path. The global AIVO_KILL_FOCUS also forces this off (v1-only) as part of stopping the family.",
+      "Server acceptance of the Focus session v2 wire protocol (capability-verified session records + release-ack rail). Default TRUE: v2 IS the shipped protocol; this is a KILL SWITCH, not a rollout gate (adaptiveBaselineV2 pattern: a missing configmap must not silently break shipped sessions). Flipping OFF forces v1-only acceptance for NEW sessions; in-flight v2 sessions are never rejected mid-session: they settle through their idempotent terminal path. The global AIVO_KILL_FOCUS also forces this off (v1-only) as part of stopping the family.",
     surface: "ux",
     riskBand: "medium",
     defaultValue: true,
@@ -782,7 +796,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.curriculumTargetV2,
     label: "Canonical instructional target (Lesson Shell)",
     description:
-      "KILL SWITCH for the primary Lesson Shell's live curriculum resolution (brain-svc resolver + Classroom Sync focus overlay). Default TRUE — the canonical target IS the shipped path. Flipping OFF stops the resolver/focus calls for new lesson prepares; sessions persist an honest feature_disabled degraded provenance instead of a fabricated school-sync claim.",
+      "KILL SWITCH for the primary Lesson Shell's live curriculum resolution (brain-svc resolver + Classroom Sync focus overlay). Default TRUE: the canonical target IS the shipped path. Flipping OFF stops the resolver/focus calls for new lesson prepares; sessions persist an honest feature_disabled degraded provenance instead of a fabricated school-sync claim.",
     surface: "ai",
     riskBand: "high",
     defaultValue: true,
@@ -842,7 +856,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.syllabusAssistant,
     label: "Teacher Syllabus Builder assistant",
     description:
-      "The teacher_syllabus assistant workflow (Guide me / Build with AIVO): conversation-driven curriculum drafting into REAL NEEDS_REVIEW versions. The assistant can never publish — PublishSheet stays the only publish path. Requires planningAssistant. OFF → entry points absent; upload/paste/author/review/publish unchanged.",
+      "The teacher_syllabus assistant workflow (Guide me / Build with AIVO): conversation-driven curriculum drafting into REAL NEEDS_REVIEW versions. The assistant can never publish: PublishSheet stays the only publish path. Requires planningAssistant. OFF → entry points absent; upload/paste/author/review/publish unchanged.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,
@@ -852,7 +866,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.holidayLearningAssistant,
     label: "Parent Holiday Planner assistant",
     description:
-      "The parent_holiday_learning assistant workflow: conversational holiday-plan drafting over the deterministic planner. Approval and activation stay separate authenticated commands — never assistant turns. Requires planningAssistant. OFF → assistant entry absent; the manual break/preferences/preview/approve flow (holidayPlans flag) unchanged; an ACTIVE plan keeps running.",
+      "The parent_holiday_learning assistant workflow: conversational holiday-plan drafting over the deterministic planner. Approval and activation stay separate authenticated commands, never assistant turns. Requires planningAssistant. OFF → assistant entry absent; the manual break/preferences/preview/approve flow (holidayPlans flag) unchanged; an ACTIVE plan keeps running.",
     surface: "ai",
     riskBand: "medium",
     defaultValue: false,
@@ -877,12 +891,22 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     riskBand: "low",
     defaultValue: false,
   },
+  lessonExplainerStoryboardPilot: {
+    key: "lessonExplainerStoryboardPilot",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.lessonExplainerStoryboardPilot,
+    label: "Storyboard explainer pilot",
+    description:
+      "Explicit rollout gate for the deterministic storyboard explainer, so a pilot cohort can be opened without flipping the GA personalizedLessonExplainers flag. Enablement is an OR of the two: either flag ON attaches the descriptor, both OFF keeps the ready stage exactly as before. Content stays the same deterministic storyboard composed from the validated lesson script (ADR 0017): no generation at play time, no effect on mastery, skip always available. Kill switches beat both flags, the family-wide AIVO_KILL_LESSON_EXPLAINERS and this key's own AIVO_KILL_LESSON_EXPLAINER_STORYBOARD_PILOT.",
+    surface: "ux",
+    riskBand: "low",
+    defaultValue: false,
+  },
   edfiSedm61: {
     key: "edfiSedm61",
     envVar: ENTERPRISE_FLAG_ENV_VARS.edfiSedm61,
     label: "Ed-Fi SEDM 6.1 export adapter (early access)",
     description:
-      "Versioned, pinned EXPORT-only adapter (edfi-sedm/6.1/adapter@1.0.0) mapping the canonical IEP legal record — read from iep-svc's HTTP APIs only, never sped_* tables directly — onto Ed-Fi Data Standard 6.1 Special Education Data Model documents (IDEA events, student IEP + goals, service prescriptions/delivery) where the district's Ed-Fi environment implements them. The SEDM domain itself is early access upstream and not fully verifiable offline; the adapter marks unverified resource shapes explicitly rather than guessing. OFF → no export surface is registered. A read-back divergence from canonical data is always recorded as a finding, never auto-fixed.",
+      "Versioned, pinned EXPORT-only adapter (edfi-sedm/6.1/adapter@1.0.0) mapping the canonical IEP legal record onto Ed-Fi Data Standard 6.1 Special Education Data Model documents (IDEA events, student IEP + goals, service prescriptions/delivery) where the district's Ed-Fi environment implements them. The legal record is read from iep-svc's HTTP APIs only, never sped_* tables directly. The SEDM domain itself is early access upstream and not fully verifiable offline; the adapter marks unverified resource shapes explicitly rather than guessing. OFF → no export surface is registered. A read-back divergence from canonical data is always recorded as a finding, never auto-fixed.",
     surface: "integrations",
     riskBand: "high",
     defaultValue: false,
@@ -892,7 +916,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
     label: "IEP canonical cutover (per-tenant retirement)",
     description:
-      "Pipeline step 7 of docs/iep-platform/DATA_MIGRATION_PLAN.md. Per-tenant only (set via the district_settings override, not this env default). OFF (default): the tenant's legacy IEP writes (apps/web Living IEP, family-svc's parent-observation contribute route, identity-svc's district IEP writer) behave exactly as before. ON: every one of those legacy write paths answers a typed 410 { error: \"iep-legacy-write-retired\", canonical } naming its services/iep-svc replacement route instead of writing — reads keep serving from the legacy store during the compatibility window. Flipping OFF reverses cutover immediately (docs/iep-platform/runbooks/rollback.md); it is dual-write prevention, not a rollout gate, so a tenant is either fully legacy or fully retired-write, never both.",
+      "Pipeline step 7 of docs/iep-platform/DATA_MIGRATION_PLAN.md. Per-tenant only (set via the district_settings override, not this env default). OFF (default): the tenant's legacy IEP writes (apps/web Living IEP, family-svc's parent-observation contribute route, identity-svc's district IEP writer) behave exactly as before. ON: every one of those legacy write paths answers a typed 410 { error: \"iep-legacy-write-retired\", canonical } naming its services/iep-svc replacement route instead of writing. Reads keep serving from the legacy store during the compatibility window. Flipping OFF reverses cutover immediately (docs/iep-platform/runbooks/rollback.md); it is dual-write prevention, not a rollout gate, so a tenant is either fully legacy or fully retired-write, never both.",
     surface: "enterprise",
     riskBand: "high",
     defaultValue: false,

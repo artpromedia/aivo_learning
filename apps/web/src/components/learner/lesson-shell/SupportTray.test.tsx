@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 /**
- * SupportTray — the W2 §4.7 consolidated Support control. Locks:
+ * SupportTray, the W2 §4.7 consolidated Support control. Locks:
  *  1. closed → ONE labeled FAB (aria-expanded=false), nothing else;
  *  2. open (wide) → the panel lists the supports in the prototype's fixed
- *     order and profile filtering removes exactly the contract's hidden
- *     items (never hand-coded);
+ *     order, and NO profile or mode ever removes one (rule 6): the contract
+ *     changes how an item is drawn, never whether it exists;
  *  3. Low-Verbal compacts labels to their first word;
  *  4. the hint box renders ONLY when the server has revealed hints, walks
- *     via onHint, and the FINAL rung reviews with the tutor (onAskTutor) —
+ *     via onHint, and the FINAL rung reviews with the tutor (onAskTutor),
  *     never a reveal;
  *  5. every action fires its real callback.
  */
@@ -111,14 +111,39 @@ describe("SupportTray", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it("profile filtering comes from the shared contract (non_verbal drops show-differently, scratchpad, ask)", () => {
+  it("rule 6: no profile removes a support (non_verbal keeps show-differently, scratchpad, ask)", () => {
     render({ presentation: lessonShellPresentation("non_verbal", "g35", { sideNavCapable: true }) });
     const labels = buttonLabels().join(" | ");
-    expect(labels).not.toContain("Show me differently");
-    expect(labels).not.toContain("Scratchpad");
-    expect(labels).not.toContain("Ask Nova");
+    // Non-Verbal used to DROP these three. They are re-presented now (the
+    // contract's supportRepresentation says "iconic"), never taken away.
+    expect(labels).toContain("Show");
+    expect(labels).toContain("Scratchpad");
+    expect(labels).toContain("Ask");
     expect(labels).toContain("Read");
     expect(labels).toContain("Hint");
+    // Every id the tray composes is still rendered: 8 items + the FAB + close.
+    const ids = ["read_aloud", "show_differently", "hint", "scratchpad", "ask_tutor", "break", "aac_input", "save_exit"];
+    expect(host.querySelectorAll("button")).toHaveLength(ids.length + 2);
+  });
+
+  it("safe_unknown keeps every support at full representation", () => {
+    const p = lessonShellPresentation("safe_unknown", "g35", { sideNavCapable: true });
+    render({ presentation: p });
+    const labels = buttonLabels().join(" | ");
+    for (const expected of [
+      "Read aloud",
+      "Show me differently",
+      "Hint",
+      "Scratchpad",
+      "Ask Nova",
+      "Take a break",
+      "AAC & input",
+      "Save & exit",
+    ]) {
+      expect(labels).toContain(expected);
+    }
+    // Full representation keeps the sub-lines on screen too.
+    expect(host.textContent).toContain("Hear the question");
   });
 
   it("low_verbal compacts labels to the first word and hides subs", () => {

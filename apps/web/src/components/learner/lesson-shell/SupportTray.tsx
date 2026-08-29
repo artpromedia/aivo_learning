@@ -3,14 +3,15 @@
 /**
  * W2 §4.7 consolidated Support control (Aivo redesign): ONE 🛟 Support FAB
  * opens a right panel (≥1024px) or bottom sheet (below) carrying every
- * support in the prototype's fixed order — read aloud · show me differently
+ * support in the prototype's fixed order: read aloud · show me differently
  * · hint · scratchpad · ask tutor · take a break · AAC & input · save &
- * exit. Profile filtering and compact labels come from the shared
- * presentation contract (lessonShellPresentation) — never hand-coded rules.
+ * exit. Nothing is ever filtered out (rule 6): the shared presentation
+ * contract (lessonShellPresentation) decides how each item is DRAWN, never
+ * whether it exists.
  *
  * The hint box inside the tray is the shared HintLadder primitive fed by the
  * SERVER's revealed hints for this step (view.revealedHints); the final rung
- * opens the real tutor chat to review the attempt — never an answer.
+ * opens the real tutor chat to review the attempt, never an answer.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -80,7 +81,10 @@ export function SupportTray({
     { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
     { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];
-  const items = all.filter((item) => !presentation.hiddenSupportItems.has(item.id));
+  // Rule 6: a support is re-presented, never removed. Nothing is filtered
+  // out of the tray for any profile or mode; the presentation contract only
+  // decides HOW each item is drawn (presentation.supportRepresentation).
+  const items = all;
   const compact = presentation.compactSupportLabels;
   const compactLabel = (label: string) => label.split(/\s+/)[0] ?? label;
 
@@ -100,7 +104,7 @@ export function SupportTray({
     ) : null;
 
   // The FAB is a disclosure toggle and stays MOUNTED while the surface is
-  // open (aria-expanded flips true; activating it again closes) — unmounting
+  // open (aria-expanded flips true; activating it again closes). Unmounting
   // the trigger orphans screen-reader focus and breaks the expanded
   // announcement. While open it tucks under the panel on wide widths, so the
   // panel's own close button is the visible way out there.

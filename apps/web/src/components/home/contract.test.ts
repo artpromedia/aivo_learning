@@ -22,7 +22,7 @@ import {
 
 const task = (id: string, category: HomeTaskCategory) => ({ id, category });
 
-describe("freshnessBadge — Live requires a streaming transport (G6)", () => {
+describe("freshnessBadge: Live requires a streaming transport (G6)", () => {
   it("never returns live without streaming, however fresh the data", () => {
     expect(freshnessBadge({ justNow: true }).kind).toBe("updatedJustNow");
     expect(freshnessBadge({ updatedAtLabel: "9:41 AM" }).kind).toBe("updated");
@@ -86,7 +86,7 @@ describe("priority inbox ordering", () => {
   });
 });
 
-describe("resolveNeedsBaseline — doc-04 rung-1 truth from the readiness report", () => {
+describe("resolveNeedsBaseline: doc-04 rung-1 truth from the readiness report", () => {
   const complete = (type: string) => ({ type, status: "complete" });
   const pending = (type: string) => ({ type, status: "pending" });
 
@@ -105,7 +105,7 @@ describe("resolveNeedsBaseline — doc-04 rung-1 truth from the readiness report
     ).toBe(true);
   });
 
-  it("failed read (null) falls back to the caller's heuristic — never fabricated", () => {
+  it("failed read (null) falls back to the caller's heuristic, never fabricated", () => {
     expect(resolveNeedsBaseline(null, true)).toBe(true);
     expect(resolveNeedsBaseline(null, false)).toBe(false);
   });
@@ -115,7 +115,7 @@ describe("resolveNeedsBaseline — doc-04 rung-1 truth from the readiness report
     expect(resolveNeedsBaseline([], true)).toBe(true);
   });
 
-  it("a finalized baseline awaiting review is DONE for rung-1 — never re-offer the runner", () => {
+  it("a finalized baseline awaiting review is DONE for rung-1, never re-offer the runner", () => {
     expect(
       resolveNeedsBaseline(
         [complete("parent_report"), { type: "learner_baseline", status: "awaiting_review" }],
@@ -125,7 +125,7 @@ describe("resolveNeedsBaseline — doc-04 rung-1 truth from the readiness report
   });
 });
 
-describe("parent ladder — open learning never outranks a required review", () => {
+describe("parent ladder: open learning never outranks a required review", () => {
   it("baseline wins over everything", () => {
     expect(
       resolveParentPrimary({ needsBaseline: true, brainReviewPending: true, lessonActiveOrReady: true }),
@@ -174,7 +174,7 @@ describe("teacher / therapist / caregiver ladders", () => {
 });
 
 describe("learner mission resolver (shared web/native)", () => {
-  it("in-progress outranks everything — including imminent homework", () => {
+  it("in-progress outranks everything, including imminent homework", () => {
     const runs = [{ status: "ready" as const }, { status: "in_progress" as const }];
     expect(resolveLearnerMission(runs, { homeworkDueImminently: true }).kind).toBe("continue");
   });
@@ -224,7 +224,7 @@ describe("learner density gates (board 1n parity with native tierTheme)", () => 
   });
 });
 
-describe("isOpenHomework — only workable assignments count as waiting", () => {
+describe("isOpenHomework: only workable assignments count as waiting", () => {
   it("accepts ready/in-progress, rejects completed/failed", () => {
     expect(isOpenHomework("READY")).toBe(true);
     expect(isOpenHomework("IN_PROGRESS")).toBe(true);
@@ -234,7 +234,7 @@ describe("isOpenHomework — only workable assignments count as waiting", () => 
   });
 });
 
-describe("learnerHomePresentation — W1 support/age matrix (redesign handoff §8/§9)", () => {
+describe("learnerHomePresentation: W1 support/age matrix (redesign handoff §8/§9)", () => {
   it("standard g35 shows the full composition", () => {
     const p = learnerHomePresentation("standard", "g35");
     expect(p.recCount).toBe(3);
@@ -306,22 +306,24 @@ describe("learnerHomePresentation — W1 support/age matrix (redesign handoff §
   });
 });
 
-describe("lessonShellPresentation — W2 shell matrix (redesign handoff W2 §7/§9)", () => {
+describe("lessonShellPresentation: W2 shell matrix (redesign handoff W2 §7/§9)", () => {
   it("standard keeps the full shell with a side stage rail on wide screens", () => {
     const p = lessonShellPresentation("standard", "g68", { sideNavCapable: true });
     expect(p.prompt).toBe("full");
     expect(p.stageUi).toBe("side");
-    expect(p.hiddenSupportItems.size).toBe(0);
+    expect(p.supportRepresentation.scratchpad).toBe("full");
     expect(p.vars).toMatchObject({ radius: 20, h2: 20, ctaHeight: 52, ctaFont: 16 });
   });
 
-  it("low verbal: short prompt, no stage UI on narrow, no scratchpad", () => {
+  it("low verbal: short prompt, no stage UI on narrow, compact supports (never removed)", () => {
     const wide = lessonShellPresentation("low_verbal", "g35", { sideNavCapable: true });
     expect(wide.stageUi).toBe("side");
     const phone = lessonShellPresentation("low_verbal", "g35", { narrow: true });
     expect(phone.stageUi).toBe("none");
     expect(phone.prompt).toBe("short");
-    expect(phone.hiddenSupportItems.has("scratchpad")).toBe(true);
+    // hiddenSupportItems is RETIRED (rule 6): scratchpad is re-presented,
+    // never dropped.
+    expect(phone.supportRepresentation.scratchpad).toBe("compact");
     expect(phone.compactSupportLabels).toBe(true);
   });
 
@@ -330,8 +332,9 @@ describe("lessonShellPresentation — W2 shell matrix (redesign handoff W2 §7/�
     expect(p.stageUi).toBe("none");
     expect(p.trimChoices).toBe(true);
     expect(p.showAacStrip).toBe(true);
-    expect(p.hiddenSupportItems.has("ask_tutor")).toBe(true);
-    expect(p.hiddenSupportItems.has("show_differently")).toBe(true);
+    // Previously hidden for this profile; now iconic and still present.
+    expect(p.supportRepresentation.ask_tutor).toBe("iconic");
+    expect(p.supportRepresentation.show_differently).toBe("iconic");
     expect(p.vars.ctaHeight).toBe(60);
   });
 
@@ -342,7 +345,7 @@ describe("lessonShellPresentation — W2 shell matrix (redesign handoff W2 §7/�
   });
 });
 
-describe("homeworkCapturePresentation — W3 capture matrix (redesign handoff W3 §10)", () => {
+describe("homeworkCapturePresentation: W3 capture matrix (redesign handoff W3 §10)", () => {
   it("standard/pre-symbolic keep the full composition and base register", () => {
     for (const profile of ["standard", "pre_symbolic"] as const) {
       const p = homeworkCapturePresentation(profile);
