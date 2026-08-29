@@ -1894,6 +1894,33 @@ test("the web's lowercase role dialect satisfies roles.exact — same fact, diff
   assert.match(pcOf(wrong, "roles.exact").detail, /teacher\.primary expected TEACHER, signed in as PARENT/);
 });
 
+test("the roster's display grade-band dialect satisfies state.converged — same fact, different dialect (run 33267345304)", async () => {
+  // The live /api/parent/learners serves the web's DISPLAY bands ("3-5",
+  // "K-2" from learner-dto gradeBand()) while the contract speaks AddLearner
+  // tokens (g35, k2). Same fact, two spellings — the hashed projection must
+  // normalize, not diverge.
+  const DISPLAY = { g35: "3-5", k2: "K-2", g68: "6-8", g912: "9-12", preK: "Pre-K" };
+  const { api, env } = await convergedFixture();
+  const native = api.family.listLearners.bind(api.family);
+  api.family.listLearners = async (session) =>
+    (await native(session)).map((l) => ({ ...l, gradeBand: DISPLAY[l.gradeBand] ?? l.gradeBand }));
+
+  const result = await runController(...opts("converge", api, { env }));
+  assert.equal(pcOf(result, "state.converged").status, "pass", "a dialect is never a divergence");
+  assert.deepEqual(result.blockingFailures, []);
+
+  // A genuinely different band still fails through the normalization — the
+  // dialect map must never launder real grade drift.
+  api.family.listLearners = async (session) =>
+    (await native(session)).map((l) => ({
+      ...l,
+      gradeBand: String(l.firstName).startsWith("Alpha") ? "6-8" : (DISPLAY[l.gradeBand] ?? l.gradeBand),
+    }));
+  const drifted = await runController(...opts("converge", api, { env }));
+  assert.equal(pcOf(drifted, "state.converged").status, "fail");
+  assert.match(pcOf(drifted, "state.converged").detail, /roster/);
+});
+
 test("a --only that excludes a contract learner still converges the namespace to exactness (run 33234254612)", async () => {
   // roster.exact is namespace-wide by design — a lane restricted to the
   // aliases its flows read must still find (and leave) the WHOLE E2E

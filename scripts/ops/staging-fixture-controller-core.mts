@@ -1236,6 +1236,29 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
    */
   const contractRoleDialect = (role: string): string => role.trim().toUpperCase();
   /**
+   * Wire → contract dialect for grade bands. The parent roster serves the
+   * web's DISPLAY vocabulary ("K-2", "3-5", from learner-dto gradeBand())
+   * while the contract speaks AddLearner tokens (k2, g35). Same fact, two
+   * spellings — normalize before comparison/projection; an unrecognized
+   * band passes through verbatim so genuine drift still diverges.
+   */
+  const normalizeGradeBandDialect = (band: string | undefined): string | undefined => {
+    if (band === undefined) return undefined;
+    const map: Record<string, string> = {
+      "pre-k": "preK",
+      "prek": "preK",
+      "k-2": "k2",
+      "k2": "k2",
+      "3-5": "g35",
+      "g35": "g35",
+      "6-8": "g68",
+      "g68": "g68",
+      "9-12": "g912",
+      "g912": "g912",
+    };
+    return map[band.trim().toLowerCase()] ?? band;
+  };
+  /**
    * The aliases whose role a real sign-in actually established this run.
    *
    * Roles have no separate BEFORE state, and that is not an omission: the
@@ -1521,6 +1544,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
        * onboarding), never ids. `gradeBand` falls back to the contract exactly
        * as the per-alias expectedState below does — some roster wires omit it,
        * and grade drift is asserted per-alias rather than through the hash.
+       * The wire's DISPLAY dialect ("3-5", "K-2") is normalized to the
+       * contract's token vocabulary (g35, k2) before hashing — same dialect
+       * rule as roles: a genuinely different band still diverges through it.
        */
       const projectRoster = (list: LearnerRecord[]) =>
         e2eManagedIn(list)
@@ -1529,7 +1555,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             return spec
               ? {
                   name: spec.name,
-                  gradeBand: l.gradeBand ?? spec.gradeBand,
+                  gradeBand: normalizeGradeBandDialect(l.gradeBand) ?? spec.gradeBand,
                   onboarding: l.setupComplete === true ? "complete" : "setup_needed",
                 }
               : null;
@@ -1721,7 +1747,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
 
         const expected: Record<string, string | number | boolean> = {
-          gradeBand: learner.gradeBand ?? band,
+          gradeBand: normalizeGradeBandDialect(learner.gradeBand) ?? band,
           setupComplete: setup,
           dobSemantics: "explicit-unknown-age", // POST /api/parent/learners carries no DOB; contract allows explicit unknown-age
         };
