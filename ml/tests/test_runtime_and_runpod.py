@@ -265,8 +265,13 @@ def test_startup_all_steps_pass_with_injected_probes(tmp_path):
         receipt_signer=lambda payload: {**payload, "signature": {"alg": "test"}},
     )
     offline = next(s for s in report.steps if s.name == "offline_load")
-    if offline.result == "blocked_real_env":
-        assert not report.ready  # honest: unverifiable never passes
+    # Three honest states, not two: transformers absent -> blocked_real_env;
+    # transformers present but rejecting this synthetic `tiny` architecture ->
+    # fail. Both must leave the replica NOT ready — only a genuine offline load
+    # may pass. Asserting `ready` unconditionally here would have made the test
+    # depend on transformers being uninstalled.
+    if offline.result in ("blocked_real_env", "fail"):
+        assert not report.ready  # honest: unverifiable/failed never passes
         assert any("offline_load" in b for b in report.blockers())
     else:
         assert report.ready

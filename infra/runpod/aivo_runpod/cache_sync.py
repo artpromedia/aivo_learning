@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import stat
 import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -35,6 +36,33 @@ if str(_ML_SRC) not in sys.path:
     sys.path.insert(0, str(_ML_SRC))
 
 from aivo_ml.acquisition.cache import freeze_snapshot, verify_cache  # noqa: E402
+
+
+def _purge_partial(dest: Path) -> str | None:
+    """Remove a partially-materialised cache entry, returning an issue string if
+    any of it survives.
+
+    Cache entries are deliberately frozen to 0o444. POSIX still unlinks them
+    (removal needs the PARENT directory writable, not the file), but Windows
+    refuses — so the previous `rmtree(..., ignore_errors=True)` left the partial
+    behind AND said nothing, making "leaves no partial" a best effort rather
+    than the guarantee the caller reports. Clear the bit first, and surface a
+    failure in the receipt instead of swallowing it.
+    """
+    if not dest.exists():
+        return None
+    # The entry root is frozen too, and Windows refuses to remove a read-only
+    # DIRECTORY — so clear the whole tree, deepest first, root included.
+    for child in [*sorted(dest.rglob("*"), reverse=True), dest]:
+        try:
+            child.chmod(stat.S_IWRITE | stat.S_IREAD)
+        except OSError:  # best effort per node; the rmtree below is the verdict
+            pass
+    try:
+        shutil.rmtree(dest)
+    except OSError as exc:
+        return f"cache-cleanup-failed:{type(exc).__name__}:{exc}"
+    return None
 
 
 class ObjectStore(Protocol):
@@ -147,21 +175,26 @@ def sync_snapshot_to_cache(
     }
     try:
         if dest.exists():
-            shutil.rmtree(dest)
+            stale = _purge_partial(dest)
+            if stale:
+                receipt.update(outcome="failed", issues=[stale], finishedAt=_now())
+                return receipt
         store.fetch_snapshot(snapshot_path, dest)
         issues = verify_cache(dest)
         if issues:
-            shutil.rmtree(dest, ignore_errors=True)
-            receipt.update(outcome="failed", issues=issues[:10], finishedAt=_now())
+            issues = [*issues[:10], *filter(None, [_purge_partial(dest)])]
+            receipt.update(outcome="failed", issues=issues, finishedAt=_now())
             return receipt
         from aivo_ml.acquisition.cache import read_manifest
 
         actual = read_manifest(dest).get("digests", {}).get("weightsDigest")
         if actual != expected_weights_digest:
-            shutil.rmtree(dest, ignore_errors=True)
             receipt.update(
                 outcome="failed",
-                issues=[f"weights-digest-mismatch:{actual}!={expected_weights_digest}"],
+                issues=[
+                    f"weights-digest-mismatch:{actual}!={expected_weights_digest}",
+                    *filter(None, [_purge_partial(dest)]),
+                ],
                 finishedAt=_now(),
             )
             return receipt
@@ -183,8 +216,8 @@ def sync_snapshot_to_cache(
         )
         return receipt
     except (FileNotFoundError, OSError) as exc:
-        shutil.rmtree(dest, ignore_errors=True)
-        receipt.update(outcome="failed", issues=[f"{type(exc).__name__}: {exc}"], finishedAt=_now())
+        issues = [f"{type(exc).__name__}: {exc}", *filter(None, [_purge_partial(dest)])]
+        receipt.update(outcome="failed", issues=issues, finishedAt=_now())
         return receipt
 
 
