@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Personalized Lesson Explainer — web gate + player behaviour (ADR 0017).
+ * Personalized Lesson Explainer: web gate + player behaviour (ADR 0017).
  *
  * Renders the production ExplainerCard with a real composed storyboard
  * (the same deterministic composer the server runs) and locks the design
@@ -11,14 +11,31 @@
  *   2. skip is a neutral first-class path (skips fire the skip action,
  *      never a confirmation dialog);
  *   3. playing: captions render by default from the narration cues;
- *   4. completed: the approved settled line + key ideas + watch again —
+ *   4. completed: the approved settled line + key ideas + watch again,
  *      and no auto-advance side effects;
  *   5. settled: exactly the one quiet reopen line (no guilt styling);
  *   6. fallback (status ≠ ready): the approved failure line + the
- *      transcript reader when one exists — the card never renders a
+ *      transcript reader when one exists. The card never renders a
  *      blank player or a spinner;
  *   7. report dialog: six fixed categories, no free-text input.
+ *
+ * Board 2g (D7) adds:
+ *
+ *   8. a persistent "Skip to lesson" control inside the player chrome,
+ *      one tap from offer and from playing, honest about which state it
+ *      left, never behind a confirmation;
+ *   9. a transcript rail of real text whose current line follows the
+ *      playhead, plus a read-aloud control that only speaks on tap;
+ *  10. a scene chip strip with the current scene marked;
+ *  11. reduced motion: the same scenes and the same stepped reveals with
+ *      every fade replaced by a cut;
+ *  12. captions on the scrim never below 15px, every player control 44px
+ *      or larger, and no network read while a cached preview plays;
+ *  13. the explainer is engagement only: it cannot reach mastery, stars
+ *      or lesson state.
  */
+import { existsSync, readFileSync } from "node:fs";
+import { resolve as resolvePath } from "node:path";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
@@ -42,7 +59,7 @@ vi.mock("next-intl", () => ({
   },
 }));
 
-// The player uses speechSynthesis; jsdom has none — stub it.
+// The player uses speechSynthesis; jsdom has none, so stub it.
 Object.defineProperty(window, "speechSynthesis", {
   value: { cancel: vi.fn(), speak: vi.fn() },
   writable: true,
@@ -113,7 +130,7 @@ function buildScript(): ExplainerScript {
           id: "s3",
           stage: "guided",
           kind: "guided",
-          prompt: "Which is bigger — one half or one fourth?",
+          prompt: "Which is bigger, one half or one fourth?",
           choices: [{ t: "One half", correct: true }, { t: "One fourth" }],
           hints: ["More pieces means smaller pieces!"],
           feedbackRight: "One half wins!",
@@ -178,7 +195,7 @@ function noopHandlers() {
   };
 }
 
-describe("ExplainerCard — offer state", () => {
+describe("ExplainerCard, offer state", () => {
   it("renders Watch + Skip + read-instead, and starts NOTHING by itself", () => {
     const h = noopHandlers();
     render(
@@ -197,7 +214,7 @@ describe("ExplainerCard — offer state", () => {
     expect(h.onEvent).toHaveBeenCalledWith("explainer_shown", { status: "ready" });
   });
 
-  it("Watch calls onBegin; Skip calls onSkip('offer') — no confirmation", () => {
+  it("Watch calls onBegin; Skip calls onSkip('offer') with no confirmation", () => {
     const h = noopHandlers();
     render(
       <ExplainerCard explainer={descriptor()} view="offer" tutor={tutor} largeText={false} reducedMotionPreferred={false} {...h} />,
@@ -212,7 +229,7 @@ describe("ExplainerCard — offer state", () => {
   });
 });
 
-describe("ExplainerCard — playing", () => {
+describe("ExplainerCard, playing", () => {
   it("mounts the player with captions on by default (cue text visible)", () => {
     vi.useFakeTimers();
     const h = noopHandlers();
@@ -225,13 +242,13 @@ describe("ExplainerCard — playing", () => {
     });
     // The first cue is on screen as a caption.
     expect(host!.textContent).toContain("Hi, it's Nova!");
-    // "Start lesson" never renders INSIDE the card — the shell owns it.
+    // "Start lesson" never renders INSIDE the card: the shell owns it.
     expect(host!.textContent).not.toContain("startLesson");
   });
 
   it("completes with honest stats when the timeline ends", () => {
     // The playhead is wall-clock (performance.now deltas) so a throttled
-    // timer can't drift it — fake the performance clock along with timers.
+    // timer can't drift it, so fake the performance clock along with timers.
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout", "performance"] });
     const h = noopHandlers();
     const d = descriptor();
@@ -249,7 +266,7 @@ describe("ExplainerCard — playing", () => {
   });
 });
 
-describe("ExplainerCard — settled outcomes", () => {
+describe("ExplainerCard, settled outcomes", () => {
   it("completed: approved line + key ideas + watch again; no auto-advance", () => {
     const h = noopHandlers();
     render(
@@ -278,7 +295,7 @@ describe("ExplainerCard — settled outcomes", () => {
   });
 });
 
-describe("ExplainerCard — fallback ladder", () => {
+describe("ExplainerCard, fallback ladder", () => {
   it("status ≠ ready: approved failure line + transcript reader (no blank player, no spinner)", () => {
     const h = noopHandlers();
     const d = descriptor({ status: "failed_final", script: undefined });
@@ -306,7 +323,7 @@ describe("ExplainerCard — fallback ladder", () => {
   });
 });
 
-describe("ExplainerCard — report a problem", () => {
+describe("ExplainerCard, report a problem", () => {
   it("offers exactly six fixed categories and no free-text field", () => {
     const h = noopHandlers();
     render(
@@ -328,5 +345,267 @@ describe("ExplainerCard — report a problem", () => {
     act(() => send.click());
     expect(h.onEvent).toHaveBeenCalledWith("explainer_issue_reported", { category: "confusing", positionBucket: 0 });
     expect(host!.textContent).toContain("reportThanks");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Board 2g: player chrome (persistent skip, transcript rail, scene chips,
+// reduced-motion cut) and the engagement-only boundary.
+// ---------------------------------------------------------------------------
+
+/** Fake clock set the player needs: the playhead is performance.now-driven. */
+const CLOCK = ["setInterval", "clearInterval", "setTimeout", "clearTimeout", "performance"] as const;
+
+/** The unprefixed `text-[Npx]` step of a Tailwind class list. */
+function baseFontPx(className: string): number {
+  const match = /(?:^|\s)text-\[(\d+(?:\.\d+)?)px\]/.exec(className);
+  expect(match).not.toBeNull();
+  return Number(match![1]);
+}
+
+/** Source with comments removed, so prose about a rule cannot satisfy it. */
+function codeOnly(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/.*$/gm, "$1");
+}
+
+/** This suite's own directory, resolved without import.meta (vitest rewrites it). */
+function explainerSource(file: string): string {
+  const here = ["src/components/learner/lesson-shell/explainer", "apps/web/src/components/learner/lesson-shell/explainer"]
+    .map((dir) => resolvePath(process.cwd(), dir, file))
+    .find((candidate) => existsSync(candidate));
+  expect(here).toBeDefined();
+  return readFileSync(here!, "utf8");
+}
+
+function allButtons(scope: ParentNode = host!): HTMLButtonElement[] {
+  return [...scope.querySelectorAll("button")];
+}
+function buttonWithText(text: string, scope: ParentNode = host!): HTMLButtonElement | undefined {
+  return allButtons(scope).find((b) => b.textContent!.includes(text));
+}
+function playerRoot(): HTMLElement {
+  const player = host!.querySelector<HTMLElement>('[role="group"]');
+  expect(player).not.toBeNull();
+  return player!;
+}
+function renderPlaying(overrides: Partial<React.ComponentProps<typeof ExplainerCard>> = {}) {
+  const h = noopHandlers();
+  const d = descriptor();
+  render(
+    <ExplainerCard
+      explainer={d}
+      view="playing"
+      tutor={tutor}
+      largeText={false}
+      reducedMotionPreferred={false}
+      {...h}
+      {...overrides}
+    />,
+  );
+  return { h, script: d.script! };
+}
+
+describe("ExplainerCard, persistent skip (board 2g)", () => {
+  it("keeps Skip to lesson in the player chrome and leaves in one tap", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    const { h } = renderPlaying();
+    const skip = buttonWithText("skipToLesson", playerRoot());
+    expect(skip).toBeDefined();
+    act(() => skip!.click());
+    // One tap, no confirmation step of any kind.
+    expect(h.onSkip).toHaveBeenCalledTimes(1);
+    expect(h.onSkip).toHaveBeenCalledWith("playing");
+    expect(host!.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("reports the paused state honestly when the learner pauses first", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    const { h } = renderPlaying();
+    const player = playerRoot();
+    const pause = allButtons(player).find((b) => b.getAttribute("aria-label") === "pause")!;
+    act(() => pause.click());
+    act(() => buttonWithText("skipToLesson", playerRoot())!.click());
+    expect(h.onSkip).toHaveBeenCalledWith("paused");
+  });
+
+  it("offer keeps its own one-tap skip, so both states are one tap from the lesson", () => {
+    const h = noopHandlers();
+    render(
+      <ExplainerCard explainer={descriptor()} view="offer" tutor={tutor} largeText={false} reducedMotionPreferred={false} {...h} />,
+    );
+    act(() => buttonWithText("skip")!.click());
+    expect(h.onSkip).toHaveBeenCalledWith("offer");
+    expect(host!.querySelector('[role="dialog"]')).toBeNull();
+  });
+});
+
+describe("ExplainerCard, transcript rail (board 2g)", () => {
+  it("renders the transcript as real text with the current line following the playhead", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    const { script } = renderPlaying();
+    const rail = host!.querySelector<HTMLElement>('aside[aria-label="transcript"]');
+    expect(rail).not.toBeNull();
+    // Real text, present without opening anything.
+    expect(rail!.textContent).toContain(script.transcript[0].text);
+    expect(rail!.textContent).toContain(script.transcript[1].text);
+    const lines = [...rail!.querySelectorAll("li button")];
+    expect(lines.length).toBe(script.transcript.length);
+
+    act(() => vi.advanceTimersByTime(300));
+    expect(lines[0].getAttribute("aria-current")).toBe("true");
+    expect(lines[1].getAttribute("aria-current")).toBeNull();
+
+    act(() => vi.advanceTimersByTime(script.scenes[0].durationMs));
+    expect(lines[0].getAttribute("aria-current")).toBeNull();
+    expect(lines[1].getAttribute("aria-current")).toBe("true");
+  });
+
+  it("reads the transcript aloud only when the learner asks, and never over the narration", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    const speak = window.speechSynthesis.speak as ReturnType<typeof vi.fn>;
+    speak.mockClear();
+    const { script } = renderPlaying();
+    const read = buttonWithText("readTranscriptAloud");
+    expect(read).toBeDefined();
+    const beforeTaps = speak.mock.calls.length;
+
+    act(() => read!.click());
+    expect(speak.mock.calls.length).toBeGreaterThan(beforeTaps);
+    const spoken = String(speak.mock.calls.at(-1)![0].text);
+    // The whole transcript, not one narration cue.
+    const longestCue = Math.max(...script.scenes.flatMap((s) => s.cues.map((c) => c.text.length)));
+    expect(spoken.length).toBeGreaterThan(longestCue);
+    expect(spoken).toContain(script.transcript[0].text.split(" ").slice(0, 3).join(" "));
+    // Playback pauses so two voices can never overlap, and the control
+    // becomes the way to stop.
+    expect(allButtons(playerRoot()).some((b) => b.getAttribute("aria-label") === "play")).toBe(true);
+    expect(buttonWithText("stopTranscriptAloud")).toBeDefined();
+  });
+
+  it("keeps the T shortcut working", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    renderPlaying();
+    const toggle = allButtons(playerRoot()).find((b) => b.getAttribute("aria-label") === "transcript")!;
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    act(() => {
+      window.dispatchEvent(new window.KeyboardEvent("keydown", { key: "t" }));
+    });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  });
+});
+
+describe("ExplainerCard, scene chips (board 2g)", () => {
+  it("shows Scene N with its label, marks the current one and seeks", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    const { script } = renderPlaying();
+    const strip = host!.querySelector<HTMLElement>('[aria-label="sceneStrip"]');
+    expect(strip).not.toBeNull();
+    const chips = allButtons(strip!);
+    expect(chips.length).toBe(script.scenes.length);
+    expect(chips[0].textContent).toContain("sceneNumber:1");
+    expect(chips[0].textContent).toContain(script.scenes[0].label);
+    expect(chips[0].getAttribute("aria-current")).toBe("true");
+
+    act(() => chips[2].click());
+    expect(chips[2].getAttribute("aria-current")).toBe("true");
+    expect(chips[0].getAttribute("aria-current")).toBeNull();
+  });
+});
+
+describe("ExplainerCard, reduced motion (board 2g)", () => {
+  it("cuts instead of crossfading, keeping the same scene content", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    renderPlaying({ reducedMotionPreferred: true });
+    act(() => vi.advanceTimersByTime(600));
+    const stage = host!.querySelector<HTMLElement>("[data-motion]");
+    expect(stage).not.toBeNull();
+    expect(stage!.getAttribute("data-motion")).toBe("cut");
+    const declared = [...stage!.querySelectorAll<HTMLElement>("[style]")].map((el) => el.getAttribute("style") ?? "");
+    const withTransitions = declared.filter((s) => s.includes("transition"));
+    expect(withTransitions.length).toBeGreaterThan(0);
+    for (const style of withTransitions) expect(style).toContain("transition: none");
+    // The state is stated, not implied.
+    expect(host!.querySelector('[data-testid="explainer-reduced-motion-chip"]')).not.toBeNull();
+    // Same scenes, same chips: nothing is dropped in the reduced variant.
+    expect(allButtons(host!.querySelector<HTMLElement>('[aria-label="sceneStrip"]')!).length).toBeGreaterThan(0);
+  });
+
+  it("crossfades when reduced motion was not asked for", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    renderPlaying();
+    expect(host!.querySelector("[data-motion]")!.getAttribute("data-motion")).toBe("crossfade");
+    expect(host!.querySelector('[data-testid="explainer-reduced-motion-chip"]')).toBeNull();
+  });
+});
+
+describe("ExplainerCard, player accessibility floor (board 2g)", () => {
+  it("captions sit on the scrim at 15px or larger and grow with large text", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    renderPlaying();
+    act(() => vi.advanceTimersByTime(300));
+    const caption = host!.querySelector<HTMLElement>('[data-testid="explainer-caption"]');
+    expect(caption).not.toBeNull();
+    const base = baseFontPx(caption!.className);
+    expect(base).toBeGreaterThanOrEqual(15);
+
+    act(() => root?.unmount());
+    host?.remove();
+    renderPlaying({ largeText: true });
+    act(() => vi.advanceTimersByTime(300));
+    const large = baseFontPx(host!.querySelector<HTMLElement>('[data-testid="explainer-caption"]')!.className);
+    expect(large).toBeGreaterThan(base);
+  });
+
+  it("every player control keeps a 44px or larger target", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    renderPlaying();
+    const controls = allButtons(playerRoot()).filter((b) => b.tabIndex !== -1);
+    expect(controls.length).toBeGreaterThan(5);
+    for (const control of controls) {
+      expect(control.className).toMatch(/size-11|size-12|min-h-\[44px\]|min-h-\[48px\]/);
+    }
+  });
+
+  it("plays a cached preview without reading the network", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    const fetchSpy = vi.fn();
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    try {
+      const { script } = renderPlaying();
+      act(() => vi.advanceTimersByTime(Math.min(4_000, script.totalDurationMs)));
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(host!.querySelector(".animate-spin")).toBeNull();
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+});
+
+describe("ExplainerCard, engagement only", () => {
+  it("cannot touch mastery, stars or lesson state", () => {
+    vi.useFakeTimers({ toFake: [...CLOCK] });
+    const { h } = renderPlaying();
+    // Exercise the whole chrome.
+    for (const control of allButtons(playerRoot()).filter((b) => b.tabIndex !== -1)) {
+      act(() => control.click());
+    }
+    act(() => vi.advanceTimersByTime(1_000));
+
+    // Everything it can say to the server is an explainer engagement event.
+    expect(h.onEvent.mock.calls.length).toBeGreaterThan(0);
+    for (const [name] of h.onEvent.mock.calls) expect(String(name)).toMatch(/^explainer_/);
+    expect(h.onComplete).not.toHaveBeenCalled();
+    expect(host!.textContent).not.toMatch(/mastery/i);
+
+    // And the code (comments stripped, since the docstrings name the very
+    // things they promise not to touch) has no lesson-state vocabulary in
+    // scope at all: no mastery, no stars, no answer/complete transport.
+    for (const file of ["ExplainerPlayer.tsx", "ExplainerCard.tsx", "ExplainerSceneView.tsx"]) {
+      const src = codeOnly(explainerSource(file));
+      expect(src).not.toMatch(/mastery/i);
+      expect(src).not.toMatch(/\bstars\b/i);
+      expect(src).not.toMatch(/answerLessonShellStep|completeLessonShellSession|masteryDelta|setStars/);
+    }
   });
 });

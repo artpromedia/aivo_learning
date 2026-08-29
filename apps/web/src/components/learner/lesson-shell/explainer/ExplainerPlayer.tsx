@@ -1,16 +1,27 @@
 "use client";
 
 /**
- * ExplainerPlayer — the client-rendered timed storyboard (ADR 0017;
- * design §11–§21). The server owns the script; this component renders it
- * faithfully: wall-clock playhead (a throttled timer can never drift it),
- * captions = narration cues (on by default), TTS narration through the
- * platform speech path, tier-1 controls always visible, "Start lesson"
- * always reachable OUTSIDE the stage (rendered by the parent card).
+ * ExplainerPlayer, the client-rendered timed storyboard (ADR 0017; design
+ * §11 to §21; board 2g). The server owns the script; this component renders
+ * it faithfully: wall-clock playhead (a throttled timer can never drift it),
+ * captions = narration cues (on by default, never smaller than 15px),
+ * TTS narration through the platform speech path, tier-1 controls always
+ * visible at 44px or larger, "Start lesson" always reachable OUTSIDE the
+ * stage (rendered by the shell, never by this subtree).
  *
- * Not a video element and not a Step: no autoplay, no scoring, no timers
- * that gate the learner. Reduced motion follows the OS signal ∪ the
- * render profile and re-renders the SAME scenes with opacity-only steps.
+ * Board 2g chrome, all of it inside the player so it survives fullscreen:
+ *  - a persistent "Skip to lesson" control in the header, one tap, no
+ *    confirmation step, first in the tab order;
+ *  - a transcript rail of REAL text beside the stage on wide viewports
+ *    (a toggled panel below the stage on narrow ones) whose current line
+ *    tracks the playhead, plus a read-the-transcript-aloud control;
+ *  - a scene chip strip ("Scene N" + the scene label) with the current
+ *    scene marked and every chip seekable.
+ *
+ * Not a video element and not a Step: no autoplay (this subtree only ever
+ * mounts from an explicit learner tap), no scoring, no timers that gate the
+ * learner, nothing here can reach mastery, stars or the step machine.
+ * Reduced motion re-renders the SAME scenes with cuts instead of fades.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -24,6 +35,9 @@ import { ExplainerSceneView } from "./ExplainerSceneView";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5] as const;
 
+/** Focus ring paint for controls that sit ON the dark stage. */
+const STAGE_RING = "var(--explainer-accent-text)";
+
 export interface ExplainerPlayerStats {
   watchedPct: number;
   speedUsed: number;
@@ -33,33 +47,53 @@ export interface ExplainerPlayerStats {
 export interface ExplainerPlayerProps {
   script: ExplainerScript;
   tutorColor: string;
+  /**
+   * Contrast-guarded ink for tutor-accented TEXT on light surfaces. Raw
+   * tutor hues are for borders and fills; several of them fail AA as small
+   * text, so labels use this instead (see identity.tutorInk).
+   */
+  tutorInk: string;
   tutorName: string;
   largeText: boolean;
   /** Locked-on captions hide the off affordance (captionsPreferred). */
   captionsLocked: boolean;
   reducedMotionPreferred: boolean;
   onComplete: (stats: ExplainerPlayerStats) => void;
+  /**
+   * Leave the preview for the lesson. Immediate: the player never asks the
+   * learner to confirm, and reports the state it was actually in.
+   */
+  onSkip: (fromState: "playing" | "paused") => void;
   onEvent: (eventType: string, payload: Record<string, unknown>) => void;
 }
 
 export function ExplainerPlayer({
   script,
   tutorColor,
+  tutorInk,
   tutorName,
   largeText,
   captionsLocked,
   reducedMotionPreferred,
   onComplete,
+  onSkip,
   onEvent,
 }: ExplainerPlayerProps) {
   const t = useTranslations("learner.lesson.explainer");
   const speech = useSpeech();
+  // useSpeech hands back a fresh object every render, so anything that
+  // depends on it re-subscribes constantly. Keeping a ref means the
+  // cancel-on-unmount effect below runs its cleanup ONCE, at unmount,
+  // instead of cutting the narration off on every playhead tick.
+  const speechRef = React.useRef(speech);
+  speechRef.current = speech;
   const [playing, setPlaying] = React.useState(true);
   const [playheadMs, setPlayheadMs] = React.useState(0);
   const [speed, setSpeed] = React.useState<number>(1);
   const [captionsOn, setCaptionsOn] = React.useState(true);
   const [voiceOn, setVoiceOn] = React.useState(true);
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
+  const [readingAloud, setReadingAloud] = React.useState(false);
   const [done, setDone] = React.useState(false);
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const sectionRef = React.useRef<HTMLElement | null>(null);
@@ -71,6 +105,18 @@ export function ExplainerPlayer({
   const total = script.totalDurationMs;
   const scene = sceneAt(script, playheadMs);
   const activeCue = cueAt(cues, playheadMs);
+  const currentSceneId = script.scenes[scene.index]?.id;
+
+  /** Global start of every scene, so chips and the rail can seek exactly. */
+  const sceneStarts = React.useMemo(() => {
+    const starts: number[] = [];
+    let offset = 0;
+    for (const s of script.scenes) {
+      starts.push(offset);
+      offset += s.durationMs;
+    }
+    return starts;
+  }, [script]);
 
   // ---- wall-clock playhead (prototype tick(): delta-based, drift-proof) ----
   const lastTickRef = React.useRef<number | null>(null);
@@ -101,48 +147,63 @@ export function ExplainerPlayer({
     doneRef.current = true;
     setDone(true);
     setPlaying(false);
-    speech.cancel();
+    speechRef.current.cancel();
     onComplete({ watchedPct: 100, speedUsed: speedRef.current, captionsOn: captionsOnRef.current });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playheadMs, total, done]);
 
-  // ---- TTS narration: one utterance per cue, never overlapping ----
+  // ---- TTS narration: one utterance per cue, never overlapping, and never
+  // while the learner asked for the transcript to be read instead.
   const spokenRef = React.useRef<string | null>(null);
   React.useEffect(() => {
-    if (!voiceOn || !playing || !activeCue) return;
+    if (!voiceOn || !playing || readingAloud || !activeCue) return;
     const key = `${activeCue.sceneId}:${activeCue.startMs}`;
     if (spokenRef.current === key) return;
     spokenRef.current = key;
-    speech.speak(speakableText(activeCue.text), { rate: 0.95 * speed });
+    speechRef.current.speak(speakableText(activeCue.text), { rate: 0.95 * speed });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeCue?.startMs, voiceOn, playing]);
-  React.useEffect(() => () => speech.cancel(), [speech]);
+  }, [activeCue?.startMs, voiceOn, playing, readingAloud]);
+  React.useEffect(() => () => speechRef.current.cancel(), []);
+
+  // The read-aloud control returns to its resting label when the platform
+  // reports the utterance ended, so it never claims to still be reading.
+  const wasSpeakingRef = React.useRef(false);
+  React.useEffect(() => {
+    if (speech.speaking) {
+      wasSpeakingRef.current = true;
+    } else if (wasSpeakingRef.current) {
+      wasSpeakingRef.current = false;
+      setReadingAloud(false);
+    }
+  }, [speech.speaking]);
 
   const seekTo = React.useCallback(
     (ms: number, kind?: "replay10") => {
       const clamped = Math.max(0, Math.min(total, ms));
       setPlayheadMs(clamped);
       spokenRef.current = null;
-      speech.cancel();
+      speechRef.current.cancel();
+      setReadingAloud(false);
       if (clamped < total && doneRef.current) {
         doneRef.current = false;
         setDone(false);
       }
       if (kind === "replay10") onEvent("explainer_replayed", { kind: "10s" });
     },
-    [onEvent, speech, total],
+    [onEvent, total],
   );
 
   const togglePlay = React.useCallback(() => {
     setPlaying((was) => {
       const next = !was;
-      if (!next) speech.cancel();
+      if (!next) speechRef.current.cancel();
       onEvent(next ? "explainer_played" : "explainer_paused", {
         positionBucket: Math.floor(playheadMs / 5000) * 5,
+        ...(next ? { variant: reducedMotion ? "reduced_motion" : "standard" } : {}),
       });
       return next;
     });
-  }, [onEvent, playheadMs, speech]);
+  }, [onEvent, playheadMs, reducedMotion]);
 
   const toggleCaptions = React.useCallback(() => {
     if (captionsLocked) return;
@@ -160,10 +221,43 @@ export function ExplainerPlayer({
     });
   }, [onEvent]);
 
+  const toggleTranscript = React.useCallback(() => {
+    setTranscriptOpen((open) => {
+      if (!open) onEvent("explainer_transcript_opened", { context: "during" });
+      return !open;
+    });
+  }, [onEvent]);
+
+  /**
+   * Leaving is always one tap and always available. Speech stops first so
+   * the lesson never starts underneath a talking preview.
+   */
+  const skipToLesson = React.useCallback(() => {
+    speechRef.current.cancel();
+    setPlaying(false);
+    onSkip(playing ? "playing" : "paused");
+  }, [onSkip, playing]);
+
+  /**
+   * Read the transcript aloud. Audio only ever starts from this tap: the
+   * preview pauses first so two voices can never overlap.
+   */
+  const toggleReadTranscript = React.useCallback(() => {
+    if (readingAloud) {
+      speechRef.current.cancel();
+      setReadingAloud(false);
+      return;
+    }
+    setPlaying(false);
+    speechRef.current.cancel();
+    const text = script.transcript.map((block) => block.text).join(" ");
+    setReadingAloud(speechRef.current.speak(speakableText(text), { rate: 0.95 }));
+  }, [readingAloud, script.transcript]);
+
   // ---- fullscreen (tier 2, design §18/§20): the player section goes
-  // fullscreen (never fullscreen-only chrome for Start lesson — that stays
-  // outside by contract); Esc exits natively and focus RETURNS to the
-  // fullscreen button (design §20 focus restoration).
+  // fullscreen and carries its own Skip control with it (never fullscreen
+  // chrome for Start lesson, that stays outside by contract); Esc exits
+  // natively and focus RETURNS to the fullscreen button (design §20).
   const toggleFullscreen = React.useCallback(() => {
     const el = sectionRef.current;
     if (!el || typeof el.requestFullscreen !== "function") return;
@@ -184,6 +278,8 @@ export function ExplainerPlayer({
   }, []);
 
   // ---- keyboard map (design §18): guarded so form controls keep their keys.
+  // T still toggles the transcript; on wide viewports the rail is already
+  // open so the toggle simply has nothing to reveal.
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = ((e.target as HTMLElement)?.tagName ?? "").toLowerCase();
@@ -205,196 +301,384 @@ export function ExplainerPlayer({
       } else if (k === "f") {
         toggleFullscreen();
       } else if (k === "t") {
-        setTranscriptOpen((open) => {
-          if (!open) onEvent("explainer_transcript_opened", { context: "during" });
-          return !open;
-        });
+        toggleTranscript();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onEvent, playheadMs, seekTo, toggleCaptions, toggleFullscreen, togglePlay]);
+  }, [playheadMs, seekTo, toggleCaptions, toggleFullscreen, togglePlay, toggleTranscript]);
 
   const remaining = remainingSeconds(total, playheadMs);
   const captionLines = captionsOn && activeCue ? wrapCaption(activeCue.text, largeText ? 28 : 32, 2) : [];
   const positionLabel = fmtClock(playheadMs);
   const durationLabel = fmtClock(total);
+  // Captions never render below 15px (board 2g). The ramp is expressed in
+  // real breakpoint steps rather than a percentage of the inherited font
+  // size, which resolved to almost nothing and always clamped to the floor.
+  const captionSizeClass = largeText
+    ? "text-[19px] sm:text-[21px] lg:text-[24px]"
+    : "text-[16px] sm:text-[18px] lg:text-[21px]";
+
+  const transcriptRail = (
+    <aside
+      aria-label={t("transcript")}
+      className={cn(
+        "min-w-0 flex-col gap-2 rounded-[16px] border border-subtle bg-white p-4 lg:flex",
+        transcriptOpen ? "flex" : "hidden",
+      )}
+    >
+      <h5 className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("transcriptHeading")}</h5>
+      <ol role="list" className="m-0 flex max-h-[320px] list-none flex-col gap-0.5 overflow-y-auto p-0 lg:max-h-[420px]">
+        {script.transcript.map((block, index) => {
+          const current = block.sceneId === currentSceneId;
+          return (
+            <li key={block.sceneId}>
+              <button
+                type="button"
+                aria-current={current || undefined}
+                onClick={() => seekTo(block.startMs)}
+                className={cn(
+                  "block min-h-[44px] w-full rounded-[10px] px-2.5 py-2 text-left text-[13px] leading-relaxed hover:bg-surface",
+                  current ? "font-bold" : "font-semibold text-body",
+                  FOCUS_RING,
+                )}
+                style={{
+                  background: current ? `color-mix(in srgb, ${tutorColor} 10%, white)` : undefined,
+                  color: current ? tutorInk : undefined,
+                  ...ringStyle(tutorColor),
+                }}
+              >
+                {t("transcriptLine", { n: index + 1, text: block.text })}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      {speech.supported && (
+        <button
+          type="button"
+          onClick={toggleReadTranscript}
+          aria-pressed={readingAloud}
+          className={cn(
+            "mt-auto flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] border border-subtle bg-white px-4 text-[13.5px] font-extrabold text-ink hover:bg-surface",
+            FOCUS_RING,
+          )}
+          style={ringStyle(tutorColor)}
+        >
+          <span aria-hidden>🔊</span>
+          {readingAloud ? t("stopTranscriptAloud") : t("readTranscriptAloud")}
+        </button>
+      )}
+    </aside>
+  );
 
   return (
     <section
       ref={sectionRef}
       role="group"
       aria-label={t("a11yPlayer", { tutor: tutorName })}
-      className={cn("flex flex-col gap-2.5", isFullscreen && "justify-center bg-white p-4")}
+      className={cn(
+        "grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start",
+        isFullscreen && "bg-white p-4",
+      )}
     >
-      {/* ---- dark stage -------------------------------------------------- */}
-      <div
-        className="relative w-full overflow-hidden rounded-[14px]"
-        style={{ aspectRatio: "16 / 9", background: "linear-gradient(160deg, var(--explainer-field-from), var(--explainer-field-to))" }}
-      >
-        {/* Tap-to-toggle surface: a real button, but a REDUNDANT one (the
-            controls bar's play/pause + the Space/K shortcuts are the primary
-            paths), so it stays out of the tab order. */}
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={playing ? t("pause") : t("play")}
-          onClick={togglePlay}
-          className="absolute inset-0 z-[1] cursor-default appearance-none border-0 bg-transparent p-0"
-        />
-        <ExplainerSceneView
-          scene={script.scenes[scene.index]}
-          localMs={playheadMs - scene.startMs}
-          reducedMotion={reducedMotion}
-          largeText={largeText}
-          tutorColor={tutorColor}
-        />
-        {!playing && !done && (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/25">
-            <span className="rounded-pill px-5 py-2.5 text-[15px] font-extrabold text-white" style={{ background: "rgba(10,8,20,0.75)" }}>
-              {t("pausedLine")}
-            </span>
+      <div className="flex min-w-0 flex-col gap-2.5">
+        {/* ---- header: what this is, and the way out ---------------------- */}
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden
+            className="grid size-10 shrink-0 place-items-center rounded-[11px] border text-[20px]"
+            style={{ borderColor: `color-mix(in srgb, ${tutorColor} 35%, white)`, background: `color-mix(in srgb, ${tutorColor} 8%, white)` }}
+          >
+            {script.tutorEmoji}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h4 className={cn("truncate font-heading font-bold text-ink", largeText ? "text-[19px]" : "text-[17px]")}>
+              {script.lessonTitle}
+            </h4>
+            <p className="text-[12px] font-bold text-muted">{t("optionalIntro")}</p>
           </div>
-        )}
-        {captionLines.length > 0 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-[6%] flex justify-center px-4">
-            <p
-              className="max-w-[92%] rounded-[6px] px-3 py-1.5 text-center font-bold text-white"
-              style={{
-                background: "var(--explainer-caption-scrim)",
-                fontSize: largeText ? "clamp(17px, 5.5%, 24px)" : "clamp(15px, 4.4%, 21px)",
-                lineHeight: 1.35,
-              }}
-            >
-              {captionLines.map((line, i) => (
-                <span key={i} className="block">{line}</span>
-              ))}
-            </p>
-          </div>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={skipToLesson}
+            className={cn(
+              "min-h-[48px] shrink-0 rounded-pill border bg-white px-5 text-[13.5px] font-extrabold",
+              FOCUS_RING,
+            )}
+            style={{
+              borderColor: `color-mix(in srgb, ${tutorColor} 35%, white)`,
+              color: tutorInk,
+              ...ringStyle(tutorColor),
+            }}
+          >
+            {t("skipToLesson")} <span aria-hidden>→</span>
+          </button>
+        </div>
 
-      {/* ---- controls (tier 1 + inline tier 2 ≥768) ----------------------- */}
-      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-        <ControlButton
-          label={playing ? t("pause") : t("play")}
-          pressed={playing}
-          primary
-          tutorColor={tutorColor}
-          onClick={togglePlay}
+        {/* ---- dark stage -------------------------------------------------- */}
+        <div
+          className="relative w-full overflow-hidden rounded-[20px]"
+          style={{ aspectRatio: "16 / 9", background: "linear-gradient(160deg, var(--explainer-field-from), var(--explainer-field-to))" }}
         >
-          <span aria-hidden>{playing ? "❚❚" : "▶"}</span>
-        </ControlButton>
-        <ControlButton label={t("replay10")} tutorColor={tutorColor} onClick={() => seekTo(playheadMs - 10_000, "replay10")}>
-          <span aria-hidden className="text-[13px] font-black">↺10</span>
-        </ControlButton>
-        <input
-          type="range"
-          min={0}
-          max={total}
-          step={1000}
-          value={Math.round(playheadMs)}
-          onChange={(e) => seekTo(Number(e.currentTarget.value))}
-          aria-valuetext={t("a11ySeek", {
-            position: positionLabel,
-            duration: durationLabel,
-            current: scene.index + 1,
-            label: scene.label,
-          })}
-          className="explainer-seek h-11 min-w-[70px] flex-1 accent-current"
-          style={{ color: tutorColor }}
-        />
-        {!captionsLocked && (
-          <ControlButton label={t("captions")} pressed={captionsOn} tutorColor={tutorColor} onClick={toggleCaptions}>
-            <span aria-hidden className="text-[12px] font-black">CC</span>
-          </ControlButton>
-        )}
-        <ControlButton label={t("speed")} tutorColor={tutorColor} onClick={cycleSpeed}>
-          <span aria-hidden className="text-[12px] font-black">{speed}×</span>
-        </ControlButton>
-        <ControlButton label={t("soundToggle")} pressed={voiceOn} tutorColor={tutorColor} onClick={() => setVoiceOn((v) => !v)}>
-          <span aria-hidden>{voiceOn ? "🔊" : "🔇"}</span>
-        </ControlButton>
-        <ControlButton
-          label={t("transcript")}
-          pressed={transcriptOpen}
-          tutorColor={tutorColor}
-          onClick={() =>
-            setTranscriptOpen((open) => {
-              if (!open) onEvent("explainer_transcript_opened", { context: "during" });
-              return !open;
-            })
-          }
-        >
-          <span aria-hidden className="text-[12px] font-black">T</span>
-        </ControlButton>
-        <ControlButton
-          label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
-          pressed={isFullscreen}
-          tutorColor={tutorColor}
-          onClick={toggleFullscreen}
-          buttonRef={fullscreenBtnRef}
-        >
-          <span aria-hidden className="text-[14px] font-black">⛶</span>
-        </ControlButton>
-      </div>
-
-      <div className="flex items-center justify-between px-0.5" aria-live="polite">
-        <span className="text-[12.5px] font-extrabold text-muted">
-          {t("sceneOf", { current: scene.index + 1, total: script.scenes.length, label: scene.label })}
-        </span>
-        <span className="text-[12px] font-bold text-muted-faint">{t("remaining", { seconds: remaining })}</span>
-      </div>
-
-      {transcriptOpen && (
-        <div className="max-h-[300px] overflow-y-auto rounded-[14px] border border-subtle bg-white p-2" role="region" aria-label={t("transcript")}>
-          {script.transcript.map((block) => {
-            const current = block.sceneId === script.scenes[scene.index].id;
-            return (
-              <button
-                key={block.sceneId}
-                type="button"
-                aria-current={current || undefined}
-                onClick={() => seekTo(block.startMs)}
-                className={cn(
-                  "block w-full rounded-[8px] px-3 py-2 text-left text-[13px] leading-relaxed hover:bg-surface",
-                  FOCUS_RING,
-                )}
+          {/* Tap-to-toggle surface: a real button, but a REDUNDANT one (the
+              control bar's play/pause + the Space/K shortcuts are the primary
+              paths), so it stays out of the tab order. */}
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={playing ? t("pause") : t("play")}
+            onClick={togglePlay}
+            className="absolute inset-0 z-[1] cursor-default appearance-none border-0 bg-transparent p-0"
+          />
+          <ExplainerSceneView
+            scene={script.scenes[scene.index]}
+            localMs={playheadMs - scene.startMs}
+            reducedMotion={reducedMotion}
+            largeText={largeText}
+            tutorColor={tutorColor}
+          />
+          {!playing && !done && (
+            <div className="pointer-events-none absolute inset-0 z-[1] grid place-items-center bg-black/25">
+              <span className="rounded-pill px-5 py-2.5 text-[15px] font-extrabold text-white" style={{ background: "rgba(10,8,20,0.75)" }}>
+                {t("pausedLine")}
+              </span>
+            </div>
+          )}
+          {captionLines.length > 0 && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-[64px] z-[2] flex justify-center px-4">
+              <p
+                data-testid="explainer-caption"
+                className={cn("max-w-[92%] rounded-[10px] px-4 py-2 text-center font-bold text-white", captionSizeClass)}
                 style={{
-                  borderLeft: `3px solid ${current ? tutorColor : "transparent"}`,
-                  background: current ? "color-mix(in srgb, " + tutorColor + " 7%, transparent)" : undefined,
-                  ...ringStyle(tutorColor),
+                  background: "var(--explainer-caption-scrim)",
+                  lineHeight: 1.35,
                 }}
               >
-                <span className="font-extrabold" style={{ color: tutorColor }}>
-                  {fmtClock(block.startMs)} · {block.label}
-                </span>{" "}
-                <span className="font-semibold text-body">{block.text}</span>
-              </button>
+                {captionLines.map((line, i) => (
+                  <span key={i} className="block">{line}</span>
+                ))}
+              </p>
+            </div>
+          )}
+
+          {/* ---- control bar on the stage (board 2g). One row on narrow
+              screens so it can never wrap past the clipped stage edge. ---- */}
+          <div className="absolute inset-x-2 bottom-2 z-[3] flex items-center gap-1.5 sm:inset-x-3 sm:bottom-3 sm:flex-wrap sm:gap-2">
+            <StageButton
+              label={playing ? t("pause") : t("play")}
+              pressed={playing}
+              onClick={togglePlay}
+            >
+              <span aria-hidden>{playing ? "❚❚" : "▶"}</span>
+            </StageButton>
+            <input
+              type="range"
+              min={0}
+              max={total}
+              step={1000}
+              value={Math.round(playheadMs)}
+              onChange={(e) => seekTo(Number(e.currentTarget.value))}
+              aria-valuetext={t("a11ySeek", {
+                position: positionLabel,
+                duration: durationLabel,
+                current: scene.index + 1,
+                label: scene.label,
+              })}
+              className="explainer-seek h-11 min-w-[80px] flex-1 accent-current"
+              style={{ color: "var(--explainer-accent)" }}
+            />
+            <span className="hidden text-[12px] font-extrabold text-white/85 sm:inline">
+              {t("sceneCount", { current: scene.index + 1, total: script.scenes.length })}
+            </span>
+            {captionsLocked ? (
+              <span className="flex shrink-0 items-center gap-1.5 rounded-pill bg-white/15 px-3 py-1 text-[11.5px] font-extrabold text-white">
+                <span aria-hidden>CC</span>
+                <span className="hidden sm:inline">{t("captionsOnChip")}</span>
+              </span>
+            ) : (
+              <StageChip
+                label={captionsOn ? t("captionsOnChip") : t("captionsOffChip")}
+                pressed={captionsOn}
+                onClick={toggleCaptions}
+                glyph="CC"
+              />
+            )}
+            <StageChip label={t("replay10")} onClick={() => seekTo(playheadMs - 10_000, "replay10")} glyph="↻" />
+            {reducedMotion && (
+              <span
+                data-testid="explainer-reduced-motion-chip"
+                className="hidden rounded-pill bg-white/15 px-3 py-1 text-[11.5px] font-extrabold text-white sm:inline"
+              >
+                {t("reducedMotionOn")} <span aria-hidden>✓</span>
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* ---- scene chips ------------------------------------------------ */}
+        <ul role="list" aria-label={t("sceneStrip")} className="m-0 flex list-none gap-2 overflow-x-auto p-0">
+          {script.scenes.map((s, index) => {
+            const current = index === scene.index;
+            return (
+              <li key={s.id} className="min-w-[128px] flex-1">
+                <button
+                  type="button"
+                  aria-current={current || undefined}
+                  onClick={() => seekTo(sceneStarts[index])}
+                  className={cn("min-h-[44px] w-full rounded-[12px] border-2 px-2.5 py-2 text-left", FOCUS_RING)}
+                  style={{
+                    borderColor: current ? tutorColor : "var(--border-subtle, #E2E8F0)",
+                    background: current ? `color-mix(in srgb, ${tutorColor} 10%, white)` : "#fff",
+                    ...ringStyle(tutorColor),
+                  }}
+                >
+                  <span className="block text-[10.5px] font-extrabold uppercase tracking-wide text-muted">
+                    {t("sceneNumber", { n: index + 1 })}
+                  </span>
+                  <span
+                    className={cn("block text-[12px] font-extrabold", !current && "text-body")}
+                    style={current ? { color: tutorInk } : undefined}
+                  >
+                    {s.label}
+                  </span>
+                </button>
+              </li>
             );
           })}
+        </ul>
+
+        {/* ---- secondary controls ----------------------------------------- */}
+        <div className="flex items-center gap-2">
+          <ControlButton label={t("speed")} tutorColor={tutorColor} tutorInk={tutorInk} onClick={cycleSpeed}>
+            <span aria-hidden className="text-[12px] font-black">{speed}×</span>
+          </ControlButton>
+          <ControlButton
+            label={t("soundToggle")}
+            pressed={voiceOn}
+            tutorColor={tutorColor}
+            tutorInk={tutorInk}
+            onClick={() => setVoiceOn((v) => !v)}
+          >
+            <span aria-hidden>{voiceOn ? "🔊" : "🔇"}</span>
+          </ControlButton>
+          {/* The rail is permanent from lg up, so its toggle only exists
+              where it has something to reveal. */}
+          <ControlButton
+            label={t("transcript")}
+            expanded={transcriptOpen}
+            tutorColor={tutorColor}
+            tutorInk={tutorInk}
+            onClick={toggleTranscript}
+            className="lg:hidden"
+          >
+            <span aria-hidden className="text-[12px] font-black">T</span>
+          </ControlButton>
+          <ControlButton
+            label={isFullscreen ? t("exitFullscreen") : t("fullscreen")}
+            pressed={isFullscreen}
+            tutorColor={tutorColor}
+            tutorInk={tutorInk}
+            onClick={toggleFullscreen}
+            buttonRef={fullscreenBtnRef}
+          >
+            <span aria-hidden className="text-[14px] font-black">⛶</span>
+          </ControlButton>
+          <div className="ml-auto flex items-center gap-3">
+            {/* Only the scene change is announced. The countdown sits beside
+                it as plain text: a live region on a per-second value would
+                talk over everything else. */}
+            <span aria-live="polite" className="text-[12.5px] font-extrabold text-muted">
+              {t("sceneOf", { current: scene.index + 1, total: script.scenes.length, label: scene.label })}
+            </span>
+            <span className="text-[12px] font-bold text-muted-faint">{t("remaining", { seconds: remaining })}</span>
+          </div>
         </div>
-      )}
+      </div>
+
+      {transcriptRail}
     </section>
+  );
+}
+
+/** Round control that sits on the dark stage: white face, 44px target. */
+function StageButton({
+  label,
+  pressed,
+  onClick,
+  children,
+}: {
+  label: string;
+  pressed?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-white text-[16px] font-extrabold text-ink", FOCUS_RING)}
+      style={ringStyle(STAGE_RING)}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * Pill control on the stage. The accessible name is always the full label;
+ * the label text itself shows from `sm` up, where the bar has room for it.
+ */
+function StageChip({
+  label,
+  pressed,
+  glyph,
+  onClick,
+}: {
+  label: string;
+  pressed?: boolean;
+  glyph: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        "flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-pill bg-white/15 px-3 text-[11.5px] font-extrabold text-white hover:bg-white/25",
+        FOCUS_RING,
+      )}
+      style={ringStyle(STAGE_RING)}
+    >
+      <span aria-hidden>{glyph}</span>
+      <span className="hidden sm:inline">{label}</span>
+    </button>
   );
 }
 
 function ControlButton({
   label,
   pressed,
-  primary,
+  expanded,
   tutorColor,
+  tutorInk,
   onClick,
   children,
   buttonRef,
+  className,
 }: {
   label: string;
   pressed?: boolean;
-  primary?: boolean;
+  expanded?: boolean;
   tutorColor: string;
+  tutorInk: string;
   onClick: () => void;
   children: React.ReactNode;
   buttonRef?: React.Ref<HTMLButtonElement>;
+  className?: string;
 }) {
   return (
     <button
@@ -402,16 +686,16 @@ function ControlButton({
       type="button"
       aria-label={label}
       aria-pressed={pressed}
+      aria-expanded={expanded}
       onClick={onClick}
       className={cn(
-        "grid shrink-0 place-items-center rounded-full border transition",
-        primary ? "size-12 text-[17px] text-white" : "size-11 bg-white text-[15px] hover:bg-surface",
+        "grid size-11 shrink-0 place-items-center rounded-full border bg-white text-[15px] transition hover:bg-surface",
         FOCUS_RING,
+        className,
       )}
       style={{
-        borderColor: primary ? tutorColor : "var(--border-subtle, #E2E8F0)",
-        background: primary ? tutorColor : undefined,
-        color: primary ? "#fff" : tutorColor,
+        borderColor: "var(--border-subtle, #E2E8F0)",
+        color: tutorInk,
         ...ringStyle(tutorColor),
       }}
     >
@@ -425,7 +709,7 @@ function fmtClock(ms: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Fraction glyphs → words so TTS reads them naturally. */
+/** Fraction glyphs to words so TTS reads them naturally. */
 function speakableText(text: string): string {
   return text
     .replace(/½/g, " one half")
@@ -435,5 +719,5 @@ function speakableText(text: string): string {
     .replace(/⅔/g, " two thirds");
 }
 
-// Reduced-motion detection moved to the canonical @aivo/learner-ui
-// useReducedMotion hook (Design Program Spec 3 — one source of truth).
+// Reduced-motion detection lives in the canonical @aivo/learner-ui
+// useReducedMotion hook (Design Program Spec 3, one source of truth).

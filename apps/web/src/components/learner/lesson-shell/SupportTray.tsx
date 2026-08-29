@@ -1,13 +1,23 @@
 "use client";
 
 /**
- * W2 §4.7 consolidated Support control (Aivo redesign): ONE 🛟 Support FAB
- * opens a right panel (≥1024px) or bottom sheet (below) carrying every
- * support in the prototype's fixed order: read aloud · show me differently
- * · hint · scratchpad · ask tutor · take a break · AAC & input · save &
- * exit. Nothing is ever filtered out (rule 6): the shared presentation
- * contract (lessonShellPresentation) decides how each item is DRAWN, never
- * whether it exists.
+ * W2 §4.7 consolidated Support control (Aivo redesign, board 2a/2b): ONE 🛟
+ * Support FAB opens a right panel (≥1024px) or a bottom sheet (below),
+ * carrying every support in the prototype's fixed order: read aloud · show
+ * me differently · hint · scratchpad · ask tutor · take a break · say it
+ * again · AAC and input · save and exit, with an emergency-help row pinned
+ * at the bottom.
+ *
+ * RULE 6: nothing in the floor is ever removed. The shared presentation
+ * contract (lessonShellPresentation) hands us `supportRepresentation`, a
+ * COMPLETE record of how each id is DRAWN, and there is no way to express
+ * "absent" in it:
+ *   full    emoji + label + sub-line
+ *   compact emoji + label (no sub-line)
+ *   iconic  icon-first on a larger target, label STILL rendered
+ * A label is never emoji-only in any representation. The old first-word
+ * string-splitting compaction is gone: it produced nonsense in CJK and in
+ * one-word locales, and it was never what "compact" meant.
  *
  * The hint box inside the tray is the shared HintLadder primitive fed by the
  * SERVER's revealed hints for this step (view.revealedHints); the final rung
@@ -18,9 +28,52 @@ import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { HintLadder } from "@aivo/learner-ui";
+import { focusTrapDialogProps, useFocusTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
-import type { LessonShellPresentation } from "@/components/home/contract";
+import type {
+  LessonShellPresentation,
+  SupportFloorId,
+  SupportRepresentation,
+  SupportRepresentationId,
+} from "@/components/home/contract";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { FOCUS_RING } from "./identity";
+
+/**
+ * The tray's fixed order (board 2a). These are the canonical snake_case ids
+ * the analytics plane and the presentation contract both speak.
+ */
+export const SUPPORT_TRAY_ORDER = [
+  "read_aloud",
+  "show_differently",
+  "hint",
+  "scratchpad",
+  "ask_tutor",
+  "break",
+  "repeat",
+  "aac_input",
+  "save_exit",
+] as const;
+
+/** The pinned bottom row. Never gated, never asks why. */
+export const EMERGENCY_TRAY_ID = "emergency_help" as const;
+
+/**
+ * Which rendered row carries each support-floor id. The floor's "help" is the
+ * hint row: the tray names it for what the learner gets (a nudge) rather than
+ * for the abstract floor slot, and there is exactly one row for it.
+ */
+export const FLOOR_TO_TRAY_ID: Readonly<Record<SupportFloorId, SupportRepresentationId>> = {
+  help: "hint",
+  break: "break",
+  read_aloud: "read_aloud",
+  repeat: "repeat",
+  show_differently: "show_differently",
+  scratchpad: "scratchpad",
+  aac_input: "aac_input",
+  save_exit: "save_exit",
+  emergency_help: "emergency_help",
+};
 
 export interface SupportTrayProps {
   tutor: TutorShellIdentity;
@@ -35,15 +88,24 @@ export interface SupportTrayProps {
   onReadAloud: () => void;
   onAnotherWay: () => void;
   onHint: () => void;
-  onScratchpad?: () => void;
+  /**
+   * Required: the scratchpad is a floor support, so its row can never depend
+   * on whether a caller remembered to wire it.
+   */
+  onScratchpad: () => void;
   onAskTutor: () => void;
   onBreak: () => void;
+  /** Replays the current step prompt and its read-aloud script. */
+  onRepeat: () => void;
+  /** Opens the in-lesson response-method sheet. Never leaves the lesson. */
   onAacInput: () => void;
   onSaveExit: () => void;
+  /** Pinned emergency row. Never gated, never asks why. */
+  onEmergencyAssist: () => void;
 }
 
 interface TrayItem {
-  id: string;
+  id: SupportRepresentationId;
   emoji: string;
   label: string;
   sub: string;
@@ -64,29 +126,81 @@ export function SupportTray({
   onScratchpad,
   onAskTutor,
   onBreak,
+  onRepeat,
   onAacInput,
   onSaveExit,
+  onEmergencyAssist,
 }: SupportTrayProps) {
   const t = useTranslations("learner.lesson.support");
+  const tFocus = useTranslations("learner.focus");
 
-  const all: TrayItem[] = [
+  const fabRef = React.useRef<HTMLButtonElement | null>(null);
+  // Set whenever the tray closes itself (Escape, the close button, an item
+  // that dismisses the surface) so focus lands back on the FAB instead of
+  // being dropped on the document.
+  const returnFocusRef = React.useRef(false);
+
+  const close = React.useCallback(() => {
+    returnFocusRef.current = true;
+    onOpenChange(false);
+  }, [onOpenChange]);
+
+  React.useEffect(() => {
+    if (open || !returnFocusRef.current) return;
+    returnFocusRef.current = false;
+    fabRef.current?.focus();
+  }, [open]);
+
+  // The narrow surface is a real modal: @aivo/overlay-kit traps focus inside
+  // it, inerts the background, locks scroll and wires Escape → close. The wide
+  // panel is a persistent complementary region and keeps its aside semantics,
+  // so it gets Escape only (below).
+  const sheetRef = useFocusTrap<HTMLDivElement>({
+    active: open && !wide,
+    onClose: close,
+    fallbackFocus: "first-focusable",
+  });
+
+  React.useEffect(() => {
+    if (!open || !wide) return;
+    if (typeof document === "undefined") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      close();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [close, open, wide]);
+
+  // support_opened fires on the OPEN transition only, so a re-render while the
+  // tray is up never re-reports it.
+  const wasOpenRef = React.useRef(open);
+  React.useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      trackLearnerEvent("support_opened", { mode: presentation.mode });
+    }
+    wasOpenRef.current = open;
+  }, [open, presentation.mode]);
+
+  const items: TrayItem[] = [
     { id: "read_aloud", emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud },
     { id: "show_differently", emoji: "🔁", label: t("showDifferently"), sub: t("showDifferentlySub"), onPress: onAnotherWay },
     { id: "hint", emoji: "💡", label: t("hint"), sub: t("hintSub"), onPress: onHint },
-    ...(onScratchpad
-      ? [{ id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad }]
-      : []),
+    { id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
     { id: "ask_tutor", emoji: "💬", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
     { id: "break", emoji: "🫧", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
+    { id: "repeat", emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat },
     { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
     { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];
-  // Rule 6: a support is re-presented, never removed. Nothing is filtered
-  // out of the tray for any profile or mode; the presentation contract only
-  // decides HOW each item is drawn (presentation.supportRepresentation).
-  const items = all;
-  const compact = presentation.compactSupportLabels;
-  const compactLabel = (label: string) => label.split(/\s+/)[0] ?? label;
+
+  const representationFor = (id: SupportRepresentationId): SupportRepresentation =>
+    presentation.supportRepresentation[id] ?? "full";
+
+  const press = (item: Pick<TrayItem, "id" | "onPress">) => {
+    trackLearnerEvent("support_used", { id: item.id, representation: representationFor(item.id) });
+    item.onPress();
+  };
 
   const hintCount = revealedHints.length;
   const hintBox =
@@ -110,8 +224,9 @@ export function SupportTray({
   // panel's own close button is the visible way out there.
   const fab = (
     <button
+      ref={fabRef}
       type="button"
-      onClick={() => onOpenChange(!open)}
+      onClick={() => (open ? close() : onOpenChange(true))}
       aria-label={open ? t("closeAria") : t("openAria")}
       aria-expanded={open}
       className={cn(
@@ -127,33 +242,106 @@ export function SupportTray({
 
   if (!open) return fab;
 
-  const list = (
-    <div className={cn(wide ? "flex flex-col gap-2" : "grid grid-cols-2 gap-2")}>
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          onClick={item.onPress}
+  // Every row clears 52px; iconic rows take a bigger target, and the mode's
+  // own floor (safe_unknown asks for 72px) raises all of them together.
+  const floorTarget = presentation.vars.hitTarget;
+  const rowMinHeight = (rep: SupportRepresentation) =>
+    Math.max(rep === "iconic" ? 64 : 52, floorTarget);
+  const tileMinHeight = (rep: SupportRepresentation) =>
+    Math.max(rep === "iconic" ? 84 : 72, floorTarget);
+
+  const row = (item: TrayItem) => {
+    const rep = representationFor(item.id);
+    const iconic = rep === "iconic";
+    return (
+      <button
+        key={item.id}
+        type="button"
+        data-tray-id={item.id}
+        data-representation={rep}
+        onClick={() => press(item)}
+        className={cn(
+          "rounded-[14px] bg-white px-3 py-2 text-left hover:border-[#C4B5FD] hover:bg-[#FBFAFF]",
+          wide ? "flex items-center gap-2.5" : "flex flex-col items-center justify-center gap-1 text-center",
+          FOCUS_RING,
+        )}
+        style={{
+          border: "1.5px solid var(--learner-warm-card-border, #EFE8DF)",
+          minHeight: wide ? rowMinHeight(rep) : tileMinHeight(rep),
+        }}
+      >
+        <span
+          aria-hidden
           className={cn(
-            "rounded-[14px] bg-white px-3 py-2 text-left hover:border-[#C4B5FD] hover:bg-[#FBFAFF]",
-            wide ? "flex min-h-[52px] items-center gap-2.5" : "flex min-h-[72px] flex-col items-center justify-center gap-1 text-center",
-            FOCUS_RING,
+            "leading-none",
+            iconic ? (wide ? "text-[26px]" : "text-[30px]") : wide ? "text-[19px]" : "text-[22px]",
           )}
-          style={{ border: "1.5px solid var(--learner-warm-card-border, #EFE8DF)" }}
         >
-          <span aria-hidden className={wide ? "text-[19px]" : "text-[22px]"}>{item.emoji}</span>
-          <span className="min-w-0">
-            <span className="block truncate text-[13.5px] font-bold text-ink">
-              {compact ? compactLabel(item.label) : item.label}
-            </span>
-            {!compact && (
-              <span className="block truncate text-[11.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
-                {item.sub}
-              </span>
-            )}
+          {item.emoji}
+        </span>
+        <span className="min-w-0">
+          {/* The label is ALWAYS rendered, in every representation. An
+              icon-only control is unreadable to anyone who does not already
+              know the icon, which is the opposite of a support. It WRAPS
+              rather than truncating: a clipped label at 200% text, or in a
+              language with longer words, is the same problem again. */}
+          <span className={cn("block break-words font-bold text-ink", iconic ? "text-[15px]" : "text-[13.5px]")}>
+            {item.label}
           </span>
-        </button>
-      ))}
+          {rep === "full" && (
+            <span className="block break-words text-[11.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+              {item.sub}
+            </span>
+          )}
+        </span>
+      </button>
+    );
+  };
+
+  const list = (
+    <div className={cn(wide ? "flex flex-col gap-2" : "grid grid-cols-2 gap-2")}>{items.map(row)}</div>
+  );
+
+  // Pinned emergency help. It is not part of the representation ladder: it is
+  // the same size and the same words at every mode, it is never gated behind
+  // a reason, and it never asks why.
+  const emergency = (
+    <button
+      type="button"
+      data-tray-id={EMERGENCY_TRAY_ID}
+      onClick={() => {
+        trackLearnerEvent("support_used", { id: EMERGENCY_TRAY_ID });
+        onEmergencyAssist();
+      }}
+      className={cn(
+        "mt-1 flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left font-extrabold",
+        FOCUS_RING,
+      )}
+      style={{
+        minHeight: Math.max(56, floorTarget),
+        background: "var(--state-recovery-bg)",
+        color: "var(--state-recovery-fg)",
+        border: "1.5px solid var(--state-recovery-fg)",
+      }}
+    >
+      <span aria-hidden className="text-[22px] leading-none">🆘</span>
+      <span className="text-[14px]">{tFocus("emergency")}</span>
+    </button>
+  );
+
+  const header = (
+    <div className="flex items-center justify-between">
+      <span className="text-xs font-extrabold uppercase tracking-wide" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+        {t("label")}
+      </span>
+      <button
+        type="button"
+        onClick={close}
+        aria-label={t("closeAria")}
+        className={cn("grid size-10 place-items-center rounded-full hover:bg-surface", FOCUS_RING)}
+      >
+        <X className="size-4" aria-hidden />
+      </button>
     </div>
   );
 
@@ -162,55 +350,33 @@ export function SupportTray({
       <>
         {fab}
         <aside
-        aria-label={t("label")}
-        className="fixed bottom-0 right-0 top-0 z-40 flex w-[252px] flex-col gap-3 overflow-y-auto bg-white p-3"
-        style={{ borderLeft: "1px solid var(--learner-warm-divider, #EDE7DF)" }}
-      >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-extrabold uppercase tracking-wide" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
-            {t("label")}
-          </span>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            aria-label={t("closeAria")}
-            className={cn("grid size-9 place-items-center rounded-full hover:bg-surface", FOCUS_RING)}
-          >
-            <X className="size-4" aria-hidden />
-          </button>
-        </div>
-        {list}
-        {hintBox}
-      </aside>
+          aria-label={t("label")}
+          className="fixed bottom-0 right-0 top-0 z-40 flex w-[252px] flex-col gap-3 overflow-y-auto bg-white p-3"
+          style={{ borderLeft: "1px solid var(--learner-warm-divider, #EDE7DF)" }}
+        >
+          {header}
+          {list}
+          {emergency}
+          {hintBox}
+        </aside>
       </>
     );
   }
 
   return (
     <>
-    {fab}
-    <div
-      role="dialog"
-      aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-40 max-h-[70%] overflow-y-auto rounded-t-[22px] bg-white p-4 shadow-[0_-12px_40px_rgba(26,26,46,0.25)]"
-    >
-      <div className="mx-auto mb-3 h-[5px] w-11 rounded-pill" style={{ background: "var(--learner-warm-control-border, #E4DCD2)" }} aria-hidden />
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs font-extrabold uppercase tracking-wide" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
-          {t("label")}
-        </span>
-        <button
-          type="button"
-          onClick={() => onOpenChange(false)}
-          aria-label={t("closeAria")}
-          className={cn("grid size-10 place-items-center rounded-full hover:bg-surface", FOCUS_RING)}
-        >
-          <X className="size-4" aria-hidden />
-        </button>
+      {fab}
+      <div
+        ref={sheetRef}
+        {...focusTrapDialogProps(t("label"))}
+        className="fixed inset-x-0 bottom-0 z-40 max-h-[70%] overflow-y-auto rounded-t-[22px] bg-white p-4 shadow-[0_-12px_40px_rgba(26,26,46,0.25)]"
+      >
+        <div className="mx-auto mb-3 h-[5px] w-11 rounded-pill" style={{ background: "var(--learner-warm-control-border, #E4DCD2)" }} aria-hidden />
+        <div className="mb-2">{header}</div>
+        {list}
+        {emergency}
+        {hintBox && <div className="mt-3">{hintBox}</div>}
       </div>
-      {list}
-      {hintBox && <div className="mt-3">{hintBox}</div>}
-    </div>
     </>
   );
 }

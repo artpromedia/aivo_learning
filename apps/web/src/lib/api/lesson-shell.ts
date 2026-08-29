@@ -1,14 +1,15 @@
 /**
- * Adaptive Lesson Shell client — the API layer for the structured lesson
+ * Adaptive Lesson Shell client, the API layer for the structured lesson
  * experience at /learner/stage/[tutorId] and /learner/homework.
  *
  * Transport follows the platform's F-10 "real local fallback" pattern
  * (see listTutorsForLearner): try learning-svc through the BFF proxy first;
  * when that service is unconfigured/unreachable (the self-contained PGlite
  * topology, local dev, e2e) fall back to the in-process first-party routes
- * under /api/lesson-shell/* — the SAME engine, never a fixture.
+ * under /api/lesson-shell/*, the SAME engine, never a fixture.
  */
 import type {
+  AnswerRequest,
   AnswerResponse,
   LessonExplainerDescriptor,
   PrepareLessonResponse,
@@ -114,7 +115,7 @@ export function prepareLessonShell(input: {
   mode?: "lesson" | "homework";
   resumeSessionId?: string;
   startFresh?: boolean;
-  /** Syllabus-sync WS11: launch a parent-approved holiday-plan item — the
+  /** Syllabus-sync WS11: launch a parent-approved holiday-plan item, the
    *  server validates the plan is ACTIVE and pins the item's objective. */
   holidayPlanItemId?: string;
 }): Promise<Result<PrepareLessonResponse>> {
@@ -128,7 +129,13 @@ export function answerLessonShellStep(
     response: Record<string, unknown>;
     hintsUsed: number;
     clientMs?: number;
-    inputMode: "tap" | "type" | "voice";
+    /**
+     * The shared wire enum from @aivo/lesson-shell, never a local copy of it.
+     * Both backends validate against `answerRequestSchema`, so re-typing the
+     * union here is exactly how the client used to refuse the alternative
+     * access modes (aac, switch, partner, look) the server already accepted.
+     */
+    inputMode: AnswerRequest["inputMode"];
     clientEventId: string;
   },
 ): Promise<Result<AnswerResponse>> {
@@ -193,12 +200,12 @@ export function sendLessonShellEvent(
  * release); the entitlement call decides which of them are unlocked.
  */
 // (listLessonShellTutors is declared above with the canonical
-// @aivo/lesson-shell TutorShellDefinition type — both remediation lines
+// @aivo/lesson-shell TutorShellDefinition type, both remediation lines
 // added this endpoint wrapper; one copy survives the merge.)
 
 // ---- Personalized Lesson Explainer (ADR 0017) ------------------------------
 // Engagement-only transport: nothing here can reach the step machine or the
-// scoring ladder. Dual transport like every shell call — learning-svc BFF
+// scoring ladder. Dual transport like every shell call, learning-svc BFF
 // first, the in-process runtime on setup-degrade codes (the SAME composer +
 // ledger engine on both paths). A failed event post is handled by the
 // caller's durable outbox, never by fabricating success.
@@ -229,7 +236,7 @@ export function getLessonShellExplainer(
 // The canonical agent path (tutor-svc routes/agentSession.ts), reached
 // through the BFF proxy exactly like every other tutor-svc call. The
 // `sessionRoute` argument is ALWAYS the server-advertised value from
-// `PrepareLessonResponse.agentic` — no client hardcodes the path, and an
+// `PrepareLessonResponse.agentic`, no client hardcodes the path, and an
 // absent/unavailable advertisement means none of these are ever called.
 // There is no in-process fallback to dual() against: the agent surface
 // exists only in tutor-svc, so an unconfigured service is an honest error
@@ -267,7 +274,7 @@ export interface AgentObservationInput {
   secondsOnBeat?: number;
 }
 
-/** tutor-svc TurnDecision — the wire result of one observation. */
+/** tutor-svc TurnDecision, the wire result of one observation. */
 export interface AgentTurnDecision {
   kind: "action" | "deterministic";
   action: ({ kind: string } & Record<string, unknown>) | null;
@@ -318,8 +325,8 @@ export function closeAgentSession(
 // "offline is NOT a gate": the saved lesson keeps playing, and fire-and-forget
 // telemetry (shell events + explainer engagement) queues durably in
 // localStorage when the device is offline or the POST dies on the network,
-// then flushes on reconnect. Entries are keyed sessionId+clientEventId — the
-// same key the server dedupes on — so a flush racing a live retry stores
+// then flushes on reconnect. Entries are keyed sessionId+clientEventId, the
+// same key the server dedupes on, so a flush racing a live retry stores
 // exactly one row. Interactive calls whose RESPONSE drives the UI (prepare,
 // answer, the hint ladder, complete) are never queued here; they keep their
 // honest error/retry paths in useLessonSession.
@@ -329,7 +336,7 @@ type QueuedShellOp =
   | { id: string; kind: "explainer"; sessionId: string; body: ExplainerEventBody; queuedAt: number; attempts: number };
 
 const SHELL_OUTBOX_KEY = "aivo.lesson-shell.event-outbox.v1";
-/** Telemetry cap — beyond it the OLDEST events drop (never the lesson). */
+/** Telemetry cap, beyond it the OLDEST events drop (never the lesson). */
 const SHELL_OUTBOX_MAX = 200;
 /** Non-network rejections retry this many flushes, then drop (poison guard). */
 const SHELL_OUTBOX_MAX_ATTEMPTS = 5;
@@ -340,7 +347,7 @@ function readShellOutbox(): QueuedShellOp[] {
     const parsed: unknown = JSON.parse(window.localStorage.getItem(SHELL_OUTBOX_KEY) ?? "[]");
     return Array.isArray(parsed) ? (parsed as QueuedShellOp[]) : [];
   } catch {
-    return []; // corrupt/blocked storage degrades to best-effort — never throws
+    return []; // corrupt/blocked storage degrades to best-effort, never throws
   }
 }
 
@@ -349,7 +356,7 @@ function writeShellOutbox(queue: QueuedShellOp[]): void {
   try {
     window.localStorage.setItem(SHELL_OUTBOX_KEY, JSON.stringify(queue.slice(-SHELL_OUTBOX_MAX)));
   } catch {
-    // Quota/blocked — the event stays best-effort; a lesson never crashes on telemetry.
+    // Quota/blocked, the event stays best-effort; a lesson never crashes on telemetry.
   }
 }
 
@@ -378,7 +385,7 @@ let shellOutboxFlushInFlight = false;
 
 /**
  * Replay queued events in FIFO order through the normal dual transport. A
- * network failure stops the drain (still offline — order preserved, retried
+ * network failure stops the drain (still offline, order preserved, retried
  * next flush); any other rejection counts an attempt and the op drops after
  * SHELL_OUTBOX_MAX_ATTEMPTS so one poison event can never wedge the queue.
  */
@@ -425,7 +432,7 @@ export async function flushLessonShellEventOutbox(): Promise<{ sent: number; kep
 /**
  * Fire-and-forget shell telemetry that survives being offline: try the live
  * POST, and hand a network casualty to the durable outbox instead of losing
- * it. The queued result is explicit (`accepted: false, queued: true`) — never
+ * it. The queued result is explicit (`accepted: false, queued: true`), never
  * a fabricated server confirmation. Not for calls whose response drives UI.
  */
 export async function sendLessonShellEventDurable(
@@ -485,7 +492,7 @@ export function listLessonShellSummaries(
  * list: GET /api/learning/lesson-shell/:sessionId/summary via the BFF, the
  * in-process mirror /api/lesson-shell/:sessionId/summary on setup-degrade.
  * Both routes return { sessionId, summary, createdAt } and 404 when no
- * summary exists — the caller renders an honest not-found, never a stand-in.
+ * summary exists, the caller renders an honest not-found, never a stand-in.
  */
 export function getLessonShellSummary(
   sessionId: string,
@@ -501,7 +508,7 @@ export function getLessonShellSummary(
 // they read this projection over the SAME stored sessions + event log
 // (server/services/lesson-shell/adultLedger.ts).
 //
-// First-party route only — there is no learning-svc endpoint to dual against,
+// First-party route only, there is no learning-svc endpoint to dual against,
 // so nothing is attempted through the BFF. In a learning-svc topology the
 // web-local session table is empty and this returns no rows; the surfaces
 // that consume it then render nothing rather than inventing evidence.

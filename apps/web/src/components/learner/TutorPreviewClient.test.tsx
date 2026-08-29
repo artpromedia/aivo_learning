@@ -1,0 +1,321 @@
+// @vitest-environment jsdom
+/**
+ * Tutor preview (board 4e, handoff slice D11).
+ *
+ * The locks:
+ *  1. Exactly three concrete sample activities, from the closed archetype-keyed
+ *     set. They are named in words, not glyphs.
+ *  2. The honesty line is present: a preview costs nothing. The screen never
+ *     prepares a session, so nothing is reserved and nothing may claim to be.
+ *  3. The why line is assembled from real reads. No ready run and no interest
+ *     means no why line at all.
+ *  4. Interest personalization waits for a known profile read, exactly as on
+ *     discovery.
+ *  5. The ask-a-grown-up machine is untouched: "sent" renders ONLY after the
+ *     server confirms, and a failure is visible and retryable.
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { Learner, LessonRun, Result, Tutor } from "@/lib/contracts/types";
+import type { LearnerInterestsPayload } from "@/lib/api/learner-interests";
+
+const FRAGMENT: Record<string, string> = {
+  "learner.preview.samplesTitle": "Three things we might do",
+  "learner.preview.honesty": "Previews are free to explore, nothing counts against limits.",
+  "learner.preview.samples.music_studio.a": "Clap-along rhythms",
+  "learner.preview.samples.music_studio.b": "Tap pads, no reading needed",
+  "learner.preview.samples.music_studio.c": "Listen & match games",
+  "learner.discovery.why.label": "Why:",
+  "learner.discovery.why.readyRun": "This one is ready for you to start.",
+  "learner.discovery.why.interest.self_pick": "Examples use {interest}, you chose it.",
+  "learner.discovery.themeChip": "Examples use your interest: {interest}",
+};
+
+vi.mock("next-intl", async () => {
+  const nodeFs = await import("node:fs");
+  const nodePath = await import("node:path");
+  const messages = JSON.parse(
+    nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", "en.json"), "utf8"),
+  ) as Record<string, unknown>;
+  const resolve = (parts: string[]): unknown =>
+    parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
+  return {
+    useTranslations: (ns?: string) => {
+      const t = (key: string, vals?: Record<string, unknown>) => {
+        const full = `${ns ? `${ns}.` : ""}${key}`;
+        const found = FRAGMENT[full] ?? resolve(full.split("."));
+        let s = typeof found === "string" ? found : full;
+        if (vals) for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        return s;
+      };
+      t.raw = (key: string) => key;
+      return t;
+    },
+    useLocale: () => "en",
+  };
+});
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+const trackLearnerEvent = vi.fn();
+vi.mock("@/lib/learner-analytics", () => ({
+  trackLearnerEvent: (name: string, props?: Record<string, unknown>) =>
+    trackLearnerEvent(name, props),
+}));
+
+const getLearner = vi.fn<(id: string) => Promise<Result<Learner | undefined>>>();
+const listLessonRuns = vi.fn<(id: string) => Promise<Result<LessonRun[]>>>();
+const listTutorsForLearner = vi.fn<(id: string) => Promise<Result<Tutor[]>>>();
+const requestParentUpgrade = vi.fn<() => Promise<Result<unknown>>>();
+const prepareLessonShell = vi.fn();
+vi.mock("@/lib/api", () => ({
+  getLearner: (id: string) => getLearner(id),
+  listLessonRuns: (id: string) => listLessonRuns(id),
+  listTutorsForLearner: (id: string) => listTutorsForLearner(id),
+  requestParentUpgrade: () => requestParentUpgrade(),
+}));
+
+vi.mock("@/lib/api/lesson-shell", () => ({
+  // Named so an accidental prepare on the preview path is a visible failure.
+  prepareLessonShell: () => prepareLessonShell(),
+  jsonCall: () => Promise.resolve({ status: "error", error: { code: "NETWORK", message: "" } }),
+  dual: () => Promise.resolve({ status: "error", error: { code: "NETWORK", message: "" } }),
+}));
+
+const getLearnerInterests = vi.fn<() => Promise<Result<LearnerInterestsPayload>>>();
+vi.mock("@/lib/api/learner-interests", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/learner-interests")>();
+  return { ...actual, getLearnerInterests: () => getLearnerInterests() };
+});
+
+const { TutorPreviewClient } = await import("./TutorPreviewClient");
+
+function learner(): Learner {
+  return {
+    id: "learner-1",
+    firstName: "Sam",
+    lastName: "R",
+    age: 9,
+    gradeBand: "3-5",
+    functioningLevel: 1,
+    status: "active",
+    streakDays: 0,
+    hasIep: false,
+    guardianIds: [],
+  } as unknown as Learner;
+}
+
+function cadence(unlocked: boolean): Tutor {
+  return {
+    id: "cadence",
+    name: "Cadence",
+    subject: "music",
+    emoji: "🎵",
+    color: "var(--tutor-cadence)",
+    tier: "expansion",
+    surface: "choice",
+    unlocked,
+  } as unknown as Tutor;
+}
+
+const INTERESTS: LearnerInterestsPayload = {
+  learnerId: "learner-1",
+  interests: [
+    { slug: "trains", state: "active", pausedUntil: null, active: true, reasonCode: "self_pick" },
+  ],
+  scored: [{ slug: "trains", score: 0.9, blocked: false, signalCount: 1, reasonCode: "self_pick" }],
+  topTheme: { slug: "trains", label: "Trains", reasonCode: "self_pick" },
+};
+
+let root: Root | null = null;
+let host: HTMLElement;
+
+async function mount(): Promise<HTMLElement> {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () => {
+    root!.render(<TutorPreviewClient learnerId="learner-1" tutorId="cadence" />);
+  });
+  return host;
+}
+
+function q(testId: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  getLearner.mockReset();
+  listLessonRuns.mockReset();
+  listTutorsForLearner.mockReset();
+  requestParentUpgrade.mockReset();
+  prepareLessonShell.mockReset();
+  getLearnerInterests.mockReset();
+  trackLearnerEvent.mockReset();
+
+  getLearner.mockResolvedValue({ status: "success", data: learner() });
+  listTutorsForLearner.mockResolvedValue({ status: "success", data: [cadence(true)] });
+  listLessonRuns.mockResolvedValue({ status: "success", data: [] });
+  getLearnerInterests.mockResolvedValue({ status: "success", data: INTERESTS });
+});
+
+afterEach(() => {
+  if (root) act(() => root!.unmount());
+  root = null;
+  host?.remove();
+});
+
+describe("sample activities (board 4e)", () => {
+  it("shows exactly three, named in words", async () => {
+    const el = await mount();
+    expect(el.textContent).toContain("Three things we might do");
+    for (const sample of [
+      "Clap-along rhythms",
+      "Tap pads, no reading needed",
+      "Listen & match games",
+    ]) {
+      expect(el.textContent).toContain(sample);
+    }
+  });
+
+  it("carries the honesty line and never prepares a session", async () => {
+    await mount();
+    expect(q("preview-honesty")?.textContent).toBe(
+      "Previews are free to explore, nothing counts against limits.",
+    );
+    // A preview reserves nothing because it never enters the shell.
+    expect(prepareLessonShell).not.toHaveBeenCalled();
+  });
+
+  it("reports the preview once, by tutor", async () => {
+    await mount();
+    const previews = trackLearnerEvent.mock.calls.filter((c) => c[0] === "tutor_preview_started");
+    expect(previews).toHaveLength(1);
+    expect(previews[0][1]).toEqual({ tutor: "cadence" });
+  });
+
+  it("does not report a preview for a tutor the learner cannot open", async () => {
+    listTutorsForLearner.mockResolvedValue({ status: "success", data: [cadence(false)] });
+    await mount();
+    expect(trackLearnerEvent.mock.calls.filter((c) => c[0] === "tutor_preview_started")).toHaveLength(
+      0,
+    );
+  });
+});
+
+describe("why line from real fields only", () => {
+  it("renders nothing when there is no ready run and no interest", async () => {
+    getLearnerInterests.mockResolvedValue({
+      status: "success",
+      data: { ...INTERESTS, topTheme: null },
+    });
+    await mount();
+    expect(q("preview-why")).toBeNull();
+  });
+
+  it("names the ready run when one exists", async () => {
+    listLessonRuns.mockResolvedValue({
+      status: "success",
+      data: [
+        {
+          id: "r1",
+          learnerId: "learner-1",
+          tutorId: "cadence",
+          subject: "music",
+          title: "Beats",
+          status: "ready",
+        } as unknown as LessonRun,
+      ],
+    });
+    getLearnerInterests.mockResolvedValue({
+      status: "success",
+      data: { ...INTERESTS, topTheme: null },
+    });
+    await mount();
+    expect(q("preview-why")?.textContent).toContain("This one is ready for you to start.");
+  });
+
+  it("uses the server's attribution code for the interest half", async () => {
+    await mount();
+    expect(q("preview-why")?.textContent).toContain("Examples use Trains, you chose it.");
+    expect(q("preview-theme-chip")?.textContent).toContain("Examples use your interest: Trains");
+  });
+
+  it("never invents a preference or a minute estimate", async () => {
+    const el = await mount();
+    expect(el.textContent).not.toMatch(/we think|you might like|probably/i);
+    expect(el.textContent).not.toMatch(/~\s*\d+\s*min/);
+    expect(el.textContent).not.toContain("%");
+  });
+});
+
+describe("personalization waits for a known profile", () => {
+  it("asks for nothing and themes nothing when the profile read failed", async () => {
+    getLearner.mockResolvedValue({
+      status: "error",
+      error: { code: "NETWORK", message: "Network error" },
+    });
+    await mount();
+    expect(getLearnerInterests).not.toHaveBeenCalled();
+    expect(q("preview-theme-chip")).toBeNull();
+    // The preview itself still works: only the personalization is withheld.
+    expect(q("preview-honesty")).not.toBeNull();
+  });
+});
+
+describe("ask a grown-up stays server-confirmed", () => {
+  beforeEach(() => {
+    listTutorsForLearner.mockResolvedValue({ status: "success", data: [cadence(false)] });
+  });
+
+  it("renders sent only after the server confirms", async () => {
+    let settle: ((r: Result<unknown>) => void) | null = null;
+    requestParentUpgrade.mockReturnValue(
+      new Promise<Result<unknown>>((resolve) => {
+        settle = resolve;
+      }),
+    );
+    const el = await mount();
+    const ask = [...el.querySelectorAll("button")].find((b) =>
+      (b.textContent ?? "").includes("Ask my grown-up"),
+    );
+    await act(async () => {
+      ask!.click();
+    });
+    // In flight: nothing claims the note arrived.
+    expect(el.textContent).not.toContain("Your note is on its way");
+
+    await act(async () => {
+      settle!({ status: "success", data: {} });
+    });
+    expect(el.textContent).toContain("Your note is on its way");
+  });
+
+  it("shows the failure honestly when the request does not land", async () => {
+    requestParentUpgrade.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_503", message: "unavailable" },
+    });
+    const el = await mount();
+    const ask = [...el.querySelectorAll("button")].find((b) =>
+      (b.textContent ?? "").includes("Ask my grown-up"),
+    );
+    await act(async () => {
+      ask!.click();
+    });
+    expect(el.textContent).not.toContain("Your note is on its way");
+    expect(el.textContent).toContain("the note didn't send");
+  });
+});

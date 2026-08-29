@@ -1,0 +1,146 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { useSpeech } from "@/lib/useSpeech";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
+import { ToolPanel } from "./ToolPanel";
+import { GetMyAdult } from "./GetMyAdult";
+
+/**
+ * The "I need…" board (design handoff D5, board 3f).
+ *
+ * Eight cells, every one at least 84px tall, every one a real button with a
+ * WORD on it. The emoji is decoration: a learner who cannot read the picture
+ * still has the label, and a screen reader never announces an icon alone.
+ *
+ * What a press actually does, honestly:
+ *
+ *   · It shows the chosen words large on the screen, and speaks them when the
+ *     device can speak. That is the point of a symbol board: it makes the ask
+ *     sayable to a person who is in the room. Nothing is transmitted anywhere
+ *     and no cell claims to have told anyone anything.
+ *   · "Get my adult" is the one exception, and it is different on purpose.
+ *     Board 3f: it messages a trusted adult right away and never depends on a
+ *     setting. So it is styled apart from the other seven, and pressing it IS
+ *     the ask, with the real send state rendered underneath it.
+ *   · "I'm okay now" clears the board. It is a way to say the moment passed,
+ *     not a confirmation anybody collects.
+ *
+ * Everything except the adult message works with no network at all.
+ */
+
+const NEED_IDS = [
+  "a_break",
+  "help",
+  "bathroom",
+  "water",
+  "quiet",
+  "feel_bad",
+  "get_my_adult",
+  "im_okay",
+] as const;
+type NeedId = (typeof NEED_IDS)[number];
+
+const NEED_EMOJI: Record<NeedId, string> = {
+  a_break: "🫧",
+  help: "🙋",
+  bathroom: "🚻",
+  water: "💧",
+  quiet: "🔇",
+  feel_bad: "🤕",
+  get_my_adult: "🧑‍🏫",
+  im_okay: "✅",
+};
+
+/** i18n leaf under learner.calm.aac.needs.*, one per cell. */
+const NEED_KEY: Record<NeedId, string> = {
+  a_break: "aBreak",
+  help: "help",
+  bathroom: "bathroom",
+  water: "water",
+  quiet: "quiet",
+  feel_bad: "feelBad",
+  get_my_adult: "getMyAdult",
+  im_okay: "imOkay",
+};
+
+export interface AacNeedBoardProps {
+  learnerId: string;
+  onDone: () => void;
+}
+
+export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
+  const t = useTranslations("learner.calm");
+  const { speak, supported: speechSupported } = useSpeech();
+  const [chosen, setChosen] = React.useState<NeedId | null>(null);
+
+  const labelFor = (id: NeedId) => t(`aac.needs.${NEED_KEY[id]}`);
+
+  const choose = (id: NeedId) => {
+    if (id === "im_okay") {
+      setChosen(null);
+      if (speechSupported) speak(labelFor(id));
+      return;
+    }
+    setChosen(id);
+    if (speechSupported) speak(labelFor(id));
+    if (id === "get_my_adult") {
+      trackLearnerEvent("regulation_selected", { tool: "get_my_adult" });
+    }
+  };
+
+  const cellBase =
+    "flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-3 text-center text-[14.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+
+  return (
+    <ToolPanel title={t("aac.title")} emoji="🅰️" doneLabel={t("done")} onDone={onDone}>
+      <div className="grid grid-cols-2 gap-2.5" role="group" aria-label={t("aac.groupAria")}>
+        {NEED_IDS.map((id) => {
+          const selected = chosen === id;
+          const urgent = id === "get_my_adult";
+          const className = urgent
+            ? `${cellBase} border-red-200 bg-red-50 text-red-800 hover:bg-red-100 focus-visible:ring-red-500`
+            : selected
+              ? `${cellBase} border-[#DDD6FE] bg-[#F3EEFE] text-[#4C1D95] focus-visible:ring-primary`
+              : `${cellBase} border-subtle bg-white text-ink hover:bg-surface focus-visible:ring-primary`;
+          return (
+            <button
+              key={id}
+              type="button"
+              data-need={id}
+              aria-pressed={urgent ? undefined : selected}
+              onClick={() => choose(id)}
+              className={className}
+            >
+              <span aria-hidden className="text-[28px] leading-none">
+                {NEED_EMOJI[id]}
+              </span>
+              {labelFor(id)}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* The ask, made big and said out loud. Nothing is claimed to have been
+          sent: this is the learner talking to the room. */}
+      <p role="status" aria-live="polite" data-testid="aac-chosen" className="mt-5 min-h-[34px]">
+        {chosen && chosen !== "get_my_adult" ? (
+          <span className="font-heading text-[24px] font-bold text-ink">
+            {t("aac.chosen", { need: labelFor(chosen) })}
+          </span>
+        ) : null}
+      </p>
+
+      {chosen === "get_my_adult" ? (
+        <div className="mt-4">
+          <GetMyAdult learnerId={learnerId} onDone={onDone} bare autoSend />
+        </div>
+      ) : null}
+
+      <p className="mx-auto mt-5 max-w-[420px] text-[13px] font-bold text-muted-faint">
+        {t("aac.footer")}
+      </p>
+    </ToolPanel>
+  );
+}

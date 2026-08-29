@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * useLessonSession — the client state machine for the Adaptive Lesson Shell
+ * useLessonSession, the client state machine for the Adaptive Lesson Shell
  * (design handoff specs/03 §2).
  *
  *   loading → (systemState | resumeOffer | in-step) ⟲ answer/feedback → complete
@@ -16,11 +16,13 @@ import {
   AGENT_ACTION_STATUS_KEYS,
   applySwitchModality,
   type AgentStatusActionKind,
+  type AnswerRequest,
   type AnswerResponse,
   type Lesson,
   type LessonExplainerDescriptor,
   type PrepareLessonResponse,
   type RenderProfile,
+  type ResponseMethod,
   type SessionSummary,
   type Step,
   type StepModality,
@@ -42,6 +44,7 @@ import {
   sendLessonShellEvent,
   sendLessonShellEventDurable,
   sendLessonShellExplainerEvent,
+  setLessonShellResponseMethod,
   type AgentObservationInput,
   type AgentTurnDecision,
   type ExplainerEventBody,
@@ -52,17 +55,50 @@ export type LessonShellStatus =
   | "loading"
   /** A specs/04 system state (missing brain, baseline, entitlement, …). */
   | "systemState"
-  /** A resumable partial session exists — offer keep-going / start-fresh. */
+  /** A resumable partial session exists, offer keep-going / start-fresh. */
   | "resumeOffer"
   | "inStep"
   /** Completion write in flight. */
   | "saving"
   | "complete"
-  /** Completion write failed — honest error + retry, never a fake celebration. */
+  /** Completion write failed, honest error + retry, never a fake celebration. */
   | "completeError"
   | "error";
 
 export type StepPhase = "idle" | "right" | "wrong" | "support" | "accepted";
+
+/**
+ * Closed vocabulary for the learner-visible failures this machine can report.
+ * The hook holds the CODE; the rendering surface maps it to copy through its
+ * own catalog (web: `learner.lesson.session.error.*`), because a transport
+ * message ("Network error", "Request failed (500)") is not something a child
+ * should ever be shown, and an English literal in a shared hook is not
+ * something nine locales can translate.
+ */
+export type LessonSessionErrorCode = "prepare" | "save" | "answer";
+
+/**
+ * The language the lesson is actually served in, straight from prepare
+ * (learning-svc `languageState`). Absent = the server said nothing, so the
+ * shell says nothing: content language is never inferred client-side.
+ */
+export interface LessonLanguageState {
+  requestedLocale: string;
+  servedLocale: string;
+  fallbackApplied: boolean;
+}
+
+function readLanguageState(payload: Record<string, unknown>): LessonLanguageState | null {
+  const raw = payload.languageState;
+  if (!raw || typeof raw !== "object") return null;
+  const ls = raw as Record<string, unknown>;
+  if (typeof ls.requestedLocale !== "string" || typeof ls.servedLocale !== "string") return null;
+  return {
+    requestedLocale: ls.requestedLocale,
+    servedLocale: ls.servedLocale,
+    fallbackApplied: ls.fallbackApplied === true,
+  };
+}
 
 /**
  * Client presentation state for the pre-lesson explainer (ADR 0017).
@@ -73,7 +109,7 @@ export type StepPhase = "idle" | "right" | "wrong" | "support" | "accepted";
  *  - "playing": the storyboard player is on stage;
  *  - "completed": the settled final frame ("You're ready…") this visit;
  *  - "settled": the quiet one-line reopen state (skipped earlier, or
- *    completed on another device/session — no guilt styling, ever).
+ *    completed on another device/session, no guilt styling, ever).
  */
 export type ExplainerViewState = "hidden" | "offer" | "playing" | "completed" | "settled";
 
@@ -83,7 +119,7 @@ export interface LessonSessionView {
   stateContext: Record<string, string | number | null> | null;
   tutor: TutorShellIdentity | null;
   lesson: Lesson | null;
-  /** Persisted serve provenance when the prepare payload carries it (else null — never invented). */
+  /** Persisted serve provenance when the prepare payload carries it (else null, never invented). */
   contentProvenance: ContentProvenance | null;
   renderProfile: RenderProfile | null;
   sessionId: string | null;
@@ -117,11 +153,36 @@ export interface LessonSessionView {
   breakNudge: boolean;
   /**
    * navigator.onLine mirror (design §3: offline is NOT a gate). False renders
-   * the offline banner; nothing else is gated on it — the saved lesson keeps
+   * the offline banner; nothing else is gated on it, the saved lesson keeps
    * playing while telemetry queues durably and flushes on reconnect.
    */
   online: boolean;
+  /**
+   * @deprecated Read `errorCode` and render it through the surface's own
+   * message catalog. This stays only so the native stage keeps compiling
+   * while it moves over; it is always null now, because the strings it used
+   * to carry were untranslated English and, half the time, raw transport
+   * text no learner should read.
+   */
   error: string | null;
+  /** The learner-visible failure to report right now, or null. */
+  errorCode: LessonSessionErrorCode | null;
+  /**
+   * How the learner answers this session (D1). Null = they have not chosen,
+   * and each step keeps offering exactly what it already offered.
+   */
+  responseMethod: ResponseMethod | null;
+  /**
+   * False only when the last method choice is live in this lesson but did NOT
+   * persist for next time. Never a claim that something saved when it did not.
+   */
+  responseMethodSaved: boolean;
+  /**
+   * The language state the server reported for this serve, or null when it
+   * reported none. `fallbackApplied` is the ONLY honest basis for telling a
+   * learner their lesson is not in the language they asked for.
+   */
+  languageState: LessonLanguageState | null;
   /** Pre-lesson explainer descriptor (ADR 0017). Null = feature off. */
   explainer: LessonExplainerDescriptor | null;
   /** Presentation state for the ready-stage explainer surfaces. */
@@ -129,15 +190,15 @@ export interface LessonSessionView {
   /**
    * Agentic coach utterance (Phase 9): the latest accepted `say` action from
    * the server-advertised agent session, or null. Null whenever the server
-   * did not advertise agentic availability — components render it through
+   * did not advertise agentic availability, components render it through
    * the coach bubble alongside the deterministic lines; it never replaces a
    * verdict, hint, or feedback string. Cleared on advance.
    */
   agentSay: string | null;
   /**
    * The most recent agent action that REALLY applied (applied:true or
-   * "partial") — the single honest source for the shell's AgentStatusLine
-   * (design: AIVO Learner Shell spec §2 — typed action states). Never set
+   * "partial"), the single honest source for the shell's AgentStatusLine
+   * (design: AIVO Learner Shell spec §2, typed action states). Never set
    * for refused/deterministic turns, so the shell can never announce an
    * action that did not happen.
    */
@@ -151,10 +212,10 @@ export interface LessonSessionView {
   /**
    * Agent-presented work surface (accepted `present_surface`) currently on
    * stage, or null. Set ONLY after the applier's consent + renderability
-   * guards passed — the shell renders it through DomainSurfaceSlot (the
+   * guards passed, the shell renders it through DomainSurfaceSlot (the
    * SAME TutorSurfaceRenderer path the stage uses) in place of the step
    * area only; the support bar stays. Cleared on dismiss ("back to my
-   * step"), on advance and on re-prepare — a stale surface never chases
+   * step"), on advance and on re-prepare, a stale surface never chases
    * the learner forward.
    */
   agentSurface: { surfaceType: string; spec: Record<string, unknown> } | null;
@@ -164,9 +225,22 @@ export interface LessonSessionActions {
   start: (opts?: { resumeSessionId?: string; startFresh?: boolean }) => void;
   answer: (
     response: Record<string, unknown>,
-    inputMode: "tap" | "type" | "voice",
+    /**
+     * The shared wire enum, never a hand-narrowed copy of it: the alternative
+     * access modes (aac, switch, partner, look) are exactly as valid as tap,
+     * and a local literal union here is what used to refuse them.
+     */
+    inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
   ) => Promise<void>;
+  /**
+   * Choose how to answer this session. Adding or switching is ALWAYS allowed
+   * and applies immediately; the server write only decides whether the choice
+   * survives a resume, and a failed write flips `responseMethodSaved` instead
+   * of pretending. The SERVER logs response_method_changed, so this never
+   * double-logs the shell event.
+   */
+  setResponseMethod: (method: ResponseMethod) => Promise<void>;
   next: () => void;
   stuck: () => Promise<void>;
   anotherWay: () => Promise<void>;
@@ -176,17 +250,17 @@ export interface LessonSessionActions {
   exitAndSave: () => Promise<void>;
   // ---- Agent offer confirmations (design: AIVO Learner Shell spec §2).
   // The agent only OFFERS; these are the learner's explicit answers.
-  /** Accept the agent's break offer — starts the EXISTING break flow. */
+  /** Accept the agent's break offer, starts the EXISTING break flow. */
   acceptAgentBreak: () => void;
-  /** Decline the break offer — honored: no re-offer on this step. */
+  /** Decline the break offer, honored: no re-offer on this step. */
   declineAgentBreak: () => void;
   /** Confirm the wrap-up. Clears the offer only; the CALLER must run the
    *  existing exit flow including navigation (LessonShellClient.handleExit)
    *  so the learner is never left on a stale stage. */
   confirmAgentEndEarly: () => void;
-  /** Keep going — dismisses the wrap-up offer. */
+  /** Keep going, dismisses the wrap-up offer. */
   declineAgentEndEarly: () => void;
-  /** "Back to my step": clears the agent-presented surface — the lesson
+  /** "Back to my step": clears the agent-presented surface, the lesson
    *  step (still the same step, untouched) is back on stage. */
   dismissAgentSurface: () => void;
   openChat: (open: boolean) => void;
@@ -199,9 +273,9 @@ export interface LessonSessionActions {
   // web and mobile; nothing here can touch steps, scoring or mastery.
   /** Explicit learner action: start playback ("Watch preview" / reopen). */
   beginExplainer: () => void;
-  /** The final scene settled (≥95%) — persist completion, show "You're ready". */
+  /** The final scene settled (≥95%), persist completion, show "You're ready". */
   completeExplainer: (stats: { watchedPct: number; speedUsed: number; captionsOn: boolean }) => void;
-  /** Skip — a neutral, first-class path. Persisted; never blocks the lesson. */
+  /** Skip, a neutral, first-class path. Persisted; never blocks the lesson. */
   skipExplainer: (fromState: "offer" | "playing" | "paused") => void;
   /** Watch again after completion/skip (never re-blocks anything). */
   replayExplainer: (kind: "full" | "10s" | "in_lesson") => void;
@@ -216,7 +290,7 @@ const LESSON_STAGE_ORDER = ["ready", "learn", "guided", "practice", "show", "ref
 /**
  * Apply the server's adaptive continuation to the client lesson copy.
  * Server semantics (learning-svc and the in-process store are identical):
- * `replacementSteps` is the FULL new remainder after the just-answered step —
+ * `replacementSteps` is the FULL new remainder after the just-answered step,
  * the durable session becomes `[0..stepIndex] + replacementSteps`. The client
  * must mirror that exactly; dropping or duplicating any step desyncs the
  * cursor from the durable session and every later answer 409s out of order.
@@ -237,13 +311,13 @@ function eid(): string {
 }
 
 // ---------------------------------------------------------------------------
-// Agentic tutor session (Phase 9) — pure helpers, unit-tested beside the hook
+// Agentic tutor session (Phase 9), pure helpers, unit-tested beside the hook
 // ---------------------------------------------------------------------------
 
 /**
  * The agent contract observes only guided/check beats (tutor-svc
  * parseObservation). A shell step maps as: `isCheck` → "check",
- * kind "guided" → "guided"; every other step kind is NOT observed — those
+ * kind "guided" → "guided"; every other step kind is NOT observed, those
  * beats stay purely deterministic by construction.
  */
 export function agentBeatKindFor(step: Step): "guided" | "check" | null {
@@ -253,7 +327,7 @@ export function agentBeatKindFor(step: Step): "guided" | "check" | null {
 }
 
 /**
- * Build one typed agent observation from REAL shell state — every field is
+ * Build one typed agent observation from REAL shell state, every field is
  * something the lesson already tracked; nothing is invented for the model.
  * Returns null for non-observable beats or an out-of-range cursor (the
  * server would reject those; better to skip honestly than to clamp).
@@ -296,7 +370,7 @@ export function buildAgentObservation(args: {
 }
 
 /**
- * The honest per-action application record — the acknowledgment channel the
+ * The honest per-action application record, the acknowledgment channel the
  * agent integration reports through today (GAP TAP-12). `applied: true`
  * means a REAL shell mechanic ran; `"partial"` means the intent was surfaced
  * through a lesser existing mechanic (the note says which); `false` +
@@ -305,7 +379,7 @@ export function buildAgentObservation(args: {
  * parseObservation) carries no acknowledgment field today, so this record
  * stays client-side: it is returned to the observation caller and kept on
  * the hook's last-application ref. If the contract ever grows an ack field,
- * attach THIS record to the next observation — never an invented one.
+ * attach THIS record to the next observation, never an invented one.
  */
 export interface AgentActionApplication {
   applied: boolean | "partial";
@@ -316,10 +390,10 @@ export interface AgentActionApplication {
    *  switch_modality carries the structural engine's own typed refusal
    *  (no_step / unknown_modality / already_presented / no_variant) through
    *  unchanged; "consent_required" = the surface would capture (mic/camera/
-   *  upload) and no capture consent is recorded — refused BEFORE mounting,
+   *  upload) and no capture consent is recorded, refused BEFORE mounting,
    *  never mount-then-block; "surface_unrenderable" = the shell's surface
    *  renderer has no direct renderer for that type (partial: the current
-   *  step keeps running — that IS the alternate). */
+   *  step keeps running, that IS the alternate). */
   reason?:
     | "guard_verdict"
     | "server_plan_only"
@@ -340,16 +414,16 @@ export interface AgentShellSnapshot {
   /** The step currently on stage (null before prepare / after completion). */
   step: Step | null;
   /** The in-memory lesson copy (the same one replacementSteps splice into)
-   *  and the cursor of the step on stage — the structural engine's inputs
+   *  and the cursor of the step on stage, the structural engine's inputs
    *  for switch_modality (applySwitchModality reads lesson.steps[stepIndex]). */
   lesson: Lesson | null;
   stepIndex: number;
-  /** Render flags in force — a modality a flag already serves is refused
+  /** Render flags in force, a modality a flag already serves is refused
    *  as no_variant by the engine, never re-presented as "new". */
   renderProfile: RenderProfile | null;
   /** True only when a REAL capture consent is recorded for this learner
    *  (the same org-flag ∧ consent signal SpeakPanel's mic switch uses).
-   *  Capture-type surfaces (mic/camera/upload) are refused without it —
+   *  Capture-type surfaces (mic/camera/upload) are refused without it,
    *  checked BEFORE mounting, never mount-then-block. */
   captureConsent: boolean;
   /**
@@ -366,32 +440,32 @@ export interface AgentShellSnapshot {
   /** True while the machine's advance authorization awaits the Next tap. */
   hasPendingAdvance: boolean;
   /** True when the learner already declined a break offer on the CURRENT
-   *  step — a repeat agent offer is refused, never re-shown (design: AIVO
-   *  Learner Shell spec §2 — confirmed agent actions). */
+   *  step, a repeat agent offer is refused, never re-shown (design: AIVO
+   *  Learner Shell spec §2, confirmed agent actions). */
   breakOfferDeclinedForStep: boolean;
 }
 
-/** Existing shell mechanics the applier may trigger — never new pedagogy.
+/** Existing shell mechanics the applier may trigger, never new pedagogy.
  *  Nullable entries are null when the shell flow is not wired (the applier
  *  then refuses honestly instead of pretending the effect ran). */
 export interface AgentShellEffects {
   say: (text: string) => void;
   revealScaffold: (text: string) => void;
-  /** PRESENT the break offer (BreakOfferDialog) — never starts the break
+  /** PRESENT the break offer (BreakOfferDialog), never starts the break
    *  directly; the break begins only on the learner's explicit accept. */
   offerBreak: (() => void) | null;
-  /** PRESENT the wrap-up confirmation (EndEarlyDialog) — never exits
+  /** PRESENT the wrap-up confirmation (EndEarlyDialog), never exits
    *  directly; the session ends only on the learner's explicit confirm. */
   offerEndEarly: (() => void) | null;
   /** The learner's existing Next transition (consumes the pending advance). */
   tapNext: (() => void) | null;
   /** Swap the CURRENT step's view for the engine's re-presented copy (same
-   *  id/kind/choices/answer/scoring/hints, only `presentation` differs) —
+   *  id/kind/choices/answer/scoring/hints, only `presentation` differs),
    *  the hook mirrors the replacementSteps mechanic on the in-memory lesson;
    *  nothing is persisted server-side. */
   applyStepPresentation: ((step: Step) => void) | null;
   /** Mount an agent-presented work surface (DomainSurfaceSlot) through the
-   *  shell's EXISTING surface renderer path — only ever called AFTER the
+   *  shell's EXISTING surface renderer path, only ever called AFTER the
    *  consent and renderability guards passed. */
   presentSurface: ((surface: { surfaceType: string; spec: Record<string, unknown> }) => void) | null;
 }
@@ -403,7 +477,7 @@ export interface AgentShellEffects {
 /**
  * Does this surface type capture from the learner's device (mic / camera /
  * upload)? Derived from the type NAME because that is the only registry the
- * action carries — conservative on purpose: any capture-suggesting token
+ * action carries, conservative on purpose: any capture-suggesting token
  * demands a recorded consent before the surface may mount (never
  * mount-then-block). "voice_response" is the one direct-render type this
  * matches today; unknown capture-ish types are refused for consent BEFORE
@@ -417,11 +491,11 @@ export function surfaceRequiresCaptureConsent(surfaceType: string): boolean {
 /**
  * Can the shell's EXISTING surface renderer genuinely render this surface?
  * Answered by the same beat adapter TutorSurfaceRenderer consumes
- * (normalizeStageBeats): a type outside its direct-render set — or a spec
- * its validation rejects — normalizes to the typed fallback (isFallback),
+ * (normalizeStageBeats): a type outside its direct-render set, or a spec
+ * its validation rejects, normalizes to the typed fallback (isFallback),
  * which for an agent-initiated surface means "do not mount": the current
  * step keeps running as the honest alternate. No parallel registry exists
- * here by construction — one adapter decides for both paths.
+ * here by construction, one adapter decides for both paths.
  */
 export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<string, unknown>): boolean {
   const [beat] = normalizeStageBeats([
@@ -432,7 +506,7 @@ export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<strin
 
 /**
  * Apply ONE accepted agent action through EXISTING shell mechanics only
- * (pure — unit-tested beside the hook; the hook wires real state/effects):
+ * (pure, unit-tested beside the hook; the hook wires real state/effects):
  *
  *   say             → agentSay (the coach-bubble channel; additive, never
  *                     replaces verdict/hint copy),
@@ -440,7 +514,7 @@ export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<strin
  *   offer_break     → confirm-first (design: AIVO Learner Shell spec §2):
  *                     the applier PRESENTS the offer (BreakOfferDialog via
  *                     fx.offerBreak) and reports applied:true for the offer
- *                     itself — honest, because offering IS the action; the
+ *                     itself, honest, because offering IS the action; the
  *                     break starts only through the existing startBreak()
  *                     flow when the learner accepts. A decline is honored
  *                     for the rest of the step: repeat offers on the same
@@ -453,7 +527,7 @@ export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<strin
  *                     explicit confirm.
  *   advance         → applied ONLY when the deterministic verdict already
  *                     authorized this exact transition (pendingAdvance is set
- *                     solely by an advancing verdict — the server cursor has
+ *                     solely by an advancing verdict, the server cursor has
  *                     already moved; the Next tap is presentation, not
  *                     pedagogy). The agent then auto-taps the SAME next()
  *                     flow the learner would. Any other state refuses with
@@ -463,17 +537,17 @@ export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<strin
  *                     (a) The deterministic engine's reteach/adaptation is
  *                         computed server-side inside the answer route
  *                         (planContinuation) and reaches the client ONLY as
- *                         `verdict.replacementSteps` — there is no separate
+ *                         `verdict.replacementSteps`, there is no separate
  *                         client-callable continuation endpoint. The engine
  *                         emits that continuation exactly on an advancing
  *                         miss (`result === "support"` on a failed check);
  *                         a plain "incorrect" (wrong #1 retry) never carries
  *                         it. So "last verdict was a miss" here means
- *                         incorrect OR support — "accepted" (gentle scoring)
+ *                         incorrect OR support, "accepted" (gentle scoring)
  *                         deliberately never remediates, because gentle mode
  *                         does not judge wrongness.
  *                     (b) When that verdict DID carry replacementSteps, the
- *                         hook already spliced them into the lesson — the
+ *                         hook already spliced them into the lesson, the
  *                         exact structural reteach the agent is asking for
  *                         is live on this client through the engine's own
  *                         mechanic. That is a REAL application: applied:true
@@ -482,7 +556,7 @@ export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<strin
  *                         client-reachable, so the remediation degrades
  *                         honestly to the existing scaffold surface (the
  *                         action's `focus` text through the hint-reveal
- *                         path) and reports applied:"partial" with a note —
+ *                         path) and reports applied:"partial" with a note,
  *                         never a faked structural change, which would
  *                         desync the durable session cursor.
  *   switch_modality → the structural engine (@aivo/lesson-shell
@@ -491,16 +565,16 @@ export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<strin
  *                     template already carries, and the accepted result is a
  *                     re-presented copy of the SAME step (only
  *                     `presentation` differs) swapped in through
- *                     fx.applyStepPresentation — the same in-memory-lesson
+ *                     fx.applyStepPresentation, the same in-memory-lesson
  *                     mechanic replacementSteps uses, never persisted. Any
  *                     engine refusal (no_step / unknown_modality /
  *                     already_presented / no_variant) is passed through as
- *                     applied:false with that exact reason — the status line
+ *                     applied:false with that exact reason, the status line
  *                     stays silent for refusals by construction. Auditory
  *                     re-presentation proceeds without a device-sound probe:
  *                     reliable muted detection does not exist in the shell,
  *                     and the read-aloud path stays learner-triggerable
- *                     either way — no fabricated headphone prompt.
+ *                     either way, no fabricated headphone prompt.
  *   present_surface → guarded mount through the shell's EXISTING surface
  *                     renderer path: a capture-type surface (mic/camera/
  *                     upload, from the type name) with no recorded capture
@@ -508,7 +582,7 @@ export function isAgentSurfaceRenderable(surfaceType: string, spec: Record<strin
  *                     mounts; a type the renderer cannot directly render
  *                     acknowledges applied:"partial" with
  *                     surface_unrenderable and mounts NOTHING (the current
- *                     step keeps running — that is the honest alternate);
+ *                     step keeps running, that is the honest alternate);
  *                     only a renderable, consent-clean surface applies, via
  *                     fx.presentSurface (DomainSurfaceSlot → the same
  *                     TutorSurfaceRenderer the stage uses).
@@ -537,12 +611,12 @@ export function applyAgentActionThroughShell(
     }
     case "offer_break": {
       if (!fx.offerBreak) return { applied: false, reason: "shell_unavailable" };
-      // The learner already said no on this step — honor it, never re-offer.
+      // The learner already said no on this step, honor it, never re-offer.
       if (ctx.breakOfferDeclinedForStep) return { applied: false, reason: "learner_declined" };
       fx.offerBreak();
       return {
         applied: true,
-        note: "break offered for learner confirmation — the break starts only on their accept",
+        note: "break offered for learner confirmation, the break starts only on their accept",
       };
     }
     case "end_early": {
@@ -550,14 +624,14 @@ export function applyAgentActionThroughShell(
       fx.offerEndEarly();
       return {
         applied: true,
-        note: "wrap-up offered for learner confirmation — the session ends only on their confirm",
+        note: "wrap-up offered for learner confirmation, the session ends only on their confirm",
       };
     }
     case "advance": {
       // Advance-eligible means the deterministic verdict already authorized
       // it: pendingAdvance is set ONLY by an advancing verdict, and next()
       // simply consumes it. A wrong answer (or an already-consumed advance)
-      // leaves nothing pending, so the agent is refused — the machine
+      // leaves nothing pending, so the agent is refused, the machine
       // remains the authority over step transitions.
       if (!ctx.hasPendingAdvance || !fx.tapNext) {
         return { applied: false, reason: "guard_verdict" };
@@ -573,8 +647,8 @@ export function applyAgentActionThroughShell(
     }
     case "remediate": {
       // Only guided/check beats are agent territory (same boundary as the
-      // observation mapping), and only a verdict that recorded a miss —
-      // incorrect (retry) or support (solve-together rescue) — can justify
+      // observation mapping), and only a verdict that recorded a miss,
+      // incorrect (retry) or support (solve-together rescue), can justify
       // remediation. Anything else: the machine's verdict wins.
       const beatKind = ctx.step ? agentBeatKindFor(ctx.step) : null;
       const verdict = ctx.lastVerdict;
@@ -584,7 +658,7 @@ export function applyAgentActionThroughShell(
       }
       if (verdict.engineAppliedReplacementSteps) {
         // The engine's own ADAPT/RETEACH continuation came with this verdict
-        // and the hook already applied it (applyReplacementSteps) — the
+        // and the hook already applied it (applyReplacementSteps), the
         // structural reteach the agent wants is genuinely in effect, through
         // the engine's mechanic, so this is a real application.
         return { applied: true, note: "engine reteach continuation already applied from the verdict's replacementSteps" };
@@ -632,13 +706,13 @@ export function applyAgentActionThroughShell(
         return { applied: false, reason: "consent_required" };
       }
       if (!isAgentSurfaceRenderable(surfaceType, spec)) {
-        // Partial, with NO mount: the step already on stage keeps running —
+        // Partial, with NO mount: the step already on stage keeps running,
         // that IS the alternate. (The hook deliberately does not announce
         // this partial: nothing learner-visible happened.)
         return {
           applied: "partial",
           reason: "surface_unrenderable",
-          note: "no direct renderer for this surface type; the current step continues as the alternate — nothing mounted",
+          note: "no direct renderer for this surface type; the current step continues as the alternate, nothing mounted",
         };
       }
       fx.presentSurface({ surfaceType, spec });
@@ -657,11 +731,11 @@ export function useLessonSession(options: {
   /** `opts.lang` forces a voice locale (target-language words keep their own voice). */
   speak?: (text: string, opts?: { lang?: string }) => void;
   /**
-   * True only when a REAL capture consent is recorded for this learner —
+   * True only when a REAL capture consent is recorded for this learner,
    * the same org-flag ∧ consent signal the shell's mic switch
    * (realSpeechCapture) already carries. Gates agent-presented
    * capture-type surfaces (mic/camera/upload): absent consent refuses
-   * BEFORE mounting. Default false — never assumed.
+   * BEFORE mounting. Default false, never assumed.
    */
   captureConsent?: boolean;
   /** Playback surface for explainer engagement events (default "web"). */
@@ -677,7 +751,7 @@ export function useLessonSession(options: {
   /**
    * Durable fallback for explainer events: when the live POST fails, the
    * event is handed here (mobile wires its offline outbox; web may too).
-   * Absence means best-effort only — never fabricated success either way.
+   * Absence means best-effort only, never fabricated success either way.
    */
   queueExplainerEvent?: (sessionId: string, body: ExplainerEventBody) => Promise<unknown>;
 }): LessonSessionView & LessonSessionActions {
@@ -723,7 +797,10 @@ export function useLessonSession(options: {
   // Starts true (matches the server-rendered markup); the connectivity effect
   // corrects it from navigator.onLine right after hydration.
   const [online, setOnline] = React.useState(true);
-  const [error, setError] = React.useState<string | null>(null);
+  const [errorCode, setErrorCode] = React.useState<LessonSessionErrorCode | null>(null);
+  const [responseMethod, setResponseMethodState] = React.useState<ResponseMethod | null>(null);
+  const [responseMethodSaved, setResponseMethodSaved] = React.useState(true);
+  const [languageState, setLanguageState] = React.useState<LessonLanguageState | null>(null);
   const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
   const [explainerView, setExplainerView] = React.useState<ExplainerViewState>("hidden");
   const [reloadKey, setReloadKey] = React.useState(0);
@@ -734,10 +811,10 @@ export function useLessonSession(options: {
   // ---- Agentic tutor session (Phase 9) ------------------------------------
   // Server-authoritative discovery: prepare's `agentic` block is the ONLY
   // enable signal. When it is absent or `available: false`, agentRef stays
-  // null and this entire slice is inert — the deterministic engine is the
+  // null and this entire slice is inert, the deterministic engine is the
   // whole lesson, exactly as before. Every agent call is best-effort:
   // failures are swallowed (the agent may enrich a lesson, never break one).
-  // Platform-neutral by construction: no browser-only APIs — the same hook
+  // Platform-neutral by construction: no browser-only APIs, the same hook
   // serves web and the React Native super-app.
   const [agentSay, setAgentSay] = React.useState<string | null>(null);
   /** Status-line record for the last REALLY applied action (spec §2). */
@@ -747,7 +824,7 @@ export function useLessonSession(options: {
   const [agentEndEarlyOffer, setAgentEndEarlyOffer] = React.useState(false);
   /** Agent-presented work surface (accepted present_surface) on stage. */
   const [agentSurface, setAgentSurface] = React.useState<LessonSessionView["agentSurface"]>(null);
-  /** Step index where the learner declined a break offer — honored: the
+  /** Step index where the learner declined a break offer, honored: the
    *  applier refuses repeat offers on the same step. */
   const declinedBreakStepRef = React.useRef<number | null>(null);
   /** Render-assigned mirror of stepIndex for the async applier. */
@@ -760,25 +837,25 @@ export function useLessonSession(options: {
   /** Wall-clock when the current step came on stage (secondsOnBeat). */
   const stepStartedAtRef = React.useRef(Date.now());
   /** The machine's advance authorization from the last verdict, consumed by
-   *  the learner's Next tap — or by the agent's accepted `advance`, which
+   *  the learner's Next tap, or by the agent's accepted `advance`, which
    *  auto-taps the SAME flow (declared here, before the applier, so the
    *  agent guard reads it directly). */
   const pendingAdvanceRef = React.useRef<{ nextIndex: number | null; completed: boolean } | null>(null);
-  /** Deterministic verdict for the step currently on stage — the agent
+  /** Deterministic verdict for the step currently on stage, the agent
    *  applier's guard input (nulled on advance / re-prepare). */
   const lastVerdictRef = React.useRef<AgentShellSnapshot["lastVerdict"]>(null);
   /** Mirror of the derived `step` (render-assigned) for the async applier. */
   const stepRef = React.useRef<Step | null>(null);
-  /** Render-assigned mirrors of lesson/renderProfile — the structural
+  /** Render-assigned mirrors of lesson/renderProfile, the structural
    *  engine's inputs must be the state actually on stage when a (possibly
    *  late) switch_modality decision lands. */
   const lessonRef = React.useRef<Lesson | null>(null);
   const renderProfileRef = React.useRef<RenderProfile | null>(null);
-  /** The latest per-action application record — the TAP-12 acknowledgment
+  /** The latest per-action application record, the TAP-12 acknowledgment
    *  as reported today (returned to the observation caller and kept here;
    *  the observation wire contract has no ack field to send it on yet). */
   const lastAgentApplicationRef = React.useRef<(AgentActionApplication & { seq: number }) | null>(null);
-  /** Latest shell actions for the agent applier — assigned after they are
+  /** Latest shell actions for the agent applier, assigned after they are
    *  declared below (same render-assignment pattern as statusRef). */
   const agentShellActionsRef = React.useRef<{
     next: () => void;
@@ -793,12 +870,12 @@ export function useLessonSession(options: {
   }, []);
 
   /**
-   * Apply ONE accepted agent action — the hook-side wiring around the pure
+   * Apply ONE accepted agent action, the hook-side wiring around the pure
    * applier (applyAgentActionThroughShell, where the full action→mechanic
    * mapping and the TAP-12 honesty rules are documented and unit-tested).
    * Every effect goes through an EXISTING shell flow; the returned record is
    * the real application acknowledgment (true / false+reason / partial+note)
-   * and is kept on lastAgentApplicationRef — the reporting channel that
+   * and is kept on lastAgentApplicationRef, the reporting channel that
    * exists today, since the observation wire contract has no ack field.
    */
   const applyAgentAction = React.useCallback(
@@ -826,7 +903,7 @@ export function useLessonSession(options: {
           offerEndEarly: () => setAgentEndEarlyOffer(true),
           tapNext: actions ? actions.next : null,
           // switch_modality: swap the CURRENT step's view for the engine's
-          // re-presented copy — the same in-memory-lesson mechanic the
+          // re-presented copy, the same in-memory-lesson mechanic the
           // replacementSteps splice uses (never persisted server-side). The
           // id guard drops a decision that raced the learner's own advance:
           // a late re-presentation must never touch a step it wasn't about.
@@ -844,13 +921,13 @@ export function useLessonSession(options: {
         },
       );
       lastAgentApplicationRef.current = { seq: decision.seq, ...application };
-      // Status line (spec §2): ONLY a real application announces — an action
+      // Status line (spec §2): ONLY a real application announces, an action
       // that was refused (or a deterministic turn) must never be shown as
       // having happened. Set AFTER the effects ran so an advance's status
       // survives advanceTo's per-step resets. A "partial" present_surface is
       // the one partial that mounts NOTHING (the current step continues), so
       // announcing "Setting up your workspace" for it would announce an
-      // action that did not happen — it stays silent.
+      // action that did not happen, it stays silent.
       if ((application.applied === true || application.applied === "partial") && decision.action) {
         const kind = decision.action.kind;
         const visiblyHappened =
@@ -865,7 +942,7 @@ export function useLessonSession(options: {
   );
 
   /** Fire-and-forget: one observation per answer verdict on guided/check
-   *  beats. The verdict UI NEVER waits on the agent — an accepted action
+   *  beats. The verdict UI NEVER waits on the agent, an accepted action
    *  lands whenever the turn resolves, and any failure is silent. */
   const observeForAgent = React.useCallback(
     (args: {
@@ -930,7 +1007,7 @@ export function useLessonSession(options: {
     if (!enabled) return;
     let cancelled = false;
     setStatus("loading");
-    setError(null);
+    setErrorCode(null);
     setSummary(null);
     setResume(null);
     setPhase("idle");
@@ -941,13 +1018,16 @@ export function useLessonSession(options: {
     setShowMeText(null);
     setAwaitingNext(false);
     // Phase 9: a re-prepare supersedes any live agent session from the
-    // previous run — close it best-effort (never blocks the new prepare).
+    // previous run, close it best-effort (never blocks the new prepare).
     closeAgentIfOpen("superseded");
     setAgentSay(null);
     setAgentStatus(null);
     setAgentBreakOffer(false);
     setAgentEndEarlyOffer(false);
     setAgentSurface(null);
+    setResponseMethodState(null);
+    setResponseMethodSaved(true);
+    setLanguageState(null);
     declinedBreakStepRef.current = null;
 
     void prepareLessonShell({
@@ -961,7 +1041,7 @@ export function useLessonSession(options: {
       startOptsRef.current = {};
       if (result.status !== "success" || !result.data) {
         setStatus("error");
-        setError(result.error?.message ?? "Could not prepare the lesson.");
+        setErrorCode("prepare");
         return;
       }
       const data = result.data;
@@ -980,8 +1060,15 @@ export function useLessonSession(options: {
       }
       setSystemState(null);
       setSessionId(data.sessionId ?? null);
+      // How the learner left this session answering (D1). Absent = they never
+      // chose, and every step keeps offering exactly what it already offered.
+      setResponseMethodState(data.responseMethod ?? null);
+      setResponseMethodSaved(true);
+      // Served language, straight from the server. A payload without it says
+      // nothing about language, so neither does the shell.
+      setLanguageState(readLanguageState(data as unknown as Record<string, unknown>));
       // Lesson source provenance (ADR 0014 Decision 6): read the persisted
-      // serve provenance IF the prepare payload carries it — absent keys stay
+      // serve provenance IF the prepare payload carries it, absent keys stay
       // null (nothing is ever invented client-side; the learner line renders
       // only from a real contentSource enum).
       setContentProvenance(readContentProvenance(data as unknown as Record<string, unknown>));
@@ -1006,7 +1093,7 @@ export function useLessonSession(options: {
       // ---- Explainer (ADR 0017): descriptor absent = feature off = nothing
       // renders. The SERVER ledger decides the initial presentation: a fresh
       // ready storyboard is offered on the welcome step only; a settled
-      // (completed/skipped) ledger never re-blocks — it collapses to the
+      // (completed/skipped) ledger never re-blocks, it collapses to the
       // quiet reopen line; a resumed session (stepIndex > 0) is never
       // re-offered but keeps watch-again reachable via the settled line.
       const ex = data.explainer ?? null;
@@ -1024,7 +1111,7 @@ export function useLessonSession(options: {
       setStatus("inStep");
 
       // ---- Agentic session open (Phase 9) --------------------------------
-      // The server-returned `agentic` block is the ONLY enable signal — no
+      // The server-returned `agentic` block is the ONLY enable signal, no
       // client-side flag, heuristic or hardcoded route exists. Best-effort:
       // a failed/refused open leaves agentRef null and the lesson fully
       // deterministic, with nothing else changed.
@@ -1058,7 +1145,7 @@ export function useLessonSession(options: {
   // Auto read-aloud accommodation: speak each new step's prompt. This ONE
   // effect is also the auditory switch_modality mechanic (spec §2): an
   // applied re-presentation sets step.presentation.autoReadAloud, which
-  // re-fires this same path once (the dependency below) — never a second
+  // re-fires this same path once (the dependency below), never a second
   // TTS path. The simplified wording follows the same rule as the visible
   // prompt: a reading re-presentation speaks the simplePrompt it shows.
   React.useEffect(() => {
@@ -1081,21 +1168,21 @@ export function useLessonSession(options: {
       setStatus("complete");
     } else {
       setStatus("completeError");
-      setError(done.error?.message ?? "Could not save the lesson.");
+      setErrorCode("save");
     }
   }, [closeAgentIfOpen]);
 
   // ---- Offline continuity (design §3: offline is NOT a gate) --------------
   // Mirror navigator.onLine for the banner, flush the durable event outbox on
   // reconnect and on a slow interval (leftovers from earlier visits included),
-  // and re-run a completion that failed offline the moment we're back — the
+  // and re-run a completion that failed offline the moment we're back, the
   // honest completeError screen stays up until the server truly confirms.
   const statusRef = React.useRef(status);
   statusRef.current = status;
   const sessionIdRef = React.useRef(sessionId);
   sessionIdRef.current = sessionId;
   React.useEffect(() => {
-    // React Native has a window global without DOM event methods — this
+    // React Native has a window global without DOM event methods, this
     // shared hook must not throw there (native reads `online` differently).
     if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
     setOnline(navigator.onLine !== false);
@@ -1131,11 +1218,11 @@ export function useLessonSession(options: {
     setShowMeText(null);
     setAwaitingNext(false);
     // Phase 9: per-step agent bookkeeping resets with the step. The verdict
-    // guard clears too — a late agent decision must never act on the step
+    // guard clears too, a late agent decision must never act on the step
     // the learner just left. Pending agent offers clear for the same reason
     // (a stale break/wrap-up offer must not chase the learner forward), and
-    // so does an agent-presented surface — it belonged to the step it was
-    // offered on; agentStatus deliberately survives — the advance status
+    // so does an agent-presented surface, it belonged to the step it was
+    // offered on; agentStatus deliberately survives, the advance status
     // line belongs to the step transition itself and expires on its own
     // timer.
     setAgentSay(null);
@@ -1157,7 +1244,7 @@ export function useLessonSession(options: {
   }, [finishLesson, renderProfile?.breakReminders, sessionId]);
 
   const answer = React.useCallback(
-    async (response: Record<string, unknown>, inputMode: "tap" | "type" | "voice", opts?: { hintsUsed?: number }) => {
+    async (response: Record<string, unknown>, inputMode: AnswerRequest["inputMode"], opts?: { hintsUsed?: number }) => {
       if (!sessionId || !step || busyRef.current || awaitingNext) return;
       busyRef.current = true;
       try {
@@ -1169,18 +1256,15 @@ export function useLessonSession(options: {
           clientEventId: eid(),
         });
         if (result.status !== "success" || !result.data) {
-          // Answers are never silently queued — the verdict drives the UI, so
+          // Answers are never silently queued: the verdict drives the UI, so
           // the learner keeps their response on screen and simply retries.
-          // A raw transport message ("Network error") is not kid-facing copy.
-          setError(
-            result.error?.code === "NETWORK"
-              ? "That didn't save — try again."
-              : result.error?.message ?? "That didn't save — try again.",
-          );
+          // A raw transport message ("Network error") is not kid-facing copy,
+          // which is why only a CODE leaves this hook.
+          setErrorCode("answer");
           return;
         }
         const verdict: AnswerResponse = result.data;
-        setError(null);
+        setErrorCode(null);
         setStars(verdict.stars);
         setMasteryEst(verdict.masteryEst);
         if (verdict.usage) {
@@ -1200,12 +1284,12 @@ export function useLessonSession(options: {
         if (verdict.revealAnotherWay) setAnotherWayText(verdict.revealAnotherWay);
         // ---- Agentic observation (Phase 9): one typed observation per
         // answer verdict on guided/check beats, built ONLY from state the
-        // shell already tracks. Fire-and-forget — the verdict UI above is
+        // shell already tracks. Fire-and-forget, the verdict UI above is
         // already settled and never waits on the agent.
         attemptsOnStepRef.current += 1;
         if (verdict.result === "correct") missStreakRef.current = 0;
         else if (verdict.result === "incorrect") missStreakRef.current += 1;
-        // TAP-12: the agent applier's guard input — the deterministic
+        // TAP-12: the agent applier's guard input, the deterministic
         // verdict for the step still on stage, including whether the
         // engine's own ADAPT/RETEACH continuation was applied above.
         // Recorded BEFORE the observation fires so the decision that comes
@@ -1224,7 +1308,7 @@ export function useLessonSession(options: {
         if (verdict.result === "incorrect") {
           setPhase("wrong");
           setHintsUsedTotal((h) => h + (verdict.revealHint ? 1 : 0));
-          return; // retry same step — no advance
+          return; // retry same step, no advance
         }
         setPhase(verdict.result === "correct" ? "right" : verdict.result === "support" ? "support" : "accepted");
         pendingAdvanceRef.current = { nextIndex: verdict.nextStepIndex, completed: verdict.completed };
@@ -1264,6 +1348,29 @@ export function useLessonSession(options: {
       else setRevealedHints((prev) => (prev.includes(support.text) ? prev : [...prev, support.text]));
     }
   }, [sessionId, step]);
+
+  /**
+   * D1: pick how to answer. The choice lands in the UI FIRST and always
+   * (adding or switching a way to answer is never refused, never queued
+   * behind a round trip, and never scored differently). The server call is
+   * only about durability: it stores the method on the shell state so a
+   * resume comes back the same way, and it logs response_method_changed
+   * itself, so nothing here logs that shell event a second time.
+   */
+  const setResponseMethod = React.useCallback(
+    async (method: ResponseMethod) => {
+      setResponseMethodState(method);
+      if (!sessionId) {
+        // No durable session yet (welcome stage before prepare landed): the
+        // method is live for this lesson, and it plainly did not persist.
+        setResponseMethodSaved(false);
+        return;
+      }
+      const result = await setLessonShellResponseMethod(sessionId, method, eid());
+      setResponseMethodSaved(result.status === "success" && result.data?.accepted === true);
+    },
+    [sessionId],
+  );
 
   const anotherWay = React.useCallback(async () => {
     if (!step) return;
@@ -1309,18 +1416,18 @@ export function useLessonSession(options: {
   }, [sessionId, step?.id]);
 
   const exitAndSave = React.useCallback(async () => {
-    // Phase 9: leaving mid-lesson is the cleanup path — the agent session
+    // Phase 9: leaving mid-lesson is the cleanup path, the agent session
     // closes as "abandoned" (the lesson itself stays resumable as before).
     closeAgentIfOpen("abandoned");
     if (sessionId) await pauseLessonShellSession(sessionId);
   }, [closeAgentIfOpen, sessionId]);
 
   // Keep the agent applier pointed at the CURRENT shell actions (render
-  // assignment — the same pattern as statusRef below). This exists because
+  // assignment, the same pattern as statusRef below). This exists because
   // applyAgentAction is declared before next; the agent must reuse that
   // exact flow, never a parallel implementation. (startBreak/exitAndSave
   // left this ref with the confirm-first offers: the agent no longer
-  // triggers them — only the learner's dialog answer does.)
+  // triggers them, only the learner's dialog answer does.)
   agentShellActionsRef.current = { next };
 
   // ---- Agent offer confirmations (design: AIVO Learner Shell spec §2) ----
@@ -1333,7 +1440,7 @@ export function useLessonSession(options: {
 
   const declineAgentBreak = React.useCallback(() => {
     setAgentBreakOffer(false);
-    // Honor the decline for the rest of this step — the applier refuses
+    // Honor the decline for the rest of this step, the applier refuses
     // repeat offer_break actions with "learner_declined".
     declinedBreakStepRef.current = stepIndexRef.current;
   }, []);
@@ -1350,7 +1457,7 @@ export function useLessonSession(options: {
   }, []);
 
   /** "Back to my step": clearing the surface puts the SAME lesson step back
-   *  on stage — nothing about the step, cursor or scoring ever moved. */
+   *  on stage, nothing about the step, cursor or scoring ever moved. */
   const dismissAgentSurface = React.useCallback(() => {
     setAgentSurface(null);
   }, []);
@@ -1394,7 +1501,7 @@ export function useLessonSession(options: {
   // ---- Explainer slice (ADR 0017) -----------------------------------------
   // Events are engagement-only, idempotent on clientEventId, and can never
   // fail the learner: a failed POST hands the event to the durable outbox
-  // (the injected one when wired — mobile's SecureStore queue — else the web
+  // (the injected one when wired, mobile's SecureStore queue, else the web
   // localStorage outbox) and the UI proceeds, with no fake server confirmation.
   const explainerRef = React.useRef(explainer);
   explainerRef.current = explainer;
@@ -1514,7 +1621,13 @@ export function useLessonSession(options: {
     summary,
     breakNudge,
     online,
-    error,
+    // Deprecated and deliberately inert: the copy for a failure lives in the
+    // rendering surface's catalog now, keyed by errorCode.
+    error: null,
+    errorCode,
+    responseMethod,
+    responseMethodSaved,
+    languageState,
     explainer,
     explainerView,
     agentSay,
@@ -1524,6 +1637,7 @@ export function useLessonSession(options: {
     agentSurface,
     start,
     answer,
+    setResponseMethod,
     next,
     stuck,
     anotherWay,

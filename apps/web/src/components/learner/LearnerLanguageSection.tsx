@@ -18,10 +18,15 @@ import {
 import { LocaleStatusChip, chipVariantForDisabledReason } from "@/components/i18n/LocaleStatusChip";
 
 /**
- * "My language" — the learner-facing interface-language section in Settings.
+ * "My language": the learner-facing interface-language section.
  *
- * Age-appropriate by subtraction: big tap rows (≥56px), native names only (no exonym line,
- * no search field), one sentence of state. Scope is the INTERFACE language alone — a learner
+ * It lives in My Learning Setup (design handoff D4, /learner/setup). It moved there with
+ * the learner when the adult-style profile form was retired from the learner surface; its
+ * contract is unchanged, which is the point. Interface language is the one account-shaped
+ * thing on that page a learner legitimately owns.
+ *
+ * Age-appropriate by subtraction: big tap rows (>=56px), native names only (no exonym line,
+ * no search field), one sentence of state. Scope is the INTERFACE language alone: a learner
  * correcting their menus never changes the language they are taught in (instructional
  * language is a guardian/staff decision on a different surface), and no family-cascade
  * action exists here regardless of who is signed in.
@@ -31,7 +36,7 @@ import { LocaleStatusChip, chipVariantForDisabledReason } from "@/components/i18
  *     the worded `learnerPicker.schoolLocked` banner;
  *   • an option the organization has not enabled renders disabled with its worded chip;
  *   • a preference written by a guardian's cascade is described (`learnerPicker.locked`) so
- *     the learner knows who chose it — and the server enforces whatever the learner may not
+ *     the learner knows who chose it, and the server enforces whatever the learner may not
  *     change, answering with a stable code this section renders in their language.
  */
 export function LearnerLanguageSection() {
@@ -42,6 +47,9 @@ export function LearnerLanguageSection() {
   const prefs = useLocalePreferences();
   const errorMessage = useLocaleErrorMessage();
   const [failedTag, setFailedTag] = React.useState<string | null>(null);
+  // Named region: on the setup surface this sits beside four other landmarks,
+  // and an unnamed <section> is not one.
+  const headingId = React.useId();
 
   const currentName = isSupportedLocale(active) ? LOCALE_NATIVE_NAMES[active] : active;
 
@@ -62,8 +70,8 @@ export function LearnerLanguageSection() {
       applyDocumentLocale(tag);
     }
     // Same commit order as the shared switcher: cookie and route move only after (and only
-    // on) a successful account write, and the route is re-issued IN PLACE — path, query and
-    // hash preserved — so nothing else on the settings screen is discarded.
+    // on) a successful account write, and the route is re-issued IN PLACE (path, query and
+    // hash preserved) so nothing else on the setup screen is discarded.
     document.cookie = `${LOCALE_COOKIE}=${tag}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
     const { path: logical } = stripLocalePrefix(pathname || "/");
     router.push(`${localePath(tag, logical)}${window.location.search}${window.location.hash}`);
@@ -73,9 +81,12 @@ export function LearnerLanguageSection() {
   return (
     <section
       data-testid="learner-language-section"
+      aria-labelledby={headingId}
       className="mt-5 rounded-[18px] border border-subtle bg-white p-5 shadow-card"
     >
-      <h2 className="font-heading text-[19px] font-bold text-ink">{t("learnerPicker.title")}</h2>
+      <h2 id={headingId} className="font-heading text-[19px] font-bold text-ink">
+        {t("learnerPicker.title")}
+      </h2>
       <p className="mt-1 text-[14.5px] text-muted">
         {t("learnerPicker.current", { locale: currentName })}
       </p>

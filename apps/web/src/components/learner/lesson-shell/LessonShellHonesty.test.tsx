@@ -1,0 +1,257 @@
+// @vitest-environment jsdom
+/**
+ * Two honesty rules the shell renders, through the REAL renderer with the
+ * session hook mocked to a crafted view:
+ *
+ *  1. LANGUAGE (requirement 9). The server reports the locale it was asked
+ *     for and the one it actually served. A line appears ONLY when those
+ *     genuinely differ. No languageState at all means the server said nothing
+ *     about language, so neither does the shell, and English content is never
+ *     labelled as another language.
+ *  2. FAILURES. The hook reports a closed CODE and the shell renders it
+ *     through the message catalog. A raw transport string ("Network error",
+ *     "Request failed (500)") must never reach a learner, and an English
+ *     literal buried in a shared hook cannot be translated at all.
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import { NOVA_TEMPLATES } from "../../../../../../packages/lesson-shell/src/templates/nova.js";
+
+vi.mock("next-intl", async () => {
+  const nodeFs = await import("node:fs");
+  const nodePath = await import("node:path");
+  const messages = JSON.parse(
+    nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", "en.json"), "utf8"),
+  ) as Record<string, unknown>;
+  const resolve = (parts: string[]): unknown =>
+    parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
+  return {
+    useTranslations: (ns?: string) => {
+      const t = (key: string, vals?: Record<string, unknown>) => {
+        const found = resolve([...(ns ? ns.split(".") : []), ...key.split(".")]);
+        let s = typeof found === "string" ? found : `${ns}.${key}`;
+        if (vals) for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        return s;
+      };
+      t.raw = (key: string) => key;
+      return t;
+    },
+  };
+});
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/lib/useSpeech", () => ({
+  useSpeech: () => ({ speak: vi.fn(), cancel: vi.fn(), speaking: false, supported: false }),
+  useSpeechRecognition: () => ({ start: vi.fn(), stop: vi.fn(), listening: false, supported: false }),
+}));
+vi.mock("@/hooks/useLearnerReadingPrefs", () => ({
+  useLearnerAccessibilityProfile: () => null,
+  useLearnerReadingPrefs: () => ({}),
+}));
+vi.mock("@/lib/focus/useLearnerFocusSession", () => ({ useLearnerFocusSession: () => null }));
+vi.mock("@/lib/lesson-shell/useStageSound", () => ({
+  useStageSound: () => ({ cue: vi.fn(), count: vi.fn(), note: vi.fn(), muted: true, toggle: vi.fn() }),
+}));
+
+let currentView: Record<string, unknown>;
+vi.mock("@/lib/lesson-shell/useLessonSession", () => ({
+  useLessonSession: () => currentView,
+}));
+
+import { LessonShellClient, languageName } from "./LessonShellClient";
+
+const lesson: Lesson = NOVA_TEMPLATES[0].lesson;
+const guided = lesson.steps.find((s): s is Step => s.kind === "guided")!;
+const guidedIndex = lesson.steps.indexOf(guided);
+
+const tutor: TutorShellIdentity = {
+  slug: "nova" as never,
+  name: "Nova",
+  emoji: "🔢",
+  subject: "Math",
+  color: "#7C3AED",
+  tint: "#F5F3FF",
+  border: "#DDD6FE",
+  promise: "We take math one small step at a time.",
+  shell: "Math workspace",
+  shellName: "Math workspace",
+};
+
+const rp: RenderProfile = {
+  readAloudAuto: false,
+  chunking: false,
+  reducedChoices: false,
+  largeText: false,
+  visualsFirst: false,
+  simplifiedCopy: false,
+  breakReminders: false,
+  confidenceGoal: false,
+  voiceSupport: false,
+  extraWaitTime: false,
+  reducedMotion: false,
+  highContrast: false,
+  switchScan: false,
+  supports: [],
+  brainLine: "Made for how you learn.",
+};
+
+function makeView(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    status: "inStep",
+    systemState: null,
+    stateContext: null,
+    tutor,
+    lesson,
+    contentProvenance: null,
+    renderProfile: rp,
+    sessionId: "sess-1",
+    stepIndex: guidedIndex,
+    step: lesson.steps[guidedIndex],
+    stageIndex: 2,
+    phase: "idle",
+    feedback: null,
+    revealedHints: [],
+    anotherWayText: null,
+    encouragement: null,
+    showMeText: null,
+    stars: 0,
+    masteryStart: 50,
+    masteryEst: 50,
+    breaks: 0,
+    hintsUsedTotal: 0,
+    onBreak: false,
+    chatOpen: false,
+    awaitingNext: false,
+    usage: null,
+    resume: null,
+    summary: null,
+    breakNudge: false,
+    online: true,
+    error: null,
+    errorCode: null,
+    responseMethod: null,
+    responseMethodSaved: true,
+    languageState: null,
+    explainer: null,
+    explainerView: "hidden",
+    agentSay: null,
+    agentStatus: null,
+    agentBreakOffer: false,
+    agentEndEarlyOffer: false,
+    agentSurface: null,
+    start: vi.fn(),
+    answer: vi.fn(async () => {}),
+    setResponseMethod: vi.fn(async () => {}),
+    next: vi.fn(),
+    stuck: vi.fn(async () => {}),
+    anotherWay: vi.fn(async () => {}),
+    readAloud: vi.fn(),
+    startBreak: vi.fn(async () => {}),
+    endBreak: vi.fn(async () => {}),
+    exitAndSave: vi.fn(async () => {}),
+    acceptAgentBreak: vi.fn(),
+    declineAgentBreak: vi.fn(),
+    confirmAgentEndEarly: vi.fn(),
+    declineAgentEndEarly: vi.fn(),
+    dismissAgentSurface: vi.fn(),
+    openChat: vi.fn(),
+    logChat: vi.fn(),
+    voiceFallback: vi.fn(),
+    stageEvent: vi.fn(),
+    retryCompletion: vi.fn(),
+    dismissBreakNudge: vi.fn(),
+    beginExplainer: vi.fn(),
+    completeExplainer: vi.fn(),
+    skipExplainer: vi.fn(),
+    replayExplainer: vi.fn(),
+    closeExplainer: vi.fn(),
+    logExplainerEvent: vi.fn(),
+    ...overrides,
+  };
+}
+
+let host: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.clearAllMocks();
+});
+
+function render(view: Record<string, unknown>) {
+  currentView = view;
+  act(() => {
+    root.render(<LessonShellClient learnerId="l1" tutorSlug="nova" />);
+  });
+}
+
+const languageLine = () =>
+  Array.from(host.querySelectorAll('[role="status"]')).find((el) =>
+    el.textContent?.includes("languageFallback"),
+  ) ?? null;
+
+describe("lesson shell honesty: served language", () => {
+  it("says nothing about language when the server reported no language state", () => {
+    render(makeView({ languageState: null }));
+    expect(languageLine()).toBeNull();
+  });
+
+  it("says nothing when the served locale is the one that was asked for", () => {
+    render(
+      makeView({
+        languageState: { requestedLocale: "en", servedLocale: "en", fallbackApplied: false },
+      }),
+    );
+    expect(languageLine()).toBeNull();
+  });
+
+  it("says so, in a live region, when the lesson is served in a different language", () => {
+    render(
+      makeView({
+        languageState: { requestedLocale: "es", servedLocale: "en", fallbackApplied: true },
+      }),
+    );
+    expect(languageLine()).toBeTruthy();
+  });
+
+  it("names the learner's language in their own language, never a bare tag", () => {
+    // The line's one interpolation. A learner reading Spanish should see
+    // "español", not "es", and never a claim that the lesson is in it.
+    expect(languageName("es")).toBe("español");
+    expect(languageName("ja")).toBe("日本語");
+  });
+
+  it("falls back to the raw tag rather than inventing a language name", () => {
+    expect(languageName("not a locale")).toBe("not a locale");
+  });
+});
+
+describe("lesson shell honesty: failures", () => {
+  it("renders nothing when there is no failure", () => {
+    render(makeView({ errorCode: null }));
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it("renders the catalog copy for the failure code, never transport prose", () => {
+    render(makeView({ errorCode: "answer" }));
+    const alert = host.querySelector('[role="alert"]')!;
+    expect(alert).toBeTruthy();
+    // Keyed copy, resolved through next-intl at the render site.
+    expect(alert.textContent).toContain("session.error.answer");
+    expect(host.textContent).not.toContain("Network error");
+    expect(host.textContent).not.toContain("Request failed");
+  });
+});
