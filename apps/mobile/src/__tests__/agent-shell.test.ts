@@ -5,11 +5,11 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 /**
- * Mobile agent experience — source contracts (Design: AIVO Learner Shell
- * spec §2 — typed action states + confirm-first offers; §10 every actionable
+ * Mobile agent experience, source contracts (Design: AIVO Learner Shell
+ * spec §2, typed action states + confirm-first offers; §10 every actionable
  * control reachable). Same file-reading style-contract pattern as
  * lesson-chrome.test.ts: these pin the structural wiring a component test
- * can't cheaply reach — that TutorStage really consumes ALL FOUR agent hook
+ * can't cheaply reach, that TutorStage really consumes ALL FOUR agent hook
  * fields (an offer must never dangle into decline-by-silence again), that
  * the confirmed end-early lands the learner back home through the EXISTING
  * exit path, and the honesty/size floors on the new surfaces.
@@ -33,7 +33,7 @@ test("TutorStage wires all four offer answers to the hook's actions", () => {
   assert.match(stage, /session\.declineAgentBreak/);
   assert.match(stage, /session\.declineAgentEndEarly/);
   // End-early confirm runs the EXISTING save-and-exit path (exitAndSave →
-  // home) in the SAME handler — the learner never stays on a stale stage.
+  // home) in the SAME handler, the learner never stays on a stale stage.
   assert.match(stage, /session\.confirmAgentEndEarly\(\); exitAndSave\(\);/);
 });
 
@@ -70,25 +70,25 @@ test("AgentOfferSheet: 56px button floor, safe-area padding, reduced-motion fade
   // Reduced motion (render profile OR the OS signal): slide-up becomes fade.
   assert.match(shell, /animationType=\{fade \? "fade" : "slide"\}/);
   assert.match(shell, /const fade = Boolean\(reducedMotion\) \|\| osReduced;/);
-  // The Modal window occludes the root scan bar — the sheet hosts its own.
-  // lessonShell.tsx carries ONE in-modal hoist (the agent offer sheet); the
-  // W2 Support sheet's lives in lessonShellW2.tsx and the chat sheet's in
-  // LessonChat.tsx.
+  // The Modal window occludes the root scan bar, the sheet hosts its own.
+  // lessonShell.tsx carries ONE in-modal hoist (the agent offer sheet);
+  // lessonShellW2.tsx carries TWO (the W2 Support sheet and the D1
+  // response-method sheet) and the chat sheet's lives in LessonChat.tsx.
   const hoists = shell.match(/<ScanControlBar inline \/>/g) ?? [];
   assert.equal(hoists.length, 1, "the agent offer sheet must host its own inline ScanControlBar");
   const shellW2 = read("apps/mobile/src/components/lessonShellW2.tsx");
   const w2Hoists = shellW2.match(/<ScanControlBar inline \/>/g) ?? [];
-  assert.equal(w2Hoists.length, 1, "the W2 Support sheet must host its own inline ScanControlBar");
+  assert.equal(w2Hoists.length, 2, "the Support sheet AND the response-method sheet must each host an inline ScanControlBar");
 });
 
 test("AgentStatusLine: approved sentences only, ~4s, single polite channel, never a spinner", () => {
   const shell = read("apps/mobile/src/components/lessonShell.tsx");
-  // The status registry is the closed vocabulary from @aivo/lesson-shell —
+  // The status registry is the closed vocabulary from @aivo/lesson-shell, 
   // no local copy of provider text, no renamed action kinds.
   assert.match(shell, /AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind \} from "@aivo\/lesson-shell"/);
   assert.match(shell, /export const AGENT_STATUS_VISIBLE_MS = 4000;/);
   // One polite channel per platform: Android live region + the iOS announce
-  // util (the RecoveryCard/StateKit pattern) — no double announce.
+  // util (the RecoveryCard/StateKit pattern), no double announce.
   assert.match(shell, /accessibilityLiveRegion="polite" accessibilityRole="text" testID="agent-status-line"/);
   assert.match(shell, /Platform\.OS === "ios"\) AccessibilityInfo\.announceForAccessibility/);
   // Never a spinner anywhere in the shell renderers.
@@ -101,14 +101,14 @@ test("AgentStatusLine: approved sentences only, ~4s, single polite channel, neve
 
 test("AgentSayBubble: complete tutor-prefixed text, internal scroll, scan-reachable", () => {
   const shell = read("apps/mobile/src/components/lessonShell.tsx");
-  // Complete text — no truncation on the utterance line.
+  // Complete text, no truncation on the utterance line.
   const bubble = shell.slice(shell.indexOf("export function AgentSayBubble"), shell.indexOf("export function AgentOfferSheet"));
   assert.ok(!bubble.includes("numberOfLines"), "the say utterance must never be truncated");
   // Long text scrolls INSIDE the bubble (~3 lines visible).
   assert.match(bubble, /<ScrollView style=\{s\.sayScroll\} nestedScrollEnabled>/);
   assert.match(shell, /sayScroll: \{ maxHeight: 62 \}/);
   // Reachable by the scan bar; activation reads the line aloud (a real
-  // behavior — no dead control).
+  // behavior, no dead control).
   assert.match(bubble, /<ScanTarget onActivate=\{sayAloud\}/);
 });
 
@@ -119,7 +119,7 @@ test("offer copy comes from the SAME learner.lesson.agent.* catalog keys web rea
     assert.ok(shell.includes(`"${key}"`), `lessonShell must read the shared agent key ${key}`);
   }
   // And every locale catalog really carries the block (mobile reads the same
-  // files as web — a missing translation would fall back silently).
+  // files as web, a missing translation would fall back silently).
   for (const locale of ["en", "ar", "de", "es", "fr", "hi", "ja", "ko", "pt", "zh"]) {
     const catalog = JSON.parse(read(`apps/web/messages/${locale}.json`)) as {
       learner?: { lesson?: { agent?: Record<string, string> } };

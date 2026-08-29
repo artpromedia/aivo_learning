@@ -8,12 +8,8 @@ import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/s
 import { getTutorShell } from "@aivo/lesson-shell";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { lessonShellHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
-import {
-  homeworkCapturePresentation,
-  isOpenHomework,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-} from "@/components/home/contract";
+import { homeworkCapturePresentation, isOpenHomework } from "@/components/home/contract";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
@@ -25,7 +21,7 @@ import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJou
 const CLOUD = require("@assets/cloud-coach.png");
 
 /**
- * Homework capture + review journey — the W3 intake (Aivo redesign
+ * Homework capture + review journey · the W3 intake (Aivo redesign
  * docs/design-implementation/specs/w3-spec.md phases 1–3), mirroring
  * apps/web/src/components/learner/HomeworkIntakeClient.tsx +
  * homework-capture/screens.tsx over the REAL pipelines:
@@ -41,17 +37,17 @@ const CLOUD = require("@assets/cloud-coach.png");
  *   (homeworkCapturePresentation), never per-screen hand-coding.
  *
  * Intentional differences from the web intake, mirrored honestly:
- * · No PDF option — no document-picker module ships in this app, and a dead
+ * · No PDF option · no document-picker module ships in this app, and a dead
  *   option card is worse than a missing one. Photo/gallery/typed are the
  *   REAL capture lanes.
- * · No voice option — web renders voice ONLY where SpeechRecognition really
+ * · No voice option · web renders voice ONLY where SpeechRecognition really
  *   exists; no speech-recognition seam exists on this app, so it composes
  *   out by the same rule (expo-speech is TTS, not recognition).
  * · A refused camera/photo permission surfaces the OS's real answer as an
- *   inline message + the other capture lanes (web can't even ask — its OS
+ *   inline message + the other capture lanes (web can't even ask · its OS
  *   picker owns the whole interaction).
  * · No offline held-file screen: this screen has no durable offline path
- *   today, so a failed upload says so and keeps the page for a real retry —
+ *   today, so a failed upload says so and keeps the page for a real retry -
  *   it never promises an auto-resend that doesn't exist.
  */
 type Screen =
@@ -66,7 +62,7 @@ type Screen =
 const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
 
 /**
- * tutor-svc's own gate map (SUBJECT_TO_SKU in routes/homework.ts) — the
+ * tutor-svc's own gate map (SUBJECT_TO_SKU in routes/homework.ts) · the
  * subjects the OCR pipeline can detect and the tutor each routes to. Mirrors
  * web's DETECTED_SUBJECT_TO_TUTOR so the review chip and the upgrade request
  * name the same tutor the server will use.
@@ -101,18 +97,21 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const tm = useTranslations("mobile.pages.homework");
   const learnerId = useSessionUserId();
 
-  // §10 composition from the SHARED contract — the learner read degrades to
-  // the standard profile while loading/failed (same as web's intake).
+  // §10 composition from the SHARED contract, over the D0 safe resolution:
+  // while the profile is loading/failed the capture uses the cached envelope's
+  // profile, else the SUPPORTED composition · the safer-not-less-supported
+  // default the server DTO also uses. Never the retired standard fallback.
+  // (homeworkCapturePresentation itself has no safe_unknown branch yet.)
   const learner = useData(() => api.getLearner(learnerId), [learnerId], undefined as never);
-  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
-  const pres = homeworkCapturePresentation(SUPPORT_PROFILE_BY_LEVEL[level]);
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
+  const pres = homeworkCapturePresentation(resolution.profile ?? "supported");
 
   const past = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
   // Web parity (/parent/learners/[learnerId]/homework): the homework surface
   // also reads recent lesson runs so guardians see the lessons tied to
   // homework (reviewed divergence in the strict parity checker).
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
-  // Real star balance from family-svc engagement — only rendered once it
+  // Real star balance from family-svc engagement · only rendered once it
   // loads, never a made-up number.
   const eng = useData<LearnerEngagement | undefined>(() => api.getLearnerEngagement(learnerId), [learnerId], undefined as never);
 
@@ -146,7 +145,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         return { kind: "subLock", detectedSubject: details.detectedSubject ?? null };
       }
       if (SERVICE_ABSENT.has(code)) return { kind: "unavailable" };
-      // tutor-svc's own 502 is "OCR processing failed" — a reading failure.
+      // tutor-svc's own 502 is "OCR processing failed" · a reading failure.
       if (code === "SVC_502") return { kind: "ocrError" };
       return { kind: "capture" };
     },
@@ -172,7 +171,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const takePhoto = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     // 16a equivalent: the OS's real refusal, surfaced inline with the other
-    // capture lanes still live — never a dead end.
+    // capture lanes still live · never a dead end.
     if (!perm.granted) { setInlineError(tm("cameraAccess")); return; }
     const res = await ImagePicker.launchCameraAsync({ base64: true, quality: 0.6 });
     if (!res.canceled) await sendImage(res.assets[0]?.base64 ?? undefined, res.assets[0]?.mimeType ?? undefined);
@@ -209,7 +208,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const startShell = () => {
     if (!detected) return;
     // The SAME RouteIntent a /learner/stage/<tutorId>?mode=homework deep link
-    // produces (ADR 0021) — TutorStage consumes intent.mode and prepares its
+    // produces (ADR 0021) · TutorStage consumes intent.mode and prepares its
     // own durable shell session (ADR 0004); nothing is opened here.
     navigate("stage", {
       intent: navIntent({
@@ -289,7 +288,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
           ) : null}
         </View>
 
-        {/* §4.2 journey strip — hidden on the sub-lock screen, per spec. */}
+        {/* §4.2 journey strip · hidden on the sub-lock screen, per spec. */}
         {screen.kind !== "subLock" ? <HomeworkPhaseBar phase={phase} /> : null}
 
         {screen.kind === "processing" ? (
@@ -374,7 +373,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 
         {screen.kind === "capture" ? (
           <>
-            {/* §5.16 resume — REAL in-flight assignments continue first. The
+            {/* §5.16 resume · REAL in-flight assignments continue first. The
                 list read degrades to [] when tutor-svc is absent, so this
                 section simply isn't there rather than promising work that
                 can't be reopened. */}
@@ -384,7 +383,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               onOpen={openWorkspace}
             />
 
-            {/* §5.1 capture choice — composition from the shared contract. */}
+            {/* §5.1 capture choice · composition from the shared contract. */}
             <Text style={[s.captureTitle, { fontSize: pres.vars.h2 }]} accessibilityRole="header">
               {pres.shortTitle ? t("captureTitleShort") : t("captureTitle")}
             </Text>
@@ -472,7 +471,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             ) : null}
 
             {/* Typed-path subject check (§5.7 register): the detected banner
-                IS the reading check for typed entry — nothing was OCR'd. */}
+                IS the reading check for typed entry · nothing was OCR'd. */}
             {detected && !detecting ? (
               <View style={[s.card, s.detectedCard, { borderRadius: pres.vars.radius }]} accessibilityLiveRegion="polite" testID="homework-detected">
                 <Text style={s.eyebrow}>{t("detectedEyebrow")}</Text>
@@ -505,7 +504,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* §5.7 reading check — counts only, over what the wire really has     */
+/* §5.7 reading check · counts only, over what the wire really has     */
 /* ------------------------------------------------------------------ */
 
 function ReviewCheck({
@@ -615,7 +614,7 @@ function ReviewCheck({
 }
 
 /* ------------------------------------------------------------------ */
-/* §5.4 sub-lock — the REAL billing-svc ask-a-grown-up machine         */
+/* §5.4 sub-lock · the REAL billing-svc ask-a-grown-up machine         */
 /* ------------------------------------------------------------------ */
 
 function SubLockCard({
@@ -695,7 +694,7 @@ function SubLockCard({
 }
 
 /* ------------------------------------------------------------------ */
-/* §5.16 resume — REAL in-flight assignments (shared isOpenHomework)   */
+/* §5.16 resume · REAL in-flight assignments (shared isOpenHomework)   */
 /* ------------------------------------------------------------------ */
 
 function ContinueAssignments({
@@ -726,7 +725,7 @@ function ContinueAssignments({
               </Text>
               <Text style={s.continueSub}>
                 {a.status === "IN_PROGRESS"
-                  ? msg("continueInProgress", "You started this one — pick it back up")
+                  ? msg("continueInProgress", "You started this one, pick it back up")
                   : msg("continueReady", "Ready when you are")}
               </Text>
             </View>

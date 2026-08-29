@@ -1,8 +1,8 @@
 import * as React from "react";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react-native";
+import { act, render, screen, waitFor, fireEvent } from "@testing-library/react-native";
 
 /**
- * TutorStage — Aivo redesign W2 recomposition contract tests
+ * TutorStage, Aivo redesign W2 recomposition contract tests
  * (docs/design-implementation/specs/w2-spec.md §3/§4/§7/§8), on the SAME
  * shared machine fields web's LessonShellClient consumes:
  *
@@ -10,16 +10,16 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react-nativ
  *      from the hook's REAL online mirror; saving/complete from the real
  *      machine status; NO chip before a session exists (loading).
  *   2. Stage roadmap (W2 §4.3): phone top bar for Standard; NONE for
- *      Low-Verbal on narrow and for Non-Verbal — all via the shared
+ *      Low-Verbal on narrow and for Non-Verbal, all via the shared
  *      lessonShellPresentation contract, driven by the REAL learner read.
  *   3. The consolidated Support control (W2 §4.7): FAB → sheet; the hint
  *      entry calls the shared hook's stuck() (the REAL server ladder); the
  *      final rung opens the real tutor chat (review, never reveal).
  *   4. Feedback retry card (W2 §4.6): server copy + "Try a hint" wired to
  *      the same ladder.
- *   5. Primary CTAs are VIOLET (gradient primary, W6 §1) — never
+ *   5. Primary CTAs are VIOLET (gradient primary, W6 §1), never
  *      tutor-colored.
- *   6. Pre-Symbolic (W2 §3): profile 5 REPLACES the shell — the tile speaks
+ *   6. Pre-Symbolic (W2 §3): profile 5 REPLACES the shell, the tile speaks
  *      through the real speech seam and logs a real session event; Help
  *      logs stage_help_request; no chip, no roadmap, no Support FAB.
  */
@@ -38,8 +38,28 @@ jest.mock("@mobile/AppContext", () => ({
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
 
+// The synced learner profile provider (adult-configured methods): inert here;
+// the response-method sheet's adult routing is covered by lesson-chrome tests.
+// Theme/a11y come from the real tier map so shared chrome (BackToHome) renders.
+jest.mock("@mobile/learnerProfile", () => {
+  const { TIERS, a11yFor } = jest.requireActual("@mobile/tierTheme");
+  return {
+    useLearnerProfile: () => ({
+      tierId: "early", setTierId: jest.fn(), level: 1, setLevel: jest.fn(),
+      scanning: false, setScanning: jest.fn(), audioFirst: false, setAudioFirst: jest.fn(),
+      scanDelayMs: 1500, setScanDelayMs: jest.fn(),
+      theme: TIERS.early, a11y: a11yFor(1),
+    }),
+  };
+});
+
+// The durable shell-event send seam (D1 emergency help), asserted, not run.
+jest.mock("@/lib/api/lesson-shell", () => ({
+  sendLessonShellEventDurable: jest.fn(async () => ({ status: "success", data: { accepted: true } })),
+}));
+
 // Focus + Why-this-lesson chrome are production invariants with their own
-// providers/reads — inert here so this suite pins the W2 composition only.
+// providers/reads, inert here so this suite pins the W2 composition only.
 jest.mock("@mobile/focus/useProtectedSession", () => ({
   useProtectedSession: () => ({ complete: jest.fn(async () => {}), exit: jest.fn(async () => {}) }),
 }));
@@ -71,7 +91,7 @@ jest.mock("@/lib/api", () => {
   };
 });
 
-// The SHARED lesson-session machine — mocked per test with an honest view
+// The SHARED lesson-session machine, mocked per test with an honest view
 // shape; every assertion below is about how the shell RENDERS real machine
 // state, so the fixtures name that state explicitly.
 let mockView: Record<string, unknown> = {};
@@ -79,8 +99,24 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
   useLessonSession: () => mockView,
 }));
 
+import en from "@messages/en.json";
 import { GRADIENT_CTA } from "@mobile/theme";
 import { TutorStage } from "@mobile/screens/TutorStage";
+import { _resetPresentationResolutionState } from "@mobile/presentationResolution";
+import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
+
+/**
+ * The exact string the mobile i18n shim renders for a key: the EN catalog
+ * value, or the namespaced key itself while a new key awaits the central
+ * fragment merge. Assertions written through this helper hold in BOTH states.
+ */
+function msg(path: string): string {
+  let cur: unknown = en;
+  for (const part of path.split(".")) {
+    cur = cur && typeof cur === "object" ? (cur as Record<string, unknown>)[part] : undefined;
+  }
+  return typeof cur === "string" ? cur : path;
+}
 
 const WAIT = { timeout: 4000 };
 const Q = { includeHiddenElements: true } as const;
@@ -146,6 +182,10 @@ function viewAt(overrides: Record<string, unknown> = {}) {
     breakNudge: false,
     online: true,
     error: null,
+    errorCode: null,
+    responseMethod: null,
+    responseMethodSaved: true,
+    languageState: null,
     explainer: null,
     explainerView: "hidden",
     agentSay: null,
@@ -162,6 +202,7 @@ function viewAt(overrides: Record<string, unknown> = {}) {
     startBreak: jest.fn(async () => {}),
     endBreak: jest.fn(async () => {}),
     exitAndSave: jest.fn(async () => {}),
+    setResponseMethod: jest.fn(async () => {}),
     acceptAgentBreak: jest.fn(),
     declineAgentBreak: jest.fn(),
     confirmAgentEndEarly: jest.fn(),
@@ -185,9 +226,35 @@ function viewAt(overrides: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   mockSetScreen.mockClear();
+  (sendLessonShellEventDurable as jest.Mock).mockClear();
   mockLearner = learnerAt(1);
   mockView = viewAt();
+  // The D0 resolution keeps a module-level per-learner envelope memory so a
+  // slow read degrades to cached_safe; between tests that memory would leak
+  // one fixture's profile into the next.
+  _resetPresentationResolutionState();
 });
+
+/**
+ * Mount the stage with the profile read SETTLED before the first in-step
+ * render, the production order (prepare always outlasts the profile read).
+ * The D0 mode lock latches the mode of the first render a live step is on,
+ * so mode-dependent composition assertions must let the read land while the
+ * machine is still loading, exactly as it does on device. Returns the
+ * in-step view for handler assertions.
+ */
+async function renderSettled(view: Record<string, unknown> = {}, opts: { tablet?: boolean } = {}) {
+  mockView = viewAt({ status: "loading", step: null, lesson: null, tutor: null, sessionId: null });
+  render(<TutorStage tablet={opts.tablet} />);
+  await waitFor(() => expect(screen.getByText(/is getting your lesson ready/, Q)).toBeTruthy(), WAIT);
+  // Flush the profile read + envelope hydration while no step is active.
+  await act(async () => {});
+  await act(async () => {});
+  const settled = viewAt(view);
+  mockView = settled;
+  screen.rerender(<TutorStage tablet={opts.tablet} />);
+  return settled;
+}
 
 test("session chip: '✓ Saved' is the resting truth of a real in-step session", async () => {
   render(<TutorStage />);
@@ -229,27 +296,28 @@ test("no session chip before a session is real (loading state)", async () => {
 });
 
 test("roadmap per the shared contract: phone top bar for Standard", async () => {
-  render(<TutorStage />);
+  await renderSettled();
   await waitFor(() => expect(screen.getByTestId("lesson-roadmap-top", Q)).toBeTruthy(), WAIT);
 });
 
 test("roadmap per the shared contract: none for Low-Verbal on narrow, none for Non-Verbal", async () => {
   mockLearner = learnerAt(3);
-  render(<TutorStage />);
+  await renderSettled();
   await waitFor(() => expect(screen.getByTestId("lesson-support-open", Q)).toBeTruthy(), WAIT);
   expect(screen.queryByTestId("lesson-roadmap-top", Q)).toBeNull();
   expect(screen.queryByTestId("lesson-roadmap-side", Q)).toBeNull();
 
   screen.unmount();
+  _resetPresentationResolutionState();
   mockLearner = learnerAt(4);
-  render(<TutorStage />);
+  await renderSettled();
   await waitFor(() => expect(screen.getByTestId("lesson-support-open", Q)).toBeTruthy(), WAIT);
   expect(screen.queryByTestId("lesson-roadmap-top", Q)).toBeNull();
   expect(screen.queryByTestId("lesson-roadmap-side", Q)).toBeNull();
 });
 
 test("tablet: the W2 'My lesson' side rail renders in the rail column", async () => {
-  render(<TutorStage tablet />);
+  await renderSettled({}, { tablet: true });
   await waitFor(() => expect(screen.getByTestId("lesson-roadmap-side", Q)).toBeTruthy(), WAIT);
   expect(screen.getByText("My lesson", Q)).toBeTruthy();
   expect(screen.queryByTestId("lesson-roadmap-top", Q)).toBeNull();
@@ -309,20 +377,24 @@ test("primary CTAs are VIOLET gradient (W6 §1) — never tutor-colored", async 
 
 test("Pre-Symbolic (W2 §3): the bespoke screen replaces the shell; the tile speaks + logs a REAL event", async () => {
   mockLearner = learnerAt(5);
-  render(<TutorStage />);
+  const view = await renderSettled();
+  mockView = view;
   await waitFor(() => expect(screen.getByTestId("lesson-presym-root", Q)).toBeTruthy(), WAIT);
   // The whole shell is replaced: no chip, no roadmap, no Support control.
   expect(screen.queryByTestId("lesson-session-chip", Q)).toBeNull();
   expect(screen.queryByTestId("lesson-roadmap-top", Q)).toBeNull();
   expect(screen.queryByTestId("lesson-support-open", Q)).toBeNull();
 
-  // Tap → the word speaks through the shell's real speech seam AND lands in
-  // the durable session event log.
+  // Tap → the LOCALIZED tile word (learner.lesson.presym.tiles.nova, the
+  // deliberate D9 change: the word used to be hardcoded English) speaks
+  // through the shell's real speech seam AND lands in the durable session
+  // event log. The rendered word and the spoken word are ONE string.
+  const tileWord = msg("learner.lesson.presym.tiles.nova");
   fireEvent.press(screen.getByTestId("presym-tile", Q));
-  expect(mockView.readAloud).toHaveBeenCalledWith("More!");
+  expect(mockView.readAloud).toHaveBeenCalledWith(tileWord);
   expect(mockView.stageEvent).toHaveBeenCalledWith(
     "presym_cause_effect",
-    expect.objectContaining({ presym: true, word: "More!", taps: 1 }),
+    expect.objectContaining({ presym: true, word: tileWord, taps: 1 }),
   );
 
   // Help is a real support: logged + spoken, never a dead control.
@@ -332,4 +404,95 @@ test("Pre-Symbolic (W2 §3): the bespoke screen replaces the shell; the tile spe
   // Break runs the real break flow.
   fireEvent.press(screen.getByTestId("presym-break", Q));
   expect(mockView.startBreak).toHaveBeenCalledTimes(1);
+});
+
+// ---------------------------------------------------------------------------
+// D1: response methods, scratchpad, repeat, emergency, honest language state
+// ---------------------------------------------------------------------------
+
+async function openSupportSheet() {
+  await waitFor(() => expect(screen.getByTestId("lesson-support-open", Q)).toBeTruthy(), WAIT);
+  fireEvent.press(screen.getByTestId("lesson-support-open", Q));
+  await waitFor(() => expect(screen.getByTestId("lesson-support-sheet", Q)).toBeTruthy(), WAIT);
+}
+
+test("AAC & input opens the response-method sheet IN the lesson, on the current method", async () => {
+  mockView = viewAt({ responseMethod: "aac" });
+  render(<TutorStage />);
+  await openSupportSheet();
+  fireEvent.press(screen.getByTestId("support-item-aac_input", Q));
+  // The sheet opens over the step: the learner never leaves the lesson (the
+  // old row deep-linked to the Settings screen).
+  await waitFor(() => expect(screen.getByTestId("lesson-method-sheet", Q)).toBeTruthy(), WAIT);
+  expect(mockSetScreen).not.toHaveBeenCalled();
+  // Prepare echoed the method on resume, the sheet opens with it selected.
+  expect(screen.getByTestId("method-item-aac", Q).props.accessibilityState).toMatchObject({ selected: true });
+  // Choosing applies for the session through the shared hook. The SERVER
+  // logs the response_method_changed shell event itself; the hook owns the
+  // write, so this screen never double-logs it.
+  fireEvent.press(screen.getByTestId("method-item-switch", Q));
+  expect(mockView.setResponseMethod).toHaveBeenCalledWith("switch");
+});
+
+test("scratchpad is a REAL in-lesson surface: opens the on-device pad keyed by this session", async () => {
+  render(<TutorStage />);
+  await openSupportSheet();
+  fireEvent.press(screen.getByTestId("support-item-scratchpad", Q));
+  await waitFor(() => expect(screen.getByTestId("homework-scratchpad", Q)).toBeTruthy(), WAIT);
+  expect(mockSetScreen).not.toHaveBeenCalled();
+});
+
+test("repeat replays THIS step through the accommodation-aware speak seam", async () => {
+  render(<TutorStage />);
+  await openSupportSheet();
+  fireEvent.press(screen.getByTestId("support-item-repeat", Q));
+  // Prompt only (no separate readAloud script on the fixture): one utterance,
+  // exactly what is on screen, nothing added.
+  expect(mockView.readAloud).toHaveBeenCalledWith("Which fraction is bigger?");
+});
+
+test("emergency help: never gated, durable shell event + straight to the Calm Space", async () => {
+  render(<TutorStage />);
+  await openSupportSheet();
+  fireEvent.press(screen.getByTestId("support-item-emergency_help", Q));
+  // The shell event rides the durable send seam with a retry-safe id…
+  expect(sendLessonShellEventDurable).toHaveBeenCalledWith(
+    "sess-1",
+    expect.objectContaining({ eventType: "emergency_assist_used", clientEventId: expect.any(String) }),
+  );
+  // …and the learner lands on the regulation surface, which works offline.
+  expect(mockSetScreen).toHaveBeenCalledWith("calm");
+});
+
+test("honest language state: the fallback line renders ONLY from a real server-reported fallback", async () => {
+  // fallbackApplied true → the line renders, naming the learner's language.
+  mockView = viewAt({
+    languageState: { requestedLocale: "es", servedLocale: "en", fallbackApplied: true },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-language-fallback", Q)).toBeTruthy(), WAIT);
+
+  // A serve that matched what was asked for says nothing at all.
+  screen.unmount();
+  mockView = viewAt({
+    languageState: { requestedLocale: "en", servedLocale: "en", fallbackApplied: false },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-session-chip", Q)).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("lesson-language-fallback", Q)).toBeNull();
+
+  // No languageState = the server said nothing about language, so neither
+  // does the shell (absent server field, absent UI).
+  screen.unmount();
+  mockView = viewAt({ languageState: null });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-session-chip", Q)).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("lesson-language-fallback", Q)).toBeNull();
+});
+
+test("a failed save/answer surfaces as the shared session.error.* code line, never transport prose", async () => {
+  mockView = viewAt({ errorCode: "answer" });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-session-error", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByText(msg("learner.lesson.session.error.answer"), Q)).toBeTruthy();
 });
