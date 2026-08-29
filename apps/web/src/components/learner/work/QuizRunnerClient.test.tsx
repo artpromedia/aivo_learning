@@ -91,7 +91,17 @@ vi.mock("next-intl", async () => {
       const t = (key: string, vals?: Record<string, unknown>) => {
         const found = resolve([...(ns ? ns.split(".") : []), ...key.split(".")]);
         let s = typeof found === "string" ? found : `${ns}.${key}`;
-        if (vals) for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        if (vals) {
+          // Minimal ICU plural support, enough for the en catalog's one/other messages.
+          s = s.replace(
+            /\{(\w+), plural,\s*one\s*\{([^{}]*)\}\s*other\s*\{([^{}]*)\}\}/g,
+            (_m, arg: string, one: string, other: string) => {
+              const n = Number(vals[arg]);
+              return (n === 1 ? one : other).replaceAll("#", String(n));
+            },
+          );
+          for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        }
         return s;
       };
       t.has = (key: string) =>
@@ -286,8 +296,8 @@ describe("QuizRunnerClient", () => {
 
     const review = host.querySelector('[data-testid="quiz-review"]')!;
     expect(review.textContent).toContain("Before you finish");
-    expect(review.textContent).toContain("1 you marked");
-    expect(review.textContent).toContain("3 with no answer yet");
+    expect(review.textContent).toContain("1 question you marked");
+    expect(review.textContent).toContain("3 questions with no answer yet");
     expect(submitQuiz).not.toHaveBeenCalled();
 
     // A marked question is one tap away from the review list.
