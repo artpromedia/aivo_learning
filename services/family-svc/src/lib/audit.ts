@@ -74,9 +74,10 @@ export type FamilyAuditEventType =
   | "PLANNING_ASSISTANT_FALLBACK"
   | "PLANNING_ASSISTANT_PROPOSAL_APPLIED"
   | "PLANNING_ASSISTANT_SESSION_CANCELLED"
-  // Staging-only fixture mutation (test-helpers pro-entitlement converge) —
-  // audited like every product write; the route never exists in production.
+  // Staging-only fixture mutations (test-helpers converge routes) — audited
+  // like every product write; the routes never exist in production.
   | "E2E_FIXTURE_PRO_ENTITLEMENT"
+  | "E2E_FIXTURE_LEARNER_REMOVED"
   | "ADMINISTRATIVE_OVERRIDE"
   | "CONSENT_RECORDED"
   | "CONSENT_WITHDRAWN"
