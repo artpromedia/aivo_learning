@@ -91,6 +91,11 @@ spec:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities: { drop: ["ALL"] }
+              # Bounded so a cache sync can never starve co-scheduled inference:
+              # this job streams and hashes snapshot bytes, it does not infer.
+              resources:
+                requests: { cpu: "200m", memory: 256Mi }
+                limits: { cpu: "2", memory: 1Gi }
               volumeMounts:
                 # The ONLY writable mount of this volume in the cluster.
                 - { name: model-cache, mountPath: /models }

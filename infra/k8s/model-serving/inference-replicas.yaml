@@ -48,6 +48,14 @@ kind: Deployment
 metadata:
   name: aivo-ali-inference-a
   namespace: aivo-model-serving
+  annotations:
+    # vllm binds 127.0.0.1:8000 by design (the sidecar proxy is the sole
+    # ingress), and a kubelet probe hits the POD IP — so vllm CANNOT be probed
+    # on its own port. Its probes target the proxy's 9090, which is declared on
+    # runtime-proxy in the same network namespace. The check assumes one
+    # container owns the probed port; that is untrue for this topology.
+    ignore-check.kube-linter.io/liveness-port: "probe targets the sidecar proxy's declared 9090; vllm is loopback-only"
+    ignore-check.kube-linter.io/readiness-port: "probe targets the sidecar proxy's declared 9090; vllm is loopback-only"
   labels: &labels-a
     app.kubernetes.io/name: aivo-ali-inference
     app.kubernetes.io/instance: aivo-ali-inference-a
@@ -119,6 +127,12 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
+          # Bounded like every other container here: the GPU belongs to vllm, so
+          # this short-lived validator only needs enough to read and hash the
+          # snapshot.
+          resources: &validation-resources
+            requests: { cpu: "100m", memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
           volumeMounts:
             - { name: model-cache, mountPath: /models, readOnly: true }
             - { name: tmp, mountPath: /tmp }
@@ -182,6 +196,11 @@ spec:
             - name: AIVO_MAX_CONCURRENCY
               value: "32"
           securityContext: *hardened
+          # Sized for admission control and mTLS termination at the declared
+          # AIVO_MAX_CONCURRENCY, not for inference — the GPU work is vllm's.
+          resources: &proxy-resources
+            requests: { cpu: "200m", memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
             - { name: run, mountPath: /var/run/aivo }
@@ -199,6 +218,10 @@ kind: Deployment
 metadata:
   name: aivo-ali-inference-b
   namespace: aivo-model-serving
+  annotations:
+    # Same loopback-only vllm + sidecar-ingress topology as replica a.
+    ignore-check.kube-linter.io/liveness-port: "probe targets the sidecar proxy's declared 9090; vllm is loopback-only"
+    ignore-check.kube-linter.io/readiness-port: "probe targets the sidecar proxy's declared 9090; vllm is loopback-only"
   labels: &labels-b
     app.kubernetes.io/name: aivo-ali-inference
     app.kubernetes.io/instance: aivo-ali-inference-b
@@ -262,6 +285,9 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities: { drop: ["ALL"] }
+          resources: &validation-resources-b
+            requests: { cpu: "100m", memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
           volumeMounts:
             - { name: model-cache, mountPath: /models, readOnly: true }
             - { name: tmp, mountPath: /tmp }
@@ -313,6 +339,9 @@ spec:
             - { name: AIVO_MAX_QUEUE_DEPTH, value: "64" }
             - { name: AIVO_MAX_CONCURRENCY, value: "32" }
           securityContext: *hardened-b
+          resources: &proxy-resources-b
+            requests: { cpu: "200m", memory: 128Mi }
+            limits: { cpu: "1", memory: 512Mi }
           volumeMounts:
             - { name: tmp, mountPath: /tmp }
             - { name: run, mountPath: /var/run/aivo }
@@ -356,6 +385,9 @@ metadata:
   namespace: aivo-model-serving
 spec:
   minAvailable: 1
+  # A replica that is Running but never became Ready (a wedged model load) must
+  # still be evictable, or a bad rollout can pin a node indefinitely.
+  unhealthyPodEvictionPolicy: AlwaysAllow
   selector:
     matchLabels:
       app.kubernetes.io/name: aivo-ali-inference

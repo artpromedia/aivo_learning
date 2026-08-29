@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import json
 import shutil
-import stat
 import sys
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -53,9 +52,11 @@ def _purge_partial(dest: Path) -> str | None:
         return None
     # The entry root is frozen too, and Windows refuses to remove a read-only
     # DIRECTORY — so clear the whole tree, deepest first, root included.
+    # Directories need the EXECUTE bit back as well: without +x, POSIX cannot
+    # descend into them and the rmtree below fails.
     for child in [*sorted(dest.rglob("*"), reverse=True), dest]:
         try:
-            child.chmod(stat.S_IWRITE | stat.S_IREAD)
+            child.chmod(0o700 if child.is_dir() else 0o600)
         except OSError:  # best effort per node; the rmtree below is the verdict
             pass
     try:

@@ -159,7 +159,10 @@ jobs:
           from aivo_ml.training.qlora import validate_adapter_name
 
           manifest = load_suite()
-          assert len(all_categories(manifest)) == 57, "category taxonomy drifted"
+            # Exact by design: the count is a drift tripwire, so a taxonomy change
+            # must be a deliberate edit here. 62 == aivo-ali-eval/1.1.0, which added
+            # the vision half of the suite to the 57 of 1.0.0.
+            assert len(all_categories(manifest)) == 62, "category taxonomy drifted"
           for path in Path("ml/configs/bakeoff").glob("*.json"):
               config = json.loads(path.read_text())
               assert config["suiteVersion"] == AIVO_ALI_SUITE_VERSION, path
