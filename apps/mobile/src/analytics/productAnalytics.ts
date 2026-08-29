@@ -142,6 +142,21 @@ export function initProductAnalytics(args: InitArgs): void {
   }
 }
 
+/**
+ * Update the locale the analytics batches carry (the field `initProductAnalytics`
+ * seeded from the SecureStore cache at cold start). Called whenever the active
+ * locale decision changes mid-session — a language switch, an account
+ * hydration, an org-policy overlay — so batches after the change carry the
+ * locale the user is actually reading. No-op before init; never throws.
+ */
+export function setAnalyticsLocale(locale: string): void {
+  try {
+    if (cfg && typeof locale === "string" && locale) cfg = { ...cfg, locale };
+  } catch {
+    /* analytics must never break the product */
+  }
+}
+
 /** Enqueue one funnel event. Synchronous, bounded, never throws. */
 export function trackFunnelEvent(
   name: FunnelEventName,

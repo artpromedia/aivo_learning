@@ -21,6 +21,24 @@ import { MfaVerify, ForgotPassword, ResetPassword, Signup } from "@mobile/screen
 import { startSsoForEmail } from "@mobile/sso";
 import { clerkEnabled, consumeSignInLinkHint, onSignInLinkHint, shouldOpenLegacyDoor, type SignInLinkHint } from "@mobile/authProvider";
 import { ClerkAdultAuth } from "@mobile/screens/ClerkAuth";
+import { PreAuthLanguageOverlay } from "@mobile/components/LanguageSheet";
+
+/**
+ * Every signed-out surface carries the anonymous language control (unified-i18n
+ * Wave 7): a floating globe pill that opens the contract-registry picker,
+ * applies immediately via the LocaleProvider, persists to SecureStore, and
+ * works fully offline — no account request. The overlay floats so no surface's
+ * own layout shifts; the PIN gate gets the icon-only variant, dropped below its
+ * kid-safe header row.
+ */
+function withLanguage(node: React.ReactNode, opts?: { iconOnly?: boolean; top?: number }) {
+  return (
+    <View style={{ flex: 1 }}>
+      {node}
+      <PreAuthLanguageOverlay iconOnly={opts?.iconOnly} top={opts?.top} />
+    </View>
+  );
+}
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 const CLOUD = require("@assets/cloud-coach.png");
@@ -174,7 +192,11 @@ export function Login() {
     if (!res.ok) setError(res.message);
   }, [email, submitting]);
 
-  if (view === "pin" && selectedLearner) return <PinGate name={selectedLearner.firstName} learnerId={selectedLearner.id} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />;
+  if (view === "pin" && selectedLearner) return withLanguage(
+    <PinGate name={selectedLearner.firstName} learnerId={selectedLearner.id} bg={kidColor(selectedLearner.firstName)} onUnlock={onPin} error={pinError ?? undefined} onExit={() => { setSelectedLearner(null); setPinError(null); setView("signin"); }} />,
+    // Icon-only for the kid surface, below the exit / kid-safe header row.
+    { iconOnly: true, top: 64 },
+  );
   if (view === "gate" && pendingInviteToken) {
     return (
       // auth-signed-out-root stays on the wrapper so the existing E2E "wait
@@ -186,35 +208,36 @@ export function Login() {
           onSignIn={() => setView("signin")} // token stays held (P2)
           onBack={() => { setPendingInviteToken(null); setView("signin"); }}
         />
+        <PreAuthLanguageOverlay />
       </View>
     );
   }
-  if (view === "welcome" && pendingInviteToken) return <WelcomeAccept token={pendingInviteToken} invite={invitePreview} onBack={() => { setPendingInviteToken(null); setView("signin"); }} />;
+  if (view === "welcome" && pendingInviteToken) return withLanguage(<WelcomeAccept token={pendingInviteToken} invite={invitePreview} onBack={() => { setPendingInviteToken(null); setView("signin"); }} />);
   if (view === "mfa" && mfa) {
-    return (
+    return withLanguage(
       <MfaVerify
         method={mfa.method}
         onVerify={onVerifyMfa}
         // Resend only exists for emailed codes; authenticator/passkey factors have nothing to resend.
         onResend={mfa.method === "email" ? onResendMfa : undefined}
         onBack={() => { setMfa(null); setView("signin"); }}
-      />
+      />,
     );
   }
-  if (view === "forgot") return <ForgotPassword onBack={() => setView("signin")} />;
+  if (view === "forgot") return withLanguage(<ForgotPassword onBack={() => setView("signin")} />);
   if (view === "reset" && pendingResetToken) {
-    return (
+    return withLanguage(
       <ResetPassword
         token={pendingResetToken}
         onDone={() => { setPendingResetToken(null); setView("signin"); }}
         onBack={() => { setPendingResetToken(null); setView("signin"); }}
-      />
+      />,
     );
   }
   // Registration sends a verification email (no auto-session, web parity):
   // success returns to sign-in, where the verified parent signs in and then
   // adds their learner through the real (authenticated) onboarding flow.
-  if (view === "signup") return <Signup onDone={() => setView("signin")} onBack={() => setView("signin")} />;
+  if (view === "signup") return withLanguage(<Signup onDone={() => setView("signin")} onBack={() => setView("signin")} />);
 
   // Clerk adult path (unified start → email/phone/social/password → exchange).
   // The deep-link surfaces above (invite / reset / PIN) keep precedence; the
@@ -234,11 +257,13 @@ export function Login() {
           </View>
         ) : null}
         <ClerkAdultAuth plan={planHint} onLearner={() => switchMode("learner")} />
+        <PreAuthLanguageOverlay />
       </View>
     );
   }
 
   return (
+    <View style={{ flex: 1 }}>
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" testID="auth-signed-out-root">
       <View style={s.card} testID={mode === "adult" ? "auth-legacy-screen" : undefined}>
         <Image source={LOGO} style={s.logo} />
@@ -362,6 +387,8 @@ export function Login() {
         </View>
       </View>
     </ScrollView>
+    <PreAuthLanguageOverlay />
+    </View>
   );
 }
 

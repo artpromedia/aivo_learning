@@ -24,7 +24,8 @@ import { C } from "@mobile/theme";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { takePendingLink, takePendingInviteToken } from "@mobile/pendingLink";
 import { emitNavEvent } from "@mobile/navTelemetry";
-import { LocaleProvider } from "@mobile/i18n";
+import { LocaleProvider, useLocale, useTranslations } from "@mobile/i18n";
+import { useAccountLocale } from "@mobile/useAccountLocale";
 import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import { LearnerProfileProvider, useLearnerProfile } from "@mobile/learnerProfile";
 import { SwitchScanProvider } from "@mobile/components/SwitchScan";
@@ -277,30 +278,32 @@ function LearnerBackRow({ tint }: { tint?: string }) {
   );
 }
 
-const ROLE_LABEL: Record<string, string> = {
-  parent: "Parent", caregiver: "Caregiver", teacher: "Teacher", therapist: "Therapist", learner: "Learner",
-};
-
 /** Multi-role switcher (ADR 0020). When the signed-in user can act as more than
  *  one role, the active-role chip opens a picker; choosing a role sends the
  *  x-aivo-active-role header and re-renders the shell for that role — no re-auth.
- *  Single-role users just see a static RoleBadge. */
+ *  Single-role users just see a static RoleBadge. Fully catalog-driven: role
+ *  names come from `mobile.roleName.*`, the action from `mobile.roleSwitcher.*`. */
 function RoleSwitcher() {
   const { role, availableRoles, switchRole } = useApp();
+  const tm = useTranslations("mobile");
+  const roleLabel = (r: string) => {
+    const label = tm(`roleName.${r}`);
+    return label === `roleName.${r}` ? r : label;
+  };
   const [open, setOpen] = React.useState(false);
   // RoleBadge doesn't forward testID, so the single-role branch carries the
   // shared auth-role-chip ID on a bare wrapper (one chip element either way).
   if (availableRoles.length <= 1) return <View testID="auth-role-chip"><RoleBadge role={role} /></View>;
   return (
     <>
-      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Switch role" testID="auth-role-chip" style={s.roleChip}>
-        <Text style={s.roleChipText}>{ROLE_LABEL[role] ?? role}</Text>
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={tm("roleSwitcher.title")} testID="auth-role-chip" style={s.roleChip}>
+        <Text style={s.roleChipText}>{roleLabel(role)}</Text>
         <Text style={s.roleChipCaret}>⌄</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <Pressable style={s.roleBackdrop} onPress={() => setOpen(false)}>
           <View style={s.roleSheet}>
-            <Text style={s.roleSheetTitle}>Switch role</Text>
+            <Text style={s.roleSheetTitle}>{tm("roleSwitcher.title")}</Text>
             {availableRoles.map((r) => (
               <Pressable
                 key={r}
@@ -308,7 +311,7 @@ function RoleSwitcher() {
                 accessibilityRole="button"
                 style={[s.roleOption, r === role && s.roleOptionActive]}
               >
-                <Text style={[s.roleOptionText, r === role && s.roleOptionTextActive]}>{ROLE_LABEL[r] ?? r}</Text>
+                <Text style={[s.roleOptionText, r === role && s.roleOptionTextActive]}>{roleLabel(r)}</Text>
                 {r === role ? <Text style={s.roleOptionCheck}>✓</Text> : null}
               </Pressable>
             ))}
@@ -322,6 +325,7 @@ function RoleSwitcher() {
 /** Adult roles — professional dashboard baseline (header + content), gated to the signed-in role. */
 function AdultApp({ tablet }: { tablet: boolean }) {
   const { role, screen, logout, setScreen, navigate, detail, pendingInviteToken, setPendingInviteToken } = useApp();
+  const tCommon = useTranslations("common.actions");
   const [menu, setMenu] = React.useState(false);
 
   // A deep-linked invitation (already signed in) → the acceptance surface. The
@@ -485,7 +489,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <RoleSwitcher />
-        <Pressable onPress={logout} accessibilityRole="button" testID="auth-sign-out" style={s.signout}><Text style={s.signoutText}>Sign out</Text></Pressable>
+        <Pressable onPress={logout} accessibilityRole="button" testID="auth-sign-out" style={s.signout}><Text style={s.signoutText}>{tCommon("signOut")}</Text></Pressable>
       </View>
     </View>
   );
@@ -785,6 +789,11 @@ function Shell() {
     // never going to render. A success assertion must not encode which
     // destination a fixture's onboarding state happens to select.
     <SafeAreaView edges={["top"]} testID="auth-signed-in-root" style={{ flex: 1, backgroundColor: authRole === "learner" ? C.bg : C.slateSurface }}>
+      {/* Account-locale reconciliation runs the moment ANY authenticated shell mounts —
+          not on the first Settings visit. Sign-in immediately applies a stored account
+          preference (server wins) or promotes a pre-sign-in anonymous choice once as
+          device_hint; Settings' own instance then reads a store that is already settled. */}
+      <AccountLocaleSync />
       {authRole === "learner"
         ? (
           <NavBadgeProvider>
@@ -803,6 +812,26 @@ function Shell() {
         : <NavBadgeProvider><AdultApp tablet={tablet} /></NavBadgeProvider>}
     </SafeAreaView>
   );
+}
+
+/**
+ * Headless account-locale reconciler for the signed-in tree. Renders nothing; mounting it is
+ * the action. One instance per authenticated session: `useAccountLocale` hydrates once per
+ * user id (server value wins whenever `stored:true`), promotes an existing anonymous
+ * SecureStore choice exactly once as `device_hint` when the account has no stored row, and
+ * never touches the notification or content scopes. The Settings screen's own instance
+ * hydrates independently later and finds the store already settled.
+ */
+function AccountLocaleSync() {
+  const { currentUser } = useApp();
+  const { locale, setLocale } = useLocale();
+  useAccountLocale({
+    userId: currentUser?.userId ?? "",
+    setLocale,
+    activeLocale: locale,
+    cacheLocale: setStoredLocale,
+  });
+  return null;
 }
 
 // Best-effort locale persistence via expo-secure-store (locale is not sensitive; SecureStore is

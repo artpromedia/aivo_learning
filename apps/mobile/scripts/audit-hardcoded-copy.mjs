@@ -242,8 +242,17 @@ function* walk(dir) {
   }
 }
 
+/** src/ plus the app-root components. App.tsx lives OUTSIDE src/ and used to
+ *  escape this audit entirely — which is how "Switch role" / "Sign out" /
+ *  ROLE_LABEL shipped hardcoded while the audit stayed green. */
+function* sources() {
+  yield* walk(SRC);
+  const appRoot = join(ROOT, "App.tsx");
+  if (statSync(appRoot, { throwIfNoEntry: false })) yield appRoot;
+}
+
 const findings = [];
-for (const file of walk(SRC)) {
+for (const file of sources()) {
   const source = readFileSync(file, "utf8");
   const lines = source.split("\n");
   const lineOf = (index) => source.slice(0, index).split("\n").length;

@@ -1,0 +1,43 @@
+# Pre-auth anonymous language selection persists across kill + relaunch
+# (unified-i18n Wave 7). The globe trigger floats on every signed-out surface;
+# selecting Español applies immediately (no account, no network dependency)
+# and is written to SecureStore under the contract key — so a cold relaunch
+# WITHOUT clearState reopens in Spanish.
+#
+# Assertions are ids + endonyms: after the switch the UI is Spanish, and this
+# suite's copy audit verifies literals against the ENGLISH catalog only.
+appId: com.aivo.mobile
+name: language-preauth-persist
+tags:
+  - language
+  - i18n
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+- tapOn:
+    id: "preauth-language-trigger"
+# The sheet renders in the CURRENT language (English) before the switch.
+- assertVisible: "Choose a language"
+- tapOn:
+    id: "language-option-es"
+# Applied immediately: the trigger now carries the Spanish endonym.
+- assertVisible: "Español"
+# --- Kill and relaunch WITHOUT clearing state: the choice must survive. ---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+- assertVisible: "Español"
+# Restore English so downstream flows meet the door in the language the
+# sign-in helpers assert.
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-en"
+- assertVisible: "English"

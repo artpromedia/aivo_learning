@@ -1,0 +1,63 @@
+# The learner PIN gate renders in the language selected pre-auth
+# (unified-i18n Wave 7). A parent sign-in first populates the device-family
+# memory (the picker renders from it), the parent signs out, the adult door
+# switches to Español, and the PIN gate then greets the child in Spanish —
+# with the icon-only language trigger still reachable on the kid surface.
+#
+# Post-switch assertions are ids + a regex for the Spanish title: the copy
+# audit verifies literals against the ENGLISH catalog only.
+appId: com.aivo.mobile
+name: language-pin-gate
+tags:
+  - language
+  - i18n
+---
+# Bootstrap the device family the way a real household does (same reasoning
+# as helpers/learner-sign-in.yaml): parent signs in, then signs out on this
+# device — the family memory survives sign-out.
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "auth-sign-out"
+- runFlow:
+    file: ../helpers/legacy-door.yaml
+# --- Switch the signed-out surface to Spanish, by ids only. ---
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-es"
+- assertVisible: "Español"
+# --- Into the learner world: profile picker → PIN gate, all in Spanish. ---
+- tapOn:
+    id: "auth-mode-learner"
+- scrollUntilVisible:
+    element:
+      id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+- extendedWaitUntil:
+    visible:
+      id: "auth-pin-screen"
+    timeout: 15000
+# The gate is NOT in English…
+- assertNotVisible: "Enter your PIN"
+# …it is in Spanish (es mobile.pages.pinGate.title), asserted as a pattern.
+- assertVisible: "Ingresa tu PIN.*"
+# The icon-only language trigger stays reachable on the kid surface.
+- assertVisible:
+    id: "preauth-language-trigger"
+# Restore English for downstream flows: back out to the adult door first.
+- tapOn:
+    id: "auth-pin-exit"
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-en"
+- assertVisible: "English"

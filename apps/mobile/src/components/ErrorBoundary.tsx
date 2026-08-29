@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { reportBoundaryError } from "@mobile/crashReport";
+import { PreAuthLanguageControl } from "@mobile/components/LanguageSheet";
 
 /**
  * Native error boundary — mounted app-level (last resort) AND per screen
@@ -50,7 +51,11 @@ export class ErrorBoundary extends React.Component<
 
   render(): React.ReactNode {
     if (!this.state.error) return this.props.children;
-    return <ErrorFallback onRetry={this.reset} />;
+    // Only the ROOT (app-level) fallback offers the language control: it is a
+    // blocking full-screen surface that can appear before sign-in, and the one
+    // place a stuck user may need to change language to read the recovery
+    // copy. Screen-scoped fallbacks keep the shell chrome (and its controls).
+    return <ErrorFallback onRetry={this.reset} showLanguage={!this.props.scope} />;
   }
 }
 
@@ -66,7 +71,7 @@ export class ErrorBoundary extends React.Component<
  * If the locale provider is what failed, `useTranslations` still resolves
  * against English rather than throwing, so the boundary cannot itself crash.
  */
-function ErrorFallback({ onRetry }: { onRetry: () => void }) {
+function ErrorFallback({ onRetry, showLanguage = false }: { onRetry: () => void; showLanguage?: boolean }) {
   const t = useTranslations("mobile.components.errorBoundary");
   return (
     <View style={s.wrap}>
@@ -77,6 +82,11 @@ function ErrorFallback({ onRetry }: { onRetry: () => void }) {
         <Pressable onPress={onRetry} accessibilityRole="button" style={s.btn}>
           <Text style={s.btnText}>{t("tryAgain")}</Text>
         </Pressable>
+        {showLanguage ? (
+          <View style={s.language}>
+            <PreAuthLanguageControl testIdPrefix="error-language" testID="error-language-trigger" />
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -90,4 +100,5 @@ const s = StyleSheet.create({
   body: { marginTop: 8, fontSize: 14.5, color: C.muted, textAlign: "center", lineHeight: 20, fontFamily: FONT.body },
   btn: { marginTop: 18, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 22, paddingVertical: 12 },
   btnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  language: { marginTop: 14, alignItems: "center" },
 });

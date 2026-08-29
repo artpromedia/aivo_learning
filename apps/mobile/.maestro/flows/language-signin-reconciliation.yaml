@@ -1,0 +1,55 @@
+# Sign-in reconciliation (unified-i18n Wave 8): a language chosen ANONYMOUSLY
+# before sign-in stays in effect through authentication — the account fetch
+# must not flash the UI back to English when it agrees, and a stored:false
+# account silently adopts the device choice (source: device_hint, server-side).
+#
+# audit-allow: direct-legacy-credentials — the canonical adult-sign-in helper
+# asserts ENGLISH copy canaries ("Sign in as Parent"), and this flow signs in
+# AFTER switching the surface to Spanish, so it drives the same legacy card by
+# stable ids instead. The legacy door is still opened via the canonical helper.
+appId: com.aivo.mobile
+name: language-signin-reconciliation
+tags:
+  - language
+  - i18n
+---
+- launchApp:
+    clearState: true
+# Open the legacy card first (English), through the one canonical door.
+- runFlow:
+    file: ../helpers/legacy-door.yaml
+# --- Anonymous selection: Español, applied + cached locally. ---
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-es"
+- assertVisible: "Español"
+# --- Sign in on the (now Spanish) legacy card, by ids only. ---
+- tapOn:
+    id: "auth-email-input"
+- inputText: ${MAESTRO_PARENT_EMAIL}
+- pressKey: Enter
+- inputText: ${MAESTRO_PARENT_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-in-shell"
+    timeout: 60000
+# The session hydrated from the account — and the UI did NOT bounce back to
+# English: the adult header's sign-out control renders its Spanish label.
+- assertVisible:
+    id: "auth-sign-out"
+- assertNotVisible: "Sign out"
+# Restore: sign out, then put the signed-out surface back to English so the
+# next flow meets the door in the language its helper asserts.
+- tapOn:
+    id: "auth-sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-en"
+- assertVisible: "English"

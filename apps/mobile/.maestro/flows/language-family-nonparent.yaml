@@ -1,0 +1,33 @@
+# Family learning language — NON-GUARDIAN never sees the action
+# (unified-i18n Wave 7, mission E). The teacher's language section renders in
+# full, but the family block is absent because the server-computed capability
+# (canManageFamilyLanguage) is false for non-guardians — a client role string
+# can never grant it.
+appId: com.aivo.mobile
+name: language-family-nonparent
+tags:
+  - language
+  - i18n
+  - teacher
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: "Settings"
+# The language section itself IS offered to the teacher…
+- scrollUntilVisible:
+    element:
+      id: "language-row-uiLocale"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "My interface language"
+# …but the family action is not.
+- assertNotVisible:
+    id: "family-language-action"
+- assertNotVisible: "Set the family learning language"
