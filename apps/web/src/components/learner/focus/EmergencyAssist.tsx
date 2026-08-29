@@ -1,0 +1,217 @@
+"use client";
+
+/**
+ * EmergencyAssist: the one control that is never taken away (design board 3g,
+ * bottom banner). It is pinned in EVERY focus state, it works offline, and it
+ * NEVER asks why.
+ *
+ * The rules this component exists to keep:
+ *
+ *  1. NEVER GATED. No setting, no profile, no focus state and no failed read
+ *     can remove it or disable it. The button carries no `disabled` attribute
+ *     in any state, including while a send is in flight.
+ *  2. NEVER ASKS WHY. One press, one message. There is no reason picker, no
+ *     free-text box and no confirmation step, and the wire has no field a
+ *     learner's words could travel in.
+ *  3. THE EVENT ALWAYS FIRES. `emergency_assist_used` is recorded before any
+ *     network work, through the learner-analytics offline queue, so a tap made
+ *     with no connection is still a real recorded request. When the press
+ *     happened inside a lesson, the shell event goes through the DURABLE
+ *     outbox for the same reason.
+ *  4. NOTHING IS FAKED. "Sent" appears only when family-svc answered with a
+ *     real notification id. Offline and failure are described as what they
+ *     are, and a queued message is never called a sent one.
+ */
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
+import {
+  flushAdultNotifyQueue,
+  notifyMyAdult,
+  pendingAdultNotifies,
+  type AdultNotifyDelivery,
+} from "@/lib/api/learner-notify";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
+import type { LearnerFocusScope, LearnerFocusState } from "@/lib/focus/guard";
+import { cn } from "@/lib/cn";
+
+export type EmergencyAssistPlacement = "pinned" | "inline";
+
+export interface EmergencyAssistProps {
+  learnerId: string;
+  /**
+   * The lesson-shell session this press happened inside, when there is one.
+   * Absent is normal: emergency help is not a lesson feature.
+   */
+  sessionId?: string | null;
+  /** "pinned" (default) parks it in the corner of the surface; "inline" sits in flow. */
+  placement?: EmergencyAssistPlacement;
+  /** The focus state it was pressed in. Telemetry only, never shown as a reason. */
+  focusState?: LearnerFocusState | null;
+  /** The verified scope at press time. Telemetry only. */
+  scope?: LearnerFocusScope | null;
+  className?: string;
+}
+
+type AssistState = "idle" | "sending" | AdultNotifyDelivery;
+
+/** Retry-safe id for the durable shell event. */
+function newClientEventId(): string {
+  try {
+    const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+    if (typeof c?.randomUUID === "function") return c.randomUUID();
+  } catch {
+    /* fall through to the arithmetic id */
+  }
+  return `evt-${Date.now().toString(36)}-${Math.floor(Math.random() * 100000)}`;
+}
+
+function isOnline(): boolean {
+  try {
+    if (typeof navigator === "undefined") return true;
+    return navigator.onLine !== false;
+  } catch {
+    return true;
+  }
+}
+
+export function EmergencyAssist({
+  learnerId,
+  sessionId,
+  placement = "pinned",
+  focusState,
+  scope,
+  className,
+}: EmergencyAssistProps) {
+  const t = useTranslations("learner.focus");
+  const [state, setState] = React.useState<AssistState>("idle");
+  const [offline, setOffline] = React.useState(false);
+  const [pending, setPending] = React.useState(0);
+  const sendingRef = React.useRef(false);
+
+  // What is genuinely still waiting to send, on this device. Reconnecting
+  // drains it; nothing here claims delivery on its own.
+  React.useEffect(() => {
+    let live = true;
+    const sync = () => {
+      if (live) setPending(pendingAdultNotifies().length);
+    };
+    sync();
+    const onOnline = () => {
+      void flushAdultNotifyQueue().then(sync).catch(sync);
+    };
+    window.addEventListener("online", onOnline);
+    return () => {
+      live = false;
+      window.removeEventListener("online", onOnline);
+    };
+  }, []);
+
+  const press = React.useCallback(() => {
+    // The record of the ask is made FIRST and unconditionally: it does not
+    // wait for the network, and it does not care whether an adult exists.
+    trackLearnerEvent("emergency_assist_used", {
+      state: isOnline() ? "online" : "offline",
+      ...(scope ? { scope } : {}),
+    });
+    if (sessionId) {
+      void sendLessonShellEventDurable(sessionId, {
+        eventType: "emergency_assist_used",
+        clientEventId: newClientEventId(),
+      }).catch(() => {
+        /* the durable outbox already owns the retry */
+      });
+    }
+    if (sendingRef.current) return;
+    if (!learnerId) {
+      // Nobody to attribute the message to, so nothing is sent and nothing
+      // claims to have been. The ask above was still recorded.
+      setState("failed");
+      return;
+    }
+    sendingRef.current = true;
+    setState("sending");
+    void notifyMyAdult({ learnerId, reason: "get_my_adult" })
+      .then((outcome) => {
+        sendingRef.current = false;
+        setOffline(outcome.offline);
+        setPending(outcome.pending);
+        setState(outcome.delivery);
+        trackLearnerEvent("adult_rescue_requested", {
+          reason: "get_my_adult",
+          // "no adult on file" delivered nothing, which is what failed means
+          // in this closed set; the learner is told the precise reason on
+          // screen, where there is room to say it kindly.
+          delivery: outcome.delivery === "no_adult" ? "failed" : outcome.delivery,
+        });
+      })
+      .catch(() => {
+        sendingRef.current = false;
+        setState("failed");
+      });
+  }, [learnerId, scope, sessionId]);
+
+  // "Try again" only where trying again is a real option. With no adult on
+  // file a replay gets the same answer, so the button keeps its plain word.
+  const retryWord = state === "failed" || state === "queued";
+
+  return (
+    <div
+      data-testid="emergency-assist"
+      data-placement={placement}
+      // The state it is standing by in. A hook for the acceptance checks that
+      // it really is present in all eight; never rendered as words.
+      data-focus-state={focusState ?? "unknown"}
+      className={cn(
+        placement === "pinned"
+          ? "pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex justify-end p-3 sm:p-4"
+          : "w-full",
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          "pointer-events-auto max-w-[22rem] rounded-[18px] p-2.5",
+          placement === "pinned" ? "border shadow-modal" : "border",
+        )}
+        style={{
+          background: "var(--state-recovery-bg)",
+          borderColor: "var(--state-recovery-fg)",
+        }}
+      >
+        {/* No `disabled`, in any state: the way to a grown-up is never closed. */}
+        <button
+          type="button"
+          onClick={press}
+          aria-busy={state === "sending"}
+          data-testid="emergency-assist-button"
+          className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-[14px] px-5 py-2 font-heading text-[16px] font-bold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+          style={{ color: "var(--state-recovery-fg)" }}
+        >
+          <span aria-hidden>🆘</span>
+          {retryWord ? t("assist.tryAgain") : t("emergency")}
+        </button>
+        <p className="mt-1 px-2 text-center text-[12.5px] font-semibold" style={{ color: "var(--state-recovery-fg)" }}>
+          {t("assist.hint")}
+        </p>
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="emergency-assist-status"
+          data-state={state}
+          className="px-2 text-center text-[12.5px] font-bold"
+          style={{ color: "var(--state-recovery-fg)" }}
+        >
+          {state === "sending" ? <p>{t("assist.sending")}</p> : null}
+          {state === "sent" ? <p>{t("assist.sent")}</p> : null}
+          {state === "queued" ? (
+            <p>{offline ? t("assist.queuedOffline") : t("assist.queuedNotSeen")}</p>
+          ) : null}
+          {state === "no_adult" ? <p>{t("assist.noAdult")}</p> : null}
+          {state === "failed" ? <p>{t("assist.failed")}</p> : null}
+          {state !== "queued" && pending > 0 ? <p>{t("assist.queuedNotSeen")}</p> : null}
+        </div>
+      </div>
+    </div>
+  );
+}

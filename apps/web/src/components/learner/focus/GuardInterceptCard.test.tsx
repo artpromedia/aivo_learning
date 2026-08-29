@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /**
- * GuardInterceptCard — the supportive blocked-navigation card (board 1i).
+ * GuardInterceptCard: the supportive blocked-navigation card (board 1i).
  *   • carries the verbatim supportive copy ("Let's finish or ask an adult
- *     before leaving this activity.") — never punitive wording;
+ *     before leaving this activity."), never punitive wording;
  *   • Keep going dismisses; ESC also keeps the session (never exits);
  *   • Ask an adult reveals the supportive hint in the live region and
  *     calls the optional handler;
@@ -70,7 +70,7 @@ describe("GuardInterceptCard", () => {
     expect(buttonByText(guardCopy.askAdult)).toBeTruthy();
   });
 
-  it("Keep going dismisses via the handler — and ESC keeps the session too", () => {
+  it("Keep going dismisses via the handler, and ESC keeps the session too", () => {
     const onKeepGoing = vi.fn();
     render(<GuardInterceptCard open onKeepGoing={onKeepGoing} />);
     click(buttonByText(guardCopy.keepGoing));
