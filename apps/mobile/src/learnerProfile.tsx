@@ -6,6 +6,8 @@ import {
   clampScanDelayMs,
   type AccessibilityProfile,
 } from "@aivo/accessibility-contract";
+import { SAFE_UNKNOWN_DENSITY, isLearnerPresentationProfile, type LearnerPresentationMode } from "@aivo/learner-ui/presentation";
+import { SUPPORT_LEVEL_BY_PROFILE, SUPPORT_PROFILE_BY_LEVEL } from "@/components/home/contract";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import { useApp } from "@mobile/AppContext";
 
@@ -14,6 +16,13 @@ interface LearnerProfileState {
   setTierId: (t: TierId) => void;
   level: SupportLevel;
   setLevel: (l: SupportLevel) => void;
+  /**
+   * The resolved presentation mode (redesign D0). Defaults to "safe_unknown"
+   * until the shell's profile resolution reports a real answer; the exposed
+   * a11y settings derive from THIS, never from a level-1 guess.
+   */
+  presentationMode: LearnerPresentationMode;
+  setPresentationMode: (mode: LearnerPresentationMode) => void;
   /** Single-switch scanning input for motor-access learners. */
   scanning: boolean;
   setScanning: (v: boolean) => void;
@@ -27,10 +36,30 @@ interface LearnerProfileState {
   a11y: A11ySettings;
 }
 
+/**
+ * The a11y settings exposed while the presentation mode is NOT a known
+ * profile (safe_unknown / unavailable): the shared safe density floor. 72px
+ * minimum targets (a stricter picker choice stays stricter), motion budget 0,
+ * nothing secondary or tertiary. The legacy level/label fields keep the
+ * picker's current value; nothing renders them as a claim about the learner.
+ * Nothing clinical is derived or cached here.
+ */
+function safeUnknownA11y(pickerLevel: SupportLevel, systemReduceMotion: boolean): A11ySettings {
+  const base = a11yFor(pickerLevel, systemReduceMotion);
+  return {
+    ...base,
+    hitTarget: Math.max(SAFE_UNKNOWN_DENSITY.hitTarget, base.hitTarget),
+    motionBudget: SAFE_UNKNOWN_DENSITY.motionBudget,
+    reduceMotion: true,
+    showSecondary: SAFE_UNKNOWN_DENSITY.showSecondary,
+    showTertiary: SAFE_UNKNOWN_DENSITY.showTertiary,
+  };
+}
+
 const Ctx = React.createContext<LearnerProfileState | null>(null);
 
 // Canonical accessibility-preference store (assessment-svc, shared with web's
-// useLearnerReadingPrefs) — reached through the same BFF proxy as every other
+// useLearnerReadingPrefs) · reached through the same BFF proxy as every other
 // mobile read so the bearer token authorizes the learner.
 const PREFS_PATH = "/api/bff/assessment/api/assessments/accessibility-preferences";
 
@@ -49,7 +78,7 @@ async function fetchPrefs(learnerId: string): Promise<Partial<AccessibilityProfi
 
 function pushPrefs(learnerId: string, patch: Partial<AccessibilityProfile>): void {
   // Device-local application is immediate and genuinely functional; the write
-  // makes the setting roam to other devices. Best-effort by design — a failed
+  // makes the setting roam to other devices. Best-effort by design · a failed
   // sync never breaks the local accessibility control, and we make no UI claim
   // that the setting synced.
   void fetch(apiUrl(PREFS_PATH), {
@@ -75,7 +104,13 @@ export function LearnerProfileProvider({
   const { currentUser } = useApp();
   const learnerId = currentUser?.role === "learner" ? currentUser.userId : null;
   const [tierId, setTierId] = React.useState<TierId>(initialTier);
-  const [level, setLevel] = React.useState<SupportLevel>(initialLevel);
+  const [level, setLevelState] = React.useState<SupportLevel>(initialLevel);
+  // D0: the provider BOOTS in safe_unknown. Until the shell's presentation
+  // resolution reports a real answer, the exposed a11y settings sit on the
+  // safe floor (72px targets, motion budget 0) instead of the old level-1
+  // least-supported default.
+  const [presentationMode, setPresentationModeState] =
+    React.useState<LearnerPresentationMode>("safe_unknown");
   const [scanning, setScanningState] = React.useState(false);
   const [audioFirst, setAudioFirstState] = React.useState(false);
   const [scanDelayMs, setScanDelayState] = React.useState<number>(ACCESSIBILITY_DEFAULTS.aacScanDelayMs);
@@ -101,6 +136,19 @@ export function LearnerProfileProvider({
     return () => { alive = false; };
   }, [learnerId]);
 
+  // The header's legacy level picker and the shell's resolution both steer the
+  // SAME dial, kept in sync in both directions: an explicit picker choice is
+  // a known mode; a resolved known mode aligns the picker. Session-only React
+  // state, nothing is persisted (no clinical caching).
+  const setLevel = React.useCallback((l: SupportLevel) => {
+    setLevelState(l);
+    setPresentationModeState(SUPPORT_PROFILE_BY_LEVEL[l]);
+  }, []);
+  const setPresentationMode = React.useCallback((mode: LearnerPresentationMode) => {
+    setPresentationModeState((prev) => (prev === mode ? prev : mode));
+    if (isLearnerPresentationProfile(mode)) setLevelState(SUPPORT_LEVEL_BY_PROFILE[mode]);
+  }, []);
+
   // Toggles apply locally at once (the control must work offline) and sync to
   // the canonical store so every other device picks them up.
   const setScanning = React.useCallback((v: boolean) => {
@@ -118,20 +166,35 @@ export function LearnerProfileProvider({
   }, [learnerId]);
 
   const value = React.useMemo<LearnerProfileState>(
-    () => ({ tierId, setTierId, level, setLevel, scanning, setScanning, audioFirst, setAudioFirst, scanDelayMs, setScanDelayMs, theme: TIERS[tierId], a11y: a11yFor(level, systemReduceMotion) }),
-    [tierId, level, scanning, setScanning, audioFirst, setAudioFirst, scanDelayMs, setScanDelayMs, systemReduceMotion],
+    () => ({
+      tierId, setTierId, level, setLevel, presentationMode, setPresentationMode,
+      scanning, setScanning, audioFirst, setAudioFirst, scanDelayMs, setScanDelayMs,
+      theme: TIERS[tierId],
+      // D0: a11y follows the RESOLVED mode. A known profile keeps today's
+      // exact level-derived settings; an unknown one sits on the safe floor.
+      a11y: isLearnerPresentationProfile(presentationMode)
+        ? a11yFor(SUPPORT_LEVEL_BY_PROFILE[presentationMode], systemReduceMotion)
+        : safeUnknownA11y(level, systemReduceMotion),
+    }),
+    [tierId, level, setLevel, presentationMode, setPresentationMode, scanning, setScanning, audioFirst, setAudioFirst, scanDelayMs, setScanDelayMs, systemReduceMotion],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-/** Active learner theme + a11y. Safe to call outside the provider (falls back to early / level 1). */
+/**
+ * Active learner theme + a11y. Safe to call outside the provider. The
+ * outside-provider fallback is SAFE-UNKNOWN shaped (72px targets, zero
+ * motion), never the old least-supported level-1 default; the tier theme
+ * stays the cosmetic "early" default (age register, not a support claim).
+ */
 export function useLearnerProfile(): LearnerProfileState {
   const v = React.useContext(Ctx);
   if (v) return v;
   return {
     tierId: "early", setTierId: () => {}, level: 1, setLevel: () => {},
+    presentationMode: "safe_unknown", setPresentationMode: () => {},
     scanning: false, setScanning: () => {}, audioFirst: false, setAudioFirst: () => {},
     scanDelayMs: ACCESSIBILITY_DEFAULTS.aacScanDelayMs, setScanDelayMs: () => {},
-    theme: TIERS.early, a11y: a11yFor(1),
+    theme: TIERS.early, a11y: safeUnknownA11y(1, false),
   };
 }

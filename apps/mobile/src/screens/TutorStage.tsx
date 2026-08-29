@@ -5,7 +5,8 @@ import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
+import { LOCALE_NATIVE_NAMES } from "@aivo/i18n-contract";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
@@ -13,16 +14,16 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { queueExplainerEvent, queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
-import {
-  ageBandFromGradeBand,
-  lessonShellPresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-} from "@/components/home/contract";
+import { lessonShellPresentation, type LearnerPresentationMode } from "@/components/home/contract";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
@@ -46,6 +47,7 @@ import {
   LessonShellHeader,
   PreSymbolicLesson,
   PromptCard,
+  ResponseMethodSheet,
   StageRoadmap,
   SupportLauncher,
   SupportSheet,
@@ -53,7 +55,28 @@ import {
 } from "@mobile/components/lessonShellW2";
 
 /**
- * TutorStage — the mobile lesson surface, driven by the CANONICAL Adaptive
+ * The learner's language, named in that language ("español", never "es").
+ * The ten supported locales come from the shared registry; anything else
+ * tries the runtime's display names and falls back to the raw tag rather
+ * than inventing a name (Hermes Intl coverage varies by platform).
+ */
+function languageDisplayName(locale: string): string {
+  const native = (LOCALE_NATIVE_NAMES as Record<string, string>)[locale];
+  if (native) return native;
+  try {
+    return new Intl.DisplayNames([locale], { type: "language" }).of(locale) ?? locale;
+  } catch {
+    return locale;
+  }
+}
+
+/** Retry-safe id for the durable events this screen sends directly. */
+function newClientEventId(): string {
+  return `m-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * TutorStage, the mobile lesson surface, driven by the CANONICAL Adaptive
  * Lesson Shell (the same `useLessonSession` client machine, the same
  * prepare/answer/event/pause/complete server runtime, and the same durable
  * `lesson_sessions` evidence the web stage uses), recomposed to the Aivo
@@ -64,7 +87,7 @@ import {
  *    Save & exit ("Exit" on phone). Focus chip/banner + Why-this-lesson stay
  *    as production invariants.
  *  - Stage roadmap (W2 §4.3): top segment bar on phone, "My lesson" side
- *    rail on tablet — per the SHARED lessonShellPresentation contract
+ *    rail on tablet, per the SHARED lessonShellPresentation contract
  *    (none for Non-Verbal; none on narrow for Low-Verbal).
  *  - Prompt card (W2 §4.4): tutor-accent strip + "{Stage} · with {Tutor}"
  *    kicker + the prompt as the step heading + read-aloud; the short prompt
@@ -72,7 +95,7 @@ import {
  *  - ONE consolidated Support control (W2 §4.7): 🛟 FAB (phone) / rail pill
  *    (tablet) → bottom sheet, profile-filtered by the shared contract; the
  *    hint entry drives the REAL server ladder (session.stuck) and the final
- *    rung opens the tutor chat to review — never reveal.
+ *    rung opens the tutor chat to review, never reveal.
  *  - Feedback (W2 §4.6): ok/retry cards over the SERVER's copy; retry offers
  *    "Try a hint" wired to the same ladder.
  *  - Pre-Symbolic (W2 §3): profile 5 REPLACES the shell with the bespoke
@@ -92,11 +115,11 @@ import {
 export function TutorStage({ tablet }: { tablet?: boolean }) {
   const { setScreen, currentUser, stageTutor } = useApp();
   // /learner/stage/[tutorId]?mode=homework (ADR 0021): the intent's mode is
-  // consumed here — the SAME useLessonSession mode switch the web stage page
+  // consumed here, the SAME useLessonSession mode switch the web stage page
   // drives from its query string, so a homework-mode link opens homework mode.
   const intent = useRouteIntent("stage");
   const sessionMode: "lesson" | "homework" = intent?.mode === "homework" ? "homework" : "lesson";
-  // Syllabus-sync WS11: a holiday-card launch carries ?holidayItem=<id> —
+  // Syllabus-sync WS11: a holiday-card launch carries ?holidayItem=<id>, 
   // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
@@ -111,8 +134,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const activeTutor = (tutors.data ?? []).find((tu) => tu.id === stageTutor);
 
   // W2 presentation contract: support profile (functioningLevel) + age band
-  // drive the shell's composition — prompt length, stage UI, support-sheet
-  // filtering, the Pre-Symbolic replacement — through the SHARED resolver
+  // drive the shell's composition, prompt length, stage UI, support-sheet
+  // filtering, the Pre-Symbolic replacement, through the SHARED resolver
   // (the same read + resolver as web's LessonShellClient), never per-screen
   // rules.
   const learner = useData<Learner | undefined>(
@@ -120,12 +143,12 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     [learnerId],
     undefined as never,
   );
-  const supportLevel: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
-  const shellPresentation = lessonShellPresentation(
-    SUPPORT_PROFILE_BY_LEVEL[supportLevel],
-    ageBandFromGradeBand(learner.data?.gradeBand),
-    { narrow: !tablet, sideNavCapable: tablet },
-  );
+  // D0: safe profile resolution, a failed or slow read degrades to the
+  // cached envelope (cached_safe) and then to safe_unknown, never to the
+  // retired `: 1` standard fallback. The shell presentation itself is
+  // derived AFTER the session hook below so the mode can be locked while a
+  // step is active.
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
 
   const session = useLessonSession({
     learnerId: learnerId ?? "",
@@ -141,23 +164,45 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       queueExplainerEvent(outbox, sessionId, body).then(() => flushOutbox()),
   });
 
+  // W2 presentation from the D0 resolution. While a step is ACTIVE the mode
+  // is LOCKED for the session (web LessonShellClient parity): recovery from
+  // safe_unknown, or any profile change, applies on the next surface, never
+  // as a mid-task re-composition. The lock latches only once the profile
+  // read has SETTLED: a still-loading read must not freeze a placeholder
+  // mode over the truth that lands moments later. The ref mutation is
+  // render-phase-safe (idempotent latch, cleared when no step is active).
+  const lockedShellMode = React.useRef<LearnerPresentationMode | null>(null);
+  const stepActive = session.status === "inStep" || session.status === "saving";
+  if (!stepActive) lockedShellMode.current = null;
+  else if (lockedShellMode.current === null && learner.status !== "loading") {
+    lockedShellMode.current = resolution.mode;
+  }
+  const shellPresentation = lessonShellPresentation(
+    lockedShellMode.current ?? resolution.mode,
+    resolution.ageBand ?? "g35",
+    { narrow: !tablet, sideNavCapable: tablet },
+  );
+
   React.useEffect(() => () => stopSpeaking(), []);
 
   // Brain render-profile switch-scan flag (design §5): the session's flag is
-  // a SECOND enable source for the app-level scanner — either the learner's
-  // synced device preference or this flag alone suffices, as on web. Clears
-  // when the lesson surface unmounts.
-  useRenderProfileSwitchScan(Boolean(session.renderProfile?.switchScan));
+  // a SECOND enable source for the app-level scanner, either the learner's
+  // synced device preference or this flag alone suffices, as on web. A
+  // learner who CHOSE switch access as their way to answer (D1) is a third,
+  // always the learner's call, the profile untouched. Clears on unmount.
+  useRenderProfileSwitchScan(
+    Boolean(session.renderProfile?.switchScan) || session.responseMethod === "switch",
+  );
 
   // Offline durability: arm the foreground auto-flush once, keep a durable
   // local copy of each prepared lesson, and queue a failed completion write so
-  // it retries in the background (and across app restarts) — the copy on the
+  // it retries in the background (and across app restarts), the copy on the
   // completeError card promises exactly this, no more.
   React.useEffect(() => { startOutboxAutoFlush(); }, []);
 
   // Offline signal (design §3: offline is NOT a gate; W2 §8 chip). Two honest
   // sources: the hook's navigator.onLine mirror (real on web builds; native
-  // has no such API and stays true) and the durable outbox depth — queued
+  // has no such API and stays true) and the durable outbox depth, queued
   // writes mean our API is unreachable, the native equivalent of "offline".
   // While anything is queued this screen also keeps draining the outbox, so
   // the banner's promise ("saves when we're back") is actively true here.
@@ -202,7 +247,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       resumeStepRef.current = null;
     }
   }, [resumedFlash, session.stepIndex]);
-  // The chip renders ONLY while a session is real — no resting-state claim
+  // The chip renders ONLY while a session is real, no resting-state claim
   // before prepare answers, and completeError explains itself in the body.
   const chipState: LessonSessionChipState | null =
     session.status === "inStep" || session.status === "saving" || session.status === "complete"
@@ -211,12 +256,28 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
 
   // W2 §4.7: the ONE consolidated Support control's open state.
   const [supportOpen, setSupportOpen] = React.useState(false);
+  // D1: the in-lesson scratch surface and the response-method sheet open
+  // OVER the step. Neither ever navigates away from the lesson.
+  const [scratchOpen, setScratchOpen] = React.useState(false);
+  const [methodOpen, setMethodOpen] = React.useState(false);
+  /**
+   * Methods an adult configured in the learner's synced accessibility
+   * profile (the mobile provider folds aacEnabled + a switch input method
+   * into `scanning`). They are never hidden or disabled in the sheet: the
+   * learner can always add or switch for this session. The list exists so
+   * MAKING that change permanent routes to the adult workflow.
+   */
+  const { scanning: adultConfiguredScanning } = useLearnerProfile();
+  const adultRequiredMethods = React.useMemo<readonly ResponseMethod[]>(
+    () => (adultConfiguredScanning ? ["aac", "switch"] : []),
+    [adultConfiguredScanning],
+  );
 
   // AIVO Focus protected session (Phase 14): the lesson-shell lifecycle
   // drives ONE adapter that (a) delegates to the legacy Lesson Lock stack
-  // for the Aivo Pad v1 path — engage on first step, release on confirmed
+  // for the Aivo Pad v1 path, engage on first step, release on confirmed
   // completion, unlockOn semantics on early exit, all policy-gated and
-  // no-op on unenrolled devices — and (b) runs the cross-platform Focus v2
+  // no-op on unenrolled devices, and (b) runs the cross-platform Focus v2
   // session when the synced policy protects lessons and entitlement grants.
   const focusSession = useProtectedSession({
     sessionType: sessionMode === "homework" ? "tutor_homework" : "tutor_lesson",
@@ -243,7 +304,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     });
   }, [session, setScreen, focusSession]);
 
-  // Read the current step aloud (accommodation-aware) — one path shared by
+  // Read the current step aloud (accommodation-aware), one path shared by
   // the prompt card's control, the support sheet and the AAC "Again please".
   const readCurrentAloud = React.useCallback(() => {
     const step = session.step;
@@ -251,9 +312,43 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     session.readAloud(step.readAloud ?? (session.renderProfile?.simplifiedCopy ? step.simplePrompt ?? step.prompt : step.prompt));
   }, [session]);
 
-  // AAC quick words (W2 §4.8 — Non-Verbal, via the shared contract): every
+  // "Say it again" (D1 repeat): replays THIS step, prompt first and then its
+  // read-aloud script when the two differ, as ONE utterance through the same
+  // speak seam. It repeats what is on screen; it never adds anything new.
+  const repeatStep = React.useCallback(() => {
+    const step = session.step;
+    if (!step) return;
+    const promptText = session.renderProfile?.simplifiedCopy
+      ? step.simplePrompt ?? step.prompt
+      : step.prompt;
+    const parts = [promptText, step.readAloud].filter(
+      (part, i, all): part is string => !!part && all.indexOf(part) === i,
+    );
+    if (parts.length === 0) return;
+    session.readAloud(parts.join(". "));
+  }, [session]);
+
+  // Emergency help (D1/D8): never gated, never asks why. The analytics event
+  // rides the learner-analytics queue, which on native persists to the
+  // device store and replays after restarts, that is the durable offline
+  // path, so this fires even offline. The shell event goes through the
+  // durable send seam too (best-effort on native), and the learner lands on
+  // the Calm Space, which works offline.
+  const handleEmergencyAssist = React.useCallback(() => {
+    setSupportOpen(false);
+    trackLearnerEvent("emergency_assist_used", { state: offline ? "offline" : "online" });
+    if (session.sessionId) {
+      void sendLessonShellEventDurable(session.sessionId, {
+        eventType: "emergency_assist_used",
+        clientEventId: newClientEventId(),
+      }).catch(() => {});
+    }
+    setScreen("calm");
+  }, [offline, session.sessionId, setScreen]);
+
+  // AAC quick words (W2 §4.8, Non-Verbal, via the shared contract): every
   // tap speaks and logs stage_help_request `{ aac: … }` (prototype parity),
-  // then routes to its support — help opens the stuck ladder, again re-speaks
+  // then routes to its support, help opens the stuck ladder, again re-speaks
   // the prompt (read_aloud_requested), break starts a break; "I did it" is
   // the spoken phrase + the logged event only.
   const handleAac = React.useCallback(
@@ -293,7 +388,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   }
 
   // Registry-fallback identity while the session's tutor payload loads (the
-  // canonical @aivo/lesson-shell registry — same neutral-fallback idea as
+  // canonical @aivo/lesson-shell registry, same neutral-fallback idea as
   // web's tutorOrFallback).
   const registryShell = getTutorShell(stageTutor);
   const baseTutor: TutorShellIdentity =
@@ -320,9 +415,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   const inLesson = session.status === "inStep";
 
   // W2 §3: the Pre-Symbolic profile REPLACES the whole shell with the
-  // cause-and-effect screen — no header, no chip, no roadmap, no support
+  // cause-and-effect screen, no header, no chip, no roadmap, no support
   // control, no CTA. Break keeps the real break flow; Help logs a REAL
-  // stage_help_request session event and speaks — never a dead control.
+  // stage_help_request session event and speaks, never a dead control.
   if (shellPresentation.bespokePreSymbolic && inLesson && session.step && session.lesson && session.tutor) {
     const presymBody = session.onBreak ? (
       <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />
@@ -357,7 +452,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         sessionState={chipState}
         onExit={exitAndSave}
       >
-        {/* Capability-accurate Focus status — renders only while protected. */}
+        {/* Capability-accurate Focus status, renders only while protected. */}
         <FocusStatusChip />
       </LessonShellHeader>
       {/* Honest reduced-protection note when platform protection degraded. */}
@@ -365,7 +460,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       {/* Curriculum transparency ("Why this lesson?"): reads the run's REAL
           persisted provenance + the session's adaptation decision when one is
           recorded. Renders nothing until the read answers, and never for
-          Pre-Symbolic functioning — the chip gates itself (web parity). */}
+          Pre-Symbolic functioning, the chip gates itself (web parity). */}
       {session.sessionId && learnerId ? (
         <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} />
       ) : null}
@@ -381,10 +476,15 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       </View>
     );
   } else if (session.status === "error") {
+    // The hook reports a CODE, never a string (transport prose is not
+    // learner copy and an English literal is not translatable), map it to
+    // the shared learner.lesson.session.error.* catalog, web parity.
     body = (
       <View style={s.gate}>
         <Text style={s.gateTitle}>{t("states.unavailableTitle", { tutor: tutorName })}</Text>
-        <Text style={s.gateBody}>{session.error ?? t("states.unavailableSub", { tutor: tutorName })}</Text>
+        <Text style={s.gateBody}>
+          {session.errorCode ? t(`session.error.${session.errorCode}`) : t("states.unavailableSub", { tutor: tutorName })}
+        </Text>
         <ScanTarget onActivate={() => session.start()} label={t("states.unavailableCta")} radius={RADIUS.md}>
           <Pressable onPress={() => session.start()} accessibilityRole="button" style={s.gateBtn}>
             <Text style={s.gateBtnText}>{t("states.unavailableCta")}</Text>
@@ -425,7 +525,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       </View>
     );
   } else if (session.status === "completeError") {
-    // The lesson is done but the durable completion write failed — an honest
+    // The lesson is done but the durable completion write failed, an honest
     // error with retry; never a celebration until the server confirms.
     body = (
       <View style={s.gate}>
@@ -500,6 +600,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         phase={session.phase}
         awaitingNext={session.awaitingNext}
         onAnswer={session.answer}
+        responseMethod={session.responseMethod}
         onNext={session.next}
         onExit={exitAndSave}
         onVoiceUnsupported={session.voiceFallback}
@@ -510,6 +611,13 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     );
     const feedback = (
       <>
+        {/* The hook reports a CODE, never a string: a failed save/answer
+            surfaces through the shared learner.lesson.session.error.* keys. */}
+        {session.errorCode ? (
+          <View style={s.sessionErrorLine} accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error">
+            <Text style={s.sessionErrorText}>{t(`session.error.${session.errorCode}`)}</Text>
+          </View>
+        ) : null}
         <FeedbackBanner
           phase={session.phase}
           feedback={session.feedback}
@@ -528,11 +636,12 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         ) : null}
       </>
     );
-    // AAC quick words per the SHARED contract (W2 §4.8/§7: Non-Verbal): the
-    // Pad keeps the strip in its live rail; phones render the same card in
-    // the lesson column.
+    // AAC quick words per the SHARED contract (W2 §4.8/§7: Non-Verbal), and
+    // for any learner who CHOSE the AAC board as their way to answer (D1).
+    // The Pad keeps the strip in its live rail; phones render the same card
+    // in the lesson column.
     const aacStrip =
-      shellPresentation.showAacStrip && step.kind !== "welcome" ? (
+      (shellPresentation.showAacStrip || session.responseMethod === "aac") && step.kind !== "welcome" ? (
         <AacQuickWords tutorName={shellTutor.name} disabled={session.awaitingNext} onTap={handleAac} />
       ) : null;
     // In-lesson chat (web ChatDrawer parity): the SAME api.tutorTurn call with
@@ -554,7 +663,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       />
     ) : null;
     // Agent `say` surface (spec §2): the accepted utterance in FULL under the
-    // tutor emoji + "{tutor} says:" prefix — additive, polite, never
+    // tutor emoji + "{tutor} says:" prefix, additive, polite, never
     // focus-stealing. Mounted for every non-welcome step kind so an applied
     // say can never be silently dropped; activating it reads the line aloud
     // through the accommodation-aware path (session.readAloud).
@@ -566,7 +675,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     // break flow (acceptAgentBreak → startBreak → the BreakOverlayCard break
     // screen); "Finish up" routes confirmAgentEndEarly through the SAME
     // save-and-exit path the header uses (exitAndSave → home), so the learner
-    // is never left on a stale stage. Keep going / hardware back declines —
+    // is never left on a stale stage. Keep going / hardware back declines, 
     // honored without re-offer this step (the hook tracks it).
     const agentOffer: "break" | "endEarly" | null = session.agentBreakOffer
       ? "break"
@@ -657,9 +766,10 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     </View>
   ) : null;
 
-  // W2 §4.7: the ONE consolidated Support sheet — filtered/compacted by the
-  // shared contract, hint ladder fed by the SERVER's revealed hints for THIS
-  // step, final rung reviews the attempt in the real tutor chat.
+  // W2 §4.7 + D1: the ONE consolidated Support sheet, every support present
+  // in every mode, drawn per the shared contract's representation record;
+  // hint ladder fed by the SERVER's revealed hints for THIS step, final rung
+  // reviews the attempt in the real tutor chat.
   const supportSheet =
     supportOpen && inLesson && session.step ? (
       <SupportSheet
@@ -671,6 +781,12 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onReadAloud={readCurrentAloud}
         onAnotherWay={() => void session.anotherWay()}
         onHint={() => void session.stuck()}
+        onScratchpad={() => {
+          // The real in-lesson scratch surface (below), opens OVER the
+          // step, never navigates away, never graded.
+          setSupportOpen(false);
+          setScratchOpen(true);
+        }}
         onAskTutor={() => {
           setSupportOpen(false);
           session.openChat(true);
@@ -679,16 +795,51 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           setSupportOpen(false);
           void session.startBreak();
         }}
+        onRepeat={repeatStep}
         onAacInput={() => {
-          // AAC & input settings — the real learner settings destination
-          // (web parity: /learner/settings).
+          // D1: stays IN the lesson. The response-method sheet opens over
+          // the step instead of deep-linking to the Settings screen and
+          // abandoning the work in progress.
           setSupportOpen(false);
-          setScreen("settings");
+          setMethodOpen(true);
         }}
         onSaveExit={() => {
           setSupportOpen(false);
           exitAndSave();
         }}
+        onEmergencyAssist={handleEmergencyAssist}
+      />
+    ) : null;
+
+  // D1 response-method sheet (board 2c): opens on the CURRENT method (the
+  // prepare response echoes it on resume). Choosing applies to this session
+  // immediately via the shared hook; the server logs the shell event itself.
+  const methodSheet =
+    methodOpen && inLesson ? (
+      <ResponseMethodSheet
+        current={session.responseMethod}
+        adultRequired={adultRequiredMethods}
+        notSaved={!session.responseMethodSaved}
+        onChoose={(method) => void session.setResponseMethod(method)}
+        onAdultChange={() => {
+          // A PERMANENT change of an adult-configured method is an adult
+          // workflow, the settings surface owns it (D4).
+          setMethodOpen(false);
+          setScreen("settings");
+        }}
+        onClose={() => setMethodOpen(false)}
+      />
+    ) : null;
+
+  // D1 scratchpad: the existing on-device scratch sheet, keyed by THIS
+  // lesson session (the same per-session keying web's ScratchpadOverlay
+  // uses for localStorage). On-device only, never graded, never synced.
+  const scratchSheet =
+    scratchOpen && inLesson && session.sessionId ? (
+      <HomeworkScratchpadSheet
+        assignmentId={session.sessionId}
+        onClose={() => setScratchOpen(false)}
+        hitTarget={shellPresentation.vars.hitTarget}
       />
     ) : null;
 
@@ -696,27 +847,38 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
     <>
       {/* Offline is NOT a gate (design §3): the saved lesson keeps playing,
           writes queue durably, and this persistent top banner says exactly
-          that — same copy/key as the web shell's banner. */}
+          that, same copy/key as the web shell's banner. */}
       {offline && (inLesson || session.status === "saving" || session.status === "completeError") ? (
         <View style={s.offlineBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
           <Text style={s.offlineBannerText}>{t("offlineBanner")}</Text>
         </View>
       ) : null}
-      {/* W2 §8 resumed banner — only after a REAL resume (web parity). */}
+      {/* W2 §8 resumed banner, only after a REAL resume (web parity). */}
       {!offline && resumedFlash && inLesson ? (
         <View style={s.resumedBanner} accessibilityLiveRegion="polite">
           <Text style={s.resumedBannerText}>{t("session.resumedBanner")}</Text>
         </View>
       ) : null}
       {header}
-      {/* W2 §4.3 stage roadmap, phone shape: the top segment bar — driven by
+      {/* Honest language state (D9): the server tells prepare which locale it
+          ASKED for and the one it actually served. When those differ we say
+          so plainly. We never label content with another language's name,
+          and when the server says nothing about language, neither does this. */}
+      {inLesson && session.languageState?.fallbackApplied ? (
+        <View style={s.languageFallback} accessibilityRole="text" accessibilityLiveRegion="polite" testID="lesson-language-fallback">
+          <Text style={s.languageFallbackText}>
+            {t("languageFallback", { language: languageDisplayName(session.languageState.requestedLocale) })}
+          </Text>
+        </View>
+      ) : null}
+      {/* W2 §4.3 stage roadmap, phone shape: the top segment bar, driven by
           the SHARED contract (none for Non-Verbal; none for Low-Verbal on
           narrow). The tablet side rail renders inside the body's rail column. */}
       {inLesson && !tablet && shellPresentation.stageUi === "top" ? (
         <StageRoadmap variant="top" stageIndex={session.stageIndex} tutor={shellTutor} />
       ) : null}
       {/* One polite status line for the MOST RECENT applied agent action
-          (spec §2), near the roadmap — shown ~4s, never a spinner,
+          (spec §2), near the roadmap, shown ~4s, never a spinner,
           never set for refused actions (the hook guarantees that). */}
       {inLesson ? <AgentStatusLine status={session.agentStatus} /> : null}
       {session.usage?.exhausted ? (
@@ -727,6 +889,8 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       {body}
       {breakNudge}
       {supportSheet}
+      {methodSheet}
+      {scratchSheet}
     </>
   );
   if (tablet) {
@@ -738,7 +902,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
       </View>
     );
   }
-  // Phone lesson mode (spec §2): the stage owns the full column — its own
+  // Phone lesson mode (spec §2): the stage owns the full column, its own
   // ScrollView plus the floating Support control pinned over the column
   // (safe-area aware; the Shell's SafeAreaView covers the top only). Back
   // navigation folds into the stage header's save-and-exit control, so
@@ -757,7 +921,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
   );
 }
 
-/** Floating slot for the phone Support FAB — bottom-right over the lesson
+/** Floating slot for the phone Support FAB, bottom-right over the lesson
  *  column, safe-area-aware (null-safe: renders with the 16px floor when no
  *  SafeAreaProvider is mounted, e.g. under test). */
 function SupportFabSlot({ children }: { children: React.ReactNode }) {
@@ -781,7 +945,7 @@ const s = StyleSheet.create({
   gateBody: { fontFamily: FONT.body, color: C.muted, fontWeight: "600", lineHeight: 20 },
   gateBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnText: { color: "#fff", fontWeight: "800" },
-  // W6 §1: the advance CTA wrapper — the violet gradient fill renders inside
+  // W6 §1: the advance CTA wrapper, the violet gradient fill renders inside
   // (PrimaryCtaLabel); the wrapper clips and spaces.
   nextBtn: { borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 12 },
   threeCol: { flexDirection: "row", gap: 18, alignItems: "flex-start" },
@@ -789,10 +953,17 @@ const s = StyleSheet.create({
   usageBanner: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGold, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
   usageBannerText: { fontWeight: "800", fontSize: 13, color: C.warnInkBrown },
 
-  // Offline continuity strip (design §3) — persistent, non-blocking, top.
+  // Honest language state line (D9), the degraded pair, never an error red.
+  languageFallback: { backgroundColor: C.stateDegradedBg, borderWidth: 1.5, borderColor: C.stateDegradedFg, borderRadius: RADIUS.md, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 10 },
+  languageFallbackText: { fontSize: 12.5, fontWeight: "700", color: C.stateDegradedFg },
+  // Failed save/answer line (session.error.* catalog), honest, translatable.
+  sessionErrorLine: { backgroundColor: C.stateRecoveryBg, borderWidth: 1.5, borderColor: C.stateRecoveryFg, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
+  sessionErrorText: { fontSize: 12.5, fontWeight: "800", color: C.stateRecoveryFg },
+
+  // Offline continuity strip (design §3), persistent, non-blocking, top.
   offlineBanner: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGold, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
   offlineBannerText: { fontSize: 11.5, fontWeight: "800", color: C.warnInkBrown, textAlign: "center" },
-  // W2 §8 resumed banner ("Welcome back! …") — violet session tint.
+  // W2 §8 resumed banner ("Welcome back! …"), violet session tint.
   resumedBanner: { backgroundColor: C.sessionResumedBg, borderWidth: 1, borderColor: C.sessionResumedBorder, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
   resumedBannerText: { fontSize: 11.5, fontWeight: "800", color: C.sessionResumedFg, textAlign: "center" },
 
