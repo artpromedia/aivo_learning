@@ -347,7 +347,7 @@
       "trust": "AIVO bénéficie de la confiance des districts scolaires de tout le pays pour protéger la sécurité des données des familles."
     },
     "profile": {
-      "title": "Choisis ton profil",
+      "title": "Qui apprend aujourd'hui ?",
       "subtitle": "Choisis ton avatar, puis saisis ton code PIN.",
       "enterPin": "Saisis ton code PIN",
       "signin": "Se connecter",
@@ -356,9 +356,20 @@
       "encourageBody": "Prends ton temps. Nous sommes là pour t'aider à apprendre et à grandir.",
       "clear": "Effacer",
       "badPin": "Ce PIN n’a pas fonctionné. Réessayez.",
-      "lockedTryLater": "Trop d’essais. Attends un instant, puis réessaie.",
-      "unavailable": "Nous ne pouvons pas te connecter pour l’instant. Réessaie bientôt.",
-      "addProfileNote": "Les nouveaux profils sont créés par un adulte — « Ajouter un profil » passe d’abord par la connexion parent."
+      "lockedTryLater": "La connexion est en pause pour un petit moment. Tu peux réessayer bientôt, ou demander à un adulte.",
+      "unavailable": "Nous ne pouvons pas te connecter pour l'instant. Ce n'est pas à cause de ton PIN. Réessaie bientôt.",
+      "addProfileNote": "Les nouveaux profils sont créés par un adulte. « Ajouter un profil » passe d'abord par la connexion parent.",
+      "padLabel": "Touches des chiffres",
+      "deleteDigit": "Effacer le dernier chiffre",
+      "pinProgress": "{count} chiffres sur {total} saisis",
+      "pinIncomplete": "Tape les {total} chiffres, puis appuie sur Se connecter.",
+      "pickFirst": "Choisis d'abord qui va apprendre.",
+      "helpLine": "PIN oublié ? Demande à ton adulte. L'aide fonctionne toujours.",
+      "help": {
+        "title": "Tu veux qu'un adulte t'aide ?",
+        "body": "Un adulte peut te faire un nouveau PIN. Rien n'est perdu et ton travail est en sécurité.",
+        "cta": "Un adulte peut se connecter ici"
+      }
     },
     "admin": {
       "badge": "Administrateur",
@@ -851,11 +862,11 @@
     "learner": {
       "who": "Qui apprend aujourd'hui ?",
       "pinPrompt": "Saisis ton code PIN pour commencer.",
-      "wrong": "Ce code PIN ne correspond pas. Réessaie — tu vas y arriver !",
-      "locked": "Faisons une petite pause. Trop d'essais pour l'instant — demande à un adulte si tu as besoin d'aide.",
+      "wrong": "Ce PIN n'a pas fonctionné. Réessaie, tu vas y arriver.",
+      "locked": "On fait une petite pause. La connexion est en pause pour l'instant, demande à un adulte si tu as besoin d'aide.",
       "adultOnly": "Réservé aux adultes",
-      "exitBody": "Ceci rend l'appareil à un parent, un tuteur ou un enseignant. Les progrès de l'élève sont enregistrés.",
-      "exitCta": "Passer à la connexion adulte",
+      "exitBody": "Ceci termine la session de l'apprenant et revient à la connexion adulte. Le travail de l'apprenant s'enregistre au fur et à mesure.",
+      "exitCta": "Terminer la session de l'apprenant",
       "exitBack": "Retour à l'apprentissage",
       "brandAlt": "Logo Aivo Learning",
       "unaffected": "Votre élève peut continuer à travailler. Sa connexion par PIN ne dépend en rien de tout cela."
@@ -1556,7 +1567,30 @@
         "pickTutor": "Choisis un tuteur",
         "pickTutorBody": "Choisis avec qui tu veux apprendre et commence une nouvelle quête.",
         "pickTutorCta": "Rencontre tes tuteurs",
-        "orDifferentTutor": "ou choisis un autre tuteur"
+        "orDifferentTutor": "ou choisis un autre tuteur",
+        "kickerContinue": "Continue avec {tutor}",
+        "kickerStart": "Commence avec {tutor}",
+        "kickerHomework": "Les devoirs d'abord",
+        "kickerPick": "Pour commencer",
+        "startTitle": "Prêt pour quelque chose de nouveau",
+        "homeworkTitle": "Des devoirs t'attendent.",
+        "homeworkCta": "Ouvrir les devoirs",
+        "stepOf": "Étape {step} sur {total}",
+        "savedAtStep": "Enregistré à l'étape {step}.",
+        "whyThis": "Pourquoi ça ?",
+        "dueToday": "Pour aujourd'hui",
+        "dueTomorrow": "Pour demain",
+        "dueOn": "Pour le {date}",
+        "duePast": "Pour le {date}. C'est encore ouvert pour toi.",
+        "readyOffline": "Prêt hors ligne",
+        "needsInternet": "Internet nécessaire",
+        "why": {
+          "resumeSaved": "Tu l'as enregistré à l'étape {step} sur {total}.",
+          "dueSoon": "Celui-ci est pour bientôt.",
+          "classGoal": "C'est ce que ta classe travaille en ce moment.",
+          "nextSkill": "C'est ce qui vient ensuite pour toi.",
+          "pickTutor": "Choisis avec qui apprendre pour commencer."
+        }
       },
       "homework": {
         "waiting": "{count, plural, one {# tâche en attente} other {# tâches en attente}}"
@@ -1572,7 +1606,7 @@
         "rewardsStars": "{stars} ⭐ gagnées"
       },
       "errorTitle": "Oups ! Cloud n’a pas trouvé tes quêtes",
-      "errorBody": "Pas d’inquiétude — ça arrive parfois. On réessaie ensemble.",
+      "errorBody": "Ne t'inquiète pas, ça arrive parfois. On réessaie ensemble.",
       "errorRetry": "On réessaie",
       "errorHelp": "Demande à un adulte",
       "greetingMorning": "Bonjour, {name}",
@@ -1580,7 +1614,7 @@
       "greetingBack": "Bon retour, {name}",
       "greetingHi": "Salut, {name}",
       "subDefault": "Tu t'en sors très bien cette semaine.",
-      "subOffline": "Hors ligne — tout compte quand même.",
+      "subOffline": "Tu travailles hors ligne, tout compte quand même.",
       "subEmpty": "Prêt·e quand tu veux. Rien ne presse.",
       "subBack": "On reprend là où tu t'étais arrêté·e.",
       "offlineBanner": "Tu es hors ligne. Ton travail est enregistré sur cet appareil et se synchronisera plus tard.",
@@ -1589,7 +1623,7 @@
       "missionKickerNew": "Suggestion pour toi",
       "savedChip": "Enregistré là où tu t'étais arrêté·e",
       "stageMeterAria": "Étape {current} sur {total}, {stage}",
-      "stageMeterLabel": "{stage} — {current} sur {total} étapes",
+      "stageMeterLabel": "{stage} · {current} sur {total} étapes",
       "ctaContinue": "Continuer avec {tutor}",
       "ctaResume": "Reprendre la leçon",
       "ctaGo": "C'est parti",
@@ -1630,7 +1664,24 @@
       "presymThen": "Ensuite",
       "presymPlay": "Jouer avec {tutor}",
       "presymHelp": "Aide",
-      "presymBreak": "Pause"
+      "presymBreak": "Pause",
+      "subOneThing": "Voici la première chose à faire aujourd'hui.",
+      "offline": {
+        "banner": "Tu es hors ligne. Ton travail est en sécurité sur cet appareil.",
+        "willSync": "Nous synchroniserons quand tu seras de retour."
+      },
+      "stale": {
+        "asOf": "À jour au {when}."
+      },
+      "alsoToday": {
+        "title": "Aussi aujourd'hui",
+        "open": "Ouvrir",
+        "homeworkTitle": "Devoirs : {subject}",
+        "dueToday": "Pour aujourd'hui",
+        "dueTomorrow": "Pour demain",
+        "dueOn": "Pour le {date}",
+        "duePast": "Pour le {date}. C'est encore ouvert pour toi."
+      }
     },
     "stages": {
       "back": "Accueil",
@@ -1817,7 +1868,165 @@
       "out": "expire…",
       "startBreathing": "Commencer à respirer",
       "subtitle": "Tu peux faire une pause ici quand tu veux.",
-      "title": "Prends un moment de calme"
+      "title": "Prends un moment de calme",
+      "return": "Quand tu es prêt, rien ne presse.",
+      "done": "J'ai fini",
+      "hub": {
+        "title": "Espace calme",
+        "home": "Accueil",
+        "subtitle": "Prends ce dont tu as besoin.",
+        "subtitleSaved": "Ta leçon est enregistrée. Prends ce dont tu as besoin.",
+        "toolsAria": "Outils de calme",
+        "lowStimOn": "Mode apaisé activé",
+        "lowStimOff": "Mode apaisé désactivé",
+        "returnLesson": "Retour à ma leçon",
+        "returnHome": "Retour à l'accueil",
+        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même."
+      },
+      "tools": {
+        "breathe": {
+          "label": "Respirer",
+          "sub": "Inspire et expire, sans retenir"
+        },
+        "quietTimer": {
+          "label": "Minuteur tranquille",
+          "sub": "Reste avec une douce lueur"
+        },
+        "grounding": {
+          "label": "Regarde autour de toi",
+          "sub": "Trouve 5 choses que tu vois"
+        },
+        "move": {
+          "label": "Bouger",
+          "sub": "Secoue tout"
+        },
+        "stretch": {
+          "label": "S'étirer",
+          "sub": "Doucement, sans forcer"
+        },
+        "calmAudio": {
+          "label": "Sons calmes",
+          "sub": "Pluie, vagues, bourdonnement"
+        },
+        "lowStim": {
+          "label": "Mode apaisé",
+          "sub": "Tout tamiser"
+        },
+        "aacNeed": {
+          "label": "J'ai besoin…",
+          "sub": "Dis-le-nous avec des symboles"
+        },
+        "getMyAdult": {
+          "label": "Appeler mon adulte",
+          "sub": "Message envoyé tout de suite"
+        }
+      },
+      "breathe": {
+        "title": "Respirer",
+        "in": "Inspire",
+        "out": "Et expire",
+        "line": "Inspire… et expire. C'est tout.",
+        "noTimer": "Pas de minuteur. Reste aussi longtemps que tu veux.",
+        "steppedNote": "Le mouvement est réduit, alors le cercle change par étapes.",
+        "voiceOn": "On le dit avec toi",
+        "voiceOff": "Sans son"
+      },
+      "quietTimer": {
+        "title": "Minuteur tranquille",
+        "body": "Reste avec la lueur aussi longtemps que tu veux.",
+        "noCount": "Rien ne compte. Rien n'est enregistré à ce sujet.",
+        "stillNote": "Le mouvement est réduit, alors la lueur reste immobile."
+      },
+      "grounding": {
+        "title": "Regarde autour de toi",
+        "s1": "Trouve 5 choses que tu peux voir.",
+        "s2": "Trouve 4 choses que tu peux toucher.",
+        "s3": "Trouve 3 choses que tu peux entendre.",
+        "s4": "Trouve 2 choses que tu peux sentir.",
+        "s5": "Prends 1 respiration lente."
+      },
+      "move": {
+        "title": "Bouger",
+        "s1": "Secoue tes mains.",
+        "s2": "Roule tes épaules vers l'arrière.",
+        "s3": "Marche sur place, ou tape des pieds.",
+        "s4": "Étire-toi vers le haut, le plus haut possible.",
+        "s5": "Secoue tout encore une fois."
+      },
+      "stretch": {
+        "title": "S'étirer",
+        "s1": "Lève les deux bras, doucement, sans forcer.",
+        "s2": "Penche la tête d'un côté, puis de l'autre.",
+        "s3": "Roule tes épaules vers l'arrière, deux fois.",
+        "s4": "Laisse tes bras pendre et se reposer."
+      },
+      "steps": {
+        "back": "Retour",
+        "next": "Suivant",
+        "noRush": "Fais-en autant que tu veux. Arrêter avant la fin, c'est très bien aussi."
+      },
+      "sounds": {
+        "title": "Sons calmes",
+        "pickAria": "Choisis un son",
+        "play": "Jouer le son",
+        "stop": "Arrêter le son",
+        "playingNow": "Le son joue.",
+        "silent": "Aucun son ne joue.",
+        "noAudio": "Cet appareil ne peut pas jouer de son ici. L'image garde le rythme.",
+        "rain": {
+          "label": "Pluie",
+          "caption": "Une pluie régulière, douce et égale, sans tonnerre."
+        },
+        "waves": {
+          "label": "Vagues",
+          "caption": "Des vagues lentes, qui vont et viennent."
+        },
+        "hum": {
+          "label": "Bourdonnement",
+          "caption": "Un seul bourdonnement grave et chaud, qui reste pareil."
+        }
+      },
+      "lowStim": {
+        "title": "Mode apaisé",
+        "body": "Ça tamise l'Espace calme et arrête ce qui bouge.",
+        "on": "Mode apaisé activé",
+        "off": "Mode apaisé désactivé",
+        "scope": "Ça change seulement l'Espace calme. Pour changer tous les écrans, va dans Mes réglages d'apprentissage."
+      },
+      "aac": {
+        "title": "J'ai besoin…",
+        "groupAria": "Ce que tu peux demander",
+        "chosen": "J'ai besoin de : {need}.",
+        "footer": "Appeler mon adulte envoie toujours un message tout de suite à un adulte de confiance. Ça ne dépend jamais des réglages.",
+        "needs": {
+          "aBreak": "Une pause",
+          "help": "De l'aide",
+          "bathroom": "Les toilettes",
+          "water": "De l'eau",
+          "quiet": "Du calme",
+          "feelBad": "Je ne me sens pas bien",
+          "getMyAdult": "Appeler mon adulte",
+          "imOkay": "Ça va mieux maintenant"
+        }
+      },
+      "adult": {
+        "title": "Appeler mon adulte",
+        "body": "Ça envoie tout de suite un message à un adulte de confiance. Tu n'as jamais à dire pourquoi.",
+        "button": "Envoyer un message à mon adulte",
+        "tryAgain": "Réessayer",
+        "sending": "Envoi de ton message.",
+        "sent": "Ton adulte a le message.",
+        "sentSub": "Il viendra te voir.",
+        "queuedOffline": "Tu es hors ligne. Ça s'enverra quand tu seras de retour en ligne.",
+        "queuedWaiting": "Ce n'est pas encore envoyé. Ça va continuer d'essayer.",
+        "queuedNotSeen": "Personne ne l'a encore vu. Si tu as besoin de quelqu'un maintenant, parle à un adulte près de toi.",
+        "noAdult": "Il n'y a pas encore d'adulte configuré sur ton compte.",
+        "noAdultSub": "Parle à un adulte près de toi, ou demande à ton enseignant.",
+        "failed": "Ça ne s'est pas envoyé.",
+        "failedSub": "Touche Réessayer, ou parle à un adulte près de toi.",
+        "pending": "{count, plural, one {# message attend d'être envoyé.} other {# messages attendent d'être envoyés.}}",
+        "alwaysWorks": "Ce bouton fonctionne toujours, en ligne ou hors ligne."
+      }
     },
     "rewards": {
       "back": "Accueil",
@@ -1917,7 +2126,49 @@
       "sending": "Envoi…",
       "submitQuiz": "Envoyer le quiz  →",
       "answerPlaceholder": "Ta réponse",
-      "submitError": "Oups, ça n’a pas marché — réessayons."
+      "submitError": "Hmm, ça n'a pas fonctionné. On réessaie ?",
+      "runner": {
+        "backToList": "Retour à mes quiz",
+        "unavailableTitle": "Ce quiz n'est pas ouvert pour le moment",
+        "unavailableBody": "Réessaie dans un instant, ou retourne à tes quiz.",
+        "questionOf": "Question {n} sur {total}",
+        "progressLabel": "Questions de ce quiz",
+        "noTimeLimit": "Pas de limite de temps",
+        "noTimeLimitNote": "Il n'y a pas de minuteur. Prends tout le temps qu'il te faut.",
+        "breakCta": "Pause",
+        "breakTitle": "En pause",
+        "breakBody": "Ton quiz t'attend ici. Reviens quand tu es prêt.",
+        "breakBack": "Je suis prêt à reprendre",
+        "finishLater": "Finir plus tard",
+        "finishLaterTitle": "Enregistré pour plus tard",
+        "finishLaterBody": "Tes réponses et tes marques sont enregistrées. Tu peux reprendre ce quiz quand tu veux.",
+        "finishLaterUnsaved": "Tes réponses sont seulement sur cet écran. Garde cet onglet ouvert, ou réessaie d'enregistrer.",
+        "saveRetry": "Réessayer d'enregistrer",
+        "resumed": "Content de te revoir, tes réponses sont exactement comme tu les as laissées.",
+        "readAloud": "Lis-moi cette question",
+        "flag": "Revenir sur celle-ci",
+        "unflag": "Enlever la marque",
+        "flagged": "Marquée pour y revenir",
+        "flagAnnounced": "La question {n} est marquée pour y revenir.",
+        "unflagAnnounced": "La question {n} n'est plus marquée.",
+        "prev": "Retour",
+        "next": "Suivant",
+        "reviewCta": "Vérifier avant de finir",
+        "reviewTitle": "Avant de finir",
+        "reviewBody": "Rien n'est envoyé tant que tu ne choisis pas de finir.",
+        "reviewAnswered": "{count, plural, one {# question répondue} other {# questions répondues}}",
+        "reviewUnanswered": "{count, plural, one {# question sans réponse pour l'instant} other {# questions sans réponse pour l'instant}}",
+        "reviewFlagged": "{count, plural, one {# question que tu as marquée} other {# questions que tu as marquées}}",
+        "reviewGoBack": "Continuer à travailler",
+        "goToQuestion": "Aller à la question {n}",
+        "resultTitle": "Ton score",
+        "resultPoints": "{score} points sur {max}",
+        "answerYourAnswer": "Ta réponse",
+        "trueLabel": "Vrai",
+        "falseLabel": "Faux",
+        "savedNote": "Enregistré au fur et à mesure.",
+        "notSavedNote": "Pas encore enregistré. Tes réponses sont seulement sur cet écran."
+      }
     },
     "lesson": {
       "stages": {
@@ -2329,7 +2580,7 @@
         "keyWords": "Mots clés",
         "sceneOf": "Scène {current} sur {total} · {label}",
         "remaining": "Il reste {seconds} secondes",
-        "pausedLine": "En pause — prends ton temps",
+        "pausedLine": "En pause, prends ton temps",
         "completedLine": "Tu es prêt. Essayons ensemble !",
         "watchAgain": "Revoir",
         "settledLine": "L'aperçu reste disponible quand tu veux",
@@ -2339,7 +2590,7 @@
         "readPreview": "Lire l'aperçu",
         "soundToggle": "Son",
         "reportLink": "Un souci avec cet aperçu ?",
-        "reportBody": "Ta leçon continue — cela nous aide juste à réparer l'aperçu.",
+        "reportBody": "Ta leçon continue, ça nous aide juste à réparer l'aperçu.",
         "reportSend": "Envoyer",
         "reportCancel": "Annuler",
         "reportThanks": "Merci ! Ta leçon continue.",
@@ -2353,7 +2604,18 @@
         "a11ySeek": "{position} sur {duration} ; scène {current}, {label}",
         "contentLanguageNote": "Cet aperçu est en anglais",
         "fullscreen": "Plein écran",
-        "exitFullscreen": "Quitter le plein écran"
+        "exitFullscreen": "Quitter le plein écran",
+        "skipToLesson": "Passer à la leçon",
+        "optionalIntro": "Intro facultative · ne compte pas dans ta leçon",
+        "sceneCount": "Scène {current} sur {total}",
+        "sceneNumber": "Scène {n}",
+        "sceneStrip": "Scènes de cet aperçu",
+        "captionsOffChip": "Sous-titres désactivés",
+        "reducedMotionOn": "Mouvement réduit activé",
+        "transcriptHeading": "Transcription",
+        "transcriptLine": "{n} · {text}",
+        "readTranscriptAloud": "Lire la transcription à voix haute",
+        "stopTranscriptAloud": "Arrêter la lecture"
       },
       "stagePlan": {
         "ready": "Bienvenue + comment tu te sens",
@@ -2390,7 +2652,12 @@
         "resumed": "▶ Reprise",
         "complete": "🎉 Terminé",
         "resumedBanner": "Te revoilà ! Tu es exactement là où tu t’étais arrêté.",
-        "reconnectingBanner": "Reconnexion… ton travail est en sécurité. Rien ne sera perdu."
+        "reconnectingBanner": "Reconnexion… ton travail est en sécurité. Rien ne sera perdu.",
+        "error": {
+          "prepare": "Nous n'avons pas pu ouvrir cette leçon. Réessaie.",
+          "save": "Nous n'avons pas encore pu enregistrer cette leçon. Réessaie.",
+          "answer": "Ça ne s'est pas enregistré. Réessaie."
+        }
       },
       "feedbackOkTitle": "Tu as trouvé en raisonnant !",
       "feedbackRetryTitle": "Bonne réflexion — pas encore ça",
@@ -2419,13 +2686,31 @@
         "saveExitSub": "Reviens plus tard",
         "hintHeader": "Indice {n} sur {total}",
         "nextHint": "Indice suivant",
-        "reviewWithTutor": "Revoir mon essai avec {tutor}"
+        "reviewWithTutor": "Revoir mon essai avec {tutor}",
+        "repeat": "Répète-le",
+        "repeatSub": "Réécouter cette étape"
       },
       "presym": {
         "hearIt": "Écoute",
         "tapFor": "Touche pour {word}",
         "help": "Aide",
-        "break": "Pause"
+        "break": "Pause",
+        "tiles": {
+          "nova": "Encore !",
+          "sage": "Histoire",
+          "spark": "Splash",
+          "chrono": "Tic",
+          "pixel": "Bip",
+          "echo": "Son",
+          "harmony": "Chaleur",
+          "atlas": "Monde",
+          "cadence": "Boum",
+          "vigor": "Go",
+          "lingua": "Hola",
+          "forge": "Tourne",
+          "compass": "Suivant",
+          "muse": "Couleur"
+        }
       },
       "myLesson": "Ma leçon",
       "aacAria": "Mots rapides",
@@ -2462,7 +2747,52 @@
         "howToStep4": "Rechargez cette page, puis appuyez de nouveau sur le microphone.",
         "howToNote": "AIVO ne peut pas l’activer tout seul — un navigateur ne laisse qu’une personne allumer un microphone."
       },
-      "hearWord": "Écouter « {word} »"
+      "hearWord": "Écouter « {word} »",
+      "languageFallback": "Cette leçon est en anglais pour le moment. Ta langue est réglée sur {language}.",
+      "responseMethod": {
+        "title": "Comment veux-tu répondre ?",
+        "intro": "Choisis la façon que tu veux. Tu peux en changer quand tu veux.",
+        "close": "Fermer",
+        "current": "Utilisé en ce moment",
+        "notSaved": "Cette leçon l'utilise maintenant. Ce n'est pas enregistré pour la prochaine fois.",
+        "adultSetUp": "Un adulte a configuré {method} pour toi.",
+        "adultNote": "Tu peux quand même répondre comme tu veux pour l'instant.",
+        "adultChange": "Demande à un adulte de le changer",
+        "methods": {
+          "tap": {
+            "label": "Toucher un choix",
+            "sub": "De gros boutons. Touche ou balaye pour choisir."
+          },
+          "voice": {
+            "label": "Le dire",
+            "sub": "Dis ta réponse à voix haute."
+          },
+          "type": {
+            "label": "L'écrire",
+            "sub": "Tape ta réponse au clavier."
+          },
+          "move": {
+            "label": "Le déplacer",
+            "sub": "Glisse et dépose quand une étape a des pièces à bouger."
+          },
+          "aac": {
+            "label": "Tableau AAC",
+            "sub": "Réponds avec des symboles. Les mots rapides restent à l'écran."
+          },
+          "switch": {
+            "label": "Accès par contacteur",
+            "sub": "Un ou deux contacteurs passent d'un choix à l'autre."
+          },
+          "partner": {
+            "label": "Un partenaire aide",
+            "sub": "Un partenaire lit les choix. Tu fais un signe. Ta réponse compte pareil."
+          },
+          "look": {
+            "label": "Regarder ou choisir",
+            "sub": "De grandes cibles. Peu importe comment tu en atteins une, ça compte."
+          }
+        }
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Outils de dessin",
@@ -2547,7 +2877,9 @@
       "supports": "Mes aides",
       "settings": "Paramètres",
       "classwork": "Mes travaux",
-      "ariaLabel": "Navigation de l'élève"
+      "ariaLabel": "Navigation de l'élève",
+      "work": "Mon travail",
+      "setup": "Mes réglages"
     },
     "whyLesson": {
       "chip": "Pourquoi cette leçon ?",
@@ -2622,7 +2954,9 @@
       "chip": {
         "on": "Focus est activé 🎯",
         "minutesLeft": "{minutes} min restantes",
-        "a11y": "Focus activé, {tier}, il reste {minutes} minutes"
+        "a11y": "Focus activé, {tier}, il reste {minutes} minutes",
+        "a11yState": "Focus, {state}",
+        "a11yStateTime": "Focus, {state}, {minutes} min restantes"
       },
       "guard": {
         "title": "Une chose à la fois 🎯",
@@ -2631,7 +2965,91 @@
         "askAdult": "Demander à un adulte",
         "askAdultHint": "Un adulte à proximité peut t'aider à finir, ou arrêter Focus depuis sa propre app AIVO."
       },
-      "degraded": "L'assistant de concentration s'est arrêté — ta leçon est toujours protégée."
+      "degraded": "Le focus est en pause, cet appareil a désactivé la protection. Ton travail est en sécurité.",
+      "emergency": "Demander de l'aide maintenant",
+      "scope": {
+        "tab": "Focus activé, cet onglet seulement",
+        "appPinned": "Focus activé, cette appli est épinglée",
+        "managedDevice": "Focus activé, cet appareil est réglé pour le focus",
+        "detail": {
+          "tab": "AIVO garde cet onglet sur ton activité. Rien d'autre n'est changé.",
+          "appPinned": "Cette appli est épinglée à l'écran, alors elle reste devant. Rien d'autre n'est changé.",
+          "managedDevice": "Un adulte a réglé cet appareil pour le focus, alors il reste sur ton activité."
+        }
+      },
+      "state": {
+        "engaged": "Focus activé",
+        "break": "En pause",
+        "released": "Terminé",
+        "degraded": "Focus en pause",
+        "recovery": "Adulte nécessaire",
+        "quarantine": "Mis de côté",
+        "offlineExpiry": "Focus bientôt fini",
+        "adultRelease": "Fin par un adulte"
+      },
+      "card": {
+        "break": {
+          "title": "Tu es en pause",
+          "body": "Le focus reste activé pendant ta pause. Ta place dans la leçon est enregistrée."
+        },
+        "released": {
+          "title": "Le focus est terminé",
+          "body": "Cette session de focus est finie. Tu peux de nouveau te déplacer dans AIVO."
+        },
+        "degraded": {
+          "title": "Le focus est en pause",
+          "keepGoing": "Tu peux continuer. Ton travail est enregistré."
+        },
+        "recovery": {
+          "title": "Un adulte doit relancer le focus",
+          "body": "Le focus n'a pas pu redémarrer sur cet appareil. Ton travail est enregistré et rien n'est perdu."
+        },
+        "quarantine": {
+          "title": "Cet appareil ne peut pas lancer le focus pour l'instant",
+          "body": "Tu peux continuer à apprendre sur un autre appareil, ou demander de l'aide à un adulte. Ton travail est enregistré."
+        },
+        "offlineExpiry": {
+          "title": "Le focus s'est terminé à son heure de fin",
+          "body": "Cet appareil n'a pas pu se connecter, alors le focus s'est terminé à l'heure prévue. Aucun temps en plus n'a été ajouté."
+        },
+        "adultRelease": {
+          "title": "Un adulte a terminé cette session de focus",
+          "body": "Tu peux de nouveau te déplacer dans AIVO."
+        },
+        "unknown": {
+          "title": "Nous n'avons pas pu vérifier le focus",
+          "body": "Tu peux continuer, et l'aide est toujours là."
+        },
+        "startedAt": "Commencé à {time}.",
+        "endedAt": "Terminé à {time}.",
+        "endedBy": "Terminé par {who}.",
+        "endedByAt": "Terminé par {who} à {time}.",
+        "adultCanRestart": "Un adulte peut relancer le focus depuis son appli AIVO.",
+        "backToLesson": "Retour à ma leçon",
+        "goHome": "Aller à l'accueil",
+        "close": "Fermer"
+      },
+      "reason": {
+        "capability_not_verified": "Cet appareil n'a pas confirmé qu'il pouvait tenir le focus.",
+        "capability_downgraded": "Cet appareil a désactivé une partie de la protection."
+      },
+      "by": {
+        "parent": "un adulte à la maison",
+        "caregiver": "un adulte qui t'aide",
+        "teacher": "ton enseignant",
+        "district_admin": "quelqu'un de ton école",
+        "platform_support": "quelqu'un du support AIVO"
+      },
+      "assist": {
+        "hint": "Tu n'as jamais à dire pourquoi.",
+        "sending": "Envoi de ton message.",
+        "sent": "Ton adulte a le message.",
+        "queuedOffline": "Tu es hors ligne. Ça s'enverra quand tu seras de retour en ligne.",
+        "queuedNotSeen": "Ce n'est pas encore envoyé. Personne ne l'a vu.",
+        "noAdult": "Il n'y a pas encore d'adulte configuré sur ton compte.",
+        "failed": "Ça ne s'est pas envoyé. Tu peux réessayer.",
+        "tryAgain": "Réessayer"
+      }
     },
     "classwork": {
       "title": "Mes travaux",
@@ -2645,13 +3063,13 @@
       "notConnectedBody": "Quand mon école connectera sa classe, mes travaux apparaîtront ici.",
       "emptyTitle": "Rien ici pour l'instant 🎈",
       "emptyBody": "Les nouveaux travaux de mon école apparaîtront ici.",
-      "trustNote": "AIVO m'aide à m'entraîner — je le rends toujours dans Google Classroom.",
+      "trustNote": "AIVO m'aide à m'entraîner. Je le rends quand même dans Google Classroom.",
       "untitled": "Travail de classe",
-      "removedAtSource": "retiré par mon enseignant — rien n'est perdu",
+      "removedAtSource": "retiré par mon enseignant, rien n'est perdu",
       "checkInSource": "Voir dans {provider}",
       "back": "Retour à mes travaux",
       "points": "{points} point(s)",
-      "noSourceStatus": "AIVO ne voit pas le statut de remise — vérifie dans {provider}.",
+      "noSourceStatus": "AIVO ne voit pas le statut de remise, vérifie dans {provider}.",
       "attachments": "Pièces jointes",
       "practiceCta": "M'entraîner avec AIVO",
       "practiceStarting": "Préparation de l'entraînement…",
@@ -2659,7 +3077,7 @@
       "openIn": "Ouvrir dans {provider}",
       "linkBrokenTitle": "Ce lien n'a pas fonctionné",
       "linkBrokenBody": "Je peux ouvrir mes travaux depuis la liste.",
-      "wasDueStillOpen": "était à rendre {day} — encore ouvert",
+      "wasDueStillOpen": "était pour {day}, encore ouvert",
       "dueOn": "À rendre {day}",
       "restrictedAttachment": "Pièce jointe de {provider}"
     },
@@ -2678,6 +3096,390 @@
         "science": "Entraînement en sciences",
         "social-studies": "Sciences sociales",
         "social_studies": "Sciences sociales"
+      }
+    },
+    "work": {
+      "title": "Mon travail",
+      "subtitle": "Tout ce qu'il y a à faire, de ta classe et de tes tuteurs, au même endroit.",
+      "tabsLabel": "Filtres du travail",
+      "tabToday": "Aujourd'hui",
+      "tabUpcoming": "À venir",
+      "tabNeedsLook": "À regarder",
+      "tabDone": "Terminé",
+      "listLabel": "Travail dans cette liste",
+      "emptyTitle": "Rien ici pour l'instant",
+      "emptyBody": "Le travail de ta classe et de tes tuteurs s'affiche ici.",
+      "emptyDoneTitle": "Rien de terminé pour l'instant",
+      "emptyDoneBody": "Le travail que tu termines s'affiche ici.",
+      "trustNote": "Entraîne-toi ici, rends ton travail là où ta classe le fait.",
+      "addHomework": "Ajouter des devoirs",
+      "openQuizzes": "Voir tous mes quiz",
+      "aivoLabel": "De AIVO",
+      "aivoShort": "A",
+      "homeworkTitle": "Devoirs : {subject}",
+      "homeworkTitleGeneric": "Devoirs",
+      "homeworkContext": "De tes tuteurs",
+      "quizContext": "Quiz",
+      "state": {
+        "ready": "Prêt à commencer",
+        "started": "Commencé",
+        "done": "Terminé",
+        "new": "Nouveau"
+      },
+      "response": {
+        "label": "Façons de répondre",
+        "sayIt": "Le dire",
+        "listening": "J'écoute…",
+        "readToMe": "Lis-le-moi",
+        "repeat": "Répète-le",
+        "micDenied": "Le micro est coupé pour ce site. Tu peux écrire ta réponse à la place."
+      },
+      "dueToday": "Pour aujourd'hui",
+      "dueTomorrow": "Pour demain",
+      "dueOn": "Pour le {date}",
+      "duePast": "Pour le {date}. C'est encore ouvert pour toi.",
+      "removedAtSource": "ton enseignant l'a retiré, rien n'est perdu",
+      "untitled": "Travail de classe",
+      "notConnectedTitle": "La classe de ton école n'est pas encore connectée",
+      "notConnectedBody": "Quand ton école connectera sa classe, ce travail s'affichera ici aussi.",
+      "classworkUnavailable": "Le travail de classe n'a pas pu se charger pour l'instant. Tout le reste est là.",
+      "homeworkUnavailable": "Les devoirs des tuteurs n'ont pas pu se charger pour l'instant. Tout le reste est là.",
+      "quizzesUnavailable": "Les quiz n'ont pas pu se charger pour l'instant. Tout le reste est là."
+    },
+    "brandLogoAlt": "AIVO Learning",
+    "safeUnknown": {
+      "banner": "Toutes les aides sont activées aujourd'hui. Un adulte peut ajuster les réglages à tout moment.",
+      "supportsAria": "Tes soutiens",
+      "supports": {
+        "break": "Faire une pause",
+        "readAloud": "Lecture à voix haute",
+        "iNeed": "J'ai besoin…",
+        "saveExit": "Quitter et enregistrer"
+      }
+    },
+    "discovery": {
+      "seeAll": "Voir les {count} tuteurs",
+      "catalogTitle": "Toute l'équipe",
+      "catalogNote": "{count, plural, one {# tuteur} other {# tuteurs}} · chaque matière reste disponible",
+      "tier": {
+        "core": "Essentiels",
+        "expansion": "Découvertes"
+      },
+      "preview": "Aperçu",
+      "previewAria": "Aperçu de {name}",
+      "themeChip": "Les exemples utilisent ton centre d'intérêt : {interest}",
+      "why": {
+        "label": "Pourquoi :",
+        "readyRun": "Celui-ci est prêt pour toi.",
+        "interest": {
+          "caregiver_pick": "Les exemples utilisent {interest}, ajouté par un adulte.",
+          "self_pick": "Les exemples utilisent {interest}, c'est toi qui l'as choisi.",
+          "iep_signal": "Les exemples utilisent {interest}, ça fait partie de ton plan d'apprentissage.",
+          "engagement": "Les exemples utilisent {interest}, tu travailles avec en ce moment.",
+          "system_default": "Les exemples utilisent {interest}, un choix de départ que tu peux changer."
+        }
+      },
+      "interest": {
+        "trigger": "Choix pour cette suggestion",
+        "dialogTitle": "Choix pour {interest}",
+        "close": "Fermer",
+        "shapesExamples": "Ça change seulement les exemples.",
+        "source": {
+          "caregiver_pick": "Un adulte a ajouté ce centre d'intérêt.",
+          "self_pick": "Tu as choisi ce centre d'intérêt.",
+          "iep_signal": "Ce centre d'intérêt vient de ton plan d'apprentissage.",
+          "engagement": "Tu travailles avec ce centre d'intérêt en ce moment.",
+          "system_default": "C'est un choix de départ."
+        },
+        "use": "Utiliser ce centre d'intérêt",
+        "onNow": "Activé",
+        "notToday": "Pas aujourd'hui",
+        "somethingDifferent": "Autre chose",
+        "stop": "Ne plus utiliser ce centre d'intérêt",
+        "goalNote": "Ton objectif de classe ne change jamais, seuls les exemples changent.",
+        "saving": "Enregistrement de ton choix",
+        "savedUse": "{interest} est activé.",
+        "savedNotToday": "{interest} est en pause pour aujourd'hui.",
+        "savedSwap": "{interest} est en pause. Le suivant est prêt.",
+        "savedStop": "{interest} est désactivé.",
+        "stillOff": "{interest} reste désactivé. Un adulte peut le réactiver.",
+        "failed": "Ça ne s'est pas enregistré, donc rien n'a changé. Réessaie."
+      }
+    },
+    "preview": {
+      "samplesTitle": "Trois choses qu'on pourrait faire",
+      "honesty": "Les aperçus sont libres à explorer, rien ne compte dans tes limites.",
+      "samples": {
+        "math_workspace": {
+          "a": "Des sauts sur la droite numérique",
+          "b": "Cherche sur le brouillon",
+          "c": "Choisis la bonne paire"
+        },
+        "reading_room": {
+          "a": "Lis un petit texte",
+          "b": "Découvre de nouveaux mots",
+          "c": "Raconte ce qui s'est passé"
+        },
+        "discovery_lab": {
+          "a": "Observe bien une image",
+          "b": "Dis ce qui arrive ensuite",
+          "c": "Trie ce que tu remarques"
+        },
+        "time_machine": {
+          "a": "Découvre un lieu du passé",
+          "b": "Mets les événements dans l'ordre",
+          "c": "Dis ce qui a changé"
+        },
+        "code_studio": {
+          "a": "Mets les étapes dans l'ordre",
+          "b": "Repère le motif",
+          "c": "Trouve l'étape qui a cassé"
+        },
+        "voice_room": {
+          "a": "Dis-le avec moi",
+          "b": "Écoute, puis essaie",
+          "c": "Raconte une petite histoire"
+        },
+        "calm_corner": {
+          "a": "Nomme ce que tu ressens",
+          "b": "Essaie une respiration calme",
+          "c": "Entraîne-toi à demander de l'aide"
+        },
+        "explorer_deck": {
+          "a": "Trouve-le sur la carte",
+          "b": "Suis un itinéraire",
+          "c": "Compare deux endroits"
+        },
+        "music_studio": {
+          "a": "Des rythmes à taper des mains",
+          "b": "Tape sur les pads, pas besoin de lire",
+          "c": "Des jeux d'écoute et d'association"
+        },
+        "movement_mat": {
+          "a": "Bouge en comptant",
+          "b": "Fais une pause étirement",
+          "c": "Essaie un défi d'équilibre"
+        },
+        "language_cafe": {
+          "a": "Apprends à dire bonjour",
+          "b": "Écoute, puis dis-le",
+          "c": "Associe le mot et l'image"
+        },
+        "maker_bench": {
+          "a": "Construis à partir d'un plan",
+          "b": "Mesure et vérifie",
+          "c": "Répare ce qui bouge"
+        },
+        "planning_desk": {
+          "a": "Prépare la prochaine étape",
+          "b": "Fais une petite liste",
+          "c": "Découpe un grand travail en morceaux"
+        },
+        "art_studio": {
+          "a": "Essaie un mélange de couleurs",
+          "b": "Dessine à partir d'une forme",
+          "c": "Parle de ce que tu as créé"
+        }
+      }
+    },
+    "setup": {
+      "title": "Mes réglages d'apprentissage",
+      "subtitle": "Comment les leçons s'affichent, sonnent et t'écoutent, sur chaque appareil.",
+      "loading": "Préparation de tes réglages.",
+      "readFailed": "Nous n'avons pas pu ouvrir tes réglages pour l'instant. Tes choix enregistrés sont toujours en sécurité.",
+      "retry": "Réessayer",
+      "saved": "Enregistré.",
+      "waitingToSave": "En attente d'enregistrement. Ça se fera quand tu seras de retour en ligne.",
+      "saveFailed": "Ce changement ne s'est pas enregistré. Tu peux réessayer.",
+      "needsAdult": "Un adulte doit dire oui pour celui-ci.",
+      "notYours": "Celui-ci ne se change pas ici par toi.",
+      "floor": {
+        "title": "Toujours là",
+        "chip": "ne peut pas être désactivé",
+        "body": "Ceux-ci restent activés pour tout le monde, quoi qu'il arrive.",
+        "items": {
+          "help": "Aide",
+          "break": "Pause",
+          "readAloud": "Lecture à voix haute",
+          "repeat": "Répéter",
+          "showDifferently": "Montrer autrement",
+          "scratchpad": "Brouillon",
+          "aacInput": "AAC",
+          "saveExit": "Quitter et enregistrer",
+          "emergencyHelp": "Aide d'urgence"
+        }
+      },
+      "prefs": {
+        "title": "Mes préférences",
+        "body": "Change-les quand tu veux, ça s'applique tout de suite.",
+        "on": "Activé",
+        "off": "Désactivé",
+        "pending": "En attente d'enregistrement",
+        "adultSet": "Un adulte l'a activé",
+        "rows": {
+          "largeText": {
+            "label": "Texte plus grand et plus aéré",
+            "sub": "Des mots plus grands avec plus d'espace autour"
+          },
+          "dyslexiaFriendlyFont": {
+            "label": "Des lettres plus faciles à lire",
+            "sub": "Une police pensée pour la lecture"
+          },
+          "readAloud": {
+            "label": "Lis-moi les choses",
+            "sub": "Entendre les mots à voix haute"
+          },
+          "captionsAlwaysOn": {
+            "label": "Sous-titres sur les vidéos",
+            "sub": "Toujours affichés"
+          },
+          "visualSupports": {
+            "label": "Les images d'abord",
+            "sub": "Montre-moi avec des images avant les mots"
+          },
+          "audioFirst": {
+            "label": "Le son d'abord",
+            "sub": "Commencer par le son, pas par le texte"
+          },
+          "shorterSteps": {
+            "label": "Des étapes plus courtes",
+            "sub": "De petits morceaux, un à la fois"
+          },
+          "extraWaitTime": {
+            "label": "Plus de temps d'attente",
+            "sub": "Plus de temps avant que quoi que ce soit avance"
+          },
+          "breakReminders": {
+            "label": "Rappels de pause",
+            "sub": "Un petit signe pour te reposer"
+          },
+          "extraHints": {
+            "label": "Plus d'indices",
+            "sub": "Des coups de pouce en plus, jamais la réponse"
+          },
+          "reducedMotion": {
+            "label": "Moins de mouvement",
+            "sub": "Les choses restent immobiles"
+          },
+          "highContrast": {
+            "label": "Contraste plus fort",
+            "sub": "Des couleurs et des bords plus nets"
+          },
+          "calmAudioCues": {
+            "label": "Sons doux",
+            "sub": "Des signaux discrets dans l'Espace calme"
+          },
+          "hapticsEnabled": {
+            "label": "Retour par vibration",
+            "sub": "Une petite vibration quand il se passe quelque chose"
+          },
+          "quietCelebration": {
+            "label": "Célébrations discrètes",
+            "sub": "Les réussites arrivent en une simple ligne"
+          },
+          "keyboardOptimized": {
+            "label": "Répondre au clavier",
+            "sub": "Pensé pour taper et utiliser la touche Tab"
+          },
+          "aacEnabled": {
+            "label": "Répondre avec des symboles",
+            "sub": "Utilise ton tableau ou ton contacteur"
+          }
+        },
+        "aacMethod": {
+          "label": "Comment j'utilise mon tableau",
+          "sub": "Choisis la façon qui te va",
+          "options": {
+            "touch": "Toucher",
+            "switch_1": "Un contacteur",
+            "switch_2": "Deux contacteurs",
+            "partner_assisted": "Avec un partenaire",
+            "eye_gaze": "Les yeux",
+            "head_pointer": "Pointeur de tête"
+          }
+        },
+        "scanDelay": {
+          "label": "Vitesse du balayage",
+          "sub": "Combien de temps chaque choix t'attend",
+          "value": "{seconds} secondes",
+          "min": "Plus rapide",
+          "max": "Plus lent"
+        }
+      },
+      "session": {
+        "title": "Juste pour aujourd'hui",
+        "chip": "se remet à zéro ce soir",
+        "body": "Des réglages rapides pour cette session seulement.",
+        "onState": "Activé pour aujourd'hui",
+        "offState": "Désactivé",
+        "items": {
+          "quietCelebration": "Moins de sons",
+          "reducedMotion": "Moins de mouvement",
+          "extraWaitTime": "Rythme plus lent",
+          "aacEnabled": "Répondre avec des symboles"
+        }
+      },
+      "adult": {
+        "title": "Avec un adulte",
+        "body": "Certains changements ont besoin qu'un adulte dise oui d'abord.",
+        "empty": "Rien n'attend un adulte pour l'instant.",
+        "askedWithName": "Demandé à {name} · en attente depuis {when}",
+        "askedNoName": "En attente qu'un adulte dise oui · demandé {when}",
+        "askedNoDate": "En attente qu'un adulte dise oui",
+        "turnOff": "Désactiver « {support} »",
+        "cancel": "Annuler la demande",
+        "cancelAria": "Annuler la demande à propos de {support}",
+        "ask": "Demander à un adulte",
+        "askAria": "Demander à un adulte à propos de {support}",
+        "adultSetBody": "Configuré par un adulte · demande à un adulte pour le changer",
+        "askFailed": "Cette demande n'est pas passée. Tu peux réessayer.",
+        "cancelFailed": "Nous n'avons pas pu annuler cette demande pour l'instant."
+      }
+    },
+    "recognition": {
+      "back": "Accueil",
+      "title": "Mes réussites",
+      "titleScholar": "Progression",
+      "loading": "Récupération de tes réussites…",
+      "errorTitle": "Nous n'avons pas pu ouvrir tes réussites",
+      "errorBody": "Tes réussites sont en sécurité. Réessaie dans un instant.",
+      "listLabel": "Tes réussites",
+      "empty": "Tes réussites s'affichent au fur et à mesure que tu apprends.",
+      "celebrationsOn": "Célébrations activées",
+      "celebrationsQuiet": "Célébrations discrètes activées",
+      "quietHint": "Le mode discret enlève les confettis, le mouvement et le son. Tes réussites restent.",
+      "quietSaved": "Les célébrations discrètes sont activées.",
+      "celebrationsSaved": "Les célébrations sont activées.",
+      "saveFailed": "Ça ne s'est pas enregistré. Réessaie.",
+      "privacy": "Seuls toi et tes adultes voient ça. Aucun classement, jamais.",
+      "optional": "La reconnaissance est optionnelle. Désactive-la dans Mes réglages d'apprentissage.",
+      "manage": "Gérer",
+      "completeQuiet": "Leçon terminée.",
+      "kind": {
+        "effort": "Tu as continué d'essayer",
+        "revision": "Tu l'as amélioré",
+        "self_advocacy": "Tu as demandé ce qu'il te faut",
+        "support_use": "Tu as utilisé tes outils",
+        "persistence": "Tu as tenu bon",
+        "independence": "Tu l'as fait tout seul",
+        "mastery": "Tu as appris quelque chose de nouveau",
+        "personal_goal": "Ton objectif"
+      },
+      "kindPlain": {
+        "effort": "Effort",
+        "revision": "Révision",
+        "self_advocacy": "Auto-représentation",
+        "support_use": "Utilisation des soutiens",
+        "persistence": "Persévérance",
+        "independence": "Autonomie",
+        "mastery": "Maîtrise",
+        "personal_goal": "Objectif personnel"
+      },
+      "evidence": {
+        "badge_first_lesson": "Première leçon terminée",
+        "badge_lessons_10": "Dix leçons terminées",
+        "badge_lessons_25": "Vingt-cinq leçons terminées",
+        "milestone_lesson_completed": "Une leçon terminée"
       }
     }
   },
@@ -14904,7 +15706,8 @@
       "brain": "Cerveau principal",
       "badgeLabel": "{label}, {count} nouveaux",
       "classroomSync": "Classe",
-      "classwork": "Travaux"
+      "classwork": "Travaux",
+      "work": "Mon travail"
     },
     "actions": {
       "close": "Fermer",
@@ -20441,7 +21244,7 @@
       },
       "due": {
         "on": "À rendre {day}",
-        "past": "était à rendre {day} — encore ouvert"
+        "past": "était pour {day}, encore ouvert"
       },
       "source": {
         "ASSIGNED": "Attribué",

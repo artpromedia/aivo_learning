@@ -626,6 +626,27 @@ export function glossaryViolations(source: string, candidate: string): string[] 
  * glossary terms and breaks every locale (3,978 violations, measured).
  */
 export const IDENTICAL_ALLOWED: readonly string[] = [
+  // Verified identical after translation (learner redesign, handoff D0-D11):
+  // the brand alt text and the one-letter Aivo work chip, the AAC acronym as
+  // a whole floor-chip label, a placeholder-only transcript format, and
+  // reviewed homographs-loanwords: Quiz (fr/de/pt), Effort (fr), the fr
+  // Focus feature noun, and the pre-symbolic tile words the locale
+  // reviewers kept (Hola is Spanish by design on the Lingua tile; Warm and
+  // Tick are German homographs; Color is the Spanish word; Splash and Go
+  // are onomatopoeia-register tile words).
+  "AIVO Learning",
+  "A",
+  "AAC",
+  "{n} · {text}",
+  "Quiz",
+  "Effort",
+  "Focus, {state}",
+  "Hola",
+  "Splash",
+  "Go",
+  "Tick",
+  "Warm",
+  "Color",
   // Verified identical after translation (added with the AIVO Pad launch):
   // hardware/suite brand compounds, the Suite app names, an ICU-only price
   // template, and es/de/fr/pt homographs-loanwords from the Pad surfaces.
