@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import type { Lesson, RenderProfile, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, Lesson, RenderProfile, ResponseMethod, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
 import { CodeGrid } from "../stage/CodeGrid";
 import { InkPanel } from "../stage/InkPanel";
@@ -25,15 +26,21 @@ export interface StepActivityProps {
   awaitingNext: boolean;
   onAnswer: (
     response: Record<string, unknown>,
-    inputMode: "tap" | "type" | "voice",
+    /** The shared wire enum, so a new response method can never be refused here. */
+    inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
   ) => Promise<void>;
+  /**
+   * How the learner chose to answer this session (D1). Absent = they have not
+   * chosen, and every step offers exactly what it already offered.
+   */
+  responseMethod?: ResponseMethod | null;
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
   /** ADR-003 §1: real mic capture on speak steps only when the flag is on. */
   realSpeechCapture?: boolean;
-  /** Optional sound cues (SPECS §4) — every cue optional by contract. */
+  /** Optional sound cues (SPECS §4), every cue optional by contract. */
   soundCount?: (n: number) => void;
   soundNote?: (freq: number) => void;
   /** Speak steps: play the modelled line (TTS of micSeed). */
@@ -71,8 +78,15 @@ export function StepActivity({
   speak,
   onLearnerEvent,
   explainerSlot,
+  responseMethod,
 }: StepActivityProps) {
   const largeText = !!renderProfile?.largeText;
+  // The chosen method renames the mode only where it truly describes how the
+  // control was reached (switch, AAC, partner, look); it never changes what
+  // the answer is worth.
+  const pickMode = responseInputMode(responseMethod);
+  // "Look or choose" asks for the biggest targets the grid can give.
+  const bigTargets = responseMethod === "look";
 
   switch (step.kind) {
     case "welcome":
@@ -84,7 +98,7 @@ export function StepActivity({
           busy={awaitingNext}
           onStart={() => {
             // Welcome verdicts are accepted; advance as soon as the answer lands.
-            void onAnswer({ acknowledged: true }, "tap").then(() => onNext());
+            void onAnswer({ acknowledged: true }, pickMode).then(() => onNext());
           }}
           onNotToday={onExit}
           explainerSlot={explainerSlot}
@@ -99,7 +113,7 @@ export function StepActivity({
           largeText={largeText}
           awaitingNext={awaitingNext}
           onSpeak={speak ? (text) => speak(text) : undefined}
-          onDone={() => void onAnswer({ acknowledged: true }, "tap")}
+          onDone={() => void onAnswer({ acknowledged: true }, pickMode)}
         />
       );
     case "checkin":
@@ -111,9 +125,10 @@ export function StepActivity({
           awaitingNext={awaitingNext}
           tutor={tutor}
           largeText={largeText}
+          bigTargets={bigTargets}
           reducedOn={false}
           unscored
-          onPick={(choiceIndex) => void onAnswer({ choiceIndex }, "tap")}
+          onPick={(choiceIndex) => void onAnswer({ choiceIndex }, pickMode)}
         />
       );
     case "mcq":
@@ -126,8 +141,9 @@ export function StepActivity({
           awaitingNext={awaitingNext}
           tutor={tutor}
           largeText={largeText}
+          bigTargets={bigTargets}
           reducedOn={!!renderProfile?.reducedChoices}
-          onPick={(choiceIndex) => void onAnswer({ choiceIndex }, "tap")}
+          onPick={(choiceIndex) => void onAnswer({ choiceIndex }, pickMode)}
         />
       );
     case "order":
@@ -139,7 +155,7 @@ export function StepActivity({
             tutor={tutor}
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
-            onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+            onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
           />
         );
       }
@@ -150,7 +166,7 @@ export function StepActivity({
             tutor={tutor}
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
-            onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+            onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
           />
         );
       }
@@ -161,7 +177,7 @@ export function StepActivity({
           awaitingNext={awaitingNext}
           tutor={tutor}
           largeText={largeText}
-          onSubmit={(order) => void onAnswer({ order }, "tap")}
+          onSubmit={(order) => void onAnswer({ order }, pickMode)}
           onPick={(position) => {
             const freq = step.tones?.[position];
             if (freq != null) soundNote?.(freq);
@@ -178,7 +194,7 @@ export function StepActivity({
             tutor={tutor}
             awaitingNext={awaitingNext}
             sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
-            onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+            onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
             onLearnerEvent={onLearnerEvent}
           />
         );
@@ -190,7 +206,7 @@ export function StepActivity({
           tutor={tutor}
           awaitingNext={awaitingNext}
           sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n) }}
-          onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+          onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
           speak={speak}
           onLearnerEvent={onLearnerEvent}
           reducedChoices={!!renderProfile?.reducedChoices}
@@ -203,7 +219,7 @@ export function StepActivity({
           tutor={tutor}
           largeText={largeText}
           awaitingNext={awaitingNext}
-          onSubmit={(response) => void onAnswer(response, "tap")}
+          onSubmit={(response) => void onAnswer(response, pickMode)}
           onTick={soundCount}
         />
       );
@@ -215,6 +231,7 @@ export function StepActivity({
           awaitingNext={awaitingNext}
           largeText={largeText}
           realSpeechCapture={!!realSpeechCapture}
+          responseMethod={responseMethod}
           onAnswer={(response, inputMode) => void onAnswer(response, inputMode)}
           onVoiceUnsupported={onVoiceUnsupported}
           onHearModel={onHearModel}
@@ -228,7 +245,7 @@ export function StepActivity({
           tutor={tutor}
           awaitingNext={awaitingNext}
           sound={{ cue: (name) => soundCue?.(name), count: (n) => soundCount?.(n), note: (freq) => soundNote?.(freq) }}
-          onSubmit={(response, opts) => void onAnswer(response, "tap", opts)}
+          onSubmit={(response, opts) => void onAnswer(response, pickMode, opts)}
         />
       );
     case "intake":

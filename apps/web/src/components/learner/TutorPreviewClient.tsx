@@ -1,32 +1,50 @@
 "use client";
 
 /**
- * Tutor preview + locked-tutor screens — Aivo redesign W1 §7.4/§7.5.
+ * Tutor preview + locked-tutor screens (board 4e, handoff slice D11; Aivo
+ * redesign W1 §7.4/§7.5).
  *
  * · Preview (unlocked): hero band, identity from the canonical registries,
- *   capability tiles derived from the tutor's shell definition (never
- *   invented), Start CTA → the tutor's lesson shell.
+ *   three concrete sample activities drawn from a CLOSED set keyed by the
+ *   tutor's shell archetype, the honesty line that a preview costs nothing,
+ *   and a Start CTA pointing at the tutor's lesson shell.
  * · Locked: the branded, non-manipulative ask-my-grown-up flow. The request
  *   goes through the REAL billing-svc upgrade-request API (idempotent,
  *   parent-notified); "sent" renders ONLY on server confirmation, failure is
- *   visible and retryable (W1 §11 lock machine — real, not simulated).
+ *   visible and retryable (W1 §11 lock machine: real, not simulated).
+ *
+ * Truthfulness rules specific to this screen:
+ *   · The why line is assembled from real reads only. "Recommended for you"
+ *     appears when a ready run for this tutor exists, the recency line when a
+ *     real visit exists, and the interest attribution from the server's own
+ *     reasonCode. Absent evidence renders nothing.
+ *   · Interest personalization requires resolution.state === "known", exactly
+ *     as on discovery. A pending or forbidden profile read gets no theming.
+ *   · The sample activities are authored per archetype and describe what the
+ *     shell can actually do. An archetype with no entry renders no section
+ *     rather than a placeholder.
+ *   · A preview does not prepare a session, so it reserves no usage. The
+ *     honesty line states that, and the route never calls prepare.
  */
 
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { getTutorShell } from "@aivo/lesson-shell";
+import { getTutorShell, type ShellArchetype } from "@aivo/lesson-shell";
 import { TutorAvatar } from "@aivo/learner-ui";
 import * as api from "@/lib/api";
+import {
+  getLearnerInterests,
+  usableInterestTheme,
+  type LearnerInterestsPayload,
+} from "@/lib/api/learner-interests";
 import { useResult } from "@/lib/api/useResult";
+import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
-import {
-  ageBandFromGradeBand,
-  learnerHomePresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-} from "@/components/home/contract";
+import { INTEREST_EMOJI } from "@/components/learner/discovery/InterestControlSheet";
+import type { Result } from "@/lib/contracts/types";
 
 function relativeDay(iso?: string): string {
   const at = iso ? Date.parse(iso) : Number.NaN;
@@ -39,23 +57,76 @@ function relativeDay(iso?: string): string {
   }
 }
 
+/** Same deliberate "we did not ask" as discovery: a settled loading Result. */
+const INTERESTS_NOT_ASKED: Result<LearnerInterestsPayload> = { status: "loading" };
+
+/**
+ * Board 4e asks for exactly three concrete sample activities per tutor. They
+ * are keyed by the shell ARCHETYPE, which is the backend-authoritative answer
+ * to "what kind of room is this", so the samples can never drift away from
+ * what the shell is actually able to render. Each entry pairs a decorative
+ * glyph with a copy key; the label is always the text, never the glyph.
+ *
+ * Closed on purpose. A tutor whose archetype is not listed (the homework desk,
+ * which has no preview route) renders no sample section at all rather than a
+ * plausible-looking placeholder.
+ */
+const SAMPLE_GLYPHS: Partial<Readonly<Record<ShellArchetype, readonly [string, string, string]>>> = {
+  math_workspace: ["🔢", "✏️", "🧩"],
+  reading_room: ["📖", "🔤", "💬"],
+  discovery_lab: ["🔬", "🔭", "🗂️"],
+  time_machine: ["🏛️", "🧭", "💭"],
+  code_studio: ["💻", "🔁", "🐞"],
+  voice_room: ["🗣️", "👂", "📣"],
+  calm_corner: ["💜", "🌬️", "🤝"],
+  explorer_deck: ["🌍", "🧭", "🏞️"],
+  music_studio: ["👏", "🥁", "🎧"],
+  movement_mat: ["🏃", "🤸", "🎯"],
+  language_cafe: ["🌐", "🔊", "🃏"],
+  maker_bench: ["⚙️", "📐", "🛠️"],
+  planning_desk: ["🗓️", "✅", "⏳"],
+  art_studio: ["🎨", "✏️", "🖼️"],
+};
+
+const SAMPLE_SLOTS = ["a", "b", "c"] as const;
+
 export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
   const t = useTranslations("learner.stages");
+  const tp = useTranslations("learner.preview");
+  const td = useTranslations("learner.discovery");
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
 
-  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
+  const presentation = useLearnerPresentation(learnerId);
+  const { resolution } = presentation;
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
   const shell = getTutorShell(tutorId)!;
-  const level: LearnerSupportLevel =
-    learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;
-  const p = learnerHomePresentation(
-    SUPPORT_PROFILE_BY_LEVEL[level],
-    ageBandFromGradeBand(learner.status === "success" ? learner.data?.gradeBand : undefined),
+  const p = presentation.homePresentation();
+
+  // Interest personalization is gated on a KNOWN profile read, exactly as on
+  // discovery. The preview asks for nothing at all in any other state.
+  const personalizationAllowed = resolution.state === "known";
+  const interestsRead = useResult<LearnerInterestsPayload>(
+    () => (personalizationAllowed ? getLearnerInterests() : Promise.resolve(INTERESTS_NOT_ASKED)),
+    [personalizationAllowed],
   );
+  const theme = personalizationAllowed
+    ? usableInterestTheme(interestsRead.status === "success" ? interestsRead.data : undefined)
+    : null;
+
+  // One preview_started per tutor per mount, and only for a tutor this learner
+  // can actually open. The locked screen is an upgrade ask, not a preview.
+  const previewReported = React.useRef<string | null>(null);
+  const entryForEvent = tutors.status === "success" ? (tutors.data ?? []).find((tut) => tut.id === tutorId) : undefined;
+  const previewable = entryForEvent?.unlocked === true;
+  React.useEffect(() => {
+    if (!previewable || previewReported.current === tutorId) return;
+    previewReported.current = tutorId;
+    trackLearnerEvent("tutor_preview_started", { tutor: tutorId });
+  }, [previewable, tutorId]);
 
   if (tutors.status === "loading") {
     return (
@@ -75,6 +146,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
   const entry = (tutors.data ?? []).find((tut) => tut.id === tutorId);
   const locked = entry ? !entry.unlocked : false;
   const subjectLabel = entry ? tt(`subjects.${entry.subject}` as never) : shell.subject;
+  const samples = SAMPLE_GLYPHS[shell.archetype];
 
   async function askGrownup() {
     if (askState === "sending") return;
@@ -216,7 +288,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
     );
   }
 
-  // Real recency meta — only when a run with this tutor actually exists.
+  // Real recency meta: only when a run with this tutor actually exists.
   const lastVisit =
     runs.status === "success"
       ? (runs.data ?? [])
@@ -279,19 +351,65 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                   .join(" · ")}
               </p>
             )}
+            {/* Why line, assembled from real reads only. The ready-run half is
+                the same evidence the discovery row uses; the interest half is
+                the server's own attribution, and both halves are omitted when
+                the evidence for them is absent. */}
+            {(recommended || theme?.reasonCode) && (
+              <p
+                data-testid="preview-why"
+                className="text-[13px] font-semibold"
+                style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+              >
+                <span className="font-extrabold">{td("why.label")}</span>{" "}
+                {recommended ? td("why.readyRun") : ""}
+                {theme?.reasonCode
+                  ? `${recommended ? " " : ""}${td(`why.interest.${theme.reasonCode}` as never, { interest: theme.label })}`
+                  : ""}
+              </p>
+            )}
           </div>
 
           {/* Body */}
           <div className="flex flex-col gap-3.5 px-[26px] pb-[26px] pt-5">
             <h2 className="font-heading text-lg font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
-              {t("whatTogether")}
+              {samples ? tp("samplesTitle") : t("whatTogether")}
             </h2>
             <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
-              {/* Capability tiles from the canonical shell definition. */}
-              <CapabilityTile emoji={shell.emoji} title={shell.shellName ?? shell.shell} body={shell.purpose} />
-              <CapabilityTile emoji="✏️" title={t("capScratchTitle")} body={t("capScratchBody")} />
-              <CapabilityTile emoji="💡" title={t("capAnotherTitle")} body={t("capAnotherBody")} />
+              {samples ? (
+                /* Board 4e: three concrete things this tutor actually does,
+                   from the closed archetype-keyed set. */
+                SAMPLE_SLOTS.map((slot, i) => (
+                  <CapabilityTile
+                    key={slot}
+                    emoji={samples[i]}
+                    title={tp(`samples.${shell.archetype}.${slot}` as never)}
+                  />
+                ))
+              ) : (
+                /* No authored set for this archetype: the shell's own
+                   definition, never an invented activity. */
+                <CapabilityTile emoji={shell.emoji} title={shell.shellName ?? shell.shell} body={shell.purpose} />
+              )}
             </div>
+            {/* A preview does not prepare a session, so nothing is reserved. */}
+            <p
+              data-testid="preview-honesty"
+              className="text-[12.5px] font-semibold"
+              style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+            >
+              {tp("honesty")}
+            </p>
+            {theme && (
+              <p
+                data-testid="preview-theme-chip"
+                className="inline-flex w-fit items-center gap-1.5 rounded-pill px-3 py-1 text-[12px] font-extrabold"
+                style={{ background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }}
+              >
+                {INTEREST_EMOJI[theme.slug] && <span aria-hidden>{INTEREST_EMOJI[theme.slug]}</span>}
+                {td("themeChip", { interest: theme.label })}
+              </p>
+            )}
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <Link
                 href={`/learner/stage/${tutorId}`}
@@ -330,7 +448,13 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
   );
 }
 
-function CapabilityTile({ emoji, title, body }: { emoji: string; title: string; body: string }) {
+/**
+ * One sample-activity tile. The glyph is decoration and is hidden from
+ * assistive technology; the title is the name, so a tile is never emoji-only.
+ * `body` is optional because a sample activity is one short phrase and padding
+ * it out with a second invented sentence would be exactly the wrong move.
+ */
+function CapabilityTile({ emoji, title, body }: { emoji: string; title: string; body?: string }) {
   return (
     <div
       className="flex flex-col gap-1 rounded-2xl px-3.5 py-3"
@@ -343,9 +467,11 @@ function CapabilityTile({ emoji, title, body }: { emoji: string; title: string; 
       <span className="text-[13.5px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
         {title}
       </span>
-      <span className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
-        {body}
-      </span>
+      {body && (
+        <span className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          {body}
+        </span>
+      )}
     </div>
   );
 }

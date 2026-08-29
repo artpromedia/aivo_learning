@@ -1,27 +1,37 @@
 "use client";
 
 /**
- * ExplainerCard — the ready-stage gate for the pre-lesson explainer
+ * ExplainerCard: the ready-stage gate for the pre-lesson explainer
  * (ADR 0017; design §4 placement, §14 states, §22 approved copy).
  *
  * Renders exactly one honest presentation per state:
  *  - offer: poster + "Watch preview" / "Skip for now" / "Read it instead";
- *  - playing: the storyboard player (audio starts only from the Watch tap);
+ *  - playing: the storyboard player, whose chrome carries the persistent
+ *    "Skip to lesson" control (audio starts only from the Watch tap);
  *  - completed: settled final frame + key ideas + watch again;
- *  - settled: one quiet reopen line — no guilt styling, ever;
+ *  - settled: one quiet reopen line, no guilt styling, ever;
  *  - fallback (status ≠ ready): "Your preview isn't ready, but your lesson
  *    is." with the transcript reader when one exists.
  *
- * "Start lesson" NEVER lives inside this card — the WelcomeCard's own
+ * "Start lesson" NEVER lives inside this card: the WelcomeCard's own
  * actions stay visible below it in every state, so the lesson is always
  * one action away. Nothing here can reach the step machine.
+ *
+ * Engagement only. This subtree has no mastery, stars, score or lesson
+ * state in scope: its entire outward vocabulary is onBegin / onComplete /
+ * onSkip / onReplay / onEvent, and every one of those writes to the
+ * playback ledger alone.
+ *
+ * Offline: the descriptor and its storyboard arrive with prepare, so a
+ * cached preview plays with no network at all. When there is nothing
+ * playable the offer is simply absent, never a spinner and never an error.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { ExplainerViewState } from "@/lib/lesson-shell/useLessonSession";
 import { cn } from "@/lib/cn";
-import { FOCUS_RING, ringStyle } from "../identity";
+import { FOCUS_RING, ringStyle, tutorInk } from "../identity";
 import { ExplainerPlayer, type ExplainerPlayerStats } from "./ExplainerPlayer";
 
 const REPORT_CATEGORIES = [
@@ -185,27 +195,22 @@ export function ExplainerCard({
         className="rounded-[16px] border p-3"
         style={{ background: tutor.tint, borderColor: tutor.border }}
       >
+        {/* Skip lives INSIDE the player chrome now (board 2g): always
+            visible, one tap, no confirmation, and it travels with the
+            player into fullscreen. */}
         <ExplainerPlayer
           script={script}
           tutorColor={tutor.color}
+          tutorInk={tutorInk(tutor)}
           tutorName={tutor.name}
           largeText={largeText}
           captionsLocked={captionsLocked}
           reducedMotionPreferred={reducedMotionPreferred}
           onComplete={onComplete}
+          onSkip={onSkip}
           onEvent={onEvent}
         />
-        <div className="mt-2 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => onSkip("playing")}
-            className={cn("min-h-[44px] rounded-[12px] px-3 text-[13px] font-extrabold text-muted hover:text-body", FOCUS_RING)}
-            style={ringStyle(tutor.color)}
-          >
-            {t("skip")}
-          </button>
-          {reportRow}
-        </div>
+        {reportRow}
         {reportDialog}
       </section>
     );
