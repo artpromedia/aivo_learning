@@ -51,6 +51,7 @@ import {
   planContinuation,
   projectSummaryForAudience,
   recordHint,
+  RESPONSE_METHODS,
   resumeShell,
   scoreAnswer,
   selectLesson,
@@ -63,6 +64,7 @@ import {
   type LessonShellState,
   type PrepareLessonResponse,
   type RenderProfile,
+  type ResponseMethod,
   type Step,
   type TutorAdaptationProfile,
 } from "@aivo/lesson-shell";
@@ -80,6 +82,11 @@ import {
   completeUsageForLessonSession,
 } from "@aivo/entitlement-runtime";
 import { requireLearnerAccess } from "../lib/tenant.js";
+import {
+  resolveInstructionalLanguageState,
+  type InstructionalLanguageState,
+} from "../services/instructional-locale.js";
+import { setLessonShellResponseMethodSchema } from "./schemas.js";
 import {
   familySubjectKey,
   foldSubjectMastery,
@@ -372,6 +379,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           mode: { type: "string", enum: ["lesson", "homework"] },
           resumeSessionId: { type: "string" },
           startFresh: { type: "boolean" },
+          /**
+           * The locale the CLIENT's chrome is rendering in. Recorded, never
+           * authoritative: the lesson's language comes from the learner's
+           * stored instructional axis, and the response says which language
+           * it actually served (`languageState`).
+           */
+          locale: { type: "string" },
         },
       },
       response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 503: LOOSE },
@@ -384,6 +398,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       supplemental?: boolean;
       /** Launch a parent-approved holiday-plan item (WS3 rule F). */
       holidayPlanItemId?: string;
+      /** Client chrome locale hint (requirement 9); never steers instruction. */
+      locale?: string;
     };
     const mode = body.mode === "homework" ? "homework" : "lesson";
 
@@ -404,12 +420,47 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
 
     request.log.info({ event: "tutor_prepare_started", learnerId, tutorSlug, mode }, "lesson-shell prepare started");
 
+    // ---- Instructional language (requirement 9 / D9) ------------------------
+    // Resolved ONCE, before any gate can return, so EVERY prepare outcome
+    // carries the language state. That is what makes a silent English
+    // fallback structurally impossible rather than merely discouraged: there
+    // is no response shape without the field.
+    const languageState = await resolveInstructionalLanguageState(db, {
+      learnerId,
+      tenantId,
+      clientLocale: body.locale ?? null,
+      log: request.log,
+    });
+    if (
+      languageState.clientLocale &&
+      languageState.clientLocale !== languageState.requestedLocale
+    ) {
+      // Legitimate and common (a parent reads the dashboard in one language
+      // while their child is taught in another), so this is an observation,
+      // not a problem. Logged because a large divergence usually means a
+      // family's instructional axis was never set.
+      request.log.info(
+        {
+          event: "lesson_shell.locale_hint_diverges",
+          learnerId,
+          clientLocale: languageState.clientLocale,
+          instructionalLocale: languageState.requestedLocale,
+        },
+        "client chrome locale differs from the learner's instructional locale (instruction wins)",
+      );
+    }
+    /** The locale the served words are actually in. Today always English. */
+    const servedLocale = languageState.servedLocale;
+
     // Every prepare outcome funnels through here, so this is the one seam
     // that guarantees the canonical event taxonomy: ready/resume/setup states
     // → tutor_prepare_completed, entitlement denials → entitlement_blocked
     // (weekly_limit_reached keeps its own name too), composition failure →
     // tutor_prepare_failed.
-    const state = (status: PrepareLessonResponse["status"], extra?: Partial<PrepareLessonResponse>): PrepareLessonResponse => {
+    const state = (
+      status: PrepareLessonResponse["status"],
+      extra?: Partial<PrepareLessonResponse>,
+    ): PrepareLessonResponse & { languageState: InstructionalLanguageState } => {
       const canonical =
         status === "weekly_limit_reached" ? "weekly_limit_reached"
         : status === "subscription_needed" ? "entitlement_blocked"
@@ -419,6 +470,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       request.log.info({ event: canonical, status, learnerId, tutorSlug, mode }, "lesson-shell prepare resolved");
       return {
         status,
+        // Honest language state on EVERY outcome: what the learner should be
+        // taught in, what we could actually serve, and whether those differ.
+        languageState,
         tutor: {
           slug: identity.slug, name: identity.name, emoji: identity.emoji, subject: identity.subject,
           color: identity.color, tint: identity.tint, border: identity.border,
@@ -527,7 +581,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     });
 
     if (body.resumeSessionId) {
-      const row = candidates.find((r: any) => r.id === body.resumeSessionId) ?? resumable;
+      // EXACT target only (D2 deep link). The former `?? resumable` fallback
+      // meant a stale link silently resumed a DIFFERENT session than the one
+      // the learner tapped: the card would say one lesson and the shell would
+      // open another. An unknown id now falls through to a fresh prepare,
+      // which is the honest answer to "that saved lesson is gone".
+      const row = candidates.find((r: any) => r.id === body.resumeSessionId);
       if (row) {
         const s = shellOf(row)!;
         const resumed = { ...s, state: resumeShell(s.state, now) };
@@ -556,10 +615,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
+          // The session comes back the way the learner left it (D1).
+          ...(resumed.state.responseMethod ? { responseMethod: resumed.state.responseMethod } : {}),
           ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
         });
       }
       // Fall through to fresh prepare when the resume target evaporated.
+      request.log.info(
+        { event: "lesson_shell.resume_target_missing", learnerId, tutorSlug, resumeSessionId: body.resumeSessionId },
+        "requested resume session is not an active candidate; preparing a fresh lesson",
+      );
     } else if (resumable && !body.startFresh) {
       const s = shellOf(resumable)!;
       return state("resume", {
@@ -638,7 +703,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       if (plan.status !== "ACTIVE") {
         return reply.code(409).send({
-          error: `The holiday plan is ${String(plan.status).toLowerCase()} — ask your parent to resume it`,
+          error: `The holiday plan is ${String(plan.status).toLowerCase()}, ask your parent to resume it`,
           code: "holiday_plan_not_active",
         });
       }
@@ -910,9 +975,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             deliveryLevel: targets.deliveryLevel,
             functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
             difficultyBand: adaptation.difficultyBand,
-            // Generation is English-only today; the locale is part of the
-            // cross-learner cache key so localized scripts can join later.
-            locale: "en",
+            // The SERVED locale, not the requested one: the cache key's locale
+            // describes the language the stored words are actually in. When a
+            // localized generation pipeline lands, servedLocale stops being
+            // clamped to English and these cells localize with it.
+            locale: servedLocale,
             accessPlanClass: classifyAccessPlan(adaptivePlan.accessPlan),
             curriculumVersionRef: adaptivePlan.curriculumTarget?.standardCode ?? null,
             brainContext: {
@@ -1006,9 +1073,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             skillCode: selection.context.skillCode,
             targetGrade,
             readingDemand,
-            // Authored templates are English-only today (same locale rule as
-            // the generation cache key above).
-            locale: "en",
+            // Same rule as the generation cache key above: the SERVED locale,
+            // so a certified variant is only ever matched against words that
+            // are genuinely in that language.
+            locale: servedLocale,
             responseMode: adaptivePlan.accessPlan.responseMode ?? "any",
           };
           try {
@@ -1305,7 +1373,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // and the MEASURED readability of the composed script.
           contentSource: provenance.contentSource,
           contentVersion: servedVariant?.contentVersion ?? String(composed.lessonVersion),
-          contentLocale: "en",
+          // The language the served script is actually written in.
+          contentLocale: servedLocale,
           actualReadability: persistedReadability,
           readabilityBand: persistedReadability != null ? readabilityBandFor(persistedReadability) : null,
           // A7 decision pins: the same teach-gated revision identity the
@@ -1402,7 +1471,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lessonContentHash: contentHash,
             renderProfile: adaptation.renderProfile,
             pacing: adaptation.pacing,
-            locale: "en",
+            // Storyboard composition is English-only; passing the SERVED
+            // locale keeps the asset row's locale column truthful about the
+            // language of the narration it stores.
+            locale: servedLocale,
             tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
             accessibility: { audioDescriptionPreferred },
             log: request.log,
@@ -1686,6 +1758,50 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       support: supportText ? { kind: supportKind, text: supportText } : null,
       shellState: pickShellState(state),
     };
+  });
+
+  // ---- Response method (D1) -------------------------------------------------
+  // How the learner answers is THEIR choice, for this session: adding or
+  // switching a method is always allowed and nothing about the lesson, the
+  // objective or the scoring changes with it. The value is durable shell
+  // state so a resumed session comes back the way they left it, and the
+  // change is logged like every other support event.
+  app.post("/api/learning/lesson-shell/:sessionId/response-method", {
+    schema: setLessonShellResponseMethodSchema,
+  }, async (request, reply) => {
+    const { sessionId } = request.params as { sessionId: string };
+    const rawBody = (request.body ?? {}) as { method?: unknown; clientEventId?: unknown };
+    const method = rawBody.method;
+    if (typeof method !== "string" || !(RESPONSE_METHODS as readonly string[]).includes(method)) {
+      return reply.code(400).send({
+        error: "invalid_response_method",
+        code: "invalid_response_method",
+        allowed: RESPONSE_METHODS,
+      });
+    }
+
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    if (!row) return reply.code(404).send({ error: "Session not found" });
+    const access = await requireLearnerAccess(request, reply, db, row.learnerId);
+    if (!access) return;
+    const shellData = shellOf(row);
+    if (!shellData) return reply.code(409).send({ error: "not_a_lesson_shell_session" });
+
+    const now = new Date();
+    const from = shellData.state.responseMethod ?? null;
+    const next = method as ResponseMethod;
+    const nextState: LessonShellState = { ...tickClock(shellData.state, now), responseMethod: next };
+    await saveShell(db, sessionId, row, { ...shellData, state: nextState });
+    await logShellEvent(db, {
+      sessionId,
+      tenantId: access.tenantId,
+      learnerId: row.learnerId,
+      tutorSlug: shellData.tutorSlug,
+      eventType: "response_method_changed",
+      clientEventId: typeof rawBody.clientEventId === "string" ? rawBody.clientEventId : null,
+      payload: { from, to: next },
+    });
+    return { accepted: true, method: next };
   });
 
   // ---- Pause / resume / abandon ---------------------------------------------
@@ -2205,7 +2321,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                     : "the learner needed solve-together help this session — support returns immediately",
                   evidenceSources: [{ source: "lesson", detail: `session ${sessionId}`, at: now.toISOString() }],
                   confidence: 0.85,
-                  learnerFacingSummary: c.to < c.from ? "You did this with less help — amazing!" : "We added a bit more help for next time.",
+                  learnerFacingSummary: c.to < c.from ? "You did this with less help, amazing!" : "We added a bit more help for next time.",
                   parentFacingSummary: c.to < c.from
                     ? "Your learner succeeded twice in a row without help, so AIVO reduced the built-in support one step. The goal stays the same."
                     : "Your learner needed some help this session, so AIVO brought one step of support back. This is normal and temporary.",
@@ -2534,7 +2650,7 @@ function duplicateAnswerResponse(shellData: ShellSessionData["lessonShell"]) {
   const last = state.outcomes[state.outcomes.length - 1];
   return {
     result: last?.result ?? "accepted",
-    feedback: "Already saved — nice work!",
+    feedback: "Already saved, nice work!",
     revealHint: null,
     revealAnotherWay: null,
     masteryDelta: last?.masteryDelta ?? 0,

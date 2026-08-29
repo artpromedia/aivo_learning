@@ -1,0 +1,275 @@
+/**
+ * Server-side interest loading for the lesson-context path (design handoff
+ * D3, requirement 5).
+ *
+ * Until now `interestProfile` reached the planner only when a caller pushed
+ * it in the request body, and nothing ever did, so every bit of interest
+ * theming was dormant. This loader is the missing half: given a db handle and
+ * a learner, it reads the learner's own interest state and hands the planner
+ * everything the interest engine needs to pick a theme the learner still
+ * wants.
+ *
+ * Three reads, one answer:
+ *   1. `learner_interest_signals`: who observed which interest, how strongly.
+ *      Scored by `@aivo/special-interest-engine`; an avoid signal (polarity
+ *      -1) blocks a slug outright.
+ *   2. `learner_interest_controls`: what the LEARNER asked us to do about it.
+ *      Stopped and still-paused slugs become hard exclusions.
+ *   3. `sensory_profiles`: the learner's per-channel sensitivities, mapped
+ *      conservatively onto the theme cautions the engine understands.
+ *
+ * Interests are a nice-to-have. Every failure path here returns `null`, which
+ * the routes read as "no theming this session": a lesson must never fail to
+ * start because we could not read what a learner likes.
+ */
+import { desc, eq } from "drizzle-orm";
+import {
+  learnerInterestControls,
+  learnerInterestSignals,
+  sensoryProfiles,
+} from "@aivo/db";
+import type {
+  InterestTheme,
+  LearnerInterestProfile,
+  LearnerInterestSignal,
+  PickThemeOptions,
+} from "@aivo/special-interest-engine";
+
+/** The caution vocabulary the interest engine filters themes by. */
+export type SensoryCaution = NonNullable<InterestTheme["sensoryCautions"]>[number];
+
+/** Everything the planner needs to theme a session honestly. */
+export interface LearnerInterestLoad {
+  /** Scored inputs for the engine. May carry zero signals. */
+  profile: LearnerInterestProfile;
+  /**
+   * Slugs the learner stopped, or paused and the pause has not lifted. A hard
+   * exclusion in the engine: never picked, however it scores and however thin
+   * the candidate list is.
+   */
+  excludeSlugs: string[];
+  /** Theme cautions this learner's sensory profile rules out. */
+  excludeCautions: SensoryCaution[];
+}
+
+/** Newest-first cap, mirroring assessment-svc's baseline interest read. */
+const MAX_SIGNAL_ROWS = 200;
+
+/** Signal sources the engine weights. Anything else is treated as `system`. */
+const KNOWN_SOURCES: readonly LearnerInterestSignal["source"][] = [
+  "caregiver_intake",
+  "iep_signal",
+  "self_report",
+  "engagement",
+  "system",
+];
+
+/**
+ * Sensory channel -> theme cautions to exclude. Deliberately conservative and
+ * deliberately short:
+ *
+ *   auditory hyper-reactive -> "loud_audio"
+ *   visual   hyper-reactive -> "flashing", "fast_motion"
+ *
+ * A hyper-reactive channel means ordinary input already registers as too
+ * much, so a theme that advertises the matching caution is not offered. Only
+ * "hyper" maps to anything: "hypo" (seeks more input) and "typical" are not
+ * evidence that anything should be withheld, and inventing an exclusion for
+ * them would quietly shrink a learner's world. The tactile, vestibular and
+ * proprioceptive channels have no counterpart in the engine's three-value
+ * caution vocabulary, so they map to nothing rather than to a guess.
+ *
+ * Visual hyper-reactivity covers BOTH visual cautions: flashing and fast
+ * motion are the two ways a theme declares it is visually loud, and a learner
+ * who is over-responsive to visual input should not have to opt out of the
+ * second one separately.
+ */
+const CAUTIONS_BY_HYPER_CHANNEL: Readonly<Record<"auditory" | "visual", readonly SensoryCaution[]>> =
+  {
+    auditory: ["loud_audio"],
+    visual: ["flashing", "fast_motion"],
+  };
+
+/** Row shape read from `learner_interest_controls`. */
+interface ControlRow {
+  slug: string;
+  state: string;
+  pausedUntil: Date | string | null;
+}
+
+/**
+ * A pause whose `paused_until` has passed is over, and a paused row with no
+ * usable timestamp is treated the same way. This mirrors `effectiveState` in
+ * family-svc's learner-interests route on purpose: the learner-facing list
+ * and the theming path must agree on what "paused" means, or the surface
+ * would show an interest as available while the planner refused to use it.
+ */
+function isExcluded(row: ControlRow, now: Date): boolean {
+  if (row.state === "stopped") return true;
+  if (row.state !== "paused") return false;
+  const until = row.pausedUntil instanceof Date ? row.pausedUntil : new Date(String(row.pausedUntil ?? ""));
+  return Number.isFinite(until.getTime()) && until.getTime() > now.getTime();
+}
+
+function toIso(value: unknown): string | null {
+  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.toISOString() : null;
+  if (typeof value === "string") {
+    const parsed = new Date(value);
+    return Number.isFinite(parsed.getTime()) ? parsed.toISOString() : null;
+  }
+  return null;
+}
+
+/**
+ * Normalize one stored signal row into the engine's shape.
+ *
+ * Storage is looser than the engine's types (varchar source, integer
+ * polarity, real confidence), so each field is narrowed here rather than cast
+ * through. An unrecognized source becomes `system`, the weakest weight, so a
+ * row we do not fully understand can still block a slug when it carries an
+ * avoid polarity but can never dominate a pick. A row with no usable
+ * timestamp is dropped: the engine's decay is time-based and a made-up
+ * `observedAt` would be a made-up score.
+ */
+function toSignal(row: Record<string, unknown>): LearnerInterestSignal | null {
+  const slug = typeof row.slug === "string" ? row.slug : null;
+  const observedAt = toIso(row.observedAt);
+  if (!slug || !observedAt) return null;
+
+  const rawSource = typeof row.source === "string" ? row.source : "";
+  const source = (KNOWN_SOURCES as readonly string[]).includes(rawSource)
+    ? (rawSource as LearnerInterestSignal["source"])
+    : "system";
+
+  const rawPolarity = typeof row.polarity === "number" ? row.polarity : 0;
+  const polarity: 1 | 0 | -1 = rawPolarity > 0 ? 1 : rawPolarity < 0 ? -1 : 0;
+
+  const rawConfidence = typeof row.confidence === "number" ? row.confidence : 1;
+  const confidence = Number.isFinite(rawConfidence) ? Math.max(0, Math.min(1, rawConfidence)) : 1;
+
+  return { slug, source, polarity, confidence, observedAt };
+}
+
+/**
+ * Derive the theme cautions to exclude from the learner's stored sensory
+ * profile. Absent profile -> no exclusions, because absence of a recorded
+ * sensitivity is not evidence of one either way.
+ */
+export function excludeCautionsFromSensoryProfile(
+  profile: { visual?: string | null; auditory?: string | null } | null | undefined,
+): SensoryCaution[] {
+  if (!profile) return [];
+  const out = new Set<SensoryCaution>();
+  for (const channel of ["auditory", "visual"] as const) {
+    if (profile[channel] !== "hyper") continue;
+    for (const caution of CAUTIONS_BY_HYPER_CHANNEL[channel]) out.add(caution);
+  }
+  return [...out];
+}
+
+/**
+ * Load the learner's interest state for a planning call.
+ *
+ * Returns `null` when anything at all goes wrong, including a db handle that
+ * cannot serve these tables. Callers treat `null` as "plan without a theme":
+ * the lesson is the point, the theming is not.
+ */
+export async function loadLearnerInterests(
+  db: any,
+  learnerId: string,
+  now: Date = new Date(),
+): Promise<LearnerInterestLoad | null> {
+  try {
+    const signalRows = await db
+      .select({
+        slug: learnerInterestSignals.slug,
+        source: learnerInterestSignals.source,
+        polarity: learnerInterestSignals.polarity,
+        confidence: learnerInterestSignals.confidence,
+        observedAt: learnerInterestSignals.observedAt,
+      })
+      .from(learnerInterestSignals)
+      .where(eq(learnerInterestSignals.learnerId, learnerId))
+      .orderBy(desc(learnerInterestSignals.observedAt))
+      .limit(MAX_SIGNAL_ROWS);
+
+    const controlRows = await db
+      .select({
+        slug: learnerInterestControls.slug,
+        state: learnerInterestControls.state,
+        pausedUntil: learnerInterestControls.pausedUntil,
+      })
+      .from(learnerInterestControls)
+      .where(eq(learnerInterestControls.learnerId, learnerId));
+
+    // The sensory read is part of the same all-or-nothing block on purpose: a
+    // caution we failed to read is a caution we cannot honor, and theming
+    // around a learner's sensitivities using a profile we could not load is
+    // worse than not theming at all.
+    const sensoryRows = await db
+      .select({ visual: sensoryProfiles.visual, auditory: sensoryProfiles.auditory })
+      .from(sensoryProfiles)
+      .where(eq(sensoryProfiles.learnerId, learnerId))
+      .limit(1);
+
+    const signals: LearnerInterestSignal[] = [];
+    for (const row of (signalRows ?? []) as Record<string, unknown>[]) {
+      const signal = toSignal(row);
+      if (signal) signals.push(signal);
+    }
+
+    const excludeSlugs: string[] = [];
+    for (const row of (controlRows ?? []) as ControlRow[]) {
+      if (typeof row?.slug !== "string") continue;
+      if (isExcluded(row, now) && !excludeSlugs.includes(row.slug)) excludeSlugs.push(row.slug);
+    }
+
+    return {
+      profile: { learnerId, signals },
+      excludeSlugs,
+      excludeCautions: excludeCautionsFromSensoryProfile(
+        ((sensoryRows ?? [])[0] ?? null) as { visual?: string | null; auditory?: string | null } | null,
+      ),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** What a planning route needs to hand `planSession`. */
+export interface ResolvedInterestContext {
+  /** Profile for the planner, absent when there is nothing to theme with. */
+  interestProfile?: LearnerInterestProfile;
+  /** Engine options for the theme pick, absent when nothing was loaded. */
+  themeOptions?: PickThemeOptions;
+}
+
+/**
+ * Resolve the interest inputs for one planning call. Shared by both planning
+ * entrypoints (`/api/tutors/:tutorKey/plan` and
+ * `/api/tutor/:tutorKey/surface-beats`) so the two cannot drift.
+ *
+ * A caller-supplied `interestProfile` is honored exactly as sent: service
+ * callers that already resolved a learner's interests upstream stay in
+ * control, and this function does not second-guess them or go to the
+ * database. Only when the body omits one do we read the learner's own state.
+ */
+export async function resolveInterestContext(
+  db: any,
+  learnerId: string,
+  bodyProfile: LearnerInterestProfile | undefined,
+  now: Date = new Date(),
+): Promise<ResolvedInterestContext> {
+  if (bodyProfile) return { interestProfile: bodyProfile };
+
+  const loaded = await loadLearnerInterests(db, learnerId, now);
+  if (!loaded) return {};
+
+  return {
+    interestProfile: loaded.profile,
+    themeOptions: {
+      excludeSlugs: loaded.excludeSlugs,
+      excludeCautions: loaded.excludeCautions,
+    },
+  };
+}

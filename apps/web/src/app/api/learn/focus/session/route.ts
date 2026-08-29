@@ -1,22 +1,45 @@
 import { NextResponse } from "next/server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
+import {
+  capabilityTruthTier,
+  isFocusCapability,
+  isFocusReleaseRole,
+  type FocusCapability,
+} from "@aivo/focus-contract";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
+import type { Db } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
 import * as s from "@/server/db/schema";
-import { activeFocusSession } from "@/server/services/focus/sessions";
+import { activeFocusSession, type FocusSessionView } from "@/server/services/focus/sessions";
+import { shellOf } from "@/server/services/lesson-shell/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/learn/focus/session?learnerId= — lightweight learner-scoped read
+ * GET /api/learn/focus/session?learnerId= is a lightweight learner-scoped read
  * of the learner's ACTIVE Focus session, if any. The web lesson shell mounts
  * its Focus chip and navigation guard from this server truth; absence of a
  * session (or of any Focus data at all) is a normal, non-breaking answer of
  * { active: null }. Same learn:participate + learner-access scoping as the
  * lesson-shell routes; lazy expiry is applied through the session service so
  * a stale row never blocks a child's exit.
+ *
+ * D8 (focus states) adds a SECOND, purely additive top-level object,
+ * `learnerFocus`, carrying the learner-facing reading of the same evidence:
+ *
+ *   { state, scope, engagedAt, expiresAt, releasedBy, degradedReason,
+ *     settledAt } | null
+ *
+ * It is a sibling rather than extra keys on `active` on purpose. `active` is
+ * the FocusSessionView the guard already consumes, and `active.state` is its
+ * transport lifecycle ("active" | "settled"), the exact value
+ * `isSessionCurrentlyProtected` compares against, and therefore the value
+ * `guardDecision`'s fail-open behavior depends on. Redefining it with the
+ * eight-state learner vocabulary would silently turn every guard decision
+ * into "don't block". Every existing field keeps its meaning; the new
+ * vocabulary lives next door.
  */
 export async function GET(req: Request) {
   return guard(async () => {
@@ -39,7 +62,7 @@ export async function GET(req: Request) {
           eq(s.learnerDeviceLinks.state, "active"),
         ),
       );
-    if (links.length === 0) return ok({ active: null });
+    if (links.length === 0) return ok({ active: null, learnerFocus: null });
 
     const devices = await db
       .select()
@@ -47,8 +70,265 @@ export async function GET(req: Request) {
       .where(and(eq(s.devices.tenantId, auth.actor.tenantId), inArray(s.devices.id, links.map((l) => l.deviceId))));
     for (const device of devices) {
       const session = await activeFocusSession(db, device);
-      if (session && session.learnerId === learnerId) return ok({ active: session });
+      if (session && session.learnerId === learnerId) {
+        return ok({ active: session, learnerFocus: await learnerFocusView(db, device, session) });
+      }
     }
-    return ok({ active: null });
+    // No live session. The learner may still have just come out of one, and
+    // "you're free now" is a state the UI has to be able to show honestly, so
+    // the newest SETTLED session is reported with its own timestamps. It is a
+    // fact with a date attached, not a claim about right now: the client
+    // decides how long that fact stays worth showing.
+    return ok({ active: null, learnerFocus: await settledLearnerFocusView(db, auth.actor.tenantId, learnerId) });
   });
+}
+
+// ---------------------------------------------------------------------------
+// D8: the learner-facing reading of Focus truth
+// ---------------------------------------------------------------------------
+
+/**
+ * The eight states the learner surfaces render (design handoff D8), named for
+ * what the LEARNER experiences rather than for the protocol step. They map
+ * onto the @aivo/focus-contract session machine: engaged←active,
+ * break←active-while-the-lesson-is-paused, degraded←degraded,
+ * recovery_required←recovery_required, quarantine←quarantined,
+ * released←released, offline_expiry←expired via offline_deadline, and
+ * adult_release←an adult's release rail (in flight or completed).
+ */
+const LEARNER_FOCUS_STATES = [
+  "engaged",
+  "break",
+  "released",
+  "degraded",
+  "recovery_required",
+  "quarantine",
+  "offline_expiry",
+  "adult_release",
+] as const;
+type LearnerFocusState = (typeof LEARNER_FOCUS_STATES)[number];
+
+/**
+ * How far the protection actually reaches. The UI writes its copy from THIS
+ * and may never claim more: "tab" means only the in-app guard is real, so the
+ * words are about staying in the activity, never about the device.
+ */
+type LearnerFocusScope = "tab" | "app_pinned" | "managed_device";
+
+/** Closed reasons a session is running with less protection than requested. */
+type LearnerFocusDegradedReason = "capability_not_verified" | "capability_downgraded";
+
+interface LearnerFocusView {
+  state: LearnerFocusState;
+  scope: LearnerFocusScope;
+  /** When the protected session started. */
+  engagedAt: string;
+  /** The session's hard local deadline. */
+  expiresAt: string;
+  /** Role of the adult who asked for the release; null when nobody did. */
+  releasedBy: string | null;
+  degradedReason: LearnerFocusDegradedReason | null;
+  /**
+   * When the session settled, for the three ended states; null while live.
+   * The server states the fact and dates it. Only the client knows whether
+   * the learner has already seen the session end, so only the client can
+   * decide when an ended state stops being worth showing.
+   */
+  settledAt: string | null;
+}
+
+/**
+ * Verified capability -> the honest scope of protection.
+ *
+ * The floor is "tab": an unverified or unavailable capability proves only the
+ * in-app guard, so it reads exactly like in_app_focus_only. Screen pinning and
+ * the iOS Family Controls family shield the app but are exitable from the
+ * device, so they are "app_pinned" and never a device claim; only the
+ * lock-capable tiers (AivoOS, managed lock task, supervised single app) are
+ * "managed_device".
+ */
+function scopeForCapability(capability: FocusCapability | null): LearnerFocusScope {
+  switch (capability) {
+    case "aivoos_verified":
+    case "managed_android_lock_task":
+    case "ios_supervised_single_app":
+      return "managed_device";
+    case "android_screen_pinning":
+    case "ios_family_controls":
+    case "ios_family_controls_guided_access":
+      return "app_pinned";
+    default:
+      return "tab";
+  }
+}
+
+function asCapability(value: string | null): FocusCapability | null {
+  return value && isFocusCapability(value) ? value : null;
+}
+
+/**
+ * Is the session running with less than the policy asked for? Verified-vs-
+ * requested is the only honest comparison: an unverified capability proves
+ * nothing, and a weaker verified tier is a real downgrade.
+ */
+function degradedReasonFor(session: FocusSessionView): LearnerFocusDegradedReason | null {
+  const verified = asCapability(session.verifiedCapability);
+  if (!verified || verified === "unavailable") return "capability_not_verified";
+  const requested = asCapability(session.requestedCapability);
+  if (!requested || requested === "unavailable") return null;
+  const verifiedTier = capabilityTruthTier(verified);
+  const requestedTier = capabilityTruthTier(requested);
+  if (verifiedTier === null) return "capability_not_verified";
+  if (requestedTier === null) return null;
+  // Tier 1 is strongest, so a HIGHER number is weaker protection.
+  return verifiedTier > requestedTier ? "capability_downgraded" : null;
+}
+
+/**
+ * The adult who asked for this session to end, by role. Null when nobody did.
+ *
+ * `allowUntargeted` covers the command shape that names no session ("release
+ * whatever is active on acknowledge"): that is the LIVE session by
+ * definition, so it counts there and is ignored for a session that has
+ * already ended, where it could only be a guess about which ending it caused.
+ */
+async function releaseRequest(
+  db: Db,
+  tenantId: string,
+  deviceId: string,
+  sessionId: string,
+  allowUntargeted: boolean,
+): Promise<{ role: string } | null> {
+  const rows = await db
+    .select({
+      sessionId: s.focusReleaseCommands.sessionId,
+      requestedRole: s.focusReleaseCommands.requestedRole,
+      state: s.focusReleaseCommands.state,
+    })
+    .from(s.focusReleaseCommands)
+    .where(and(eq(s.focusReleaseCommands.tenantId, tenantId), eq(s.focusReleaseCommands.deviceId, deviceId)))
+    .orderBy(desc(s.focusReleaseCommands.requestedAt))
+    .limit(10);
+  for (const row of rows) {
+    if (row.sessionId ? row.sessionId !== sessionId : !allowUntargeted) continue;
+    // A command that timed out or failed released nothing; saying an adult
+    // released the session would be a claim the rail explicitly denied.
+    if (row.state === "timed_out" || row.state === "failed") continue;
+    const role = isFocusReleaseRole(row.requestedRole) ? row.requestedRole : null;
+    if (!role) continue;
+    return { role };
+  }
+  return null;
+}
+
+/** Is the learner on a break inside the lesson this session protects? */
+async function lessonIsPaused(db: Db, session: FocusSessionView): Promise<boolean> {
+  // sessionRef is opaque unless it names a LOCAL lesson-shell session (the
+  // same posture sessionRefValid takes). A ref served elsewhere tells this
+  // topology nothing, and "nothing" is not evidence of a break.
+  const [row] = await db
+    .select()
+    .from(s.webLessonShellSessions)
+    .where(eq(s.webLessonShellSessions.id, session.sessionRef));
+  if (!row || row.learnerId !== session.learnerId || row.status !== "in_progress") return false;
+  return shellOf(row)?.state.paused === true;
+}
+
+/**
+ * The learner-facing reading of a LIVE protected session.
+ *
+ * Priority runs from the most-constraining truth down: a quarantined device
+ * or an offline recovery challenge outranks everything, an adult's release
+ * request outranks the running session, reduced protection outranks the break
+ * (a learner must never be told they are more protected than they are), and
+ * only then does the break/engaged distinction matter.
+ */
+async function learnerFocusView(
+  db: Db,
+  device: s.DeviceRow,
+  session: FocusSessionView,
+): Promise<LearnerFocusView> {
+  const degradedReason = degradedReasonFor(session);
+  const base = {
+    scope: scopeForCapability(asCapability(session.verifiedCapability)),
+    engagedAt: session.startedAt,
+    expiresAt: session.localDeadline,
+    degradedReason,
+    settledAt: null,
+  };
+
+  if (device.quarantined) {
+    return { ...base, state: "quarantine", releasedBy: null };
+  }
+
+  const [challenge] = await db
+    .select({ id: s.focusRecoveryChallenges.id })
+    .from(s.focusRecoveryChallenges)
+    .where(
+      and(
+        eq(s.focusRecoveryChallenges.tenantId, device.tenantId),
+        eq(s.focusRecoveryChallenges.deviceId, device.id),
+        eq(s.focusRecoveryChallenges.state, "issued"),
+        gt(s.focusRecoveryChallenges.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  if (challenge) return { ...base, state: "recovery_required", releasedBy: null };
+
+  const release = await releaseRequest(db, device.tenantId, device.id, session.id, true);
+  if (release) return { ...base, state: "adult_release", releasedBy: release.role };
+
+  if (degradedReason) return { ...base, state: "degraded", releasedBy: null };
+
+  if (await lessonIsPaused(db, session)) return { ...base, state: "break", releasedBy: null };
+
+  return { ...base, state: "engaged", releasedBy: null };
+}
+
+/**
+ * The learner-facing reading of the newest SETTLED session, so the surfaces
+ * can say "that's finished" truthfully. Timestamps travel with it; this
+ * function does not decide how recent is recent enough, because the server
+ * cannot know when the learner last looked.
+ */
+async function settledLearnerFocusView(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+): Promise<LearnerFocusView | null> {
+  const [row] = await db
+    .select()
+    .from(s.focusSessions)
+    .where(
+      and(
+        eq(s.focusSessions.tenantId, tenantId),
+        eq(s.focusSessions.learnerId, learnerId),
+        eq(s.focusSessions.state, "settled"),
+      ),
+    )
+    .orderBy(desc(s.focusSessions.settledAt))
+    .limit(1);
+  if (!row) return null;
+
+  const release = await releaseRequest(db, tenantId, row.deviceId, row.id, false);
+  // An adult's release rail names the ending; an offline deadline names its
+  // own; everything else is simply over.
+  const state: LearnerFocusState =
+    row.outcome === "overridden" || release
+      ? "adult_release"
+      : row.releaseReason === "adult_release_local" || row.releaseReason === "adult_release_remote"
+        ? "adult_release"
+        : row.outcome === "expired" && row.releaseReason === "offline_deadline"
+          ? "offline_expiry"
+          : "released";
+
+  return {
+    state,
+    scope: scopeForCapability(asCapability(row.verifiedCapability)),
+    engagedAt: row.startedAt.toISOString(),
+    expiresAt: row.localDeadline.toISOString(),
+    releasedBy: release?.role ?? null,
+    degradedReason: null,
+    settledAt: row.settledAt ? row.settledAt.toISOString() : null,
+  };
 }

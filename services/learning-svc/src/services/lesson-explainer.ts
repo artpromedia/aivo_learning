@@ -47,6 +47,7 @@ import {
   EXPLAINER_COMPOSER_VERSION,
   EXPLAINER_MODES,
   EXPLAINER_SCHEMA_VERSION,
+  SUPPORTED_EXPLAINER_LOCALES,
   type ExplainerAdultRollup,
   type ExplainerLedger,
   type ExplainerMode,
@@ -244,6 +245,18 @@ export interface EnsureExplainerArgs {
 }
 
 /**
+ * The locale a composed storyboard may be stamped with: the requested one
+ * when the composer can author it, English otherwise. Exported so the clamp
+ * is testable without composing an asset.
+ */
+export function explainerLocaleFor(requested: string | null | undefined): string {
+  const normalized = String(requested ?? "").trim().toLowerCase();
+  return (SUPPORTED_EXPLAINER_LOCALES as readonly string[]).includes(normalized)
+    ? normalized
+    : "en";
+}
+
+/**
  * Derive the safe profile from the render profile ONLY. Sensory render
  * parameters (reduced motion, high contrast, AAC, caption size) are applied
  * client-side at render time in the storyboard architecture, so they do not
@@ -269,9 +282,14 @@ export function safeExplainerProfile(args: {
       extraWaitTime: args.renderProfile.extraWaitTime,
     },
     pacing: args.pacing,
-    // Composition is English-only today (mirrors lesson generation); the
-    // client chrome localizes and the offer states the content language.
-    locale: "en",
+    // The caller's locale, clamped to what the composer can actually author
+    // in. Composition is English-only today, so an unsupported locale serves
+    // English AND the asset row keeps saying "en": a storyboard stamped with
+    // a locale whose words it does not contain would make the cross-learner
+    // cache serve English to everyone who asked for that language while
+    // claiming otherwise. The chrome localizes and the offer states the
+    // content language honestly (design §26).
+    locale: explainerLocaleFor(args.locale),
     tutorSlug: args.tutorSlug,
     accessibility: {
       audioDescriptionPreferred: Boolean(args.accessibility?.audioDescriptionPreferred),

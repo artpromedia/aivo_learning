@@ -12,6 +12,7 @@ import type {
   AnswerResponse,
   LessonExplainerDescriptor,
   PrepareLessonResponse,
+  ResponseMethod,
   SessionSummary,
   ShellEventType,
   TutorShellDefinition,
@@ -25,8 +26,19 @@ function err<T>(code: string, message: string): Result<T> {
   return { status: "error", error: { code, message, ref: `AIVO-LESSON-${code}` } };
 }
 
-/** Raw JSON call helper that tolerates both envelope and bare payloads. */
-async function jsonCall<T>(path: string, body?: unknown, method?: string): Promise<Result<T>> {
+/**
+ * Raw JSON call helper that tolerates both envelope and bare payloads.
+ *
+ * Exported for the sibling learner clients (lib/api/learner-home.ts) so the
+ * envelope/bare tolerance and the error mapping have ONE definition.
+ * `refTag` only names the surface in the support-correlation ref.
+ */
+export async function jsonCall<T>(
+  path: string,
+  body?: unknown,
+  method?: string,
+  refTag = "LESSON",
+): Promise<Result<T>> {
   let res: Response;
   try {
     res = await fetch(apiUrl(path), {
@@ -39,7 +51,7 @@ async function jsonCall<T>(path: string, body?: unknown, method?: string): Promi
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch {
-    return err("NETWORK", "Network error");
+    return { status: "error", error: { code: "NETWORK", message: "Network error", ref: `AIVO-${refTag}-NETWORK` } };
   }
   const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (payload && (payload.status === "success" || payload.status === "error")) {
@@ -53,14 +65,22 @@ async function jsonCall<T>(path: string, body?: unknown, method?: string): Promi
       `Request failed (${res.status})`;
     return {
       status: "error",
-      error: { code: `SVC_${res.status}`, message, ref: `AIVO-LESSON-${res.status}`, details: payload ?? undefined },
+      error: { code: `SVC_${res.status}`, message, ref: `AIVO-${refTag}-${res.status}`, details: payload ?? undefined },
     };
   }
   return { status: "success", data: payload as T };
 }
 
-/** Try the learning-svc BFF route; on setup-degrade run the local route. */
-async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string): Promise<Result<T>> {
+/**
+ * Try the learning-svc BFF route; on setup-degrade run the local route.
+ *
+ * Exported so the other learning-svc-backed learner clients (lib/api/
+ * learner-home.ts) share ONE definition of "which failures mean the service
+ * is simply not configured here". A real 4xx/409 is surfaced, never retried
+ * locally: the two route trees answer the same contract, so a decline from
+ * one is a decline.
+ */
+export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string): Promise<Result<T>> {
   const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method);
   if (viaSvc.status === "success") return viaSvc;
   if (viaSvc.error && SETUP_CODES.has(viaSvc.error.code)) {
@@ -117,6 +137,29 @@ export function answerLessonShellStep(
     `/api/learning/lesson-shell/${id}/answer`,
     `/api/lesson-shell/${id}/answer`,
     input,
+  );
+}
+
+/**
+ * How the learner answers this session (D1). Adding or switching a method is
+ * always allowed and changes nothing about the lesson, the objective or the
+ * scoring; the server stores it on the shell state so a resumed session comes
+ * back the way they left it. Dual transport like every other shell call.
+ *
+ * `method` is a ResponseMethod from @aivo/lesson-shell, the same closed enum
+ * both backends validate against, so the picker cannot offer a value the
+ * server will reject.
+ */
+export function setLessonShellResponseMethod(
+  sessionId: string,
+  method: ResponseMethod,
+  clientEventId?: string,
+): Promise<Result<{ accepted: boolean; method: ResponseMethod }>> {
+  const id = encodeURIComponent(sessionId);
+  return dual(
+    `/api/learning/lesson-shell/${id}/response-method`,
+    `/api/lesson-shell/${id}/response-method`,
+    { method, ...(clientEventId ? { clientEventId } : {}) },
   );
 }
 

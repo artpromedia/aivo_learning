@@ -30,6 +30,7 @@ export * from "./assessments";
 export * from "./therapy";
 export * from "./lesson_shell";
 export * from "./homework_journey";
+export * from "./quiz_sessions";
 export * from "./resources";
 export * from "./product_analytics";
 export * from "./learner_analytics";

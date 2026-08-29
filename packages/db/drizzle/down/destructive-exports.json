@@ -81,5 +81,15 @@
       ],
       "where": "schedule_rhythm IS NOT NULL"
     }
+  ],
+  "0245_learner_interest_controls": [
+    {
+      "table": "learner_interest_controls"
+    }
+  ],
+  "0246_accommodation_change_requests": [
+    {
+      "table": "accommodation_change_requests"
+    }
   ]
 }
