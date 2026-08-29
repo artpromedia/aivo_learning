@@ -12,19 +12,28 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 
 /**
- * Learner "my quizzes" surface. Lists the PUBLISHED quizzes family-svc scopes
- * to THIS learner (ACCEPTED teacher link or classroom enrollment) with the
- * learner's own done/score state — never a fabricated status. Each card links
- * to the take-quiz surface at /quiz/[id].
+ * Learner "my quizzes" surface (design handoff D10, board 4c). Lists the
+ * PUBLISHED quizzes family-svc scopes to THIS learner (ACCEPTED teacher link
+ * or classroom enrollment) with the learner's own done/score state, never a
+ * fabricated status. Each card links to the runner at /quiz/[id].
  *
- * i18n: keys live under learner.quizzes.* — pending catalog entries (the
- * messages/*.json catalogs are owned by the translation pipeline). EN source
- * values are documented in the change report.
+ * Real status only, and no time pressure by default: a card says "New" or
+ * "Done", and a score renders ONLY where the server really returned one. No
+ * due date is shown, because quizzes carry none anywhere in the pipeline.
  */
 export function QuizzesClient() {
   const t = useTranslations("learner.quizzes");
   const tc = useTranslations("common");
+  const tt = useTranslations("tutors");
   const quizzes = useResult(() => api.listQuizzesForLearner(), []);
+  // Wire subjects are enum-ish keys ("math"), not learner copy: they render
+  // through the catalog, and an unmapped one renders as it arrived rather
+  // than as a guess.
+  const subjectLabel = (subject: string | null | undefined): string | null => {
+    if (!subject) return null;
+    const key = `subjects.${subject}`;
+    return tt.has(key as never) ? tt(key as never) : subject;
+  };
 
   return (
     <div className="mx-auto max-w-[900px] px-6 pb-16 pt-2 sm:px-8" data-testid="quiz-list-root">
@@ -58,7 +67,7 @@ export function QuizzesClient() {
             <Link
               key={q.id}
               href={`/quiz/${q.id}`}
-              className="flex items-center gap-4 rounded-[18px] border border-subtle bg-white p-5 shadow-card hover:border-primary-light"
+              className="flex min-h-[92px] items-center gap-4 rounded-[18px] border border-subtle bg-white p-5 shadow-card hover:border-primary-light focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <span className="grid size-[52px] shrink-0 place-items-center rounded-[16px] bg-primary/10 text-[26px]" aria-hidden>
                 {q.submitted ? "🏅" : "📝"}
@@ -66,15 +75,19 @@ export function QuizzesClient() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-heading text-[17px] font-bold text-ink">{q.title}</span>
                 <span className="mt-0.5 block text-[12.5px] font-bold text-muted-faint">
-                  {q.subject ? `${q.subject} · ` : ""}
+                  {subjectLabel(q.subject) ? `${subjectLabel(q.subject)} · ` : ""}
                   {t("questions", { count: q.questionCount })}
                 </span>
                 <span className="mt-1.5 flex items-center gap-2">
                   {q.submitted ? (
                     <>
-                      <span className="inline-flex items-center gap-1 rounded-pill bg-emerald-50 px-2.5 py-0.5 text-[11.5px] font-extrabold text-emerald-600">
+                      <span
+                        className="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold"
+                        style={{ background: "var(--learner-floor-bg, #ECFDF5)", color: "var(--learner-floor-fg, #065F46)" }}
+                      >
                         <Check className="size-3" aria-hidden /> {t("done")}
                       </span>
+                      {/* A score renders only where the server really has one. */}
                       {typeof q.pctCorrect === "number" && (
                         <span className="text-[12.5px] font-extrabold" style={{ color: masteryColor(q.pctCorrect) }}>
                           {t("score", { pct: q.pctCorrect })}
@@ -82,7 +95,10 @@ export function QuizzesClient() {
                       )}
                     </>
                   ) : (
-                    <span className="inline-flex items-center rounded-pill bg-primary/10 px-2.5 py-0.5 text-[11.5px] font-extrabold text-primary">
+                    <span
+                      className="inline-flex items-center rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold"
+                      style={{ background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-600, #7C3AED)" }}
+                    >
                       {t("new")}
                     </span>
                   )}
