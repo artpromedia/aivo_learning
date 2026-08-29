@@ -36,11 +36,17 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     deepLink: "/learner/stages",
   },
   {
-    role: "learner", id: "homework", route: "/learner/homework", mobileScreen: "homework",
-    labelKey: "learner.nav.homework", nativeLabelKey: "mobile.nav.homework",
+    // Design handoff D10: homework and classwork merged into ONE learner
+    // destination, "My work" (/learner/work). The tab keeps slot 3 and the
+    // notebook glyph; what changed is that it now answers "what do I have to
+    // do?" for BOTH synced classwork and AIVO-native homework instead of one
+    // of the two. /learner/homework stays live as the capture surface the
+    // feed links to, and /learner/classwork redirects to this route.
+    role: "learner", id: "work", route: "/learner/work", mobileScreen: "work",
+    labelKey: "learner.nav.work", nativeLabelKey: "mobile.nav.work",
     icon: "NotebookPen", nativeIcon: "notes",
     learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: 3,
-    deepLink: "/learner/homework",
+    deepLink: "/learner/work",
   },
   {
     // Aivo redesign W1: Calm is the PINNED regulation control in both shells
@@ -53,16 +59,12 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     learnerScoped: false, priority: 0, desktopSection: "workspace", tablet: "rail", phoneTab: null,
     deepLink: "/learner/calm",
   },
-  {
-    // Classroom Sync (ADR 0044): the unified external-classwork feed. Learner
-    // phone tabs are full (regulation-first), so it lives in the More top
-    // group at priority 1.
-    role: "learner", id: "classwork", route: "/learner/classwork", mobileScreen: "classwork",
-    labelKey: "learner.nav.classwork", nativeLabelKey: "mobile.nav.classwork",
-    icon: "RefreshCcw", nativeIcon: "refresh",
-    learnerScoped: false, priority: 1, desktopSection: "workspace", tablet: "rail", phoneTab: null,
-    deepLink: "/learner/classwork",
-  },
+  // Classroom Sync (ADR 0044) no longer has a learner destination of its own:
+  // design handoff D10 merged the external-classwork feed into "My work"
+  // above. Two nav rows landing on the same list is exactly the "where do I
+  // look?" load the merge exists to remove, so /learner/classwork is an alias
+  // (see ROUTE_ALIASES) rather than a second entry. The item detail at
+  // /learner/classwork/[itemId] is unchanged and reached from the feed.
   {
     role: "learner", id: "quizzes", route: "/learner/quizzes", mobileScreen: "quizzes",
     labelKey: "learner.nav.quizzes", nativeLabelKey: "mobile.nav.quizzes",
@@ -101,11 +103,15 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     deepLink: "/learner/special-needs",
   },
   {
-    role: "learner", id: "settings", route: "/learner/settings", mobileScreen: "settings",
-    labelKey: "learner.nav.settings", nativeLabelKey: "mobile.nav.settings",
+    // Design handoff D4: the learner's settings destination is My Learning
+    // Setup (/learner/setup). /learner/settings still resolves, as a redirect
+    // to this route, so existing deep links keep working. The mobile screen id
+    // is unchanged: the native Settings screen hosts the same four sections.
+    role: "learner", id: "settings", route: "/learner/setup", mobileScreen: "settings",
+    labelKey: "learner.nav.setup", nativeLabelKey: "mobile.nav.settings",
     icon: "Settings", nativeIcon: "settings",
     learnerScoped: false, priority: 2, desktopSection: "utility", tablet: "drawer", phoneTab: null,
-    deepLink: "/learner/settings",
+    deepLink: "/learner/setup",
   },
 
   // ── Parent ───────────────────────────────────────────────────────────────
@@ -567,4 +573,7 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
  */
 export const ROUTE_ALIASES: Readonly<Record<string, string>> = {
   "/therapist/clients": "/therapist/caseload",
+  // Design handoff D10: classwork merged into "My work". Teacher messages,
+  // notification deep links and bookmarks still point at the old list.
+  "/learner/classwork": "/learner/work",
 };

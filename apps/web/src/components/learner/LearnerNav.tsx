@@ -25,6 +25,9 @@ import { destinationForPath, phoneTabs, webDestinations } from "@aivo/nav-regist
 const EMOJI_BY_ID: Record<string, string> = {
   home: "🏠",
   tutors: "🧭",
+  // D10 renamed the homework destination to "work" (classwork and homework
+  // are one list now); both ids are kept so neither shell loses its glyph.
+  work: "📝",
   homework: "📝",
   rewards: "⭐",
   calm: "🫧",

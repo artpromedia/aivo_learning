@@ -280,6 +280,14 @@ export const LEARNER_KIND_VALUES = [
   "another_way",
   "show_me",
   "encourage",
+  // homework help-ladder rung kinds (packages/lesson-shell homework-journey
+  // HomeworkHintStepSpec.kind). The same closed four the ladder itself is
+  // built from, so hint_rung_shown can name the rung a learner really saw
+  // without widening the vocabulary to anything free-form.
+  "reread",
+  "prompt",
+  "scaffold",
+  "review_chat",
 ] as const;
 
 /**
