@@ -100,6 +100,17 @@
   --learner-warm-calm-fg: #0E7490;
   --learner-warm-calm-bg: #EBF7F8;
   --learner-warm-calm-border: #BFE3E8;
+  --learner-floor-bg: #ECFDF5;
+  --learner-floor-border: #A7F3D0;
+  --learner-floor-fg: #065F46;
+  --focus-scope-bg: #F0FDFA;
+  --focus-scope-border: #99F6E4;
+  --focus-scope-fg: #0F766E;
+  --state-degraded-bg: #FFFBEB;
+  --state-degraded-fg: #92400E;
+  --state-recovery-bg: #FEF2F2;
+  --state-recovery-fg: #991B1B;
+  --lowstim-page: #EFF0F2;
   --tutor-nova: var(--brand-600);
   --tutor-sage: var(--aivo-success);
   --tutor-spark: var(--aivo-accent);

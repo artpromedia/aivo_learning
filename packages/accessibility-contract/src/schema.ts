@@ -1,5 +1,5 @@
 /**
- * Zod validation for the accessibility contract — the web BFF entry.
+ * Zod validation for the accessibility contract: the web BFF entry.
  *
  * Separated from `./index` so the React Native bundle (which imports only the
  * zero-dependency `index`) never pulls in Zod. The schema is built FROM the
@@ -16,7 +16,7 @@ import {
 } from "./index";
 
 // `satisfies` guarantees, at compile time, that this shape has exactly the keys
-// of AccessibilityProfile — add a field to the type without a validator (or
+// of AccessibilityProfile: add a field to the type without a validator (or
 // vice-versa) and the build fails. This is the drift guard.
 const shape = {
   reducedMotion: z.boolean(),
@@ -29,9 +29,11 @@ const shape = {
   readAloud: z.boolean(),
   calmAudioCues: z.boolean(),
   hapticsEnabled: z.boolean(),
+  quietCelebration: z.boolean(),
   shorterSteps: z.boolean(),
   extraHints: z.boolean(),
   breakReminders: z.boolean(),
+  extraWaitTime: z.boolean(),
   keyboardOptimized: z.boolean(),
   aacEnabled: z.boolean(),
   aacInputMethod: z.enum(AAC_INPUT_METHODS),

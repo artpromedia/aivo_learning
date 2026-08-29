@@ -16,7 +16,7 @@ export type InterestSlug = string;
 export interface LearnerInterestSignal {
   slug: InterestSlug;
   /**
-   * Source of the signal — used to weight provenance. Self-report from a
+   * Source of the signal, used to weight provenance. Self-report from a
    * caregiver counts more than implicit clickstream.
    */
   source: "caregiver_intake" | "iep_signal" | "engagement" | "self_report" | "system";
@@ -36,7 +36,27 @@ export interface LearnerInterestProfile {
   signals: LearnerInterestSignal[];
 }
 
-/** A theme entry — bundled prompt vocabulary + asset palette. */
+/**
+ * Closed set of honest reasons an interest can rank where it does. Every
+ * code names the dominant signal source that produced the score, so a
+ * surface can tell the learner who put this here without inventing a
+ * story. There is no "because we think you will like it" code.
+ *
+ * Mapping from `LearnerInterestSignal["source"]`:
+ * - `caregiver_intake` -> `caregiver_pick`
+ * - `self_report`      -> `self_pick`
+ * - `iep_signal`       -> `iep_signal`
+ * - `engagement`       -> `engagement`
+ * - `system`           -> `system_default`
+ */
+export type InterestReasonCode =
+  | "caregiver_pick"
+  | "self_pick"
+  | "iep_signal"
+  | "engagement"
+  | "system_default";
+
+/** A theme entry: bundled prompt vocabulary plus asset palette. */
 export interface InterestTheme {
   slug: InterestSlug;
   /** Display label, e.g. "Dinosaurs". */
@@ -56,6 +76,6 @@ export interface InterestTheme {
   assetNamespaces: readonly string[];
   /** Age bands for which this theme is age-appropriate. */
   ageBands: readonly ("PK" | "K-2" | "3-5" | "6-8" | "9-12")[];
-  /** Sensory cautions — interests known to overload some learners. */
+  /** Sensory cautions: interests known to overload some learners. */
   sensoryCautions?: readonly ("loud_audio" | "fast_motion" | "flashing")[];
 }

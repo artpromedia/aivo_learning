@@ -14,16 +14,16 @@ module.exports = function babelConfig(api) {
             "@messages": "../../apps/web/messages",
             "@assets": "../../apps/web/public/assets",
             "@mobile": "./src",
-            // Canonical locale registry (zero-dependency source) — the same single source of
+            // Canonical locale registry (zero-dependency source): the same single source of
             // truth the web app and backend services consume, aliased to source so Metro
             // transpiles it like any other app file (mirrors the @messages pattern).
             "@aivo/i18n-contract": "../../packages/i18n-contract/src/index",
             // Client-side workspace packages the shared apps/web/src code imports.
             // apps/mobile sits outside the pnpm workspace, so these can't resolve from
-            // node_modules — alias each to its source, same pattern as i18n-contract.
+            // node_modules, so alias each to its source, same pattern as i18n-contract.
             // (@aivo/security itself stays un-aliased: it's server-only; auth.ts mirrors
             // the one constant it needs precisely to avoid pulling it into the RN bundle.
-            // Its password-policy-shared SUBPATH is the deliberate exception — a
+            // Its password-policy-shared SUBPATH is the deliberate exception, a
             // dependency-free contract module (same idea as learner-pin-policy) that
             // password screens import so their hints/gates can't drift from identity-svc.)
             "@aivo/security/password-policy-shared": "../../packages/security/src/password-policy-shared",
@@ -46,11 +46,23 @@ module.exports = function babelConfig(api) {
             "@aivo/nav-registry": "../../packages/nav-registry/src/index",
             "@aivo/identity-display": "../../packages/identity-display/src/index",
             "@aivo/state-contract": "../../packages/state-contract/src/index",
-            // Canonical IEP wire contracts (types + closed vocabularies only —
+            // Canonical IEP wire contracts (types + closed vocabularies only,
             // this app never imports the `/schema` Zod entry, so no runtime
             // dependency is pulled into the RN bundle). Same source-aliasing
             // pattern as every other @aivo/* package above.
             "@aivo/iep-contracts": "../../packages/iep-contracts/src/index",
+            // Learner presentation resolution (safe_unknown, the support floor,
+            // the representation record). Two entries for the same pure file:
+            // the explicit file specifier first, so module-resolver matches it
+            // before the shorter prefix and does not append the file segment
+            // twice, then the subpath the shared code actually imports.
+            // Do NOT alias the bare "@aivo/learner-ui" package root: it is
+            // web-DOM React and must never enter the RN bundle. Only this
+            // module is safe here, and it stays that way only while it has no
+            // imports at all (its own test asserts that).
+            "@aivo/learner-ui/presentation/safeUnknown":
+              "../../packages/learner-ui/src/presentation/safeUnknown",
+            "@aivo/learner-ui/presentation": "../../packages/learner-ui/src/presentation/safeUnknown",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

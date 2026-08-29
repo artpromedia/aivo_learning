@@ -30,6 +30,9 @@
       "@aivo/security/password-policy-shared": [
         "../../packages/security/src/password-policy-shared"
       ],
+      "@aivo/learner-ui/presentation": [
+        "../../packages/learner-ui/src/presentation/safeUnknown"
+      ],
       "@aivo/scratch-pad": [
         "../../packages/scratch-pad/src/index"
       ],

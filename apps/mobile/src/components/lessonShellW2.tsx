@@ -363,14 +363,16 @@ interface SupportItem {
 }
 
 /**
- * W2 §4.7 support bottom sheet: the eight supports in the prototype's fixed
- * order — read aloud · show me differently · hint · scratchpad · ask tutor ·
- * take a break · AAC & input · save & exit — filtered by the shared
- * contract's hiddenSupportItems, first-word labels (subs hidden) for
- * Low/Non-Verbal. Scratchpad is omitted on this surface exactly as on web
- * (no in-lesson scratchpad exists — no dead controls). The hint box is fed
- * by the SERVER's revealed hints; its final rung opens the tutor chat to
- * review the attempt together.
+ * W2 §4.7 support bottom sheet: the supports in the prototype's fixed
+ * order, read aloud · show me differently · hint · ask tutor · take a break ·
+ * AAC & input · save & exit. Nothing is ever filtered out (rule 6): the
+ * shared contract decides how each item is DRAWN
+ * (presentation.supportRepresentation), never whether it exists. First-word
+ * labels (subs hidden) still apply for Low/Non-Verbal. Scratchpad is not
+ * composed on this surface yet because no in-lesson scratchpad exists on
+ * native, and a dead control is worse than a missing one; wiring it is the
+ * next-wave tray redesign. The hint box is fed by the SERVER's revealed
+ * hints; its final rung opens the tutor chat to review the attempt together.
  */
 export function SupportSheet({
   tutor,
@@ -398,7 +400,11 @@ export function SupportSheet({
     { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
     { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];
-  const items = all.filter((item) => !presentation.hiddenSupportItems.has(item.id));
+  // Rule 6: a support is re-presented, never removed. Nothing is filtered
+  // out of the sheet for any profile or mode; the shared presentation
+  // contract only decides HOW each item is drawn
+  // (presentation.supportRepresentation).
+  const items = all;
   const compact = presentation.compactSupportLabels;
   const compactLabel = (label: string) => label.split(/\s+/)[0] ?? label;
 
