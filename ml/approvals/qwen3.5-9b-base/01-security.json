@@ -1,10 +1,18 @@
 {
-  "snapshotId": "snap-70c5dc93c740cafc",
-  "weightsDigest": "sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1",
-  "reviewer": "ofemekapongofem@gmail.com",
   "decidedAt": "2026-08-28T22:30:00Z",
   "fromState": "metadata_unverified",
-  "toState": "security_reviewed",
+  "rationale": "Automated inspection of the acquired snapshot returned no issues. Verified directly against the bytes: weights are safetensors-only (4 shards; no .bin, .pt, .pth, .pkl, .ckpt, .h5, .msgpack and no .py anywhere in the snapshot); config.json declares no auto_map, so no remote-code hook exists and trust_remote_code remains unnecessary; verify_cache re-hashed all 15 files and every digest matched. MATERIAL FINDING the reviewer must weigh: this checkpoint is a VISION-LANGUAGE model (Qwen3_5ForConditionalGeneration, vision_config present, 333 of 775 tensors in the vision tower), not the text-only dense_causal_lm the intent record asserted. Image and video parsing is additional attack surface relative to a text-only decoder. Cleared by the release authority in session 01Xgjg5X.",
   "reviewKind": "security",
-  "rationale": "Automated inspection of the acquired snapshot returned no issues. Verified directly against the bytes: weights are safetensors-only (4 shards; no .bin, .pt, .pth, .pkl, .ckpt, .h5, .msgpack and no .py anywhere in the snapshot); config.json declares no auto_map, so no remote-code hook exists and trust_remote_code remains unnecessary; verify_cache re-hashed all 15 files and every digest matched. MATERIAL FINDING the reviewer must weigh: this checkpoint is a VISION-LANGUAGE model (Qwen3_5ForConditionalGeneration, vision_config present, 333 of 775 tensors in the vision tower), not the text-only dense_causal_lm the intent record asserted. Image and video parsing is additional attack surface relative to a text-only decoder. Cleared by the release authority in session 01Xgjg5X."
+  "reviewer": "ofemekapongofem@gmail.com",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:c137e8837a34575edd9d887ccabf21c2a591d0f7248861cc5deb3bb589a40fc1",
+    "signature": "ee04b23b2d0c03baf17ae391af07f77680271254d63e8dc90caff26fa09f7af8",
+    "signedAt": "2026-08-29T01:40:43Z",
+    "signer": "ofemekapongofem@gmail.com"
+  },
+  "snapshotId": "snap-70c5dc93c740cafc",
+  "toState": "security_reviewed",
+  "weightsDigest": "sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1"
 }

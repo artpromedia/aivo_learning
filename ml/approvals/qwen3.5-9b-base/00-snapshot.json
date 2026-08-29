@@ -1,5 +1,43 @@
 {
-  "approvalState": "metadata_unverified",
+  "approvalState": "license_reviewed",
+  "approvals": [
+    {
+      "decidedAt": "2026-08-28T22:30:00Z",
+      "fromState": "metadata_unverified",
+      "rationale": "Automated inspection of the acquired snapshot returned no issues. Verified directly against the bytes: weights are safetensors-only (4 shards; no .bin, .pt, .pth, .pkl, .ckpt, .h5, .msgpack and no .py anywhere in the snapshot); config.json declares no auto_map, so no remote-code hook exists and trust_remote_code remains unnecessary; verify_cache re-hashed all 15 files and every digest matched. MATERIAL FINDING the reviewer must weigh: this checkpoint is a VISION-LANGUAGE model (Qwen3_5ForConditionalGeneration, vision_config present, 333 of 775 tensors in the vision tower), not the text-only dense_causal_lm the intent record asserted. Image and video parsing is additional attack surface relative to a text-only decoder. Cleared by the release authority in session 01Xgjg5X.",
+      "reviewKind": "security",
+      "reviewer": "ofemekapongofem@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:c137e8837a34575edd9d887ccabf21c2a591d0f7248861cc5deb3bb589a40fc1",
+        "signature": "ee04b23b2d0c03baf17ae391af07f77680271254d63e8dc90caff26fa09f7af8",
+        "signedAt": "2026-08-29T01:40:43Z",
+        "signer": "ofemekapongofem@gmail.com"
+      },
+      "snapshotId": "snap-70c5dc93c740cafc",
+      "toState": "security_reviewed",
+      "weightsDigest": "sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1"
+    },
+    {
+      "decidedAt": "2026-08-28T22:30:00Z",
+      "fromState": "security_reviewed",
+      "rationale": "License reviewed against the FROZEN text captured in the immutable snapshot, not upstream metadata. LICENSE is the verbatim Apache License 2.0 (202 lines; licenseTextDigest sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660). Apache-2.0 sits on the permissive allowlist, permits commercial use and derivative works, and imposes no derivative-naming requirement, so it does not conflict with the closed aivo-* model-family contract enforced in model-serving-svc. Cleared by the release authority in session 01Xgjg5X.",
+      "reviewKind": "legal",
+      "reviewer": "ofemekapongofem@gmail.com",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:4e0cfb99b0081e2112b32c7515f09a3fcb98dc845a84287e8a204d4c076400b6",
+        "signature": "f1f98e433822e45866a884465f909878376bd10147f09d49ff16dc940e6d35f4",
+        "signedAt": "2026-08-29T01:41:18Z",
+        "signer": "ofemekapongofem@gmail.com"
+      },
+      "snapshotId": "snap-70c5dc93c740cafc",
+      "toState": "license_reviewed",
+      "weightsDigest": "sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1"
+    }
+  ],
   "candidateId": "qwen3.5-9b-base",
   "capturedAt": "2026-08-28T22:13:58Z",
   "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
