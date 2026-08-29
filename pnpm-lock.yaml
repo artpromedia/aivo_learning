@@ -2250,6 +2250,9 @@ importers:
       '@aivo/feature-flags':
         specifier: workspace:*
         version: link:../../packages/feature-flags
+      '@aivo/i18n-contract':
+        specifier: workspace:*
+        version: link:../../packages/i18n-contract
       '@aivo/lesson-media':
         specifier: workspace:*
         version: link:../../packages/lesson-media

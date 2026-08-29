@@ -1716,6 +1716,20 @@
       "when": 1788000200010,
       "tag": "0244_e2e_fixture_leases",
       "breakpoints": true
+    },
+    {
+      "idx": 243,
+      "version": "7",
+      "when": 1788000200011,
+      "tag": "0245_learner_interest_controls",
+      "breakpoints": true
+    },
+    {
+      "idx": 244,
+      "version": "7",
+      "when": 1788000200012,
+      "tag": "0246_accommodation_change_requests",
+      "breakpoints": true
     }
   ]
 }
