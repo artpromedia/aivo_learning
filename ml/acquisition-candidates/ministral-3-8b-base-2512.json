@@ -41,9 +41,10 @@
     "note": "The record previously asserted a hand-chosen family name that no checkpoint declares. architectureFamily must equal the `model_type` in the checkpoint's own config.json, because that is the key the QLoRA target-module map is looked up by."
   },
   "capturedFromSnapshot": {
-    "snapshotId": "snap-abe1f074b331f4f5",
-    "weightsDigest": "sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679",
+    "snapshotId": null,
+    "weightsDigest": null,
     "licenseTextDigest": null,
+    "identityNote": "Identity fields stay null in the committed spec (the qwen precedent): acquisition OUTPUT lives in ml/approvals/ministral-3-8b-base-2512/00-snapshot.json, and the model-intake gate refuses a committed snapshotId/weightsDigest here as a faked acquisition. The architecture FACTS below are corrections captured from the real bytes.",
     "licenseDeclaration": {
       "identifier": "apache-2.0",
       "note": "No standalone LICENSE file ships in this repository. The declaration above is read from the FROZEN model card in this snapshot; legal review covers the canonical SPDX text of the declared license plus the frozen card.",
