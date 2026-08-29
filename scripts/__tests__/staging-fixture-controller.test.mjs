@@ -1863,6 +1863,65 @@ test("the roles component carries only roles a real sign-in PROVED", async () =>
   assert.match(pcOf(scoped, "roles.exact").detail, /no role membership was exercised/);
 });
 
+test("the web's lowercase role dialect satisfies roles.exact — same fact, different dialect (run 33234254612)", async () => {
+  // The live /api/auth/token answers `role=parent` (apps/web ROLE_MAP maps
+  // identity-svc's UPPERCASE enum to the frontend's lowercase union). The
+  // contract speaks identity-svc; the dialect difference is not a mismatch.
+  const { api, env } = await convergedFixture();
+  const native = api.family.tokenSignIn.bind(api.family);
+  api.family.tokenSignIn = async (email, password) => {
+    const r = await native(email, password);
+    return r.ok ? { ...r, role: String(r.role).toLowerCase(), detail: `role=${String(r.role).toLowerCase()}` } : r;
+  };
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.equal(pcOf(result, "roles.exact").status, "pass");
+  assert.match(pcOf(result, "roles.exact").detail, /parent\.primary=PARENT/, "the projection speaks the contract dialect");
+  assert.equal(pcOf(result, "state.converged").status, "pass", "a dialect is never a divergence");
+  assert.deepEqual(result.blockingFailures, []);
+
+  // A REAL mismatch still fails through the normalization — dialect handling
+  // must never launder a genuinely wrong role.
+  api.family.tokenSignIn = async (email, password) => {
+    const r = await native(email, password);
+    if (!r.ok) return r;
+    const role = email === TEACHER_EMAIL ? "parent" : String(r.role).toLowerCase();
+    return { ...r, role, detail: `role=${role}` };
+  };
+  const wrong = await runController(...opts("converge", api, { env }));
+  assert.equal(pcOf(wrong, "roles.exact").status, "fail");
+  assert.match(pcOf(wrong, "roles.exact").detail, /teacher\.primary expected TEACHER, signed in as PARENT/);
+});
+
+test("a --only that excludes a contract learner still converges the namespace to exactness (run 33234254612)", async () => {
+  // roster.exact is namespace-wide by design — a lane restricted to the
+  // aliases its flows read must still find (and leave) the WHOLE E2E
+  // namespace exact. So a converge that owns the roster may create a contract
+  // learner its --only never named; otherwise the invariant is unsatisfiable
+  // for scoped runs against drifted staging (the seed-preflight deadlock).
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const only = ["parent.primary", "learner.alpha", "learner.beta", "billing.pro_upgrade_subject"];
+
+  const result = await runController(...opts("converge", api, { env, only }));
+
+  assert.ok(
+    calls.createLearner.some((c) => c.firstName === "Setup E2E"),
+    "the unselected contract learner is created — namespace repair is not scoped by --only",
+  );
+  assert.equal(pcOf(result, "roster.exact").status, "pass");
+  assert.equal(result.manifest.roster.actualCount, 3);
+  assert.equal(pcOf(result, "state.converged").status, "pass");
+  assert.deepEqual(result.blockingFailures, []);
+
+  // The alias itself stays EXCLUDED in the manifest — the namespace claim
+  // lives in the postconditions, not in a verification the flows never ran.
+  const excluded = entryOf(result.manifest, "learner.setup_incomplete");
+  assert.equal(excluded.verification.status, "unverified");
+  assert.match(excluded.verification.reason, /^excluded by --only/);
+});
+
 test("the canonical hash MOVES when the contract moves, and drift shows up as a before/after split", async () => {
   const { api, state, env } = await convergedFixture();
   const session = await api.family.login(PARENT_EMAIL, PARENT_PW);

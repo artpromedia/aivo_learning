@@ -1227,6 +1227,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   /** Role memberships PROVEN this run (by a real sign-in), alias → role. */
   const observedRoles: Record<string, string> = {};
   /**
+   * Wire → contract dialect. The web deliberately maps identity-svc's
+   * UPPERCASE role enum to its lowercase Role union (apps/web
+   * lib/auth/identity.ts ROLE_MAP), so /api/auth/token answers `role=parent`
+   * for the account the contract calls PARENT. The two dialects carry the
+   * same fact; the contract speaks identity-svc, so observations are
+   * normalized to it before any comparison or projection.
+   */
+  const contractRoleDialect = (role: string): string => role.trim().toUpperCase();
+  /**
    * The aliases whose role a real sign-in actually established this run.
    *
    * Roles have no separate BEFORE state, and that is not an omission: the
@@ -1639,9 +1648,16 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // Ready-state learners must be genuinely past Setup; the setup alias
         // must stay genuinely pre-Setup — never the same learner as both.
         const wantReady = which !== "setup";
+        // roster.exact is NAMESPACE-WIDE — it demands every contract learner
+        // regardless of --only — so the repair permission must be namespace-wide
+        // too: a lane that owns the roster (repairNamespace) may create/repair a
+        // contract learner its --only never named, or the invariant would be
+        // unsatisfiable by construction for scoped runs against drifted staging
+        // (run 33234254612: setup_incomplete missing, excluded, converge failed).
+        const rosterScoped = sel(alias) || repairNamespace;
         let learner = findCanonical(roster, name);
         let action: FixtureEntry["action"] = "reused";
-        if (!learner && mutating && sel(alias)) {
+        if (!learner && mutating && rosterScoped) {
           learner = await api.family.createLearner(session, { firstName: name, gradeBand: band });
           const after = await api.family.canonicalLearnerIds(session);
           if (!after.has(learner.id)) {
@@ -1674,7 +1690,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // Readiness drift is a REPAIR of evidence rows that already exist, not a
         // creation — so `preflight` heals it too (that is exactly what a
         // lane-local reconvergence is for). It still never creates a learner.
-        if (setup !== wantReady && convergesNamespace && sel(alias) && mayMutateLeased) {
+        if (setup !== wantReady && convergesNamespace && rosterScoped && mayMutateLeased) {
           // Converge the evidence rows through the trusted fixture route,
           // then re-read the ordinary roster and judge from THAT alone.
           if (!api.fixtures?.learnerReadiness) {
@@ -1726,7 +1742,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             alias,
             action,
             failedV(
-              convergesNamespace && sel(alias)
+              convergesNamespace && rosterScoped
                 ? "learner readiness fixture ran but the ordinary roster still reports setup_needed — the evidence rows (learner_assessments/learner_baselines) did not converge; inspect the web deployment"
                 : `setup incomplete (submitted parent assessment + baseline evidence missing) and verb=${verb} does not converge readiness (run provision, preflight, or converge)`,
             ),
@@ -1738,7 +1754,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             alias,
             action,
             failedV(
-              convergesNamespace && sel(alias)
+              convergesNamespace && rosterScoped
                 ? "setup-incomplete learner still reads setup complete after evidence removal — an active IEP or foreign evidence row keeps it active; inspect the web store"
                 : `learner drifted to setup-complete and verb=${verb} does not repair (run provision or converge)`,
             ),
@@ -1854,7 +1870,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       );
 
       const rosterOk = rosterReport.exact && unresolvedAliases.length === 0 && duplicateNames.length === 0;
-      if (tok.ok) observedRoles["parent.primary"] = tok.role ?? "PARENT";
+      if (tok.ok) observedRoles["parent.primary"] = contractRoleDialect(tok.role ?? "PARENT");
       if (tok.ok && me.ok && rosterOk && alphaId && betaId) {
         put(
           "parent.primary",
@@ -2695,7 +2711,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
       const tok = await api.family.tokenSignIn(teacherEmail, teacherPassword);
       if (tok.ok) {
-        observedRoles["teacher.primary"] = tok.role ?? "TEACHER";
+        observedRoles["teacher.primary"] = contractRoleDialect(tok.role ?? "TEACHER");
         put("teacher.primary", action, verified(`teacher sign-in ok (${tok.detail})`), {}, { role: "TEACHER" });
       } else {
         put("teacher.primary", action, failedV(`teacher sign-in failed: ${tok.detail}`));
