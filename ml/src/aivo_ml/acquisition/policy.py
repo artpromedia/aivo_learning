@@ -71,6 +71,25 @@ DEFAULT_ALLOWED_FILE_PATTERNS: tuple[str, ...] = (
     "vocab*",
 )
 
+#: SPDX identifiers a model card's YAML front matter may declare to satisfy
+#: the license role when the repository ships NO standalone LICENSE file
+#: (mistralai's 2512 repos are the motivating case: Apache-2.0, declared in
+#: README front matter only). CLOSED and deliberately short — a permissive,
+#: well-known license whose canonical text legal can review. Anything else
+#: (llama*, gemma, "other", absent) still refuses the acquisition: a
+#: declaration we cannot review is the same as no license.
+MODEL_CARD_LICENSE_DECLARATION_ALLOWLIST: tuple[str, ...] = (
+    "apache-2.0",
+    "mit",
+    "bsd-3-clause",
+)
+
+#: Mistral-native full-weight duplicates. When sharded HF weights exist in
+#: the same listing these are REDUNDANT — acquiring both doubles the
+#: transfer and the immutable cache for zero verification value. Skipped
+#: with a recorded note; still acquired when they are the ONLY weights.
+REDUNDANT_WEIGHT_PATTERNS: tuple[str, ...] = ("consolidated*.safetensors",)
+
 #: Pickle-family weight formats, refused always.
 DEFAULT_FORBIDDEN_WEIGHT_PATTERNS: tuple[str, ...] = (
     "*.bin",

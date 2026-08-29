@@ -502,3 +502,82 @@ def test_committed_candidate_records_pass_the_identity_gate(tmp_path):
         assert resolved.strip(), f"{spec.name}: acquire() would refuse this record"
         # And the pinned revision is immutable, so acquisition is reproducible.
         assert AcquisitionPolicy().check_revision(candidate["revision"]) == [], spec.name
+
+
+# ── License-by-declaration + redundant consolidated weights ───────────
+# (mistralai's 2512 repos: no LICENSE file; Apache-2.0 declared in README
+# front matter; consolidated.safetensors shipped beside the HF shards.)
+
+
+def _mistral_shaped_repo(tmp_path, front_matter="---\nlicense: apache-2.0\n---\n",
+                         consolidated=True):
+    import numpy as np
+    from safetensors.numpy import save_file
+
+    repo = make_repo(
+        tmp_path / "repos",
+        omit=("LICENSE.txt", "NOTICE.txt"),
+        extra={"README.md": front_matter + "# Synthetic Mistral-shaped model\n"},
+    )
+    if consolidated:
+        save_file({"w": np.ones((2, 2), dtype=np.float32)},
+                  str(repo / "consolidated.safetensors"))
+    return repo
+
+
+def test_missing_license_file_is_satisfied_by_frozen_front_matter_declaration(tmp_path):
+    _mistral_shaped_repo(tmp_path)
+    snapshot, _receipt = run_acquire(tmp_path, allow_unsigned=True)
+    decl = snapshot["licenseDeclaration"]
+    assert decl["identifier"] == "apache-2.0"
+    assert decl["source"] == "README.md:front-matter"
+    assert snapshot["licenseTextDigest"] is None
+    # The decision rests on frozen snapshot content, and says so.
+    assert "FROZEN model card" in decl["note"]
+
+
+def test_no_license_file_and_no_declaration_still_refuses(tmp_path):
+    _mistral_shaped_repo(tmp_path, front_matter="")
+    with pytest.raises(AcquisitionRefused) as exc:
+        run_acquire(tmp_path, allow_unsigned=True)
+    assert any("license-unresolvable" in i for i in exc.value.issues)
+
+
+@pytest.mark.parametrize("declared", ["llama3.1", "gemma", "other", "cc-by-nc-4.0"])
+def test_non_allowlisted_declaration_refuses(tmp_path, declared):
+    _mistral_shaped_repo(tmp_path, front_matter=f"---\nlicense: {declared}\n---\n")
+    with pytest.raises(AcquisitionRefused) as exc:
+        run_acquire(tmp_path, allow_unsigned=True)
+    assert any("license-declaration-not-allowlisted" in i for i in exc.value.issues)
+
+
+def test_a_license_file_still_wins_over_any_declaration(tmp_path):
+    make_repo(tmp_path / "repos", extra={"README.md": "---\nlicense: other\n---\n# m\n"})
+    snapshot, _ = run_acquire(tmp_path, allow_unsigned=True)
+    # LICENSE.txt exists, so the file path is taken and no declaration is used.
+    assert snapshot["licenseTextDigest"] is not None
+    assert snapshot["licenseDeclaration"] is None
+
+
+def test_consolidated_weights_are_skipped_when_shards_exist(tmp_path):
+    _mistral_shaped_repo(tmp_path, consolidated=True)
+    snapshot, receipt = run_acquire(tmp_path, allow_unsigned=True)
+    paths = [f["path"] for f in snapshot["fileManifest"]]
+    assert "model.safetensors" in paths
+    assert "consolidated.safetensors" not in paths
+    # The skip is RECORDED, not silent — the receipt names the file.
+    assert (
+        "not-acquired:redundant-consolidated:consolidated.safetensors"
+        in receipt.issues
+    )
+
+
+def test_consolidated_only_weights_are_still_acquired(tmp_path):
+    import numpy as np
+    from safetensors.numpy import save_file
+
+    repo = make_repo(tmp_path / "repos", omit=("model.safetensors",))
+    save_file({"w": np.ones((2, 2), dtype=np.float32)},
+              str(repo / "consolidated.safetensors"))
+    snapshot, _ = run_acquire(tmp_path, allow_unsigned=True)
+    assert "consolidated.safetensors" in [f["path"] for f in snapshot["fileManifest"]]

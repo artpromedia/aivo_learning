@@ -67,7 +67,11 @@ from aivo_ml.acquisition.cache import (
     write_manifest,
 )
 from aivo_ml.acquisition.inspection import inspect_snapshot_metadata
-from aivo_ml.acquisition.policy import AcquisitionPolicy
+from aivo_ml.acquisition.policy import (
+    MODEL_CARD_LICENSE_DECLARATION_ALLOWLIST,
+    REDUNDANT_WEIGHT_PATTERNS,
+    AcquisitionPolicy,
+)
 from aivo_ml.acquisition.providers import (
     FetchFailed,
     FileTooLarge,
@@ -93,8 +97,29 @@ _REQUIRED_ROLES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("tokenizer", TOKENIZER_FILE_PATTERNS),
     ("config.json", (CONFIG_FILENAME,)),
     ("model-card(README*)", MODEL_CARD_PATTERNS),
-    ("license(LICENSE*)", LICENSE_FILE_PATTERNS),
 )
+
+#: The license role resolves in TWO steps rather than one pattern: a
+#: standalone ``LICENSE*`` file when the repository ships one, else an
+#: allowlisted SPDX identifier declared in the model card's YAML front
+#: matter (fetched and frozen BEFORE any weight byte moves). Repositories
+#: like mistralai's 2512 series ship no LICENSE file at all; refusing them
+#: outright was wrong, but trusting hub metadata would be worse — the
+#: declaration must live in the frozen snapshot itself.
+
+
+def _front_matter_license(model_card_text: str) -> str | None:
+    """The `license:` key of the card's leading YAML front matter, or None."""
+    lines = model_card_text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return None
+    for line in lines[1:]:
+        if line.strip() == "---":
+            return None
+        key, sep, value = line.partition(":")
+        if sep and key.strip().lower() == "license":
+            return value.strip().strip("\"'").lower() or None
+    return None
 
 
 class AcquisitionRefused(RuntimeError):
@@ -261,12 +286,85 @@ def acquire(
             issues.append(
                 f"file-exceeds-max-file-bytes:{entry.name}:{entry.byte_size}>{policy.max_file_bytes}"
             )
+    # Redundant full-weight duplicates (consolidated.safetensors beside the
+    # sharded HF weights): acquiring both doubles the transfer and the
+    # immutable cache for zero verification value. Skipped with a note; a
+    # repo whose ONLY weights are consolidated still acquires them.
+    redundant = [
+        e for e in acquirable
+        if _matches_any(e.name, REDUNDANT_WEIGHT_PATTERNS)
+    ]
+    if redundant and any(
+        _matches_any(e.name, WEIGHT_FILE_PATTERNS)
+        and not _matches_any(e.name, REDUNDANT_WEIGHT_PATTERNS)
+        for e in acquirable
+    ):
+        acquirable = [e for e in acquirable if e not in redundant]
+        redundant_names = [e.name for e in redundant]
+    else:
+        redundant_names = []
+
     declared_total = sum(e.byte_size for e in acquirable)
     if declared_total > policy.max_total_bytes:
         issues.append(f"total-exceeds-max-total-bytes:{declared_total}>{policy.max_total_bytes}")
     for role, patterns in _REQUIRED_ROLES:
         if not any(_matches_any(e.name, patterns) for e in acquirable):
             issues.append(f"missing-required-file:{role}")
+
+    # License role, step 1: a standalone LICENSE* file in the listing.
+    license_declaration: dict[str, Any] | None = None
+    if not any(_matches_any(e.name, LICENSE_FILE_PATTERNS) for e in acquirable):
+        # Step 2: the frozen model card's front-matter declaration. The card
+        # is fetched NOW (it is kilobytes) so the decision precedes any
+        # weight byte and rests on snapshot content, never hub metadata.
+        card_entry = next(
+            (e for e in acquirable if _matches_any(e.name, MODEL_CARD_PATTERNS)), None
+        )
+        if card_entry is None:
+            issues.append("missing-required-file:license(LICENSE*)")
+        else:
+            import tempfile
+
+            with tempfile.TemporaryDirectory(prefix="aivo-card-probe-") as probe_dir:
+                probe_dest = Path(probe_dir) / card_entry.name
+                try:
+                    fetch_with_retries(
+                        provider, repo, effective_revision, card_entry.name,
+                        probe_dest, policy.max_file_bytes,
+                        max_retries=policy.max_retries,
+                        base_delay_seconds=policy.retry_base_delay_seconds,
+                        sleep=sleep,
+                    )
+                except (FetchFailed, FileTooLarge, SpecialFileRefused) as exc:
+                    issues.append(f"license-unresolvable:model-card-fetch-failed:{exc}")
+                    card_text = None
+                else:
+                    card_text = probe_dest.read_text(encoding="utf-8", errors="replace")
+            if card_text is not None:
+                declared = _front_matter_license(card_text)
+                if declared is None:
+                    issues.append(
+                        "license-unresolvable: no LICENSE* file and the model card "
+                        "front matter declares no license"
+                    )
+                elif declared not in MODEL_CARD_LICENSE_DECLARATION_ALLOWLIST:
+                    issues.append(
+                        f"license-declaration-not-allowlisted:{declared!r}: only "
+                        f"{', '.join(MODEL_CARD_LICENSE_DECLARATION_ALLOWLIST)} may "
+                        "satisfy the license role by declaration"
+                    )
+                else:
+                    license_declaration = {
+                        "identifier": declared,
+                        "source": f"{card_entry.name}:front-matter",
+                        "note": (
+                            "No standalone LICENSE file ships in this repository. "
+                            "The declaration above is read from the FROZEN model "
+                            "card in this snapshot; legal review covers the "
+                            "canonical SPDX text of the declared license plus the "
+                            "frozen card."
+                        ),
+                    }
     if issues:
         raise _fail(issues)
 
@@ -275,6 +373,7 @@ def acquire(
     dest_dir = snapshot_dir(cache_root, provider_name, org, name, effective_revision)
     file_rows: list[dict[str, Any]] = []
     notes: list[str] = [f"not-acquired:not-allowlisted:{p}" for p in skipped]
+    notes += [f"not-acquired:redundant-consolidated:{p}" for p in redundant_names]
     for entry in acquirable:
         try:
             result, attempts = fetch_with_retries(
@@ -350,6 +449,7 @@ def acquire(
         "configDigest": digests["configDigest"],
         "modelCardDigest": digests["modelCardDigest"],
         "licenseTextDigest": digests["licenseDigest"],
+        "licenseDeclaration": license_declaration,
         "noticeDigest": digests["noticeDigest"],
         "fileManifestDigest": manifest_digest(manifest),
         "sbomDigest": sbom_digest(sbom),

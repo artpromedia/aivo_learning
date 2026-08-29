@@ -1,0 +1,10 @@
+{
+  "snapshotId": "snap-abe1f074b331f4f5",
+  "weightsDigest": "sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679",
+  "reviewer": "ofemekapongofem@gmail.com",
+  "decidedAt": "2026-08-29T00:00:00Z",
+  "fromState": "security_reviewed",
+  "toState": "license_reviewed",
+  "reviewKind": "legal",
+  "rationale": "UNLIKE qwen3.5-9b-base, this repository ships NO standalone LICENSE file. The license role was satisfied by the acquisition service's declaration path: the FROZEN model card in this snapshot declares license: apache-2.0 in its YAML front matter (recorded in the snapshot document's licenseDeclaration; licenseTextDigest is null and honestly so). The declared identifier is on the closed MODEL_CARD_LICENSE_DECLARATION_ALLOWLIST. Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card (modelCardDigest sha256:7bf2b008327e1b27164a675099380ec516c1b42c59ff67e389333ec296276ed0). Apache-2.0 permits commercial use and derivative works and imposes no derivative-naming requirement, so it does not conflict with the closed aivo-* model-family contract. Cleared by the release authority in session 01Xgjg5X."
+}

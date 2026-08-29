@@ -6,12 +6,12 @@
   "revision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
   "displayName": "Ministral 3 8B Base 2512",
   "architectureFamily": "mistral3",
-  "modelType": "dense_causal_lm",
+  "modelType": "multimodal_conditional_generation",
   "trainingStage": "base",
   "evaluationTrack": "base_bakeoff",
-  "parameterCountM": null,
-  "contextLength": null,
-  "tokenizerRef": null,
+  "parameterCountM": 8918,
+  "contextLength": 262144,
+  "tokenizerRef": "LlamaTokenizerFast",
   "licenseIdentifier": "unverified",
   "approvalState": "metadata_unverified",
   "metadataVerified": false,
@@ -39,5 +39,27 @@
     ],
     "correctedFrom": "ministral_3",
     "note": "The record previously asserted a hand-chosen family name that no checkpoint declares. architectureFamily must equal the `model_type` in the checkpoint's own config.json, because that is the key the QLoRA target-module map is looked up by."
+  },
+  "capturedFromSnapshot": {
+    "snapshotId": "snap-abe1f074b331f4f5",
+    "weightsDigest": "sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679",
+    "licenseTextDigest": null,
+    "licenseDeclaration": {
+      "identifier": "apache-2.0",
+      "note": "No standalone LICENSE file ships in this repository. The declaration above is read from the FROZEN model card in this snapshot; legal review covers the canonical SPDX text of the declared license plus the frozen card.",
+      "source": "README.md:front-matter"
+    },
+    "architectures": [
+      "Mistral3ForConditionalGeneration"
+    ],
+    "declaredModelType": "mistral3",
+    "visionTowerPresent": true,
+    "visionTensors": 218,
+    "totalTensors": 531,
+    "textLayers": 34,
+    "textHiddenSize": 4096,
+    "numKeyValueHeads": 8,
+    "vocabSize": 131072,
+    "note": "Captured from the acquired bytes. VISION-LANGUAGE model (Mistral3ForConditionalGeneration, 218 of 531 tensors in the vision tower). No standalone LICENSE file ships in the repository; the license role was satisfied by the frozen model card's front-matter declaration (apache-2.0) under the closed declaration allowlist. consolidated.safetensors (17.8GB Mistral-native duplicate of the sharded weights) was recorded and NOT acquired."
   }
 }
