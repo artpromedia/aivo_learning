@@ -59,6 +59,14 @@ export async function POST(req: Request) {
       tenantId: auth.actor.tenantId,
     });
     const family = await repo.listForFamily(auth.actor.id);
+    // Same guardianship gate as the apply endpoint: a caller who guards no learners gets a
+    // refusal, not an empty preview a client could mistake for a permitted-but-quiet state.
+    if (family.length === 0) {
+      return NextResponse.json(
+        { status: "error", code: "LANGUAGE_PREFERENCE_FORBIDDEN", hint: "Caller has no guarded learners" },
+        { status: 403 },
+      );
+    }
     const plans = planCascade(family, WEB_CASCADE_SCOPES, overrideLearnerIds);
     const byId = new Map(family.map((l) => [l.learnerId, l]));
 

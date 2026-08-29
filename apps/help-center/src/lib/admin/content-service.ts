@@ -54,8 +54,22 @@ export interface VersionRecord {
 export class HelpPermissionError extends Error {
   constructor(public permission: HelpPermission) { super(`Missing permission: ${permission}`); this.name = "HelpPermissionError"; }
 }
+/** Stable, catalog-addressable reasons a workflow mutation can be refused. The admin UI maps
+ *  a code to a translated sentence (admin.errors.*) — the English `message` is for logs. */
+export const HELP_WORKFLOW_ERROR_CODES = [
+  "draftNotFound",
+  "archivedLocked",
+  "submitOnlyDraft",
+  "approveOnlyInReview",
+  "alreadyPublished",
+  "publishNeedsApproval",
+  "versionNotFound",
+  "generic",
+] as const;
+export type HelpWorkflowErrorCode = (typeof HELP_WORKFLOW_ERROR_CODES)[number];
+
 export class HelpWorkflowError extends Error {
-  constructor(message: string) { super(message); this.name = "HelpWorkflowError"; }
+  constructor(message: string, public readonly code: HelpWorkflowErrorCode = "generic") { super(message); this.name = "HelpWorkflowError"; }
 }
 
 function requirePerm(actor: Actor, perm: HelpPermission): void {
@@ -136,8 +150,8 @@ export async function createDraft(input: NewDraftInput, actor: Actor): Promise<D
 export async function updateDraft(id: string, patch: Partial<NewDraftInput>, actor: Actor): Promise<DraftRecord> {
   requirePerm(actor, "help.article.update");
   const current = await getDraft(id);
-  if (!current) throw new HelpWorkflowError("Draft not found");
-  if (current.status === "archived") throw new HelpWorkflowError("Archived articles can't be edited; restore a version first");
+  if (!current) throw new HelpWorkflowError("Draft not found", "draftNotFound");
+  if (current.status === "archived") throw new HelpWorkflowError("Archived articles can't be edited; restore a version first", "archivedLocked");
   const next: DraftRecord = {
     ...current, ...patch,
     version: current.version + 1,
@@ -154,8 +168,8 @@ export async function updateDraft(id: string, patch: Partial<NewDraftInput>, act
 export async function submitForReview(id: string, actor: Actor): Promise<DraftRecord> {
   requirePerm(actor, "help.article.update");
   const current = await getDraft(id);
-  if (!current) throw new HelpWorkflowError("Draft not found");
-  if (current.status !== "draft") throw new HelpWorkflowError("Only drafts can be submitted for review");
+  if (!current) throw new HelpWorkflowError("Draft not found", "draftNotFound");
+  if (current.status !== "draft") throw new HelpWorkflowError("Only drafts can be submitted for review", "submitOnlyDraft");
   const next = { ...current, status: "in_review" as HelpStatus, version: current.version + 1, updatedBy: actor.userId, updatedAt: actor.now };
   await snapshot(next, "submitted_for_review", actor);
   return next;
@@ -164,8 +178,8 @@ export async function submitForReview(id: string, actor: Actor): Promise<DraftRe
 export async function approve(id: string, actor: Actor): Promise<DraftRecord> {
   requirePerm(actor, "help.article.review");
   const current = await getDraft(id);
-  if (!current) throw new HelpWorkflowError("Draft not found");
-  if (current.status !== "in_review") throw new HelpWorkflowError("Only in-review articles can be approved");
+  if (!current) throw new HelpWorkflowError("Draft not found", "draftNotFound");
+  if (current.status !== "in_review") throw new HelpWorkflowError("Only in-review articles can be approved", "approveOnlyInReview");
   const next = { ...current, version: current.version + 1, approvedBy: actor.userId, reviewedAt: actor.now, updatedBy: actor.userId, updatedAt: actor.now };
   await snapshot(next, "approved", actor);
   return next;
@@ -174,10 +188,10 @@ export async function approve(id: string, actor: Actor): Promise<DraftRecord> {
 export async function publish(id: string, actor: Actor): Promise<DraftRecord> {
   requirePerm(actor, "help.article.publish");
   const current = await getDraft(id);
-  if (!current) throw new HelpWorkflowError("Draft not found");
-  if (current.status === "published") throw new HelpWorkflowError("Already published");
+  if (!current) throw new HelpWorkflowError("Draft not found", "draftNotFound");
+  if (current.status === "published") throw new HelpWorkflowError("Already published", "alreadyPublished");
   if (!current.approvedBy && current.status !== "in_review") {
-    throw new HelpWorkflowError("Submit for review and approve before publishing");
+    throw new HelpWorkflowError("Submit for review and approve before publishing", "publishNeedsApproval");
   }
   const next = { ...current, status: "published" as HelpStatus, version: current.version + 1, updatedBy: actor.userId, updatedAt: actor.now };
   await snapshot(next, "published", actor);
@@ -188,7 +202,7 @@ export async function publish(id: string, actor: Actor): Promise<DraftRecord> {
 export async function archive(id: string, actor: Actor): Promise<DraftRecord> {
   requirePerm(actor, "help.article.archive");
   const current = await getDraft(id);
-  if (!current) throw new HelpWorkflowError("Draft not found");
+  if (!current) throw new HelpWorkflowError("Draft not found", "draftNotFound");
   const next = { ...current, status: "archived" as HelpStatus, version: current.version + 1, updatedBy: actor.userId, updatedAt: actor.now };
   await snapshot(next, "archived", actor);
   invalidateSearchIndex();
@@ -199,10 +213,10 @@ export async function archive(id: string, actor: Actor): Promise<DraftRecord> {
 export async function restoreVersion(id: string, version: number, actor: Actor): Promise<DraftRecord> {
   requirePerm(actor, "help.article.update");
   const current = await getDraft(id);
-  if (!current) throw new HelpWorkflowError("Draft not found");
+  if (!current) throw new HelpWorkflowError("Draft not found", "draftNotFound");
   const versions = await getVersions(id);
   const target = versions.find((v) => v.version === version);
-  if (!target) throw new HelpWorkflowError("Version not found");
+  if (!target) throw new HelpWorkflowError("Version not found", "versionNotFound");
   const next: DraftRecord = {
     ...current,
     title: target.title, summary: target.summary, body: target.body,

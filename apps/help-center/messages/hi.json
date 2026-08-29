@@ -12,7 +12,8 @@
       "articles": "लेख",
       "backToHome": "सहायता होम पर वापस जाएँ",
       "contactSupport": "सहायता से संपर्क करें",
-      "signIn": "साइन इन करें"
+      "signIn": "साइन इन करें",
+      "breadcrumb": "नेविगेशन पथ"
     },
     "nav": {
       "home": "सहायता होम",
@@ -27,7 +28,11 @@
       "signIn": "साइन इन करें",
       "contact": "सहायता से संपर्क करें",
       "homeAria": "AIVO सहायता केंद्र होम",
-      "primaryAria": "मुख्य"
+      "primaryAria": "मुख्य",
+      "openMenu": "मेनू खोलें",
+      "closeMenu": "मेनू बंद करें",
+      "menu": "मेनू",
+      "mobileNavAria": "सहायता"
     },
     "search": {
       "label": "सहायता केंद्र में खोजें",
@@ -268,6 +273,205 @@
       "title": "हमें वह पृष्ठ नहीं मिला",
       "body": "हो सकता है पृष्ठ स्थानांतरित हो गया हो या लिंक पुराना हो गया हो। खोजने का प्रयास करें या कोई श्रेणी ब्राउज़ करें।",
       "browse": "लोकप्रिय श्रेणियाँ ब्राउज़ करें"
+    }
+  },
+  "language": {
+    "switcher": {
+      "triggerLabel": "भाषा: {locale}",
+      "title": "भाषा",
+      "searchPlaceholder": "भाषाएँ खोजें",
+      "count": "{count} भाषाएँ",
+      "current": "वर्तमान",
+      "footer": "इस साइट की भाषा बदलता है।",
+      "emptyTitle": "“{query}” के लिए कोई परिणाम नहीं",
+      "emptyHelp": "भाषा का नाम उसी भाषा में आज़माएँ — Español, 中文, العربية।",
+      "announceChanged": "इंटरफ़ेस की भाषा अब {locale} है।"
+    },
+    "status": {
+      "certified": "प्रमाणित",
+      "lessonsOnly": "केवल पाठ",
+      "beingAdded": "जोड़ी जा रही है",
+      "notReleased": "अभी जारी नहीं",
+      "unavailableForOrg": "आपके स्कूल ने सक्षम नहीं किया",
+      "accountRestricted": "इस खाते पर उपलब्ध नहीं",
+      "tempUnavailable": "अस्थायी रूप से अनुपलब्ध"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "सहायता केंद्र प्रशासन"
+    },
+    "access": {
+      "title": "प्राधिकरण आवश्यक",
+      "body": "सहायता केंद्र का प्रशासन केवल प्लेटफ़ॉर्म प्रशासकों, सहायता सामग्री संपादकों और मार्केटिंग सामग्री संपादकों तक सीमित है।",
+      "signedInNoAccess": "{role} के रूप में साइन इन — इस भूमिका के पास सामग्री प्रबंधन की पहुँच नहीं है।",
+      "signIn": "साइन इन करें"
+    },
+    "chrome": {
+      "brand": "सहायता प्रशासन",
+      "navAria": "प्रशासन",
+      "dashboard": "डैशबोर्ड",
+      "articles": "लेख",
+      "reports": "रिपोर्टें",
+      "requests": "अनुरोध",
+      "newDraft": "नया मसौदा",
+      "viewSite": "साइट देखें"
+    },
+    "errors": {
+      "sessionExpired": "आपका सत्र समाप्त हो गया। कृपया फिर से साइन इन करें।",
+      "notAllowed": "अनुमति नहीं: आपके पास {permission} नहीं है।",
+      "generic": "कुछ गड़बड़ हो गई।",
+      "draftNotFound": "मसौदा नहीं मिला।",
+      "archivedLocked": "संग्रहीत लेख संपादित नहीं किए जा सकते; पहले कोई संस्करण पुनर्स्थापित करें।",
+      "submitOnlyDraft": "केवल मसौदे ही समीक्षा के लिए भेजे जा सकते हैं।",
+      "approveOnlyInReview": "केवल समीक्षाधीन लेख ही स्वीकृत किए जा सकते हैं।",
+      "alreadyPublished": "यह लेख पहले से प्रकाशित है।",
+      "publishNeedsApproval": "प्रकाशित करने से पहले समीक्षा के लिए भेजें और स्वीकृति लें।",
+      "versionNotFound": "संस्करण नहीं मिला।"
+    },
+    "status": {
+      "draft": "मसौदा",
+      "inReview": "समीक्षाधीन",
+      "published": "प्रकाशित",
+      "archived": "संग्रहीत"
+    },
+    "dashboard": {
+      "title": "डैशबोर्ड",
+      "subtitle": "प्रकाशित कैटलॉग, संपादकीय मसौदे और सामग्री की सेहत एक नज़र में।",
+      "publishedCatalog": "प्रकाशित कैटलॉग",
+      "publishedArticles": "प्रकाशित लेख",
+      "feedbackEntries": "फ़ीडबैक प्रविष्टियाँ",
+      "noResultSearches": "बिना परिणाम की खोजें",
+      "supportRequests": "सहायता अनुरोध",
+      "editorialDrafts": "संपादकीय मसौदे",
+      "publishedDrafts": "प्रकाशित (मसौदे)",
+      "contentHealth": "सामग्री की सेहत",
+      "viewReports": "रिपोर्टें देखें",
+      "healthPass": "सामग्री-अखंडता की सभी जाँचें सफल हैं।",
+      "healthIssues": "{count, plural, one {समीक्षा के लिए # सामग्री-अखंडता समस्या।} other {समीक्षा के लिए # सामग्री-अखंडता समस्याएँ।}}"
+    },
+    "articles": {
+      "title": "लेख",
+      "summary": "{count, plural, one {# आइटम।} other {# आइटम।}} प्रकाशित सीड कैटलॉग यहाँ केवल-पठन है; संपादकीय मसौदे पूरी तरह संपादन योग्य हैं।",
+      "search": "खोजें",
+      "searchPlaceholder": "शीर्षक या स्लग",
+      "statusLabel": "स्थिति",
+      "categoryLabel": "श्रेणी",
+      "all": "सभी",
+      "filter": "फ़िल्टर करें",
+      "reset": "रीसेट करें",
+      "colTitle": "शीर्षक",
+      "colCategory": "श्रेणी",
+      "colStatus": "स्थिति",
+      "colSource": "स्रोत",
+      "sourceCatalog": "कैटलॉग",
+      "sourceDraft": "मसौदा",
+      "manage": "प्रबंधित करें",
+      "view": "देखें"
+    },
+    "newDraft": {
+      "title": "नया मसौदा",
+      "intro": "एक मसौदा लेख बनाएँ। यह <strong>मसौदा</strong> स्थिति से शुरू होता है और प्रकाशित होने से पहले समीक्षा से गुज़रता है।",
+      "fieldTitle": "शीर्षक",
+      "fieldSlug": "स्लग",
+      "slugPlaceholder": "छोटे-अक्षर-और-हाइफ़न",
+      "fieldSummary": "सारांश",
+      "fieldCategory": "श्रेणी",
+      "audiences": "पाठक वर्ग",
+      "fieldBody": "मुख्य पाठ",
+      "bodyPlaceholder": "लेख का मुख्य पाठ। कैटलॉग जैसे ही इनलाइन लिंक समर्थित हैं: [लेबल](article:slug)।",
+      "submit": "मसौदा बनाएँ"
+    },
+    "draft": {
+      "back": "← लेख",
+      "msgCreated": "मसौदा बन गया।",
+      "msgSubmit": "समीक्षा के लिए भेजा गया।",
+      "msgApprove": "स्वीकृत।",
+      "msgPublish": "प्रकाशित। खोज सूचकांक अमान्य किया गया।",
+      "msgArchive": "संग्रहीत।",
+      "msgRestored": "पुराने संस्करण को नए मसौदे के रूप में पुनर्स्थापित किया गया।",
+      "msgDone": "हो गया।",
+      "submit": "समीक्षा के लिए भेजें",
+      "approve": "स्वीकृत करें",
+      "publish": "प्रकाशित करें",
+      "archive": "संग्रहित करें",
+      "restore": "पुनर्स्थापित करें",
+      "publisherNote": "आपकी भूमिका संपादन और समीक्षा कर सकती है पर प्रकाशन नहीं — प्रकाशन कोई प्रकाशक (मार्केटिंग या प्लेटफ़ॉर्म प्रशासक) पूरा करता है।",
+      "versionHistory": "संस्करण इतिहास",
+      "colVersion": "v",
+      "colAction": "कार्रवाई",
+      "colStatus": "स्थिति",
+      "colBy": "द्वारा",
+      "actionCreated": "बनाया गया",
+      "actionUpdated": "अद्यतन किया गया",
+      "actionSubmitted": "समीक्षा के लिए भेजा गया",
+      "actionApproved": "स्वीकृत",
+      "actionPublished": "प्रकाशित",
+      "actionArchived": "संग्रहीत",
+      "actionRestored": "v{version} से पुनर्स्थापित"
+    },
+    "reports": {
+      "title": "रिपोर्टें",
+      "subtitle": "सामग्री अखंडता, पाठक फ़ीडबैक, खोज अंतराल और रीडायरेक्ट।",
+      "contentIntegrity": "सामग्री अखंडता",
+      "brokenLinks": "टूटे आंतरिक लिंक",
+      "brokenLinksEmpty": "कोई टूटा लिंक नहीं।",
+      "stale": "समीक्षा की समयसीमा बीत गई",
+      "staleEmpty": "कोई पुराना लेख नहीं।",
+      "reviewBy": "{date} तक समीक्षा करें",
+      "missingOwners": "स्वामी अनुपस्थित",
+      "missingOwnersEmpty": "हर लेख का एक स्वामी है।",
+      "draftsPublic": "सार्वजनिक रूप से उजागर मसौदे",
+      "draftsPublicEmpty": "कोई मसौदा सार्वजनिक नहीं है।",
+      "emptyCategories": "खाली श्रेणियाँ",
+      "emptyCategoriesEmpty": "हर श्रेणी में सामग्री है।",
+      "unresolvedPopular": "अनसुलझे लोकप्रिय प्रश्न",
+      "unresolvedPopularEmpty": "सभी लोकप्रिय प्रश्न हल होते हैं।",
+      "readerFeedback": "पाठक फ़ीडबैक",
+      "total": "कुल",
+      "helpful": "सहायक",
+      "notHelpful": "असहायक",
+      "noResultTitle": "बिना परिणाम की खोजों की रिपोर्ट",
+      "noResultEmpty": "अभी तक बिना परिणाम की कोई खोज दर्ज नहीं हुई।",
+      "redirects": "रीडायरेक्ट",
+      "colFrom": "से",
+      "colTo": "तक",
+      "colType": "प्रकार"
+    },
+    "requests": {
+      "accessDenied": "सहायता अनुरोधों की छँटाई केवल प्लेटफ़ॉर्म प्रशासकों और सहायता कर्मियों तक सीमित है।",
+      "title": "सहायता अनुरोध",
+      "intro": "{count, plural, one {नवीनतम # अनुरोध।} other {नवीनतम # अनुरोध।}} अनुलग्नक केवल मैलवेयर जाँच में स्वच्छ पाए जाने के बाद ही डाउनलोड किए जा सकते हैं — क्वारंटीन, विफल और संक्रमित फ़ाइलें केवल स्थिति दिखाती हैं।",
+      "empty": "अभी तक कोई सहायता अनुरोध नहीं।",
+      "colRequest": "अनुरोध",
+      "colSubject": "विषय",
+      "colFrom": "प्रेषक",
+      "colStatus": "स्थिति",
+      "colAttachments": "अनुलग्नक",
+      "scanClean": "स्वच्छ",
+      "scanInfected": "संक्रमित",
+      "scanInfectedTip": "मैलवेयर मिला — संग्रहीत फ़ाइल नष्ट कर दी गई। कोई डाउनलोड मौजूद नहीं है।",
+      "scanFailed": "जाँच विफल",
+      "scanFailedTip": "बार-बार प्रयासों के बाद भी मैलवेयर जाँच पूरी नहीं हो सकी। फ़ाइल क्वारंटीन में रहती है — कोई डाउनलोड नहीं।",
+      "scanPending": "जाँच लंबित",
+      "scanPendingTip": "मैलवेयर जाँच के नतीजे की प्रतीक्षा है। फ़ाइल क्वारंटीन में रहती है — स्वच्छ पाए जाने तक कोई डाउनलोड नहीं।",
+      "ticket": "टिकट {id}",
+      "received": "प्राप्त",
+      "none": "कोई नहीं",
+      "download": "डाउनलोड करें"
+    },
+    "audiences": {
+      "public": "सभी",
+      "learner": "शिक्षार्थी",
+      "parent": "माता-पिता",
+      "caregiver": "देखभालकर्ता",
+      "teacher": "शिक्षक",
+      "therapist": "थेरेपिस्ट",
+      "school_admin": "विद्यालय प्रशासन",
+      "sped_lead": "विशेष शिक्षा प्रमुख",
+      "district_admin": "ज़िला प्रशासन",
+      "platform_admin": "प्लेटफ़ॉर्म प्रशासक",
+      "support": "सहायता टीम"
     }
   }
 }

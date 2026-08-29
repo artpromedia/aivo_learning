@@ -21,6 +21,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -34,6 +35,7 @@ import {
   type SupportedLocale,
 } from "@aivo/i18n-contract";
 import { formatMessage } from "./i18n-format";
+import { recordLocaleDecision } from "./localeTelemetry";
 
 import en from "@messages/en.json";
 import es from "@messages/es.json";
@@ -129,14 +131,28 @@ export function LocaleProvider({
     initialLocale ? coerceToSupported(initialLocale) : detectDeviceLocale(),
   );
   const [needsRestart, setNeedsRestart] = useState(false);
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
 
   // Hydrate from the stored preference once (overrides device detection if present).
+  // Telemetry: the hydration outcome IS the boot-time locale decision — a stored
+  // value means the anonymous cache decided, its absence means device detection
+  // did. Recording here (not in render) keeps the provider side-effect free.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const stored = await getStoredLocale?.();
-        if (!cancelled && stored) setLocaleState(coerceToSupported(stored));
+        if (cancelled) return;
+        if (stored) {
+          const normalized = coerceToSupported(stored);
+          // Same-value hydration must not visibly flip state (React bails on
+          // identical values, but the telemetry distinction still matters).
+          setLocaleState(normalized);
+          recordLocaleDecision("anonymous-cache", normalized);
+        } else {
+          recordLocaleDecision("device", localeRef.current);
+        }
       } catch {
         /* best-effort */
       }

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { NAV, FOOTER_EXTRA, FOOTER_LEGAL } from "./nav/nav-model";
 import { ReopenConsentButton } from "./ConsentBanner";
 import { appHostUrl } from "@/lib/marketing-links";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 /**
  * Global marketing footer.
@@ -84,6 +85,12 @@ export async function SiteFooter() {
       </div>
 
       <div className="border-t border-subtle">
+        {/* The persistent language control for widths where the header cannot carry one
+            (below lg the header shows the drawer or nothing) — and a conventional footer
+            affordance everywhere else. Same shared picker, same contract-driven rows. */}
+        <div className="mx-auto flex max-w-marketing-home justify-end px-6 pt-4 lg:hidden">
+          <LanguageSwitcher variant="light" />
+        </div>
         <div className="mx-auto flex max-w-marketing-home flex-wrap items-center justify-between gap-2 px-6 py-4">
           <span className="font-body text-xs text-footer-fg">
             {tf("rights", { year })} · {tf("assurance")}{" "}

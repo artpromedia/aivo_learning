@@ -11,6 +11,7 @@ import { useData, present } from "@mobile/useData";
 import { DataState, Skeleton, ErrorState } from "@mobile/components/StateKit";
 import { Card, GradientButton, Tag } from "@mobile/components/ui";
 import { LanguageSettings } from "@mobile/components/LanguageSettings";
+import { FamilyLanguageSheet } from "@mobile/components/FamilyLanguageSheet";
 import { LOCALE_STORAGE_KEY, type SupportedLocale } from "@aivo/i18n-contract";
 import * as SecureStore from "expo-secure-store";
 import { Icon } from "@mobile/icons";
@@ -59,6 +60,8 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   // string as a synthetic user id (RS-P1-04).
   const userId = useSessionUserId();
   const [profile, setProfile] = React.useState({ name: displayName(currentUser?.userId), email: "" });
+  // The family cascade sheet's target language (null = closed).
+  const [familyLanguage, setFamilyLanguage] = React.useState<SupportedLocale | null>(null);
   const [draft, setDraft] = React.useState(profile);
   const [saving, setSaving] = React.useState(false);
   const [banner, setBanner] = React.useState<string | null>(null);
@@ -193,10 +196,18 @@ export function Settings({ tablet }: { tablet?: boolean }) {
           {/* Language & region. Reads the SAME account-scoped record the web writes, so a
               parent who chose Spanish on one surface finds Spanish here without choosing
               again. SecureStore below is only the offline cache. */}
+          {/* Family gating is the SERVER's capability (payload.capabilities.
+              canManageFamilyLanguage), read inside LanguageSettings — never the
+              client role string. This callback only opens the working sheet. */}
           <LanguageSettings
             userId={userId}
-            canSetFamilyLanguage={role === "parent"}
+            onOpenFamilyLanguage={(locale) => setFamilyLanguage(locale)}
             cacheLocale={cacheLocale}
+          />
+          <FamilyLanguageSheet
+            visible={familyLanguage !== null}
+            locale={familyLanguage ?? "en"}
+            onClose={() => setFamilyLanguage(null)}
           />
         </View>
 

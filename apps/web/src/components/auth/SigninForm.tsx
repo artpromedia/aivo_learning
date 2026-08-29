@@ -127,7 +127,7 @@ export function SigninForm({
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="Enter your email address"
+          placeholder={t("email.placeholder")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}

@@ -1,0 +1,51 @@
+# Authenticated interface-language change (unified-i18n Wave 7): the Settings
+# language row opens the shared sheet, the save is SERVER-FIRST (the running
+# app follows only on success), and the whole shell re-renders in the new
+# language immediately — no restart for an LTR→LTR switch.
+#
+# The flow stays ON the settings screen for the whole Spanish round-trip so
+# every interaction after the switch is by stable id, and it restores English
+# (and the account record) before it ends.
+appId: com.aivo.mobile
+name: language-settings-change
+tags:
+  - language
+  - i18n
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# Settings lives behind the More sheet on phones.
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      id: "language-row-uiLocale"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "language-row-uiLocale"
+# The sheet names the scope it edits (English, before the switch).
+- assertVisible: "My interface language"
+- tapOn:
+    id: "language-option-es"
+# Server write first, then the app follows: the row now shows the endonym and
+# the surrounding chrome is Spanish.
+- extendedWaitUntil:
+    visible: "Español"
+    timeout: 20000
+- assertNotVisible: "My interface language"
+# --- Restore: same row, back to English (also restores the account record). ---
+- tapOn:
+    id: "language-row-uiLocale"
+- tapOn:
+    id: "language-option-en"
+- extendedWaitUntil:
+    visible: "My interface language"
+    timeout: 20000
+- assertVisible: "Saved"

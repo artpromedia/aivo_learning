@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ConnectedAccountsPanel } from "@/components/account/ConnectedAccountsPanel";
+import { LearnerLanguageSection } from "@/components/learner/LearnerLanguageSection";
 import { useTranslations } from "next-intl";
 import type { User } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -56,6 +57,10 @@ export function LearnerSettingsClient({ user }: { user: User }) {
           </button>
         </div>
       </div>
+
+      {/* Interface language only — the learner's menus, never their teaching language, and
+          never a family action (the section enforces both; see its contract note). */}
+      <LearnerLanguageSection />
 
       {/* Linked sign-in identities — same surface as mobile Settings */}
       <ConnectedAccountsPanel />

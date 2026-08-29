@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 /**
  * Segmented 6-digit OTP input: auto-advance, backspace-to-previous, and
- * paste-to-fill. Calls onComplete when all six digits are present.
+ * paste-to-fill. Calls onComplete when all six digits are present. Digit
+ * order is a code, not prose — the row is pinned LTR under RTL locales.
  */
 export function OtpInput({ onComplete, disabled }: { onComplete?: (code: string) => void; disabled?: boolean }) {
+  const t = useTranslations("auth.mfa");
   const [code, setCode] = useState(["", "", "", "", "", ""]);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -36,7 +39,7 @@ export function OtpInput({ onComplete, disabled }: { onComplete?: (code: string)
   }
 
   return (
-    <div className="flex gap-2.5">
+    <div className="flex gap-2.5" dir="ltr">
       {code.map((v, i) => (
         <input
           key={i}
@@ -46,7 +49,7 @@ export function OtpInput({ onComplete, disabled }: { onComplete?: (code: string)
           inputMode="numeric"
           autoComplete={i === 0 ? "one-time-code" : "off"}
           maxLength={1}
-          aria-label={`Digit ${i + 1}`}
+          aria-label={t("digit", { index: i + 1 })}
           onChange={(e) => set(i, e.target.value)}
           onKeyDown={(e) => onKey(i, e)}
           onPaste={onPaste}

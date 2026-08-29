@@ -1,24 +1,34 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { ShieldCheck, KeyRound, ScrollText } from "lucide-react";
+
+/**
+ * Compliance frameworks the control plane is operated under. Proper nouns —
+ * certification names are not translatable copy, so they stay data here
+ * (mirrors `shell.banner.frameworks`, identical in every catalog).
+ */
+const COMPLIANCE_FRAMEWORKS = ["SOC 2", "FERPA", "COPPA"] as const;
 
 /**
  * Left brand panel for the auth screens. Dark slate field with violet/cyan glow
  * (the design system's hero mode), the AIVO logo, the value line, and the three
  * security assurances. Hidden below lg to keep the form full-width on mobile.
+ * All copy comes from the `auth.brand` catalog namespace.
  */
 export function AuthBrandPanel() {
+  const t = useTranslations("auth.brand");
   // Server component: same env source the control-plane topbar uses
   // (PlatformShell -> PlatformTopbar `region`). Unset in most deployments.
   const region = process.env.PLATFORM_REGION_LABEL;
   const assurances = [
-    { icon: ShieldCheck, title: "SSO + MFA enforced", desc: "Every operator authenticates through AIVO SSO with mandatory 2FA." },
-    { icon: KeyRound, title: "Step-up for sensitive actions", desc: "Suspensions, refunds, and impersonation require fresh re-authentication." },
-    { icon: ScrollText, title: "Every action audited", desc: "Hash-chained audit trail across all platform services." },
+    { icon: ShieldCheck, title: t("assurance1Title"), desc: t("assurance1Desc") },
+    { icon: KeyRound, title: t("assurance2Title"), desc: t("assurance2Desc") },
+    { icon: ScrollText, title: t("assurance3Title"), desc: t("assurance3Desc") },
   ];
   return (
     <div className="relative hidden flex-[1.05] overflow-hidden bg-[radial-gradient(120%_90%_at_18%_8%,#4C1D95_0%,#2E1065_38%,#0B1020_78%)] lg:flex">
-      <div aria-hidden className="absolute -left-32 -top-20 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,#7C3AED,transparent_65%)] opacity-60 blur-[40px]" />
-      <div aria-hidden className="absolute -bottom-32 -right-32 h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle,#06B6D4,transparent_65%)] opacity-40 blur-[48px]" />
+      <div aria-hidden className="absolute -start-32 -top-20 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,#7C3AED,transparent_65%)] opacity-60 blur-[40px]" />
+      <div aria-hidden className="absolute -bottom-32 -end-32 h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle,#06B6D4,transparent_65%)] opacity-40 blur-[48px]" />
 
       <div className="relative z-[2] flex w-full flex-col px-14 py-12">
         <div className="flex items-center gap-3">
@@ -26,8 +36,8 @@ export function AuthBrandPanel() {
             <Image src="/brand/aivo-icon.png" alt="AIVO" width={30} height={30} className="h-[30px] w-[30px] object-contain" />
           </span>
           <div>
-            <div className="font-heading text-lg font-semibold leading-none text-white">AIVO Platform</div>
-            <div className="mt-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-violet-300/90">Internal control plane</div>
+            <div className="font-heading text-lg font-semibold leading-none text-white">{t("name")}</div>
+            <div className="mt-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-violet-300/90">{t("tagline")}</div>
           </div>
         </div>
 
@@ -39,10 +49,10 @@ export function AuthBrandPanel() {
               label below: never state operational facts this page does not
               know. (WS7 claim-parity audit.) */}
           <h1 className="max-w-[13ch] font-heading text-[40px] font-semibold leading-[1.1] tracking-tight text-white">
-            The operations layer behind every learner.
+            {t("headline")}
           </h1>
           <p className="mt-[18px] max-w-[42ch] text-[15.5px] leading-relaxed text-slate-200/70">
-            Provision tenants, govern AI spend, and safeguard every learner on the AIVO platform — from one audited control plane.
+            {t("value")}
           </p>
 
           <div className="mt-[34px] flex max-w-[40ch] flex-col gap-3.5">
@@ -61,14 +71,19 @@ export function AuthBrandPanel() {
         </div>
 
         <div className="flex items-center gap-3.5 text-[11px] font-extrabold tracking-[0.1em] text-white/40">
-          <span>SOC 2</span><span className="h-[3px] w-[3px] rounded-full bg-white/30" />
-          <span>FERPA</span><span className="h-[3px] w-[3px] rounded-full bg-white/30" />
-          <span>COPPA</span>
+          {COMPLIANCE_FRAMEWORKS.map((framework, i) => (
+            <span key={framework} className="contents">
+              {i > 0 ? <span className="h-[3px] w-[3px] rounded-full bg-white/30" /> : null}
+              {/* Framework names are Latin-script proper nouns — pin them LTR
+                  so the RTL document order cannot mirror "SOC 2". */}
+              <span dir="ltr">{framework}</span>
+            </span>
+          ))}
           {/* Previously "us-east-1 · v3.2" — an invented region AND an invented
               version. Never state deployment facts the build does not know.
               Sourced from the deployment; hidden when unset. */}
           {region ? (
-            <span className="ml-auto text-[12px] font-semibold text-white/40">{region}</span>
+            <span className="ms-auto text-[12px] font-semibold text-white/40">{region}</span>
           ) : null}
         </div>
       </div>

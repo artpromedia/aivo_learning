@@ -6,6 +6,25 @@ import { inviteReasonFromPreview } from "@/lib/invites/reason";
 import { AcceptInviteClient } from "@/components/invite/AcceptInviteClient";
 import { WelcomeAcceptForm } from "@/components/invite/WelcomeAcceptForm";
 import { InviteUnavailable } from "@/components/invite/InviteUnavailable";
+import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
+
+/**
+ * This deep-link route lives OUTSIDE the (auth) group, so every terminal branch hosts the
+ * auth-zone language control itself — positioned at the logical inline end so it mirrors
+ * under RTL. A language change re-renders in place: `token` and `email` stay in the URL.
+ */
+function InviteGate({ children }: { children: React.ReactNode }) {
+  return (
+    <div data-testid="invite-gate">
+      {/* A flow row, not an overlay: the invite branches centre their own full-height
+          stages, and an absolutely-positioned control overlaps their headers at ≤360px. */}
+      <div className="flex justify-end px-4 pt-4">
+        <AuthLanguageControl />
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +61,7 @@ export default async function AcceptInvitePage({
     if (preview.ok) {
       const isGuardian = preview.invite.role.toUpperCase() === "PARENT";
       return (
-        <div className="contents" data-testid="invite-gate">
+        <InviteGate>
           <WelcomeAcceptForm
             token={token}
             email={preview.invite.email}
@@ -52,7 +71,7 @@ export default async function AcceptInvitePage({
             orgName={preview.invite.districtName}
             schoolName={preview.invite.schoolName}
           />
-        </div>
+        </InviteGate>
       );
     }
     const reason = inviteReasonFromPreview(preview.status, preview.code);
@@ -67,9 +86,9 @@ export default async function AcceptInvitePage({
     // and renders the reason-mapped state instead of misrouting (§02.5).
     if (reason !== "collaboration" && reason !== "invalid") {
       return (
-        <div className="contents" data-testid="invite-gate">
+        <InviteGate>
           <InviteUnavailable reason={reason} token={token} />
-        </div>
+        </InviteGate>
       );
     }
   }
@@ -86,13 +105,13 @@ export default async function AcceptInvitePage({
   }
 
   return (
-    <div className="contents" data-testid="invite-gate">
+    <InviteGate>
       <AcceptInviteClient
         token={token ?? null}
         inviteEmail={email ?? null}
         currentEmail={user.email}
         homeHref={roleHome(user.role)}
       />
-    </div>
+    </InviteGate>
   );
 }

@@ -18,17 +18,16 @@ export async function POST(req: NextRequest) {
   const store = await cookies();
   const challengeToken = store.get(MFA_CHALLENGE_COOKIE)?.value;
   if (!challengeToken) {
-    return NextResponse.json({ error: "Challenge expired. Sign in again." }, { status: 440 });
+    // Stable codes only — the client renders the sentence from its own catalogs.
+    return NextResponse.json({ code: "CHALLENGE_EXPIRED" }, { status: 440 });
   }
-  if (!body.code) return NextResponse.json({ error: "Code required." }, { status: 400 });
+  if (!body.code) return NextResponse.json({ code: "CODE_REQUIRED" }, { status: 400 });
 
   const result = await platformVerifyMfa(challengeToken, body.code);
   if (!result.ok) {
-    const msg =
-      result.error === "ROLE_NOT_AUTHORIZED"
-        ? "This account is not authorized for the platform control plane."
-        : "Verification failed.";
-    return NextResponse.json({ error: msg }, { status: result.status });
+    const code =
+      result.error === "ROLE_NOT_AUTHORIZED" ? "ROLE_NOT_AUTHORIZED" : "VERIFICATION_FAILED";
+    return NextResponse.json({ code }, { status: result.status });
   }
 
   store.delete(MFA_CHALLENGE_COOKIE);

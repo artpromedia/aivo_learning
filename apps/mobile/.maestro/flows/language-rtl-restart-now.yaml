@@ -1,0 +1,69 @@
+# LTR→RTL restart-now (unified-i18n Wave 8): committing العربية on an LTR
+# layout opens the ACTIONABLE restart prompt (in Arabic); "Restart now"
+# reloads the app via expo-updates, and the relaunched app comes back in
+# Arabic with the native layout flipped — then the flow drives the mirror
+# journey (RTL→LTR) to leave the emulator exactly as it found it.
+#
+# Requires a build where expo-updates reload is available (release/E2E
+# binaries; a dev bundle honestly shows the manual-restart instruction
+# instead, and this flow fails loudly rather than pretending).
+# Post-switch assertions are ids only: the UI is Arabic, and the copy audit
+# verifies literals against the ENGLISH catalog.
+appId: com.aivo.mobile
+name: language-rtl-restart-now
+tags:
+  - language
+  - i18n
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+# --- Commit Arabic: direction flips → the restart prompt appears. ---
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-ar"
+- extendedWaitUntil:
+    visible:
+      id: "restart-prompt"
+    timeout: 15000
+- assertVisible:
+    id: "restart-now"
+- tapOn:
+    id: "restart-now"
+# The app reloads itself; the relaunched tree mounts signed-out, in Arabic,
+# with the native RTL layout — and no restart prompt (direction now matches).
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 60000
+- assertNotVisible:
+    id: "restart-prompt"
+# Prove the picker is live post-restart and NOT in English any more.
+- tapOn:
+    id: "preauth-language-trigger"
+- assertVisible:
+    id: "language-option-en"
+- assertNotVisible: "Choose a language"
+# --- Mirror journey (RTL→LTR): back to English, restart again. ---
+- tapOn:
+    id: "language-option-en"
+- extendedWaitUntil:
+    visible:
+      id: "restart-prompt"
+    timeout: 15000
+- tapOn:
+    id: "restart-now"
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 60000
+# English + LTR restored: the sheet title reads in English again.
+- tapOn:
+    id: "preauth-language-trigger"
+- assertVisible: "Choose a language"
+- tapOn:
+    id: "language-sheet-close"

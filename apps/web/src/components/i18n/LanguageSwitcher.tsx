@@ -11,7 +11,7 @@ import {
   isSupportedLocale,
   type LocaleOption,
 } from "@aivo/i18n-contract";
-import { LocaleStatusChip } from "./LocaleStatusChip";
+import { LocaleStatusChip, chipVariantForDisabledReason } from "./LocaleStatusChip";
 import {
   useLocalePreferences,
   useLocaleErrorMessage,
@@ -58,9 +58,17 @@ export function LanguageSwitcher({
    * alongside the role's own controls.
    */
   compact = false,
+  panel = "floating",
 }: {
   variant?: "light" | "ghost" | "glass";
-  compact?: boolean | "belowSm";
+  /** `"belowLg"`: label only from lg up — for headers that also carry a mega menu + CTAs. */
+  compact?: boolean | "belowSm" | "belowLg";
+  /**
+   * `"fitHost"`: the listbox spans its host's width instead of the floating 380px sheet —
+   * for narrow containers (the marketing drawer is 340px) where the floating panel would
+   * clip against the host's scroll box.
+   */
+  panel?: "floating" | "fitHost";
 }) {
   const t = useTranslations("language");
   const active = useLocale() as Locale;
@@ -81,7 +89,9 @@ export function LanguageSwitcher({
   const inputRef = React.useRef<HTMLInputElement>(null);
   const listId = React.useId();
 
-  const options = prefs.data?.options ?? [];
+  // NEVER empty: the hook overlays account options over the public source over the bundled
+  // registry. A 401 from the account endpoint means "anonymous options", not a broken picker.
+  const options = prefs.options;
   const current = options.find((o) => o.tag === active) ?? options.find((o) => o.tag === "en");
   // The trigger's label comes from the STATIC locale registry, never from the
   // async preferences fetch. Reading `current?.nativeName` first meant the
@@ -119,7 +129,12 @@ export function LanguageSwitcher({
   }, [open]);
 
   React.useEffect(() => {
-    if (open && showSearch) inputRef.current?.focus();
+    if (!open) return;
+    if (showSearch) inputRef.current?.focus();
+    // Each open starts on the CURRENT language, never on a previous visit's arrowed row.
+    const currentIndex = options.findIndex((o) => o.tag === active);
+    setActiveIndex(currentIndex >= 0 ? currentIndex : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, showSearch]);
 
   function close(restoreFocus = true) {
@@ -138,7 +153,9 @@ export function LanguageSwitcher({
    * says as much rather than pretending the choice is durable.
    */
   async function commit(option: LocaleOption) {
-    if (!option.enabledForOrg) return;
+    // A disabled row explains itself and is never committed: an org-disabled locale would be
+    // refused by the server, and an unpublished one has no catalog/route to navigate to.
+    if (!option.enabledForOrg || option.disabledReason) return;
     setFailedTag(null);
 
     if (option.tag === active && prefs.data?.stored) {
@@ -163,14 +180,26 @@ export function LanguageSwitcher({
     document.cookie = `${LOCALE_COOKIE}=${option.tag}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
     close();
 
+    // Re-issue the CURRENT logical location under the new locale prefix — path, query and
+    // hash all preserved. `usePathname()` alone would drop `?returnTo=`, invitation and
+    // verification tokens, and anchors: exactly the context an auth screen cannot lose.
     const { path: logical } = stripLocalePrefix(pathname || "/");
-    router.push(localePath(option.tag, logical));
+    const search = typeof window !== "undefined" ? window.location.search : "";
+    const hash = typeof window !== "undefined" ? window.location.hash : "";
+    router.push(`${localePath(option.tag, logical)}${search}${hash}`);
     router.refresh();
 
     // A guardian who just switched their own chrome is OFFERED the family cascade. It is
-    // never automatic: changing what language a child is taught in is a different decision
-    // from changing the language of your own menus.
-    if (prefs.data && option.tag !== "en") setCascadeFor(option);
+    // never automatic — and it is gated on the SERVER-COMPUTED guardianship capability, not
+    // on being signed in: teachers, therapists, learners and administrators do not get a
+    // prompt about children they do not guard. The cascade endpoints re-verify regardless.
+    if (
+      prefs.data &&
+      prefs.capabilities.canManageFamilyLanguage &&
+      option.tag !== "en"
+    ) {
+      setCascadeFor(option);
+    }
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -191,6 +220,10 @@ export function LanguageSwitcher({
       if (option) void commit(option);
     } else if (e.key === "Escape") {
       e.preventDefault();
+      // Contained: Escape closes THIS listbox only. Without stopPropagation a host dialog
+      // (the marketing drawer, a settings sheet) would close in the same keystroke and
+      // focus would leave the surface entirely.
+      e.stopPropagation();
       close();
     } else if (e.key === "Tab") {
       // A desktop popover is not a focus trap — Tab continues into the page.
@@ -202,7 +235,8 @@ export function LanguageSwitcher({
   // the visible label costs nothing to a screen-reader user — and it holds the trigger at a
   // constant width, so the header no longer reflows when `currentName` resolves from the tag
   // ("en") to the native name ("English") once the preferences load.
-  const collapsedClass = compact === "belowSm" ? "hidden sm:inline" : "";
+  const collapsedClass =
+    compact === "belowSm" ? "hidden sm:inline" : compact === "belowLg" ? "hidden lg:inline" : "";
 
   const triggerClass =
     variant === "glass"
@@ -217,6 +251,7 @@ export function LanguageSwitcher({
         <button
           ref={triggerRef}
           type="button"
+          data-testid="lp-trigger"
           aria-haspopup="listbox"
           aria-expanded={open}
           // Localized AND naming the current language, so a screen-reader user knows what it
@@ -243,9 +278,12 @@ export function LanguageSwitcher({
         {open ? (
           <div
             role="dialog"
+            data-testid="lp-panel"
             aria-label={t("switcher.title")}
             onKeyDown={onKeyDown}
-            className="absolute end-0 top-full z-50 mt-2 w-[380px] max-w-[92vw] overflow-hidden rounded-[20px] border border-[#ECE7F6] bg-white shadow-xl"
+            className={`absolute top-full z-50 mt-2 overflow-hidden rounded-[20px] border border-[#ECE7F6] bg-white shadow-xl ${
+              panel === "fitHost" ? "start-0 end-0 w-auto" : "end-0 w-[380px] max-w-[92vw]"
+            }`}
           >
             <div className="border-b border-slate-100 p-4">
               <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -288,15 +326,19 @@ export function LanguageSwitcher({
                 const selected = option.tag === active;
                 const isActive = i === activeIndex;
                 const statusId = `${listId}-status-${option.tag}`;
+                const committable = option.enabledForOrg && !option.disabledReason;
                 return (
-                  <li key={option.tag}>
+                  // presentation: a listbox's accessible children are its role="option"
+                  // rows; an implicit listitem in between violates required-children.
+                  <li key={option.tag} role="presentation">
                     <button
                       type="button"
                       id={`${listId}-${option.tag}`}
+                      data-testid={`lp-option-${option.tag}`}
                       role="option"
                       aria-selected={selected}
                       aria-describedby={statusId}
-                      disabled={!option.enabledForOrg}
+                      disabled={!committable}
                       lang={option.tag}
                       onClick={() => void commit(option)}
                       onMouseEnter={() => setActiveIndex(i)}
@@ -304,7 +346,7 @@ export function LanguageSwitcher({
                         selected ? "border border-violet-200 bg-violet-50" : ""
                       } ${!selected && isActive ? "ring-[3px] ring-primary/45" : ""} ${
                         !selected && !isActive ? "hover:bg-slate-50" : ""
-                      } ${!option.enabledForOrg ? "cursor-not-allowed border border-dashed border-slate-300 opacity-90" : ""}`}
+                      } ${!committable ? "cursor-not-allowed border border-dashed border-slate-300 opacity-90" : ""}`}
                     >
                       <span className="w-[18px] shrink-0 text-primary">
                         {selected ? <Check className="size-[18px]" aria-hidden /> : null}
@@ -327,10 +369,15 @@ export function LanguageSwitcher({
                           label={t("switcher.current")}
                           id={statusId}
                         />
-                      ) : option.enabledForOrg ? (
-                        <LocaleStatusChip variant={option.readiness} id={statusId} />
-                      ) : (
+                      ) : !option.enabledForOrg ? (
                         <LocaleStatusChip variant="unavailable" id={statusId} />
+                      ) : option.disabledReason ? (
+                        <LocaleStatusChip
+                          variant={chipVariantForDisabledReason(option.disabledReason)}
+                          id={statusId}
+                        />
+                      ) : (
+                        <LocaleStatusChip variant={option.readiness} id={statusId} />
                       )}
                     </button>
 
@@ -356,7 +403,7 @@ export function LanguageSwitcher({
               })}
 
               {filtered.length === 0 ? (
-                <li className="rounded-xl bg-slate-50 p-4 text-center">
+                <li role="presentation" className="rounded-xl bg-slate-50 p-4 text-center">
                   <p className="text-sm font-bold text-slate-800">
                     {t("switcher.emptyTitle", { query })}
                   </p>
@@ -365,9 +412,12 @@ export function LanguageSwitcher({
               ) : null}
             </ul>
 
-            {/* Sets expectations BEFORE the choice: this control changes chrome, not lessons. */}
+            {/* Sets expectations BEFORE the choice. Signed in: this changes chrome, not
+                lessons. Signed out: there are no other scopes to reassure about, and the
+                honest sentence is that the choice lives on this device until sign-in. */}
             <p className="border-t border-slate-100 bg-slate-50 px-4 py-3 text-[12.5px] leading-relaxed text-slate-600">
-              {t("switcher.footer")}
+              {prefs.data ? t("switcher.footer") : t("switcher.footerPublic")}
+              {!prefs.data ? <> {t("prefs.signedOutNote")}</> : null}
             </p>
           </div>
         ) : null}

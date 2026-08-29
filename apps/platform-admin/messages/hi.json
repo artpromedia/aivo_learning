@@ -1,0 +1,302 @@
+{
+  "language": {
+    "switcher": {
+      "triggerLabel": "भाषा: {locale}",
+      "title": "भाषा",
+      "searchPlaceholder": "भाषाएँ खोजें",
+      "count": "{count} भाषाएँ",
+      "current": "वर्तमान",
+      "footerAdmin": "इस ब्राउज़र में कंट्रोल प्लेन की भाषा बदलता है।",
+      "emptyTitle": "“{query}” के लिए कोई परिणाम नहीं",
+      "emptyHelp": "भाषा का नाम उसी भाषा में आज़माएँ — Español, 中文, العربية।",
+      "announceChanged": "इंटरफ़ेस की भाषा अब {locale} है।",
+      "announceFailed": "भाषा परिवर्तन सहेजा नहीं गया। अभी भी {locale} में हैं।"
+    },
+    "status": {
+      "certified": "प्रमाणित",
+      "lessonsOnly": "केवल पाठ",
+      "beingAdded": "जोड़ी जा रही है",
+      "unavailableForOrg": "आपके स्कूल ने सक्षम नहीं किया",
+      "notReleased": "अभी जारी नहीं",
+      "accountRestricted": "इस खाते पर उपलब्ध नहीं",
+      "tempUnavailable": "अस्थायी रूप से अनुपलब्ध"
+    }
+  },
+  "auth": {
+    "banner": "केवल अधिकृत AIVO प्लैटफ़ॉर्म स्टाफ़ · एक्सेस की निगरानी और ऑडिट होती है",
+    "signIn": {
+      "title": "साइन इन करें",
+      "subtitle": "कंट्रोल प्लेन तक पहुँचने के लिए अपने AIVO स्टाफ़ खाते का उपयोग करें।",
+      "sso": "AIVO SSO से जारी रखें",
+      "orEmail": "या ईमेल से",
+      "emailLabel": "कार्य ईमेल",
+      "emailPlaceholder": "you@aivolearning.com",
+      "passwordLabel": "पासवर्ड",
+      "togglePassword": "पासवर्ड दिखाएँ या छिपाएँ",
+      "submit": "साइन इन करें",
+      "submitting": "साइन इन हो रहा है…",
+      "legal": "एक्सेस केवल अधिकृत AIVO प्लैटफ़ॉर्म स्टाफ़ तक सीमित है और इसकी निगरानी होती है। यह सिस्टम केवल आंतरिक उपयोग के लिए है। अनधिकृत एक्सेस निषिद्ध है और इस पर क़ानूनी कार्रवाई हो सकती है।",
+      "notAuthorized": "आपका खाता कंट्रोल प्लेन के लिए अधिकृत नहीं है।"
+    },
+    "brand": {
+      "name": "AIVO प्लैटफ़ॉर्म",
+      "tagline": "आंतरिक कंट्रोल प्लेन",
+      "headline": "हर शिक्षार्थी के पीछे की संचालन परत।",
+      "value": "एक ऑडिटेड कंट्रोल प्लेन से टेनेंट प्रोविज़न करें, AI ख़र्च का शासन करें और AIVO प्लैटफ़ॉर्म के हर शिक्षार्थी की सुरक्षा करें।",
+      "assurance1Title": "SSO + MFA अनिवार्य",
+      "assurance1Desc": "हर ऑपरेटर अनिवार्य 2FA के साथ AIVO SSO से प्रमाणित होता है।",
+      "assurance2Title": "संवेदनशील कार्यों के लिए स्टेप-अप",
+      "assurance2Desc": "निलंबन, रिफ़ंड और प्रतिरूपण के लिए नई पुनः-प्रमाणीकरण आवश्यक है।",
+      "assurance3Title": "हर कार्रवाई ऑडिटेड",
+      "assurance3Desc": "सभी प्लैटफ़ॉर्म सेवाओं में हैश-चेन ऑडिट ट्रेल।"
+    },
+    "mfa": {
+      "back": "वापस",
+      "headingPasskey": "अपनी पासकी से सत्यापित करें",
+      "headingCode": "दो-चरणीय सत्यापन",
+      "introPasskey": "इस खाते में पंजीकृत पासकी से पुष्टि करें कि यह आप ही हैं।",
+      "introTotp": "अपने ऑथेंटिकेटर ऐप का 6 अंकों का कोड दर्ज करें।",
+      "introTotpFor": "<strong>{email}</strong> के लिए अपने ऑथेंटिकेटर ऐप का 6 अंकों का कोड दर्ज करें।",
+      "introEmail": "हमने ईमेल से जो 6 अंकों का कोड भेजा है, उसे दर्ज करें।",
+      "introEmailFor": "<strong>{email}</strong> के लिए ईमेल से भेजा गया 6 अंकों का कोड दर्ज करें।",
+      "verify": "सत्यापित करें",
+      "verifying": "सत्यापित हो रहा है…",
+      "passkeyContinue": "पासकी से जारी रखें",
+      "passkeyWaiting": "आपकी पासकी की प्रतीक्षा है…",
+      "recoveryNote": "रिकवरी कोड एक बार ही इस्तेमाल होते हैं। ये आपको दो-चरणीय सत्यापन सेट करते समय मिले थे।",
+      "useRecovery": "रिकवरी कोड इस्तेमाल करें",
+      "useRecoveryButton": "रिकवरी कोड से सत्यापित करें",
+      "backToPasskey": "पासकी पर वापस जाएँ",
+      "backToCode": "कोड प्रविष्टि पर वापस जाएँ",
+      "resendIn": "{seconds} सेकंड में कोड फिर भेजें",
+      "resendPrompt": "कोड नहीं मिला? फिर भेजें",
+      "errorVerification": "सत्यापन विफल रहा।",
+      "errorSixDigits": "सभी छह अंक दर्ज करें।",
+      "errorRecoveryLength": "अपना पूरा रिकवरी कोड दर्ज करें।",
+      "errorPasskeyStart": "पासकी सत्यापन शुरू नहीं हो सका।",
+      "errorPasskeyFailed": "पासकी सत्यापन विफल रहा।",
+      "errorPasskeyIncomplete": "पासकी सत्यापन पूरा नहीं हुआ। फिर कोशिश करें, या रिकवरी कोड इस्तेमाल करें।",
+      "digit": "अंक {index}",
+      "errorChallengeExpired": "आपका साइन-इन सत्र समाप्त हो गया। फिर से साइन इन करें।",
+      "errorRoleNotAuthorized": "यह खाता प्लेटफ़ॉर्म नियंत्रण तल के लिए अधिकृत नहीं है।"
+    },
+    "stepUp": {
+      "title": "अपनी पहचान की पुष्टि करें",
+      "subtitle": "यह एक संवेदनशील कार्रवाई है और इसके लिए हाल की स्टेप-अप पुष्टि आवश्यक है।",
+      "signedIn": "साइन इन",
+      "elevating": "इसके लिए पहुँच बढ़ाई जा रही है: <action></action>। यह अनुमति 5 मिनट में समाप्त होती है और ऑडिट लॉग में दर्ज होती है।",
+      "verifyPasskey": "पासकी से सत्यापित करें",
+      "orCode": "या कोड से",
+      "totpButton": "प्रमाणीकरण ऐप का कोड",
+      "emailButton": "ईमेल से कोड भेजें",
+      "recoveryButton": "रिकवरी कोड उपयोग करें",
+      "recoveryHelp": "अपने एकल-उपयोग रिकवरी कोड में से एक दर्ज करें। उपयोग होते ही कोड समाप्त हो जाता है।",
+      "recoveryPlaceholder": "जैसे F3K9-Q7ZP-XW24",
+      "recoveryAria": "रिकवरी कोड",
+      "verifyRecovery": "रिकवरी कोड सत्यापित करें",
+      "back": "अन्य तरीकों पर वापस जाएँ",
+      "emailSent": "6 अंकों का कोड <dest></dest> पर भेजा गया।",
+      "emailFallbackDest": "आपके ईमेल",
+      "totpHelp": "अपने प्रमाणीकरण ऐप का 6 अंकों का कोड दर्ज करें।",
+      "resend": "कोड फिर भेजें",
+      "cancel": "रद्द करें",
+      "errorVerificationFailed": "सत्यापन विफल रहा। फिर से प्रयास करें।",
+      "errorPasskeyStart": "पासकी चुनौती शुरू नहीं हो सकी।",
+      "errorPasskeyNotEnrolled": "इस खाते में कोई पासकी पंजीकृत नहीं है — नीचे कोड का उपयोग करें।",
+      "errorPasskeyCancelled": "पासकी अनुरोध रद्द कर दिया गया।",
+      "errorPasskeyNotRegistered": "यह पासकी आपके खाते में पंजीकृत नहीं है।",
+      "errorPasskeyFailed": "पासकी सत्यापन विफल रहा। फिर से प्रयास करें।",
+      "errorUsePasskey": "यह खाता पासकी से सत्यापित होता है — ऊपर पासकी बटन का उपयोग करें।",
+      "errorChallengeStart": "सत्यापन चुनौती शुरू नहीं हो सकी। फिर से प्रयास करें।",
+      "noticeEmailInstead": "कोई प्रमाणीकरण ऐप पंजीकृत नहीं है — इसके बजाय ईमेल से कोड भेजा गया।"
+    }
+  },
+  "shell": {
+    "meta": {
+      "description": "आंतरिक कंट्रोल प्लेन।"
+    },
+    "banner": {
+      "label": "AIVO आंतरिक कंट्रोल प्लेन",
+      "body": "केवल अधिकृत प्लैटफ़ॉर्म स्टाफ़। कार्रवाइयाँ ऑडिट लॉग में दर्ज होती हैं।",
+      "frameworks": "SOC 2 · FERPA · COPPA"
+    },
+    "env": {
+      "production": "प्रोडक्शन",
+      "staging": "स्टेजिंग",
+      "sandbox": "सैंडबॉक्स"
+    },
+    "breadcrumbRoot": "कंट्रोल प्लेन",
+    "topbar": {
+      "jump": "कंसोल या कार्रवाई पर जाएँ",
+      "jumpTitle": "कंसोल या कार्रवाई पर जाएँ (⌘K)",
+      "stepUpChip": "स्टेप-अप · {minutes} मि",
+      "stepUpValid": "स्टेप-अप प्रमाणीकरण मान्य है"
+    },
+    "operator": {
+      "menuLabel": "ऑपरेटर मेनू — {name}",
+      "menuAria": "ऑपरेटर",
+      "signOut": "साइन आउट करें"
+    },
+    "sidebar": {
+      "brand": "AIVO प्लैटफ़ॉर्म",
+      "tagline": "आंतरिक कंट्रोल प्लेन",
+      "workspace": "{team} कार्यक्षेत्र"
+    },
+    "drawer": {
+      "menu": "मेनू",
+      "navLabel": "नेविगेशन",
+      "close": "नेविगेशन बंद करें"
+    },
+    "palette": {
+      "dialogLabel": "कमांड पैलेट",
+      "searchPlaceholder": "कंसोल और कार्रवाइयाँ खोजें…",
+      "searchLabel": "कंसोल और कार्रवाइयाँ खोजें",
+      "results": "{count, plural, one {# परिणाम} other {# परिणाम}}",
+      "noMatches": "कोई मिलान नहीं।",
+      "kind": {
+        "goto": "जाएँ",
+        "action": "कार्रवाई"
+      },
+      "actions": {
+        "provision": "संगठन प्रोविज़न करें",
+        "inviteOperator": "ऑपरेटर आमंत्रित करें",
+        "openIncident": "सुरक्षा घटना खोलें",
+        "generateKey": "API कुंजी बनाएँ",
+        "reviewPadDeposits": "Pad जमा राशियाँ देखें"
+      }
+    },
+    "nav": {
+      "groups": {
+        "commandCenter": "कमांड सेंटर",
+        "intelligence": "इंटेलिजेंस संचालन",
+        "customers": "ग्राहक और राजस्व",
+        "learning": "अधिगम और सामग्री",
+        "operations": "प्लैटफ़ॉर्म संचालन",
+        "trust": "विश्वास और शासन",
+        "administration": "प्रशासन"
+      },
+      "items": {
+        "overview": "अवलोकन",
+        "system-health": "सिस्टम स्थिति",
+        "status-page": "स्टेटस पेज",
+        "jobs": "पृष्ठभूमि कार्य",
+        "intel-overview": "अवलोकन",
+        "intel-sources": "पाठ्यक्रम स्रोत",
+        "intel-sync": "सिंक रन",
+        "intel-review": "पाठ्यक्रम समीक्षा",
+        "intel-licenses": "लाइसेंस",
+        "intel-datasets": "प्रशिक्षण डेटा",
+        "intel-campaigns": "प्रशिक्षण अभियान",
+        "intel-evals": "मूल्यांकन",
+        "intel-deployments": "परिनियोजन",
+        "intel-policy": "अनुकूली नीति",
+        "intel-alerts": "अलर्ट और ऑडिट",
+        "tenants": "टेनेंट और ज़िले",
+        "provision": "प्रोविज़न",
+        "pilots": "पायलट",
+        "seats": "सीट प्रवर्तन",
+        "billing": "वैश्विक बिलिंग",
+        "subscriptions": "सदस्यताएँ",
+        "coupons": "कूपन और प्रचार",
+        "padwaitlist": "AIVO Pad प्रतीक्षा सूची",
+        "collaboration-limits": "सहयोग सीमाएँ",
+        "learners": "शिक्षार्थी",
+        "content": "वैश्विक सामग्री",
+        "curriculum-mappings": "पाठ्यक्रम मैपिंग",
+        "curriculum-ops": "पाठ्यक्रम संचालन",
+        "generation-health": "बेसलाइन और जनरेशन स्थिति",
+        "notifications": "सूचनाएँ",
+        "feature-flags": "फ़ीचर फ़्लैग",
+        "platform-config": "प्लैटफ़ॉर्म कॉन्फ़िगरेशन",
+        "emails": "ईमेल डिलीवरी",
+        "focus-ops": "Focus संचालन",
+        "integrations": "इंटीग्रेशन स्थिति",
+        "security": "सुरक्षा संचालन",
+        "ai-governance": "AI शासन",
+        "tutor-ops": "ट्यूटर संचालन",
+        "model-readiness": "मॉडल तत्परता",
+        "compliance": "अनुपालन",
+        "audit": "वैश्विक ऑडिट",
+        "impersonation": "प्रतिरूपण",
+        "exports": "निर्यात",
+        "access": "एक्सेस और भूमिकाएँ",
+        "support": "सहायता",
+        "settings": "सेटिंग्स और इंटीग्रेशन"
+      }
+    },
+    "notifications": {
+      "bell": "सूचनाएँ, {count} अपठित",
+      "close": "सूचनाएँ बंद करें",
+      "title": "सूचनाएँ",
+      "markAll": "सभी पढ़ी हुई चिह्नित करें",
+      "markingAll": "चिह्नित हो रहा है…",
+      "markAllFailed": "सभी पढ़ी हुई चिह्नित नहीं हो सकीं — कुछ नहीं बदला।",
+      "retry": "फिर कोशिश करें",
+      "unavailableTitle": "सूचनाएँ अभी लोड नहीं हो सकतीं",
+      "unavailableBody": "फ़ीड अनुपलब्ध है — यह खाली इनबॉक्स नहीं है।",
+      "emptyTitle": "आप पूरी तरह अप-टू-डेट हैं",
+      "emptyBody": "नए प्लैटफ़ॉर्म संकेत यहाँ दिखाई देंगे।",
+      "loadMore": "और लोड करें",
+      "loading": "लोड हो रहा है…",
+      "viewAll": "सभी सूचनाएँ देखें",
+      "settings": "सूचना सेटिंग्स",
+      "tone": {
+        "danger": "गंभीर",
+        "warn": "चेतावनी",
+        "info": "जानकारी",
+        "ok": "ठीक"
+      },
+      "rowUnread": "{tone}, अपठित — {title}",
+      "markReadLabel": "पढ़ी हुई चिह्नित करें — {title}",
+      "markUnreadLabel": "अपठित चिह्नित करें — {title}",
+      "dismissLabel": "हटाएँ — {title}",
+      "markReadShort": "पढ़ी हुई चिह्नित करें",
+      "markUnreadShort": "अपठित चिह्नित करें",
+      "dismissShort": "हटाएँ",
+      "announceRead": "पढ़ी हुई चिह्नित की गई",
+      "announceUnread": "अपठित चिह्नित की गई",
+      "announceDismissed": "सूचना हटाई गई",
+      "announceAllRead": "सभी सूचनाएँ पढ़ी हुई चिह्नित की गईं",
+      "announceUpdateFailed": "अपडेट नहीं हो सका — पूर्ववत किया गया",
+      "announceDismissFailed": "हटाया नहीं जा सका — पूर्ववत किया गया",
+      "announceAllReadFailed": "सभी पढ़ी हुई चिह्नित नहीं हो सकीं — पूर्ववत किया गया",
+      "announceLoadMoreFailed": "और सूचनाएँ लोड नहीं हो सकीं",
+      "rowFailed": "अपडेट नहीं हो सका — पूर्ववत किया गया।"
+    }
+  },
+  "settings": {
+    "pageTitle": "सेटिंग्स और इंटीग्रेशन",
+    "pageSubtitle": "आपकी ऑपरेटर प्रोफ़ाइल, सत्र, कुंजियाँ, वेबहुक, इंटीग्रेशन और सूचनाएँ।",
+    "tabs": {
+      "profile": "प्रोफ़ाइल",
+      "sessions": "सत्र",
+      "keys": "API कुंजियाँ",
+      "webhooks": "वेबहुक",
+      "integrations": "इंटीग्रेशन",
+      "notifications": "सूचनाएँ"
+    },
+    "profile": {
+      "title": "ऑपरेटर प्रोफ़ाइल",
+      "note": "नाम और ईमेल आपका SSO पहचान प्रदाता प्रबंधित करता है और यहाँ केवल-पठन हैं।",
+      "name": "नाम",
+      "email": "ईमेल",
+      "role": "प्लैटफ़ॉर्म भूमिका"
+    },
+    "language": {
+      "title": "इंटरफ़ेस भाषा",
+      "help": "आपको दिखने वाले मेनू, बटन और पेज।",
+      "deviceNote": "इस डिवाइस पर इसी ब्राउज़र पर लागू होता है।"
+    }
+  },
+  "errors": {
+    "fieldsRequired": "ईमेल और पासवर्ड आवश्यक हैं।",
+    "notAuthorized": "यह खाता प्लैटफ़ॉर्म कंट्रोल प्लेन के लिए अधिकृत नहीं है।",
+    "invalidCredentials": "अमान्य क्रेडेंशियल।",
+    "unavailable": "साइन इन अस्थायी रूप से अनुपलब्ध है।",
+    "signInFailed": "साइन इन विफल रहा।",
+    "notFound": "नहीं मिला",
+    "deniedTitle": "एक्सेस अस्वीकृत",
+    "deniedSubtitle": "आपके पास इस क्षेत्र की अनुमति नहीं है।",
+    "deniedBody": "आपकी प्लैटफ़ॉर्म भूमिका में इस संसाधन के लिए आवश्यक अनुमति शामिल नहीं है। यदि आपको लगता है कि यह त्रुटि है, तो संसाधन और अपनी भूमिका के साथ प्लैटफ़ॉर्म सुरक्षा से संपर्क करें।"
+  }
+}

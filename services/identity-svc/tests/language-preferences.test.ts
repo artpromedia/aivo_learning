@@ -617,3 +617,206 @@ test("an unauthenticated caller cannot read or write anyone's language", async (
     assert.equal(res.statusCode, 401);
   }
 });
+
+/* ------------------------------------------------------------------ capabilities */
+
+/**
+ * Seed a learner guarded by `parentId`. The learner is itself a user (the schema requires
+ * `user_id`), so this creates both rows.
+ */
+async function seedLearner(db: any, tenantId: string, parentId: string): Promise<string> {
+  const { users, learners } = await import("@aivo/db");
+  const s = stamp();
+  const [learnerUser] = await db
+    .insert(users)
+    .values({
+      email: `lang-learner-${s}@example.test`,
+      name: "Language Learner",
+      role: "LEARNER",
+      tenantId,
+    } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId, userId: learnerUser.id, parentId, name: "Language Learner" } as any)
+    .returning();
+  return learner.id;
+}
+
+test("capabilities: guardianship — not role — decides canManageFamilyLanguage", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+
+  // A parent with a guarded learner: true, on GET and on PATCH alike.
+  const guardian = await seedUser(db, { role: "PARENT" });
+  await seedLearner(db, guardian.tenantId, guardian.userId);
+  const read = await app.inject({
+    method: "GET",
+    url: "/api/users/me/language-preferences",
+    headers: auth(guardian.token),
+  });
+  assert.equal(read.statusCode, 200);
+  assert.equal(read.json().capabilities.canManageFamilyLanguage, true);
+
+  const write = await app.inject({
+    method: "PATCH",
+    url: "/api/users/me/language-preferences",
+    headers: auth(guardian.token),
+    payload: { uiLocale: "es" },
+  });
+  assert.equal(write.statusCode, 200);
+  assert.equal(write.json().capabilities.canManageFamilyLanguage, true);
+
+  // A parent-ROLE account with no guarded learner: false. The role string proves nothing.
+  const childlessParent = await seedUser(db, { role: "PARENT" });
+  const childless = await app.inject({
+    method: "GET",
+    url: "/api/users/me/language-preferences",
+    headers: auth(childlessParent.token),
+  });
+  assert.equal(childless.json().capabilities.canManageFamilyLanguage, false);
+});
+
+test("capabilities: teachers, therapists, learners and administrators get false", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  for (const role of [
+    "TEACHER",
+    "THERAPIST",
+    "LEARNER",
+    "DISTRICT_ADMIN",
+    "SCHOOL_ADMIN",
+    "PLATFORM_ADMIN",
+  ]) {
+    const user = await seedUser(db, { role });
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/users/me/language-preferences",
+      headers: auth(user.token),
+    });
+    assert.equal(res.statusCode, 200, role);
+    assert.equal(
+      res.json().capabilities.canManageFamilyLanguage,
+      false,
+      `${role} without guardianship must not receive the family capability`,
+    );
+  }
+});
+
+test("capabilities: an ACCEPTED co-parent seat is guardianship; a PENDING one is not", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { learnerParents } = await import("@aivo/db");
+
+  const primary = await seedUser(db, { role: "PARENT" });
+  const learnerId = await seedLearner(db, primary.tenantId, primary.userId);
+
+  const coParent = await seedUser(db, { role: "PARENT" });
+  await db.insert(learnerParents).values({
+    tenantId: primary.tenantId,
+    learnerId,
+    userId: coParent.userId,
+    status: "PENDING",
+  } as any);
+  const pending = await app.inject({
+    method: "GET",
+    url: "/api/users/me/language-preferences",
+    headers: auth(coParent.token),
+  });
+  assert.equal(pending.json().capabilities.canManageFamilyLanguage, false);
+
+  // The seat table holds ONE live row per learner+user (partial unique index), so acceptance
+  // is a status transition on the existing seat — same as the real accept flow.
+  const { eq, and } = await import("drizzle-orm");
+  await db
+    .update(learnerParents)
+    .set({ status: "ACCEPTED" })
+    .where(
+      and(eq(learnerParents.learnerId, learnerId), eq(learnerParents.userId, coParent.userId)),
+    );
+  const accepted = await app.inject({
+    method: "GET",
+    url: "/api/users/me/language-preferences",
+    headers: auth(coParent.token),
+  });
+  assert.equal(accepted.json().capabilities.canManageFamilyLanguage, true);
+});
+
+test("capabilities: a guardian ACCESS GRANT counts; a teacher grant does not", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { learnerAccessGrants } = await import("@aivo/db");
+
+  const primary = await seedUser(db, { role: "PARENT" });
+  const learnerId = await seedLearner(db, primary.tenantId, primary.userId);
+
+  const grantee = await seedUser(db, { role: "TEACHER" });
+  await db.insert(learnerAccessGrants).values({
+    tenantId: primary.tenantId,
+    learnerId,
+    grantedBy: primary.userId,
+    userId: grantee.userId,
+    relationship: "district_teacher",
+    invitationSource: "district",
+    status: "ACCEPTED",
+  } as any);
+  const asTeacher = await app.inject({
+    method: "GET",
+    url: "/api/users/me/language-preferences",
+    headers: auth(grantee.token),
+  });
+  assert.equal(
+    asTeacher.json().capabilities.canManageFamilyLanguage,
+    false,
+    "a teacher grant must not confer the family capability",
+  );
+
+  await db.insert(learnerAccessGrants).values({
+    tenantId: primary.tenantId,
+    learnerId,
+    grantedBy: primary.userId,
+    userId: grantee.userId,
+    relationship: "guardian",
+    invitationSource: "parent_invited",
+    status: "ACCEPTED",
+  } as any);
+  const asGuardian = await app.inject({
+    method: "GET",
+    url: "/api/users/me/language-preferences",
+    headers: auth(grantee.token),
+  });
+  assert.equal(
+    asGuardian.json().capabilities.canManageFamilyLanguage,
+    true,
+    "a person who independently holds guardianship gets the capability regardless of role",
+  );
+});
+
+test("a uiLocale PATCH never mutates the notification or content locale", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { token } = await seedUser(db);
+
+  // Establish all three scopes distinctly.
+  await app.inject({
+    method: "PATCH",
+    url: "/api/users/me/language-preferences",
+    headers: auth(token),
+    payload: { uiLocale: "es", notificationLocale: "fr", preferredContentLocale: "pt" },
+  });
+
+  // Change ONLY the interface language.
+  const res = await app.inject({
+    method: "PATCH",
+    url: "/api/users/me/language-preferences",
+    headers: auth(token),
+    payload: { uiLocale: "de" },
+  });
+  assert.equal(res.statusCode, 200);
+  const body = res.json();
+  assert.equal(body.preferences.uiLocale, "de");
+  assert.equal(body.preferences.notificationLocale, "fr");
+  assert.equal(body.preferences.preferredContentLocale, "pt");
+  assert.equal(body.effective.notificationLocale, "fr");
+  assert.equal(body.effective.preferredContentLocale, "pt");
+});

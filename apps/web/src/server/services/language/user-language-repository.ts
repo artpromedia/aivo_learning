@@ -11,13 +11,14 @@
  * (`src/lib/auth/learner-pin-remote.ts`): delegate to identity-svc when `IDENTITY_SVC_URL` is
  * configured, use the local store when it is not. There is no third path where both run.
  */
-import { and, eq } from "drizzle-orm";
+import { and, arrayContains, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
-import { webUserLanguagePreferences } from "../../db/schema";
+import { learners, webUserLanguagePreferences } from "../../db/schema";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import {
   DEFAULT_LOCALE,
   normalizeToSupported,
+  type LanguagePreferenceCapabilities,
   type LocaleErrorCode,
   type LocaleOption,
   type PreferenceSource,
@@ -41,6 +42,12 @@ export interface UserLanguageState {
   policy: OrganizationLanguagePolicyInput | null;
   /** The options a switcher may offer, when the source can enumerate them. */
   options: LocaleOption[] | null;
+  /**
+   * What the subject may do, computed from authoritative guardianship records by whichever
+   * topology answered. `null` when the source cannot say — the BFF then serves the deny-all
+   * default rather than inventing a permission.
+   */
+  capabilities: LanguagePreferenceCapabilities | null;
 }
 
 /**
@@ -99,17 +106,43 @@ function rowToRecord(row: {
 export class LocalUserLanguageRepository implements UserLanguageRepository {
   constructor(private readonly db: Db) {}
 
-  async get(userId: string, tenantId: string): Promise<UserLanguageState> {
+  /**
+   * May this user manage a family's learning language?
+   *
+   * Answered from the ONLY authoritative record this topology has: guardianship rows on
+   * `learners.guardian_ids`, scoped to the tenant. This is the same predicate the cascade
+   * write path applies (`WebLearnerLanguageRepository.listForFamily`), so the capability the
+   * payload advertises and the write the endpoint accepts can never disagree. Role strings,
+   * pathnames and shells are deliberately not consulted.
+   */
+  private async canManageFamilyLanguage(userId: string, tenantId: string): Promise<boolean> {
     const [row] = await this.db
-      .select()
-      .from(webUserLanguagePreferences)
-      .where(
-        and(
-          eq(webUserLanguagePreferences.tenantId, tenantId),
-          eq(webUserLanguagePreferences.userId, userId),
+      .select({ id: learners.id })
+      .from(learners)
+      .where(and(eq(learners.tenantId, tenantId), arrayContains(learners.guardianIds, [userId])))
+      .limit(1);
+    return Boolean(row);
+  }
+
+  async get(userId: string, tenantId: string): Promise<UserLanguageState> {
+    const [[row], canManage] = await Promise.all([
+      this.db
+        .select()
+        .from(webUserLanguagePreferences)
+        .where(
+          and(
+            eq(webUserLanguagePreferences.tenantId, tenantId),
+            eq(webUserLanguagePreferences.userId, userId),
+          ),
         ),
-      );
-    return { record: row ? rowToRecord(row) : null, policy: null, options: null };
+      this.canManageFamilyLanguage(userId, tenantId),
+    ]);
+    return {
+      record: row ? rowToRecord(row) : null,
+      policy: null,
+      options: null,
+      capabilities: { canManageFamilyLanguage: canManage },
+    };
   }
 
   async set(
@@ -208,6 +241,7 @@ export class IdentitySvcUserLanguageRepository implements UserLanguageRepository
       stored: boolean;
       organizationPolicy: OrganizationLanguagePolicyInput | null;
       options: LocaleOption[];
+      capabilities?: LanguagePreferenceCapabilities;
     };
   }
 
@@ -217,6 +251,9 @@ export class IdentitySvcUserLanguageRepository implements UserLanguageRepository
       record: body.stored ? (body.preferences as UserLanguagePreferencesRecord) : null,
       policy: body.organizationPolicy,
       options: body.options,
+      // identity-svc computes this from its guardianship ledger. Absent (an older service
+      // build) is `null`, which the BFF serves as deny-all — never as permission.
+      capabilities: body.capabilities ?? null,
     };
   }
 
@@ -230,6 +267,7 @@ export class IdentitySvcUserLanguageRepository implements UserLanguageRepository
       record: body.preferences as UserLanguagePreferencesRecord,
       policy: body.organizationPolicy,
       options: body.options,
+      capabilities: body.capabilities ?? null,
     };
   }
 }

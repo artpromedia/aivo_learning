@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
 import { PlatformShell } from "@/components/shell/PlatformShell";
 import { requirePlatformView } from "@/lib/auth/console";
 import { getPlatformNotifications } from "@/lib/platform-api/server";
+import { languageAnnouncements } from "@/i18n/announcements";
 
 /**
  * Server layout for every /platform route. Verifies the session (redirects to
@@ -14,10 +16,19 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   // getPlatformNotifications never throws: unavailability comes back as
   // { status: "unavailable" } so the bell renders the distinct unavailable
   // state instead of masquerading as an empty inbox (F5).
-  const notifications = await getPlatformNotifications();
+  const [notifications, announcements, t] = await Promise.all([
+    getPlatformNotifications(),
+    languageAnnouncements(),
+    getTranslations("shell"),
+  ]);
 
   return (
-    <PlatformShell session={session} title="Overview" notifications={notifications}>
+    <PlatformShell
+      session={session}
+      title={t("nav.items.overview")}
+      notifications={notifications}
+      announcements={announcements}
+    >
       {children}
     </PlatformShell>
   );

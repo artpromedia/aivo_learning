@@ -1,0 +1,47 @@
+# Anonymous language selection works fully OFFLINE (unified-i18n Wave 7):
+# the option rows come from the bundled contract registry — no account call,
+# no network — and the SecureStore write survives an offline relaunch.
+# Android-only: Maestro's setAirplaneMode is not supported on iOS simulators.
+appId: com.aivo.mobile
+name: language-offline-preauth
+tags:
+  - language
+  - i18n
+  - android-only
+  - resilience
+# This flow OWNS the emulator's airplane-mode state (same contract as
+# offline-resume.yaml): restore it however the flow ends.
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+# --- Go offline BEFORE touching the picker: everything below is local. ---
+- setAirplaneMode: enabled
+- tapOn:
+    id: "preauth-language-trigger"
+# Rows exist without any network round-trip (bundled registry).
+- assertVisible:
+    id: "language-option-es"
+- tapOn:
+    id: "language-option-es"
+- assertVisible: "Español"
+# --- Offline kill + relaunch: the anonymous choice still holds. ---
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+- assertVisible: "Español"
+# Back online + restore English for downstream flows.
+- setAirplaneMode: disabled
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-en"
+- assertVisible: "English"

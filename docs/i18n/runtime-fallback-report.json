@@ -122,6 +122,65 @@
       }
     },
     {
+      "app": "apps/platform-admin",
+      "locales": {
+        "es": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "fr": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "de": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "pt": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "zh": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ja": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ko": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "ar": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        },
+        "hi": {
+          "present": true,
+          "fallbackKeys": 0,
+          "englishSeeded": false,
+          "classification": "fully localized"
+        }
+      }
+    },
+    {
       "app": "services/i18n-svc",
       "locales": {
         "es": {

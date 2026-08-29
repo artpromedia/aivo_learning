@@ -1,0 +1,43 @@
+# Family learning language — GUARDIAN sees the action (unified-i18n Wave 7,
+# mission E). The block is gated on the server-computed capability
+# (payload.capabilities.canManageFamilyLanguage), never a client role string.
+# The flow opens the cascade sheet up to the review step and backs out —
+# read-only against the family fixtures (preview never writes).
+appId: com.aivo.mobile
+name: language-family-parent
+tags:
+  - language
+  - i18n
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      id: "family-language-action"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "Set the family learning language"
+- tapOn:
+    id: "family-language-action"
+- extendedWaitUntil:
+    visible:
+      id: "family-language-sheet"
+    timeout: 20000
+- assertVisible: "Family learning language"
+# The review step renders with a live Apply — but this flow never applies.
+- extendedWaitUntil:
+    visible:
+      id: "family-cascade-apply"
+    timeout: 30000
+- tapOn:
+    id: "family-cascade-back"
+- assertNotVisible:
+    id: "family-language-sheet"

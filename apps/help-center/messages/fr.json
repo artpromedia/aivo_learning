@@ -12,7 +12,8 @@
       "articles": "articles",
       "backToHome": "Retour à l'accueil de l'aide",
       "contactSupport": "Contacter le support",
-      "signIn": "Se connecter"
+      "signIn": "Se connecter",
+      "breadcrumb": "Fil d'Ariane"
     },
     "nav": {
       "home": "Accueil de l'aide",
@@ -27,7 +28,11 @@
       "signIn": "Se connecter",
       "contact": "Contacter le support",
       "homeAria": "Accueil du centre d'aide AIVO",
-      "primaryAria": "Principal"
+      "primaryAria": "Principal",
+      "openMenu": "Ouvrir le menu",
+      "closeMenu": "Fermer le menu",
+      "menu": "Menu",
+      "mobileNavAria": "Aide"
     },
     "search": {
       "label": "Rechercher dans le centre d'aide",
@@ -268,6 +273,205 @@
       "title": "Nous n'avons pas trouvé cette page",
       "body": "La page a peut-être été déplacée ou le lien est peut-être obsolète. Essayez de rechercher ou de parcourir une catégorie.",
       "browse": "Parcourir les catégories populaires"
+    }
+  },
+  "language": {
+    "switcher": {
+      "triggerLabel": "Langue : {locale}",
+      "title": "Langue",
+      "searchPlaceholder": "Rechercher une langue",
+      "count": "{count} langues",
+      "current": "Actuelle",
+      "footer": "Change la langue de ce site.",
+      "emptyTitle": "Aucun résultat pour « {query} »",
+      "emptyHelp": "Essayez le nom de la langue dans sa propre langue : Español, 中文, العربية.",
+      "announceChanged": "La langue de l'interface est maintenant {locale}."
+    },
+    "status": {
+      "certified": "Certifiée",
+      "lessonsOnly": "Leçons uniquement",
+      "beingAdded": "En préparation",
+      "notReleased": "Pas encore publiée",
+      "unavailableForOrg": "Non activée par votre établissement",
+      "accountRestricted": "Indisponible sur ce compte",
+      "tempUnavailable": "Temporairement indisponible"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "Administration du centre d'aide"
+    },
+    "access": {
+      "title": "Autorisation requise",
+      "body": "L'administration du centre d'aide est réservée aux administrateurs de la plateforme, aux éditeurs de contenu du support et aux éditeurs de contenu marketing.",
+      "signedInNoAccess": "Connecté en tant que {role} — ce rôle n'a pas accès à la gestion de contenu.",
+      "signIn": "Se connecter"
+    },
+    "chrome": {
+      "brand": "Administration de l'aide",
+      "navAria": "Administration",
+      "dashboard": "Tableau de bord",
+      "articles": "Articles d'aide",
+      "reports": "Rapports",
+      "requests": "Demandes",
+      "newDraft": "Nouveau brouillon",
+      "viewSite": "Voir le site"
+    },
+    "errors": {
+      "sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
+      "notAllowed": "Non autorisé : vous n'avez pas {permission}.",
+      "generic": "Une erreur s'est produite.",
+      "draftNotFound": "Brouillon introuvable.",
+      "archivedLocked": "Les articles archivés ne peuvent pas être modifiés ; restaurez d'abord une version.",
+      "submitOnlyDraft": "Seuls les brouillons peuvent être soumis à relecture.",
+      "approveOnlyInReview": "Seuls les articles en relecture peuvent être approuvés.",
+      "alreadyPublished": "Cet article est déjà publié.",
+      "publishNeedsApproval": "Soumettez à relecture et faites approuver avant de publier.",
+      "versionNotFound": "Version introuvable."
+    },
+    "status": {
+      "draft": "Brouillon",
+      "inReview": "En relecture",
+      "published": "Publié",
+      "archived": "Archivé"
+    },
+    "dashboard": {
+      "title": "Tableau de bord",
+      "subtitle": "Catalogue publié, brouillons éditoriaux et santé du contenu en un coup d'œil.",
+      "publishedCatalog": "Catalogue publié",
+      "publishedArticles": "Articles publiés",
+      "feedbackEntries": "Commentaires reçus",
+      "noResultSearches": "Recherches sans résultat",
+      "supportRequests": "Demandes d'assistance",
+      "editorialDrafts": "Brouillons éditoriaux",
+      "publishedDrafts": "Publiés (brouillons)",
+      "contentHealth": "Santé du contenu",
+      "viewReports": "Voir les rapports",
+      "healthPass": "Toutes les vérifications d'intégrité du contenu réussissent.",
+      "healthIssues": "{count, plural, one {# problème d'intégrité du contenu à examiner.} other {# problèmes d'intégrité du contenu à examiner.}}"
+    },
+    "articles": {
+      "title": "Articles d'aide",
+      "summary": "{count, plural, one {# élément} other {# éléments}}. Le catalogue source publié est en lecture seule ici ; les brouillons éditoriaux sont entièrement modifiables.",
+      "search": "Rechercher",
+      "searchPlaceholder": "Titre ou slug",
+      "statusLabel": "Statut",
+      "categoryLabel": "Catégorie",
+      "all": "Tous",
+      "filter": "Filtrer",
+      "reset": "Réinitialiser",
+      "colTitle": "Titre",
+      "colCategory": "Catégorie",
+      "colStatus": "Statut",
+      "colSource": "Origine",
+      "sourceCatalog": "Catalogue",
+      "sourceDraft": "Brouillon",
+      "manage": "Gérer",
+      "view": "Afficher"
+    },
+    "newDraft": {
+      "title": "Nouveau brouillon",
+      "intro": "Créez un article en brouillon. Il démarre en <strong>brouillon</strong> et passe par la relecture avant de pouvoir être publié.",
+      "fieldTitle": "Titre",
+      "fieldSlug": "Identifiant (slug)",
+      "slugPlaceholder": "minuscules-avec-traits-d-union",
+      "fieldSummary": "Résumé",
+      "fieldCategory": "Catégorie",
+      "audiences": "Publics",
+      "fieldBody": "Corps",
+      "bodyPlaceholder": "Corps de l'article. Prend en charge les mêmes liens intégrés que le catalogue : [libellé](article:slug).",
+      "submit": "Créer le brouillon"
+    },
+    "draft": {
+      "back": "← Articles d'aide",
+      "msgCreated": "Brouillon créé.",
+      "msgSubmit": "Soumis à relecture.",
+      "msgApprove": "Approuvé.",
+      "msgPublish": "Publié. Index de recherche invalidé.",
+      "msgArchive": "Archivé.",
+      "msgRestored": "Version antérieure restaurée comme nouveau brouillon.",
+      "msgDone": "Terminé.",
+      "submit": "Soumettre à relecture",
+      "approve": "Approuver",
+      "publish": "Publier",
+      "archive": "Archiver",
+      "restore": "Restaurer",
+      "publisherNote": "Votre rôle peut modifier et relire mais pas publier — un publicateur (Marketing ou administrateur de la plateforme) finalise la publication.",
+      "versionHistory": "Historique des versions",
+      "colVersion": "v",
+      "colAction": "Action",
+      "colStatus": "Statut",
+      "colBy": "Par",
+      "actionCreated": "Créé",
+      "actionUpdated": "Mis à jour",
+      "actionSubmitted": "Soumis à relecture",
+      "actionApproved": "Approuvé",
+      "actionPublished": "Publié",
+      "actionArchived": "Archivé",
+      "actionRestored": "Restauré depuis la v{version}"
+    },
+    "reports": {
+      "title": "Rapports",
+      "subtitle": "Intégrité du contenu, avis des lecteurs, lacunes de recherche et redirections.",
+      "contentIntegrity": "Intégrité du contenu",
+      "brokenLinks": "Liens internes cassés",
+      "brokenLinksEmpty": "Aucun lien cassé.",
+      "stale": "Échéance de relecture dépassée",
+      "staleEmpty": "Aucun article obsolète.",
+      "reviewBy": "à relire avant le {date}",
+      "missingOwners": "Sans responsable",
+      "missingOwnersEmpty": "Chaque article a un responsable.",
+      "draftsPublic": "Brouillons exposés publiquement",
+      "draftsPublicEmpty": "Aucun brouillon n'est public.",
+      "emptyCategories": "Catégories vides",
+      "emptyCategoriesEmpty": "Chaque catégorie a du contenu.",
+      "unresolvedPopular": "Questions populaires non résolues",
+      "unresolvedPopularEmpty": "Toutes les questions populaires aboutissent.",
+      "readerFeedback": "Avis des lecteurs",
+      "total": "Total",
+      "helpful": "Utile",
+      "notHelpful": "Pas utile",
+      "noResultTitle": "Rapport des recherches sans résultat",
+      "noResultEmpty": "Aucune recherche sans résultat enregistrée pour l'instant.",
+      "redirects": "Redirections",
+      "colFrom": "Depuis",
+      "colTo": "Vers",
+      "colType": "Type"
+    },
+    "requests": {
+      "accessDenied": "Le tri des demandes d'assistance est réservé aux administrateurs de la plateforme et au personnel du support.",
+      "title": "Demandes d'assistance",
+      "intro": "{count, plural, one {# dernière demande.} other {# dernières demandes.}} Les pièces jointes ne sont téléchargeables qu'après un verdict antimalware sain — les fichiers en quarantaine, en échec ou infectés n'affichent que leur état.",
+      "empty": "Aucune demande d'assistance pour l'instant.",
+      "colRequest": "Demande",
+      "colSubject": "Objet",
+      "colFrom": "De",
+      "colStatus": "Statut",
+      "colAttachments": "Pièces jointes",
+      "scanClean": "Sain",
+      "scanInfected": "Infecté",
+      "scanInfectedTip": "Logiciel malveillant détecté — le fichier stocké a été détruit. Aucun téléchargement n'existe.",
+      "scanFailed": "Analyse échouée",
+      "scanFailedTip": "L'analyse antimalware n'a pas pu aboutir après plusieurs tentatives. Le fichier reste en quarantaine — aucun téléchargement.",
+      "scanPending": "Analyse en attente",
+      "scanPendingTip": "En attente du verdict antimalware. Le fichier reste en quarantaine — aucun téléchargement tant qu'il n'est pas déclaré sain.",
+      "ticket": "Ticket {id}",
+      "received": "Reçue",
+      "none": "Aucune",
+      "download": "Télécharger"
+    },
+    "audiences": {
+      "public": "Tout le monde",
+      "learner": "Élèves",
+      "parent": "Parents",
+      "caregiver": "Aidants",
+      "teacher": "Enseignants",
+      "therapist": "Thérapeutes",
+      "school_admin": "Administration scolaire",
+      "sped_lead": "Référents éducation spécialisée",
+      "district_admin": "Administration du district",
+      "platform_admin": "Administrateurs de la plateforme",
+      "support": "Assistance"
     }
   }
 }

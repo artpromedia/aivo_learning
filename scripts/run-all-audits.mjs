@@ -85,6 +85,12 @@ export const GATES = [
   // write parity + success guards, nav intent persistence.
   { key: "route-intent:contract",  findings: ".sweep/findings-check-route-intent-contract.json" },
   { key: "i18n:audit",             findings: ".sweep/findings-i18n-audit.json" },
+  // Unified language system — @aivo/i18n-contract is the sole locale registry: fails on any
+  // re-declared supported-locale array or hand-rolled native-name map outside the contract.
+  { key: "i18n:single-registry",   findings: ".sweep/findings-check-locale-single-registry.json" },
+  // Switcher-adjacent chrome (web, help-center, platform-admin shell/auth) may not carry
+  // hard-coded user-facing copy; pre-existing console backlog is baselined, shrink-only.
+  { key: "i18n:surface-copy",      findings: ".sweep/findings-check-language-surface-copy.json" },
   { key: "adaptive:no-bypass",     findings: ".sweep/findings-check-adaptive-no-bypass.json" },
   // Syllabus-sync WS16 — the canonical instructional-target plane must stay
   // wired end to end (resolution before selection, planner preservation,

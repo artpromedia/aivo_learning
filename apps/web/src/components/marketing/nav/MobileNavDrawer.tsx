@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 import { NAV, isActive } from "./nav-model";
 import { appHostUrl } from "@/lib/marketing-links";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 
 /**
  * Mobile navigation drawer.
@@ -24,7 +25,7 @@ import { appHostUrl } from "@/lib/marketing-links";
  * The full hierarchy is present — GTM requires login, start free, discovery
  * call, contextual partner action, and language selection all reachable here.
  */
-export function MobileNavDrawer({ arPublished }: { arPublished: boolean }) {
+export function MobileNavDrawer() {
   const t = useTranslations("marketing.nav");
   const tc = useTranslations("marketing.cta");
   const pathname = usePathname();
@@ -65,6 +66,10 @@ export function MobileNavDrawer({ arPublished }: { arPublished: boolean }) {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // A nested control (the language listbox) that already handled this Escape marks it
+        // defaultPrevented; stopPropagation alone cannot shield a same-node document
+        // listener from React's delegated handler, so this guard is the containment.
+        if (e.defaultPrevented) return;
         e.preventDefault();
         close();
         return;
@@ -188,20 +193,11 @@ export function MobileNavDrawer({ arPublished }: { arPublished: boolean }) {
               <h2 className="mb-2 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">
                 {t("language")}
               </h2>
-              <div className="flex gap-2">
-                <span className="hit-target inline-flex flex-1 items-center justify-center rounded-xl border-2 border-primary bg-violet-50 px-3 py-2.5 font-body text-sm font-extrabold text-primary-dark">
-                  English
-                </span>
-                {arPublished ? (
-                  <Link
-                    href="/ar"
-                    lang="ar"
-                    className="hit-target inline-flex flex-1 items-center justify-center rounded-xl border border-default px-3 py-2.5 font-body text-sm font-extrabold text-muted-strong"
-                  >
-                    العربية
-                  </Link>
-                ) : null}
-              </div>
+              {/* The shared, contract-driven switcher replaces the hand-coded English/العربية
+                  pair: all published locales, native names, and the same keyboard and
+                  screen-reader contract as every other surface. It renders inside the
+                  drawer's focus trap; its own Escape handling closes only the listbox. */}
+              <LanguageSwitcher variant="light" panel="fitHost" />
             </div>
           </div>
         </div>

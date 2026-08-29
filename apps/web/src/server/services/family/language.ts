@@ -56,6 +56,15 @@ export async function setFamilyLanguage(
   const guardianId = actor.id;
 
   const repo = new WebLearnerLanguageRepository({ db, tenantId: actor.tenantId });
+
+  // Guardianship is authorized HERE, from the same rows the capability flag is computed
+  // from — not from the caller's role or shell. A caller who guards no learners has no
+  // family to cascade: refusing (rather than succeeding over an empty set) is what makes a
+  // forged call from a teacher/therapist/admin session visibly forbidden, and it holds even
+  // when the UI already hides the action.
+  const family = await repo.listForFamily(guardianId);
+  if (family.length === 0) throw new Error("forbidden_family");
+
   const { updated, preserved } = await repo.cascade(
     guardianId,
     locale as never,

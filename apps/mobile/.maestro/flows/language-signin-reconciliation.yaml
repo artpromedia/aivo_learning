@@ -1,0 +1,90 @@
+# Sign-in reconciliation (unified-i18n Wave 7): the ACCOUNT is the system of
+# record. This flow first ESTABLISHES a stored English preference on the
+# account (an explicit Settings save — idempotent, so the flow is
+# order-independent and does not care what earlier flows left behind), signs
+# out, picks Español ANONYMOUSLY, signs back in, and asserts the server value
+# WINS: the shell settles on English, the device pick does not overwrite a
+# stored account choice, and there is no crash or mixed state on the way.
+#
+# The other reconciliation branch — stored:false promoting the anonymous
+# choice as source:device_hint — cannot be staged black-box from a device
+# (a stored uiLocale row cannot be deleted through any UI or API by design),
+# so it is pinned by the use-account-locale unit suite instead.
+#
+# audit-allow: direct-legacy-credentials — the canonical adult-sign-in helper
+# asserts ENGLISH copy canaries ("Sign in as Parent"), and the second sign-in
+# happens AFTER switching the surface to Spanish, so it drives the same legacy
+# card by stable ids. The legacy door is still opened via the canonical helper.
+appId: com.aivo.mobile
+name: language-signin-reconciliation
+tags:
+  - language
+  - i18n
+---
+# --- Establish the account record: an explicit English preference. ---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "nav-tab-more"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      id: "language-row-uiLocale"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "language-row-uiLocale"
+- tapOn:
+    id: "language-option-en"
+- extendedWaitUntil:
+    visible: "Saved"
+    timeout: 20000
+- tapOn:
+    id: "auth-sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+# --- Anonymous selection: Español, applied + cached locally. ---
+- runFlow:
+    file: ../helpers/legacy-door.yaml
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-es"
+- assertVisible: "Español"
+# --- Sign in on the (now Spanish) legacy card, by ids only. ---
+- tapOn:
+    id: "auth-email-input"
+- inputText: ${MAESTRO_PARENT_EMAIL}
+- pressKey: Enter
+- inputText: ${MAESTRO_PARENT_PASSWORD}
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-in-shell"
+    timeout: 60000
+# Reconciliation applied the ACCOUNT value: the stored English preference wins
+# over the anonymous device pick — the sign-out control renders its ENGLISH
+# label (a Spanish win would render "Cerrar sesión" instead, and this wait
+# would time out).
+- extendedWaitUntil:
+    visible: "Sign out"
+    timeout: 30000
+# --- Restore: sign out; the signed-out surface follows the account cache. ---
+- tapOn:
+    id: "auth-sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+- tapOn:
+    id: "preauth-language-trigger"
+- tapOn:
+    id: "language-option-en"
+- assertVisible: "English"

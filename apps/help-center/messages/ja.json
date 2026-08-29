@@ -12,7 +12,8 @@
       "articles": "記事",
       "backToHome": "ヘルプホームに戻る",
       "contactSupport": "サポートに問い合わせる",
-      "signIn": "サインイン"
+      "signIn": "サインイン",
+      "breadcrumb": "パンくずリスト"
     },
     "nav": {
       "home": "ヘルプホーム",
@@ -27,7 +28,11 @@
       "signIn": "サインイン",
       "contact": "サポートに問い合わせる",
       "homeAria": "AIVO ヘルプセンターのホーム",
-      "primaryAria": "メイン"
+      "primaryAria": "メイン",
+      "openMenu": "メニューを開く",
+      "closeMenu": "メニューを閉じる",
+      "menu": "メニュー",
+      "mobileNavAria": "ヘルプ"
     },
     "search": {
       "label": "ヘルプセンターを検索",
@@ -268,6 +273,205 @@
       "title": "ページが見つかりませんでした",
       "body": "ページが移動したか、リンクが古くなっている可能性があります。検索するか、カテゴリーを見てみてください。",
       "browse": "人気のカテゴリーを見る"
+    }
+  },
+  "language": {
+    "switcher": {
+      "triggerLabel": "言語：{locale}",
+      "title": "言語",
+      "searchPlaceholder": "言語を検索",
+      "count": "{count}言語",
+      "current": "現在",
+      "footer": "このサイトの言語を変更します。",
+      "emptyTitle": "「{query}」に一致する言語はありません",
+      "emptyHelp": "その言語自身の名前で試してください — Español、中文、العربية。",
+      "announceChanged": "インターフェース言語が{locale}になりました。"
+    },
+    "status": {
+      "certified": "認定済み",
+      "lessonsOnly": "レッスンのみ",
+      "beingAdded": "準備中",
+      "notReleased": "未リリース",
+      "unavailableForOrg": "学校で有効化されていません",
+      "accountRestricted": "このアカウントでは利用できません",
+      "tempUnavailable": "一時的に利用できません"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "ヘルプセンター管理"
+    },
+    "access": {
+      "title": "権限が必要です",
+      "body": "ヘルプセンター管理は、プラットフォーム管理者、サポートコンテンツ編集者、マーケティングコンテンツ編集者に限定されています。",
+      "signedInNoAccess": "{role} としてサインイン中です — このロールにはコンテンツ管理の権限がありません。",
+      "signIn": "サインイン"
+    },
+    "chrome": {
+      "brand": "ヘルプ管理",
+      "navAria": "管理",
+      "dashboard": "ダッシュボード",
+      "articles": "記事",
+      "reports": "レポート",
+      "requests": "リクエスト",
+      "newDraft": "新規下書き",
+      "viewSite": "サイトを表示"
+    },
+    "errors": {
+      "sessionExpired": "セッションの有効期限が切れました。もう一度サインインしてください。",
+      "notAllowed": "許可されていません: {permission} がありません。",
+      "generic": "問題が発生しました。",
+      "draftNotFound": "下書きが見つかりません。",
+      "archivedLocked": "アーカイブ済みの記事は編集できません。先にバージョンを復元してください。",
+      "submitOnlyDraft": "レビューに提出できるのは下書きのみです。",
+      "approveOnlyInReview": "承認できるのはレビュー中の記事のみです。",
+      "alreadyPublished": "この記事はすでに公開されています。",
+      "publishNeedsApproval": "公開する前にレビューに提出して承認を受けてください。",
+      "versionNotFound": "バージョンが見つかりません。"
+    },
+    "status": {
+      "draft": "下書き",
+      "inReview": "レビュー中",
+      "published": "公開済み",
+      "archived": "アーカイブ済み"
+    },
+    "dashboard": {
+      "title": "ダッシュボード",
+      "subtitle": "公開カタログ、編集用下書き、コンテンツの健全性をひと目で確認。",
+      "publishedCatalog": "公開カタログ",
+      "publishedArticles": "公開記事",
+      "feedbackEntries": "フィードバック件数",
+      "noResultSearches": "結果なしの検索",
+      "supportRequests": "サポートリクエスト",
+      "editorialDrafts": "編集用下書き",
+      "publishedDrafts": "公開済み（下書き）",
+      "contentHealth": "コンテンツの健全性",
+      "viewReports": "レポートを表示",
+      "healthPass": "コンテンツ整合性チェックはすべて合格しています。",
+      "healthIssues": "{count, plural, other {確認が必要なコンテンツ整合性の問題が # 件あります。}}"
+    },
+    "articles": {
+      "title": "記事",
+      "summary": "{count, plural, other {# 件。}}公開済みのシードカタログはここでは読み取り専用です。編集用下書きは自由に編集できます。",
+      "search": "検索",
+      "searchPlaceholder": "タイトルまたはスラッグ",
+      "statusLabel": "ステータス",
+      "categoryLabel": "カテゴリー",
+      "all": "すべて",
+      "filter": "絞り込む",
+      "reset": "リセット",
+      "colTitle": "タイトル",
+      "colCategory": "カテゴリー",
+      "colStatus": "ステータス",
+      "colSource": "ソース",
+      "sourceCatalog": "カタログ",
+      "sourceDraft": "下書き",
+      "manage": "管理",
+      "view": "表示"
+    },
+    "newDraft": {
+      "title": "新規下書き",
+      "intro": "下書き記事を作成します。<strong>下書き</strong>から始まり、公開前にレビューを経ます。",
+      "fieldTitle": "タイトル",
+      "fieldSlug": "スラッグ",
+      "slugPlaceholder": "小文字とハイフン",
+      "fieldSummary": "概要",
+      "fieldCategory": "カテゴリー",
+      "audiences": "対象読者",
+      "fieldBody": "本文",
+      "bodyPlaceholder": "記事本文。カタログと同じインラインリンクに対応: [ラベル](article:slug)。",
+      "submit": "下書きを作成"
+    },
+    "draft": {
+      "back": "← 記事",
+      "msgCreated": "下書きを作成しました。",
+      "msgSubmit": "レビューに提出しました。",
+      "msgApprove": "承認しました。",
+      "msgPublish": "公開しました。検索インデックスを無効化しました。",
+      "msgArchive": "アーカイブしました。",
+      "msgRestored": "以前のバージョンを新しい下書きとして復元しました。",
+      "msgDone": "完了しました。",
+      "submit": "レビューに提出",
+      "approve": "承認",
+      "publish": "公開",
+      "archive": "アーカイブ",
+      "restore": "復元",
+      "publisherNote": "このロールは編集とレビューができますが、公開はできません — 公開担当（マーケティングまたはプラットフォーム管理者）が公開を完了します。",
+      "versionHistory": "バージョン履歴",
+      "colVersion": "v",
+      "colAction": "操作",
+      "colStatus": "ステータス",
+      "colBy": "実行者",
+      "actionCreated": "作成",
+      "actionUpdated": "更新",
+      "actionSubmitted": "レビューに提出",
+      "actionApproved": "承認",
+      "actionPublished": "公開",
+      "actionArchived": "アーカイブ",
+      "actionRestored": "v{version} から復元"
+    },
+    "reports": {
+      "title": "レポート",
+      "subtitle": "コンテンツ整合性、読者フィードバック、検索ギャップ、リダイレクト。",
+      "contentIntegrity": "コンテンツ整合性",
+      "brokenLinks": "壊れた内部リンク",
+      "brokenLinksEmpty": "壊れたリンクはありません。",
+      "stale": "レビュー期限超過",
+      "staleEmpty": "期限切れの記事はありません。",
+      "reviewBy": "{date} までにレビュー",
+      "missingOwners": "担当者未設定",
+      "missingOwnersEmpty": "すべての記事に担当者がいます。",
+      "draftsPublic": "公開されてしまっている下書き",
+      "draftsPublicEmpty": "公開されている下書きはありません。",
+      "emptyCategories": "空のカテゴリー",
+      "emptyCategoriesEmpty": "すべてのカテゴリーにコンテンツがあります。",
+      "unresolvedPopular": "未解決の人気の質問",
+      "unresolvedPopularEmpty": "人気の質問はすべて解決先があります。",
+      "readerFeedback": "読者フィードバック",
+      "total": "合計",
+      "helpful": "役に立った",
+      "notHelpful": "役に立たなかった",
+      "noResultTitle": "結果なし検索レポート",
+      "noResultEmpty": "結果なしの検索はまだ記録されていません。",
+      "redirects": "リダイレクト",
+      "colFrom": "元",
+      "colTo": "先",
+      "colType": "種類"
+    },
+    "requests": {
+      "accessDenied": "サポートリクエストのトリアージは、プラットフォーム管理者とサポートスタッフに限定されています。",
+      "title": "サポートリクエスト",
+      "intro": "{count, plural, other {直近 # 件のリクエスト。}}添付ファイルはマルウェアスキャンで安全と判定された後にのみダウンロードできます — 隔離中・スキャン失敗・感染ファイルは状態のみ表示されます。",
+      "empty": "サポートリクエストはまだありません。",
+      "colRequest": "リクエスト",
+      "colSubject": "件名",
+      "colFrom": "送信者",
+      "colStatus": "ステータス",
+      "colAttachments": "添付ファイル",
+      "scanClean": "安全",
+      "scanInfected": "感染",
+      "scanInfectedTip": "マルウェアを検出しました — 保存ファイルは破棄されました。ダウンロードは存在しません。",
+      "scanFailed": "スキャン失敗",
+      "scanFailedTip": "再試行してもマルウェアスキャンを完了できませんでした。ファイルは隔離されたままです — ダウンロード不可。",
+      "scanPending": "スキャン待ち",
+      "scanPendingTip": "マルウェアスキャンの判定待ちです。ファイルは隔離されたままです — 安全と判定されるまでダウンロードできません。",
+      "ticket": "チケット {id}",
+      "received": "受信済み",
+      "none": "なし",
+      "download": "ダウンロード"
+    },
+    "audiences": {
+      "public": "すべてのユーザー",
+      "learner": "学習者",
+      "parent": "保護者",
+      "caregiver": "介助者",
+      "teacher": "教師",
+      "therapist": "セラピスト",
+      "school_admin": "学校管理者",
+      "sped_lead": "特別支援教育担当",
+      "district_admin": "学区管理者",
+      "platform_admin": "プラットフォーム管理者",
+      "support": "サポート"
     }
   }
 }

@@ -12,7 +12,8 @@
       "articles": "Artikel",
       "backToHome": "Zurück zur Hilfe-Startseite",
       "contactSupport": "Support kontaktieren",
-      "signIn": "Anmelden"
+      "signIn": "Anmelden",
+      "breadcrumb": "Brotkrümelnavigation"
     },
     "nav": {
       "home": "Hilfe-Startseite",
@@ -27,7 +28,11 @@
       "signIn": "Anmelden",
       "contact": "Support kontaktieren",
       "homeAria": "Startseite des AIVO Hilfecenters",
-      "primaryAria": "Primär"
+      "primaryAria": "Primär",
+      "openMenu": "Menü öffnen",
+      "closeMenu": "Menü schließen",
+      "menu": "Menü",
+      "mobileNavAria": "Hilfe"
     },
     "search": {
       "label": "Im Hilfecenter suchen",
@@ -268,6 +273,205 @@
       "title": "Wir konnten diese Seite nicht finden",
       "body": "Die Seite wurde möglicherweise verschoben oder der Link ist veraltet. Versuchen Sie zu suchen oder durchsuchen Sie eine Kategorie.",
       "browse": "Beliebte Kategorien durchsuchen"
+    }
+  },
+  "language": {
+    "switcher": {
+      "triggerLabel": "Sprache: {locale}",
+      "title": "Sprache",
+      "searchPlaceholder": "Sprachen durchsuchen",
+      "count": "{count} Sprachen",
+      "current": "Aktuell",
+      "footer": "Ändert die Sprache dieser Website.",
+      "emptyTitle": "Keine Treffer für „{query}“",
+      "emptyHelp": "Versuchen Sie den Namen der Sprache in ihrer eigenen Sprache – Español, 中文, العربية.",
+      "announceChanged": "Die Oberflächensprache ist jetzt {locale}."
+    },
+    "status": {
+      "certified": "Zertifiziert",
+      "lessonsOnly": "Nur Lektionen",
+      "beingAdded": "In Vorbereitung",
+      "notReleased": "Noch nicht veröffentlicht",
+      "unavailableForOrg": "Von Ihrer Schule nicht freigegeben",
+      "accountRestricted": "Für dieses Konto nicht verfügbar",
+      "tempUnavailable": "Vorübergehend nicht verfügbar"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "Hilfecenter-Verwaltung"
+    },
+    "access": {
+      "title": "Autorisierung erforderlich",
+      "body": "Die Hilfecenter-Verwaltung ist Plattformadministratoren sowie Redakteurinnen und Redakteuren für Support- und Marketinginhalte vorbehalten.",
+      "signedInNoAccess": "Angemeldet als {role} — diese Rolle hat keinen Zugriff auf die Inhaltsverwaltung.",
+      "signIn": "Anmelden"
+    },
+    "chrome": {
+      "brand": "Hilfe-Verwaltung",
+      "navAria": "Verwaltung",
+      "dashboard": "Übersicht",
+      "articles": "Artikel",
+      "reports": "Berichte",
+      "requests": "Anfragen",
+      "newDraft": "Neuer Entwurf",
+      "viewSite": "Website ansehen"
+    },
+    "errors": {
+      "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+      "notAllowed": "Nicht erlaubt: Ihnen fehlt {permission}.",
+      "generic": "Etwas ist schiefgelaufen.",
+      "draftNotFound": "Entwurf nicht gefunden.",
+      "archivedLocked": "Archivierte Artikel können nicht bearbeitet werden; stellen Sie zuerst eine Version wieder her.",
+      "submitOnlyDraft": "Nur Entwürfe können zur Prüfung eingereicht werden.",
+      "approveOnlyInReview": "Nur Artikel in Prüfung können genehmigt werden.",
+      "alreadyPublished": "Dieser Artikel ist bereits veröffentlicht.",
+      "publishNeedsApproval": "Vor dem Veröffentlichen zur Prüfung einreichen und genehmigen lassen.",
+      "versionNotFound": "Version nicht gefunden."
+    },
+    "status": {
+      "draft": "Entwurf",
+      "inReview": "In Prüfung",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    },
+    "dashboard": {
+      "title": "Übersicht",
+      "subtitle": "Veröffentlichter Katalog, redaktionelle Entwürfe und Inhaltsqualität auf einen Blick.",
+      "publishedCatalog": "Veröffentlichter Katalog",
+      "publishedArticles": "Veröffentlichte Artikel",
+      "feedbackEntries": "Feedback-Einträge",
+      "noResultSearches": "Suchen ohne Treffer",
+      "supportRequests": "Supportanfragen",
+      "editorialDrafts": "Redaktionelle Entwürfe",
+      "publishedDrafts": "Veröffentlicht (Entwürfe)",
+      "contentHealth": "Inhaltsqualität",
+      "viewReports": "Berichte ansehen",
+      "healthPass": "Alle Integritätsprüfungen der Inhalte bestehen.",
+      "healthIssues": "{count, plural, one {# Integritätsproblem der Inhalte zu prüfen.} other {# Integritätsprobleme der Inhalte zu prüfen.}}"
+    },
+    "articles": {
+      "title": "Artikel",
+      "summary": "{count, plural, one {# Eintrag} other {# Einträge}}. Der veröffentlichte Ausgangskatalog ist hier schreibgeschützt; redaktionelle Entwürfe sind voll bearbeitbar.",
+      "search": "Suchen",
+      "searchPlaceholder": "Titel oder Slug",
+      "statusLabel": "Status",
+      "categoryLabel": "Kategorie",
+      "all": "Alle",
+      "filter": "Filtern",
+      "reset": "Zurücksetzen",
+      "colTitle": "Titel",
+      "colCategory": "Kategorie",
+      "colStatus": "Status",
+      "colSource": "Quelle",
+      "sourceCatalog": "Katalog",
+      "sourceDraft": "Entwurf",
+      "manage": "Verwalten",
+      "view": "Ansehen"
+    },
+    "newDraft": {
+      "title": "Neuer Entwurf",
+      "intro": "Erstellen Sie einen Artikelentwurf. Er beginnt als <strong>Entwurf</strong> und durchläuft die Prüfung, bevor er veröffentlicht werden kann.",
+      "fieldTitle": "Titel",
+      "fieldSlug": "URL-Kürzel (Slug)",
+      "slugPlaceholder": "kleinbuchstaben-mit-bindestrichen",
+      "fieldSummary": "Zusammenfassung",
+      "fieldCategory": "Kategorie",
+      "audiences": "Zielgruppen",
+      "fieldBody": "Text",
+      "bodyPlaceholder": "Artikeltext. Unterstützt dieselben Inline-Links wie der Katalog: [Beschriftung](article:slug).",
+      "submit": "Entwurf erstellen"
+    },
+    "draft": {
+      "back": "← Artikel",
+      "msgCreated": "Entwurf erstellt.",
+      "msgSubmit": "Zur Prüfung eingereicht.",
+      "msgApprove": "Genehmigt.",
+      "msgPublish": "Veröffentlicht. Suchindex invalidiert.",
+      "msgArchive": "Archiviert.",
+      "msgRestored": "Frühere Version als neuer Entwurf wiederhergestellt.",
+      "msgDone": "Erledigt.",
+      "submit": "Zur Prüfung einreichen",
+      "approve": "Genehmigen",
+      "publish": "Veröffentlichen",
+      "archive": "Archivieren",
+      "restore": "Wiederherstellen",
+      "publisherNote": "Ihre Rolle kann bearbeiten und prüfen, aber nicht veröffentlichen — eine veröffentlichende Rolle (Marketing oder Plattform-Admin) schließt die Veröffentlichung ab.",
+      "versionHistory": "Versionsverlauf",
+      "colVersion": "v",
+      "colAction": "Aktion",
+      "colStatus": "Status",
+      "colBy": "Von",
+      "actionCreated": "Erstellt",
+      "actionUpdated": "Aktualisiert",
+      "actionSubmitted": "Zur Prüfung eingereicht",
+      "actionApproved": "Genehmigt",
+      "actionPublished": "Veröffentlicht",
+      "actionArchived": "Archiviert",
+      "actionRestored": "Wiederhergestellt aus v{version}"
+    },
+    "reports": {
+      "title": "Berichte",
+      "subtitle": "Inhaltsintegrität, Leserfeedback, Suchlücken und Weiterleitungen.",
+      "contentIntegrity": "Inhaltsintegrität",
+      "brokenLinks": "Defekte interne Links",
+      "brokenLinksEmpty": "Keine defekten Links.",
+      "stale": "Prüffrist überschritten",
+      "staleEmpty": "Keine veralteten Artikel.",
+      "reviewBy": "Prüfung bis {date}",
+      "missingOwners": "Fehlende Verantwortliche",
+      "missingOwnersEmpty": "Jeder Artikel hat eine verantwortliche Person.",
+      "draftsPublic": "Öffentlich sichtbare Entwürfe",
+      "draftsPublicEmpty": "Keine Entwürfe sind öffentlich.",
+      "emptyCategories": "Leere Kategorien",
+      "emptyCategoriesEmpty": "Jede Kategorie hat Inhalte.",
+      "unresolvedPopular": "Ungelöste beliebte Fragen",
+      "unresolvedPopularEmpty": "Alle beliebten Fragen führen zu einem Ziel.",
+      "readerFeedback": "Leserfeedback",
+      "total": "Gesamt",
+      "helpful": "Hilfreich",
+      "notHelpful": "Nicht hilfreich",
+      "noResultTitle": "Bericht über Suchen ohne Treffer",
+      "noResultEmpty": "Noch keine Suchen ohne Treffer protokolliert.",
+      "redirects": "Weiterleitungen",
+      "colFrom": "Von",
+      "colTo": "Nach",
+      "colType": "Typ"
+    },
+    "requests": {
+      "accessDenied": "Die Sichtung von Supportanfragen ist Plattformadministratoren und Support-Mitarbeitenden vorbehalten.",
+      "title": "Supportanfragen",
+      "intro": "{count, plural, one {Neueste # Anfrage.} other {Neueste # Anfragen.}} Anhänge lassen sich erst nach einem sauberen Malware-Befund herunterladen — Dateien in Quarantäne, mit fehlgeschlagenem Scan oder infizierte Dateien zeigen nur ihren Status.",
+      "empty": "Noch keine Supportanfragen.",
+      "colRequest": "Anfrage",
+      "colSubject": "Betreff",
+      "colFrom": "Von",
+      "colStatus": "Status",
+      "colAttachments": "Anhänge",
+      "scanClean": "Sauber",
+      "scanInfected": "Infiziert",
+      "scanInfectedTip": "Malware erkannt — die gespeicherte Datei wurde vernichtet. Es existiert kein Download.",
+      "scanFailed": "Scan fehlgeschlagen",
+      "scanFailedTip": "Der Malware-Scan konnte nach mehreren Versuchen nicht abgeschlossen werden. Die Datei bleibt in Quarantäne — kein Download.",
+      "scanPending": "Scan ausstehend",
+      "scanPendingTip": "Der Malware-Befund steht aus. Die Datei bleibt in Quarantäne — kein Download, bis der Scan sauber ist.",
+      "ticket": "Ticket {id}",
+      "received": "Eingegangen",
+      "none": "Keine",
+      "download": "Herunterladen"
+    },
+    "audiences": {
+      "public": "Alle",
+      "learner": "Lernende",
+      "parent": "Eltern",
+      "caregiver": "Betreuungspersonen",
+      "teacher": "Lehrkräfte",
+      "therapist": "Therapeutinnen und Therapeuten",
+      "school_admin": "Schulverwaltung",
+      "sped_lead": "Sonderpädagogik-Verantwortliche",
+      "district_admin": "Bezirksverwaltung",
+      "platform_admin": "Plattformadministratoren",
+      "support": "Support-Team"
     }
   }
 }

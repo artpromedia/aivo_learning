@@ -141,6 +141,26 @@ export const JOURNEY_GROUPS = {
       "parent-focus-center": 180,
     },
   },
+  language: {
+    // Unified-i18n Waves 7+8. The signed-in flows WRITE the canonical
+    // parent's account-language record (uiLocale saves, and sign-in can
+    // promote an anonymous device selection as source:device_hint), so the
+    // whole group serializes in one shard — two emulators racing the same
+    // preference row would trade a deterministic result for a flaky one.
+    // Every flow restores English (device AND account) before it ends.
+    mutates: ["parent.language-preferences"],
+    flows: {
+      "language-preauth-persist": 120,
+      "language-offline-preauth": 180,
+      "language-pin-gate": 240,
+      "language-signin-reconciliation": 180,
+      "language-settings-change": 240,
+      "language-rtl-restart-now": 240,
+      "language-settings-restart-later": 240,
+      "language-family-parent": 240,
+      "language-family-nonparent": 180,
+    },
+  },
 };
 
 /** flow name → group name (derived; single source is JOURNEY_GROUPS). */

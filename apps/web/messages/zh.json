@@ -160,7 +160,8 @@
       "emptyHelp": "试试用该语言自己的名称，例如「中文」。",
       "retry": "重试",
       "announceChanged": "语言已切换为 {locale}。菜单和按钮已更新。",
-      "announceFailed": "未能保存该更改。您的语言仍是 {locale}。"
+      "announceFailed": "未能保存该更改。您的语言仍是 {locale}。",
+      "footerPublic": "更改本网站的语言。"
     },
     "status": {
       "certified": "已认证",
@@ -169,7 +170,10 @@
       "lessonsOnlyDescription": "菜单、课程和消息已就绪。测验仍使用已认证的语言。",
       "beingAdded": "正在添加",
       "beingAddedDescription": "我们仍在准备这门语言。",
-      "unavailableForOrg": "您的学校尚未开放该语言"
+      "unavailableForOrg": "您的学校尚未开放该语言",
+      "notReleased": "尚未发布",
+      "accountRestricted": "此账户不可用",
+      "tempUnavailable": "暂时不可用"
     },
     "prefs": {
       "title": "语言与地区",
@@ -288,7 +292,22 @@
       "title": "重启以完成切换到 {locale}",
       "body": "{locale} 是从右往左书写的，应用需要重启才能将界面整体调整过来。您的进度会保留。",
       "action": "立即重启",
-      "later": "稍后"
+      "later": "稍后",
+      "bodyToRtl": "{locale}从右向左阅读。Aivo 需要快速重启以翻转布局。",
+      "bodyToLtr": "{locale}从左向右阅读。Aivo 需要快速重启以翻转布局。",
+      "now": "立即重启",
+      "laterNote": "新语言已生效。布局将在下次重启时翻转。",
+      "dev": "此版本不支持自动重启——请关闭并重新打开 Aivo。"
+    },
+    "auth": {
+      "keep": "登录后我们会保留{locale}。"
+    },
+    "learnerPicker": {
+      "title": "我的语言",
+      "pick": "选择你的语言",
+      "locked": "由家长为你设置",
+      "schoolLocked": "由你的学校设置",
+      "current": "你正在使用{locale}"
     }
   },
   "auth": {
@@ -17844,6 +17863,9 @@
       "parent": "家长",
       "teacher": "老师",
       "therapist": "治疗师"
+    },
+    "roleSwitcher": {
+      "title": "切换角色"
     },
     "scenario": {
       "empty": "空",

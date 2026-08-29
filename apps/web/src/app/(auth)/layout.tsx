@@ -1,3 +1,19 @@
+import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
+
+/**
+ * One layout, every auth screen — which is what makes the language control a property of
+ * the auth ZONE rather than of whichever screens remembered to mount it. It sits above the
+ * card at the container's inline end (logical, so it mirrors under RTL), and changing
+ * language re-renders this route in place: pathname, query (`returnTo`, invitation and
+ * verification tokens), hash and the auth-state cookie all survive.
+ */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  return <div className="auth-stage min-h-screen px-4 py-10 sm:py-16">{children}</div>;
+  return (
+    <div className="auth-stage min-h-screen px-4 py-6 sm:py-10">
+      <div className="mx-auto flex w-full max-w-[1040px] justify-end pb-4">
+        <AuthLanguageControl />
+      </div>
+      {children}
+    </div>
+  );
 }

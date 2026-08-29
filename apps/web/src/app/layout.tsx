@@ -4,6 +4,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { ToastProvider } from "@/components/primitives/Toast";
+import { LocaleLiveRegion } from "@/hooks/useLocalePreferences";
 import { SITE_URL } from "@/lib/seo";
 import { clientAuthMode } from "@/lib/auth/provider-mode";
 import { dirForLocale, ogLocale } from "@/i18n/config";
@@ -88,7 +89,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           }}
         />
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <ToastProvider>{children}</ToastProvider>
+          {/* Mounted exactly ONCE, inside the locale provider: every language switcher on
+              every surface announces through this pair of regions, so a change is spoken
+              exactly once — never once per switcher, and never a toast plus a region. */}
+          <LocaleLiveRegion>
+            <ToastProvider>{children}</ToastProvider>
+          </LocaleLiveRegion>
         </NextIntlClientProvider>
       </body>
     </html>

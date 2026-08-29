@@ -158,7 +158,8 @@
       "emptyHelp": "Try the language's own name, like “Español”.",
       "retry": "Try again",
       "announceChanged": "The language is now {locale}. Menus and buttons have been updated.",
-      "announceFailed": "We couldn't save that change. Your language is still {locale}."
+      "announceFailed": "We couldn't save that change. Your language is still {locale}.",
+      "footerPublic": "Changes the language of this site."
     },
     "status": {
       "certified": "Certified",
@@ -167,7 +168,10 @@
       "lessonsOnlyDescription": "Ready for menus, lessons and messages. Tests stay in a certified language.",
       "beingAdded": "Being added",
       "beingAddedDescription": "We are still preparing this language.",
-      "unavailableForOrg": "Not available for your school yet"
+      "unavailableForOrg": "Not available for your school yet",
+      "notReleased": "Not released yet",
+      "accountRestricted": "Not available on this account",
+      "tempUnavailable": "Temporarily unavailable"
     },
     "prefs": {
       "title": "Language & region",
@@ -286,7 +290,22 @@
       "title": "Restart to finish switching to {locale}",
       "body": "{locale} is written right to left, so the app needs to restart to move everything across. Your place is saved.",
       "action": "Restart now",
-      "later": "Later"
+      "later": "Later",
+      "bodyToRtl": "{locale} reads right-to-left. Aivo needs a quick restart to flip the layout.",
+      "bodyToLtr": "{locale} reads left-to-right. Aivo needs a quick restart to flip the layout.",
+      "now": "Restart now",
+      "laterNote": "The new language is on. The layout flips at your next restart.",
+      "dev": "Automatic restart isn't available in this build — close and reopen Aivo."
+    },
+    "auth": {
+      "keep": "We'll keep {locale} after you sign in."
+    },
+    "learnerPicker": {
+      "title": "My language",
+      "pick": "Pick your language",
+      "locked": "A grown-up set this for you",
+      "schoolLocked": "Your school set this",
+      "current": "You're using {locale}"
     }
   },
   "demo": {
@@ -15657,6 +15676,9 @@
       "teacher": "Teacher",
       "caregiver": "Caregiver",
       "therapist": "Therapist"
+    },
+    "roleSwitcher": {
+      "title": "Switch role"
     },
     "avatarName": {
       "learner": "Jordan",

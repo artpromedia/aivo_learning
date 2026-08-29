@@ -77,6 +77,7 @@ export type LocalizedError = z.infer<typeof localizedErrorSchema>;
 import {
   LANGUAGE_SCOPES,
   LEARNER_LANGUAGE_SCOPES,
+  LOCALE_DISABLED_REASONS,
   LOCALE_ERROR_CODES,
   LOCALE_READINESS,
   PREFERENCE_SOURCES,
@@ -89,6 +90,27 @@ export const learnerLanguageScopeSchema = z.enum(LEARNER_LANGUAGE_SCOPES);
 export const localeReadinessSchema = z.enum(LOCALE_READINESS);
 export const preferenceSourceSchema = z.enum(PREFERENCE_SOURCES);
 export const localeErrorCodeSchema = z.enum(LOCALE_ERROR_CODES);
+export const localeDisabledReasonSchema = z.enum(LOCALE_DISABLED_REASONS);
+
+/** One switcher row, as served by the public and account option endpoints. */
+export const localeOptionSchema = z.object({
+  tag: supportedLocaleSchema,
+  nativeName: z.string().min(1),
+  displayName: z.string().min(1),
+  direction: z.enum(["ltr", "rtl"]),
+  readiness: localeReadinessSchema,
+  enabledForOrg: z.boolean(),
+  disabledReason: localeDisabledReasonSchema.nullable(),
+});
+
+/**
+ * The capability block on the authenticated preferences payload. Server-computed from
+ * authoritative guardianship — a client must treat an absent block as all-false, never as
+ * permission.
+ */
+export const languagePreferenceCapabilitiesSchema = z.object({
+  canManageFamilyLanguage: z.boolean(),
+});
 
 /** A nullable locale: `null` is meaningful (clear the field / inherit), `undefined` is "leave alone". */
 const nullableLocale = coercibleLocaleSchema.nullable();

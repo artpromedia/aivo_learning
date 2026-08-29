@@ -6,10 +6,11 @@
  * the legacy path is byte-identical when it is off.
  */
 import * as React from "react";
-import { Linking } from "react-native";
+import { Linking, View } from "react-native";
 import { Login } from "@mobile/screens/Login";
 import { WelcomeScreen } from "./screens/WelcomeScreen";
 import { trackFunnelEvent } from "@mobile/analytics/productAnalytics";
+import { PreAuthLanguageOverlay } from "@mobile/components/LanguageSheet";
 
 /** The published privacy policy — the same document the stores list. */
 const PRIVACY_URL = "https://app.aivolearning.com/privacy";
@@ -22,13 +23,20 @@ export function ActivationWelcome() {
   }, []);
   if (phase === "auth") return <Login />;
   return (
-    <WelcomeScreen
-      onGetStarted={toAuth}
-      onSignIn={toAuth}
-      onLearnerPin={toAuth}
-      onPrivacy={() => {
-        void Linking.openURL(PRIVACY_URL);
-      }}
-    />
+    // First-run language confirmation (unified-i18n Wave 7): the floating
+    // globe pill shows the DEVICE-DETECTED language on the very first surface,
+    // so a family can confirm or change it before anything else — offline,
+    // anonymous, persisted through the existing SecureStore contract.
+    <View style={{ flex: 1 }}>
+      <WelcomeScreen
+        onGetStarted={toAuth}
+        onSignIn={toAuth}
+        onLearnerPin={toAuth}
+        onPrivacy={() => {
+          void Linking.openURL(PRIVACY_URL);
+        }}
+      />
+      <PreAuthLanguageOverlay />
+    </View>
   );
 }

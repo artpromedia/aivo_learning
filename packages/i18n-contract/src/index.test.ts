@@ -19,6 +19,7 @@ import {
   resolveLocale,
   glossaryViolations,
   DO_NOT_TRANSLATE,
+  IDENTICAL_ALLOWED,
   notificationLocaleFor,
   OG_LOCALE,
   HREFLANG,
@@ -26,6 +27,12 @@ import {
   locales,
   defaultLocale,
   localeNames,
+  isLocalePublished,
+  publishedLocales,
+  publicLocaleOptions,
+  NO_LANGUAGE_PREFERENCE_CAPABILITIES,
+  LOCALE_DISABLED_REASONS,
+  isLocaleDisabledReason,
 } from "./index.js";
 
 describe("registry shape", () => {
@@ -253,5 +260,49 @@ describe("locales.json cross-language mirror stays in sync (Python ai-svc consum
     }
     // DNT terms a Python prompt builder must respect verbatim.
     expect(json.doNotTranslate).toEqual(expect.arrayContaining([...DO_NOT_TRANSLATE]));
+    // FULL equality, not a superset check: hand-editing the generated mirror used to leave
+    // entries a `gen:json` run silently dropped. The source is the only place to add one.
+    expect(json.identicalAllowed).toEqual([...IDENTICAL_ALLOWED]);
+  });
+});
+
+describe("public option source (the anonymous switcher contract)", () => {
+  it("publication truth derives from the registry's translationStatus — no second flag", () => {
+    for (const id of SUPPORTED_LOCALES) {
+      expect(isLocalePublished(id)).toBe(LOCALES[id].translationStatus === "active");
+    }
+    expect(publishedLocales()).toEqual(
+      SUPPORTED_LOCALES.filter((id) => LOCALES[id].translationStatus === "active"),
+    );
+  });
+
+  it("publicLocaleOptions is total, registry-ordered, and carries no org/account claims", () => {
+    const rows = publicLocaleOptions("es");
+    expect(rows.map((r) => r.tag)).toEqual([...SUPPORTED_LOCALES]);
+    for (const row of rows) {
+      expect(row.nativeName).toBe(LOCALES[row.tag].nativeName);
+      expect(row.direction).toBe(LOCALES[row.tag].direction);
+      // Anonymous rows may not assert an organization approved anything…
+      expect(row.enabledForOrg).toBe(true);
+      // …and the only disabled reason a public row can carry is "not published yet".
+      expect([null, "released"]).toContain(row.disabledReason);
+      expect(row.disabledReason).toBe(isLocalePublished(row.tag) ? null : "released");
+    }
+  });
+
+  it("localizes the display (exonym) label to the reader's locale, never the native name", () => {
+    const es = publicLocaleOptions("es").find((r) => r.tag === "de")!;
+    expect(es.nativeName).toBe("Deutsch");
+    expect(es.displayName.toLowerCase()).toContain("alem");
+  });
+
+  it("the deny-all capability default denies family management", () => {
+    expect(NO_LANGUAGE_PREFERENCE_CAPABILITIES.canManageFamilyLanguage).toBe(false);
+  });
+
+  it("disabled reasons are a closed vocabulary", () => {
+    expect(LOCALE_DISABLED_REASONS).toEqual(["released", "org", "account", "temp"]);
+    expect(isLocaleDisabledReason("org")).toBe(true);
+    expect(isLocaleDisabledReason("because")).toBe(false);
   });
 });

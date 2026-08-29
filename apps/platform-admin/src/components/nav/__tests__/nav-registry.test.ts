@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   CREATE_INTENTS, OPERATOR_MENU_ITEM, PALETTE_ACTIONS, PLATFORM_NAV, NAV_ICONS,
 } from "@/components/nav/platform-admin-nav";
+import enMessages from "../../../../messages/en.json";
 import { NAV_PERMISSION, ROLE_ACCESS, ROLES, canSee, type PlatformRole } from "@/lib/rbac/roles";
 import { isNavItemActive } from "@/lib/nav-active";
 
@@ -18,23 +19,37 @@ const ALL_ITEMS = PLATFORM_NAV.flatMap((g) => g.items);
 const ROLES_ALL = Object.keys(ROLES) as PlatformRole[];
 
 describe("nav registry shape", () => {
-  it("uses the seven workflow groups, in triage order", () => {
-    expect(PLATFORM_NAV.map((g) => g.label)).toEqual([
-      "Command Center",
+  it("uses the seven workflow groups, in triage order (ids — labels live in catalogs)", () => {
+    expect(PLATFORM_NAV.map((g) => g.groupKey)).toEqual([
+      "commandCenter",
       // Intelligence Operations (design handoff): the content-and-model
       // pipeline consoles, between triage and revenue.
-      "Intelligence Operations",
-      "Customers & Revenue",
-      "Learning & Content",
-      "Platform Operations",
-      "Trust & Governance",
-      "Administration",
+      "intelligence",
+      "customers",
+      "learning",
+      "operations",
+      "trust",
+      "administration",
     ]);
+  });
+
+  it("gives every group, item, and palette action a label in the en catalog (ids never render raw)", () => {
+    const groups = enMessages.shell.nav.groups as Record<string, string>;
+    const items = enMessages.shell.nav.items as Record<string, string>;
+    const actions = enMessages.shell.palette.actions as Record<string, string>;
+    for (const g of PLATFORM_NAV) {
+      expect(groups[g.groupKey], `no shell.nav.groups.${g.groupKey}`).toBeTruthy();
+      for (const it of g.items) expect(items[it.navKey], `no shell.nav.items.${it.navKey}`).toBeTruthy();
+    }
+    expect(items[OPERATOR_MENU_ITEM.navKey]).toBeTruthy();
+    for (const a of PALETTE_ACTIONS) {
+      expect(actions[a.actionKey], `no shell.palette.actions.${a.actionKey}`).toBeTruthy();
+    }
   });
 
   it("has no one-item groups and no duplicate navKeys", () => {
     for (const group of PLATFORM_NAV) {
-      expect(group.items.length, group.label).toBeGreaterThanOrEqual(2);
+      expect(group.items.length, group.groupKey).toBeGreaterThanOrEqual(2);
     }
     const keys = ALL_ITEMS.map((it) => it.navKey);
     expect(new Set(keys).size).toBe(keys.length);
@@ -67,7 +82,7 @@ describe("nav registry shape", () => {
 
   it("filters groups server-side and drops empty groups", () => {
     const careGroups = groupsFor("care");
-    expect(careGroups.some((g) => g.label === "Trust & Governance")).toBe(false);
+    expect(careGroups.some((g) => g.groupKey === "trust")).toBe(false);
     const careKeys = careGroups.flatMap((g) => g.items.map((i) => i.navKey));
     expect(careKeys).not.toContain("impersonation");
     expect(careKeys).toContain("support");
@@ -121,7 +136,10 @@ describe("command-palette intent contract", () => {
   });
 
   it("ships no create-flag action — there is no create-flag backend", () => {
-    expect(PALETTE_ACTIONS.some((a) => /flag/i.test(a.label))).toBe(false);
+    const actionLabels = enMessages.shell.palette.actions as Record<string, string>;
+    expect(
+      PALETTE_ACTIONS.some((a) => /flag/i.test(a.actionKey) || /flag/i.test(actionLabels[a.actionKey] ?? "")),
+    ).toBe(false);
     expect(Object.keys(CREATE_INTENTS)).not.toContain("flag");
   });
 });

@@ -1,0 +1,302 @@
+{
+  "language": {
+    "switcher": {
+      "triggerLabel": "言語：{locale}",
+      "title": "言語",
+      "searchPlaceholder": "言語を検索",
+      "count": "{count}言語",
+      "current": "現在",
+      "footerAdmin": "このブラウザーでのコントロールプレーンの言語を変更します。",
+      "emptyTitle": "「{query}」に一致する言語はありません",
+      "emptyHelp": "その言語自身の名前で試してください — Español、中文、العربية。",
+      "announceChanged": "インターフェース言語が{locale}になりました。",
+      "announceFailed": "言語の変更を保存できませんでした。{locale}のままです。"
+    },
+    "status": {
+      "certified": "認定済み",
+      "lessonsOnly": "レッスンのみ",
+      "beingAdded": "準備中",
+      "unavailableForOrg": "学校で有効化されていません",
+      "notReleased": "未リリース",
+      "accountRestricted": "このアカウントでは利用できません",
+      "tempUnavailable": "一時的に利用できません"
+    }
+  },
+  "auth": {
+    "banner": "許可されたAIVOプラットフォームのスタッフ専用 · アクセスは監視・監査されます",
+    "signIn": {
+      "title": "サインイン",
+      "subtitle": "AIVOスタッフアカウントでコントロールプレーンにアクセスします。",
+      "sso": "AIVO SSOで続行",
+      "orEmail": "またはメールで",
+      "emailLabel": "業務用メールアドレス",
+      "emailPlaceholder": "you@aivolearning.com",
+      "passwordLabel": "パスワード",
+      "togglePassword": "パスワードの表示を切り替え",
+      "submit": "サインイン",
+      "submitting": "サインイン中…",
+      "legal": "アクセスは許可されたAIVOプラットフォームのスタッフに限定され、監視されています。本システムは内部利用専用です。不正アクセスは禁止されており、法的措置の対象となる場合があります。",
+      "notAuthorized": "お使いのアカウントはコントロールプレーンへのアクセスを許可されていません。"
+    },
+    "brand": {
+      "name": "AIVOプラットフォーム",
+      "tagline": "内部コントロールプレーン",
+      "headline": "すべての学習者を支える運用レイヤー。",
+      "value": "テナントのプロビジョニング、AI支出のガバナンス、AIVOプラットフォーム上のすべての学習者の保護を、監査された一つのコントロールプレーンから。",
+      "assurance1Title": "SSO + MFAを強制",
+      "assurance1Desc": "すべてのオペレーターはAIVO SSOと必須の二要素認証で認証します。",
+      "assurance2Title": "重要操作にはステップアップ認証",
+      "assurance2Desc": "停止・返金・代理操作には直前の再認証が必要です。",
+      "assurance3Title": "すべての操作を監査",
+      "assurance3Desc": "全プラットフォームサービスにわたるハッシュ連鎖の監査証跡。"
+    },
+    "mfa": {
+      "back": "戻る",
+      "headingPasskey": "パスキーで確認",
+      "headingCode": "二要素認証",
+      "introPasskey": "このアカウントに登録されたパスキーで本人確認を行います。",
+      "introTotp": "認証アプリの6桁のコードを入力してください。",
+      "introTotpFor": "<strong>{email}</strong> 用に、認証アプリの6桁のコードを入力してください。",
+      "introEmail": "メールでお送りした6桁のコードを入力してください。",
+      "introEmailFor": "<strong>{email}</strong> 宛てにメールでお送りした6桁のコードを入力してください。",
+      "verify": "確認",
+      "verifying": "確認中…",
+      "passkeyContinue": "パスキーで続行",
+      "passkeyWaiting": "パスキーを待っています…",
+      "recoveryNote": "リカバリーコードは一度だけ使えます。二要素認証の設定時に受け取っています。",
+      "useRecovery": "リカバリーコードを使う",
+      "useRecoveryButton": "リカバリーコードで確認",
+      "backToPasskey": "パスキーに戻る",
+      "backToCode": "コード入力に戻る",
+      "resendIn": "あと{seconds}秒でコードを再送信できます",
+      "resendPrompt": "コードが届きませんか？再送信",
+      "errorVerification": "確認に失敗しました。",
+      "errorSixDigits": "6桁すべてを入力してください。",
+      "errorRecoveryLength": "リカバリーコードを最後まで入力してください。",
+      "errorPasskeyStart": "パスキーによる確認を開始できませんでした。",
+      "errorPasskeyFailed": "パスキーによる確認に失敗しました。",
+      "errorPasskeyIncomplete": "パスキーによる確認が完了しませんでした。もう一度試すか、リカバリーコードを使用してください。",
+      "digit": "{index}桁目",
+      "errorChallengeExpired": "サインインセッションの有効期限が切れました。もう一度サインインしてください。",
+      "errorRoleNotAuthorized": "このアカウントはプラットフォーム管理プレーンの利用を許可されていません。"
+    },
+    "stepUp": {
+      "title": "本人確認を行ってください",
+      "subtitle": "これは機密性の高い操作のため、新しいステップアップ認証が必要です。",
+      "signedIn": "サインイン中",
+      "elevating": "次の操作のためにアクセス権を昇格します：<action></action>。この許可は5分後に失効し、監査ログに記録されます。",
+      "verifyPasskey": "パスキーで確認",
+      "orCode": "またはコードで",
+      "totpButton": "認証アプリのコード",
+      "emailButton": "メールでコードを送信",
+      "recoveryButton": "リカバリーコードを使用",
+      "recoveryHelp": "使い捨てのリカバリーコードを入力してください。コードは使用すると無効になります。",
+      "recoveryPlaceholder": "例：F3K9-Q7ZP-XW24",
+      "recoveryAria": "リカバリーコード",
+      "verifyRecovery": "リカバリーコードを確認",
+      "back": "他の方法に戻る",
+      "emailSent": "6桁のコードを <dest></dest> に送信しました。",
+      "emailFallbackDest": "登録メールアドレス",
+      "totpHelp": "認証アプリの6桁のコードを入力してください。",
+      "resend": "コードを再送信",
+      "cancel": "キャンセル",
+      "errorVerificationFailed": "確認に失敗しました。もう一度お試しください。",
+      "errorPasskeyStart": "パスキーのチャレンジを開始できませんでした。",
+      "errorPasskeyNotEnrolled": "このアカウントにはパスキーが登録されていません — 下のコードをご利用ください。",
+      "errorPasskeyCancelled": "パスキーの確認がキャンセルされました。",
+      "errorPasskeyNotRegistered": "このパスキーはお使いのアカウントに登録されていません。",
+      "errorPasskeyFailed": "パスキーの確認に失敗しました。もう一度お試しください。",
+      "errorUsePasskey": "このアカウントはパスキーで確認します — 上のパスキーボタンをご利用ください。",
+      "errorChallengeStart": "確認チャレンジを開始できませんでした。もう一度お試しください。",
+      "noticeEmailInstead": "認証アプリが登録されていないため、代わりにコードをメールで送信しました。"
+    }
+  },
+  "shell": {
+    "meta": {
+      "description": "内部コントロールプレーン。"
+    },
+    "banner": {
+      "label": "AIVO内部コントロールプレーン",
+      "body": "許可されたプラットフォームスタッフ専用。操作は監査ログに記録されます。",
+      "frameworks": "SOC 2 · FERPA · COPPA"
+    },
+    "env": {
+      "production": "本番環境",
+      "staging": "ステージング",
+      "sandbox": "サンドボックス"
+    },
+    "breadcrumbRoot": "コントロールプレーン",
+    "topbar": {
+      "jump": "コンソールまたは操作へ移動",
+      "jumpTitle": "コンソールまたは操作へ移動（⌘K）",
+      "stepUpChip": "ステップアップ · {minutes}分",
+      "stepUpValid": "ステップアップ認証は有効です"
+    },
+    "operator": {
+      "menuLabel": "オペレーターメニュー — {name}",
+      "menuAria": "オペレーター",
+      "signOut": "サインアウト"
+    },
+    "sidebar": {
+      "brand": "AIVOプラットフォーム",
+      "tagline": "内部コントロールプレーン",
+      "workspace": "{team}ワークスペース"
+    },
+    "drawer": {
+      "menu": "メニュー",
+      "navLabel": "ナビゲーション",
+      "close": "ナビゲーションを閉じる"
+    },
+    "palette": {
+      "dialogLabel": "コマンドパレット",
+      "searchPlaceholder": "コンソールと操作を検索…",
+      "searchLabel": "コンソールと操作を検索",
+      "results": "{count, plural, other {#件の結果}}",
+      "noMatches": "一致する項目はありません。",
+      "kind": {
+        "goto": "移動",
+        "action": "操作"
+      },
+      "actions": {
+        "provision": "組織をプロビジョニング",
+        "inviteOperator": "オペレーターを招待",
+        "openIncident": "セキュリティインシデントを起票",
+        "generateKey": "APIキーを生成",
+        "reviewPadDeposits": "Padの予約金を確認"
+      }
+    },
+    "nav": {
+      "groups": {
+        "commandCenter": "コマンドセンター",
+        "intelligence": "インテリジェンス運用",
+        "customers": "顧客と収益",
+        "learning": "学習とコンテンツ",
+        "operations": "プラットフォーム運用",
+        "trust": "信頼とガバナンス",
+        "administration": "管理"
+      },
+      "items": {
+        "overview": "概要",
+        "system-health": "システム状態",
+        "status-page": "ステータスページ",
+        "jobs": "バックグラウンドジョブ",
+        "intel-overview": "概要",
+        "intel-sources": "カリキュラムソース",
+        "intel-sync": "同期実行",
+        "intel-review": "カリキュラムレビュー",
+        "intel-licenses": "ライセンス",
+        "intel-datasets": "学習データ",
+        "intel-campaigns": "トレーニングキャンペーン",
+        "intel-evals": "評価",
+        "intel-deployments": "デプロイ",
+        "intel-policy": "適応ポリシー",
+        "intel-alerts": "アラートと監査",
+        "tenants": "テナントと学区",
+        "provision": "プロビジョニング",
+        "pilots": "パイロット",
+        "seats": "シート数の適用",
+        "billing": "全体請求",
+        "subscriptions": "サブスクリプション",
+        "coupons": "クーポンとプロモーション",
+        "padwaitlist": "AIVO Padウェイトリスト",
+        "collaboration-limits": "コラボレーション上限",
+        "learners": "学習者",
+        "content": "グローバルコンテンツ",
+        "curriculum-mappings": "カリキュラムマッピング",
+        "curriculum-ops": "カリキュラム運用",
+        "generation-health": "ベースラインと生成の状態",
+        "notifications": "通知",
+        "feature-flags": "機能フラグ",
+        "platform-config": "プラットフォーム設定",
+        "emails": "メール配信",
+        "focus-ops": "Focus運用",
+        "integrations": "連携の状態",
+        "security": "セキュリティ運用",
+        "ai-governance": "AIガバナンス",
+        "tutor-ops": "チューター運用",
+        "model-readiness": "モデルレディネス",
+        "compliance": "コンプライアンス",
+        "audit": "グローバル監査",
+        "impersonation": "代理操作",
+        "exports": "エクスポート",
+        "access": "アクセスとロール",
+        "support": "サポート",
+        "settings": "設定と連携"
+      }
+    },
+    "notifications": {
+      "bell": "通知、未読{count}件",
+      "close": "通知を閉じる",
+      "title": "通知",
+      "markAll": "すべて既読にする",
+      "markingAll": "処理中…",
+      "markAllFailed": "すべて既読にできませんでした — 何も変更されていません。",
+      "retry": "再試行",
+      "unavailableTitle": "現在、通知を読み込めません",
+      "unavailableBody": "フィードが利用できません — 受信箱が空なのではありません。",
+      "emptyTitle": "すべて確認済みです",
+      "emptyBody": "新しいプラットフォームシグナルはここに表示されます。",
+      "loadMore": "さらに読み込む",
+      "loading": "読み込み中…",
+      "viewAll": "すべての通知を表示",
+      "settings": "通知設定",
+      "tone": {
+        "danger": "重大",
+        "warn": "警告",
+        "info": "情報",
+        "ok": "正常"
+      },
+      "rowUnread": "{tone}、未読 — {title}",
+      "markReadLabel": "既読にする — {title}",
+      "markUnreadLabel": "未読にする — {title}",
+      "dismissLabel": "削除 — {title}",
+      "markReadShort": "既読にする",
+      "markUnreadShort": "未読にする",
+      "dismissShort": "削除",
+      "announceRead": "既読にしました",
+      "announceUnread": "未読にしました",
+      "announceDismissed": "通知を削除しました",
+      "announceAllRead": "すべての通知を既読にしました",
+      "announceUpdateFailed": "更新できませんでした — 元に戻しました",
+      "announceDismissFailed": "削除できませんでした — 元に戻しました",
+      "announceAllReadFailed": "すべて既読にできませんでした — 元に戻しました",
+      "announceLoadMoreFailed": "これ以上の通知を読み込めませんでした",
+      "rowFailed": "更新できませんでした — 元に戻しました。"
+    }
+  },
+  "settings": {
+    "pageTitle": "設定と連携",
+    "pageSubtitle": "オペレータープロフィール、セッション、キー、Webhook、連携、通知。",
+    "tabs": {
+      "profile": "プロフィール",
+      "sessions": "セッション",
+      "keys": "APIキー",
+      "webhooks": "Webhook",
+      "integrations": "連携",
+      "notifications": "通知"
+    },
+    "profile": {
+      "title": "オペレータープロフィール",
+      "note": "氏名とメールアドレスはSSO IDプロバイダーが管理しており、ここでは読み取り専用です。",
+      "name": "氏名",
+      "email": "メールアドレス",
+      "role": "プラットフォームロール"
+    },
+    "language": {
+      "title": "インターフェース言語",
+      "help": "表示されるメニュー、ボタン、ページ。",
+      "deviceNote": "この端末のこのブラウザーに適用されます。"
+    }
+  },
+  "errors": {
+    "fieldsRequired": "メールアドレスとパスワードが必要です。",
+    "notAuthorized": "このアカウントはプラットフォームのコントロールプレーンへのアクセスを許可されていません。",
+    "invalidCredentials": "認証情報が正しくありません。",
+    "unavailable": "サインインは一時的に利用できません。",
+    "signInFailed": "サインインに失敗しました。",
+    "notFound": "見つかりません",
+    "deniedTitle": "アクセスが拒否されました",
+    "deniedSubtitle": "このエリアへの権限がありません。",
+    "deniedBody": "お客様のプラットフォームロールには、このリソースに必要な権限が含まれていません。誤りと思われる場合は、リソースとロールを添えてプラットフォームセキュリティにお問い合わせください。"
+  }
+}

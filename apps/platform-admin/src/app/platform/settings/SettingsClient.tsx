@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Badge, Button, Card } from "@/components/primitives";
 import { cn } from "@/lib/cn";
 import { revokeSession, createApiKey, revokeApiKey, createWebhook, updateNotificationPrefs } from "@/lib/platform-api";
@@ -9,15 +10,10 @@ import { useCreateIntent } from "@/lib/use-create-intent";
 import type { SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, NotificationPref } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 
-const TABS = [
-  { key: "profile", label: "Profile" },
-  { key: "sessions", label: "Sessions" },
-  { key: "keys", label: "API keys" },
-  { key: "webhooks", label: "Webhooks" },
-  { key: "integrations", label: "Integrations" },
-  { key: "notifications", label: "Notifications" },
-] as const;
-type TabKey = (typeof TABS)[number]["key"];
+// Tab KEYS are identifiers (compared, and mapped to `settings.tabs.<key>` in
+// the catalogs) — labels are resolved at render, never compared.
+const TABS = ["profile", "sessions", "keys", "webhooks", "integrations", "notifications"] as const;
+type TabKey = (typeof TABS)[number];
 
 export function SettingsClient({
   operator, sessions, keys, webhooks, integrations, prefs,
@@ -30,6 +26,7 @@ export function SettingsClient({
   prefs: NotificationPref[];
 }) {
   const router = useRouter();
+  const t = useTranslations("settings");
   const [tab, setTab] = useState<TabKey>("profile");
   const [secret, setSecret] = useState<string | null>(null);
   const [creatingKey, setCreatingKey] = useState(false);
@@ -57,20 +54,20 @@ export function SettingsClient({
   return (
     <div>
       <div className="mb-6 flex flex-wrap gap-1 border-b border-plane-200">
-        {TABS.map((t) => (
-          <button key={t.key} onClick={() => setTab(t.key)} aria-current={tab === t.key ? "page" : undefined}
-            className={cn("-mb-px border-b-2 px-4 py-2 text-[13px] font-bold transition", tab === t.key ? "border-aivo-primary text-aivo-primary" : "border-transparent text-slate-400 hover:text-ink")}>
-            {t.label}
+        {TABS.map((key) => (
+          <button key={key} onClick={() => setTab(key)} aria-current={tab === key ? "page" : undefined}
+            className={cn("-mb-px border-b-2 px-4 py-2 text-[13px] font-bold transition", tab === key ? "border-aivo-primary text-aivo-primary" : "border-transparent text-slate-400 hover:text-ink")}>
+            {t(`tabs.${key}`)}
           </button>
         ))}
       </div>
 
       {tab === "profile" ? (
         <Card>
-          <h2 className="mb-1 font-heading text-base font-semibold text-ink">Operator profile</h2>
-          <p className="mb-4 text-xs text-slate-500">Name and email are managed by your SSO identity provider and are read-only here.</p>
+          <h2 className="mb-1 font-heading text-base font-semibold text-ink">{t("profile.title")}</h2>
+          <p className="mb-4 text-xs text-slate-500">{t("profile.note")}</p>
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {[["Name", operator.name], ["Email", operator.email], ["Platform role", operator.role]].map(([k, v]) => (
+            {[[t("profile.name"), operator.name], [t("profile.email"), operator.email], [t("profile.role"), operator.role]].map(([k, v]) => (
               <div key={k} className="rounded-xl border border-plane-100 px-3.5 py-3">
                 <dt className="text-[11px] uppercase tracking-wide text-slate-400">{k}</dt>
                 <dd className="mt-0.5 text-sm font-semibold text-ink">{v}</dd>
@@ -89,7 +86,7 @@ export function SettingsClient({
                 <td className="px-4 py-3"><code className="text-[12px]">{r.ip}</code></td>
                 <td className="px-4 py-3 text-slate-400">{r.lastSeen}</td>
                 <td className="px-4 py-3">{r.current ? <Badge tone="ok">this session</Badge> : <Badge tone="neutral">other</Badge>}</td>
-                <td className="px-4 py-3 text-right">{r.current ? <span className="text-xs text-slate-400">—</span> : <Button variant="ghost" onClick={async () => { await revokeSession(r.id); router.refresh(); }}>Revoke</Button>}</td>
+                <td className="px-4 py-3 text-end">{r.current ? <span className="text-xs text-slate-400">—</span> : <Button variant="ghost" onClick={async () => { await revokeSession(r.id); router.refresh(); }}>Revoke</Button>}</td>
               </tr>
             ))}
           </SimpleTable>
@@ -116,7 +113,7 @@ export function SettingsClient({
                   <td className="px-4 py-3"><Badge tone={r.scope === "read-write" ? "warn" : "neutral"}>{r.scope}</Badge></td>
                   <td className="px-4 py-3 text-slate-400">{r.createdAt}</td>
                   <td className="px-4 py-3 text-slate-400">{r.lastUsed ?? "never"}</td>
-                  <td className="px-4 py-3 text-right"><Button variant="ghost" onClick={async () => { await revokeApiKey(r.id); router.refresh(); }}>Revoke</Button></td>
+                  <td className="px-4 py-3 text-end"><Button variant="ghost" onClick={async () => { await revokeApiKey(r.id); router.refresh(); }}>Revoke</Button></td>
                 </tr>
               ))}
             </SimpleTable>
@@ -336,7 +333,7 @@ function SimpleTable({ head, children }: { head: string[]; children: React.React
     <table className="w-full text-[13px]">
       <thead>
         <tr className="border-b border-plane-100 bg-plane-50 text-[10.5px] uppercase tracking-[0.06em] text-slate-400">
-          {head.map((h, i) => <th key={i} className={cn("px-4 py-[11px] font-extrabold", i === 0 ? "pl-5 text-left" : "text-left")}>{h}</th>)}
+          {head.map((h, i) => <th key={i} className={cn("px-4 py-[11px] font-extrabold text-start", i === 0 ? "ps-5" : "")}>{h}</th>)}
         </tr>
       </thead>
       <tbody>{children}</tbody>

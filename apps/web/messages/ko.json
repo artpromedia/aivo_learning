@@ -160,7 +160,8 @@
       "emptyHelp": "'한국어'처럼 해당 언어 고유의 이름으로 검색해 보세요.",
       "retry": "다시 시도",
       "announceChanged": "언어가 {locale}(으)로 바뀌었습니다. 메뉴와 버튼이 업데이트되었습니다.",
-      "announceFailed": "변경 사항을 저장하지 못했습니다. 언어는 여전히 {locale}입니다."
+      "announceFailed": "변경 사항을 저장하지 못했습니다. 언어는 여전히 {locale}입니다.",
+      "footerPublic": "이 사이트의 언어를 변경합니다."
     },
     "status": {
       "certified": "인증됨",
@@ -169,7 +170,10 @@
       "lessonsOnlyDescription": "메뉴, 수업, 메시지에 사용할 수 있습니다. 시험은 인증된 언어로 유지됩니다.",
       "beingAdded": "준비 중",
       "beingAddedDescription": "이 언어는 아직 준비 중입니다.",
-      "unavailableForOrg": "학교에서 아직 사용할 수 없습니다"
+      "unavailableForOrg": "학교에서 아직 사용할 수 없습니다",
+      "notReleased": "아직 출시되지 않음",
+      "accountRestricted": "이 계정에서 사용할 수 없음",
+      "tempUnavailable": "일시적으로 사용할 수 없음"
     },
     "prefs": {
       "title": "언어 및 지역",
@@ -288,7 +292,22 @@
       "title": "{locale}(으)로 전환을 마치려면 다시 시작하세요",
       "body": "{locale}은(는) 오른쪽에서 왼쪽으로 쓰는 언어여서, 화면 전체를 옮기려면 앱을 다시 시작해야 합니다. 보던 위치는 저장됩니다.",
       "action": "지금 다시 시작",
-      "later": "나중에"
+      "later": "나중에",
+      "bodyToRtl": "{locale}은(는) 오른쪽에서 왼쪽으로 읽습니다. 레이아웃을 뒤집으려면 Aivo를 빠르게 다시 시작해야 합니다.",
+      "bodyToLtr": "{locale}은(는) 왼쪽에서 오른쪽으로 읽습니다. 레이아웃을 뒤집으려면 Aivo를 빠르게 다시 시작해야 합니다.",
+      "now": "지금 다시 시작",
+      "laterNote": "새 언어가 적용되었습니다. 레이아웃은 다음 재시작 시 뒤집힙니다.",
+      "dev": "이 빌드에서는 자동 재시작을 사용할 수 없습니다 — Aivo를 닫았다가 다시 여세요."
+    },
+    "auth": {
+      "keep": "로그인 후에도 {locale}을(를) 유지합니다."
+    },
+    "learnerPicker": {
+      "title": "내 언어",
+      "pick": "언어를 골라 보세요",
+      "locked": "어른이 정해 주었어요",
+      "schoolLocked": "학교에서 정했어요",
+      "current": "{locale}을(를) 사용하고 있어요"
     }
   },
   "auth": {
@@ -17844,6 +17863,9 @@
       "parent": "학부모",
       "teacher": "교사",
       "therapist": "치료사"
+    },
+    "roleSwitcher": {
+      "title": "역할 전환"
     },
     "scenario": {
       "empty": "비어 있음",
