@@ -152,24 +152,36 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PYEOF'
-          import json, sys
+          import json, re, sys
           from pathlib import Path
           sys.path.insert(0, "ml/src")
           from aivo_ml.evals.aivo_ali import AIVO_ALI_SUITE_VERSION, all_categories, load_suite
           from aivo_ml.training.qlora import validate_adapter_name
 
           manifest = load_suite()
-            # Exact by design: the count is a drift tripwire, so a taxonomy change
-            # must be a deliberate edit here. 62 == aivo-ali-eval/1.1.0, which added
-            # the vision half of the suite to the 57 of 1.0.0.
-            assert len(all_categories(manifest)) == 62, "category taxonomy drifted"
+          # Exact by design: the count is a drift tripwire, so a taxonomy change
+          # must be a deliberate edit here. 62 == aivo-ali-eval/1.1.0, which added
+          # the vision half of the suite to the 57 of 1.0.0.
+          assert len(all_categories(manifest)) == 62, "category taxonomy drifted"
           for path in Path("ml/configs/bakeoff").glob("*.json"):
               config = json.loads(path.read_text())
               assert config["suiteVersion"] == AIVO_ALI_SUITE_VERSION, path
               spec = Path(config["candidateSpec"])
               assert spec.is_file(), f"missing candidate spec: {spec}"
               candidate = json.loads(spec.read_text())
-              assert candidate["revision"] is None, f"{spec}: a committed revision would fake an acquisition"
+              # The intake contract (676978fd): the INPUT revision is pinned in the
+              # committed spec — full 40-hex, with recorded provenance — so the
+              # acquisition fetches exactly the reviewed bytes. What a committed
+              # spec must NEVER carry is acquisition OUTPUT: snapshot identity or
+              # digests, which only the real acquisition may capture.
+              assert re.fullmatch(r"[0-9a-f]{40}", candidate.get("revision") or ""), \
+                  f"{spec}: revision must be a pinned full 40-hex commit sha"
+              assert candidate.get("revisionProvenance"), \
+                  f"{spec}: a pinned revision requires recorded provenance"
+              captured = candidate.get("capturedFromSnapshot") or {}
+              for field in ("snapshotId", "weightsDigest", "licenseTextDigest"):
+                  assert not captured.get(field), \
+                      f"{spec}: committed {field} would fake an acquisition"
               assert candidate["approvalState"] == "metadata_unverified", spec
           for path in Path("ml/configs/sft").glob("*.json"):
               raw = json.loads(path.read_text())
