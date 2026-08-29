@@ -1,0 +1,300 @@
+{
+  "language": {
+    "switcher": {
+      "triggerLabel": "Sprache: {locale}",
+      "title": "Sprache",
+      "searchPlaceholder": "Sprachen durchsuchen",
+      "count": "{count} Sprachen",
+      "current": "Aktuell",
+      "footerAdmin": "Ändert die Sprache der Steuerungsebene in diesem Browser.",
+      "emptyTitle": "Keine Treffer für „{query}“",
+      "emptyHelp": "Versuchen Sie den Namen der Sprache in ihrer eigenen Sprache – Español, 中文, العربية.",
+      "announceChanged": "Die Oberflächensprache ist jetzt {locale}.",
+      "announceFailed": "Sprachänderung wurde nicht gespeichert. Weiterhin {locale}."
+    },
+    "status": {
+      "certified": "Zertifiziert",
+      "lessonsOnly": "Nur Lektionen",
+      "beingAdded": "In Vorbereitung",
+      "unavailableForOrg": "Von Ihrer Schule nicht freigegeben",
+      "notReleased": "Noch nicht veröffentlicht",
+      "accountRestricted": "Für dieses Konto nicht verfügbar",
+      "tempUnavailable": "Vorübergehend nicht verfügbar"
+    }
+  },
+  "auth": {
+    "banner": "Nur autorisiertes AIVO-Plattformpersonal · Zugriffe werden überwacht und protokolliert",
+    "signIn": {
+      "title": "Anmelden",
+      "subtitle": "Verwenden Sie Ihr AIVO-Mitarbeiterkonto, um auf die Steuerungsebene zuzugreifen.",
+      "sso": "Mit AIVO SSO fortfahren",
+      "orEmail": "oder per E-Mail",
+      "emailLabel": "Geschäftliche E-Mail",
+      "emailPlaceholder": "you@aivolearning.com",
+      "passwordLabel": "Passwort",
+      "togglePassword": "Passwort ein-/ausblenden",
+      "submit": "Anmelden",
+      "submitting": "Anmeldung läuft…",
+      "legal": "Der Zugriff ist auf autorisiertes AIVO-Plattformpersonal beschränkt und wird überwacht. Dieses System ist nur für den internen Gebrauch bestimmt. Unbefugter Zugriff ist untersagt und kann strafrechtlich verfolgt werden.",
+      "notAuthorized": "Ihr Konto ist für die Steuerungsebene nicht autorisiert."
+    },
+    "brand": {
+      "name": "AIVO-Plattform",
+      "tagline": "Interne Steuerungsebene",
+      "headline": "Die Betriebsebene hinter jedem Lernenden.",
+      "value": "Tenants bereitstellen, KI-Ausgaben steuern und jeden Lernenden auf der AIVO-Plattform schützen – über eine einzige, protokollierte Steuerungsebene.",
+      "assurance1Title": "SSO + MFA verpflichtend",
+      "assurance1Desc": "Jeder Operator authentifiziert sich über AIVO SSO mit verpflichtender 2FA.",
+      "assurance2Title": "Step-up für sensible Aktionen",
+      "assurance2Desc": "Sperrungen, Erstattungen und Impersonation erfordern eine erneute Authentifizierung.",
+      "assurance3Title": "Jede Aktion protokolliert",
+      "assurance3Desc": "Hash-verketteter Audit-Trail über alle Plattformdienste hinweg."
+    },
+    "mfa": {
+      "back": "Zurück",
+      "headingPasskey": "Mit Ihrem Passkey bestätigen",
+      "headingCode": "Zwei-Faktor-Bestätigung",
+      "introPasskey": "Bestätigen Sie Ihre Identität mit dem für dieses Konto registrierten Passkey.",
+      "introTotp": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
+      "introTotpFor": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App für <strong>{email}</strong> ein.",
+      "introEmail": "Geben Sie den 6-stelligen Code ein, den wir Ihnen per E-Mail gesendet haben.",
+      "introEmailFor": "Geben Sie den 6-stelligen Code ein, den wir für <strong>{email}</strong> per E-Mail gesendet haben.",
+      "verify": "Bestätigen",
+      "verifying": "Wird geprüft…",
+      "passkeyContinue": "Mit Passkey fortfahren",
+      "passkeyWaiting": "Warten auf Ihren Passkey…",
+      "recoveryNote": "Wiederherstellungscodes sind nur einmal verwendbar. Sie haben sie beim Einrichten der Zwei-Faktor-Authentifizierung erhalten.",
+      "useRecovery": "Wiederherstellungscode verwenden",
+      "useRecoveryButton": "Mit Wiederherstellungscode bestätigen",
+      "backToPasskey": "Zurück zum Passkey",
+      "backToCode": "Zurück zur Code-Eingabe",
+      "resendIn": "Code erneut senden in {seconds}s",
+      "resendPrompt": "Keinen Code erhalten? Erneut senden",
+      "errorVerification": "Bestätigung fehlgeschlagen.",
+      "errorSixDigits": "Geben Sie alle sechs Ziffern ein.",
+      "errorRecoveryLength": "Geben Sie Ihren vollständigen Wiederherstellungscode ein.",
+      "errorPasskeyStart": "Passkey-Bestätigung konnte nicht gestartet werden.",
+      "errorPasskeyFailed": "Passkey-Bestätigung fehlgeschlagen.",
+      "errorPasskeyIncomplete": "Die Passkey-Bestätigung wurde nicht abgeschlossen. Versuchen Sie es erneut oder verwenden Sie einen Wiederherstellungscode.",
+      "digit": "Ziffer {index}"
+    },
+    "stepUp": {
+      "title": "Bestätigen Sie Ihre Identität",
+      "subtitle": "Dies ist eine sensible Aktion und erfordert eine frische Step-up-Bestätigung.",
+      "signedIn": "Angemeldet",
+      "elevating": "Zugriffserhöhung für: <action></action>. Diese Freigabe läuft in 5 Minuten ab und wird im Audit-Protokoll erfasst.",
+      "verifyPasskey": "Mit Passkey bestätigen",
+      "orCode": "oder per Code",
+      "totpButton": "Code der Authenticator-App",
+      "emailButton": "Code per E-Mail senden",
+      "recoveryButton": "Wiederherstellungscode verwenden",
+      "recoveryHelp": "Geben Sie einen Ihrer Einmal-Wiederherstellungscodes ein. Der Code wird bei Verwendung verbraucht.",
+      "recoveryPlaceholder": "z. B. F3K9-Q7ZP-XW24",
+      "recoveryAria": "Wiederherstellungscode",
+      "verifyRecovery": "Wiederherstellungscode prüfen",
+      "back": "Zurück zu anderen Methoden",
+      "emailSent": "Ein 6-stelliger Code wurde an <dest></dest> gesendet.",
+      "emailFallbackDest": "Ihre E-Mail-Adresse",
+      "totpHelp": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
+      "resend": "Code erneut senden",
+      "cancel": "Abbrechen",
+      "errorVerificationFailed": "Bestätigung fehlgeschlagen. Versuchen Sie es erneut.",
+      "errorPasskeyStart": "Die Passkey-Abfrage konnte nicht gestartet werden.",
+      "errorPasskeyNotEnrolled": "Für dieses Konto ist kein Passkey hinterlegt — verwenden Sie unten einen Code.",
+      "errorPasskeyCancelled": "Die Passkey-Abfrage wurde abgebrochen.",
+      "errorPasskeyNotRegistered": "Dieser Passkey ist nicht für Ihr Konto registriert.",
+      "errorPasskeyFailed": "Passkey-Bestätigung fehlgeschlagen. Versuchen Sie es erneut.",
+      "errorUsePasskey": "Dieses Konto bestätigt sich per Passkey — verwenden Sie die Passkey-Schaltfläche oben.",
+      "errorChallengeStart": "Die Verifizierungsabfrage konnte nicht gestartet werden. Versuchen Sie es erneut.",
+      "noticeEmailInstead": "Keine Authenticator-App hinterlegt — ein Code wurde stattdessen per E-Mail gesendet."
+    }
+  },
+  "shell": {
+    "meta": {
+      "description": "Interne Steuerungsebene."
+    },
+    "banner": {
+      "label": "AIVO – INTERNE STEUERUNGSEBENE",
+      "body": "nur autorisiertes Plattformpersonal. Aktionen werden im Audit-Log erfasst.",
+      "frameworks": "SOC 2 · FERPA · COPPA"
+    },
+    "env": {
+      "production": "Produktion",
+      "staging": "Staging-Umgebung",
+      "sandbox": "Sandbox-Umgebung"
+    },
+    "breadcrumbRoot": "Steuerungsebene",
+    "topbar": {
+      "jump": "Zu Konsole oder Aktion springen",
+      "jumpTitle": "Zu Konsole oder Aktion springen (⌘K)",
+      "stepUpChip": "Step-up · {minutes} Min.",
+      "stepUpValid": "Step-up-Authentifizierung ist gültig"
+    },
+    "operator": {
+      "menuLabel": "Operator-Menü — {name}",
+      "menuAria": "Operator-Konto",
+      "signOut": "Abmelden"
+    },
+    "sidebar": {
+      "brand": "AIVO-Plattform",
+      "tagline": "Interne Steuerungsebene",
+      "workspace": "{team}-Arbeitsbereich"
+    },
+    "drawer": {
+      "menu": "Menü",
+      "navLabel": "Navigationsbereich",
+      "close": "Navigation schließen"
+    },
+    "palette": {
+      "dialogLabel": "Befehlspalette",
+      "searchPlaceholder": "Konsolen und Aktionen durchsuchen…",
+      "searchLabel": "Konsolen und Aktionen durchsuchen",
+      "results": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}",
+      "noMatches": "Keine Treffer.",
+      "kind": {
+        "goto": "Gehe zu",
+        "action": "Aktion"
+      },
+      "actions": {
+        "provision": "Organisation bereitstellen",
+        "inviteOperator": "Operator einladen",
+        "openIncident": "Sicherheitsvorfall eröffnen",
+        "generateKey": "API-Schlüssel erzeugen",
+        "reviewPadDeposits": "Pad-Anzahlungen prüfen"
+      }
+    },
+    "nav": {
+      "groups": {
+        "commandCenter": "Kommandozentrale",
+        "intelligence": "Intelligence-Betrieb",
+        "customers": "Kunden & Umsatz",
+        "learning": "Lernen & Inhalte",
+        "operations": "Plattformbetrieb",
+        "trust": "Vertrauen & Governance",
+        "administration": "Verwaltung"
+      },
+      "items": {
+        "overview": "Übersicht",
+        "system-health": "Systemstatus",
+        "status-page": "Statusseite",
+        "jobs": "Hintergrundjobs",
+        "intel-overview": "Übersicht",
+        "intel-sources": "Curriculum-Quellen",
+        "intel-sync": "Sync-Läufe",
+        "intel-review": "Curriculum-Prüfung",
+        "intel-licenses": "Lizenzen",
+        "intel-datasets": "Trainingsdaten",
+        "intel-campaigns": "Trainingskampagnen",
+        "intel-evals": "Evaluierungen",
+        "intel-deployments": "Bereitstellungen",
+        "intel-policy": "Adaptive Richtlinie",
+        "intel-alerts": "Alarme & Audit",
+        "tenants": "Tenants & Bezirke",
+        "provision": "Bereitstellen",
+        "pilots": "Pilotprojekte",
+        "seats": "Lizenzplatz-Durchsetzung",
+        "billing": "Globale Abrechnung",
+        "subscriptions": "Abonnements",
+        "coupons": "Gutscheine & Aktionen",
+        "padwaitlist": "AIVO-Pad-Warteliste",
+        "collaboration-limits": "Kollaborationslimits",
+        "learners": "Lernende",
+        "content": "Globale Inhalte",
+        "curriculum-mappings": "Curriculum-Zuordnungen",
+        "curriculum-ops": "Curriculum-Betrieb",
+        "generation-health": "Baseline- & Generierungsstatus",
+        "notifications": "Benachrichtigungen",
+        "feature-flags": "Feature-Flags",
+        "platform-config": "Plattformkonfiguration",
+        "emails": "E-Mail-Zustellung",
+        "focus-ops": "Focus-Betrieb",
+        "integrations": "Integrationsstatus",
+        "security": "Sicherheitsbetrieb",
+        "ai-governance": "KI-Governance",
+        "tutor-ops": "Tutor-Betrieb",
+        "model-readiness": "Modellbereitschaft",
+        "compliance": "Compliance",
+        "audit": "Globales Audit",
+        "impersonation": "Identitätsübernahme",
+        "exports": "Exporte",
+        "access": "Zugriff & Rollen",
+        "support": "Hilfe & Support",
+        "settings": "Einstellungen & Integrationen"
+      }
+    },
+    "notifications": {
+      "bell": "Benachrichtigungen, {count} ungelesen",
+      "close": "Benachrichtigungen schließen",
+      "title": "Benachrichtigungen",
+      "markAll": "Alle als gelesen markieren",
+      "markingAll": "Wird markiert…",
+      "markAllFailed": "Konnte nicht alle als gelesen markieren – nichts wurde geändert.",
+      "retry": "Erneut versuchen",
+      "unavailableTitle": "Benachrichtigungen können gerade nicht geladen werden",
+      "unavailableBody": "Der Feed ist nicht verfügbar – dies ist kein leerer Posteingang.",
+      "emptyTitle": "Sie sind auf dem Laufenden",
+      "emptyBody": "Neue Plattformsignale erscheinen hier.",
+      "loadMore": "Mehr laden",
+      "loading": "Wird geladen…",
+      "viewAll": "Alle Benachrichtigungen anzeigen",
+      "settings": "Benachrichtigungseinstellungen",
+      "tone": {
+        "danger": "Kritisch",
+        "warn": "Warnung",
+        "info": "Hinweis",
+        "ok": "OK"
+      },
+      "rowUnread": "{tone}, ungelesen — {title}",
+      "markReadLabel": "Als gelesen markieren — {title}",
+      "markUnreadLabel": "Als ungelesen markieren — {title}",
+      "dismissLabel": "Verwerfen — {title}",
+      "markReadShort": "Als gelesen markieren",
+      "markUnreadShort": "Als ungelesen markieren",
+      "dismissShort": "Verwerfen",
+      "announceRead": "Als gelesen markiert",
+      "announceUnread": "Als ungelesen markiert",
+      "announceDismissed": "Benachrichtigung verworfen",
+      "announceAllRead": "Alle Benachrichtigungen als gelesen markiert",
+      "announceUpdateFailed": "Aktualisierung fehlgeschlagen – zurückgesetzt",
+      "announceDismissFailed": "Verwerfen fehlgeschlagen – zurückgesetzt",
+      "announceAllReadFailed": "Konnte nicht alle als gelesen markieren – zurückgesetzt",
+      "announceLoadMoreFailed": "Weitere Benachrichtigungen konnten nicht geladen werden",
+      "rowFailed": "Aktualisierung fehlgeschlagen – zurückgesetzt."
+    }
+  },
+  "settings": {
+    "pageTitle": "Einstellungen & Integrationen",
+    "pageSubtitle": "Ihr Operator-Profil, Sitzungen, Schlüssel, Webhooks, Integrationen und Benachrichtigungen.",
+    "tabs": {
+      "profile": "Profil",
+      "sessions": "Sitzungen",
+      "keys": "API-Schlüssel",
+      "webhooks": "Webhooks",
+      "integrations": "Integrationen",
+      "notifications": "Benachrichtigungen"
+    },
+    "profile": {
+      "title": "Operator-Profil",
+      "note": "Name und E-Mail werden von Ihrem SSO-Identitätsanbieter verwaltet und sind hier schreibgeschützt.",
+      "name": "Name",
+      "email": "E-Mail",
+      "role": "Plattformrolle"
+    },
+    "language": {
+      "title": "Oberflächensprache",
+      "help": "Menüs, Schaltflächen und Seiten, die Sie sehen.",
+      "deviceNote": "Gilt für diesen Browser auf diesem Gerät."
+    }
+  },
+  "errors": {
+    "fieldsRequired": "E-Mail und Passwort erforderlich.",
+    "notAuthorized": "Dieses Konto ist für die Steuerungsebene der Plattform nicht autorisiert.",
+    "invalidCredentials": "Ungültige Anmeldedaten.",
+    "unavailable": "Die Anmeldung ist vorübergehend nicht verfügbar.",
+    "signInFailed": "Anmeldung fehlgeschlagen.",
+    "notFound": "Nicht gefunden",
+    "deniedTitle": "Zugriff verweigert",
+    "deniedSubtitle": "Sie haben keine Berechtigung für diesen Bereich.",
+    "deniedBody": "Ihre Plattformrolle enthält nicht die für diese Ressource erforderliche Berechtigung. Wenn Sie dies für einen Fehler halten, wenden Sie sich mit der Ressource und Ihrer Rolle an die Plattformsicherheit."
+  }
+}

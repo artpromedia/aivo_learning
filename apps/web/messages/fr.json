@@ -160,7 +160,8 @@
       "emptyHelp": "Essayez le nom de la langue dans sa propre langue, comme « Français ».",
       "retry": "Réessayer",
       "announceChanged": "La langue est maintenant {locale}. Les menus et les boutons ont été mis à jour.",
-      "announceFailed": "Nous n'avons pas pu enregistrer ce changement. Votre langue reste {locale}."
+      "announceFailed": "Nous n'avons pas pu enregistrer ce changement. Votre langue reste {locale}.",
+      "footerPublic": "Change la langue de ce site."
     },
     "status": {
       "certified": "Certifiée",
@@ -169,7 +170,10 @@
       "lessonsOnlyDescription": "Prête pour les menus, les cours et les messages. Les tests restent dans une langue certifiée.",
       "beingAdded": "En préparation",
       "beingAddedDescription": "Nous préparons encore cette langue.",
-      "unavailableForOrg": "Pas encore disponible dans votre établissement"
+      "unavailableForOrg": "Pas encore disponible dans votre établissement",
+      "notReleased": "Pas encore publié",
+      "accountRestricted": "Indisponible sur ce compte",
+      "tempUnavailable": "Temporairement indisponible"
     },
     "prefs": {
       "title": "Langue et région",
@@ -288,7 +292,22 @@
       "title": "Redémarrez pour terminer le passage à {locale}",
       "body": "{locale} s'écrit de droite à gauche : l'application doit redémarrer pour tout repositionner. Nous gardons votre place.",
       "action": "Redémarrer maintenant",
-      "later": "Plus tard"
+      "later": "Plus tard",
+      "bodyToRtl": "{locale} se lit de droite à gauche. Aivo doit redémarrer rapidement pour inverser la mise en page.",
+      "bodyToLtr": "{locale} se lit de gauche à droite. Aivo doit redémarrer rapidement pour inverser la mise en page.",
+      "now": "Redémarrer maintenant",
+      "laterNote": "La nouvelle langue est active. La mise en page s'inversera au prochain redémarrage.",
+      "dev": "Le redémarrage automatique n'est pas disponible dans cette version — fermez puis rouvrez Aivo."
+    },
+    "auth": {
+      "keep": "Nous garderons {locale} après votre connexion."
+    },
+    "learnerPicker": {
+      "title": "Ma langue",
+      "pick": "Choisis ta langue",
+      "locked": "Un adulte l'a choisie pour toi",
+      "schoolLocked": "Ton école l'a définie",
+      "current": "Tu utilises {locale}"
     }
   },
   "auth": {
@@ -17844,6 +17863,9 @@
       "parent": "Parent",
       "teacher": "Enseignant",
       "therapist": "Thérapeute"
+    },
+    "roleSwitcher": {
+      "title": "Changer de rôle"
     },
     "scenario": {
       "empty": "Vide",

@@ -160,7 +160,8 @@
       "emptyHelp": "Tente o nome do idioma na própria língua, como “Português”.",
       "retry": "Tentar de novo",
       "announceChanged": "O idioma agora é {locale}. Os menus e os botões foram atualizados.",
-      "announceFailed": "Não conseguimos salvar essa alteração. Seu idioma continua sendo {locale}."
+      "announceFailed": "Não conseguimos salvar essa alteração. Seu idioma continua sendo {locale}.",
+      "footerPublic": "Muda o idioma deste site."
     },
     "status": {
       "certified": "Certificado",
@@ -169,7 +170,10 @@
       "lessonsOnlyDescription": "Pronto para menus, aulas e mensagens. As provas continuam em um idioma certificado.",
       "beingAdded": "Em preparação",
       "beingAddedDescription": "Ainda estamos preparando este idioma.",
-      "unavailableForOrg": "Ainda não disponível na sua escola"
+      "unavailableForOrg": "Ainda não disponível na sua escola",
+      "notReleased": "Ainda não lançado",
+      "accountRestricted": "Indisponível nesta conta",
+      "tempUnavailable": "Temporariamente indisponível"
     },
     "prefs": {
       "title": "Idioma e região",
@@ -288,7 +292,22 @@
       "title": "Reinicie para concluir a mudança para {locale}",
       "body": "{locale} é escrito da direita para a esquerda, então o aplicativo precisa reiniciar para reposicionar tudo. Guardamos onde você estava.",
       "action": "Reiniciar agora",
-      "later": "Depois"
+      "later": "Depois",
+      "bodyToRtl": "{locale} é lido da direita para a esquerda. O Aivo precisa de um reinício rápido para inverter o layout.",
+      "bodyToLtr": "{locale} é lido da esquerda para a direita. O Aivo precisa de um reinício rápido para inverter o layout.",
+      "now": "Reiniciar agora",
+      "laterNote": "O novo idioma está ativo. O layout será invertido no próximo reinício.",
+      "dev": "O reinício automático não está disponível nesta versão — feche e reabra o Aivo."
+    },
+    "auth": {
+      "keep": "Manteremos {locale} depois que você entrar."
+    },
+    "learnerPicker": {
+      "title": "Meu idioma",
+      "pick": "Escolha seu idioma",
+      "locked": "Um adulto escolheu para você",
+      "schoolLocked": "Sua escola definiu isto",
+      "current": "Você está usando {locale}"
     }
   },
   "auth": {
@@ -17844,6 +17863,9 @@
       "parent": "Responsável",
       "teacher": "Professor",
       "therapist": "Terapeuta"
+    },
+    "roleSwitcher": {
+      "title": "Trocar de função"
     },
     "scenario": {
       "empty": "Vazio",

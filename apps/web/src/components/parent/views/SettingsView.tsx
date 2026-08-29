@@ -37,7 +37,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PaymentFailed } from "@/components/states/Banners";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
-import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { LanguagePreferencesPanel } from "@/components/i18n/LanguagePreferencesPanel";
 import { useParentLearners } from "../ParentLearnerContext";
 import { PadDepositsPanel } from "../PadDepositsPanel";
 import { FocusAddonCard } from "../FocusAddonCard";
@@ -225,13 +225,10 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
           </div>
         </Modal>
         <div className="my-5 h-px bg-subtle" />
-        <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("langRegionTitle")}</div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <div className="mb-1.5 text-xs font-bold text-muted-faint">{t("language")}</div>
-            <LanguageSwitcher />
-          </div>
-        </div>
+        {/* The full three-scope panel (interface / notification / content), each row saving
+            on select — and the family-language card, which renders itself only when the
+            preferences payload carries the server-computed guardianship capability. */}
+        <LanguagePreferencesPanel />
       </Panel>
 
       <FamilyOverviewCard />

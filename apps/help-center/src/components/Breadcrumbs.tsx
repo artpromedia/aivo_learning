@@ -1,13 +1,16 @@
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ChevronRight } from "lucide-react";
 
 export interface Crumb { name: string; href?: string }
 
-/** Accessible breadcrumb trail (nav + ordered list, current page marked). */
-export function Breadcrumbs({ items, label = "Breadcrumb" }: { items: Crumb[]; label?: string }) {
+/** Accessible breadcrumb trail (nav + ordered list, current page marked). The nav's
+ *  accessible name defaults to the translated help.common.breadcrumb catalog string. */
+export function Breadcrumbs({ items, label }: { items: Crumb[]; label?: string }) {
+  const t = useTranslations("help.common");
   return (
-    <nav aria-label={label} className="text-[13px]">
+    <nav aria-label={label ?? t("breadcrumb")} className="text-[13px]">
       <ol className="flex flex-wrap items-center gap-1.5 text-[#6B6485]">
         {items.map((c, i) => {
           const last = i === items.length - 1;

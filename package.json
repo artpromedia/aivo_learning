@@ -78,6 +78,8 @@
     "mobile:parity:strict": "node scripts/check-mobile-parity-strict.mjs",
     "route-intent:contract": "node scripts/check-route-intent-contract.mjs",
     "i18n:audit": "node scripts/i18n-audit.mjs",
+    "i18n:single-registry": "node scripts/check-locale-single-registry.mjs",
+    "i18n:surface-copy": "node scripts/check-language-surface-copy.mjs",
     "mobile:i18n-consumption": "node scripts/check-mobile-i18n-consumption.mjs",
     "caregiver:scope-runtime": "node scripts/check-caregiver-scope.mjs",
     "mobile:identity-fail-closed": "node scripts/check-mobile-identity.mjs",

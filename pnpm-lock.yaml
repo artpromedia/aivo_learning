@@ -25,6 +25,9 @@ importers:
       '@aivo/i18n-contract':
         specifier: workspace:*
         version: link:../../packages/i18n-contract
+      '@aivo/language-picker':
+        specifier: workspace:*
+        version: link:../../packages/language-picker
       '@aws-sdk/client-s3':
         specifier: ^3.1087.0
         version: 3.1087.0
@@ -119,6 +122,12 @@ importers:
       '@aivo/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@aivo/i18n-contract':
+        specifier: workspace:*
+        version: link:../../packages/i18n-contract
+      '@aivo/language-picker':
+        specifier: workspace:*
+        version: link:../../packages/language-picker
       '@aivo/overlay-kit':
         specifier: workspace:*
         version: link:../../packages/overlay-kit
@@ -140,6 +149,9 @@ importers:
       next:
         specifier: ^15.5.0
         version: 15.5.19(@playwright/test@1.61.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      next-intl:
+        specifier: ^3.26.0
+        version: 3.26.5(next@15.5.19(@playwright/test@1.61.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)
       react:
         specifier: ^19.0.0
         version: 19.2.7
@@ -791,6 +803,25 @@ importers:
       vitest:
         specifier: ^4.1.8
         version: 4.1.9(@types/node@22.19.21)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@22.19.21)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
+
+  packages/language-picker:
+    dependencies:
+      '@aivo/i18n-contract':
+        specifier: workspace:*
+        version: link:../i18n-contract
+      react:
+        specifier: '>=18'
+        version: 19.2.7
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.17
+        version: 19.2.17
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.8
+        version: 4.1.9(@types/node@25.9.5)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@25.9.5)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/learner-import:
     devDependencies:

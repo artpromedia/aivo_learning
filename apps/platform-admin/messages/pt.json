@@ -1,0 +1,300 @@
+{
+  "language": {
+    "switcher": {
+      "triggerLabel": "Idioma: {locale}",
+      "title": "Idioma",
+      "searchPlaceholder": "Pesquisar idiomas",
+      "count": "{count} idiomas",
+      "current": "Atual",
+      "footerAdmin": "Muda o idioma do plano de controle neste navegador.",
+      "emptyTitle": "Nenhum resultado para “{query}”",
+      "emptyHelp": "Tente o nome do idioma na própria língua — Español, 中文, العربية.",
+      "announceChanged": "O idioma da interface agora é {locale}.",
+      "announceFailed": "A mudança de idioma não foi salva. Você continua em {locale}."
+    },
+    "status": {
+      "certified": "Certificado",
+      "lessonsOnly": "Somente lições",
+      "beingAdded": "Em preparação",
+      "unavailableForOrg": "Não habilitado pela sua escola",
+      "notReleased": "Ainda não lançado",
+      "accountRestricted": "Indisponível nesta conta",
+      "tempUnavailable": "Temporariamente indisponível"
+    }
+  },
+  "auth": {
+    "banner": "Somente equipe autorizada da plataforma AIVO · o acesso é monitorado e auditado",
+    "signIn": {
+      "title": "Entrar",
+      "subtitle": "Use sua conta de equipe AIVO para acessar o plano de controle.",
+      "sso": "Continuar com AIVO SSO",
+      "orEmail": "ou com e-mail",
+      "emailLabel": "E-mail de trabalho",
+      "emailPlaceholder": "you@aivolearning.com",
+      "passwordLabel": "Senha",
+      "togglePassword": "Mostrar ou ocultar a senha",
+      "submit": "Entrar",
+      "submitting": "Entrando…",
+      "legal": "O acesso é restrito à equipe autorizada da plataforma AIVO e é monitorado. Este sistema destina-se apenas a uso interno. O acesso não autorizado é proibido e pode estar sujeito a ações legais.",
+      "notAuthorized": "Sua conta não está autorizada para o plano de controle."
+    },
+    "brand": {
+      "name": "Plataforma AIVO",
+      "tagline": "Plano de controle interno",
+      "headline": "A camada de operações por trás de cada estudante.",
+      "value": "Provisione tenants, governe os gastos com IA e proteja cada estudante da plataforma AIVO — a partir de um único plano de controle auditado.",
+      "assurance1Title": "SSO + MFA obrigatórios",
+      "assurance1Desc": "Cada operador se autentica pelo AIVO SSO com 2FA obrigatório.",
+      "assurance2Title": "Verificação adicional para ações sensíveis",
+      "assurance2Desc": "Suspensões, reembolsos e personificação exigem reautenticação recente.",
+      "assurance3Title": "Cada ação auditada",
+      "assurance3Desc": "Trilha de auditoria encadeada por hash em todos os serviços da plataforma."
+    },
+    "mfa": {
+      "back": "Voltar",
+      "headingPasskey": "Verifique com sua chave de acesso",
+      "headingCode": "Verificação em duas etapas",
+      "introPasskey": "Confirme que é você com a chave de acesso registrada nesta conta.",
+      "introTotp": "Digite o código de 6 dígitos do seu app autenticador.",
+      "introTotpFor": "Digite o código de 6 dígitos do seu app autenticador para <strong>{email}</strong>.",
+      "introEmail": "Digite o código de 6 dígitos que enviamos por e-mail.",
+      "introEmailFor": "Digite o código de 6 dígitos que enviamos por e-mail para <strong>{email}</strong>.",
+      "verify": "Verificar",
+      "verifying": "Verificando…",
+      "passkeyContinue": "Continuar com chave de acesso",
+      "passkeyWaiting": "Aguardando sua chave de acesso…",
+      "recoveryNote": "Os códigos de recuperação são de uso único. Você os recebeu ao configurar a verificação em duas etapas.",
+      "useRecovery": "Usar um código de recuperação",
+      "useRecoveryButton": "Usar código de recuperação",
+      "backToPasskey": "Voltar à chave de acesso",
+      "backToCode": "Voltar à digitação do código",
+      "resendIn": "Reenviar código em {seconds}s",
+      "resendPrompt": "Não recebeu o código? Reenviar",
+      "errorVerification": "A verificação falhou.",
+      "errorSixDigits": "Digite os seis dígitos.",
+      "errorRecoveryLength": "Digite seu código de recuperação completo.",
+      "errorPasskeyStart": "Não foi possível iniciar a verificação com chave de acesso.",
+      "errorPasskeyFailed": "A verificação com chave de acesso falhou.",
+      "errorPasskeyIncomplete": "A verificação com chave de acesso não foi concluída. Tente novamente ou use um código de recuperação.",
+      "digit": "Dígito {index}"
+    },
+    "stepUp": {
+      "title": "Confirme sua identidade",
+      "subtitle": "Esta é uma ação sensível e exige uma verificação adicional recente.",
+      "signedIn": "Conectado",
+      "elevating": "Elevando o acesso para: <action></action>. Esta autorização expira em 5 minutos e fica registrada no log de auditoria.",
+      "verifyPasskey": "Verificar com chave de acesso",
+      "orCode": "ou com código",
+      "totpButton": "Código do app autenticador",
+      "emailButton": "Enviar um código por e-mail",
+      "recoveryButton": "Usar um código de recuperação",
+      "recoveryHelp": "Digite um dos seus códigos de recuperação de uso único. O código é consumido ao ser usado.",
+      "recoveryPlaceholder": "ex.: F3K9-Q7ZP-XW24",
+      "recoveryAria": "Código de recuperação",
+      "verifyRecovery": "Verificar código de recuperação",
+      "back": "Voltar aos outros métodos",
+      "emailSent": "Um código de 6 dígitos foi enviado para <dest></dest>.",
+      "emailFallbackDest": "seu e-mail",
+      "totpHelp": "Digite o código de 6 dígitos do seu app autenticador.",
+      "resend": "Reenviar código",
+      "cancel": "Cancelar",
+      "errorVerificationFailed": "Falha na verificação. Tente novamente.",
+      "errorPasskeyStart": "Não foi possível iniciar o desafio da chave de acesso.",
+      "errorPasskeyNotEnrolled": "Nenhuma chave de acesso cadastrada nesta conta — use um código abaixo.",
+      "errorPasskeyCancelled": "A solicitação da chave de acesso foi cancelada.",
+      "errorPasskeyNotRegistered": "Esta chave de acesso não está registrada na sua conta.",
+      "errorPasskeyFailed": "Falha na verificação da chave de acesso. Tente novamente.",
+      "errorUsePasskey": "Esta conta é verificada com chave de acesso — use o botão de chave de acesso acima.",
+      "errorChallengeStart": "Não foi possível iniciar o desafio de verificação. Tente novamente.",
+      "noticeEmailInstead": "Nenhum app autenticador cadastrado — um código foi enviado por e-mail."
+    }
+  },
+  "shell": {
+    "meta": {
+      "description": "Plano de controle interno."
+    },
+    "banner": {
+      "label": "PLANO DE CONTROLE INTERNO DA AIVO",
+      "body": "somente equipe autorizada da plataforma. As ações são registradas no log de auditoria.",
+      "frameworks": "SOC 2 · FERPA · COPPA"
+    },
+    "env": {
+      "production": "Produção",
+      "staging": "Homologação",
+      "sandbox": "Ambiente de testes"
+    },
+    "breadcrumbRoot": "Plano de controle",
+    "topbar": {
+      "jump": "Ir para um console ou ação",
+      "jumpTitle": "Ir para um console ou ação (⌘K)",
+      "stepUpChip": "Verificação · {minutes} min",
+      "stepUpValid": "A verificação adicional está válida"
+    },
+    "operator": {
+      "menuLabel": "Menu do operador — {name}",
+      "menuAria": "Operador",
+      "signOut": "Sair"
+    },
+    "sidebar": {
+      "brand": "Plataforma AIVO",
+      "tagline": "Plano de controle interno",
+      "workspace": "Espaço de {team}"
+    },
+    "drawer": {
+      "menu": "Menu",
+      "navLabel": "Navegação",
+      "close": "Fechar a navegação"
+    },
+    "palette": {
+      "dialogLabel": "Paleta de comandos",
+      "searchPlaceholder": "Pesquisar consoles e ações…",
+      "searchLabel": "Pesquisar consoles e ações",
+      "results": "{count, plural, one {# resultado} other {# resultados}}",
+      "noMatches": "Nenhuma correspondência.",
+      "kind": {
+        "goto": "Ir para",
+        "action": "Ação"
+      },
+      "actions": {
+        "provision": "Provisionar organização",
+        "inviteOperator": "Convidar operador",
+        "openIncident": "Abrir incidente de segurança",
+        "generateKey": "Gerar chave de API",
+        "reviewPadDeposits": "Revisar depósitos do Pad"
+      }
+    },
+    "nav": {
+      "groups": {
+        "commandCenter": "Central de comando",
+        "intelligence": "Operações de inteligência",
+        "customers": "Clientes e receita",
+        "learning": "Aprendizagem e conteúdo",
+        "operations": "Operações da plataforma",
+        "trust": "Confiança e governança",
+        "administration": "Administração"
+      },
+      "items": {
+        "overview": "Visão geral",
+        "system-health": "Status do sistema",
+        "status-page": "Página de status",
+        "jobs": "Tarefas em segundo plano",
+        "intel-overview": "Visão geral",
+        "intel-sources": "Fontes curriculares",
+        "intel-sync": "Execuções de sincronização",
+        "intel-review": "Revisão curricular",
+        "intel-licenses": "Licenças",
+        "intel-datasets": "Dados de treinamento",
+        "intel-campaigns": "Campanhas de treinamento",
+        "intel-evals": "Avaliações",
+        "intel-deployments": "Implantações",
+        "intel-policy": "Política adaptativa",
+        "intel-alerts": "Alertas e auditoria",
+        "tenants": "Tenants e distritos",
+        "provision": "Provisionar",
+        "pilots": "Pilotos",
+        "seats": "Controle de assentos",
+        "billing": "Faturamento global",
+        "subscriptions": "Assinaturas",
+        "coupons": "Cupons e promoções",
+        "padwaitlist": "Lista de espera do AIVO Pad",
+        "collaboration-limits": "Limites de colaboração",
+        "learners": "Estudantes",
+        "content": "Conteúdo global",
+        "curriculum-mappings": "Mapeamentos curriculares",
+        "curriculum-ops": "Operações curriculares",
+        "generation-health": "Status de linha de base e geração",
+        "notifications": "Notificações",
+        "feature-flags": "Funcionalidades (flags)",
+        "platform-config": "Configuração da plataforma",
+        "emails": "Entrega de e-mails",
+        "focus-ops": "Operações do Focus",
+        "integrations": "Status das integrações",
+        "security": "Operações de segurança",
+        "ai-governance": "Governança de IA",
+        "tutor-ops": "Operações de tutores",
+        "model-readiness": "Prontidão de modelos",
+        "compliance": "Conformidade",
+        "audit": "Auditoria global",
+        "impersonation": "Personificação",
+        "exports": "Exportações",
+        "access": "Acesso e papéis",
+        "support": "Suporte",
+        "settings": "Configurações e integrações"
+      }
+    },
+    "notifications": {
+      "bell": "Notificações, {count} não lidas",
+      "close": "Fechar notificações",
+      "title": "Notificações",
+      "markAll": "Marcar todas como lidas",
+      "markingAll": "Marcando…",
+      "markAllFailed": "Não foi possível marcar todas como lidas — nada mudou.",
+      "retry": "Tentar novamente",
+      "unavailableTitle": "As notificações não podem ser carregadas agora",
+      "unavailableBody": "O feed está indisponível — isto não é uma caixa vazia.",
+      "emptyTitle": "Você está em dia",
+      "emptyBody": "Novos sinais da plataforma aparecerão aqui.",
+      "loadMore": "Carregar mais",
+      "loading": "Carregando…",
+      "viewAll": "Ver todas as notificações",
+      "settings": "Configurações de notificações",
+      "tone": {
+        "danger": "Crítico",
+        "warn": "Aviso",
+        "info": "Informação",
+        "ok": "OK"
+      },
+      "rowUnread": "{tone}, não lida — {title}",
+      "markReadLabel": "Marcar como lida — {title}",
+      "markUnreadLabel": "Marcar como não lida — {title}",
+      "dismissLabel": "Dispensar — {title}",
+      "markReadShort": "Marcar como lida",
+      "markUnreadShort": "Marcar como não lida",
+      "dismissShort": "Dispensar",
+      "announceRead": "Marcada como lida",
+      "announceUnread": "Marcada como não lida",
+      "announceDismissed": "Notificação dispensada",
+      "announceAllRead": "Todas as notificações marcadas como lidas",
+      "announceUpdateFailed": "Não foi possível atualizar — revertido",
+      "announceDismissFailed": "Não foi possível dispensar — revertido",
+      "announceAllReadFailed": "Não foi possível marcar todas como lidas — revertido",
+      "announceLoadMoreFailed": "Não foi possível carregar mais notificações",
+      "rowFailed": "Não foi possível atualizar — revertido."
+    }
+  },
+  "settings": {
+    "pageTitle": "Configurações e integrações",
+    "pageSubtitle": "Seu perfil de operador, sessões, chaves, webhooks, integrações e notificações.",
+    "tabs": {
+      "profile": "Perfil",
+      "sessions": "Sessões",
+      "keys": "Chaves de API",
+      "webhooks": "webhooks",
+      "integrations": "Integrações",
+      "notifications": "Notificações"
+    },
+    "profile": {
+      "title": "Perfil do operador",
+      "note": "Nome e e-mail são gerenciados pelo seu provedor de identidade SSO e aqui são somente leitura.",
+      "name": "Nome",
+      "email": "E-mail",
+      "role": "Papel na plataforma"
+    },
+    "language": {
+      "title": "Idioma da interface",
+      "help": "Menus, botões e páginas que você vê.",
+      "deviceNote": "Aplica-se a este navegador neste dispositivo."
+    }
+  },
+  "errors": {
+    "fieldsRequired": "E-mail e senha obrigatórios.",
+    "notAuthorized": "Esta conta não está autorizada para o plano de controle da plataforma.",
+    "invalidCredentials": "Credenciais inválidas.",
+    "unavailable": "O login está temporariamente indisponível.",
+    "signInFailed": "Falha ao entrar.",
+    "notFound": "Não encontrado",
+    "deniedTitle": "Acesso negado",
+    "deniedSubtitle": "Você não tem permissão para esta área.",
+    "deniedBody": "Seu papel na plataforma não inclui a permissão necessária para este recurso. Se você acredita que isso é um erro, contate a segurança da plataforma informando o recurso e o seu papel."
+  }
+}

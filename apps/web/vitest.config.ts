@@ -25,7 +25,7 @@ export default defineConfig({
     // {ts,tsx} everywhere: these globs used to accept .tsx only under
     // src/components, so a server/lib/i18n test written as .tsx was collected
     // by nothing and reported no failures — a silently green non-test.
-    include: ["src/server/**/*.test.{ts,tsx}", "src/i18n/**/*.test.{ts,tsx}", "src/lib/**/*.test.{ts,tsx}", "src/components/**/*.test.{ts,tsx}", "src/app/**/__tests__/*.test.{ts,tsx}", "scripts/**/*.test.{ts,tsx}"],
+    include: ["src/server/**/*.test.{ts,tsx}", "src/i18n/**/*.test.{ts,tsx}", "src/lib/**/*.test.{ts,tsx}", "src/components/**/*.test.{ts,tsx}", "src/hooks/**/*.test.{ts,tsx}", "src/app/**/__tests__/*.test.{ts,tsx}", "scripts/**/*.test.{ts,tsx}"],
     // DB-backed suites boot a fresh PGlite + full migration chain + seed in
     // their beforeEach; under CI worker contention that setup alone can pass
     // 20s (run #933's single failure was exactly this hook timing out), so

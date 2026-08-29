@@ -16,9 +16,10 @@
  *      for the same event; screen-reader users would hear it twice.
  */
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   getLanguagePreferences,
+  getPublicLocaleOptions,
   setLanguagePreference,
   LocaleApiError,
   type LanguagePreferencesPayload,
@@ -26,8 +27,13 @@ import {
 } from "@/lib/api/locale";
 import {
   DEFAULT_LOCALE,
+  LOCALE_COOKIE,
+  NO_LANGUAGE_PREFERENCE_CAPABILITIES,
   dirForLocale,
   isSupportedLocale,
+  publicLocaleOptions,
+  type LanguagePreferenceCapabilities,
+  type LocaleOption,
   type SupportedLocale,
 } from "@aivo/i18n-contract";
 
@@ -61,10 +67,22 @@ export function LocaleLiveRegion({ children }: { children?: React.ReactNode }) {
   return (
     <AnnouncerContext.Provider value={announce}>
       {children}
-      <div role="status" aria-live="polite" className="sr-only" lang={polite?.lang}>
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="lp-live-polite"
+        className="sr-only"
+        lang={polite?.lang}
+      >
         {polite?.text}
       </div>
-      <div role="alert" aria-live="assertive" className="sr-only" lang={assertive?.lang}>
+      <div
+        role="alert"
+        aria-live="assertive"
+        data-testid="lp-live-assertive"
+        className="sr-only"
+        lang={assertive?.lang}
+      >
         {assertive?.text}
       </div>
     </AnnouncerContext.Provider>
@@ -93,9 +111,37 @@ export function applyDocumentLocale(locale: SupportedLocale) {
 
 /* ----------------------------------------------------------------------- state */
 
+/** The device's cookie choice, when it is a locale this build ships. */
+function readCookieLocale(): SupportedLocale | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([^;]+)`));
+  const value = match ? decodeURIComponent(match[1]!) : null;
+  return value && isSupportedLocale(value) ? value : null;
+}
+
+/**
+ * Module-level: many components mount this hook on one page, and the device→account seeding
+ * write must happen at most once per page load — never once per switcher instance.
+ */
+let deviceSeedAttempted = false;
+
+/** Test-only reset. */
+export function __resetDeviceSeedForTests() {
+  deviceSeedAttempted = false;
+}
+
 export interface LocalePreferencesState {
   data: LanguagePreferencesPayload | null;
   loading: boolean;
+  /**
+   * The rows a switcher may render, ALWAYS non-empty. Sourced in overlay order: the
+   * authenticated payload when present (stored preference, org availability, policy locks);
+   * otherwise the public endpoint; otherwise the registry bundled with this client. A 401
+   * from the account endpoint therefore means "anonymous options", never an empty picker.
+   */
+  options: LocaleOption[];
+  /** What the account may do. The deny-all default until an authenticated payload proves more. */
+  capabilities: LanguagePreferenceCapabilities;
   /** The stable code of the last failure, for `language.error.*`. Null when clean. */
   errorCode: string | null;
   /** Which field is mid-flight, so a row can show its own spinner. */
@@ -115,12 +161,36 @@ export interface LocalePreferencesState {
  */
 export function useLocalePreferences(): LocalePreferencesState {
   const t = useTranslations("language");
+  const displayLocale = useLocale();
   const announce = useLocaleAnnouncer();
   const [data, setData] = React.useState<LanguagePreferencesPayload | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [errorCode, setErrorCode] = React.useState<string | null>(null);
   const [savingField, setSavingField] = React.useState<UserLocaleField | null>(null);
   const [savedField, setSavedField] = React.useState<UserLocaleField | null>(null);
+  const [fetchedPublic, setFetchedPublic] = React.useState<LocaleOption[] | null>(null);
+
+  const active: SupportedLocale = isSupportedLocale(displayLocale)
+    ? displayLocale
+    : DEFAULT_LOCALE;
+
+  // The registry bundled with this client — synchronously available, so a picker opened
+  // before ANY request resolves (or with the network down) still has its ten rows.
+  const registryOptions = React.useMemo(() => publicLocaleOptions(active), [active]);
+
+  // The public endpoint refines the bundled rows (readiness may be newer than this bundle).
+  // A failure keeps the registry rows: degraded exonyms, never an empty list.
+  React.useEffect(() => {
+    let cancelled = false;
+    getPublicLocaleOptions(active)
+      .then((res) => {
+        if (!cancelled && res.options.length > 0) setFetchedPublic(res.options);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [active]);
 
   const reload = React.useCallback(async () => {
     setLoading(true);
@@ -142,6 +212,23 @@ export function useLocalePreferences(): LocalePreferencesState {
   React.useEffect(() => {
     void reload();
   }, [reload]);
+
+  // Seed the account from the device's pre-auth choice — once, and only into a GAP. A signed-in
+  // account with NO stored row and a cookie choice gets that choice written as `device_hint`
+  // (`explicit: false`), which an organization default may still override and a later real
+  // choice replaces. A stored preference is NEVER overwritten — the server value wins — and
+  // seeding is not a user action, so it makes no announcement and never moves the document.
+  React.useEffect(() => {
+    if (loading || !data || data.stored || deviceSeedAttempted) return;
+    const cookieLocale = readCookieLocale();
+    if (!cookieLocale) return;
+    deviceSeedAttempted = true;
+    setLanguagePreference({ uiLocale: cookieLocale, source: "device_hint" })
+      .then((next) => setData(next))
+      .catch(() => {
+        // Best-effort: the cookie continues to carry the choice on this device.
+      });
+  }, [loading, data]);
 
   const localeName = React.useCallback(
     (locale: string | null | undefined, from: LanguagePreferencesPayload | null) =>
@@ -210,9 +297,14 @@ export function useLocalePreferences(): LocalePreferencesState {
     [announce, data, localeName, t],
   );
 
+  const options =
+    data && data.options.length > 0 ? data.options : (fetchedPublic ?? registryOptions);
+
   return {
     data,
     loading,
+    options,
+    capabilities: data?.capabilities ?? NO_LANGUAGE_PREFERENCE_CAPABILITIES,
     errorCode,
     savingField,
     savedField,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { ShieldCheck, Fingerprint, AlertTriangle, KeyRound, Mail, LifeBuoy } from "lucide-react";
 import { startAuthentication } from "@simplewebauthn/browser";
 import type { HighRiskOperationKey } from "@aivo/security/platform";
@@ -49,7 +50,9 @@ export function StepUpDialog({
   /** Receives the EXACT single-use step-up grant identity-svc returned. */
   onElevated: (stepUpToken: string) => void;
 }) {
+  const t = useTranslations("auth.stepUp");
   const [busy, setBusy] = useState(false);
+  // Stable catalog KEYS, translated at render — never English prose in state.
   const [error, setError] = useState<string | null>(null);
   const [phase, setPhase] = useState<CodePhase | null>(null);
   const [recoveryCode, setRecoveryCode] = useState("");
@@ -103,22 +106,14 @@ export function StepUpDialog({
       }
       if (!res.ok || !init.challengeToken || (init.factor !== "totp" && init.factor !== "email")) {
         setBusy(false);
-        setError(
-          init.factor === "webauthn"
-            ? "This account verifies with a passkey — use the passkey button above."
-            : "Couldn't start the verification challenge. Try again.",
-        );
+        setError(init.factor === "webauthn" ? "errorUsePasskey" : "errorChallengeStart");
         return;
       }
       if (kind !== "recovery" && init.factor !== requested) {
         // Honest factor: identity-svc issued something other than what the
         // operator picked (e.g. no authenticator enrolled → email). Show the
         // ACTUAL factor's input rather than mislabeling it.
-        setError(
-          init.factor === "email"
-            ? "No authenticator app is enrolled — a code was emailed instead."
-            : null,
-        );
+        setError(init.factor === "email" ? "noticeEmailInstead" : null);
       }
       setPhase({
         kind,
@@ -129,7 +124,7 @@ export function StepUpDialog({
       setBusy(false);
     } catch {
       setBusy(false);
-      setError("Couldn't start the verification challenge. Try again.");
+      setError("errorChallengeStart");
     }
   }
 
@@ -148,10 +143,10 @@ export function StepUpDialog({
       });
       if (res.ok && (await elevateFrom(res))) return;
       setBusy(false);
-      setError("Verification failed. Try again.");
+      setError("errorVerificationFailed");
     } catch {
       setBusy(false);
-      setError("Verification failed. Try again.");
+      setError("errorVerificationFailed");
     }
   }
 
@@ -166,9 +161,7 @@ export function StepUpDialog({
         setBusy(false);
         const json = (await initRes.json().catch(() => null)) as { error?: string } | null;
         setError(
-          json?.error === "passkey_not_available"
-            ? "No passkey enrolled for this account — use a code below."
-            : "Couldn't start the passkey challenge.",
+          json?.error === "passkey_not_available" ? "errorPasskeyNotEnrolled" : "errorPasskeyStart",
         );
         return;
       }
@@ -187,16 +180,16 @@ export function StepUpDialog({
       });
       if (verifyRes.ok && (await elevateFrom(verifyRes))) return;
       setBusy(false);
-      setError("Passkey verification failed. Try again.");
+      setError("errorPasskeyFailed");
     } catch (err) {
       setBusy(false);
       const name = (err as { name?: string } | null)?.name;
       if (name === "NotAllowedError") {
-        setError("Passkey prompt was cancelled.");
+        setError("errorPasskeyCancelled");
       } else if (name === "InvalidStateError") {
-        setError("This passkey is not registered with your account.");
+        setError("errorPasskeyNotRegistered");
       } else {
-        setError("Passkey verification failed. Try again.");
+        setError("errorPasskeyFailed");
       }
     }
   }
@@ -207,8 +200,8 @@ export function StepUpDialog({
         <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-700">
           <ShieldCheck className="h-6 w-6" />
         </span>
-        <h2 className="font-heading text-2xl font-semibold text-ink">Confirm it&apos;s you</h2>
-        <p className="mt-1.5 text-sm leading-snug text-slate-500">This is a sensitive action and needs a fresh step-up assertion.</p>
+        <h2 className="font-heading text-2xl font-semibold text-ink">{t("title")}</h2>
+        <p className="mt-1.5 text-sm leading-snug text-slate-500">{t("subtitle")}</p>
 
         <div className="mt-5 flex items-center gap-3 rounded-2xl border border-plane-100 bg-plane-50 px-[15px] py-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-aivo-primary-light to-aivo-primary text-[14px] font-extrabold text-white">{operator.initials}</span>
@@ -216,44 +209,44 @@ export function StepUpDialog({
             <div className="text-[13.5px] font-bold text-ink">{operator.name}</div>
             <div className="text-[12px] text-slate-400">{operator.email}</div>
           </div>
-          <span className="rounded-full border border-aivo-primary/30 bg-aivo-primary/5 px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.04em] text-aivo-primary-dark">SIGNED IN</span>
+          <span className="rounded-full border border-aivo-primary/30 bg-aivo-primary/5 px-2.5 py-0.5 text-[10px] font-extrabold tracking-[0.04em] text-aivo-primary-dark uppercase">{t("signedIn")}</span>
         </div>
 
         <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3">
           <AlertTriangle className="mt-px h-4 w-4 shrink-0 text-amber-700" />
           <div className="text-[12.5px] leading-snug text-amber-800">
-            Elevating access for: <strong>{actionLabel}</strong>. This grant expires in 5 minutes and is recorded in the audit log.
+            {t.rich("elevating", { action: () => <strong>{actionLabel}</strong> })}
           </div>
         </div>
 
         {phase === null ? (
           <>
             <button onClick={passkey} disabled={busy} className="mt-[18px] flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-aivo-primary/30 bg-aivo-primary/5 text-[14.5px] font-bold text-aivo-primary-dark hover:bg-aivo-primary/10">
-              <Fingerprint className="h-[19px] w-[19px]" /> Verify with passkey
+              <Fingerprint className="h-[19px] w-[19px]" /> {t("verifyPasskey")}
             </button>
 
             <div className="my-4 flex items-center gap-3">
               <span className="h-px flex-1 bg-plane-200" />
-              <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-slate-400">or code</span>
+              <span className="text-[11.5px] font-bold uppercase tracking-[0.08em] text-slate-400">{t("orCode")}</span>
               <span className="h-px flex-1 bg-plane-200" />
             </div>
 
             <div className="flex flex-col gap-2">
               <button onClick={() => void startCode("totp")} disabled={busy} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-plane-200 text-[13.5px] font-bold text-slate-700 hover:bg-plane-50">
-                <KeyRound className="h-4 w-4" /> Authenticator app code
+                <KeyRound className="h-4 w-4" /> {t("totpButton")}
               </button>
               <button onClick={() => void startCode("email")} disabled={busy} className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-plane-200 text-[13.5px] font-bold text-slate-700 hover:bg-plane-50">
-                <Mail className="h-4 w-4" /> Email me a code
+                <Mail className="h-4 w-4" /> {t("emailButton")}
               </button>
               <button onClick={() => void startCode("recovery")} disabled={busy} className="flex h-10 w-full items-center justify-center gap-2 rounded-xl text-[12.5px] font-bold text-slate-500 hover:text-slate-700">
-                <LifeBuoy className="h-3.5 w-3.5" /> Use a recovery code
+                <LifeBuoy className="h-3.5 w-3.5" /> {t("recoveryButton")}
               </button>
             </div>
           </>
         ) : phase.kind === "recovery" ? (
           <div className="mt-[18px] flex flex-col gap-2.5">
             <p className="text-[13px] leading-snug text-slate-600">
-              Enter one of your single-use recovery codes. The code is consumed on use.
+              {t("recoveryHelp")}
             </p>
             <input
               type="text"
@@ -262,8 +255,8 @@ export function StepUpDialog({
               value={recoveryCode}
               disabled={busy}
               onChange={(e) => setRecoveryCode(e.target.value)}
-              placeholder="e.g. F3K9-Q7ZP-XW24"
-              aria-label="Recovery code"
+              placeholder={t("recoveryPlaceholder")}
+              aria-label={t("recoveryAria")}
               className="h-12 w-full rounded-xl border border-plane-200 px-3.5 font-mono text-[14px] tracking-[0.06em] text-ink outline-none focus:border-aivo-primary"
             />
             <Button
@@ -271,20 +264,20 @@ export function StepUpDialog({
               onClick={() => void verifyCode(recoveryCode.trim())}
               className="h-11 w-full"
             >
-              Verify recovery code
+              {t("verifyRecovery")}
             </Button>
             <button onClick={() => { setPhase(null); setRecoveryCode(""); setError(null); }} disabled={busy} className="text-[12.5px] font-bold text-slate-500 hover:text-slate-700">
-              Back to other methods
+              {t("back")}
             </button>
           </div>
         ) : (
           <div className="mt-[18px] flex flex-col gap-2.5">
             <p className="text-[13px] leading-snug text-slate-600">
-              {phase.issuedFactor === "email" ? (
-                <>A 6-digit code was sent to <strong>{phase.sentTo ?? "your email"}</strong>.</>
-              ) : (
-                <>Enter the 6-digit code from your authenticator app.</>
-              )}
+              {phase.issuedFactor === "email"
+                ? t.rich("emailSent", {
+                    dest: () => <strong>{phase.sentTo ?? t("emailFallbackDest")}</strong>,
+                  })
+                : t("totpHelp")}
             </p>
             <OtpInput disabled={busy} onComplete={(code) => void verifyCode(code)} />
             {phase.issuedFactor === "email" ? (
@@ -293,18 +286,18 @@ export function StepUpDialog({
                 disabled={busy}
                 className="self-start text-[12.5px] font-bold text-aivo-primary-dark hover:underline"
               >
-                Resend code
+                {t("resend")}
               </button>
             ) : null}
             <button onClick={() => { setPhase(null); setError(null); }} disabled={busy} className="self-start text-[12.5px] font-bold text-slate-500 hover:text-slate-700">
-              Back to other methods
+              {t("back")}
             </button>
           </div>
         )}
 
-        {error ? <div className="mt-4 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-red-700">{error}</div> : null}
+        {error ? <div className="mt-4 rounded-xl border border-red-200 bg-red-50/70 px-3.5 py-2.5 text-[13px] font-semibold text-red-700">{t(error)}</div> : null}
 
-        <Button variant="ghost" onClick={onClose} className="mt-2.5 h-11 w-full">Cancel</Button>
+        <Button variant="ghost" onClick={onClose} className="mt-2.5 h-11 w-full">{t("cancel")}</Button>
       </div>
     </div>
   );

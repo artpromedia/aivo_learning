@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 309,
+    "routes": 308,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
@@ -11,7 +11,7 @@
       "learner": 19,
       "org_admin": 6,
       "parent": 65,
-      "public": 92,
+      "public": 91,
       "school_admin": 15,
       "staff": 30,
       "teacher": 18,
@@ -24,8 +24,8 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 309,
-        "apis": 237,
+        "routes": 308,
+        "apis": 238,
         "controls": 655
       },
       "platform-admin": {
@@ -45,8 +45,8 @@
       }
     },
     "repo": {
-      "routes": 376,
-      "apis": 261,
+      "routes": 375,
+      "apis": 262,
       "screens": 80,
       "controls": 1491
     }
@@ -1478,12 +1478,6 @@
     {
       "route": "/aivo-pad/thank-you",
       "file": "apps/web/src/app/(marketing)/aivo-pad/thank-you/page.tsx",
-      "persona": "public",
-      "controls": []
-    },
-    {
-      "route": "/ar",
-      "file": "apps/web/src/app/(marketing)/ar/page.tsx",
       "persona": "public",
       "controls": []
     },

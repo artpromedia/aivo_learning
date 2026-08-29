@@ -9,6 +9,9 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
+import type { ComponentProps, ReactElement } from "react";
+import enMessages from "../../../messages/en.json";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -16,9 +19,17 @@ vi.mock("next/navigation", () => ({
 
 import { MfaForm } from "@/app/login/mfa/MfaForm";
 
+/** Render inside the intl provider (the root layout provides it in the app). */
+const render = (el: ReactElement) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={enMessages as ComponentProps<typeof NextIntlClientProvider>["messages"]}>
+      {el}
+    </NextIntlClientProvider>,
+  );
+
 describe("MfaForm per-method rendering", () => {
   it("webauthn: passkey ceremony button is the primary UI — no six-digit form", () => {
-    const html = renderToStaticMarkup(<MfaForm method="webauthn" />);
+    const html = render(<MfaForm method="webauthn" />);
     expect(html).toContain("mfa-passkey-button");
     expect(html).toContain("Continue with passkey");
     expect(html).toContain("Verify with your passkey");
@@ -31,7 +42,7 @@ describe("MfaForm per-method rendering", () => {
   });
 
   it("totp: OTP entry without a resend (nothing to resend for an authenticator app)", () => {
-    const html = renderToStaticMarkup(<MfaForm method="totp" email="op@aivo.dev" />);
+    const html = render(<MfaForm method="totp" email="op@aivo.dev" />);
     expect(html).toContain("authenticator app");
     expect(html).not.toContain("mfa-passkey-button");
     expect(html).not.toContain("Resend");
@@ -39,7 +50,7 @@ describe("MfaForm per-method rendering", () => {
   });
 
   it("email: OTP entry WITH the resend affordance", () => {
-    const html = renderToStaticMarkup(<MfaForm method="email" email="op@aivo.dev" />);
+    const html = render(<MfaForm method="email" email="op@aivo.dev" />);
     expect(html).toContain("code we emailed you");
     expect(html).toContain("Resend");
     expect(html).not.toContain("mfa-passkey-button");
@@ -48,7 +59,7 @@ describe("MfaForm per-method rendering", () => {
 
   it("recovery mode: a text input (not the OTP grid), for every factor", () => {
     for (const method of ["webauthn", "totp", "email"] as const) {
-      const html = renderToStaticMarkup(<MfaForm method={method} initialRecovery />);
+      const html = render(<MfaForm method={method} initialRecovery />);
       expect(html).toContain("mfa-recovery-input");
       expect(html).toContain("Use recovery code");
       expect(html).not.toContain("mfa-passkey-button");
@@ -56,7 +67,7 @@ describe("MfaForm per-method rendering", () => {
   });
 
   it("unspecified method falls back to the email flow (baseline factor)", () => {
-    const html = renderToStaticMarkup(<MfaForm />);
+    const html = render(<MfaForm />);
     expect(html).toContain("code we emailed you");
     expect(html).not.toContain("mfa-passkey-button");
   });

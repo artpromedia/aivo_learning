@@ -11,21 +11,22 @@ const MFA_METHOD_COOKIE = "aivo_platform_mfa_method";
 export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as { email?: string; password?: string };
   if (!body.email || !body.password) {
-    return NextResponse.json({ error: "Email and password required." }, { status: 400 });
+    return NextResponse.json({ error: "FIELDS_REQUIRED" }, { status: 400 });
   }
 
   const result = await platformLogin({ email: body.email, password: body.password });
 
   if (!result.ok) {
-    // Non-disclosing message for the role gate: do not confirm the account exists
-    // elsewhere; just deny access to the control plane.
-    const msg =
+    // Stable, non-disclosing error CODES (never prose): the client maps each
+    // code to a sentence from its `errors` catalog in the operator's language,
+    // and the role gate still does not confirm the account exists elsewhere.
+    const code =
       result.error === "ROLE_NOT_AUTHORIZED"
-        ? "This account is not authorized for the platform control plane."
+        ? "ROLE_NOT_AUTHORIZED"
         : result.error === "INVALID_CREDENTIALS"
-          ? "Invalid credentials."
-          : "Sign-in is temporarily unavailable.";
-    return NextResponse.json({ error: msg }, { status: result.status });
+          ? "INVALID_CREDENTIALS"
+          : "UNAVAILABLE";
+    return NextResponse.json({ error: code }, { status: result.status });
   }
 
   if (result.mfaPending) {

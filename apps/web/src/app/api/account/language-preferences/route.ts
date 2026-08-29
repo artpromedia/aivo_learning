@@ -29,12 +29,9 @@ import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
   LOCALE_COOKIE_MAX_AGE,
-  LOCALE_ENGLISH_NAMES,
-  LOCALE_NATIVE_NAMES,
-  SUPPORTED_LOCALES,
-  dirForLocale,
+  NO_LANGUAGE_PREFERENCE_CAPABILITIES,
+  publicLocaleOptions,
   readinessByLocale,
-  readinessForLocale,
   type LocaleOption,
   type SupportedLocale,
 } from "@aivo/i18n-contract";
@@ -53,24 +50,12 @@ function codeFail(code: string, status: number, hint: string, details?: unknown)
  * Every supported locale as a switcher row.
  *
  * Used when the store cannot enumerate options itself (the local topology has no organization
- * policy table). `enabledForOrg` is true there because nothing has said otherwise — which is
- * an absence of restriction, not a claim that a school approved the language.
+ * policy table). This is the contract's PUBLIC option source — `enabledForOrg` is true there
+ * because nothing has said otherwise, which is an absence of restriction, not a claim that a
+ * school approved the language.
  */
 function fallbackOptions(displayLocale: SupportedLocale): LocaleOption[] {
-  let display: Intl.DisplayNames | null = null;
-  try {
-    display = new Intl.DisplayNames([displayLocale], { type: "language" });
-  } catch {
-    display = null;
-  }
-  return SUPPORTED_LOCALES.map((tag) => ({
-    tag,
-    nativeName: LOCALE_NATIVE_NAMES[tag],
-    displayName: display?.of(tag) ?? LOCALE_ENGLISH_NAMES[tag],
-    direction: dirForLocale(tag),
-    readiness: readinessForLocale(tag),
-    enabledForOrg: true,
-  }));
+  return publicLocaleOptions(displayLocale);
 }
 
 function body(state: Awaited<ReturnType<ReturnType<typeof resolveUserLanguageRepository>["get"]>>) {
@@ -102,6 +87,9 @@ function body(state: Awaited<ReturnType<ReturnType<typeof resolveUserLanguageRep
     },
     organizationPolicy: state.policy,
     options: state.options ?? fallbackOptions(ui.locale),
+    // Server-computed from authoritative guardianship, per topology. The deny-all default
+    // covers a source that cannot answer — a capability is never assumed, only proven.
+    capabilities: state.capabilities ?? NO_LANGUAGE_PREFERENCE_CAPABILITIES,
   };
 }
 

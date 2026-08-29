@@ -21,7 +21,12 @@ const t = ADMIN_TOKENS;
 const slate = (step: string) => WEB_VARS[`--slate-${step}`];
 
 const config: Config = {
-  content: ["./src/**/*.{ts,tsx}"],
+  content: [
+    "./src/**/*.{ts,tsx}",
+    // Shared language picker ships TS source (transpilePackages) — its classes
+    // must be part of this app's content scan or they purge away.
+    "../../packages/language-picker/src/**/*.{ts,tsx}",
+  ],
   theme: {
     extend: {
       colors: {

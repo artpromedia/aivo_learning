@@ -1,11 +1,27 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import createNextIntlPlugin from "next-intl/plugin";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Cookie-only locale resolution (aivo_admin_locale → Accept-Language → en);
+// no locale-prefixed routes — admin deep links and query params never change.
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // @aivo/language-picker ships TypeScript source; compile it with the app.
+  transpilePackages: ["@aivo/language-picker"],
+  // The picker's TS source uses ESM-style `./x.js` specifiers (NodeNext
+  // convention); map them back to the .ts/.tsx sources for webpack.
+  webpack: (config) => {
+    config.resolve.extensionAlias = {
+      ...(config.resolve.extensionAlias ?? {}),
+      ".js": [".js", ".ts", ".tsx"],
+    };
+    return config;
+  },
   // Self-contained server bundle so the Platform Admin container ships only the
   // standalone server + static assets. See apps/platform-admin/Dockerfile.
   output: "standalone",
@@ -36,4 +52,4 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

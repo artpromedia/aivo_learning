@@ -9,6 +9,17 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // @aivo/language-picker ships TypeScript source (no dist) — Next transpiles it in-app.
+  transpilePackages: ["@aivo/language-picker"],
+  // The picker uses ESM-style `./x.js` specifiers in its .ts sources; map them back to the
+  // TS files for webpack (real .js files still win, so nothing else changes).
+  webpack: (config) => {
+    config.resolve.extensionAlias = {
+      ...config.resolve.extensionAlias,
+      ".js": [".js", ".ts", ".tsx"],
+    };
+    return config;
+  },
   // Emit a self-contained server bundle (.next/standalone) so the help-center container ships
   // just that + static assets. See apps/help-center/Dockerfile.
   output: "standalone",

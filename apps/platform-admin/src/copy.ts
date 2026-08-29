@@ -1,14 +1,24 @@
 /**
  * Platform Admin copy, in one place.
  *
- * The control plane is **English-only by documented policy** (design decision
- * record 04.3): it serves AIVO staff on one host, and shipping a translation
- * runtime into an app whose whole job is to be visibly, unmistakably internal
- * buys nothing. The policy is a decision, not an accident — so the copy lives
- * here rather than inline, and adding locales later is a swap of this module's
- * accessors, not a sweep through 40 consoles.
+ * LANGUAGE POLICY — SUPERSEDED (unified language system, wave 6). Design
+ * decision record 04.3 ("the control plane is English-only") is replaced: the
+ * control plane now ships next-intl with the ten contract locales, resolved
+ * from the PA-scoped `aivo_admin_locale` cookie (see src/i18n/request.ts).
+ * The auth screens, shell chrome (banner, topbar, sidebar/rail/drawer,
+ * command palette, notifications menu), the settings surface, the language
+ * picker, and the shared authorization/error strings have MOVED to the
+ * message catalogs in apps/platform-admin/messages/ under the `auth`, `shell`,
+ * `settings`, `language`, and `errors` namespaces — none of those strings may
+ * be reintroduced here.
  *
- * The customer admin app is the opposite: every string there is a next-intl key
+ * The namespaces below (permission, stepUp, audit, data, grid, lifecycle,
+ * receipt, export, impersonation, destructive, env accessors beyond the badge)
+ * are the REMAINING migration backlog for the ~40 console bodies: still
+ * English, still centralized here so the sweep is enumerable. New console
+ * copy belongs in the catalogs, not in this file.
+ *
+ * The customer admin app is unchanged: every string there is a next-intl key
  * under `admin.*` (doc 11). Nothing in this file may be imported by apps/web.
  *
  * Rules this file enforces by being the only source:

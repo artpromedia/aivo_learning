@@ -160,7 +160,8 @@
       "emptyHelp": "「日本語」のように、その言語自身の名称で検索してみてください。",
       "retry": "再試行",
       "announceChanged": "言語が {locale} になりました。メニューとボタンを更新しました。",
-      "announceFailed": "変更を保存できませんでした。言語は {locale} のままです。"
+      "announceFailed": "変更を保存できませんでした。言語は {locale} のままです。",
+      "footerPublic": "このサイトの言語を変更します。"
     },
     "status": {
       "certified": "認定済み",
@@ -169,7 +170,10 @@
       "lessonsOnlyDescription": "メニュー・レッスン・メッセージに対応しています。テストは認定済みの言語のままです。",
       "beingAdded": "準備中",
       "beingAddedDescription": "この言語はまだ準備中です。",
-      "unavailableForOrg": "お子さまの学校ではまだ利用できません"
+      "unavailableForOrg": "お子さまの学校ではまだ利用できません",
+      "notReleased": "未リリース",
+      "accountRestricted": "このアカウントでは利用できません",
+      "tempUnavailable": "一時的に利用できません"
     },
     "prefs": {
       "title": "言語と地域",
@@ -288,7 +292,22 @@
       "title": "再起動して {locale} への切り替えを完了します",
       "body": "{locale} は右から左に書く言語のため、全体を並べ替えるにはアプリの再起動が必要です。作業中の場所は保存されます。",
       "action": "今すぐ再起動",
-      "later": "後で"
+      "later": "後で",
+      "bodyToRtl": "{locale}は右から左に読みます。レイアウトを反転するため、Aivoの再起動が必要です。",
+      "bodyToLtr": "{locale}は左から右に読みます。レイアウトを反転するため、Aivoの再起動が必要です。",
+      "now": "今すぐ再起動",
+      "laterNote": "新しい言語は有効です。レイアウトは次回の再起動時に反転します。",
+      "dev": "このビルドでは自動再起動を利用できません — Aivoを閉じて開き直してください。"
+    },
+    "auth": {
+      "keep": "サインイン後も{locale}を維持します。"
+    },
+    "learnerPicker": {
+      "title": "わたしの言語",
+      "pick": "ことばをえらんでね",
+      "locked": "おとなの人が決めました",
+      "schoolLocked": "学校が決めました",
+      "current": "{locale}を使っています"
     }
   },
   "auth": {
@@ -17844,6 +17863,9 @@
       "parent": "保護者",
       "teacher": "教師",
       "therapist": "セラピスト"
+    },
+    "roleSwitcher": {
+      "title": "役割を切り替える"
     },
     "scenario": {
       "empty": "空",

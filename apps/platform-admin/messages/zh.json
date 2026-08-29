@@ -1,0 +1,300 @@
+{
+  "language": {
+    "switcher": {
+      "triggerLabel": "语言：{locale}",
+      "title": "语言",
+      "searchPlaceholder": "搜索语言",
+      "count": "{count} 种语言",
+      "current": "当前",
+      "footerAdmin": "更改此浏览器中控制平面的语言。",
+      "emptyTitle": "没有与“{query}”匹配的结果",
+      "emptyHelp": "试试用该语言自己的名称搜索——Español、中文、العربية。",
+      "announceChanged": "界面语言现在是{locale}。",
+      "announceFailed": "语言更改未保存。仍为{locale}。"
+    },
+    "status": {
+      "certified": "已认证",
+      "lessonsOnly": "仅限课程",
+      "beingAdded": "即将推出",
+      "unavailableForOrg": "您的学校未启用",
+      "notReleased": "尚未发布",
+      "accountRestricted": "此账户不可用",
+      "tempUnavailable": "暂时不可用"
+    }
+  },
+  "auth": {
+    "banner": "仅限获授权的 AIVO 平台员工 · 访问会被监控和审计",
+    "signIn": {
+      "title": "登录",
+      "subtitle": "使用您的 AIVO 员工账户访问控制平面。",
+      "sso": "使用 AIVO SSO 继续",
+      "orEmail": "或使用邮箱",
+      "emailLabel": "工作邮箱",
+      "emailPlaceholder": "you@aivolearning.com",
+      "passwordLabel": "密码",
+      "togglePassword": "显示或隐藏密码",
+      "submit": "登录",
+      "submitting": "正在登录…",
+      "legal": "访问仅限获授权的 AIVO 平台员工，并会被监控。本系统仅供内部使用。禁止未经授权的访问，违者可能被追究法律责任。",
+      "notAuthorized": "您的账户无权访问控制平面。"
+    },
+    "brand": {
+      "name": "AIVO 平台",
+      "tagline": "内部控制平面",
+      "headline": "支撑每一位学习者的运营层。",
+      "value": "在一个受审计的控制平面上，完成租户开通、AI 支出治理，并保护 AIVO 平台上的每一位学习者。",
+      "assurance1Title": "强制 SSO + MFA",
+      "assurance1Desc": "每位操作员都通过 AIVO SSO 登录，并强制启用双重验证。",
+      "assurance2Title": "敏感操作需要升级验证",
+      "assurance2Desc": "停用、退款和身份代理操作需要重新验证身份。",
+      "assurance3Title": "每项操作都被审计",
+      "assurance3Desc": "覆盖所有平台服务的哈希链式审计记录。"
+    },
+    "mfa": {
+      "back": "返回",
+      "headingPasskey": "使用通行密钥验证",
+      "headingCode": "双重验证",
+      "introPasskey": "使用此账户注册的通行密钥确认是您本人。",
+      "introTotp": "输入身份验证器应用中的 6 位验证码。",
+      "introTotpFor": "输入身份验证器应用中 <strong>{email}</strong> 的 6 位验证码。",
+      "introEmail": "输入我们通过邮件发送给您的 6 位验证码。",
+      "introEmailFor": "输入我们通过邮件发送给 <strong>{email}</strong> 的 6 位验证码。",
+      "verify": "验证",
+      "verifying": "正在验证…",
+      "passkeyContinue": "使用通行密钥继续",
+      "passkeyWaiting": "正在等待您的通行密钥…",
+      "recoveryNote": "恢复码仅可使用一次。您在设置双重验证时已收到它们。",
+      "useRecovery": "使用恢复码",
+      "useRecoveryButton": "使用恢复码验证",
+      "backToPasskey": "返回通行密钥",
+      "backToCode": "返回验证码输入",
+      "resendIn": "{seconds} 秒后可重新发送验证码",
+      "resendPrompt": "没收到验证码？重新发送",
+      "errorVerification": "验证失败。",
+      "errorSixDigits": "请输入全部六位数字。",
+      "errorRecoveryLength": "请输入完整的恢复码。",
+      "errorPasskeyStart": "无法启动通行密钥验证。",
+      "errorPasskeyFailed": "通行密钥验证失败。",
+      "errorPasskeyIncomplete": "通行密钥验证未完成。请重试，或使用恢复码。",
+      "digit": "第 {index} 位数字"
+    },
+    "stepUp": {
+      "title": "请确认您的身份",
+      "subtitle": "这是敏感操作，需要重新进行升级验证。",
+      "signedIn": "已登录",
+      "elevating": "正在为以下操作提升权限：<action></action>。该授权将在 5 分钟后过期，并记录在审计日志中。",
+      "verifyPasskey": "使用通行密钥验证",
+      "orCode": "或使用验证码",
+      "totpButton": "身份验证器应用验证码",
+      "emailButton": "通过邮件发送验证码",
+      "recoveryButton": "使用恢复代码",
+      "recoveryHelp": "请输入您的一次性恢复代码。代码使用后即失效。",
+      "recoveryPlaceholder": "例如 F3K9-Q7ZP-XW24",
+      "recoveryAria": "恢复代码",
+      "verifyRecovery": "验证恢复代码",
+      "back": "返回其他方式",
+      "emailSent": "6 位验证码已发送至 <dest></dest>。",
+      "emailFallbackDest": "您的邮箱",
+      "totpHelp": "请输入身份验证器应用中的 6 位验证码。",
+      "resend": "重新发送验证码",
+      "cancel": "取消",
+      "errorVerificationFailed": "验证失败。请重试。",
+      "errorPasskeyStart": "无法启动通行密钥验证。",
+      "errorPasskeyNotEnrolled": "此账户未注册通行密钥——请使用下方的验证码。",
+      "errorPasskeyCancelled": "通行密钥请求已取消。",
+      "errorPasskeyNotRegistered": "此通行密钥未在您的账户注册。",
+      "errorPasskeyFailed": "通行密钥验证失败。请重试。",
+      "errorUsePasskey": "此账户使用通行密钥验证——请使用上方的通行密钥按钮。",
+      "errorChallengeStart": "无法启动验证。请重试。",
+      "noticeEmailInstead": "未注册身份验证器应用——已改为通过邮件发送验证码。"
+    }
+  },
+  "shell": {
+    "meta": {
+      "description": "内部控制平面。"
+    },
+    "banner": {
+      "label": "AIVO 内部控制平面",
+      "body": "仅限获授权的平台员工。所有操作都会写入审计日志。",
+      "frameworks": "SOC 2 · FERPA · COPPA"
+    },
+    "env": {
+      "production": "生产环境",
+      "staging": "预发布环境",
+      "sandbox": "沙盒环境"
+    },
+    "breadcrumbRoot": "控制平面",
+    "topbar": {
+      "jump": "跳转到控制台或操作",
+      "jumpTitle": "跳转到控制台或操作（⌘K）",
+      "stepUpChip": "升级验证 · {minutes} 分钟",
+      "stepUpValid": "升级验证仍然有效"
+    },
+    "operator": {
+      "menuLabel": "操作员菜单 — {name}",
+      "menuAria": "操作员",
+      "signOut": "退出登录"
+    },
+    "sidebar": {
+      "brand": "AIVO 平台",
+      "tagline": "内部控制平面",
+      "workspace": "{team} 工作区"
+    },
+    "drawer": {
+      "menu": "菜单",
+      "navLabel": "导航",
+      "close": "关闭导航"
+    },
+    "palette": {
+      "dialogLabel": "命令面板",
+      "searchPlaceholder": "搜索控制台和操作…",
+      "searchLabel": "搜索控制台和操作",
+      "results": "{count, plural, other {# 条结果}}",
+      "noMatches": "没有匹配项。",
+      "kind": {
+        "goto": "前往",
+        "action": "操作"
+      },
+      "actions": {
+        "provision": "开通组织",
+        "inviteOperator": "邀请操作员",
+        "openIncident": "创建安全事件",
+        "generateKey": "生成 API 密钥",
+        "reviewPadDeposits": "审核 Pad 订金"
+      }
+    },
+    "nav": {
+      "groups": {
+        "commandCenter": "指挥中心",
+        "intelligence": "智能运营",
+        "customers": "客户与营收",
+        "learning": "学习与内容",
+        "operations": "平台运维",
+        "trust": "信任与治理",
+        "administration": "管理"
+      },
+      "items": {
+        "overview": "概览",
+        "system-health": "系统状态",
+        "status-page": "状态页",
+        "jobs": "后台任务",
+        "intel-overview": "概览",
+        "intel-sources": "课程来源",
+        "intel-sync": "同步运行",
+        "intel-review": "课程审核",
+        "intel-licenses": "许可证",
+        "intel-datasets": "训练数据",
+        "intel-campaigns": "训练活动",
+        "intel-evals": "评估",
+        "intel-deployments": "部署",
+        "intel-policy": "自适应策略",
+        "intel-alerts": "告警与审计",
+        "tenants": "租户与学区",
+        "provision": "开通",
+        "pilots": "试点",
+        "seats": "席位管控",
+        "billing": "全局账务",
+        "subscriptions": "订阅",
+        "coupons": "优惠券与促销",
+        "padwaitlist": "AIVO Pad 候补名单",
+        "collaboration-limits": "协作限制",
+        "learners": "学习者",
+        "content": "全局内容",
+        "curriculum-mappings": "课程映射",
+        "curriculum-ops": "课程运维",
+        "generation-health": "基线与生成状态",
+        "notifications": "通知",
+        "feature-flags": "功能开关",
+        "platform-config": "平台配置",
+        "emails": "邮件投递",
+        "focus-ops": "Focus 运维",
+        "integrations": "集成健康状态",
+        "security": "安全运维",
+        "ai-governance": "AI 治理",
+        "tutor-ops": "导师运维",
+        "model-readiness": "模型就绪度",
+        "compliance": "合规",
+        "audit": "全局审计",
+        "impersonation": "身份代理",
+        "exports": "导出",
+        "access": "访问与角色",
+        "support": "支持",
+        "settings": "设置与集成"
+      }
+    },
+    "notifications": {
+      "bell": "通知，{count} 条未读",
+      "close": "关闭通知",
+      "title": "通知",
+      "markAll": "全部标为已读",
+      "markingAll": "正在标记…",
+      "markAllFailed": "无法全部标为已读——未做任何更改。",
+      "retry": "重试",
+      "unavailableTitle": "目前无法加载通知",
+      "unavailableBody": "信息流不可用——这不是空收件箱。",
+      "emptyTitle": "您已处理完所有通知",
+      "emptyBody": "新的平台信号将显示在这里。",
+      "loadMore": "加载更多",
+      "loading": "正在加载…",
+      "viewAll": "查看全部通知",
+      "settings": "通知设置",
+      "tone": {
+        "danger": "严重",
+        "warn": "警告",
+        "info": "信息",
+        "ok": "正常"
+      },
+      "rowUnread": "{tone}，未读——{title}",
+      "markReadLabel": "标为已读——{title}",
+      "markUnreadLabel": "标为未读——{title}",
+      "dismissLabel": "移除——{title}",
+      "markReadShort": "标为已读",
+      "markUnreadShort": "标为未读",
+      "dismissShort": "移除",
+      "announceRead": "已标为已读",
+      "announceUnread": "已标为未读",
+      "announceDismissed": "通知已移除",
+      "announceAllRead": "已将全部通知标为已读",
+      "announceUpdateFailed": "无法更新——已还原",
+      "announceDismissFailed": "无法移除——已还原",
+      "announceAllReadFailed": "无法全部标为已读——已还原",
+      "announceLoadMoreFailed": "无法加载更多通知",
+      "rowFailed": "无法更新——已还原。"
+    }
+  },
+  "settings": {
+    "pageTitle": "设置与集成",
+    "pageSubtitle": "您的操作员资料、会话、密钥、Webhook、集成和通知。",
+    "tabs": {
+      "profile": "个人资料",
+      "sessions": "会话",
+      "keys": "API 密钥",
+      "webhooks": "Webhook",
+      "integrations": "集成",
+      "notifications": "通知"
+    },
+    "profile": {
+      "title": "操作员资料",
+      "note": "姓名和邮箱由您的 SSO 身份提供方管理，在此处为只读。",
+      "name": "姓名",
+      "email": "邮箱",
+      "role": "平台角色"
+    },
+    "language": {
+      "title": "界面语言",
+      "help": "您看到的菜单、按钮和页面。",
+      "deviceNote": "适用于此设备上的这个浏览器。"
+    }
+  },
+  "errors": {
+    "fieldsRequired": "需要邮箱和密码。",
+    "notAuthorized": "此账户无权访问平台控制平面。",
+    "invalidCredentials": "凭据无效。",
+    "unavailable": "登录暂时不可用。",
+    "signInFailed": "登录失败。",
+    "notFound": "未找到",
+    "deniedTitle": "访问被拒绝",
+    "deniedSubtitle": "您没有此区域的权限。",
+    "deniedBody": "您的平台角色不包含此资源所需的权限。如果您认为这是错误，请携带资源信息和您的角色联系平台安全团队。"
+  }
+}

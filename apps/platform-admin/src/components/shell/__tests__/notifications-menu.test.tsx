@@ -1,7 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
+import type { ComponentProps, ReactElement } from "react";
+import enMessages from "../../../../messages/en.json";
 import { NotificationsMenu, type PlatformNotificationFeed } from "@/components/shell/NotificationsMenu";
 import { NotificationsPageClient } from "@/app/platform/notifications/NotificationsPageClient";
+
+/** Render inside the intl provider (the root layout provides it in the app). */
+const render = (el: ReactElement) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" messages={enMessages as ComponentProps<typeof NextIntlClientProvider>["messages"]}>
+      {el}
+    </NextIntlClientProvider>,
+  );
 
 /**
  * Static-render contract tests (node env, no DOM) for the durable
@@ -39,7 +50,7 @@ const feed = (over: Partial<PlatformNotificationFeed>): PlatformNotificationFeed
 
 describe("NotificationsMenu bell", () => {
   it("announces the exact unread count and caps the visual badge at 99+", () => {
-    const html = renderToStaticMarkup(
+    const html = render(
       <NotificationsMenu feed={feed({ items: [item("a", false)], unreadCount: 120 })} />,
     );
     expect(html).toContain('aria-label="Notifications, 120 unread"');
@@ -49,7 +60,7 @@ describe("NotificationsMenu bell", () => {
   });
 
   it("shows no badge at zero unread but keeps the accessible name", () => {
-    const html = renderToStaticMarkup(<NotificationsMenu feed={feed({})} />);
+    const html = render(<NotificationsMenu feed={feed({})} />);
     expect(html).toContain('aria-label="Notifications, 0 unread"');
     expect(html).not.toContain(">99+<");
   });
@@ -57,7 +68,7 @@ describe("NotificationsMenu bell", () => {
 
 describe("NotificationsPageClient states", () => {
   it("renders rows as semantic links with per-row read-toggle and dismiss buttons", () => {
-    const html = renderToStaticMarkup(
+    const html = render(
       <NotificationsPageClient
         initialFeed={feed({ items: [item("inc_1", false), item("inc_2", true)], unreadCount: 1 })}
         initialFilter="all"
@@ -76,14 +87,14 @@ describe("NotificationsPageClient states", () => {
   });
 
   it("renders unavailable as its own state — distinct from empty, with Retry", () => {
-    const unavailable = renderToStaticMarkup(
+    const unavailable = render(
       <NotificationsPageClient initialFeed={feed({ status: "unavailable" })} initialFilter="all" initialTone="" />,
     );
     expect(unavailable).toContain("can&#x27;t be loaded right now");
     expect(unavailable).toContain("Retry");
     expect(unavailable).not.toContain("all caught up");
 
-    const empty = renderToStaticMarkup(
+    const empty = render(
       <NotificationsPageClient initialFeed={feed({})} initialFilter="all" initialTone="" />,
     );
     expect(empty).toContain("all caught up");
@@ -91,7 +102,7 @@ describe("NotificationsPageClient states", () => {
   });
 
   it("URL-persisted unread filter renders as a pressed chip", () => {
-    const html = renderToStaticMarkup(
+    const html = render(
       <NotificationsPageClient
         initialFeed={feed({ items: [item("inc_1", false)], unreadCount: 1 })}
         initialFilter="unread"

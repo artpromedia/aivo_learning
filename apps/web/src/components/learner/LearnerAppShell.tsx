@@ -10,6 +10,7 @@ import { useResult } from "@/lib/api/useResult";
 import { Avatar } from "@/components/primitives/Avatar";
 import { Popover } from "@/components/primitives/Popover";
 import { LearnerNav } from "@/components/learner/LearnerNav";
+import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { usePathname } from "next/navigation";
 import {
@@ -65,6 +66,11 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
           <span className="hidden items-center gap-2 rounded-pill bg-teal-50 px-4 py-2 text-[13.5px] font-bold text-teal-700 sm:inline-flex">
             <ShieldCheck className="size-4" aria-hidden /> {t("safeSpace")}
           </span>
+          {/* Icon-only so the header holds at 320px; the accessible name carries the current
+              language. Hidden during a lesson/homework session: a locale change re-renders
+              the route, and mid-assessment answers must never ride on that — the same
+              contract that hides app navigation in-session. Settings keeps the full picker. */}
+          {!inSession ? <LanguageSwitcher variant="light" compact /> : null}
           <Popover
             buttonClassName="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1 pl-1 pr-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             buttonAriaLabel={user.name}
@@ -80,7 +86,7 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
               href="/learner/settings"
               className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold text-primary hover:bg-surface"
             >
-              <Settings className="size-4" aria-hidden /> Settings
+              <Settings className="size-4" aria-hidden /> {t("settings.title")}
             </Link>
             {/* Contract H3: leaving learner mode goes through the adult
                 release screen (/learner/exit) — never a one-tap bypass. */}

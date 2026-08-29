@@ -990,6 +990,36 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "Actions",
   "{start} – {end}",
   "{learner} — {requirement}",
+  // Reconciled from locales.json (these had been added to the generated mirror by hand,
+  // which a `gen:json` run would have silently dropped — the drift test now compares
+  // identicalAllowed in full, so the mirror can no longer carry entries the source lacks).
+  // Product names, branded module names, and ICU placeholder-only templates.
+  "Aivo Tutors",
+  "Aivo Teams",
+  "Aivo Insights",
+  "Aivo IEP Support",
+  "Aivo Focus",
+  "Aivo Adaptive Learner Profile",
+  "Teams",
+  "Insights",
+  "IEP Support",
+  "Institutions",
+  "© {year} Aivo Learning, Inc.",
+  "Contractual",
+  "Engagement",
+  "Dimension",
+  "Intervention",
+  "Version {version}",
+  "Accessibility Conformance Report (ACR)",
+  "Campus",
+  "~{minutes} min",
+  "Montessori",
+  "Charlotte Mason",
+  "Arts",
+  "Confirmation",
+  // Verified identical after translation (platform-admin settings tab): the German and
+  // French words for webhooks are the English loanword.
+  "Webhooks",
 ];
 
 /* ============================================================================
@@ -1327,6 +1357,25 @@ export interface OrganizationLanguagePolicyRecord extends OrganizationLanguagePo
   updatedAt: string;
 }
 
+/**
+ * Why a row cannot be committed right now. `null` means selectable. A reason is a stable
+ * identifier the client maps to a translated sentence (`language.status.*`) — the switcher
+ * renders a worded chip, never a colour or a hidden row.
+ *
+ *   `released` — AIVO has not published this locale yet (readiness `in_preparation`).
+ *   `org`      — supported by AIVO, not enabled by the organization's policy.
+ *   `account`  — restricted for this account specifically.
+ *   `temp`     — temporarily unavailable (an operational hold, not a policy).
+ */
+export const LOCALE_DISABLED_REASONS = ["released", "org", "account", "temp"] as const;
+export type LocaleDisabledReason = (typeof LOCALE_DISABLED_REASONS)[number];
+
+export function isLocaleDisabledReason(value: unknown): value is LocaleDisabledReason {
+  return (
+    typeof value === "string" && (LOCALE_DISABLED_REASONS as readonly string[]).includes(value)
+  );
+}
+
 /** One row in the language switcher. `nativeName` is never localized; `displayName` always is. */
 export interface LocaleOption {
   tag: SupportedLocale;
@@ -1336,6 +1385,83 @@ export interface LocaleOption {
   readiness: LocaleReadiness;
   /** False when the organization has not enabled it — render a reasoned row, not a hidden one. */
   enabledForOrg: boolean;
+  /** Why the row cannot be committed, or `null` when it can. See {@link LocaleDisabledReason}. */
+  disabledReason: LocaleDisabledReason | null;
+}
+
+/**
+ * What the signed-in preferences payload says its OWNER may do — computed on the server from
+ * authoritative records (guardianship rows, org policy), never inferred from a client role
+ * string, a pathname, or which shell is rendering. `false` for every capability is the safe
+ * default an anonymous or unresolved session must assume.
+ */
+export interface LanguagePreferenceCapabilities {
+  /**
+   * True only when the subject is an authorized guardian of at least one learner — the sole
+   * condition under which a family language cascade may be OFFERED. Teachers, therapists,
+   * learners and administrators receive `false` unless they independently hold guardianship.
+   */
+  canManageFamilyLanguage: boolean;
+}
+
+/** The deny-all capability set — what an anonymous or unresolved session must assume. */
+export const NO_LANGUAGE_PREFERENCE_CAPABILITIES: Readonly<LanguagePreferenceCapabilities> =
+  Object.freeze({ canManageFamilyLanguage: false });
+
+/* ============================================================================
+ * 11b. The PUBLIC option source
+ *
+ * Signed-out surfaces (marketing, auth, public help center, admin login) need switcher rows
+ * BEFORE any account request resolves — and a 401 from the account endpoint must mean
+ * "anonymous", never "no languages". These helpers are that public source of truth: pure
+ * functions of the registry, no account, tenant or policy data, safe to serve from an
+ * unauthenticated endpoint and to bundle into every client.
+ * ==========================================================================*/
+
+/**
+ * Is this locale published to the public (offered on signed-out surfaces)?
+ *
+ * Publication is the registry's `translationStatus` — the same field that drives
+ * {@link readinessForLocale}. There is deliberately no second publication flag to fall out of
+ * sync with it. A locale that is not yet published still renders as a disabled, reasoned row
+ * (`disabledReason: "released"`), so families can see it is coming without being navigated to
+ * a catalog that does not exist.
+ */
+export function isLocalePublished(locale: SupportedLocale): boolean {
+  return LOCALES[locale].translationStatus === "active";
+}
+
+/** Every publicly published locale, in registry order. */
+export function publishedLocales(): SupportedLocale[] {
+  return SUPPORTED_LOCALES.filter((id) => isLocalePublished(id));
+}
+
+/**
+ * The switcher rows a signed-out surface may offer, localized for `displayLocale`.
+ *
+ * `enabledForOrg` is `true` throughout because no organization is in scope when nobody is
+ * signed in — an absence of restriction, not a claim that a school approved anything. The
+ * authenticated payload OVERLAYS these rows (stored preference, org availability, policy
+ * locks); it never replaces the registry as the source of the list itself.
+ */
+export function publicLocaleOptions(
+  displayLocale: SupportedLocale = DEFAULT_LOCALE,
+): LocaleOption[] {
+  let display: Intl.DisplayNames | null = null;
+  try {
+    display = new Intl.DisplayNames([displayLocale], { type: "language" });
+  } catch {
+    display = null;
+  }
+  return SUPPORTED_LOCALES.map((tag) => ({
+    tag,
+    nativeName: LOCALE_NATIVE_NAMES[tag],
+    displayName: display?.of(tag) ?? LOCALE_ENGLISH_NAMES[tag],
+    direction: dirForLocale(tag),
+    readiness: readinessForLocale(tag),
+    enabledForOrg: true,
+    disabledReason: isLocalePublished(tag) ? null : "released",
+  }));
 }
 
 /* ============================================================================

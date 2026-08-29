@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { NAV_ICONS, type SerializableNavGroup } from "@/components/nav/platform-admin-nav";
@@ -57,6 +58,7 @@ export function PlatformSidebar({
   drawer?: boolean;
 }) {
   const pathname = usePathname();
+  const t = useTranslations("shell");
   const meta = ROLES[role];
   // Server render: all groups expanded (stable markup, no storage access).
   // After mount the persisted collapse state applies — minus the active group,
@@ -69,9 +71,9 @@ export function PlatformSidebar({
     const activeGroup = groups.find((g) => g.items.some((it) => isNavItemActive(pathname, it.href)));
     if (!activeGroup) return;
     setCollapsed((prev) => {
-      if (!prev.has(activeGroup.label)) return prev;
+      if (!prev.has(activeGroup.groupKey)) return prev;
       const next = new Set(prev);
-      next.delete(activeGroup.label);
+      next.delete(activeGroup.groupKey);
       return next;
     });
   }, [pathname, groups]);
@@ -94,7 +96,7 @@ export function PlatformSidebar({
   return (
     <aside
       className={cn(
-        "h-full w-[264px] shrink-0 flex-col border-r border-plane-200 bg-white",
+        "h-full w-[264px] shrink-0 flex-col border-e border-plane-200 bg-white",
         drawer ? "flex" : "hidden plane-wide:flex",
       )}
     >
@@ -102,9 +104,9 @@ export function PlatformSidebar({
         <div className="flex items-center gap-3">
           <Image src="/brand/aivo-icon.png" alt="AIVO" width={40} height={40} className="h-10 w-10 object-contain" />
           <div>
-            <div className="font-heading text-base font-semibold leading-none text-ink">AIVO Platform</div>
+            <div className="font-heading text-base font-semibold leading-none text-ink">{t("sidebar.brand")}</div>
             <div className="mt-0.5 text-[10.5px] font-bold uppercase tracking-[0.13em] text-slate-400">
-              Internal control plane
+              {t("sidebar.tagline")}
             </div>
           </div>
         </div>
@@ -112,29 +114,29 @@ export function PlatformSidebar({
 
       <nav className="min-h-0 flex-1 overflow-y-auto px-[11px] py-3">
         {groups.map((group) => {
-          const isCollapsed = collapsed.has(group.label);
+          const isCollapsed = collapsed.has(group.groupKey);
           const hasActiveChild = group.items.some((it) => isNavItemActive(pathname, it.href));
           return (
-            <div key={group.label} className="mb-2.5">
+            <div key={group.groupKey} className="mb-2.5">
               <button
                 type="button"
-                onClick={() => toggle(group.label)}
+                onClick={() => toggle(group.groupKey)}
                 aria-expanded={!isCollapsed}
                 className={cn(
-                  "relative flex w-full items-center gap-1.5 rounded-lg px-[10px] py-[7px] text-left text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 transition hover:bg-plane-50 hover:text-slate-500",
+                  "relative flex w-full items-center gap-1.5 rounded-lg px-[10px] py-[7px] text-start text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 transition hover:bg-plane-50 hover:text-slate-500",
                   "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-aivo-primary",
                 )}
               >
                 {/* Collapsed group holding the ACTIVE route: purple edge tick so
                     the current location never disappears entirely. */}
                 {isCollapsed && hasActiveChild ? (
-                  <span aria-hidden className="absolute -left-px top-1 bottom-1 w-[4px] rounded-full bg-aivo-primary" />
+                  <span aria-hidden className="absolute -start-px top-1 bottom-1 w-[4px] rounded-full bg-aivo-primary" />
                 ) : null}
                 <ChevronDown
                   aria-hidden
                   className={cn(
                     "h-3 w-3 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
-                    isCollapsed ? "-rotate-90" : "",
+                    isCollapsed ? "-rotate-90 rtl:rotate-90" : "",
                   )}
                 />
                 <span className="flex-1">{group.label}</span>
@@ -178,7 +180,7 @@ export function PlatformSidebar({
           </span>
           <div className="min-w-0 flex-1">
             <div className="truncate text-[13px] font-bold text-ink">{operator.name}</div>
-            <div className="truncate text-[11px] text-slate-400">{meta.team} workspace</div>
+            <div className="truncate text-[11px] text-slate-400">{t("sidebar.workspace", { team: meta.team })}</div>
             <span
               className="mt-1 inline-flex items-center rounded-full px-[7px] py-px text-[9.5px] font-extrabold tracking-[0.05em]"
               style={{ background: `${meta.color}14`, border: `1px solid ${meta.color}33`, color: meta.color }}
@@ -192,7 +194,7 @@ export function PlatformSidebar({
             type="submit"
             className="mt-[9px] flex w-full items-center justify-center gap-[7px] rounded-xl border border-plane-200 bg-white py-2 text-[12.5px] font-bold text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
           >
-            Sign out
+            {t("operator.signOut")}
           </button>
         </form>
       </div>
@@ -208,13 +210,13 @@ export function PlatformSidebar({
 export function PlatformRail({ groups }: { groups: SerializableNavGroup[] }) {
   const pathname = usePathname();
   return (
-    <aside className="hidden h-full w-[76px] shrink-0 flex-col overflow-y-auto border-r border-plane-200 bg-white plane-rail:flex plane-wide:hidden">
+    <aside className="hidden h-full w-[76px] shrink-0 flex-col overflow-y-auto border-e border-plane-200 bg-white plane-rail:flex plane-wide:hidden">
       <div className="flex justify-center border-b border-plane-100 py-3">
         <Image src="/brand/aivo-icon.png" alt="AIVO" width={32} height={32} className="h-8 w-8 object-contain" />
       </div>
       <nav className="flex-1 px-2 py-2">
         {groups.map((group) => (
-          <div key={group.label} className="mb-2 border-b border-plane-100 pb-2 last:border-b-0">
+          <div key={group.groupKey} className="mb-2 border-b border-plane-100 pb-2 last:border-b-0">
             {group.items.map((item) => {
               const active = isNavItemActive(pathname, item.href);
               const Icon = NAV_ICONS[item.navKey];

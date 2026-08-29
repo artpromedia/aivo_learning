@@ -12,7 +12,8 @@
       "articles": "articles",
       "backToHome": "Back to Help Home",
       "contactSupport": "Contact Support",
-      "signIn": "Sign in"
+      "signIn": "Sign in",
+      "breadcrumb": "Breadcrumb"
     },
     "nav": {
       "home": "Help Home",
@@ -27,7 +28,11 @@
       "signIn": "Sign in",
       "contact": "Contact Support",
       "homeAria": "AIVO Help Center home",
-      "primaryAria": "Primary"
+      "primaryAria": "Primary",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "menu": "Menu",
+      "mobileNavAria": "Help"
     },
     "search": {
       "label": "Search the help center",
@@ -268,6 +273,205 @@
       "title": "We couldn't find that page",
       "body": "The page may have moved or the link may be out of date. Try searching or browse a category.",
       "browse": "Browse popular categories"
+    }
+  },
+  "language": {
+    "switcher": {
+      "triggerLabel": "Language: {locale}",
+      "title": "Language",
+      "searchPlaceholder": "Search languages",
+      "count": "{count} languages",
+      "current": "Current",
+      "footer": "Changes the language of this site.",
+      "emptyTitle": "No matches for “{query}”",
+      "emptyHelp": "Try the language's own name — Español, 中文, العربية.",
+      "announceChanged": "Interface language is now {locale}."
+    },
+    "status": {
+      "certified": "Certified",
+      "lessonsOnly": "Lessons only",
+      "beingAdded": "Being added",
+      "notReleased": "Not released yet",
+      "unavailableForOrg": "Not enabled by your school",
+      "accountRestricted": "Not available on this account",
+      "tempUnavailable": "Temporarily unavailable"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "Help Center Admin"
+    },
+    "access": {
+      "title": "Authorization required",
+      "body": "The help-center admin is limited to platform administrators, support content editors, and marketing content editors.",
+      "signedInNoAccess": "Signed in as {role} — this role doesn't have content-management access.",
+      "signIn": "Sign in"
+    },
+    "chrome": {
+      "brand": "Help Admin",
+      "navAria": "Admin",
+      "dashboard": "Dashboard",
+      "articles": "Articles",
+      "reports": "Reports",
+      "requests": "Requests",
+      "newDraft": "New draft",
+      "viewSite": "View site"
+    },
+    "errors": {
+      "sessionExpired": "Your session expired. Please sign in again.",
+      "notAllowed": "Not allowed: you don't have {permission}.",
+      "generic": "Something went wrong.",
+      "draftNotFound": "Draft not found.",
+      "archivedLocked": "Archived articles can't be edited; restore a version first.",
+      "submitOnlyDraft": "Only drafts can be submitted for review.",
+      "approveOnlyInReview": "Only in-review articles can be approved.",
+      "alreadyPublished": "This article is already published.",
+      "publishNeedsApproval": "Submit for review and approve before publishing.",
+      "versionNotFound": "Version not found."
+    },
+    "status": {
+      "draft": "Draft",
+      "inReview": "In review",
+      "published": "Published",
+      "archived": "Archived"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "subtitle": "Published catalog, editorial drafts, and content health at a glance.",
+      "publishedCatalog": "Published catalog",
+      "publishedArticles": "Published articles",
+      "feedbackEntries": "Feedback entries",
+      "noResultSearches": "No-result searches",
+      "supportRequests": "Support requests",
+      "editorialDrafts": "Editorial drafts",
+      "publishedDrafts": "Published (drafts)",
+      "contentHealth": "Content health",
+      "viewReports": "View reports",
+      "healthPass": "All content-integrity checks pass.",
+      "healthIssues": "{count, plural, one {# content-integrity issue to review.} other {# content-integrity issues to review.}}"
+    },
+    "articles": {
+      "title": "Articles",
+      "summary": "{count, plural, one {# item} other {# items}}. The published seed catalog is read-only here; editorial drafts are fully editable.",
+      "search": "Search",
+      "searchPlaceholder": "Title or slug",
+      "statusLabel": "Status",
+      "categoryLabel": "Category",
+      "all": "All",
+      "filter": "Filter",
+      "reset": "Reset",
+      "colTitle": "Title",
+      "colCategory": "Category",
+      "colStatus": "Status",
+      "colSource": "Source",
+      "sourceCatalog": "Catalog",
+      "sourceDraft": "Draft",
+      "manage": "Manage",
+      "view": "View"
+    },
+    "newDraft": {
+      "title": "New draft",
+      "intro": "Create a draft article. It starts in <strong>draft</strong> and moves through review before it can be published.",
+      "fieldTitle": "Title",
+      "fieldSlug": "Slug",
+      "slugPlaceholder": "lowercase-with-hyphens",
+      "fieldSummary": "Summary",
+      "fieldCategory": "Category",
+      "audiences": "Audiences",
+      "fieldBody": "Body",
+      "bodyPlaceholder": "Article body. Supports the same inline links as the catalog: [label](article:slug).",
+      "submit": "Create draft"
+    },
+    "draft": {
+      "back": "← Articles",
+      "msgCreated": "Draft created.",
+      "msgSubmit": "Submitted for review.",
+      "msgApprove": "Approved.",
+      "msgPublish": "Published. Search index invalidated.",
+      "msgArchive": "Archived.",
+      "msgRestored": "Restored an earlier version as a new draft.",
+      "msgDone": "Done.",
+      "submit": "Submit for review",
+      "approve": "Approve",
+      "publish": "Publish",
+      "archive": "Archive",
+      "restore": "Restore",
+      "publisherNote": "Your role can edit and review but not publish — a publisher (Marketing or Platform admin) completes publishing.",
+      "versionHistory": "Version history",
+      "colVersion": "v",
+      "colAction": "Action",
+      "colStatus": "Status",
+      "colBy": "By",
+      "actionCreated": "Created",
+      "actionUpdated": "Updated",
+      "actionSubmitted": "Submitted for review",
+      "actionApproved": "Approved",
+      "actionPublished": "Published",
+      "actionArchived": "Archived",
+      "actionRestored": "Restored from v{version}"
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Content integrity, reader feedback, search gaps, and redirects.",
+      "contentIntegrity": "Content integrity",
+      "brokenLinks": "Broken internal links",
+      "brokenLinksEmpty": "No broken links.",
+      "stale": "Past review deadline",
+      "staleEmpty": "No stale articles.",
+      "reviewBy": "review by {date}",
+      "missingOwners": "Missing owners",
+      "missingOwnersEmpty": "Every article has an owner.",
+      "draftsPublic": "Drafts exposed publicly",
+      "draftsPublicEmpty": "No drafts are public.",
+      "emptyCategories": "Empty categories",
+      "emptyCategoriesEmpty": "Every category has content.",
+      "unresolvedPopular": "Unresolved popular questions",
+      "unresolvedPopularEmpty": "All popular questions resolve.",
+      "readerFeedback": "Reader feedback",
+      "total": "Total",
+      "helpful": "Helpful",
+      "notHelpful": "Not helpful",
+      "noResultTitle": "Search no-result report",
+      "noResultEmpty": "No no-result searches logged yet.",
+      "redirects": "Redirects",
+      "colFrom": "From",
+      "colTo": "To",
+      "colType": "Type"
+    },
+    "requests": {
+      "accessDenied": "Support-request triage is limited to platform administrators and support staff.",
+      "title": "Support requests",
+      "intro": "{count, plural, one {Latest # request.} other {Latest # requests.}} Attachment downloads are available only after a clean malware verdict — quarantined, failed, and infected files show state only.",
+      "empty": "No support requests yet.",
+      "colRequest": "Request",
+      "colSubject": "Subject",
+      "colFrom": "From",
+      "colStatus": "Status",
+      "colAttachments": "Attachments",
+      "scanClean": "Clean",
+      "scanInfected": "Infected",
+      "scanInfectedTip": "Malware detected — the stored file was destroyed. No download exists.",
+      "scanFailed": "Scan failed",
+      "scanFailedTip": "Malware scanning could not complete after repeated attempts. The file stays quarantined — no download.",
+      "scanPending": "Scan pending",
+      "scanPendingTip": "Awaiting a malware-scan verdict. The file stays quarantined — no download until it scans clean.",
+      "ticket": "Ticket {id}",
+      "received": "Received",
+      "none": "None",
+      "download": "Download"
+    },
+    "audiences": {
+      "public": "Everyone",
+      "learner": "Learners",
+      "parent": "Parents",
+      "caregiver": "Caregivers",
+      "teacher": "Teachers",
+      "therapist": "Therapists",
+      "school_admin": "School admins",
+      "sped_lead": "SPED leads",
+      "district_admin": "District admins",
+      "platform_admin": "Platform admins",
+      "support": "Support"
     }
   }
 }

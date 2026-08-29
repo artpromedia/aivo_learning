@@ -160,7 +160,8 @@
       "emptyHelp": "Versuchen Sie den Namen der Sprache in ihrer eigenen Schreibweise, zum Beispiel „Deutsch“.",
       "retry": "Erneut versuchen",
       "announceChanged": "Die Sprache ist jetzt {locale}. Menüs und Schaltflächen wurden aktualisiert.",
-      "announceFailed": "Die Änderung konnte nicht gespeichert werden. Ihre Sprache ist weiterhin {locale}."
+      "announceFailed": "Die Änderung konnte nicht gespeichert werden. Ihre Sprache ist weiterhin {locale}.",
+      "footerPublic": "Ändert die Sprache dieser Website."
     },
     "status": {
       "certified": "Zertifiziert",
@@ -169,7 +170,10 @@
       "lessonsOnlyDescription": "Bereit für Menüs, Unterricht und Nachrichten. Tests bleiben in einer zertifizierten Sprache.",
       "beingAdded": "Wird ergänzt",
       "beingAddedDescription": "Wir bereiten diese Sprache noch vor.",
-      "unavailableForOrg": "An Ihrer Schule noch nicht verfügbar"
+      "unavailableForOrg": "An Ihrer Schule noch nicht verfügbar",
+      "notReleased": "Noch nicht veröffentlicht",
+      "accountRestricted": "Für dieses Konto nicht verfügbar",
+      "tempUnavailable": "Vorübergehend nicht verfügbar"
     },
     "prefs": {
       "title": "Sprache und Region",
@@ -288,7 +292,22 @@
       "title": "Neu starten, um den Wechsel zu {locale} abzuschließen",
       "body": "{locale} wird von rechts nach links geschrieben, deshalb muss die App neu starten, um alles umzustellen. Ihr Platz bleibt gespeichert.",
       "action": "Jetzt neu starten",
-      "later": "Später"
+      "later": "Später",
+      "bodyToRtl": "{locale} wird von rechts nach links gelesen. Aivo braucht einen kurzen Neustart, um das Layout zu spiegeln.",
+      "bodyToLtr": "{locale} wird von links nach rechts gelesen. Aivo braucht einen kurzen Neustart, um das Layout zu spiegeln.",
+      "now": "Jetzt neu starten",
+      "laterNote": "Die neue Sprache ist aktiv. Das Layout wird beim nächsten Neustart gespiegelt.",
+      "dev": "Automatischer Neustart ist in diesem Build nicht verfügbar – schließen Sie Aivo und öffnen Sie es erneut."
+    },
+    "auth": {
+      "keep": "Wir behalten {locale} nach Ihrer Anmeldung bei."
+    },
+    "learnerPicker": {
+      "title": "Meine Sprache",
+      "pick": "Wähle deine Sprache",
+      "locked": "Ein Erwachsener hat das für dich festgelegt",
+      "schoolLocked": "Deine Schule hat das festgelegt",
+      "current": "Du verwendest {locale}"
     }
   },
   "auth": {
@@ -17844,6 +17863,9 @@
       "parent": "Elternteil",
       "teacher": "Lehrkraft",
       "therapist": "Therapeut:in"
+    },
+    "roleSwitcher": {
+      "title": "Rolle wechseln"
     },
     "scenario": {
       "empty": "Leer",

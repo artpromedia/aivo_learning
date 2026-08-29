@@ -34,19 +34,27 @@ const ROWS: Array<{ field: UserLocaleField; labelKey: string; helpKey: string; n
 ];
 
 export function LanguagePreferencesPanel({
-  /** True for a guardian — only they are offered the family learning language. */
-  canSetFamilyLanguage = false,
+  /**
+   * Whether this SURFACE may show family actions at all. Learner-facing mounts pass false.
+   * This only ever narrows: the card requires the server-computed guardianship capability
+   * from the preferences payload regardless — a client cannot grant itself the family card
+   * by passing true, and the cascade endpoints re-verify guardianship on every call.
+   */
+  allowFamilyActions = true,
   learnerNames = {},
 }: {
-  canSetFamilyLanguage?: boolean;
+  allowFamilyActions?: boolean;
   learnerNames?: Record<string, string>;
 }) {
   const t = useTranslations("language");
   const prefs = useLocalePreferences();
   const errorMessage = useLocaleErrorMessage();
   const [cascadeOpen, setCascadeOpen] = React.useState(false);
+  const canSetFamilyLanguage = allowFamilyActions && prefs.capabilities.canManageFamilyLanguage;
 
-  const options = prefs.data?.options ?? [];
+  // The hook's overlay chain — account payload, else public source, else bundled registry —
+  // so the rows exist even signed out or before the account fetch lands.
+  const options = prefs.options;
   const nameOf = (locale: string | null | undefined) =>
     options.find((o) => o.tag === locale)?.nativeName ?? locale ?? "";
   const currentName = nameOf(prefs.data?.effective.uiLocale);
@@ -66,7 +74,8 @@ export function LanguagePreferencesPanel({
 
   return (
     <div className="max-w-[760px]">
-      <h1 className="font-heading text-[28px] font-bold text-slate-900">{t("prefs.title")}</h1>
+      {/* h2: this panel is embedded in a settings page that owns the page's h1. */}
+      <h2 className="font-heading text-[22px] font-bold text-slate-900">{t("prefs.title")}</h2>
       <p className="mt-2.5 text-base leading-relaxed text-slate-600">{t("prefs.intro")}</p>
 
       {prefs.loading ? (
@@ -198,7 +207,10 @@ export function LanguagePreferencesPanel({
           language your children are taught in is a different decision from choosing the
           language of your own menus, and one control doing both is how the two get confused. */}
       {canSetFamilyLanguage && prefs.data ? (
-        <section className="mt-6 rounded-[20px] border border-slate-200 bg-white p-6">
+        <section
+          data-testid="lp-family-card"
+          className="mt-6 rounded-[20px] border border-slate-200 bg-white p-6"
+        >
           <h2 className="font-heading text-[17px] font-bold text-slate-900">{t("family.title")}</h2>
           <p className="mt-1 text-[14.5px] leading-relaxed text-slate-600">{t("family.help")}</p>
           <button

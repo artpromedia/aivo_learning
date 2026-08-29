@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 309 | 237 | 655 |
+| apps/web | 308 | 238 | 655 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 80 (80 registered) | — | 311 |
-| **Repo** | **376 + 80 screens** | **261** | **1491** |
+| **Repo** | **375 + 80 screens** | **262** | **1491** |
 
 ## apps/web
 
@@ -83,7 +83,6 @@ this contract — drift means an unreviewed surface shipped.
 | `/aivo-pad` | public | — |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
 | `/aivo-pad/thank-you` | public | — |
-| `/ar` | public | — |
 | `/assessment/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/blog` | public | — |
 | `/blog/[slug]` | public | — |

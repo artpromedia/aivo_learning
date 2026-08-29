@@ -299,6 +299,9 @@ function analyzeServerMaps(dir) {
 const apps = [
   analyzeJsonCatalog("apps/web", "apps/web/messages"),
   analyzeJsonCatalog("apps/help-center", "apps/help-center/messages"),
+  // Platform Admin joined the unified language system (wave 6): same ten-locale
+  // JSON catalog layout, scanned with the same gates.
+  analyzeJsonCatalog("apps/platform-admin", "apps/platform-admin/messages"),
   analyzeServerMaps("services/i18n-svc/src/translations"),
 ].filter(Boolean);
 

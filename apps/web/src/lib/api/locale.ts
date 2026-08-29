@@ -9,6 +9,7 @@
  */
 import { apiUrl, authHeaders } from "./wire/base";
 import type {
+  LanguagePreferenceCapabilities,
   LocaleOption,
   PreferenceSource,
   SupportedLocale,
@@ -40,6 +41,11 @@ export interface LanguagePreferencesPayload {
   effective: EffectiveLocales;
   organizationPolicy: OrganizationLanguagePolicyInput | null;
   options: LocaleOption[];
+  /**
+   * Server-computed from authoritative guardianship. Optional so an older payload parses;
+   * a consumer must treat absence as all-false — capability is proven, never assumed.
+   */
+  capabilities?: LanguagePreferenceCapabilities;
 }
 
 /**
@@ -96,6 +102,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const getLanguagePreferences = () =>
   request<LanguagePreferencesPayload>("/api/account/language-preferences");
+
+/**
+ * The anonymous option source: canonical registry rows with readiness/publication, no
+ * account or tenant data. Requested with the reader's locale so the exonym line is in their
+ * language. Callers hold the bundled registry as the offline fallback — a failed request
+ * must degrade to those rows, never to an empty list.
+ */
+export const getPublicLocaleOptions = (displayLocale: SupportedLocale) =>
+  request<{ options: LocaleOption[] }>(
+    `/api/public/locale-options?displayLocale=${encodeURIComponent(displayLocale)}`,
+  );
 
 /**
  * Write ONE scope.

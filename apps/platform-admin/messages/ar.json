@@ -1,0 +1,300 @@
+{
+  "language": {
+    "switcher": {
+      "triggerLabel": "اللغة: {locale}",
+      "title": "اللغة",
+      "searchPlaceholder": "ابحث عن لغة",
+      "count": "{count} لغات",
+      "current": "الحالية",
+      "footerAdmin": "يغيّر لغة مستوى التحكم في هذا المتصفح.",
+      "emptyTitle": "لا نتائج لـ «{query}»",
+      "emptyHelp": "جرّب اسم اللغة بلغتها — Español، 中文، العربية.",
+      "announceChanged": "لغة الواجهة الآن {locale}.",
+      "announceFailed": "لم يُحفظ تغيير اللغة. ما زلت على {locale}."
+    },
+    "status": {
+      "certified": "معتمدة",
+      "lessonsOnly": "الدروس فقط",
+      "beingAdded": "قيد الإضافة",
+      "unavailableForOrg": "غير مفعّلة من مدرستك",
+      "notReleased": "لم تصدر بعد",
+      "accountRestricted": "غير متاحة على هذا الحساب",
+      "tempUnavailable": "غير متاحة مؤقتًا"
+    }
+  },
+  "auth": {
+    "banner": "لموظفي منصة AIVO المصرّح لهم فقط · الوصول مراقَب ومدقَّق",
+    "signIn": {
+      "title": "تسجيل الدخول",
+      "subtitle": "استخدم حساب موظف AIVO للوصول إلى مستوى التحكم.",
+      "sso": "المتابعة عبر AIVO SSO",
+      "orEmail": "أو بالبريد الإلكتروني",
+      "emailLabel": "البريد الإلكتروني للعمل",
+      "emailPlaceholder": "you@aivolearning.com",
+      "passwordLabel": "كلمة المرور",
+      "togglePassword": "إظهار كلمة المرور أو إخفاؤها",
+      "submit": "تسجيل الدخول",
+      "submitting": "جارٍ تسجيل الدخول…",
+      "legal": "الوصول مقصور على موظفي منصة AIVO المصرّح لهم وهو خاضع للمراقبة. هذا النظام للاستخدام الداخلي فقط. الوصول غير المصرّح به محظور وقد يعرّض صاحبه للملاحقة القانونية.",
+      "notAuthorized": "حسابك غير مصرّح له بالوصول إلى مستوى التحكم."
+    },
+    "brand": {
+      "name": "منصة AIVO",
+      "tagline": "مستوى التحكم الداخلي",
+      "headline": "طبقة التشغيل خلف كل متعلّم.",
+      "value": "جهّز المستأجرين، واضبط إنفاق الذكاء الاصطناعي، واحمِ كل متعلّم على منصة AIVO — من مستوى تحكم واحد مدقَّق.",
+      "assurance1Title": "فرض SSO والمصادقة المتعددة",
+      "assurance1Desc": "كل مشغّل يسجّل الدخول عبر AIVO SSO مع مصادقة ثنائية إلزامية.",
+      "assurance2Title": "تحقّق إضافي للإجراءات الحسّاسة",
+      "assurance2Desc": "الإيقاف والاسترداد وانتحال الهوية تتطلب إعادة مصادقة حديثة.",
+      "assurance3Title": "كل إجراء مدقَّق",
+      "assurance3Desc": "سجل تدقيق مترابط بالتجزئة عبر جميع خدمات المنصة."
+    },
+    "mfa": {
+      "back": "رجوع",
+      "headingPasskey": "تحقّق بمفتاح المرور",
+      "headingCode": "التحقق بخطوتين",
+      "introPasskey": "أكّد هويتك بمفتاح المرور المسجّل في هذا الحساب.",
+      "introTotp": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
+      "introTotpFor": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة لحساب <strong>{email}</strong>.",
+      "introEmail": "أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى بريدك.",
+      "introEmailFor": "أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه بالبريد إلى <strong>{email}</strong>.",
+      "verify": "تحقّق",
+      "verifying": "جارٍ التحقق…",
+      "passkeyContinue": "المتابعة بمفتاح المرور",
+      "passkeyWaiting": "في انتظار مفتاح المرور…",
+      "recoveryNote": "رموز الاسترداد تُستخدم مرة واحدة. استلمتها عند إعداد التحقق بخطوتين.",
+      "useRecovery": "استخدام رمز استرداد",
+      "useRecoveryButton": "تأكيد برمز الاسترداد",
+      "backToPasskey": "العودة إلى مفتاح المرور",
+      "backToCode": "العودة إلى إدخال الرمز",
+      "resendIn": "إعادة إرسال الرمز خلال {seconds} ث",
+      "resendPrompt": "لم يصلك الرمز؟ أعد الإرسال",
+      "errorVerification": "فشل التحقق.",
+      "errorSixDigits": "أدخل الأرقام الستة كاملة.",
+      "errorRecoveryLength": "أدخل رمز الاسترداد كاملًا.",
+      "errorPasskeyStart": "تعذّر بدء التحقق بمفتاح المرور.",
+      "errorPasskeyFailed": "فشل التحقق بمفتاح المرور.",
+      "errorPasskeyIncomplete": "لم يكتمل التحقق بمفتاح المرور. حاول مجددًا أو استخدم رمز استرداد.",
+      "digit": "الرقم {index}"
+    },
+    "stepUp": {
+      "title": "أكّد هويتك",
+      "subtitle": "هذا إجراء حسّاس ويتطلب تحققًا إضافيًا حديثًا.",
+      "signedIn": "مسجّل الدخول",
+      "elevating": "رفع الصلاحية من أجل: <action></action>. تنتهي هذه الموافقة خلال 5 دقائق وتُسجَّل في سجلّ التدقيق.",
+      "verifyPasskey": "التحقق بمفتاح المرور",
+      "orCode": "أو برمز",
+      "totpButton": "رمز تطبيق المصادقة",
+      "emailButton": "أرسلوا لي رمزًا بالبريد",
+      "recoveryButton": "استخدام رمز استرداد",
+      "recoveryHelp": "أدخل أحد رموز الاسترداد ذات الاستخدام الواحد. يُستهلك الرمز عند استخدامه.",
+      "recoveryPlaceholder": "مثال: F3K9-Q7ZP-XW24",
+      "recoveryAria": "رمز الاسترداد",
+      "verifyRecovery": "التحقق من رمز الاسترداد",
+      "back": "العودة إلى الطرق الأخرى",
+      "emailSent": "أُرسل رمز من 6 أرقام إلى <dest></dest>.",
+      "emailFallbackDest": "بريدك الإلكتروني",
+      "totpHelp": "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة.",
+      "resend": "إعادة إرسال الرمز",
+      "cancel": "إلغاء",
+      "errorVerificationFailed": "فشل التحقق. حاول مجددًا.",
+      "errorPasskeyStart": "تعذّر بدء تحدي مفتاح المرور.",
+      "errorPasskeyNotEnrolled": "لا يوجد مفتاح مرور مسجّل لهذا الحساب — استخدم رمزًا أدناه.",
+      "errorPasskeyCancelled": "أُلغيت مطالبة مفتاح المرور.",
+      "errorPasskeyNotRegistered": "مفتاح المرور هذا غير مسجّل في حسابك.",
+      "errorPasskeyFailed": "فشل التحقق بمفتاح المرور. حاول مجددًا.",
+      "errorUsePasskey": "يتحقق هذا الحساب بمفتاح مرور — استخدم زر مفتاح المرور أعلاه.",
+      "errorChallengeStart": "تعذّر بدء تحدي التحقق. حاول مجددًا.",
+      "noticeEmailInstead": "لا يوجد تطبيق مصادقة مسجّل — أُرسل رمز بالبريد بدلًا من ذلك."
+    }
+  },
+  "shell": {
+    "meta": {
+      "description": "مستوى التحكم الداخلي."
+    },
+    "banner": {
+      "label": "مستوى التحكم الداخلي لـ AIVO",
+      "body": "لموظفي المنصة المصرّح لهم فقط. تُسجَّل الإجراءات في سجل التدقيق.",
+      "frameworks": "SOC 2 · FERPA · COPPA"
+    },
+    "env": {
+      "production": "الإنتاج",
+      "staging": "بيئة التجهيز",
+      "sandbox": "بيئة تجريبية"
+    },
+    "breadcrumbRoot": "مستوى التحكم",
+    "topbar": {
+      "jump": "الانتقال إلى وحدة تحكم أو إجراء",
+      "jumpTitle": "الانتقال إلى وحدة تحكم أو إجراء (⌘K)",
+      "stepUpChip": "تحقّق إضافي · {minutes} د",
+      "stepUpValid": "التحقق الإضافي ساري المفعول"
+    },
+    "operator": {
+      "menuLabel": "قائمة المشغّل — {name}",
+      "menuAria": "المشغّل",
+      "signOut": "تسجيل الخروج"
+    },
+    "sidebar": {
+      "brand": "منصة AIVO",
+      "tagline": "مستوى التحكم الداخلي",
+      "workspace": "مساحة عمل {team}"
+    },
+    "drawer": {
+      "menu": "القائمة",
+      "navLabel": "التنقّل",
+      "close": "إغلاق التنقّل"
+    },
+    "palette": {
+      "dialogLabel": "لوحة الأوامر",
+      "searchPlaceholder": "ابحث في وحدات التحكم والإجراءات…",
+      "searchLabel": "البحث في وحدات التحكم والإجراءات",
+      "results": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+      "noMatches": "لا توجد نتائج مطابقة.",
+      "kind": {
+        "goto": "انتقال",
+        "action": "إجراء"
+      },
+      "actions": {
+        "provision": "تجهيز مؤسسة",
+        "inviteOperator": "دعوة مشغّل",
+        "openIncident": "فتح حادث أمني",
+        "generateKey": "إنشاء مفتاح API",
+        "reviewPadDeposits": "مراجعة عربونات Pad"
+      }
+    },
+    "nav": {
+      "groups": {
+        "commandCenter": "مركز القيادة",
+        "intelligence": "عمليات الذكاء",
+        "customers": "العملاء والإيرادات",
+        "learning": "التعلّم والمحتوى",
+        "operations": "تشغيل المنصة",
+        "trust": "الثقة والحوكمة",
+        "administration": "الإدارة"
+      },
+      "items": {
+        "overview": "نظرة عامة",
+        "system-health": "حالة النظام",
+        "status-page": "صفحة الحالة",
+        "jobs": "المهام الخلفية",
+        "intel-overview": "نظرة عامة",
+        "intel-sources": "مصادر المناهج",
+        "intel-sync": "عمليات المزامنة",
+        "intel-review": "مراجعة المناهج",
+        "intel-licenses": "التراخيص",
+        "intel-datasets": "بيانات التدريب",
+        "intel-campaigns": "حملات التدريب",
+        "intel-evals": "التقييمات",
+        "intel-deployments": "عمليات النشر",
+        "intel-policy": "السياسة التكيفية",
+        "intel-alerts": "التنبيهات والتدقيق",
+        "tenants": "المستأجرون والمناطق التعليمية",
+        "provision": "التجهيز",
+        "pilots": "التجارب الأولية",
+        "seats": "ضبط المقاعد",
+        "billing": "الفوترة العامة",
+        "subscriptions": "الاشتراكات",
+        "coupons": "القسائم والعروض",
+        "padwaitlist": "قائمة انتظار AIVO Pad",
+        "collaboration-limits": "حدود التعاون",
+        "learners": "المتعلّمون",
+        "content": "المحتوى العام",
+        "curriculum-mappings": "مواءمات المناهج",
+        "curriculum-ops": "عمليات المناهج",
+        "generation-health": "حالة الأساس والتوليد",
+        "notifications": "الإشعارات",
+        "feature-flags": "أعلام الميزات",
+        "platform-config": "إعدادات المنصة",
+        "emails": "تسليم البريد",
+        "focus-ops": "عمليات Focus",
+        "integrations": "حالة التكاملات",
+        "security": "عمليات الأمن",
+        "ai-governance": "حوكمة الذكاء الاصطناعي",
+        "tutor-ops": "عمليات المعلّمين",
+        "model-readiness": "جاهزية النماذج",
+        "compliance": "الامتثال",
+        "audit": "التدقيق العام",
+        "impersonation": "انتحال الهوية",
+        "exports": "التصدير",
+        "access": "الوصول والأدوار",
+        "support": "الدعم",
+        "settings": "الإعدادات والتكاملات"
+      }
+    },
+    "notifications": {
+      "bell": "الإشعارات، {count} غير مقروءة",
+      "close": "إغلاق الإشعارات",
+      "title": "الإشعارات",
+      "markAll": "وضع علامة مقروء على الكل",
+      "markingAll": "جارٍ التحديد…",
+      "markAllFailed": "تعذّر وضع علامة مقروء على الكل — لم يتغيّر شيء.",
+      "retry": "أعد المحاولة",
+      "unavailableTitle": "يتعذّر تحميل الإشعارات الآن",
+      "unavailableBody": "الموجز غير متاح — هذا ليس صندوقًا فارغًا.",
+      "emptyTitle": "أنت على اطّلاع بكل شيء",
+      "emptyBody": "ستظهر إشارات المنصة الجديدة هنا.",
+      "loadMore": "تحميل المزيد",
+      "loading": "جارٍ التحميل…",
+      "viewAll": "عرض كل الإشعارات",
+      "settings": "إعدادات الإشعارات",
+      "tone": {
+        "danger": "حرج",
+        "warn": "تحذير",
+        "info": "معلومة",
+        "ok": "سليم"
+      },
+      "rowUnread": "{tone}، غير مقروءة — {title}",
+      "markReadLabel": "وضع علامة مقروءة — {title}",
+      "markUnreadLabel": "وضع علامة غير مقروءة — {title}",
+      "dismissLabel": "تجاهل — {title}",
+      "markReadShort": "وضع علامة مقروءة",
+      "markUnreadShort": "وضع علامة غير مقروءة",
+      "dismissShort": "تجاهل",
+      "announceRead": "وُضعت علامة مقروءة",
+      "announceUnread": "وُضعت علامة غير مقروءة",
+      "announceDismissed": "تم تجاهل الإشعار",
+      "announceAllRead": "وُضعت علامة مقروء على كل الإشعارات",
+      "announceUpdateFailed": "تعذّر التحديث — أُعيد كما كان",
+      "announceDismissFailed": "تعذّر التجاهل — أُعيد كما كان",
+      "announceAllReadFailed": "تعذّر وضع علامة مقروء على الكل — أُعيد كما كان",
+      "announceLoadMoreFailed": "تعذّر تحميل مزيد من الإشعارات",
+      "rowFailed": "تعذّر التحديث — أُعيد كما كان."
+    }
+  },
+  "settings": {
+    "pageTitle": "الإعدادات والتكاملات",
+    "pageSubtitle": "ملفك كمشغّل، والجلسات، والمفاتيح، وWebhooks، والتكاملات، والإشعارات.",
+    "tabs": {
+      "profile": "الملف الشخصي",
+      "sessions": "الجلسات",
+      "keys": "مفاتيح API",
+      "webhooks": "خطافات الويب",
+      "integrations": "التكاملات",
+      "notifications": "الإشعارات"
+    },
+    "profile": {
+      "title": "ملف المشغّل",
+      "note": "يدير مزوّد هوية SSO الاسم والبريد الإلكتروني، وهما هنا للقراءة فقط.",
+      "name": "الاسم",
+      "email": "البريد الإلكتروني",
+      "role": "دور المنصة"
+    },
+    "language": {
+      "title": "لغة الواجهة",
+      "help": "القوائم والأزرار والصفحات التي تراها.",
+      "deviceNote": "ينطبق على هذا المتصفح في هذا الجهاز."
+    }
+  },
+  "errors": {
+    "fieldsRequired": "البريد الإلكتروني وكلمة المرور مطلوبان.",
+    "notAuthorized": "هذا الحساب غير مصرّح له بالوصول إلى مستوى التحكم في المنصة.",
+    "invalidCredentials": "بيانات اعتماد غير صحيحة.",
+    "unavailable": "تسجيل الدخول غير متاح مؤقتًا.",
+    "signInFailed": "فشل تسجيل الدخول.",
+    "notFound": "غير موجود",
+    "deniedTitle": "تم رفض الوصول",
+    "deniedSubtitle": "ليست لديك صلاحية لهذه المنطقة.",
+    "deniedBody": "دورك في المنصة لا يتضمّن الصلاحية المطلوبة لهذا المورد. إذا كنت تعتقد أن هذا خطأ، فتواصل مع أمن المنصة مع ذكر المورد ودورك."
+  }
+}

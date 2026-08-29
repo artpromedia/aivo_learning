@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
 import { SearchBox } from "./SearchBox";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
@@ -11,6 +12,7 @@ interface NavItem { label: string; href: string; external?: boolean }
 /** Accessible mobile menu: hamburger toggles a focus-trapped sheet with search,
  *  nav, language, and the primary actions. Operable entirely by keyboard. */
 export function MobileNav({ items, signInLabel, signInHref, contactLabel }: { items: NavItem[]; signInLabel: string; signInHref: string; contactLabel: string }) {
+  const t = useTranslations("help.nav");
   const [open, setOpen] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement>(null);
 
@@ -28,7 +30,7 @@ export function MobileNav({ items, signInLabel, signInHref, contactLabel }: { it
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open menu"
+        aria-label={t("openMenu")}
         aria-expanded={open}
         className="hit-target inline-flex items-center justify-center rounded-pill p-2 text-[#5B5470] hover:text-primary"
       >
@@ -36,17 +38,17 @@ export function MobileNav({ items, signInLabel, signInHref, contactLabel }: { it
       </button>
 
       {open ? (
-        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={t("menu")}>
           <div className="absolute inset-0 bg-[rgba(26,22,20,0.45)]" onClick={() => setOpen(false)} />
           <div ref={panelRef} className="absolute inset-y-0 end-0 flex w-[88%] max-w-sm flex-col gap-4 overflow-y-auto bg-white p-5 shadow-2xl">
             <div className="flex items-center justify-between">
-              <span className="font-heading text-lg font-bold text-ink">Menu</span>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="hit-target inline-flex items-center justify-center rounded-pill p-2 text-[#5B5470] hover:text-primary">
+              <span className="font-heading text-lg font-bold text-ink">{t("menu")}</span>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t("closeMenu")} className="hit-target inline-flex items-center justify-center rounded-pill p-2 text-[#5B5470] hover:text-primary">
                 <X className="size-6" aria-hidden />
               </button>
             </div>
             <SearchBox size="sm" />
-            <nav aria-label="Help" className="flex flex-col">
+            <nav aria-label={t("mobileNavAria")} className="flex flex-col">
               {items.map((it) => (
                 it.external ? (
                   <a key={it.href} href={it.href} className="border-b border-subtle py-3 text-[15px] font-bold text-[#3A3553]" onClick={() => setOpen(false)}>{it.label}</a>

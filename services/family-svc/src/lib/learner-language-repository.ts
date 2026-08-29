@@ -140,7 +140,15 @@ export class FamilyLearnerLanguageRepository implements LearnerLanguageRepositor
       this.opts.db,
       this.opts.tenantId,
       async (tx: any) =>
-        tx.select({ id: learners.id }).from(learners).where(eq(learners.parentId, guardianId)),
+        tx
+          .select({ id: learners.id })
+          .from(learners)
+          // The tenant predicate is explicit IN ADDITION to RLS: a privileged connection
+          // (tests, ops tooling) bypasses row policies, and a guardian id presented under a
+          // foreign tenant's token must still resolve to zero learners there.
+          .where(
+            and(eq(learners.parentId, guardianId), eq(learners.tenantId, this.opts.tenantId)),
+          ),
     );
     if (kids.length === 0) return [];
     const ids = kids.map((k) => k.id);

@@ -12,7 +12,8 @@
       "articles": "مقالات",
       "backToHome": "العودة إلى الصفحة الرئيسية للمساعدة",
       "contactSupport": "التواصل مع الدعم",
-      "signIn": "تسجيل الدخول"
+      "signIn": "تسجيل الدخول",
+      "breadcrumb": "مسار التنقل"
     },
     "nav": {
       "home": "الصفحة الرئيسية للمساعدة",
@@ -27,7 +28,11 @@
       "signIn": "تسجيل الدخول",
       "contact": "التواصل مع الدعم",
       "homeAria": "الصفحة الرئيسية لمركز مساعدة AIVO",
-      "primaryAria": "رئيسي"
+      "primaryAria": "رئيسي",
+      "openMenu": "فتح القائمة",
+      "closeMenu": "إغلاق القائمة",
+      "menu": "القائمة",
+      "mobileNavAria": "المساعدة"
     },
     "search": {
       "label": "ابحث في مركز المساعدة",
@@ -268,6 +273,205 @@
       "title": "تعذّر علينا العثور على تلك الصفحة",
       "body": "ربما تم نقل الصفحة أو أصبح الرابط قديمًا. جرّب البحث أو تصفّح فئة.",
       "browse": "تصفّح الفئات الشائعة"
+    }
+  },
+  "language": {
+    "switcher": {
+      "triggerLabel": "اللغة: {locale}",
+      "title": "اللغة",
+      "searchPlaceholder": "ابحث عن لغة",
+      "count": "{count} لغات",
+      "current": "الحالية",
+      "footer": "يغيّر لغة هذا الموقع.",
+      "emptyTitle": "لا نتائج لـ «{query}»",
+      "emptyHelp": "جرّب اسم اللغة بلغتها — Español، 中文، العربية.",
+      "announceChanged": "لغة الواجهة الآن {locale}."
+    },
+    "status": {
+      "certified": "معتمدة",
+      "lessonsOnly": "الدروس فقط",
+      "beingAdded": "قيد الإضافة",
+      "notReleased": "لم تصدر بعد",
+      "unavailableForOrg": "غير مفعّلة من مدرستك",
+      "accountRestricted": "غير متاحة على هذا الحساب",
+      "tempUnavailable": "غير متاحة مؤقتًا"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "إدارة مركز المساعدة"
+    },
+    "access": {
+      "title": "الإذن مطلوب",
+      "body": "إدارة مركز المساعدة مقصورة على مسؤولي المنصة ومحرري محتوى الدعم ومحرري محتوى التسويق.",
+      "signedInNoAccess": "سجّلت الدخول بدور {role} — هذا الدور لا يملك صلاحية إدارة المحتوى.",
+      "signIn": "تسجيل الدخول"
+    },
+    "chrome": {
+      "brand": "إدارة المساعدة",
+      "navAria": "الإدارة",
+      "dashboard": "لوحة التحكم",
+      "articles": "المقالات",
+      "reports": "التقارير",
+      "requests": "الطلبات",
+      "newDraft": "مسودة جديدة",
+      "viewSite": "عرض الموقع"
+    },
+    "errors": {
+      "sessionExpired": "انتهت صلاحية جلستك. يرجى تسجيل الدخول من جديد.",
+      "notAllowed": "غير مسموح: لا تملك الصلاحية {permission}.",
+      "generic": "حدث خطأ ما.",
+      "draftNotFound": "المسودة غير موجودة.",
+      "archivedLocked": "لا يمكن تحرير المقالات المؤرشفة؛ استعد نسخة أولًا.",
+      "submitOnlyDraft": "المسودات فقط يمكن إرسالها للمراجعة.",
+      "approveOnlyInReview": "لا يمكن اعتماد سوى المقالات قيد المراجعة.",
+      "alreadyPublished": "هذه المقالة منشورة بالفعل.",
+      "publishNeedsApproval": "أرسل للمراجعة واحصل على الاعتماد قبل النشر.",
+      "versionNotFound": "النسخة غير موجودة."
+    },
+    "status": {
+      "draft": "مسودة",
+      "inReview": "قيد المراجعة",
+      "published": "منشورة",
+      "archived": "مؤرشفة"
+    },
+    "dashboard": {
+      "title": "لوحة التحكم",
+      "subtitle": "الكتالوج المنشور والمسودات التحريرية وسلامة المحتوى في لمحة.",
+      "publishedCatalog": "الكتالوج المنشور",
+      "publishedArticles": "المقالات المنشورة",
+      "feedbackEntries": "إدخالات الملاحظات",
+      "noResultSearches": "عمليات بحث بلا نتائج",
+      "supportRequests": "طلبات الدعم",
+      "editorialDrafts": "المسودات التحريرية",
+      "publishedDrafts": "منشورة (مسودات)",
+      "contentHealth": "سلامة المحتوى",
+      "viewReports": "عرض التقارير",
+      "healthPass": "اجتازت جميع فحوصات سلامة المحتوى.",
+      "healthIssues": "{count, plural, one {مشكلة سلامة محتوى واحدة تحتاج إلى مراجعة.} other {# من مشكلات سلامة المحتوى تحتاج إلى مراجعة.}}"
+    },
+    "articles": {
+      "title": "المقالات",
+      "summary": "{count, plural, one {عنصر واحد.} other {# عناصر.}} الكتالوج الأولي المنشور للقراءة فقط هنا؛ أما المسودات التحريرية فقابلة للتحرير بالكامل.",
+      "search": "بحث",
+      "searchPlaceholder": "العنوان أو المعرّف",
+      "statusLabel": "الحالة",
+      "categoryLabel": "الفئة",
+      "all": "الكل",
+      "filter": "تصفية",
+      "reset": "إعادة تعيين",
+      "colTitle": "العنوان",
+      "colCategory": "الفئة",
+      "colStatus": "الحالة",
+      "colSource": "المصدر",
+      "sourceCatalog": "الكتالوج",
+      "sourceDraft": "مسودة",
+      "manage": "إدارة",
+      "view": "عرض"
+    },
+    "newDraft": {
+      "title": "مسودة جديدة",
+      "intro": "أنشئ مقالة كمسودة. تبدأ في حالة <strong>مسودة</strong> وتمر بالمراجعة قبل أن يمكن نشرها.",
+      "fieldTitle": "العنوان",
+      "fieldSlug": "المعرّف (slug)",
+      "slugPlaceholder": "أحرف-لاتينية-صغيرة-بشرطات",
+      "fieldSummary": "الملخص",
+      "fieldCategory": "الفئة",
+      "audiences": "الجمهور",
+      "fieldBody": "النص",
+      "bodyPlaceholder": "نص المقالة. يدعم روابط السطر نفسها المستخدمة في الكتالوج: [التسمية](article:slug).",
+      "submit": "إنشاء المسودة"
+    },
+    "draft": {
+      "back": "→ المقالات",
+      "msgCreated": "تم إنشاء المسودة.",
+      "msgSubmit": "أُرسلت للمراجعة.",
+      "msgApprove": "تم الاعتماد.",
+      "msgPublish": "تم النشر. أُبطل فهرس البحث.",
+      "msgArchive": "تمت الأرشفة.",
+      "msgRestored": "استُعيدت نسخة سابقة كمسودة جديدة.",
+      "msgDone": "تم.",
+      "submit": "إرسال للمراجعة",
+      "approve": "اعتماد",
+      "publish": "نشر",
+      "archive": "أرشفة",
+      "restore": "استعادة",
+      "publisherNote": "يمكن لدورك التحرير والمراجعة دون النشر — يُكمل النشر ناشرٌ (التسويق أو مسؤول المنصة).",
+      "versionHistory": "سجلّ النسخ",
+      "colVersion": "v",
+      "colAction": "الإجراء",
+      "colStatus": "الحالة",
+      "colBy": "بواسطة",
+      "actionCreated": "أُنشئت",
+      "actionUpdated": "حُدّثت",
+      "actionSubmitted": "أُرسلت للمراجعة",
+      "actionApproved": "اعتُمدت",
+      "actionPublished": "نُشرت",
+      "actionArchived": "أُرشفت",
+      "actionRestored": "استُعيدت من النسخة {version}"
+    },
+    "reports": {
+      "title": "التقارير",
+      "subtitle": "سلامة المحتوى وملاحظات القرّاء وفجوات البحث وإعادة التوجيه.",
+      "contentIntegrity": "سلامة المحتوى",
+      "brokenLinks": "روابط داخلية معطّلة",
+      "brokenLinksEmpty": "لا روابط معطّلة.",
+      "stale": "تجاوزت موعد المراجعة",
+      "staleEmpty": "لا مقالات متقادمة.",
+      "reviewBy": "المراجعة قبل {date}",
+      "missingOwners": "بدون مسؤول",
+      "missingOwnersEmpty": "لكل مقالة مسؤول.",
+      "draftsPublic": "مسودات مكشوفة للعموم",
+      "draftsPublicEmpty": "لا مسودات عامة.",
+      "emptyCategories": "فئات فارغة",
+      "emptyCategoriesEmpty": "كل فئة فيها محتوى.",
+      "unresolvedPopular": "أسئلة شائعة دون حل",
+      "unresolvedPopularEmpty": "كل الأسئلة الشائعة تصل إلى وجهتها.",
+      "readerFeedback": "ملاحظات القرّاء",
+      "total": "الإجمالي",
+      "helpful": "مفيدة",
+      "notHelpful": "غير مفيدة",
+      "noResultTitle": "تقرير عمليات البحث بلا نتائج",
+      "noResultEmpty": "لم تُسجَّل بعد عمليات بحث بلا نتائج.",
+      "redirects": "إعادة التوجيه",
+      "colFrom": "من",
+      "colTo": "إلى",
+      "colType": "النوع"
+    },
+    "requests": {
+      "accessDenied": "فرز طلبات الدعم مقصور على مسؤولي المنصة وموظفي الدعم.",
+      "title": "طلبات الدعم",
+      "intro": "{count, plural, one {أحدث طلب واحد.} other {أحدث # طلبات.}} تتاح تنزيلات المرفقات فقط بعد نتيجة فحص خالية من البرمجيات الخبيثة — الملفات المعزولة أو المتعذر فحصها أو المصابة تعرض حالتها فقط.",
+      "empty": "لا طلبات دعم بعد.",
+      "colRequest": "الطلب",
+      "colSubject": "الموضوع",
+      "colFrom": "من",
+      "colStatus": "الحالة",
+      "colAttachments": "المرفقات",
+      "scanClean": "سليم",
+      "scanInfected": "مصاب",
+      "scanInfectedTip": "اكتُشفت برمجية خبيثة — دُمّر الملف المخزّن. لا يوجد تنزيل.",
+      "scanFailed": "فشل الفحص",
+      "scanFailedTip": "تعذّر إتمام فحص البرمجيات الخبيثة بعد محاولات متكررة. يبقى الملف معزولًا — لا تنزيل.",
+      "scanPending": "بانتظار الفحص",
+      "scanPendingTip": "بانتظار نتيجة فحص البرمجيات الخبيثة. يبقى الملف معزولًا — لا تنزيل حتى تثبت سلامته.",
+      "ticket": "التذكرة {id}",
+      "received": "استُلم",
+      "none": "لا شيء",
+      "download": "تنزيل"
+    },
+    "audiences": {
+      "public": "الجميع",
+      "learner": "المتعلّمون",
+      "parent": "أولياء الأمور",
+      "caregiver": "مقدّمو الرعاية",
+      "teacher": "المعلّمون",
+      "therapist": "المعالجون",
+      "school_admin": "إدارة المدرسة",
+      "sped_lead": "مسؤولو التربية الخاصة",
+      "district_admin": "إدارة المنطقة التعليمية",
+      "platform_admin": "مسؤولو المنصة",
+      "support": "فريق الدعم"
     }
   }
 }
