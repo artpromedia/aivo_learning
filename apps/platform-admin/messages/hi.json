@@ -76,7 +76,9 @@
       "errorPasskeyStart": "पासकी सत्यापन शुरू नहीं हो सका।",
       "errorPasskeyFailed": "पासकी सत्यापन विफल रहा।",
       "errorPasskeyIncomplete": "पासकी सत्यापन पूरा नहीं हुआ। फिर कोशिश करें, या रिकवरी कोड इस्तेमाल करें।",
-      "digit": "अंक {index}"
+      "digit": "अंक {index}",
+      "errorChallengeExpired": "आपका साइन-इन सत्र समाप्त हो गया। फिर से साइन इन करें।",
+      "errorRoleNotAuthorized": "यह खाता प्लेटफ़ॉर्म नियंत्रण तल के लिए अधिकृत नहीं है।"
     },
     "stepUp": {
       "title": "अपनी पहचान की पुष्टि करें",

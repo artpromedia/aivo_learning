@@ -76,7 +76,9 @@
       "errorPasskeyStart": "Could not start passkey verification.",
       "errorPasskeyFailed": "Passkey verification failed.",
       "errorPasskeyIncomplete": "Passkey verification was not completed. Try again, or use a recovery code.",
-      "digit": "Digit {index}"
+      "digit": "Digit {index}",
+      "errorChallengeExpired": "Your sign-in session expired. Sign in again.",
+      "errorRoleNotAuthorized": "This account is not authorized for the platform control plane."
     },
     "stepUp": {
       "title": "Confirm it's you",

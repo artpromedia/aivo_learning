@@ -66,6 +66,10 @@ export function MobileNavDrawer() {
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // A nested control (the language listbox) that already handled this Escape marks it
+        // defaultPrevented; stopPropagation alone cannot shield a same-node document
+        // listener from React's delegated handler, so this guard is the containment.
+        if (e.defaultPrevented) return;
         e.preventDefault();
         close();
         return;
@@ -193,7 +197,7 @@ export function MobileNavDrawer() {
                   pair: all published locales, native names, and the same keyboard and
                   screen-reader contract as every other surface. It renders inside the
                   drawer's focus trap; its own Escape handling closes only the listbox. */}
-              <LanguageSwitcher variant="light" />
+              <LanguageSwitcher variant="light" panel="fitHost" />
             </div>
           </div>
         </div>

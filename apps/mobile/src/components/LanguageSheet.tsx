@@ -40,6 +40,7 @@ import { Icon } from "@mobile/icons";
 import { planRestart } from "@mobile/restartMachine";
 import { RestartPrompt, nativeIsRTL } from "@mobile/components/RestartPrompt";
 import { recordLocaleDecision } from "@mobile/localeTelemetry";
+import { setAnonymousChoice } from "@mobile/anonymousChoice";
 
 /** Minimum accessible target (44pt) and row height (48pt) per the design spec. */
 const TAP = 44;
@@ -279,6 +280,9 @@ export function PreAuthLanguageControl({
       announceFor.current = option.tag;
       // Applies immediately + persists via the provider's SecureStore contract.
       setLocale(option.tag);
+      // The promotion MARKER, distinct from the locale cache: only this explicit signed-out
+      // pick may be promoted to the account after sign-in — never a hydrated resolution.
+      void setAnonymousChoice(option.tag).catch(() => {});
       recordLocaleDecision("anonymous-cache", option.tag);
       if (plan.needed) setRestartOpen(true);
     },

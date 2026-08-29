@@ -76,7 +76,9 @@
       "errorPasskeyStart": "无法启动通行密钥验证。",
       "errorPasskeyFailed": "通行密钥验证失败。",
       "errorPasskeyIncomplete": "通行密钥验证未完成。请重试，或使用恢复码。",
-      "digit": "第 {index} 位数字"
+      "digit": "第 {index} 位数字",
+      "errorChallengeExpired": "您的登录会话已过期。请重新登录。",
+      "errorRoleNotAuthorized": "此账户无权访问平台控制面板。"
     },
     "stepUp": {
       "title": "请确认您的身份",

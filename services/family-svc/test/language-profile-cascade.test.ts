@@ -794,3 +794,49 @@ test(
     }
   },
 );
+
+test(
+  "cascade — guardianship matches the capability ledger: an ACCEPTED co-parent seat may cascade",
+  { skip: SKIP },
+  async () => {
+    const { app, db, signJWT } = await bootstrap();
+    try {
+      const fx = await seed(db);
+      const { users, learnerParents } = await import("@aivo/db");
+      const stampv = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+
+      // A co-parent holding an ACCEPTED seat on one of the family's learners: the
+      // preferences payload advertises canManageFamilyLanguage=true for them, so the
+      // cascade endpoints must agree — same ledger, same answer.
+      const [coParent] = await db
+        .insert(users)
+        .values({
+          tenantId: fx.tenantId,
+          name: "lpc-coparent",
+          role: "PARENT",
+          email: `lpc-coparent-${stampv}@test.local`,
+        } as any)
+        .returning();
+      await db.insert(learnerParents).values({
+        tenantId: fx.tenantId,
+        learnerId: fx.a,
+        userId: coParent.id,
+        status: "ACCEPTED",
+      } as any);
+
+      const tok = await signJWT({ sub: coParent.id, tenantId: fx.tenantId, role: "PARENT" });
+      const preview = await app.inject({
+        method: "POST",
+        url: "/api/family/language-profile/cascade/preview",
+        headers: bearer(tok),
+        payload: { locale: "es" },
+      });
+      assert.equal(preview.statusCode, 200);
+      const learnersSeen = preview.json().learners.map((l: any) => l.learnerId);
+      assert.ok(learnersSeen.includes(fx.a), "the seat's learner is in the co-parent's roster");
+      assert.ok(!learnersSeen.includes(fx.other), "other families stay out of the roster");
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);

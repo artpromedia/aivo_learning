@@ -76,7 +76,9 @@
       "errorPasskeyStart": "패스키 확인을 시작할 수 없습니다.",
       "errorPasskeyFailed": "패스키 확인에 실패했습니다.",
       "errorPasskeyIncomplete": "패스키 확인이 완료되지 않았습니다. 다시 시도하거나 복구 코드를 사용하세요.",
-      "digit": "{index}번째 숫자"
+      "digit": "{index}번째 숫자",
+      "errorChallengeExpired": "로그인 세션이 만료되었습니다. 다시 로그인하세요.",
+      "errorRoleNotAuthorized": "이 계정은 플랫폼 제어 영역에 대한 권한이 없습니다."
     },
     "stepUp": {
       "title": "본인 확인이 필요합니다",

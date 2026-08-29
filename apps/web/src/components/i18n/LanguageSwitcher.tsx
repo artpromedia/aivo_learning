@@ -58,10 +58,17 @@ export function LanguageSwitcher({
    * alongside the role's own controls.
    */
   compact = false,
+  panel = "floating",
 }: {
   variant?: "light" | "ghost" | "glass";
   /** `"belowLg"`: label only from lg up — for headers that also carry a mega menu + CTAs. */
   compact?: boolean | "belowSm" | "belowLg";
+  /**
+   * `"fitHost"`: the listbox spans its host's width instead of the floating 380px sheet —
+   * for narrow containers (the marketing drawer is 340px) where the floating panel would
+   * clip against the host's scroll box.
+   */
+  panel?: "floating" | "fitHost";
 }) {
   const t = useTranslations("language");
   const active = useLocale() as Locale;
@@ -122,7 +129,12 @@ export function LanguageSwitcher({
   }, [open]);
 
   React.useEffect(() => {
-    if (open && showSearch) inputRef.current?.focus();
+    if (!open) return;
+    if (showSearch) inputRef.current?.focus();
+    // Each open starts on the CURRENT language, never on a previous visit's arrowed row.
+    const currentIndex = options.findIndex((o) => o.tag === active);
+    setActiveIndex(currentIndex >= 0 ? currentIndex : 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, showSearch]);
 
   function close(restoreFocus = true) {
@@ -269,7 +281,9 @@ export function LanguageSwitcher({
             data-testid="lp-panel"
             aria-label={t("switcher.title")}
             onKeyDown={onKeyDown}
-            className="absolute end-0 top-full z-50 mt-2 w-[380px] max-w-[92vw] overflow-hidden rounded-[20px] border border-[#ECE7F6] bg-white shadow-xl"
+            className={`absolute top-full z-50 mt-2 overflow-hidden rounded-[20px] border border-[#ECE7F6] bg-white shadow-xl ${
+              panel === "fitHost" ? "start-0 end-0 w-auto" : "end-0 w-[380px] max-w-[92vw]"
+            }`}
           >
             <div className="border-b border-slate-100 p-4">
               <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -314,7 +328,9 @@ export function LanguageSwitcher({
                 const statusId = `${listId}-status-${option.tag}`;
                 const committable = option.enabledForOrg && !option.disabledReason;
                 return (
-                  <li key={option.tag}>
+                  // presentation: a listbox's accessible children are its role="option"
+                  // rows; an implicit listitem in between violates required-children.
+                  <li key={option.tag} role="presentation">
                     <button
                       type="button"
                       id={`${listId}-${option.tag}`}
@@ -387,7 +403,7 @@ export function LanguageSwitcher({
               })}
 
               {filtered.length === 0 ? (
-                <li className="rounded-xl bg-slate-50 p-4 text-center">
+                <li role="presentation" className="rounded-xl bg-slate-50 p-4 text-center">
                   <p className="text-sm font-bold text-slate-800">
                     {t("switcher.emptyTitle", { query })}
                   </p>

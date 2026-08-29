@@ -288,7 +288,8 @@ function RoleSwitcher() {
   const tm = useTranslations("mobile");
   const roleLabel = (r: string) => {
     const label = tm(`roleName.${r}`);
-    return label === `roleName.${r}` ? r : label;
+    // On a catalog miss the t() shim returns the NAMESPACED key — compare against that.
+    return label === `mobile.roleName.${r}` ? r : label;
   };
   const [open, setOpen] = React.useState(false);
   // RoleBadge doesn't forward testID, so the single-role branch carries the

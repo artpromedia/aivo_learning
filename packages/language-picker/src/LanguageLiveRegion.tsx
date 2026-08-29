@@ -26,12 +26,21 @@ export function LanguageLiveRegion({
   children?: React.ReactNode;
   testIdPrefix?: string;
 }) {
-  const [polite, setPolite] = React.useState<LanguageAnnouncement | null>(null);
-  const [assertive, setAssertive] = React.useState<LanguageAnnouncement | null>(null);
+  // Announcements carry a monotonically increasing id: rendering the text under key={id}
+  // forces a DOM mutation even when the SAME sentence is announced twice in a row —
+  // otherwise React skips the identical text node and screen readers stay silent.
+  const seq = React.useRef(0);
+  const [polite, setPolite] = React.useState<(LanguageAnnouncement & { id: number }) | null>(
+    null,
+  );
+  const [assertive, setAssertive] = React.useState<
+    (LanguageAnnouncement & { id: number }) | null
+  >(null);
 
   const announce = React.useCallback((a: LanguageAnnouncement) => {
-    if (a.assertive) setAssertive(a);
-    else setPolite(a);
+    const stamped = { ...a, id: ++seq.current };
+    if (a.assertive) setAssertive(stamped);
+    else setPolite(stamped);
   }, []);
 
   return (
@@ -44,7 +53,7 @@ export function LanguageLiveRegion({
         className="sr-only"
         lang={polite?.lang}
       >
-        {polite?.text}
+        {polite ? <span key={polite.id}>{polite.text}</span> : null}
       </div>
       <div
         role="alert"
@@ -53,7 +62,7 @@ export function LanguageLiveRegion({
         className="sr-only"
         lang={assertive?.lang}
       >
-        {assertive?.text}
+        {assertive ? <span key={assertive.id}>{assertive.text}</span> : null}
       </div>
     </AnnouncerContext.Provider>
   );

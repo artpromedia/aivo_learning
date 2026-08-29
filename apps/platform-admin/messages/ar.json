@@ -76,7 +76,9 @@
       "errorPasskeyStart": "تعذّر بدء التحقق بمفتاح المرور.",
       "errorPasskeyFailed": "فشل التحقق بمفتاح المرور.",
       "errorPasskeyIncomplete": "لم يكتمل التحقق بمفتاح المرور. حاول مجددًا أو استخدم رمز استرداد.",
-      "digit": "الرقم {index}"
+      "digit": "الرقم {index}",
+      "errorChallengeExpired": "انتهت صلاحية جلسة تسجيل الدخول. سجّل الدخول من جديد.",
+      "errorRoleNotAuthorized": "هذا الحساب غير مخوّل لمستوى تحكم المنصة."
     },
     "stepUp": {
       "title": "أكّد هويتك",

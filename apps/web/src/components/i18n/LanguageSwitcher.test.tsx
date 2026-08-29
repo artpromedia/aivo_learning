@@ -328,7 +328,10 @@ describe("authenticated commit order", () => {
     await openPicker();
     const hi = byTestId("lp-option-hi") as HTMLButtonElement;
     expect(hi.disabled).toBe(true);
-    expect(hi.textContent).toContain("Coming soon");
+    expect(hi.textContent).toContain(
+      (enMessages as { language: { status: { notReleased: string } } }).language.status
+        .notReleased,
+    );
     await act(async () => hi.click());
     expect(push).not.toHaveBeenCalled();
   });

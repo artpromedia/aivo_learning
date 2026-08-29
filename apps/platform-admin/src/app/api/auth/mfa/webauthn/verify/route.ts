@@ -24,19 +24,17 @@ export async function POST(req: NextRequest) {
   // The challenge cookie must still be live — a ceremony token alone (older,
   // or replayed after the challenge lapsed) must not complete the login.
   if (!store.get(MFA_CHALLENGE_COOKIE)?.value) {
-    return NextResponse.json({ error: "Challenge expired. Sign in again." }, { status: 440 });
+    return NextResponse.json({ code: "CHALLENGE_EXPIRED" }, { status: 440 });
   }
   if (!body.ceremonyToken || !body.response || typeof body.response !== "object") {
-    return NextResponse.json({ error: "Passkey response required." }, { status: 400 });
+    return NextResponse.json({ code: "PASSKEY_RESPONSE_REQUIRED" }, { status: 400 });
   }
 
   const result = await platformWebauthnVerify(body.ceremonyToken, body.response);
   if (!result.ok) {
-    const msg =
-      result.error === "ROLE_NOT_AUTHORIZED"
-        ? "This account is not authorized for the platform control plane."
-        : "Passkey verification failed.";
-    return NextResponse.json({ error: msg }, { status: result.status });
+    const code =
+      result.error === "ROLE_NOT_AUTHORIZED" ? "ROLE_NOT_AUTHORIZED" : "PASSKEY_VERIFY_FAILED";
+    return NextResponse.json({ code }, { status: result.status });
   }
 
   store.delete(MFA_CHALLENGE_COOKIE);

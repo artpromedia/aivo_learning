@@ -17,7 +17,7 @@
       "lessonsOnly": "Leçons uniquement",
       "beingAdded": "En préparation",
       "unavailableForOrg": "Non activée par votre établissement",
-      "notReleased": "Pas encore publié",
+      "notReleased": "Pas encore publiée",
       "accountRestricted": "Indisponible sur ce compte",
       "tempUnavailable": "Temporairement indisponible"
     }
@@ -76,7 +76,9 @@
       "errorPasskeyStart": "Impossible de démarrer la vérification par clé d'accès.",
       "errorPasskeyFailed": "Échec de la vérification par clé d'accès.",
       "errorPasskeyIncomplete": "La vérification par clé d'accès n'a pas abouti. Réessayez ou utilisez un code de récupération.",
-      "digit": "Chiffre {index}"
+      "digit": "Chiffre {index}",
+      "errorChallengeExpired": "Votre session de connexion a expiré. Reconnectez-vous.",
+      "errorRoleNotAuthorized": "Ce compte n'est pas autorisé pour le plan de contrôle de la plateforme."
     },
     "stepUp": {
       "title": "Confirmez votre identité",

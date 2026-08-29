@@ -41,6 +41,20 @@ export function MfaForm({
   const [error, setError] = useState<string | null>(null);
   const [resend, setResend] = useState(0);
 
+  /** Map a BFF stable code to this catalog's sentence — never render server prose. */
+  const codeMessage = (code: string | undefined, fallbackKey: string): string => {
+    switch (code) {
+      case "CHALLENGE_EXPIRED":
+        return t("errorChallengeExpired");
+      case "ROLE_NOT_AUTHORIZED":
+        return t("errorRoleNotAuthorized");
+      case "CODE_REQUIRED":
+        return t("errorSixDigits");
+      default:
+        return t(fallbackKey);
+    }
+  };
+
   async function submitCode(value: string) {
     setBusy(true);
     setError(null);
@@ -49,13 +63,13 @@ export function MfaForm({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ code: value }),
     });
-    const data = (await res.json().catch(() => ({}))) as { error?: string; next?: string };
+    const data = (await res.json().catch(() => ({}))) as { code?: string; next?: string };
     if (data.next) {
       router.push(data.next);
       return;
     }
     setBusy(false);
-    setError(data.error ?? t("errorVerification"));
+    setError(codeMessage(data.code, "errorVerification"));
   }
 
   async function verifyOtp(c?: string) {
@@ -82,13 +96,13 @@ export function MfaForm({
     try {
       const optRes = await fetch("/api/auth/mfa/webauthn/options", { method: "POST" });
       const opt = (await optRes.json().catch(() => ({}))) as {
-        error?: string;
+        code?: string;
         options?: Record<string, unknown>;
         ceremonyToken?: string;
       };
       if (!optRes.ok || !opt.options || !opt.ceremonyToken) {
         setBusy(false);
-        setError(opt.error ?? t("errorPasskeyStart"));
+        setError(codeMessage(opt.code, "errorPasskeyStart"));
         return;
       }
       const { startAuthentication } = await import("@simplewebauthn/browser");
@@ -104,13 +118,13 @@ export function MfaForm({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ceremonyToken: opt.ceremonyToken, response: assertion }),
       });
-      const data = (await res.json().catch(() => ({}))) as { error?: string; next?: string };
+      const data = (await res.json().catch(() => ({}))) as { code?: string; next?: string };
       if (data.next) {
         router.push(data.next);
         return;
       }
       setBusy(false);
-      setError(data.error ?? t("errorPasskeyFailed"));
+      setError(codeMessage(data.code, "errorPasskeyFailed"));
     } catch {
       // Cancelled prompt, no matching authenticator, or a transport error —
       // keep the operator on this screen with the recovery fallback offered.

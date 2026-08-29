@@ -56,12 +56,19 @@ const AnnouncerContext = React.createContext<(a: Announcement) => void>(() => {}
  * change). Collapsing them into one region would make every language change interrupt.
  */
 export function LocaleLiveRegion({ children }: { children?: React.ReactNode }) {
-  const [polite, setPolite] = React.useState<Announcement | null>(null);
-  const [assertive, setAssertive] = React.useState<Announcement | null>(null);
+  // Stamped with a monotonically increasing id so an IDENTICAL sentence announced twice
+  // still mutates the DOM (rendered under key={id}) — React would otherwise skip the
+  // unchanged text node and screen readers would stay silent on the second change.
+  const seq = React.useRef(0);
+  const [polite, setPolite] = React.useState<(Announcement & { id: number }) | null>(null);
+  const [assertive, setAssertive] = React.useState<(Announcement & { id: number }) | null>(
+    null,
+  );
 
   const announce = React.useCallback((a: Announcement) => {
-    if (a.assertive) setAssertive(a);
-    else setPolite(a);
+    const stamped = { ...a, id: ++seq.current };
+    if (a.assertive) setAssertive(stamped);
+    else setPolite(stamped);
   }, []);
 
   return (
@@ -74,7 +81,7 @@ export function LocaleLiveRegion({ children }: { children?: React.ReactNode }) {
         className="sr-only"
         lang={polite?.lang}
       >
-        {polite?.text}
+        {polite ? <span key={polite.id}>{polite.text}</span> : null}
       </div>
       <div
         role="alert"
@@ -83,7 +90,7 @@ export function LocaleLiveRegion({ children }: { children?: React.ReactNode }) {
         className="sr-only"
         lang={assertive?.lang}
       >
-        {assertive?.text}
+        {assertive ? <span key={assertive.id}>{assertive.text}</span> : null}
       </div>
     </AnnouncerContext.Provider>
   );

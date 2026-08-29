@@ -89,8 +89,13 @@ export function LanguagePicker({
   }, [open]);
 
   React.useEffect(() => {
-    if (open && showSearch) inputRef.current?.focus();
-  }, [open, showSearch]);
+    if (!open) return;
+    if (showSearch) inputRef.current?.focus();
+    // Each open starts on the CURRENT language, not on whatever row a previous visit had
+    // arrowed to — a stale activedescendant reads as a phantom selection.
+    const currentIndex = options.findIndex((o) => o.tag === currentLocale);
+    setActiveIndex(currentIndex >= 0 ? currentIndex : 0);
+  }, [open, showSearch, options, currentLocale]);
 
   function close(restoreFocus = true) {
     setOpen(false);
@@ -213,7 +218,9 @@ export function LanguagePicker({
                     : labels.readiness(option.readiness);
               const statusId = `${listId}-status-${option.tag}`;
               return (
-                <li key={option.tag}>
+                // presentation: the accessible children of a listbox are the role="option"
+                // buttons; an implicit listitem between them violates required-children.
+                <li key={option.tag} role="presentation">
                   <button
                     type="button"
                     id={`${listId}-${option.tag}`}
@@ -264,7 +271,7 @@ export function LanguagePicker({
             })}
 
             {filtered.length === 0 ? (
-              <li className="rounded-xl bg-slate-50 p-4 text-center">
+              <li role="presentation" className="rounded-xl bg-slate-50 p-4 text-center">
                 <p className="text-sm font-bold text-slate-800">{labels.emptyTitle(query)}</p>
                 <p className="mt-1 text-[12.5px] text-slate-600">{labels.emptyHelp}</p>
               </li>

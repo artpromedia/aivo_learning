@@ -15,8 +15,10 @@ import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
  */
 function InviteGate({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative" data-testid="invite-gate">
-      <div className="absolute end-4 top-4 z-10">
+    <div data-testid="invite-gate">
+      {/* A flow row, not an overlay: the invite branches centre their own full-height
+          stages, and an absolutely-positioned control overlaps their headers at ≤360px. */}
+      <div className="flex justify-end px-4 pt-4">
         <AuthLanguageControl />
       </div>
       {children}

@@ -48,8 +48,9 @@ export default async function AcceptInvitePage({
   }
 
   return (
-    <div className="relative">
-      <div className="absolute end-4 top-4 z-10">
+    <div>
+      {/* Flow row, not an overlay — same rationale as accept-invite's InviteGate. */}
+      <div className="flex justify-end px-4 pt-4">
         <AuthLanguageControl />
       </div>
       <AcceptInviteView token={token} currentEmail={session.email ?? null} />

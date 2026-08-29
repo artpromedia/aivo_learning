@@ -94,7 +94,10 @@ export function LearnerLanguageSection() {
       <ul className="mt-4 grid gap-2 sm:grid-cols-2" aria-label={t("learnerPicker.pick")}>
         {prefs.options.map((option) => {
           const selected = option.tag === active;
-          const committable = !schoolLocked && option.enabledForOrg && !option.disabledReason;
+          // Rows wait for the account read: committing mid-load would take the cookie-only
+          // branch on a page that is by definition authenticated, skipping the account write.
+          const committable =
+            !prefs.loading && !schoolLocked && option.enabledForOrg && !option.disabledReason;
           return (
             <li key={option.tag}>
               <button

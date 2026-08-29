@@ -13,7 +13,13 @@
  * one with an override the parent never set.
  */
 import { and, eq, inArray } from "drizzle-orm";
-import { languageProfiles, learners, withTenantContext } from "@aivo/db";
+import {
+  languageProfiles,
+  learnerAccessGrants,
+  learnerParents,
+  learners,
+  withTenantContext,
+} from "@aivo/db";
 import {
   LEARNER_LANGUAGE_SCOPES,
   LEARNER_SCOPE_FIELD,
@@ -131,24 +137,60 @@ export class FamilyLearnerLanguageRepository implements LearnerLanguageRepositor
   /**
    * Every learner the guardian guards, whether or not they have a profile row.
    *
+   * Guardianship here is the SAME ledger the preferences payload's
+   * `capabilities.canManageFamilyLanguage` is computed from (identity-svc): the primary
+   * parent (`learners.parent_id`), an ACCEPTED/ACTIVE co-parent seat (`learner_parents`),
+   * or an ACCEPTED `guardian` access grant. Diverging predicates are how a co-parent came
+   * to be OFFERED the cascade and then refused by it.
+   *
    * Learners resolve under tenant RLS (mirroring `verifyParentOwnership`); `language_profiles`
    * itself carries no tenant column, so it is joined by learner id after the tenant-scoped
-   * roster read has already decided who is in scope.
+   * roster read has already decided who is in scope. The tenant predicate is explicit IN
+   * ADDITION to RLS: a privileged connection (tests, ops tooling) bypasses row policies, and
+   * a guardian id presented under a foreign tenant's token must resolve to zero learners.
    */
   async listForFamily(guardianId: string): Promise<LearnerLanguageRecord[]> {
     const kids: { id: string }[] = await withTenantContext(
       this.opts.db,
       this.opts.tenantId,
-      async (tx: any) =>
-        tx
+      async (tx: any) => {
+        const asPrimary: { id: string }[] = await tx
           .select({ id: learners.id })
           .from(learners)
-          // The tenant predicate is explicit IN ADDITION to RLS: a privileged connection
-          // (tests, ops tooling) bypasses row policies, and a guardian id presented under a
-          // foreign tenant's token must still resolve to zero learners there.
           .where(
             and(eq(learners.parentId, guardianId), eq(learners.tenantId, this.opts.tenantId)),
-          ),
+          );
+        const asSeat: { id: string }[] = await tx
+          .select({ id: learnerParents.learnerId })
+          .from(learnerParents)
+          .where(
+            and(
+              eq(learnerParents.userId, guardianId),
+              eq(learnerParents.tenantId, this.opts.tenantId),
+              inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+            ),
+          );
+        const asGrant: { id: string }[] = await tx
+          .select({ id: learnerAccessGrants.learnerId })
+          .from(learnerAccessGrants)
+          .where(
+            and(
+              eq(learnerAccessGrants.userId, guardianId),
+              eq(learnerAccessGrants.tenantId, this.opts.tenantId),
+              eq(learnerAccessGrants.relationship, "guardian"),
+              eq(learnerAccessGrants.status, "ACCEPTED"),
+            ),
+          );
+        const seen = new Set<string>();
+        const union: { id: string }[] = [];
+        for (const row of [...asPrimary, ...asSeat, ...asGrant]) {
+          if (!seen.has(row.id)) {
+            seen.add(row.id);
+            union.push({ id: row.id });
+          }
+        }
+        return union;
+      },
     );
     if (kids.length === 0) return [];
     const ids = kids.map((k) => k.id);

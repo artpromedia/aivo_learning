@@ -26,7 +26,6 @@
  *     product-analytics locale field App.tsx initializes at cold start.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as SecureStore from "expo-secure-store";
 import {
   getLanguagePreferences,
   setLanguagePreference,
@@ -37,11 +36,11 @@ import {
 import {
   coerceToSupported,
   isRTL,
-  LOCALE_STORAGE_KEY,
   NO_LANGUAGE_PREFERENCE_CAPABILITIES,
   type LanguagePreferenceCapabilities,
   type SupportedLocale,
 } from "@aivo/i18n-contract";
+import { clearAnonymousChoice, getAnonymousChoice } from "./anonymousChoice";
 import {
   buildPromotionPatch,
   decideLocaleSource,
@@ -84,13 +83,28 @@ export interface UseAccountLocaleOptions {
   /** Mirrors the value into SecureStore. Best-effort; a cache write must never fail a save. */
   cacheLocale?: (locale: SupportedLocale) => Promise<void>;
   /**
-   * Reads the anonymous device selection (the same LOCALE_STORAGE_KEY the
-   * LocaleProvider hydrates from). Injectable for tests; defaults to SecureStore.
+   * Reads the EXPLICIT anonymous selection marker (`aivo_locale_choice`) — NOT the locale
+   * cache. The cache (`LOCALE_STORAGE_KEY`) is written by hydration itself, so reading it
+   * here would promote the server-RESOLVED locale back to the account as a fake "choice"
+   * for every account without a stored row. Injectable for tests; defaults to SecureStore.
    */
   getCachedLocale?: () => Promise<string | null | undefined>;
 }
 
-const defaultGetCachedLocale = () => SecureStore.getItemAsync(LOCALE_STORAGE_KEY);
+const defaultGetCachedLocale = () => getAnonymousChoice();
+
+/**
+ * Promotion dedup across HOOK INSTANCES: the shell-level AccountLocaleSync and the Settings
+ * screen each mount this hook; a per-instance ref alone would let both PATCH the same
+ * anonymous choice. Module scope makes "exactly once per signed-in user" hold app-wide;
+ * a failed write removes the id so the next hydration retries.
+ */
+const promotedUsers = new Set<string>();
+
+/** Test-only reset for the module-scope promotion guard. */
+export function __resetPromotionGuardForTests() {
+  promotedUsers.clear();
+}
 
 /**
  * Hydrate from the account and write changes back.
@@ -161,7 +175,13 @@ export function useAccountLocale({
    */
   const maybePromote = useCallback(
     async (payload: LanguagePreferencesPayload, forUser: string) => {
-      if (promotedFor.current === forUser) return;
+      if (promotedFor.current === forUser || promotedUsers.has(forUser)) return;
+      if (payload.stored) {
+        // The account already answered — a marker left over from a previous device session
+        // is stale and must not promote later against a future gap.
+        void clearAnonymousChoice().catch(() => {});
+        return;
+      }
       let cached: string | null | undefined = null;
       try {
         cached = await (getCachedLocale ?? defaultGetCachedLocale)();
@@ -171,13 +191,17 @@ export function useAccountLocale({
       const plan = planPromotion(payload, cached);
       if (!plan.promote || !plan.locale) return;
       promotedFor.current = forUser;
+      promotedUsers.add(forUser);
       try {
         const next = await setLanguagePreference(buildPromotionPatch(plan.locale));
         setData(next);
         apply(coerceToSupported(next.effective.uiLocale), decideLocaleSource(next));
+        // The choice is on the account now; the marker's job is done.
+        void clearAnonymousChoice().catch(() => {});
       } catch {
-        // Leave the anonymous cache in charge; a later hydration retries.
+        // Leave the anonymous choice in charge; a later hydration retries.
         promotedFor.current = null;
+        promotedUsers.delete(forUser);
       }
     },
     [apply, getCachedLocale],

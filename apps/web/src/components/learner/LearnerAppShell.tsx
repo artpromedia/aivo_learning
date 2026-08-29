@@ -11,6 +11,7 @@ import { Avatar } from "@/components/primitives/Avatar";
 import { Popover } from "@/components/primitives/Popover";
 import { LearnerNav } from "@/components/learner/LearnerNav";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { stripLocalePrefix } from "@/i18n/config";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { usePathname } from "next/navigation";
 import {
@@ -37,7 +38,10 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
   // W2: the lesson shell owns the whole frame — app navigation hides during
   // a session (Save & exit is the way out; focus protection stays intact).
   const pathname = usePathname();
-  const inSession = !!pathname && /^\/learner\/(stage|homework)\//.test(pathname);
+  // Tested on the LOGICAL path: a locale-prefixed URL ("/es/learner/stage/…") must hide
+  // navigation and the language picker mid-session exactly like the unprefixed one.
+  const { path: logicalPath } = stripLocalePrefix(pathname || "/");
+  const inSession = /^\/learner\/(stage|homework)\//.test(logicalPath);
 
   const level: LearnerSupportLevel =
     learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;

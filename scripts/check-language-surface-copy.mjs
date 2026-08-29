@@ -8,7 +8,11 @@
  * audit-hardcoded-copy.mjs); this is the scoped web-side counterpart.
  *
  * Scope: every language-picker/preferences component in the three Next apps plus the shared
- * @aivo/language-picker package. Two detectors:
+ * @aivo/language-picker package, and the platform-admin chrome directories (shell/auth/i18n).
+ * The baseline starts EMPTY — the covered surfaces carry no hard-coded copy today — and may
+ * only grow through an explicit reviewed --update-baseline commit; platform-admin's deep
+ * console bodies are outside this gate's scope and tracked as the migration backlog
+ * documented in apps/platform-admin/src/copy.ts. Two detectors:
  *
  *   1. JSX TEXT of two or more consecutive Latin words (a rendered English sentence).
  *   2. A literal English value on a user-facing prop: aria-label / aria-description /

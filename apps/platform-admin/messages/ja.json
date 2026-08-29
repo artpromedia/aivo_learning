@@ -76,7 +76,9 @@
       "errorPasskeyStart": "パスキーによる確認を開始できませんでした。",
       "errorPasskeyFailed": "パスキーによる確認に失敗しました。",
       "errorPasskeyIncomplete": "パスキーによる確認が完了しませんでした。もう一度試すか、リカバリーコードを使用してください。",
-      "digit": "{index}桁目"
+      "digit": "{index}桁目",
+      "errorChallengeExpired": "サインインセッションの有効期限が切れました。もう一度サインインしてください。",
+      "errorRoleNotAuthorized": "このアカウントはプラットフォーム管理プレーンの利用を許可されていません。"
     },
     "stepUp": {
       "title": "本人確認を行ってください",

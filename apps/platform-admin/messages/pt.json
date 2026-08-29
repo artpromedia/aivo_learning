@@ -76,7 +76,9 @@
       "errorPasskeyStart": "Não foi possível iniciar a verificação com chave de acesso.",
       "errorPasskeyFailed": "A verificação com chave de acesso falhou.",
       "errorPasskeyIncomplete": "A verificação com chave de acesso não foi concluída. Tente novamente ou use um código de recuperação.",
-      "digit": "Dígito {index}"
+      "digit": "Dígito {index}",
+      "errorChallengeExpired": "Sua sessão de login expirou. Entre novamente.",
+      "errorRoleNotAuthorized": "Esta conta não está autorizada para o plano de controle da plataforma."
     },
     "stepUp": {
       "title": "Confirme sua identidade",

@@ -76,7 +76,9 @@
       "errorPasskeyStart": "Passkey-Bestätigung konnte nicht gestartet werden.",
       "errorPasskeyFailed": "Passkey-Bestätigung fehlgeschlagen.",
       "errorPasskeyIncomplete": "Die Passkey-Bestätigung wurde nicht abgeschlossen. Versuchen Sie es erneut oder verwenden Sie einen Wiederherstellungscode.",
-      "digit": "Ziffer {index}"
+      "digit": "Ziffer {index}",
+      "errorChallengeExpired": "Ihre Anmeldesitzung ist abgelaufen. Melden Sie sich erneut an.",
+      "errorRoleNotAuthorized": "Dieses Konto ist für die Plattform-Steuerungsebene nicht autorisiert."
     },
     "stepUp": {
       "title": "Bestätigen Sie Ihre Identität",

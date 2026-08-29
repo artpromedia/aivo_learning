@@ -43,8 +43,14 @@ export async function announcementFor(tag: SupportedLocale): Promise<LanguageAnn
     template = undefined;
   }
   if (!template) {
-    const en = (await import("../../../messages/en.json")) as { default: CatalogShape };
-    template = en.default.language?.switcher?.announceChanged ?? "{locale}";
+    // The English chunk can fail to load for the same reasons the target chunk can (offline,
+    // a mid-deploy stale asset map) — an announcement helper must never take the commit down.
+    try {
+      const en = (await import("../../../messages/en.json")) as { default: CatalogShape };
+      template = en.default.language?.switcher?.announceChanged ?? "{locale}";
+    } catch {
+      template = "{locale}";
+    }
   }
   return { text: fill(template, { locale: LOCALE_NATIVE_NAMES[tag] }), lang: tag, assertive: false };
 }
