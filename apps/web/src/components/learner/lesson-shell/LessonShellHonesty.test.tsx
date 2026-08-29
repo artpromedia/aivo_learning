@@ -200,7 +200,7 @@ function render(view: Record<string, unknown>) {
 
 const languageLine = () =>
   Array.from(host.querySelectorAll('[role="status"]')).find((el) =>
-    el.textContent?.includes("languageFallback"),
+    el.textContent?.includes("This lesson is in English"),
   ) ?? null;
 
 describe("lesson shell honesty: served language", () => {
@@ -250,7 +250,7 @@ describe("lesson shell honesty: failures", () => {
     const alert = host.querySelector('[role="alert"]')!;
     expect(alert).toBeTruthy();
     // Keyed copy, resolved through next-intl at the render site.
-    expect(alert.textContent).toContain("session.error.answer");
+    expect(alert.textContent).toContain("That did not save. Try again.");
     expect(host.textContent).not.toContain("Network error");
     expect(host.textContent).not.toContain("Request failed");
   });
