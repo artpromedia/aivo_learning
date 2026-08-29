@@ -4,12 +4,12 @@
  * typed action states). Locks the honesty rules a client could break:
  *
  *  1. an APPLIED action renders its one approved status sentence (real
- *     en.json copy — the catalog is pinned verbatim against the
+ *     en.json copy, the catalog is pinned verbatim against the
  *     @aivo/lesson-shell canonical strings);
  *  2. the sentence clears after ~4s; never a spinner;
- *  3. nothing renders for no-status input (null) — a refused action can
+ *  3. nothing renders for no-status input (null), a refused action can
  *     never be announced because the hook never sets agentStatus for one;
- *  4. `say` renders NO status sentence — the full utterance renders in
+ *  4. `say` renders NO status sentence, the full utterance renders in
  *     AgentSayBubble under the "{tutor} says:" prefix, complete text,
  *     reachable in tab order, never focus-stealing.
  */
@@ -157,7 +157,7 @@ describe("AgentStatusLine", () => {
 
 describe("AgentSayBubble", () => {
   it("renders the COMPLETE utterance under the tutor-name prefix, tab-reachable, without stealing focus", () => {
-    const text = "You lined the denominators up perfectly — that is exactly the move.";
+    const text = "You lined the denominators up perfectly, that is exactly the move.";
     render(<AgentSayBubble text={text} tutor={tutor} />);
     const region = document.querySelector('[data-testid="agent-say-bubble"]')!;
     expect(region.getAttribute("aria-live")).toBe("polite");

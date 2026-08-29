@@ -19,14 +19,11 @@ import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
 import { useSpeech } from "@/lib/useSpeech";
 import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
-import * as api from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
 import {
-  ageBandFromGradeBand,
   lessonShellPresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
+  type LearnerPresentationMode,
 } from "@/components/home/contract";
+import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
@@ -181,18 +178,30 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const focusSession = useLearnerFocusSession(learnerId);
   const [guardOpen, setGuardOpen] = React.useState(false);
 
-  // W2 presentation contract: support profile (functioningLevel) + age band
-  // drive the shell's composition, prompt length, stage UI, support-tray
-  // filtering, through the SHARED resolver, never per-screen rules.
-  const learnerRead = useResult(() => api.getLearner(learnerId), [learnerId]);
-  const supportLevel: LearnerSupportLevel =
-    learnerRead.status === "success" && learnerRead.data ? learnerRead.data.functioningLevel : 1;
+  // D0 presentation contract: the shared LearnerPresentationResolution drives
+  // the shell's composition, prompt length, stage UI and support-tray
+  // representation. A failed or pending profile read resolves to safe_unknown
+  // (every support on, low density), never to the least-supported level.
+  const presentationHandle = useLearnerPresentation(learnerId);
   const wideSupport = useMediaFlag("(min-width: 1024px)", true);
-  const shellPresentation = lessonShellPresentation(
-    SUPPORT_PROFILE_BY_LEVEL[supportLevel],
-    ageBandFromGradeBand(learnerRead.status === "success" ? learnerRead.data?.gradeBand : undefined),
-    { sideNavCapable: wideSupport, narrow: !wideSupport },
-  );
+  const livePresentation = presentationHandle.shellPresentation({
+    sideNavCapable: wideSupport,
+    narrow: !wideSupport,
+  });
+  // Presentation never swaps mid-task: once a step is active, the mode is
+  // latched for the rest of the session. Layout options (narrow/wide) stay
+  // live; recovery from safe_unknown applies on the next session.
+  const latchedMode = React.useRef<LearnerPresentationMode | null>(null);
+  if (view.status === "inStep" && latchedMode.current === null) {
+    latchedMode.current = livePresentation.mode;
+  }
+  const shellPresentation =
+    latchedMode.current !== null && latchedMode.current !== livePresentation.mode
+      ? lessonShellPresentation(latchedMode.current, presentationHandle.ageBand, {
+          sideNavCapable: wideSupport,
+          narrow: !wideSupport,
+        })
+      : livePresentation;
   const [supportOpen, setSupportOpen] = React.useState(false);
   const [scratchOpen, setScratchOpen] = React.useState(false);
   // D1: the response-method sheet opens IN PLACE from the tray. The old

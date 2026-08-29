@@ -6,6 +6,7 @@
   "scripts": {
     "test": "playwright test",
     "test:headed": "playwright test --headed",
+    "test:learner-redesign-a11y": "playwright test tests/ui/learner-redesign-a11y.ui.spec.ts --project=ui-chromium",
     "test:infra": "playwright test --config playwright.infra.config.ts",
     "test:baseline-readiness": "playwright test --config playwright.baseline.config.ts",
     "report": "playwright show-report",

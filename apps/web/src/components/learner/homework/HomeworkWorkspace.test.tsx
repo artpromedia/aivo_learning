@@ -216,7 +216,7 @@ describe("HomeworkWorkspace", () => {
 
     await click(button("Next help step"));
     expect(host.textContent).toContain("HELP STEP 7 OF 7");
-    const top = button("That’s every hint — let’s review together");
+    const top = button("That’s every hint, let’s review together");
     await click(top);
     // Top of the ladder opens the REAL chat, never an answer reveal.
     expect(host.querySelector('[data-testid="homework-chat-panel"]')).toBeTruthy();
@@ -235,7 +235,7 @@ describe("HomeworkWorkspace", () => {
     expect(host.textContent).toContain("HELP STEP 6 OF 6");
     // The scaffold rung's lead never appears, nothing was invented for it.
     expect(host.textContent).not.toContain("Here’s the helper that came with this problem:");
-    expect(button("That’s every hint — let’s review together")).toBeTruthy();
+    expect(button("That’s every hint, let’s review together")).toBeTruthy();
   });
 
   it("check my thinking sends the draft into the REAL chat and never renders a verdict", async () => {
@@ -253,7 +253,7 @@ describe("HomeworkWorkspace", () => {
     // The tutor's REAL reply is the feedback…
     expect(host.textContent).toContain("Let us look at your thinking together.");
     // …plus the neutral confirmation. NO client-side verdict, ever.
-    expect(host.textContent).toContain("Sent to Nova — let’s look at it together in the chat.");
+    expect(host.textContent).toContain("Sent to Nova, let’s look at it together in the chat.");
     expect(host.textContent).not.toContain("You found it");
     expect(host.textContent).not.toContain("Good try");
     expect(host.textContent).not.toContain("Correct");
@@ -284,7 +284,7 @@ describe("HomeworkWorkspace", () => {
 
     const summary = host.querySelector('[data-testid="homework-summary"]');
     expect(summary).toBeTruthy();
-    expect(summary!.textContent).toContain("Honest count — only what really happened");
+    expect(summary!.textContent).toContain("Honest count, only what really happened");
     expect(summary!.textContent).toContain("Completed");
     expect(summary!.textContent).toContain("1 done");
     expect(summary!.textContent).toContain("1 tried");

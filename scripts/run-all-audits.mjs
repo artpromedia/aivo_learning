@@ -165,6 +165,12 @@ export const GATES = [
   // Public surfaces may state only registry-approved claims: no draft markers,
   // no prohibited wordings, no SOC 2 drift, no expired claims, in any locale.
   { key: "audit:public-claims",    findings: ".sweep/findings-check-public-claims.json" },
+  // Learner-safety structural guard (red-team defect classes from the learner
+  // experience redesign): level-1 functioningLevel fallbacks, retired
+  // hiddenSupportItems / support-floor filtering, banned learner vocabulary
+  // and em-dashes in learner.* EN copy, clinical identifiers serialized into
+  // client storage. Detection power is pinned by audit:mutation probes.
+  { key: "learner:safety",         findings: ".sweep/findings-learner-safety.json" },
   // Mutation tests validate that the auditors still detect planted defects.
   // Their process exit is the evidence; they intentionally emit no findings file.
   { key: "audit:mutation",         exitCodeGate: true },
