@@ -495,9 +495,12 @@ export class FocusSessionMachine {
       }
     }
     if (this.deps.platform === "android" && this.deps.nativeAndroid) {
-      const lockState = this.deps.nativeAndroid.getLockState();
-      authorizationSnapshot.isDeviceOwner = lockState.isDeviceOwner;
-      authorizationSnapshot.lockTaskModeState = lockState.lockTaskModeState;
+      // getLockState() is a NATIVE call and can throw (stale binary, dead
+      // module). A throw here is a missing snapshot field, never a crash out
+      // of begin() — the readiness decision does not depend on it.
+      const lockState = this.readLockState();
+      authorizationSnapshot.isDeviceOwner = lockState?.isDeviceOwner ?? null;
+      authorizationSnapshot.lockTaskModeState = lockState?.lockTaskModeState ?? null;
     }
 
     await this.transition("engaging_internal_guard");
@@ -641,7 +644,14 @@ export class FocusSessionMachine {
     if (this.state !== "awaiting_platform_confirmation") return;
     const session = this.session;
     if (!session || !this.deps.nativeAndroid) return;
-    const lockState = this.deps.nativeAndroid.getLockState();
+    const lockState = this.readLockState();
+    if (!lockState) {
+      // The OS could not answer while a pinning confirmation was pending.
+      // Neither "confirmed" nor "cancelled" is knowable, so nothing is
+      // claimed and nothing is abandoned: the next lock-state event or the
+      // foreground watchdog re-asks.
+      return;
+    }
     if (
       lockState.lockTaskModeState === "LOCK_TASK_MODE_PINNED" ||
       lockState.lockTaskModeState === "LOCK_TASK_MODE_LOCKED"
@@ -879,7 +889,9 @@ export class FocusSessionMachine {
       } catch (err) {
         error = FocusSessionMachine.errorTag(err);
       }
-      let probed: boolean | null = inlineProbe;
+      // The state the release result carried inline is the module's OWN read;
+      // it only stands in when the independent query cannot answer.
+      let probed: boolean | null = null;
       try {
         const lock = native.getLockState();
         if (lock.lockTaskModeState === "LOCK_TASK_MODE_NONE") probed = false;
@@ -889,11 +901,11 @@ export class FocusSessionMachine {
         ) {
           probed = true;
         }
-        // lockTaskModeState null = the OS could not answer: keep whatever the
-        // release call reported inline, which may itself be null (unknown).
+        // lockTaskModeState null = the OS could not answer.
       } catch (err) {
         if (error === null) error = FocusSessionMachine.errorTag(err);
       }
+      if (probed === null) probed = inlineProbe;
       return {
         attempt,
         at,
@@ -955,26 +967,39 @@ export class FocusSessionMachine {
   ];
 
   /**
-   * The fail-closed evidence table (see probeNativeRelease). Read top down:
+   * The evidence table (see probeNativeRelease). Read top down:
    *
-   *  1. the adapter/module is absent            → unknown (nobody was asked)
-   *  2. the independent query says protected    → held
-   *  3. the release call's own read says protected → held
-   *  4. something threw and no state signal came back → unknown
-   *  5. the independent query says clear        → released
-   *  6. the release call's own read says clear  → released
-   *  7. nothing at all                          → unknown
+   *  1. the INDEPENDENT query says protected      → held
+   *  2. the INDEPENDENT query says clear          → released
+   *  3. the adapter/module is absent              → unknown (nobody was asked)
+   *  4. the release call's own read says protected → held
+   *  5. something threw and no state signal came back → unknown
+   *  6. the release call's own read says clear    → released
+   *  7. nothing at all                            → unknown
+   *
+   * The independent query outranks everything because it is the freshest
+   * direct read of the OS, made AFTER the release: on Android it is
+   * ActivityManager's own lock-task mode, on iOS the shield state read back
+   * from the store. The release call's `verified` is the same property read
+   * a moment earlier and inside the call that may have thrown, so when the
+   * two disagree the later read is the truth — treating a slightly-slow
+   * release as "still held" would put a freed device into recovery on every
+   * ordinary release.
+   *
+   * Everything below the query is fail-closed. No definitive query means no
+   * authority, and then any negative or missing signal — a throw, an absent
+   * module, a module that says it could not verify — is NOT a release.
    */
   private static decideEvidence(
     probed: boolean | null,
     reported: boolean | null,
     error: string | null,
   ): FocusNativeReleaseEvidence {
-    if (error !== null && FocusSessionMachine.ABSENT_ERRORS.includes(error)) return "unknown";
     if (probed === true) return "held";
+    if (probed === false) return "released";
+    if (error !== null && FocusSessionMachine.ABSENT_ERRORS.includes(error)) return "unknown";
     if (reported === false) return "held";
     if (error !== null) return "unknown";
-    if (probed === false) return "released";
     if (reported === true) return "released";
     return "unknown";
   }
@@ -1058,6 +1083,21 @@ export class FocusSessionMachine {
    */
   private currentState(): FocusSessionState {
     return this.state;
+  }
+
+  /** Android OS lock state, or null when the module could not answer. */
+  private readLockState(): {
+    isDeviceOwner: boolean;
+    lockTaskModeState: "LOCK_TASK_MODE_NONE" | "LOCK_TASK_MODE_PINNED" | "LOCK_TASK_MODE_LOCKED" | null;
+    capability: FocusCapability;
+  } | null {
+    const native = this.deps.nativeAndroid;
+    if (!native) return null;
+    try {
+      return native.getLockState();
+    } catch {
+      return null;
+    }
   }
 
   /** The safety valve: retain the session, surface the need for an adult. */
@@ -1280,14 +1320,14 @@ export class FocusSessionMachine {
   /** Adult release — authenticated identity (local) or remote command. */
   async adultRelease(kind: "local" | "remote"): Promise<void> {
     if (!this.isProtected()) return;
-    if (kind === "remote") {
-      // Remote command rail: requested → delivered → releasing → verified.
-      if (this.state !== "release_requested") await this.transition("release_requested");
-      await this.transition("release_delivered");
-    }
+    // The remote command rail (requested -> delivered) is expressed as
+    // settlement WAYPOINTS rather than transitions taken before the call, so
+    // a duplicate command collapses onto the in-flight settlement instead of
+    // trying to walk the rail again from releasing_platform.
     await this.settle({
       reason: kind === "remote" ? "adult_release_remote" : "adult_release_local",
       outcome: "released",
+      waypoints: kind === "remote" ? ["release_requested", "release_delivered"] : undefined,
     });
   }
 
