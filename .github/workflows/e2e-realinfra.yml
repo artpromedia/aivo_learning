@@ -119,9 +119,14 @@ jobs:
         run: pnpm --filter @aivo/reports-svc exec vitest run tests/artifact-store.realinfra.test.ts
 
       # ── k6 load-smoke ────────────────────────────────────────────────────────
+      # NODE_OPTIONS: the web Next.js build sits right at Node's default ~2 GB
+      # old-space ceiling and OOMs (exit 134 "Ineffective mark-compacts near
+      # heap limit") — same class ci.yml already mitigates. One build in
+      # flight here, so 4 GB fits the runner with headroom.
       - name: Build the web app for k6
         env:
           NEXT_BUILD_TARGET: server
+          NODE_OPTIONS: --max-old-space-size=4096
         run: pnpm --filter @aivo/web build
 
       - name: Boot the production web app for k6
