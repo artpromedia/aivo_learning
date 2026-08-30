@@ -647,6 +647,13 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "Tick",
   "Warm",
   "Color",
+  // Verified identical after translation (learner header/meta fragment): the
+  // US grade-band token the Latin-script locales (es/fr/de/pt) keep verbatim
+  // — locales whose script demands it localize it (zh "K–5 年级", ko
+  // "유치원–5학년", ar "الروضة–الصف 5") — and the de grade label, a genuine
+  // homograph: Kindergarten is the German word English borrowed.
+  "K–5",
+  "Kindergarten",
   // Verified identical after translation (added with the AIVO Pad launch):
   // hardware/suite brand compounds, the Suite app names, an ICU-only price
   // template, and es/de/fr/pt homographs-loanwords from the Pad surfaces.

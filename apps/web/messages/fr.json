@@ -18793,7 +18793,26 @@
         "off": "DÉSACTIVÉ",
         "signOut": "Se déconnecter",
         "menu": "Menu",
-        "supportLevelA11y": "Niveau d'aide {level}"
+        "supportLevelA11y": "Niveau d'aide {level}",
+        "setupLink": "Mes réglages d'apprentissage",
+        "setupLinkSub": "Choisis tes aides et l'apparence des leçons.",
+        "tierName": {
+          "early": "Douce Prairie",
+          "middle": "Cabane d'Étude",
+          "high": "Studio Concentration"
+        },
+        "tierBand": {
+          "early": "K–5",
+          "middle": "6–8",
+          "high": "9–12"
+        },
+        "helps": {
+          "myOwn": "Je choisis mes aides",
+          "aLittle": "Un peu d'aide activée",
+          "some": "Quelques aides activées",
+          "aLot": "Beaucoup d'aides activées",
+          "every": "Toutes les aides activées"
+        }
       },
       "roleBits": {
         "generated": "Généré le {date}",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age} ans",
         "ageUnknown": "Âge non renseigné",
-        "streak": "série de {streak} jours"
+        "streak": "série de {streak} jours",
+        "grade": {
+          "range": "Niveaux {from}–{to}",
+          "single": "Niveau {grade}",
+          "kindergarten": "Maternelle",
+          "kToTwo": "Niveaux K–2",
+          "preK": "Pré-maternelle"
+        }
       }
     },
     "recovery": {

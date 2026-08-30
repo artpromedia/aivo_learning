@@ -18793,7 +18793,26 @@
         "off": "बंद",
         "signOut": "साइन आउट",
         "menu": "मेन्यू",
-        "supportLevelA11y": "सहायता स्तर {level}"
+        "supportLevelA11y": "सहायता स्तर {level}",
+        "setupLink": "मेरी सीखने की सेटिंग",
+        "setupLinkSub": "अपनी मदद और पाठ कैसे दिखें, चुनें।",
+        "tierName": {
+          "early": "कोमल मैदान",
+          "middle": "पढ़ाई का ट्रीहाउस",
+          "high": "फ़ोकस स्टूडियो"
+        },
+        "tierBand": {
+          "early": "के–5",
+          "middle": "6–8",
+          "high": "9–12"
+        },
+        "helps": {
+          "myOwn": "मैं अपनी मदद खुद चुनूँ",
+          "aLittle": "थोड़ी-सी मदद चालू",
+          "some": "कुछ मदद चालू",
+          "aLot": "बहुत-सी मदद चालू",
+          "every": "हर मदद चालू"
+        }
       },
       "roleBits": {
         "generated": "{date} को बनाया गया",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "उम्र {age}",
         "ageUnknown": "उम्र दर्ज नहीं है",
-        "streak": "{streak} दिन की स्ट्रीक"
+        "streak": "{streak} दिन की स्ट्रीक",
+        "grade": {
+          "range": "ग्रेड {from}–{to}",
+          "single": "ग्रेड {grade}",
+          "kindergarten": "किंडरगार्टन",
+          "kToTwo": "ग्रेड के–2",
+          "preK": "प्री-के"
+        }
       }
     },
     "recovery": {
