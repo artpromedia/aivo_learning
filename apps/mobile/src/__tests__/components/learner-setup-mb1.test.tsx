@@ -1,6 +1,15 @@
 import * as React from "react";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react-native";
 
+// This suite renders the full setup surface repeatedly and takes ~10s when
+// the whole component battery runs in parallel workers; jest's default 5s
+// PER-TEST budget then flakes the heaviest case (the ask-an-adult flow)
+// under load while every run in isolation passes in ~5s total. Budget the
+// suite for the contended case — the same fix, at the same layer, as the
+// alerts-proxy vitest hookTimeout (docs/focus/implementation-log.md): a
+// cached-or-uncontended green is not the schedule CI actually runs.
+jest.setTimeout(20_000);
+
 /**
  * My Learning Setup on native (design handoff D4, board 3a · screen id
  * "setup"), the wave-2 write rules verbatim:
