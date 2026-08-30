@@ -189,6 +189,8 @@ export interface HarnessOptions {
    * look like normal behaviour.
    */
   carryQueue?: Map<string, FocusSessionStartRequest | FocusSessionTerminalRequest>;
+  /** Record retry backoffs (the machine's injected sleep) without waiting. */
+  sleepLog?: number[];
 }
 
 export function makeHarness(options: HarnessOptions = {}): Harness {
@@ -350,6 +352,11 @@ export function makeHarness(options: HarnessOptions = {}): Harness {
         log.push(`queue.terminal:${req.clientOperationId}:${req.releaseVerified}`);
       },
     },
+    sleep: options.sleepLog
+      ? async (ms) => {
+          options.sleepLog?.push(ms);
+        }
+      : undefined,
     storage: {
       async load() {
         if (stored.raw === null) return null;

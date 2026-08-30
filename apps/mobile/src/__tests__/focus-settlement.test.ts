@@ -843,6 +843,26 @@ test("a record with a garbage state or garbage attempts is normalized, not trust
   assert.equal(loaded?.settlement?.outcome, undefined, "a bogus settlement is dropped, not run");
 });
 
+/* ------------------------- 12b. bounded backoff -------------------------- */
+
+test("the retry loop sleeps the contract backoff between attempts, through the injected sleep", async () => {
+  const slept: number[] = [];
+  const h = makeHarness({
+    faults: { releaseVerified: false, lockStateMode: "LOCK_TASK_MODE_LOCKED" },
+    sleepLog: slept,
+  });
+  await h.machine.begin(BEGIN);
+  await h.machine.complete();
+  const attempts = h.persisted()?.releaseAttempts ?? [];
+  assert.equal(attempts.length, 3);
+  // Attempt 1 never waits; attempts 2 and 3 wait the contract's backoff.
+  // (backoffMs[attempt-1], and index 0 — the first attempt — is 0/skipped.)
+  assert.deepEqual(slept, [250, 1000], "the FOCUS_RELEASE_RETRY backoff is actually wired");
+  for (let i = 1; i < attempts.length; i += 1) {
+    assert.ok(attempts[i].at >= attempts[i - 1].at, "attempt timestamps are ordered");
+  }
+});
+
 /* ---------------------------- 13. guard-only ----------------------------- */
 
 test("a guard-only session settles verified with no native call at all", async () => {
