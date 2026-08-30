@@ -11,7 +11,7 @@ import { authenticateDevice } from "@/server/services/devices/policy";
 import { applyCommandAck, deliverAgentCommands } from "@/server/services/devices/mdm";
 import { resolveLearnerFocusEntitlement } from "@/server/services/focus/entitlement";
 import { effectiveFocusPolicyForDevice, activeLinkedLearnerId } from "@/server/services/focus/policy";
-import { activeFocusSession } from "@/server/services/focus/sessions";
+import { activeFocusSession, focusSessionsAwaitingRecovery } from "@/server/services/focus/sessions";
 import { deliverReleaseCommands } from "@/server/services/focus/release";
 
 export const runtime = "nodejs";
@@ -150,6 +150,14 @@ export async function POST(req: Request) {
         : null,
       commands: releaseCommands,
       commandCursor: now.toISOString(),
+      // The recovery queue rides every sync: a device that died past its own
+      // record still learns which operations the server holds unverified,
+      // and the agent resumes the matching settlement.
+      awaitingRecovery: (await focusSessionsAwaitingRecovery(db, device)).map((row) => ({
+        serverSessionId: row.id,
+        clientOperationId: row.clientOperationId,
+        settledAt: row.settledAt,
+      })),
       // Additive envelope extension: fleet commands riding the agent channel
       // (provider "none"); acknowledged via commandAcks with evidence.
       agentCommands: agentRows.map((c) => ({

@@ -5795,7 +5795,8 @@
           "completed": "Terminée",
           "released": "Déverrouillée par un adulte",
           "overridden": "Déverrouillée par un adulte",
-          "expired": "Durée atteinte"
+          "expired": "Durée atteinte",
+          "recovery": "Un adulte doit finaliser le déverrouillage"
         }
       },
       "privacy": {

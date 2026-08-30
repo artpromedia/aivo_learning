@@ -81,6 +81,20 @@ export const FOCUS_RELEASE_THROTTLE = {
   cooldownMinutes: 5,
 } as const;
 
+/**
+ * Bounded native-release retry policy for the ONE settlement primitive.
+ * Bounded on purpose: an unbounded retry loop keeps a child inside a
+ * protected device while nobody is told anything. After `maxAttempts` the
+ * session settles honestly as UNVERIFIED and routes to recovery_required,
+ * where the adult recovery channel and emergency assistance are reachable.
+ */
+export const FOCUS_RELEASE_RETRY = {
+  /** Total native attempts per settlement, including the first. */
+  maxAttempts: 3,
+  /** Delay before attempt n (index 0 is the first attempt: no delay). */
+  backoffMs: [0, 250, 1000],
+} as const;
+
 /** Signed offline recovery challenge (QR) parameters. */
 export const FOCUS_RECOVERY_QR = {
   ttlMinutes: 10,

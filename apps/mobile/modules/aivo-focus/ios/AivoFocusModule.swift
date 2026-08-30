@@ -236,17 +236,24 @@ public class AivoFocusModule: Module {
     AsyncFunction("stopShieldedInterval") { (promise: Promise) in
       guard #available(iOS 16.0, *) else {
         // Below iOS 16 no shield can ever have been asserted by this module.
+        // Deliberately NO verifiedAt: the JS surface derives source
+        // "module_absent" from its absence, so this literal reads as "nobody
+        // queried the OS", never as a verified clear.
         promise.resolve(["shieldActive": false, "scheduleActive": false])
         return
       }
       DispatchQueue.main.async {
+        // Schedule first: the monitor extension re-asserts shields ONLY
+        // while a session schedule is recorded, so clearing it before the
+        // shields closes the race where a late DeviceActivity callback
+        // re-shields a device whose release was already verified.
+        AivoFocusAppGroup.clearSchedule()
         let center = DeviceActivityCenter()
         center.stopMonitoring([
           DeviceActivityName(AivoFocusAppGroup.sessionActivityName),
           DeviceActivityName(AivoFocusAppGroup.shieldTestActivityName),
         ])
         AivoFocusAppGroup.clearShields()
-        AivoFocusAppGroup.clearSchedule()
         guard !AivoFocusAppGroup.shieldsCurrentlyActive() else {
           promise.reject("E_SHIELD_FAILED", "verify-after-clear failed: the OS still reports active shields")
           return

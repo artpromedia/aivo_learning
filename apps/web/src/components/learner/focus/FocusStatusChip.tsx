@@ -73,6 +73,36 @@ export function FocusStatusChip({
   const assistLearnerId = learnerId ?? published.learnerId ?? "";
 
   if (!stateChip || !view) {
+    // A FAILED read renders the honest "we could not check" chip with the
+    // details sheet (and emergency help) behind it — mobile has always had
+    // this branch; without it, a failed read on web meant no chip, no sheet
+    // and no visible emergency affordance at all.
+    if (published.readFailed) {
+      return (
+        <span className="inline-flex items-center">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            data-testid="focus-status-chip-unknown"
+            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-pill border border-subtle bg-surface px-2.5 text-[11.5px] font-extrabold text-ink-soft focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+          >
+            {t("learner.focus.card.unknown.title")}
+          </button>
+          <FocusDetailsSheet
+            open={open}
+            onClose={() => setOpen(false)}
+            focus={null}
+            readFailed
+            learnerId={assistLearnerId}
+            sessionId={sessionId}
+            lessonHref={lessonHref}
+            homeHref={homeHref}
+          />
+        </span>
+      );
+    }
     // Nothing to say and nothing that could change: no region to keep mounted.
     if (!legacy) return null;
     // Older server, or a vocabulary this build does not know: the capability
@@ -153,6 +183,7 @@ function FocusDetailsSheet({
   open,
   onClose,
   focus,
+  readFailed = false,
   learnerId,
   sessionId,
   lessonHref,
@@ -160,7 +191,9 @@ function FocusDetailsSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  focus: LearnerFocusView;
+  /** Null with readFailed renders the honest could-not-check panel. */
+  focus: LearnerFocusView | null;
+  readFailed?: boolean;
   learnerId: string;
   sessionId?: string | null;
   lessonHref?: string | null;
@@ -191,6 +224,7 @@ function FocusDetailsSheet({
         <FocusStatePanel
           learnerId={learnerId}
           focus={focus}
+          readFailed={readFailed}
           headingId={titleId}
           sessionId={sessionId}
           lessonHref={lessonHref}

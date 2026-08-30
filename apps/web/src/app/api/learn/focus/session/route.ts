@@ -11,7 +11,12 @@ import { getDb } from "@/server/db/client";
 import type { Db } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
 import * as s from "@/server/db/schema";
-import { activeFocusSession, type FocusSessionView } from "@/server/services/focus/sessions";
+import {
+  activeFocusSession,
+  focusSessionNeedsRecovery,
+  focusSessionsAwaitingRecovery,
+  type FocusSessionView,
+} from "@/server/services/focus/sessions";
 import { shellOf } from "@/server/services/lesson-shell/store";
 
 export const runtime = "nodejs";
@@ -261,6 +266,14 @@ async function learnerFocusView(
     return { ...base, state: "quarantine", releasedBy: null };
   }
 
+  // A PRIOR session on this device that settled without a verified release
+  // outranks the fresh one: the platform may still be holding something an
+  // adult needs to resolve, and a new lesson starting must not paper over it.
+  const stranded = await focusSessionsAwaitingRecovery(db, device);
+  if (stranded.some((s2) => s2.id !== session.id)) {
+    return { ...base, state: "recovery_required", releasedBy: null };
+  }
+
   const [challenge] = await db
     .select({ id: s.focusRecoveryChallenges.id })
     .from(s.focusRecoveryChallenges)
@@ -309,6 +322,40 @@ async function settledLearnerFocusView(
     .orderBy(desc(s.focusSessions.settledAt))
     .limit(1);
   if (!row) return null;
+
+  // A settled row whose release the device never VERIFIED is not an ended
+  // session — it is a device that may still be holding this learner. Every
+  // ended-state word below ("released", "adult released", "expired") is a
+  // claim that the protection is gone, and none of them may render off a row
+  // the platform never confirmed. This is the same fail-closed reading the
+  // recovery queue uses (focusSessionNeedsRecovery); rows from before the
+  // release_verified column (null) read as unverified too, never as released.
+  // Unresolved outranks quarantine: "an adult is needed" is the truth that
+  // matters to the learner; the quarantine label renders once the release
+  // verified (focusSessionNeedsRecovery is quarantine-blind on purpose).
+  if (focusSessionNeedsRecovery(row)) {
+    return {
+      state: "recovery_required",
+      scope: scopeForCapability(asCapability(row.verifiedCapability)),
+      engagedAt: row.startedAt.toISOString(),
+      expiresAt: row.localDeadline.toISOString(),
+      releasedBy: null,
+      degradedReason: null,
+      settledAt: row.settledAt ? row.settledAt.toISOString() : null,
+    };
+  }
+
+  if (row.quarantined) {
+    return {
+      state: "quarantine",
+      scope: scopeForCapability(asCapability(row.verifiedCapability)),
+      engagedAt: row.startedAt.toISOString(),
+      expiresAt: row.localDeadline.toISOString(),
+      releasedBy: null,
+      degradedReason: null,
+      settledAt: row.settledAt ? row.settledAt.toISOString() : null,
+    };
+  }
 
   const release = await releaseRequest(db, tenantId, row.deviceId, row.id, false);
   // An adult's release rail names the ending; an offline deadline names its

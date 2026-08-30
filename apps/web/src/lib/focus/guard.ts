@@ -257,7 +257,15 @@ export function focusStateChip(
   if (!view) return null;
   const settledAt = view.settledAt ? msAt(view.settledAt) : null;
   if (view.settledAt) {
-    if (settledAt === null || now - settledAt > ENDED_FOCUS_VISIBLE_MS) return null;
+    // A settled reading normally ages off after ENDED_FOCUS_VISIBLE_MS. The
+    // two adult-needed states are EXEMPT: a device whose release was never
+    // verified, or a quarantined one, is not "old news" after 30 minutes —
+    // hiding the chip would hide the details sheet and the emergency help
+    // with it, on exactly the device that still needs an adult.
+    const persistent = view.state === "recovery_required" || view.state === "quarantine";
+    if (!persistent && (settledAt === null || now - settledAt > ENDED_FOCUS_VISIBLE_MS)) {
+      return null;
+    }
     return { state: view.state, scope: view.scope, minutesLeft: null, ended: true };
   }
   // Still running: an ended-only state with no settledAt (an adult release in

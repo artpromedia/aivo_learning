@@ -212,6 +212,32 @@ function requirementStatus(requirements, key, flagField) {
   };
 }
 
+/**
+ * Focus physical certification — bound to the fail-closed certification
+ * gate's exit status (`pnpm focus:certification`, ledger
+ * docs/release/focus-certification-evidence.json). Exit 0 = every hardware
+ * target certified; a green gate is EVIDENCE the release owner may cite when
+ * flipping physicalDeviceCertification in the external-requirements ledger —
+ * it never flips anything itself.
+ */
+function focusCertificationStatus() {
+  const res = spawnSync(process.execPath, [join(ROOT, "scripts/focus/check-certification-evidence.mjs"), "--quiet"], {
+    cwd: ROOT,
+    encoding: "utf8",
+  });
+  const code = res.status;
+  if (code === 0) {
+    return { status: "DERIVED", note: "pnpm focus:certification exit 0 — all five hardware targets certified with evidence (docs/release/focus-certification-evidence.json)" };
+  }
+  if (code === 3) {
+    return {
+      status: "FAIL-CLOSED",
+      note: "pnpm focus:certification exit 3 — hardware certification runs not yet recorded in docs/release/focus-certification-evidence.json (expected until real-device runs land); runbooks: docs/focus/certification.md",
+    };
+  }
+  return { status: "BLOCKER", note: `pnpm focus:certification exit ${code ?? "?"} — broken certification ledger; fix the file, do not bypass` };
+}
+
 /** AivoOS image readiness — bound to the evidence gate's process exit status. */
 function aivoosEvidenceStatus() {
   const res = spawnSync(process.execPath, [join(ROOT, "scripts/aivoos/check-release-evidence.mjs"), "--quiet"], {
@@ -333,6 +359,11 @@ function buildFocusReadinessRows() {
   // Physical-device certification (external, fail closed).
   const cert = requirementStatus(requirements, "physicalDeviceCertification", "passed");
   rows.push(["Physical-device certification", cert.status, cert.note]);
+
+  // Focus certification runs (the executable per-target ledger feeding the
+  // row above; its green gate is what the release owner cites as evidence).
+  const focusCert = focusCertificationStatus();
+  rows.push(["Focus certification runs", focusCert.status, focusCert.note]);
 
   return rows;
 }

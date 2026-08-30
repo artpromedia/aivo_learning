@@ -21,6 +21,12 @@ billing state. Everything here binds to real controls in this repo:
 - **Truth gate**: `pnpm audit:focus-truth`
   (`scripts/ci/check-focus-truth.mjs`) — release-gate lint binding every
   protection claim to the `FocusCapability` enum.
+- **Physical certification**: `pnpm focus:certification`
+  (`scripts/focus/check-certification-evidence.mjs`, fail-closed against
+  `docs/release/focus-certification-evidence.json`; runbooks in
+  `docs/focus/certification.md`). Steps 2, 3, 4, 5 and 6 below each have a
+  matching certification target; a step's hardware entry criterion is met
+  only when its target's run is recorded and the gate accepts it.
 
 Cross-references: `docs/devices/aivoos-release-readiness.md` (AivoOS
 hardware evidence ledger), `docs/mobile-app/22-ios-family-controls.md`

@@ -33,6 +33,11 @@ const START_ERRORS: Record<FocusStartError, { code: string; message: string; sta
   POLICY_DISABLED: { code: "POLICY_DISABLED", message: "Focus policy does not protect this session", status: 409 },
   LEARNER_NOT_LINKED: { code: "LEARNER_NOT_LINKED", message: "Device is not linked to this learner", status: 403 },
   SESSION_REF_MISMATCH: { code: "SESSION_REF_MISMATCH", message: "Session reference does not belong to this learner", status: 409 },
+  // A kill switch blocks NEW starts only. It is a permanent refusal for this
+  // attempt (503 would make the device queue and retry a start an operator
+  // deliberately stopped), and it never touches sessions already running or
+  // settled-but-unverified rows waiting in the recovery queue.
+  KILL_SWITCH: { code: "FOCUS_UNAVAILABLE", message: "Focus sessions are not available right now", status: 409 },
   INVALID: { code: "INVALID", message: "Invalid focus session start", status: 400 },
 };
 

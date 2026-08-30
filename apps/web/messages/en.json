@@ -3879,7 +3879,8 @@
           "completed": "Completed",
           "released": "Released by an adult",
           "overridden": "Released by an adult",
-          "expired": "Time completed"
+          "expired": "Time completed",
+          "recovery": "Adult needed to finish unlocking"
         }
       },
       "privacy": {

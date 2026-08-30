@@ -5795,7 +5795,8 @@
           "completed": "완료됨",
           "released": "어른이 해제함",
           "overridden": "어른이 해제함",
-          "expired": "시간 완료"
+          "expired": "시간 완료",
+          "recovery": "잠금 해제를 완료하려면 성인이 필요합니다"
         }
       },
       "privacy": {

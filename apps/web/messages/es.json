@@ -5795,7 +5795,8 @@
           "completed": "Completada",
           "released": "Liberada por un adulto",
           "overridden": "Liberada por un adulto",
-          "expired": "Tiempo completado"
+          "expired": "Tiempo completado",
+          "recovery": "Se necesita un adulto para terminar de desbloquear"
         }
       },
       "privacy": {

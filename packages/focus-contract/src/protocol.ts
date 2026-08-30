@@ -20,7 +20,12 @@ import type {
   DeviceManagementMode,
   FocusDevicePlatform,
 } from "./capability.js";
-import type { FocusReleaseReason, ProtectedSessionType } from "./session.js";
+import type {
+  FocusNativeReleaseEvidence,
+  FocusReleaseReason,
+  FocusTerminalOutcomeMirror,
+  ProtectedSessionType,
+} from "./session.js";
 import type { FocusEntitlementResolution } from "./entitlement.js";
 import type { EffectiveFocusPolicy } from "./policy.js";
 import type { DeviceCommandState } from "./commands.js";
@@ -74,6 +79,15 @@ export interface FocusSessionStartResponse {
 
 export type FocusTerminalOutcome = "completed" | "released" | "expired" | "overridden";
 
+/**
+ * Compile-time pin: session.ts restates this union (it is the lower layer
+ * and cannot import protocol.ts). If either side gains a member without the
+ * other, these two assignments stop type-checking.
+ */
+type _TerminalOutcomePinA = FocusTerminalOutcomeMirror extends FocusTerminalOutcome ? true : never;
+type _TerminalOutcomePinB = FocusTerminalOutcome extends FocusTerminalOutcomeMirror ? true : never;
+export type FocusTerminalOutcomePinned = _TerminalOutcomePinA & _TerminalOutcomePinB;
+
 /** POST focus session terminal event (complete/release/expire/override). */
 export interface FocusSessionTerminalRequest {
   protocolVersion: typeof FOCUS_PROTOCOL_VERSION;
@@ -82,8 +96,20 @@ export interface FocusSessionTerminalRequest {
   serverSessionId: string | null;
   outcome: FocusTerminalOutcome;
   reason: FocusReleaseReason;
-  /** Capability verified at the moment of release (platform truth). */
+  /**
+   * Whether the platform release was VERIFIED at the moment of settlement
+   * (platform truth). False means the device could not confirm the release;
+   * the server records that honestly and NEVER normalizes it to true.
+   */
   releaseVerified: boolean;
+  /**
+   * The tri-state evidence behind `releaseVerified`. Optional on the wire so
+   * envelopes queued by an older build still settle; absent is read as
+   * "unknown" when releaseVerified is false, "released" when it is true.
+   */
+  releaseEvidence?: FocusNativeReleaseEvidence;
+  /** How many native release attempts produced this evidence (optional). */
+  releaseAttempts?: number;
   occurredAt: string;
   /** Echo of the start envelope so a lost start can be reconstructed. */
   start: Omit<FocusSessionStartRequest, "protocolVersion"> | null;
@@ -93,6 +119,19 @@ export interface FocusSessionTerminalResponse {
   serverSessionId: string;
   settled: true;
   outcome: FocusTerminalOutcome;
+  /**
+   * The server's recorded release verification AFTER this write. A device
+   * that submitted releaseVerified:false reads false back: the server never
+   * upgrades an unverified terminal on its own, only a later terminal that
+   * actually carries verified evidence for the same clientOperationId does.
+   */
+  releaseVerified: boolean;
+  /**
+   * True while the server holds an unverified release for this operation —
+   * the device must stay in recovery_required and keep the adult recovery
+   * channel open. Never true once verified evidence has landed.
+   */
+  recoveryRequired: boolean;
   serverTime: string;
 }
 
@@ -131,4 +170,16 @@ export interface FocusSyncResponse {
   } | null;
   commands: FocusDeviceCommand[];
   commandCursor: string | null;
+  /**
+   * Settled sessions on this device whose release was never VERIFIED — the
+   * server's view of the recovery queue, so a device that lost (or already
+   * cleared) its local record still learns it has an operation to finish.
+   * Optional on the wire: older servers omit it, and absence means only
+   * "the server did not say", never "nothing is stranded".
+   */
+  awaitingRecovery?: Array<{
+    serverSessionId: string;
+    clientOperationId: string;
+    settledAt: string | null;
+  }>;
 }

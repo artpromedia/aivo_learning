@@ -55,6 +55,18 @@ export interface ProtectedSessionHandle {
   capability: FocusCapability | null;
   /** Why protection refused to engage (typed; null when none/engaged). */
   refusal: FocusBeginRefusal | null;
+  /**
+   * TRUE while MY session's release could not be verified: the platform may
+   * still hold the device, and the surface must show the adult-recovery
+   * chrome rather than any ended-state claim.
+   */
+  recoveryRequired: boolean;
+  /**
+   * Emergency assistance must be rendered right now. Always true — exposed
+   * so surfaces bind their emergency affordance to the machine's invariant
+   * instead of re-deriving (and inevitably narrowing) it locally.
+   */
+  emergencyAvailable: true;
   /** Verified completion → release everything. */
   complete(): Promise<void>;
   /** Exit-and-save → releases v2; legacy Pad lock may honestly stay "kept". */
@@ -149,6 +161,8 @@ export function useProtectedSession(input: UseProtectedSessionInput): ProtectedS
     protection,
     capability: mine ? snapshot.session?.verifiedCapability ?? null : null,
     refusal: snapshot.refusal,
+    recoveryRequired: mine && snapshot.recoveryRequired,
+    emergencyAvailable: true,
     complete,
     exit,
     startBreak,

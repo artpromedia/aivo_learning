@@ -16,6 +16,8 @@
  * instance to both stacks.
  */
 import {
+  FOCUS_RELEASE_ATTEMPT_LEDGER_LIMIT,
+  normalizePersistedFocusSession,
   type EffectiveFocusPolicy,
   type FocusEntitlementResolution,
   type PersistedFocusSession,
@@ -37,6 +39,9 @@ export const FOCUS_DLQ_KEY = "@aivo/focus-dlq";
 
 /** SecureStore's practical per-value ceiling, minus headroom. */
 const MAX_VALUE_BYTES = 1900;
+
+/** Re-exported so device code and tests share ONE ledger bound. */
+export { FOCUS_RELEASE_ATTEMPT_LEDGER_LIMIT };
 
 async function readParsed<T>(store: FocusKeyValueStore, key: string): Promise<T | null> {
   try {
@@ -141,12 +146,27 @@ export interface FocusSessionStore {
   save(session: PersistedFocusSession | null): Promise<boolean>;
 }
 
-/** Fit a session record under the SecureStore cap, trimming the free-form
- *  snapshot first — the identity/idempotency fields are never dropped. */
+/**
+ * Fit a session record under the SecureStore cap. Trim order is a safety
+ * ranking, not a convenience:
+ *
+ *  1. the free-form authorization snapshot (audit colour, never a decision);
+ *  2. older release attempts, keeping the MOST RECENT one — the current
+ *     native evidence is what decides whether this session may reach idle,
+ *     so it is trimmed last and never to zero;
+ *  3. nothing else. The identity/idempotency fields (clientOperationId,
+ *     state, settlement, nativeReleaseEvidence) are never dropped: a record
+ *     that cannot carry them is not written at all.
+ */
 export function fitSessionRecord(session: PersistedFocusSession): PersistedFocusSession {
   let candidate = session;
-  if (JSON.stringify(candidate).length > MAX_VALUE_BYTES) {
-    candidate = { ...session, authorizationSnapshot: {} };
+  if (JSON.stringify(candidate).length <= MAX_VALUE_BYTES) return candidate;
+  candidate = { ...candidate, authorizationSnapshot: {} };
+  while (
+    JSON.stringify(candidate).length > MAX_VALUE_BYTES &&
+    candidate.releaseAttempts.length > 1
+  ) {
+    candidate = { ...candidate, releaseAttempts: candidate.releaseAttempts.slice(1) };
   }
   return candidate;
 }
@@ -157,9 +177,13 @@ export function createFocusSessionStore(
 ): FocusSessionStore {
   return {
     async load() {
-      const session = await readParsed<PersistedFocusSession>(store, key);
-      if (!session || typeof session.clientOperationId !== "string" || !session.state) return null;
-      return session;
+      // Normalize through the contract: a record written by an older build
+      // (no release-evidence fields) or partially corrupted at rest must come
+      // back as a SAFE record — missing evidence reads as unknown, which
+      // keeps an unresolved session out of idle — or as null when there is no
+      // usable idempotency identity to settle with.
+      const raw = await readParsed<unknown>(store, key);
+      return normalizePersistedFocusSession(raw);
     },
     async save(session) {
       if (session === null) {
@@ -170,7 +194,14 @@ export function createFocusSessionStore(
           return false;
         }
       }
-      return writeValue(store, key, fitSessionRecord(session));
+      const fitted = fitSessionRecord(session);
+      if (JSON.stringify(fitted).length > MAX_VALUE_BYTES) {
+        // Refuse rather than persist a truncated record: a session whose
+        // identity or release evidence was silently dropped is worse than a
+        // failed write, which the caller surfaces.
+        return false;
+      }
+      return writeValue(store, key, fitted);
     },
   };
 }

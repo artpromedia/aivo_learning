@@ -117,6 +117,31 @@ export const focusSessions = pgTable(
     outcome: text("outcome"),
     releaseReason: text("release_reason"), // FocusReleaseReason
     settledAt: timestamp("settled_at", { withTimezone: true }),
+    /**
+     * Whether the DEVICE verified that the platform protection was actually
+     * released. NULL = no terminal has landed yet (or a pre-v2.1 row that
+     * predates the column: honestly unknown, never assumed true).
+     *
+     * This column is write-once-upward: false may become true when a LATER
+     * terminal for the same clientOperationId carries verified evidence, and
+     * true is never rewritten to false. It is never normalized, defaulted or
+     * back-filled to true — a settled row with release_verified false or null
+     * means a device that may still be holding a child, and the recovery
+     * surfaces read exactly that.
+     */
+    releaseVerified: boolean("release_verified"),
+    /** FocusNativeReleaseEvidence: released | held | unknown (device truth). */
+    releaseEvidence: text("release_evidence"),
+    /** When verified evidence landed (null while unverified). */
+    releaseVerifiedAt: timestamp("release_verified_at", { withTimezone: true }),
+    /** Native release attempts the device made before this terminal. */
+    releaseAttempts: integer("release_attempts").notNull().default(0),
+    /**
+     * The device was QUARANTINED by this settlement. Quarantine is not a
+     * verified release and is stored separately so no query can confuse the
+     * two: a quarantined row still carries its own release_verified truth.
+     */
+    quarantined: boolean("quarantined").notNull().default(false),
     /** lock_sessions mirror row id (v1 admin-surface coexistence). */
     lockSessionId: text("lock_session_id"),
     createdAt: createdAt(),
@@ -125,6 +150,8 @@ export const focusSessions = pgTable(
     uniqueIndex("focus_session_operation_uq").on(t.deviceId, t.clientOperationId),
     index("focus_session_device_idx").on(t.tenantId, t.deviceId, t.state),
     index("focus_session_learner_idx").on(t.tenantId, t.learnerId),
+    // The stranded queue: settled sessions whose release was never verified.
+    index("focus_session_release_verified_idx").on(t.tenantId, t.state, t.releaseVerified),
   ],
 );
 

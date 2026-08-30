@@ -109,9 +109,17 @@ export interface FocusSessionWire {
   state: "active" | "settled";
   outcome: string | null; // FocusTerminalOutcome
   releaseReason: string | null; // FocusReleaseReason
+  /** Device-verified release truth (null = pre-column row / no terminal yet). */
+  releaseVerified: boolean | null;
+  releaseEvidence: string | null; // FocusNativeReleaseEvidence
+  releaseAttempts: number;
+  quarantined: boolean;
+  /** Settled but the release was never verified: the adult channel is open. */
+  recoveryRequired: boolean;
   startedAt: string;
   localDeadline: string;
   settledAt: string | null;
+  releaseVerifiedAt: string | null;
 }
 
 /** GET …/focus/sessions: active sessions (per linked device) + recent history. */
