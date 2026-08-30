@@ -222,7 +222,10 @@ const CAPABILITY_EQUIVALENCE = [
 
   // — Learner take/session writes —
   { id: "learner-quiz-submit", route: "quiz/[id]",
-    web: ["apps/web/src/app/quiz/[id]/page.tsx", "api.submitQuiz("],
+    // Promoted to two-sided (learner redesign D11): the route page is now a
+    // thin server-auth wrapper (the client-root idiom every learner surface
+    // uses); the submit write lives in QuizRunnerClient, mounted by that page.
+    web: ["apps/web/src/components/learner/work/QuizRunnerClient.tsx", "api.submitQuiz("],
     mobile: ["apps/mobile/src/screens/Quizzes.tsx", "api.submitQuiz("] },
   { id: "homework-session-start", route: "learner/homework/[assignmentId]",
     web: ["apps/web/src/components/learner/HomeworkSessionClient.tsx", "api.startHomeworkSession("],
