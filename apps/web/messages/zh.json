@@ -18793,7 +18793,26 @@
         "off": "关",
         "signOut": "退出登录",
         "menu": "菜单",
-        "supportLevelA11y": "支持级别 {level}"
+        "supportLevelA11y": "支持级别 {level}",
+        "setupLink": "我的学习设置",
+        "setupLinkSub": "选一选你的帮助和课程的样子。",
+        "tierName": {
+          "early": "轻柔草地",
+          "middle": "学习树屋",
+          "high": "专注工作室"
+        },
+        "tierBand": {
+          "early": "K–5 年级",
+          "middle": "6–8 年级",
+          "high": "9–12 年级"
+        },
+        "helps": {
+          "myOwn": "我自己选帮助",
+          "aLittle": "开了一点帮助",
+          "some": "开了一些帮助",
+          "aLot": "开了很多帮助",
+          "every": "所有帮助都开着"
+        }
       },
       "roleBits": {
         "generated": "生成于 {date}",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age}岁",
         "ageUnknown": "未填写年龄",
-        "streak": "连续学习{streak}天"
+        "streak": "连续学习{streak}天",
+        "grade": {
+          "range": "{from}–{to} 年级",
+          "single": "{grade} 年级",
+          "kindergarten": "幼儿园",
+          "kToTwo": "K–2 年级",
+          "preK": "学前班"
+        }
       }
     },
     "recovery": {

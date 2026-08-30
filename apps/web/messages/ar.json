@@ -18793,7 +18793,26 @@
         "off": "إيقاف",
         "signOut": "تسجيل الخروج",
         "menu": "القائمة",
-        "supportLevelA11y": "مستوى الدعم {level}"
+        "supportLevelA11y": "مستوى الدعم {level}",
+        "setupLink": "إعدادات تعلّمي",
+        "setupLinkSub": "اختر مساعداتك وشكل الدروس.",
+        "tierName": {
+          "early": "المرج الناعم",
+          "middle": "بيت الشجرة للدراسة",
+          "high": "استوديو التركيز"
+        },
+        "tierBand": {
+          "early": "الروضة–الصف 5",
+          "middle": "الصف 6–8",
+          "high": "الصف 9–12"
+        },
+        "helps": {
+          "myOwn": "أنا أختار مساعداتي",
+          "aLittle": "القليل من المساعدة مفعّل",
+          "some": "بعض المساعدات مفعّلة",
+          "aLot": "الكثير من المساعدات مفعّلة",
+          "every": "كل المساعدات مفعّلة"
+        }
       },
       "roleBits": {
         "generated": "تم الإنشاء في {date}",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "العمر {age}",
         "ageUnknown": "العمر غير مُدخل",
-        "streak": "سلسلة {streak} أيام"
+        "streak": "سلسلة {streak} أيام",
+        "grade": {
+          "range": "الصفوف {from}–{to}",
+          "single": "الصف {grade}",
+          "kindergarten": "الروضة",
+          "kToTwo": "الروضة–الصف 2",
+          "preK": "ما قبل الروضة"
+        }
       }
     },
     "recovery": {

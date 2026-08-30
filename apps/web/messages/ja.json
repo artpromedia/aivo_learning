@@ -18793,7 +18793,26 @@
         "off": "オフ",
         "signOut": "サインアウト",
         "menu": "メニュー",
-        "supportLevelA11y": "サポートレベル {level}"
+        "supportLevelA11y": "サポートレベル {level}",
+        "setupLink": "わたしの学習設定",
+        "setupLinkSub": "サポートとレッスンの見た目をえらぼう。",
+        "tierName": {
+          "early": "やわらかな草原",
+          "middle": "学びのツリーハウス",
+          "high": "集中スタジオ"
+        },
+        "tierBand": {
+          "early": "K〜5年",
+          "middle": "6〜8年",
+          "high": "9〜12年"
+        },
+        "helps": {
+          "myOwn": "サポートは自分でえらぶ",
+          "aLittle": "少しのサポートがオン",
+          "some": "いくつかのサポートがオン",
+          "aLot": "たくさんのサポートがオン",
+          "every": "すべてのサポートがオン"
+        }
       },
       "roleBits": {
         "generated": "{date} に作成",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age}歳",
         "ageUnknown": "年齢未設定",
-        "streak": "{streak}日連続"
+        "streak": "{streak}日連続",
+        "grade": {
+          "range": "{from}〜{to}年生",
+          "single": "{grade}年生",
+          "kindergarten": "幼稚園",
+          "kToTwo": "K〜2年生",
+          "preK": "プレK"
+        }
       }
     },
     "recovery": {

@@ -18793,7 +18793,26 @@
         "off": "AUS",
         "signOut": "Abmelden",
         "menu": "Menü",
-        "supportLevelA11y": "Unterstützungsstufe {level}"
+        "supportLevelA11y": "Unterstützungsstufe {level}",
+        "setupLink": "Meine Lern-Einstellungen",
+        "setupLinkSub": "Wähl deine Hilfen und wie deine Lektionen aussehen.",
+        "tierName": {
+          "early": "Sanfte Wiese",
+          "middle": "Lern-Baumhaus",
+          "high": "Fokus-Studio"
+        },
+        "tierBand": {
+          "early": "K–5",
+          "middle": "6–8",
+          "high": "9–12"
+        },
+        "helps": {
+          "myOwn": "Ich wähle meine Hilfen",
+          "aLittle": "Ein bisschen Hilfe an",
+          "some": "Einige Hilfen an",
+          "aLot": "Viele Hilfen an",
+          "every": "Alle Hilfen an"
+        }
       },
       "roleBits": {
         "generated": "Erstellt am {date}",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age} Jahre",
         "ageUnknown": "Alter nicht angegeben",
-        "streak": "{streak}-Tage-Serie"
+        "streak": "{streak}-Tage-Serie",
+        "grade": {
+          "range": "Klasse {from}–{to}",
+          "single": "Klasse {grade}",
+          "kindergarten": "Kindergarten",
+          "kToTwo": "Klasse K–2",
+          "preK": "Vorschule"
+        }
       }
     },
     "recovery": {

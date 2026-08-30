@@ -18793,7 +18793,26 @@
         "off": "꺼짐",
         "signOut": "로그아웃",
         "menu": "메뉴",
-        "supportLevelA11y": "지원 수준 {level}"
+        "supportLevelA11y": "지원 수준 {level}",
+        "setupLink": "내 학습 설정",
+        "setupLinkSub": "도움과 수업 화면을 골라 보세요.",
+        "tierName": {
+          "early": "포근한 풀밭",
+          "middle": "공부 나무집",
+          "high": "집중 스튜디오"
+        },
+        "tierBand": {
+          "early": "유치원–5학년",
+          "middle": "6–8학년",
+          "high": "9–12학년"
+        },
+        "helps": {
+          "myOwn": "도움은 내가 골라요",
+          "aLittle": "도움 조금 켜짐",
+          "some": "도움 몇 개 켜짐",
+          "aLot": "도움 많이 켜짐",
+          "every": "모든 도움 켜짐"
+        }
       },
       "roleBits": {
         "generated": "{date} 생성",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age}세",
         "ageUnknown": "나이 미입력",
-        "streak": "{streak}일 연속"
+        "streak": "{streak}일 연속",
+        "grade": {
+          "range": "{from}–{to}학년",
+          "single": "{grade}학년",
+          "kindergarten": "유치원",
+          "kToTwo": "유치원–2학년",
+          "preK": "유치원 준비"
+        }
       }
     },
     "recovery": {

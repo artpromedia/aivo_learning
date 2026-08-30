@@ -18793,7 +18793,26 @@
         "off": "DESACTIVADO",
         "signOut": "Cerrar sesión",
         "menu": "Menú",
-        "supportLevelA11y": "Nivel de apoyo {level}"
+        "supportLevelA11y": "Nivel de apoyo {level}",
+        "setupLink": "Mis ajustes de aprendizaje",
+        "setupLinkSub": "Elige tus ayudas y cómo se ven las lecciones.",
+        "tierName": {
+          "early": "Pradera Suave",
+          "middle": "Casita del Árbol",
+          "high": "Estudio de Enfoque"
+        },
+        "tierBand": {
+          "early": "K–5",
+          "middle": "6–8",
+          "high": "9–12"
+        },
+        "helps": {
+          "myOwn": "Yo elijo mis ayudas",
+          "aLittle": "Un poquito de ayuda activada",
+          "some": "Algunas ayudas activadas",
+          "aLot": "Muchas ayudas activadas",
+          "every": "Todas las ayudas activadas"
+        }
       },
       "roleBits": {
         "generated": "Generado el {date}",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age} años",
         "ageUnknown": "Edad no indicada",
-        "streak": "racha de {streak} días"
+        "streak": "racha de {streak} días",
+        "grade": {
+          "range": "Grados {from}–{to}",
+          "single": "Grado {grade}",
+          "kindergarten": "Kínder",
+          "kToTwo": "Grados K–2",
+          "preK": "Preescolar"
+        }
       }
     },
     "recovery": {

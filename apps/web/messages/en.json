@@ -19597,7 +19597,26 @@
         "off": "OFF",
         "signOut": "Sign out",
         "menu": "Menu",
-        "supportLevelA11y": "Support level {level}"
+        "supportLevelA11y": "Support level {level}",
+        "setupLink": "My learning setup",
+        "setupLinkSub": "Pick your helps and how lessons look.",
+        "tierName": {
+          "early": "Soft Meadow",
+          "middle": "Study Treehouse",
+          "high": "Focus Studio"
+        },
+        "tierBand": {
+          "early": "K–5",
+          "middle": "6–8",
+          "high": "9–12"
+        },
+        "helps": {
+          "myOwn": "I pick my helps",
+          "aLittle": "A little help on",
+          "some": "Some helps on",
+          "aLot": "Lots of helps on",
+          "every": "Every help on"
+        }
       },
       "roleBits": {
         "generated": "Generated {date}",
@@ -19682,7 +19701,14 @@
       "learnerMeta": {
         "age": "Age {age}",
         "ageUnknown": "Age not provided",
-        "streak": "{streak}-day streak"
+        "streak": "{streak}-day streak",
+        "grade": {
+          "range": "Grades {from}–{to}",
+          "single": "Grade {grade}",
+          "kindergarten": "Kindergarten",
+          "kToTwo": "Grades K–2",
+          "preK": "Pre-K"
+        }
       }
     },
     "recovery": {

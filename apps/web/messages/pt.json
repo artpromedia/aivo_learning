@@ -18793,7 +18793,26 @@
         "off": "DESATIVADO",
         "signOut": "Sair",
         "menu": "Menu",
-        "supportLevelA11y": "Nível de apoio {level}"
+        "supportLevelA11y": "Nível de apoio {level}",
+        "setupLink": "Minha configuração de aprendizado",
+        "setupLinkSub": "Escolha suas ajudas e como as lições aparecem.",
+        "tierName": {
+          "early": "Pradaria Suave",
+          "middle": "Casa da Árvore",
+          "high": "Estúdio do Foco"
+        },
+        "tierBand": {
+          "early": "K–5",
+          "middle": "6–8",
+          "high": "9–12"
+        },
+        "helps": {
+          "myOwn": "Eu escolho minhas ajudas",
+          "aLittle": "Um pouquinho de ajuda ativada",
+          "some": "Algumas ajudas ativadas",
+          "aLot": "Muitas ajudas ativadas",
+          "every": "Todas as ajudas ativadas"
+        }
       },
       "roleBits": {
         "generated": "Gerado em {date}",
@@ -18878,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age} anos",
         "ageUnknown": "Idade não informada",
-        "streak": "sequência de {streak} dias"
+        "streak": "sequência de {streak} dias",
+        "grade": {
+          "range": "Séries {from}–{to}",
+          "single": "Série {grade}",
+          "kindergarten": "Jardim de Infância",
+          "kToTwo": "Séries K–2",
+          "preK": "Pré-K"
+        }
       }
     },
     "recovery": {
