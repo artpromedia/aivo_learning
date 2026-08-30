@@ -1344,6 +1344,19 @@ export class FocusSessionMachine {
 
   /** Adult release — authenticated identity (local) or remote command. */
   async adultRelease(kind: "local" | "remote"): Promise<void> {
+    // An adult release arriving while the machine is already in a release or
+    // recovery state is not a no-op — it is the recovery rail working. It
+    // resumes the OPEN settlement (same clientOperationId), which is exactly
+    // what a remote command sent for a settled-but-unverified session, or a
+    // parent tapping release on the recovery screen, is asking for.
+    if (
+      this.state === "recovery_required" ||
+      this.state === "release_verification_failed" ||
+      this.state === "releasing_platform"
+    ) {
+      await this.retrySettlement();
+      return;
+    }
     if (!this.isProtected()) return;
     // The remote command rail (requested -> delivered) is expressed as
     // settlement WAYPOINTS rather than transitions taken before the call, so

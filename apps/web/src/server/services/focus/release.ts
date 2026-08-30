@@ -32,7 +32,12 @@ import { publish } from "../../events/bus";
 import { EVENTS, type FocusReleaseEventPayload } from "../../events/types";
 import { checkRateLimitPolicy } from "../../core/ratelimit";
 import { sessionSecret } from "@/lib/auth/cookie-crypto";
-import { activeFocusSession, settleFocusSession } from "./sessions";
+import {
+  activeFocusSession,
+  focusSessionsAwaitingRecovery,
+  settleFocusSession,
+  type FocusSessionView,
+} from "./sessions";
 import { effectiveFocusPolicyForDevice } from "./policy";
 
 /** A requested/delivered command older than this lazily times out on read. */
@@ -133,10 +138,32 @@ export function releaseRoleFor(actor: Actor): FocusReleaseRole | null {
 export type ReleaseRequestError = "NOT_FOUND" | "NO_ACTIVE_SESSION" | "ROLE_NOT_PERMITTED";
 
 /**
- * Create a remote release command for the device's ACTIVE session. The
- * caller's release role must be allowed by the session learner's effective
- * policy `releaseRoles` (platform_support is a later wave). Delivery rides
- * the sync command channel; nothing here claims a release happened.
+ * The session an adult release/recovery rail may act on: the ACTIVE session,
+ * or — exactly as important — the newest settled session whose native release
+ * was never verified. A device in recovery_required got there BY settling its
+ * operation unverified, so a rail gated only on "active" would refuse the one
+ * device the rail exists for: the adult could neither mint a recovery QR nor
+ * send a release command for a tablet that may still be holding a child.
+ * Nothing here weakens the active-session path; it widens reachability only
+ * to rows the recovery queue already reports.
+ */
+async function releasableFocusSession(
+  db: Db,
+  device: s.DeviceRow,
+): Promise<FocusSessionView | null> {
+  const active = await activeFocusSession(db, device);
+  if (active) return active;
+  const [pending] = await focusSessionsAwaitingRecovery(db, device);
+  return pending ?? null;
+}
+
+/**
+ * Create a remote release command for the device's ACTIVE session — or for
+ * its newest settled-but-UNVERIFIED one (the recovery channel; see
+ * releasableFocusSession). The caller's release role must be allowed by the
+ * session learner's effective policy `releaseRoles` (platform_support is a
+ * later wave). Delivery rides the sync command channel; nothing here claims
+ * a release happened.
  */
 export async function requestRemoteRelease(
   db: Db,
@@ -148,7 +175,7 @@ export async function requestRemoteRelease(
     .from(s.devices)
     .where(and(eq(s.devices.tenantId, actor.tenantId), eq(s.devices.id, args.deviceId)));
   if (!device) return { error: "NOT_FOUND" };
-  const active = await activeFocusSession(db, device);
+  const active = await releasableFocusSession(db, device);
   if (!active) return { error: "NO_ACTIVE_SESSION" };
 
   const role = releaseRoleFor(actor);
@@ -328,29 +355,32 @@ export async function verifyRelease(
     .returning();
   if (!verified) return { error: "BAD_STATE" };
 
-  // Settle the targeted session as adult-released (idempotent when the device
-  // already reported its own terminal for the operation).
+  // Settle the targeted session as adult-released. Deliberately NOT gated on
+  // the session still being active: when the device already settled the
+  // operation UNVERIFIED (its own terminal beat this callback), this verified
+  // evidence is exactly what upgrades that row — settleFocusSession keys on
+  // the clientOperationId, keeps the first outcome, and moves releaseVerified
+  // upward only. Gating on "active" here would strand the row unverified with
+  // the confirming evidence in hand.
   let learnerId = device.id;
   if (verified.sessionId) {
     const [session] = await db.select().from(s.focusSessions).where(eq(s.focusSessions.id, verified.sessionId));
     if (session) {
       learnerId = session.learnerId;
-      if (session.state === "active") {
-        await settleFocusSession(db, device, {
-          protocolVersion: 2,
-          clientOperationId: session.clientOperationId,
-          serverSessionId: session.id,
-          outcome: "released",
-          reason: "adult_release_remote",
-          // The DEVICE reported this verification through the authenticated
-          // verify callback, so it is real platform evidence — this branch is
-          // unreachable unless evidence.releaseVerified was true.
-          releaseVerified: true,
-          releaseEvidence: evidence.releaseEvidence ?? "released",
-          occurredAt: now.toISOString(),
-          start: null,
-        });
-      }
+      await settleFocusSession(db, device, {
+        protocolVersion: 2,
+        clientOperationId: session.clientOperationId,
+        serverSessionId: session.id,
+        outcome: "released",
+        reason: "adult_release_remote",
+        // The DEVICE reported this verification through the authenticated
+        // verify callback, so it is real platform evidence — this branch is
+        // unreachable unless evidence.releaseVerified was true.
+        releaseVerified: true,
+        releaseEvidence: evidence.releaseEvidence ?? "released",
+        occurredAt: now.toISOString(),
+        start: null,
+      });
     }
   }
 
@@ -410,7 +440,10 @@ export async function issueRecoveryChallenge(
     .from(s.devices)
     .where(and(eq(s.devices.tenantId, actor.tenantId), eq(s.devices.id, args.deviceId)));
   if (!device) return { error: "NOT_FOUND" };
-  const active = await activeFocusSession(db, device);
+  // Recovery QRs are for stuck devices above all: a settled-but-unverified
+  // session is mintable, bound to the SAME clientOperationId the device is
+  // still trying to settle (releasableFocusSession).
+  const active = await releasableFocusSession(db, device);
   if (!active) return { error: "NO_ACTIVE_SESSION" };
 
   const expiresAt = new Date(Date.now() + FOCUS_RECOVERY_QR.ttlMinutes * 60_000);

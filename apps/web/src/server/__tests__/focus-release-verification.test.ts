@@ -338,6 +338,56 @@ describe("the recovery channel survives everything except verification", () => {
     expect((await row("op-rv-kill")).releaseVerified).toBe(true);
   });
 
+  it("the adult rails stay reachable for a settled-but-UNVERIFIED session", async () => {
+    const { requestRemoteRelease, issueRecoveryChallenge } = await import("../services/focus/release");
+    await startFocusSession(db, pad, startReq({ clientOperationId: "op-rv-rail" }));
+    await settleFocusSession(db, pad, terminal({ clientOperationId: "op-rv-rail" }));
+    // The session is settled and unverified: the device may still be held.
+    expect((await focusSessionsAwaitingRecovery(db, pad)).length).toBe(1);
+
+    // A remote release command CAN still be created for it...
+    const release = await requestRemoteRelease(db, admin, { deviceId: pad.id });
+    if ("error" in release) throw new Error(`rail closed: ${release.error}`);
+    expect(release.release.state).toBe("requested");
+
+    // ...and a recovery QR CAN still be minted, bound to the SAME operation.
+    const challenge = await issueRecoveryChallenge(db, admin, { deviceId: pad.id });
+    if ("error" in challenge) throw new Error(`recovery closed: ${challenge.error}`);
+    const [challengeRow] = await db
+      .select()
+      .from(s.focusRecoveryChallenges)
+      .where(eq(s.focusRecoveryChallenges.id, challenge.challengeId));
+    expect(challengeRow.clientOperationId).toBe("op-rv-rail");
+  });
+
+  it("the verify callback upgrades a session the device already settled unverified", async () => {
+    const { requestRemoteRelease, acknowledgeRelease, verifyRelease } = await import("../services/focus/release");
+    await startFocusSession(db, pad, startReq({ clientOperationId: "op-rv-verify-up" }));
+    // The device's own terminal lands first, unverified.
+    await settleFocusSession(db, pad, terminal({ clientOperationId: "op-rv-verify-up" }));
+    // Adult sends the remote release for the recovery row; device acks, then
+    // reports verified through the callback.
+    const release = await requestRemoteRelease(db, admin, { deviceId: pad.id });
+    if ("error" in release) throw new Error("rail closed");
+    await db
+      .update(s.focusReleaseCommands)
+      .set({ state: "delivered", deliveredAt: new Date() })
+      .where(eq(s.focusReleaseCommands.id, release.release.id));
+    const acked = await acknowledgeRelease(db, pad, release.release.id);
+    if ("error" in acked) throw new Error("ack failed");
+    const verified = await verifyRelease(db, pad, release.release.id, {
+      releaseVerified: true,
+      releaseEvidence: "released",
+    });
+    if ("error" in verified) throw new Error("verify failed");
+    expect(verified.release.state).toBe("completed");
+    // The settled row upgraded: outcome immutable, verification moved upward.
+    const stored = await row("op-rv-verify-up");
+    expect(stored.outcome).toBe("released");
+    expect(stored.releaseVerified).toBe(true);
+    expect(focusSessionNeedsRecovery(stored)).toBe(false);
+  });
+
   it("the per-platform kill blocks only its own tier", async () => {
     process.env.AIVO_KILL_FOCUS_MANAGED_ANDROID = "1";
     expect(focusStartKilled("managed_android_lock_task", "managed_android_lock_task")).toBe(true);
