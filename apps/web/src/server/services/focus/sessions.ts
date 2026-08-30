@@ -22,11 +22,12 @@
  * single audit trail for v2); the v1 routes stay fully functional for old
  * Pad clients, which simply never send a clientOperationId.
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import {
   isProtectedSessionType,
   isFocusCapability,
   FOCUS_RELEASE_REASONS,
+  type FocusNativeReleaseEvidence,
   type FocusSessionStartRequest,
   type FocusSessionStartResponse,
   type FocusSessionTerminalRequest,
@@ -34,6 +35,12 @@ import {
   type FocusTerminalOutcome,
   type FocusReleaseReason,
 } from "@aivo/focus-contract";
+import {
+  killSwitchEnvVar,
+  isFocusGloballyKilled,
+  readBooleanFromSource,
+  type EnterpriseFlagKey,
+} from "@aivo/feature-flags";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { appendAudit } from "../../core/audit";
@@ -62,9 +69,31 @@ export interface FocusSessionView {
   state: "active" | "settled";
   outcome: FocusTerminalOutcome | null;
   releaseReason: FocusReleaseReason | null;
+  /**
+   * Whether the DEVICE confirmed the platform protection was released.
+   * null = no terminal yet, or a row that predates the column. Never
+   * defaulted to true: every reader must decide what to do with "unknown"
+   * rather than be handed a fabricated success.
+   */
+  releaseVerified: boolean | null;
+  releaseEvidence: FocusNativeReleaseEvidence | null;
+  releaseAttempts: number;
+  quarantined: boolean;
+  /**
+   * TRUE while this session is settled but its release was never verified:
+   * the device may still be holding a learner, and the adult recovery
+   * channel must stay open. Quarantine does not clear it.
+   */
+  recoveryRequired: boolean;
   startedAt: string;
   localDeadline: string;
   settledAt: string | null;
+  releaseVerifiedAt: string | null;
+}
+
+/** A settled row whose release the device never confirmed. */
+export function focusSessionNeedsRecovery(row: s.FocusSessionRow): boolean {
+  return row.state === "settled" && row.releaseVerified !== true;
 }
 
 function toView(row: s.FocusSessionRow): FocusSessionView {
@@ -83,9 +112,15 @@ function toView(row: s.FocusSessionRow): FocusSessionView {
     state: row.state as "active" | "settled",
     outcome: (row.outcome as FocusTerminalOutcome | null) ?? null,
     releaseReason: (row.releaseReason as FocusReleaseReason | null) ?? null,
+    releaseVerified: row.releaseVerified ?? null,
+    releaseEvidence: (row.releaseEvidence as FocusNativeReleaseEvidence | null) ?? null,
+    releaseAttempts: row.releaseAttempts ?? 0,
+    quarantined: row.quarantined === true,
+    recoveryRequired: focusSessionNeedsRecovery(row),
     startedAt: new Date(row.startedAt).toISOString(),
     localDeadline: new Date(row.localDeadline).toISOString(),
     settledAt: row.settledAt ? new Date(row.settledAt).toISOString() : null,
+    releaseVerifiedAt: row.releaseVerifiedAt ? new Date(row.releaseVerifiedAt).toISOString() : null,
   };
 }
 
@@ -136,7 +171,18 @@ async function expireIfOverdue(db: Db, device: s.DeviceRow, row: s.FocusSessionR
   const now = new Date();
   const [updated] = await db
     .update(s.focusSessions)
-    .set({ state: "settled", outcome: "expired", releaseReason: "offline_deadline", settledAt: now })
+    .set({
+      state: "settled",
+      outcome: "expired",
+      releaseReason: "offline_deadline",
+      settledAt: now,
+      // The SERVER expired this row. It has no device evidence at all, so it
+      // records none: release_verified stays false and the session shows as
+      // needing recovery until the device's own terminal arrives carrying
+      // real evidence (which then settles the SAME clientOperationId).
+      releaseVerified: false,
+      releaseEvidence: "unknown",
+    })
     .where(and(eq(s.focusSessions.id, row.id), eq(s.focusSessions.state, "active")))
     .returning();
   if (!updated) return row; // concurrent transition won
@@ -173,7 +219,43 @@ export type FocusStartError =
   | "POLICY_DISABLED"
   | "LEARNER_NOT_LINKED"
   | "SESSION_REF_MISMATCH"
+  | "KILL_SWITCH"
   | "INVALID";
+
+/** Which per-platform kill switch governs a capability, if any. */
+const CAPABILITY_KILL_FLAG: Partial<Record<string, EnterpriseFlagKey>> = {
+  ios_family_controls: "focusIosShields",
+  ios_family_controls_guided_access: "focusIosShields",
+  ios_supervised_single_app: "focusIosShields",
+  android_screen_pinning: "focusAndroidPinning",
+  managed_android_lock_task: "focusManagedAndroid",
+};
+
+/**
+ * Kill switches, evaluated on the START path ONLY.
+ *
+ * A kill is an incident control: it stops NEW Focus sessions instantly,
+ * globally or per platform tier. It is deliberately NOT consulted anywhere
+ * else in this file — not on the terminal path, not on the recovery queue,
+ * not on lazy expiry, not on the sync reconciliation. A kill that could
+ * refuse a terminal or hide a recovery row would leave a child inside a
+ * protected device with the one channel that could free them switched off,
+ * which is the exact opposite of what an incident control is for. Sessions
+ * already running settle through their idempotent terminal path, and
+ * settled-but-unverified rows stay in the recovery queue untouched.
+ */
+export function focusStartKilled(
+  requestedCapability: string,
+  verifiedCapability: string,
+  env: Record<string, string | undefined> = process.env as Record<string, string | undefined>,
+): boolean {
+  if (isFocusGloballyKilled(env)) return true;
+  for (const capability of [verifiedCapability, requestedCapability]) {
+    const key = CAPABILITY_KILL_FLAG[capability];
+    if (key && readBooleanFromSource(env, killSwitchEnvVar(key), false)) return true;
+  }
+  return false;
+}
 
 /**
  * Validate the session reference against the local lesson-shell store where
@@ -206,6 +288,12 @@ export async function startFocusSession(
 
   const serverTime = () => new Date().toISOString();
 
+  // Kill switch — NEW starts only, and never a replay: a device replaying an
+  // operation it already opened is not starting a session, it is finishing
+  // one, and refusing it would strand it. The replay branch runs first for
+  // exactly that reason.
+  const killedNewStart = focusStartKilled(req.requestedCapability, req.verifiedCapability);
+
   // Replay path: the operation already exists for this device.
   const [existing] = await db
     .select()
@@ -222,6 +310,23 @@ export async function startFocusSession(
       },
       session: toView(settled),
     };
+  }
+
+  if (killedNewStart) {
+    await appendAudit(db, {
+      tenantId: device.tenantId,
+      ...deviceActor(device),
+      action: "focus_session_start",
+      resource: `device/${device.id}/focus-session`,
+      subjectId: req.learnerId,
+      outcome: "Blocked",
+      details: {
+        reason: "kill_switch",
+        requestedCapability: req.requestedCapability,
+        verifiedCapability: req.verifiedCapability,
+      },
+    });
+    return { error: "KILL_SWITCH" };
   }
 
   // Learner link validation: BYOD devices only ever protect their LINKED
@@ -287,7 +392,18 @@ export async function startFocusSession(
     const now = new Date();
     const [superseded] = await db
       .update(s.focusSessions)
-      .set({ state: "settled", outcome: "expired", releaseReason: "session_end", settledAt: now })
+      .set({
+        state: "settled",
+        outcome: "expired",
+        releaseReason: "session_end",
+        settledAt: now,
+        // Superseded by a NEW session on the same device: the device is
+        // demonstrably running Focus again, but nothing verified that the
+        // OLD session's platform protection came down. Record the honest
+        // unknown rather than a success nobody observed.
+        releaseVerified: false,
+        releaseEvidence: "unknown",
+      })
       .where(and(eq(s.focusSessions.id, stale.id), eq(s.focusSessions.state, "active")))
       .returning();
     if (superseded) {
@@ -404,10 +520,42 @@ export async function startFocusSession(
 }
 
 /**
+ * Normalize the device's release evidence. An envelope from an older build
+ * carries no `releaseEvidence`, so it is derived from `releaseVerified` —
+ * true means the device observed the release, false means it could not, and
+ * "could not" is recorded as "unknown", never as a release.
+ */
+function terminalEvidence(req: FocusSessionTerminalRequest): FocusNativeReleaseEvidence {
+  const supplied = req.releaseEvidence;
+  if (supplied === "released" || supplied === "held" || supplied === "unknown") {
+    // A device that says "released" but sets releaseVerified false is
+    // contradicting itself. Take the pessimistic half of the contradiction.
+    if (supplied === "released" && req.releaseVerified !== true) return "unknown";
+    return supplied;
+  }
+  return req.releaseVerified === true ? "released" : "unknown";
+}
+
+/**
  * Settle a session by clientOperationId — works even when the start never
  * landed (reconstructed from the echoed start envelope). Idempotent and
  * out-of-order safe: once settled, the FIRST outcome is the truth and every
  * replay returns it.
+ *
+ * RELEASE VERIFICATION IS SEPARATE FROM THE OUTCOME, and follows one rule:
+ * the recorded `releaseVerified` may only ever move UPWARD, and only on real
+ * device evidence.
+ *
+ *  - A releaseVerified:false terminal is stored as false. Nothing normalizes,
+ *    defaults or back-fills it to true — not a retry, not a replay, not a
+ *    quarantine, not a billing change, not the passage of time.
+ *  - A LATER terminal for the SAME clientOperationId that carries verified
+ *    evidence upgrades the row to true and stamps release_verified_at. That
+ *    is how a device that finally releases settles the operation it already
+ *    opened, instead of opening a second one.
+ *  - A later UNVERIFIED terminal never downgrades a verified row.
+ *  - Quarantine is recorded in its own column. It is not a release, and a
+ *    quarantined row keeps whatever release_verified it honestly has.
  */
 export async function settleFocusSession(
   db: Db,
@@ -419,6 +567,13 @@ export async function settleFocusSession(
   if (!(FOCUS_RELEASE_REASONS as readonly string[]).includes(req.reason)) return { error: "INVALID" };
   const occurredAt = new Date(req.occurredAt);
   const endedAt = Number.isFinite(occurredAt.getTime()) ? occurredAt : new Date();
+  const evidence = terminalEvidence(req);
+  const verified = req.releaseVerified === true && evidence === "released";
+  const quarantined = req.reason === "quarantined";
+  const attempts =
+    typeof req.releaseAttempts === "number" && Number.isFinite(req.releaseAttempts)
+      ? Math.max(0, Math.min(99, Math.trunc(req.releaseAttempts)))
+      : 0;
 
   const [existing] = await db
     .select()
@@ -453,6 +608,11 @@ export async function settleFocusSession(
         outcome,
         releaseReason: req.reason,
         settledAt: endedAt,
+        releaseVerified: verified,
+        releaseEvidence: evidence,
+        releaseVerifiedAt: verified ? endedAt : null,
+        releaseAttempts: attempts,
+        quarantined,
       })
       .onConflictDoNothing({ target: [s.focusSessions.deviceId, s.focusSessions.clientOperationId] })
       .returning();
@@ -471,7 +631,16 @@ export async function settleFocusSession(
         action: "focus_session_settle",
         resource: `device/${device.id}/focus-session/${row.id}`,
         subjectId: row.learnerId,
-        details: { clientOperationId: req.clientOperationId, outcome, reason: req.reason, reconstructed: true },
+        details: {
+          clientOperationId: req.clientOperationId,
+          outcome,
+          reason: req.reason,
+          reconstructed: true,
+          releaseVerified: verified,
+          releaseEvidence: evidence,
+          releaseAttempts: attempts,
+          quarantined,
+        },
       });
       await publishSettled(db, row, outcome, req.reason);
     }
@@ -480,6 +649,8 @@ export async function settleFocusSession(
         serverSessionId: settledRow.id,
         settled: true,
         outcome: (settledRow.outcome as FocusTerminalOutcome) ?? outcome,
+        releaseVerified: settledRow.releaseVerified === true,
+        recoveryRequired: focusSessionNeedsRecovery(settledRow),
         serverTime: new Date().toISOString(),
       },
     };
@@ -489,7 +660,17 @@ export async function settleFocusSession(
   // already-settled row replays the recorded outcome.
   const [updated] = await db
     .update(s.focusSessions)
-    .set({ state: "settled", outcome, releaseReason: req.reason, settledAt: endedAt })
+    .set({
+      state: "settled",
+      outcome,
+      releaseReason: req.reason,
+      settledAt: endedAt,
+      releaseVerified: verified,
+      releaseEvidence: evidence,
+      releaseVerifiedAt: verified ? endedAt : null,
+      releaseAttempts: attempts,
+      quarantined,
+    })
     .where(and(eq(s.focusSessions.id, existing.id), eq(s.focusSessions.state, "active")))
     .returning();
   if (updated) {
@@ -500,22 +681,141 @@ export async function settleFocusSession(
       action: "focus_session_settle",
       resource: `device/${device.id}/focus-session/${updated.id}`,
       subjectId: updated.learnerId,
-      details: { clientOperationId: req.clientOperationId, outcome, reason: req.reason, releaseVerified: req.releaseVerified },
+      details: {
+        clientOperationId: req.clientOperationId,
+        outcome,
+        reason: req.reason,
+        releaseVerified: verified,
+        releaseEvidence: evidence,
+        releaseAttempts: attempts,
+        quarantined,
+      },
     });
     await publishSettled(db, updated, outcome, req.reason);
     return {
-      response: { serverSessionId: updated.id, settled: true, outcome, serverTime: new Date().toISOString() },
+      response: {
+        serverSessionId: updated.id,
+        settled: true,
+        outcome,
+        releaseVerified: verified,
+        recoveryRequired: focusSessionNeedsRecovery(updated),
+        serverTime: new Date().toISOString(),
+      },
     };
   }
-  const [current] = await db.select().from(s.focusSessions).where(eq(s.focusSessions.id, existing.id));
+
+  // Already settled. The OUTCOME is immutable — the first terminal wins and
+  // every replay reads it back. Release VERIFICATION is not: a later terminal
+  // carrying real verified evidence for this same clientOperationId settles
+  // the operation the device already opened, which is the whole point of the
+  // recovery rail. The upgrade is guarded on release_verified so a concurrent
+  // duplicate cannot double-stamp, and it only ever moves false/null → true.
+  const [settled] = await db
+    .select()
+    .from(s.focusSessions)
+    .where(eq(s.focusSessions.id, existing.id));
+  let current = settled;
+  if (verified && current.releaseVerified !== true) {
+    const [upgraded] = await db
+      .update(s.focusSessions)
+      .set({
+        releaseVerified: true,
+        releaseEvidence: "released",
+        releaseVerifiedAt: endedAt,
+        releaseAttempts: Math.max(current.releaseAttempts ?? 0, attempts),
+        ...(quarantined ? { quarantined: true } : {}),
+      })
+      .where(
+        and(
+          eq(s.focusSessions.id, current.id),
+          eq(s.focusSessions.state, "settled"),
+          // Guard on the value we read, so a concurrent verified terminal
+          // stamps exactly once.
+          current.releaseVerified === null
+            ? isNull(s.focusSessions.releaseVerified)
+            : eq(s.focusSessions.releaseVerified, false),
+        ),
+      )
+      .returning();
+    if (upgraded) {
+      current = upgraded;
+      await appendAudit(db, {
+        tenantId: device.tenantId,
+        ...deviceActor(device),
+        action: "focus_session_release_verified",
+        resource: `device/${device.id}/focus-session/${current.id}`,
+        subjectId: current.learnerId,
+        details: {
+          clientOperationId: req.clientOperationId,
+          outcome: (current.outcome as FocusTerminalOutcome) ?? outcome,
+          reason: req.reason,
+          releaseAttempts: attempts,
+          // The settled outcome is untouched; only the verification moved.
+          upgradedFrom: settled.releaseVerified === false ? "false" : "unknown",
+        },
+      });
+    } else {
+      const [reread] = await db
+        .select()
+        .from(s.focusSessions)
+        .where(eq(s.focusSessions.id, current.id));
+      current = reread;
+    }
+  } else if (!verified && current.releaseVerified === true) {
+    // A later UNVERIFIED terminal for an already-verified operation. The
+    // verified fact stands (it was observed); the contradiction is audited so
+    // a device flapping between states is visible to operators rather than
+    // silently rewriting history in either direction.
+    await appendAudit(db, {
+      tenantId: device.tenantId,
+      ...deviceActor(device),
+      action: "focus_session_settle",
+      resource: `device/${device.id}/focus-session/${current.id}`,
+      subjectId: current.learnerId,
+      outcome: "Blocked",
+      details: {
+        clientOperationId: req.clientOperationId,
+        reason: "unverified_terminal_after_verified_release",
+        releaseEvidence: evidence,
+      },
+    });
+  }
   return {
     response: {
       serverSessionId: current.id,
       settled: true,
       outcome: (current.outcome as FocusTerminalOutcome) ?? outcome,
+      releaseVerified: current.releaseVerified === true,
+      recoveryRequired: focusSessionNeedsRecovery(current),
       serverTime: new Date().toISOString(),
     },
   };
+}
+
+/**
+ * Settled Focus sessions on this device whose release was never verified.
+ * This is the RECOVERY CHANNEL: the rows an adult surface, the operator
+ * console and the device's own retry all read to know a device may still be
+ * holding a learner. Nothing in billing, entitlement, roster or kill-switch
+ * handling deletes these rows — they are settled by verification, never by
+ * a state change somewhere else in the product.
+ */
+export async function focusSessionsAwaitingRecovery(
+  db: Db,
+  device: s.DeviceRow,
+): Promise<FocusSessionView[]> {
+  const rows = await db
+    .select()
+    .from(s.focusSessions)
+    .where(
+      and(
+        eq(s.focusSessions.tenantId, device.tenantId),
+        eq(s.focusSessions.deviceId, device.id),
+        eq(s.focusSessions.state, "settled"),
+      ),
+    )
+    .orderBy(desc(s.focusSessions.settledAt));
+  return rows.filter(focusSessionNeedsRecovery).map(toView);
 }
 
 /**
@@ -538,7 +838,20 @@ export async function safelyEndActiveFocusSessions(
   for (const row of open) {
     const [updated] = await db
       .update(s.focusSessions)
-      .set({ state: "settled", outcome: "released", releaseReason: reason, settledAt: now })
+      .set({
+        state: "settled",
+        outcome: "released",
+        releaseReason: reason,
+        settledAt: now,
+        // A server-side safe end (device removed, link reassigned, learner
+        // removed, entitlement revoked) is a BOOKKEEPING settlement: no
+        // device confirmed anything. It is recorded unverified so the row
+        // stays in the recovery queue until the device's own terminal
+        // arrives, and so a billing or roster change can never look like a
+        // verified release of a device that is still holding a child.
+        releaseVerified: false,
+        releaseEvidence: "unknown",
+      })
       .where(and(eq(s.focusSessions.id, row.id), eq(s.focusSessions.state, "active")))
       .returning();
     if (!updated) continue;

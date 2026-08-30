@@ -15,7 +15,10 @@
  *  - the link-recovery surface (fail-closed routing must never dead-end),
  *  - adult release and EMERGENCY assistance — machine-level actions
  *    (FocusSessionMachine.adultRelease / emergencyRelease) that bypass the
- *    guard entirely; emergency requires no adult auth, ever.
+ *    guard entirely; emergency requires no adult auth, ever. The emergency
+ *    and adult-recovery DESTINATIONS are additionally in the always-allowed
+ *    set, so a learner behind an unverified release can still be routed to
+ *    help even when the surface that hosts the in-place panel is gone.
  *
  * A blocked attempt produces a typed event (the surfaces agent renders the
  * supportive card from it — this module renders NOTHING).
@@ -69,6 +72,26 @@ export const FOCUS_ALWAYS_ALLOWED_SCREENS: ReadonlySet<string> = new Set([
   "calm", // sensory workspace / breathing (regulation support)
   "special-needs", // accessibility supports the learner depends on
   "link-recovery", // fail-closed link routing must never dead-end
+  // Emergency assistance and the adult recovery surface. A release that
+  // could not be verified leaves the device possibly still protected; the
+  // ONE thing that must never happen then is the learner or the adult being
+  // unable to reach help because the guard was still holding the door. These
+  // are reachable in every state, with zero network, and are never gated by
+  // a flag, a policy, an entitlement or a kill switch.
+  "emergency",
+  "focus-recovery",
+]);
+
+/**
+ * Destinations that stay reachable even while cold-start recovery is still
+ * settling. Routed intents normally wait for recovery so a deep link cannot
+ * outrun re-engagement, but emergency assistance waits for nothing.
+ */
+export const FOCUS_RECOVERY_PENDING_ALLOWED_SCREENS: ReadonlySet<string> = new Set([
+  "emergency",
+  "focus-recovery",
+  "calm",
+  "special-needs",
 ]);
 
 /** The screens that ARE the protected activity, per session type. */
@@ -111,6 +134,13 @@ export function evaluateFocusNavAttempt(
     ctx.recoveryPending &&
     (attempt.kind === "deep_link" || attempt.kind === "push_route" || attempt.kind === "relaunch_route")
   ) {
+    // Emergency and accessibility destinations never wait for recovery.
+    if (
+      attempt.targetScreen !== null &&
+      FOCUS_RECOVERY_PENDING_ALLOWED_SCREENS.has(attempt.targetScreen)
+    ) {
+      return { allow: true };
+    }
     return { allow: false, reason: "recovery_pending", attempt };
   }
 

@@ -31,7 +31,15 @@ const Body = z.object({
   serverSessionId: z.string().nullable().default(null),
   outcome: z.enum(["completed", "released", "expired", "overridden"]),
   reason: z.string().min(1),
+  /** The device's honest verdict; the server never normalizes false to true. */
   releaseVerified: z.boolean(),
+  /**
+   * Tri-state evidence behind releaseVerified. Optional so envelopes queued
+   * by an older build still settle; absent is derived from releaseVerified.
+   */
+  releaseEvidence: z.enum(["released", "held", "unknown"]).optional(),
+  /** Native release attempts behind this verdict (telemetry + recovery UI). */
+  releaseAttempts: z.number().int().min(0).max(99).optional(),
   occurredAt: z.string().min(1),
   /** Echo of the start envelope — settles the operation even when the start
    *  response (or the start itself) was lost. */
