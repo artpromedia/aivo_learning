@@ -170,4 +170,16 @@ export interface FocusSyncResponse {
   } | null;
   commands: FocusDeviceCommand[];
   commandCursor: string | null;
+  /**
+   * Settled sessions on this device whose release was never VERIFIED — the
+   * server's view of the recovery queue, so a device that lost (or already
+   * cleared) its local record still learns it has an operation to finish.
+   * Optional on the wire: older servers omit it, and absence means only
+   * "the server did not say", never "nothing is stranded".
+   */
+  awaitingRecovery?: Array<{
+    serverSessionId: string;
+    clientOperationId: string;
+    settledAt: string | null;
+  }>;
 }

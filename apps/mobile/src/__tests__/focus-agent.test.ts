@@ -195,10 +195,53 @@ function machinePort(overrides: Partial<FocusSyncMachinePort> = {}): {
       calls.push("quarantine");
     },
     isSessionActive: () => false,
+    async retrySettlement() {
+      calls.push("retrySettlement");
+    },
     ...overrides,
   };
   return { port, calls };
 }
+
+test("a server-known strand for the device's OWN operation resumes the settlement", async () => {
+  const kv = memoryStore();
+  const stores = {
+    policyStore: createFocusPolicyStore(kv),
+    entitlementStore: createFocusEntitlementStore(kv),
+    cursorStore: createFocusCursorStore(kv),
+  };
+  const { port, calls } = machinePort({
+    activeClientOperationId: () => "op-stranded",
+    isSessionActive: () => true,
+  });
+  await applyFocusSyncResponse(
+    syncResponse({
+      awaitingRecovery: [
+        { serverSessionId: "srv-1", clientOperationId: "op-stranded", settledAt: null },
+      ],
+    }),
+    { ...stores, machine: port, now: () => 2_000_000 },
+  );
+  assert.ok(calls.includes("retrySettlement"), "the machine resumes its open settlement");
+
+  // A strand for an operation this device no longer carries is NOT resumed —
+  // there is no local truth to finish with; the adult rails own that path.
+  const kv2 = memoryStore();
+  const other = machinePort({ activeClientOperationId: () => "op-different", isSessionActive: () => true });
+  await applyFocusSyncResponse(
+    syncResponse({
+      awaitingRecovery: [{ serverSessionId: "srv-2", clientOperationId: "op-gone", settledAt: null }],
+    }),
+    {
+      policyStore: createFocusPolicyStore(kv2),
+      entitlementStore: createFocusEntitlementStore(kv2),
+      cursorStore: createFocusCursorStore(kv2),
+      machine: other.port,
+      now: () => 2_000_000,
+    },
+  );
+  assert.ok(!other.calls.includes("retrySettlement"));
+});
 
 function syncResponse(overrides: Partial<FocusSyncResponse> = {}): FocusSyncResponse {
   return {

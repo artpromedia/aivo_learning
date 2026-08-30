@@ -5795,7 +5795,8 @@
           "completed": "已完成",
           "released": "由成人解除",
           "overridden": "由成人解除",
-          "expired": "时间已满"
+          "expired": "时间已满",
+          "recovery": "需要成人完成解锁"
         }
       },
       "privacy": {

@@ -5795,7 +5795,8 @@
           "completed": "Abgeschlossen",
           "released": "Von einem Erwachsenen freigegeben",
           "overridden": "Von einem Erwachsenen freigegeben",
-          "expired": "Zeit erreicht"
+          "expired": "Zeit erreicht",
+          "recovery": "Ein Erwachsener muss die Freigabe abschließen"
         }
       },
       "privacy": {

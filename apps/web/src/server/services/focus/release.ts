@@ -328,7 +328,16 @@ export async function verifyRelease(
   if (row.state === "completed") return { release: toView(row) }; // idempotent
   if (row.state !== "device_acknowledged") return { error: "BAD_STATE" };
 
-  if (!evidence.releaseVerified) {
+  // A contradictory envelope — releaseVerified:true with evidence saying the
+  // protection is still up or unqueried — is treated as UNVERIFIED, mirroring
+  // terminalEvidence's pessimism. Without this the rail marked the command
+  // completed ("Released" renders) while the session row honestly stayed
+  // unverified: two surfaces telling the adult opposite things.
+  const claimVerified =
+    evidence.releaseVerified === true &&
+    evidence.releaseEvidence !== "held" &&
+    evidence.releaseEvidence !== "unknown";
+  if (!claimVerified) {
     const [failed] = await db
       .update(s.focusReleaseCommands)
       .set({ state: "failed", detail: (evidence.detail ?? "native_release_unverified").slice(0, 240) })

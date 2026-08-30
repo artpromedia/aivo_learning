@@ -20,6 +20,9 @@ const OUTCOME_TONE: Record<string, string> = {
   released: "bg-sky-50 text-sky-700",
   overridden: "bg-sky-50 text-sky-700",
   expired: "bg-surface text-muted-strong",
+  // A settled row whose release was never device-verified is not an ended
+  // session: the pill says an adult is still needed, in the warn tone.
+  recovery: "bg-amber-50 text-amber-800",
 };
 
 export function FocusSessionHistoryCard({
@@ -44,7 +47,10 @@ export function FocusSessionHistoryCard({
           {history.slice(0, 10).map((s) => {
             const device = devices.find((d) => d.id === s.deviceId);
             const cap = s.verifiedCapability && isFocusCapability(s.verifiedCapability) ? s.verifiedCapability : "in_app_focus_only";
-            const outcome = s.outcome ?? "expired";
+            // recoveryRequired outranks the recorded outcome: labelling an
+            // unverified settlement "Released" would claim a release nobody
+            // confirmed. (Older cached payloads without the field read false.)
+            const outcome = s.recoveryRequired === true ? "recovery" : s.outcome ?? "expired";
             return (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-default px-4 py-3">
                 <div className="min-w-0">

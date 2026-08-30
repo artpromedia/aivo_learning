@@ -53,6 +53,8 @@ export interface FocusSyncMachinePort {
   entitlementEnded(): Promise<void>;
   quarantine(): Promise<void>;
   isSessionActive(): boolean;
+  /** Resume the open settlement (same clientOperationId), idempotent. */
+  retrySettlement(): Promise<void>;
 }
 
 export interface ApplySyncDeps {
@@ -133,6 +135,20 @@ export async function applyFocusSyncResponse(
 
   // 3. Active-session reconciliation (ids fill in; remote settles release).
   await deps.machine.adoptServerView(res.activeSession);
+
+  // 3b. Server-known strands: the server still holds THIS device's operation
+  // as settled-but-unverified. When it is the operation the machine carries,
+  // resume the settlement — a device that came back reachable settles itself
+  // instead of waiting for an adult to notice. (An operation the device no
+  // longer carries has no local truth to finish with; the adult recovery
+  // rails own that path.)
+  const strands = res.awaitingRecovery ?? [];
+  if (strands.length > 0) {
+    const mine = deps.machine.activeClientOperationId();
+    if (mine !== null && strands.some((row) => row.clientOperationId === mine)) {
+      await deps.machine.retrySettlement();
+    }
+  }
 
   // 4. Commands (idempotent), then ack via the cursor.
   let commandsHandled = 0;

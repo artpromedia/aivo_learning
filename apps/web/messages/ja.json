@@ -5795,7 +5795,8 @@
           "completed": "完了",
           "released": "大人が解除",
           "overridden": "大人が解除",
-          "expired": "時間満了"
+          "expired": "時間満了",
+          "recovery": "ロック解除の完了には大人が必要です"
         }
       },
       "privacy": {

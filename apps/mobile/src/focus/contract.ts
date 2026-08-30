@@ -829,4 +829,10 @@ export interface FocusSyncResponse {
   } | null;
   commands: FocusDeviceCommand[];
   commandCursor: string | null;
+  /** Server view of the device's settled-but-unverified operations. */
+  awaitingRecovery?: Array<{
+    serverSessionId: string;
+    clientOperationId: string;
+    settledAt: string | null;
+  }>;
 }

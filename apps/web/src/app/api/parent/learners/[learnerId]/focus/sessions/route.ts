@@ -3,7 +3,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import * as s from "@/server/db/schema";
-import { activeFocusSession, type FocusSessionView } from "@/server/services/focus/sessions";
+import { activeFocusSession, focusSessionNeedsRecovery, type FocusSessionView } from "@/server/services/focus/sessions";
 import { scopeGuardianLearner } from "../shared";
 
 export const runtime = "nodejs";
@@ -79,9 +79,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
       state: row.state as "settled",
       outcome: row.outcome,
       releaseReason: row.releaseReason,
+      // The verification ledger travels with history: a settled row whose
+      // release was never verified must not be presentable as "released".
+      releaseVerified: row.releaseVerified ?? null,
+      releaseEvidence: row.releaseEvidence ?? null,
+      releaseAttempts: row.releaseAttempts ?? 0,
+      quarantined: row.quarantined === true,
+      recoveryRequired: focusSessionNeedsRecovery(row),
       startedAt: new Date(row.startedAt).toISOString(),
       localDeadline: new Date(row.localDeadline).toISOString(),
       settledAt: row.settledAt ? new Date(row.settledAt).toISOString() : null,
+      releaseVerifiedAt: row.releaseVerifiedAt ? new Date(row.releaseVerifiedAt).toISOString() : null,
     }));
 
     return ok({ active, history });

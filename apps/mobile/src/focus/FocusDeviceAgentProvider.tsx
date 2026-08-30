@@ -553,6 +553,9 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
           entitlementEnded: () => machine.entitlementEnded(),
           quarantine: () => machine.quarantine(),
           isSessionActive: () => snapshotRef.current.session !== null,
+          retrySettlement: async () => {
+            await machine.retrySettlement();
+          },
         },
         now: () => Date.now(),
         onEvent: (event: FocusAgentEvent) => {
