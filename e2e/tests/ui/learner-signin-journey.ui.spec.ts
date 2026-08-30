@@ -27,9 +27,17 @@ import { provisionLearnerForUiLogin, hasSessionCookie, UI_LEARNER } from "../../
 
 test.describe("learner PIN login journey (real browser)", () => {
   // Dev-server cold compiles (pin route, profile chooser, /signin/learner,
-  // /learner) can each take 10-15s on CI — the default 60s test budget is
-  // spent before the final assertion gets its turn (runs #1852/#1856).
-  test.setTimeout(150_000);
+  // /learner) are paid on FIRST HIT, and only the first journey here eats them
+  // — the rest run warm. On a lightly loaded runner each is 10-15s (the reason
+  // this budget was already raised 60s -> 150s, runs #1852/#1856). On a heavily
+  // loaded shared runner they are far worse: run #2038 measured /signin/learner
+  // served in 43s and /api/parent/learners/[id]/pin compiling in 163s inside a
+  // single journey, which blew the 150s budget (the assertions never got their
+  // turn) and the shard was then reclaimed. Size the budget to that observed
+  // worst case (~206s of pure first-hit compilation) rather than the happy
+  // path; the assertions are unchanged — this only stops a cold compile from
+  // being read as a product failure.
+  test.setTimeout(300_000);
 
   test.beforeEach(async ({ context, baseURL }) => {
     await provisionLearnerForUiLogin(context, baseURL!);
