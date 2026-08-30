@@ -90,6 +90,8 @@
     "no-not-wired-exports": "node scripts/check-no-not-wired-exports.mjs",
     "agentic:release": "node scripts/check-agentic-release.mjs",
     "audit:focus-truth": "node scripts/ci/check-focus-truth.mjs",
+    "focus:certification": "node scripts/focus/check-certification-evidence.mjs",
+    "focus:certification:selftest": "node --test scripts/focus/__tests__/check-certification-evidence.test.mjs",
     "audit:model-program-truth": "node scripts/ci/check-model-program-truth.mjs",
     "audit:model-program-truth:selftest": "node scripts/ci/check-model-program-truth.mjs --self-test",
     "audit:model-serving-manifests": "node scripts/ci/check-model-serving-manifests.mjs",

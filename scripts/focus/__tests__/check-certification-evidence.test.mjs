@@ -1,0 +1,206 @@
+/**
+ * Self-test for the Focus physical-certification gate — the house
+ * mutation-proof pattern: prove the gate fails closed on every gap class it
+ * exists to catch, and passes ONLY a complete, real-hardware run. The gate
+ * validating fabricated fixtures here is exactly the point: these runs never
+ * touch the real ledger, they prove the validator cannot rot into "passes
+ * because it stopped looking".
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "..", "..", "..");
+const SCRIPT = path.join(ROOT, "scripts", "focus", "check-certification-evidence.mjs");
+const LEDGER_REL = "docs/release/focus-certification-evidence.json";
+
+const realLedger = JSON.parse(fs.readFileSync(path.join(ROOT, LEDGER_REL), "utf8"));
+
+function passingRun(capability) {
+  return {
+    buildId: "eas-build-01998877",
+    gitSha: "a".repeat(40),
+    deviceModel: "AIVO Pad P1",
+    osVersion: "AivoOS 1.0.0-user",
+    capability,
+    result: "passed",
+    startedAt: "2026-08-30T10:00:00Z",
+    completedAt: "2026-08-30T11:00:00Z",
+    evidenceRef: "https://ci.example/runs/12345",
+    operator: "release-owner",
+    steps: [],
+  };
+}
+
+/** Run the gate against a COPY of the repo layout with a mutated ledger. */
+function runGate(mutate) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "focus-cert-"));
+  fs.mkdirSync(path.join(dir, "docs", "release"), { recursive: true });
+  fs.mkdirSync(path.join(dir, "docs", "focus"), { recursive: true });
+  fs.mkdirSync(path.join(dir, "scripts", "focus"), { recursive: true });
+  fs.copyFileSync(SCRIPT, path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"));
+  fs.copyFileSync(
+    path.join(ROOT, "docs", "focus", "certification.md"),
+    path.join(dir, "docs", "focus", "certification.md"),
+  );
+  const ledger = structuredClone(realLedger);
+  mutate(ledger);
+  fs.writeFileSync(path.join(dir, LEDGER_REL), JSON.stringify(ledger, null, 2));
+  try {
+    execFileSync(process.execPath, [path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"), "--quiet"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    return 0;
+  } catch (error) {
+    return error.status ?? 1;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function completeAll(ledger) {
+  const capabilities = {
+    aivoPadUserBuild: "aivoos_verified",
+    managedAndroidDeviceOwner: "managed_android_lock_task",
+    standardAndroidPinning: "android_screen_pinning",
+    iosFamilyControlsDev: "ios_family_controls",
+    iosTestFlightDistribution: "ios_family_controls",
+  };
+  for (const [name, target] of Object.entries(ledger.targets)) {
+    const run = passingRun(capabilities[name]);
+    run.steps = target.requiredSteps.map((id) => ({ id, result: "passed", at: "2026-08-30T10:30:00Z" }));
+    target.run = run;
+  }
+}
+
+test("the committed ledger fails closed (exit 3) — no run is recorded yet", () => {
+  assert.equal(runGate(() => {}), 3);
+});
+
+test("a COMPLETE run on every target passes (exit 0)", () => {
+  assert.equal(runGate(completeAll), 0);
+});
+
+test("a skipped step fails the target — certification cannot pass with a skipped step", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      ledger.targets.managedAndroidDeviceOwner.run.steps.pop();
+    }),
+    3,
+  );
+});
+
+test("a failed step fails even when the overall result claims passed", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      ledger.targets.aivoPadUserBuild.run.steps[0].result = "failed";
+    }),
+    3,
+  );
+});
+
+test("an emulator deviceModel is refused — physical certification means hardware", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      ledger.targets.standardAndroidPinning.run.deviceModel = "Android Emulator (Pixel 7 API 34)";
+    }),
+    3,
+  );
+});
+
+test("a missing evidenceRef is refused — unverifiable claims are not evidence", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      ledger.targets.iosFamilyControlsDev.run.evidenceRef = "";
+    }),
+    3,
+  );
+});
+
+test("the wrong capability for a target is refused", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      ledger.targets.aivoPadUserBuild.run.capability = "in_app_focus_only";
+    }),
+    3,
+  );
+});
+
+test("buildId 'latest' is refused — the run must pin the exact build", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      ledger.targets.iosTestFlightDistribution.run.buildId = "latest";
+    }),
+    3,
+  );
+});
+
+test("a short git sha is refused", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      ledger.targets.aivoPadUserBuild.run.gitSha = "abc123";
+    }),
+    3,
+  );
+});
+
+test("a step id outside the procedure is refused — run and procedure must not drift", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      ledger.targets.aivoPadUserBuild.run.steps.push({ id: "improvised_extra", result: "passed", at: "2026-08-30T10:30:00Z" });
+    }),
+    3,
+  );
+});
+
+test("a deleted target is a broken input (exit 1), not a pass", () => {
+  assert.equal(
+    runGate((ledger) => {
+      completeAll(ledger);
+      delete ledger.targets.iosTestFlightDistribution;
+    }),
+    1,
+  );
+});
+
+test("an unparseable ledger is a broken input (exit 1) — absence is never success", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "focus-cert-"));
+  fs.mkdirSync(path.join(dir, "docs", "release"), { recursive: true });
+  fs.mkdirSync(path.join(dir, "scripts", "focus"), { recursive: true });
+  fs.copyFileSync(SCRIPT, path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"));
+  fs.writeFileSync(path.join(dir, LEDGER_REL), "{not json");
+  let code = 0;
+  try {
+    execFileSync(process.execPath, [path.join(dir, "scripts", "focus", "check-certification-evidence.mjs"), "--quiet"], { cwd: dir, encoding: "utf8" });
+  } catch (error) {
+    code = error.status ?? 1;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  assert.equal(code, 1);
+});
+
+test("every runbook target prints from the committed procedure doc", () => {
+  for (const target of Object.keys(realLedger.targets)) {
+    const out = execFileSync(process.execPath, [SCRIPT, "--runbook", target], { cwd: ROOT, encoding: "utf8" });
+    assert.ok(out.includes("| step id |"), `runbook for ${target} must include its step table`);
+    // Every required step id appears in the printed procedure.
+    for (const id of realLedger.targets[target].requiredSteps) {
+      assert.ok(out.includes(`\`${id}\``), `runbook for ${target} is missing step ${id}`);
+    }
+  }
+});
