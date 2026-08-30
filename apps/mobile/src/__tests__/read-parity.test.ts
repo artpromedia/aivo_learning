@@ -13,7 +13,7 @@ import path from "node:path";
  *
  *   1. Per-screen assertions that each mobile screen now performs the SAME
  *      read(s) its web counterpart does (so the reads actually run and feed the
- *      UI — no stubbed/omitted fetches).
+ *      UI, no stubbed/omitted fetches).
  *   2. An end-to-end run of the audit asserting ZERO P0/P1/P2 findings, so any
  *      future read added on one platform but not the other re-breaks the build.
  */
@@ -101,11 +101,16 @@ const REQUIRED_READS: Record<string, string[]> = {
   "TeacherQuizzes.tsx": ["api.listQuizzes", "api.getQuizResults", "api.getQuiz"],
   "Tutors.tsx": ["api.listTutorsForLearner", "api.getLearnerUsage"],
   "TutorStage.tsx": ["api.listTutorsForLearner"],
-  // Web RewardsClient reads the canonical family-svc rewards summary.
-  "Rewards.tsx": ["api.getEngagementState", "api.getLearnerRewards"],
+  // D6 recognition: web RecognitionClient (route /learner/rewards) reads the
+  // family-svc recognition payload; the mobile screen performs the same read
+  // through the same shared module. The old getEngagementState/
+  // getLearnerRewards reads were retired WITH the stat wall they fed (streak
+  // counter, XP, coins, raw rarity strings): asserting them again would pin
+  // the surface this redesign deliberately removed.
+  "Rewards.tsx": ["api.getLearnerRecognition"],
   // Web /learner/quizzes (QuizzesClient) lists via listQuizzesForLearner; the
   // web take surface (/quiz/[id]) reads the answer-key-stripped take shape via
-  // getQuizForTaking — mobile hosts that take flow in-screen.
+  // getQuizForTaking; mobile hosts that take flow in-screen.
   "Quizzes.tsx": ["api.listQuizzesForLearner", "api.getQuizForTaking"],
 };
 
@@ -178,7 +183,7 @@ test("strict mobile↔web read-parity audit reports zero open findings", () => {
   // NO baseline/waiver file exists: every structural divergence is either
   // fixed or carried as a per-entry reviewed equivalence INSIDE the checker
   // (ALLOW_API_DIVERGENCE_BY_COMPONENT, each with a stated architectural
-  // reason). Anything else is an OPEN finding and must be zero — new drift
+  // reason). Anything else is an OPEN finding and must be zero: new drift
   // re-breaks the build.
   const out = execFileSync("node", ["scripts/check-mobile-parity-strict.mjs", "--json"], {
     cwd: repo,
@@ -191,7 +196,7 @@ test("strict mobile↔web read-parity audit reports zero open findings", () => {
   assert.equal(report.summary.p0, 0, "expected no P0 read-parity findings");
   assert.equal(report.summary.p1, 0, "expected no P1 read-parity findings");
   assert.equal(report.summary.p2, 0, `expected no OPEN P2 read-parity findings, got ${report.summary.p2}`);
-  assert.equal(report.summary.total, 0, "every divergence is fixed or reviewed in-checker — zero open findings");
+  assert.equal(report.summary.total, 0, "every divergence is fixed or reviewed in-checker: zero open findings");
   // No baseline mechanism exists: the report must not carry one.
   assert.ok(!("baselined" in report), "a baselined section would mean a waiver file crept back in");
 });

@@ -418,6 +418,116 @@ export const advanceLearningPathSchema = {
   },
 } as const;
 
+/**
+ * Learner mission (D2): the ONE next thing for the learner home.
+ *
+ * Every optional-looking field is declared `["<type>", "null"]` rather than
+ * omitted: the contract is that the server ALWAYS answers, and "null" is the
+ * answer when the server has no evidence. A client that receives null renders
+ * nothing there: no due chip, no progress bar, no minute estimate. That is
+ * why nothing in here is `required` beyond the fields the server can always
+ * derive (`kind`, `nextExpectedAction`, `offlineAvailability`).
+ */
+const missionSchema = {
+  type: "object",
+  required: ["kind", "nextExpectedAction", "offlineAvailability"],
+  additionalProperties: true,
+  properties: {
+    kind: { type: "string", enum: ["continue", "homeworkFirst", "start", "chooseTutor"] },
+    /** Lesson TEMPLATE id of the resumable run; null when nothing is mid-flight. */
+    lessonId: { type: ["string", "null"] },
+    tutorSlug: { type: ["string", "null"] },
+    title: { type: ["string", "null"] },
+    currentStepIndex: { type: ["integer", "null"] },
+    totalSteps: { type: ["integer", "null"] },
+    /** Null unless the lesson itself carries timing. Never a per-step guess. */
+    estimatedMinutesRemaining: { type: ["number", "null"] },
+    lastActivityAt: { type: ["string", "null"], format: "date-time" },
+    resumeSessionId: { type: ["string", "null"] },
+    nextExpectedAction: {
+      type: "string",
+      enum: ["resume_step", "start_lesson", "open_homework", "choose_tutor"],
+    },
+    offlineAvailability: { type: "string", enum: ["cached", "requires_network", "unknown"] },
+    dueAt: { type: ["string", "null"], format: "date-time" },
+    /** "teacher_assignment" | "external_classwork" | null (closed set in mission.ts). */
+    dueSource: { type: ["string", "null"] },
+    recommendationReasonCode: { type: ["string", "null"] },
+    /** Closed i18n key the client translates; never server prose. */
+    whyKey: { type: ["string", "null"] },
+    whyParams: { type: ["object", "null"], additionalProperties: { type: "string" } },
+  },
+} as const;
+
+export const getLearnerMissionSchema = {
+  tags: ["Learning"],
+  operationId: "getLearnerMission",
+  summary: "The learner's single next thing, derived from server evidence only",
+  description:
+    "Assembles the learner-home mission from the resumable lesson-shell run (same isResumable predicate the prepare route uses), the earliest upcoming due date across teacher assignments and synced classwork, and the latest adaptive next-action decision. Fields the server cannot know are null, never guessed.",
+  params: {
+    type: "object",
+    required: ["learnerId"],
+    properties: { learnerId: { type: "string" } },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["mission"],
+      additionalProperties: true,
+      properties: { mission: missionSchema },
+    },
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+  },
+} as const;
+
+/**
+ * Response method (D1): the learner's session-scoped choice of how to answer.
+ * Adding or switching a method is always allowed; the method never changes
+ * the lesson, the objective or the scoring.
+ */
+export const setLessonShellResponseMethodSchema = {
+  tags: ["LessonShell"],
+  operationId: "setLessonShellResponseMethod",
+  summary: "Set the response method for a lesson-shell session",
+  params: {
+    type: "object",
+    required: ["sessionId"],
+    properties: { sessionId: { type: "string" } },
+  },
+  body: {
+    type: "object",
+    required: ["method"],
+    additionalProperties: true,
+    properties: {
+      method: {
+        type: "string",
+        enum: ["tap", "voice", "type", "move", "aac", "switch", "partner", "look"],
+      },
+      /** Offline-replay idempotency key, same convention as the event route. */
+      clientEventId: { type: "string" },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["accepted", "method"],
+      additionalProperties: true,
+      properties: {
+        accepted: { type: "boolean" },
+        method: { type: "string" },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+  },
+} as const;
+
 const healthResponseSchema = {
   type: "object",
   required: ["status", "service", "timestamp"],

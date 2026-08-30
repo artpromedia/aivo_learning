@@ -27,9 +27,17 @@ import { provisionLearnerForUiLogin, hasSessionCookie, UI_LEARNER } from "../../
 
 test.describe("learner PIN login journey (real browser)", () => {
   // Dev-server cold compiles (pin route, profile chooser, /signin/learner,
-  // /learner) can each take 10-15s on CI — the default 60s test budget is
-  // spent before the final assertion gets its turn (runs #1852/#1856).
-  test.setTimeout(150_000);
+  // /learner) are paid on FIRST HIT, and only the first journey here eats them
+  // — the rest run warm. On a lightly loaded runner each is 10-15s (the reason
+  // this budget was already raised 60s -> 150s, runs #1852/#1856). On a heavily
+  // loaded shared runner they are far worse: run #2038 measured /signin/learner
+  // served in 43s and /api/parent/learners/[id]/pin compiling in 163s inside a
+  // single journey, which blew the 150s budget (the assertions never got their
+  // turn) and the shard was then reclaimed. Size the budget to that observed
+  // worst case (~206s of pure first-hit compilation) rather than the happy
+  // path; the assertions are unchanged — this only stops a cold compile from
+  // being read as a product failure.
+  test.setTimeout(300_000);
 
   test.beforeEach(async ({ context, baseURL }) => {
     await provisionLearnerForUiLogin(context, baseURL!);
@@ -39,11 +47,13 @@ test.describe("learner PIN login journey (real browser)", () => {
     await page.goto("/signin/learner");
 
     // Server-rendered chooser resolved the device cookie to real learners.
-    // The tile's accessible name is initials + display name ("LH Liam H.").
-    const tile = page.getByRole("button", { name: new RegExp(UI_LEARNER.name) });
+    // The chooser is a radiogroup (single-select "one of these"), so each tile
+    // is role=radio with the profile's display name as its accessible name and
+    // aria-checked for the picked one — not a toggle button with aria-pressed.
+    const tile = page.getByRole("radio", { name: new RegExp(UI_LEARNER.name) });
     await expect(tile).toBeVisible();
     await tile.click();
-    await expect(tile).toHaveAttribute("aria-pressed", "true");
+    await expect(tile).toHaveAttribute("aria-checked", "true");
 
     // Type the PIN on the on-screen pad (a real keypad journey, not a fill()).
     for (const digit of UI_LEARNER.pin) {
@@ -71,7 +81,7 @@ test.describe("learner PIN login journey (real browser)", () => {
 
   test("a wrong PIN shows the honest bad-PIN alert and never mints a session", async ({ page, context }) => {
     await page.goto("/signin/learner");
-    await page.getByRole("button", { name: new RegExp(UI_LEARNER.name) }).click();
+    await page.getByRole("radio", { name: new RegExp(UI_LEARNER.name) }).click();
 
     for (const digit of "9999") {
       await page.getByRole("button", { name: digit, exact: true }).click();

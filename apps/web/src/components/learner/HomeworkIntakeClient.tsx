@@ -17,7 +17,7 @@
  *   (homeworkCapturePresentation), never per-screen hand-coding.
  *
  * Intentional differences from the W3 prototype, recorded for the report:
- * · "Take a photo" opens the OS camera via <input capture="environment"> —
+ * · "Take a photo" opens the OS camera via <input capture="environment">:
  *   middleware.ts sends `Permissions-Policy: camera=()`, so an in-app
  *   getUserMedia viewfinder (§5.2 camera / glare, 16a permission-denied)
  *   cannot exist on web. Canceling the OS picker is not an error, so no
@@ -26,12 +26,12 @@
  * · Multi-page review (§5.6) does not ship: tutor-svc's upload is one file
  *   per assignment and no append/pages endpoint exists.
  * · The reading check shows the real detected subject + problem count from
- *   the upload response — not per-problem rows: the response carries counts
+ *   the upload response, not per-problem rows: the response carries counts
  *   only, and the single client read that returns problem texts
  *   (startHomeworkSession) is a metered write that creates a session. No
  *   OCR-edit affordance ships because no edit endpoint exists.
  * · Offline capture (15b) holds the picked File in memory and genuinely
- *   auto-resends on the `online` event — the copy promises exactly that and
+ *   auto-resends on the `online` event, the copy promises exactly that and
  *   no more (no fake queued-upload persistence).
  */
 import * as React from "react";
@@ -45,11 +45,9 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { useSpeechRecognition } from "@/lib/useSpeech";
 import { Loading } from "@/components/states/Loading";
-import {
-  homeworkCapturePresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-} from "@/components/home/contract";
+import { homeworkCapturePresentation } from "@/components/home/contract";
+import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { supportProfileForMode } from "./homework/supportProfile";
 import { FOCUS_RING, PRIMARY_CTA_STYLE } from "./lesson-shell/identity";
 import {
   HomeworkPhaseBar,
@@ -77,7 +75,7 @@ function readAsBase64(file: File): Promise<{ base64: string; mimeType: string }>
   });
 }
 
-/** Real connectivity signal — same events LearnerHomeV2's offline banner uses. */
+/** Real connectivity signal, same events LearnerHomeV2's offline banner uses. */
 function useOnline(): boolean {
   const [online, setOnline] = React.useState(true);
   React.useEffect(() => {
@@ -110,12 +108,12 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
   const router = useRouter();
   const online = useOnline();
 
-  // Support-profile composition from the SHARED contract (W3 §10) — the
-  // learner read degrades to the standard profile while loading/failed.
-  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
-  const level: LearnerSupportLevel =
-    learner.status === "success" && learner.data ? learner.data.functioningLevel : 1;
-  const pres = homeworkCapturePresentation(SUPPORT_PROFILE_BY_LEVEL[level]);
+  // Support-profile composition from the SHARED contract (W3 §10), keyed to
+  // the D0 presentation resolution: a profile read that has not landed, or
+  // that failed, resolves to cached_safe or safe_unknown and composes MORE
+  // support, never the least-supported capture screen.
+  const { resolution } = useLearnerPresentation(learnerId);
+  const pres = homeworkCapturePresentation(supportProfileForMode(resolution.mode));
 
   const [screen, setScreen] = React.useState<Screen>({ kind: "capture" });
   const [inlineError, setInlineError] = React.useState<string | null>(null);
@@ -155,7 +153,7 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
         if (SERVICE_ABSENT.has(code)) {
           return { kind: "unavailable", cause: `${code}: ${res.error?.message ?? ""}` };
         }
-        // tutor-svc's own 502 is "OCR processing failed" — a reading failure.
+        // tutor-svc's own 502 is "OCR processing failed", a reading failure.
         if (code === "SVC_502") return { kind: "ocrError" };
         return { kind: "capture" };
       } catch {
@@ -193,7 +191,7 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
   );
 
   // Offline auto-send: while the held screen is up, the browser's own
-  // `online` event resends the retained File — this is the promise the copy
+  // `online` event resends the retained File, this is the promise the copy
   // makes, implemented for real.
   const sendFileRef = React.useRef(sendFile);
   sendFileRef.current = sendFile;
@@ -315,7 +313,7 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
           </div>
         </div>
 
-        {/* §4.2 journey strip — hidden on the sub-lock screen, per spec. */}
+        {/* §4.2 journey strip, hidden on the sub-lock screen, per spec. */}
         {screen.kind !== "subLock" && <HomeworkPhaseBar phase={phase} />}
 
         {!online && screen.kind === "capture" && (
@@ -400,13 +398,13 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
 
         {screen.kind === "capture" && (
           <>
-            {/* §5.16 resume — REAL in-flight assignments continue first. The
+            {/* §5.16 resume, REAL in-flight assignments continue first. The
                 list read degrades to [] when tutor-svc is absent, so this
                 section simply isn't there rather than promising work that
                 can't be reopened. */}
             <ContinueAssignments learnerId={learnerId} vars={pres.vars} />
 
-            {/* §5.1 capture choice — composition from the shared contract. */}
+            {/* §5.1 capture choice, composition from the shared contract. */}
             <h2 className="mt-5 font-heading font-semibold text-ink" style={{ fontSize: pres.vars.h2 }}>
               {pres.shortTitle
                 ? msg("captureTitleShort", "Add your homework")
@@ -588,7 +586,7 @@ export function HomeworkIntakeClient({ learnerId }: { learnerId: string }) {
 }
 
 /**
- * §5.16 resume, list side — REAL in-flight assignments from listHomework.
+ * §5.16 resume, list side, REAL in-flight assignments from listHomework.
  * The read truthfully returns [] when tutor-svc is absent, so the section
  * renders nothing rather than a continue chip that can't reopen anything.
  * Item-level progress rehydrates inside the workspace (the deep link is the

@@ -26,8 +26,12 @@ export interface LessonHeaderProps {
   onToggleSound?: () => void;
   /**
    * Active Focus session for this learner (server truth). Optional and
-   * non-breaking: absent/null renders the header exactly as before — the
-   * Focus chip appears ONLY while a session is genuinely active.
+   * non-breaking: leaving it out renders the header exactly as before.
+   *
+   * Passing it (null included) mounts the eight-state Focus chip, which reads
+   * the learner-facing state the focus poll published and stays silent when
+   * there is nothing true to show. A settled session is still a fact worth
+   * showing for a short while, so `null` here is not the same as absent.
    */
   focusSession?: WebFocusSessionSnapshot | null;
 }
@@ -74,7 +78,7 @@ export function LessonHeader({
               </span>
             )}
           </div>
-          {/* Promise line — hidden on phone (W2 §4.1); falls back to the
+          {/* Promise line, hidden on phone (W2 §4.1); falls back to the
               lesson title when the identity payload has no promise. */}
           <div className="hidden truncate text-[12px] font-semibold text-muted sm:block">
             {tutor.promise ?? lessonTitle ?? ""}
@@ -109,7 +113,7 @@ export function LessonHeader({
             <Shield className="size-3" aria-hidden /> {t("safeSpace")}
           </span>
           {/* No aria-label: the visible "Save & exit" / "Exit" text IS the
-              accessible name (WCAG 2.5.3 — an override that reorders the
+              accessible name (WCAG 2.5.3: an override that reorders the
               words breaks say-what-you-see voice control). */}
           <button
             type="button"

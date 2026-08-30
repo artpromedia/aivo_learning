@@ -2,13 +2,17 @@
 
 /**
  * Deterministic scene renderer for the explainer's dark stage (ADR 0017;
- * design §17). Every visual is typed — fraction bars, sentences, code
- * traces and text are drawn by THIS layer, never by generated pixels.
- * Reduced motion renders opacity-only steps timed to the same narration
- * beats (design §16): a first-class variant, not a degradation.
+ * design §17; board 2g). Every visual is typed: fraction bars, sentences,
+ * code traces and text are drawn by THIS layer, never by generated pixels.
+ *
+ * Reduced motion renders the SAME scene with the SAME stepped reveals,
+ * timed to the same narration beats, with every fade replaced by a cut
+ * (design §16). It is a first-class variant, not a degraded branch: no
+ * element is dropped, no reveal is skipped, nothing flashes or loops.
  *
  * Colors come from the design-tokens "explainer" set (CSS custom
  * properties emitted by packages/design-tokens) plus the tutor accent.
+ * Durations come from the --dur-* tokens.
  */
 import * as React from "react";
 import type { ExplainerScene } from "@aivo/lesson-media";
@@ -27,26 +31,39 @@ export interface ExplainerSceneViewProps {
   tutorColor: string;
 }
 
-/** How many cues have begun — element reveals are keyed to narration beats. */
+/** How many cues have begun. Element reveals are keyed to narration beats. */
 function beatsShown(scene: ExplainerScene, localMs: number): number {
   return scene.cues.filter((c) => localMs >= c.atMs).length;
 }
 
 export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, tutorColor }: ExplainerSceneViewProps) {
   const beats = beatsShown(scene, localMs);
+  /**
+   * Reveal step for the nth element of a staged group. Clamped to the last
+   * narration beat so a scene with more elements than cues still shows all
+   * of its content: the same content either way, only the timing steps.
+   */
+  const step = (index: number): number => Math.min(index, Math.max(0, scene.cues.length - 1));
   const appear = (index: number): React.CSSProperties => {
-    const on = beats > index;
+    const on = beats > step(index);
     return {
       opacity: on ? 1 : 0,
       transform: reducedMotion || !on ? "none" : "translateY(0)",
-      transition: reducedMotion ? "opacity 200ms ease-out" : "opacity 300ms ease-out, transform 300ms ease-out",
+      // Reduced motion: a cut. The element is simply there on its beat,
+      // with no crossfade and no transform to animate.
+      transition: reducedMotion
+        ? "none"
+        : "opacity var(--dur-base, 300ms) ease-out, transform var(--dur-base, 300ms) ease-out",
     };
   };
 
   const visual = scene.visual;
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-4 px-6 pb-[18%] pt-4 text-center">
-      {/* pb-[18%]: the caption-safe bottom band — nothing essential below it. */}
+    <div
+      data-motion={reducedMotion ? "cut" : "crossfade"}
+      className="flex h-full w-full flex-col items-center justify-center gap-4 px-6 pb-[18%] pt-4 text-center"
+    >
+      {/* pb-[18%]: the caption-safe bottom band, nothing essential below it. */}
       {visual?.type === "tutor" && (
         <div style={appear(0)} className="grid place-items-center">
           <span aria-hidden className="text-[64px] leading-none">{visual.emoji}</span>
@@ -68,7 +85,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
           {visual.items.map((item, i) => (
             <span
               key={item}
-              style={{ ...appear(reducedMotion ? 0 : i), borderColor: "var(--explainer-control-outline)" }}
+              style={{ ...appear(i), borderColor: "var(--explainer-control-outline)" }}
               className="rounded-pill border bg-white/5 px-4 py-2 text-[15px] font-extrabold"
             >
               <span aria-hidden className="mr-1.5" style={{ color: ACCENT_2 }}>✓</span>
@@ -90,7 +107,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
                     style={{
                       background: i < bar.fill ? tutorColor : "rgba(255,255,255,0.10)",
                       boxShadow: i < bar.fill ? `0 0 0 1.5px ${tutorColor}` : "inset 0 0 0 1px rgba(255,255,255,0.14)",
-                      transition: "background 200ms ease-out",
+                      transition: reducedMotion ? "none" : "background var(--dur-fast, 200ms) ease-out",
                     }}
                   />
                 ))}
@@ -125,7 +142,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
               <span style={{ color: ACCENT_TEXT }}>{visual.left}</span>
             </div>
             <div
-              style={{ ...appear(reducedMotion ? 0 : 1), borderColor: ACCENT }}
+              style={{ ...appear(1), borderColor: ACCENT }}
               className="flex-1 rounded-[14px] border-2 bg-white/5 px-4 py-4 text-[17px] font-bold"
             >
               <span style={{ color: ACCENT_TEXT }}>{visual.right}</span>
@@ -144,7 +161,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
               key={`${block}-${i}`}
               className="min-h-[44px] rounded-[10px] border px-4 py-2.5 text-left font-mono text-[14px] font-bold"
               style={{
-                borderColor: beats > i && !reducedMotion ? ACCENT : "var(--explainer-control-outline)",
+                borderColor: beats > i ? ACCENT : "var(--explainer-control-outline)",
                 color: ACCENT_TEXT,
                 background: "rgba(255,255,255,0.05)",
               }}
@@ -165,7 +182,7 @@ export function ExplainerSceneView({ scene, localMs, reducedMotion, largeText, t
           {visual.items.map((item, i) => (
             <div
               key={item}
-              style={{ ...appear(reducedMotion ? 0 : i), borderColor: "var(--explainer-control-outline)" }}
+              style={{ ...appear(i), borderColor: "var(--explainer-control-outline)" }}
               className="rounded-[14px] border bg-white/5 px-5 py-3 text-[16px] font-bold"
             >
               <span style={{ color: ACCENT_TEXT }}>{item}</span>

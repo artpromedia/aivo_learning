@@ -17,6 +17,12 @@ export interface ChoiceGridProps {
   largeText: boolean;
   /** reducedChoices flag is on → render only `step.reduced` indexes. */
   reducedOn: boolean;
+  /**
+   * D1: the learner picked "Look or choose", which asks for the biggest
+   * targets this grid can give. It changes the SIZE of the tiles and nothing
+   * else: the same choices are offered and the same answer is worth the same.
+   */
+  bigTargets?: boolean;
   /** checkin/reflect: any tap accepted, no right/wrong styling. */
   unscored?: boolean;
   onPick: (choiceIndex: number) => void;
@@ -34,7 +40,7 @@ export interface ChoiceGridProps {
  * tap uses. With no provider mounted the hook is inert and the grid behaves
  * exactly as before.
  */
-export function ChoiceGrid({ step, phase, awaitingNext, tutor, largeText, reducedOn, unscored, onPick }: ChoiceGridProps) {
+export function ChoiceGrid({ step, phase, awaitingNext, tutor, largeText, reducedOn, bigTargets, unscored, onPick }: ChoiceGridProps) {
   const t = useTranslations("learner.lesson");
   const [picked, setPicked] = React.useState<number | null>(null);
 
@@ -72,7 +78,7 @@ export function ChoiceGrid({ step, phase, awaitingNext, tutor, largeText, reduce
             emoji={choice.e}
             text={choice.t}
             disabled={disabled}
-            largeText={largeText}
+            largeText={largeText || !!bigTargets}
             tutor={tutor}
             showRight={showRight}
             showWrong={showWrong}

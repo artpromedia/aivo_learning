@@ -1,156 +1,1008 @@
 import * as React from "react";
-import { View, Text, Pressable, Animated, Easing, StyleSheet } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import { useApp, useSessionUserId } from "@mobile/AppContext";
+import type { Learner } from "@mobile/shared";
+import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
+import { useData } from "@mobile/useData";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
-import { Bob } from "@mobile/components/Bob";
-import { BackToHome } from "@mobile/components/LearnerBits";
+import { ScanTarget } from "@mobile/components/SwitchScan";
+import { speak, stopSpeaking } from "@mobile/speak";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
+import {
+  REGULATION_I18N_NAMESPACE,
+  REGULATION_TOOLS,
+  isRegulationToolId,
+  regulationToolsFor,
+  type RegulationTool,
+  type RegulationToolId,
+} from "@/components/learner/regulation/registry";
+import {
+  LEARNER_SURFACE_IDS,
+  learnerDurationBucket,
+  trackLearnerEvent,
+} from "@/lib/learner-analytics";
+import {
+  flushAdultNotifyQueue,
+  notifyMyAdult,
+  pendingAdultNotifies,
+  type AdultNotifyDelivery,
+} from "@/lib/api/learner-notify";
 
-const CLOUD = require("@assets/cloud-coach.png");
+/**
+ * The Calm Space regulation hub · native twin of web RegulationHub (redesign
+ * D5, boards 3b/3c/3f). Replaces the single fixed 4-4-4 breathing screen:
+ * the HOLD phase and the old sensory-workspace tile grid are gone, and the
+ * hub offers the SHARED registry's nine plain-language tools instead.
+ *
+ * The tool list, order and words come from ONE shared module
+ * (@/components/learner/regulation/registry, pure and RN-safe), filtered by
+ * the D0 presentation resolution's age band and mode, so a tool can never
+ * exist on one platform only. The registry's nine ids are also the closed
+ * analytics `tool` vocabulary.
+ *
+ * Invariants owned here (mirror of the web hub):
+ *  - NOTHING NEEDS THE NETWORK. The hub paints every tool before any read
+ *    lands; the profile read only ever narrows which options are offered.
+ *    Adult help is the one server write, and it reports queued as queued,
+ *    never as sent.
+ *  - THE WAY BACK IS ALWAYS OPEN. The return footer is never disabled and
+ *    carries no countdown, no timer and no nudging.
+ *  - BREATHING IS IN AND OUT ONLY. No hold, no seconds, no auto-stop. The
+ *    cadence is announced politely, and reduced motion renders discrete
+ *    steps instead of a suppressed animation.
+ *  - NOTHING MEASURED IS SHOWN BACK. calm_opened / regulation_selected /
+ *    regulation_return carry closed vocabulary and a BUCKETED elapsed band;
+ *    no raw duration leaves the device and none of it is rendered.
+ */
 
-/** Sensory Workspace controls — tap a tile to cycle; choices persist to the session's sensory profile. */
-const CONTROLS = [
-  { key: "mood", icon: "🎨", label: "moodLabel", options: ["optCalm", "optCozy", "optBright", "optFocus"] },
-  { key: "spacing", icon: "↔️", label: "spacingLabel", options: ["optCozy", "optRoomy", "optAiry"] },
-  { key: "font", icon: "🔤", label: "fontLabel", options: ["optStandard", "optLarge", "optEasyRead"] },
-  { key: "sound", icon: "🔊", label: "soundLabel", options: ["optOff", "optSoftRain", "optOcean"] },
-] as const;
+/** Half a breath. In and out only: there is no third phase to time. */
+const HALF_CYCLE_MS = 4000;
 
-/** Inhale → hold → exhale, looped. Drives the breathing circle's scale. */
-const PHASES = [
-  { key: "in", label: "phaseIn", color: "accent", to: 1, ms: 4000 },
-  { key: "hold", label: "phaseHold", color: "tealDot", to: 1, ms: 4000 },
-  { key: "out", label: "phaseOut", color: "accent", to: 0, ms: 4000 },
-] as const;
+/** Analytics `from` values are the closed learner-surface vocabulary. */
+function safeFrom(value: string | null | undefined): string {
+  return value && (LEARNER_SURFACE_IDS as readonly string[]).includes(value) ? value : "unknown";
+}
+
+/** OS reduce-motion signal: wins even when the profile pref is unset. */
+function useOsReducedMotion(): boolean {
+  const [reduced, setReduced] = React.useState(false);
+  React.useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((v) => {
+      if (mounted) setReduced(Boolean(v));
+    });
+    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", (v) => setReduced(Boolean(v)));
+    return () => {
+      mounted = false;
+      sub.remove();
+    };
+  }, []);
+  return reduced;
+}
 
 export function Calm({ tablet }: { tablet?: boolean }) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
   const { theme, a11y } = useLearnerProfile();
-  const {  } = useApp();
-  const t = useTranslations("mobile.pages.calm");
+  const { setScreen } = useApp();
   const learnerId = useSessionUserId();
-  const startRef = React.useRef<number>(0);
-  const [profile, setProfile] = React.useState<Record<string, number>>({ mood: 0, spacing: 0, font: 0, sound: 0 });
-  const cycle = (key: string, len: number) => setProfile((p) => ({ ...p, [key]: ((p[key] ?? 0) + 1) % len }));
+  const intent = useRouteIntent("calm");
 
-  // Real breathing exercise: a circle scales between 1.0 and 1.6 on an inhale/hold/exhale loop.
-  const [breathingOn, setBreathingOn] = React.useState(false);
-  const [phase, setPhase] = React.useState(0);
-  const progress = React.useRef(new Animated.Value(0)).current; // 0 = small (exhaled), 1 = large (inhaled)
-  const loopRef = React.useRef<Animated.CompositeAnimation | null>(null);
+  const learner = useData<Learner | undefined>(
+    () => api.getLearner(learnerId),
+    [learnerId],
+    undefined as never,
+  );
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
+
+  const [tool, setTool] = React.useState<RegulationToolId | null>(() => {
+    const requested = intent?.query.tool;
+    return isRegulationToolId(requested) ? requested : null;
+  });
+  const [lowStim, setLowStim] = React.useState(false);
+  const osReduced = useOsReducedMotion();
+  // Low-stimulation stills decorative motion too: one switch, one truth.
+  const reduceMotion = osReduced || a11y.reduceMotion || lowStim;
+  const openedAtRef = React.useRef<number>(Date.now());
+
+  /*
+   * The menu, resolved ONCE per visit. An unresolved profile widens rather
+   * than narrows (the registry's rule), so the hub paints every tool
+   * immediately; once the read settles the list is locked for the visit, so
+   * the grid can never rearrange itself under a learner's finger.
+   */
+  const lockedTools = React.useRef<readonly RegulationTool[] | null>(null);
+  if (lockedTools.current === null && learner.status !== "loading") {
+    lockedTools.current = regulationToolsFor({
+      ageBand: resolution.ageBand,
+      mode: resolution.mode,
+    });
+  }
+  const tools = lockedTools.current ?? REGULATION_TOOLS;
 
   React.useEffect(() => {
-    if (!breathingOn) return;
-    let i = 0;
-    let cancelled = false;
-    const run = () => {
-      if (cancelled) return;
-      setPhase(i);
-      const p = PHASES[i];
-      const anim = Animated.timing(progress, { toValue: p.to, duration: p.ms, easing: Easing.inOut(Easing.ease), useNativeDriver: true });
-      loopRef.current = anim;
-      anim.start(({ finished }) => { if (finished && !cancelled) { i = (i + 1) % PHASES.length; run(); } });
-    };
-    run();
-    return () => { cancelled = true; loopRef.current?.stop(); };
-  }, [breathingOn, progress]);
+    trackLearnerEvent("calm_opened", { from: safeFrom(intent?.query.from) });
+    // One open, one event: the intent object identity may change on re-renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const stop = () => {
-    loopRef.current?.stop(); progress.stopAnimation(); progress.setValue(0); setPhase(0); setBreathingOn(false);
-    // Log the regulation session to engagement-svc (best-effort; awards a little XP server-side).
-    const secs = startRef.current ? Math.round((Date.now() - startRef.current) / 1000) : 0;
-    if (secs > 0) void api.logBreak(learnerId, "breathing", secs);
+  // Dimming is a switch, not a screen: the grid card and the header chip
+  // drive the same state and only the ON edge counts as picking the tool.
+  const toggleLowStim = React.useCallback(() => {
+    setLowStim((on) => {
+      if (!on) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
+      return !on;
+    });
+  }, []);
+
+  const openTool = (id: RegulationToolId) => {
+    if (id === "low_stim") {
+      toggleLowStim();
+      return;
+    }
+    setTool(id);
+    trackLearnerEvent("regulation_selected", { tool: id });
   };
-  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] });
-  const phaseColor = (c: string) => (c === "tealDot" ? C.tealDot : theme.accent);
 
-  const breathing = (
-    <View style={[s.center, tablet && { flex: 1 }]}>
-      <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 38 }]}>{t("calmMoment")}</Text>
-      <Text style={[s.sub, { color: theme.textMuted }]}>{t("pauseAnytime")}</Text>
-      {breathingOn ? (
-        <>
-          <View style={s.ring} accessibilityRole="image" accessibilityLabel={t("breathingExerciseA11y", { phase: t(PHASES[phase].label) })}>
-            <Animated.View style={[s.breathCircle, { backgroundColor: theme.accent, transform: [{ scale }] }]} />
-            <Bob source={CLOUD} size={tablet ? 96 : 84} />
-          </View>
-          <Text style={[s.breath, { color: phaseColor(PHASES[phase].color) }]}>{t(PHASES[phase].label)}</Text>
-          <Pressable onPress={stop} accessibilityRole="button" style={[s.btn, s.stopBtn]}>
-            <Text style={[s.btnText, { color: theme.accent }]}>◼  {t("stop")}</Text>
+  // The way back. No countdown, no timer, never disabled, in every state.
+  // Elapsed time leaves the device only as a closed bucket, never raw ms.
+  const onReturn = () => {
+    trackLearnerEvent("regulation_return", {
+      bucket: learnerDurationBucket(Date.now() - openedAtRef.current),
+    });
+    setScreen("home");
+  };
+
+  const header = (
+    <View style={s.headRow}>
+      {tool ? (
+        <ScanTarget onActivate={() => setTool(null)} label={t("hub.title")} radius={RADIUS.pill}>
+          <Pressable
+            onPress={() => setTool(null)}
+            accessibilityRole="button"
+            testID="calm-back-to-hub"
+            style={[s.backChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
+          >
+            <Text style={[s.backChipText, { color: theme.accent }]}>←  {t("hub.title")}</Text>
           </Pressable>
-        </>
+        </ScanTarget>
       ) : (
-        <>
-          <Bob source={CLOUD} size={tablet ? 180 : 150} />
-          <Text style={[s.breath, { color: theme.text }]}>
-            {t("breathePrefix")} <Text style={{ color: theme.accent }}>{t("inLower")}</Text> <Text style={{ color: C.tealDot }}>{t("holdLower")}</Text> {t("breatheMid")} <Text style={{ color: theme.accent }}>{t("outLower")}</Text>
-          </Text>
-          <Pressable onPress={() => { startRef.current = Date.now(); setBreathingOn(true); }} accessibilityRole="button" style={[s.btn, shadowPurple(12)]}>
-            <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.btnGrad}>
-              <Text style={s.btnText}>≋  {t("startBreathing")}</Text>
-            </LinearGradient>
+        <ScanTarget onActivate={onReturn} label={t("hub.home")} radius={RADIUS.pill}>
+          <Pressable
+            onPress={onReturn}
+            accessibilityRole="button"
+            testID="calm-back-home"
+            style={[s.backChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
+          >
+            <Text style={[s.backChipText, { color: theme.accent }]}>←  {t("hub.home")}</Text>
           </Pressable>
-        </>
+        </ScanTarget>
       )}
+      <ScanTarget onActivate={toggleLowStim} label={lowStim ? t("hub.lowStimOn") : t("hub.lowStimOff")} radius={RADIUS.pill}>
+        <Pressable
+          onPress={toggleLowStim}
+          accessibilityRole="button"
+          accessibilityState={{ selected: lowStim }}
+          testID="calm-lowstim-chip"
+          style={[s.lowStimChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
+        >
+          <Text style={s.lowStimEmoji} accessibilityElementsHidden importantForAccessibility="no">🌙</Text>
+          <Text style={[s.lowStimText, { color: theme.text }]}>
+            {lowStim ? t("hub.lowStimOn") : t("hub.lowStimOff")}
+          </Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 
-  const workspace = (
-    <View style={[s.workspace, { backgroundColor: theme.card, borderColor: theme.cardBorder, maxWidth: tablet ? undefined : 420, flex: tablet ? 1 : undefined, marginTop: tablet ? 0 : 24 }]}>
-      <View style={s.wsHead}>
-        <Text style={[s.wsTitle, { color: theme.text }]}>🍃 {t("myWorkspace")}</Text>
-        <Text style={[s.wsSub, { color: theme.textMuted }]}>{t("makeItRight")}</Text>
-      </View>
-      <View style={s.grid}>
-        {CONTROLS.map((c) => {
-          const val = c.options[profile[c.key] ?? 0];
-          return (
-            <Pressable key={c.key} onPress={() => cycle(c.key, c.options.length)} accessibilityRole="button"
-              accessibilityLabel={t("controlA11y", { label: t(c.label), value: t(val) })}
-              style={[s.tile, { backgroundColor: theme.surface, borderColor: theme.cardBorder, minHeight: Math.max(96, a11y.hitTarget + 30) }]}>
-              <Text style={s.tileIcon}>{c.icon}</Text>
-              <Text style={[s.tileLabel, { color: theme.textMuted }]}>{t(c.label)}</Text>
-              <View style={s.tileValue}><Text style={s.tileValueText}>{t(val)}</Text></View>
-            </Pressable>
-          );
-        })}
-      </View>
+  const grid = (
+    <View style={s.grid} accessibilityLabel={t("hub.toolsAria")} testID="calm-tool-grid">
+      {tools.map((entry) => (
+        <ScanTarget
+          key={entry.id}
+          onActivate={() => openTool(entry.id)}
+          label={t(entry.labelKey)}
+          radius={RADIUS.lg}
+          style={[s.cardWrap, tablet && s.cardWrapTablet]}
+        >
+          <Pressable
+            onPress={() => openTool(entry.id)}
+            accessibilityRole="button"
+            accessibilityState={entry.id === "low_stim" ? { selected: lowStim } : undefined}
+            testID={`calm-tool-${entry.id}`}
+            style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: Math.max(110, a11y.hitTarget + 38) }]}
+          >
+            <Text style={s.cardEmoji} accessibilityElementsHidden importantForAccessibility="no">
+              {entry.emoji}
+            </Text>
+            <Text style={[s.cardLabel, { color: theme.text }]}>{t(entry.labelKey)}</Text>
+            <Text style={[s.cardSub, { color: theme.textMuted }]}>{t(entry.subKey)}</Text>
+          </Pressable>
+        </ScanTarget>
+      ))}
     </View>
   );
 
   return (
-    <View>
-      <BackToHome />
-      {tablet ? (
-        <View style={{ flexDirection: "row", gap: 18, alignItems: "center" }}>{breathing}{workspace}</View>
+    <View
+      style={[s.page, lowStim && { backgroundColor: C.lowstimPage }]}
+      testID={lowStim ? "calm-hub-root-lowstim" : "calm-hub-root"}
+    >
+      {header}
+      <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 34 }]}>
+        {t("hub.title")} <Text accessibilityElementsHidden importantForAccessibility="no">🌊</Text>
+      </Text>
+      <Text style={[s.subtitle, { color: theme.textMuted }]}>{t("hub.subtitle")}</Text>
+
+      {tool === null ? (
+        grid
       ) : (
-        <>{breathing}{workspace}</>
+        <ActiveTool
+          id={tool}
+          learnerId={learnerId}
+          lowStim={lowStim}
+          reduceMotion={reduceMotion}
+          onToggleLowStim={toggleLowStim}
+          onDone={() => setTool(null)}
+        />
       )}
+
+      {/* The way back: never disabled, no countdown, in every state. */}
+      <View style={[s.footer, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+        <Text style={[s.footerLine, { color: theme.textMuted }]}>{t("return")}</Text>
+        <ScanTarget onActivate={onReturn} label={t("hub.returnHome")} radius={RADIUS.lg}>
+          <Pressable
+            onPress={onReturn}
+            accessibilityRole="button"
+            testID="calm-return-cta"
+            style={[s.returnBtn, { backgroundColor: theme.accent }]}
+          >
+            <Text style={s.returnBtnText}>{t("hub.returnHome")}  →</Text>
+          </Pressable>
+        </ScanTarget>
+      </View>
     </View>
   );
 }
 
+/** Renders the chosen tool. One switch, so a new tool has exactly one home. */
+function ActiveTool({
+  id,
+  learnerId,
+  lowStim,
+  reduceMotion,
+  onToggleLowStim,
+  onDone,
+}: {
+  id: RegulationToolId;
+  learnerId: string;
+  lowStim: boolean;
+  reduceMotion: boolean;
+  onToggleLowStim: () => void;
+  onDone: () => void;
+}) {
+  switch (id) {
+    case "breathe":
+      return <BreatheTool learnerId={learnerId} reduceMotion={reduceMotion} onDone={onDone} />;
+    case "quiet_timer":
+      return <QuietTimerTool reduceMotion={reduceMotion} onDone={onDone} />;
+    case "grounding":
+      return <StepGuideTool group="grounding" emoji="👀" stepCount={5} onDone={onDone} />;
+    case "move":
+      return <StepGuideTool group="move" emoji="🤸" stepCount={5} onDone={onDone} />;
+    case "stretch":
+      return <StepGuideTool group="stretch" emoji="🙆" stepCount={4} onDone={onDone} />;
+    case "calm_audio":
+      return <CalmSoundsTool reduceMotion={reduceMotion} onDone={onDone} />;
+    case "low_stim":
+      return <LowStimTool lowStim={lowStim} onToggle={onToggleLowStim} onDone={onDone} />;
+    case "aac_need":
+      return <AacNeedBoardTool learnerId={learnerId} onDone={onDone} />;
+    case "get_my_adult":
+      return <GetMyAdultTool learnerId={learnerId} onDone={onDone} />;
+    default:
+      return null;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared tool frame: one card, one heading, one way out               */
+/* ------------------------------------------------------------------ */
+
+function ToolPanel({
+  title,
+  emoji,
+  onDone,
+  children,
+  testID,
+}: {
+  title: string;
+  emoji?: string;
+  onDone: () => void;
+  children: React.ReactNode;
+  testID?: string;
+}) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme } = useLearnerProfile();
+  return (
+    <View style={[p.panel, { backgroundColor: theme.card, borderColor: theme.cardBorder }]} testID={testID}>
+      <Text style={[p.title, { color: theme.text }]} accessibilityRole="header">
+        {emoji ? <Text accessibilityElementsHidden importantForAccessibility="no">{emoji}  </Text> : null}
+        {title}
+      </Text>
+      <View style={p.body}>{children}</View>
+      {/* Never disabled, never counts anything down. */}
+      <ScanTarget onActivate={onDone} label={t("done")} radius={RADIUS.lg}>
+        <Pressable onPress={onDone} accessibilityRole="button" testID="calm-tool-done" style={[p.doneBtn, { borderColor: theme.cardBorder }]}>
+          <Text style={[p.doneBtnText, { color: theme.accent }]}>{t("done")}</Text>
+        </Pressable>
+      </ScanTarget>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Breathe (board 3c): in and out ONLY, no hold, no countdown          */
+/* ------------------------------------------------------------------ */
+
+function BreatheTool({
+  learnerId,
+  reduceMotion,
+  onDone,
+}: {
+  learnerId: string;
+  reduceMotion: boolean;
+  onDone: () => void;
+}) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme } = useLearnerProfile();
+  const [phase, setPhase] = React.useState<"in" | "out">("in");
+  // Voice cue is OFF until the learner asks for it. Nothing on this surface
+  // makes a sound on its own.
+  const [voice, setVoice] = React.useState(false);
+  const startedAtRef = React.useRef<number>(Date.now());
+  const scale = React.useRef(new Animated.Value(1)).current;
+
+  // The cadence: in, out, in, out. Two phases, nothing else, forever, until
+  // the learner leaves. There is no hold and there is no automatic stop.
+  React.useEffect(() => {
+    const id = setInterval(() => setPhase((prev) => (prev === "in" ? "out" : "in")), HALF_CYCLE_MS);
+    return () => clearInterval(id);
+  }, []);
+
+  // Motion is decoration on top of the words. Reduced motion (or low-stim)
+  // renders two discrete sizes driven by the same phase state; full motion
+  // eases between them on the same rhythm.
+  React.useEffect(() => {
+    if (reduceMotion) {
+      scale.stopAnimation();
+      scale.setValue(phase === "in" ? 1.5 : 1);
+      return;
+    }
+    const anim = Animated.timing(scale, {
+      toValue: phase === "in" ? 1.5 : 1,
+      duration: HALF_CYCLE_MS,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: true,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [phase, reduceMotion, scale]);
+
+  const phrase = phase === "in" ? t("breathe.in") : t("breathe.out");
+
+  React.useEffect(() => {
+    if (voice) speak(phrase);
+  }, [voice, phrase]);
+
+  React.useEffect(
+    () => () => {
+      stopSpeaking();
+      // Keep the existing engagement wiring: log how long the breathing tool
+      // was open, best-effort, never surfaced back to the learner.
+      const secs = Math.round((Date.now() - startedAtRef.current) / 1000);
+      if (secs > 0) void api.logBreak(learnerId, "breathing", secs);
+    },
+    [learnerId],
+  );
+
+  return (
+    <ToolPanel title={t("breathe.title")} emoji="🫁" onDone={onDone} testID="calm-breathe">
+      <View style={b.stage}>
+        <Animated.View
+          testID={`breathe-circle-${reduceMotion ? "stepped" : "smooth"}`}
+          style={[b.circle, { backgroundColor: theme.accent, transform: [{ scale }] }]}
+        />
+        {/* The cadence itself: text first, announced politely. */}
+        <Text style={[b.phrase, { color: theme.text }]} accessibilityLiveRegion="polite" testID="breathe-phrase">
+          {phrase}
+        </Text>
+      </View>
+      <Text style={[b.line, { color: theme.textMuted }]}>{t("breathe.line")}</Text>
+      <Text style={[b.note, { color: theme.textMuted }]}>{t("breathe.noTimer")}</Text>
+      {reduceMotion ? (
+        <Text style={[b.note, { color: theme.textMuted }]} testID="breathe-stepped-note">
+          {t("breathe.steppedNote")}
+        </Text>
+      ) : null}
+      <ScanTarget
+        onActivate={() => setVoice((on) => { if (on) stopSpeaking(); return !on; })}
+        label={voice ? t("breathe.voiceOn") : t("breathe.voiceOff")}
+        radius={RADIUS.md}
+      >
+        <Pressable
+          onPress={() => setVoice((on) => { if (on) stopSpeaking(); return !on; })}
+          accessibilityRole="button"
+          accessibilityState={{ selected: voice }}
+          testID="breathe-voice-toggle"
+          style={[b.voiceBtn, { borderColor: theme.cardBorder }]}
+        >
+          <Text accessibilityElementsHidden importantForAccessibility="no">{voice ? "🔈" : "🔇"}</Text>
+          <Text style={[b.voiceText, { color: theme.accent }]}>
+            {voice ? t("breathe.voiceOn") : t("breathe.voiceOff")}
+          </Text>
+        </Pressable>
+      </ScanTarget>
+    </ToolPanel>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Quiet timer: a soft glow that counts NOTHING                        */
+/* ------------------------------------------------------------------ */
+
+function QuietTimerTool({ reduceMotion, onDone }: { reduceMotion: boolean; onDone: () => void }) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme } = useLearnerProfile();
+  const glow = React.useRef(new Animated.Value(0.6)).current;
+
+  React.useEffect(() => {
+    if (reduceMotion) {
+      glow.stopAnimation();
+      glow.setValue(0.7);
+      return;
+    }
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(glow, { toValue: 0.9, duration: 3000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(glow, { toValue: 0.45, duration: 3000, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ]),
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [glow, reduceMotion]);
+
+  return (
+    <ToolPanel title={t("quietTimer.title")} emoji="⏲️" onDone={onDone} testID="calm-quiet-timer">
+      <View style={b.stage}>
+        <Animated.View
+          testID={`quiet-glow-${reduceMotion ? "still" : "glow"}`}
+          style={[b.glow, { backgroundColor: theme.accent, opacity: glow }]}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
+      </View>
+      <Text style={[b.line, { color: theme.textMuted }]}>{t("quietTimer.body")}</Text>
+      <Text style={[b.note, { color: theme.textMuted }]}>{t("quietTimer.noCount")}</Text>
+      {reduceMotion ? (
+        <Text style={[b.note, { color: theme.textMuted }]}>{t("quietTimer.stillNote")}</Text>
+      ) : null}
+    </ToolPanel>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Step guides (look around / move / stretch): all steps visible,      */
+/* nothing auto-advances, no score                                     */
+/* ------------------------------------------------------------------ */
+
+function StepGuideTool({
+  group,
+  emoji,
+  stepCount,
+  onDone,
+}: {
+  group: "grounding" | "move" | "stretch";
+  emoji: string;
+  stepCount: number;
+  onDone: () => void;
+}) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme } = useLearnerProfile();
+  const [index, setIndex] = React.useState(0);
+  const steps = Array.from({ length: stepCount }, (_, i) => t(`${group}.s${i + 1}`));
+  const atFirst = index <= 0;
+  const atLast = index >= steps.length - 1;
+
+  return (
+    <ToolPanel title={t(`${group}.title`)} emoji={emoji} onDone={onDone} testID={`calm-steps-${group}`}>
+      <View style={g.list}>
+        {steps.map((step, i) => {
+          const active = i === index;
+          return (
+            <View
+              key={step}
+              testID={active ? "calm-step-active" : undefined}
+              style={[
+                g.step,
+                { backgroundColor: theme.card, borderColor: theme.cardBorder },
+                active && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+              ]}
+            >
+              <Text style={[g.stepText, { color: active ? theme.text : theme.textMuted }, active && g.stepTextActive]}>
+                {step}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+      {/* The step the learner is on, announced politely as it changes. */}
+      <Text accessibilityLiveRegion="polite" style={g.srOnly}>{steps[Math.min(index, steps.length - 1)]}</Text>
+      <Text style={[b.note, { color: theme.textMuted }]}>{t("steps.noRush")}</Text>
+      <View style={g.navRow}>
+        <ScanTarget onActivate={() => setIndex((i) => Math.max(0, i - 1))} label={t("steps.back")} radius={RADIUS.md} enabled={!atFirst}>
+          <Pressable
+            onPress={() => setIndex((i) => Math.max(0, i - 1))}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: atFirst }}
+            disabled={atFirst}
+            testID="calm-step-back"
+            style={[g.navBtn, { borderColor: theme.cardBorder }, atFirst && g.navBtnDim]}
+          >
+            <Text style={[g.navBtnText, { color: theme.accent }]}>{t("steps.back")}</Text>
+          </Pressable>
+        </ScanTarget>
+        <ScanTarget onActivate={() => setIndex((i) => Math.min(steps.length - 1, i + 1))} label={t("steps.next")} radius={RADIUS.md} enabled={!atLast}>
+          <Pressable
+            onPress={() => setIndex((i) => Math.min(steps.length - 1, i + 1))}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: atLast }}
+            disabled={atLast}
+            testID="calm-step-next"
+            style={[g.navBtn, { borderColor: theme.cardBorder }, atLast && g.navBtnDim]}
+          >
+            <Text style={[g.navBtnText, { color: theme.accent }]}>{t("steps.next")}</Text>
+          </Pressable>
+        </ScanTarget>
+      </View>
+    </ToolPanel>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Calm sounds: captions + a visual rhythm. This device build cannot   */
+/* synthesise audio, and the panel says so instead of faking a player. */
+/* ------------------------------------------------------------------ */
+
+const SOUND_IDS = ["rain", "waves", "hum"] as const;
+type SoundId = (typeof SOUND_IDS)[number];
+const SOUND_EMOJI: Record<SoundId, string> = { rain: "🌧️", waves: "🌊", hum: "🎵" };
+
+function CalmSoundsTool({ reduceMotion, onDone }: { reduceMotion: boolean; onDone: () => void }) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme } = useLearnerProfile();
+  const [choice, setChoice] = React.useState<SoundId>("rain");
+  const pulse = React.useRef(new Animated.Value(0.5)).current;
+
+  // The picture keeps the rhythm; with reduced motion it holds still.
+  React.useEffect(() => {
+    if (reduceMotion) {
+      pulse.stopAnimation();
+      pulse.setValue(0.7);
+      return;
+    }
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.4, duration: 1800, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      ]),
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [pulse, reduceMotion, choice]);
+
+  return (
+    <ToolPanel title={t("sounds.title")} emoji="🎵" onDone={onDone} testID="calm-sounds">
+      <View style={g.soundRow} accessibilityLabel={t("sounds.pickAria")}>
+        {SOUND_IDS.map((id) => {
+          const selected = id === choice;
+          return (
+            <ScanTarget key={id} onActivate={() => setChoice(id)} label={t(`sounds.${id}.label`)} radius={RADIUS.md}>
+              <Pressable
+                onPress={() => setChoice(id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                testID={`calm-sound-${id}`}
+                style={[
+                  g.soundBtn,
+                  { backgroundColor: theme.card, borderColor: theme.cardBorder },
+                  selected && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+                ]}
+              >
+                <Text accessibilityElementsHidden importantForAccessibility="no">{SOUND_EMOJI[id]}</Text>
+                <Text style={[g.soundText, { color: theme.text }]}>{t(`sounds.${id}.label`)}</Text>
+              </Pressable>
+            </ScanTarget>
+          );
+        })}
+      </View>
+      <View style={b.stage}>
+        <Animated.View
+          style={[b.glow, { backgroundColor: theme.accent, opacity: pulse }]}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
+      </View>
+      {/* Every choice carries its written caption: the sound, in words. */}
+      <Text style={[b.line, { color: theme.textMuted }]} testID="calm-sound-caption">
+        {t(`sounds.${choice}.caption`)}
+      </Text>
+      {/* Honest: this build has no synthesised audio path, so nothing offers
+          a play button that would play nothing. */}
+      <Text style={[b.note, { color: theme.textMuted }]} testID="calm-sound-noaudio">
+        {t("sounds.noAudio")}
+      </Text>
+    </ToolPanel>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Low-stimulation switch panel                                        */
+/* ------------------------------------------------------------------ */
+
+function LowStimTool({
+  lowStim,
+  onToggle,
+  onDone,
+}: {
+  lowStim: boolean;
+  onToggle: () => void;
+  onDone: () => void;
+}) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme } = useLearnerProfile();
+  return (
+    <ToolPanel title={t("lowStim.title")} emoji="🌙" onDone={onDone} testID="calm-lowstim-panel">
+      <Text style={[b.line, { color: theme.textMuted }]}>{t("lowStim.body")}</Text>
+      <ScanTarget onActivate={onToggle} label={lowStim ? t("lowStim.on") : t("lowStim.off")} radius={RADIUS.md}>
+        <Pressable
+          onPress={onToggle}
+          accessibilityRole="button"
+          accessibilityState={{ selected: lowStim }}
+          testID="calm-lowstim-toggle"
+          style={[b.voiceBtn, { borderColor: theme.cardBorder }]}
+        >
+          <Text accessibilityElementsHidden importantForAccessibility="no">🌙</Text>
+          <Text style={[b.voiceText, { color: theme.accent }]}>
+            {lowStim ? t("lowStim.on") : t("lowStim.off")}
+          </Text>
+        </Pressable>
+      </ScanTarget>
+      {/* Exactly what the switch reaches: this screen, nothing else. */}
+      <Text style={[b.note, { color: theme.textMuted }]}>{t("lowStim.scope")}</Text>
+    </ToolPanel>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* The "I need…" board (board 3f): eight cells, words never emoji      */
+/* alone, the red adult cell messages right away                       */
+/* ------------------------------------------------------------------ */
+
+const NEED_IDS = [
+  "a_break",
+  "help",
+  "bathroom",
+  "water",
+  "quiet",
+  "feel_bad",
+  "get_my_adult",
+  "im_okay",
+] as const;
+type NeedId = (typeof NEED_IDS)[number];
+
+const NEED_EMOJI: Record<NeedId, string> = {
+  a_break: "🫧",
+  help: "🙋",
+  bathroom: "🚻",
+  water: "💧",
+  quiet: "🔇",
+  feel_bad: "🤕",
+  get_my_adult: "🧑‍🏫",
+  im_okay: "✅",
+};
+
+/** i18n leaf under learner.calm.aac.needs.*, one per cell (web mirror). */
+const NEED_KEY: Record<NeedId, string> = {
+  a_break: "aBreak",
+  help: "help",
+  bathroom: "bathroom",
+  water: "water",
+  quiet: "quiet",
+  feel_bad: "feelBad",
+  get_my_adult: "getMyAdult",
+  im_okay: "imOkay",
+};
+
+function AacNeedBoardTool({ learnerId, onDone }: { learnerId: string; onDone: () => void }) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme, a11y } = useLearnerProfile();
+  const [chosen, setChosen] = React.useState<NeedId | null>(null);
+
+  const labelFor = (id: NeedId) => t(`aac.needs.${NEED_KEY[id]}`);
+
+  const choose = (id: NeedId) => {
+    // A press speaks the words: the board makes the ask sayable to a person
+    // in the room. Nothing here claims to have told anyone anything, except
+    // the red adult cell, which really does send and shows its real state.
+    if (id === "im_okay") {
+      setChosen(null);
+      speak(labelFor(id));
+      return;
+    }
+    setChosen(id);
+    speak(labelFor(id));
+    if (id === "get_my_adult") {
+      trackLearnerEvent("regulation_selected", { tool: "get_my_adult" });
+    }
+  };
+
+  const cellMinHeight = Math.max(84, a11y.hitTarget + 12);
+
+  return (
+    <ToolPanel title={t("aac.title")} emoji="🅰️" onDone={onDone} testID="calm-aac-board">
+      <View style={g.aacGrid} accessibilityLabel={t("aac.groupAria")}>
+        {NEED_IDS.map((id) => {
+          const selected = chosen === id;
+          const urgent = id === "get_my_adult";
+          return (
+            <ScanTarget key={id} onActivate={() => choose(id)} label={labelFor(id)} radius={RADIUS.md} style={g.aacCellWrap}>
+              <Pressable
+                onPress={() => choose(id)}
+                accessibilityRole="button"
+                accessibilityState={urgent ? undefined : { selected }}
+                testID={`calm-need-${id}`}
+                style={[
+                  g.aacCell,
+                  { minHeight: cellMinHeight, backgroundColor: theme.card, borderColor: theme.cardBorder },
+                  selected && !urgent && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+                  urgent && { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
+                ]}
+              >
+                <Text style={g.aacEmoji} accessibilityElementsHidden importantForAccessibility="no">
+                  {NEED_EMOJI[id]}
+                </Text>
+                <Text style={[g.aacLabel, { color: urgent ? C.stateRecoveryFg : theme.text }]}>
+                  {labelFor(id)}
+                </Text>
+              </Pressable>
+            </ScanTarget>
+          );
+        })}
+      </View>
+
+      {/* The ask, made big. This is the learner talking to the room. */}
+      {chosen && chosen !== "get_my_adult" ? (
+        <Text accessibilityLiveRegion="polite" style={[g.chosenLine, { color: theme.text }]} testID="calm-aac-chosen">
+          {t("aac.chosen", { need: labelFor(chosen) })}
+        </Text>
+      ) : null}
+
+      {/* Board 3f: pressing the red cell IS the ask; no second gate. */}
+      {chosen === "get_my_adult" ? <AdultNotifyBlock learnerId={learnerId} autoSend /> : null}
+
+      <Text style={[b.note, { color: theme.textMuted }]}>{t("aac.footer")}</Text>
+    </ToolPanel>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Get my adult: four honest endings and no fifth                      */
+/* ------------------------------------------------------------------ */
+
+function GetMyAdultTool({ learnerId, onDone }: { learnerId: string; onDone: () => void }) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme } = useLearnerProfile();
+  return (
+    <ToolPanel title={t("adult.title")} emoji="🧑‍🏫" onDone={onDone} testID="calm-get-my-adult">
+      <Text style={[b.line, { color: theme.textMuted }]}>{t("adult.body")}</Text>
+      <AdultNotifyBlock learnerId={learnerId} />
+      <Text style={[b.note, { color: theme.textMuted }]}>{t("adult.alwaysWorks")}</Text>
+    </ToolPanel>
+  );
+}
+
+type AdultState = "idle" | "sending" | AdultNotifyDelivery;
+
+/**
+ * The send block shared by the Get-my-adult tool and the AAC board's red
+ * cell. There is deliberately no optimistic state: a tap never paints "sent"
+ * and then quietly corrects itself. `sent` renders ONLY when family-svc
+ * answered 2xx with a real notification id; a non-2xx is the signal to queue
+ * and the copy says, in those words, that nobody has seen it yet.
+ */
+function AdultNotifyBlock({ learnerId, autoSend }: { learnerId: string; autoSend?: boolean }) {
+  const t = useTranslations(REGULATION_I18N_NAMESPACE);
+  const { theme } = useLearnerProfile();
+  const [state, setState] = React.useState<AdultState>("idle");
+  const [offline, setOffline] = React.useState(false);
+  const [pending, setPending] = React.useState(0);
+  const sendingRef = React.useRef(false);
+
+  // Anything already waiting from an earlier visit gets one more try as soon
+  // as this surface opens, and the count shown is the real queue length.
+  React.useEffect(() => {
+    let live = true;
+    const sync = () => {
+      if (live) setPending(pendingAdultNotifies().length);
+    };
+    sync();
+    void flushAdultNotifyQueue().then(sync).catch(sync);
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const send = React.useCallback(async () => {
+    if (sendingRef.current) return;
+    sendingRef.current = true;
+    setState("sending");
+    try {
+      const outcome = await notifyMyAdult({ learnerId, reason: "get_my_adult" });
+      setOffline(outcome.offline);
+      setPending(outcome.pending);
+      setState(outcome.delivery);
+      trackLearnerEvent("adult_rescue_requested", {
+        reason: "get_my_adult",
+        delivery: outcome.delivery === "no_adult" ? "failed" : outcome.delivery,
+        ...(outcome.delivery === "no_adult" ? { state: "unavailable" } : {}),
+      });
+    } catch {
+      setState("failed");
+    } finally {
+      sendingRef.current = false;
+    }
+  }, [learnerId]);
+
+  // One send per mount, guarded by a ref: the AAC red cell sends right away
+  // (board 3f) and a re-run must not put two rows in an adult's inbox.
+  const autoSentRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!autoSend || autoSentRef.current) return;
+    autoSentRef.current = true;
+    void send();
+  }, [autoSend, send]);
+
+  const retrying = state === "failed" || state === "queued";
+
+  return (
+    <View style={g.adultBlock}>
+      {/* The CONTROL never changes: enabled in every state, including while a
+          send is in flight, so the learner is never left tapping a dead thing. */}
+      <ScanTarget onActivate={() => void send()} label={retrying ? t("adult.tryAgain") : t("adult.button")} radius={RADIUS.md}>
+        <Pressable
+          onPress={() => void send()}
+          accessibilityRole="button"
+          accessibilityState={{ busy: state === "sending" }}
+          testID="get-my-adult-button"
+          style={[g.adultBtn, { backgroundColor: C.dangerWash, borderColor: C.dangerBorder }]}
+        >
+          <Text accessibilityElementsHidden importantForAccessibility="no">🧑‍🏫</Text>
+          <Text style={[g.adultBtnText, { color: C.stateRecoveryFg }]}>
+            {retrying ? t("adult.tryAgain") : t("adult.button")}
+          </Text>
+        </Pressable>
+      </ScanTarget>
+
+      {/* The one place delivery is described: polite, never more than what
+          happened. */}
+      <View accessibilityLiveRegion="polite" testID={`get-my-adult-status-${state}`}>
+        {state === "sending" ? <Text style={[g.adultStatus, { color: theme.textMuted }]}>{t("adult.sending")}</Text> : null}
+        {state === "sent" ? (
+          <>
+            <Text style={[g.adultStatus, { color: C.sessionSavedFg }]}>{t("adult.sent")}</Text>
+            <Text style={[g.adultSub, { color: theme.textMuted }]}>{t("adult.sentSub")}</Text>
+          </>
+        ) : null}
+        {state === "queued" ? (
+          <>
+            <Text style={[g.adultStatus, { color: C.warnInkDeep }]}>
+              {offline ? t("adult.queuedOffline") : t("adult.queuedWaiting")}
+            </Text>
+            <Text style={[g.adultSub, { color: theme.textMuted }]}>{t("adult.queuedNotSeen")}</Text>
+          </>
+        ) : null}
+        {state === "no_adult" ? (
+          <>
+            <Text style={[g.adultStatus, { color: C.stateRecoveryFg }]}>{t("adult.noAdult")}</Text>
+            <Text style={[g.adultSub, { color: theme.textMuted }]}>{t("adult.noAdultSub")}</Text>
+          </>
+        ) : null}
+        {state === "failed" ? (
+          <>
+            <Text style={[g.adultStatus, { color: C.stateRecoveryFg }]}>{t("adult.failed")}</Text>
+            <Text style={[g.adultSub, { color: theme.textMuted }]}>{t("adult.failedSub")}</Text>
+          </>
+        ) : null}
+        {pending > 0 && state !== "sent" ? (
+          <Text style={[g.adultSub, { color: theme.textMuted }]} testID="get-my-adult-pending">
+            {t("adult.pending", { count: pending })}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Styles                                                              */
+/* ------------------------------------------------------------------ */
+
 const s = StyleSheet.create({
-  center: { alignItems: "center", paddingTop: 8 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 30, color: C.ink, textAlign: "center" },
-  sub: { fontSize: 15, color: C.muted, marginTop: 4, marginBottom: 8, textAlign: "center", fontFamily: FONT.body },
-  breath: { fontSize: 18, fontWeight: "700", color: C.ink2, marginVertical: 18, textAlign: "center", fontFamily: FONT.body },
-  ring: { width: 220, height: 220, alignItems: "center", justifyContent: "center", marginTop: 8 },
-  breathCircle: { ...StyleSheet.absoluteFillObject, borderRadius: 110, opacity: 0.18 },
-  btn: { borderRadius: RADIUS.lg, overflow: "hidden", width: "100%", maxWidth: 360 },
-  btnGrad: { height: 54, alignItems: "center", justifyContent: "center" },
-  stopBtn: { height: 54, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: C.primaryBorderSoft, backgroundColor: "#fff" },
-  btnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },
-  workspace: { width: "100%", alignSelf: "center", marginTop: 24, backgroundColor: "#fff", borderRadius: RADIUS.card, borderWidth: 1, borderColor: C.border, padding: 16, ...shadow(4) },
-  wsHead: { marginBottom: 12 },
-  wsTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18, color: C.ink },
-  wsSub: { fontSize: 13, color: C.muted, marginTop: 2, fontFamily: FONT.body },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  tile: { flexGrow: 1, flexBasis: "45%", alignItems: "center", backgroundColor: C.primaryWash4, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 16 },
-  tileIcon: { fontSize: 26 },
-  tileLabel: { fontWeight: "800", fontSize: 13, color: C.muted, marginTop: 6 },
-  tileValue: { marginTop: 8, backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 6 },
-  tileValueText: { fontWeight: "800", fontSize: 13.5, color: C.primary },
+  page: { borderRadius: RADIUS.card, paddingBottom: 8 },
+  headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" },
+  backChip: { alignSelf: "flex-start", borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 14, minHeight: 44, justifyContent: "center" },
+  backChipText: { fontWeight: "800", fontSize: 13.5, fontFamily: FONT.body },
+  lowStimChip: { flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1.5, borderRadius: RADIUS.pill, paddingHorizontal: 16, minHeight: 48, justifyContent: "center" },
+  lowStimEmoji: { fontSize: 15 },
+  lowStimText: { fontWeight: "800", fontSize: 13.5, fontFamily: FONT.body },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 27, marginTop: 14 },
+  subtitle: { fontSize: 15.5, marginTop: 4, fontFamily: FONT.body, fontWeight: "600" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 16 },
+  cardWrap: { flexGrow: 1, flexBasis: "45%" },
+  cardWrapTablet: { flexBasis: "30%" },
+  card: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 3, borderWidth: 2, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 12, ...shadow(2) },
+  cardEmoji: { fontSize: 30, lineHeight: 34 },
+  cardLabel: { fontWeight: "800", fontSize: 15, fontFamily: FONT.headingMd, textAlign: "center" },
+  cardSub: { fontWeight: "600", fontSize: 12.5, fontFamily: FONT.body, textAlign: "center", lineHeight: 17 },
+  footer: { marginTop: 22, borderWidth: 1, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 18, alignItems: "center", gap: 10 },
+  footerLine: { fontSize: 15.5, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
+  returnBtn: { minHeight: 52, borderRadius: RADIUS.lg, paddingHorizontal: 30, alignItems: "center", justifyContent: "center" },
+  returnBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5 },
+});
+
+const p = StyleSheet.create({
+  panel: { marginTop: 16, borderWidth: 1, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 18, alignItems: "center", ...shadow(2) },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, textAlign: "center" },
+  body: { marginTop: 10, alignSelf: "stretch", alignItems: "center", gap: 8 },
+  doneBtn: { marginTop: 14, minHeight: 52, borderWidth: 2, borderRadius: RADIUS.lg, paddingHorizontal: 26, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" },
+  doneBtnText: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
+});
+
+const b = StyleSheet.create({
+  stage: { height: 220, alignItems: "center", justifyContent: "center", alignSelf: "stretch" },
+  circle: { position: "absolute", width: 120, height: 120, borderRadius: 60, opacity: 0.2 },
+  phrase: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, textAlign: "center" },
+  glow: { width: 150, height: 150, borderRadius: 75 },
+  line: { fontSize: 16, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
+  note: { fontSize: 13, fontWeight: "700", fontFamily: FONT.body, textAlign: "center" },
+  voiceBtn: { marginTop: 6, minHeight: 52, flexDirection: "row", gap: 8, borderWidth: 2, borderRadius: RADIUS.md, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" },
+  voiceText: { fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
+});
+
+const g = StyleSheet.create({
+  list: { alignSelf: "stretch", gap: 8 },
+  step: { borderWidth: 2, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
+  stepText: { fontSize: 15, fontWeight: "600", fontFamily: FONT.body },
+  stepTextActive: { fontWeight: "800", fontSize: 16 },
+  srOnly: { position: "absolute", width: 1, height: 1, opacity: 0 },
+  navRow: { flexDirection: "row", gap: 10, marginTop: 8 },
+  navBtn: { minHeight: 52, minWidth: 120, borderWidth: 2, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", paddingHorizontal: 18, backgroundColor: "#fff" },
+  navBtnDim: { opacity: 0.45 },
+  navBtnText: { fontWeight: "800", fontSize: 15, fontFamily: FONT.body },
+  soundRow: { flexDirection: "row", gap: 8, flexWrap: "wrap", justifyContent: "center" },
+  soundBtn: { minHeight: 48, flexDirection: "row", gap: 6, alignItems: "center", borderWidth: 2, borderRadius: RADIUS.md, paddingHorizontal: 14 },
+  soundText: { fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+  aacGrid: { alignSelf: "stretch", flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  aacCellWrap: { flexGrow: 1, flexBasis: "45%" },
+  aacCell: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 4, borderWidth: 2, borderRadius: 16, paddingHorizontal: 8, paddingVertical: 10 },
+  aacEmoji: { fontSize: 28, lineHeight: 32 },
+  aacLabel: { fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body, textAlign: "center" },
+  chosenLine: { marginTop: 8, fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, textAlign: "center" },
+  adultBlock: { alignSelf: "stretch", alignItems: "center", gap: 8, marginTop: 8 },
+  adultBtn: { minHeight: 56, flexDirection: "row", gap: 9, alignItems: "center", justifyContent: "center", borderWidth: 2, borderRadius: RADIUS.lg, paddingHorizontal: 24, alignSelf: "stretch" },
+  adultBtnText: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5 },
+  adultStatus: { fontSize: 15, fontWeight: "800", fontFamily: FONT.body, textAlign: "center", marginTop: 2 },
+  adultSub: { fontSize: 13.5, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
 });

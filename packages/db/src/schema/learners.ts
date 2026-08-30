@@ -644,6 +644,88 @@ export const learnerInterestSignals = pgTable("learner_interest_signals", {
 });
 
 /**
+ * Mirrors migration 0245_learner_interest_controls.sql.
+ *
+ * The learner's own control over their interest list, kept apart from
+ * `learner_interest_signals` because the two answer different questions:
+ * a signal says who observed an interest and how strongly, this row says
+ * what the learner asked us to do about it. One row per (learner, slug),
+ * upserted by the learner-facing interest action route in family-svc.
+ *
+ * A "stop" also writes a polarity -1 `self_report` signal, which is what
+ * makes it survive re-scoring: the interest engine short-circuits both
+ * `scoreInterests` and `pickTheme` on an avoid signal. A "pause" never
+ * writes one, because being tired of a theme today is not evidence that
+ * the learner dislikes it.
+ */
+export const learnerInterestControls = pgTable(
+  "learner_interest_controls",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id, { onDelete: "cascade" })
+      .notNull(),
+    /** Slug from the engine's catalog (e.g. "minecraft", "dinosaurs"). */
+    slug: varchar("slug", { length: 64 }).notNull(),
+    /** active | paused | stopped */
+    state: varchar("state", { length: 16 }).notNull().default("active"),
+    /** Only meaningful while state = 'paused'; NULL once the pause lifts. */
+    pausedUntil: timestamp("paused_until"),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("learner_interest_controls_learner_slug_uidx").on(t.learnerId, t.slug),
+    index("learner_interest_controls_learner_idx").on(t.learnerId),
+  ],
+);
+
+/**
+ * Mirrors migration 0246_accommodation_change_requests.sql.
+ *
+ * A learner asking an adult to change one of the supports the adult set.
+ * `learner_settings.accommodations` is the floor the learner cannot remove
+ * on their own, so the request is the honest middle path: filing one
+ * changes nothing, and only a parent approval writes through to the stored
+ * accommodation.
+ *
+ * `detailKey` is a CLOSED enum key owned by
+ * services/family-svc/src/routes/accommodation-requests.ts, never free text
+ * a learner typed.
+ */
+export const accommodationChangeRequests = pgTable(
+  "accommodation_change_requests",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id, { onDelete: "cascade" })
+      .notNull(),
+    /** users.id of the learner or the owning parent who filed it. */
+    requestedBy: uuid("requested_by"),
+    /** remove_support | change_method | other */
+    kind: varchar("kind", { length: 32 }).notNull(),
+    /** The support the request is about (closed field key, see the route). */
+    field: varchar("field", { length: 64 }).notNull(),
+    /** Closed enum key naming the reason. NULL when none was given. */
+    detailKey: varchar("detail_key", { length: 64 }),
+    /** pending | approved | declined | cancelled */
+    status: varchar("status", { length: 16 }).notNull().default("pending"),
+    requestedAt: timestamp("requested_at").defaultNow().notNull(),
+    resolvedAt: timestamp("resolved_at"),
+    /** users.id of the adult who decided, or the learner who cancelled. */
+    resolvedBy: uuid("resolved_by"),
+  },
+  (t) => [
+    index("accommodation_change_requests_learner_status_idx").on(t.learnerId, t.status),
+  ],
+);
+
+/**
  * Executive-function partner: persisted task breakdowns. Each row is a
  * weighted micro-step plan (read → restate → do → check) emitted by
  * `@aivo/executive-function::breakDownTask`. ADHD is fundamentally an

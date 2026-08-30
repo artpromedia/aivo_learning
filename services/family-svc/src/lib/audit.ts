@@ -164,7 +164,17 @@ export type FamilyAuditEventType =
   | "HOLIDAY_PLAN_RESUMED"
   | "HOLIDAY_PLAN_REPLANNED"
   | "HOLIDAY_PLAN_ARCHIVED"
-  | "HOLIDAY_ITEM_MARKED";
+  | "HOLIDAY_ITEM_MARKED"
+  // Learner self-service (design handoff D3/D4/D5). These are the first
+  // family-svc events whose actor is the LEARNER rather than an adult, so the
+  // details carry the action taken and never anything the learner typed: the
+  // interest slug, the closed action/reason key, and the request id.
+  | "LEARNER_INTEREST_ACTION"
+  | "ACCOMMODATION_CHANGE_REQUESTED"
+  | "ACCOMMODATION_CHANGE_CANCELLED"
+  | "ACCOMMODATION_CHANGE_APPROVED"
+  | "ACCOMMODATION_CHANGE_DECLINED"
+  | "LEARNER_ADULT_NOTIFY";
 
 export interface EmitFamilyAuditInput {
   db: any;

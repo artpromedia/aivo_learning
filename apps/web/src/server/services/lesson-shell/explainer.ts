@@ -1,8 +1,8 @@
 /**
- * Personalized Lesson Explainer — web-local (in-process PGlite) runtime
+ * Personalized Lesson Explainer, web-local (in-process PGlite) runtime
  * (ADR 0017). The first-party mirror of learning-svc's explainer serving
  * for the default service-less topology: the SAME deterministic composer
- * and ledger transitions from @aivo/lesson-media, different durable store —
+ * and ledger transitions from @aivo/lesson-media, different durable store:
  * the storyboard + playback ledger live inside
  * web_lesson_shell_sessions.session_data (the same JSONB the shell state
  * lives in), and engagement events append to web_lesson_shell_events.
@@ -30,7 +30,10 @@ export const LESSON_EXPLAINER_KILL_ENV = "AIVO_KILL_LESSON_EXPLAINERS";
 
 export function localExplainersEnabled(env: Record<string, string | undefined> = process.env): boolean {
   if (readBooleanFromSource(env, LESSON_EXPLAINER_KILL_ENV, false)) return false;
-  return resolveEnterpriseFlags(env).personalizedLessonExplainers;
+  // Either gate opens the storyboard explainer: the GA flag or the explicit
+  // pilot rollout gate. The kill switch above still beats both.
+  const flags = resolveEnterpriseFlags(env);
+  return flags.personalizedLessonExplainers || flags.lessonExplainerStoryboardPilot;
 }
 
 /** The explainer block persisted inside session_data (additive, optional). */
@@ -48,7 +51,7 @@ function sha256Hex(input: string): string {
 
 /**
  * Compose the storyboard for a freshly-prepared local session. Returns null
- * (attach nothing) on any failure — the lesson always serves.
+ * (attach nothing) on any failure, the lesson always serves.
  */
 export function composeLocalExplainer(args: {
   sessionData: Pick<ShellSessionData, "lesson" | "renderProfile" | "adaptation" | "templateId" | "lessonVersion">;

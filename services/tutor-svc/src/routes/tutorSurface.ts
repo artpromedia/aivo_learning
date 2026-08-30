@@ -1,7 +1,7 @@
 /**
  * Tutor Surface beats route (Sprint 04).
  *
- * Exposes ``POST /api/tutor/:tutorKey/surface-beats`` — the lesson
+ * Exposes ``POST /api/tutor/:tutorKey/surface-beats``, the lesson
  * stage entrypoint. The route runs the existing curriculum-driven
  * planner (``planSession``) against the tutor's starter content pack
  * (or a caller-supplied pack) and converts the result into the
@@ -22,6 +22,7 @@ import { planSession, TutorPolicyError, type LearnerContext } from "@aivo/tutor-
 import { getTutorDefinition } from "../modes/registry.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import { buildTutorSurfaceBeats } from "../lib/tutorSurfaceResponseNormalizer.js";
+import { resolveInterestContext } from "../lib/interestLoader.js";
 import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
 
 interface SurfaceBeatsBody {
@@ -71,13 +72,19 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         return reply.code(400).send({ error: `no content pack available for tutor "${tutorKey}"` });
       }
 
+      // Interest context (design handoff D3), resolved through the same
+      // shared helper the plan route uses so the two entrypoints cannot
+      // drift: caller-supplied profile wins, otherwise the learner's own
+      // interest state is read here, and a failed read means no theming.
+      const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile);
+
       const baseCtx = buildLearnerContext({
         learnerId: body.learnerId,
         functioningLevel: body.functioningLevel,
         masteryRecords: body.masteryRecords,
         recentOutcomes: body.recentOutcomes,
         recentlyCovered: body.recentlyCovered,
-        interestProfile: body.interestProfile,
+        interestProfile: interest.interestProfile,
         gradeBand: body.gradeBand,
       });
       const negotiated = negotiateFunctioningLevel(baseCtx.functioningLevel, def);
@@ -92,6 +99,7 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         const plan = planSession(def, ctx, contentPack, {
           maxActivities: body.maxActivities ?? 6,
           allowScaffold: isScaffoldAllowedByEnv(),
+          themeOptions: interest.themeOptions,
         });
         const response = buildTutorSurfaceBeats(plan);
         return reply.send(response);

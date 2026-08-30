@@ -1,5 +1,5 @@
 /**
- * Role Home Framework — the platform-neutral semantic contract
+ * Role Home Framework: the platform-neutral semantic contract
  * (design_handoff_home_experience docs 03/11/12/13).
  *
  * Pure types + pure resolvers, no JSX and no react import: apps/mobile
@@ -10,12 +10,59 @@
  *
  * Two invariants live here because every surface must share them:
  *   · "Live" is legal ONLY for a genuinely streaming read (transport flag,
- *     gap G6) — never beside static data.
+ *     gap G6). Never beside static data.
  *   · The priority inbox is ordered safety → required → due → intervention →
  *     communication → continuation and caps at 3 above the fold. Due labels
- *     render only when the server provided one — a missing deadline is
+ *     render only when the server provided one. A missing deadline is
  *     missing, not invented.
  */
+
+/*
+ * The ONLY import this module may carry: the zero-dependency presentation
+ * vocabulary (`@aivo/learner-ui/presentation`). That subpath is pure TS with
+ * no react, no DOM and no next-intl, exactly like this file, so the native
+ * bundle stays clean. Never import the `@aivo/learner-ui` root here: its
+ * components are web-DOM React.
+ */
+import type {
+  LearnerPresentationAgeBand,
+  LearnerPresentationMode,
+  LearnerPresentationProfile,
+  SupportFloorId,
+  SupportRepresentation,
+  SupportRepresentationId,
+  SupportRepresentationRecord,
+} from "@aivo/learner-ui/presentation";
+import {
+  isLearnerPresentationProfile,
+  LEARNER_PRESENTATION_MODES,
+  SAFE_UNKNOWN_DENSITY,
+  SUPPORT_FLOOR,
+  SUPPORT_REPRESENTATION_IDS,
+  supportRepresentationForMode,
+} from "@aivo/learner-ui/presentation";
+
+/*
+ * Re-exported so every consumer of the presentation contract (web components
+ * and, through the `@/` alias, the native screens) has ONE import site for
+ * the whole vocabulary. These are re-exports, never re-implementations: the
+ * floor, the representation rules and the safe density live in exactly one
+ * module.
+ */
+export type {
+  LearnerPresentationMode,
+  SupportFloorId,
+  SupportRepresentation,
+  SupportRepresentationId,
+  SupportRepresentationRecord,
+};
+export {
+  LEARNER_PRESENTATION_MODES,
+  SAFE_UNKNOWN_DENSITY,
+  SUPPORT_FLOOR,
+  SUPPORT_REPRESENTATION_IDS,
+  supportRepresentationForMode,
+};
 
 /* ------------------------------------------------------------------ */
 /* Freshness vocabulary (doc 13)                                       */
@@ -49,7 +96,7 @@ export interface FreshnessInput {
   streaming?: boolean;
   /** Pre-formatted "9:41 AM"-style label for the last successful read. */
   updatedAtLabel?: string | null;
-  /** Data is being (re)computed server-side — pipeline lag. */
+  /** Data is being (re)computed server-side, pipeline lag. */
   processing?: boolean;
   /** Known pipeline delay beyond the normal window. */
   delayed?: boolean;
@@ -61,7 +108,7 @@ export interface FreshnessInput {
   justNow?: boolean;
 }
 
-/** Resolve the one badge a module may show. Live requires a stream — always. */
+/** Resolve the one badge a module may show. Live requires a stream, always. */
 export function freshnessBadge(input: FreshnessInput): FreshnessBadgeState {
   if (input.unavailable) return { kind: "unavailable", pulse: false };
   if (input.offlineShowingDay)
@@ -139,7 +186,7 @@ export function aboveFoldTasks<T extends { category: HomeTaskCategory }>(
 }
 
 /* ------------------------------------------------------------------ */
-/* Primary-action ladders (docs 04–08) — top satisfied rung wins       */
+/* Primary-action ladders (docs 04–08): top satisfied rung wins        */
 /* ------------------------------------------------------------------ */
 
 export type ParentPrimaryKind =
@@ -156,7 +203,7 @@ export type ParentPrimaryKind =
  * Minimal structural view of the canonical onboarding projection
  * (assessment-svc `adaptive-onboarding-1.0`; full wire twin in
  * lib/api/onboarding-projection.ts). When present it is the PREFERRED source
- * for the first-run rungs — the scattered readiness-source reads stay as the
+ * for the first-run rungs. The scattered readiness-source reads stay as the
  * fallback, never the override.
  */
 export interface HomeOnboardingProjectionLike {
@@ -165,7 +212,7 @@ export interface HomeOnboardingProjectionLike {
   brainTeachGateStatus?: string;
 }
 
-/** A projection stage is satisfied when complete — or explicitly optional. */
+/** A projection stage is satisfied when complete, or explicitly optional. */
 function projectionStageSatisfied(
   projection: HomeOnboardingProjectionLike,
   stageId: string,
@@ -207,7 +254,7 @@ export interface ReadinessSourceLike {
  * when present (its parent_assessment/baseline stages are derived from the
  * same canonical rows, server-side); the brain-readiness report's required
  * source rows are the next source; `sources: null` means the readiness read
- * FAILED — the caller's legacy heuristic is the honest fallback. A report
+ * FAILED: the caller's legacy heuristic is the honest fallback. A report
  * missing either required row is malformed, and the resolver refuses to
  * guess from it.
  */
@@ -219,7 +266,7 @@ export function resolveNeedsBaseline(
   if (projection) {
     const parentDone = projectionStageSatisfied(projection, "parent_assessment");
     const baselineDone = projectionStageSatisfied(projection, "baseline");
-    // Both stages must be present to claim an answer — a projection missing
+    // Both stages must be present to claim an answer: a projection missing
     // either is malformed and falls through to the readiness sources.
     if (parentDone !== null && baselineDone !== null) return !parentDone || !baselineDone;
   }
@@ -228,14 +275,14 @@ export function resolveNeedsBaseline(
   const baseline = sources.find((s) => s.type === "learner_baseline");
   if (!parent || !baseline) return fallback;
   // A finalized baseline whose profile revision awaits human review is DONE
-  // for rung-1 purposes — the parent must never be told to re-take it.
+  // for rung-1 purposes: the parent must never be told to re-take it.
   const baselineDone = baseline.status === "complete" || baseline.status === "awaiting_review";
   return parent.status !== "complete" || !baselineDone;
 }
 
 /**
  * Doc 04 ladder. "Open learning" NEVER outranks a required review (rungs
- * 2–5) — that ordering is the point of the redesign. The optional projection
+ * 2–5): that ordering is the point of the redesign. The optional projection
  * may RAISE the brain-review / profile-ack rungs (a gate the task feed
  * missed); it never lowers a rung another source proved.
  */
@@ -272,7 +319,7 @@ export type TeacherPrimaryKind =
 
 export interface TeacherPrimaryInput {
   rosterError?: boolean;
-  /** G3a review queue — 0/undefined until the endpoint ships. */
+  /** G3a review queue: 0/undefined until the endpoint ships. */
   reviewQueueCount?: number;
   supportIntervention?: boolean;
   iepTaskDue?: boolean;
@@ -329,7 +376,7 @@ export type CaregiverPrimaryKind =
   | "encourage";
 
 export interface CaregiverPrimaryInput {
-  /** G2d — stays false until observation requests ship. */
+  /** G2d: stays false until observation requests ship. */
   observationRequested?: boolean;
   sharedAssignmentToday?: boolean;
   upcomingSession?: boolean;
@@ -345,7 +392,7 @@ export function resolveCaregiverPrimary(input: CaregiverPrimaryInput): Caregiver
 }
 
 /* ------------------------------------------------------------------ */
-/* Learner mission (doc 05) — shared web/native resolver               */
+/* Learner mission (doc 05): shared web/native resolver                */
 /* ------------------------------------------------------------------ */
 
 export interface LearnerMissionRunLike {
@@ -359,25 +406,65 @@ export interface LearnerMission<T extends LearnerMissionRunLike> {
   run?: T;
 }
 
+/** The due window (D2) inside which real homework outranks a READY lesson. */
+export const MISSION_DUE_IMMINENT_MS = 48 * 60 * 60 * 1000;
+
+export interface LearnerMissionOptions {
+  /** Caller already decided the due question (kept for existing callers). */
+  homeworkDueImminently?: boolean;
+  /**
+   * A SERVER-provided ISO due timestamp (D2 MissionDTO.dueAt). Absent, null
+   * or unparseable means no deadline is known, and nothing is invented from
+   * it. A due time already in the past still counts as imminent: the work is
+   * waiting. The copy for that case stays calm, never shaming.
+   */
+  dueAt?: string | null;
+  /** Injectable clock (epoch ms) so the rung is deterministic in tests. */
+  now?: number;
+}
+
+export interface LearnerMissionDueState {
+  /** True only when a real dueAt parsed and sits inside the 48h window. */
+  imminent: boolean;
+  /** ms until the deadline (negative when it has passed); null when unknown. */
+  msUntilDue: number | null;
+}
+
+/**
+ * Pure, total read of the optional dueAt. Anything unparseable is treated as
+ * "no deadline known" rather than throwing inside a render path.
+ */
+export function learnerMissionDueState(
+  dueAt: string | null | undefined,
+  now: number = Date.now(),
+): LearnerMissionDueState {
+  if (typeof dueAt !== "string" || dueAt.trim() === "") return { imminent: false, msUntilDue: null };
+  const at = Date.parse(dueAt);
+  if (!Number.isFinite(at)) return { imminent: false, msUntilDue: null };
+  const msUntilDue = at - now;
+  return { imminent: msUntilDue <= MISSION_DUE_IMMINENT_MS, msUntilDue };
+}
+
 /**
  * An in-progress run always wins. Homework with a server-provided imminent
- * due time may outrank a READY lesson — never an in-progress one. No run at
+ * due time may outrank a READY lesson, never an in-progress one. No run at
  * all → tutor chooser (an empty hero is forbidden).
  */
 export function resolveLearnerMission<T extends LearnerMissionRunLike>(
   runs: T[],
-  options: { homeworkDueImminently?: boolean } = {},
+  options: LearnerMissionOptions = {},
 ): LearnerMission<T> {
   const inProgress = runs.find((r) => r.status === "in_progress");
   if (inProgress) return { kind: "continue", run: inProgress };
-  if (options.homeworkDueImminently) return { kind: "homeworkFirst" };
+  const due = learnerMissionDueState(options.dueAt, options.now ?? Date.now());
+  if (options.homeworkDueImminently || due.imminent) return { kind: "homeworkFirst" };
   const ready = runs.find((r) => r.status === "ready");
   if (ready) return { kind: "start", run: ready };
   return { kind: "chooseTutor" };
 }
 
 /* ------------------------------------------------------------------ */
-/* Learner density gates (doc 05 board 1n) — web port of the native    */
+/* Learner density gates (doc 05 board 1n): web port of the native     */
 /* thresholds in apps/mobile/src/tierTheme.ts (single semantics)       */
 /* ------------------------------------------------------------------ */
 
@@ -392,7 +479,7 @@ export interface LearnerHomeDensity {
   motionBudget: number;
   /**
    * Looping/idle animation (mascot bob) is legal only at Standard/Level-2
-   * density — doc 16 forbids loops from Level 3 down, and reduced motion
+   * density: doc 16 forbids loops from Level 3 down, and reduced motion
    * kills them everywhere.
    */
   loopsAllowed: boolean;
@@ -434,17 +521,12 @@ export function learnerHomeDensity(
 
 /**
  * The five support-presentation profiles of the redesign handoff. They are a
- * naming of the existing 1–5 functioning levels (single source of truth —
+ * naming of the existing 1–5 functioning levels (single source of truth:
  * profile changes MUST change composition, not just font size), so both webs
  * of the product read the same dial:
  *   1 standard · 2 supported · 3 low_verbal · 4 non_verbal · 5 pre_symbolic
  */
-export type LearnerSupportProfile =
-  | "standard"
-  | "supported"
-  | "low_verbal"
-  | "non_verbal"
-  | "pre_symbolic";
+export type LearnerSupportProfile = LearnerPresentationProfile;
 
 export const SUPPORT_PROFILE_BY_LEVEL: Record<LearnerSupportLevel, LearnerSupportProfile> = {
   1: "standard",
@@ -454,7 +536,49 @@ export const SUPPORT_PROFILE_BY_LEVEL: Record<LearnerSupportLevel, LearnerSuppor
   5: "pre_symbolic",
 };
 
-export type LearnerAgeBand = "prek2" | "g35" | "g68" | "g912";
+/** The inverse dial, so a mode can be read back onto today's density table. */
+export const SUPPORT_LEVEL_BY_PROFILE: Record<LearnerSupportProfile, LearnerSupportLevel> = {
+  standard: 1,
+  supported: 2,
+  low_verbal: 3,
+  non_verbal: 4,
+  pre_symbolic: 5,
+};
+
+/**
+ * True for the five known profiles, false for "safe_unknown". A thin
+ * narrowing wrapper over the package guard so the resolvers below read as
+ * one question: do we actually know this learner's presentation?
+ */
+export function isKnownSupportProfile(
+  mode: LearnerPresentationMode,
+): mode is LearnerSupportProfile {
+  return isLearnerPresentationProfile(mode);
+}
+
+/**
+ * Density for a presentation mode. Known modes keep today's exact
+ * learnerHomeDensity answers (the mode maps back to its level); safe_unknown
+ * returns the shared low-density floor: 72px targets, zero motion, no
+ * secondary or tertiary content, no loops.
+ */
+export function learnerDensityForMode(
+  mode: LearnerPresentationMode,
+  systemReduceMotion = false,
+): LearnerHomeDensity {
+  if (!isKnownSupportProfile(mode)) {
+    return {
+      showSecondary: SAFE_UNKNOWN_DENSITY.showSecondary,
+      showTertiary: SAFE_UNKNOWN_DENSITY.showTertiary,
+      hitTarget: SAFE_UNKNOWN_DENSITY.hitTarget,
+      motionBudget: SAFE_UNKNOWN_DENSITY.motionBudget,
+      loopsAllowed: SAFE_UNKNOWN_DENSITY.loopsAllowed,
+    };
+  }
+  return learnerHomeDensity(SUPPORT_LEVEL_BY_PROFILE[mode], systemReduceMotion);
+}
+
+export type LearnerAgeBand = LearnerPresentationAgeBand;
 
 /** Adult-facing grade band ("K-2" | "3-5" | "6-8" | "9-12") → age register. */
 export function ageBandFromGradeBand(gradeBand: string | null | undefined): LearnerAgeBand {
@@ -473,7 +597,13 @@ export function ageBandFromGradeBand(gradeBand: string | null | undefined): Lear
 export type LearnerNavPlacement = "side" | "bottom" | "none";
 
 export interface LearnerHomePresentation {
-  profile: LearnerSupportProfile;
+  /**
+   * The resolved profile, or null when the profile is genuinely unknown
+   * (mode "safe_unknown"). Never guessed: an unknown profile is unknown.
+   */
+  profile: LearnerSupportProfile | null;
+  /** The canonical dial, including the safe default. Prefer this over profile. */
+  mode: LearnerPresentationMode;
   ageBand: LearnerAgeBand;
   /** Pre-Symbolic replaces the home/lesson composition with the bespoke screen. */
   bespokePreSymbolic: boolean;
@@ -495,7 +625,7 @@ export interface LearnerHomePresentation {
   showAacStrip: boolean;
   /** Mascot in the nav for Pre-K–2 / 3–5 only. */
   showMascot: boolean;
-  /** Greeting register — copy itself stays in the message catalogs. */
+  /** Greeting register: copy itself stays in the message catalogs. */
   greeting: "hi" | "welcomeBack" | "goodMorning";
   greetingExclaim: boolean;
   /** Register CSS variables, in device px (narrow = viewport < 700px). */
@@ -508,18 +638,27 @@ export interface LearnerHomePresentation {
     sub: number;
     avatar: number;
     tutorAvatar: number;
+    /** Minimum interactive target, mirroring learnerDensityForMode(mode). */
+    hitTarget: number;
     ctaHeight: number;
     ctaFont: number;
   };
 }
 
 /**
- * W1 home/discovery presentation resolver — the single shared contract for
+ * W1 home/discovery presentation resolver: the single shared contract for
  * how age band + support profile change composition. Pure and total so web
  * and native render from the same answers.
+ *
+ * The first parameter takes either one of the five known profiles (the shape
+ * every existing caller passes) or the D0 "safe_unknown" mode, which is what
+ * a failed, timed-out or absent profile read resolves to. safe_unknown is a
+ * LOW-density, everything-on home: no recommendations, no journey, no intent
+ * chips, no mascot, catalog collapsed, universal supports visible, 72px
+ * targets and zero motion.
  */
 export function learnerHomePresentation(
-  profile: LearnerSupportProfile,
+  profileOrMode: LearnerPresentationMode,
   ageBand: LearnerAgeBand,
   options: { narrow?: boolean; sideNavCapable?: boolean } = {},
 ): LearnerHomePresentation {
@@ -527,10 +666,46 @@ export function learnerHomePresentation(
   // Side nav exists on web-kind widths and tablet landscape; tablet portrait
   // and phones use the bottom bar.
   const sideNavCapable = options.sideNavCapable ?? !narrow;
-  const presym = profile === "pre_symbolic";
-  const nonverbal = profile === "non_verbal";
   const prek2 = ageBand === "prek2";
   const hs = ageBand === "g912";
+
+  if (!isKnownSupportProfile(profileOrMode)) {
+    return {
+      profile: null,
+      mode: "safe_unknown",
+      ageBand,
+      bespokePreSymbolic: false,
+      // The bottom bar keeps the universal supports on screen at every width.
+      nav: "bottom",
+      recCount: 0,
+      showJourney: false,
+      showStageMeter: false,
+      showRecentlyVisited: false,
+      showIntentChips: false,
+      collapseCatalog: true,
+      showAacStrip: true,
+      showMascot: false,
+      greeting: "hi",
+      greetingExclaim: false,
+      vars: {
+        radius: hs ? 16 : prek2 ? 28 : 22,
+        gap: 20,
+        h1: (prek2 ? 30 : hs ? 22 : 26) - (narrow ? 3 : 0),
+        h2: (prek2 ? 26 : hs ? 20 : 23) - (narrow ? 2 : 0),
+        h3: prek2 ? 19 : 16.5,
+        sub: 15,
+        avatar: prek2 ? 62 : 50,
+        tutorAvatar: prek2 ? 84 : narrow ? 62 : 72,
+        hitTarget: SAFE_UNKNOWN_DENSITY.hitTarget,
+        ctaHeight: 72,
+        ctaFont: prek2 ? 21 : 18,
+      },
+    };
+  }
+
+  const profile = profileOrMode;
+  const presym = profile === "pre_symbolic";
+  const nonverbal = profile === "non_verbal";
 
   const nav: LearnerNavPlacement =
     presym || nonverbal ? "none" : sideNavCapable ? "side" : "bottom";
@@ -540,6 +715,7 @@ export function learnerHomePresentation(
 
   return {
     profile,
+    mode: profile,
     ageBand,
     bespokePreSymbolic: presym,
     nav,
@@ -563,6 +739,7 @@ export function learnerHomePresentation(
       sub: profile === "supported" ? 15 : 13.5,
       avatar: prek2 ? 62 : 50,
       tutorAvatar: prek2 ? 84 : narrow ? 62 : 72,
+      hitTarget: HIT_TARGET_BY_LEVEL[SUPPORT_LEVEL_BY_PROFILE[profile]],
       ctaHeight: prek2 || profile === "supported" || profile === "low_verbal" ? 64 : 56,
       ctaFont: prek2 ? 21 : 17.5,
     },
@@ -572,38 +749,90 @@ export function learnerHomePresentation(
 export type LessonStageUi = "side" | "top" | "none";
 
 export interface LessonShellPresentation {
-  profile: LearnerSupportProfile;
+  /**
+   * The resolved profile, or null when it is genuinely unknown (mode
+   * "safe_unknown"). Never guessed.
+   */
+  profile: LearnerSupportProfile | null;
+  /** The canonical dial, including the safe default. Prefer this over profile. */
+  mode: LearnerPresentationMode;
   bespokePreSymbolic: boolean;
   /** Full prompt + sub-line vs. the short prompt (Low/Non-Verbal). */
   prompt: "full" | "short";
   /** Stage navigation: side rail · top segments · none. */
   stageUi: LessonStageUi;
-  /** Support tray items removed for this profile (by canonical item id). */
-  hiddenSupportItems: ReadonlySet<string>;
-  /** Support tray labels collapse to their first word, subs hidden. */
+  /**
+   * How each support is DRAWN, for every id, in every mode. This replaces the
+   * retired `hiddenSupportItems` set: rule 6 says a support is re-presented,
+   * never removed, so there is no way to express "absent" here.
+   */
+  supportRepresentation: SupportRepresentationRecord;
+  /**
+   * Support tray labels collapse to their first word, subs hidden.
+   * @deprecated Read `supportRepresentation[id]` instead: "compact" and
+   * "iconic" both drop the sub-line. Kept while the tray redesign lands.
+   */
   compactSupportLabels: boolean;
   /** Non-Verbal trims choice counts (Nova→2, Spark→2, Harmony→3). */
   trimChoices: boolean;
   showAacStrip: boolean;
-  vars: { radius: number; h2: number; sub: number; ctaHeight: number; ctaFont: number };
+  vars: {
+    radius: number;
+    h2: number;
+    sub: number;
+    /** Minimum interactive target, mirroring learnerDensityForMode(mode). */
+    hitTarget: number;
+    ctaHeight: number;
+    ctaFont: number;
+  };
 }
 
 /**
  * W2 lesson-shell presentation resolver (W2 §4.3/§7/§9). `sideNavCapable`
  * mirrors the home rule: web widths + tablet landscape carry the side stage
  * rail; tablet portrait + phones use the top bar where allowed.
+ *
+ * The first parameter takes either one of the five known profiles (the shape
+ * every existing caller passes) or the D0 "safe_unknown" mode. safe_unknown
+ * runs the shell at its most supportive setting: short prompt, top stage
+ * segments, trimmed choices, AAC strip on, every support at FULL
+ * representation, 72px targets.
  */
 export function lessonShellPresentation(
-  profile: LearnerSupportProfile,
+  profileOrMode: LearnerPresentationMode,
   ageBand: LearnerAgeBand,
   options: { narrow?: boolean; sideNavCapable?: boolean } = {},
 ): LessonShellPresentation {
   const sideNavCapable = options.sideNavCapable ?? !(options.narrow ?? false);
+  const hs = ageBand === "g912";
+
+  if (!isKnownSupportProfile(profileOrMode)) {
+    return {
+      profile: null,
+      mode: "safe_unknown",
+      bespokePreSymbolic: false,
+      prompt: "short",
+      stageUi: "top",
+      supportRepresentation: supportRepresentationForMode("safe_unknown"),
+      compactSupportLabels: false,
+      trimChoices: true,
+      showAacStrip: true,
+      vars: {
+        radius: 24,
+        h2: 24 - (hs ? 2 : 0),
+        sub: 15,
+        hitTarget: SAFE_UNKNOWN_DENSITY.hitTarget,
+        ctaHeight: 72,
+        ctaFont: 18,
+      },
+    };
+  }
+
+  const profile = profileOrMode;
   const presym = profile === "pre_symbolic";
   const nonverbal = profile === "non_verbal";
   const lowverbal = profile === "low_verbal";
   const supported = profile === "supported";
-  const hs = ageBand === "g912";
 
   const stageUi: LessonStageUi = nonverbal
     ? "none"
@@ -613,20 +842,14 @@ export function lessonShellPresentation(
         ? "none"
         : "top";
 
-  const hidden = new Set<string>();
-  if (supported || lowverbal || nonverbal) hidden.add("scratchpad");
-  if (nonverbal) {
-    hidden.add("show_differently");
-    hidden.add("ask_tutor");
-  }
-
   const big = supported || lowverbal;
   return {
     profile,
+    mode: profile,
     bespokePreSymbolic: presym,
     prompt: lowverbal || nonverbal ? "short" : "full",
     stageUi,
-    hiddenSupportItems: hidden,
+    supportRepresentation: supportRepresentationForMode(profile),
     compactSupportLabels: lowverbal || nonverbal,
     trimChoices: nonverbal,
     showAacStrip: nonverbal,
@@ -634,6 +857,7 @@ export function lessonShellPresentation(
       radius: big ? 24 : 20,
       h2: (big ? 24 : 20) - (hs ? 2 : 0),
       sub: supported ? 15 : 13.5,
+      hitTarget: HIT_TARGET_BY_LEVEL[SUPPORT_LEVEL_BY_PROFILE[profile]],
       ctaHeight: big || nonverbal ? 60 : 52,
       ctaFont: big ? 18 : 16,
     },
@@ -641,7 +865,7 @@ export function lessonShellPresentation(
 }
 
 /* ------------------------------------------------------------------ */
-/* Homework openness — shared web/native filter                        */
+/* Homework openness: shared web/native filter                         */
 /* ------------------------------------------------------------------ */
 
 /**
@@ -650,7 +874,7 @@ export function lessonShellPresentation(
  * drive a support rung (same set the Homework Helper treats as workable).
  *
  * Defensive on purpose: the rows come off the wire unvalidated (`(w) => w`
- * adapters), and this runs inside home-screen RENDER — a row with a missing
+ * adapters), and this runs inside home-screen RENDER: a row with a missing
  * status must count as "not open", never throw and take the screen down.
  */
 export function isOpenHomework(status: string | null | undefined): boolean {
@@ -659,7 +883,7 @@ export function isOpenHomework(status: string | null | undefined): boolean {
 }
 
 /* ------------------------------------------------------------------ */
-/* Analytics (doc 17) — first-party, no-PII, ids only                  */
+/* Analytics (doc 17): first-party, no-PII, ids only                   */
 /* ------------------------------------------------------------------ */
 
 export type HomeAnalyticsEvent =
@@ -707,7 +931,7 @@ export interface HomeworkCapturePresentation {
 }
 
 /**
- * W3 homework-capture resolver — the single shared contract for how the
+ * W3 homework-capture resolver: the single shared contract for how the
  * support profile changes the capture screen's composition (W3 §10 has no
  * age-band axis: the register is fixed child-facing). Pure and total so web
  * and native trim from the same answers, never per-screen hand-coding.

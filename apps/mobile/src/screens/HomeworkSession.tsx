@@ -18,11 +18,8 @@ import { RecoveryCard, type RecoveryKind } from "@mobile/components/RecoveryCard
 import { recoveryFor, statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
-import {
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-  type LearnerSupportProfile,
-} from "@/components/home/contract";
+import { type LearnerSupportProfile } from "@/components/home/contract";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useHomeworkItemProgress } from "@/components/learner/homework/useHomeworkItemProgress";
 import {
   HOMEWORK_STATE_CHIP,
@@ -34,28 +31,28 @@ import {
 } from "@mobile/components/homeworkJourney";
 
 /**
- * Assignment-specific homework session — the W3 ONE-PROBLEM workspace
+ * Assignment-specific homework session · the W3 ONE-PROBLEM workspace
  * (docs/design-implementation/specs/w3-spec.md §5.10–§5.17) over the real
  * tutor-svc session, mirroring apps/web/src/components/learner/homework/
  * HomeworkWorkspace.tsx + HomeworkSessionClient.tsx.
  *
- * The assignmentId is CONSUMED from the RouteIntent — a specific assignment
+ * The assignmentId is CONSUMED from the RouteIntent · a specific assignment
  * link never lands on generic intake. Same contracts as the web:
  *   • api.startHomeworkSession(learnerId, assignmentId) → session + the
  *     assignment's REAL adapted problems (server-authorized: 403/404 are
  *     honest recovery states, never another child's work);
  *   • the SHARED per-item journey (@aivo/lesson-shell homework-journey) via
- *     the SAME useHomeworkItemProgress store web uses — real opened/checked/
+ *     the SAME useHomeworkItemProgress store web uses · real opened/checked/
  *     help_opened/marked_done/saved_for_later events to the progress API,
  *     the server's reducer echo adopted;
  *   • "Check my thinking" NEVER client-grades: real assignments carry no
  *     answer key, so the draft answer goes into the REAL contextual chat
- *     (api.sendHomeworkMessage) and the tutor's real reply is the feedback —
+ *     (api.sendHomeworkMessage) and the tutor's real reply is the feedback -
  *     no ok/retry verdict banner can render from a client-side guess;
- *   • the help ladder renders the SHARED `ladderForProblem` contract only —
+ *   • the help ladder renders the SHARED `ladderForProblem` contract only -
  *     scaffold rung iff the problem really carries scaffolding;
  *   • api.completeHomeworkSession sends REAL counts from the shared
- *     summarizeItems — COMPLETED is claimed only on the server's 200.
+ *     summarizeItems · COMPLETED is claimed only on the server's 200.
  * Details (subject, problem count, upload date, status) come from the same
  * listHomework read the web homework surfaces use.
  */
@@ -71,7 +68,7 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   // Address vs command (handoff §01.2): the ADDRESS seeds the initial record
   // so a remount via Back re-renders the entry's assignment; the
   // consumed-once COMMAND re-addresses a mounted session when a NEW delivery
-  // arrives. Re-renders and duplicate deliveries never re-issue it — the
+  // arrives. Re-renders and duplicate deliveries never re-issue it · the
   // record survives in this screen's OWN state.
   const command = useRouteCommand("homework-session");
   const [assignmentId, setAssignmentId] = React.useState(intent?.params.assignmentId ?? "");
@@ -80,12 +77,13 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   }, [command]);
   const assignments = useData<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId], []);
 
-  // §10 profile deltas come from the learner's REAL functioning level via the
-  // SHARED resolver map (standard while loading — never a guessed profile),
-  // exactly like web's HomeworkSessionClient.
+  // §10 profile deltas come from the learner's REAL profile via the D0 safe
+  // resolution: a failed or slow read uses the cached envelope's profile,
+  // else the SUPPORTED composition (the safer-not-less-supported default the
+  // server DTO also uses). The retired `: 1` standard fallback is gone.
   const learner = useData(() => api.getLearner(learnerId), [learnerId], undefined as never);
-  const supportLevel: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
-  const profile = SUPPORT_PROFILE_BY_LEVEL[supportLevel];
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
+  const profile: LearnerSupportProfile = resolution.profile ?? "supported";
 
   const backToHomework = () => {
     if (canGoBack) goBack();
@@ -104,7 +102,7 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   );
 
   if (!assignmentId) {
-    // The intent carried no assignment id — never substitute a record.
+    // The intent carried no assignment id · never substitute a record.
     return wrap(
       <View testID="homework-session-notfound">
         <RecoveryCard
@@ -125,7 +123,7 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
       {(list) => {
         const assignment = list.find((a) => a.id === assignmentId);
         if (!assignment) {
-          // Not this learner's assignment (or deleted): honest not-found —
+          // Not this learner's assignment (or deleted): honest not-found -
           // NEVER substituted with the first assignment.
           return (
             <View testID="homework-session-notfound">
@@ -142,7 +140,7 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
           );
         }
         if (assignment.status === "PROCESSING") {
-          // Ingestion still running — a polite status, not an alert, and a
+          // Ingestion still running · a polite status, not an alert, and a
           // seed-shaped signature the flows classify as FIXTURE (§03/§04.2).
           return (
             <View testID="homework-session-processing">
@@ -159,7 +157,7 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
           );
         }
         if (assignment.status === "FAILED") {
-          // The upload never processed — an APPLICATION/pipeline state, named
+          // The upload never processed · an APPLICATION/pipeline state, named
           // distinctly from not-found and processing (§04.2).
           return (
             <View testID="homework-session-ingest-failed">
@@ -186,7 +184,7 @@ export function HomeworkSession({ tablet }: { tablet?: boolean }) {
             onExit={backToHomework}
             onTutorHandoff={(tutorId) => {
               // W3 §5.17 "Keep practicing with {tutor}": enter the tutor stage
-              // with a homework-mode RouteIntent — TutorStage runs the
+              // with a homework-mode RouteIntent · TutorStage runs the
               // canonical Adaptive Lesson Shell (ADR 0004) and prepares its
               // OWN durable session from intent.mode, so nothing is opened
               // here (the retired pre-open would only leak a session).
@@ -221,7 +219,7 @@ function tutorFromSku(tutorSku: string | undefined): TutorShellDefinition | null
 // web workspace's field preferences exactly (HomeworkWorkspace.tsx).
 function problemText(p: HomeworkProblem): string {
   // tutor-svc falls back to RAW OCR problems (plain strings) when adaptation
-  // fails — a string row is a real problem, not an empty one.
+  // fails · a string row is a real problem, not an empty one.
   if (typeof p === "string") return p;
   return String(p.adapted ?? p.problem_text ?? p.original ?? p.text ?? "");
 }
@@ -276,7 +274,7 @@ function WorkspaceBody({
   const [subview, setSubview] = React.useState<null | "break" | "exit">(null);
   const [scratchOpen, setScratchOpen] = React.useState(false);
 
-  // Answer DRAFTS — a selection/typed text is never graded, only reviewed.
+  // Answer DRAFTS · a selection/typed text is never graded, only reviewed.
   const [picks, setPicks] = React.useState<Record<number, number>>({});
   const [typed, setTyped] = React.useState<Record<number, string>>({});
   const [needAnswerNudge, setNeedAnswerNudge] = React.useState(false);
@@ -293,7 +291,7 @@ function WorkspaceBody({
   const [chatError, setChatError] = React.useState(false);
   const [checkSentFor, setCheckSentFor] = React.useState<number | null>(null);
 
-  // Completion — real counts only, claimed only on the server's 200.
+  // Completion · real counts only, claimed only on the server's 200.
   const [finishing, setFinishing] = React.useState(false);
   const [finishError, setFinishError] = React.useState(false);
   const [finished, setFinished] = React.useState<{
@@ -304,7 +302,7 @@ function WorkspaceBody({
 
   // A live chat exchange is work in progress: arm the shared unsaved guard so
   // hardware Back asks before leaving (server keeps the transcript, but the
-  // on-screen thread is not restored — same as the web client).
+  // on-screen thread is not restored · same as the web client).
   useUnsavedChanges("homework-session", messages.length > 0 && !finished, t("leaveGuard"));
 
   // AIVO Focus (Phase 14): protect the homework session per policy.
@@ -334,7 +332,7 @@ function WorkspaceBody({
       return;
     }
     // Preserve the typed failure: a 403 renders forbidden recovery, a 404
-    // not-found, a 5xx server-error with the correlation ref — never one
+    // not-found, a 5xx server-error with the correlation ref · never one
     // generic dead end that erases the API envelope. RBAC holds: no other
     // assignment is ever substituted.
     const status = statusFromResultEnvelope(r);
@@ -413,7 +411,7 @@ function WorkspaceBody({
   };
 
   /**
-   * "Check my thinking" — NEVER a client-side verdict. The draft answer goes
+   * "Check my thinking" · NEVER a client-side verdict. The draft answer goes
    * into the real chat as a structured message; the tutor's real reply is
    * the feedback.
    */
@@ -451,7 +449,7 @@ function WorkspaceBody({
       problemsCompleted: summary.done,
     });
     setFinishing(false);
-    // COMPLETED is claimed only on the server's 200 — never locally.
+    // COMPLETED is claimed only on the server's 200 · never locally.
     if (r.status === "success") {
       setFinished({
         xpEarned: r.data?.xpEarned,
@@ -505,7 +503,7 @@ function WorkspaceBody({
   if (!session) return null;
 
   if (total === 0) {
-    // The session started but carries no readable problems — honest empty
+    // The session started but carries no readable problems · honest empty
     // state (same truth rule as web's HomeworkSessionClient EmptyState).
     return (
       <View testID="homework-session-empty">
@@ -707,7 +705,7 @@ function WorkspaceBody({
         </View>
       ) : null}
 
-      {/* Question card — one problem at a time over the real session. */}
+      {/* Question card · one problem at a time over the real session. */}
       <View style={[s.questionCard, s.card]}>
         <View style={s.questionStrip} accessibilityElementsHidden />
         <View style={s.questionHead}>
@@ -738,7 +736,7 @@ function WorkspaceBody({
         <Text style={s.adaptedNote}>{tw("adaptedNote")}</Text>
       </View>
 
-      {/* Answers — a selection is a DRAFT, never graded here. */}
+      {/* Answers · a selection is a DRAFT, never graded here. */}
       {presymPictureMode ? (
         <View accessibilityLabel={tp("answerLabel")} style={s.presymGrid}>
           {rawChoices.map((choice, ci) => {
@@ -818,7 +816,7 @@ function WorkspaceBody({
         </Pressable>
       ) : null}
 
-      {/* Honest check status — a nudge or a neutral confirmation, NEVER a verdict. */}
+      {/* Honest check status · a nudge or a neutral confirmation, NEVER a verdict. */}
       <View accessibilityLiveRegion="polite" style={{ marginTop: 10 }}>
         {needAnswerNudge ? (
           <Text style={s.nudgeText} testID="homework-check-nudge">{tw("checkNeedAnswer")}</Text>
@@ -832,7 +830,7 @@ function WorkspaceBody({
         ) : null}
       </View>
 
-      {/* §5.11 help ladder — shared contract, kinds rendered truthfully. */}
+      {/* §5.11 help ladder · shared contract, kinds rendered truthfully. */}
       {hintOpen && !presym && problem ? (
         <View style={{ marginTop: 12 }}>
           <HintLadderCardNative

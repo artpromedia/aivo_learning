@@ -347,7 +347,7 @@
       "trust": "全国各地的学区都信赖 AIVO，妥善守护家庭数据的安全。"
     },
     "profile": {
-      "title": "选择你的资料",
+      "title": "今天是谁来学习？",
       "subtitle": "选择你的头像，然后输入你的 PIN。",
       "enterPin": "输入你的 PIN",
       "signin": "登录",
@@ -356,9 +356,20 @@
       "encourageBody": "慢慢来。我们在这里帮助你学习和成长。",
       "clear": "清除",
       "badPin": "该 PIN 无效，请重试。",
-      "lockedTryLater": "尝试次数过多。请稍候再试。",
-      "unavailable": "暂时无法登录，请稍后再试。",
-      "addProfileNote": "新档案由大人来创建——“添加档案”会先进入家长登录。"
+      "lockedTryLater": "登录先暂停一小会儿。你可以过一会儿再试，或者问问大人。",
+      "unavailable": "现在暂时没法登录。这和你的 PIN 没有关系。过一会儿再试试。",
+      "addProfileNote": "新档案由大人来创建。“添加档案”会先进入家长登录。",
+      "padLabel": "数字键",
+      "deleteDigit": "删掉最后一个数字",
+      "pinProgress": "已输入 {count} 个数字，共 {total} 个",
+      "pinIncomplete": "把 {total} 个数字都输完，再按登录。",
+      "pickFirst": "先选一选是谁在学习。",
+      "helpLine": "忘了你的 PIN？问问你的大人。帮助随时都在。",
+      "help": {
+        "title": "想让大人来帮忙吗？",
+        "body": "大人可以给你设一个新的 PIN。什么都不会丢，你的作品都好好的。",
+        "cta": "大人可以在这里登录"
+      }
     },
     "admin": {
       "badge": "管理员",
@@ -851,11 +862,11 @@
     "learner": {
       "who": "今天谁来学习呀？",
       "pinPrompt": "输入你的 PIN 开始吧。",
-      "wrong": "PIN 不对哦。再试一次——你可以的！",
-      "locked": "我们先休息一下吧。这次尝试太多了——需要帮忙就找大人吧。",
+      "wrong": "这个 PIN 不对。再试一次，你可以的。",
+      "locked": "我们先休息一小会儿。登录暂停了，需要帮忙就问问大人。",
       "adultOnly": "仅限大人",
-      "exitBody": "这会把设备交还给家长、监护人或老师。学习者的进度已保存。",
-      "exitCta": "切换到成人登录",
+      "exitBody": "这将结束学习者会话并返回成人登录。学习者的进度会随时自动保存。",
+      "exitCta": "结束学习者会话",
       "exitBack": "回去继续学习",
       "brandAlt": "Aivo Learning 徽标",
       "unaffected": "您的学习者可以继续学习。他们的 PIN 登录不受这些影响。"
@@ -1556,7 +1567,30 @@
         "pickTutor": "选一位导师",
         "pickTutorBody": "选一位你想一起学习的导师，开始新的探险吧。",
         "pickTutorCta": "认识你的导师",
-        "orDifferentTutor": "或者换一位导师"
+        "orDifferentTutor": "或者换一位导师",
+        "kickerContinue": "和{tutor}继续",
+        "kickerStart": "和{tutor}开始",
+        "kickerHomework": "先做作业",
+        "kickerPick": "开始吧",
+        "startTitle": "来点新的吧",
+        "homeworkTitle": "作业在等你。",
+        "homeworkCta": "打开作业",
+        "stepOf": "第 {step} 步，共 {total} 步",
+        "savedAtStep": "保存在第 {step} 步。",
+        "whyThis": "为什么是这个？",
+        "dueToday": "今天到期",
+        "dueTomorrow": "明天到期",
+        "dueOn": "{date}到期",
+        "duePast": "{date}到期。它还为你开着。",
+        "readyOffline": "离线也能用",
+        "needsInternet": "需要网络",
+        "why": {
+          "resumeSaved": "你把它保存在第 {step} 步，共 {total} 步。",
+          "dueSoon": "这个快到期了。",
+          "classGoal": "这是你们班正在学的。",
+          "nextSkill": "这是接下来轮到你学的。",
+          "pickTutor": "选一位一起学习的伙伴，就可以开始了。"
+        }
       },
       "homework": {
         "waiting": "{count, plural, other {还有 # 项作业在等你}}"
@@ -1572,7 +1606,7 @@
         "rewardsStars": "已获得 {stars} ⭐"
       },
       "errorTitle": "哎呀！Cloud 没找到你的探险",
-      "errorBody": "别担心——有时会这样。我们再试一次吧。",
+      "errorBody": "别担心，这种事有时会发生。我们再试一次吧。",
       "errorRetry": "再试一次",
       "errorHelp": "问问大人",
       "greetingMorning": "早上好，{name}",
@@ -1580,7 +1614,7 @@
       "greetingBack": "欢迎回来，{name}",
       "greetingHi": "你好，{name}",
       "subDefault": "这周你表现得很棒。",
-      "subOffline": "离线学习中 — 一切都算数。",
+      "subOffline": "离线学习中，一切照样算数。",
       "subEmpty": "准备好了就开始，不着急。",
       "subBack": "接着上次的进度继续。",
       "offlineBanner": "你已离线。你的学习会保存在这台设备上，稍后自动同步。",
@@ -1589,7 +1623,7 @@
       "missionKickerNew": "为你推荐的下一步",
       "savedChip": "已保存到上次的位置",
       "stageMeterAria": "第 {current} 个阶段，共 {total} 个，{stage}",
-      "stageMeterLabel": "{stage} — 第 {current} 个，共 {total} 个阶段",
+      "stageMeterLabel": "{stage} · 第 {current} 关，共 {total} 关",
       "ctaContinue": "和 {tutor} 继续",
       "ctaResume": "继续课程",
       "ctaGo": "出发",
@@ -1630,7 +1664,24 @@
       "presymThen": "然后",
       "presymPlay": "和 {tutor} 一起玩",
       "presymHelp": "帮忙",
-      "presymBreak": "休息"
+      "presymBreak": "休息",
+      "subOneThing": "这是你今天要开始的一件事。",
+      "offline": {
+        "banner": "你现在离线。你的作品安全地存在这台设备上。",
+        "willSync": "等你回到网上，我们会同步好。"
+      },
+      "stale": {
+        "asOf": "更新于{when}。"
+      },
+      "alsoToday": {
+        "title": "今天还有",
+        "open": "打开",
+        "homeworkTitle": "作业：{subject}",
+        "dueToday": "今天到期",
+        "dueTomorrow": "明天到期",
+        "dueOn": "{date}到期",
+        "duePast": "{date}到期。它还为你开着。"
+      }
     },
     "stages": {
       "back": "首页",
@@ -1817,7 +1868,165 @@
       "out": "呼气……",
       "startBreathing": "开始呼吸",
       "subtitle": "你可以随时在这里暂停。",
-      "title": "享受片刻宁静"
+      "title": "享受片刻宁静",
+      "return": "等你准备好再回来，不着急。",
+      "done": "我好了",
+      "hub": {
+        "title": "平静空间",
+        "home": "主页",
+        "subtitle": "需要什么就用什么。",
+        "subtitleSaved": "你的课已经保存好了。需要什么就用什么。",
+        "toolsAria": "平静小工具",
+        "lowStimOn": "低刺激已开",
+        "lowStimOff": "低刺激已关",
+        "returnLesson": "回到我的课",
+        "returnHome": "回到主页",
+        "offline": "你现在离线。这里的每个工具都还能用。"
+      },
+      "tools": {
+        "breathe": {
+          "label": "呼吸",
+          "sub": "吸气、呼气，不用憋气"
+        },
+        "quietTimer": {
+          "label": "安静时刻",
+          "sub": "陪着柔柔的光坐一会儿"
+        },
+        "grounding": {
+          "label": "看看四周",
+          "sub": "找 5 样你看得见的东西"
+        },
+        "move": {
+          "label": "动一动",
+          "sub": "抖一抖放松"
+        },
+        "stretch": {
+          "label": "伸展",
+          "sub": "慢慢来，轻轻的"
+        },
+        "calmAudio": {
+          "label": "平静的声音",
+          "sub": "雨声、海浪、轻哼"
+        },
+        "lowStim": {
+          "label": "低刺激模式",
+          "sub": "让一切都暗下来"
+        },
+        "aacNeed": {
+          "label": "我需要…",
+          "sub": "用符号告诉我们"
+        },
+        "getMyAdult": {
+          "label": "找我的大人",
+          "sub": "马上发消息"
+        }
+      },
+      "breathe": {
+        "title": "呼吸",
+        "in": "吸气",
+        "out": "呼气",
+        "line": "吸气…再呼气。就这样。",
+        "noTimer": "没有计时器。想待多久都可以。",
+        "steppedNote": "动画调小了，所以圆圈会一格一格地变。",
+        "voiceOn": "陪你一起念",
+        "voiceOff": "不出声"
+      },
+      "quietTimer": {
+        "title": "安静时刻",
+        "body": "陪着这团光坐多久都可以。",
+        "noCount": "什么都没在计数。这里的事什么都不会被记下来。",
+        "stillNote": "动画调小了，所以光会安安静静地不动。"
+      },
+      "grounding": {
+        "title": "看看四周",
+        "s1": "找 5 样你看得见的东西。",
+        "s2": "找 4 样你摸得到的东西。",
+        "s3": "找 3 样你听得到的声音。",
+        "s4": "找 2 样你闻得到的气味。",
+        "s5": "慢慢地呼吸 1 次。"
+      },
+      "move": {
+        "title": "动一动",
+        "s1": "抖一抖你的手。",
+        "s2": "把肩膀往后转一转。",
+        "s3": "原地踏踏步，或者点点脚。",
+        "s4": "使劲往上够，越高越好。",
+        "s5": "再全身抖一抖。"
+      },
+      "stretch": {
+        "title": "伸展",
+        "s1": "两只手臂慢慢举高，轻轻的。",
+        "s2": "头先歪向一边，再歪向另一边。",
+        "s3": "肩膀往后转两圈。",
+        "s4": "让手臂垂下来，歇一歇。"
+      },
+      "steps": {
+        "back": "上一步",
+        "next": "下一步",
+        "noRush": "想做几个都行。提前停下也没关系。"
+      },
+      "sounds": {
+        "title": "平静的声音",
+        "pickAria": "选一种声音",
+        "play": "播放声音",
+        "stop": "停止声音",
+        "playingNow": "声音正在播放。",
+        "silent": "现在没有声音在播放。",
+        "noAudio": "这台设备在这里放不了声音。画面会帮你保持节奏。",
+        "rain": {
+          "label": "雨声",
+          "caption": "均匀的小雨，轻轻柔柔，没有雷声。"
+        },
+        "waves": {
+          "label": "海浪",
+          "caption": "慢慢的海浪，涌上来，又退回去。"
+        },
+        "hum": {
+          "label": "轻哼",
+          "caption": "一段低低的、暖暖的哼声，一直不变。"
+        }
+      },
+      "lowStim": {
+        "title": "低刺激模式",
+        "body": "它会调暗平静空间，让东西都不再动。",
+        "on": "低刺激已开",
+        "off": "低刺激已关",
+        "scope": "这里只改平静空间。想改每个屏幕，去“我的学习设置”。"
+      },
+      "aac": {
+        "title": "我需要…",
+        "groupAria": "你可以提出的需要",
+        "chosen": "我需要{need}。",
+        "footer": "“找我的大人”总是会马上发消息给你信任的大人。它不受任何设置影响。",
+        "needs": {
+          "aBreak": "休息一下",
+          "help": "帮助",
+          "bathroom": "上厕所",
+          "water": "喝水",
+          "quiet": "安静",
+          "feelBad": "我不舒服",
+          "getMyAdult": "找我的大人",
+          "imOkay": "我现在好了"
+        }
+      },
+      "adult": {
+        "title": "找我的大人",
+        "body": "这会马上发消息给你信任的大人。你不用说为什么。",
+        "button": "给我的大人发消息",
+        "tryAgain": "再试一次",
+        "sending": "正在发你的消息。",
+        "sent": "你的大人收到消息了。",
+        "sentSub": "他们会来找你。",
+        "queuedOffline": "你现在离线。等你回到网上就会发出去。",
+        "queuedWaiting": "还没发出去。它会一直试。",
+        "queuedNotSeen": "还没有人看到它。如果你现在就需要人，告诉身边的大人。",
+        "noAdult": "你的账户还没有设置大人。",
+        "noAdultSub": "告诉身边的大人，或者问问老师。",
+        "failed": "没发出去。",
+        "failedSub": "点“再试一次”，或者告诉身边的大人。",
+        "pending": "{count, plural, other {有 # 条消息在等着发出去。}}",
+        "alwaysWorks": "这个按钮永远都能用，有网没网都一样。"
+      }
     },
     "rewards": {
       "back": "主页",
@@ -1917,7 +2126,49 @@
       "sending": "发送中…",
       "submitQuiz": "提交测验  →",
       "answerPlaceholder": "你的答案",
-      "submitError": "嗯，刚才没成功——再试一次吧。"
+      "submitError": "嗯，刚才没成功。我们再试一次吧。",
+      "runner": {
+        "backToList": "回到我的小测验",
+        "unavailableTitle": "这个小测验现在没开放",
+        "unavailableBody": "过一会儿再试，或者回到你的小测验。",
+        "questionOf": "第 {n} 题，共 {total} 题",
+        "progressLabel": "这个小测验里的题目",
+        "noTimeLimit": "没有时间限制",
+        "noTimeLimitNote": "没有计时器。你需要多久就用多久。",
+        "breakCta": "休息",
+        "breakTitle": "休息中",
+        "breakBody": "你的小测验就在这里等你。准备好了随时回来。",
+        "breakBack": "我准备好回去了",
+        "finishLater": "以后再做",
+        "finishLaterTitle": "已保存，以后再做",
+        "finishLaterBody": "你的答案和标记都保存好了。随时都可以接着做。",
+        "finishLaterUnsaved": "你的答案只在这个屏幕上。别关这个标签页，或者再试着保存一次。",
+        "saveRetry": "再试着保存一次",
+        "resumed": "欢迎回来，你的答案还是原来的样子。",
+        "readAloud": "把这道题读给我听",
+        "flag": "等会儿回来做这题",
+        "unflag": "取消标记",
+        "flagged": "已标记，等会儿回来做",
+        "flagAnnounced": "第 {n} 题已标记，等会儿回来做。",
+        "unflagAnnounced": "第 {n} 题不再标记了。",
+        "prev": "上一题",
+        "next": "下一题",
+        "reviewCta": "交卷前先检查",
+        "reviewTitle": "交卷之前",
+        "reviewBody": "在你选择交卷之前，什么都不会发出去。",
+        "reviewAnswered": "{count, plural, other {已回答 # 题}}",
+        "reviewUnanswered": "{count, plural, other {还有 # 题没有答案}}",
+        "reviewFlagged": "{count, plural, other {你标记了 # 题}}",
+        "reviewGoBack": "继续做题",
+        "goToQuestion": "去第 {n} 题",
+        "resultTitle": "你的分数",
+        "resultPoints": "{score} 分，满分 {max} 分",
+        "answerYourAnswer": "你的答案",
+        "trueLabel": "对",
+        "falseLabel": "错",
+        "savedNote": "边做边保存。",
+        "notSavedNote": "还没保存。你的答案只在这个屏幕上。"
+      }
     },
     "lesson": {
       "stages": {
@@ -2329,7 +2580,7 @@
         "keyWords": "关键词",
         "sceneOf": "第 {current} 幕，共 {total} 幕 · {label}",
         "remaining": "还剩 {seconds} 秒",
-        "pausedLine": "已暂停 — 慢慢来",
+        "pausedLine": "已暂停，慢慢来",
         "completedLine": "你准备好了，我们一起试试吧！",
         "watchAgain": "再看一遍",
         "settledLine": "预览随时可看",
@@ -2339,7 +2590,7 @@
         "readPreview": "阅读预览",
         "soundToggle": "声音",
         "reportLink": "预览有问题吗？",
-        "reportBody": "课程会继续进行 — 这只是帮助我们修好预览。",
+        "reportBody": "你的课会继续，这只是帮我们把预告修好。",
         "reportSend": "发送",
         "reportCancel": "取消",
         "reportThanks": "谢谢！你的课程继续进行。",
@@ -2353,7 +2604,18 @@
         "a11ySeek": "{duration}中的{position}；第 {current} 幕，{label}",
         "contentLanguageNote": "此预览为英语",
         "fullscreen": "全屏",
-        "exitFullscreen": "退出全屏"
+        "exitFullscreen": "退出全屏",
+        "skipToLesson": "跳到课程",
+        "optionalIntro": "可选的开场 · 不算进你的课",
+        "sceneCount": "第 {current} 幕，共 {total} 幕",
+        "sceneNumber": "第 {n} 幕",
+        "sceneStrip": "这个预告里的场景",
+        "captionsOffChip": "字幕已关",
+        "reducedMotionOn": "减少动画已开",
+        "transcriptHeading": "文字稿",
+        "transcriptLine": "{n} · {text}",
+        "readTranscriptAloud": "朗读文字稿",
+        "stopTranscriptAloud": "停止朗读"
       },
       "stagePlan": {
         "ready": "欢迎 + 心情小签到",
@@ -2390,7 +2652,12 @@
         "resumed": "▶ 已继续",
         "complete": "🎉 完成啦",
         "resumedBanner": "欢迎回来！你就在上次停下的地方。",
-        "reconnectingBanner": "正在重连… 你的成果很安全，什么都不会丢。"
+        "reconnectingBanner": "正在重连… 你的成果很安全，什么都不会丢。",
+        "error": {
+          "prepare": "这节课没能打开。再试一次吧。",
+          "save": "这节课还没保存上。再试一次吧。",
+          "answer": "刚才没保存上。再试一次吧。"
+        }
       },
       "feedbackOkTitle": "你靠自己想出来了！",
       "feedbackRetryTitle": "想得很好 — 还差一点",
@@ -2419,13 +2686,31 @@
         "saveExitSub": "下次接着学",
         "hintHeader": "第 {n} 个提示，共 {total} 个",
         "nextHint": "下一个提示",
-        "reviewWithTutor": "和{tutor}一起回顾我的答案"
+        "reviewWithTutor": "和{tutor}一起回顾我的答案",
+        "repeat": "再说一遍",
+        "repeatSub": "再听一遍这一步"
       },
       "presym": {
         "hearIt": "听一听",
         "tapFor": "点一下选{word}",
         "help": "帮助",
-        "break": "休息"
+        "break": "休息",
+        "tiles": {
+          "nova": "还要！",
+          "sage": "故事",
+          "spark": "扑通",
+          "chrono": "滴答",
+          "pixel": "哔哔",
+          "echo": "声音",
+          "harmony": "暖暖",
+          "atlas": "世界",
+          "cadence": "咚咚",
+          "vigor": "冲呀",
+          "lingua": "Hola",
+          "forge": "转一转",
+          "compass": "下一站",
+          "muse": "颜色"
+        }
       },
       "myLesson": "我的课程",
       "aacAria": "快捷用语",
@@ -2462,7 +2747,52 @@
         "howToStep4": "重新加载本页面，然后再按一次麦克风。",
         "howToNote": "AIVO 无法自己打开麦克风 — 浏览器只允许由人来打开。"
       },
-      "hearWord": "听“{word}”"
+      "hearWord": "听“{word}”",
+      "languageFallback": "这节课现在是英文的。你的语言设置是{language}。",
+      "responseMethod": {
+        "title": "你想怎么回答？",
+        "intro": "随便选一种。想换随时都可以。",
+        "close": "关闭",
+        "current": "正在用这个",
+        "notSaved": "这节课正在用它。下次的设置还没保存上。",
+        "adultSetUp": "大人已经为你设置好了{method}。",
+        "adultNote": "现在你还是可以用任何方式回答。",
+        "adultChange": "请大人帮你改",
+        "methods": {
+          "tap": {
+            "label": "点一下选",
+            "sub": "大大的按钮。点一下或扫描来选。"
+          },
+          "voice": {
+            "label": "说出来",
+            "sub": "把答案大声说出来。"
+          },
+          "type": {
+            "label": "打出来",
+            "sub": "用键盘打出你的答案。"
+          },
+          "move": {
+            "label": "拖一拖",
+            "sub": "遇到要移动的部分时，拖过去放好。"
+          },
+          "aac": {
+            "label": "AAC 板",
+            "sub": "用符号来回答。常用词一直留在屏幕上。"
+          },
+          "switch": {
+            "label": "开关控制",
+            "sub": "用一个或两个开关，一项项走过选项。"
+          },
+          "partner": {
+            "label": "伙伴帮忙",
+            "sub": "伙伴读出选项，你来示意。你的答案一样算数。"
+          },
+          "look": {
+            "label": "看一看来选",
+            "sub": "大大的目标。不管怎么碰到都算。"
+          }
+        }
+      }
     },
     "scratchPad": {
       "toolbarLabel": "绘图工具",
@@ -2547,7 +2877,9 @@
       "supports": "我的支持",
       "settings": "设置",
       "classwork": "我的课堂作业",
-      "ariaLabel": "学习者导航"
+      "ariaLabel": "学习者导航",
+      "work": "我的任务",
+      "setup": "我的设置"
     },
     "whyLesson": {
       "chip": "为什么学这一课？",
@@ -2622,7 +2954,9 @@
       "chip": {
         "on": "专注模式开启 🎯",
         "minutesLeft": "剩余 {minutes} 分钟",
-        "a11y": "专注模式开启，{tier}，剩余 {minutes} 分钟"
+        "a11y": "专注模式开启，{tier}，剩余 {minutes} 分钟",
+        "a11yState": "专注，{state}",
+        "a11yStateTime": "专注，{state}，还剩 {minutes} 分钟"
       },
       "guard": {
         "title": "一次做一件事 🎯",
@@ -2631,7 +2965,91 @@
         "askAdult": "请大人帮忙",
         "askAdultHint": "身边的大人可以帮你完成，或在他们自己的 AIVO 应用里结束专注模式。"
       },
-      "degraded": "专注小助手关闭了——你的课程仍然受保护。"
+      "degraded": "专注暂停了，这台设备关掉了保护。你的作品是安全的。",
+      "emergency": "马上找人帮忙",
+      "scope": {
+        "tab": "专注已开，只在这个标签页",
+        "appPinned": "专注已开，这个应用已固定",
+        "managedDevice": "专注已开，这台设备已设置好专注",
+        "detail": {
+          "tab": "AIVO 让这个标签页停在你的活动上。其他什么都没变。",
+          "appPinned": "这个应用被固定在屏幕上，所以它会一直在前面。其他什么都没变。",
+          "managedDevice": "大人把这台设备设置成了专注模式，所以它会停在你的活动上。"
+        }
+      },
+      "state": {
+        "engaged": "专注开着",
+        "break": "休息中",
+        "released": "已结束",
+        "degraded": "专注暂停了",
+        "recovery": "需要大人",
+        "quarantine": "暂时停用",
+        "offlineExpiry": "专注快到时间了",
+        "adultRelease": "大人已结束"
+      },
+      "card": {
+        "break": {
+          "title": "你在休息",
+          "body": "休息的时候专注还开着。你在课里的位置保存好了。"
+        },
+        "released": {
+          "title": "专注现在关了",
+          "body": "这次专注结束了。你又可以在 AIVO 里到处走走了。"
+        },
+        "degraded": {
+          "title": "专注暂停了",
+          "keepGoing": "你可以继续。你的作品保存好了。"
+        },
+        "recovery": {
+          "title": "需要大人来重新开始专注",
+          "body": "专注在这台设备上没能重新开始。你的作品保存好了，什么都没丢。"
+        },
+        "quarantine": {
+          "title": "这台设备现在开不了专注",
+          "body": "你可以换一台设备继续学，或者请大人帮忙。你的作品保存好了。"
+        },
+        "offlineExpiry": {
+          "title": "专注在预定的时间结束了",
+          "body": "这台设备没能连上确认，所以专注在原定时间结束了。没有多加时间。"
+        },
+        "adultRelease": {
+          "title": "大人结束了这次专注",
+          "body": "你又可以在 AIVO 里到处走走了。"
+        },
+        "unknown": {
+          "title": "暂时查不到专注的情况",
+          "body": "你可以继续，帮助也一直都在。"
+        },
+        "startedAt": "{time}开始。",
+        "endedAt": "{time}结束。",
+        "endedBy": "由{who}结束。",
+        "endedByAt": "由{who}在{time}结束。",
+        "adultCanRestart": "大人可以在他们的 AIVO 应用里重新开始专注。",
+        "backToLesson": "回到我的课",
+        "goHome": "去主页",
+        "close": "关闭"
+      },
+      "reason": {
+        "capability_not_verified": "这台设备没能确认它可以保持专注。",
+        "capability_downgraded": "这台设备关掉了一部分保护。"
+      },
+      "by": {
+        "parent": "家里的大人",
+        "caregiver": "帮助你的大人",
+        "teacher": "你的老师",
+        "district_admin": "你学校的工作人员",
+        "platform_support": "AIVO 支持团队的人"
+      },
+      "assist": {
+        "hint": "你不用说为什么。",
+        "sending": "正在发你的消息。",
+        "sent": "你的大人收到消息了。",
+        "queuedOffline": "你现在离线。等你回到网上就会发出去。",
+        "queuedNotSeen": "还没发出去。还没有人看到它。",
+        "noAdult": "你的账户还没有设置大人。",
+        "failed": "没发出去。可以再试一次。",
+        "tryAgain": "再试一次"
+      }
     },
     "classwork": {
       "title": "我的课堂作业",
@@ -2645,13 +3063,13 @@
       "notConnectedBody": "学校连接课堂后，我的作业会显示在这里。",
       "emptyTitle": "现在这里没有内容 🎈",
       "emptyBody": "学校布置的新作业会显示在这里。",
-      "trustNote": "AIVO 帮我练习 — 交作业还是在 Google Classroom。",
+      "trustNote": "AIVO 帮我练习。我还是要在 Google Classroom 里交作业。",
       "untitled": "课堂作业",
-      "removedAtSource": "老师已移除 — 什么都不会丢",
+      "removedAtSource": "老师把它拿掉了，什么都没丢",
       "checkInSource": "在 {provider} 查看",
       "back": "返回我的课堂作业",
       "points": "{points} 分",
-      "noSourceStatus": "AIVO 看不到提交状态 — 请在 {provider} 查看。",
+      "noSourceStatus": "AIVO 看不到交没交，去{provider}里看一看。",
       "attachments": "附件",
       "practiceCta": "用 AIVO 练习",
       "practiceStarting": "正在准备练习…",
@@ -2659,7 +3077,7 @@
       "openIn": "在 {provider} 打开",
       "linkBrokenTitle": "该链接无效",
       "linkBrokenBody": "可以从列表打开我的作业。",
-      "wasDueStillOpen": "{day} 已到期 — 仍可提交",
+      "wasDueStillOpen": "原来{day}到期，还开着",
       "dueOn": "{day} 截止",
       "restrictedAttachment": "来自 {provider} 的附件"
     },
@@ -2678,6 +3096,390 @@
         "science": "科学练习",
         "social-studies": "社会学习",
         "social_studies": "社会学习"
+      }
+    },
+    "work": {
+      "title": "我的任务",
+      "subtitle": "班级和导师给你的事情，都在这里。",
+      "tabsLabel": "任务筛选",
+      "tabToday": "今天",
+      "tabUpcoming": "接下来",
+      "tabNeedsLook": "要看一看",
+      "tabDone": "完成了",
+      "listLabel": "这个列表里的任务",
+      "emptyTitle": "现在这里没有任务",
+      "emptyBody": "班级和导师给你的任务会出现在这里。",
+      "emptyDoneTitle": "还没有完成的任务",
+      "emptyDoneBody": "你完成的任务会出现在这里。",
+      "trustNote": "在这里练习，在班级用的地方交作业。",
+      "addHomework": "添加作业",
+      "openQuizzes": "看我的全部小测验",
+      "aivoLabel": "来自 AIVO",
+      "aivoShort": "A",
+      "homeworkTitle": "作业：{subject}",
+      "homeworkTitleGeneric": "作业",
+      "homeworkContext": "来自你的导师",
+      "quizContext": "小测验",
+      "state": {
+        "ready": "可以开始了",
+        "started": "已开始",
+        "done": "完成了",
+        "new": "新"
+      },
+      "response": {
+        "label": "回答的方式",
+        "sayIt": "说出来",
+        "listening": "正在听…",
+        "readToMe": "读给我听",
+        "repeat": "再说一遍",
+        "micDenied": "这个网站的麦克风关着。你可以改成打字回答。"
+      },
+      "dueToday": "今天到期",
+      "dueTomorrow": "明天到期",
+      "dueOn": "{date}到期",
+      "duePast": "{date}到期。它还为你开着。",
+      "removedAtSource": "老师把它拿掉了，什么都没丢",
+      "untitled": "班级任务",
+      "notConnectedTitle": "你学校的课堂还没连接",
+      "notConnectedBody": "等学校连接了课堂，那些任务也会出现在这里。",
+      "classworkUnavailable": "班级任务暂时没加载出来。其他的都在。",
+      "homeworkUnavailable": "导师作业暂时没加载出来。其他的都在。",
+      "quizzesUnavailable": "小测验暂时没加载出来。其他的都在。"
+    },
+    "brandLogoAlt": "AIVO Learning",
+    "safeUnknown": {
+      "banner": "今天所有的小帮手都开着。大人随时可以调整设置。",
+      "supportsAria": "你的小帮手",
+      "supports": {
+        "break": "休息一下",
+        "readAloud": "朗读",
+        "iNeed": "我需要…",
+        "saveExit": "保存并退出"
+      }
+    },
+    "discovery": {
+      "seeAll": "看全部 {count} 位导师",
+      "catalogTitle": "全体成员",
+      "catalogNote": "{count, plural, other {# 位导师}} · 每个科目都一直在",
+      "tier": {
+        "core": "核心",
+        "expansion": "拓展"
+      },
+      "preview": "先看看",
+      "previewAria": "先看看{name}",
+      "themeChip": "例子用了你的兴趣：{interest}",
+      "why": {
+        "label": "为什么：",
+        "readyRun": "这个已经准备好，你可以开始了。",
+        "interest": {
+          "caregiver_pick": "例子用了{interest}，是大人添加的。",
+          "self_pick": "例子用了{interest}，是你自己选的。",
+          "iep_signal": "例子用了{interest}，它是你学习计划的一部分。",
+          "engagement": "例子用了{interest}，你最近常用它。",
+          "system_default": "例子用了{interest}，这是一个起步的选择，你可以换。"
+        }
+      },
+      "interest": {
+        "trigger": "这个建议的选项",
+        "dialogTitle": "关于{interest}的选项",
+        "close": "关闭",
+        "shapesExamples": "它只影响例子。",
+        "source": {
+          "caregiver_pick": "这个兴趣是大人添加的。",
+          "self_pick": "这个兴趣是你自己选的。",
+          "iep_signal": "这个兴趣来自你的学习计划。",
+          "engagement": "你最近常用这个兴趣。",
+          "system_default": "这是一个起步的选择。"
+        },
+        "use": "用这个兴趣",
+        "onNow": "正在用",
+        "notToday": "今天不用",
+        "somethingDifferent": "换一个",
+        "stop": "不再用这个兴趣",
+        "goalNote": "你的班级目标不会变，变的只是例子。",
+        "saving": "正在保存你的选择",
+        "savedUse": "{interest}现在用上了。",
+        "savedNotToday": "{interest}今天先歇一歇。",
+        "savedSwap": "{interest}先歇一歇。下一个准备好了。",
+        "savedStop": "{interest}现在关掉了。",
+        "stillOff": "{interest}还是关着的。大人可以再打开它。",
+        "failed": "刚才没保存上，所以什么都没变。再试一次吧。"
+      }
+    },
+    "preview": {
+      "samplesTitle": "我们可能会做的三件事",
+      "honesty": "先看看是免费的，不占用任何次数。",
+      "samples": {
+        "math_workspace": {
+          "a": "在数轴上跳一跳",
+          "b": "在草稿板上算一算",
+          "c": "找出配对的那个"
+        },
+        "reading_room": {
+          "a": "读一小段文字",
+          "b": "认识新词",
+          "c": "说说发生了什么"
+        },
+        "discovery_lab": {
+          "a": "仔细看一张图",
+          "b": "说说接下来会怎样",
+          "c": "把你发现的分分类"
+        },
+        "time_machine": {
+          "a": "认识一个过去的地方",
+          "b": "把事件排排序",
+          "c": "说说什么变了"
+        },
+        "code_studio": {
+          "a": "把步骤排排序",
+          "b": "找出规律",
+          "c": "找出出错的那一步"
+        },
+        "voice_room": {
+          "a": "跟我一起说",
+          "b": "先听，再试试",
+          "c": "讲一个小故事"
+        },
+        "calm_corner": {
+          "a": "说说你的感受",
+          "b": "做一次平静的呼吸",
+          "c": "练习开口求助"
+        },
+        "explorer_deck": {
+          "a": "在地图上找到它",
+          "b": "沿着路线走",
+          "c": "比一比两个地方"
+        },
+        "music_studio": {
+          "a": "跟着节奏拍拍手",
+          "b": "敲敲打击板，不用认字",
+          "c": "听一听、配一配的小游戏"
+        },
+        "movement_mat": {
+          "a": "跟着数拍动一动",
+          "b": "来个伸展小休息",
+          "c": "试试平衡小挑战"
+        },
+        "language_cafe": {
+          "a": "学一句问候语",
+          "b": "先听，再说出来",
+          "c": "把词和图配起来"
+        },
+        "maker_bench": {
+          "a": "照着图纸搭一搭",
+          "b": "量一量，查一查",
+          "c": "把晃晃的地方修好"
+        },
+        "planning_desk": {
+          "a": "想好下一步",
+          "b": "列一份小清单",
+          "c": "把大任务拆成小块"
+        },
+        "art_studio": {
+          "a": "试试调个颜色",
+          "b": "从一个形状开始画",
+          "c": "聊聊你的作品"
+        }
+      }
+    },
+    "setup": {
+      "title": "我的学习设置",
+      "subtitle": "课在每台设备上怎么显示、怎么发声、怎么听你说。",
+      "loading": "正在准备你的设置。",
+      "readFailed": "暂时没能打开你的设置。你保存过的选择都好好的。",
+      "retry": "再试一次",
+      "saved": "已保存。",
+      "waitingToSave": "等着保存。等你回到网上就会存好。",
+      "saveFailed": "这个改动没保存上。可以再试一次。",
+      "needsAdult": "这一项需要大人先点头。",
+      "notYours": "这一项不在这里改。",
+      "floor": {
+        "title": "一直都在",
+        "chip": "关不掉",
+        "body": "这些对每个人都一直开着，无论如何。",
+        "items": {
+          "help": "帮助",
+          "break": "休息",
+          "readAloud": "朗读",
+          "repeat": "再来一遍",
+          "showDifferently": "换个方式展示",
+          "scratchpad": "草稿板",
+          "aacInput": "AAC",
+          "saveExit": "保存并退出",
+          "emergencyHelp": "紧急帮助"
+        }
+      },
+      "prefs": {
+        "title": "我的偏好",
+        "body": "随时都能改，马上就生效。",
+        "on": "开",
+        "off": "关",
+        "pending": "等着保存",
+        "adultSet": "大人打开了这个",
+        "rows": {
+          "largeText": {
+            "label": "更大的字和间距",
+            "sub": "字更大，周围更宽松"
+          },
+          "dyslexiaFriendlyFont": {
+            "label": "更好认的字体",
+            "sub": "一种为阅读设计的字体"
+          },
+          "readAloud": {
+            "label": "读给我听",
+            "sub": "把字念出声来"
+          },
+          "captionsAlwaysOn": {
+            "label": "视频字幕",
+            "sub": "一直显示"
+          },
+          "visualSupports": {
+            "label": "先看图",
+            "sub": "先用图告诉我，再用文字"
+          },
+          "audioFirst": {
+            "label": "先听声音",
+            "sub": "先从声音开始，不是文字"
+          },
+          "shorterSteps": {
+            "label": "更短的步骤",
+            "sub": "小块小块来，一次一个"
+          },
+          "extraWaitTime": {
+            "label": "多等我一会儿",
+            "sub": "往下走之前，多留一些时间"
+          },
+          "breakReminders": {
+            "label": "休息提醒",
+            "sub": "轻轻提醒你歇一歇"
+          },
+          "extraHints": {
+            "label": "更多提示",
+            "sub": "多一些小提示，不会直接给答案"
+          },
+          "reducedMotion": {
+            "label": "少一些动来动去",
+            "sub": "画面保持安静不动"
+          },
+          "highContrast": {
+            "label": "更强的对比",
+            "sub": "颜色和边缘更清楚"
+          },
+          "calmAudioCues": {
+            "label": "轻柔的声音",
+            "sub": "平静空间里的轻声提示"
+          },
+          "hapticsEnabled": {
+            "label": "震动反馈",
+            "sub": "有事情发生时轻轻震一下"
+          },
+          "quietCelebration": {
+            "label": "安静的庆祝",
+            "sub": "小胜利用一行简单的字告诉你"
+          },
+          "keyboardOptimized": {
+            "label": "用键盘回答",
+            "sub": "为打字和 Tab 键设计"
+          },
+          "aacEnabled": {
+            "label": "用符号回答",
+            "sub": "用你的沟通板或开关"
+          }
+        },
+        "aacMethod": {
+          "label": "我怎么用沟通板",
+          "sub": "选最适合你的方式",
+          "options": {
+            "touch": "触摸",
+            "switch_1": "一个开关",
+            "switch_2": "两个开关",
+            "partner_assisted": "和伙伴一起",
+            "eye_gaze": "眼睛",
+            "head_pointer": "头控指针"
+          }
+        },
+        "scanDelay": {
+          "label": "扫描节奏",
+          "sub": "每个选项等你多久",
+          "value": "{seconds} 秒",
+          "min": "快一点",
+          "max": "慢一点"
+        }
+      },
+      "session": {
+        "title": "只在今天",
+        "chip": "今晚会复原",
+        "body": "只管这一次的快速开关。",
+        "onState": "今天开着",
+        "offState": "关",
+        "items": {
+          "quietCelebration": "少一些声音",
+          "reducedMotion": "少一些动来动去",
+          "extraWaitTime": "慢一点的节奏",
+          "aacEnabled": "用符号回答"
+        }
+      },
+      "adult": {
+        "title": "和大人一起",
+        "body": "有些改动需要大人先点头。",
+        "empty": "现在没有在等大人的事情。",
+        "askedWithName": "已问过{name} · 从{when}开始等",
+        "askedNoName": "在等大人点头 · {when}问的",
+        "askedNoDate": "在等大人点头",
+        "turnOff": "关掉“{support}”",
+        "cancel": "取消这次请求",
+        "cancelAria": "取消关于{support}的请求",
+        "ask": "问问大人",
+        "askAria": "就{support}问问大人",
+        "adultSetBody": "由大人设置 · 想改就问问大人",
+        "askFailed": "这次请求没发出去。可以再试一次。",
+        "cancelFailed": "暂时没能取消这次请求。"
+      }
+    },
+    "recognition": {
+      "back": "主页",
+      "title": "我的小胜利",
+      "titleScholar": "进展",
+      "loading": "正在拿来你的小胜利…",
+      "errorTitle": "暂时没能打开你的小胜利",
+      "errorBody": "你的小胜利都好好的。过一会儿再试试。",
+      "listLabel": "你的小胜利",
+      "empty": "你一边学，小胜利就会一个个出现在这里。",
+      "celebrationsOn": "庆祝已开",
+      "celebrationsQuiet": "安静庆祝已开",
+      "quietHint": "安静模式会关掉彩带、动画和声音。你的小胜利都还在。",
+      "quietSaved": "安静庆祝开好了。",
+      "celebrationsSaved": "庆祝开好了。",
+      "saveFailed": "刚才没保存上。再试一次吧。",
+      "privacy": "只有你和你的大人能看到。永远没有排名。",
+      "optional": "这一页是可选的。可以在“我的学习设置”里关掉。",
+      "manage": "管理",
+      "completeQuiet": "这节课完成了。",
+      "kind": {
+        "effort": "一直在努力",
+        "revision": "改得更好了",
+        "self_advocacy": "说出了自己的需要",
+        "support_use": "用上了你的工具",
+        "persistence": "坚持了下来",
+        "independence": "自己做到了",
+        "mastery": "学会了新东西",
+        "personal_goal": "你的目标"
+      },
+      "kindPlain": {
+        "effort": "努力",
+        "revision": "修改",
+        "self_advocacy": "自我表达",
+        "support_use": "使用支持",
+        "persistence": "坚持",
+        "independence": "独立",
+        "mastery": "掌握",
+        "personal_goal": "个人目标"
+      },
+      "evidence": {
+        "badge_first_lesson": "完成了你的第一节课",
+        "badge_lessons_10": "完成了十节课",
+        "badge_lessons_25": "完成了二十五节课",
+        "milestone_lesson_completed": "完成了一节课"
       }
     }
   },
@@ -14904,7 +15706,8 @@
       "brain": "核心大脑",
       "badgeLabel": "{label}，{count} 条新内容",
       "classroomSync": "课堂",
-      "classwork": "课堂作业"
+      "classwork": "课堂作业",
+      "work": "我的任务"
     },
     "actions": {
       "close": "关闭",
@@ -17990,7 +18793,26 @@
         "off": "关",
         "signOut": "退出登录",
         "menu": "菜单",
-        "supportLevelA11y": "支持级别 {level}"
+        "supportLevelA11y": "支持级别 {level}",
+        "setupLink": "我的学习设置",
+        "setupLinkSub": "选一选你的帮助和课程的样子。",
+        "tierName": {
+          "early": "轻柔草地",
+          "middle": "学习树屋",
+          "high": "专注工作室"
+        },
+        "tierBand": {
+          "early": "K–5 年级",
+          "middle": "6–8 年级",
+          "high": "9–12 年级"
+        },
+        "helps": {
+          "myOwn": "我自己选帮助",
+          "aLittle": "开了一点帮助",
+          "some": "开了一些帮助",
+          "aLot": "开了很多帮助",
+          "every": "所有帮助都开着"
+        }
       },
       "roleBits": {
         "generated": "生成于 {date}",
@@ -18075,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age}岁",
         "ageUnknown": "未填写年龄",
-        "streak": "连续学习{streak}天"
+        "streak": "连续学习{streak}天",
+        "grade": {
+          "range": "{from}–{to} 年级",
+          "single": "{grade} 年级",
+          "kindergarten": "幼儿园",
+          "kToTwo": "K–2 年级",
+          "preK": "学前班"
+        }
       }
     },
     "recovery": {
@@ -20441,7 +21270,7 @@
       },
       "due": {
         "on": "{day} 截止",
-        "past": "{day} 已到期 — 仍可提交"
+        "past": "原来{day}到期，还开着"
       },
       "source": {
         "ASSIGNED": "已布置",
