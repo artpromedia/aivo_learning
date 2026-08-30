@@ -289,11 +289,15 @@ export function reconcileEngageResult(
 export function reconcileReleaseResult(raw: Record<string, unknown>): FocusReleaseResult {
   const state = normalizeLockTaskModeState(raw.lockTaskModeState);
   const verified = state === "LOCK_TASK_MODE_NONE";
+  // Keep the module's own typed code when it supplied one: the durable
+  // release-attempt ledger records it, and "the OS refused the stop" is a
+  // different operator story than "the stop ran but verification failed".
+  const nativeError = isFocusErrorCode(raw.errorCode) ? raw.errorCode : null;
   return {
     released: asBoolean(raw.released),
     lockTaskModeState: state,
     verified,
-    errorCode: verified ? null : "E_RELEASE_VERIFY_FAILED",
+    errorCode: verified ? null : nativeError ?? "E_RELEASE_VERIFY_FAILED",
     recoverable: !verified,
     timestampMs: asTimestamp(raw.timestampMs),
   };
@@ -435,20 +439,24 @@ export async function releaseFocusWith(
       (err as Error | null)?.message ?? "Lesson Lock release failed",
     );
   }
-  let stillActive = false;
+  let stillActive: boolean | null = null;
   try {
     stillActive = native.isLockTaskActive() === true;
   } catch {
-    stillActive = false;
+    // The verify READ failed. That is not evidence of anything — reporting
+    // "not active" here converted an exception into a positive verification,
+    // which is exactly the class of lie the settlement primitive exists to
+    // refuse. Unknown stays unknown.
+    stillActive = null;
   }
   return {
     released: true,
     // The legacy surface cannot distinguish PINNED from LOCKED — report the
     // honest floor: NONE when confirmed inactive, unknown (null) otherwise.
-    lockTaskModeState: stillActive ? null : "LOCK_TASK_MODE_NONE",
-    verified: !stillActive,
-    errorCode: stillActive ? "E_RELEASE_VERIFY_FAILED" : null,
-    recoverable: stillActive,
+    lockTaskModeState: stillActive === false ? "LOCK_TASK_MODE_NONE" : null,
+    verified: stillActive === false,
+    errorCode: stillActive === false ? null : "E_RELEASE_VERIFY_FAILED",
+    recoverable: stillActive !== false,
     timestampMs: Date.now(),
   };
 }

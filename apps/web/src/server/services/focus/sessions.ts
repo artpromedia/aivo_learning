@@ -776,6 +776,28 @@ export async function settleFocusSession(
         .where(eq(s.focusSessions.id, current.id));
       current = reread;
     }
+  } else if (!verified && current.releaseVerified !== true) {
+    // A later UNVERIFIED terminal for a still-unverified row. The verdict
+    // does not move, but two things it carries may: the quarantine
+    // disposition (a quarantine command that arrived after the device's own
+    // unverified terminal must not be lost while the release stays
+    // unconfirmed), and evidence that got MORE informative (unknown → held:
+    // "the device now observes the protection up" beats "nobody knows").
+    const informativeEvidence =
+      current.releaseEvidence === "unknown" && evidence === "held" ? { releaseEvidence: "held" } : {};
+    const quarantineFlag = quarantined && current.quarantined !== true ? { quarantined: true } : {};
+    if (Object.keys(informativeEvidence).length > 0 || Object.keys(quarantineFlag).length > 0) {
+      const [refreshed] = await db
+        .update(s.focusSessions)
+        .set({
+          ...informativeEvidence,
+          ...quarantineFlag,
+          releaseAttempts: Math.max(current.releaseAttempts ?? 0, attempts),
+        })
+        .where(and(eq(s.focusSessions.id, current.id), eq(s.focusSessions.state, "settled")))
+        .returning();
+      if (refreshed) current = refreshed;
+    }
   } else if (!verified && current.releaseVerified === true) {
     // A later UNVERIFIED terminal for an already-verified operation. The
     // verified fact stands (it was observed); the contradiction is audited so

@@ -35,6 +35,17 @@ class LessonLockAdminReceiver : DeviceAdminReceiver() {
     LockStateBridge.notifyChanged()
   }
 
+  /**
+   * Device-owner/admin REVOCATION. Without this, admin drift while no lesson
+   * is running was never observed: the next capability report kept claiming
+   * the managed tier until something else happened to poll. The bridge event
+   * makes the running module re-read the honest OS state immediately.
+   */
+  override fun onDisabled(context: Context, intent: Intent) {
+    super.onDisabled(context, intent)
+    LockStateBridge.notifyChanged()
+  }
+
   override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
     super.onProfileProvisioningComplete(context, intent)
     val extras: PersistableBundle? = if (Build.VERSION.SDK_INT >= 33) {

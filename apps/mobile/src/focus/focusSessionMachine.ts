@@ -56,6 +56,13 @@ import {
 export const FOCUS_DEADLINE_TOLERANCE_MS = 30_000;
 
 /**
+ * How long awaiting_platform_confirmation may wait for the OS/learner before
+ * the machine resolves it from the real lock state (design boards f2b: the
+ * honest 10 second fallback).
+ */
+export const FOCUS_AWAITING_CONFIRMATION_TIMEOUT_MS = 10_000;
+
+/**
  * States the settlement primitive will never route THROUGH on its way to
  * `releasing_platform`. Reaching one of these is an outcome, never a step:
  * routing through `idle`/`released` would drop the durable session, and
@@ -560,6 +567,7 @@ export class FocusSessionMachine {
       lastReconciledAt: null,
       authorizationSnapshot,
       degradedCause: null,
+      platformAsserted: false,
       nativeReleaseEvidence: null,
       releaseAttempts: [],
       settlement: null,
@@ -593,6 +601,10 @@ export class FocusSessionMachine {
     if (!session) return this.refuse("native_engage_failed");
 
     if (this.deps.platform === "android" && this.deps.nativeAndroid) {
+      // The assertion flag is persisted BEFORE the call: even a throwing
+      // engage may have pinned the task, and the settlement must probe for
+      // anything that might have been asserted.
+      await this.markPlatformAsserted();
       const result = await this.deps.nativeAndroid
         .engage(session.requestedCapability)
         .catch(() => null);
@@ -605,9 +617,21 @@ export class FocusSessionMachine {
         await this.registerServer();
         return { ok: true, state: this.state, verifiedCapability: result.capability };
       }
-      if (result && result.recoverable && result.lockTaskModeState === null) {
-        // Engagement was issued but the OS hasn't confirmed yet (Android's
-        // pinning confirmation dialog). Wait for confirmPlatform().
+      const awaitingOsAnswer =
+        result !== null &&
+        result.recoverable &&
+        !result.verified &&
+        // Two shapes mean "the OS has not answered yet": a null state (the
+        // module could not read it — E_NO_ACTIVITY and kin), and, on a
+        // NON-device-owner path, LOCK_TASK_MODE_NONE — the pinning
+        // confirmation dialog is up and the state stays NONE until the
+        // learner answers it. A device owner engages without a dialog, so
+        // NONE there is a real failure, not a pending answer.
+        (result.lockTaskModeState === null ||
+          (!result.isDeviceOwner && result.lockTaskModeState === "LOCK_TASK_MODE_NONE"));
+      if (awaitingOsAnswer) {
+        // Wait for confirmPlatform() (lock-state event, foreground poll, or
+        // the checkDeadline timeout fallback).
         await this.transition("awaiting_platform_confirmation");
         return { ok: true, state: this.state, verifiedCapability: null };
       }
@@ -616,10 +640,11 @@ export class FocusSessionMachine {
 
     if (this.deps.platform === "ios" && this.deps.nativeIos) {
       try {
+        await this.markPlatformAsserted();
         const shield = await this.deps.nativeIos.startShieldedInterval({
           deadlineEpochMs: session.localDeadline,
         });
-        if (shield.shieldActive) {
+        if (shield.source !== "module_absent" && shield.shieldActive) {
           this.session = { ...session, verifiedCapability: "ios_family_controls" };
           await this.transition("platform_verified");
           await this.transition("registering_server");
@@ -665,12 +690,19 @@ export class FocusSessionMachine {
    * Android OS confirmation arrived (lockStateChanged event / foreground
    * poll) while awaiting_platform_confirmation.
    */
-  async confirmPlatform(): Promise<void> {
+  async confirmPlatform(options?: { timedOut?: boolean }): Promise<void> {
     if (this.state !== "awaiting_platform_confirmation") return;
     const session = this.session;
     if (!session || !this.deps.nativeAndroid) return;
     const lockState = this.readLockState();
     if (!lockState) {
+      if (options?.timedOut) {
+        // The window closed AND the OS still cannot answer: fall back per
+        // policy rather than hanging the learner on an interstitial forever.
+        const policy = this.deps.policy();
+        await this.platformEngageFailed(policy?.config.reducedProtectionAllowed === "allow");
+        return;
+      }
       // The OS could not answer while a pinning confirmation was pending.
       // Neither "confirmed" nor "cancelled" is knowable, so nothing is
       // claimed and nothing is abandoned: the next lock-state event or the
@@ -694,7 +726,15 @@ export class FocusSessionMachine {
       return;
     }
     if (lockState.lockTaskModeState === "LOCK_TASK_MODE_NONE") {
-      // The learner (or OS) dismissed the confirmation: fall back per policy.
+      if (!options?.timedOut) {
+        // A NONE while the dialog may still be up is ambiguous (the state
+        // stays NONE until the learner answers). Only an explicit signal —
+        // the timeout above, or the lock-state listener reporting a real
+        // transition — resolves it; a bare poll never abandons the wait.
+        return;
+      }
+      // The window closed and the OS says nothing engaged: the learner
+      // dismissed (or never answered) the confirmation. Fall back per policy.
       const policy = this.deps.policy();
       const mayFallBack = policy?.config.reducedProtectionAllowed === "allow";
       await this.platformEngageFailed(mayFallBack);
@@ -844,6 +884,22 @@ export class FocusSessionMachine {
   }
 
   /**
+   * Whether this settlement must PROBE the platform. A session that ever
+   * ISSUED a native engage probes no matter what its capability later
+   * degraded to — a pinning dialog confirmed after the machine fell back, or
+   * a shield the OS kept through a degrade, is exactly what the guard-only
+   * shortcut would otherwise walk past. A session that never asserted (a
+   * guard-only policy, or a fallback taken because no platform adapter
+   * existed) has observed truth on its side: nothing was ever held.
+   */
+  private mustProbePlatform(): boolean {
+    const s = this.session;
+    if (!s) return false;
+    if (s.platformAsserted) return true;
+    return !FocusSessionMachine.guardOnly(this.effectiveCapability());
+  }
+
+  /**
    * TRUE while a durable session may still be held by a platform protection
    * nobody could confirm released. Both "held" and "unknown" — and a session
    * that never attempted a release at all — count; only observed evidence of
@@ -852,7 +908,7 @@ export class FocusSessionMachine {
   private nativeProtectionUnresolved(): boolean {
     const s = this.session;
     if (!s) return false;
-    if (FocusSessionMachine.guardOnly(this.effectiveCapability())) return false;
+    if (!this.mustProbePlatform()) return false;
     return s.nativeReleaseEvidence !== "released";
   }
 
@@ -879,9 +935,8 @@ export class FocusSessionMachine {
    */
   private async probeNativeRelease(attempt: number): Promise<FocusReleaseAttemptRecord> {
     const at = this.deps.clock.now();
-    const capability = this.effectiveCapability();
 
-    if (FocusSessionMachine.guardOnly(capability)) {
+    if (!this.mustProbePlatform()) {
       // The internal guard IS the protection; there is nothing platform-side
       // to release, and that is observed truth, not an assumption.
       return {
@@ -902,8 +957,12 @@ export class FocusSessionMachine {
       let inlineProbe: boolean | null = null;
       try {
         const res = await native.release();
-        reported = res.released === true && res.verified === true;
         if (typeof res.errorCode === "string" && res.errorCode.length > 0) error = res.errorCode;
+        // "reported false" means the call ran and READ the protection as
+        // still up. A call that failed (errorCode) read nothing — that is
+        // null, and the evidence table treats it as no answer, not as held.
+        reported =
+          res.released === true && res.verified === true ? true : error !== null ? null : false;
         if (res.lockTaskModeState === "LOCK_TASK_MODE_NONE") inlineProbe = false;
         else if (
           res.lockTaskModeState === "LOCK_TASK_MODE_PINNED" ||
@@ -1108,6 +1167,14 @@ export class FocusSessionMachine {
    */
   private currentState(): FocusSessionState {
     return this.state;
+  }
+
+  /** Persist the platform-asserted flag BEFORE a native engage call. */
+  private async markPlatformAsserted(): Promise<void> {
+    const s = this.session;
+    if (!s || s.platformAsserted) return;
+    this.session = { ...s, platformAsserted: true };
+    await this.deps.storage.save(this.session);
   }
 
   /** Android OS lock state, or null when the module could not answer. */
@@ -1454,6 +1521,17 @@ export class FocusSessionMachine {
     const now = nowMs ?? this.deps.clock.now();
     const session = this.session;
     if (!session) return;
+    // A pinning confirmation the learner never answers must not hang the
+    // machine: past the honest 10s window, read the OS truth once and let
+    // confirmPlatform verify or fall back per policy (the design's
+    // "we'll start with in-app protection instead and tell you honestly").
+    if (
+      this.state === "awaiting_platform_confirmation" &&
+      now >= session.startedAt + FOCUS_AWAITING_CONFIRMATION_TIMEOUT_MS
+    ) {
+      await this.confirmPlatform({ timedOut: true });
+      return;
+    }
     if (this.state === "break" && this.breakEndsAt !== null && now >= this.breakEndsAt) {
       await this.endBreak();
     }
@@ -1648,6 +1726,7 @@ export class FocusSessionMachine {
     if (capability === "in_app_focus_only" || capability === "unavailable") return;
 
     if (this.deps.platform === "android" && this.deps.nativeAndroid) {
+      await this.markPlatformAsserted();
       const result = await this.deps.nativeAndroid.engage(capability).catch(() => null);
       if (result && result.verified) {
         this.session = { ...session, verifiedCapability: result.capability, state: this.state };
@@ -1665,6 +1744,7 @@ export class FocusSessionMachine {
       try {
         const state = await this.deps.nativeIos.getShieldState();
         if (state.source !== "module_absent" && state.shieldActive) return;
+        await this.markPlatformAsserted();
         const reAsserted = await this.deps.nativeIos.startShieldedInterval({
           deadlineEpochMs: session.localDeadline,
         });

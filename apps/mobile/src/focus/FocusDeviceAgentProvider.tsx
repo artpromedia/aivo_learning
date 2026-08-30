@@ -415,16 +415,26 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
             kind: "focus.start",
             endpoint: FOCUS_ROUTES.sessionStart,
             method: "POST",
-            body: req,
+            // The queued body is what the outbox flush posts VERBATIM, so it
+            // must carry the deviceId the route schema requires (the live
+            // api path injects it in devicePost).
+            body: { ...req, deviceId: credsRef.current?.deviceId ?? "" },
           });
         },
         async enqueueTerminal(req) {
+          // UPSERT, not enqueue: the outbox de-dupes by id and would keep the
+          // FIRST body forever. A terminal legitimately upgrades — a release
+          // that finally verifies re-submits the SAME operation with
+          // releaseVerified true — and the queued body must be the newest
+          // verdict, or an offline upgrade would flush the stale false.
+          // (Starts keep pure de-dupe: a start never changes.)
+          await outbox.remove(focusTerminalOpId(req.clientOperationId));
           await outbox.enqueue({
             id: focusTerminalOpId(req.clientOperationId),
             kind: "focus.terminal",
             endpoint: FOCUS_ROUTES.sessionTerminal,
             method: "POST",
-            body: req,
+            body: { ...req, deviceId: credsRef.current?.deviceId ?? "" },
           });
         },
       },

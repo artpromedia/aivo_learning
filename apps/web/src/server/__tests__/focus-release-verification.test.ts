@@ -261,6 +261,29 @@ describe("quarantine is not a verified release", () => {
     expect(focusSessionNeedsRecovery(stored)).toBe(true); // quarantine does NOT clear recovery
   });
 
+  it("a quarantine arriving AFTER the device's unverified terminal is not lost", async () => {
+    await startFocusSession(db, pad, startReq({ clientOperationId: "op-rv-qlate" }));
+    // The device settles unverified first...
+    await settleFocusSession(db, pad, terminal({ clientOperationId: "op-rv-qlate", releaseEvidence: "unknown" }));
+    let stored = await row("op-rv-qlate");
+    expect(stored.quarantined).toBe(false);
+    // ...then the quarantine command's terminal replays, still unverified,
+    // but now observing the protection actually up.
+    await settleFocusSession(db, pad, terminal({
+      clientOperationId: "op-rv-qlate",
+      outcome: "overridden",
+      reason: "quarantined",
+      releaseVerified: false,
+      releaseEvidence: "held",
+    }));
+    stored = await row("op-rv-qlate");
+    expect(stored.quarantined).toBe(true);
+    expect(stored.releaseEvidence).toBe("held");
+    expect(stored.releaseVerified).toBe(false); // the verdict itself never moved
+    expect(stored.outcome).toBe("released"); // first outcome stands
+    expect(focusSessionNeedsRecovery(stored)).toBe(true);
+  });
+
   it("a verified quarantine is verified because of its evidence, not its reason", async () => {
     await startFocusSession(db, pad, startReq({ clientOperationId: "op-rv-qv" }));
     await settleFocusSession(db, pad, terminal({

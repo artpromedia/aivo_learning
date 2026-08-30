@@ -56,6 +56,22 @@ import {
 
 const PROTECTED = new Set(["active", "degraded", "break", "release_requested", "release_delivered"]);
 
+/**
+ * States in which the LOCAL machine still holds (or may hold) the learner —
+ * the release/recovery tail included. The offline fallback chip and the
+ * details sheet (which hosts EmergencyAssistNative) render for ALL of them:
+ * a learner behind an unverified release with no network used to get NO
+ * chrome at all, which meant no visible emergency affordance on exactly the
+ * device most likely to need one.
+ */
+const LOCALLY_ENGAGED = new Set([
+  ...PROTECTED,
+  "releasing_platform",
+  "release_verification_failed",
+  "recovery_required",
+  "quarantined",
+]);
+
 /* ------------------------------------------------------------------ */
 /* One poll, many readers (mirror of web lib/focus/focusView)           */
 /* ------------------------------------------------------------------ */
@@ -253,7 +269,7 @@ export function FocusStatusChip() {
 
   // Re-derive each half minute so minutes-left and ended-state aging stay
   // honest without a re-fetch.
-  const hasSomething = read.focus !== null || PROTECTED.has(snapshot.state);
+  const hasSomething = read.focus !== null || LOCALLY_ENGAGED.has(snapshot.state);
   React.useEffect(() => {
     if (!hasSomething) return;
     const timer = setInterval(forceTick, 30_000);
@@ -332,8 +348,47 @@ export function FocusStatusChip() {
   }
 
   // ---- legacy fallback: the on-device machine, for servers that sent no
-  // learnerFocus block. Capability-accurate and time-honest, as before. ----
-  if (!PROTECTED.has(snapshot.state) || !snapshot.session) return null;
+  // learnerFocus block (or no network at all). Capability-accurate and
+  // time-honest, and it covers the release/recovery tail so the details
+  // sheet — and with it emergency help — is reachable OFFLINE in every
+  // state where the platform may still be holding the learner. ----
+  if (!LOCALLY_ENGAGED.has(snapshot.state) || !snapshot.session) return null;
+  if (
+    snapshot.state === "recovery_required" ||
+    snapshot.state === "release_verification_failed" ||
+    snapshot.state === "releasing_platform" ||
+    snapshot.state === "quarantined"
+  ) {
+    // Local recovery reading: honest "we could not confirm" chrome with the
+    // details sheet (state card + emergency help) behind it.
+    const tone = FOCUS_STATE_TONE.recovery_required;
+    return (
+      <>
+        <ScanTarget onActivate={() => setOpen(true)} label={t("state.recovery")} radius={RADIUS.pill}>
+          <Pressable
+            onPress={() => setOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t("state.recovery")}
+            accessibilityLiveRegion="polite"
+            testID="focus-status-chip-local-recovery"
+            style={[s.chip, { backgroundColor: tone.bg, borderColor: tone.border }]}
+          >
+            <Text style={s.chipEmoji} accessibilityElementsHidden importantForAccessibility="no">
+              {FOCUS_STATE_EMOJI.recovery_required}
+            </Text>
+            <Text style={[s.chipText, { color: tone.fg }]}>{t("state.recovery")}</Text>
+          </Pressable>
+        </ScanTarget>
+        <FocusDetailsSheet
+          open={open}
+          onClose={() => setOpen(false)}
+          focus={null}
+          readFailed
+          learnerId={learnerId}
+        />
+      </>
+    );
+  }
   const minutes = Math.max(0, Math.ceil((snapshot.session.localDeadline - now) / 60_000));
   return (
     <View

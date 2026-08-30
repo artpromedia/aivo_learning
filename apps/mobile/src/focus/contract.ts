@@ -315,12 +315,14 @@ export interface PersistedFocusSession {
   retry: { attempts: number; nextAttemptAt: number | null };
   lastReconciledAt: number | null;
   authorizationSnapshot: Record<string, string | boolean | number | null>;
-  /** Last native release evidence; null = never attempted (reads unknown). */
   /**
    * Why the session is (or fell) degraded, persisted so a drop that happens
    * during a break survives process death instead of evaporating.
    */
   degradedCause: FocusDegradationCause | null;
+  /** True once a native engage was ISSUED (set before the call). */
+  platformAsserted: boolean;
+  /** Last native release evidence; null = never attempted (reads unknown). */
   nativeReleaseEvidence: FocusNativeReleaseEvidence | null;
   /** Bounded ledger of native release attempts (most recent last). */
   releaseAttempts: FocusReleaseAttemptRecord[];
@@ -453,6 +455,11 @@ export function normalizePersistedFocusSession(
       typeof r.degradedCause === "string" && isFocusDegradationCause(r.degradedCause)
         ? r.degradedCause
         : null,
+    // Legacy records default FAIL-CLOSED: native requested = assumed asserted.
+    platformAsserted:
+      typeof r.platformAsserted === "boolean"
+        ? r.platformAsserted
+        : r.requestedCapability !== "in_app_focus_only" && r.requestedCapability !== "unavailable",
     nativeReleaseEvidence: evidence,
     releaseAttempts: attempts,
     settlement,

@@ -305,12 +305,18 @@ test("a persisted 'released' record whose native release was never confirmed is 
 /* --------------------- 7. Android pinning + owner drift ------------------ */
 
 test("Android pinning confirmation cancelled: nothing is claimed, and the abandon still probes", async () => {
+  // The REAL dialog-up payload from the native module: the state stays
+  // LOCK_TASK_MODE_NONE while the OS dialog is open, verified:false,
+  // recoverable:true, on a non-device-owner device. (A null state is the
+  // separate could-not-read shape, covered by the harness default tests.)
   const h = makeHarness({
     policy: { requiredCapability: "android_screen_pinning", reducedProtectionAllowed: "never" },
     faults: {
       engageVerified: false,
       engageRecoverable: true,
-      engageLockState: null,
+      engageLockState: "LOCK_TASK_MODE_NONE",
+      isDeviceOwner: false,
+      engageCapability: "android_screen_pinning",
       lockStateMode: "LOCK_TASK_MODE_NONE",
     },
   });
@@ -318,8 +324,15 @@ test("Android pinning confirmation cancelled: nothing is claimed, and the abando
   assert.equal(res.ok, true);
   assert.equal(h.machine.snapshot().state, "awaiting_platform_confirmation");
 
-  // Learner cancels the OS dialog: lock-task never engages.
+  // A bare poll while the dialog may still be up resolves NOTHING: NONE is
+  // what the OS reports the whole time the dialog is open.
   await h.machine.confirmPlatform();
+  assert.equal(h.machine.snapshot().state, "awaiting_platform_confirmation");
+
+  // The honest 10s window closes with the OS still reporting NONE: the
+  // learner cancelled (or never answered). Nothing is claimed.
+  h.now.value += 11_000;
+  await h.machine.checkDeadline();
   assert.equal(h.machine.snapshot().state, "idle", "a cancelled pin claims nothing");
   assert.equal(h.persisted(), null);
   assertLegalTrail(h);
@@ -331,7 +344,9 @@ test("Android pinning confirmation cancelled while the task is STILL pinned: rec
     faults: {
       engageVerified: false,
       engageRecoverable: true,
-      engageLockState: null,
+      engageLockState: "LOCK_TASK_MODE_NONE",
+      isDeviceOwner: false,
+      engageCapability: "android_screen_pinning",
       lockStateMode: "LOCK_TASK_MODE_NONE",
     },
   });
@@ -344,7 +359,8 @@ test("Android pinning confirmation cancelled while the task is STILL pinned: rec
   h.faults.releaseLockState = "LOCK_TASK_MODE_PINNED";
   h.faults.lockStateSequence = ["LOCK_TASK_MODE_NONE"];
   h.faults.lockStateMode = "LOCK_TASK_MODE_PINNED";
-  await h.machine.confirmPlatform();
+  h.now.value += 11_000;
+  await h.machine.checkDeadline();
   assert.equal(h.machine.snapshot().state, "recovery_required");
   assert.ok(h.persisted(), "the durable record survives the abandon");
   assertHonestOutcome(h);
@@ -598,7 +614,13 @@ for (const situation of ENGAGEMENT_CASES) {
       },
       faults:
         situation === "awaiting_platform_confirmation"
-          ? { engageVerified: false, engageRecoverable: true, engageLockState: null }
+          ? {
+              engageVerified: false,
+              engageRecoverable: true,
+              engageLockState: "LOCK_TASK_MODE_NONE",
+              isDeviceOwner: false,
+              engageCapability: "android_screen_pinning",
+            }
           : {},
     });
     await h.machine.begin(BEGIN);

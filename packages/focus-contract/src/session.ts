@@ -370,15 +370,24 @@ export interface PersistedFocusSession {
    */
   authorizationSnapshot: Record<string, string | boolean | number | null>;
   /**
-   * The last native release evidence recorded for this session. null means
-   * no release has been attempted yet. A session may NOT reach idle while
-   * this is "held" or "unknown" and the capability is platform-backed.
-   */
-  /**
    * Why the session is (or fell) degraded, persisted so a drop that happens
    * during a break survives process death instead of evaporating.
    */
   degradedCause: FocusDegradationCause | null;
+  /**
+   * TRUE once a native engage/re-engage call has been ISSUED for this
+   * session — set before the call, because even a throwing call may have
+   * asserted platform protection. A session that ever asserted must PROBE
+   * the platform at settlement no matter what its capability later degraded
+   * to: a pin confirmed after a fallback, or a shield the OS kept, is
+   * exactly what the degraded shortcut would otherwise walk past.
+   */
+  platformAsserted: boolean;
+  /**
+   * The last native release evidence recorded for this session. null means
+   * no release has been attempted yet. A session may NOT reach idle while
+   * this is "held" or "unknown" and the capability is platform-backed.
+   */
   nativeReleaseEvidence: FocusNativeReleaseEvidence | null;
   /**
    * Bounded ledger of native release attempts (most recent last). Trimmed
@@ -521,6 +530,14 @@ export function normalizePersistedFocusSession(
       typeof r.degradedCause === "string" && isFocusDegradationCause(r.degradedCause)
         ? r.degradedCause
         : null,
+    // Legacy records (no flag) default FAIL-CLOSED: a native requested
+    // capability is assumed asserted, so the settlement probes rather than
+    // shortcuts. Probing an unasserted platform is harmless (the OS answers
+    // "nothing held"); shortcutting an asserted one is the P0.
+    platformAsserted:
+      typeof r.platformAsserted === "boolean"
+        ? r.platformAsserted
+        : r.requestedCapability !== "in_app_focus_only" && r.requestedCapability !== "unavailable",
     nativeReleaseEvidence: evidence,
     releaseAttempts: attempts,
     settlement,
