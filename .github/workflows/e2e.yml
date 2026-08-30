@@ -39,7 +39,10 @@ jobs:
     # Sized 35 before the W1-W6 redesign a11y/journey suites joined ui-chromium;
     # run 32965540958 hit the cap with EVERY executed step green and the UI
     # journeys cancelled mid-run. Dev-mode first-compiles dominate (~15m).
-    timeout-minutes: 50
+    # 50→60 with the 4→6 ui-chromium split (1b146d76): two more fresh
+    # dev-server boots, and run 33287582063 was already at 42m56s when its
+    # starved shard died with the certification step still unreached.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -148,7 +151,7 @@ jobs:
           echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
           npx playwright install chromium
 
-      # SHARDED ×4 like the api project above, for the same measured reason:
+      # SHARDED ×6 like the api project above, for the same measured reason:
       # one `next dev` serving the whole ui-chromium suite accumulates
       # live-referenced compile memory across every page family (learner
       # stages, homework capture, marketing, admin, family/IEP) until the VM
@@ -158,24 +161,37 @@ jobs:
       # storms from the starved dev server, with the executed tests green.
       # Each shard is a separate invocation booting a FRESH dev server
       # (reuseExistingServer is false under CI), so per-shard RSS stays
-      # bounded to its own page families. If a shard ever dies this way
-      # again, split further or move the heavy files into their own
-      # invocation.
-      - name: Real-browser UI-login journeys — shard 1/4 (blocking)
+      # bounded to its own page families.
+      # 4→6 after run 33287582063 (1b146d76, learner-redesign handoff): the
+      # alphabetical l…t tail (language-picker + the new 16-test
+      # learner-redesign-a11y + learner-signin-journey + marketing-home +
+      # teacher-parity) all clustered in shard 4/4; its dev server degraded
+      # to 30-40 s responses (one 1.5 m test timeout, one retry-pass) and the
+      # step then died exit 143 mid-suite. If a shard dies this way again,
+      # split further or move the heavy files into their own invocation.
+      - name: Real-browser UI-login journeys — shard 1/6 (blocking)
         working-directory: e2e
-        run: npx playwright test --project=ui-chromium --shard=1/4
+        run: npx playwright test --project=ui-chromium --shard=1/6
 
-      - name: Real-browser UI-login journeys — shard 2/4 (fresh dev server)
+      - name: Real-browser UI-login journeys — shard 2/6 (fresh dev server)
         working-directory: e2e
-        run: npx playwright test --project=ui-chromium --shard=2/4
+        run: npx playwright test --project=ui-chromium --shard=2/6
 
-      - name: Real-browser UI-login journeys — shard 3/4 (fresh dev server)
+      - name: Real-browser UI-login journeys — shard 3/6 (fresh dev server)
         working-directory: e2e
-        run: npx playwright test --project=ui-chromium --shard=3/4
+        run: npx playwright test --project=ui-chromium --shard=3/6
 
-      - name: Real-browser UI-login journeys — shard 4/4 (fresh dev server)
+      - name: Real-browser UI-login journeys — shard 4/6 (fresh dev server)
         working-directory: e2e
-        run: npx playwright test --project=ui-chromium --shard=4/4
+        run: npx playwright test --project=ui-chromium --shard=4/6
+
+      - name: Real-browser UI-login journeys — shard 5/6 (fresh dev server)
+        working-directory: e2e
+        run: npx playwright test --project=ui-chromium --shard=5/6
+
+      - name: Real-browser UI-login journeys — shard 6/6 (fresh dev server)
+        working-directory: e2e
+        run: npx playwright test --project=ui-chromium --shard=6/6
 
       # District dashboard RELEASE CERTIFICATION (2026-08 outage class):
       # the 14-step district-admin journey, the 13-scenario fault-injection
