@@ -564,9 +564,9 @@ export function EmergencyAssistNative({
   return (
     <View
       style={s.assistBox}
-      testID="emergency-assist"
-      // The state it stands by in; a hook for the acceptance checks, never words.
-      accessibilityValue={{ text: focusState ?? "unknown" }}
+      // The state it stands by in rides the testID; it is never rendered as
+      // words and never spoken.
+      testID={`emergency-assist-${focusState ?? "unknown"}`}
     >
       {/* Never disabled, in any state: the way to a grown-up is never closed. */}
       <ScanTarget onActivate={press} label={t("emergency")} radius={RADIUS.md}>

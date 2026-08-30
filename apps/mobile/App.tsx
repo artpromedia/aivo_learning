@@ -60,6 +60,12 @@ import { LearnerHeader } from "@mobile/components/LearnerHeader";
 import { Splash } from "@mobile/screens/Splash";
 import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
+// "My work" merged feed (D10) + My Learning Setup (D4): the two new learner
+// destinations of the Aivo redesign, wired through routeParity ("work",
+// "setup") and the nav registry.
+import { LearnerMyWork } from "@mobile/screens/LearnerMyWork";
+import { LearnerSetup } from "@mobile/screens/LearnerSetup";
+import { clearSessionPrefsNative } from "@mobile/lib/learnerSetupStore";
 import { Tutors } from "@mobile/screens/Tutors";
 import { TutorPreview } from "@mobile/screens/TutorPreview";
 import { Rewards } from "@mobile/screens/Rewards";
@@ -151,6 +157,7 @@ installGlobalErrorReporter();
 const WIDE_SCREENS = new Set([
   "home", "tutors", "stages", "rewards", "badges", "play", "learners", "students",
   "learner-detail", "care-team", "gradebook", "calm", "surfaces", "special-needs", // detail screens with 2-column tablet layouts
+  "setup", // My Learning Setup: four landmark sections breathe at grid width
 ]);
 const contentWidth = (screen: string) => (WIDE_SCREENS.has(screen) ? 1040 : 760);
 
@@ -210,9 +217,19 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "gradebook": body = <Gradebook tablet={tablet} />; break;
     case "homework": body = <Homework tablet={tablet} />; break;
     case "homework-session": body = <HomeworkSession tablet={tablet} />; break;
+    // "My work" (D10): the merged classwork + homework + quizzes feed, the
+    // registry's learner tab 3. The legacy "classwork" screen id stays
+    // renderable for any in-flight stack entry, but routeParity resolves
+    // /learner/classwork to "work" now, mirroring the web redirect.
+    case "work": body = <LearnerMyWork tablet={tablet} />; break;
     case "classwork": body = <Classwork tablet={tablet} />; break;
     case "classwork-item": body = <ClassworkItem tablet={tablet} />; break;
     case "quizzes": body = <Quizzes tablet={tablet} />; break;
+    // My Learning Setup (D4): the learner's own preference surface. The
+    // adult-shaped Settings screen keeps its case only for stale in-memory
+    // trails; every learner entry point (registry, header link, deep links
+    // via routeParity "settings"/"setup") lands here.
+    case "setup": body = <LearnerSetup tablet={tablet} />; break;
     case "settings": body = <Settings tablet={tablet} />; break;
     case "special-needs": body = <SpecialNeeds tablet={tablet} />; break;
     case "surfaces": body = <LearnerSurfaces tablet={tablet} />; break;
@@ -773,6 +790,10 @@ function Shell() {
     });
     return () => {
       _resetLearnerAnalytics();
+      // End of the learner session (sign-out or role switch): drop the
+      // "just for today" session-only preference chips (D4). The next person
+      // on this device starts from their own stored profile, nothing else.
+      void clearSessionPrefsNative();
     };
   }, [authRole]);
 

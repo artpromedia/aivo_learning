@@ -346,7 +346,8 @@ test("retry feedback (W2 §4.6): the SERVER's copy + 'Try a hint' wired to the s
   mockView = viewAt({ phase: "wrong", feedback: "Look at how much of each bar is filled." });
   render(<TutorStage />);
   await waitFor(() => expect(screen.getByTestId("feedback-retry", Q)).toBeTruthy(), WAIT);
-  expect(screen.getByText("Good thinking — not there yet", Q)).toBeTruthy();
+  // Verbatim pin of learner.lesson.feedbackRetryTitle (em-dash-swept copy).
+  expect(screen.getByText("Good thinking, not there yet", Q)).toBeTruthy();
   expect(screen.getByText("Look at how much of each bar is filled.", Q)).toBeTruthy();
   fireEvent.press(screen.getByTestId("feedback-try-hint", Q));
   expect(mockView.stuck).toHaveBeenCalledTimes(1);

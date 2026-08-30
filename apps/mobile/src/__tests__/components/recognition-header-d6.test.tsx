@@ -269,9 +269,11 @@ describe("learner header (D4: the clinical dial is gone)", () => {
     expect(screen.getByText("Learn")).toBeTruthy();
 
     // In its place: the plain-language door to My Learning Setup. (Pressing
-    // it navigates and closes the sheet, so it goes last.)
+    // it navigates and closes the sheet, so it goes last.) The wiring wave
+    // landed the dedicated screen, so the link opens screen id "setup"
+    // (screens/LearnerSetup.tsx), never the adult-shaped Settings surface.
     fireEvent.press(screen.getByTestId("learner-setup-link"));
-    expect(mockSetScreen).toHaveBeenCalledWith("settings");
+    expect(mockSetScreen).toHaveBeenCalledWith("setup");
   });
 
   test("no name means no fabricated person: no greeting, no avatar letter", () => {
