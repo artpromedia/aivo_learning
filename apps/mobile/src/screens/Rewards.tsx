@@ -227,10 +227,9 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
         <Text style={[s.footerText, { color: theme.textMuted }]}>{t("privacy")}</Text>
         <View style={s.footerRow}>
           <Text style={[s.footerText, { color: theme.textMuted }]}>{t("optional")}</Text>
-          {/* TODO(new-screen wiring wave): retarget at the dedicated My
-              Learning Setup screen id ("setup") once routeParity/App.tsx wire
-              it; today the learner branch of "settings" hosts the surface. */}
-          <Pressable onPress={() => setScreen("settings")} accessibilityRole="button" testID="recognition-manage">
+          {/* Quiet-mode management lives on My Learning Setup (screen id
+              "setup", screens/LearnerSetup.tsx · D4). */}
+          <Pressable onPress={() => setScreen("setup")} accessibilityRole="button" testID="recognition-manage">
             <Text style={s.manage}>{t("manage")}</Text>
           </Pressable>
         </View>

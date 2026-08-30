@@ -298,6 +298,7 @@ function WorkFeedRowNative({ row, hit, onOpen }: { row: WorkRow; hit: number; on
           onPress={onOpen}
           accessibilityRole="button"
           accessibilityLabel={context ? `${title} · ${context}` : title}
+          testID={`work-open-${row.key}`}
           style={[s.rowMain, { minHeight: hit }]}
         >
           {row.source === "classwork" ? (

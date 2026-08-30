@@ -109,8 +109,12 @@ export const NAV_REGISTRY: readonly NavDestination[] = [
     // the dedicated "setup" surface (screens/LearnerSetup.tsx): the adult
     // shaped Settings screen is retired from the learner shell, exactly as the
     // web page retired the adult profile form.
+    // Both shells speak the learner.nav.setup key ("My setup"): it is already
+    // translated in all ten catalogs, and a second mobile.nav twin would say
+    // the same thing twice (cross-namespace nativeLabelKey precedent: the
+    // staff rows).
     role: "learner", id: "settings", route: "/learner/setup", mobileScreen: "setup",
-    labelKey: "learner.nav.setup", nativeLabelKey: "mobile.nav.setup",
+    labelKey: "learner.nav.setup", nativeLabelKey: "learner.nav.setup",
     icon: "Settings", nativeIcon: "settings",
     learnerScoped: false, priority: 2, desktopSection: "utility", tablet: "drawer", phoneTab: null,
     deepLink: "/learner/setup",

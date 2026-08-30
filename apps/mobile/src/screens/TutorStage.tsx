@@ -823,9 +823,9 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
         onChoose={(method) => void session.setResponseMethod(method)}
         onAdultChange={() => {
           // A PERMANENT change of an adult-configured method is an adult
-          // workflow, the settings surface owns it (D4).
+          // workflow: My Learning Setup owns it (D4, screen id "setup").
           setMethodOpen(false);
-          setScreen("settings");
+          setScreen("setup");
         }}
         onClose={() => setMethodOpen(false)}
       />

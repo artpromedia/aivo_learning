@@ -92,15 +92,10 @@ export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolea
             {/* D4: the numbered Support-level 1-5 picker is GONE from every
                 learner surface (a clinical dial the learner should never be
                 handed). In its place: a plain-language door to My Learning
-                Setup, where helps are one tap to add and adult-required ones
-                route to the adult workflow.
-                TODO(new-screen wiring wave): retarget this row at the
-                dedicated My Learning Setup screen id ("setup", backed by
-                screens/LearnerSetup.tsx) once routeParity/App.tsx wire it;
-                today the learner branch of the "settings" screen hosts the
-                setup surface (nav-registry: /learner/setup -> mobileScreen
-                "settings"). */}
-            <Pressable onPress={() => go("settings")} accessibilityRole="button" testID="learner-setup-link" style={s.setupRow}>
+                Setup (screen id "setup", screens/LearnerSetup.tsx), where
+                helps are one tap to add and adult-required ones route to the
+                adult workflow. */}
+            <Pressable onPress={() => go("setup")} accessibilityRole="button" testID="learner-setup-link" style={s.setupRow}>
               <View style={[s.itemIcon, { backgroundColor: C.primaryWash3 }]}>
                 <Icon name="settings" size={16} color={C.primary} />
               </View>
