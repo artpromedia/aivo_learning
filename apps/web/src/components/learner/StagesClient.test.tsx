@@ -1,0 +1,620 @@
+// @vitest-environment jsdom
+/**
+ * Tutor discovery (boards 1e and 1f, handoff slice D3).
+ *
+ * The locks:
+ *  1. recCount is honored literally. A profile that asks for zero
+ *     recommendation cards gets zero, and the row is HIDDEN rather than padded
+ *     to one, which is what the old Math.max(recCount, 1) did.
+ *  2. Interest personalization needs resolution.state === "known". Outside it
+ *     the surface does not even ask for the interest list, and no chip, no
+ *     overflow control and no interest why line appear.
+ *  3. Why lines are built from real fields only: the ready run that produced
+ *     the card, plus the server's own reasonCode when an interest is in
+ *     rotation. No reasonCode means no interest clause.
+ *  4. The action response IS the new list. After a stop the cards re-render
+ *     without the theme in the same pass, with no second read.
+ *  5. The whole 14-tutor team stays first-class, and singular vs plural
+ *     routing is preserved: recommendation and catalog cards go to the
+ *     PREVIEW (/learner/stages/:id), a resume goes to the SHELL
+ *     (/learner/stage/:id).
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { learnerPresentationCacheKey } from "@aivo/learner-ui/presentation";
+import type { Learner, LessonRun, Result, Tutor } from "@/lib/contracts/types";
+import type { LearnerInterestsPayload } from "@/lib/api/learner-interests";
+
+const FRAGMENT: Record<string, string> = {
+  "learner.discovery.catalogTitle": "The whole team",
+  "learner.discovery.catalogNote": "{count} tutors · every subject stays available",
+  "learner.discovery.seeAll": "See all {count} tutors",
+  "learner.discovery.preview": "Preview",
+  "learner.discovery.previewAria": "Preview {name}",
+  "learner.discovery.tier.core": "Core",
+  "learner.discovery.tier.expansion": "Expansion",
+  "learner.discovery.themeChip": "Examples use your interest: {interest}",
+  "learner.discovery.why.label": "Why:",
+  "learner.discovery.why.readyRun": "This one is ready for you to start.",
+  "learner.discovery.why.interest.self_pick": "Examples use {interest}, you chose it.",
+  "learner.discovery.why.interest.caregiver_pick": "Examples use {interest}, added by a grown-up.",
+  "learner.discovery.interest.trigger": "Choices for this suggestion",
+  "learner.discovery.interest.dialogTitle": "Choices for {interest}",
+  "learner.discovery.interest.close": "Close",
+  "learner.discovery.interest.shapesExamples": "It shapes examples only.",
+  "learner.discovery.interest.source.self_pick": "You picked this interest.",
+  "learner.discovery.interest.use": "Use this interest",
+  "learner.discovery.interest.onNow": "On now",
+  "learner.discovery.interest.notToday": "Not today",
+  "learner.discovery.interest.somethingDifferent": "Something different",
+  "learner.discovery.interest.stop": "Stop using this interest",
+  "learner.discovery.interest.goalNote": "Your class goal never changes, only the examples do.",
+  "learner.discovery.interest.saving": "Saving your choice",
+  "learner.discovery.interest.savedUse": "{interest} is on now.",
+  "learner.discovery.interest.savedNotToday": "{interest} is paused for today.",
+  "learner.discovery.interest.savedSwap": "{interest} is paused. The next one is ready.",
+  "learner.discovery.interest.savedStop": "{interest} is off now.",
+  "learner.discovery.interest.stillOff": "{interest} stays off. A grown-up can turn it back on.",
+  "learner.discovery.interest.failed": "That did not save, so nothing changed. Try again.",
+};
+
+vi.mock("next-intl", async () => {
+  const nodeFs = await import("node:fs");
+  const nodePath = await import("node:path");
+  const messages = JSON.parse(
+    nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", "en.json"), "utf8"),
+  ) as Record<string, unknown>;
+  const resolve = (parts: string[]): unknown =>
+    parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
+  return {
+    useTranslations: (ns?: string) => {
+      const t = (key: string, vals?: Record<string, unknown>) => {
+        const full = `${ns ? `${ns}.` : ""}${key}`;
+        const found = FRAGMENT[full] ?? resolve(full.split("."));
+        let s = typeof found === "string" ? found : full;
+        if (vals) for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        return s;
+      };
+      t.raw = (key: string) => key;
+      return t;
+    },
+    useLocale: () => "en",
+  };
+});
+
+vi.mock("next/link", () => ({
+  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(""),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/learner/stages",
+}));
+
+const trackLearnerEvent = vi.fn();
+vi.mock("@/lib/learner-analytics", () => ({
+  trackLearnerEvent: (name: string, props?: Record<string, unknown>) =>
+    trackLearnerEvent(name, props),
+}));
+
+const getLearner = vi.fn<(id: string) => Promise<Result<Learner | undefined>>>();
+const listLessonRuns = vi.fn<(id: string) => Promise<Result<LessonRun[]>>>();
+const listTutorsForLearner = vi.fn<(id: string) => Promise<Result<Tutor[]>>>();
+vi.mock("@/lib/api", () => ({
+  getLearner: (id: string) => getLearner(id),
+  listLessonRuns: (id: string) => listLessonRuns(id),
+  listTutorsForLearner: (id: string) => listTutorsForLearner(id),
+  getLearnerUsage: () => Promise.resolve({ status: "success", data: undefined }),
+}));
+
+vi.mock("@/lib/api/lesson-shell", () => ({
+  // The registry read is not what this suite is about; an honest failure here
+  // makes the catalog fall back to the entitlement list, which is the
+  // behaviour the surface already documents.
+  listLessonShellTutors: () =>
+    Promise.resolve({ status: "error", error: { code: "NETWORK", message: "no registry" } }),
+  jsonCall: () => Promise.resolve({ status: "error", error: { code: "NETWORK", message: "" } }),
+  dual: () => Promise.resolve({ status: "error", error: { code: "NETWORK", message: "" } }),
+}));
+
+const getLearnerInterests = vi.fn<() => Promise<Result<LearnerInterestsPayload>>>();
+const actOnLearnerInterest =
+  vi.fn<(slug: string, action: string) => Promise<Result<LearnerInterestsPayload>>>();
+vi.mock("@/lib/api/learner-interests", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/learner-interests")>();
+  return {
+    ...actual,
+    getLearnerInterests: () => getLearnerInterests(),
+    actOnLearnerInterest: (slug: string, action: string) => actOnLearnerInterest(slug, action),
+  };
+});
+
+const { StagesClient } = await import("./StagesClient");
+
+/* ------------------------------------------------------------------ */
+/* Fixtures                                                            */
+/* ------------------------------------------------------------------ */
+
+function learner(level: 1 | 2 | 3 | 4 | 5): Learner {
+  return {
+    id: "learner-1",
+    firstName: "Sam",
+    lastName: "R",
+    age: 9,
+    gradeBand: "3-5",
+    functioningLevel: level,
+    status: "active",
+    streakDays: 0,
+    hasIep: false,
+    guardianIds: [],
+  } as unknown as Learner;
+}
+
+function tutor(id: string, tier: "core" | "expansion" = "core"): Tutor {
+  return {
+    id,
+    name: id[0].toUpperCase() + id.slice(1),
+    subject: id === "sage" ? "ela" : "math",
+    emoji: "🔢",
+    color: "var(--tutor-nova)",
+    tier,
+    surface: "number_line",
+    unlocked: true,
+  } as unknown as Tutor;
+}
+
+function readyRun(id: string, tutorId: string, title: string): LessonRun {
+  return {
+    id,
+    learnerId: "learner-1",
+    tutorId,
+    subject: tutorId === "sage" ? "ela" : "math",
+    title,
+    status: "ready",
+  } as unknown as LessonRun;
+}
+
+function interests(overrides: Partial<LearnerInterestsPayload> = {}): LearnerInterestsPayload {
+  return {
+    learnerId: "learner-1",
+    interests: [
+      { slug: "trains", state: "active", pausedUntil: null, active: true, reasonCode: "self_pick" },
+    ],
+    scored: [{ slug: "trains", score: 0.9, blocked: false, signalCount: 2, reasonCode: "self_pick" }],
+    topTheme: { slug: "trains", label: "Trains", reasonCode: "self_pick" },
+    ...overrides,
+  };
+}
+
+const STOPPED: LearnerInterestsPayload = {
+  learnerId: "learner-1",
+  interests: [
+    { slug: "trains", state: "stopped", pausedUntil: null, active: false, reasonCode: "self_pick" },
+  ],
+  scored: [],
+  topTheme: null,
+};
+
+/* ------------------------------------------------------------------ */
+/* Harness                                                             */
+/* ------------------------------------------------------------------ */
+
+let root: Root | null = null;
+let host: HTMLElement;
+
+async function mount(): Promise<HTMLElement> {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () => {
+    root!.render(<StagesClient learnerId="learner-1" />);
+  });
+  return host;
+}
+
+function q(testId: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+}
+
+function all(testId: string): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>(`[data-testid="${testId}"]`)];
+}
+
+async function click(el: HTMLElement | null) {
+  if (!el) throw new Error("nothing to click");
+  await act(async () => {
+    el.click();
+  });
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  getLearner.mockReset();
+  listLessonRuns.mockReset();
+  listTutorsForLearner.mockReset();
+  getLearnerInterests.mockReset();
+  actOnLearnerInterest.mockReset();
+  trackLearnerEvent.mockReset();
+
+  getLearner.mockResolvedValue({ status: "success", data: learner(1) });
+  listTutorsForLearner.mockResolvedValue({
+    status: "success",
+    data: [tutor("nova"), tutor("sage"), tutor("muse", "expansion")],
+  });
+  listLessonRuns.mockResolvedValue({
+    status: "success",
+    data: [readyRun("r1", "nova", "Equal shares"), readyRun("r2", "sage", "Main idea")],
+  });
+  getLearnerInterests.mockResolvedValue({ status: "success", data: interests() });
+});
+
+afterEach(() => {
+  if (root) act(() => root!.unmount());
+  root = null;
+  host?.remove();
+});
+
+/* ------------------------------------------------------------------ */
+/* recCount                                                            */
+/* ------------------------------------------------------------------ */
+
+describe("recCount is honored, including zero", () => {
+  it("hides the recommendation row entirely when the profile asks for no cards", async () => {
+    // Non-verbal resolves to recCount 0. Two runs ARE ready, so the old
+    // Math.max(recCount, 1) would still have shown one card here.
+    getLearner.mockResolvedValue({ status: "success", data: learner(4) });
+    await mount();
+
+    expect(q("made-for-you")).toBeNull();
+    expect(all("made-for-you-card")).toHaveLength(0);
+  });
+
+  it("shows every ready run the profile asked for and never pads the row", async () => {
+    await mount();
+    // Standard asks for 3; only 2 runs are ready, so 2 cards render.
+    expect(q("made-for-you")).not.toBeNull();
+    expect(all("made-for-you-card")).toHaveLength(2);
+  });
+
+  it("hides the row when nothing is ready, rather than showing an empty section", async () => {
+    listLessonRuns.mockResolvedValue({ status: "success", data: [] });
+    await mount();
+    expect(q("made-for-you")).toBeNull();
+  });
+
+  it("caps at the profile's count when more runs are ready than it asked for", async () => {
+    // Supported asks for 2.
+    getLearner.mockResolvedValue({ status: "success", data: learner(2) });
+    listLessonRuns.mockResolvedValue({
+      status: "success",
+      data: [
+        readyRun("r1", "nova", "One"),
+        readyRun("r2", "sage", "Two"),
+        readyRun("r3", "muse", "Three"),
+      ],
+    });
+    await mount();
+    expect(all("made-for-you-card")).toHaveLength(2);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Personalization gating                                              */
+/* ------------------------------------------------------------------ */
+
+describe("interest personalization waits for a known profile", () => {
+  it("does not ask for interests, or theme anything, on a cached_safe read", async () => {
+    // A cached envelope plus a failed read is cached_safe: the surface still
+    // composes at the cached density, but identity is not established.
+    window.localStorage.setItem(
+      learnerPresentationCacheKey("learner-1"),
+      JSON.stringify({
+        schemaVersion: 1,
+        profile: "standard",
+        ageBand: "g35",
+        cachedAt: new Date().toISOString(),
+      }),
+    );
+    getLearner.mockResolvedValue({
+      status: "error",
+      error: { code: "NETWORK", message: "Network error" },
+    });
+    await mount();
+
+    // The cards are still there at the cached density...
+    expect(all("made-for-you-card").length).toBeGreaterThan(0);
+    // ...but nothing about interests is.
+    expect(getLearnerInterests).not.toHaveBeenCalled();
+    expect(q("interest-theme-chip")).toBeNull();
+    expect(q("interest-overflow")).toBeNull();
+    expect(host.textContent).not.toContain("Trains");
+  });
+
+  it("does not ask for interests when the profile read is forbidden", async () => {
+    getLearner.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_403", message: "Forbidden" },
+    });
+    await mount();
+    expect(getLearnerInterests).not.toHaveBeenCalled();
+    expect(q("interest-theme-chip")).toBeNull();
+  });
+
+  it("asks once and themes the row when the profile read landed", async () => {
+    await mount();
+    expect(getLearnerInterests).toHaveBeenCalledTimes(1);
+    expect(q("interest-theme-chip")?.textContent).toContain("Examples use your interest: Trains");
+    expect(all("interest-overflow")).toHaveLength(2);
+  });
+
+  it("renders no theming when the server's pick is not usable", async () => {
+    getLearnerInterests.mockResolvedValue({ status: "success", data: STOPPED });
+    await mount();
+    expect(q("interest-theme-chip")).toBeNull();
+    expect(q("interest-overflow")).toBeNull();
+  });
+
+  it("renders no theming when the interest read itself fails", async () => {
+    getLearnerInterests.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_403", message: "Learner access required" },
+    });
+    await mount();
+    expect(q("interest-theme-chip")).toBeNull();
+    expect(all("made-for-you-card")).toHaveLength(2);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Why lines                                                           */
+/* ------------------------------------------------------------------ */
+
+describe("why lines come from real fields only", () => {
+  it("names the ready run and the interest attribution the server sent", async () => {
+    await mount();
+    const why = all("made-for-you-why")[0];
+    expect(why.textContent).toContain("This one is ready for you to start.");
+    expect(why.textContent).toContain("Examples use Trains, you chose it.");
+  });
+
+  it("uses the code the server actually sent, not a favourite one", async () => {
+    getLearnerInterests.mockResolvedValue({
+      status: "success",
+      data: interests({
+        interests: [
+          {
+            slug: "trains",
+            state: "active",
+            pausedUntil: null,
+            active: true,
+            reasonCode: "caregiver_pick",
+          },
+        ],
+        topTheme: { slug: "trains", label: "Trains", reasonCode: "caregiver_pick" },
+      }),
+    });
+    await mount();
+    const why = all("made-for-you-why")[0];
+    expect(why.textContent).toContain("Examples use Trains, added by a grown-up.");
+    expect(why.textContent).not.toContain("you chose it");
+  });
+
+  it("drops the interest clause entirely when nothing is themed", async () => {
+    getLearnerInterests.mockResolvedValue({
+      status: "success",
+      data: interests({ topTheme: null }),
+    });
+    await mount();
+    const why = all("made-for-you-why")[0];
+    expect(why.textContent).toContain("This one is ready for you to start.");
+    expect(why.textContent).not.toContain("Examples use");
+  });
+
+  it("never fabricates a preference, a minute estimate or a percentage", async () => {
+    const el = await mount();
+    const reachable = `${el.textContent ?? ""}`;
+    expect(reachable).not.toMatch(/we think|you might like|probably|recommended because/i);
+    expect(reachable).not.toContain("%");
+    expect(reachable).not.toMatch(/~\s*\d+\s*min/);
+  });
+
+  it("reports the reason that was actually shown", async () => {
+    await mount();
+    expect(trackLearnerEvent).toHaveBeenCalledWith("recommendation_reason_shown", {
+      why: "self_pick",
+      count: 2,
+    });
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* The four actions and the immediate re-render                        */
+/* ------------------------------------------------------------------ */
+
+describe("interest controls re-render from the action response", () => {
+  async function openSheet() {
+    await mount();
+    await click(all("interest-overflow")[0]);
+    expect(q("interest-control-sheet")).not.toBeNull();
+  }
+
+  it("labels the overflow control for what it opens", async () => {
+    await mount();
+    const trigger = all("interest-overflow")[0];
+    expect(trigger.getAttribute("aria-label")).toBe("Choices for this suggestion");
+    expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("drops the theme from every card the moment a stop lands, with no second read", async () => {
+    actOnLearnerInterest.mockResolvedValue({ status: "success", data: STOPPED });
+    await openSheet();
+    await click(q("interest-action-stop"));
+
+    expect(actOnLearnerInterest).toHaveBeenCalledWith("trains", "stop");
+    // The POST response IS the new list: nothing re-reads.
+    expect(getLearnerInterests).toHaveBeenCalledTimes(1);
+    expect(q("interest-control-sheet")).toBeNull();
+    expect(q("interest-theme-chip")).toBeNull();
+    expect(q("interest-overflow")).toBeNull();
+    for (const why of all("made-for-you-why")) {
+      expect(why.textContent).not.toContain("Examples use Trains");
+      // The real half of the why line survives the stop.
+      expect(why.textContent).toContain("This one is ready for you to start.");
+    }
+    expect(q("interest-action-notice")?.textContent).toBe("Trains is off now.");
+  });
+
+  it.each([
+    ["not_today", "interest-action-not_today", "Trains is paused for today."],
+    ["swap", "interest-action-swap", "Trains is paused. The next one is ready."],
+  ])("applies %s from the response and says what happened", async (action, testId, notice) => {
+    actOnLearnerInterest.mockResolvedValue({
+      status: "success",
+      data: {
+        learnerId: "learner-1",
+        interests: [
+          {
+            slug: "trains",
+            state: "paused",
+            pausedUntil: new Date(Date.now() + 3_600_000).toISOString(),
+            active: false,
+            reasonCode: "self_pick",
+          },
+        ],
+        scored: [],
+        topTheme: null,
+      },
+    });
+    await openSheet();
+    await click(q(testId));
+
+    expect(actOnLearnerInterest).toHaveBeenCalledWith("trains", action);
+    expect(q("interest-theme-chip")).toBeNull();
+    expect(q("interest-action-notice")?.textContent).toBe(notice);
+  });
+
+  it("keeps the interest on when use lands, and says so", async () => {
+    actOnLearnerInterest.mockResolvedValue({ status: "success", data: interests() });
+    await openSheet();
+    await click(q("interest-action-use"));
+
+    expect(actOnLearnerInterest).toHaveBeenCalledWith("trains", "use");
+    expect(q("interest-theme-chip")).not.toBeNull();
+    expect(q("interest-action-notice")?.textContent).toBe("Trains is on now.");
+  });
+
+  it("keeps the sheet open and changes nothing when a use cannot re-enable an adult's decision", async () => {
+    actOnLearnerInterest.mockResolvedValue({ status: "success", data: STOPPED });
+    await openSheet();
+    await click(q("interest-action-use"));
+
+    expect(q("interest-control-sheet")).not.toBeNull();
+    expect(q("interest-sheet-status")?.textContent).toBe(
+      "Trains stays off. A grown-up can turn it back on.",
+    );
+    // Nothing claims the interest came back.
+    expect(q("interest-action-notice")?.textContent).toBe("");
+  });
+
+  it("changes nothing and says nothing changed when the write fails", async () => {
+    actOnLearnerInterest.mockResolvedValue({
+      status: "error",
+      error: { code: "SVC_503", message: "unavailable" },
+    });
+    await openSheet();
+    await click(q("interest-action-stop"));
+
+    expect(q("interest-control-sheet")).not.toBeNull();
+    expect(q("interest-sheet-status")?.textContent).toBe(
+      "That did not save, so nothing changed. Try again.",
+    );
+    // The theme is still there, because nothing was actually applied.
+    expect(q("interest-theme-chip")).not.toBeNull();
+    expect(q("interest-action-notice")?.textContent).toBe("");
+  });
+
+  it("closes on Escape without touching the interest", async () => {
+    await openSheet();
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(actOnLearnerInterest).not.toHaveBeenCalled();
+    expect(q("interest-control-sheet")).toBeNull();
+    expect(q("interest-theme-chip")).not.toBeNull();
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Catalog and routing                                                 */
+/* ------------------------------------------------------------------ */
+
+describe("the whole team and the routes", () => {
+  it("keeps every entitled tutor first-class with its tier named", async () => {
+    const el = await mount();
+    expect(q("tutor-catalog")).not.toBeNull();
+    expect(el.textContent).toContain("The whole team");
+    expect(el.textContent).toContain("3 tutors · every subject stays available");
+    expect(el.textContent).toContain("Expansion");
+  });
+
+  it("sends recommendation and catalog cards to the preview, and a resume to the shell", async () => {
+    listLessonRuns.mockResolvedValue({
+      status: "success",
+      data: [
+        readyRun("r1", "nova", "Equal shares"),
+        {
+          id: "r9",
+          learnerId: "learner-1",
+          tutorId: "sage",
+          subject: "ela",
+          title: "In flight",
+          status: "in_progress",
+          startedAt: new Date().toISOString(),
+        } as unknown as LessonRun,
+      ],
+    });
+    const el = await mount();
+    const hrefs = [...el.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+
+    // Plural: the preview. Singular: the shell. Both must be present.
+    expect(hrefs).toContain("/learner/stages/nova");
+    expect(hrefs).toContain("/learner/stage/sage");
+    expect(hrefs.filter((h) => h === "/learner/stage/nova")).toHaveLength(0);
+  });
+
+  it("reports an accepted recommendation when the learner opens its preview", async () => {
+    const el = await mount();
+    const preview = [...el.querySelectorAll("a")].find(
+      (a) => a.getAttribute("aria-label") === "Preview Nova",
+    );
+    await click(preview as HTMLElement);
+    expect(trackLearnerEvent).toHaveBeenCalledWith("recommendation_accepted", { tutor: "nova" });
+  });
+
+  it("keeps no clinical or level vocabulary anywhere a learner can reach", async () => {
+    const el = await mount();
+    const reachable = `${el.textContent ?? ""} ${el.innerHTML}`.toLowerCase();
+    for (const banned of [
+      "functioning",
+      "deficit",
+      "disorder",
+      "level 1",
+      "safe_unknown",
+      "falling behind",
+      "last chance",
+    ]) {
+      expect(reachable).not.toContain(banned);
+    }
+  });
+});

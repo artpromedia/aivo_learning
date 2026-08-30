@@ -14,16 +14,12 @@ import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { EmptyState } from "@mobile/components/StateKit";
-import {
-  ageBandFromGradeBand,
-  learnerHomePresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-} from "@/components/home/contract";
+import { learnerHomePresentation } from "@/components/home/contract";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
-/** W1 §7.3.4 — intent chip → canonical tutor (same deterministic mapping as
+/** W1 §7.3.4 · intent chip → canonical tutor (same deterministic mapping as
  *  web StagesClient; colors/identity still resolve through the registry). */
 const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
   { key: "intentNumbers", emoji: "🔢", tutorId: "nova" },
@@ -38,7 +34,7 @@ const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
 ];
 
 /**
- * Tutor discovery — Aivo redesign W1 §7.3, the native twin of web
+ * Tutor discovery · Aivo redesign W1 §7.3, the native twin of web
  * /learner/stages (StagesClient). Section order matches the prototype:
  * Continue-with → Made for you today → Recently visited → intent chips →
  * All tutors (collapsible per the shared presentation contract; the ?all=1
@@ -46,7 +42,7 @@ const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
  *
  * Truthfulness rules:
  *   · The tutor list is the server's entitlement read ordered by the
- *     backend-authoritative shell registry — never a hand-written list.
+ *     backend-authoritative shell registry · never a hand-written list.
  *   · "For you" badges come from REAL ready lesson runs; "Recent" from real
  *     run history. No invented recommendation reasons.
  *   · Registry failure renders the truthful recovery card (retry + the real
@@ -62,7 +58,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
 
-  // /learner/stages?all=1 (ADR 0021): the intent's query is consumed here —
+  // /learner/stages?all=1 (ADR 0021): the intent's query is consumed here -
   // the all-tutors catalog opens expanded, collapse bypassed (web parity).
   const intent = useRouteIntent("tutors");
   const allView = intent?.query.all === "1";
@@ -75,7 +71,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
     undefined as never,
   );
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
-  // Weekly usage limit — real entitlement read, surfaced only when limited.
+  // Weekly usage limit · real entitlement read, surfaced only when limited.
   const usage = useData<LearnerUsageInfo | undefined>(() => api.getLearnerUsage(learnerId), [learnerId], undefined as never);
   const [allOpen, setAllOpen] = React.useState(false);
   const [lastTriedAt, setLastTriedAt] = React.useState<Date | null>(null);
@@ -83,10 +79,13 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
     if (tutors.status === "error" || tutors.status === "success") setLastTriedAt(new Date());
   }, [tutors.status]);
 
-  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
-  const profile = SUPPORT_PROFILE_BY_LEVEL[level];
-  const ageBand = ageBandFromGradeBand(learner.data?.gradeBand);
-  const p = learnerHomePresentation(profile, ageBand, { narrow: !tablet, sideNavCapable: tablet });
+  // D0: safe profile resolution · a failed or slow read degrades to the
+  // cached envelope (cached_safe) and then to safe_unknown, never to the
+  // retired `: 1` standard fallback.
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
+  const mode = resolution.mode;
+  const ageBand = resolution.ageBand ?? "g35";
+  const p = learnerHomePresentation(mode, ageBand, { narrow: !tablet, sideNavCapable: tablet });
 
   const lessonRuns = runs.status === "success" ? runs.data ?? [] : [];
   const inProgress = lessonRuns.find((r) => r.status === "in_progress");
@@ -123,7 +122,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   }, [tutors, shellRegistry.data]);
 
   const discTitle =
-    profile === "low_verbal" || profile === "non_verbal"
+    mode === "low_verbal" || mode === "non_verbal"
       ? t("titleSimple")
       : ageBand === "prek2"
         ? t("titleYoung")
@@ -131,9 +130,14 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
 
   const collapsed = !allView && p.collapseCatalog && !allOpen;
 
-  const madeForYou = lessonRuns
-    .filter((r) => r.status === "ready" && r !== inProgress)
-    .slice(0, Math.max(p.recCount, 1));
+  // recCount 0 means ZERO cards (the old Math.max(…, 1) padding is retired
+  // with the redesign), and recommendation content renders only when the
+  // profile is actually known: safe_unknown and cached_safe both suppress it
+  // because identity integrity is not confirmed (D0).
+  const madeForYou =
+    resolution.state === "known"
+      ? lessonRuns.filter((r) => r.status === "ready" && r !== inProgress).slice(0, p.recCount)
+      : [];
 
   const remaining = usage.data?.remainingSeconds;
   const remainingLabel =
@@ -171,7 +175,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
 
   return (
     <View style={{ gap: p.vars.gap }} testID="tutors-root">
-      {/* Header row — back, title, read aloud (W1 §7.3). */}
+      {/* Header row · back, title, read aloud (W1 §7.3). */}
       <View style={s.headerRow}>
         <Pressable onPress={goHome} accessibilityRole="button" accessibilityLabel={t("backAria")} style={s.roundBtn}>
           <Text accessibilityElementsHidden style={{ fontSize: 18, color: C.warmInk }}>←</Text>
@@ -212,7 +216,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
 
-      {/* Registry unavailable (W1 §7.3 discEmpty) — truthful recovery: retry
+      {/* Registry unavailable (W1 §7.3 discEmpty) · truthful recovery: retry
           + the REAL last-attempt time, never a fabricated catalog. */}
       {tutors.status === "error" ? (
         <View style={[s.card, s.downCard, { borderRadius: p.vars.radius }]} testID="tutors-registry-down">
@@ -236,7 +240,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
 
       {tutors.status === "success" && (tutors.data?.length ?? 0) > 0 ? (
         <>
-          {/* 1 · Continue with… — the real in-progress run (W1 §7.3 body §1). */}
+          {/* 1 · Continue with… · the real in-progress run (W1 §7.3 body §1). */}
           {inProgress ? (
             <View accessibilityLabel={t("continueWith")}>
               <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("continueWith")}</Text>
@@ -260,7 +264,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
             </View>
           ) : null}
 
-          {/* 2 · Made for you today — real READY runs (W1 §7.3 body §2). */}
+          {/* 2 · Made for you today · real READY runs (W1 §7.3 body §2). */}
           {madeForYou.length > 0 ? (
             <View accessibilityLabel={t("madeToday")}>
               <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("madeToday")}</Text>
@@ -410,7 +414,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
             )}
           </View>
 
-          {/* Homework mode entry — never entitlement-gated (a mode, not a tutor). */}
+          {/* Homework mode entry · never entitlement-gated (a mode, not a tutor). */}
           <Pressable onPress={() => navigate("homework")} accessibilityRole="button" testID="tutors-homework" style={s.hwEntry}>
             <View style={s.hwEntryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Text style={{ fontSize: 28 }}>🎒</Text>

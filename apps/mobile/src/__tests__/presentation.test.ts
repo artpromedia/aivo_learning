@@ -1,38 +1,47 @@
 /**
  * Formatter contract for incomplete learner records (AIVO-DR-0021-C §09,
  * handoff §05). These are the exact artifacts run #111 put on a device screen:
- * `Age 0 · Grade Grade 4 · 0-day streak` and the `Mundefined`-style initials —
+ * `Age 0 · Grade Grade 4 · 0-day streak` and the `Mundefined`-style initials:
  * each case here pins the rule that makes that rendering impossible.
  */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatGradeBand, formatAge, initialsFor, displayName, formatStreak, safeText } from "../presentation.ts";
 
-test("grade band is idempotent and never double-prefixed", () => {
-  assert.equal(formatGradeBand("g35"), "Grades 3–5");
-  assert.equal(formatGradeBand("3-5"), "Grades 3–5");
-  assert.equal(formatGradeBand("Grade 4"), "Grade 4");
-  assert.equal(formatGradeBand(4), "Grade 4");
-  assert.equal(formatGradeBand("4th"), "Grade 4");
-  assert.equal(formatGradeBand("K"), "Kindergarten");
+// D9: formatGradeBand no longer returns English. It returns a KEY descriptor
+// resolved through the catalog at the render site (learnerMeta.gradeBandText),
+// so the words exist in ten locales instead of one hardcoded string. The
+// normalization rules below are unchanged; only the carrier moved. This test
+// was deliberately rewritten with that redesign (not weakened: every input
+// case is still pinned, now to its key shape).
+test("grade band normalizes to key descriptors and never double-prefixes", () => {
+  assert.deepEqual(formatGradeBand("g35"), { key: "range", params: { from: "3", to: "5" } });
+  assert.deepEqual(formatGradeBand("3-5"), { key: "range", params: { from: "3", to: "5" } });
+  assert.deepEqual(formatGradeBand("Grade 4"), { key: "single", params: { grade: "4" } });
+  assert.deepEqual(formatGradeBand(4), { key: "single", params: { grade: "4" } });
+  assert.deepEqual(formatGradeBand("4th"), { key: "single", params: { grade: "4" } });
+  assert.deepEqual(formatGradeBand("K"), { key: "kindergarten" });
   assert.equal(formatGradeBand(""), null);
   assert.equal(formatGradeBand(null), null);
-  assert.equal(formatGradeBand(formatGradeBand("g35")!), "Grades 3–5");
+  // A previously rendered EN label re-normalizes to the SAME key (the old
+  // idempotence guarantee: "Grade Grade 4" artifacts stay impossible).
+  assert.deepEqual(formatGradeBand("Grades 3–5"), { key: "range", params: { from: "3", to: "5" } });
+  assert.deepEqual(formatGradeBand("Grade Grade 4"), { key: "single", params: { grade: "4" } });
 });
 
 test("every accepted grade representation normalizes", () => {
   // The EditLearner picker's canonical codes…
-  assert.equal(formatGradeBand("preK"), "Pre-K");
-  assert.equal(formatGradeBand("k2"), "Grades K–2");
-  assert.equal(formatGradeBand("g68"), "Grades 6–8");
-  assert.equal(formatGradeBand("g912"), "Grades 9–12");
+  assert.deepEqual(formatGradeBand("preK"), { key: "preK" });
+  assert.deepEqual(formatGradeBand("k2"), { key: "kToTwo" });
+  assert.deepEqual(formatGradeBand("g68"), { key: "range", params: { from: "6", to: "8" } });
+  assert.deepEqual(formatGradeBand("g912"), { key: "range", params: { from: "9", to: "12" } });
   // …server-side range strings…
-  assert.equal(formatGradeBand("6-8"), "Grades 6–8");
-  assert.equal(formatGradeBand("9–12"), "Grades 9–12");
-  // …and already-human values stay untouched (idempotence over the whole set).
-  assert.equal(formatGradeBand("Transition"), "Transition");
-  assert.equal(formatGradeBand("Grades 3–5"), "Grades 3–5");
-  assert.equal(formatGradeBand("Kindergarten"), "Kindergarten");
+  assert.deepEqual(formatGradeBand("6-8"), { key: "range", params: { from: "6", to: "8" } });
+  assert.deepEqual(formatGradeBand("9–12"), { key: "range", params: { from: "9", to: "12" } });
+  // …and already-human values this build has no key for pass through as sent
+  // (honest passthrough, never guessed into a neighbouring key).
+  assert.deepEqual(formatGradeBand("Transition"), { key: "asIs", text: "Transition" });
+  assert.deepEqual(formatGradeBand("Kindergarten"), { key: "asIs", text: "Kindergarten" });
 });
 
 test("age 0 is unknown, not an age", () => {

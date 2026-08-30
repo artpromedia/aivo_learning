@@ -1,118 +1,314 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
-import { api } from "@mobile/shared";
-import type { EngagementState, LearnerRewards } from "@mobile/shared";
+// Namespace import on purpose, mirroring web RecognitionClient: the mobile/web
+// parity auditor compares `api.<method>(` call shapes across surfaces, and
+// this screen's one read must look identical on both.
+import * as api from "@/lib/api/learner-recognition";
+import { usableWins, type RecognitionKind, type RecognitionPayload, type RecognitionWin } from "@/lib/api/learner-recognition";
+import { api as data } from "@mobile/shared";
+import type { Learner } from "@mobile/shared";
+import type { LearnerAgeBand } from "@/components/home/contract";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { DataState } from "@mobile/components/StateKit";
+import { Loading, ErrorState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { BackToHome } from "@mobile/components/LearnerBits";
-import { useTranslations } from "@mobile/i18n";
+import { useLocale, useTranslations } from "@mobile/i18n";
 
-const RARITY: Record<string, { emoji: string; bg: string }> = {
-  common: { emoji: "🥉", bg: C.infoWash },
-  rare: { emoji: "🥈", bg: C.primaryWash },
-  epic: { emoji: "🥇", bg: C.warnWash },
-  legendary: { emoji: "🏆", bg: C.dangerWashWarm },
+/**
+ * Recognition (design handoff D6, boards 3d and 3e). Replaces the rewards
+ * stat wall: XP, coins, badge rarities and the burning streak counter.
+ *
+ * WHAT CHANGED AND WHY (native twin of web RecognitionClient):
+ *
+ *  1. THE STREAK IS GONE FROM THE LEARNER SURFACE. Not renamed, absent. A
+ *     streak is the one number here that could go down, and the service
+ *     excludes streak badge keys from the recognition payload entirely.
+ *     The streak survives as a private datum adults read elsewhere.
+ *  2. NO RAW SERVER STRINGS. The old badge grid rendered the server's rarity
+ *     word as sent (untranslated English). Every word here now resolves from
+ *     the shared catalog: win kinds map a CLOSED enum to learner.recognition
+ *     keys, and an evidence key this build has no words for renders no detail
+ *     line at all rather than a guessed one.
+ *  3. AGE-BANDED FROM THE D0 RESOLUTION. prek2/g35 get the 3d card grid,
+ *     g68 the hybrid (cards + dates), g912 the 3e dated list. The band comes
+ *     from the safe presentation resolution (cached envelope on a failed
+ *     read), never from a level guess.
+ *  4. QUIET MODE IS A REAL PREFERENCE. The chip reflects the served
+ *     quietCelebration value and the toggle writes it back through the same
+ *     assessment-svc route My Learning Setup uses. Never optimistic: the chip
+ *     moves when the write lands, and says so when it does not. Quiet on
+ *     means a plain text line, no mark, no animation, no sound.
+ */
+
+/** Which board a register renders. 6-8 is the hybrid (HANDOFF section 2). */
+export type WinVariant = "card" | "hybrid" | "row";
+export function recognitionVariant(ageBand: LearnerAgeBand | null): WinVariant {
+  if (ageBand === "g912") return "row";
+  if (ageBand === "g68") return "hybrid";
+  return "card";
+}
+
+/**
+ * Per-kind decoration (board 3d tints, board 3e dots) from the shared native
+ * token palette. Decorative only: the label always carries the meaning.
+ */
+const KIND_STYLE: Readonly<Record<RecognitionKind, { emoji: string; tint: string; dot: string }>> = {
+  effort: { emoji: "💪", tint: C.warnWashPeach, dot: C.amber },
+  revision: { emoji: "✍️", tint: C.infoWashSky, dot: C.infoAccentSky },
+  self_advocacy: { emoji: "🗣️", tint: C.primaryWash, dot: C.primary },
+  support_use: { emoji: "🧰", tint: C.learnerFloorBg, dot: C.teal },
+  persistence: { emoji: "🧗", tint: C.dangerWashRose, dot: C.amber },
+  independence: { emoji: "🌟", tint: C.warnWashAmber, dot: C.warnAccent },
+  mastery: { emoji: "🏅", tint: C.successWash, dot: C.successAccent },
+  personal_goal: { emoji: "🎯", tint: C.dangerWashPink, dot: C.cyanAccent },
 };
 
-/** Learner rewards — REAL: getEngagementState (xp / streak / badges / coins). */
+/**
+ * Evidence keys this build has words for (family-svc closed key set, mirrored
+ * with web WinCard). Anything else renders as the kind alone: a missing
+ * detail line is honest, an invented one is not.
+ */
+export const KNOWN_EVIDENCE_KEYS: readonly string[] = [
+  "badge_first_lesson",
+  "badge_lessons_10",
+  "badge_lessons_25",
+  "milestone_lesson_completed",
+];
+
+/** A timestamp only becomes a date when it is one; null renders NO date. */
+function winDateText(at: string | null, locale: string): string | null {
+  if (!at) return null;
+  const parsed = Date.parse(at);
+  if (Number.isNaN(parsed)) return null;
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(parsed);
+  } catch {
+    return new Date(parsed).toLocaleDateString();
+  }
+}
+
+type NoticeKey = "quietSaved" | "celebrationsSaved" | "saveFailed" | null;
+
+/** Learner recognition: wins from real rows only (D6). */
 export function Rewards({ tablet }: { tablet?: boolean }) {
-  const t = useTranslations("mobile.pages.rewards");
+  const t = useTranslations("learner.recognition");
+  const { locale } = useLocale();
   const { setScreen } = useApp();
   const { theme } = useLearnerProfile();
   const learnerId = useSessionUserId();
-  const r = useData<EngagementState | undefined>(() => api.getEngagementState(learnerId), [learnerId], undefined as never);
-  // Web parity (RewardsClient): the web rewards page reads the canonical
-  // family-svc rewards summary (real earned stars/streak, never fabricated).
-  // Mirror the same read; the gamified stats (XP/badges/coins) still come from
-  // getEngagementState, and we prefer the rewards figures when present.
-  const rew = useData<LearnerRewards | undefined>(() => api.getLearnerRewards(learnerId), [learnerId], undefined as never);
-  const statCols = tablet ? 4 : 2;
-  const badgeCols = tablet ? 4 : 2;
+
+  // Age register through the D0 seam: real profile when the read lands, the
+  // cached envelope when it does not, safe_unknown otherwise. Never a guess.
+  const learner = useData<Learner | undefined>(() => data.getLearner(learnerId), [learnerId], undefined as never);
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
+  const variant = recognitionVariant(resolution.ageBand);
+
+  const recognition = useData<RecognitionPayload | undefined>(
+    () => api.getLearnerRecognition(learnerId),
+    [learnerId],
+    undefined as never,
+  );
+  const wins = React.useMemo(() => usableWins(recognition.data), [recognition.data]);
+
+  // Quiet mode: the served preference until the learner writes a new one here.
+  const [written, setWritten] = React.useState<boolean | null>(null);
+  const quiet = written ?? recognition.data?.quietMode === true;
+  const [saving, setSaving] = React.useState(false);
+  const [notice, setNotice] = React.useState<NoticeKey>(null);
+
+  const viewed = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (recognition.status !== "success" || !recognition.data) return;
+    if (viewed.current === learnerId) return;
+    viewed.current = learnerId;
+    trackLearnerEvent("recognition_viewed", {
+      // The band is reported only when the resolution actually knows it.
+      ...(resolution.ageBand ? { band: resolution.ageBand } : {}),
+      state: wins.length === 0 ? "empty" : "ready",
+      // A structural count of rows already on the screen. Never a score.
+      count: Math.min(wins.length, 1000),
+    });
+  }, [recognition.status, recognition.data, learnerId, resolution.ageBand, wins.length]);
+
+  async function onToggleQuiet() {
+    if (saving) return;
+    const next = !quiet;
+    setSaving(true);
+    setNotice(null);
+    const res = await api.setQuietCelebration(learnerId, next);
+    setSaving(false);
+    if (res.status !== "success") {
+      // Nothing was applied, so nothing is taken back. The chip has not moved.
+      setNotice("saveFailed");
+      return;
+    }
+    setWritten(next);
+    setNotice(next ? "quietSaved" : "celebrationsSaved");
+    trackLearnerEvent("quiet_mode_toggled", {
+      state: next ? "on" : "off",
+      ...(resolution.ageBand ? { band: resolution.ageBand } : {}),
+    });
+  }
+
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
+  const cols = tablet ? 3 : 2;
 
   return (
     <View>
       <BackToHome />
-      <View style={s.coach}>
-        <Text style={{ fontSize: 26 }}>☁️</Text>
-        <Text style={s.coachText}>{t("earnedHeading")} 🎉</Text>
-      </View>
 
-      <View style={s.quickRow}>
-        <Pressable onPress={() => setScreen("badges")} accessibilityRole="button" style={[s.quick, cardStyle]}>
-          <Text style={{ fontSize: 18 }}>🏅</Text><Text style={[s.quickText, { color: theme.text }]}>{t("allBadges")}</Text>
+      <View style={s.headRow}>
+        <Text style={[s.title, { color: theme.text }]}>
+          {variant === "row" ? t("titleScholar") : t("title")}
+        </Text>
+        <Pressable
+          onPress={() => void onToggleQuiet()}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: quiet }}
+          accessibilityLabel={quiet ? t("celebrationsQuiet") : t("celebrationsOn")}
+          testID="quiet-toggle"
+          style={[s.quietChip, quiet ? s.quietChipQuiet : s.quietChipOn]}
+        >
+          <Text style={[s.quietChipText, quiet ? { color: C.slateMuted } : { color: C.warnInk }]}>
+            {/* Quiet mode keeps a plain line: the mark renders only when celebrations are on. */}
+            {quiet ? t("celebrationsQuiet") : `🎉 ${t("celebrationsOn")}`}
+          </Text>
         </Pressable>
-        <Pressable onPress={() => setScreen("gradebook")} accessibilityRole="button" style={[s.quick, cardStyle]}>
-          <Text style={{ fontSize: 18 }}>📊</Text><Text style={[s.quickText, { color: theme.text }]}>{t("myGrades")}</Text>
-        </Pressable>
       </View>
+      <Text style={[s.hint, { color: theme.textMuted }]}>{t("quietHint")}</Text>
 
-      <DataState<EngagementState | undefined> r={r} isEmpty={(d) => !d}>
-        {(st) => {
-          const streakDays = rew.data?.currentStreakDays ?? st!.streakDays;
-          const stars = rew.data?.stars;
-          const STATS = [
-            typeof stars === "number"
-              ? { emoji: "⭐", value: String(stars), label: t("stars"), color: C.amber }
-              : { emoji: "⭐", value: String(st!.xp), label: t("xp"), color: C.amber },
-            { emoji: "🔥", value: String(streakDays), label: t("dayStreak"), color: C.teal },
-            { emoji: "🏅", value: String(st!.badges.length), label: t("badges"), color: C.primary },
-            { emoji: "🪙", value: String(st!.currency.coins), label: t("coins"), color: C.infoAccentSky },
-          ];
-          return (
-            <>
-              <View style={s.grid}>
-                {STATS.map((stat) => (
-                  <View key={stat.label} style={[s.stat, cardStyle, { width: `${100 / statCols - 3}%` }]}>
-                    <Text style={{ fontSize: 24 }}>{stat.emoji}</Text>
-                    <Text style={[s.statValue, { color: stat.color }]}>{stat.value}</Text>
-                    <Text style={[s.statLabel, { color: theme.textMuted }]}>{stat.label}</Text>
-                  </View>
-                ))}
-              </View>
+      {/* The one honest line a toggle attempt can leave behind. Announced,
+          never animated: quiet mode's celebration is words. */}
+      {notice ? (
+        <View accessibilityLiveRegion="polite" style={s.noticeRow}>
+          {notice === "saveFailed" ? (
+            <Text style={s.noticeError}>{t("saveFailed")}</Text>
+          ) : (
+            <Text style={[s.noticeText, { color: theme.text }]}>
+              {notice === "quietSaved" ? t("quietSaved") : `🎉 ${t("celebrationsSaved")}`}
+            </Text>
+          )}
+        </View>
+      ) : null}
 
-              <Text style={[s.section, { color: theme.text }]}>{t("myBadges")}</Text>
-              {st!.badges.length === 0 ? (
-                <Text style={[s.empty, { color: theme.textMuted }]}>{t("noBadges")} 🌟</Text>
-              ) : (
-                <View style={s.grid}>
-                  {st!.badges.map((b) => {
-                    const rar = RARITY[b.rarity] ?? RARITY.common;
-                    return (
-                      <View key={b.id} style={[s.badge, cardStyle, { width: `${100 / badgeCols - 3}%` }]}>
-                        <View style={[s.badgeChip, { backgroundColor: rar.bg }]}><Text style={{ fontSize: 22 }}>{rar.emoji}</Text></View>
-                        <Text style={[s.badgeTitle, { color: theme.text }]} numberOfLines={1}>{b.name}</Text>
-                        <Text style={[s.badgeSub, { color: theme.textMuted }]}>{b.rarity}</Text>
-                      </View>
-                    );
-                  })}
-                </View>
-              )}
-            </>
-          );
-        }}
-      </DataState>
+      {recognition.status === "loading" ? <Loading /> : null}
+      {recognition.status === "error" ? <ErrorState onRetry={recognition.reload} /> : null}
+      {recognition.status === "success" && recognition.data ? (
+        wins.length === 0 ? (
+          <Text testID="recognition-empty" style={[s.empty, { color: theme.textMuted }]}>{t("empty")}</Text>
+        ) : (
+          <View
+            testID="recognition-list"
+            accessibilityLabel={t("listLabel")}
+            style={variant === "row" ? s.rows : s.grid}
+          >
+            {/* Keyed by position: the service already ordered these, and two
+                genuine rows can legitimately share kind, evidence and time. */}
+            {wins.map((win, index) => (
+              <WinItem
+                key={`${index}-${win.kind}-${win.evidenceKey}`}
+                win={win}
+                variant={variant}
+                locale={locale}
+                t={t}
+                cardStyle={cardStyle}
+                width={variant === "row" ? undefined : `${100 / cols - 3}%`}
+              />
+            ))}
+          </View>
+        )
+      ) : null}
+
+      <View style={s.footer}>
+        <Text style={[s.footerText, { color: theme.textMuted }]}>{t("privacy")}</Text>
+        <View style={s.footerRow}>
+          <Text style={[s.footerText, { color: theme.textMuted }]}>{t("optional")}</Text>
+          {/* Quiet-mode management lives on My Learning Setup (screen id
+              "setup", screens/LearnerSetup.tsx · D4). */}
+          <Pressable onPress={() => setScreen("setup")} accessibilityRole="button" testID="recognition-manage">
+            <Text style={s.manage}>{t("manage")}</Text>
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function WinItem({
+  win,
+  variant,
+  locale,
+  t,
+  cardStyle,
+  width,
+}: {
+  win: RecognitionWin;
+  variant: WinVariant;
+  locale: string;
+  t: (key: string, vals?: Record<string, string | number>) => string;
+  cardStyle: { backgroundColor: string; borderColor: string };
+  width?: `${number}%`;
+}) {
+  const style = KIND_STYLE[win.kind];
+  // The 9-12 register uses the adult word for the same kind; the younger
+  // registers use the plain-language one. Same row, same evidence.
+  const label = variant === "row" ? t(`kindPlain.${win.kind}`) : t(`kind.${win.kind}`);
+  const detail = KNOWN_EVIDENCE_KEYS.includes(win.evidenceKey) ? t(`evidence.${win.evidenceKey}`) : null;
+  const dateText = winDateText(win.at, locale);
+
+  if (variant === "row") {
+    return (
+      <View style={[s.rowItem, cardStyle]}>
+        <View style={[s.rowDot, { backgroundColor: style.dot }]} />
+        <Text style={s.rowLabel}>{label}</Text>
+        {detail ? <Text style={s.rowDetail} numberOfLines={1}>{detail}</Text> : null}
+        {dateText ? <Text style={s.rowDate}>{dateText}</Text> : null}
+      </View>
+    );
+  }
+
+  return (
+    <View style={[s.card, cardStyle, width ? { width } : null]}>
+      <View style={[s.cardMark, { backgroundColor: style.tint }]}>
+        <Text style={{ fontSize: 22 }}>{style.emoji}</Text>
+      </View>
+      <Text style={s.cardLabel}>{label}</Text>
+      {detail ? <Text style={s.cardDetail}>{detail}</Text> : null}
+      {variant === "hybrid" && dateText ? <Text style={s.cardDate}>{dateText}</Text> : null}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  coach: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: C.primaryWash, borderRadius: RADIUS.lg, padding: 14, marginBottom: 12 },
-  coachText: { flex: 1, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink },
-  quickRow: { flexDirection: "row", gap: 11, marginBottom: 16 },
-  quick: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, borderRadius: RADIUS.lg, paddingVertical: 13, ...shadow(2) },
-  quickText: { fontWeight: "800", fontSize: 14 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
-  stat: { flexGrow: 1, alignItems: "center", backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, paddingVertical: 16, ...shadow(3) },
-  statValue: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 26, marginTop: 4 },
-  statLabel: { fontSize: 12, color: C.muted, fontWeight: "700", fontFamily: FONT.body },
-  section: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 20, color: C.ink, marginTop: 22, marginBottom: 12 },
+  headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 6 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, color: C.ink },
+  quietChip: { minHeight: 44, justifyContent: "center", borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  quietChipOn: { backgroundColor: C.warnWashAmber, borderColor: C.warnBorder },
+  quietChipQuiet: { backgroundColor: C.slateSurface, borderColor: C.slateBorder },
+  quietChipText: { fontWeight: "800", fontSize: 13 },
+  hint: { fontSize: 12.5, fontWeight: "600", fontFamily: FONT.body, marginBottom: 10 },
+  noticeRow: { marginBottom: 10 },
+  noticeText: { fontSize: 13, fontWeight: "700", fontFamily: FONT.body },
+  noticeError: { fontSize: 13, fontWeight: "700", fontFamily: FONT.body, color: C.dangerInk },
   empty: { fontSize: 14, fontWeight: "600", fontFamily: FONT.body, paddingVertical: 8 },
-  badge: { flexGrow: 1, alignItems: "center", backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16, paddingHorizontal: 8, ...shadow(3) },
-  badgeChip: { width: 52, height: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", marginBottom: 8 },
-  badgeTitle: { fontWeight: "800", fontSize: 13.5, color: C.ink, textAlign: "center" },
-  badgeSub: { fontSize: 11.5, color: C.muted, textAlign: "center", fontFamily: FONT.body, textTransform: "capitalize" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
+  card: { flexGrow: 1, alignItems: "center", backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16, paddingHorizontal: 8, ...shadow(3) },
+  cardMark: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  cardLabel: { fontWeight: "800", fontSize: 13, color: C.ink, textAlign: "center" },
+  cardDetail: { marginTop: 2, fontSize: 11.5, color: C.muted, textAlign: "center", fontFamily: FONT.body },
+  cardDate: { marginTop: 4, fontSize: 11.5, color: C.muted2, textAlign: "center", fontFamily: FONT.body },
+  rows: { gap: 8 },
+  rowItem: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  rowDot: { width: 8, height: 8, borderRadius: 4 },
+  rowLabel: { fontWeight: "800", fontSize: 13.5, color: C.ink },
+  rowDetail: { flex: 1, fontSize: 13, fontWeight: "600", color: C.muted, fontFamily: FONT.body },
+  rowDate: { fontSize: 12, fontWeight: "600", color: C.muted2, fontFamily: FONT.body },
+  footer: { marginTop: 24, borderTopWidth: 1, borderTopColor: C.borderSoft, paddingTop: 12, gap: 4 },
+  footerRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
+  footerText: { fontSize: 12.5, fontWeight: "600", fontFamily: FONT.body, color: C.muted },
+  manage: { fontSize: 12.5, fontWeight: "800", color: C.primary, textDecorationLine: "underline" },
 });

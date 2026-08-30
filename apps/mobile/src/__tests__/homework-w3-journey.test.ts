@@ -97,8 +97,13 @@ test("HomeworkSession renders the SHARED contract — ladder, item store, profil
   // mirror + real events to the progress API, server echo adopted).
   assert.match(src, /from "@\/components\/learner\/homework\/useHomeworkItemProgress"/);
   assert.match(src, /useHomeworkItemProgress\(learnerId, assignment\.id, total\)/);
-  // §10 composition from the shared resolver map, off the REAL learner read.
-  assert.match(src, /SUPPORT_PROFILE_BY_LEVEL\[supportLevel\]/);
+  // §10 composition off the REAL learner read via the D0 SAFE resolution
+  // (redesign: the old SUPPORT_PROFILE_BY_LEVEL[level-with-`: 1`-fallback]
+  // derivation is retired — an unknown profile degrades to the cached
+  // envelope, then to the SUPPORTED composition, never to standard).
+  assert.match(src, /useLearnerPresentationResolution\(learnerId, learner\)/);
+  assert.match(src, /resolution\.profile \?\? "supported"/);
+  assert.doesNotMatch(src, /functioningLevel\s*:\s*1(?!\s*\|)/);
   // Real item events for every journey move the learner really makes.
   for (const ev of ['"opened"', '"checked"', '"help_opened"', '"marked_done"', '"saved_for_later"']) {
     assert.ok(src.includes(`store.send(index, ${ev}`), `HomeworkSession must send the real ${ev} event`);
@@ -124,7 +129,11 @@ test("the no-client-grading rule is absolute: check-my-thinking is a REAL chat s
 
 test("Homework intake composes through the SHARED homeworkCapturePresentation contract", () => {
   const src = read("apps/mobile/src/screens/Homework.tsx");
-  assert.match(src, /homeworkCapturePresentation\(SUPPORT_PROFILE_BY_LEVEL\[level\]\)/);
+  // Redesign D0: the capture profile comes from the SAFE resolution, not the
+  // retired level-with-`: 1`-fallback map read (unknown degrades to the
+  // cached envelope's profile, else SUPPORTED — never standard).
+  assert.match(src, /homeworkCapturePresentation\(resolution\.profile \?\? "supported"\)/);
+  assert.match(src, /useLearnerPresentationResolution\(learnerId, learner\)/);
   // The option set trims through the contract, never hand-coded per profile.
   assert.match(src, /allOptions\.slice\(0, pres\.maxOptions\)/);
   assert.match(src, /pres\.showTypedPath/);

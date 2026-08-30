@@ -1,4 +1,4 @@
-/** Schema barrel — single import surface for tables + inferred types. */
+/** Schema barrel: single import surface for tables + inferred types. */
 export * from "./_shared";
 export * from "./language";
 export * from "./collaboration";
@@ -30,5 +30,8 @@ export * from "./assessments";
 export * from "./therapy";
 export * from "./lesson_shell";
 export * from "./homework_journey";
+export * from "./quiz_sessions";
+export * from "./accessibility_prefs";
 export * from "./resources";
 export * from "./product_analytics";
+export * from "./learner_analytics";

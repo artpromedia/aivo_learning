@@ -4,37 +4,78 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { HOMEWORK_SHELL, getTutorShell, type SessionSummary, type TutorShellIdentity } from "@aivo/lesson-shell";
 import { Button } from "@/components/primitives/Button";
+import { cn } from "@/lib/cn";
+import {
+  QuietCelebration,
+  useQuietCelebration,
+} from "@/components/learner/recognition/QuietCelebration";
 import { tutorInk } from "./identity";
 
 /**
  * Lesson-complete celebration (state 11): stat tiles, the mastery
- * before→after bar (animates from → to, motion-safe) under the tutor's own
- * meter label, the "how it felt" confidence line, the session's story chips
- * (struggle told as story, never penalty), next-up and homework connection,
- * then the two exits. Rendered only after the completion write succeeded —
- * never a fake celebration.
+ * before/after bar under the tutor's own meter label, the "how it felt"
+ * confidence line, the session's story chips (struggle told as story, never
+ * penalty), next-up and homework connection, then the two exits. Rendered only
+ * after the completion write succeeded, never a fake celebration.
+ *
+ * QUIET MODE (design handoff D6). The learner's `quietCelebration` preference
+ * reaches this overlay through {@link useQuietCelebration}, the same resolver
+ * the recognition page uses, so "quiet everywhere" holds at the one moment it
+ * matters most. When it is on, this screen keeps every honest fact and drops
+ * the party: no confetti mark, no animation, no sound (there is none here to
+ * begin with, and none may be added), and the heading becomes a plain line.
+ * The mastery bar renders at its final value rather than growing into it.
+ *
+ * At most ONE celebration animation plays per completion, and only when the
+ * device has not asked for reduced motion. The two looping floaty sparkles
+ * this screen used to carry are gone: three simultaneous animations, one of
+ * them infinite, was three more than the motion budget allows.
  */
-export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; tutor: TutorShellIdentity }) {
+export function CompleteOverlay({
+  summary,
+  tutor,
+  quietCelebration,
+}: {
+  summary: SessionSummary;
+  tutor: TutorShellIdentity;
+  /**
+   * Explicit override for a caller that already read the preference. Left
+   * undefined, the overlay resolves it itself from the learner the app shell
+   * published, so no caller has to be changed for quiet mode to be honoured.
+   */
+  quietCelebration?: boolean;
+}) {
   const t = useTranslations("learner.lesson");
+  const tr = useTranslations("learner.recognition");
+  const { quiet, reduceMotion } = useQuietCelebration({ override: quietCelebration });
   const from = Math.max(0, Math.min(100, Math.round(summary.masteryFrom)));
   const to = Math.max(0, Math.min(100, Math.round(summary.masteryTo)));
+  const headingId = React.useId();
   const [barPct, setBarPct] = React.useState(from);
 
   // Registry-driven meter label (design: AIVO Learner Shell spec §2): the
   // identity payload carries meterLabel (homework frame → "homework",
   // Harmony → "feeling"). Old payloads without it keep the legacy fallbacks:
   // the homework-desk frame string match, then the client-side registry
-  // lookup — so nothing changes for sessions prepared before the field.
+  // lookup, so nothing changes for sessions prepared before the field.
   const meterKind =
     tutor.meterLabel ??
     (tutor.shell === HOMEWORK_SHELL.shell ? "homework" : getTutorShell(tutor.slug)?.meterLabel);
   const meterLabel =
     meterKind === "homework" ? t("masteryHomework") : meterKind === "feeling" ? t("masteryFeeling") : t("completeMastery");
 
+  // Growing the bar is part of the celebration, so quiet mode and reduced
+  // motion both get the finished value straight away. The NUMBER is identical
+  // either way: only the way it arrives changes.
+  const animateBar = !quiet && !reduceMotion;
   React.useEffect(() => {
+    if (!animateBar) {
+      setBarPct(to);
+      return;
+    }
     const raf = requestAnimationFrame(() => setBarPct(to));
     return () => cancelAnimationFrame(raf);
-  }, [to]);
+  }, [to, animateBar]);
 
   const tiles = [
     { label: t("completeStars"), value: summary.stars, emoji: "⭐" },
@@ -47,23 +88,22 @@ export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; t
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t("completeTitle")}
-        className="relative mx-auto max-w-lg rounded-[28px] border border-subtle bg-white p-6 shadow-modal motion-safe:animate-pop-in sm:p-7"
+        aria-labelledby={headingId}
+        data-quiet={quiet ? "true" : "false"}
+        className="relative mx-auto max-w-lg rounded-[28px] border border-subtle bg-white p-6 shadow-modal sm:p-7"
       >
-        <span className="absolute -top-3 left-8 text-[22px] motion-safe:animate-floaty" aria-hidden>
-          ✨
-        </span>
-        <span className="absolute -top-4 right-10 text-[24px] motion-safe:animate-floaty" style={{ animationDelay: "1.2s" }} aria-hidden>
-          ⭐
-        </span>
-
-        <div className="text-center">
-          <div className="text-[46px] leading-none" aria-hidden>
-            🎉
-          </div>
-          <h2 className="mt-2 font-heading text-2xl font-bold text-ink">{t("completeTitle")}</h2>
-          <p className="mt-1 text-sm font-bold text-muted">{summary.lesson}</p>
-        </div>
+        <QuietCelebration
+          quiet={quiet}
+          reduceMotion={reduceMotion}
+          mark="🎉"
+          message={quiet ? tr("completeQuiet") : t("completeTitle")}
+          as="h2"
+          messageId={headingId}
+          className="text-center"
+          markClassName="text-[46px]"
+          messageClassName="mt-2 font-heading text-2xl font-bold text-ink"
+        />
+        <p className="mt-1 text-center text-sm font-bold text-muted">{summary.lesson}</p>
 
         <div className="mt-5 grid grid-cols-3 gap-3">
           {tiles.map(({ label, value, emoji }) => (
@@ -94,18 +134,28 @@ export function CompleteOverlay({ summary, tutor }: { summary: SessionSummary; t
             className="mt-1.5 h-3 overflow-hidden rounded-pill bg-slate-100"
           >
             <div
-              className="h-full rounded-pill motion-safe:transition-[width] motion-safe:duration-[900ms] motion-safe:ease-out"
-              style={{ width: `${barPct}%`, background: tutor.color }}
+              className={cn(
+                "h-full rounded-pill",
+                animateBar && "motion-safe:transition-[width] motion-safe:ease-out",
+              )}
+              style={{
+                width: `${barPct}%`,
+                background: tutor.color,
+                ...(animateBar ? { transitionDuration: "var(--dur-slow)" } : {}),
+              }}
             />
           </div>
         </div>
 
-        {summary.confidence.end && (
+        {summary.confidence.start && summary.confidence.end && (
+          // Both ends or neither. The line reads "how it felt: {start} to
+          // {end}", so a missing start used to be drawn as a dash standing in
+          // for a feeling nobody recorded. An absent field renders nothing.
           <div
             className="mt-4 rounded-[16px] border px-4 py-3 text-center text-[13.5px] font-extrabold text-ink"
             style={{ background: tutor.tint, borderColor: tutor.border }}
           >
-            {t("completeConfidence", { start: summary.confidence.start ?? "—", end: summary.confidence.end })}
+            {t("completeConfidence", { start: summary.confidence.start, end: summary.confidence.end })}
           </div>
         )}
 

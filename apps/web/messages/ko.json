@@ -347,7 +347,7 @@
       "trust": "AIVO는 가족의 데이터를 안전하게 보호하기 위해 전국의 학교 교육구로부터 신뢰받고 있습니다."
     },
     "profile": {
-      "title": "프로필을 선택하세요",
+      "title": "오늘은 누가 배울까요?",
       "subtitle": "아바타를 고른 다음 PIN을 입력하세요.",
       "enterPin": "PIN을 입력하세요",
       "signin": "로그인",
@@ -356,9 +356,20 @@
       "encourageBody": "천천히 해도 돼. 네가 배우고 자라도록 우리가 함께할게.",
       "clear": "지우기",
       "badPin": "PIN이 올바르지 않습니다. 다시 시도하세요.",
-      "lockedTryLater": "시도가 너무 많습니다. 잠시 기다렸다가 다시 시도하세요.",
-      "unavailable": "지금은 로그인할 수 없습니다. 잠시 후 다시 시도하세요.",
-      "addProfileNote": "새 프로필은 어른이 만들어요 — '프로필 추가'는 먼저 부모님 로그인으로 이동해요."
+      "lockedTryLater": "로그인이 잠깐 쉬고 있어요. 조금 있다가 다시 해 보거나 어른에게 물어보세요.",
+      "unavailable": "지금은 로그인할 수 없어요. PIN 때문이 아니에요. 잠시 후 다시 해 보세요.",
+      "addProfileNote": "새 프로필은 어른이 만들어요. “프로필 추가”는 먼저 부모님 로그인으로 이동해요.",
+      "padLabel": "숫자 키",
+      "deleteDigit": "마지막 숫자 지우기",
+      "pinProgress": "{total}자리 중 {count}자리 입력함",
+      "pinIncomplete": "{total}자리를 모두 입력한 다음 로그인을 눌러 주세요.",
+      "pickFirst": "먼저 누가 배울지 골라 주세요.",
+      "helpLine": "PIN을 잊었나요? 어른에게 물어보세요. 도움은 언제나 열려 있어요.",
+      "help": {
+        "title": "어른의 도움이 필요한가요?",
+        "body": "어른이 새 PIN을 만들어 줄 수 있어요. 사라지는 것은 없고, 한 일은 모두 안전해요.",
+        "cta": "어른은 여기서 로그인할 수 있어요"
+      }
     },
     "admin": {
       "badge": "관리자",
@@ -851,11 +862,11 @@
     "learner": {
       "who": "오늘은 누가 공부할까요?",
       "pinPrompt": "PIN을 입력하고 시작해요.",
-      "wrong": "PIN이 맞지 않았어요. 다시 해 봐요 — 할 수 있어요!",
-      "locked": "잠깐 쉬어 가요. 지금은 너무 많이 시도했어요 — 도움이 필요하면 어른에게 물어보세요.",
+      "wrong": "PIN이 맞지 않았어요. 다시 해 봐요, 할 수 있어요.",
+      "locked": "잠깐 쉬어 가요. 지금은 로그인이 잠시 멈춰 있어요, 도움이 필요하면 어른에게 물어보세요.",
       "adultOnly": "어른 전용",
-      "exitBody": "이렇게 하면 기기가 부모, 보호자 또는 선생님에게 돌아가요. 학습자의 진도는 저장되어 있어요.",
-      "exitCta": "성인 로그인으로 전환",
+      "exitBody": "학습자 세션을 끝내고 어른 로그인으로 돌아갑니다. 학습 내용은 진행되는 대로 저장됩니다.",
+      "exitCta": "학습자 세션 끝내기",
       "exitBack": "학습으로 돌아가기",
       "brandAlt": "Aivo Learning 로고",
       "unaffected": "학습자는 계속 공부할 수 있어요. 학습자의 PIN 로그인은 이 일과 무관해요."
@@ -1556,7 +1567,30 @@
         "pickTutor": "튜터 고르기",
         "pickTutorBody": "함께 배우고 싶은 튜터를 골라서 새로운 모험을 시작해요.",
         "pickTutorCta": "튜터 만나 보기",
-        "orDifferentTutor": "다른 튜터를 골라도 돼요"
+        "orDifferentTutor": "다른 튜터를 골라도 돼요",
+        "kickerContinue": "{tutor}와(과) 이어서 하기",
+        "kickerStart": "{tutor}와(과) 시작하기",
+        "kickerHomework": "숙제 먼저",
+        "kickerPick": "시작해 봐요",
+        "startTitle": "새로운 것을 할 준비가 됐어요",
+        "homeworkTitle": "숙제가 기다리고 있어요.",
+        "homeworkCta": "숙제 열기",
+        "stepOf": "{total}단계 중 {step}단계",
+        "savedAtStep": "{step}단계에서 저장했어요.",
+        "whyThis": "왜 이걸까요?",
+        "dueToday": "오늘까지",
+        "dueTomorrow": "내일까지",
+        "dueOn": "{date}까지",
+        "duePast": "{date}까지였어요. 아직 할 수 있어요.",
+        "readyOffline": "오프라인에서도 가능",
+        "needsInternet": "인터넷 필요",
+        "why": {
+          "resumeSaved": "{total}단계 중 {step}단계에서 저장했어요.",
+          "dueSoon": "이건 기한이 가까워요.",
+          "classGoal": "우리 반이 지금 공부하고 있는 내용이에요.",
+          "nextSkill": "다음에 배울 차례인 내용이에요.",
+          "pickTutor": "함께 배울 튜터를 골라서 시작해요."
+        }
       },
       "homework": {
         "waiting": "기다리는 숙제 {count, plural, other {#개}}"
@@ -1572,7 +1606,7 @@
         "rewardsStars": "⭐ {stars}개 모았어요"
       },
       "errorTitle": "앗! 클라우드가 모험을 찾지 못했어요",
-      "errorBody": "걱정 마요 — 가끔 이런 일이 있어요. 다시 한번 해 봐요.",
+      "errorBody": "걱정하지 마세요, 가끔 있는 일이에요. 한 번 더 해 봐요.",
       "errorRetry": "다시 해 볼래요",
       "errorHelp": "어른에게 물어보기",
       "greetingMorning": "좋은 아침이에요, {name}",
@@ -1580,7 +1614,7 @@
       "greetingBack": "다시 만나서 반가워요, {name}",
       "greetingHi": "안녕, {name}",
       "subDefault": "이번 주 정말 잘하고 있어요.",
-      "subOffline": "오프라인이지만 — 전부 그대로 기록돼요.",
+      "subOffline": "오프라인으로 하는 중이에요, 모두 그대로 인정돼요.",
       "subEmpty": "준비되면 시작해요. 서두르지 않아도 돼요.",
       "subBack": "지난번에 멈춘 곳부터 이어가요.",
       "offlineBanner": "지금 오프라인이에요. 작업은 이 기기에 저장되고 나중에 동기화돼요.",
@@ -1589,7 +1623,7 @@
       "missionKickerNew": "다음 추천",
       "savedChip": "멈춘 곳까지 저장했어요",
       "stageMeterAria": "{total}단계 중 {current}단계, {stage}",
-      "stageMeterLabel": "{stage} — {total}단계 중 {current}단계",
+      "stageMeterLabel": "{stage} · 전체 {total}단계 중 {current}단계",
       "ctaContinue": "{tutor}와 이어서 하기",
       "ctaResume": "수업 이어하기",
       "ctaGo": "시작",
@@ -1630,7 +1664,24 @@
       "presymThen": "다음",
       "presymPlay": "{tutor}랑 놀기",
       "presymHelp": "도와줘요",
-      "presymBreak": "쉬기"
+      "presymBreak": "쉬기",
+      "subOneThing": "오늘 시작할 한 가지가 여기 있어요.",
+      "offline": {
+        "banner": "지금 오프라인이에요. 한 일은 이 기기에 안전하게 있어요.",
+        "willSync": "다시 연결되면 동기화할게요."
+      },
+      "stale": {
+        "asOf": "{when} 기준이에요."
+      },
+      "alsoToday": {
+        "title": "오늘 또 할 일",
+        "open": "열기",
+        "homeworkTitle": "숙제: {subject}",
+        "dueToday": "오늘까지",
+        "dueTomorrow": "내일까지",
+        "dueOn": "{date}까지",
+        "duePast": "{date}까지였어요. 아직 할 수 있어요."
+      }
     },
     "stages": {
       "back": "홈",
@@ -1817,7 +1868,165 @@
       "out": "내쉬고…",
       "startBreathing": "호흡 시작",
       "subtitle": "언제든지 여기서 잠시 쉴 수 있어요.",
-      "title": "잠시 차분한 시간을 가져요"
+      "title": "잠시 차분한 시간을 가져요",
+      "return": "준비되면 와요, 서두르지 않아도 돼요.",
+      "done": "다 했어요",
+      "hub": {
+        "title": "차분한 공간",
+        "home": "홈",
+        "subtitle": "필요한 만큼 가져가요.",
+        "subtitleSaved": "수업은 저장됐어요. 필요한 만큼 가져가요.",
+        "toolsAria": "차분해지는 도구",
+        "lowStimOn": "자극 줄이기 켜짐",
+        "lowStimOff": "자극 줄이기 꺼짐",
+        "returnLesson": "내 수업으로 돌아가기",
+        "returnHome": "홈으로 돌아가기",
+        "offline": "지금 오프라인이에요. 여기 있는 도구는 모두 그대로 돼요."
+      },
+      "tools": {
+        "breathe": {
+          "label": "숨쉬기",
+          "sub": "들이쉬고 내쉬고, 멈춤은 없어요"
+        },
+        "quietTimer": {
+          "label": "조용한 타이머",
+          "sub": "은은한 빛과 함께 앉아 있어요"
+        },
+        "grounding": {
+          "label": "둘러보기",
+          "sub": "보이는 것 5가지 찾기"
+        },
+        "move": {
+          "label": "움직이기",
+          "sub": "몸을 털어 봐요"
+        },
+        "stretch": {
+          "label": "스트레칭",
+          "sub": "천천히, 편하게"
+        },
+        "calmAudio": {
+          "label": "차분한 소리",
+          "sub": "비, 파도, 허밍"
+        },
+        "lowStim": {
+          "label": "자극 줄이기",
+          "sub": "모든 것을 은은하게"
+        },
+        "aacNeed": {
+          "label": "필요해요…",
+          "sub": "상징으로 알려 줘요"
+        },
+        "getMyAdult": {
+          "label": "내 어른 부르기",
+          "sub": "바로 메시지를 보내요"
+        }
+      },
+      "breathe": {
+        "title": "숨쉬기",
+        "in": "들이쉬고",
+        "out": "내쉬어요",
+        "line": "들이쉬고… 내쉬어요. 그게 다예요.",
+        "noTimer": "타이머는 없어요. 있고 싶은 만큼 있어요.",
+        "steppedNote": "움직임을 줄여 두어서, 원이 단계로 바뀌어요.",
+        "voiceOn": "같이 말해 주는 중",
+        "voiceOff": "소리 없음"
+      },
+      "quietTimer": {
+        "title": "조용한 타이머",
+        "body": "원하는 만큼 빛과 함께 앉아 있어요.",
+        "noCount": "아무것도 세지 않아요. 여기에 대해 저장되는 것도 없어요.",
+        "stillNote": "움직임을 줄여 두어서, 빛이 가만히 있어요."
+      },
+      "grounding": {
+        "title": "둘러보기",
+        "s1": "보이는 것 5가지를 찾아요.",
+        "s2": "만질 수 있는 것 4가지를 찾아요.",
+        "s3": "들리는 것 3가지를 찾아요.",
+        "s4": "냄새 맡을 수 있는 것 2가지를 찾아요.",
+        "s5": "천천히 숨을 1번 쉬어요."
+      },
+      "move": {
+        "title": "움직이기",
+        "s1": "손을 털어요.",
+        "s2": "어깨를 뒤로 돌려요.",
+        "s3": "제자리 걷기를 하거나 발을 톡톡 굴러요.",
+        "s4": "최대한 높이 손을 뻗어요.",
+        "s5": "한 번 더 온몸을 털어요."
+      },
+      "stretch": {
+        "title": "스트레칭",
+        "s1": "두 팔을 천천히, 편하게 위로 뻗어요.",
+        "s2": "고개를 한쪽으로, 그다음 반대쪽으로 기울여요.",
+        "s3": "어깨를 뒤로 두 번 돌려요.",
+        "s4": "팔을 아래로 늘어뜨리고 쉬어요."
+      },
+      "steps": {
+        "back": "뒤로",
+        "next": "다음",
+        "noRush": "하고 싶은 만큼만 해요. 일찍 멈춰도 괜찮아요."
+      },
+      "sounds": {
+        "title": "차분한 소리",
+        "pickAria": "소리 고르기",
+        "play": "소리 켜기",
+        "stop": "소리 끄기",
+        "playingNow": "소리가 나오고 있어요.",
+        "silent": "지금은 소리가 없어요.",
+        "noAudio": "이 기기에서는 여기서 소리를 낼 수 없어요. 그림이 리듬을 이어 가요.",
+        "rain": {
+          "label": "비",
+          "caption": "천둥 없이 부드럽고 고르게 내리는 빗소리예요."
+        },
+        "waves": {
+          "label": "파도",
+          "caption": "천천히 밀려왔다가 다시 밀려 나가는 파도 소리예요."
+        },
+        "hum": {
+          "label": "허밍",
+          "caption": "낮고 따뜻한 소리 하나가 계속 이어져요."
+        }
+      },
+      "lowStim": {
+        "title": "자극 줄이기",
+        "body": "차분한 공간을 은은하게 하고, 움직임을 멈춰요.",
+        "on": "자극 줄이기 켜짐",
+        "off": "자극 줄이기 꺼짐",
+        "scope": "여기서는 차분한 공간만 바뀌어요. 모든 화면을 바꾸려면 내 학습 설정으로 가요."
+      },
+      "aac": {
+        "title": "필요해요…",
+        "groupAria": "부탁할 수 있는 것들",
+        "chosen": "{need}이(가) 필요해요.",
+        "footer": "내 어른 부르기는 언제나 믿을 수 있는 어른에게 바로 메시지를 보내요. 설정과 상관없이 항상 돼요.",
+        "needs": {
+          "aBreak": "휴식",
+          "help": "도움",
+          "bathroom": "화장실",
+          "water": "물",
+          "quiet": "조용함",
+          "feelBad": "기분이 안 좋아요",
+          "getMyAdult": "내 어른 부르기",
+          "imOkay": "이제 괜찮아요"
+        }
+      },
+      "adult": {
+        "title": "내 어른 부르기",
+        "body": "믿을 수 있는 어른에게 바로 메시지를 보내요. 이유는 말하지 않아도 돼요.",
+        "button": "내 어른에게 메시지 보내기",
+        "tryAgain": "다시 시도",
+        "sending": "메시지를 보내고 있어요.",
+        "sent": "어른이 메시지를 받았어요.",
+        "sentSub": "곧 와 줄 거예요.",
+        "queuedOffline": "지금 오프라인이에요. 다시 연결되면 보낼게요.",
+        "queuedWaiting": "아직 보내지 못했어요. 계속 시도할게요.",
+        "queuedNotSeen": "아직 아무도 보지 못했어요. 지금 도움이 필요하면 가까이 있는 어른에게 말해요.",
+        "noAdult": "아직 계정에 어른이 등록되어 있지 않아요.",
+        "noAdultSub": "가까이 있는 어른에게 말하거나 선생님께 물어보세요.",
+        "failed": "보내지 못했어요.",
+        "failedSub": "다시 시도를 누르거나, 가까이 있는 어른에게 말해요.",
+        "pending": "{count, plural, other {메시지 #개가 보내지기를 기다리고 있어요.}}",
+        "alwaysWorks": "이 버튼은 온라인이든 오프라인이든 언제나 돼요."
+      }
     },
     "rewards": {
       "back": "홈",
@@ -1917,7 +2126,49 @@
       "sending": "보내는 중…",
       "submitQuiz": "퀴즈 제출  →",
       "answerPlaceholder": "너의 답",
-      "submitError": "어라, 제대로 되지 않았어요. 다시 해 볼까요?"
+      "submitError": "음, 잘 안 됐어요. 다시 해 봐요.",
+      "runner": {
+        "backToList": "내 퀴즈로 돌아가기",
+        "unavailableTitle": "이 퀴즈는 지금 열 수 없어요",
+        "unavailableBody": "잠시 후 다시 해 보거나, 내 퀴즈로 돌아가요.",
+        "questionOf": "{total}문제 중 {n}번",
+        "progressLabel": "이 퀴즈의 문제들",
+        "noTimeLimit": "시간 제한 없음",
+        "noTimeLimitNote": "타이머가 없어요. 필요한 만큼 천천히 해요.",
+        "breakCta": "휴식",
+        "breakTitle": "쉬는 중이에요",
+        "breakBody": "퀴즈는 여기서 기다리고 있어요. 준비되면 언제든 돌아와요.",
+        "breakBack": "이제 돌아갈래요",
+        "finishLater": "나중에 끝내기",
+        "finishLaterTitle": "나중을 위해 저장했어요",
+        "finishLaterBody": "답과 표시가 저장됐어요. 언제든지 이 퀴즈를 이어서 할 수 있어요.",
+        "finishLaterUnsaved": "답이 이 화면에만 있어요. 이 탭을 열어 두거나, 다시 저장해 보세요.",
+        "saveRetry": "다시 저장해 보기",
+        "resumed": "다시 온 걸 환영해요, 답은 그대로 있어요.",
+        "readAloud": "이 문제 읽어 줘",
+        "flag": "나중에 다시 볼래요",
+        "unflag": "표시 지우기",
+        "flagged": "다시 볼 문제로 표시됨",
+        "flagAnnounced": "{n}번 문제가 다시 볼 문제로 표시됐어요.",
+        "unflagAnnounced": "{n}번 문제의 표시가 지워졌어요.",
+        "prev": "뒤로",
+        "next": "다음",
+        "reviewCta": "끝내기 전에 살펴보기",
+        "reviewTitle": "끝내기 전에",
+        "reviewBody": "끝내기를 선택하기 전에는 아무것도 보내지 않아요.",
+        "reviewAnswered": "{count, plural, other {답한 문제 #개}}",
+        "reviewUnanswered": "{count, plural, other {아직 답하지 않은 문제 #개}}",
+        "reviewFlagged": "{count, plural, other {표시한 문제 #개}}",
+        "reviewGoBack": "계속 풀기",
+        "goToQuestion": "{n}번 문제로 가기",
+        "resultTitle": "내 점수",
+        "resultPoints": "{max}점 중 {score}점",
+        "answerYourAnswer": "내 답",
+        "trueLabel": "참",
+        "falseLabel": "거짓",
+        "savedNote": "풀면서 자동으로 저장돼요.",
+        "notSavedNote": "아직 저장되지 않았어요. 답이 이 화면에만 있어요."
+      }
     },
     "lesson": {
       "stages": {
@@ -2329,7 +2580,7 @@
         "keyWords": "핵심 단어",
         "sceneOf": "장면 {current}/{total} · {label}",
         "remaining": "{seconds}초 남음",
-        "pausedLine": "일시정지 — 천천히 해도 돼",
+        "pausedLine": "잠시 멈췄어요, 천천히 해요",
         "completedLine": "준비됐어! 우리 같이 해보자!",
         "watchAgain": "다시 보기",
         "settledLine": "미리보기는 언제든 볼 수 있어요",
@@ -2339,7 +2590,7 @@
         "readPreview": "미리보기 읽기",
         "soundToggle": "소리",
         "reportLink": "미리보기에 문제가 있나요?",
-        "reportBody": "수업은 그대로 계속돼요 — 미리보기를 고치는 데만 쓰여요.",
+        "reportBody": "수업은 계속돼요, 이건 미리보기를 고치는 데만 쓰여요.",
         "reportSend": "보내기",
         "reportCancel": "취소",
         "reportThanks": "고마워요! 수업은 계속돼요.",
@@ -2353,7 +2604,18 @@
         "a11ySeek": "{duration} 중 {position}; 장면 {current}, {label}",
         "contentLanguageNote": "이 미리보기는 영어로 제공돼요",
         "fullscreen": "전체 화면",
-        "exitFullscreen": "전체 화면 나가기"
+        "exitFullscreen": "전체 화면 나가기",
+        "skipToLesson": "수업으로 건너뛰기",
+        "optionalIntro": "선택 소개 · 수업에는 포함되지 않아요",
+        "sceneCount": "{total}장면 중 {current}번",
+        "sceneNumber": "장면 {n}",
+        "sceneStrip": "이 미리보기의 장면들",
+        "captionsOffChip": "자막 꺼짐",
+        "reducedMotionOn": "움직임 줄이기 켜짐",
+        "transcriptHeading": "대본",
+        "transcriptLine": "{n} · {text}",
+        "readTranscriptAloud": "대본 읽어 주기",
+        "stopTranscriptAloud": "읽기 멈추기"
       },
       "stagePlan": {
         "ready": "인사하고 기분 이야기하기",
@@ -2390,7 +2652,12 @@
         "resumed": "▶ 이어서 시작",
         "complete": "🎉 완료",
         "resumedBanner": "다시 만나서 반가워요! 멈췄던 바로 그곳에서 이어져요.",
-        "reconnectingBanner": "다시 연결하는 중… 한 일은 안전해요. 아무것도 사라지지 않아요."
+        "reconnectingBanner": "다시 연결하는 중… 한 일은 안전해요. 아무것도 사라지지 않아요.",
+        "error": {
+          "prepare": "이 수업을 열지 못했어요. 다시 해 보세요.",
+          "save": "이 수업을 아직 저장하지 못했어요. 다시 해 보세요.",
+          "answer": "저장되지 않았어요. 다시 해 보세요."
+        }
       },
       "feedbackOkTitle": "스스로 생각해서 풀었네요!",
       "feedbackRetryTitle": "잘 생각했어요 — 조금만 더",
@@ -2419,13 +2686,31 @@
         "saveExitSub": "나중에 다시 와요",
         "hintHeader": "{total}개 중 {n}번째 힌트",
         "nextHint": "다음 힌트",
-        "reviewWithTutor": "{tutor}와 내가 푼 것 돌아보기"
+        "reviewWithTutor": "{tutor}와 내가 푼 것 돌아보기",
+        "repeat": "다시 말해 줘",
+        "repeatSub": "이 단계를 다시 들어요"
       },
       "presym": {
         "hearIt": "들어 보기",
         "tapFor": "눌러서 {word} 말하기",
         "help": "도와주세요",
-        "break": "쉬고 싶어요"
+        "break": "쉬고 싶어요",
+        "tiles": {
+          "nova": "더!",
+          "sage": "이야기",
+          "spark": "첨벙",
+          "chrono": "똑딱",
+          "pixel": "삐빅",
+          "echo": "소리",
+          "harmony": "따뜻해",
+          "atlas": "세계",
+          "cadence": "쿵",
+          "vigor": "출발",
+          "lingua": "Hola",
+          "forge": "돌려",
+          "compass": "다음",
+          "muse": "색깔"
+        }
       },
       "myLesson": "내 레슨",
       "aacAria": "빠른 말",
@@ -2462,7 +2747,52 @@
         "howToStep4": "이 페이지를 새로 고친 다음, 마이크를 다시 누르세요.",
         "howToNote": "AIVO가 스스로 켤 수는 없어요 — 브라우저는 사람이 직접 켤 때만 마이크를 허용해요."
       },
-      "hearWord": "“{word}” 듣기"
+      "hearWord": "“{word}” 듣기",
+      "languageFallback": "이 수업은 지금 영어로 되어 있어요. 내 언어는 {language}(으)로 설정되어 있어요.",
+      "responseMethod": {
+        "title": "어떻게 답하고 싶어요?",
+        "intro": "아무 방법이나 골라요. 언제든지 바꿀 수 있어요.",
+        "close": "닫기",
+        "current": "지금 사용 중",
+        "notSaved": "이번 수업에서는 사용 중이에요. 다음번을 위해 저장되지는 않았어요.",
+        "adultSetUp": "어른이 {method}을(를) 준비해 줬어요.",
+        "adultNote": "지금은 원하는 어떤 방법으로도 답할 수 있어요.",
+        "adultChange": "어른에게 바꿔 달라고 부탁하기",
+        "methods": {
+          "tap": {
+            "label": "눌러서 고르기",
+            "sub": "큰 버튼이에요. 눌러서 또는 스캔으로 골라요."
+          },
+          "voice": {
+            "label": "말로 하기",
+            "sub": "답을 소리 내어 말해요."
+          },
+          "type": {
+            "label": "글자로 쓰기",
+            "sub": "키보드로 답을 입력해요."
+          },
+          "move": {
+            "label": "움직여서 하기",
+            "sub": "옮길 조각이 있는 단계에서 끌어다 놓아요."
+          },
+          "aac": {
+            "label": "AAC 보드",
+            "sub": "상징으로 답해요. 빠른 낱말이 화면에 계속 있어요."
+          },
+          "switch": {
+            "label": "스위치 사용",
+            "sub": "스위치 한두 개로 선택지를 차례로 넘겨요."
+          },
+          "partner": {
+            "label": "파트너와 함께",
+            "sub": "파트너가 선택지를 읽어 주면 신호를 보내요. 답은 똑같이 인정돼요."
+          },
+          "look": {
+            "label": "바라보거나 고르기",
+            "sub": "큰 목표예요. 어떤 방법으로 닿아도 인정돼요."
+          }
+        }
+      }
     },
     "scratchPad": {
       "toolbarLabel": "그리기 도구",
@@ -2547,7 +2877,9 @@
       "supports": "나의 지원",
       "settings": "설정",
       "classwork": "내 수업 과제",
-      "ariaLabel": "학습자 내비게이션"
+      "ariaLabel": "학습자 내비게이션",
+      "work": "내 할 일",
+      "setup": "내 학습 설정"
     },
     "whyLesson": {
       "chip": "왜 이 수업일까?",
@@ -2622,7 +2954,9 @@
       "chip": {
         "on": "포커스 켜짐 🎯",
         "minutesLeft": "{minutes}분 남음",
-        "a11y": "포커스 켜짐, {tier}, {minutes}분 남음"
+        "a11y": "포커스 켜짐, {tier}, {minutes}분 남음",
+        "a11yState": "집중, {state}",
+        "a11yStateTime": "집중, {state}, {minutes}분 남음"
       },
       "guard": {
         "title": "한 번에 하나씩 🎯",
@@ -2631,7 +2965,91 @@
         "askAdult": "어른에게 물어보기",
         "askAdultHint": "가까이 있는 어른이 끝내는 걸 도와주거나, 어른의 AIVO 앱에서 포커스를 끝낼 수 있어요."
       },
-      "degraded": "포커스 도우미가 꺼졌어요 — 수업은 여전히 보호되고 있어요."
+      "degraded": "집중이 잠시 멈췄어요, 이 기기가 보호 기능을 껐어요. 한 일은 안전해요.",
+      "emergency": "지금 도움 받기",
+      "scope": {
+        "tab": "집중 켜짐, 이 탭만",
+        "appPinned": "집중 켜짐, 이 앱이 고정됨",
+        "managedDevice": "집중 켜짐, 이 기기는 집중용으로 설정됨",
+        "detail": {
+          "tab": "AIVO가 이 탭을 내 활동에 붙잡아 둬요. 다른 것은 바뀌지 않아요.",
+          "appPinned": "이 앱이 화면에 고정되어 계속 앞에 있어요. 다른 것은 바뀌지 않아요.",
+          "managedDevice": "어른이 이 기기를 집중용으로 설정해서, 내 활동에 머물러요."
+        }
+      },
+      "state": {
+        "engaged": "집중 켜짐",
+        "break": "쉬는 중",
+        "released": "집중 끝남",
+        "degraded": "집중 잠시 멈춤",
+        "recovery": "어른 필요",
+        "quarantine": "잠시 쓸 수 없음",
+        "offlineExpiry": "집중 곧 끝남",
+        "adultRelease": "어른이 끝냄"
+      },
+      "card": {
+        "break": {
+          "title": "쉬는 중이에요",
+          "body": "쉬는 동안에도 집중은 켜져 있어요. 수업의 내 자리는 저장돼 있어요."
+        },
+        "released": {
+          "title": "이제 집중이 꺼졌어요",
+          "body": "이번 집중 시간이 끝났어요. 다시 AIVO를 자유롭게 다닐 수 있어요."
+        },
+        "degraded": {
+          "title": "집중이 잠시 멈췄어요",
+          "keepGoing": "계속해도 돼요. 한 일은 저장돼 있어요."
+        },
+        "recovery": {
+          "title": "어른이 집중을 다시 시작해야 해요",
+          "body": "이 기기에서 집중을 다시 시작하지 못했어요. 한 일은 저장됐고 사라진 것은 없어요."
+        },
+        "quarantine": {
+          "title": "이 기기는 지금 집중을 켤 수 없어요",
+          "body": "다른 기기에서 계속 배우거나 어른에게 도움을 청해요. 한 일은 저장돼 있어요."
+        },
+        "offlineExpiry": {
+          "title": "집중이 정해진 시간에 끝났어요",
+          "body": "이 기기가 확인을 하지 못해서, 집중은 끝나기로 한 시간에 끝났어요. 시간이 더 늘어나지는 않았어요."
+        },
+        "adultRelease": {
+          "title": "어른이 이번 집중 시간을 끝냈어요",
+          "body": "다시 AIVO를 자유롭게 다닐 수 있어요."
+        },
+        "unknown": {
+          "title": "집중 상태를 확인하지 못했어요",
+          "body": "계속해도 되고, 도움은 언제나 여기 있어요."
+        },
+        "startedAt": "{time}에 시작했어요.",
+        "endedAt": "{time}에 끝났어요.",
+        "endedBy": "{who}이(가) 끝냈어요.",
+        "endedByAt": "{who}이(가) {time}에 끝냈어요.",
+        "adultCanRestart": "어른이 자기 AIVO 앱에서 집중을 다시 시작할 수 있어요.",
+        "backToLesson": "내 수업으로 돌아가기",
+        "goHome": "홈으로 가기",
+        "close": "닫기"
+      },
+      "reason": {
+        "capability_not_verified": "이 기기가 집중을 유지할 수 있다고 확인해 주지 않았어요.",
+        "capability_downgraded": "이 기기가 보호 기능의 일부를 껐어요."
+      },
+      "by": {
+        "parent": "집에 있는 어른",
+        "caregiver": "나를 도와주는 어른",
+        "teacher": "선생님",
+        "district_admin": "학교의 담당자",
+        "platform_support": "AIVO 지원팀의 담당자"
+      },
+      "assist": {
+        "hint": "이유는 말하지 않아도 돼요.",
+        "sending": "메시지를 보내고 있어요.",
+        "sent": "어른이 메시지를 받았어요.",
+        "queuedOffline": "지금 오프라인이에요. 다시 연결되면 보낼게요.",
+        "queuedNotSeen": "아직 보내지 못했어요. 아무도 보지 못했어요.",
+        "noAdult": "아직 계정에 어른이 등록되어 있지 않아요.",
+        "failed": "보내지 못했어요. 다시 해 볼 수 있어요.",
+        "tryAgain": "다시 시도"
+      }
     },
     "classwork": {
       "title": "내 수업 과제",
@@ -2645,13 +3063,13 @@
       "notConnectedBody": "학교가 교실을 연결하면 내 과제가 여기에 보여요.",
       "emptyTitle": "지금은 아무것도 없어요 🎈",
       "emptyBody": "학교의 새 과제가 여기에 표시돼요.",
-      "trustNote": "AIVO는 연습을 도와줘요 — 제출은 Google Classroom에서 해요.",
+      "trustNote": "AIVO는 연습을 도와줘요. 제출은 Google Classroom에서 해요.",
       "untitled": "수업 과제",
-      "removedAtSource": "선생님이 삭제했어요 — 아무것도 사라지지 않아요",
+      "removedAtSource": "선생님이 내렸어요, 사라진 것은 없어요",
       "checkInSource": "{provider}에서 확인",
       "back": "내 수업 과제로 돌아가기",
       "points": "{points}점",
-      "noSourceStatus": "AIVO는 제출 상태를 볼 수 없어요 — {provider}에서 확인하세요.",
+      "noSourceStatus": "AIVO는 제출 상태를 볼 수 없어요. {provider}에서 확인해요.",
       "attachments": "첨부파일",
       "practiceCta": "AIVO로 연습하기",
       "practiceStarting": "연습 준비 중…",
@@ -2659,7 +3077,7 @@
       "openIn": "{provider}에서 열기",
       "linkBrokenTitle": "링크가 작동하지 않았어요",
       "linkBrokenBody": "목록에서 과제를 열 수 있어요.",
-      "wasDueStillOpen": "{day} 마감이었어요 — 아직 열려 있어요",
+      "wasDueStillOpen": "{day}까지였어요, 아직 열려 있어요",
       "dueOn": "{day} 마감",
       "restrictedAttachment": "{provider}의 첨부파일"
     },
@@ -2678,6 +3096,390 @@
         "science": "과학 연습",
         "social-studies": "사회",
         "social_studies": "사회"
+      }
+    },
+    "work": {
+      "title": "내 할 일",
+      "subtitle": "우리 반과 튜터들이 준 할 일이 모두 한곳에 있어요.",
+      "tabsLabel": "할 일 필터",
+      "tabToday": "오늘",
+      "tabUpcoming": "다가오는 일",
+      "tabNeedsLook": "확인이 필요해요",
+      "tabDone": "완료",
+      "listLabel": "이 목록의 할 일",
+      "emptyTitle": "지금은 여기에 아무것도 없어요",
+      "emptyBody": "우리 반과 튜터들이 준 할 일이 여기에 나타나요.",
+      "emptyDoneTitle": "아직 끝낸 것이 없어요",
+      "emptyDoneBody": "끝낸 할 일이 여기에 나타나요.",
+      "trustNote": "연습은 여기서, 제출은 우리 반이 쓰는 곳에서 해요.",
+      "addHomework": "숙제 추가",
+      "openQuizzes": "내 퀴즈 모두 보기",
+      "aivoLabel": "AIVO에서",
+      "aivoShort": "A",
+      "homeworkTitle": "숙제: {subject}",
+      "homeworkTitleGeneric": "숙제",
+      "homeworkContext": "튜터에게서",
+      "quizContext": "퀴즈",
+      "state": {
+        "ready": "시작 준비 완료",
+        "started": "시작함",
+        "done": "완료",
+        "new": "새로 왔어요"
+      },
+      "response": {
+        "label": "답하는 방법",
+        "sayIt": "말로 하기",
+        "listening": "듣고 있어요…",
+        "readToMe": "읽어 줘",
+        "repeat": "다시 말해 줘",
+        "micDenied": "이 사이트에서는 마이크가 꺼져 있어요. 대신 답을 입력할 수 있어요."
+      },
+      "dueToday": "오늘까지",
+      "dueTomorrow": "내일까지",
+      "dueOn": "{date}까지",
+      "duePast": "{date}까지였어요. 아직 할 수 있어요.",
+      "removedAtSource": "선생님이 내렸어요, 사라진 것은 없어요",
+      "untitled": "학교 과제",
+      "notConnectedTitle": "학교 클래스룸이 아직 연결되지 않았어요",
+      "notConnectedBody": "학교가 클래스룸을 연결하면 그 과제도 여기에 나타나요.",
+      "classworkUnavailable": "학교 과제를 지금은 불러오지 못했어요. 나머지는 다 여기 있어요.",
+      "homeworkUnavailable": "튜터 숙제를 지금은 불러오지 못했어요. 나머지는 다 여기 있어요.",
+      "quizzesUnavailable": "퀴즈를 지금은 불러오지 못했어요. 나머지는 다 여기 있어요."
+    },
+    "brandLogoAlt": "AIVO Learning",
+    "safeUnknown": {
+      "banner": "오늘은 모든 도움이 켜져 있어요. 어른이 언제든지 설정을 바꿀 수 있어요.",
+      "supportsAria": "내 도움 도구",
+      "supports": {
+        "break": "잠깐 쉬기",
+        "readAloud": "읽어 주기",
+        "iNeed": "필요해요…",
+        "saveExit": "저장하고 나가기"
+      }
+    },
+    "discovery": {
+      "seeAll": "튜터 {count}명 모두 보기",
+      "catalogTitle": "우리 팀 전체",
+      "catalogNote": "{count, plural, other {튜터 #명}} · 모든 과목은 언제나 열려 있어요",
+      "tier": {
+        "core": "기본",
+        "expansion": "확장"
+      },
+      "preview": "미리보기",
+      "previewAria": "{name} 미리보기",
+      "themeChip": "예시에 내 관심사를 써요: {interest}",
+      "why": {
+        "label": "왜냐하면:",
+        "readyRun": "이건 지금 바로 시작할 수 있어요.",
+        "interest": {
+          "caregiver_pick": "예시에 {interest}을(를) 써요. 어른이 추가했어요.",
+          "self_pick": "예시에 {interest}을(를) 써요. 내가 골랐어요.",
+          "iep_signal": "예시에 {interest}을(를) 써요. 내 학습 계획에 있는 관심사예요.",
+          "engagement": "예시에 {interest}을(를) 써요. 요즘 자주 하고 있는 것이에요.",
+          "system_default": "예시에 {interest}을(를) 써요. 언제든 바꿀 수 있는 시작 선택이에요."
+        }
+      },
+      "interest": {
+        "trigger": "이 추천에 대한 선택",
+        "dialogTitle": "{interest}에 대한 선택",
+        "close": "닫기",
+        "shapesExamples": "예시만 달라져요.",
+        "source": {
+          "caregiver_pick": "어른이 이 관심사를 추가했어요.",
+          "self_pick": "내가 고른 관심사예요.",
+          "iep_signal": "내 학습 계획에서 온 관심사예요.",
+          "engagement": "요즘 자주 하고 있는 관심사예요.",
+          "system_default": "처음에 골라 둔 것이에요."
+        },
+        "use": "이 관심사 쓰기",
+        "onNow": "지금 켜짐",
+        "notToday": "오늘은 쉬기",
+        "somethingDifferent": "다른 것으로",
+        "stop": "이 관심사 그만 쓰기",
+        "goalNote": "우리 반 목표는 그대로예요. 예시만 바뀌어요.",
+        "saving": "선택을 저장하는 중",
+        "savedUse": "{interest}이(가) 켜졌어요.",
+        "savedNotToday": "{interest}은(는) 오늘 하루 쉬어요.",
+        "savedSwap": "{interest}은(는) 쉬고, 다음 것이 준비됐어요.",
+        "savedStop": "{interest}이(가) 꺼졌어요.",
+        "stillOff": "{interest}은(는) 꺼진 채로 있어요. 어른이 다시 켤 수 있어요.",
+        "failed": "저장되지 않아서 바뀐 것이 없어요. 다시 해 보세요."
+      }
+    },
+    "preview": {
+      "samplesTitle": "함께 해 볼 수 있는 세 가지",
+      "honesty": "미리보기는 자유롭게 둘러봐도 돼요. 이용 한도에 들어가지 않아요.",
+      "samples": {
+        "math_workspace": {
+          "a": "수직선 뛰기",
+          "b": "스크래치패드에 풀어 보기",
+          "c": "짝 고르기"
+        },
+        "reading_room": {
+          "a": "짧은 글 읽기",
+          "b": "새 낱말 만나기",
+          "c": "무슨 일이 있었는지 말하기"
+        },
+        "discovery_lab": {
+          "a": "그림 자세히 보기",
+          "b": "다음에 무슨 일이 생길지 말하기",
+          "c": "본 것 분류하기"
+        },
+        "time_machine": {
+          "a": "옛날의 한 곳 만나기",
+          "b": "일어난 순서대로 놓기",
+          "c": "무엇이 달라졌는지 말하기"
+        },
+        "code_studio": {
+          "a": "단계를 순서대로 놓기",
+          "b": "패턴 찾기",
+          "c": "고장 난 단계 찾기"
+        },
+        "voice_room": {
+          "a": "같이 말해 보기",
+          "b": "듣고 따라 하기",
+          "c": "짧은 이야기 들려주기"
+        },
+        "calm_corner": {
+          "a": "내 기분에 이름 붙이기",
+          "b": "차분한 숨 한 번 쉬기",
+          "c": "도움 요청 연습하기"
+        },
+        "explorer_deck": {
+          "a": "지도에서 찾기",
+          "b": "길 따라가기",
+          "c": "두 곳 비교하기"
+        },
+        "music_studio": {
+          "a": "박수로 리듬 맞추기",
+          "b": "패드 두드리기, 읽기 없이",
+          "c": "듣고 맞히기 놀이"
+        },
+        "movement_mat": {
+          "a": "숫자에 맞춰 움직이기",
+          "b": "스트레칭 쉬는 시간",
+          "c": "균형 잡기 도전"
+        },
+        "language_cafe": {
+          "a": "인사말 배우기",
+          "b": "듣고 따라 말하기",
+          "c": "낱말과 그림 짝짓기"
+        },
+        "maker_bench": {
+          "a": "설계도 보고 만들기",
+          "b": "재고 확인하기",
+          "c": "흔들리는 곳 고치기"
+        },
+        "planning_desk": {
+          "a": "다음 단계 계획하기",
+          "b": "짧은 체크리스트 만들기",
+          "c": "큰 일을 조각으로 나누기"
+        },
+        "art_studio": {
+          "a": "색 섞어 보기",
+          "b": "도형에서 그림 그리기",
+          "c": "내가 만든 것 이야기하기"
+        }
+      }
+    },
+    "setup": {
+      "title": "내 학습 설정",
+      "subtitle": "어느 기기에서든, 수업이 보이고 들리고 내 말을 듣는 방식이에요.",
+      "loading": "설정을 준비하고 있어요.",
+      "readFailed": "지금은 설정을 열지 못했어요. 저장해 둔 선택은 안전해요.",
+      "retry": "다시 시도",
+      "saved": "저장됐어요.",
+      "waitingToSave": "저장을 기다리고 있어요. 다시 온라인이 되면 저장돼요.",
+      "saveFailed": "그 변경은 저장되지 않았어요. 다시 해 볼 수 있어요.",
+      "needsAdult": "이건 어른이 허락해야 해요.",
+      "notYours": "이건 여기서 바꿀 수 없는 항목이에요.",
+      "floor": {
+        "title": "언제나 있어요",
+        "chip": "끌 수 없어요",
+        "body": "이것들은 무슨 일이 있어도 모두에게 켜져 있어요.",
+        "items": {
+          "help": "도움",
+          "break": "휴식",
+          "readAloud": "읽어 주기",
+          "repeat": "다시 듣기",
+          "showDifferently": "다르게 보여 주기",
+          "scratchpad": "스크래치패드",
+          "aacInput": "AAC",
+          "saveExit": "저장하고 나가기",
+          "emergencyHelp": "긴급 도움"
+        }
+      },
+      "prefs": {
+        "title": "내 선택",
+        "body": "언제든지 바꿀 수 있고, 바로 적용돼요.",
+        "on": "켜짐",
+        "off": "꺼짐",
+        "pending": "저장 기다리는 중",
+        "adultSet": "어른이 켜 줬어요",
+        "rows": {
+          "largeText": {
+            "label": "더 큰 글자와 넓은 간격",
+            "sub": "글자가 더 크고 주변이 더 넉넉해요"
+          },
+          "dyslexiaFriendlyFont": {
+            "label": "읽기 쉬운 글자",
+            "sub": "읽기 좋게 만들어진 글꼴"
+          },
+          "readAloud": {
+            "label": "읽어 주기",
+            "sub": "글을 소리로 들어요"
+          },
+          "captionsAlwaysOn": {
+            "label": "영상 자막",
+            "sub": "항상 보여요"
+          },
+          "visualSupports": {
+            "label": "그림 먼저",
+            "sub": "글보다 그림으로 먼저 보여 줘요"
+          },
+          "audioFirst": {
+            "label": "소리 먼저",
+            "sub": "글이 아니라 소리로 시작해요"
+          },
+          "shorterSteps": {
+            "label": "더 짧은 단계",
+            "sub": "한 번에 하나씩, 더 작게"
+          },
+          "extraWaitTime": {
+            "label": "기다리는 시간 더 주기",
+            "sub": "넘어가기 전에 시간이 더 있어요"
+          },
+          "breakReminders": {
+            "label": "휴식 알림",
+            "sub": "쉬라고 살짝 알려 줘요"
+          },
+          "extraHints": {
+            "label": "힌트 더 주기",
+            "sub": "살짝 더 도와줘요, 답은 알려 주지 않아요"
+          },
+          "reducedMotion": {
+            "label": "움직임 줄이기",
+            "sub": "화면이 가만히 있어요"
+          },
+          "highContrast": {
+            "label": "더 진한 대비",
+            "sub": "색과 테두리가 더 또렷해요"
+          },
+          "calmAudioCues": {
+            "label": "부드러운 소리",
+            "sub": "차분한 공간의 조용한 소리 신호"
+          },
+          "hapticsEnabled": {
+            "label": "진동 알림",
+            "sub": "무슨 일이 생기면 살짝 진동해요"
+          },
+          "quietCelebration": {
+            "label": "조용한 축하",
+            "sub": "잘한 일이 잔잔한 한 줄로 나와요"
+          },
+          "keyboardOptimized": {
+            "label": "키보드로 답하기",
+            "sub": "입력과 탭 키에 맞춰져 있어요"
+          },
+          "aacEnabled": {
+            "label": "상징으로 답하기",
+            "sub": "내 보드나 스위치를 써요"
+          }
+        },
+        "aacMethod": {
+          "label": "보드 사용 방법",
+          "sub": "나에게 맞는 방법을 골라요",
+          "options": {
+            "touch": "터치",
+            "switch_1": "스위치 하나",
+            "switch_2": "스위치 둘",
+            "partner_assisted": "파트너와 함께",
+            "eye_gaze": "눈으로",
+            "head_pointer": "헤드 포인터"
+          }
+        },
+        "scanDelay": {
+          "label": "스캔 속도",
+          "sub": "선택지 하나가 나를 기다리는 시간",
+          "value": "{seconds}초",
+          "min": "더 빠르게",
+          "max": "더 느리게"
+        }
+      },
+      "session": {
+        "title": "오늘만",
+        "chip": "오늘 밤에 원래대로",
+        "body": "이번 시간에만 쓰는 빠른 스위치예요.",
+        "onState": "오늘만 켜짐",
+        "offState": "꺼짐",
+        "items": {
+          "quietCelebration": "소리 줄이기",
+          "reducedMotion": "움직임 줄이기",
+          "extraWaitTime": "더 천천히",
+          "aacEnabled": "상징으로 답하기"
+        }
+      },
+      "adult": {
+        "title": "어른과 함께",
+        "body": "어떤 변경은 먼저 어른이 허락해야 해요.",
+        "empty": "지금은 어른을 기다리는 것이 없어요.",
+        "askedWithName": "{name}에게 물어봤어요 · {when}부터 기다리는 중",
+        "askedNoName": "어른의 허락을 기다리는 중 · {when}에 물어봤어요",
+        "askedNoDate": "어른의 허락을 기다리는 중",
+        "turnOff": "“{support}” 끄기",
+        "cancel": "요청 취소",
+        "cancelAria": "{support}에 대한 요청 취소하기",
+        "ask": "어른에게 물어보기",
+        "askAria": "{support}에 대해 어른에게 물어보기",
+        "adultSetBody": "어른이 설정했어요 · 바꾸려면 어른에게 부탁해요",
+        "askFailed": "요청이 가지 않았어요. 다시 해 볼 수 있어요.",
+        "cancelFailed": "지금은 그 요청을 취소하지 못했어요."
+      }
+    },
+    "recognition": {
+      "back": "홈",
+      "title": "내가 해낸 것들",
+      "titleScholar": "진행 상황",
+      "loading": "해낸 것들을 가져오는 중…",
+      "errorTitle": "해낸 것들을 열지 못했어요",
+      "errorBody": "해낸 것들은 안전해요. 잠시 후 다시 해 보세요.",
+      "listLabel": "내가 해낸 것들",
+      "empty": "배우다 보면 해낸 일이 여기에 쌓여요.",
+      "celebrationsOn": "축하 켜짐",
+      "celebrationsQuiet": "조용한 축하 켜짐",
+      "quietHint": "조용한 축하는 색종이와 움직임, 소리를 꺼요. 해낸 일은 그대로예요.",
+      "quietSaved": "조용한 축하가 켜졌어요.",
+      "celebrationsSaved": "축하가 켜졌어요.",
+      "saveFailed": "저장되지 않았어요. 다시 해 보세요.",
+      "privacy": "나와 내 어른들만 볼 수 있어요. 순위는 절대 없어요.",
+      "optional": "이 기능은 선택이에요. 내 학습 설정에서 끌 수 있어요.",
+      "manage": "관리",
+      "completeQuiet": "수업을 끝냈어요.",
+      "kind": {
+        "effort": "계속 노력했어요",
+        "revision": "더 좋게 고쳤어요",
+        "self_advocacy": "필요한 것을 말했어요",
+        "support_use": "도구를 잘 썼어요",
+        "persistence": "끝까지 해냈어요",
+        "independence": "스스로 해냈어요",
+        "mastery": "새로운 것을 배웠어요",
+        "personal_goal": "나의 목표"
+      },
+      "kindPlain": {
+        "effort": "노력",
+        "revision": "고쳐 쓰기",
+        "self_advocacy": "자기 표현",
+        "support_use": "도구 사용",
+        "persistence": "끈기",
+        "independence": "스스로 하기",
+        "mastery": "익히기",
+        "personal_goal": "개인 목표"
+      },
+      "evidence": {
+        "badge_first_lesson": "첫 수업을 끝냈어요",
+        "badge_lessons_10": "수업 10개를 끝냈어요",
+        "badge_lessons_25": "수업 25개를 끝냈어요",
+        "milestone_lesson_completed": "수업 하나를 끝냈어요"
       }
     }
   },
@@ -14904,7 +15706,8 @@
       "brain": "중앙 두뇌",
       "badgeLabel": "{label}, 새 항목 {count}개",
       "classroomSync": "클래스",
-      "classwork": "수업 과제"
+      "classwork": "수업 과제",
+      "work": "내 할 일"
     },
     "actions": {
       "close": "닫기",
@@ -17990,7 +18793,26 @@
         "off": "꺼짐",
         "signOut": "로그아웃",
         "menu": "메뉴",
-        "supportLevelA11y": "지원 수준 {level}"
+        "supportLevelA11y": "지원 수준 {level}",
+        "setupLink": "내 학습 설정",
+        "setupLinkSub": "도움과 수업 화면을 골라 보세요.",
+        "tierName": {
+          "early": "포근한 풀밭",
+          "middle": "공부 나무집",
+          "high": "집중 스튜디오"
+        },
+        "tierBand": {
+          "early": "유치원–5학년",
+          "middle": "6–8학년",
+          "high": "9–12학년"
+        },
+        "helps": {
+          "myOwn": "도움은 내가 골라요",
+          "aLittle": "도움 조금 켜짐",
+          "some": "도움 몇 개 켜짐",
+          "aLot": "도움 많이 켜짐",
+          "every": "모든 도움 켜짐"
+        }
       },
       "roleBits": {
         "generated": "{date} 생성",
@@ -18075,7 +18897,14 @@
       "learnerMeta": {
         "age": "{age}세",
         "ageUnknown": "나이 미입력",
-        "streak": "{streak}일 연속"
+        "streak": "{streak}일 연속",
+        "grade": {
+          "range": "{from}–{to}학년",
+          "single": "{grade}학년",
+          "kindergarten": "유치원",
+          "kToTwo": "유치원–2학년",
+          "preK": "유치원 준비"
+        }
       }
     },
     "recovery": {
@@ -20441,7 +21270,7 @@
       },
       "due": {
         "on": "{day} 마감",
-        "past": "{day} 마감이었어요 — 아직 열려 있어요"
+        "past": "{day}까지였어요, 아직 열려 있어요"
       },
       "source": {
         "ASSIGNED": "배정됨",

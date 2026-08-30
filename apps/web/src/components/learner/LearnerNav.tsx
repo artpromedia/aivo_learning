@@ -1,12 +1,18 @@
 "use client";
 
 /**
- * Learner navigation — Aivo redesign W1 §6. Destinations come ONLY from
- * @aivo/nav-registry (phone tabs 1–4 = Home/Learn/Homework/Rewards after the
- * W1 tab swap) with Calm rendered as the pinned regulation control from its
- * registry row. Presentation: side rail (88px) on wide viewports, sticky
- * bottom bar on narrow; Pre-Symbolic and Non-Verbal profiles render no nav
- * at all (the caller gates on the shared presentation contract).
+ * Learner navigation. Destinations come ONLY from @aivo/nav-registry (phone
+ * tabs 1 to 4 = Home/Learn/Homework/Rewards) with Calm rendered as the pinned
+ * regulation control from its registry row. Presentation: side rail (88px) on
+ * wide viewports, sticky bottom bar on narrow; Pre-Symbolic and Non-Verbal
+ * profiles render no nav at all (the caller gates on the shared presentation
+ * contract).
+ *
+ * `hitTarget` is the resolved density floor from useLearnerPresentation. It
+ * only ever RAISES a target: safe_unknown asks for 72px and the bar grows to
+ * meet it, while a known standard profile keeps the designed 52px and 60px
+ * cells. Every destination keeps a text label beside its glyph, in every
+ * mode: an emoji is never the accessible name.
  */
 
 import * as React from "react";
@@ -15,10 +21,13 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { destinationForPath, phoneTabs, webDestinations } from "@aivo/nav-registry";
 
-/** W1 §6 — the learner-register glyphs for the registry destinations. */
+/** The learner-register glyphs for the registry destinations. */
 const EMOJI_BY_ID: Record<string, string> = {
   home: "🏠",
   tutors: "🧭",
+  // D10 renamed the homework destination to "work" (classwork and homework
+  // are one list now); both ids are kept so neither shell loses its glyph.
+  work: "📝",
   homework: "📝",
   rewards: "⭐",
   calm: "🫧",
@@ -31,15 +40,20 @@ function calmDestination() {
 export function LearnerNav({
   placement,
   showMascot,
+  hitTarget = 0,
 }: {
   placement: "side" | "bottom";
   showMascot: boolean;
+  /** Minimum interactive target from the resolved density. Raises, never lowers. */
+  hitTarget?: number;
 }) {
   const t = useTranslations();
   const pathname = usePathname();
   const tabs = phoneTabs("learner").filter((d) => d.route);
   const calm = calmDestination();
   const activeId = destinationForPath("learner", pathname ?? "")?.id;
+  const sideCell = Math.max(60, hitTarget);
+  const bottomCell = Math.max(52, hitTarget);
 
   if (placement === "side") {
     return (
@@ -58,11 +72,11 @@ export function LearnerNav({
               key={d.id}
               href={d.route}
               aria-current={active ? "page" : undefined}
-              className="flex min-h-[60px] w-16 flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-bold"
+              className="flex w-16 flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-bold"
               style={
                 active
-                  ? { background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
-                  : { color: "var(--learner-warm-ink-soft, #6B6459)" }
+                  ? { minHeight: sideCell, background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
+                  : { minHeight: sideCell, color: "var(--learner-warm-ink-soft, #6B6459)" }
               }
             >
               <span aria-hidden className="text-[19px]">{EMOJI_BY_ID[d.id] ?? "•"}</span>
@@ -76,8 +90,9 @@ export function LearnerNav({
             href={calm.route}
             title={t("learner.home.calmCorner")}
             aria-current={activeId === "calm" ? "page" : undefined}
-            className="mb-1 flex size-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-bold"
+            className="mb-1 flex w-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-bold"
             style={{
+              minHeight: Math.max(56, hitTarget),
               border: "1.5px solid var(--learner-warm-calm-border, #BFE3E8)",
               background: "var(--learner-warm-calm-bg, #EBF7F8)",
               color: "var(--learner-warm-calm-fg, #0E7490)",
@@ -91,10 +106,13 @@ export function LearnerNav({
     );
   }
 
+  // The shell contains this bar as a fixed flex-column footer (the content
+  // scrolls in its own box above it), so nothing can render underneath it;
+  // sticky stays as a harmless fallback for any non-contained composition.
   return (
     <nav
       aria-label={t("learner.nav.ariaLabel")}
-      className="sticky bottom-0 z-20 flex items-center gap-1 bg-white px-2 pt-1.5"
+      className="sticky bottom-0 z-20 flex flex-none items-center gap-1 bg-white px-2 pt-1.5"
       style={{
         borderTop: "1px solid var(--learner-warm-divider, #EDE7DF)",
         paddingBottom: "calc(6px + env(safe-area-inset-bottom))",
@@ -107,11 +125,11 @@ export function LearnerNav({
             key={d.id}
             href={d.route}
             aria-current={active ? "page" : undefined}
-            className="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[10.5px] font-extrabold"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[10.5px] font-extrabold"
             style={
               active
-                ? { background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
-                : { color: "var(--learner-warm-ink-soft, #6B6459)" }
+                ? { minHeight: bottomCell, background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
+                : { minHeight: bottomCell, color: "var(--learner-warm-ink-soft, #6B6459)" }
             }
           >
             <span aria-hidden className="text-xl">{EMOJI_BY_ID[d.id] ?? "•"}</span>
@@ -124,8 +142,9 @@ export function LearnerNav({
           href={calm.route}
           aria-label={t("learner.home.calmCorner")}
           aria-current={activeId === "calm" ? "page" : undefined}
-          className="grid size-[52px] flex-none place-items-center rounded-2xl text-[20px]"
+          className="grid w-[52px] flex-none place-items-center rounded-2xl text-[20px]"
           style={{
+            minHeight: bottomCell,
             border: "1.5px solid var(--learner-warm-calm-border, #BFE3E8)",
             background: "var(--learner-warm-calm-bg, #EBF7F8)",
           }}

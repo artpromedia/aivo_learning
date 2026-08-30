@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * Homework working surface — the W3 one-problem workspace over ONE uploaded
+ * Homework working surface: the W3 one-problem workspace over ONE uploaded
  * assignment.
  *
  * Opens a REAL tutor-svc homework session (POST /api/tutors/homework/session/start)
  * for the assignment created by the upload flow, then hands the session's own
  * adapted problems to the HomeworkWorkspace (components/learner/homework):
  * one problem at a time, the shared help ladder, the real contextual chat
- * (/api/tutors/homework/session/:id/message — ai-svc receives the adapted
+ * (/api/tutors/homework/session/:id/message, where ai-svc receives the adapted
  * problems as homework_context), per-item progress over the real item-event
  * API, and the real complete endpoint. No fabricated problems, no client-side
  * grading, no fake success states.
@@ -24,11 +24,8 @@ import type { HomeworkProblem } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
-import {
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-  type LearnerSupportProfile,
-} from "@/components/home/contract";
+import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { supportProfileForMode } from "@/components/learner/homework/supportProfile";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -37,7 +34,7 @@ import { HomeworkWorkspace } from "./homework/HomeworkWorkspace";
 
 function problemText(p: HomeworkProblem): string {
   // tutor-svc falls back to RAW OCR problems (plain strings) when adaptation
-  // fails — a string row is a real problem, not an empty one.
+  // fails: a string row is a real problem, not an empty one.
   if (typeof p === "string") return p;
   return p.adapted || p.problem_text || p.original || p.text || "";
 }
@@ -61,17 +58,19 @@ export function HomeworkSessionClient({
   // honest English fallback for any key a locale build lags behind on.
   const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
 
+  // startHomeworkSession is a METERED WRITE: it creates the session and
+  // spends tutor time. It stays exactly one call, keyed to the identifiers
+  // only, so nothing added here can cause a second session to be spent.
   const session = useResult(
     () => api.startHomeworkSession(learnerId, assignmentId),
     [learnerId, assignmentId],
   );
-  // §10 profile deltas come from the learner's REAL functioning level
-  // (standard while loading — never a guessed support profile).
-  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
-  const profile: LearnerSupportProfile =
-    learner.status === "success" && learner.data
-      ? SUPPORT_PROFILE_BY_LEVEL[learner.data.functioningLevel as LearnerSupportLevel] ?? "standard"
-      : "standard";
+  // §10 profile deltas come from the SHARED presentation resolution: a read
+  // that has not landed (or has failed) resolves to cached_safe or
+  // safe_unknown, never to the least supported rendering. Inside the learner
+  // shell this inherits the shell's one read rather than firing its own.
+  const { resolution } = useLearnerPresentation(learnerId);
+  const profile = supportProfileForMode(resolution.mode);
   // Saved reading prefs (dyslexia-friendly face/size/spacing) stamp the
   // workspace root; the problem text consumes the vars directly.
   const readingVars = useLearnerReadingPrefs(learnerId);

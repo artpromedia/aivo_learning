@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
     "start": "node dist/index.js",
     "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && tsx --test tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts",
     "lesson:eval": "tsx evals/cli.ts",
@@ -20,6 +21,7 @@
     "@aivo/entitlement-runtime": "workspace:*",
     "@aivo/events": "workspace:*",
     "@aivo/feature-flags": "workspace:*",
+    "@aivo/i18n-contract": "workspace:*",
     "@aivo/lesson-media": "workspace:*",
     "@aivo/lesson-shell": "workspace:*",
     "@aivo/observability": "workspace:*",

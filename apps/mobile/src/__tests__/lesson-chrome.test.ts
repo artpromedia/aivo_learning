@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 /**
- * Phase-4 phone lesson chrome — source contracts (Design: AIVO Learner Shell
+ * Phase-4 phone lesson chrome, source contracts (Design: AIVO Learner Shell
  * spec §2 condensed chrome + target sizes, §5 AAC on every surface, §10 every
  * actionable control reachable). Same file-reading style-contract pattern as
  * contract.test.ts: these pin the structural wiring a component test can't
@@ -42,15 +42,22 @@ test("TutorStage: phone owns its scroll and floats the ONE Support control in a 
 
 test("TutorStage: stage UI + AAC strip come from the SHARED presentation contract, never per-screen rules", () => {
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
-  // The one resolver both platforms share (W2 §4.3/§7).
-  assert.match(stage, /lessonShellPresentation\(\s*SUPPORT_PROFILE_BY_LEVEL\[supportLevel\],\s*ageBandFromGradeBand\(learner\.data\?\.gradeBand\)/);
+  // The one resolver both platforms share (W2 §4.3/§7), fed by the D0 safe
+  // presentation resolution (never a per-screen level fallback).
+  assert.match(stage, /useLearnerPresentationResolution\(/);
+  assert.match(stage, /shellPresentation = lessonShellPresentation\(/);
+  assert.ok(!stage.includes("functioningLevel : 1"), "the retired ': 1' standard fallback must not come back");
   // Phone: top segment bar only when the contract says "top"…
   assert.match(stage, /shellPresentation\.stageUi === "top" \? \(\s*<StageRoadmap variant="top"/);
   // …tablet: the "My lesson" side rail only when it says "side".
   assert.match(stage, /shellPresentation\.stageUi === "side" \? \(/);
   assert.match(stage, /<StageRoadmap variant="side"/);
-  // AAC quick words render per the contract's showAacStrip (W2 §4.8).
-  assert.match(stage, /shellPresentation\.showAacStrip && step\.kind !== "welcome"/);
+  // AAC quick words render per the contract's showAacStrip (W2 §4.8), or for
+  // any learner who chose the AAC board as their way to answer (D1).
+  assert.match(
+    stage,
+    /\(shellPresentation\.showAacStrip \|\| session\.responseMethod === "aac"\) && step\.kind !== "welcome"/,
+  );
   // Pre-Symbolic replaces the shell (W2 §3) through the same contract.
   assert.match(stage, /shellPresentation\.bespokePreSymbolic && inLesson/);
 });
@@ -89,22 +96,56 @@ test("switch-scan hoist: ScanControlBar is exported and mounted inside every she
   assert.match(chat, /<ScanControlBar inline \/>/);
 });
 
-test("the W2 Support sheet carries the prototype-ordered supports, filtered by the shared contract", () => {
+test("the D1 Support sheet carries the board-2b fixed order, never filtered, drawn by representation", () => {
   const shellW2 = read("apps/mobile/src/components/lessonShellW2.tsx");
-  // Canonical item ids, in W2 §4.7 order (scratchpad omitted — no in-lesson
-  // scratchpad surface exists, exactly as on web's SupportTray call).
-  const order = ["read_aloud", "show_differently", "hint", "ask_tutor", "break", "aac_input", "save_exit"];
+  // Canonical item ids, in the D1 fixed order (board 2b): the scratchpad is
+  // a real in-lesson surface now, and "repeat" replays the step's prompt.
+  const order = ["read_aloud", "show_differently", "hint", "scratchpad", "ask_tutor", "break", "repeat", "aac_input", "save_exit"];
   let last = -1;
   for (const id of order) {
     const at = shellW2.indexOf(`id: "${id}"`);
-    assert.ok(at > last, `support item ${id} must appear in W2 §4.7 order`);
+    assert.ok(at > last, `support item ${id} must appear in the D1 fixed order`);
     last = at;
   }
-  // Filtering + compaction come from the contract, never hand-coded rules.
-  assert.match(shellW2, /presentation\.hiddenSupportItems\.has\(item\.id\)/);
-  assert.match(shellW2, /presentation\.compactSupportLabels/);
-  // The ladder's final rung reviews with the tutor — never an answer.
+  // Rule 6: the sheet NEVER filters. hiddenSupportItems is retired; the
+  // shared contract's representation record decides only how items DRAW.
+  assert.ok(
+    !shellW2.includes("hiddenSupportItems"),
+    "the retired hiddenSupportItems filter must not come back",
+  );
+  assert.match(shellW2, /presentation\.supportRepresentation\[id\]/);
+  // The CJK-breaking first-word label compaction is gone for good.
+  assert.ok(!shellW2.includes("label.split"), "first-word label splitting must not come back");
+  assert.ok(
+    !shellW2.includes("compactSupportLabels"),
+    "the sheet draws from supportRepresentation, not the deprecated compaction flag",
+  );
+  // The pinned emergency-help row: present, never gated, canonical id.
+  assert.match(shellW2, /support-item-emergency_help/);
+  assert.match(shellW2, /id: "emergency_help"/);
+  // The ladder's final rung reviews with the tutor, never an answer.
   assert.match(shellW2, /finalRung \? onAskTutor : onHint/);
+  // Pre-symbolic tile words come from the shared catalog, never a hardcoded
+  // English module map (the audit's data-array blind spot, fixed not used).
+  assert.ok(!/word: "/.test(shellW2), "PRESYM tile words must live in learner.lesson.presym.tiles.*");
+  assert.match(shellW2, /tiles\.\$\{tutor\.slug\}/);
+});
+
+test("the D1 response-method sheet lists all eight methods and never leaves the lesson", () => {
+  const shellW2 = read("apps/mobile/src/components/lessonShellW2.tsx");
+  // Board 2c order, the shared wire enum's members.
+  assert.match(shellW2, /"tap",\s*"voice",\s*"type",\s*"move",\s*"aac",\s*"switch",\s*"partner",\s*"look",/);
+  // The Modal hosts its own scan bar (hoist pattern), counted with the
+  // other sheets in the switch-scan test above.
+  assert.match(shellW2, /testID="lesson-method-sheet"/);
+  const stage = read("apps/mobile/src/screens/TutorStage.tsx");
+  // aac_input opens the sheet IN the lesson; the old deep link to the
+  // Settings screen is gone from the support wiring.
+  assert.match(stage, /setMethodOpen\(true\)/);
+  assert.ok(
+    !/onAacInput=\{[^}]*setScreen\("settings"\)/s.test(stage),
+    "aac_input must not deep-link to the Settings screen any more",
+  );
 });
 
 test("homework surfaces: the dead legacy session pre-open is gone; handoff carries the homework-mode intent", () => {

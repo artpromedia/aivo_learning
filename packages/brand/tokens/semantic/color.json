@@ -1,6 +1,7 @@
 {
   "semantic": {
     "color": {
+      "$description": "Semantic colour aliases for the brand token pipeline (dist/css/tokens.css, dist/ts/tokens.ts, dist/tailwind/preset.cjs). RECONCILIATION for the learner-redesign handoff §8 token additions: §8 names this file as the target, but apps/web imports @aivo/design-tokens/tokens.css (apps/web/src/app/layout.tsx) and never @aivo/brand/tokens.css, and this pipeline emits --aivo-semantic-color-* / --aivo-color-* names rather than the bare --learner-floor-bg style names §8 specifies. So the variables that actually render on a learner screen live in packages/design-tokens/tokens.json (root groups learner-floor, focus-scope, state, lowstim), and the groups below mirror the same values for this pipeline's own consumers. The two files are kept in step by packages/design-tokens/src/learner-experience-tokens.test.ts; change both or neither. Note the case convention: hexes are lowercase here and uppercase in design-tokens, so compare case-insensitively. lowstimPage is a flat alias (no sub-keys to describe): it is the Regulation Hub low-stimulation page ground, a neutral cool grey in the same band as the sensory calm ramp in tokens/modes/sensory.json (calm bgPage #e6e8e9, bgCard #f1f2f3) but equal to neither, so do not describe it as a copy of one.",
       "surface": {
         "canvas": "#f9fafb",
         "base": "#ffffff",
@@ -44,7 +45,30 @@
         "warning": "#f59e0b",
         "error": "#ef4444",
         "info": "#3b82f6"
-      }
+      },
+      "learnerFloor": {
+        "$description": "Support-floor chips: the supports that can never be turned off (board 3a 'Always here'). fg on bg is 7.29:1; border is decorative and carries no text.",
+        "bg": "#ecfdf5",
+        "border": "#a7f3d0",
+        "fg": "#065f46"
+      },
+      "focusScope": {
+        "$description": "Focus-session scope chip for the engaged state, naming what is actually guarded (board 3g state 1). Teal rather than the green floor pair so a scope claim never reads as a success chip. fg on bg is 5.25:1.",
+        "bg": "#f0fdfa",
+        "border": "#99f6e4",
+        "fg": "#0f766e"
+      },
+      "stateDegraded": {
+        "$description": "Focus protection turned off by the device (board 3g state 4). Calm, not alarming: the learner keeps working. fg on bg is 6.84:1.",
+        "bg": "#fffbeb",
+        "fg": "#92400e"
+      },
+      "stateRecovery": {
+        "$description": "Focus needs an adult to restart, and the quarantined device state (board 3g states 5 and 6). fg on bg is 7.60:1.",
+        "bg": "#fef2f2",
+        "fg": "#991b1b"
+      },
+      "lowstimPage": "#eff0f2"
     }
   }
 }

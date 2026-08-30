@@ -35,6 +35,10 @@ import { registerSuggestionRoutes } from "./routes/suggestions.js";
 import { registerSpeechBuddyConsentRoutes } from "./routes/speech-buddy-consent.js";
 import { registerWhatsWorkingRoutes } from "./routes/whats-working.js";
 import { registerInterestRoutes } from "./routes/interests.js";
+import { registerLearnerInterestRoutes } from "./routes/learner-interests.js";
+import { registerAccommodationRequestRoutes } from "./routes/accommodation-requests.js";
+import { registerLearnerNotifyRoutes } from "./routes/learner-notify.js";
+import { registerRecognitionRoutes } from "./routes/recognition.js";
 import { registerFamilyGoalsRoutes } from "./routes/family-goals.js";
 import { registerConsentRoutes } from "./routes/consent.js";
 import { registerComplianceRoutes } from "./routes/compliance.js";
@@ -118,6 +122,13 @@ export async function buildApp() {
   await registerSpeechBuddyConsentRoutes(app);
   await registerWhatsWorkingRoutes(app);
   await registerInterestRoutes(app);
+  // Learner self-service surfaces (design handoff D3/D4/D5/D6). Registered
+  // beside the parent-facing routes they mirror; each one gates on the
+  // LEARNER token itself rather than on a parent session.
+  await registerLearnerInterestRoutes(app);
+  await registerAccommodationRequestRoutes(app);
+  await registerLearnerNotifyRoutes(app);
+  await registerRecognitionRoutes(app);
   await registerFamilyGoalsRoutes(app);
   await registerConsentRoutes(app);
   await registerComplianceRoutes(app);

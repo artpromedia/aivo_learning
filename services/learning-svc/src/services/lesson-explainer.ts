@@ -1,13 +1,15 @@
 /**
- * Personalized Lesson Explainer serving (ADR 0017) — the learning-svc side
+ * Personalized Lesson Explainer serving (ADR 0017), the learning-svc side
  * of the storyboard-first pipeline.
  *
  * Responsibilities:
- *  - policy: enterprise flag + AIVO_KILL_LESSON_EXPLAINERS kill switch +
+ *  - policy: enterprise flags (personalizedLessonExplainers OR the
+ *    lessonExplainerStoryboardPilot rollout gate) +
+ *    AIVO_KILL_LESSON_EXPLAINERS kill switch +
  *    AIVO_LESSON_EXPLAINER_MODE (off | storyboard_only | deterministic_video
  *    | deterministic_plus_generated_clips). Only the storyboard baseline is
  *    implemented: the video modes serve the storyboard and never fabricate
- *    a rendition — `media[]` stays absent until the render pipeline exists.
+ *    a rendition: `media[]` stays absent until the render pipeline exists.
  *  - ensure: derive the learner-safe ExplainerProfile from the RenderProfile
  *    (never the raw adaptation profile), compose the deterministic storyboard
  *    from the exact served lesson, and cache it in lesson_explainer_assets
@@ -45,6 +47,7 @@ import {
   EXPLAINER_COMPOSER_VERSION,
   EXPLAINER_MODES,
   EXPLAINER_SCHEMA_VERSION,
+  SUPPORTED_EXPLAINER_LOCALES,
   type ExplainerAdultRollup,
   type ExplainerLedger,
   type ExplainerMode,
@@ -57,6 +60,7 @@ import {
   isValidFlagKey,
   readBooleanFromSource,
   resolveEnterpriseFlags,
+  type EnterpriseFeatureFlags,
   type TenantFlagResolver,
   type TenantOverrides,
 } from "@aivo/feature-flags";
@@ -80,20 +84,29 @@ export function lessonExplainerMode(env: EnvSource = process.env): ExplainerMode
 }
 
 /**
+ * Flag-level enablement for the storyboard explainer: either the GA flag or
+ * the explicit pilot rollout gate opens it. Callers check the kill switch
+ * first, which beats both.
+ */
+function explainerFlagEnabled(flags: EnterpriseFeatureFlags): boolean {
+  return flags.personalizedLessonExplainers || flags.lessonExplainerStoryboardPilot;
+}
+
+/**
  * The one serving-policy question: may this process attach explainer
  * descriptors right now? Kill switch wins over everything.
  */
 export function lessonExplainersEnabled(env: EnvSource = process.env): boolean {
   if (readBooleanFromSource(env, LESSON_EXPLAINER_KILL_ENV, false)) return false;
   const flags = resolveEnterpriseFlags(env as Record<string, string | undefined>);
-  if (!flags.personalizedLessonExplainers) return false;
+  if (!explainerFlagEnabled(flags)) return false;
   return lessonExplainerMode(env) !== "off";
 }
 
 // ---------------------------------------------------------------------------
 // Tenant policy (ADR 0017 Decision 7): districts may narrow the flag through
 // the canonical per-tenant override store (district_settings.feature_overrides
-// via createTenantFlagResolver — kill switch > tenant override > env default).
+// via createTenantFlagResolver, kill switch > tenant override > env default).
 // A tenant can only toggle availability; the contract-level invariants
 // (captions, transcript, skip, no mastery coupling) are not policy knobs.
 // ---------------------------------------------------------------------------
@@ -124,7 +137,7 @@ function resolverFor(db: any): TenantFlagResolver {
 
 /**
  * The serving-policy question with the tenant layer applied. Resolver
- * failure degrades to the env default — never to a crash and never to a
+ * failure degrades to the env default, never to a crash and never to a
  * silently-widened rollout (the kill switch is checked first either way).
  */
 export async function lessonExplainersEnabledForTenant(
@@ -136,7 +149,7 @@ export async function lessonExplainersEnabledForTenant(
   if (lessonExplainerMode(env) === "off") return false;
   try {
     const flags = await resolverFor(db).resolveForTenant(tenantId);
-    return flags.personalizedLessonExplainers;
+    return explainerFlagEnabled(flags);
   } catch {
     return lessonExplainersEnabled(env);
   }
@@ -151,11 +164,11 @@ const SESSION_UNIQUE_DAILY_CAP_DEFAULT = 1000;
 
 /**
  * Pick the generation strategy for this serve. session_unique requires its
- * own flag AND headroom under the per-(day, tenant) quota ledger — budget
+ * own flag AND headroom under the per-(day, tenant) quota ledger. Budget
  * exhaustion degrades to the shared profile_cell strategy, never to a
  * blocked lesson.
  *
- * A2 quota semantics (GL-A2-3): the slot is RESERVED atomically — an
+ * A2 quota semantics (GL-A2-3): the slot is RESERVED atomically, an
  * upsert-increment whose RETURNING value decides the grant, so two
  * concurrent serves can never both squeeze under the cap the way the old
  * global read-then-act count(*) could. A request whose reservation
@@ -209,13 +222,13 @@ interface MinimalLog {
 
 export interface EnsureExplainerArgs {
   tenantId: string;
-  /** Owning learner — required for history events and serve receipts. */
+  /** Owning learner, required for history events and serve receipts. */
   learnerId: string;
   lessonSessionId: string;
   lesson: Lesson;
   lessonTemplateId: string;
   lessonVersion: number;
-  /** sha256:<hex> of the served lesson content — the freshness binding. */
+  /** sha256:<hex> of the served lesson content, the freshness binding. */
   lessonContentHash: string;
   renderProfile: RenderProfile;
   pacing: "slow" | "moderate" | "fast";
@@ -232,10 +245,22 @@ export interface EnsureExplainerArgs {
 }
 
 /**
+ * The locale a composed storyboard may be stamped with: the requested one
+ * when the composer can author it, English otherwise. Exported so the clamp
+ * is testable without composing an asset.
+ */
+export function explainerLocaleFor(requested: string | null | undefined): string {
+  const normalized = String(requested ?? "").trim().toLowerCase();
+  return (SUPPORTED_EXPLAINER_LOCALES as readonly string[]).includes(normalized)
+    ? normalized
+    : "en";
+}
+
+/**
  * Derive the safe profile from the render profile ONLY. Sensory render
  * parameters (reduced motion, high contrast, AAC, caption size) are applied
  * client-side at render time in the storyboard architecture, so they do not
- * change the composed script and stay out of the server-side derivation —
+ * change the composed script and stay out of the server-side derivation:
  * the storyboard is one asset with render-parameter variants (design §16).
  */
 export function safeExplainerProfile(args: {
@@ -257,9 +282,14 @@ export function safeExplainerProfile(args: {
       extraWaitTime: args.renderProfile.extraWaitTime,
     },
     pacing: args.pacing,
-    // Composition is English-only today (mirrors lesson generation); the
-    // client chrome localizes and the offer states the content language.
-    locale: "en",
+    // The caller's locale, clamped to what the composer can actually author
+    // in. Composition is English-only today, so an unsupported locale serves
+    // English AND the asset row keeps saying "en": a storyboard stamped with
+    // a locale whose words it does not contain would make the cross-learner
+    // cache serve English to everyone who asked for that language while
+    // claiming otherwise. The chrome localizes and the offer states the
+    // content language honestly (design §26).
+    locale: explainerLocaleFor(args.locale),
     tutorSlug: args.tutorSlug,
     accessibility: {
       audioDescriptionPreferred: Boolean(args.accessibility?.audioDescriptionPreferred),
@@ -299,7 +329,7 @@ function descriptorFrom(args: {
 }): LessonExplainerDescriptor | null {
   const parsed = explainerScriptSchema.safeParse(args.asset.storyboard);
   if (args.asset.status !== "active" || !parsed.success) {
-    // Retired (or integrity-failed) assets never play — the descriptor says
+    // Retired (or integrity-failed) assets never play: the descriptor says
     // so honestly and the client's fallback ladder resolves to the lesson.
     return {
       schemaVersion: EXPLAINER_SCHEMA_VERSION,
@@ -344,7 +374,7 @@ function descriptorFrom(args: {
 /**
  * Compose-or-reuse the storyboard asset for this session and bind the
  * session to it. Returns the serve-ready descriptor, or null when the
- * feature cannot serve (compose failure, retired cell) — the caller
+ * feature cannot serve (compose failure, retired cell), the caller
  * attaches nothing and the lesson proceeds untouched.
  */
 export async function ensureExplainerForSession(
@@ -362,10 +392,10 @@ export async function ensureExplainerForSession(
 
   // Generation strategy (ADR 0017 Decision 5): profile_cell shares one asset
   // per (content × safe profile) cell across learners. session_unique
-  // (pilot-only flag, budget-capped) mints a PER-SESSION asset row instead —
+  // (pilot-only flag, budget-capped) mints a PER-SESSION asset row instead:
   // the deletion/retention unit becomes the session, so learner-record
   // deletion can remove it without touching anyone else's asset. The salt is
-  // the opaque session id hash — still zero learner identity in the key.
+  // the opaque session id hash, still zero learner identity in the key.
   const { strategy, quotaDegraded } = await resolveGenerationStrategy(db, args.tenantId);
   const cacheKey = sha256Hex(
     canonicalCacheKeyInput({
@@ -398,7 +428,7 @@ export async function ensureExplainerForSession(
       recordExplainerComposeFailure(reason);
       args.log.warn(
         { event: "lesson_explainer.compose_failed", reason, tutorSlug: args.tutor.slug, detail: String(err) },
-        "explainer composition failed — serving the lesson without a preview",
+        "explainer composition failed, serving the lesson without a preview",
       );
       return null;
     }
@@ -478,7 +508,7 @@ export async function ensureExplainerForSession(
     // session, so the assignment re-points and playback resets. The rewrite
     // is version-CAS'd (a concurrent event writer moving the ledger loses no
     // update silently) and the REPLACED revision is preserved as an
-    // append-only history event in the same transaction — assignment
+    // append-only history event in the same transaction, assignment
     // revisions leave a durable trail instead of being destroyed in place.
     outcome = "replaced_stale";
     let row = existing;
@@ -573,7 +603,7 @@ export async function ensureExplainerForSession(
 /**
  * Load the descriptor for an existing session (resume / cross-device /
  * watch-again). Returns null when the session has no assignment or the
- * feature is off — never an error the learner can see.
+ * feature is off, never an error the learner can see.
  */
 export async function getExplainerForSession(
   db: any,
@@ -597,7 +627,7 @@ export async function getExplainerForSession(
  * session's HISTORY: if an assignment exists the learner really was offered
  * the preview, so the rollup is attached regardless of the flag's current
  * state. Returns null when the session never had an explainer (fields stay
- * absent — the summary is byte-identical to a pre-feature one).
+ * absent, the summary is byte-identical to a pre-feature one).
  */
 export async function explainerAdultRollupForSession(
   db: any,
@@ -614,8 +644,8 @@ export async function explainerAdultRollupForSession(
     .from(lessonExplainerAssets)
     .where(eq(lessonExplainerAssets.id, assignment.assetId));
 
-  // Captions/speed come from the accepted completion event, when one exists
-  // — the only per-playback detail adults may see (design §23).
+  // Captions/speed come from the accepted completion event, when one exists.
+  // That is the only per-playback detail adults may see (design §23).
   let completionStats: { speedUsed?: number; captionsOn?: boolean } | null = null;
   const [completedEvent] = await db
     .select({ payload: lessonExplainerEvents.payload })
@@ -681,12 +711,12 @@ const LEDGER_CAS_MAX_ATTEMPTS = 3;
 /**
  * Persist one engagement event (idempotent on client_event_id) and advance
  * the cross-device ledger. Event insert and ledger transition share ONE
- * transaction — an evented-but-unledgered (or vice versa) partial write is
+ * transaction, an evented-but-unledgered (or vice versa) partial write is
  * structurally impossible. The compare-and-swap result is checked: a lost
  * race reconciles against the current durable row and retries; the returned
  * playback is always durable state, never an optimistic local value. A
  * duplicate (replayed) event returns the CURRENT ledger, not the pre-insert
- * snapshot. The response is assembled after commit — no fabricated success.
+ * snapshot. The response is assembled after commit, no fabricated success.
  */
 export async function recordExplainerEvent(
   db: any,
@@ -697,7 +727,7 @@ export async function recordExplainerEvent(
     .from(lessonSessionExplainers)
     .where(eq(lessonSessionExplainers.lessonSessionId, args.lessonSessionId));
   if (!assignment) return null;
-  // The event must reference the asset actually assigned to this session —
+  // The event must reference the asset actually assigned to this session:
   // cross-asset event writes are rejected, not silently re-pointed.
   if (assignment.assetId !== args.explainerId) return null;
 
@@ -721,7 +751,7 @@ export async function recordExplainerEvent(
       const duplicate = inserted.length === 0;
 
       if (duplicate) {
-        // Offline replay / retry: answer with the CURRENT durable ledger —
+        // Offline replay / retry: answer with the CURRENT durable ledger:
         // the assignment read before the insert may be stale by now.
         const [fresh] = await tx
           .select()

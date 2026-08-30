@@ -17,18 +17,16 @@ import { speak } from "@mobile/speak";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { Skeleton } from "@mobile/components/StateKit";
 import {
-  ageBandFromGradeBand,
   isOpenHomework,
-  learnerHomeDensity,
+  learnerDensityForMode,
   learnerHomePresentation,
   resolveLearnerMission,
-  SUPPORT_PROFILE_BY_LEVEL,
   type LearnerHomePresentation,
-  type LearnerSupportLevel,
 } from "@/components/home/contract";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 
 /**
- * Learner home — Aivo redesign W1 (w1-spec.md §7.1/§7.2), the native twin of
+ * Learner home · Aivo redesign W1 (w1-spec.md §7.1/§7.2), the native twin of
  * web LearnerHomeV2. Composition and register/profile behavior come from the
  * SHARED presentation contract (learnerHomePresentation) so web and native
  * cannot drift; profile rules are never hand-coded here.
@@ -37,7 +35,7 @@ import {
  *   · mission card   ← resolveLearnerMission(listLessonRuns); the CTA
  *     deep-links the EXACT run's tutor stage (never a generic catalog).
  *   · stage meter    ← omitted: the wire does not carry the run's saved stage
- *     yet — a fabricated "stage 4 of 6" would be a hard failure (same ledger
+ *     yet · a fabricated "stage 4 of 6" would be a hard failure (same ledger
  *     row as web).
  *   · homework card  ← listHomework, rendered ONLY when open work exists.
  *   · "Made for you" ← real READY runs; the why line is the tutor's registry
@@ -50,9 +48,10 @@ import {
  * guessed "offline" would fabricate state.
  */
 export function LearnerHome({ tablet }: { tablet?: boolean }) {
-  const { navigate } = useApp();
+  const { navigate, logout } = useApp();
   const { theme, a11y, audioFirst } = useLearnerProfile();
   const t = useTranslations("learner.home");
+  const ts = useTranslations("learner.safeUnknown");
   const tt = useTranslations("tutors");
   const tm = useTranslations("mobile.pages.learnerHome");
   const { locale } = useLocale();
@@ -67,11 +66,15 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   const isError = !isLoading && runs.status === "error";
   const isReady = !isLoading && !isError;
 
-  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
-  const profile = SUPPORT_PROFILE_BY_LEVEL[level];
-  const ageBand = ageBandFromGradeBand(learner.data?.gradeBand);
-  const p = learnerHomePresentation(profile, ageBand, { narrow: !tablet, sideNavCapable: tablet });
-  const density = learnerHomeDensity(level, a11y.reduceMotion);
+  // D0: the profile read resolves through the shared SAFE resolution. A
+  // failed, slow or absent read degrades to the device's cached envelope
+  // (cached_safe) and then to safe_unknown, the MOST supported rendering.
+  // The retired `: 1` least-supported fallback has no successor here.
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
+  const mode = resolution.mode;
+  const ageBand = resolution.ageBand ?? "g35";
+  const p = learnerHomePresentation(mode, ageBand, { narrow: !tablet, sideNavCapable: tablet });
+  const density = learnerDensityForMode(mode, a11y.reduceMotion);
   // The biggest of the density hit floor, the register CTA height, and the
   // device accessibility dial wins.
   const ctaMinHeight = Math.max(density.hitTarget, p.vars.ctaHeight, a11y.hitTarget);
@@ -140,8 +143,27 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
       stageTutor: tutorId,
     });
 
+  // safe_unknown (board 1c): the profile read failed or answered nothing and
+  // no fresh envelope exists. Every support on, ONE big CTA, the 2x2 support
+  // grid, 72px+ targets, zero motion, and NOTHING that presumes identity:
+  // no due chips, no minute estimates, no recommendation/interest content.
+  if (isReady && mode === "safe_unknown") {
+    return (
+      <SafeUnknownHome
+        t={t}
+        ts={ts}
+        greeting={greeting}
+        mission={mission}
+        ctaMinHeight={Math.max(80, ctaMinHeight)}
+        onGo={() => (missionRun ? startRun(missionRun) : goStages())}
+        onBreak={() => navigate("calm")}
+        onExitSave={() => void logout()}
+      />
+    );
+  }
+
   // Pre-Symbolic: the bespoke cause-and-effect home replaces everything
-  // (W1 §7.2) — motion budget 0, no nav, giant CTA + Help/Break.
+  // (W1 §7.2) · motion budget 0, no nav, giant CTA + Help/Break.
   if (isReady && p.bespokePreSymbolic) {
     return (
       <PreSymbolicHome
@@ -183,7 +205,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
         </Pressable>
       </View>
 
-      {/* Syllabus-sync S5: today's holiday-plan card — renders only while
+      {/* Syllabus-sync S5: today's holiday-plan card · renders only while
           the server says a parent-approved plan is ACTIVE with items for
           today; otherwise the home stays exactly as it was. */}
       {learnerId ? <HolidayTodayCard learnerId={learnerId} /> : null}
@@ -209,7 +231,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
             onChooseDifferent={goStages}
           />
 
-          {/* Homework card — ONLY when real open homework exists (W1 §7.1.4). */}
+          {/* Homework card · ONLY when real open homework exists (W1 §7.1.4). */}
           {density.showSecondary && openHw.length > 0 ? (
             <HomeworkCard
               t={t}
@@ -232,11 +254,14 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
             />
           ) : null}
 
-          {/* Made for you — real READY runs; why = the tutor's registry promise. */}
-          {p.recCount > 0 && recRuns.length > 0 ? (
-            <View accessibilityLabel={t(profile === "low_verbal" ? "forYou" : "madeForYou")}>
+          {/* Made for you · real READY runs; why = the tutor's registry
+              promise. Recommendation content renders ONLY when the profile is
+              actually known (D0): cached_safe keeps the cached composition but
+              suppresses it, because identity integrity is not confirmed. */}
+          {p.recCount > 0 && resolution.state === "known" && recRuns.length > 0 ? (
+            <View accessibilityLabel={t(mode === "low_verbal" ? "forYou" : "madeForYou")}>
               <Text style={[s.h3, { fontSize: p.vars.h3, color: theme.text }]}>
-                {t(profile === "low_verbal" ? "forYou" : "madeForYou")}
+                {t(mode === "low_verbal" ? "forYou" : "madeForYou")}
               </Text>
               <View style={s.recGrid}>
                 {recRuns.map((run) => (
@@ -261,7 +286,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
             </View>
           ) : null}
 
-          {/* Journey strip — Standard only, real trail + real stars (W1 §7.1.6). */}
+          {/* Journey strip · Standard only, real trail + real stars (W1 §7.1.6). */}
           {p.showJourney ? (
             <JourneyStrip
               t={t}
@@ -274,8 +299,8 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
         </>
       )}
 
-      {/* AAC quick words — Non-Verbal home (W1 §7.1.7). Yes/No/Help speak
-          aloud (real speech output — the AAC purpose); Break opens Calm. */}
+      {/* AAC quick words · Non-Verbal home (W1 §7.1.7). Yes/No/Help speak
+          aloud (real speech output · the AAC purpose); Break opens Calm. */}
       {isReady && p.showAacStrip ? (
         <View accessibilityRole="toolbar" accessibilityLabel={t("aacAria")} style={s.aacBar} testID="home-aac">
           <AacButton emoji="✅" label={t("aacYes")} bg={C.sessionSavedBg} border={C.sessionSavedBorder} onPress={() => speak(t("aacYes"))} />
@@ -288,7 +313,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
   );
 }
 
-/** W1 §7.1.5 — deterministic identity-flavored action verb per tutor (same
+/** W1 §7.1.5 · deterministic identity-flavored action verb per tutor (same
  *  mapping as web LearnerHomeV2.recVerbKey). */
 function recVerbKey(tutorId: string): "recRead" | "recExplore" | "recPlan" | "recStart" {
   if (tutorId === "sage") return "recRead";
@@ -352,7 +377,7 @@ function MissionCard({
             </View>
           ) : null}
           {/* Stage meter (W1 §7.1.3): the wire does not carry the run's saved
-              stage, so no meter renders — never a fabricated "stage 4 of 6". */}
+              stage, so no meter renders · never a fabricated "stage 4 of 6". */}
           <View style={s.ctaRow}>
             <ScanTarget onActivate={onGo} label={ctaLabel} radius={RADIUS.pill} style={{ alignSelf: "flex-start" }}>
               <Pressable onPress={onGo} accessibilityRole="button" testID="home-mission-cta" style={[s.ctaWrap, shadowPurple(8)]}>
@@ -382,7 +407,7 @@ function MissionCard({
 }
 
 /* ------------------------------------------------------------------ */
-/* Homework card (W1 §7.1.4) — real open assignments only              */
+/* Homework card (W1 §7.1.4) · real open assignments only              */
 /* ------------------------------------------------------------------ */
 
 function HomeworkCard({
@@ -426,7 +451,7 @@ function HomeworkCard({
 }
 
 /* ------------------------------------------------------------------ */
-/* Journey strip (W1 §7.1.6) — real trail + real stars                 */
+/* Journey strip (W1 §7.1.6) · real trail + real stars                 */
 /* ------------------------------------------------------------------ */
 
 type TrailMarker = "done" | "current" | "upcoming";
@@ -532,7 +557,144 @@ function AacButton({
 }
 
 /* ------------------------------------------------------------------ */
-/* Pre-Symbolic home (W1 §7.2) — bespoke, motion budget 0              */
+/* safe_unknown home (board 1c) · everything on, low density, no motion */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The home rendered when the presentation is safe_unknown: the profile read
+ * failed or answered nothing usable and no fresh cached envelope exists.
+ * Composition per board 1c and slice D0:
+ *   · the banner says plainly that every support is on;
+ *   · ONE big resume/start CTA (>= 80px), built from the REAL mission
+ *     resolution · no secondary actions competing for attention;
+ *   · the 2x2 always-on support grid (break, read aloud, I need, exit and
+ *     save), every cell >= 72px, every action real;
+ *   · ZERO motion, no due chips, no minute estimates, no interest or
+ *     recommendation content: nothing that presumes an identity we could not
+ *     confirm. Recovery is silent on the next successful read.
+ */
+function SafeUnknownHome({
+  t,
+  ts,
+  greeting,
+  mission,
+  ctaMinHeight,
+  onGo,
+  onBreak,
+  onExitSave,
+}: {
+  t: TFn;
+  ts: TFn;
+  greeting: string;
+  mission: ReturnType<typeof resolveLearnerMission<LessonRun>>;
+  ctaMinHeight: number;
+  onGo: () => void;
+  onBreak: () => void;
+  onExitSave: () => void;
+}) {
+  const run = mission.kind === "continue" || mission.kind === "start" ? mission.run : undefined;
+  const resume = mission.kind === "continue";
+  const tutorName = run ? getTutorShell(run.tutorId)?.name ?? run.tutorId : "";
+  const ctaLabel = !run
+    ? t("mission.pickTutorCta")
+    : resume
+      ? t("ctaContinue", { tutor: tutorName })
+      : t("ctaStart", { tutor: tutorName });
+
+  const cells: {
+    key: string;
+    emoji: string;
+    label: string;
+    bg: string;
+    border: string;
+    fg: string;
+    testID: string;
+    onPress: () => void;
+  }[] = [
+    {
+      key: "break", emoji: "🫧", label: ts("supports.break"),
+      bg: C.calmBg, border: C.calmBorder, fg: C.calmFg,
+      testID: "home-safe-break", onPress: onBreak,
+    },
+    {
+      key: "readAloud", emoji: "🔊", label: ts("supports.readAloud"),
+      bg: C.primaryWash, border: C.primaryBorderSoft, fg: C.primaryDeeper,
+      testID: "home-safe-read",
+      onPress: () => speak(`${greeting}. ${ts("banner")} ${ctaLabel}`),
+    },
+    {
+      // Until the shared need board reaches native, this cell is a speech
+      // output affordance like the AAC quick words: pressing it VOICES the
+      // request out loud for a nearby adult. It never fakes a message send.
+      key: "iNeed", emoji: "🅰️", label: ts("supports.iNeed"),
+      bg: C.sessionOfflineBg, border: C.sessionOfflineBorder, fg: C.sessionOfflineFg,
+      testID: "home-safe-need", onPress: () => speak(ts("supports.iNeed")),
+    },
+    {
+      // Ends the learner session (all work is already saved server-side; the
+      // label claims nothing more than leaving safely).
+      key: "saveExit", emoji: "💾", label: ts("supports.saveExit"),
+      bg: C.warmSoftBg, border: C.warmSoftBorder, fg: C.warmInk,
+      testID: "home-safe-exit", onPress: onExitSave,
+    },
+  ];
+
+  return (
+    <View style={{ gap: 20 }} testID="home-safe-root">
+      <Text style={[s.h1, { fontSize: 26, color: C.warmInk }]}>{greeting}</Text>
+
+      <View accessibilityRole="text" style={s.safeBanner} testID="home-safe-banner">
+        <Text style={s.safeBannerText}>{ts("banner")}</Text>
+      </View>
+
+      <View style={[s.card, s.safeMissionCard]}>
+        {run ? <TutorTile tutorId={run.tutorId} size={84} /> : null}
+        <Text style={[s.h2, { fontSize: 22, textAlign: "center" }]}>
+          {run ? run.title : t("mission.pickTutor")}
+        </Text>
+        <ScanTarget onActivate={onGo} label={ctaLabel} radius={RADIUS.pill} style={{ alignSelf: "stretch" }}>
+          <Pressable
+            onPress={onGo}
+            accessibilityRole="button"
+            testID="home-safe-cta"
+            style={[s.ctaWrap, shadowPurple(8)]}
+          >
+            <LinearGradient
+              colors={GRADIENT_CTA}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[s.ctaGrad, { minHeight: ctaMinHeight }]}
+            >
+              <Text style={[s.ctaText, { fontSize: 19 }]}>
+                <Text accessibilityElementsHidden>{resume ? "▶ " : "✦ "}</Text>
+                {ctaLabel}
+              </Text>
+            </LinearGradient>
+          </Pressable>
+        </ScanTarget>
+      </View>
+
+      <View accessibilityLabel={ts("supportsAria")} style={s.safeGrid} testID="home-safe-supports">
+        {cells.map((cell) => (
+          <ScanTarget key={cell.key} onActivate={cell.onPress} label={cell.label} radius={18} style={s.safeCellWrap}>
+            <Pressable
+              onPress={cell.onPress}
+              accessibilityRole="button"
+              testID={cell.testID}
+              style={[s.safeCell, { backgroundColor: cell.bg, borderColor: cell.border }]}
+            >
+              <Text accessibilityElementsHidden style={{ fontSize: 24 }}>{cell.emoji}</Text>
+              <Text style={[s.safeCellText, { color: cell.fg }]}>{cell.label}</Text>
+            </Pressable>
+          </ScanTarget>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Pre-Symbolic home (W1 §7.2) · bespoke, motion budget 0              */
 /* ------------------------------------------------------------------ */
 
 function PreSymbolicHome({
@@ -618,7 +780,7 @@ function PreSymbolicHome({
         </View>
       ) : null}
 
-      {/* Giant cause-effect CTA — deep-links the exact run's tutor shell. */}
+      {/* Giant cause-effect CTA · deep-links the exact run's tutor shell. */}
       <ScanTarget
         onActivate={onStart}
         label={missionRun ? t("presymPlay", { tutor: tutorName }) : t("mission.pickTutorCta")}
@@ -737,6 +899,14 @@ const s = StyleSheet.create({
   },
   aacBtn: { minHeight: 64, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 6 },
   aacLabel: { fontSize: 12.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
+
+  safeBanner: { backgroundColor: C.primaryWash, borderWidth: 1.5, borderColor: C.primaryBorderSoft, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12 },
+  safeBannerText: { fontSize: 15, fontWeight: "700", color: C.primaryDeeper, lineHeight: 21, fontFamily: FONT.body },
+  safeMissionCard: { alignItems: "center", gap: 14, borderRadius: 24, padding: 22 },
+  safeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  safeCellWrap: { flexBasis: "46%", flexGrow: 1 },
+  safeCell: { minHeight: 72, borderRadius: 18, borderWidth: 2, alignItems: "center", justifyContent: "center", gap: 3, paddingVertical: 10, paddingHorizontal: 10 },
+  safeCellText: { fontSize: 16, fontWeight: "800", textAlign: "center", fontFamily: FONT.body },
 
   presymToday: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 24, paddingHorizontal: 16, paddingVertical: 14 },
   presymTileWrap: { flex: 1, alignItems: "center", gap: 4 },

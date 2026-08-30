@@ -4,7 +4,6 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
 import { getDb } from "@/server/db/client";
 import { resolveDeviceProfiles } from "@/server/auth/device-learner-profiles";
-import { AuthCard } from "@/components/auth/clerk/AuthCard";
 import {
   LearnerProfileForm,
   type LearnerProfileSummary,
@@ -13,11 +12,15 @@ import {
 export const dynamic = "force-dynamic";
 
 /**
- * H2 — learner PIN gate (design contract §2). A thin page over the EXISTING
- * learner flow: same device-profile registry, same LearnerProfileForm/PinPad
- * logic (fixed architecture — learners never touch Clerk, no adult
- * identifiers rendered). /signin/learner keeps working unchanged; this route
- * exists so the learner world has its own stable address.
+ * H2, the learner PIN gate (design contract §2, board 4f). A thin page over
+ * the EXISTING learner flow: same device-profile registry, same
+ * LearnerProfileForm pad (fixed architecture: learners never touch Clerk, no
+ * adult identifiers rendered). /signin/learner keeps working unchanged; this
+ * route exists so the learner world has its own stable address.
+ *
+ * It sits OUTSIDE the (app) route group on purpose. The group's layout
+ * requires a learner role, and the whole point of this screen is that nobody
+ * has signed in yet.
  */
 export default async function LearnerPinPage() {
   const user = await getCurrentUser();

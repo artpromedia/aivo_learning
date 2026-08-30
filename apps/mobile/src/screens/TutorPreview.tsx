@@ -13,15 +13,11 @@ import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
-import {
-  ageBandFromGradeBand,
-  learnerHomePresentation,
-  SUPPORT_PROFILE_BY_LEVEL,
-  type LearnerSupportLevel,
-} from "@/components/home/contract";
+import { learnerHomePresentation } from "@/components/home/contract";
+import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 
 /**
- * Tutor preview + locked-tutor screen — Aivo redesign W1 §7.4/§7.5, the
+ * Tutor preview + locked-tutor screen · Aivo redesign W1 §7.4/§7.5, the
  * native twin of web /learner/stages/[tutorId] (TutorPreviewClient).
  *
  * · Preview (unlocked): identity from the canonical @aivo/lesson-shell
@@ -30,7 +26,7 @@ import {
  * · Locked: the non-manipulative ask-my-grown-up flow through the REAL
  *   billing-svc upgrade-request API. "Sent" renders ONLY on the server's
  *   success envelope; failure is visible and retryable (W1 §11 lock
- *   machine — real, never simulated).
+ *   machine · real, never simulated).
  */
 export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const { navigate, stageTutor } = useApp();
@@ -52,10 +48,13 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
-  const level: LearnerSupportLevel = learner.data ? learner.data.functioningLevel : 1;
+  // D0: safe profile resolution · a failed or slow read degrades to the
+  // cached envelope (cached_safe) and then to safe_unknown, never to the
+  // retired `: 1` standard fallback.
+  const resolution = useLearnerPresentationResolution(learnerId, learner);
   const p = learnerHomePresentation(
-    SUPPORT_PROFILE_BY_LEVEL[level],
-    ageBandFromGradeBand(learner.data?.gradeBand),
+    resolution.mode,
+    resolution.ageBand ?? "g35",
     { narrow: !tablet, sideNavCapable: tablet },
   );
 
@@ -75,7 +74,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
       stageTutor: tutorId,
     });
 
-  // Unknown tutor slug: the web route 404s — the honest native equivalent is
+  // Unknown tutor slug: the web route 404s · the honest native equivalent is
   // the empty recovery with a real way back, never a substituted tutor.
   if (!shell) {
     return (
@@ -100,7 +99,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
     setAskState("sending");
     // The server resolves the reason + recommended plan and notifies the
     // parent idempotently. Server-confirmed only: "sent" never renders
-    // optimistically — a failed request must not claim the grown-up was told.
+    // optimistically · a failed request must not claim the grown-up was told.
     const res = await api.requestParentUpgrade(learnerId, { tutorKey: tutorId });
     setAskState(res.status === "success" ? "sent" : "failed");
   }
@@ -188,7 +187,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
     );
   }
 
-  // Real recency/recommended meta — only when a run with this tutor exists.
+  // Real recency/recommended meta · only when a run with this tutor exists.
   const tutorRuns = (runs.data ?? []).filter((r) => r.tutorId === tutorId);
   const lastVisit = tutorRuns
     .filter((r) => r.startedAt || r.completedAt)
@@ -210,7 +209,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
       </View>
 
       <View style={[s.card, { borderRadius: p.vars.radius, overflow: "hidden" }]}>
-        {/* Hero band — tutor tint wash + canonical identity. */}
+        {/* Hero band · tutor tint wash + canonical identity. */}
         <View style={[s.hero, { backgroundColor: shell.tint }]}>
           <TutorTile tutorId={tutorId} size={tablet ? 110 : 88} tintOverride="#fff" />
           <Text style={s.heroName}>{shell.name}</Text>
@@ -224,7 +223,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
         <View style={{ padding: 20, gap: 12 }}>
           <Text style={s.sectionTitle}>{t("whatTogether")}</Text>
           <View style={{ gap: 8, flexDirection: tablet ? "row" : "column" }}>
-            {/* Capability tiles from the canonical shell definition — never invented. */}
+            {/* Capability tiles from the canonical shell definition · never invented. */}
             <CapabilityTile emoji={shell.emoji} title={shell.shellName ?? shell.shell} body={shell.purpose} grow={tablet} />
             <CapabilityTile emoji="✏️" title={t("capScratchTitle")} body={t("capScratchBody")} grow={tablet} />
             <CapabilityTile emoji="💡" title={t("capAnotherTitle")} body={t("capAnotherBody")} grow={tablet} />

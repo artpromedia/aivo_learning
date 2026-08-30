@@ -1,15 +1,22 @@
 /**
- * Age-tier learner themes + functioning-level accessibility settings.
+ * Age-tier learner themes + support accessibility settings.
  * Values come from 01-DESIGN-FOUNDATIONS.md (tierTheme.ts). The learner UI re-themes by grade
- * band (tier) and adapts density / motion / hit-targets by functioning level.
+ * band (tier) and adapts density / motion / hit-targets by the resolved support level.
+ *
+ * i18n rule (redesign D9): this module is PURE DATA. Anything a learner can
+ * read is carried as an i18n KEY (nameKey / bandKey / labelKey) and resolved
+ * with useTranslations at the render site, never as an English string here.
+ * The keys live under mobile.components.learnerHeader.* in the shared catalog.
  */
 
 export type TierId = "early" | "middle" | "high";
 
 export interface TierTheme {
   id: TierId;
-  name: string;
-  band: string;        // grade band label
+  /** i18n key for the theme's display name, resolved at render time. */
+  nameKey: string;
+  /** i18n key for the grade-band chip, resolved at render time. */
+  bandKey: string;
   dark: boolean;
   bg: string;          // app background behind content
   surface: string;     // inset / secondary surface (chips, progress strips)
@@ -22,19 +29,21 @@ export interface TierTheme {
   pace: number;        // paceMultiplier for tutoring
 }
 
+const TIER_KEY = "mobile.components.learnerHeader";
+
 export const TIERS: Record<TierId, TierTheme> = {
   early: {
-    id: "early", name: "Soft Meadow", band: "K–5", dark: false,
+    id: "early", nameKey: `${TIER_KEY}.tierName.early`, bandKey: `${TIER_KEY}.tierBand.early`, dark: false,
     bg: "#FFFAEF", surface: "#FBF1D9", card: "#FFFCF4", cardBorder: "#F0E7D0",
     text: "#2A2433", textMuted: "#8A7F6B", accent: "#FFB700", radius: 22, pace: 1.5,
   },
   middle: {
-    id: "middle", name: "Study Treehouse", band: "6–8", dark: true,
+    id: "middle", nameKey: `${TIER_KEY}.tierName.middle`, bandKey: `${TIER_KEY}.tierBand.middle`, dark: true,
     bg: "#1F1535", surface: "#2A1F4D", card: "#2A1F4D", cardBorder: "#3C2F62",
     text: "#F4F1FB", textMuted: "#B7AED4", accent: "#FFB700", radius: 14, pace: 1.0,
   },
   high: {
-    id: "high", name: "Focus Studio", band: "9–12", dark: false,
+    id: "high", nameKey: `${TIER_KEY}.tierName.high`, bandKey: `${TIER_KEY}.tierBand.high`, dark: false,
     bg: "#F4EFE6", surface: "#EBE2D2", card: "#FAF6EE", cardBorder: "#E5DCC9",
     text: "#2A2433", textMuted: "#7A7290", accent: "#7C3AED", radius: 16, pace: 0.8,
   },
@@ -45,28 +54,34 @@ export type SupportLevel = 1 | 2 | 3 | 4 | 5;
 
 export interface A11ySettings {
   level: SupportLevel;
-  label: string;
+  /**
+   * i18n key for the plain-language description of how much help is on
+   * (mobile.components.learnerHeader.helps.*), resolved at render time.
+   * Deliberately NOT a clinical label and never a number: the numbered
+   * "support level" dial was removed from every learner surface (D4).
+   */
+  labelKey: string;
   density: "full" | "comfortable" | "focused" | "simple" | "single";
-  motionBudget: number;   // max concurrent animations (8 → 0)
-  hitTarget: number;      // min tap target px (48 → 96)
+  motionBudget: number;   // max concurrent animations (8 -> 0)
+  hitTarget: number;      // min tap target px (48 -> 96)
   reduceMotion: boolean;  // motionBudget === 0 or system pref
   showSecondary: boolean; // density gate: supporting sections
   showTertiary: boolean;  // density gate: nice-to-have sections
 }
 
-const LEVELS: Record<SupportLevel, { label: string; density: A11ySettings["density"]; motionBudget: number; hitTarget: number }> = {
-  1: { label: "Independent", density: "full", motionBudget: 8, hitTarget: 48 },
-  2: { label: "Light support", density: "comfortable", motionBudget: 6, hitTarget: 56 },
-  3: { label: "Guided", density: "focused", motionBudget: 4, hitTarget: 72 },
-  4: { label: "High support", density: "simple", motionBudget: 2, hitTarget: 88 },
-  5: { label: "Full support", density: "single", motionBudget: 0, hitTarget: 96 },
+const LEVELS: Record<SupportLevel, { labelKey: string; density: A11ySettings["density"]; motionBudget: number; hitTarget: number }> = {
+  1: { labelKey: `${TIER_KEY}.helps.myOwn`, density: "full", motionBudget: 8, hitTarget: 48 },
+  2: { labelKey: `${TIER_KEY}.helps.aLittle`, density: "comfortable", motionBudget: 6, hitTarget: 56 },
+  3: { labelKey: `${TIER_KEY}.helps.some`, density: "focused", motionBudget: 4, hitTarget: 72 },
+  4: { labelKey: `${TIER_KEY}.helps.aLot`, density: "simple", motionBudget: 2, hitTarget: 88 },
+  5: { labelKey: `${TIER_KEY}.helps.every`, density: "single", motionBudget: 0, hitTarget: 96 },
 };
 
 export function a11yFor(level: SupportLevel, systemReduceMotion = false): A11ySettings {
   const l = LEVELS[level];
   return {
     level,
-    label: l.label,
+    labelKey: l.labelKey,
     density: l.density,
     motionBudget: l.motionBudget,
     hitTarget: l.hitTarget,

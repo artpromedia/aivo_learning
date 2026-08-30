@@ -40,23 +40,37 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // server-authoritative runner the parent onboarding flow uses; only the
     // identity source and the completion landing differ.
     baseline: { mobileScreen: "baseline", component: "LearnerBaseline" },
-    calm: { mobileScreen: "calm", component: "Calm" },
+    calm: { mobileScreen: "calm", component: "Calm", queryKeys: ["tool", "from"] },
+    // /learner/homework stays the CAPTURE/intake surface (design handoff D10):
+    // the merged "My work" feed links to it, it never replaced it.
     homework: { mobileScreen: "homework", component: "Homework" },
     // Guided homework-session surface (web /learner/homework/[assignmentId],
     // HomeworkSessionClient). The assignment-SPECIFIC session screen consumes
     // the assignmentId — never the generic intake with the id dropped.
     "homework/[assignmentId]": { mobileScreen: "homework-session", component: "HomeworkSession" },
-    // Classroom Sync (ADR 0044): unified external-classwork feed + item
-    // detail. The item screen consumes the itemId — a specific classwork link
-    // never lands on the generic feed.
-    classwork: { mobileScreen: "classwork", component: "Classwork" },
+    // "My work" (design handoff D10, board 4b): synced classwork, AIVO
+    // homework and teacher quizzes merged into ONE feed, the registry's
+    // learner tab 3. Same reads as web WorkFeedClient via the shared
+    // lib/api/learner-work module.
+    work: { mobileScreen: "work", component: "LearnerMyWork" },
+    // Classroom Sync (ADR 0044) + D10 merge: web /learner/classwork now
+    // REDIRECTS to /learner/work, so the parity row keeps old deep links
+    // alive by resolving to the merged feed. The item detail is unchanged:
+    // the item screen consumes the itemId — a specific classwork link never
+    // lands on the generic feed.
+    classwork: { mobileScreen: "work", component: "LearnerMyWork" },
     "classwork/[itemId]": { mobileScreen: "classwork-item", component: "ClassworkItem" },
     // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
     // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
     // by consuming intent.params.id.
     quizzes: { mobileScreen: "quizzes", component: "Quizzes" },
     rewards: { mobileScreen: "rewards", component: "Rewards" },
-    settings: { mobileScreen: "settings", component: "Settings" },
+    // My Learning Setup (design handoff D4, board 3a): the learner's own
+    // preference surface. Web /learner/settings now redirects to
+    // /learner/setup, so BOTH rows resolve to the dedicated native screen and
+    // old settings deep links survive the move.
+    setup: { mobileScreen: "setup", component: "LearnerSetup" },
+    settings: { mobileScreen: "setup", component: "LearnerSetup" },
     "special-needs": { mobileScreen: "special-needs", component: "SpecialNeeds" },
     // ?mode=homework re-enters the tutor stage in homework mode; the query is
     // preserved in the intent and consumed by TutorStage.

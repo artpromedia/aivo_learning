@@ -4,7 +4,7 @@
  * (`BandActivity`) on the real 6–12 band scenes:
  *
  *   miss #1 → the scene's `nudge` auto-arrives as a hint, retry stays open
- *   miss #2 → "Let's do it together — {another}", together tone, activity
+ *   miss #2 → "Let's do it together, {another}", together tone, activity
  *             completes so the learner moves on
  *   I'm stuck → hint → another → encouragement, each tap a
  *             `stage_help_request` on the learner-event stream
@@ -23,7 +23,7 @@ import { BAND_SCENES, type SceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { BandActivity } from "./index";
 
-// The real English catalog with a minimal {var} interpolator — the point
+// The real English catalog with a minimal {var} interpolator, the point
 // of these tests is that the learner sees finished sentences.
 vi.mock("next-intl", async () => {
   const fs = await import("node:fs");
@@ -103,7 +103,7 @@ function buttonByLabel(label: string): HTMLButtonElement {
 
 const text = () => container.textContent ?? "";
 
-describe("FractionLine — miss #1 reveals the hint, miss #2 solves it together", () => {
+describe("FractionLine, miss #1 reveals the hint, miss #2 solves it together", () => {
   // 3/8 on an eighths line: nudge, another and win all authored.
   const scene = bandScene("band-fracline-eighths");
 
@@ -134,7 +134,7 @@ describe("FractionLine — miss #1 reveals the hint, miss #2 solves it together"
     // The hint arrives without being asked for, and nothing is scolded.
     expect(text()).toContain(scene.nudge!);
     expect(text()).not.toContain("Let's do it together");
-    // Retry stays open — the learner can pick again and check again.
+    // Retry stays open, the learner can pick again and check again.
     expect(buttonByText("Check").disabled).toBe(false);
     expect(buttonByLabel("Tick 3 of 8").disabled).toBe(false);
   });
@@ -151,7 +151,7 @@ describe("FractionLine — miss #1 reveals the hint, miss #2 solves it together"
     // Miss #1 auto-revealed the nudge, so the support submit carries it.
     expect(onSubmit).toHaveBeenLastCalledWith({ sceneResponse: { value: 6 } }, { hintsUsed: 1 });
 
-    expect(text()).toContain(`Let's do it together — ${scene.another!}`);
+    expect(text()).toContain(`Let's do it together, ${scene.another!}`);
     expect(text()).toContain("Together we got it");
     // The activity completed: the ladder hands off to the shell's Next.
     expect(buttonByText("Check").disabled).toBe(true);
@@ -199,8 +199,8 @@ describe("FractionLine — miss #1 reveals the hint, miss #2 solves it together"
   });
 });
 
-describe("EvidenceHighlighter — the same ladder on a reading interface", () => {
-  // "Which sentence is DIRECT evidence?" — correct option index 1.
+describe("EvidenceHighlighter, the same ladder on a reading interface", () => {
+  // "Which sentence is DIRECT evidence?", correct option index 1.
   const scene = bandScene("band-evidence-octopus");
   const sentences = scene.bandActivity?.kind === "evidence" ? scene.bandActivity.sentences : [];
 
@@ -240,13 +240,13 @@ describe("EvidenceHighlighter — the same ladder on a reading interface", () =>
 
     expect(onSubmit).toHaveBeenCalledTimes(2);
     expect(onSubmit).toHaveBeenLastCalledWith({ sceneResponse: { value: 2 } }, { hintsUsed: 1 });
-    expect(text()).toContain(`Let's do it together — ${scene.another!}`);
+    expect(text()).toContain(`Let's do it together, ${scene.another!}`);
     expect(text()).toContain("Together we got it");
     expect(buttonByText("This is my evidence").disabled).toBe(true);
   });
 });
 
-describe("CoordinatePlane — a mis-tapped corner counts, but never completes the activity", () => {
+describe("CoordinatePlane, a mis-tapped corner counts, but never completes the activity", () => {
   // Rectangle (1,1) (5,1) (1,4): missing corner (5,4), area 12.
   const scene = bandScene("band-coordplot-area");
 
@@ -274,7 +274,7 @@ describe("CoordinatePlane — a mis-tapped corner counts, but never completes th
     );
 
     // Half an answer: the miss counts and the hint arrives, but nothing is
-    // submitted — completion only ever goes through a judged response.
+    // submitted, completion only ever goes through a judged response.
     clickEl(gridPoint(3, 3));
     expect(onSubmit).not.toHaveBeenCalled();
     expect(text()).toContain(scene.nudge!);
@@ -292,11 +292,11 @@ describe("CoordinatePlane — a mis-tapped corner counts, but never completes th
 
     // Attempt #2 overall (the corner tap was #1) → straight to together.
     expect(onSubmit).toHaveBeenCalledWith({ sceneResponse: { values: { x: 5, y: 4, area: 10 } } }, { hintsUsed: 1 });
-    expect(text()).toContain(`Let's do it together — ${scene.another!}`);
+    expect(text()).toContain(`Let's do it together, ${scene.another!}`);
   });
 });
 
-describe("FunctionGrapher — the ladder on the 9–12 studio interface", () => {
+describe("FunctionGrapher, the ladder on the 9–12 studio interface", () => {
   // y = 2x through (1,2) and (3,6): expected { m: 2, b: 0 }; starts at m=1,b=0.
   const scene = bandScene("band-funcgraph-origin");
 
@@ -326,7 +326,7 @@ describe("FunctionGrapher — the ladder on the 9–12 studio interface", () => 
     act(() => buttonByText("Check").click());
 
     expect(onSubmit).toHaveBeenLastCalledWith({ sceneResponse: { values: { m: 1, b: 1 } } }, { hintsUsed: 1 });
-    expect(text()).toContain(`Let's do it together — ${scene.another!}`);
+    expect(text()).toContain(`Let's do it together, ${scene.another!}`);
     expect(buttonByText("Check").disabled).toBe(true);
   });
 

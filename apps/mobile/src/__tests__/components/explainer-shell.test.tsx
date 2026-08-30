@@ -2,7 +2,7 @@ import * as React from "react";
 import { act, render, screen, fireEvent } from "@testing-library/react-native";
 
 /**
- * Personalized Lesson Explainer — native gate behaviour (ADR 0017).
+ * Personalized Lesson Explainer, native gate behaviour (ADR 0017).
  *
  * Renders the production ExplainerCardNative with a storyboard composed by
  * the same deterministic composer the server runs, and pins the design §30
@@ -10,13 +10,13 @@ import { act, render, screen, fireEvent } from "@testing-library/react-native";
  *
  *   1. offer: Watch + Skip both present; nothing plays until the Watch tap
  *      (expo-speech untouched); the shown event fires exactly once;
- *   2. skip is one tap — a neutral, first-class path;
+ *   2. skip is one tap, a neutral, first-class path;
  *   3. playing: captions render by default from the narration cues; the
  *      player exposes the a11y player label; exit stops narration
  *      (unmount → stopSpeaking);
  *   4. completed: approved settled line + key ideas + watch again;
  *   5. settled: the one quiet reopen line;
- *   6. fallback: approved failure line + transcript reader — the lesson
+ *   6. fallback: approved failure line + transcript reader: the lesson
  *      start path (owned by the WelcomeCard below) is never blocked.
  */
 
@@ -30,7 +30,8 @@ import {
   type LessonExplainerDescriptor,
 } from "@aivo/lesson-media";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
-import { ExplainerCardNative } from "@mobile/components/explainerShell";
+import { ExplainerCardNative, SceneViewNative } from "@mobile/components/explainerShell";
+import type { ExplainerScene } from "@aivo/lesson-media";
 
 const tutor: TutorShellIdentity = {
   slug: "nova" as never,
@@ -174,7 +175,7 @@ test("playing: captions default on (first cue visible); unmount stops narration"
     jest.advanceTimersByTime(300);
   });
   expect(screen.getByText(/Hi, it's Nova!/)).toBeTruthy();
-  // The narration path is the platform TTS — an explicit learner action
+  // The narration path is the platform TTS, an explicit learner action
   // (the Watch tap that mounted this view) started it, never autoplay-on-offer.
   expect(speak).toHaveBeenCalled();
   view.unmount();
@@ -199,7 +200,7 @@ test("completed: approved line + key ideas + watch again", () => {
   expect(h.onReplay).toHaveBeenCalledWith("full");
 });
 
-test("settled: exactly the quiet reopen line — no guilt styling, no extra copy", () => {
+test("settled: exactly the quiet reopen line, no guilt styling, no extra copy", () => {
   const h = handlers();
   render(
     <ExplainerCardNative
@@ -248,4 +249,175 @@ test("hidden: renders nothing at all (flag-off parity)", () => {
     />,
   );
   expect(view.toJSON()).toBeNull();
+});
+
+/* ------------------------------------------------------------------------- */
+/* D7 parity (board 2g): persistent skip, transcript rail, scene chips,      */
+/* reduced-motion cuts                                                       */
+/* ------------------------------------------------------------------------- */
+
+test("playing: the persistent skip lives in the player chrome, one tap, reports 'playing'", () => {
+  jest.useFakeTimers();
+  const h = handlers();
+  render(
+    <ExplainerCardNative
+      explainer={buildDescriptor()}
+      view="playing"
+      tutor={tutor}
+      largeText={false}
+      reducedMotion={false}
+      {...h}
+    />,
+  );
+  const skip = screen.getByTestId("explainer-skip-persistent");
+  expect(screen.getByText(/Skip to lesson/)).toBeTruthy();
+  fireEvent.press(skip);
+  // One tap, no dialog, and the state it reports is the state it was in.
+  expect(h.onSkip).toHaveBeenCalledTimes(1);
+  expect(h.onSkip).toHaveBeenCalledWith("playing");
+});
+
+test("paused: the same persistent skip reports 'paused'", () => {
+  jest.useFakeTimers();
+  const h = handlers();
+  render(
+    <ExplainerCardNative
+      explainer={buildDescriptor()}
+      view="playing"
+      tutor={tutor}
+      largeText={false}
+      reducedMotion={false}
+      {...h}
+    />,
+  );
+  // Pause via the play/pause control, then skip.
+  fireEvent.press(screen.getAllByLabelText("Pause")[0]);
+  fireEvent.press(screen.getByTestId("explainer-skip-persistent"));
+  expect(h.onSkip).toHaveBeenCalledWith("paused");
+});
+
+test("playing: transcript opens as real text with the current line marked", () => {
+  jest.useFakeTimers();
+  const h = handlers();
+  const descriptor = buildDescriptor();
+  render(
+    <ExplainerCardNative
+      explainer={descriptor}
+      view="playing"
+      tutor={tutor}
+      largeText={false}
+      reducedMotion={false}
+      {...h}
+    />,
+  );
+  fireEvent.press(screen.getByText("Transcript"));
+  // Real text: one block per scene, and the playhead's line is marked.
+  const active = screen.getByTestId("explainer-transcript-active");
+  expect(active).toBeTruthy();
+  expect(active.props.accessibilityState?.selected).toBe(true);
+  const lines = screen.getAllByTestId(/explainer-transcript-(active|line)/);
+  expect(lines).toHaveLength(descriptor.script!.scenes.length);
+});
+
+test("playing: a scene chip per scene, current marked; a chip press is an exact seek", () => {
+  jest.useFakeTimers();
+  const h = handlers();
+  const descriptor = buildDescriptor();
+  const total = descriptor.script!.scenes.length;
+  render(
+    <ExplainerCardNative
+      explainer={descriptor}
+      view="playing"
+      tutor={tutor}
+      largeText={false}
+      reducedMotion={false}
+      {...h}
+    />,
+  );
+  for (let i = 1; i <= total; i += 1) {
+    expect(screen.getByTestId(`explainer-scene-chip-${i}`)).toBeTruthy();
+  }
+  expect(screen.getByTestId("explainer-scene-chip-1").props.accessibilityState?.selected).toBe(true);
+  fireEvent.press(screen.getByTestId(`explainer-scene-chip-${total}`));
+  expect(screen.getByText(new RegExp(`Scene ${total} of ${total}`))).toBeTruthy();
+  expect(screen.getByTestId(`explainer-scene-chip-${total}`).props.accessibilityState?.selected).toBe(true);
+});
+
+test("reduced motion: the status chip renders and captions still appear", () => {
+  jest.useFakeTimers();
+  const h = handlers();
+  render(
+    <ExplainerCardNative
+      explainer={buildDescriptor()}
+      view="playing"
+      tutor={tutor}
+      largeText={false}
+      reducedMotion
+      {...h}
+    />,
+  );
+  expect(screen.getByTestId("explainer-reduced-motion-chip")).toBeTruthy();
+  expect(screen.getByText("Reduced motion on")).toBeTruthy();
+  act(() => {
+    jest.advanceTimersByTime(300);
+  });
+  expect(screen.getByText(/Hi, it's Nova!/)).toBeTruthy();
+  // No chip when motion is welcome.
+  render(
+    <ExplainerCardNative
+      explainer={buildDescriptor()}
+      view="playing"
+      tutor={tutor}
+      largeText={false}
+      reducedMotion={false}
+      {...h}
+    />,
+  );
+  expect(screen.queryAllByText("Reduced motion on")).toHaveLength(0);
+});
+
+const STAGED_SCENE: ExplainerScene = {
+  id: "sc-staged",
+  kind: "concept",
+  label: "Steps",
+  durationMs: 6000,
+  cues: [
+    { atMs: 0, durationMs: 1500, text: "one" },
+    { atMs: 2000, durationMs: 1500, text: "two" },
+    { atMs: 4000, durationMs: 1500, text: "three" },
+  ],
+  onScreenText: [],
+  visual: { type: "chips", items: ["Alpha", "Bravo", "Charlie", "Delta"] },
+  motionLevel: "standard",
+  accessibilityDescription: "Four idea chips appear one by one.",
+  lessonFactRefs: [],
+};
+
+test("reduced motion is a cut, not a collapse: reveals stay keyed to the same beats", () => {
+  for (const reducedMotion of [true, false]) {
+    const early = render(
+      <SceneViewNative scene={STAGED_SCENE} localMs={0} reducedMotion={reducedMotion} largeText={false} tutorColor="#7C3AED" />,
+    );
+    // First beat: exactly the first item, in BOTH motion modes.
+    expect(screen.getByText(/Alpha/)).toBeTruthy();
+    expect(screen.queryByText(/Bravo/)).toBeNull();
+    expect(screen.queryByText(/Charlie/)).toBeNull();
+    early.unmount();
+
+    const mid = render(
+      <SceneViewNative scene={STAGED_SCENE} localMs={2500} reducedMotion={reducedMotion} largeText={false} tutorColor="#7C3AED" />,
+    );
+    expect(screen.getByText(/Bravo/)).toBeTruthy();
+    expect(screen.queryByText(/Charlie/)).toBeNull();
+    mid.unmount();
+
+    // Last beat: the staged group clamps to it, so the extra item is never
+    // left invisible forever.
+    const late = render(
+      <SceneViewNative scene={STAGED_SCENE} localMs={4500} reducedMotion={reducedMotion} largeText={false} tutorColor="#7C3AED" />,
+    );
+    expect(screen.getByText(/Charlie/)).toBeTruthy();
+    expect(screen.getByText(/Delta/)).toBeTruthy();
+    late.unmount();
+  }
 });

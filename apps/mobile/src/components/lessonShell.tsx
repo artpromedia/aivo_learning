@@ -2,7 +2,7 @@
  * React Native renderers for the canonical Adaptive Lesson Shell.
  *
  * These are the mobile equivalents of apps/web/src/components/learner/
- * lesson-shell/* — pure renderers over the SAME `useLessonSession` client
+ * lesson-shell/*, pure renderers over the SAME `useLessonSession` client
  * machine and the same server runtime (prepare/answer/event/pause/complete).
  * No pedagogy lives here: scoring, hints, adaptation, reteach, mastery and
  * completion all come back from the server, exactly as on web. Copy comes
@@ -14,8 +14,9 @@ import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollVi
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell";
-import type { Lesson, PrepareLessonResponse, RenderProfile, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { AnswerRequest, Lesson, PrepareLessonResponse, RenderProfile, ResponseMethod, SessionSummary, Step, TutorShellIdentity } from "@aivo/lesson-shell";
 import type { StepPhase } from "@/lib/lesson-shell/useLessonSession";
+import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
@@ -30,8 +31,8 @@ import { useTranslations } from "@mobile/i18n";
 // ---------------------------------------------------------------------------
 
 /**
- * The system primary-action fill: every shell primary CTA — Start, Next,
- * Check-style actions — is VIOLET (the ratified GRADIENT_CTA), mirroring
+ * The system primary-action fill: every shell primary CTA, Start, Next,
+ * Check-style actions, is VIOLET (the ratified GRADIENT_CTA), mirroring
  * web's PRIMARY_CTA_STYLE. Tutor identity colors are accents only and never
  * color a primary action; workbench-internal transport controls (move
  * button, hear-it, run) keep their own treatments per the W2 prototype.
@@ -53,7 +54,7 @@ export function PrimaryCtaLabel({ label }: { label: string }) {
 }
 
 // ---------------------------------------------------------------------------
-// Step activities (per kind) — mount with key={step.id} so local state resets
+// Step activities (per kind), mount with key={step.id} so local state resets
 // ---------------------------------------------------------------------------
 
 export interface StepActivityProps {
@@ -65,13 +66,19 @@ export interface StepActivityProps {
   awaitingNext: boolean;
   onAnswer: (
     response: Record<string, unknown>,
-    inputMode: "tap" | "type" | "voice",
+    /** The shared wire enum, so a new response method can never be refused here. */
+    inputMode: AnswerRequest["inputMode"],
     opts?: { hintsUsed?: number },
   ) => Promise<void>;
+  /**
+   * How the learner chose to answer this session (D1). Absent = they have not
+   * chosen, and every step offers exactly what it already offered.
+   */
+  responseMethod?: ResponseMethod | null;
   onNext: () => void;
   onExit: () => void;
   onVoiceUnsupported: () => void;
-  /** LearnerEvent stream sink (stage_* events) — same contract as web's
+  /** LearnerEvent stream sink (stage_* events), same contract as web's
    *  StepActivity.onLearnerEvent, persisted per session via stageEvent. */
   onLearnerEvent?: (type: string, payload: Record<string, string | number | boolean>) => void;
   /** Pre-lesson explainer surface for the welcome step (ADR 0017). */
@@ -91,7 +98,18 @@ function cardPrompt(props: StepActivityProps): string | null {
   return promptFor(props.step, props.renderProfile);
 }
 
-export function StepActivity(props: StepActivityProps) {
+export function StepActivity(rawProps: StepActivityProps) {
+  // D1 response methods: the chosen method renames the reported input mode
+  // only where it truly describes how the very same control was reached
+  // (aac · switch · partner · look, responseInputMode); it never changes
+  // what an answer is worth. Type/voice submissions keep their own honest
+  // modes; this wrapper only re-labels the "tap" path, exactly as on web.
+  const pickMode = responseInputMode(rawProps.responseMethod);
+  const props: StepActivityProps = {
+    ...rawProps,
+    onAnswer: (response, inputMode, opts) =>
+      rawProps.onAnswer(response, inputMode === "tap" ? pickMode : inputMode, opts),
+  };
   const { step } = props;
   switch (step.kind) {
     case "welcome":
@@ -312,7 +330,7 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
                 accessibilityState={{ selected: isPicked, disabled: awaitingNext }}
                 // E2E hook: the correct flag already ships in the lesson
                 // payload (it drives the verdict styling above), so exposing
-                // it as a testID reveals nothing new — it lets the Maestro
+                // it as a testID reveals nothing new, it lets the Maestro
                 // journey answer scored steps without brittle copy matching.
                 testID={!unscored && choice.correct ? "lesson-choice-correct" : `lesson-choice-${i}`}
                 accessibilityLabel={`${choice.t}${correct ? `. ${t("a11y.choiceCorrect")}` : wrong ? `. ${t("a11y.choiceTryAgain")}` : ""}`}
@@ -338,7 +356,7 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
 /**
  * `move` steps (design handoff): real movements, learner-paced, a tap
  * counter and NEVER a timer. Star slots fill per tap; reaching the target
- * submits `{ count }` — movement has no failure state.
+ * submits `{ count }`, movement has no failure state.
  */
 function MoveCard(props: StepActivityProps) {
   const { step, renderProfile, awaitingNext, onAnswer } = props;
@@ -386,12 +404,12 @@ function MoveCard(props: StepActivityProps) {
 
 /**
  * Scene-backed steps on mobile (manipulate / pads / ink): the fallback
- * plays the scene's DETERMINISTIC answer directly — choice answers as
+ * plays the scene's DETERMINISTIC answer directly, choice answers as
  * chips, count answers as numeric entry, unscored scenes as an
  * acknowledgement. The server re-evaluates the same rule; nothing here
  * invents pedagogy or fabricates progress. Scenes whose answers need the
  * full Stage (placement/echo/goal) say so honestly instead of dead-ending
- * silently — authoring keeps those web-only for v1 (ADR-003).
+ * silently, authoring keeps those web-only for v1 (ADR-003).
  */
 function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer }: StepActivityProps) {
   const t = useTranslations("learner.lesson");
@@ -505,7 +523,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
     );
   }
 
-  // placement / echo / goal need the full Stage — say so honestly.
+  // placement / echo / goal need the full Stage, say so honestly.
   return (
     <View style={s.card}>
       <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
@@ -593,12 +611,12 @@ function OrderPicker(props: StepActivityProps) {
 }
 
 /**
- * Speak steps on mobile — the design's hear-it / my-turn / typed-fallback
+ * Speak steps on mobile, the design's hear-it / my-turn / typed-fallback
  * ladder, honestly rendered (no capture consent on this build, so no mic
- * pretense — AIVO-P1-14, same as web's practice mode):
+ * pretense, AIVO-P1-14, same as web's practice mode):
  *   • "🔊 Hear it first" models the target line via TTS (step.micSeed);
  *   • the say-it-aloud attestation counts the same as speaking on web
- *     ({ saidAloud: true }, no fallback event — the learner DID speak);
+ *     ({ saidAloud: true }, no fallback event, the learner DID speak);
  *   • typing counts too, and ONLY a typed submit logs voice_fallback_used
  *     (once per step) so educators see a real modality substitution, not
  *     an automatic flag on every speak step.
@@ -622,7 +640,7 @@ function SpeakCard(props: StepActivityProps) {
   return (
     <View style={s.card}>
       {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
-      {/* W2 §5.6 mouth cue — how to MAKE the sound, not just hear it: the
+      {/* W2 §5.6 mouth cue, how to MAKE the sound, not just hear it: the
           placement tip carries the meaning (modelled audio alone excludes
           anyone who can't hear it clearly). Same authored data as web. */}
       {step.mouthCue ? (
@@ -649,7 +667,7 @@ function SpeakCard(props: StepActivityProps) {
         </Pressable>
       </ScanTarget>
       {step.micSeed ? <Text style={s.ccLine}>{t("ccLine", { text: step.micSeed })}</Text> : null}
-      {/* Say-it-aloud attestation — the primary path, never second-class. */}
+      {/* Say-it-aloud attestation, the primary path, never second-class. */}
       <Text style={[s.bodyLine, large && s.largeText]}>{t("sayItPractice")}</Text>
       <ScanTarget onActivate={attest} label={t("speakFallback")} enabled={!awaitingNext} radius={RADIUS.md}>
         <Pressable
@@ -741,7 +759,7 @@ function IntakeCard(props: StepActivityProps) {
 }
 
 /** Learner-safe step visuals (bars/number line · passage · highlighted
- *  sentence · emoji scene) — the native mirror of web's StepVisualView. */
+ *  sentence · emoji scene), the native mirror of web's StepVisualView. */
 export function StepVisualView({ step }: { step: Step }) {
   const visual = step.visual;
   if (!visual) return null;
@@ -772,7 +790,7 @@ export function StepVisualView({ step }: { step: Step }) {
 
 /**
  * Fraction/quantity bars (design W2 §5.1): per-series colors, and when the
- * step authors a number line for the SAME quantities, an in-place switch —
+ * step authors a number line for the SAME quantities, an in-place switch, 
  * "show me differently" kept literally, never a claim without a change.
  */
 function BarsVisualNative({ visual }: { visual: Extract<NonNullable<Step["visual"]>, { type: "bars" }> }) {
@@ -921,7 +939,7 @@ function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["vis
 /**
  * W2 §4.6 feedback cards: strengths-based ok (🌟 emerald, title + the
  * SERVER's reasoning body) and gentle retry (💭 warm amber, gentle title +
- * "Try a hint" wired to the REAL server ladder via onTryHint) — never red
+ * "Try a hint" wired to the REAL server ladder via onTryHint), never red
  * screens, never invented copy. `support` (solve-together) and `accepted`
  * keep their calm treatments. Revealed hints / another-way / encouragement
  * stay visible in the calm panel below, exactly as the server sent them.
@@ -932,7 +950,7 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
   revealedHints: string[];
   anotherWayText: string | null;
   encouragement: string | null;
-  /** Retry-card action — advances the real hint ladder (session.stuck). */
+  /** Retry-card action, advances the real hint ladder (session.stuck). */
   onTryHint?: () => void;
 }) {
   const t = useTranslations("learner.lesson");
@@ -998,11 +1016,11 @@ export type AacKind = "help" | "again" | "did_it" | "break";
  * AAC quick-words strip: a 2×2 grid of the four phrases a low/non-verbal
  * learner reaches for most. Tapping speaks the phrase and routes to the
  * matching support (stuck ladder / re-speak prompt / break), with every tap
- * logged as a stage_help_request `{ aac: … }` event — the caller (TutorStage)
+ * logged as a stage_help_request `{ aac: … }` event, the caller (TutorStage)
  * owns speech + actions so this stays a pure surface. On the Pad it sits in
  * the live rail (right-rail card); phones render the SAME card in the lesson
  * column. Which profiles see it comes from the SHARED presentation contract
- * (lessonShellPresentation().showAacStrip — Non-Verbal, W2 §4.8/§7), never a
+ * (lessonShellPresentation().showAacStrip, Non-Verbal, W2 §4.8/§7), never a
  * per-screen rule. Every cell is a switch-scan target (design §5: all
  * actionable controls reachable).
  */
@@ -1050,15 +1068,15 @@ export function AacQuickWords({ tutorName, disabled, onTap }: {
 
 
 // ---------------------------------------------------------------------------
-// Agent experience (Design: AIVO Learner Shell spec §2 — typed action states,
+// Agent experience (Design: AIVO Learner Shell spec §2, typed action states,
 // confirm-first offers). Mobile renderers over the SAME hook fields the web
 // shell consumes: view.agentStatus / view.agentSay / view.agentBreakOffer /
-// view.agentEndEarlyOffer. Honesty rules are inherited from the hook — the
+// view.agentEndEarlyOffer. Honesty rules are inherited from the hook, the
 // status record is set ONLY for actions that really applied, so nothing here
 // can announce an action that did not happen.
 // ---------------------------------------------------------------------------
 
-/** OS reduce-motion signal — wins even when the render profile is unset
+/** OS reduce-motion signal, wins even when the render profile is unset
  *  (same pattern as explainerShell's player). */
 function useOsReducedMotion(): boolean {
   const [reduced, setReduced] = React.useState(false);
@@ -1077,13 +1095,13 @@ function useOsReducedMotion(): boolean {
 export const AGENT_STATUS_VISIBLE_MS = 4000;
 
 /**
- * AgentStatusLine — the shell's visible acknowledgment of an accepted agent
+ * AgentStatusLine, the shell's visible acknowledgment of an accepted agent
  * action, near the stage counter. One approved sentence per action kind
  * (registry: AGENT_ACTION_STATUS_KEYS in @aivo/lesson-shell), shown ~4s and
- * then cleared — never a spinner, never provider/model text. One polite
+ * then cleared, never a spinner, never provider/model text. One polite
  * announcement channel per platform: the mounted accessibilityLiveRegion
  * serves Android; iOS (no live regions) goes through the app's existing
- * announce util (AccessibilityInfo.announceForAccessibility — the
+ * announce util (AccessibilityInfo.announceForAccessibility, the
  * RecoveryCard/StateKit pattern). Nothing here steals focus.
  */
 export function AgentStatusLine({ status }: {
@@ -1094,7 +1112,7 @@ export function AgentStatusLine({ status }: {
   const [expired, setExpired] = React.useState(false);
 
   // Unknown kinds render nothing (the map is the closed vocabulary), and
-  // `say` maps to null by design — its full text renders in AgentSayBubble.
+  // `say` maps to null by design, its full text renders in AgentSayBubble.
   const keyName = status ? (AGENT_ACTION_STATUS_KEYS[status.kind] ?? null) : null;
   const text = status && !expired && keyName ? t(keyName) : null;
 
@@ -1103,7 +1121,7 @@ export function AgentStatusLine({ status }: {
     setExpired(false);
     const key = AGENT_ACTION_STATUS_KEYS[status.kind] ?? null;
     // iOS: live regions are Android-only, so announce through the existing
-    // util — once per applied action, keyed on appliedAt.
+    // util, once per applied action, keyed on appliedAt.
     if (key && Platform.OS === "ios") AccessibilityInfo.announceForAccessibility?.(t(key));
     const timer = setTimeout(() => setExpired(true), AGENT_STATUS_VISIBLE_MS);
     return () => clearTimeout(timer);
@@ -1121,11 +1139,11 @@ export function AgentStatusLine({ status }: {
 }
 
 /**
- * AgentSayBubble — the coach `say` surface: the tutor's accepted utterance
+ * AgentSayBubble, the coach `say` surface: the tutor's accepted utterance
  * rendered COMPLETE (never streamed, never truncated) under the tutor emoji +
  * "{tutor} says:" prefix, above the support bar. Long text scrolls inside the
- * bubble (~3 lines visible). It never steals focus — the polite live region
- * announces — and it is reachable by the scan bar: activating it reads the
+ * bubble (~3 lines visible). It never steals focus, the polite live region
+ * announces, and it is reachable by the scan bar: activating it reads the
  * line aloud (the same accommodation-aware path the read-aloud support uses).
  */
 export function AgentSayBubble({ text, tutor, onSpeak }: {
@@ -1168,7 +1186,7 @@ export function AgentSayBubble({ text, tutor, onSpeak }: {
 }
 
 /**
- * AgentOfferSheet — ONE bottom-sheet dialog for both confirm-first agent
+ * AgentOfferSheet, ONE bottom-sheet dialog for both confirm-first agent
  * offers (break / early wrap-up), driven by props. The agent only ASKS; the
  * learner's explicit answer runs the existing flows (accept → startBreak via
  * acceptAgentBreak; finish → confirmAgentEndEarly + the caller's exit path).
@@ -1187,7 +1205,7 @@ export function AgentSayBubble({ text, tutor, onSpeak }: {
  */
 export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }: {
   offer: "break" | "endEarly";
-  /** renderProfile.reducedMotion — the OS setting still wins on its own. */
+  /** renderProfile.reducedMotion, the OS setting still wins on its own. */
   reducedMotion?: boolean;
   onAccept: () => void;
   onKeepGoing: () => void;
@@ -1244,7 +1262,7 @@ export function AgentOfferSheet({ offer, reducedMotion, onAccept, onKeepGoing }:
               <Text style={s.offerKeepText}>{keepLabel}</Text>
             </Pressable>
           </ScanTarget>
-          {/* In-modal Move/Select controls (spec §10) — nothing while off. */}
+          {/* In-modal Move/Select controls (spec §10), nothing while off. */}
           <ScanControlBar inline />
         </View>
       </View>
@@ -1269,7 +1287,7 @@ const STATE_COPY: Record<SystemState, { title: string; sub: string; retry?: bool
   learner_inactive: { title: "states.inactiveTitle", sub: "states.inactiveSub" },
 };
 
-/** specs/04 system states — never blame the learner, always a way forward.
+/** specs/04 system states, never blame the learner, always a way forward.
  *  The gate REASON is always surfaced (entitlement, quota, baseline, …),
  *  never a generic retry loop. */
 export function SystemStateCard({ state, tutorName, context, onRetry, onBack, onStartBaseline }: {
@@ -1298,7 +1316,7 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
           </Pressable>
         </ScanTarget>
       ) : null}
-      {/* The warm-up gate gets a real way forward, not just an explanation —
+      {/* The warm-up gate gets a real way forward, not just an explanation, 
           the same "Start my warm-up" CTA the web gate offers. */}
       {state === "baseline_required" && onStartBaseline ? (
         <ScanTarget onActivate={onStartBaseline} label={t("states.baselineCta")} radius={RADIUS.md}>
@@ -1360,7 +1378,7 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
   );
 }
 
-/** Completion — rendered ONLY after the server confirmed the completion write
+/** Completion, rendered ONLY after the server confirmed the completion write
  *  (useLessonSession status "complete" carries the durable SessionSummary). */
 export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onDone: () => void }) {
   const t = useTranslations("learner.lesson");
@@ -1375,7 +1393,7 @@ export function CompleteCard({ summary, onDone }: { summary: SessionSummary; onD
         <Stat label={t("completeMastery")} value={`${summary.masteryFrom}→${summary.masteryTo}`} />
       </View>
       {/* Confidence journey (design: "How it felt" on the completion sheet).
-          Rendered only from REAL captured check-in/reflect chips — a missing
+          Rendered only from REAL captured check-in/reflect chips, a missing
           side shows a dash, never an invented feeling. */}
       {conf?.start || conf?.end ? (
         <View style={s.confRow}>
@@ -1517,7 +1535,7 @@ const s = StyleSheet.create({
   aacBtnText: { fontSize: 12, fontWeight: "800", color: C.ink },
   aacNote: { marginTop: 8, fontSize: 10.5, color: C.muted, fontWeight: "700" },
 
-  // Phone stage counter — the one-line roadmap summary (spec §2).
+  // Phone stage counter, the one-line roadmap summary (spec §2).
 
   // Phone bottom support bar + "⋯" bottom sheet. Pill targets sit on the
   // 48px floor (spec §2 target sizes).
@@ -1528,7 +1546,7 @@ const s = StyleSheet.create({
   // Today's-plan block, phone-sized).
 
   // Agent status line (spec §2 typed action states): small, calm, near the
-  // stage counter. Text only — never a spinner.
+  // stage counter. Text only, never a spinner.
   agentStatusText: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8, textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10, ...shadow(2) },
 
   // Agent say bubble: tutor-prefixed COMPLETE utterance; long text scrolls

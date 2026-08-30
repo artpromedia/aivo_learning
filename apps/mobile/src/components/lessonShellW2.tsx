@@ -1,37 +1,51 @@
 /**
- * W2 lesson-shell chrome — the mobile renderers of the Aivo redesign's
+ * W2 lesson-shell chrome, the mobile renderers of the Aivo redesign's
  * adaptive lesson shell grammar (docs/design-implementation/specs/w2-spec.md),
  * mirroring apps/web/src/components/learner/lesson-shell/* semantically:
  * the SAME shared machine (useLessonSession), the SAME presentation contract
  * (lessonShellPresentation from @/components/home/contract) and the SAME
- * learner.lesson.* catalog — rendered platform-appropriately.
+ * learner.lesson.* catalog, rendered platform-appropriately.
  *
- *   • SessionChip / deriveSessionChipState — W2 §8 session states. "saved" is
+ *   • SessionChip / deriveSessionChipState, W2 §8 session states. "saved" is
  *     the resting truth; every other state comes from REAL machine state
  *     (status "saving"/"complete", the app's real offline signal, a real
  *     resume). Nothing here can fabricate a state.
- *   • LessonShellHeader — W2 §4.1: tutor identity from the canonical registry
+ *   • LessonShellHeader, W2 §4.1: tutor identity from the canonical registry
  *     art (TutorTile) + subject pill + promise (both hidden on phone),
  *     session chip, labeled Save & exit ("Exit" on phone).
- *   • StageRoadmap — W2 §4.3: "My lesson" side rail (tablet) or the top
+ *   • StageRoadmap, W2 §4.3: "My lesson" side rail (tablet) or the top
  *     segment bar (phone), driven by shellPresentation.stageUi.
- *   • PromptCard — W2 §4.4: tutor-accent strip, "{Stage} · with {Tutor}"
+ *   • PromptCard, W2 §4.4: tutor-accent strip, "{Stage} · with {Tutor}"
  *     kicker, the prompt as the step heading, 44px read-aloud control.
- *   • SupportLauncher + SupportSheet — W2 §4.7: ONE consolidated Support
- *     control (🛟 FAB on phone, rail pill on tablet) opening a bottom sheet
- *     with the eight supports in prototype order, profile-filtered by the
- *     shared contract; the hint entry drives the REAL server ladder and the
- *     final rung reviews the attempt with the tutor — never an answer.
- *   • PreSymbolicLesson — W2 §3: the bespoke cause-and-effect screen that
- *     REPLACES the shell at profile 5 (one tile that speaks through the real
- *     speech seam and logs a real session event; Help/Break; zero animation).
+ *   • SupportLauncher + SupportSheet, W2 §4.7 + redesign D1 (board 2b): ONE
+ *     consolidated Support control (🛟 FAB on phone, rail pill on tablet)
+ *     opening a bottom sheet with the supports in the fixed board order plus
+ *     a pinned emergency-help row. RULE 6: nothing is ever filtered out. The
+ *     shared contract's supportRepresentation record decides only how each
+ *     item is DRAWN (full · compact · iconic), the label is always the whole
+ *     localized string (no first-word splitting: it broke CJK), and the hint
+ *     entry drives the REAL server ladder, the final rung reviewing the
+ *     attempt with the tutor, never an answer.
+ *   • ResponseMethodSheet, redesign D1 (board 2c): the in-lesson sheet
+ *     listing all eight response methods. Switching applies to this session
+ *     immediately; persistence and its honest failure state belong to the
+ *     shared session hook (setResponseMethod / responseMethodSaved).
+ *   • PreSymbolicLesson, W2 §3: the bespoke cause-and-effect screen that
+ *     REPLACES the shell at the pre-symbolic profile (one tile that speaks
+ *     through the real speech seam and logs a real session event; Help/Break;
+ *     zero animation). Tile words come from learner.lesson.presym.tiles.*.
  */
 import * as React from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import type { TutorShellIdentity } from "@aivo/lesson-shell";
-import type { LessonShellPresentation } from "@/components/home/contract";
+import type { ResponseMethod, TutorShellIdentity } from "@aivo/lesson-shell";
+import type {
+  LessonShellPresentation,
+  SupportRepresentation,
+  SupportRepresentationId,
+} from "@/components/home/contract";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
 import { TutorTile } from "@mobile/components/TutorTile";
@@ -51,11 +65,11 @@ export type LessonSessionChipState =
   | "complete";
 
 /**
- * W2 §8 session-state derivation — the exact rule the web shell uses
+ * W2 §8 session-state derivation, the exact rule the web shell uses
  * (LessonShellClient): offline wins, then the machine's own saving/complete,
  * then a REAL resume flash, and "saved" as the resting truth (the event log
  * persists durably). `offline` must be the app's real connectivity signal
- * (the hook's online mirror OR a non-empty durable outbox) — never invented.
+ * (the hook's online mirror OR a non-empty durable outbox), never invented.
  */
 export function deriveSessionChipState(args: {
   offline: boolean;
@@ -103,18 +117,18 @@ export interface LessonShellHeaderProps {
   narrow: boolean;
   /**
    * W2 §8 chip state, or null while no session is real yet (loading, gates,
-   * resume offer, completeError) — the chip never claims a resting "Saved"
+   * resume offer, completeError), the chip never claims a resting "Saved"
    * before the machine has one.
    */
   sessionState: LessonSessionChipState | null;
   onExit: () => void;
   exiting?: boolean;
-  /** Production chrome slot (Focus status chip) — kept beside the session chip. */
+  /** Production chrome slot (Focus status chip), kept beside the session chip. */
   children?: React.ReactNode;
 }
 
 /**
- * W2 §4.1 shell header: registry avatar art (TutorTile — the canonical
+ * W2 §4.1 shell header: registry avatar art (TutorTile, the canonical
  * @aivo/lesson-shell identity, same source as web's tutor art) · name ·
  * subject pill + promise (wide only) · session chip · labeled Save & exit.
  */
@@ -269,7 +283,7 @@ export interface PromptCardProps {
 /**
  * W2 §4.4 prompt card: white card with a 5px tutor-accent top strip, the
  * "{Stage} · with {Tutor}" kicker, the prompt as the step heading, and the
- * 44px read-aloud control. Identity art lives in the shell header — the card
+ * 44px read-aloud control. Identity art lives in the shell header, the card
  * carries the accent, not the avatar.
  */
 export function PromptCard({ tutor, stageKey, text, largeText, autoRead, onReadAloud }: PromptCardProps) {
@@ -336,7 +350,7 @@ export function SupportLauncher({ variant, onOpen }: SupportLauncherProps) {
 
 export interface SupportSheetProps {
   tutor: TutorShellIdentity;
-  /** The SHARED presentation contract — filtering/compaction never hand-coded. */
+  /** The SHARED presentation contract, representation never hand-coded. */
   presentation: LessonShellPresentation;
   /** SERVER-revealed hints for the current step (view.revealedHints). */
   revealedHints: string[];
@@ -346,16 +360,22 @@ export interface SupportSheetProps {
   onAnotherWay: () => void;
   /** The REAL server hint ladder (the shared hook's stuck()). */
   onHint: () => void;
-  /** Opens the real in-lesson tutor chat (review — never an answer). */
+  /** The in-lesson scratch surface, a floor support, never a dead control. */
+  onScratchpad: () => void;
+  /** Opens the real in-lesson tutor chat (review, never an answer). */
   onAskTutor: () => void;
   onBreak: () => void;
-  /** AAC & input settings — a real destination, never a dead control. */
+  /** Replays THIS step's prompt (and read-aloud script) via the speak seam. */
+  onRepeat: () => void;
+  /** Opens the in-lesson response-method sheet (board 2c). Never leaves the lesson. */
   onAacInput: () => void;
   onSaveExit: () => void;
+  /** Pinned emergency-help row. Never gated, never asks why. */
+  onEmergencyAssist: () => void;
 }
 
 interface SupportItem {
-  id: string;
+  id: SupportRepresentationId;
   emoji: string;
   label: string;
   sub: string;
@@ -363,14 +383,19 @@ interface SupportItem {
 }
 
 /**
- * W2 §4.7 support bottom sheet: the eight supports in the prototype's fixed
- * order — read aloud · show me differently · hint · scratchpad · ask tutor ·
- * take a break · AAC & input · save & exit — filtered by the shared
- * contract's hiddenSupportItems, first-word labels (subs hidden) for
- * Low/Non-Verbal. Scratchpad is omitted on this surface exactly as on web
- * (no in-lesson scratchpad exists — no dead controls). The hint box is fed
- * by the SERVER's revealed hints; its final rung opens the tutor chat to
- * review the attempt together.
+ * D1 support bottom sheet (board 2b): the supports in the fixed order
+ * read aloud · show me differently · hint · scratchpad · ask tutor · take a
+ * break · say it again · AAC & input · save & exit, plus the pinned
+ * emergency-help row. RULE 6: nothing is ever filtered out. The shared
+ * contract's supportRepresentation record decides only how each item is
+ * DRAWN, per id:
+ *   full    emoji + label + sub-line
+ *   compact emoji + label (no sub-line)
+ *   iconic  bigger icon on a bigger target, label STILL rendered
+ * The label is always the whole localized string (the old first-word
+ * compaction produced nonsense in CJK and one-word locales) and is never
+ * emoji-only. The hint box is fed by the SERVER's revealed hints; its final
+ * rung opens the tutor chat to review the attempt together.
  */
 export function SupportSheet({
   tutor,
@@ -381,26 +406,51 @@ export function SupportSheet({
   onReadAloud,
   onAnotherWay,
   onHint,
+  onScratchpad,
   onAskTutor,
   onBreak,
+  onRepeat,
   onAacInput,
   onSaveExit,
+  onEmergencyAssist,
 }: SupportSheetProps) {
   const t = useTranslations("learner.lesson.support");
+  const tFocus = useTranslations("learner.focus");
   const insets = React.useContext(SafeAreaInsetsContext);
 
-  const all: SupportItem[] = [
+  // support_opened fires once per open (the sheet unmounts when closed, so a
+  // mount IS the open transition, a re-render never re-reports it).
+  const openedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (openedRef.current) return;
+    openedRef.current = true;
+    trackLearnerEvent("support_opened", { mode: presentation.mode });
+  }, [presentation.mode]);
+
+  const items: SupportItem[] = [
     { id: "read_aloud", emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud },
     { id: "show_differently", emoji: "🔁", label: t("showDifferently"), sub: t("showDifferentlySub"), onPress: onAnotherWay },
     { id: "hint", emoji: "💡", label: t("hint"), sub: t("hintSub"), onPress: onHint },
+    { id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
     { id: "ask_tutor", emoji: "💬", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
     { id: "break", emoji: "🫧", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
+    { id: "repeat", emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat },
     { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
     { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];
-  const items = all.filter((item) => !presentation.hiddenSupportItems.has(item.id));
-  const compact = presentation.compactSupportLabels;
-  const compactLabel = (label: string) => label.split(/\s+/)[0] ?? label;
+  // Rule 6: a support is re-presented, never removed. The complete record
+  // covers every id in every mode; an id it somehow misses draws "full",
+  // never disappears.
+  const representationFor = (id: SupportRepresentationId): SupportRepresentation =>
+    presentation.supportRepresentation[id] ?? "full";
+  // Every tile clears 72px (84px iconic), and the mode's own floor
+  // (safe_unknown asks for 72px+) raises all of them together.
+  const tileMinHeight = (rep: SupportRepresentation) =>
+    Math.max(rep === "iconic" ? 84 : 72, presentation.vars.hitTarget);
+  const press = (item: SupportItem, rep: SupportRepresentation) => {
+    trackLearnerEvent("support_used", { id: item.id, representation: rep });
+    item.onPress();
+  };
 
   const hintCount = revealedHints.length;
   const totalRungs = hintsTotal || hintCount;
@@ -410,7 +460,7 @@ export function SupportSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={w.sheetWrap}>
-        {/* The scrim is the leave-without-choosing path — scannable too. */}
+        {/* The scrim is the leave-without-choosing path, scannable too. */}
         <ScanTarget onActivate={onClose} label={t("closeAria")} radius={0} style={{ flex: 1 }}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("closeAria")} testID="lesson-support-scrim" />
         </ScanTarget>
@@ -436,27 +486,47 @@ export function SupportSheet({
             </ScanTarget>
           </View>
           <View style={w.sheetGrid}>
-            {items.map((item) => (
-              <ScanTarget key={item.id} onActivate={item.onPress} label={item.label} radius={RADIUS.md} style={w.sheetCell}>
-                <Pressable
-                  onPress={item.onPress}
-                  accessibilityRole="button"
-                  accessibilityLabel={item.label}
-                  testID={`support-item-${item.id}`}
-                  style={w.sheetItem}
-                >
-                  <Text style={{ fontSize: 22 }} accessibilityElementsHidden>{item.emoji}</Text>
-                  <Text style={w.sheetItemLabel} numberOfLines={1}>
-                    {compact ? compactLabel(item.label) : item.label}
-                  </Text>
-                  {!compact ? (
-                    <Text style={w.sheetItemSub} numberOfLines={1}>{item.sub}</Text>
-                  ) : null}
-                </Pressable>
-              </ScanTarget>
-            ))}
+            {items.map((item) => {
+              const rep = representationFor(item.id);
+              return (
+                <ScanTarget key={item.id} onActivate={() => press(item, rep)} label={item.label} radius={RADIUS.md} style={w.sheetCell}>
+                  <Pressable
+                    onPress={() => press(item, rep)}
+                    accessibilityRole="button"
+                    accessibilityLabel={item.label}
+                    testID={`support-item-${item.id}`}
+                    style={[w.sheetItem, { minHeight: tileMinHeight(rep) }]}
+                  >
+                    <Text style={{ fontSize: rep === "iconic" ? 30 : 22 }} accessibilityElementsHidden>{item.emoji}</Text>
+                    {/* The label is ALWAYS rendered, whole, in every
+                        representation, it WRAPS rather than truncating. */}
+                    <Text style={[w.sheetItemLabel, rep === "iconic" && w.sheetItemLabelIconic]}>
+                      {item.label}
+                    </Text>
+                    {rep === "full" ? (
+                      <Text style={w.sheetItemSub}>{item.sub}</Text>
+                    ) : null}
+                  </Pressable>
+                </ScanTarget>
+              );
+            })}
           </View>
-          {/* Hint ladder — the SERVER's revealed rungs for THIS step. */}
+          {/* Pinned emergency help. Outside the representation ladder on
+              purpose: the same size and the same words at every mode, never
+              gated behind a reason, and it never asks why. */}
+          <ScanTarget onActivate={() => { trackLearnerEvent("support_used", { id: "emergency_help" }); onEmergencyAssist(); }} label={tFocus("emergency")} radius={RADIUS.md}>
+            <Pressable
+              onPress={() => { trackLearnerEvent("support_used", { id: "emergency_help" }); onEmergencyAssist(); }}
+              accessibilityRole="button"
+              accessibilityLabel={tFocus("emergency")}
+              testID="support-item-emergency_help"
+              style={[w.emergencyRow, { minHeight: Math.max(56, presentation.vars.hitTarget) }]}
+            >
+              <Text style={{ fontSize: 22 }} accessibilityElementsHidden>🆘</Text>
+              <Text style={w.emergencyRowText}>{tFocus("emergency")}</Text>
+            </Pressable>
+          </ScanTarget>
+          {/* Hint ladder, the SERVER's revealed rungs for THIS step. */}
           {hintCount > 0 ? (
             <View style={w.hintBox} accessibilityLiveRegion="polite" testID="support-hint-box">
               <Text style={w.hintHeader}>{t("hintHeader", { n: rung, total: totalRungs })}</Text>
@@ -479,7 +549,185 @@ export function SupportSheet({
               </ScanTarget>
             </View>
           ) : null}
-          {/* The Modal window occludes the app-root scan bar — host the
+          {/* The Modal window occludes the app-root scan bar, host the
+              Move/Select controls in here (SwitchScan hoist pattern). */}
+          <ScanControlBar inline />
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Response methods (redesign D1, board 2c)
+// ---------------------------------------------------------------------------
+
+/** Board 2c order; the wire enum happens to differ. */
+export const RESPONSE_METHOD_ORDER: readonly ResponseMethod[] = [
+  "tap",
+  "voice",
+  "type",
+  "move",
+  "aac",
+  "switch",
+  "partner",
+  "look",
+];
+
+/** The glyph is decoration; the label is the name (never emoji-only). */
+const METHOD_EMOJI: Readonly<Record<ResponseMethod, string>> = {
+  tap: "👆",
+  voice: "🎤",
+  type: "⌨️",
+  move: "🧮",
+  aac: "🅰️",
+  switch: "🔘",
+  partner: "🤝",
+  look: "👀",
+};
+
+export interface ResponseMethodSheetProps {
+  /** The method in force for this session, or null when none was chosen. */
+  current: ResponseMethod | null;
+  /**
+   * Methods an adult configured in the learner's accessibility profile.
+   * Nothing here is ever hidden or disabled because of it: the learner can
+   * always add or switch for this session. The list exists so MAKING that
+   * change permanent routes to the adult workflow instead of quietly
+   * rewriting a support someone else put in place.
+   */
+  adultRequired?: readonly ResponseMethod[];
+  /**
+   * True when the last choice is live in this lesson but did not persist for
+   * next time (offline, or the server refused the write). False = nothing to
+   * say, and the sheet says nothing. Never a claim that something saved.
+   */
+  notSaved?: boolean;
+  /** Applies the method to this session. Always allowed, always instant. */
+  onChoose: (method: ResponseMethod) => void;
+  /** Where a permanent change is requested from an adult. */
+  onAdultChange: () => void;
+  onClose: () => void;
+}
+
+/**
+ * The in-lesson response-method sheet (board 2c): every step ships all eight
+ * ways to answer, and the learner picks. Opened in place from the tray's
+ * "AAC & input" row, so changing how you answer never costs the lesson you
+ * are in (the old row deep-linked to the Settings screen). The client logs
+ * only the learner-analytics response_method_changed event; the SERVER logs
+ * the shell event when the write lands, so nothing double-logs.
+ */
+export function ResponseMethodSheet({
+  current,
+  adultRequired = [],
+  notSaved = false,
+  onChoose,
+  onAdultChange,
+  onClose,
+}: ResponseMethodSheetProps) {
+  const t = useTranslations("learner.lesson.responseMethod");
+  const insets = React.useContext(SafeAreaInsetsContext);
+  // Which adult-configured method the learner has just moved away from. Set
+  // only by a real choice, so the note never appears unprompted.
+  const [movedAwayFrom, setMovedAwayFrom] = React.useState<ResponseMethod | null>(null);
+
+  const choose = (method: ResponseMethod) => {
+    if (method !== current) {
+      trackLearnerEvent("response_method_changed", {
+        ...(current ? { from: current } : {}),
+        to: method,
+      });
+    }
+    // An adult-configured method is never removed from here. The switch still
+    // happens; what routes to the adult is making it stick.
+    setMovedAwayFrom(current && current !== method && adultRequired.includes(current) ? current : null);
+    onChoose(method);
+  };
+
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+      <View style={w.sheetWrap}>
+        <ScanTarget onActivate={onClose} label={t("close")} radius={0} style={{ flex: 1 }}>
+          <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("close")} testID="lesson-method-scrim" />
+        </ScanTarget>
+        <View
+          style={[w.sheet, { paddingBottom: Math.max(insets?.bottom ?? 0, 22) }]}
+          accessibilityViewIsModal
+          accessibilityLabel={t("title")}
+          testID="lesson-method-sheet"
+        >
+          <View style={w.sheetHandle} />
+          <View style={w.sheetHeader}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={w.methodTitle}>{t("title")}</Text>
+              <Text style={w.methodIntro}>{t("intro")}</Text>
+            </View>
+            <ScanTarget onActivate={onClose} label={t("close")} radius={20}>
+              <Pressable
+                onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel={t("close")}
+                testID="lesson-method-close"
+                style={w.sheetCloseBtn}
+              >
+                <Text style={{ fontSize: 15, color: C.warmInkSoft }} accessibilityElementsHidden>✕</Text>
+              </Pressable>
+            </ScanTarget>
+          </View>
+          <ScrollView style={{ maxHeight: 420 }} showsVerticalScrollIndicator={false}>
+            {RESPONSE_METHOD_ORDER.map((method) => {
+              const selected = current === method;
+              const label = t(`methods.${method}.label`);
+              return (
+                <ScanTarget key={method} onActivate={() => choose(method)} label={label} radius={RADIUS.lg}>
+                  <Pressable
+                    onPress={() => choose(method)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={label}
+                    testID={`method-item-${method}`}
+                    style={[w.methodRow, selected && w.methodRowSelected]}
+                  >
+                    <Text style={{ fontSize: 24 }} accessibilityElementsHidden>{METHOD_EMOJI[method]}</Text>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={w.methodLabel}>{label}</Text>
+                      <Text style={w.methodSub}>{t(`methods.${method}.sub`)}</Text>
+                      {selected ? (
+                        <Text style={w.methodCurrent} testID={`method-current-${method}`}>{t("current")}</Text>
+                      ) : null}
+                    </View>
+                  </Pressable>
+                </ScanTarget>
+              );
+            })}
+          </ScrollView>
+          {/* Honest persistence state. Silence means the choice is simply in
+              force; this line appears only when the write really did not land. */}
+          {notSaved ? (
+            <Text accessibilityLiveRegion="polite" style={w.methodNotSaved} testID="lesson-method-not-saved">
+              {t("notSaved")}
+            </Text>
+          ) : null}
+          {movedAwayFrom ? (
+            <View accessibilityLiveRegion="polite" style={w.methodAdultNote} testID="lesson-method-adult-note">
+              <Text style={w.methodAdultNoteTitle}>
+                {t("adultSetUp", { method: t(`methods.${movedAwayFrom}.label`) })}
+              </Text>
+              <Text style={w.methodAdultNoteBody}>{t("adultNote")}</Text>
+              <ScanTarget onActivate={onAdultChange} label={t("adultChange")} radius={RADIUS.pill}>
+                <Pressable
+                  onPress={onAdultChange}
+                  accessibilityRole="button"
+                  testID="lesson-method-adult-change"
+                  style={w.methodAdultBtn}
+                >
+                  <Text style={w.methodAdultBtnText}>{t("adultChange")}</Text>
+                </Pressable>
+              </ScanTarget>
+            </View>
+          ) : null}
+          {/* The Modal window occludes the app-root scan bar, host the
               Move/Select controls in here (SwitchScan hoist pattern). */}
           <ScanControlBar inline />
         </View>
@@ -493,47 +741,57 @@ export function SupportSheet({
 // ---------------------------------------------------------------------------
 
 /**
- * Per-tutor cause-effect emoji + word — the W2 §3 PRE map (approved copy).
- * Canonical source: apps/web/src/components/learner/lesson-shell/
- * PreSymbolicLesson.tsx PRESYM_TILES — keep the two in lockstep.
+ * Per-tutor cause-effect tile art, the W2 §3 PRE map. The tile WORD is no
+ * longer hardcoded here: it renders and SPEAKS through the shared catalog
+ * (learner.lesson.presym.tiles.<slug>), so all ten locales say the word in
+ * the learner's language.
+ * Canonical mirror: apps/web/src/components/learner/lesson-shell/
+ * PreSymbolicLesson.tsx PRESYM_TILES, keep the two in lockstep; the web
+ * sweep should consume the SAME learner.lesson.presym.tiles.* keys.
  */
-export const PRESYM_TILES: Record<string, { emoji: string; word: string }> = {
-  nova: { emoji: "🔵", word: "More!" },
-  sage: { emoji: "📖", word: "Story" },
-  spark: { emoji: "💧", word: "Splash" },
-  chrono: { emoji: "🕰️", word: "Tick" },
-  pixel: { emoji: "🤖", word: "Beep" },
-  echo: { emoji: "🎵", word: "Sound" },
-  harmony: { emoji: "💜", word: "Warm" },
-  atlas: { emoji: "🌍", word: "World" },
-  cadence: { emoji: "🥁", word: "Boom" },
-  vigor: { emoji: "🏃", word: "Go" },
-  lingua: { emoji: "👋", word: "Hola" },
-  forge: { emoji: "⚙️", word: "Turn" },
-  compass: { emoji: "⭐", word: "Next" },
-  muse: { emoji: "🎨", word: "Color" },
+export const PRESYM_TILES: Record<string, { emoji: string }> = {
+  nova: { emoji: "🔵" },
+  sage: { emoji: "📖" },
+  spark: { emoji: "💧" },
+  chrono: { emoji: "🕰️" },
+  pixel: { emoji: "🤖" },
+  echo: { emoji: "🎵" },
+  harmony: { emoji: "💜" },
+  atlas: { emoji: "🌍" },
+  cadence: { emoji: "🥁" },
+  vigor: { emoji: "🏃" },
+  lingua: { emoji: "👋" },
+  forge: { emoji: "⚙️" },
+  compass: { emoji: "⭐" },
+  muse: { emoji: "🎨" },
 };
 
 export interface PreSymbolicLessonProps {
   tutor: TutorShellIdentity;
   /** Speaks through the shell's real speech seam (session.readAloud). */
   speak: (text: string) => void;
-  /** Durable session event sink — every tap is a real logged interaction. */
+  /** Durable session event sink, every tap is a real logged interaction. */
   onTileEvent: (payload: Record<string, string | number | boolean>) => void;
-  /** Help: logs a real stage_help_request + speaks — never a dead control. */
+  /** Help: logs a real stage_help_request + speaks, never a dead control. */
   onHelp: () => void;
   onBreak: () => void;
 }
 
 /**
  * W2 §3: at the pre_symbolic profile the ENTIRE lesson shell is replaced by
- * this screen — no roadmap, no session chip, no CTA, no support tray.
+ * this screen, no roadmap, no session chip, no CTA, no support tray.
  * Motion budget is ZERO at this profile: the prototype's pulse animation is
  * intentionally not rendered, and nothing here animates.
  */
 export function PreSymbolicLesson({ tutor, speak, onTileEvent, onHelp, onBreak }: PreSymbolicLessonProps) {
   const t = useTranslations("learner.lesson.presym");
-  const tile = PRESYM_TILES[tutor.slug] ?? { emoji: tutor.emoji, word: tutor.name };
+  const mapped = PRESYM_TILES[tutor.slug];
+  // The LOCALIZED word (learner.lesson.presym.tiles.<slug>) is what renders
+  // AND what speaks, one string, one voice. A tutor outside the map falls
+  // back to its own name/emoji rather than inventing a word.
+  const tile = mapped
+    ? { emoji: mapped.emoji, word: t(`tiles.${tutor.slug}`) }
+    : { emoji: tutor.emoji, word: tutor.name };
   const tapsRef = React.useRef(0);
 
   const onTile = () => {
@@ -660,8 +918,27 @@ const w = StyleSheet.create({
   sheetGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   sheetCell: { flexBasis: "47%", flexGrow: 1 },
   sheetItem: { minHeight: 72, borderWidth: 1.5, borderColor: C.warmCardBorder, borderRadius: RADIUS.lg, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 8, paddingVertical: 8 },
-  sheetItemLabel: { fontSize: 12.5, fontWeight: "800", color: C.warmInk },
-  sheetItemSub: { fontSize: 11, fontWeight: "600", color: C.warmInkSoft },
+  sheetItemLabel: { fontSize: 12.5, fontWeight: "800", color: C.warmInk, textAlign: "center" },
+  sheetItemLabelIconic: { fontSize: 14 },
+  sheetItemSub: { fontSize: 11, fontWeight: "600", color: C.warmInkSoft, textAlign: "center" },
+  // Pinned emergency-help row (never gated): the recovery pair, full width.
+  emergencyRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 56, borderWidth: 1.5, borderColor: C.stateRecoveryFg, borderRadius: RADIUS.lg, backgroundColor: C.stateRecoveryBg, paddingHorizontal: 12, paddingVertical: 8, marginTop: 8 },
+  emergencyRowText: { fontSize: 14, fontWeight: "800", color: C.stateRecoveryFg },
+
+  // Response-method sheet (board 2c).
+  methodTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.warmInk },
+  methodIntro: { fontSize: 12.5, fontWeight: "600", color: C.warmInkSoft, marginTop: 2, fontFamily: FONT.body },
+  methodRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 64, borderWidth: 1.5, borderColor: C.warmCardBorder, borderRadius: RADIUS.lg, backgroundColor: "#fff", paddingHorizontal: 12, paddingVertical: 9, marginBottom: 8 },
+  methodRowSelected: { borderWidth: 2, borderColor: C.learnerFloorFg, backgroundColor: C.learnerFloorBg },
+  methodLabel: { fontSize: 14, fontWeight: "800", color: C.warmInk },
+  methodSub: { fontSize: 12, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
+  methodCurrent: { fontSize: 12, fontWeight: "800", color: C.learnerFloorFg, marginTop: 3 },
+  methodNotSaved: { fontSize: 12.5, fontWeight: "800", color: C.stateDegradedFg, marginTop: 10 },
+  methodAdultNote: { backgroundColor: C.stateDegradedBg, borderWidth: 1.5, borderColor: C.stateDegradedFg, borderRadius: RADIUS.lg, padding: 12, marginTop: 10 },
+  methodAdultNoteTitle: { fontSize: 13, fontWeight: "800", color: C.stateDegradedFg },
+  methodAdultNoteBody: { fontSize: 12.5, fontWeight: "600", color: C.stateDegradedFg, marginTop: 3, fontFamily: FONT.body },
+  methodAdultBtn: { minHeight: 44, alignSelf: "flex-start", borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.stateDegradedFg, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14, marginTop: 8 },
+  methodAdultBtnText: { fontSize: 13, fontWeight: "800", color: C.stateDegradedFg },
   hintBox: { backgroundColor: C.sessionSavingBg, borderWidth: 1.5, borderColor: C.sessionSavingBorder, borderRadius: RADIUS.lg, padding: 12, marginTop: 12 },
   hintHeader: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: C.sessionSavingFg, marginBottom: 4 },
   hintText: { fontSize: 13, fontWeight: "600", color: C.warnInkBrown, lineHeight: 19, fontFamily: FONT.body, marginBottom: 10 },

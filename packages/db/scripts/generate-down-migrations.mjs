@@ -1321,6 +1321,44 @@ function printRegistry() {
 // ---------------------------------------------------------------------------
 const OVERRIDES = {
   // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-29. 0245 is purely additive (one standalone table plus
+  // its two indexes). The generated reverse is already correct; the override
+  // exists to keep the rollback-analysis note the reviewer wrote, which
+  // records that the avoid signals a "stop" also writes live in
+  // learner_interest_signals and are deliberately NOT reverted here.
+  "0245_learner_interest_controls": `
+-- Rollback analysis: purely additive forward migration (one standalone table
+-- plus its two indexes, with no inbound references). Dropping it discards the
+-- learner's own pause/stop choices recorded while 0245 was live; the
+-- migrate-down runner exports the table to JSONL first
+-- (destructive-exports.json), so the rollback is lossless by default. The avoid
+-- signals a "stop" also writes live in learner_interest_signals and are NOT
+-- touched here, so a stopped interest stays out of theming after a rollback;
+-- only the pause state and the control-row provenance are lost.
+DROP INDEX IF EXISTS "learner_interest_controls_learner_idx";
+--> statement-breakpoint
+DROP INDEX IF EXISTS "learner_interest_controls_learner_slug_uidx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "learner_interest_controls";
+`,
+  // ---------------------------------------------------------------------------
+  // Reviewed 2026-08-29. 0246 is purely additive (one standalone table plus
+  // one index). Same shape as 0245: the override carries the reviewer's note
+  // that approvals already wrote through to learner_settings.accommodations,
+  // so no learner silently gains or loses a support on rollback.
+  "0246_accommodation_change_requests": `
+-- Rollback analysis: purely additive forward migration (one standalone table
+-- plus one index, with no inbound references). Dropping it discards the
+-- request ledger captured while 0246 was live; the migrate-down runner
+-- exports the table to JSONL first. Accommodations themselves are unaffected:
+-- an approval already wrote through to learner_settings.accommodations, which
+-- this rollback does not touch, so no learner silently regains or loses a
+-- support because of it.
+DROP INDEX IF EXISTS "accommodation_change_requests_learner_status_idx";
+--> statement-breakpoint
+DROP TABLE IF EXISTS "accommodation_change_requests";
+`,
+  // ---------------------------------------------------------------------------
   // Reviewed 2026-08-28. 0243 is purely additive (one nullable learners
   // column + one new table). The reverse drops learner_subject_programs —
   // discarding normalized subject-program records captured while 0243 was

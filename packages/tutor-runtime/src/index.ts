@@ -28,6 +28,7 @@ import {
   pickTheme,
   type InterestTheme,
   type LearnerInterestProfile,
+  type PickThemeOptions,
 } from "@aivo/special-interest-engine";
 
 export interface LearnerContext {
@@ -69,6 +70,16 @@ export interface PlanSessionOptions {
    * sessions must NEVER set this to true.
    */
   allowScaffold?: boolean;
+  /**
+   * Options handed to the interest engine when the session theme is picked.
+   *
+   * The runtime holds no interest state of its own: the host loads the
+   * learner's stopped/paused slugs, their sensory cautions, and any recent
+   * theme usage, and passes them in here. Without this the engine would pick
+   * from every scored interest, including ones the learner asked us to stop
+   * using. Ignored entirely when the context carries no interest profile.
+   */
+  themeOptions?: PickThemeOptions;
 }
 
 export interface SessionPlan {
@@ -204,7 +215,9 @@ export function planSession(
 
   // Pick a special-interest theme once per session — keeps activity
   // theming consistent and predictable for the learner.
-  const theme: InterestTheme | null = ctx.interestProfile ? pickTheme(ctx.interestProfile) : null;
+  const theme: InterestTheme | null = ctx.interestProfile
+    ? pickTheme(ctx.interestProfile, opts.themeOptions ?? {})
+    : null;
 
   const activities: Activity[] = [];
   for (const sc of skillsToCover.slice(0, max)) {

@@ -381,7 +381,7 @@
       "trust": "AIVO is trusted by school districts across the country to keep families’ data safe and secure."
     },
     "profile": {
-      "title": "Choose your profile",
+      "title": "Who's learning today?",
       "subtitle": "Pick your avatar, then enter your PIN.",
       "enterPin": "Enter your PIN",
       "signin": "Sign in",
@@ -390,9 +390,20 @@
       "encourageBody": "Take your time. We’re here to help you learn and grow.",
       "clear": "Clear",
       "badPin": "That PIN didn't work. Try again.",
-      "lockedTryLater": "Too many tries. Wait a little, then try again.",
-      "unavailable": "We can’t sign you in right now. Please try again soon.",
-      "addProfileNote": "New profiles are set up by a grown-up — “Add profile” goes to the parent sign-in first."
+      "lockedTryLater": "Sign-in is paused for a little while. You can try again soon, or ask a grown-up.",
+      "unavailable": "We can’t sign you in right now. That is not about your PIN. Try again soon.",
+      "addProfileNote": "New profiles are set up by a grown-up. “Add profile” goes to the parent sign-in first.",
+      "padLabel": "Number keys",
+      "deleteDigit": "Delete the last number",
+      "pinProgress": "{count} of {total} numbers entered",
+      "pinIncomplete": "Type all {total} numbers, then press Sign in.",
+      "pickFirst": "Choose who is learning first.",
+      "helpLine": "Forgot your PIN? Ask your grown-up. Help always works.",
+      "help": {
+        "title": "Want a grown-up to help?",
+        "body": "A grown-up can make you a new PIN. Nothing is lost and your work is safe.",
+        "cta": "A grown-up can sign in here"
+      }
     },
     "admin": {
       "badge": "Admin",
@@ -885,11 +896,11 @@
     "learner": {
       "who": "Who's learning today?",
       "pinPrompt": "Enter your PIN to start.",
-      "wrong": "That PIN didn't match. Try again — you've got this.",
-      "locked": "Let's take a little break. Too many tries for now — ask a grown-up if you need help.",
+      "wrong": "That PIN didn't match. Try again, you've got this.",
+      "locked": "Let's take a little break. Sign-in is paused for now, ask a grown-up if you need help.",
       "adultOnly": "Grown-ups only",
-      "exitBody": "This hands the device back to a parent, guardian, or teacher. The learner's progress is saved.",
-      "exitCta": "Switch to adult sign-in",
+      "exitBody": "This ends the learner session and returns to the adult sign-in. Learner work saves as it happens.",
+      "exitCta": "End learner session",
       "exitBack": "Back to learning",
       "brandAlt": "Aivo Learning",
       "unaffected": "Your learner can keep working. Their PIN sign-in doesn't depend on any of this."
@@ -4198,7 +4209,30 @@
         "pickTutor": "Pick a tutor",
         "pickTutorBody": "Choose who you’d like to learn with and begin a fresh quest.",
         "pickTutorCta": "Meet your tutors",
-        "orDifferentTutor": "or pick a different tutor"
+        "orDifferentTutor": "or pick a different tutor",
+        "kickerContinue": "Continue with {tutor}",
+        "kickerStart": "Start with {tutor}",
+        "kickerHomework": "Homework first",
+        "kickerPick": "Getting started",
+        "startTitle": "Ready for something new",
+        "homeworkTitle": "Homework is waiting for you.",
+        "homeworkCta": "Open homework",
+        "stepOf": "Step {step} of {total}",
+        "savedAtStep": "Saved at step {step}.",
+        "whyThis": "Why this?",
+        "dueToday": "Due today",
+        "dueTomorrow": "Due tomorrow",
+        "dueOn": "Due {date}",
+        "duePast": "Due {date}. It is still open for you.",
+        "readyOffline": "Ready offline",
+        "needsInternet": "Needs internet",
+        "why": {
+          "resumeSaved": "You saved this at step {step} of {total}.",
+          "dueSoon": "This one is due soon.",
+          "classGoal": "This is what your class is working on.",
+          "nextSkill": "This is what comes next for you.",
+          "pickTutor": "Pick someone to learn with to get started."
+        }
       },
       "homework": {
         "waiting": "{count, plural, one {# task waiting} other {# tasks waiting}}"
@@ -4214,7 +4248,7 @@
         "rewardsStars": "{stars} ⭐ earned"
       },
       "errorTitle": "Oops! Cloud couldn’t find your quests",
-      "errorBody": "Don’t worry — it happens sometimes. Let’s give it another go.",
+      "errorBody": "Don’t worry, it happens sometimes. Let’s give it another go.",
       "errorRetry": "Let’s try that again",
       "errorHelp": "Ask a grown-up",
       "greetingMorning": "Good morning, {name}",
@@ -4222,7 +4256,7 @@
       "greetingBack": "Welcome back, {name}",
       "greetingHi": "Hi, {name}",
       "subDefault": "You're doing great this week.",
-      "subOffline": "Working offline — everything still counts.",
+      "subOffline": "Working offline, everything still counts.",
       "subEmpty": "Ready when you are. No rush.",
       "subBack": "Picking up where you left off.",
       "offlineBanner": "You're offline. Your work saves on this device and syncs later.",
@@ -4231,7 +4265,7 @@
       "missionKickerNew": "Suggested next",
       "savedChip": "Saved where you left off",
       "stageMeterAria": "Stage {current} of {total}, {stage}",
-      "stageMeterLabel": "{stage} — {current} of {total} stages",
+      "stageMeterLabel": "{stage} · {current} of {total} stages",
       "ctaContinue": "Continue with {tutor}",
       "ctaResume": "Resume lesson",
       "ctaGo": "Go",
@@ -4272,14 +4306,31 @@
       "presymThen": "Then",
       "presymPlay": "Play with {tutor}",
       "presymHelp": "Help",
-      "presymBreak": "Break"
+      "presymBreak": "Break",
+      "subOneThing": "Here's your one thing to start today.",
+      "offline": {
+        "banner": "You're offline. Your work is safe on this device.",
+        "willSync": "We'll sync when you're back."
+      },
+      "stale": {
+        "asOf": "As of {when}."
+      },
+      "alsoToday": {
+        "title": "Also today",
+        "open": "Open",
+        "homeworkTitle": "Homework: {subject}",
+        "dueToday": "Due today",
+        "dueTomorrow": "Due tomorrow",
+        "dueOn": "Due {date}",
+        "duePast": "Due {date}. It is still open for you."
+      }
     },
     "stages": {
       "back": "Home",
       "coach": "Who shall we learn with today?",
       "start": "Start",
       "askGrownup": "Ask a grown-up",
-      "unlockNote": "💡 New tutors unlock as you grow — ask a grown-up to add more!",
+      "unlockNote": "💡 New tutors unlock as you grow, ask a grown-up to add more!",
       "lockedTitle": "{tutor} is locked",
       "lockedBody": "Ask a grown-up to add {tutor} to your stages when you’re ready.",
       "lockedOk": "Okay",
@@ -4328,7 +4379,7 @@
       "verbMeet": "Meet {name}",
       "verbSeeWhy": "See why",
       "verbNotify": "Notify me",
-      "restingNote": "{name} is resting right now — check back soon.",
+      "restingNote": "{name} is resting right now, check back soon.",
       "cardLocked": "{name}, {subject}, locked",
       "cardUnavailable": "{name}, {subject}, unavailable",
       "cardAria": "{name}, {subject}",
@@ -4359,7 +4410,7 @@
       "keepExploring": "Keep exploring",
       "backToTutor": "Back to {name}",
       "lockFailedTitle": "Hmm, the note didn't send",
-      "lockFailedBody": "That's okay — nothing is lost. Check your internet, or try again.",
+      "lockFailedBody": "That's okay, nothing is lost. Check your internet, or try again.",
       "readAloudAria": "Read this page aloud",
       "minutesLeft": "{count} min of learning time left this week",
       "minutesNone": "Weekly learning time reached",
@@ -4383,21 +4434,21 @@
       "languageAuto": "Auto (their language)",
       "replyUnsure": "That’s totally okay! Let’s break it into small steps. Tap where you think the answer lands. 💜",
       "replyExplain": "Sure! Let’s look at it a different way. Want to try the first part together?",
-      "replyTry": "Love that energy! 🌟 Use the surface below and tap your answer — I’ll be right here.",
+      "replyTry": "Love that energy! 🌟 Use the surface below and tap your answer, I’ll be right here.",
       "completeSaving": "Saving your work…",
       "completeTitle": "Lesson complete",
       "completeBody": "Your work was saved for this session.",
       "completeErrorTitle": "We couldn’t save your lesson",
-      "completeErrorBody": "Your answers are safe on this device — let’s try saving again.",
+      "completeErrorBody": "Your answers are safe on this device, let’s try saving again.",
       "gates": {
         "brainTitle": "A grown-up needs to say yes first",
-        "brainBody": "Your learning brain is waiting for your grown-up to approve it. Ask them to check their AIVO app — then we can start!",
+        "brainBody": "Your learning brain is waiting for your grown-up to approve it. Ask them to check their AIVO app, then we can start!",
         "brainAction": "Check again",
         "quotaTitle": "Your learning time is used up for this week",
         "quotaBody": "Amazing work this week! Your learning time fills back up soon. You can rest in the calm corner while you wait.",
         "quotaAction": "Visit the calm corner",
         "subscriptionTitle": "This stage needs a grown-up to unlock it",
-        "subscriptionBody": "This tutor isn’t part of your plan yet. Ask your grown-up to add it — you can send them a note from your stages page.",
+        "subscriptionBody": "This tutor isn’t part of your plan yet. Ask your grown-up to add it, you can send them a note from your stages page.",
         "subscriptionAction": "Back to my stages",
         "gradeTitle": "We need one quick grown-up step",
         "gradeBody": "A grown-up needs to set your grade level before lessons can start. Ask them to update it in their AIVO app.",
@@ -4413,7 +4464,165 @@
       "hold": "hold…",
       "breatheMid": "breathe",
       "out": "out…",
-      "startBreathing": "Start breathing"
+      "startBreathing": "Start breathing",
+      "return": "Whenever you're ready, no rush.",
+      "done": "I'm done",
+      "hub": {
+        "title": "Calm Space",
+        "home": "Home",
+        "subtitle": "Take what you need.",
+        "subtitleSaved": "Your lesson is saved. Take what you need.",
+        "toolsAria": "Calm tools",
+        "lowStimOn": "Low-stimulation on",
+        "lowStimOff": "Low-stimulation off",
+        "returnLesson": "Back to my lesson",
+        "returnHome": "Back to home",
+        "offline": "You're offline. Every tool here still works."
+      },
+      "tools": {
+        "breathe": {
+          "label": "Breathe",
+          "sub": "In and out, no hold"
+        },
+        "quietTimer": {
+          "label": "Quiet timer",
+          "sub": "Sit with a soft glow"
+        },
+        "grounding": {
+          "label": "Look around",
+          "sub": "Find 5 things you see"
+        },
+        "move": {
+          "label": "Move",
+          "sub": "Shake it out"
+        },
+        "stretch": {
+          "label": "Stretch",
+          "sub": "Slow and easy"
+        },
+        "calmAudio": {
+          "label": "Calm sounds",
+          "sub": "Rain, waves, hum"
+        },
+        "lowStim": {
+          "label": "Low-stim mode",
+          "sub": "Dim everything"
+        },
+        "aacNeed": {
+          "label": "I need…",
+          "sub": "Tell us with symbols"
+        },
+        "getMyAdult": {
+          "label": "Get my adult",
+          "sub": "Message right away"
+        }
+      },
+      "breathe": {
+        "title": "Breathe",
+        "in": "Breathe in",
+        "out": "And out",
+        "line": "In… and out. That's all.",
+        "noTimer": "No timer. Stay as long as you like.",
+        "steppedNote": "Motion is turned down, so the circle changes in steps.",
+        "voiceOn": "Saying it with you",
+        "voiceOff": "No sound"
+      },
+      "quietTimer": {
+        "title": "Quiet timer",
+        "body": "Sit with the glow for as long as you like.",
+        "noCount": "Nothing is counting. Nothing is saved about this.",
+        "stillNote": "Motion is turned down, so the glow stays still."
+      },
+      "grounding": {
+        "title": "Look around",
+        "s1": "Find 5 things you can see.",
+        "s2": "Find 4 things you can touch.",
+        "s3": "Find 3 things you can hear.",
+        "s4": "Find 2 things you can smell.",
+        "s5": "Take 1 slow breath."
+      },
+      "move": {
+        "title": "Move",
+        "s1": "Shake out your hands.",
+        "s2": "Roll your shoulders back.",
+        "s3": "March in place, or tap your feet.",
+        "s4": "Reach up as tall as you can.",
+        "s5": "Shake it all out one more time."
+      },
+      "stretch": {
+        "title": "Stretch",
+        "s1": "Reach both arms up, slow and easy.",
+        "s2": "Tip your head to one side, then the other.",
+        "s3": "Roll your shoulders back, twice.",
+        "s4": "Let your arms hang down and rest."
+      },
+      "steps": {
+        "back": "Back",
+        "next": "Next",
+        "noRush": "Do as many as you want. Stopping early is fine."
+      },
+      "sounds": {
+        "title": "Calm sounds",
+        "pickAria": "Pick a sound",
+        "play": "Play sound",
+        "stop": "Stop sound",
+        "playingNow": "Sound is playing.",
+        "silent": "No sound is playing.",
+        "noAudio": "This device cannot play sound here. The picture keeps the rhythm.",
+        "rain": {
+          "label": "Rain",
+          "caption": "Steady rain, soft and even, with no thunder."
+        },
+        "waves": {
+          "label": "Waves",
+          "caption": "Slow waves, rolling in and back out again."
+        },
+        "hum": {
+          "label": "Hum",
+          "caption": "One low, warm hum that stays the same."
+        }
+      },
+      "lowStim": {
+        "title": "Low-stim mode",
+        "body": "This dims the Calm Space and stops things from moving.",
+        "on": "Low-stimulation on",
+        "off": "Low-stimulation off",
+        "scope": "This changes the Calm Space only. To change every screen, go to My Learning Setup."
+      },
+      "aac": {
+        "title": "I need…",
+        "groupAria": "Things you can ask for",
+        "chosen": "I need {need}.",
+        "footer": "Get my adult always messages a trusted adult right away. It never depends on settings.",
+        "needs": {
+          "aBreak": "A break",
+          "help": "Help",
+          "bathroom": "Bathroom",
+          "water": "Water",
+          "quiet": "Quiet",
+          "feelBad": "I feel bad",
+          "getMyAdult": "Get my adult",
+          "imOkay": "I'm okay now"
+        }
+      },
+      "adult": {
+        "title": "Get my adult",
+        "body": "This messages a trusted adult right away. You never have to say why.",
+        "button": "Message my adult",
+        "tryAgain": "Try again",
+        "sending": "Sending your message.",
+        "sent": "Your adult has the message.",
+        "sentSub": "They will come to you.",
+        "queuedOffline": "You're offline. This will send when you are back online.",
+        "queuedWaiting": "This has not sent yet. It will keep trying.",
+        "queuedNotSeen": "Nobody has seen it yet. If you need someone now, tell a grown-up near you.",
+        "noAdult": "There is no adult set up on your account yet.",
+        "noAdultSub": "Tell a grown-up near you, or ask your teacher.",
+        "failed": "This did not send.",
+        "failedSub": "Tap try again, or tell a grown-up near you.",
+        "pending": "{count, plural, one {# message is waiting to send.} other {# messages are waiting to send.}}",
+        "alwaysWorks": "This button always works, online or offline."
+      }
     },
     "rewards": {
       "back": "Home",
@@ -4445,7 +4654,7 @@
       },
       "earnedOn": "Earned {date}",
       "emptyTitle": "No badges yet",
-      "emptyBody": "Finish a lesson to earn your first badge — Cloud Coach is cheering for you!",
+      "emptyBody": "Finish a lesson to earn your first badge, Cloud Coach is cheering for you!",
       "emptyCta": "Start a lesson"
     },
     "specialNeeds": {
@@ -4459,15 +4668,15 @@
       "dys": {
         "mastery": "Mastery {pct}% · gate {gate}%",
         "blend": "Lets blend the sound {sound}",
-        "beats": "Multisensory beats — see · hear · trace · build",
-        "soundBoxes": "SOUND BOXES (Elkonin) — tap each box as you say the sound",
+        "beats": "Multisensory beats: see · hear · trace · build",
+        "soundBoxes": "SOUND BOXES (Elkonin): tap each box as you say the sound",
         "gotIt": "Ive got it",
         "slower": "Slower, please",
         "break": "Take a break",
         "coachDefault": "Youre sounding these out so carefully. Tap each box, no rush. 💜",
-        "coachWin": "Amazing! Thats a win — lets try the next word when youre ready. 🎉",
+        "coachWin": "Amazing! Thats a win, lets try the next word when youre ready. 🎉",
         "coachSlow": "No problem at all. Well take it one sound at a time, nice and slow. 🐢",
-        "coachBreak": "Good idea — a calm breath is always okay. Come back whenever youre ready. 😌",
+        "coachBreak": "Good idea, a calm breath is always okay. Come back whenever youre ready. 😌",
         "adaptsTitle": "Adapts by level"
       },
       "slp": {
@@ -4482,9 +4691,9 @@
         "progress": "{mastered} of {total} sounds mastered"
       },
       "ef": {
-        "sub": "Big tasks feel smaller in chunks. Check one off whenever youre ready — no timer.",
+        "sub": "Big tasks feel smaller in chunks. Check one off whenever youre ready, no timer.",
         "energyTitle": "Energy check",
-        "energyBody": "Start with a low-energy step if youre tired — momentum builds.",
+        "energyBody": "Start with a low-energy step if youre tired, momentum builds.",
         "bufferTitle": "Buffer built in",
         "bufferBody": "A 1-day cushion is added before the real deadline, so a hard day never means a missed one."
       },
@@ -4500,7 +4709,7 @@
       "parityTitle": "Non-pointer parity",
       "done": "Done",
       "correct": "✓ thats it!",
-      "tryAgain": "— not quite, try again",
+      "tryAgain": "not quite, try again",
       "tab": {
         "ink": "Ink / handwriting",
         "geometry": "Geometry",
@@ -4528,9 +4737,9 @@
         "check": "Check"
       },
       "pad": {
-        "label": "My scratchpad — nothing here is graded",
+        "label": "My scratchpad: nothing here is graded",
         "keep": "Keep in my notes",
-        "parity": "Free space to work it out — ink, type, or voice-to-text. Never scored, never shown unless you choose. Reduces performance pressure for anxious learners."
+        "parity": "Free space to work it out: ink, type, or voice-to-text. Never scored, never shown unless you choose. Reduces performance pressure for anxious learners."
       }
     },
     "quizzes": {
@@ -4549,7 +4758,49 @@
       "sending": "Sending…",
       "submitQuiz": "Submit quiz  →",
       "answerPlaceholder": "Your answer",
-      "submitError": "Hmm, that didn’t work — let’s try again."
+      "submitError": "Hmm, that didn’t work. Let’s try again.",
+      "runner": {
+        "backToList": "Back to my quizzes",
+        "unavailableTitle": "This quiz is not open right now",
+        "unavailableBody": "Try again in a moment, or go back to your quizzes.",
+        "questionOf": "Question {n} of {total}",
+        "progressLabel": "Questions in this quiz",
+        "noTimeLimit": "No time limit",
+        "noTimeLimitNote": "There is no timer. Take as long as you need.",
+        "breakCta": "Break",
+        "breakTitle": "Taking a break",
+        "breakBody": "Your quiz waits right here. Come back whenever you are ready.",
+        "breakBack": "I’m ready to go back",
+        "finishLater": "Finish later",
+        "finishLaterTitle": "Saved for later",
+        "finishLaterBody": "Your answers and marks are saved. You can pick this quiz back up any time.",
+        "finishLaterUnsaved": "Your answers are on this screen only. Keep this tab open, or try saving again.",
+        "saveRetry": "Try saving again",
+        "resumed": "Welcome back, your answers are just as you left them.",
+        "readAloud": "Read this question to me",
+        "flag": "Come back to this one",
+        "unflag": "Take the mark off",
+        "flagged": "Marked to come back to",
+        "flagAnnounced": "Question {n} is marked to come back to.",
+        "unflagAnnounced": "Question {n} is not marked any more.",
+        "prev": "Back",
+        "next": "Next",
+        "reviewCta": "Review before I finish",
+        "reviewTitle": "Before you finish",
+        "reviewBody": "Nothing is sent until you choose to finish.",
+        "reviewAnswered": "{count, plural, one {# question answered} other {# questions answered}}",
+        "reviewUnanswered": "{count, plural, one {# question with no answer yet} other {# questions with no answer yet}}",
+        "reviewFlagged": "{count, plural, one {# question you marked} other {# questions you marked}}",
+        "reviewGoBack": "Keep working",
+        "goToQuestion": "Go to question {n}",
+        "resultTitle": "Your score",
+        "resultPoints": "{score} of {max} points",
+        "answerYourAnswer": "Your answer",
+        "trueLabel": "True",
+        "falseLabel": "False",
+        "savedNote": "Saved as you go.",
+        "notSavedNote": "Not saved yet. Your answers are on this screen only."
+      }
     },
     "lesson": {
       "stages": {
@@ -4562,7 +4813,7 @@
       },
       "stagePlan": {
         "ready": "Welcome + feelings check-in",
-        "learn": "Teach card — one idea at a time",
+        "learn": "Teach card: one idea at a time",
         "guided": "We try one together",
         "practice": "Signature activity",
         "show": "Show what you know (no-penalty first hint)",
@@ -4590,7 +4841,7 @@
       "readAloud": "Read aloud",
       "hearAgain": "Hear again",
       "autoReadOn": "Auto read-aloud on",
-      "gotItNext": "Got it — next ▸",
+      "gotItNext": "Got it, next ▸",
       "letsTryIt": "Let's try it ▶",
       "smallStep": "Small step {current} of {total}",
       "next": "Next ▸",
@@ -4601,7 +4852,7 @@
       "micListening": "Listening…",
       "micHeard": "I heard: {transcript}",
       "typeInstead": "Type it instead",
-      "speakOrType": "Say it or type it — both count the same.",
+      "speakOrType": "Say it or type it, both count the same.",
       "wordsOfDay": "Words to keep",
       "hint": "Hint",
       "anotherWay": "Another way to see it",
@@ -4621,11 +4872,11 @@
       "chatExample": "Give me an example",
       "chatWhy": "Why is this true?",
       "chatClose": "Back to the lesson",
-      "chatError": "I couldn't think of an answer just now — try again in a moment.",
+      "chatError": "I couldn't think of an answer just now, try again in a moment.",
       "chatThinking": "Thinking…",
-      "homeworkGuardrail": "🛡️ I help you learn it — I won't do it for you.",
+      "homeworkGuardrail": "🛡️ I help you learn it, I won't do it for you.",
       "breakTitle": "Break time with Cloud",
-      "breakBody": "Breathe with me. Your lesson will wait — I promise. No timers here.",
+      "breakBody": "Breathe with me. Your lesson will wait, I promise. No timers here.",
       "breakIn": "Breathe in…",
       "breakOut": "…and out",
       "breakResume": "I'm ready to keep going",
@@ -4644,7 +4895,7 @@
       "completeSaving": "Saving your lesson…",
       "completeErrorTitle": "We couldn't save your lesson",
       "completeErrorBody": "Your answers are safe on this screen. Try saving again in a moment.",
-      "offlineBanner": "📡 No internet — your saved lesson still works. Progress syncs when you're back online.",
+      "offlineBanner": "📡 No internet, your saved lesson still works. Progress syncs when you're back online.",
       "completeConfidence": "How it felt: {start} → {end}",
       "hearItFirst": "Hear it first",
       "aacTitle": "Quick words (AAC)",
@@ -4654,10 +4905,10 @@
       "aacBreak": "Break please",
       "aacNote": "Tapping speaks it out loud and tells {tutor}.",
       "moreSupports": "More supports",
-      "saveExitWaits": "Save & exit — lesson waits 7 days",
+      "saveExitWaits": "Save & exit: lesson waits 7 days",
       "todaysPlan": "Today's plan",
       "planHere": "· here",
-      "keyWordsTapToHear": "Key words — tap to hear",
+      "keyWordsTapToHear": "Key words: tap to hear",
       "inkStartOver": "Start over",
       "inkImDone": "I'm done ✨",
       "resumeTitle": "Welcome back! Want to keep going?",
@@ -4669,14 +4920,14 @@
         "statusRemediate": "Finding another way to explain it",
         "statusSwitchModality": "Switching to a more helpful activity",
         "statusInsertScaffold": "Getting a helper ready",
-        "statusEndEarly": "Let's wrap up here — great work today",
+        "statusEndEarly": "Let's wrap up here, great work today",
         "statusPresentSurface": "Setting up your workspace",
         "sayPrefix": "{tutor} says:",
         "breakOfferTitle": "Want a quick break?",
         "breakOfferYes": "Yes, break",
         "breakOfferKeep": "Keep going",
         "endEarlyTitle": "Finish for today?",
-        "endEarlyBody": "You've worked hard. We can save your spot and finish here — everything you did today is safe.",
+        "endEarlyBody": "You've worked hard. We can save your spot and finish here, everything you did today is safe.",
         "endEarlyFinish": "Finish up",
         "endEarlyKeep": "Keep going",
         "switchAnnounce": "Same idea, new way to try it: {modality}",
@@ -4696,7 +4947,7 @@
         "missingBrainCta": "Tell my grown-up",
         "missingBrainCta2": "Back to my tutors",
         "baselineTitle": "Let's find your starting point first",
-        "baselineSub": "A quick warm-up shows {tutor} where to begin. No grades — just getting to know you.",
+        "baselineSub": "A quick warm-up shows {tutor} where to begin. No grades, just getting to know you.",
         "baselineCta": "Start my warm-up",
         "baselineCta2": "Do it later",
         "entitlementTitle": "This tutor is waiting for you",
@@ -4704,7 +4955,7 @@
         "entitlementCta": "Ask a grown-up",
         "entitlementCta2": "Back to my tutors",
         "variantPreparingTitle": "Your lesson is getting ready",
-        "variantPreparingSub": "{tutor} is putting together a version that fits you just right. Nothing is lost — check back soon!",
+        "variantPreparingSub": "{tutor} is putting together a version that fits you just right. Nothing is lost, check back soon!",
         "variantPreparingCta": "Try again",
         "variantPreparingCta2": "Back to my tutors",
         "weeklyLimitTitle": "You did ALL your learning this week!",
@@ -4716,17 +4967,17 @@
         "emptyCurriculumSub": "Your teacher or grown-up is choosing what comes next. Check back soon!",
         "emptyCurriculumCta": "Back to my tutors",
         "unavailableTitle": "{tutor} is fixing something",
-        "unavailableSub": "This lesson couldn't get ready. Nothing is lost — try again in a moment.",
+        "unavailableSub": "This lesson couldn't get ready. Nothing is lost, try again in a moment.",
         "unavailableCta": "Try again",
         "unavailableCta2": "Back to my tutors",
         "inactiveTitle": "Your account is taking a rest",
         "inactiveSub": "Ask a grown-up to wake it up in their AIVO app.",
         "inactiveCta": "Back to my tutors",
         "offlineTitle": "The internet is taking a nap",
-        "offlineSub": "Don't worry — your work is saved on this device. We'll sync when it wakes up.",
+        "offlineSub": "Don't worry, your work is saved on this device. We'll sync when it wakes up.",
         "offlineCta": "Keep trying",
         "voiceTitle": "I can't hear you on this device",
-        "voiceSub": "No problem — you can tap or type everything instead.",
+        "voiceSub": "No problem, you can tap or type everything instead.",
         "voiceCta": "Continue with tap & type"
       },
       "unavailable": {
@@ -4757,10 +5008,10 @@
         "optTypeSub": "one question at a time",
         "optVoice": "Tell me about it",
         "optVoiceSub": "you talk, I write",
-        "voiceListening": "I'm listening — talk to me, then check the words below.",
+        "voiceListening": "I'm listening, talk to me, then check the words below.",
         "voiceStop": "Stop listening",
         "voiceDenied": "The microphone is turned off for AIVO on this device. You can type it instead.",
-        "voiceNothingHeard": "I didn't hear anything — try again, or type it in.",
+        "voiceNothingHeard": "I didn't hear anything, try again, or type it in.",
         "intakePrompt": "Show me tonight's homework. Pick the subject, or tell me about it.",
         "orPickSubject": "Or pick the subject and we'll start from there:",
         "subjectMath": "Math",
@@ -4773,14 +5024,14 @@
         "detected": "Found it: {banner}",
         "looksRight": "Looks right →",
         "startOver": "Pick again",
-        "uploadTooBig": "That file is too big — try a photo of one page at a time.",
+        "uploadTooBig": "That file is too big, try a photo of one page at a time.",
         "uploadError": "That upload didn't go through. Try again, or tell me about it below.",
         "tryUploadAgain": "Send my page again",
-        "offlineBanner": "You're offline. You can still add a page — I'll hold it and send it the moment you're back online. Starting needs the internet.",
+        "offlineBanner": "You're offline. You can still add a page, I'll hold it and send it the moment you're back online. Starting needs the internet.",
         "offlineTypedNote": "You can type it now; we'll find your tutor the moment you're back online.",
-        "offlineHeldTitle": "You're offline — I'm holding your page",
+        "offlineHeldTitle": "You're offline, I'm holding your page",
         "offlineHeldBody": "It will send by itself the moment you're back online. Keep this screen open.",
-        "offlineHeldCancel": "Never mind — go back",
+        "offlineHeldCancel": "Never mind, go back",
         "processingTitle": "Reading your page…",
         "processingBody": "I'm looking for the problems. This can take a few seconds.",
         "reviewEyebrow": "AIVO read your page as",
@@ -4788,7 +5039,7 @@
         "reviewProblems": "Problems I found on your page: {count}",
         "reviewTutorChip": "{subject} → {tutor}",
         "reviewNote": "You'll see every problem, made easy to read, on the next screen.",
-        "reviewStart": "Looks right — let's start",
+        "reviewStart": "Looks right, let's start",
         "reviewNotRight": "This doesn't look right",
         "reviewRetake": "Retake the photo",
         "reviewTypeInstead": "Type it instead",
@@ -4801,7 +5052,7 @@
         "subjectLabelCoding": "Coding",
         "subjectLabelOther": "Homework",
         "ocrErrTitle": "I couldn't read that page",
-        "ocrErrBody": "The photo didn't come through clearly. This happens! Try again with brighter light and the whole page in the picture — or tell me about it instead.",
+        "ocrErrBody": "The photo didn't come through clearly. This happens! Try again with brighter light and the whole page in the picture, or tell me about it instead.",
         "ocrErrRetake": "Retake the photo",
         "ocrErrType": "Type it instead",
         "ocrErrPick": "Pick the subject instead",
@@ -4812,7 +5063,7 @@
         "lockSentTitle": "Note sent to your grown-up",
         "lockSentBody": "They'll see your request. You can keep going with another subject while you wait.",
         "lockFailedTitle": "That note didn't send",
-        "lockFailedBody": "Try again in a moment — nothing was lost.",
+        "lockFailedBody": "Try again in a moment, nothing was lost.",
         "lockOther": "Try another subject",
         "unavailableTitle": "I can't read homework photos right now",
         "unavailableBody": "While it gets sorted out, you can tell me about your homework instead.",
@@ -4821,7 +5072,7 @@
         "unavailableRetry": "Try my photo again",
         "continueSection": "Continue where you left off",
         "continueItem": "{subject} · {count} problems",
-        "continueInProgress": "You started this one — pick it back up",
+        "continueInProgress": "You started this one, pick it back up",
         "continueReady": "Ready when you are"
       },
       "a11y": {
@@ -4837,18 +5088,18 @@
         "closeChat": "Close the chat",
         "exitLesson": "Exit and save your lesson",
         "soundToggle": "Turn lesson sounds on or off",
-        "ladderUsed": "{rung} — already used",
-        "ladderLocked": "{rung} — unlocks after the earlier steps",
+        "ladderUsed": "{rung}, already used",
+        "ladderLocked": "{rung}, unlocks after the earlier steps",
         "moveProgress": "{done} of {total} movements done",
         "openChat": "Ask {tutor} a question",
-        "inkCanvas": "Drawing space — draw with your finger",
+        "inkCanvas": "Drawing space: draw with your finger",
         "keyWordSpeak": "Hear the word {word}",
         "readQuestionAloud": "Read the question aloud"
       },
-      "noHintPenaltyBadge": "No hint penalty — asking is smart",
+      "noHintPenaltyBadge": "No hint penalty, asking is smart",
       "breakSaved": "Your spot is saved for 7 days. The clock never runs while you rest.",
       "homeworkBanner": "We do the thinking together. You do the learning.",
-      "homeworkCoach": "Homework mode: I’ll coach every step — the thinking stays yours.",
+      "homeworkCoach": "Homework mode: I’ll coach every step, the thinking stays yours.",
       "ladderHint": "A hint",
       "ladderStrategy": "A strategy",
       "ladderShowMe": "Show me",
@@ -4856,7 +5107,7 @@
       "movePace": "Real moves, your pace. No timer, ever.",
       "coach": {
         "ready": "One breath, then we begin.",
-        "learn": "New idea coming — small bites.",
+        "learn": "New idea coming, small bites.",
         "guided": "We do this one TOGETHER.",
         "practice": "All yours. I’m right here.",
         "show": "Show-what-you-know time. Hints still free.",
@@ -4864,8 +5115,8 @@
       },
       "hearIt": "Hear it",
       "ccLine": "CC: “{text}”",
-      "speakFallback": "I said it — tap counts too",
-      "sayItPractice": "Say it out loud — and when you have, tap the button below!",
+      "speakFallback": "I said it, tap counts too",
+      "sayItPractice": "Say it out loud, and when you have, tap the button below!",
       "stage": {
         "a11yDelete": "Delete",
         "a11yEraser": "Eraser",
@@ -4879,23 +5130,23 @@
         "a11yTenFrame": "Ten frame: {filled} of 10 filled",
         "a11yTheme": "{name} world",
         "check": "Check my answer",
-        "inkBox": "Write your answer here — {tutor} reads it",
-        "inkFallback": "I couldn't quite read your writing — tap the number pad too, so I'm sure.",
+        "inkBox": "Write your answer here, {tutor} reads it",
+        "inkFallback": "I couldn't quite read your writing, tap the number pad too, so I'm sure.",
         "ladderNudge": "A nudge",
         "ladderShowMe": "Show me",
         "ladderStrategy": "A strategy",
         "letsGo": "Let's go",
         "myAnswer": "My answer",
-        "oopsFull": "That spot is full — try another.",
+        "oopsFull": "That spot is full, try another.",
         "oopsWrongSpot": "Try a different spot.",
         "spaces": "{count} spaces",
-        "tenFrame": "Ten frame — a helper",
+        "tenFrame": "Ten frame: a helper",
         "zoneEmpty": "empty",
         "zoneFilled": "filled",
         "band": {
           "a11yAddStep": "Add {dir} step",
           "a11yAngleControls": "Angle controls",
-          "a11yCodeGrid": "Robot grid — the star is at column {x}, row {y}",
+          "a11yCodeGrid": "Robot grid: the star is at column {x}, row {y}",
           "a11yDegrees": "Current angle: {degrees} degrees",
           "a11yGrid": "Coordinate grid",
           "a11yGridPoint": "Point ({x}, {y})",
@@ -4917,8 +5168,8 @@
           "balanceReads": "The scale reads x + {left} = {right}",
           "check": "Check",
           "claimLabel": "Claim",
-          "confirmX": "x = {value} — lock it in",
-          "cornerPlaced": "Corner placed — now the area!",
+          "confirmX": "x = {value}, lock it in",
+          "cornerPlaced": "Corner placed, now the area!",
           "dirDown": "down",
           "dirLeft": "left",
           "dirRight": "right",
@@ -4931,16 +5182,16 @@
           "hintLabel": "Hint",
           "hopsCounted": "{count} hops",
           "imStuck": "I'm stuck",
-          "inkDone": "Done — show {tutor}",
+          "inkDone": "Done, show {tutor}",
           "interceptLabel": "intercept b",
-          "missAngle": "You're at {degrees}° — which way gets closer to {target}°?",
+          "missAngle": "You're at {degrees}°, which way gets closer to {target}°?",
           "missArea": "Count the grid units along each side, then multiply.",
           "missCorner": "({x}, {y}) doesn't line up with both neighbors.",
-          "missEvidence": "True fact — but does it SHOW the claim happening?",
+          "missEvidence": "True fact, but does it SHOW the claim happening?",
           "missLabel": "Keep going",
           "missLine": "Check where your line meets each starred point.",
-          "missTick": "That tick is {index}/{total} — count your hops from 0 again.",
-          "notYet": "Not yet — check the clue and try again.",
+          "missTick": "That tick is {index}/{total}, count your hops from 0 again.",
+          "notYet": "Not yet, check the clue and try again.",
           "nudge": "A nudge",
           "onTarget": "Now at {degrees}°",
           "onTargetBadge": "Right angle!",
@@ -4951,21 +5202,21 @@
           "planLabel": "Robo's plan",
           "running": "Robo is following the plan…",
           "slopeLabel": "slope m",
-          "solveTogether": "Let's do it together — {another}",
-          "solveTogetherPlain": "Let's do it together — we'll take this one as a team.",
-          "stuckEncourage": "Guessing is learning — take your best shot. I'm right here.",
+          "solveTogether": "Let's do it together, {another}",
+          "solveTogetherPlain": "Let's do it together, we'll take this one as a team.",
+          "stuckEncourage": "Guessing is learning, take your best shot. I'm right here.",
           "supportLabel": "Together we got it",
           "tapSentence": "Tap the sentence that is direct evidence for the claim.",
           "togetherWin": "Together we got it. {win}",
           "turnBigger": "Turn bigger by {degrees}°",
           "turnSmaller": "Turn smaller by {degrees}°",
-          "winFallback": "That's it — you landed it.",
+          "winFallback": "That's it, you landed it.",
           "winLabel": "You got it",
-          "xAlone": "x stands alone — x = {value}!",
-          "yourTurn": "Your turn — play it back!"
+          "xAlone": "x stands alone, x = {value}!",
+          "yourTurn": "Your turn, play it back!"
         }
       },
-      "sceneNeedsStage": "This activity plays on the big Stage — open it on a computer or bigger screen to play this part.",
+      "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",
       "explainer": {
         "offerTitle": "A quick look before we start",
         "offerBadge": "about 1½ minutes",
@@ -4986,7 +5237,7 @@
         "keyWords": "Key words",
         "sceneOf": "Scene {current} of {total} · {label}",
         "remaining": "{seconds} seconds left",
-        "pausedLine": "Paused — take your time",
+        "pausedLine": "Paused, take your time",
         "completedLine": "You're ready. Let's try it together!",
         "watchAgain": "Watch again",
         "settledLine": "Preview available anytime",
@@ -4996,7 +5247,7 @@
         "readPreview": "Read the preview",
         "soundToggle": "Sound",
         "reportLink": "Something wrong with this preview?",
-        "reportBody": "Your lesson keeps going — this just helps us fix the preview.",
+        "reportBody": "Your lesson keeps going, this just helps us fix the preview.",
         "reportSend": "Send",
         "reportCancel": "Cancel",
         "reportThanks": "Thanks! Your lesson keeps going.",
@@ -5010,7 +5261,18 @@
         "a11ySeek": "{position} of {duration}; scene {current}, {label}",
         "contentLanguageNote": "This preview is in English",
         "fullscreen": "Fullscreen",
-        "exitFullscreen": "Exit fullscreen"
+        "exitFullscreen": "Exit fullscreen",
+        "skipToLesson": "Skip to lesson",
+        "optionalIntro": "Optional intro · does not count toward your lesson",
+        "sceneCount": "Scene {current} of {total}",
+        "sceneNumber": "Scene {n}",
+        "sceneStrip": "Scenes in this preview",
+        "captionsOffChip": "Captions off",
+        "reducedMotionOn": "Reduced motion on",
+        "transcriptHeading": "Transcript",
+        "transcriptLine": "{n} · {text}",
+        "readTranscriptAloud": "Read transcript aloud",
+        "stopTranscriptAloud": "Stop reading"
       },
       "saveAndExit": "Save & exit",
       "exitShort": "Exit",
@@ -5022,10 +5284,15 @@
         "resumed": "▶ Resumed",
         "complete": "🎉 Complete",
         "resumedBanner": "Welcome back! You're right where you left off.",
-        "reconnectingBanner": "Reconnecting… your work is safe. Nothing will be lost."
+        "reconnectingBanner": "Reconnecting… your work is safe. Nothing will be lost.",
+        "error": {
+          "prepare": "We could not open this lesson. Try again.",
+          "save": "We could not save this lesson yet. Try again.",
+          "answer": "That did not save. Try again."
+        }
       },
       "feedbackOkTitle": "You reasoned it out!",
-      "feedbackRetryTitle": "Good thinking — not there yet",
+      "feedbackRetryTitle": "Good thinking, not there yet",
       "tryHint": "Try a hint",
       "promptKicker": "{stage} · with {tutor}",
       "showMe": "Show me",
@@ -5051,13 +5318,31 @@
         "saveExitSub": "Come back later",
         "hintHeader": "Hint {n} of {total}",
         "nextHint": "Next hint",
-        "reviewWithTutor": "Review my attempt with {tutor}"
+        "reviewWithTutor": "Review my attempt with {tutor}",
+        "repeat": "Say it again",
+        "repeatSub": "Hear this step again"
       },
       "presym": {
         "hearIt": "Hear it",
         "tapFor": "Tap for {word}",
         "help": "Help",
-        "break": "Break"
+        "break": "Break",
+        "tiles": {
+          "nova": "More!",
+          "sage": "Story",
+          "spark": "Splash",
+          "chrono": "Tick",
+          "pixel": "Beep",
+          "echo": "Sound",
+          "harmony": "Warm",
+          "atlas": "World",
+          "cadence": "Boom",
+          "vigor": "Go",
+          "lingua": "Hola",
+          "forge": "Turn",
+          "compass": "Next",
+          "muse": "Color"
+        }
       },
       "myLesson": "My lesson",
       "aacAria": "Quick words",
@@ -5082,19 +5367,64 @@
         "answerModeSay": "Say it",
         "mouthCueSound": "The sound:",
         "noTimers": "No timers here. Try as many times as you like. 💗",
-        "noSpeechHeard": "I didn't hear anything that time — no problem. Press again whenever you're ready.",
+        "noSpeechHeard": "I didn't hear anything that time, no problem. Press again whenever you're ready.",
         "micDeniedTitle": "Echo can't hear you yet",
-        "micDeniedBody": "The microphone is turned off for AIVO. A grown-up can turn it on in settings — or we can practice by tapping instead.",
+        "micDeniedBody": "The microphone is turned off for AIVO. A grown-up can turn it on in settings, or we can practice by tapping instead.",
         "micDeniedTapCta": "Practice by tapping",
         "micDeniedHowToCta": "How to turn it on",
         "howToTitle": "For a grown-up: turning the microphone on",
-        "howToStep1": "In this browser, tap the icon just to the left of the web address — a lock, sliders, or camera icon.",
+        "howToStep1": "In this browser, tap the icon just to the left of the web address, a lock, sliders, or camera icon.",
         "howToStep2": "Find “Microphone” in that list and set it to Allow.",
         "howToStep3": "On a phone or tablet, also check the device Settings, then your browser, then Microphone.",
         "howToStep4": "Reload this page, then press the microphone again.",
-        "howToNote": "AIVO can't switch this on by itself — a browser only lets a person turn a microphone on."
+        "howToNote": "AIVO can't switch this on by itself, a browser only lets a person turn a microphone on."
       },
-      "hearWord": "Hear “{word}”"
+      "hearWord": "Hear “{word}”",
+      "languageFallback": "This lesson is in English right now. Your language is set to {language}.",
+      "responseMethod": {
+        "title": "How do you want to answer?",
+        "intro": "Pick any way. You can change it whenever you like.",
+        "close": "Close",
+        "current": "Using this now",
+        "notSaved": "This lesson is using it now. It did not save for next time.",
+        "adultSetUp": "A grown-up set up {method} for you.",
+        "adultNote": "You can still answer any way you like right now.",
+        "adultChange": "Ask a grown-up to change it",
+        "methods": {
+          "tap": {
+            "label": "Tap a choice",
+            "sub": "Big buttons. Tap or scan to choose."
+          },
+          "voice": {
+            "label": "Say it",
+            "sub": "Say your answer out loud."
+          },
+          "type": {
+            "label": "Type it",
+            "sub": "Type your answer with the keyboard."
+          },
+          "move": {
+            "label": "Move it",
+            "sub": "Drag and drop when a step has pieces to move."
+          },
+          "aac": {
+            "label": "AAC board",
+            "sub": "Answer with symbols. Quick words stay on screen."
+          },
+          "switch": {
+            "label": "Switch access",
+            "sub": "One or two switches step through the choices."
+          },
+          "partner": {
+            "label": "Partner helps",
+            "sub": "A partner reads the choices. You signal. Your answer counts the same."
+          },
+          "look": {
+            "label": "Look or choose",
+            "sub": "Big targets. Any way you reach one counts."
+          }
+        }
+      }
     },
     "scratchPad": {
       "toolbarLabel": "Drawing tools",
@@ -5118,7 +5448,7 @@
         "l": "Thick line"
       },
       "typeInstead": "Type instead",
-      "typeInsteadHint": "Type your answer here — it counts the same as drawing.",
+      "typeInsteadHint": "Type your answer here, it counts the same as drawing.",
       "saveTyped": "Save text",
       "typedSaved": "Your text was saved.",
       "labelBank": "Labels",
@@ -5135,7 +5465,7 @@
         "ready": "Autosave is on",
         "saving": "Saving…",
         "saved": "Saved",
-        "retrying": "Offline — will retry saving"
+        "retrying": "Offline, will retry saving"
       },
       "submit": "I'm done",
       "opening": "Getting your scratch pad ready…",
@@ -5153,7 +5483,7 @@
         "tracePrompt": "Trace and write: {glyph}",
         "saved": "Nice work! Your practice was saved.",
         "aboutTitle": "About the scratch pad",
-        "aboutBody": "Write with your finger, a stylus, or a pen — or type instead. Your work saves automatically and the grown-ups you choose can celebrate it with you."
+        "aboutBody": "Write with your finger, a stylus, or a pen, or type instead. Your work saves automatically and the grown-ups you choose can celebrate it with you."
       }
     },
     "lessonLock": {
@@ -5165,7 +5495,7 @@
       "cancel": "Cancel",
       "unlock": "Unlock",
       "denied": "That passcode didn't work. Try again.",
-      "offline": "Unlocking needs an internet connection — the passcode is checked by the school server."
+      "offline": "Unlocking needs an internet connection, the passcode is checked by the school server."
     },
     "nav": {
       "home": "Home",
@@ -5179,7 +5509,9 @@
       "supports": "My supports",
       "settings": "Settings",
       "classwork": "My Classwork",
-      "ariaLabel": "Learner navigation"
+      "ariaLabel": "Learner navigation",
+      "work": "My work",
+      "setup": "My setup"
     },
     "waiting": {
       "title": "A grown-up is getting your learning adventure ready!",
@@ -5189,9 +5521,9 @@
     },
     "whyLesson": {
       "chip": "Why this lesson?",
-      "classPlan": "Your class is working on {unit} — this lesson helps you with it! 🎯",
-      "standards": "This matches what {grade} graders learn — you've got this! 🌟",
-      "fallback": "This is just right for where you are — keep going! 🚀",
+      "classPlan": "Your class is working on {unit}, this lesson helps you with it! 🎯",
+      "standards": "This matches what {grade} graders learn, you've got this! 🌟",
+      "fallback": "This is just right for where you are, keep going! 🚀",
       "close": "Close",
       "goalHeading": "Your class is working on",
       "pathHeading": "AIVO made it easier to access by",
@@ -5244,7 +5576,7 @@
       },
       "contextHeading": {
         "in_school": "Your class is working on",
-        "homeschool": "Part of your home learning plan — the one your family built",
+        "homeschool": "Part of your home learning plan: the one your family built",
         "hybrid_school_subject": "From your school program",
         "hybrid_home_subject": "From your home learning plan",
         "independent": "Chosen from your learning goals"
@@ -5254,7 +5586,9 @@
       "chip": {
         "on": "Focus is on 🎯",
         "minutesLeft": "{minutes} min left",
-        "a11y": "Focus is on, {tier}, {minutes} minutes left"
+        "a11y": "Focus is on, {tier}, {minutes} minutes left",
+        "a11yState": "Focus, {state}",
+        "a11yStateTime": "Focus, {state}, {minutes} min left"
       },
       "guard": {
         "title": "One thing at a time 🎯",
@@ -5263,7 +5597,91 @@
         "askAdult": "Ask an adult",
         "askAdultHint": "A grown-up nearby can help you finish, or end Focus from their own AIVO app."
       },
-      "degraded": "The focus helper turned off — your lesson is still protected."
+      "degraded": "Focus is paused, this device turned protection off. Your work is safe.",
+      "emergency": "Get help now",
+      "scope": {
+        "tab": "Focus on, this tab only",
+        "appPinned": "Focus on, this app is pinned",
+        "managedDevice": "Focus on, this device is set up for focus",
+        "detail": {
+          "tab": "AIVO keeps this tab on your activity. Nothing else is changed.",
+          "appPinned": "This app is pinned to the screen, so it stays in front. Nothing else is changed.",
+          "managedDevice": "An adult set this device up for focus, so it stays on your activity."
+        }
+      },
+      "state": {
+        "engaged": "Focus is on",
+        "break": "On a break",
+        "released": "Released",
+        "degraded": "Focus paused",
+        "recovery": "Adult needed",
+        "quarantine": "Quarantined",
+        "offlineExpiry": "Focus expiring",
+        "adultRelease": "Adult release"
+      },
+      "card": {
+        "break": {
+          "title": "You are on a break",
+          "body": "Focus stays on while you take a break. Your spot in the lesson is saved."
+        },
+        "released": {
+          "title": "Focus is off now",
+          "body": "This focus session has ended. You can move around AIVO again."
+        },
+        "degraded": {
+          "title": "Focus is paused",
+          "keepGoing": "You can keep going. Your work is saved."
+        },
+        "recovery": {
+          "title": "An adult needs to start focus again",
+          "body": "Focus could not start again on this device. Your work is saved and nothing is lost."
+        },
+        "quarantine": {
+          "title": "This device cannot run focus right now",
+          "body": "You can keep learning on another device, or ask an adult for help. Your work is saved."
+        },
+        "offlineExpiry": {
+          "title": "Focus finished at its end time",
+          "body": "This device could not check in, so focus ended when it was set to end. No extra time was added."
+        },
+        "adultRelease": {
+          "title": "An adult ended this focus session",
+          "body": "You can move around AIVO again."
+        },
+        "unknown": {
+          "title": "We could not check focus",
+          "body": "You can keep going, and help is always here."
+        },
+        "startedAt": "Started at {time}.",
+        "endedAt": "Ended at {time}.",
+        "endedBy": "Ended by {who}.",
+        "endedByAt": "Ended by {who} at {time}.",
+        "adultCanRestart": "An adult can start focus again from their AIVO app.",
+        "backToLesson": "Back to my lesson",
+        "goHome": "Go to home",
+        "close": "Close"
+      },
+      "reason": {
+        "capability_not_verified": "This device did not confirm it could hold focus.",
+        "capability_downgraded": "This device turned part of the protection off."
+      },
+      "by": {
+        "parent": "a grown-up at home",
+        "caregiver": "a grown-up who helps you",
+        "teacher": "your teacher",
+        "district_admin": "someone at your school",
+        "platform_support": "someone from AIVO support"
+      },
+      "assist": {
+        "hint": "You never have to say why.",
+        "sending": "Sending your message.",
+        "sent": "Your adult has the message.",
+        "queuedOffline": "You are offline. This will send when you are back online.",
+        "queuedNotSeen": "This has not sent yet. Nobody has seen it.",
+        "noAdult": "There is no adult set up on your account yet.",
+        "failed": "That did not send. You can try again.",
+        "tryAgain": "Try again"
+      }
     },
     "classwork": {
       "title": "My Classwork",
@@ -5277,13 +5695,13 @@
       "notConnectedBody": "When my school connects its classroom, my work shows up here.",
       "emptyTitle": "Nothing here right now 🎈",
       "emptyBody": "New classwork from my school will show up here.",
-      "trustNote": "AIVO helps me practice — I still turn it in, in Google Classroom.",
+      "trustNote": "AIVO helps me practice. I still turn it in, in Google Classroom.",
       "untitled": "Classwork",
-      "removedAtSource": "removed by my teacher — nothing is lost",
+      "removedAtSource": "removed by my teacher, nothing is lost",
       "checkInSource": "Check in {provider}",
       "back": "Back to My Classwork",
       "points": "{points} points",
-      "noSourceStatus": "AIVO can't see turn-in status — check in {provider}.",
+      "noSourceStatus": "AIVO can’t see turn-in status, check in {provider}.",
       "attachments": "Attachments",
       "practiceCta": "Practice with AIVO",
       "practiceStarting": "Getting practice ready…",
@@ -5291,7 +5709,7 @@
       "openIn": "Open in {provider}",
       "linkBrokenTitle": "That link didn't work",
       "linkBrokenBody": "I can open my classwork from the list instead.",
-      "wasDueStillOpen": "was due {day} — still open",
+      "wasDueStillOpen": "was due {day}, still open",
       "dueOn": "Due {day}",
       "restrictedAttachment": "Attachment from {provider}"
     },
@@ -5310,6 +5728,390 @@
         "science": "Science practice",
         "social-studies": "Social studies",
         "social_studies": "Social studies"
+      }
+    },
+    "work": {
+      "title": "My work",
+      "subtitle": "Everything to do, from your class and your tutors, in one place.",
+      "tabsLabel": "Work filters",
+      "tabToday": "Today",
+      "tabUpcoming": "Upcoming",
+      "tabNeedsLook": "Needs a look",
+      "tabDone": "Done",
+      "listLabel": "Work in this list",
+      "emptyTitle": "Nothing here right now",
+      "emptyBody": "Work from your class and your tutors shows up here.",
+      "emptyDoneTitle": "Nothing finished yet",
+      "emptyDoneBody": "Work you finish shows up here.",
+      "trustNote": "Practice here, turn work in where your class does.",
+      "addHomework": "Add homework",
+      "openQuizzes": "See all my quizzes",
+      "aivoLabel": "From AIVO",
+      "aivoShort": "A",
+      "homeworkTitle": "Homework: {subject}",
+      "homeworkTitleGeneric": "Homework",
+      "homeworkContext": "From your tutors",
+      "quizContext": "Quiz",
+      "state": {
+        "ready": "Ready to start",
+        "started": "Started",
+        "done": "Done",
+        "new": "New"
+      },
+      "response": {
+        "label": "Ways to answer",
+        "sayIt": "Say it",
+        "listening": "Listening…",
+        "readToMe": "Read to me",
+        "repeat": "Say it again",
+        "micDenied": "The microphone is off for this site. You can type your answer instead."
+      },
+      "dueToday": "Due today",
+      "dueTomorrow": "Due tomorrow",
+      "dueOn": "Due {date}",
+      "duePast": "Due {date}. It is still open for you.",
+      "removedAtSource": "your teacher removed this, nothing is lost",
+      "untitled": "Classwork",
+      "notConnectedTitle": "Your school’s classroom is not connected yet",
+      "notConnectedBody": "When your school connects its classroom, that work shows up here too.",
+      "classworkUnavailable": "Class work could not load just now. Everything else is here.",
+      "homeworkUnavailable": "Tutor homework could not load just now. Everything else is here.",
+      "quizzesUnavailable": "Quizzes could not load just now. Everything else is here."
+    },
+    "brandLogoAlt": "AIVO Learning",
+    "safeUnknown": {
+      "banner": "All the helps are on today. An adult can adjust settings anytime.",
+      "supportsAria": "Your supports",
+      "supports": {
+        "break": "Take a break",
+        "readAloud": "Read aloud",
+        "iNeed": "I need…",
+        "saveExit": "Exit and save"
+      }
+    },
+    "discovery": {
+      "seeAll": "See all {count} tutors",
+      "catalogTitle": "The whole team",
+      "catalogNote": "{count, plural, one {# tutor} other {# tutors}} · every subject stays available",
+      "tier": {
+        "core": "Core",
+        "expansion": "Expansion"
+      },
+      "preview": "Preview",
+      "previewAria": "Preview {name}",
+      "themeChip": "Examples use your interest: {interest}",
+      "why": {
+        "label": "Why:",
+        "readyRun": "This one is ready for you to start.",
+        "interest": {
+          "caregiver_pick": "Examples use {interest}, added by a grown-up.",
+          "self_pick": "Examples use {interest}, you chose it.",
+          "iep_signal": "Examples use {interest}, it is part of your learning plan.",
+          "engagement": "Examples use {interest}, you have been working with it.",
+          "system_default": "Examples use {interest}, a starting pick you can change."
+        }
+      },
+      "interest": {
+        "trigger": "Choices for this suggestion",
+        "dialogTitle": "Choices for {interest}",
+        "close": "Close",
+        "shapesExamples": "It shapes examples only.",
+        "source": {
+          "caregiver_pick": "A grown-up added this interest.",
+          "self_pick": "You picked this interest.",
+          "iep_signal": "This interest came from your learning plan.",
+          "engagement": "You have been working with this interest.",
+          "system_default": "This is a starting pick."
+        },
+        "use": "Use this interest",
+        "onNow": "On now",
+        "notToday": "Not today",
+        "somethingDifferent": "Something different",
+        "stop": "Stop using this interest",
+        "goalNote": "Your class goal never changes, only the examples do.",
+        "saving": "Saving your choice",
+        "savedUse": "{interest} is on now.",
+        "savedNotToday": "{interest} is paused for today.",
+        "savedSwap": "{interest} is paused. The next one is ready.",
+        "savedStop": "{interest} is off now.",
+        "stillOff": "{interest} stays off. A grown-up can turn it back on.",
+        "failed": "That did not save, so nothing changed. Try again."
+      }
+    },
+    "preview": {
+      "samplesTitle": "Three things we might do",
+      "honesty": "Previews are free to explore, nothing counts against limits.",
+      "samples": {
+        "math_workspace": {
+          "a": "Number line jumps",
+          "b": "Work it out on the scratchpad",
+          "c": "Pick the match"
+        },
+        "reading_room": {
+          "a": "Read a short passage",
+          "b": "Meet new words",
+          "c": "Tell what happened"
+        },
+        "discovery_lab": {
+          "a": "Look closely at a picture",
+          "b": "Say what happens next",
+          "c": "Sort what you notice"
+        },
+        "time_machine": {
+          "a": "Meet a place from the past",
+          "b": "Put events in order",
+          "c": "Say what changed"
+        },
+        "code_studio": {
+          "a": "Put the steps in order",
+          "b": "Spot the pattern",
+          "c": "Find the step that broke"
+        },
+        "voice_room": {
+          "a": "Say it with me",
+          "b": "Listen, then try it",
+          "c": "Tell a short story"
+        },
+        "calm_corner": {
+          "a": "Name how you feel",
+          "b": "Try one calm breath",
+          "c": "Practice asking for help"
+        },
+        "explorer_deck": {
+          "a": "Find it on the map",
+          "b": "Follow a route",
+          "c": "Compare two places"
+        },
+        "music_studio": {
+          "a": "Clap-along rhythms",
+          "b": "Tap pads, no reading needed",
+          "c": "Listen & match games"
+        },
+        "movement_mat": {
+          "a": "Move with the count",
+          "b": "Take a stretch break",
+          "c": "Try a balance challenge"
+        },
+        "language_cafe": {
+          "a": "Learn a greeting",
+          "b": "Hear it, then say it",
+          "c": "Match the word and the picture"
+        },
+        "maker_bench": {
+          "a": "Build from a plan",
+          "b": "Measure and check",
+          "c": "Fix what wobbles"
+        },
+        "planning_desk": {
+          "a": "Plan the next step",
+          "b": "Make a short checklist",
+          "c": "Break a big job into parts"
+        },
+        "art_studio": {
+          "a": "Try a color mix",
+          "b": "Sketch from a shape",
+          "c": "Talk about what you made"
+        }
+      }
+    },
+    "setup": {
+      "title": "My Learning Setup",
+      "subtitle": "How lessons look, sound, and listen to you, on every device.",
+      "loading": "Getting your setup ready.",
+      "readFailed": "We could not open your setup just now. Your saved choices are still safe.",
+      "retry": "Try again",
+      "saved": "Saved.",
+      "waitingToSave": "Waiting to save. This lands when you are back online.",
+      "saveFailed": "That change did not save. You can try it again.",
+      "needsAdult": "An adult needs to say yes to this one.",
+      "notYours": "This one is not yours to change here.",
+      "floor": {
+        "title": "Always here",
+        "chip": "can't be turned off",
+        "body": "These stay on for everyone, no matter what.",
+        "items": {
+          "help": "Help",
+          "break": "Break",
+          "readAloud": "Read aloud",
+          "repeat": "Repeat",
+          "showDifferently": "Show differently",
+          "scratchpad": "Scratchpad",
+          "aacInput": "AAC",
+          "saveExit": "Exit and save",
+          "emergencyHelp": "Emergency help"
+        }
+      },
+      "prefs": {
+        "title": "My preferences",
+        "body": "Change these anytime, they apply right away.",
+        "on": "On",
+        "off": "Off",
+        "pending": "Waiting to save",
+        "adultSet": "An adult turned this on",
+        "rows": {
+          "largeText": {
+            "label": "Bigger text and spacing",
+            "sub": "Larger words with more room around them"
+          },
+          "dyslexiaFriendlyFont": {
+            "label": "Easier-to-read letters",
+            "sub": "A font shaped for reading"
+          },
+          "readAloud": {
+            "label": "Read things to me",
+            "sub": "Hear the words out loud"
+          },
+          "captionsAlwaysOn": {
+            "label": "Captions on videos",
+            "sub": "Always shown"
+          },
+          "visualSupports": {
+            "label": "Pictures first",
+            "sub": "Show me with pictures before words"
+          },
+          "audioFirst": {
+            "label": "Sound first",
+            "sub": "Start with the sound, not the text"
+          },
+          "shorterSteps": {
+            "label": "Shorter steps",
+            "sub": "Smaller pieces, one at a time"
+          },
+          "extraWaitTime": {
+            "label": "Extra wait time",
+            "sub": "More time before anything moves on"
+          },
+          "breakReminders": {
+            "label": "Break reminders",
+            "sub": "A nudge to rest"
+          },
+          "extraHints": {
+            "label": "More hints",
+            "sub": "Extra nudges, never the answer"
+          },
+          "reducedMotion": {
+            "label": "Less movement",
+            "sub": "Things hold still"
+          },
+          "highContrast": {
+            "label": "Stronger contrast",
+            "sub": "Sharper colors and edges"
+          },
+          "calmAudioCues": {
+            "label": "Soft sounds",
+            "sub": "Quiet cues in the Calm Space"
+          },
+          "hapticsEnabled": {
+            "label": "Buzz feedback",
+            "sub": "A small buzz when something happens"
+          },
+          "quietCelebration": {
+            "label": "Quiet celebrations",
+            "sub": "Wins arrive as a plain line"
+          },
+          "keyboardOptimized": {
+            "label": "Answer with a keyboard",
+            "sub": "Built for typing and tab keys"
+          },
+          "aacEnabled": {
+            "label": "Answer with symbols",
+            "sub": "Use your board or your switch"
+          }
+        },
+        "aacMethod": {
+          "label": "How I use my board",
+          "sub": "Pick the way that fits you",
+          "options": {
+            "touch": "Touch",
+            "switch_1": "One switch",
+            "switch_2": "Two switches",
+            "partner_assisted": "With a partner",
+            "eye_gaze": "Eyes",
+            "head_pointer": "Head pointer"
+          }
+        },
+        "scanDelay": {
+          "label": "Scan timing",
+          "sub": "How long each choice waits for you",
+          "value": "{seconds} seconds",
+          "min": "Quicker",
+          "max": "Slower"
+        }
+      },
+      "session": {
+        "title": "Just for today",
+        "chip": "resets tonight",
+        "body": "Quick switches for this session only.",
+        "onState": "On for today",
+        "offState": "Off",
+        "items": {
+          "quietCelebration": "Fewer sounds",
+          "reducedMotion": "Less movement",
+          "extraWaitTime": "Slower pace",
+          "aacEnabled": "Answer with symbols"
+        }
+      },
+      "adult": {
+        "title": "With an adult",
+        "body": "Some changes need an adult to say yes first.",
+        "empty": "Nothing is waiting on an adult right now.",
+        "askedWithName": "Asked {name} · waiting since {when}",
+        "askedNoName": "Waiting for an adult to say yes · asked {when}",
+        "askedNoDate": "Waiting for an adult to say yes",
+        "turnOff": "Turn off “{support}”",
+        "cancel": "Cancel ask",
+        "cancelAria": "Cancel the ask about {support}",
+        "ask": "Ask an adult",
+        "askAria": "Ask an adult about {support}",
+        "adultSetBody": "Set up by an adult · ask an adult to change it",
+        "askFailed": "That ask did not go through. You can try again.",
+        "cancelFailed": "We could not cancel that ask just now."
+      }
+    },
+    "recognition": {
+      "back": "Home",
+      "title": "My wins",
+      "titleScholar": "Progress",
+      "loading": "Getting your wins…",
+      "errorTitle": "We could not open your wins",
+      "errorBody": "Your wins are safe. Try again in a moment.",
+      "listLabel": "Your wins",
+      "empty": "Wins show up as you learn.",
+      "celebrationsOn": "Celebrations on",
+      "celebrationsQuiet": "Quiet celebrations on",
+      "quietHint": "Quiet turns off the confetti, the movement and the sound. Your wins stay.",
+      "quietSaved": "Quiet celebrations are on.",
+      "celebrationsSaved": "Celebrations are on.",
+      "saveFailed": "That did not save. Try again.",
+      "privacy": "Only you and your adults see this. No rankings, ever.",
+      "optional": "Recognition is optional. Turn it off in My Learning Setup.",
+      "manage": "Manage",
+      "completeQuiet": "Lesson finished.",
+      "kind": {
+        "effort": "Kept trying",
+        "revision": "Made it better",
+        "self_advocacy": "Asked for what you need",
+        "support_use": "Used your tools",
+        "persistence": "Stuck with it",
+        "independence": "Did it yourself",
+        "mastery": "Learned something new",
+        "personal_goal": "Your goal"
+      },
+      "kindPlain": {
+        "effort": "Effort",
+        "revision": "Revision",
+        "self_advocacy": "Self-advocacy",
+        "support_use": "Support use",
+        "persistence": "Persistence",
+        "independence": "Independence",
+        "mastery": "Mastery",
+        "personal_goal": "Personal goal"
+      },
+      "evidence": {
+        "badge_first_lesson": "Finished your first lesson",
+        "badge_lessons_10": "Ten lessons finished",
+        "badge_lessons_25": "Twenty five lessons finished",
+        "milestone_lesson_completed": "Finished a lesson"
       }
     }
   },
@@ -5352,12 +6154,12 @@
     },
     "start": {
       "title": "Got homework? Let’s do it together!",
-      "body": "Show me your worksheet and I’ll help you understand it — one step at a time. I never just give answers. 💜",
+      "body": "Show me your worksheet and I’ll help you understand it, one step at a time. I never just give answers. 💜",
       "takePhoto": "Take a photo",
       "upload": "Upload from device",
       "type": "Type it instead"
     },
-    "uploadError": "Hmm, that didn’t work — let’s try again.",
+    "uploadError": "Hmm, that didn’t work, let’s try again.",
     "locked": {
       "title": "Ask a grown-up to unlock this",
       "body": "Homework help for this subject needs its tutor. We can let your grown-up know!",
@@ -5399,12 +6201,12 @@
       "hint": "💡 Give me a hint",
       "explainDiff": "❓ Explain differently",
       "takeBreak": "😌 Take a break",
-      "hintText": "Hint: take it one small step at a time — start with the first number and count from there. You’ve got this! 💜",
+      "hintText": "Hint: take it one small step at a time, start with the first number and count from there. You’ve got this! 💜",
       "explainText": "Another way to see it: picture the numbers on a number line and hop along it. Want to try the first hop?"
     },
     "done": {
       "title": "You finished your homework! 🎉",
-      "body": "You worked through all 3 questions yourself — I just helped you see the steps. That’s real learning!",
+      "body": "You worked through all 3 questions yourself, I just helped you see the steps. That’s real learning!",
       "stars": "+15 stars earned!",
       "more": "Help with more homework",
       "homeBtn": "Back home"
@@ -5437,17 +6239,17 @@
     },
     "noProblems": "I couldn’t find any problems in that one. Try a clearer photo, or type the question instead.",
     "session": {
-      "intro": "Here’s your homework! Ask me about any problem — I’ll help you figure it out, not just give answers.",
+      "intro": "Here’s your homework! Ask me about any problem, I’ll help you figure it out, not just give answers.",
       "emptyTitle": "I couldn’t read any problems from this homework",
       "emptyBody": "Let’s try again with a clearer photo, or type the question instead.",
       "backToUpload": "Try another upload",
       "composer": "Ask about a problem, or share your answer…",
-      "chatError": "Hmm, I couldn’t answer that one — let’s try sending it again.",
+      "chatError": "Hmm, I couldn’t answer that one, let’s try sending it again.",
       "finish": "I’m all done!",
       "finishing": "Saving…",
-      "finishError": "We couldn’t save your session just now — please try again.",
+      "finishError": "We couldn’t save your session just now, please try again.",
       "doneTitle": "Homework session saved!",
-      "doneBody": "Great work today — everything you did here was saved.",
+      "doneBody": "Great work today, everything you did here was saved.",
       "more": "Help with more homework"
     },
     "workspace": {
@@ -5458,12 +6260,12 @@
       "scaffoldNote": "A helper that came with this problem:",
       "answerLabel": "Your answer",
       "typedAnswerLabel": "My answer",
-      "typedAnswerPlaceholder": "Type your answer here — any try counts…",
+      "typedAnswerPlaceholder": "Type your answer here, any try counts…",
       "check": "🧠 Check my thinking",
-      "checkNeedAnswer": "Pick or type an answer first — any try counts 💛",
+      "checkNeedAnswer": "Pick or type an answer first, any try counts 💛",
       "checkSending": "Sending your answer to {name}…",
-      "checkSent": "Sent to {name} — let’s look at it together in the chat.",
-      "checkSentGeneric": "Sent — let’s look at it together in the chat.",
+      "checkSent": "Sent to {name}, let’s look at it together in the chat.",
+      "checkSentGeneric": "Sent, let’s look at it together in the chat.",
       "help": "💡 Help me start",
       "ask": "💬 Ask {name}",
       "askGeneric": "💬 Ask my tutor",
@@ -5480,7 +6282,7 @@
       "itemLabel": "Q{n}",
       "goToItem": "Go to question {n}",
       "allDone": "I’m all done",
-      "resumeBanner": "Welcome back — your questions are just as you left them.",
+      "resumeBanner": "Welcome back, your questions are just as you left them.",
       "state": {
         "not_seen": "● Not seen",
         "seen": "◐ Seen",
@@ -5495,7 +6297,7 @@
       "region": "Help ladder",
       "header": "HELP STEP {n} OF {total}",
       "next": "Next help step",
-      "last": "That’s every hint — let’s review together",
+      "last": "That’s every hint, let’s review together",
       "tryNow": "I’ll try now",
       "steps": {
         "readTogether": {
@@ -5512,11 +6314,11 @@
         },
         "seePicture": {
           "name": "See it as a picture",
-          "prompt": "Try to picture it — or draw it on your scratchpad. What would this look like as a drawing?"
+          "prompt": "Try to picture it, or draw it on your scratchpad. What would this look like as a drawing?"
         },
         "firstStep": {
           "name": "Try the first step",
-          "prompt": "What’s one small first step you could try? Just that step — any try counts."
+          "prompt": "What’s one small first step you could try? Just that step, any try counts."
         },
         "similarExample": {
           "name": "A similar example",
@@ -5524,7 +6326,7 @@
         },
         "reviewTogether": {
           "name": "Review together",
-          "prompt": "Show me your answer and we’ll look at your thinking together — not just the result."
+          "prompt": "Show me your answer and we’ll look at your thinking together, not just the result."
         }
       }
     },
@@ -5536,7 +6338,7 @@
       "close": "Back to my work",
       "placeholder": "Ask about question {n}…",
       "checkMessage": "My answer for question {n} is: “{answer}”. Can we check my thinking?",
-      "empty": "Ask about this question — I’ll help you figure it out, not just give answers."
+      "empty": "Ask about this question, I’ll help you figure it out, not just give answers."
     },
     "breakScreen": {
       "title": "Taking a break",
@@ -5549,7 +6351,7 @@
     "exitScreen": {
       "savedTitle": "Saved as you went ✓",
       "savedBody": "Your question progress saves with every step. When you come back to this homework, it will be waiting.",
-      "unsavedTitle": "Heads up — progress may not be saved",
+      "unsavedTitle": "Heads up, progress may not be saved",
       "unsavedBody": "We couldn’t reach the save service just now. Your work here really happened, but your question progress may start fresh next time.",
       "statePill": "Question {n} · {done} done · {later} saved for later",
       "keepWorking": "Keep working",
@@ -5557,7 +6359,7 @@
     },
     "summaryScreen": {
       "title": "Today’s session",
-      "sub": "Honest count — only what really happened",
+      "sub": "Honest count, only what really happened",
       "rowsLabel": "How each question went",
       "countDone": "{count} done",
       "countTried": "{count} tried",
@@ -5579,7 +6381,7 @@
       "title": "Scratchpad",
       "hint": "draw with mouse, finger, or stylus",
       "note": "Saves on this device · never graded",
-      "done": "Done — back to my question"
+      "done": "Done, back to my question"
     },
     "presym": {
       "caregiverNote": "🤝 Caregiver-guided: you read the question aloud; your learner answers with the big picture buttons.",
@@ -15733,7 +16535,8 @@
       "sectionUtility": "More",
       "badgeLabel": "{label}, {count} new",
       "classroomSync": "Classroom",
-      "classwork": "Classwork"
+      "classwork": "Classwork",
+      "work": "My work"
     },
     "actions": {
       "close": "Close",
@@ -18794,7 +19597,26 @@
         "off": "OFF",
         "signOut": "Sign out",
         "menu": "Menu",
-        "supportLevelA11y": "Support level {level}"
+        "supportLevelA11y": "Support level {level}",
+        "setupLink": "My learning setup",
+        "setupLinkSub": "Pick your helps and how lessons look.",
+        "tierName": {
+          "early": "Soft Meadow",
+          "middle": "Study Treehouse",
+          "high": "Focus Studio"
+        },
+        "tierBand": {
+          "early": "K–5",
+          "middle": "6–8",
+          "high": "9–12"
+        },
+        "helps": {
+          "myOwn": "I pick my helps",
+          "aLittle": "A little help on",
+          "some": "Some helps on",
+          "aLot": "Lots of helps on",
+          "every": "Every help on"
+        }
       },
       "roleBits": {
         "generated": "Generated {date}",
@@ -18879,7 +19701,14 @@
       "learnerMeta": {
         "age": "Age {age}",
         "ageUnknown": "Age not provided",
-        "streak": "{streak}-day streak"
+        "streak": "{streak}-day streak",
+        "grade": {
+          "range": "Grades {from}–{to}",
+          "single": "Grade {grade}",
+          "kindergarten": "Kindergarten",
+          "kToTwo": "Grades K–2",
+          "preK": "Pre-K"
+        }
       }
     },
     "recovery": {
@@ -20382,7 +21211,7 @@
       },
       "due": {
         "on": "Due {day}",
-        "past": "was due {day} — still open"
+        "past": "was due {day}, still open"
       },
       "source": {
         "ASSIGNED": "Assigned",

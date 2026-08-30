@@ -12,6 +12,11 @@
  *   2. a dev-only in-memory DB (PGlite/:memory:) dropped into production
  *   3. a 501 "Not Implemented" stub route
  *   4. a demo/fixture import into a production surface (check-prod-no-demo)
+ *   5. learner-safety red-team classes (check-learner-safety): a level-1
+ *      functioningLevel fallback, retired hiddenSupportItems filtering, and
+ *      banned learner vocabulary in learner.* catalog values (via the
+ *      AIVO_LEARNER_SAFETY_CATALOG override, so the real catalog is never
+ *      edited by a test)
  *
  * The probes live under real scanned service dirs but are removed in a
  * finally, and their basenames are distinctive so a crashed run is obvious.
@@ -25,12 +30,15 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** Run an auditor; return { code, stdout }. Never throws on non-zero exit. */
-function runAuditor(script) {
+/** Run an auditor; return { code, stdout }. Never throws on non-zero exit.
+ * `extraEnv` merges over process.env for auditors with env-driven overrides
+ * (e.g. check-learner-safety's AIVO_LEARNER_SAFETY_CATALOG). */
+function runAuditor(script, extraEnv = null) {
   try {
     const stdout = execFileSync("node", [path.join(ROOT, "scripts", script)], {
       cwd: ROOT,
       encoding: "utf8",
+      env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
     });
     return { code: 0, stdout };
   } catch (err) {
@@ -141,9 +149,95 @@ test("source-hygiene FAILS on editor backup residue under a production root", ()
   assert.equal(flagged, true, "auditor must flag .orig backup files");
 });
 
+// ---------------------------------------------------------------------------
+// check-learner-safety (gate learner:safety): the red-team defect classes the
+// learner experience redesign removed must be structurally unable to return.
+// Required mutation test 1 (level-1 fallback reintroduced) lives here.
+// ---------------------------------------------------------------------------
+
+test("learner-safety FAILS when a level-1 functioningLevel fallback returns", () => {
+  // Red-team class: a failed or loading learner read silently rendered the
+  // least-supported presentation instead of resolving to safe_unknown.
+  const rel = `apps/web/src/components/learner/${PROBE}`;
+  const code = `
+type LearnerRead = { status: string; data?: { functioningLevel?: 1 | 2 | 3 | 4 | 5 } | null };
+export function probeSupportLevel(read: LearnerRead): number {
+  return read.data?.functioningLevel ?? 1;
+}
+`;
+  const { pass, saw } = withProbe(rel, code, () => {
+    const { code: exit, stdout } = runAuditor("check-learner-safety.mjs");
+    return {
+      pass: exit !== 0,
+      saw: stdout.includes(PROBE) && stdout.includes("level-1 fallback reintroduced"),
+    };
+  });
+  assert.equal(pass, true, "auditor must exit non-zero when a `?? 1` level fallback returns");
+  assert.equal(saw, true, "auditor must NAME the probe file in a level-1 fallback finding");
+});
+
+test("learner-safety FAILS when hiddenSupportItems filtering is reintroduced", () => {
+  // Red-team class: support-tray items were filtered away per level. The
+  // identifier is retired; representation changes, nothing is ever removed.
+  const rel = `apps/web/src/components/learner/lesson-shell/${PROBE}`;
+  const code = `
+import { SUPPORT_FLOOR } from "@aivo/learner-ui/presentation";
+export const probePresentation = {
+  hiddenSupportItems: new Set<string>(["scratchpad", "aac_input"]),
+};
+export const probeVisible = SUPPORT_FLOOR.filter((id) => id !== "aac_input");
+`;
+  const { pass, saw } = withProbe(rel, code, () => {
+    const { code: exit, stdout } = runAuditor("check-learner-safety.mjs");
+    return {
+      pass: exit !== 0,
+      saw:
+        stdout.includes(PROBE) &&
+        stdout.includes("hiddenSupportItems") &&
+        stdout.includes("support floor filtered"),
+    };
+  });
+  assert.equal(pass, true, "auditor must exit non-zero when support filtering returns");
+  assert.equal(saw, true, "auditor must NAME the probe file for both filtering patterns");
+});
+
+test("learner-safety FAILS on banned vocabulary in a learner.* catalog value", () => {
+  // Red-team class: clinical/pressure language on learner surfaces. The probe
+  // catalog is passed via AIVO_LEARNER_SAFETY_CATALOG so the REAL en.json is
+  // never touched by a test.
+  const rel = "scripts/__tests__/__mutation_probe_catalog__.json";
+  const catalog = JSON.stringify(
+    { learner: { home: { probeBanner: "You are on level 3 today" } } },
+    null,
+    2,
+  );
+  const { pass, saw } = withProbe(rel, catalog, () => {
+    const { code: exit, stdout } = runAuditor("check-learner-safety.mjs", {
+      AIVO_LEARNER_SAFETY_CATALOG: rel,
+    });
+    return {
+      pass: exit !== 0,
+      saw:
+        stdout.includes("learner.home.probeBanner") &&
+        stdout.includes("banned learner vocabulary"),
+    };
+  });
+  assert.equal(pass, true, "auditor must exit non-zero on banned learner vocabulary");
+  assert.equal(saw, true, "auditor must report the flat learner.* key that carries it");
+});
+
 test("baseline: the auditors PASS on the real tree (no probes present)", () => {
   // Sanity check the harness itself — with no probe planted the gate is green,
   // so a failing mutation test above is caused by the probe, not a dirty tree.
   assert.equal(runAuditor("check-persistence-stubs.mjs").code, 0);
   assert.equal(runAuditor("check-source-hygiene.mjs").code, 0);
+});
+
+test("baseline: learner-safety PASSES on the untouched repo", () => {
+  // The clean-tree contract for the learner:safety gate: with no probe
+  // planted, zero findings at every severity. If this fails the tree carries
+  // a REAL regression of a red-team defect class; fix the tree, never the
+  // auditor.
+  const { code, stdout } = runAuditor("check-learner-safety.mjs");
+  assert.equal(code, 0, `learner-safety must pass on the untouched repo:\n${stdout}`);
 });
