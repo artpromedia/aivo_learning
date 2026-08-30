@@ -36,10 +36,19 @@ permissions:
 jobs:
   api-e2e:
     runs-on: ubuntu-latest
-    # Sized 35 before the W1-W6 redesign a11y/journey suites joined ui-chromium;
-    # run 32965540958 hit the cap with EVERY executed step green and the UI
-    # journeys cancelled mid-run. Dev-mode first-compiles dominate (~15m).
-    timeout-minutes: 50
+    # Sized 35 before the W1-W6 redesign a11y/journey suites joined ui-chromium,
+    # then 50; run 32965540958 hit the 35 cap and, after the learner-redesign
+    # a11y + sign-in journeys were added, runs 33289928739/33292022100 hit the
+    # 50 cap the same way — EVERY executed step green (or still running) and the
+    # UI journeys cancelled mid-shard-4 at ~48-51m, not a test failure. The
+    # redesign's many new learner routes (/learner, /learner/stage/[id],
+    # /learner/work, /learner/setup, /learner/calm, /learner/rewards, the PIN
+    # sign-in surfaces) each pay a one-time dev-mode first-compile, and four
+    # fresh-dev-server shards do not share that cache, so first-compiles now
+    # dominate well past 50m on a loaded runner (a single route was measured
+    # compiling in 163s). Raise the ceiling to fit the added surface; every
+    # sharded step still runs and asserts — nothing here is skipped or weakened.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
