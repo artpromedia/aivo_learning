@@ -483,8 +483,11 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
           </h2>
           <p className="mt-1 text-[12.5px] font-semibold text-muted">{t("prefs.body")}</p>
 
+          {/* De-emphasized lines below use text-muted, not text-muted-faint:
+              the faint tone (--fg-4) is 3.63:1 on these white cards, under the
+              4.5:1 AA floor at this size. --fg-3 stays visibly secondary. */}
           {readState === "loading" ? (
-            <p className="mt-3 text-[13px] font-bold text-muted-faint">{t("loading")}</p>
+            <p className="mt-3 text-[13px] font-bold text-muted">{t("loading")}</p>
           ) : readState === "error" ? (
             <div className="mt-3">
               <p className="text-[13px] font-bold text-muted">{t("readFailed")}</p>
@@ -530,7 +533,7 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                   >
                     {t("prefs.aacMethod.label")}
                   </label>
-                  <span className="block text-[11.5px] font-bold text-muted-faint">
+                  <span className="block text-[11.5px] font-bold text-muted">
                     {t("prefs.aacMethod.sub")}
                   </span>
                   <select
@@ -559,11 +562,11 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                   >
                     {t("prefs.scanDelay.label")}
                   </label>
-                  <span className="block text-[11.5px] font-bold text-muted-faint">
+                  <span className="block text-[11.5px] font-bold text-muted">
                     {t("prefs.scanDelay.sub")}
                   </span>
                   <div className="mt-2 flex items-center gap-3">
-                    <span className="text-[11px] font-bold text-muted-faint">
+                    <span className="text-[11px] font-bold text-muted">
                       {t("prefs.scanDelay.min")}
                     </span>
                     <input
@@ -578,7 +581,7 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                       aria-describedby="setup-scan-delay-value"
                       className="h-6 flex-1 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
                     />
-                    <span className="text-[11px] font-bold text-muted-faint">
+                    <span className="text-[11px] font-bold text-muted">
                       {t("prefs.scanDelay.max")}
                     </span>
                   </div>

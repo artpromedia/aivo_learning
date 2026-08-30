@@ -84,7 +84,9 @@ export function PrefToggleRow({
           {label}
         </span>
         {sub ? (
-          <span id={subId} className="block text-[11.5px] font-bold text-muted-faint">
+          // text-muted, not text-muted-faint: the faint tone (--fg-4) is
+          // 3.63:1 on this white row, under the 4.5:1 AA floor at this size.
+          <span id={subId} className="block text-[11.5px] font-bold text-muted">
             {sub}
           </span>
         ) : null}

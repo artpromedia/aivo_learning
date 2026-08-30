@@ -21,7 +21,14 @@ import type {
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl, authHeaders } from "./wire/base";
 
-const SETUP_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
+/**
+ * The documented setup-degrade codes: "the service is simply not configured
+ * or reachable here", never a real decline. Exported so the sibling dual
+ * transports that face OTHER services (lib/api/learner-preferences.ts against
+ * the assessment BFF) share this ONE definition instead of re-deciding which
+ * failures mean the local mirror should answer.
+ */
+export const SETUP_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
 
 function err<T>(code: string, message: string): Result<T> {
   return { status: "error", error: { code, message, ref: `AIVO-LESSON-${code}` } };

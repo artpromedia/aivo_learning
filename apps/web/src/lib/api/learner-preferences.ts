@@ -7,13 +7,19 @@
  *   · family-svc owns the accommodation-change requests, the honest path a
  *     learner takes when a support an adult turned on is not theirs to remove.
  *
- * Transport is single-tree through the BFF proxy. The sibling learner clients
- * use the F-10 `dual` helper because learning-svc routes have an in-process
- * mirror; neither of these two has a twin, so a failure is reported as a
- * failure (same posture as getQuizSession in ./learner-home). Nothing in this
- * file invents a preference, a floor, or an approver: an unanswered read
- * renders as "we could not open your setup", never as a plausible profile the
- * learner would then edit against.
+ * Transport for the STORED PROFILE is the F-10 dual pattern, exactly like the
+ * sibling learner clients: assessment-svc through the BFF proxy first, and on
+ * the documented setup-degrade codes only (the shared SETUP_CODES set) the
+ * in-process mirror /api/assessments/accessibility-preferences/:learnerId,
+ * the same contract over the web-local store. That mirror is what lets
+ * /learner/setup render its toggles on the self-contained PGlite topology. A
+ * real decline (400/403/404) is surfaced, never retried locally.
+ *
+ * The accommodation-change requests have NO local twin: family-svc alone owns
+ * them, so those calls stay single-tree and a failure is reported as a
+ * failure. Nothing in this file invents a preference, a floor, or an
+ * approver: an unanswered read renders as "we could not open your setup",
+ * never as a plausible profile the learner would then edit against.
  *
  * THE REFUSAL VOCABULARY IS THE POINT OF THIS MODULE. assessment-svc answers
  * a learner who tries to switch a required support OFF with
@@ -26,7 +32,7 @@
  */
 import type { AccessibilityProfile } from "@aivo/accessibility-contract";
 import type { Result } from "@/lib/contracts/types";
-import { jsonCall } from "./lesson-shell";
+import { jsonCall, SETUP_CODES } from "./lesson-shell";
 
 /** The error half of a Result, named so the classifier can take one. */
 export type PreferenceWriteError = NonNullable<Result<unknown>["error"]>;
@@ -51,6 +57,29 @@ export interface LearnerPreferencesWrite {
 }
 
 const PREFS_BASE = "/api/bff/assessment/api/assessments/accessibility-preferences";
+/** The in-process mirror route (same contract, web-local store). */
+const PREFS_LOCAL_BASE = "/api/assessments/accessibility-preferences";
+
+/**
+ * The F-10 dual transport against the ASSESSMENT service: BFF first, the
+ * in-process mirror on the documented setup-degrade codes only (the same
+ * SETUP_CODES the lesson-shell dual uses). Both trees answer the SAME
+ * contract, so a real decline from one (the two 403s, a 400, a 404) is a
+ * decline, never retried locally.
+ */
+async function dualPrefs<T>(
+  svcPath: string,
+  localPath: string,
+  body?: unknown,
+  method?: string,
+): Promise<Result<T>> {
+  const viaSvc = await jsonCall<T>(svcPath, body, method, "PREFS");
+  if (viaSvc.status === "success") return viaSvc;
+  if (viaSvc.error && SETUP_CODES.has(viaSvc.error.code)) {
+    return jsonCall<T>(localPath, body, method, "PREFS");
+  }
+  return viaSvc;
+}
 
 /**
  * The learner's stored profile, or `{ prefs: null }` when they have never
@@ -58,12 +87,8 @@ const PREFS_BASE = "/api/bff/assessment/api/assessments/accessibility-preference
  * does not, so "nothing stored" and "everything off" stay distinguishable.
  */
 export function getLearnerPreferences(learnerId: string): Promise<Result<LearnerPreferencesRead>> {
-  return jsonCall<LearnerPreferencesRead>(
-    `${PREFS_BASE}/${encodeURIComponent(learnerId)}`,
-    undefined,
-    undefined,
-    "PREFS",
-  );
+  const id = encodeURIComponent(learnerId);
+  return dualPrefs<LearnerPreferencesRead>(`${PREFS_BASE}/${id}`, `${PREFS_LOCAL_BASE}/${id}`);
 }
 
 /**
@@ -74,16 +99,21 @@ export function getLearnerPreferences(learnerId: string): Promise<Result<Learner
  * no server-side idempotency key of its own. Untouched fields survive, so a
  * patch never has to carry the whole profile (and therefore can never
  * resurrect a stale value the learner changed on another device).
+ *
+ * ONE body for both trees: the service carries the learner id in the body
+ * (its POST path has none), the mirror carries it in the path AND requires
+ * the body id to match, so the same `{ learnerId, ...patch }` wire shape
+ * serves both.
  */
 export function saveLearnerPreferences(
   learnerId: string,
   patch: AccessibilityPatchInput,
 ): Promise<Result<LearnerPreferencesWrite>> {
-  return jsonCall<LearnerPreferencesWrite>(
+  return dualPrefs<LearnerPreferencesWrite>(
     PREFS_BASE,
+    `${PREFS_LOCAL_BASE}/${encodeURIComponent(learnerId)}`,
     { learnerId, ...patch },
     "POST",
-    "PREFS",
   );
 }
 

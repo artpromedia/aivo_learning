@@ -137,7 +137,9 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
   const title = ageBand === "g912" ? t("titleScholar") : t("title");
 
   return (
-    <div className="mx-auto max-w-[900px] px-6 pb-16 pt-2 sm:px-8">
+    // <main>: the surface's content landmark, same idiom as home / stages /
+    // setup / calm (the client root owns it; the shell renders only chrome).
+    <main className="mx-auto max-w-[900px] px-6 pb-16 pt-2 sm:px-8">
       <div className="mb-5">
         <Link
           href="/learner"
@@ -238,6 +240,6 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
           </Link>
         </p>
       </footer>
-    </div>
+    </main>
   );
 }

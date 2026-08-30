@@ -62,7 +62,9 @@ export function WorkFeedClient({ learnerId }: { learnerId: string }) {
   const sources = feed.status === "success" ? feed.data?.sources : undefined;
 
   return (
-    <div className="mx-auto max-w-[720px]" data-testid="work-feed-root">
+    // <main>: the surface's content landmark, same idiom as home / stages /
+    // setup / calm (the client root owns it; the shell renders only chrome).
+    <main className="mx-auto max-w-[720px]" data-testid="work-feed-root">
       <h1
         className="font-heading text-[22px] font-bold sm:text-[26px]"
         style={{ color: "var(--learner-warm-ink, #1F1B16)" }}
@@ -167,7 +169,7 @@ export function WorkFeedClient({ learnerId }: { learnerId: string }) {
       >
         {t("trustNote")}
       </p>
-    </div>
+    </main>
   );
 }
 

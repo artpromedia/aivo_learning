@@ -106,10 +106,13 @@ export function LearnerNav({
     );
   }
 
+  // The shell contains this bar as a fixed flex-column footer (the content
+  // scrolls in its own box above it), so nothing can render underneath it;
+  // sticky stays as a harmless fallback for any non-contained composition.
   return (
     <nav
       aria-label={t("learner.nav.ariaLabel")}
-      className="sticky bottom-0 z-20 flex items-center gap-1 bg-white px-2 pt-1.5"
+      className="sticky bottom-0 z-20 flex flex-none items-center gap-1 bg-white px-2 pt-1.5"
       style={{
         borderTop: "1px solid var(--learner-warm-divider, #EDE7DF)",
         paddingBottom: "calc(6px + env(safe-area-inset-bottom))",
