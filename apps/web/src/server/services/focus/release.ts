@@ -22,6 +22,7 @@ import {
   FOCUS_RELEASE_THROTTLE,
   type FocusReleaseRole,
   type FocusDeviceCommand,
+  type FocusNativeReleaseEvidence,
 } from "@aivo/focus-contract";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
@@ -285,7 +286,12 @@ export async function verifyRelease(
   db: Db,
   device: s.DeviceRow,
   releaseId: string,
-  evidence: { releaseVerified: boolean; detail?: string },
+  evidence: {
+    releaseVerified: boolean;
+    /** The device's tri-state evidence; absent is derived, never assumed. */
+    releaseEvidence?: FocusNativeReleaseEvidence;
+    detail?: string;
+  },
 ): Promise<{ release: FocusReleaseView } | { error: ReleaseAdvanceError }> {
   const [row] = await db
     .select()
@@ -336,7 +342,11 @@ export async function verifyRelease(
           serverSessionId: session.id,
           outcome: "released",
           reason: "adult_release_remote",
+          // The DEVICE reported this verification through the authenticated
+          // verify callback, so it is real platform evidence — this branch is
+          // unreachable unless evidence.releaseVerified was true.
           releaseVerified: true,
+          releaseEvidence: evidence.releaseEvidence ?? "released",
           occurredAt: now.toISOString(),
           start: null,
         });
@@ -533,7 +543,15 @@ export async function verifyRecoveryChallenge(
       serverSessionId: session.id,
       outcome: "released",
       reason: "offline_recovery_release",
-      releaseVerified: true,
+      // A verified recovery TOKEN proves the ADULT is authorized. It proves
+      // nothing about the platform: the device performs the native release
+      // after this call, and only the device can say whether it worked. So
+      // this settles the operation UNVERIFIED, and the device's own terminal
+      // — carrying real evidence for the same clientOperationId — upgrades
+      // it to verified when the release actually lands. Claiming true here
+      // would turn "an adult tapped the right QR" into "the device unlocked".
+      releaseVerified: false,
+      releaseEvidence: "unknown",
       occurredAt: new Date().toISOString(),
       start: null,
     });
