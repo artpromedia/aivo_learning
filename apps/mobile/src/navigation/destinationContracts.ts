@@ -284,6 +284,18 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     subviews: [],
     evidence: ["token"],
   },
+  {
+    component: "Calm",
+    consumes: [],
+    // ?tool opens the regulation hub straight into one tool (a deep link from
+    // the lesson shell's "need a break?" offer); ?from labels where the visit
+    // started for the calm_opened analytics event, never rendered to the
+    // learner.
+    optionalQuery: ["tool", "from"],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "intent?.query.tool", "intent?.query.from"],
+  },
 ];
 
 const byComponent = new Map(DESTINATION_CONTRACTS.map((c) => [c.component, c]));

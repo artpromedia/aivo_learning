@@ -40,7 +40,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // server-authoritative runner the parent onboarding flow uses; only the
     // identity source and the completion landing differ.
     baseline: { mobileScreen: "baseline", component: "LearnerBaseline" },
-    calm: { mobileScreen: "calm", component: "Calm" },
+    calm: { mobileScreen: "calm", component: "Calm", queryKeys: ["tool", "from"] },
     // /learner/homework stays the CAPTURE/intake surface (design handoff D10):
     // the merged "My work" feed links to it, it never replaced it.
     homework: { mobileScreen: "homework", component: "Homework" },

@@ -2,13 +2,13 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 308,
+    "routes": 310,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
       "district_admin": 35,
       "internal": 1,
-      "learner": 19,
+      "learner": 21,
       "org_admin": 6,
       "parent": 65,
       "public": 91,
@@ -17,16 +17,16 @@
       "teacher": 18,
       "therapist": 11
     },
-    "controls": 655,
-    "serviceWired": 447,
+    "controls": 654,
+    "serviceWired": 446,
     "nextLocal": 208,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 308,
-        "apis": 238,
-        "controls": 655
+        "routes": 310,
+        "apis": 243,
+        "controls": 654
       },
       "platform-admin": {
         "routes": 53,
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 80,
-        "registered": 80,
-        "controls": 311
+        "screens": 82,
+        "registered": 82,
+        "controls": 305
       }
     },
     "repo": {
-      "routes": 375,
-      "apis": 262,
-      "screens": 80,
-      "controls": 1491
+      "routes": 377,
+      "apis": 267,
+      "screens": 82,
+      "controls": 1484
     }
   },
   "routes": [
@@ -2612,7 +2612,15 @@
       "route": "/learner/calm",
       "file": "apps/web/src/app/learner/(app)/calm/page.tsx",
       "persona": "learner",
-      "controls": []
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/learner/classwork",
@@ -2742,10 +2750,10 @@
       "persona": "learner",
       "controls": [
         {
-          "name": "getLearnerRewards",
+          "name": "getLearner",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/rewards",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
           "auditWired": null
         }
       ]
@@ -2754,33 +2762,18 @@
       "route": "/learner/settings",
       "file": "apps/web/src/app/learner/(app)/settings/page.tsx",
       "persona": "learner",
+      "controls": []
+    },
+    {
+      "route": "/learner/setup",
+      "file": "apps/web/src/app/learner/(app)/setup/page.tsx",
+      "persona": "learner",
       "controls": [
         {
-          "name": "connectAccount",
+          "name": "getLearner",
           "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/auth/links/${encodeURIComponent(provider)}",
-          "auditWired": null
-        },
-        {
-          "name": "disconnectAccount",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/auth/links/${encodeURIComponent(provider)}",
-          "auditWired": null
-        },
-        {
-          "name": "listAccountLinks",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/auth/links",
-          "auditWired": null
-        },
-        {
-          "name": "updateProfile",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/auth/profile",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
           "auditWired": null
         }
       ]
@@ -2977,6 +2970,20 @@
           "wire": "service",
           "store": "services/learning-svc",
           "path": "/api/learning/scratch-pad/sessions/${encodeURIComponent(sessionId)}/submit",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/learner/work",
+      "file": "apps/web/src/app/learner/(app)/work/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
           "auditWired": null
         }
       ]
@@ -11664,6 +11671,12 @@
         "registered": true,
         "controls": [
           {
+            "name": "getLearner",
+            "wire": "service",
+            "store": "services/family-svc",
+            "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
+          },
+          {
             "name": "logBreak",
             "wire": "service",
             "store": "services/engagement-svc",
@@ -12318,6 +12331,18 @@
         ]
       },
       {
+        "screen": "LearnerMyWork",
+        "file": "apps/mobile/src/screens/LearnerMyWork.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "LearnerSetup",
+        "file": "apps/mobile/src/screens/LearnerSetup.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
         "screen": "LearnerSurfaces",
         "file": "apps/mobile/src/screens/LearnerSurfaces.tsx",
         "registered": true,
@@ -12408,38 +12433,7 @@
         "screen": "Onboarding",
         "file": "apps/mobile/src/screens/Onboarding.tsx",
         "registered": true,
-        "controls": [
-          {
-            "name": "approveBrainClone",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/brain/${encodeURIComponent(id)}/approve"
-          },
-          {
-            "name": "createLearner",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/parent/learners"
-          },
-          {
-            "name": "getBrainProfile",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/learners/${encodeURIComponent(id)}/brain"
-          },
-          {
-            "name": "grantConsent",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/compliance/consent"
-          },
-          {
-            "name": "setLearnerPin",
-            "wire": "next-local",
-            "store": "web-bff",
-            "path": "/api/parent/learners/${encodeURIComponent(learnerId)}/pin"
-          }
-        ]
+        "controls": []
       },
       {
         "screen": "ParentBrain",
@@ -13102,20 +13096,7 @@
         "screen": "Rewards",
         "file": "apps/mobile/src/screens/Rewards.tsx",
         "registered": true,
-        "controls": [
-          {
-            "name": "getEngagementState",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/learners/${encodeURIComponent(id)}/state"
-          },
-          {
-            "name": "getLearnerRewards",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/learners/${encodeURIComponent(id)}/rewards"
-          }
-        ]
+        "controls": []
       },
       {
         "screen": "RoleReports",
@@ -13833,14 +13814,13 @@
       "/caregiver/settings",
       "/learner",
       "/learner/calm",
-      "/learner/classwork",
-      "/learner/homework",
       "/learner/quizzes",
       "/learner/rewards",
-      "/learner/settings",
+      "/learner/setup",
       "/learner/special-needs",
       "/learner/stages",
       "/learner/surfaces",
+      "/learner/work",
       "/parent/calendar",
       "/parent/focus",
       "/parent/home",

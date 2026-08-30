@@ -581,9 +581,18 @@ function traceMobile(apiDefs) {
       const file = path.join(screensDir, entry);
       // Mobile aliases @/ → apps/web/src, so api.* resolves against the SAME
       // web api catalog — wire parity is measured on the shared definitions.
+      // Gated the same way the web-side collectApiMethods() gates: a variable
+      // literally named `api` only means "the shared index.ts catalog" when
+      // it is imported from that barrel (API_NS_RE). A file that imports
+      // `* as api` from a split module (e.g. "@/lib/api/learner-recognition",
+      // aliased to `api` on purpose so mobile:parity:strict can compare call
+      // shape against its web twin) is not making an index.ts call at all,
+      // and scanning it here would be a false "dangling" positive the web
+      // side already knows to skip.
       const texts = bfsTexts(file, MOBILE_SRC, 2);
       const methods = new Set();
       for (const { text } of texts) {
+        if (!API_NS_RE.test(text)) continue;
         let m2;
         const callRe = new RegExp(API_CALL_RE.source, "g");
         while ((m2 = callRe.exec(text)) !== null) methods.add(m2[1]);
