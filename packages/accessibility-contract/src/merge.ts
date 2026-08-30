@@ -17,7 +17,7 @@
  * Zero-dependency and framework-free (no Zod, no React) so React Native can
  * import it through the package root exactly like the rest of `./index`.
  */
-import { ACCESSIBILITY_DEFAULTS, ACCESSIBILITY_FIELDS, type AccessibilityProfile } from "./index";
+import { ACCESSIBILITY_DEFAULTS, ACCESSIBILITY_FIELDS, type AccessibilityProfile } from "./index.js";
 
 /**
  * The supports a learner may not turn off by themselves. Only `true` is

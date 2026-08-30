@@ -278,4 +278,4 @@ export {
   mergeLearnerPreferences,
   type LearnerPreferenceLayers,
   type RequiredSupportFloor,
-} from "./merge";
+} from "./merge.js";

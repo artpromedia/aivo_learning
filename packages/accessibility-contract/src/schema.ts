@@ -13,7 +13,7 @@ import {
   MAX_AAC_SCAN_DELAY_MS,
   MIN_AAC_SCAN_DELAY_MS,
   type AccessibilityProfile,
-} from "./index";
+} from "./index.js";
 
 // `satisfies` guarantees, at compile time, that this shape has exactly the keys
 // of AccessibilityProfile: add a field to the type without a validator (or
