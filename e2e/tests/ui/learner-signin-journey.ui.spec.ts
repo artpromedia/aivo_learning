@@ -39,11 +39,13 @@ test.describe("learner PIN login journey (real browser)", () => {
     await page.goto("/signin/learner");
 
     // Server-rendered chooser resolved the device cookie to real learners.
-    // The tile's accessible name is initials + display name ("LH Liam H.").
-    const tile = page.getByRole("button", { name: new RegExp(UI_LEARNER.name) });
+    // The chooser is a radiogroup (single-select "one of these"), so each tile
+    // is role=radio with the profile's display name as its accessible name and
+    // aria-checked for the picked one — not a toggle button with aria-pressed.
+    const tile = page.getByRole("radio", { name: new RegExp(UI_LEARNER.name) });
     await expect(tile).toBeVisible();
     await tile.click();
-    await expect(tile).toHaveAttribute("aria-pressed", "true");
+    await expect(tile).toHaveAttribute("aria-checked", "true");
 
     // Type the PIN on the on-screen pad (a real keypad journey, not a fill()).
     for (const digit of UI_LEARNER.pin) {
@@ -71,7 +73,7 @@ test.describe("learner PIN login journey (real browser)", () => {
 
   test("a wrong PIN shows the honest bad-PIN alert and never mints a session", async ({ page, context }) => {
     await page.goto("/signin/learner");
-    await page.getByRole("button", { name: new RegExp(UI_LEARNER.name) }).click();
+    await page.getByRole("radio", { name: new RegExp(UI_LEARNER.name) }).click();
 
     for (const digit of "9999") {
       await page.getByRole("button", { name: digit, exact: true }).click();
