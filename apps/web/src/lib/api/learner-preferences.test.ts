@@ -10,8 +10,12 @@
  *  2. A READ THAT SAYS "nothing stored" IS NOT AN ERROR, and is not defaults
  *     either: `prefs: null` travels through unchanged so the caller can tell
  *     the two apart.
- *  3. Every call goes to the documented BFF path. A wrong path 404s silently
- *     and would look exactly like "this learner has no preferences".
+ *  3. Every call goes to the documented BFF path FIRST. A wrong path 404s
+ *     silently and would look exactly like "this learner has no preferences".
+ *  4. The stored profile is DUAL transport (F-10): on the documented
+ *     setup-degrade codes only, the in-process mirror answers the same
+ *     contract; a real decline (the two 403s, a 400) is never retried
+ *     locally, because a decline from one tree is a decline.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { ACCESSIBILITY_DEFAULTS } from "@aivo/accessibility-contract";
@@ -83,6 +87,60 @@ describe("stored preferences", () => {
       kind: "adult_approval_required",
       fields: ["readAloud"],
     });
+  });
+});
+
+describe("dual transport to the in-process mirror (F-10)", () => {
+  const degraded = {
+    status: "error",
+    error: { code: "SERVICE_UNCONFIGURED", message: "No URL configured", ref: "AIVO-BFF-503" },
+  };
+
+  it("reads fall back to the local mirror when assessment-svc is unconfigured", async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: false, status: 503, json: async () => degraded })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ status: "success", data: { prefs: null } }),
+      });
+    const res = await getLearnerPreferences("learner-1");
+
+    expect(res.status).toBe("success");
+    expect(res.data?.prefs).toBeNull();
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "/api/bff/assessment/api/assessments/accessibility-preferences/learner-1",
+    );
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      "/api/assessments/accessibility-preferences/learner-1",
+    );
+  });
+
+  it("writes fall back with the SAME body, learner id in the local path", async () => {
+    fetchMock
+      .mockResolvedValueOnce({ ok: false, status: 503, json: async () => degraded })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          status: "success",
+          data: { status: "created", learnerId: "learner-1", prefs: ACCESSIBILITY_DEFAULTS },
+        }),
+      });
+    const res = await saveLearnerPreferences("learner-1", { largeText: true });
+
+    expect(res.status).toBe("success");
+    const [localUrl, localInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(localUrl).toBe("/api/assessments/accessibility-preferences/learner-1");
+    expect(JSON.parse(String(localInit.body))).toEqual({ learnerId: "learner-1", largeText: true });
+  });
+
+  it("a real decline is surfaced, never retried locally", async () => {
+    respondWith({ error: "adult_approval_required", fields: ["readAloud"] }, 403);
+    const res = await saveLearnerPreferences("learner-1", { readAloud: false });
+
+    expect(res.status).toBe("error");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

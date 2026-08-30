@@ -95,8 +95,11 @@ export function AdultReviewList({
       </h2>
       <p className="mt-1 text-[12.5px] font-semibold text-muted">{t("body")}</p>
 
+      {/* De-emphasized lines below use text-muted, not text-muted-faint: the
+          faint tone (--fg-4) is 3.63:1 on this white card, under the 4.5:1 AA
+          floor at these sizes. --fg-3 stays visibly secondary and passes. */}
       {empty ? (
-        <p className="mt-3 text-[13px] font-bold text-muted-faint">{t("empty")}</p>
+        <p className="mt-3 text-[13px] font-bold text-muted">{t("empty")}</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
           {requests.map((request) => {
@@ -149,7 +152,7 @@ export function AdultReviewList({
               </span>
               <div className="min-w-0 flex-1">
                 <span className="block text-[13.5px] font-extrabold text-ink">{row.label}</span>
-                <span className="block text-[11.5px] font-bold text-muted-faint">
+                <span className="block text-[11.5px] font-bold text-muted">
                   {t("adultSetBody")}
                 </span>
               </div>

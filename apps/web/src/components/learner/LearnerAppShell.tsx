@@ -77,10 +77,26 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
     narrow: !sideCapable,
   });
 
+  // BOTTOM-BAR CONTAINMENT. A sticky bottom bar floats OVER whatever content
+  // happens to be in its band at the current scroll position, and no amount
+  // of end-of-page padding changes that (axe target-size partiallyObscured on
+  // the session chips during the 72px pre-resolution window proved it in the
+  // browser). So whenever the bottom bar renders, the shell becomes a
+  // fixed-height column and the content scrolls in ITS OWN box above the bar:
+  // the bar owns its space and no interactive target can ever sit underneath
+  // it, at any density and at any scroll position. When the side rail renders
+  // instead (settled wide viewports), the page keeps normal window scrolling.
+  const bottomNavVisible = p.nav === "bottom" && !inSession;
+
   return (
     <LearnerPresentationContext.Provider value={presentation}>
-      <div className="theme-cool font-rounded min-h-screen bg-[radial-gradient(ellipse_90%_50%_at_80%_-5%,#EEE9FB_0%,transparent_55%),#F8F7FD] text-ink">
-        <header className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4 sm:px-8">
+      <div
+        className={`theme-cool font-rounded bg-[radial-gradient(ellipse_90%_50%_at_80%_-5%,#EEE9FB_0%,transparent_55%),#F8F7FD] text-ink ${
+          bottomNavVisible ? "flex flex-col overflow-hidden" : "min-h-screen"
+        }`}
+        style={bottomNavVisible ? { height: "100dvh" } : undefined}
+      >
+        <header className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-6 py-4 sm:px-8">
           <div className="flex items-center gap-3.5">
             <Link
               href="/learner"
@@ -130,7 +146,11 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
             </Popover>
           </div>
         </header>
-        <div className="flex items-stretch">
+        <div
+          className={`flex items-stretch ${
+            bottomNavVisible ? "min-h-0 flex-1 overflow-y-auto" : ""
+          }`}
+        >
           {p.nav === "side" && !inSession && (
             <LearnerNav
               placement="side"
@@ -140,7 +160,7 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
           )}
           <div className="min-w-0 flex-1">{children}</div>
         </div>
-        {p.nav === "bottom" && !inSession && (
+        {bottomNavVisible && (
           <LearnerNav
             placement="bottom"
             showMascot={false}
