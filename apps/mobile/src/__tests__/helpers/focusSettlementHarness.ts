@@ -167,6 +167,8 @@ export interface Harness {
   setEntitlement(e: FocusEntitlementResolution | null): void;
   /** The durable record exactly as a fresh process would read it back. */
   persisted(): PersistedFocusSession | null;
+  /** True once a terminal with releaseVerified:false has been submitted. */
+  readonly sawUnverifiedFinal: boolean;
 }
 
 export interface HarnessOptions {
@@ -180,6 +182,13 @@ export interface HarnessOptions {
   faults?: Partial<FocusFaults>;
   identity?: { tenantId: string; deviceId: string } | null;
   uuidPrefix?: string;
+  /**
+   * Carry a durable outbox across a simulated process restart. The real
+   * OfflineOutbox lives in SecureStore, so queued start/terminal ops survive
+   * process death — a harness that dropped them would make a lost operation
+   * look like normal behaviour.
+   */
+  carryQueue?: Map<string, FocusSessionStartRequest | FocusSessionTerminalRequest>;
 }
 
 export function makeHarness(options: HarnessOptions = {}): Harness {
@@ -188,7 +197,8 @@ export function makeHarness(options: HarnessOptions = {}): Harness {
   const log: string[] = [];
   const events: FocusMachineEvent[] = [];
   const transitions: Array<{ from: string; to: string }> = [];
-  const queue = new Map<string, FocusSessionStartRequest | FocusSessionTerminalRequest>();
+  const queue =
+    options.carryQueue ?? new Map<string, FocusSessionStartRequest | FocusSessionTerminalRequest>();
   const startCalls: FocusSessionStartRequest[] = [];
   const terminalCalls: FocusSessionTerminalRequest[] = [];
   const stored: { raw: string | null } =
@@ -361,7 +371,7 @@ export function makeHarness(options: HarnessOptions = {}): Harness {
     },
   };
 
-  return {
+  const harness = {
     machine: new FocusSessionMachine(deps),
     faults,
     now,
@@ -386,7 +396,11 @@ export function makeHarness(options: HarnessOptions = {}): Harness {
         return null;
       }
     },
+    get sawUnverifiedFinal() {
+      return terminalCalls.some((t) => t.releaseVerified === false);
+    },
   };
+  return harness;
 }
 
 export const BEGIN = {
@@ -403,6 +417,8 @@ export function restart(h: Harness, options: HarnessOptions = {}): Harness {
   return makeHarness({
     ...options,
     storedRaw: h.stored.raw,
+    // The durable outbox survives process death, exactly as SecureStore does.
+    carryQueue: options.carryQueue ?? h.queue,
     uuidPrefix: options.uuidPrefix ?? "op2",
   });
 }

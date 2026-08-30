@@ -177,6 +177,7 @@ const IDLE_SNAPSHOT: FocusMachineSnapshot = {
   // Emergency assistance is mounted even at idle: it is never conditional on
   // a session existing, a flag being on, or a network being reachable.
   emergencyAvailable: true,
+  emergencySettles: false,
 };
 
 const noopAsync = async () => {};

@@ -135,7 +135,9 @@ export type FocusMachineEvent =
       attempts: number;
     }
   /** An idle transition was refused because native protection is unresolved. */
-  | { kind: "idle_blocked"; evidence: FocusNativeReleaseEvidence | null };
+  | { kind: "idle_blocked"; evidence: FocusNativeReleaseEvidence | null }
+  /** Durable storage refused to delete the record, so idle was not entered. */
+  | { kind: "durable_clear_failed"; state: FocusSessionState };
 
 export interface FocusPolicySnapshot {
   config: FocusPolicyConfig;
@@ -258,11 +260,19 @@ export interface FocusMachineSnapshot {
    */
   recoveryRequired: boolean;
   /**
-   * Emergency assistance must be rendered and reachable right now. TRUE for
-   * every engagement, release and recovery state — a learner is never left
-   * with a protected device and no way to ask for help.
+   * Emergency assistance must be rendered and reachable right now. ALWAYS
+   * true — a learner is never left with a protected device and no way to ask
+   * for help, and there is no state, policy, entitlement, flag or kill
+   * switch that may turn it off. Kept as a field rather than a comment so
+   * the invariant is something tests can hold the machine to.
    */
-  emergencyAvailable: boolean;
+  emergencyAvailable: true;
+  /**
+   * Whether an emergency ask right now would run a settlement (there is a
+   * session and something may still be holding the device). False means the
+   * ask still reaches help, it just has no protection left to release.
+   */
+  emergencySettles: boolean;
 }
 
 export class FocusTransitionError extends Error {
@@ -291,14 +301,17 @@ const GUARD_ACTIVE_STATES: readonly FocusSessionState[] = [
 ];
 
 /**
- * States in which emergency assistance MUST be rendered and reachable. This
- * is deliberately every state where a platform protection may be asserted or
- * unresolved — including the release and recovery states, which is exactly
- * where a stranded learner would otherwise have no interface at all. It is a
- * superset of GUARD_ACTIVE_STATES and is never narrowed by a flag, a policy
- * or an entitlement.
+ * States in which an emergency ask actually RUNS a settlement (there is a
+ * session, and something may be holding the device). This is deliberately a
+ * superset of GUARD_ACTIVE_STATES: it includes the release, recovery,
+ * quarantine and expiry states, which is exactly where a stranded learner
+ * would otherwise have no interface at all.
+ *
+ * It is NOT the list of states where emergency assistance is offered.
+ * Emergency assistance is offered in every state, full stop — see
+ * FocusMachineSnapshot.emergencyAvailable, which is unconditionally true.
  */
-export const FOCUS_EMERGENCY_AVAILABLE_STATES: readonly FocusSessionState[] = [
+export const FOCUS_EMERGENCY_SETTLING_STATES: readonly FocusSessionState[] = [
   ...GUARD_ACTIVE_STATES,
   "quarantined",
   "expired",
@@ -334,8 +347,15 @@ export class FocusSessionMachine {
       nativeReleaseEvidence: this.session?.nativeReleaseEvidence ?? null,
       settling: this.settling !== null,
       recoveryRequired: this.state === "recovery_required",
-      emergencyAvailable:
-        FOCUS_EMERGENCY_AVAILABLE_STATES.includes(this.state) || this.session !== null,
+      // UNCONDITIONALLY true, and that is the point. This field exists so the
+      // invariant "emergency assistance is never gated" is executable: no
+      // state, policy, entitlement, flag or kill switch may make it false,
+      // and a test can assert that over every reachable history. Whether an
+      // ask would actually settle anything is a different question —
+      // emergencySettles answers that.
+      emergencyAvailable: true,
+      emergencySettles:
+        FOCUS_EMERGENCY_SETTLING_STATES.includes(this.state) && this.session !== null,
     };
   }
 
@@ -371,16 +391,25 @@ export class FocusSessionMachine {
       this.notify();
       throw new FocusTransitionError(from, to);
     }
+    if (to === "idle" && this.session) {
+      // Reaching idle DELETES the durable record. If that delete does not
+      // land, the record is still on disk and the next cold start would read
+      // it back and resurrect a session this one believes is over — so the
+      // transition does not happen at all. Staying put is recoverable; a
+      // machine that says idle while the disk says otherwise is not.
+      const cleared = await this.deps.storage.save(null);
+      if (!cleared) {
+        this.deps.onEvent?.({ kind: "durable_clear_failed", state: from });
+        this.notify();
+        return;
+      }
+      this.session = null;
+    }
     this.state = to;
     this.deps.onEvent?.({ kind: "transition", from, to });
     if (this.session) {
       this.session = { ...this.session, state: to };
-      if (to === "idle") {
-        this.session = null;
-        await this.deps.storage.save(null);
-      } else {
-        await this.deps.storage.save(this.session);
-      }
+      await this.deps.storage.save(this.session);
     }
     this.notify();
   }
@@ -628,11 +657,7 @@ export class FocusSessionMachine {
     // task pinned, and an iOS start that answered shieldActive:false can
     // still have applied a shield. The primitive probes, submits the real
     // terminal, and lands in recovery_required when it cannot confirm.
-    const outcome = await this.settle({ reason: "session_end", outcome: "released" });
-    if (outcome.verified && this.state === "idle") {
-      this.session = null;
-      await this.deps.storage.save(null);
-    }
+    await this.settle({ reason: "session_end", outcome: "released" });
     return this.refuse("native_engage_failed");
   }
 
@@ -1489,8 +1514,9 @@ export class FocusSessionMachine {
       await this.routeToRecovery();
       return;
     }
-    this.session = null;
-    await this.deps.storage.save(null);
+    // transition() clears the durable record and refuses to move if the
+    // clear fails, so a lifted quarantine that could not be written stays
+    // quarantined rather than silently reappearing on the next cold start.
     await this.transition("idle");
   }
 
@@ -1523,9 +1549,10 @@ export class FocusSessionMachine {
         await this.retrySettlement();
         return;
       }
-      this.session = null;
-      await this.deps.storage.save(null);
-      this.state = "idle";
+      if (await this.deps.storage.save(null)) {
+        this.session = null;
+        this.state = "idle";
+      }
       this.notify();
       return;
     }
@@ -1663,9 +1690,12 @@ export class FocusSessionMachine {
   private async refuseToIdle(
     refusal: FocusBeginRefusal,
   ): Promise<{ ok: false; refusal: FocusBeginRefusal }> {
-    this.session = null;
-    await this.deps.storage.save(null);
+    // transition() owns the durable clear, so a storage failure keeps the
+    // record instead of losing it in memory while it survives on disk.
     if (this.state !== "idle") await this.transition("idle");
+    else if (this.session) {
+      if (await this.deps.storage.save(null)) this.session = null;
+    }
     return this.refuse(refusal);
   }
 }
