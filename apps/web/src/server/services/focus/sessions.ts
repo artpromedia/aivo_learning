@@ -91,9 +91,23 @@ export interface FocusSessionView {
   releaseVerifiedAt: string | null;
 }
 
+/**
+ * Capabilities with nothing platform-side to release: the in-app guard IS the
+ * protection, so a server-side settle of such a session leaves no native lock
+ * anyone would need to verify. Mirrors FocusSessionMachine.guardOnly.
+ */
+export function focusCapabilityIsGuardOnly(capability: string | null): boolean {
+  return capability === null || capability === "in_app_focus_only" || capability === "unavailable";
+}
+
 /** A settled row whose release the device never confirmed. */
 export function focusSessionNeedsRecovery(row: s.FocusSessionRow): boolean {
-  return row.state === "settled" && row.releaseVerified !== true;
+  if (row.state !== "settled") return false;
+  if (row.releaseVerified === true) return false;
+  // Guard-only sessions had no platform protection to confirm; a server-side
+  // settle of one is complete on its own. Only rows that engaged a NATIVE
+  // capability wait on device evidence.
+  return !focusCapabilityIsGuardOnly(row.verifiedCapability);
 }
 
 function toView(row: s.FocusSessionRow): FocusSessionView {
@@ -176,12 +190,13 @@ async function expireIfOverdue(db: Db, device: s.DeviceRow, row: s.FocusSessionR
       outcome: "expired",
       releaseReason: "offline_deadline",
       settledAt: now,
-      // The SERVER expired this row. It has no device evidence at all, so it
-      // records none: release_verified stays false and the session shows as
-      // needing recovery until the device's own terminal arrives carrying
-      // real evidence (which then settles the SAME clientOperationId).
-      releaseVerified: false,
-      releaseEvidence: "unknown",
+      // The SERVER expired this row. For a NATIVE capability it has no device
+      // evidence, so it records none: release_verified false, and the session
+      // shows as needing recovery until the device's own terminal arrives
+      // (which then settles the SAME clientOperationId). A guard-only session
+      // had nothing platform-side to release; that is observed truth.
+      releaseVerified: focusCapabilityIsGuardOnly(row.verifiedCapability),
+      releaseEvidence: focusCapabilityIsGuardOnly(row.verifiedCapability) ? "released" : "unknown",
     })
     .where(and(eq(s.focusSessions.id, row.id), eq(s.focusSessions.state, "active")))
     .returning();
@@ -400,9 +415,9 @@ export async function startFocusSession(
         // Superseded by a NEW session on the same device: the device is
         // demonstrably running Focus again, but nothing verified that the
         // OLD session's platform protection came down. Record the honest
-        // unknown rather than a success nobody observed.
-        releaseVerified: false,
-        releaseEvidence: "unknown",
+        // unknown for native capabilities; guard-only had nothing held.
+        releaseVerified: focusCapabilityIsGuardOnly(stale.verifiedCapability),
+        releaseEvidence: focusCapabilityIsGuardOnly(stale.verifiedCapability) ? "released" : "unknown",
       })
       .where(and(eq(s.focusSessions.id, stale.id), eq(s.focusSessions.state, "active")))
       .returning();
@@ -845,12 +860,13 @@ export async function safelyEndActiveFocusSessions(
         settledAt: now,
         // A server-side safe end (device removed, link reassigned, learner
         // removed, entitlement revoked) is a BOOKKEEPING settlement: no
-        // device confirmed anything. It is recorded unverified so the row
-        // stays in the recovery queue until the device's own terminal
-        // arrives, and so a billing or roster change can never look like a
-        // verified release of a device that is still holding a child.
-        releaseVerified: false,
-        releaseEvidence: "unknown",
+        // device confirmed anything. Native-capability rows are recorded
+        // unverified so they stay in the recovery queue until the device's
+        // own terminal arrives, and so a billing or roster change can never
+        // look like a verified release of a device that is still holding a
+        // child. Guard-only rows had nothing platform-side to release.
+        releaseVerified: focusCapabilityIsGuardOnly(row.verifiedCapability),
+        releaseEvidence: focusCapabilityIsGuardOnly(row.verifiedCapability) ? "released" : "unknown",
       })
       .where(and(eq(s.focusSessions.id, row.id), eq(s.focusSessions.state, "active")))
       .returning();

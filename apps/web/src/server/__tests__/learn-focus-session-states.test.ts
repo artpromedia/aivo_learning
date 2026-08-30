@@ -328,13 +328,46 @@ describe("focus session: the eight learner states", () => {
     expect(view.releasedBy).toBeNull();
   });
 
-  it("offline_expiry: a session past its deadline settles and reads as expired, with a date", async () => {
-    await startSession({ deadlineMs: -MINUTE });
+  it("offline_expiry: a lazily expired GUARD-ONLY session reads as expired, with a date", async () => {
+    // Guard-only sessions have nothing platform-side to confirm, so the
+    // server's own lazy expiry is a complete, honest settlement.
+    await startSession({ deadlineMs: -MINUTE, verified: "in_app_focus_only" });
     const data = await focusOf(LEARNER);
     // Lazy expiry settled it, so there is no live session to guard on.
     expect(data.active).toBeNull();
     expect(data.learnerFocus!.state).toBe("offline_expiry");
     expect(typeof data.learnerFocus!.settledAt).toBe("string");
+  });
+
+  it("recovery_required: a lazily expired NATIVE session stays in recovery until the device confirms", async () => {
+    // The server expired a session that had engaged a native lock. Nobody
+    // has confirmed the device let go, so no ended-state word may render:
+    // "expired"/"released" are claims the platform never made.
+    const session = await startSession({ deadlineMs: -MINUTE });
+    const data = await focusOf(LEARNER);
+    expect(data.active).toBeNull();
+    expect(data.learnerFocus!.state).toBe("recovery_required");
+
+    // The device comes back online and its own terminal carries verified
+    // evidence for the SAME operation: the reading upgrades to the ended state.
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const { eq } = await import("drizzle-orm");
+    const { settleFocusSession } = await import("../services/focus/sessions");
+    const db = await getDb();
+    const [device] = await db.select().from(s.devices).where(eq(s.devices.id, deviceId));
+    await settleFocusSession(db, device, {
+      protocolVersion: 2,
+      clientOperationId: session.clientOperationId,
+      serverSessionId: session.id,
+      outcome: "expired",
+      reason: "offline_deadline",
+      releaseVerified: true,
+      releaseEvidence: "released",
+      occurredAt: new Date().toISOString(),
+      start: null,
+    });
+    expect((await focusOf(LEARNER)).learnerFocus!.state).toBe("offline_expiry");
   });
 
   it("released: the newest settled session that nobody released early", async () => {
@@ -343,14 +376,46 @@ describe("focus session: the eight learner states", () => {
     const { eq } = await import("drizzle-orm");
     const db = await getDb();
     const session = await startSession({});
+    // The settled row carries the device's VERIFIED evidence, as every row
+    // settled through the device terminal does; an unverified row reads as
+    // recovery_required instead (tested separately).
     await db
       .update(s.focusSessions)
-      .set({ state: "settled", outcome: "completed", releaseReason: "completed", settledAt: new Date() })
+      .set({
+        state: "settled",
+        outcome: "completed",
+        releaseReason: "completed",
+        settledAt: new Date(),
+        releaseVerified: true,
+        releaseEvidence: "released",
+      })
       .where(eq(s.focusSessions.id, session.id));
     const data = await focusOf(LEARNER);
     expect(data.active).toBeNull();
     expect(data.learnerFocus!.state).toBe("released");
     expect(data.learnerFocus!.releasedBy).toBeNull();
+  });
+
+  it("recovery_required: a settled NATIVE session with an unverified release never reads as an ended state", async () => {
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const { eq } = await import("drizzle-orm");
+    const db = await getDb();
+    const session = await startSession({});
+    await db
+      .update(s.focusSessions)
+      .set({
+        state: "settled",
+        outcome: "released",
+        releaseReason: "adult_release_local",
+        settledAt: new Date(),
+        releaseVerified: false,
+        releaseEvidence: "held",
+      })
+      .where(eq(s.focusSessions.id, session.id));
+    const view = (await focusOf(LEARNER)).learnerFocus!;
+    expect(view.state).toBe("recovery_required");
+    expect(view.releasedBy).toBeNull();
   });
 
   it("adult_release survives settlement when the rail says an adult ended it", async () => {
@@ -361,7 +426,14 @@ describe("focus session: the eight learner states", () => {
     const session = await startSession({});
     await db
       .update(s.focusSessions)
-      .set({ state: "settled", outcome: "released", releaseReason: "adult_release_remote", settledAt: new Date() })
+      .set({
+        state: "settled",
+        outcome: "released",
+        releaseReason: "adult_release_remote",
+        settledAt: new Date(),
+        releaseVerified: true,
+        releaseEvidence: "released",
+      })
       .where(eq(s.focusSessions.id, session.id));
     expect((await focusOf(LEARNER)).learnerFocus!.state).toBe("adult_release");
   });
