@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 310,
+    "routes": 312,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
@@ -10,23 +10,23 @@
       "internal": 1,
       "learner": 21,
       "org_admin": 6,
-      "parent": 65,
+      "parent": 67,
       "public": 91,
       "school_admin": 15,
       "staff": 30,
       "teacher": 18,
       "therapist": 11
     },
-    "controls": 654,
-    "serviceWired": 446,
+    "controls": 667,
+    "serviceWired": 459,
     "nextLocal": 208,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 310,
+        "routes": 312,
         "apis": 243,
-        "controls": 654
+        "controls": 667
       },
       "platform-admin": {
         "routes": 53,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 377,
+      "routes": 379,
       "apis": 267,
       "screens": 82,
-      "controls": 1484
+      "controls": 1497
     }
   },
   "routes": [
@@ -3701,13 +3701,112 @@
       "route": "/onboarding/plan",
       "file": "apps/web/src/app/onboarding/plan/page.tsx",
       "persona": "parent",
-      "controls": []
+      "controls": [
+        {
+          "name": "getHouseholdBillingCatalog",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/plans",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerPricePreview",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/price-preview",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/parent",
       "file": "apps/web/src/app/parent/page.tsx",
       "persona": "parent",
       "controls": []
+    },
+    {
+      "route": "/parent/billing",
+      "file": "apps/web/src/app/parent/billing/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "cancelHouseholdLearnerSubscription",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/cancel",
+          "auditWired": null
+        },
+        {
+          "name": "getHouseholdSummary",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/households/mine/summary",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerCancellationPreview",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/cancellation-preview",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "restoreHouseholdLearnerSubscription",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/restore",
+          "auditWired": null
+        }
+      ]
+    },
+    {
+      "route": "/parent/billing/add-learner",
+      "file": "apps/web/src/app/parent/billing/add-learner/page.tsx",
+      "persona": "parent",
+      "controls": [
+        {
+          "name": "getHouseholdBillingCatalog",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/plans",
+          "auditWired": null
+        },
+        {
+          "name": "getHouseholdSummary",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/households/mine/summary",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerPricePreview",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/price-preview",
+          "auditWired": null
+        },
+        {
+          "name": "listLearnersForParent",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/parent/learners",
+          "auditWired": null
+        },
+        {
+          "name": "startHouseholdLearnerCheckout",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/learners/${encodeURIComponent(learnerId)}/checkout",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/parent/billing/success",
@@ -5378,7 +5477,15 @@
       "route": "/pricing",
       "file": "apps/web/src/app/(marketing)/pricing/page.tsx",
       "persona": "public",
-      "controls": []
+      "controls": [
+        {
+          "name": "getHouseholdBillingCatalog",
+          "wire": "service",
+          "store": "services/billing-svc",
+          "path": "/api/billing/plans",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/privacy",

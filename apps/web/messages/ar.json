@@ -1416,7 +1416,15 @@
       "canceledNotice": "تم إلغاء الدفع — لم يُخصم أي مبلغ من بطاقتك. اختر خطة متى كنت جاهزًا.",
       "trialNoCard": "لا حاجة إلى بطاقة الآن: أنت من يقرر الاستمرار عند نهاية الفترة التجريبية.",
       "trialBillingNoCard": "لن يتم تحصيل أي رسوم ما لم تُضف وسيلة دفع بعد انتهاء الفترة التجريبية في {date}.",
-      "consentLabelNoCard": "أفهم أن الفترة التجريبية المجانية تبدأ الآن وأنه لن يتم تحصيل أي رسوم ما لم أُضف وسيلة دفع للاستمرار بعد {date}."
+      "consentLabelNoCard": "أفهم أن الفترة التجريبية المجانية تبدأ الآن وأنه لن يتم تحصيل أي رسوم ما لم أُضف وسيلة دفع للاستمرار بعد {date}.",
+      "summaryTitle": "ملخص الطلب",
+      "summaryPlanLine": "{name} — {plan}، شهري",
+      "summaryYourLearner": "متعلمك",
+      "summaryDiscountLabel": "خصم المتعلم الإضافي",
+      "summaryFirstPaidNote": "— المتعلم المدفوع {position}",
+      "summaryDiscountAuto": "يُطبَّق تلقائيًا حسب الترتيب في الأسرة",
+      "summaryTotalLabel": "إجمالي أسرتك الشهري",
+      "ladderBody": "{name} متعلم واحد باشتراك واحد. أضِف مزيدًا من المتعلمين لاحقًا وسيوفّر كل منهم أكثر — تلقائيًا، على سعر خطته الخاصة:"
     },
     "school": {
       "title": "في أي مدرسة يدرس {name}؟",
@@ -7503,6 +7511,34 @@
         "primaryHref": "/signup?plan=free",
         "secondary": "تحدَّث إلى فريقنا",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "توفير الأسرة",
+        "title": "كل متعلم إضافي يكلف أقل",
+        "body": "يحصل كل طفل على اشتراك متعلم فردي بالخطة التي تختارها له. تُطبَّق خصومات المتعلم الإضافي تلقائيًا على سعر خطة ذلك المتعلم نفسه.",
+        "priceOnlyNote": "التوفير يغيّر السعر فقط. يحتفظ كل متعلم بخطته ومعلّميه وكامل الدعم.",
+        "fullPrice": "السعر الكامل",
+        "save": "وفّر {percent}%",
+        "positionRow": "المتعلم {position}",
+        "estimatorTitle": "قدّر إجمالي أسرتك",
+        "estimatorSub": "اختر خطة لكل متعلم — تُطبَّق الخصومات تلقائيًا حسب الترتيب.",
+        "monthly": "شهري",
+        "annual": "سنوي · شهران مجانًا",
+        "learnerLabel": "المتعلم {index}",
+        "addLearner": "+ إضافة متعلم آخر",
+        "removeLearner": "إزالة المتعلم {index}",
+        "positionPill": "متعلم مدفوع {position}",
+        "positionNote": "ترتيب المتعلم المدفوع {position}. قد يتغيّر الترتيب عندما ينضم متعلمون مدفوعون أو يغادرون.",
+        "noDiscount": "سعر القائمة",
+        "percentOff": "خصم {percent}%",
+        "totalLabelMonthly": "إجمالي أسرتك الشهري",
+        "totalLabelAnnual": "إجمالي أسرتك السنوي",
+        "savingsLabel": "توفير الأسرة",
+        "perMonth": "/شهر",
+        "perYear": "/سنة",
+        "totalAria": "إجمالي أسرتك ({interval}) هو {total}. توفير الأسرة {savings}.",
+        "rowAria": "{label}، اشتراك متعلم فردي {plan}. متعلم مدفوع {position}. سعر القائمة {list}. خصم المتعلم الإضافي {percent} بالمئة، ناقص {amount}. الصافي {net}.",
+        "previewNote": "أسعار الحاسبة معاينة فقط. يُؤكَّد السعر الدقيق لكل متعلم عند الدفع."
       }
     },
     "tutorsPage": {

@@ -1416,7 +1416,15 @@
       "canceledNotice": "O pagamento foi cancelado — seu cartão não foi cobrado. Escolha um plano quando quiser.",
       "trialNoCard": "Nenhum cartão é necessário agora: você decide se continua ao final do teste.",
       "trialBillingNoCard": "Nada é cobrado a menos que você adicione uma forma de pagamento após o teste terminar em {date}.",
-      "consentLabelNoCard": "Entendo que meu teste gratuito começa agora e nada será cobrado a menos que eu adicione uma forma de pagamento para continuar após {date}."
+      "consentLabelNoCard": "Entendo que meu teste gratuito começa agora e nada será cobrado a menos que eu adicione uma forma de pagamento para continuar após {date}.",
+      "summaryTitle": "Resumo do pedido",
+      "summaryPlanLine": "{name} — {plan}, mensal",
+      "summaryYourLearner": "Seu aluno",
+      "summaryDiscountLabel": "Desconto por aluno adicional",
+      "summaryFirstPaidNote": "— aluno pagante {position}",
+      "summaryDiscountAuto": "aplicado automaticamente pela posição na família",
+      "summaryTotalLabel": "Total mensal da sua família",
+      "ladderBody": "{name} é um aluno, uma assinatura. Adicione mais alunos depois e cada um economiza mais — automaticamente, sobre o preço do próprio plano:"
     },
     "school": {
       "title": "Onde {name} estuda?",
@@ -7503,6 +7511,34 @@
         "primaryHref": "/signup?plan=free",
         "secondary": "Falar com nossa equipe",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "Economia da família",
+        "title": "Cada aluno adicional custa menos",
+        "body": "Cada criança tem uma assinatura individual de aluno no plano que você escolhe para ela. Os descontos por aluno adicional se aplicam automaticamente ao preço do plano daquele aluno.",
+        "priceOnlyNote": "A economia muda apenas o preço. Cada aluno mantém o próprio plano, os tutores e o suporte completo.",
+        "fullPrice": "preço de tabela integral",
+        "save": "economize {percent}%",
+        "positionRow": "Aluno {position}",
+        "estimatorTitle": "Estime o total da sua família",
+        "estimatorSub": "Escolha um plano por aluno — os descontos se aplicam automaticamente pela posição.",
+        "monthly": "Mensal",
+        "annual": "Anual · 2 meses grátis",
+        "learnerLabel": "Aluno {index}",
+        "addLearner": "+ Adicionar outro aluno",
+        "removeLearner": "Remover o aluno {index}",
+        "positionPill": "Aluno pagante {position}",
+        "positionNote": "Posição de aluno pagante {position}. As posições podem mudar quando alunos pagantes entram ou saem.",
+        "noDiscount": "preço de tabela",
+        "percentOff": "{percent}% de desconto",
+        "totalLabelMonthly": "Total mensal da sua família",
+        "totalLabelAnnual": "Total anual da sua família",
+        "savingsLabel": "Economia da família",
+        "perMonth": "/mês",
+        "perYear": "/ano",
+        "totalAria": "Total da sua família ({interval}): {total}. Economia da família: {savings}.",
+        "rowAria": "{label}, assinatura individual de aluno {plan}. Aluno pagante {position}. Preço de tabela {list}. Desconto por aluno adicional de {percent} por cento, menos {amount}. Líquido {net}.",
+        "previewNote": "Os preços do estimador são uma prévia. O preço exato de cada aluno é confirmado no checkout."
       }
     },
     "tutorsPage": {

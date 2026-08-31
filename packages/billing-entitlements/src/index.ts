@@ -17,6 +17,8 @@
  *   - access.ts    — resolveLearnerTutorAccess (tutor/subject policy)
  *   - collaboration.ts — resolveLearnerCollaborationEntitlement (per-learner
  *                    care-team seat policy: parents/caregivers/therapists/teachers)
+ *   - household-discount.ts — versioned graduated multi-learner discount policy
+ *                    (price only; entitlements must never read it)
  *   - legacy.ts    — backwards-compatible SKU-level helpers
  */
 
@@ -30,4 +32,5 @@ export * from "./selection.js";
 export * from "./recommend.js";
 export * from "./access.js";
 export * from "./collaboration.js";
+export * from "./household-discount.js";
 export * from "./legacy.js";

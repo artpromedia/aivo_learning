@@ -110,6 +110,10 @@ describe("resolveEnterpriseFlags", () => {
       // District IEP replacement platform cutover (DATA_MIGRATION_PLAN.md
       // §Pipeline step 7): OFF everywhere until a tenant override flips it.
       iepCanonicalCutover: false,
+      // Household discount ladder mirrors billing-svc's own parser: absent
+      // resolves ON outside production (an empty source has no NODE_ENV) so
+      // dev/test exercise the real ladder; production defaults OFF below.
+      householdDiscountPolicy: true,
     });
   });
 
@@ -213,6 +217,51 @@ describe("iepCanonicalCutover (DATA_MIGRATION_PLAN.md §Pipeline step 7)", () =>
   it("is registered with metadata (admin flag console) and a kill switch derives from it", () => {
     expect(ENTERPRISE_FLAG_META.iepCanonicalCutover.envVar).toBe("AIVO_FEATURE_IEP_CANONICAL_CUTOVER");
     expect(ENTERPRISE_FLAG_META.iepCanonicalCutover.defaultValue).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Household multi-learner discount ladder. The manifest entry is a read-model
+// of billing-svc's own parser (householdDiscountPolicyEnabled), so the
+// load-bearing facts are: the env var NAME (the ConfigMap key the rollout
+// flips), the env-dependent default (absent = ON outside production so
+// dev/test exercise the real ladder, OFF in production = dark launch), and
+// that an explicit value always wins so `false` is the everywhere-kill.
+// ---------------------------------------------------------------------------
+describe("householdDiscountPolicy (graduated multi-learner ladder)", () => {
+  it("registers AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY", () => {
+    expect(ENTERPRISE_FLAG_ENV_VARS.householdDiscountPolicy).toBe(
+      "AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY",
+    );
+  });
+
+  it("absent → ON outside production, OFF in production (billing-svc parity)", () => {
+    expect(resolveEnterpriseFlags({ NODE_ENV: "development" }).householdDiscountPolicy).toBe(true);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "test" }).householdDiscountPolicy).toBe(true);
+    expect(resolveEnterpriseFlags({ NODE_ENV: "production" }).householdDiscountPolicy).toBe(false);
+  });
+
+  it("an explicit value beats the NODE_ENV default in both directions", () => {
+    expect(
+      resolveEnterpriseFlags({
+        NODE_ENV: "production",
+        [ENTERPRISE_FLAG_ENV_VARS.householdDiscountPolicy]: "true",
+      }).householdDiscountPolicy,
+    ).toBe(true);
+    expect(
+      resolveEnterpriseFlags({
+        NODE_ENV: "development",
+        [ENTERPRISE_FLAG_ENV_VARS.householdDiscountPolicy]: "false",
+      }).householdDiscountPolicy,
+    ).toBe(false);
+  });
+
+  it("META documents the production (dark-launch) default and the flat-list OFF state", () => {
+    const meta = ENTERPRISE_FLAG_META.householdDiscountPolicy;
+    expect(meta.envVar).toBe("AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY");
+    expect(meta.defaultValue).toBe(false);
+    expect(meta.description).toContain("household-graduated.v3");
+    expect(meta.description).toContain("household-flat-list.v1");
   });
 });
 

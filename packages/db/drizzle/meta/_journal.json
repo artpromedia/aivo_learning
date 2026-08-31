@@ -1730,6 +1730,13 @@
       "when": 1788000200012,
       "tag": "0246_accommodation_change_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 245,
+      "version": "7",
+      "when": 1788000200013,
+      "tag": "0247_household_billing",
+      "breakpoints": true
     }
   ]
 }

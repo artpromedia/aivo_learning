@@ -33,6 +33,7 @@ import {
   STRIPE_METADATA_ADDON_KEY,
   STRIPE_METADATA_PURCHASE_KIND_KEY,
   STRIPE_PURCHASE_KIND_ADDON,
+  STRIPE_METADATA_HOUSEHOLD_KEY,
 } from "../lib/stripe.js";
 import {
   addOnStatusFromStripe,
@@ -42,6 +43,7 @@ import {
   loadFocusAddonRowByIdentity,
 } from "../lib/focus-addons.js";
 import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
+import { reconcileHouseholdSubscriptionFromProvider } from "../lib/household-billing.js";
 import {
   webhookEventsReceived,
   webhookEventsDuplicate,
@@ -190,6 +192,18 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
     // plain state changes: the same upsert maps them onto the local row.
     case "customer.subscription.paused":
     case "customer.subscription.resumed":
+      // Household reconcile runs FIRST, independently of the legacy
+      // pipeline: the legacy handler's early returns (missing metadata, its
+      // lastStripeEventAt stale-guard — which invoice events also bump)
+      // must never starve household state. The household model has its own
+      // per-row provider-event ordering guard.
+      await reconcileHouseholdFromStripeEvent(
+        db,
+        event.data.object as Stripe.Subscription,
+        log,
+        eventCreated,
+        false,
+      );
       await handleSubscriptionUpsert(
         db,
         event.data.object as Stripe.Subscription,
@@ -199,6 +213,13 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
       );
       return;
     case "customer.subscription.deleted":
+      await reconcileHouseholdFromStripeEvent(
+        db,
+        event.data.object as Stripe.Subscription,
+        log,
+        eventCreated,
+        true,
+      );
       await handleSubscriptionDeleted(
         db,
         event.data.object as Stripe.Subscription,
@@ -728,6 +749,96 @@ async function handleSubscriptionUpsert(
         err: err?.message ?? String(err),
       });
     }
+  }
+
+}
+
+/** Stripe subscription status → learner_subscriptions lifecycle status. */
+export function householdStatusFromStripe(
+  stripeStatus: string | null | undefined,
+  deleted: boolean,
+): "trialing" | "active" | "past_due" | "canceled" | "expired" {
+  if (deleted) return "canceled";
+  switch ((stripeStatus ?? "").toLowerCase()) {
+    case "trialing":
+      return "trialing";
+    case "active":
+      return "active";
+    case "past_due":
+    case "unpaid":
+    case "paused":
+      return "past_due";
+    case "incomplete_expired":
+      return "expired";
+    default:
+      return "canceled";
+  }
+}
+
+async function reconcileHouseholdFromStripeEvent(
+  db: any,
+  sub: Stripe.Subscription,
+  log: any,
+  eventCreated: Date,
+  deleted: boolean,
+) {
+  const householdId =
+    (sub.metadata?.[STRIPE_METADATA_HOUSEHOLD_KEY] as string | undefined) ?? null;
+  const householdLearnerId =
+    (sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] as string | undefined) ?? null;
+  if (!householdId || !householdLearnerId) return;
+  try {
+    const primaryPrice = sub.items?.data?.[0]?.price ?? null;
+    const result = await reconcileHouseholdSubscriptionFromProvider(db, {
+      householdId,
+      learnerId: householdLearnerId,
+      provider: "stripe",
+      providerSubscriptionId: sub.id,
+      providerSubscriptionItemId: sub.items?.data?.[0]?.id ?? null,
+      status: householdStatusFromStripe(sub.status as string, deleted),
+      currentPeriodStart: unixToDate(sub.current_period_start),
+      currentPeriodEnd: unixToDate(sub.current_period_end),
+      cancelAtPeriodEnd: deleted ? false : Boolean(sub.cancel_at_period_end),
+      eventTime: eventCreated,
+      // The billed Price is authoritative for plan/interval — a portal or
+      // plan-change price swap must sync onto the canonical row so later
+      // discounts don't compound a stale list.
+      providerPriceId: primaryPrice?.id ?? null,
+      providerPriceInterval:
+        primaryPrice?.recurring?.interval === "year"
+          ? "year"
+          : primaryPrice?.recurring?.interval === "month"
+            ? "month"
+            : null,
+    });
+    if (result?.rebalance.changed) {
+      await emitBillingAudit(db, log, {
+        eventType: "billing.household.rebalanced",
+        tenantId: readTenantFromMetadata(sub.metadata),
+        resourceId: householdId,
+        details: {
+          trigger: deleted ? "cancel" : "activation",
+          policyVersion: result.rebalance.policyVersion,
+          positions: result.rebalance.allocations.map((a) => ({
+            learnerId: a.learnerId,
+            position: a.paidLearnerPosition,
+            discountPercent: a.discountPercent,
+            netAmountCents: a.netAmountCents,
+          })),
+          householdTotalCents: result.rebalance.householdTotalCents,
+        },
+      });
+    }
+  } catch (err: any) {
+    // A cross-learner item attach is a data error — rethrow so the event
+    // dead-letters loudly instead of double-granting one payment.
+    log.error("household subscription reconcile failed", {
+      householdId,
+      learnerId: householdLearnerId,
+      subId: sub.id,
+      err: err?.message ?? String(err),
+    });
+    throw err;
   }
 }
 

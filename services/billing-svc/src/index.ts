@@ -37,6 +37,7 @@ import { registerSeatRoutes } from "./routes/seats.js";
 import { registerAdminSubscriptionRoutes } from "./routes/admin-subscriptions.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerLearnerBillingRoutes } from "./routes/learner-billing.js";
+import { registerHouseholdBillingRoutes } from "./routes/household-billing.js";
 import { registerFocusAddonRoutes } from "./routes/focus-addons.js";
 import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
 import { drainOutboxOnce } from "./lib/outbox.js";
@@ -125,6 +126,10 @@ export async function buildApp(
   registerSeatRoutes(app, db);
   registerAdminSubscriptionRoutes(app, db);
   registerLearnerBillingRoutes(app, db);
+  // Household multi-learner billing: per-learner subscriptions with the
+  // graduated additional-learner discount (server-side positions, signed
+  // price previews, provider fail-closed checkout).
+  registerHouseholdBillingRoutes(app, db);
   // AIVO Focus per-learner add-on: entitlement resolver + Stripe checkout/
   // cancel/resume/portal + the internal lifecycle-event seam (web BFF
   // projector) + explicit enterprise contract inclusion.

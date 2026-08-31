@@ -1416,7 +1416,15 @@
       "canceledNotice": "결제가 취소되었습니다 — 카드에 청구되지 않았습니다. 준비되면 플랜을 선택하세요.",
       "trialNoCard": "지금은 카드가 필요 없습니다. 체험이 끝날 때 계속할지 직접 선택합니다.",
       "trialBillingNoCard": "체험이 {date}에 끝난 후 결제 수단을 추가하지 않는 한 청구되지 않습니다.",
-      "consentLabelNoCard": "무료 체험이 지금 시작되며, {date} 이후 계속하기 위해 결제 수단을 추가하지 않는 한 요금이 청구되지 않음을 이해합니다."
+      "consentLabelNoCard": "무료 체험이 지금 시작되며, {date} 이후 계속하기 위해 결제 수단을 추가하지 않는 한 요금이 청구되지 않음을 이해합니다.",
+      "summaryTitle": "주문 요약",
+      "summaryPlanLine": "{name} — {plan}, 월간",
+      "summaryYourLearner": "내 학습자",
+      "summaryDiscountLabel": "추가 학습자 할인",
+      "summaryFirstPaidNote": "— 유료 학습자 {position}",
+      "summaryDiscountAuto": "가족 내 순서에 따라 자동 적용",
+      "summaryTotalLabel": "우리 가족 월 총액",
+      "ladderBody": "{name}는 한 명의 학습자, 하나의 구독입니다. 나중에 학습자를 추가하면 각자 자기 플랜 가격에서 자동으로 더 많이 절약합니다:"
     },
     "school": {
       "title": "{name}은(는) 어느 학교에 다니나요?",
@@ -7503,6 +7511,34 @@
         "primaryHref": "/signup?plan=free",
         "secondary": "팀과 상담하기",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "가족 할인",
+        "title": "학습자를 추가할수록 비용이 낮아집니다",
+        "body": "아이마다 보호자가 선택한 플랜으로 개별 학습자 구독이 만들어집니다. 추가 학습자 할인은 해당 학습자 본인의 플랜 가격에 자동 적용됩니다.",
+        "priceOnlyNote": "할인은 가격만 바꿉니다. 각 학습자의 플랜, 튜터, 전체 지원은 그대로 유지됩니다.",
+        "fullPrice": "정가 그대로",
+        "save": "{percent}% 절약",
+        "positionRow": "학습자 {position}",
+        "estimatorTitle": "우리 가족 총액 계산해 보기",
+        "estimatorSub": "학습자마다 플랜을 선택하세요. 할인은 순서에 따라 자동 적용됩니다.",
+        "monthly": "월간",
+        "annual": "연간 · 2개월 무료",
+        "learnerLabel": "학습자 {index}",
+        "addLearner": "+ 다른 학습자 추가",
+        "removeLearner": "학습자 {index} 제거",
+        "positionPill": "유료 학습자 {position}",
+        "positionNote": "유료 학습자 순위 {position}. 유료 학습자가 추가되거나 나가면 순위가 바뀔 수 있습니다.",
+        "noDiscount": "정가",
+        "percentOff": "{percent}% 할인",
+        "totalLabelMonthly": "우리 가족 월 총액",
+        "totalLabelAnnual": "우리 가족 연 총액",
+        "savingsLabel": "가족 절약액",
+        "perMonth": "/월",
+        "perYear": "/년",
+        "totalAria": "우리 가족 총액({interval}) {total}. 가족 절약액 {savings}.",
+        "rowAria": "{label}, {plan} 개별 학습자 구독. 유료 학습자 {position}. 정가 {list}. 추가 학습자 할인 {percent}퍼센트, 마이너스 {amount}. 실결제 {net}.",
+        "previewNote": "계산기 가격은 미리보기입니다. 각 학습자의 정확한 가격은 결제 시 확정됩니다."
       }
     },
     "tutorsPage": {

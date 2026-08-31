@@ -192,6 +192,17 @@ export const STRIPE_METADATA_ADDON_KEY = "aivo_addon_id";
 export const STRIPE_METADATA_PURCHASE_KIND_KEY = "aivo_purchase_kind";
 export const STRIPE_METADATA_CATALOG_VERSION_KEY = "aivo_catalog_version";
 export const STRIPE_PURCHASE_KIND_ADDON = "addon";
+/**
+ * Household multi-learner billing attribution. A household checkout stamps
+ * the household billing account, the signed price snapshot it was consented
+ * from, and the discount policy version, so the webhook reconciles the
+ * verified provider event to EXACTLY that learner subscription and the
+ * historical economics stay auditable.
+ */
+export const STRIPE_METADATA_HOUSEHOLD_KEY = "aivo_household_id";
+export const STRIPE_METADATA_SNAPSHOT_KEY = "aivo_price_snapshot_id";
+export const STRIPE_METADATA_POLICY_VERSION_KEY = "aivo_discount_policy_version";
+export const STRIPE_METADATA_LEARNER_SUBSCRIPTION_KEY = "aivo_learner_subscription_id";
 
 export interface CheckoutForPlanArgs {
   tenantId: string;
@@ -206,7 +217,6 @@ export interface CheckoutForPlanArgs {
   selectedSubjects?: readonly string[];
   successUrl?: string;
   cancelUrl?: string;
-  learnerCount?: number;
   /**
    * When the parent accepted the auto-conversion terms. Required by the
    * route before a trialing checkout is created; carried on subscription
@@ -270,7 +280,12 @@ export async function createPlanCheckoutSession(
       line_items: [
         {
           price: getPriceIdForPlan(args.plan),
-          quantity: Math.max(1, args.learnerCount ?? 1),
+          // ALWAYS 1. Subscriptions are strictly per learner: one checkout
+          // covers exactly the learner in `aivo_learner_id`. Quantity must
+          // never represent several learners — a quantity of N would charge
+          // for N learners while the entitlement reconciles to only one
+          // (learner_plan_assignments maps one item to one learner).
+          quantity: 1,
         },
       ],
       client_reference_id: args.tenantId,
@@ -304,6 +319,143 @@ export async function createPlanCheckoutSession(
   );
 }
 
+// ── household multi-learner checkout ─────────────────────────────────────────
+
+/**
+ * Stripe Price id for a (plan, interval). Monthly reuses the canonical
+ * per-plan prices; annual (list × 10, two months free) requires its own
+ * configured Price — a missing annual price fails loud, never bills the
+ * monthly price for an annual consent.
+ */
+export function getPriceIdForPlanInterval(
+  plan: SelfServePlan,
+  interval: "monthly" | "annual",
+): string {
+  if (interval === "monthly") return getPriceIdForPlan(plan);
+  const envName = plan === "pro" ? "STRIPE_PRICE_PRO_ANNUAL" : "STRIPE_PRICE_PREMIUM_ANNUAL";
+  const v = process.env[envName];
+  if (!v) throw new StripeNotConfiguredError(envName);
+  return v;
+}
+
+/**
+ * Stripe Coupon id representing a household positional discount percentage
+ * (e.g. STRIPE_COUPON_HOUSEHOLD_15 → a 15%-forever coupon). Returns null
+ * when the percentage cannot be represented for this deployment — callers
+ * must then FAIL CLOSED (no checkout at an incorrect amount) and route the
+ * account to the approved managed path. 0% needs no coupon.
+ */
+export function getHouseholdCouponIdForPercent(percent: number): string | null {
+  if (percent === 0) return "";
+  const v = process.env[`STRIPE_COUPON_HOUSEHOLD_${percent}`];
+  return v && v.trim() ? v.trim() : null;
+}
+
+export interface HouseholdCheckoutArgs {
+  tenantId: string | null;
+  userId: string;
+  customerId?: string | null;
+  customerEmail?: string | null;
+  plan: SelfServePlan;
+  interval: "monthly" | "annual";
+  /** Exactly ONE learner — household checkout never sells learner quantity. */
+  learnerId: string;
+  householdId: string;
+  /** The consumed signed price snapshot this consent was given on. */
+  priceSnapshotId: string;
+  learnerSubscriptionId: string;
+  discountPolicyVersion: string;
+  /** Positional percentage from the snapshot (server-computed only). */
+  discountPercent: number;
+  selectedSubjects?: readonly string[];
+  successUrl?: string;
+  cancelUrl?: string;
+  termsAcceptedAt: Date;
+  skipTrial?: boolean;
+}
+
+function householdCheckoutMetadata(args: HouseholdCheckoutArgs): Record<string, string> {
+  const out: Record<string, string> = {
+    [STRIPE_METADATA_PLAN_KEY]: args.plan,
+    [STRIPE_METADATA_LEARNER_KEY]: args.learnerId,
+    [STRIPE_METADATA_HOUSEHOLD_KEY]: args.householdId,
+    [STRIPE_METADATA_SNAPSHOT_KEY]: args.priceSnapshotId,
+    [STRIPE_METADATA_LEARNER_SUBSCRIPTION_KEY]: args.learnerSubscriptionId,
+    [STRIPE_METADATA_POLICY_VERSION_KEY]: args.discountPolicyVersion,
+    [STRIPE_METADATA_CONSENT_AT_KEY]: args.termsAcceptedAt.toISOString(),
+    [STRIPE_METADATA_CONSENT_VERSION_KEY]: PLAN_CATALOG_VERSION,
+    userId: args.userId,
+  };
+  if (args.tenantId) out[STRIPE_METADATA_TENANT_KEY] = args.tenantId;
+  if (args.selectedSubjects && args.selectedSubjects.length > 0) {
+    out[STRIPE_METADATA_SUBJECTS_KEY] = args.selectedSubjects.join(",");
+  }
+  return out;
+}
+
+/**
+ * Checkout session for ONE household learner subscription. Quantity is the
+ * literal 1 by construction (one billing record ↔ one learner); the
+ * positional discount is applied as a verified Stripe Coupon resolved
+ * server-side from the signed price snapshot — never from anything the
+ * client sent. Throws StripeNotConfiguredError when the plan/interval price
+ * is unconfigured and HouseholdDiscountNotRepresentableError when the
+ * required coupon is missing (callers fail closed).
+ */
+export class HouseholdDiscountNotRepresentableError extends Error {
+  constructor(public readonly percent: number) {
+    super(
+      `Stripe cannot represent the ${percent}% household discount (STRIPE_COUPON_HOUSEHOLD_${percent} is not configured) — failing closed instead of charging an incorrect amount`,
+    );
+    this.name = "HouseholdDiscountNotRepresentableError";
+  }
+}
+
+export async function createHouseholdLearnerCheckoutSession(
+  args: HouseholdCheckoutArgs,
+): Promise<Stripe.Checkout.Session> {
+  const stripe = getStripe();
+  const catalog = PLAN_CATALOG[args.plan];
+  const trialDays = args.skipTrial ? 0 : catalog.trialDays;
+  const couponId = getHouseholdCouponIdForPercent(args.discountPercent);
+  if (couponId === null) throw new HouseholdDiscountNotRepresentableError(args.discountPercent);
+  const metadata = householdCheckoutMetadata(args);
+  return stripe.checkout.sessions.create(
+    {
+      mode: "subscription",
+      success_url: args.successUrl ?? getReturnUrl("billing_success"),
+      cancel_url: args.cancelUrl ?? getReturnUrl("billing_cancel"),
+      customer: args.customerId ?? undefined,
+      customer_email: args.customerId ? undefined : (args.customerEmail ?? undefined),
+      // ONE item, quantity 1: this checkout is attributable to exactly one
+      // learner. Never a quantity — several learners means several
+      // subscriptions, each with its own position and price.
+      line_items: [{ price: getPriceIdForPlanInterval(args.plan, args.interval), quantity: 1 }],
+      ...(couponId ? { discounts: [{ coupon: couponId }] } : { allow_promotion_codes: false }),
+      client_reference_id: args.tenantId ?? args.householdId,
+      metadata,
+      payment_method_collection:
+        trialDays > 0 && !catalog.requiresPaymentMethodForTrial ? "if_required" : "always",
+      subscription_data: {
+        ...(trialDays > 0
+          ? {
+              trial_period_days: trialDays,
+              trial_settings: {
+                end_behavior: { missing_payment_method: "pause" as const },
+              },
+            }
+          : {}),
+        metadata,
+      },
+    },
+    {
+      // Keyed per snapshot: a double-submit of the same consented preview
+      // reuses one session; a fresh preview mints a fresh session.
+      idempotencyKey: `checkout:household:${args.householdId}:${args.priceSnapshotId}`,
+    },
+  );
+}
+
 export interface PortalSessionArgs {
   customerId: string;
   returnUrl?: string;
@@ -329,6 +481,27 @@ export async function createBillingPortalSession(
     {
       idempotencyKey: `portal:${args.customerId}:${minuteBucket}`,
     },
+  );
+}
+
+/**
+ * End a Stripe subscription NOW (sponsored-access transition: the household
+ * must stop being charged the moment a sponsor takes over — leaving the
+ * subscription billing while the UI shows "$0, covered by the sponsor" would
+ * silently double-charge). Idempotent per subscription; Stripe treats
+ * cancelling an already-cancelled subscription as an error, so callers guard
+ * on their own state first.
+ */
+export async function cancelStripeSubscriptionNow(
+  stripeSubscriptionId: string,
+): Promise<Stripe.Subscription> {
+  const stripe = getStripe();
+  return stripe.subscriptions.cancel(
+    stripeSubscriptionId,
+    // Unused time is credited back to the customer balance rather than
+    // silently kept — the design's "ends today with a prorated credit".
+    { prorate: true } as Stripe.SubscriptionCancelParams,
+    { idempotencyKey: `sub:cancelNow:${stripeSubscriptionId}` },
   );
 }
 

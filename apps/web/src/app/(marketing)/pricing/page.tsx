@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Check, ArrowRight, ChevronDown, Home, Users, Sparkles, Building2, Target } from "lucide-react";
 import { PLAN_CATALOG_VERSION, ADDON_CATALOG_VERSION, isPlanId, isSelfServePlan } from "@aivo/billing-entitlements";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { HouseholdSavingsSection } from "@/components/marketing/HouseholdEstimator";
 import { appHostUrl } from "@/lib/marketing-links";
 import {
   SITE_URL, SITE_NAME, abs, organizationSchema, websiteSchema, softwareApplicationSchema,
@@ -178,6 +179,13 @@ export default async function PricingPage() {
           </div>
         </div>
       </section>
+
+      {/* HOUSEHOLD SAVINGS — graduated additional-learner discount ladder +
+          interactive estimator. Percentages and prices render from SERVED
+          billing configuration (householdDiscountPolicy + plan list prices),
+          never values embedded here; there is deliberately no flat Family
+          plan card anywhere on this page. */}
+      <HouseholdSavingsSection />
 
       {/* GEO ANSWER */}
       <section aria-labelledby="answer-h" className="bg-white">
