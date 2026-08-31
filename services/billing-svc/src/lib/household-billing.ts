@@ -76,8 +76,33 @@ const ZERO_DISCOUNT_POLICY: HouseholdDiscountPolicyDefinition = {
   tiers: [{ paidLearnerPositionFrom: 1, paidLearnerPositionTo: null, percentageOff: 0 }],
 };
 
+/**
+ * E3 — unverified households charge LIST. The discount is HELD (not lost):
+ * pricing runs under this zero ladder with its own version string so the
+ * allocation history reads unambiguously as a verification hold, and the
+ * held ladder amounts are reported alongside so the parent sees exactly
+ * what verification unlocks. On verification the household rebalances under
+ * the active policy and the difference is credited retroactively.
+ */
+export const VERIFICATION_HOLD_POLICY: HouseholdDiscountPolicyDefinition = {
+  id: "household-verification-hold",
+  version: "household-verification-hold.v1",
+  effectiveAt: "1970-01-01T00:00:00.000Z",
+  expiresAt: null,
+  status: "active",
+  tiers: [{ paidLearnerPositionFrom: 1, paidLearnerPositionTo: null, percentageOff: 0 }],
+};
+
 export function resolveHouseholdPolicy(now: Date = new Date()): HouseholdDiscountPolicyDefinition {
   return householdDiscountPolicyEnabled() ? getActiveHouseholdDiscountPolicy(now) : ZERO_DISCOUNT_POLICY;
+}
+
+function policyForAccount(
+  account: { status?: string } | null,
+  now: Date,
+): HouseholdDiscountPolicyDefinition {
+  if (account?.status === "pending_verification") return VERIFICATION_HOLD_POLICY;
+  return resolveHouseholdPolicy(now);
 }
 
 // ── lifecycle vocabulary ────────────────────────────────────────────────────
@@ -104,7 +129,19 @@ export type HouseholdRebalanceReason =
   | "household_merge"
   | "household_split"
   | "migration"
+  | "verification"
   | "manual";
+
+/**
+ * How the household's prices should currently be read (design spec
+ * `price_state`). `held_pending_verification` = the household is not yet
+ * verified, so learners are charged LIST and the graduated discount is held
+ * (credited retroactively on verification); `provider_reconciling` = at
+ * least one subscription is awaiting its provider's confirmation and is
+ * excluded from ladder math until it lands; otherwise `fresh` (the client
+ * adds its own transient `recalculating`/`stale` states).
+ */
+export type HouseholdPriceState = "fresh" | "provider_reconciling" | "held_pending_verification";
 
 // ── account resolution ──────────────────────────────────────────────────────
 
@@ -230,7 +267,6 @@ export async function rebalanceHousehold(
   input: { householdId: string; reason: HouseholdRebalanceReason; now?: Date },
 ): Promise<RebalanceResult> {
   const now = input.now ?? new Date();
-  const policy = resolveHouseholdPolicy(now);
 
   const run = async (tx: any): Promise<RebalanceResult> => {
     // Serialize concurrent rebalances of the same household. Fake/in-memory
@@ -245,6 +281,11 @@ export async function rebalanceHousehold(
         /* row-lock unsupported on this driver */
       }
     }
+
+    // E3: an unverified household prices at LIST under the hold ladder —
+    // the account row decides the policy every recalculation applies.
+    const account = await loadHouseholdAccount(tx, input.householdId);
+    const policy = policyForAccount(account, now);
 
     const subs = await loadHouseholdSubscriptions(tx, input.householdId);
     const eligible = subs.filter(subscriptionHoldsPosition);
@@ -406,6 +447,15 @@ export interface PricePreviewResult {
   projectedHouseholdTotalCents: number;
   policyVersion: string;
   expiresAt: string;
+  /**
+   * E3 — "applied" normally; "held_pending_verification" when the household
+   * is unverified: the charged amounts above are LIST, and the held ladder
+   * values below say exactly what verification unlocks (credited
+   * retroactively).
+   */
+  discountState: "applied" | "held_pending_verification";
+  heldDiscountPercent: number | null;
+  heldDiscountAmountCents: number | null;
 }
 
 export class HouseholdBillingError extends Error {
@@ -436,19 +486,29 @@ export async function createPricePreview(
   },
 ): Promise<PricePreviewResult> {
   const now = input.now ?? new Date();
-  const policy = resolveHouseholdPolicy(now);
+  const account = await loadHouseholdAccount(db, input.householdId);
+  const policy = policyForAccount(account, now);
+  const verificationHeld = policy.version === VERIFICATION_HOLD_POLICY.version;
   if (!isHouseholdBillingInterval(input.billingInterval)) {
     throw new HouseholdBillingError("INVALID_INTERVAL", "billingInterval must be monthly or annual", 400);
   }
 
   const subs = await loadHouseholdSubscriptions(db, input.householdId);
 
-  // Duplicate active subscription → no preview.
+  // Duplicate / sponsored guards → no preview. A sponsored learner (E2)
+  // must never be double-purchased: their sponsor covers full entitlements.
   const live = subs.find(
     (r: any) =>
       r.learnerId === input.learnerId && LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status),
   );
   if (live) {
+    if (live.fundingSource !== "consumer") {
+      throw new HouseholdBillingError(
+        "LEARNER_SPONSORED",
+        "This learner's access is sponsored — they don't need a household subscription",
+        409,
+      );
+    }
     throw new HouseholdBillingError(
       "DUPLICATE_SUBSCRIPTION",
       "This learner already has a live subscription",
@@ -465,6 +525,12 @@ export async function createPricePreview(
   const paidLearnerPosition = eligible.length + 1;
   const listAmountCents = listAmountCentsForPlan(input.planId, input.billingInterval);
   const d = computeHouseholdDiscount(listAmountCents, paidLearnerPosition, policy);
+  // What the ladder WOULD grant this position — reported (never charged)
+  // while the household is unverified, so the parent sees what verification
+  // unlocks and the retroactive credit is auditable.
+  const held = verificationHeld
+    ? computeHouseholdDiscount(listAmountCents, paidLearnerPosition, resolveHouseholdPolicy(now))
+    : null;
 
   const id = randomUUID();
   const expiresAt = new Date(now.getTime() + PRICE_PREVIEW_TTL_MS);
@@ -526,6 +592,9 @@ export async function createPricePreview(
     projectedHouseholdTotalCents: householdTotalAfterCents,
     policyVersion: policy.version,
     expiresAt: expiresAt.toISOString(),
+    discountState: verificationHeld ? "held_pending_verification" : "applied",
+    heldDiscountPercent: held ? held.discountPercent : null,
+    heldDiscountAmountCents: held ? held.discountAmountCents : null,
   };
 }
 
@@ -832,6 +901,13 @@ export interface HouseholdSummaryRow {
   planId: string;
   planVersion: string;
   provider: string;
+  /**
+   * Who OWNS the billing relationship (design `Provider` vocabulary):
+   * "aivo:household" for household-paid Stripe rows, "apple"/"google" for
+   * store-owned rows (price read-only, managed in the owning store), or
+   * "sponsor:<source>" for sponsored access (no paid position).
+   */
+  providerOwnership: string;
   billingInterval: string;
   listAmountCents: number;
   paidLearnerPosition: number | null;
@@ -849,7 +925,15 @@ export interface HouseholdSummary {
   currency: string;
   status: string;
   discountPolicyVersion: string;
+  /** fresh | provider_reconciling | held_pending_verification (E3/E5). */
+  priceState: HouseholdPriceState;
   householdTotalCents: number;
+  /**
+   * E3: while the household is unverified, the monthly savings the active
+   * ladder would grant the current paid learners — held, then credited
+   * retroactively on verification. Null when nothing is held.
+   */
+  heldMonthlySavingsCents: number | null;
   calculatedAt: string;
   subscriptions: HouseholdSummaryRow[];
 }
@@ -861,6 +945,7 @@ export interface HouseholdSummary {
  * ladder positions for real billing.
  */
 export async function buildHouseholdSummary(db: any, householdId: string): Promise<HouseholdSummary | null> {
+  const now = new Date();
   const account = await loadHouseholdAccount(db, householdId);
   if (!account) return null;
   const subs = await loadHouseholdSubscriptions(db, householdId);
@@ -874,44 +959,73 @@ export async function buildHouseholdSummary(db: any, householdId: string): Promi
       ),
     );
   const bySub = new Map(current.map((c) => [c.learnerSubscriptionId, c]));
-  const policy = resolveHouseholdPolicy();
+  const policy = policyForAccount(account, now);
+  const verificationHeld = account.status === "pending_verification";
 
-  const rows: HouseholdSummaryRow[] = subs
-    .filter((r: any) => LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status))
-    .map((r: any) => {
-      const alloc = bySub.get(r.id);
-      return {
-        learnerId: r.learnerId,
-        learnerSubscriptionId: r.id,
-        planId: r.planId,
-        planVersion: r.planVersion,
-        provider: r.provider,
-        billingInterval: r.billingInterval,
-        listAmountCents: r.listAmountCents,
-        paidLearnerPosition: alloc?.paidLearnerPosition ?? null,
-        discountPercent: alloc?.discountPercent ?? 0,
-        discountAmountCents: alloc?.discountAmountCents ?? 0,
-        netAmountCents: alloc?.netAmountCents ?? r.listAmountCents,
-        status: r.status,
-        fundingSource: r.fundingSource,
-        renewalDate: r.currentPeriodEnd
-          ? new Date(r.currentPeriodEnd).toISOString()
-          : null,
-        cancelAtPeriodEnd: Boolean(r.cancelAtPeriodEnd),
-      };
-    });
+  const liveRows = subs.filter((r: any) => LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status));
+  const rows: HouseholdSummaryRow[] = liveRows.map((r: any) => {
+    const alloc = bySub.get(r.id);
+    const providerOwnership =
+      r.fundingSource !== "consumer"
+        ? `sponsor:${r.fundingSource}`
+        : r.provider === "stripe"
+          ? "aivo:household"
+          : r.provider;
+    return {
+      learnerId: r.learnerId,
+      learnerSubscriptionId: r.id,
+      planId: r.planId,
+      planVersion: r.planVersion,
+      provider: r.provider,
+      providerOwnership,
+      billingInterval: r.billingInterval,
+      listAmountCents: r.listAmountCents,
+      paidLearnerPosition: alloc?.paidLearnerPosition ?? null,
+      discountPercent: alloc?.discountPercent ?? 0,
+      discountAmountCents: alloc?.discountAmountCents ?? 0,
+      netAmountCents: alloc?.netAmountCents ?? r.listAmountCents,
+      status: r.status,
+      fundingSource: r.fundingSource,
+      renewalDate: r.currentPeriodEnd
+        ? new Date(r.currentPeriodEnd).toISOString()
+        : null,
+      cancelAtPeriodEnd: Boolean(r.cancelAtPeriodEnd),
+    };
+  });
 
   const total = rows
     .filter((r) => r.paidLearnerPosition != null)
     .reduce((sum, r) => sum + r.netAmountCents, 0);
+
+  // E3: what the ACTIVE ladder would save the current paid learners while
+  // the discount is held — reported so the verify banner shows real money.
+  let heldMonthlySavingsCents: number | null = null;
+  if (verificationHeld) {
+    const wouldBe = computeHouseholdAllocations(
+      liveRows.filter(subscriptionHoldsPosition).map(toAllocationInput),
+      resolveHouseholdPolicy(now),
+    );
+    heldMonthlySavingsCents = wouldBe.reduce((s, a) => s + a.discountAmountCents, 0);
+  }
+
+  // E5: any subscription still awaiting its provider's confirmation keeps
+  // the household in provider_reconciling (its row is excluded from ladder
+  // math until the verified event lands).
+  const priceState: HouseholdPriceState = verificationHeld
+    ? "held_pending_verification"
+    : liveRows.some((r: any) => r.status === "pending_provider")
+      ? "provider_reconciling"
+      : "fresh";
 
   return {
     householdId,
     currency: account.currency ?? "USD",
     status: account.status,
     discountPolicyVersion: policy.version,
+    priceState,
     householdTotalCents: total,
-    calculatedAt: new Date().toISOString(),
+    heldMonthlySavingsCents,
+    calculatedAt: now.toISOString(),
     subscriptions: rows,
   };
 }
@@ -983,4 +1097,184 @@ export async function buildCancellationPreview(
       };
     }),
   };
+}
+
+// ── sponsored-access (provider ownership) transitions ───────────────────────
+
+/** Sponsor funding sources a transition may move a learner to. */
+export const SPONSOR_FUNDING_SOURCES: readonly string[] = [
+  "district",
+  "school",
+  "enterprise",
+  "pilot",
+  "scholarship",
+  "ngo",
+];
+
+/** Design `Provider` vocabulary → internal funding source (and back). */
+export function providerOwnershipToFundingSource(to: string): string | null {
+  if (to === "aivo:household") return "consumer";
+  if (to.startsWith("sponsor:")) {
+    const src = to.slice("sponsor:".length);
+    return SPONSOR_FUNDING_SOURCES.includes(src) ? src : null;
+  }
+  return null;
+}
+
+export interface ProviderTransitionResult {
+  learnerId: string;
+  learnerSubscriptionId: string;
+  fromProviderOwnership: string;
+  toProviderOwnership: string;
+  policyVersion: string;
+  householdTotalBeforeCents: number;
+  householdTotalAfterCents: number;
+  rebalanced: Array<{
+    learnerId: string;
+    fromPosition: number | null;
+    toPosition: number | null;
+    fromNetAmountCents: number | null;
+    toNetAmountCents: number | null;
+    deltaCents: number;
+  }>;
+}
+
+/**
+ * Screen 07 — move a learner between household-paid and sponsored access.
+ *
+ * Sponsorship starts: the learner LEAVES the paid ladder (their sponsor
+ * covers full entitlements; nothing about tutors, Brain Clone, or progress
+ * changes) and the remaining paid learners shift up. Sponsorship ends: the
+ * household resumes payment and the learner re-enters ranked by their
+ * ORIGINAL paid activation (positions are never customer-reorderable).
+ * Returns the before/after ladder so callers can render the transition
+ * honestly before/after the fact.
+ */
+export async function applyProviderTransition(
+  db: any,
+  input: { householdId: string; learnerId: string; to: string; now?: Date },
+): Promise<ProviderTransitionResult> {
+  const now = input.now ?? new Date();
+  const toFundingSource = providerOwnershipToFundingSource(input.to);
+  if (!toFundingSource) {
+    throw new HouseholdBillingError(
+      "INVALID_TRANSITION_TARGET",
+      `Unknown provider ownership "${input.to}" — use "aivo:household" or "sponsor:<source>"`,
+      400,
+    );
+  }
+  const subs = await loadHouseholdSubscriptions(db, input.householdId);
+  const target = subs.find(
+    (r: any) =>
+      r.learnerId === input.learnerId && LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status),
+  );
+  if (!target) {
+    throw new HouseholdBillingError("SUBSCRIPTION_NOT_FOUND", "This learner has no live subscription", 404);
+  }
+  const fromProviderOwnership =
+    target.fundingSource !== "consumer"
+      ? `sponsor:${target.fundingSource}`
+      : target.provider === "stripe"
+        ? "aivo:household"
+        : target.provider;
+  if (target.fundingSource === toFundingSource) {
+    throw new HouseholdBillingError(
+      "TRANSITION_NOOP",
+      `Subscription already has provider ownership ${fromProviderOwnership}`,
+      409,
+    );
+  }
+
+  const account = await loadHouseholdAccount(db, input.householdId);
+  const policy = policyForAccount(account, now);
+  const eligibleBefore = subs.filter(subscriptionHoldsPosition);
+  const before = computeHouseholdAllocations(eligibleBefore.map(toAllocationInput), policy);
+  const beforeBySub = new Map(before.map((a) => [a.learnerSubscriptionId, a]));
+
+  const startingSponsorship = toFundingSource !== "consumer";
+  await db
+    .update(learnerSubscriptions)
+    .set({
+      fundingSource: toFundingSource,
+      // A sponsored learner is not household-billed: net drops to zero
+      // (the ledger keeps the paid history). Resuming payment re-prices via
+      // the rebalance below.
+      ...(startingSponsorship ? { netAmountCents: 0 } : {}),
+      updatedAt: now,
+    })
+    .where(eq(learnerSubscriptions.id, target.id));
+
+  const rebalance = await rebalanceHousehold(db, {
+    householdId: input.householdId,
+    reason: startingSponsorship ? "sponsorship_start" : "sponsorship_end",
+    now,
+  });
+  const afterBySub = new Map(rebalance.allocations.map((a) => [a.learnerSubscriptionId, a]));
+
+  const touched = new Set([
+    ...before.map((a) => a.learnerSubscriptionId),
+    ...rebalance.allocations.map((a) => a.learnerSubscriptionId),
+  ]);
+  const rebalanced = [...touched].map((subId) => {
+    const b = beforeBySub.get(subId);
+    const a = afterBySub.get(subId);
+    const learnerId = b?.learnerId ?? a?.learnerId ?? "";
+    return {
+      learnerId,
+      fromPosition: b?.paidLearnerPosition ?? null,
+      toPosition: a?.paidLearnerPosition ?? null,
+      fromNetAmountCents: b?.netAmountCents ?? null,
+      toNetAmountCents: a?.netAmountCents ?? null,
+      deltaCents: (a?.netAmountCents ?? 0) - (b?.netAmountCents ?? 0),
+    };
+  });
+
+  return {
+    learnerId: input.learnerId,
+    learnerSubscriptionId: target.id,
+    fromProviderOwnership,
+    toProviderOwnership: input.to,
+    policyVersion: rebalance.policyVersion,
+    householdTotalBeforeCents: householdTotalCents(before),
+    householdTotalAfterCents: rebalance.householdTotalCents,
+    rebalanced,
+  };
+}
+
+/**
+ * E3 — mark the household verified and apply the graduated ladder. The
+ * hold-period allocations stay in the ledger (list price, hold policy
+ * version) so the retroactive credit is auditable; the response carries the
+ * savings now applied.
+ */
+export async function verifyHouseholdAccount(
+  db: any,
+  input: { householdId: string; now?: Date },
+): Promise<{ householdId: string; rebalance: RebalanceResult; appliedMonthlySavingsCents: number }> {
+  const now = input.now ?? new Date();
+  const account = await loadHouseholdAccount(db, input.householdId);
+  if (!account) {
+    throw new HouseholdBillingError("HOUSEHOLD_NOT_FOUND", "Unknown household billing account", 404);
+  }
+  if (account.status !== "pending_verification") {
+    throw new HouseholdBillingError(
+      "HOUSEHOLD_NOT_PENDING_VERIFICATION",
+      `Household is ${account.status}; nothing to verify`,
+      409,
+    );
+  }
+  await db
+    .update(householdBillingAccounts)
+    .set({ status: "active", updatedAt: now })
+    .where(eq(householdBillingAccounts.id, input.householdId));
+  const rebalance = await rebalanceHousehold(db, {
+    householdId: input.householdId,
+    reason: "verification",
+    now,
+  });
+  const appliedMonthlySavingsCents = rebalance.allocations.reduce(
+    (s, a) => s + a.discountAmountCents,
+    0,
+  );
+  return { householdId: input.householdId, rebalance, appliedMonthlySavingsCents };
 }

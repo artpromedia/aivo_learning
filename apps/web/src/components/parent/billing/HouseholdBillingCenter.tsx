@@ -30,6 +30,38 @@ function planLabel(planId: string): string {
   return PLAN_LABELS[planId] ?? planId;
 }
 
+/** Sponsor funding source → parent-facing label. */
+const SPONSOR_LABELS: Record<string, string> = {
+  district: "school district",
+  school: "school",
+  enterprise: "organization",
+  pilot: "pilot program",
+  scholarship: "scholarship",
+  ngo: "sponsoring organization",
+};
+
+function sponsorLabel(fundingSource: string): string {
+  return SPONSOR_LABELS[fundingSource] ?? "sponsor";
+}
+
+/** E11 — store-owned subscriptions are managed (and priced) in the store. */
+const STORE_MANAGE: Record<string, { name: string; href: string }> = {
+  apple: { name: "App Store", href: "https://apps.apple.com/account/subscriptions" },
+  google: { name: "Google Play", href: "https://play.google.com/store/account/subscriptions" },
+};
+
+function Spinner({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={[
+        "inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-primary/30 border-t-primary motion-reduce:animate-none",
+        className ?? "",
+      ].join(" ")}
+    />
+  );
+}
+
 function intervalLabel(interval: string): string {
   return interval === "annual" ? "Annual" : "Monthly";
 }
@@ -67,12 +99,21 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
   const [cancelLearnerId, setCancelLearnerId] = React.useState<string | null>(null);
   const [recalculating, setRecalculating] = React.useState(false);
   const [actionError, setActionError] = React.useState<string | null>(null);
+  // E4 — while a recalculation is in flight we keep the LAST server summary
+  // on screen, dimmed and aria-busy with a spinner, instead of swapping the
+  // whole table for a spinner (a stale number is never shown unflagged).
+  const lastGood = React.useRef<api.HouseholdSummary | null>(null);
+  if (summary.status === "success" && summary.data) lastGood.current = summary.data;
+  const refreshing = summary.status === "loading" && lastGood.current != null;
 
-  if (summary.status === "loading") return <Loading label="Loading household billing…" />;
-  if (summary.status === "error" || !summary.data) {
+  if (summary.status === "loading" && !lastGood.current) {
+    return <Loading label="Loading household billing…" />;
+  }
+  if (summary.status === "error" || (summary.status === "success" && !summary.data)) {
     return <ErrorState onRetry={summary.reload} retryLabel="Try again" helpLabel="Get help" />;
   }
-  const s = summary.data;
+  const s = (summary.status === "success" ? summary.data : lastGood.current)!;
+  const busyView = recalculating || refreshing;
   const learners: LearnerLite[] =
     roster.status === "success" && roster.data
       ? roster.data.map((l) => ({
@@ -107,6 +148,47 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
 
   return (
     <div className="flex flex-col gap-4">
+      {/* E3 — verification hold: learners are charged list; the ladder is
+          held and credited retroactively once the household is verified. */}
+      {s.priceState === "held_pending_verification" && (
+        <div className="rounded-card border border-amber-200 bg-amber-50 p-5" data-testid="verification-hold-banner">
+          <div className="text-[13.5px] font-extrabold text-amber-900">
+            Verify your household to unlock savings
+          </div>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800">
+            Your learners qualify for the additional learner discount
+            {s.heldMonthlySavingsCents != null && s.heldMonthlySavingsCents > 0 && (
+              <> — {formatCents(s.heldMonthlySavingsCents)}/mo in household savings</>
+            )}
+            . Until your household is verified, each learner is charged their plan&apos;s list
+            price; once verified, the discount applies and the difference is credited
+            retroactively.
+          </p>
+          <Link
+            href="/parent/messages"
+            className="mt-2.5 inline-flex items-center rounded-pill bg-amber-500 px-4 py-2 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+          >
+            Verify household
+          </Link>
+        </div>
+      )}
+
+      {/* E5 — a purchase is still being confirmed by its payment provider:
+          totals exclude it until the verified event lands. */}
+      {s.priceState === "provider_reconciling" && (
+        <div
+          className="flex items-center gap-2.5 rounded-card border border-default bg-surface px-5 py-3.5"
+          role="status"
+          data-testid="provider-reconciling-banner"
+        >
+          <Spinner />
+          <p className="text-[12.5px] text-muted-strong">
+            A subscription is waiting for its payment provider&apos;s confirmation — household
+            totals exclude it until the provider confirms (usually under a minute).
+          </p>
+        </div>
+      )}
+
       <Card padding="lg">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-subtle pb-5">
           <div>
@@ -114,14 +196,19 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
             <p className="mt-0.5 text-[13px] text-muted">
               Each learner keeps their own plan — manage them independently.
             </p>
+            {busyView && (
+              <p className="mt-1.5 flex items-center gap-2 text-[12.5px] font-bold text-primary-dark">
+                <Spinner /> Updating household prices… nothing is charged meanwhile.
+              </p>
+            )}
           </div>
           <div
-            className={recalculating ? "flex items-center gap-5 opacity-50" : "flex items-center gap-5"}
-            aria-busy={recalculating}
+            className={busyView ? "flex items-center gap-5 opacity-50" : "flex items-center gap-5"}
+            aria-busy={busyView}
             role="status"
             aria-live="polite"
             aria-label={
-              recalculating
+              busyView
                 ? "Household prices are updating. Totals will refresh shortly."
                 : `Your household monthly total ${formatCents(s.householdTotalCents)}.`
             }
@@ -180,14 +267,21 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                   <th className="py-3 font-extrabold">Actions</th>
                 </tr>
               </thead>
-              <tbody className={recalculating ? "opacity-50" : undefined} aria-busy={recalculating}>
+              <tbody className={busyView ? "opacity-50" : undefined} aria-busy={busyView}>
                 {rows.map((r, i) => {
                   const who = learnerName(learners, r.learnerId);
                   const per = perSuffix(r.billingInterval);
-                  const positionText =
-                    r.paidLearnerPosition != null ? `${ordinal(r.paidLearnerPosition)} paid learner` : "—";
-                  const rowAria =
-                    r.paidLearnerPosition != null
+                  const sponsored = r.fundingSource !== "consumer";
+                  const store = STORE_MANAGE[r.provider];
+                  const pendingProvider = r.status === "pending_provider";
+                  const positionText = sponsored
+                    ? "Sponsored"
+                    : r.paidLearnerPosition != null
+                      ? `${ordinal(r.paidLearnerPosition)} paid learner`
+                      : "—";
+                  const rowAria = sponsored
+                    ? `${who.name}, sponsored access covered by their ${sponsorLabel(r.fundingSource)}. Not a paid position.`
+                    : r.paidLearnerPosition != null
                       ? `${who.name}, ${planLabel(r.planId)} individual learner subscription. ${ordinal(r.paidLearnerPosition)} paid learner. List ${formatCents(r.listAmountCents)}${per}. Additional learner discount ${r.discountPercent} percent, minus ${formatCents(r.discountAmountCents)}. Net ${formatCents(r.netAmountCents)}${per}.`
                       : `${who.name}, ${planLabel(r.planId)} individual learner subscription.`;
                   return (
@@ -212,39 +306,87 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                       </td>
                       <td className="py-3.5 pr-3 font-bold text-ink">{planLabel(r.planId)}</td>
                       <td className="py-3.5 pr-3">{intervalLabel(r.billingInterval)}</td>
-                      <td className="py-3.5 pr-3 text-right">{formatCents(r.listAmountCents)}</td>
+                      <td className="py-3.5 pr-3 text-right">
+                        {sponsored ? <span className="text-muted-faint">—</span> : formatCents(r.listAmountCents)}
+                        {store && !sponsored && (
+                          <span className="block text-[10.5px] text-muted-faint">set by the store</span>
+                        )}
+                      </td>
                       <td className="py-3.5 pr-3">
                         <span
-                          className="rounded-pill bg-surface px-2.5 py-1 text-[11px] font-bold text-muted-strong"
+                          className={
+                            sponsored
+                              ? "rounded-pill border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700"
+                              : "rounded-pill bg-surface px-2.5 py-1 text-[11px] font-bold text-muted-strong"
+                          }
                           aria-label={
-                            r.paidLearnerPosition != null
-                              ? `${ordinal(r.paidLearnerPosition)} paid learner position. Positions can change when paid learners join or leave.`
-                              : undefined
+                            sponsored
+                              ? "Sponsored — not a paid position."
+                              : r.paidLearnerPosition != null
+                                ? `${ordinal(r.paidLearnerPosition)} paid learner position. Positions can change when paid learners join or leave.`
+                                : undefined
                           }
                         >
                           {positionText}
                         </span>
                       </td>
                       <td className="py-3.5 pr-3 text-right font-bold text-emerald-600">
-                        {r.discountPercent > 0
+                        {!sponsored && r.discountPercent > 0
                           ? `−${formatCents(r.discountAmountCents)} (${r.discountPercent}%)`
                           : "— "}
                       </td>
                       <td className="py-3.5 pr-3 text-right font-extrabold text-ink">
-                        {formatCents(r.netAmountCents)}
-                        <span className="text-[11px] font-semibold text-muted-faint">{per}</span>
+                        {sponsored ? (
+                          <span className="text-muted-faint">
+                            {formatCents(0)}
+                            <span className="text-[11px] font-semibold">{per}</span>
+                          </span>
+                        ) : (
+                          <>
+                            {formatCents(r.netAmountCents)}
+                            <span className="text-[11px] font-semibold text-muted-faint">{per}</span>
+                          </>
+                        )}
                       </td>
-                      <td className="py-3.5 pr-3">{formatDate(r.renewalDate)}</td>
+                      <td className="py-3.5 pr-3">{sponsored ? "—" : formatDate(r.renewalDate)}</td>
                       <td className="py-3.5 pr-3">
-                        <StatusChip status={r.status} cancelAtPeriodEnd={r.cancelAtPeriodEnd} renewalDate={r.renewalDate} />
+                        {pendingProvider ? (
+                          <span className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
+                            <Spinner />
+                            Waiting for {store?.name ?? "provider"} confirmation
+                          </span>
+                        ) : sponsored ? (
+                          <span className="rounded-pill border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700">
+                            Covered by {sponsorLabel(r.fundingSource)}
+                          </span>
+                        ) : (
+                          <StatusChip status={r.status} cancelAtPeriodEnd={r.cancelAtPeriodEnd} renewalDate={r.renewalDate} />
+                        )}
                       </td>
                       <td className="py-3.5">
                         <span className="flex flex-wrap items-center gap-3">
-                          {r.cancelAtPeriodEnd ? (
+                          {sponsored || pendingProvider ? (
+                            <span className="text-[11.5px] text-muted-faint">
+                              {sponsored ? "Managed by the sponsor" : "—"}
+                            </span>
+                          ) : store ? (
+                            // E11 — the owning store sets the price and owns
+                            // the lifecycle; deep-link there, never a local
+                            // cancel/change that couldn't take effect.
+                            <a
+                              href={store.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[12px] font-bold text-primary hover:text-primary-dark"
+                            >
+                              Manage in {store.name}
+                            </a>
+                          ) : r.cancelAtPeriodEnd ? (
                             <button
                               type="button"
                               onClick={() => restore(r.learnerId)}
-                              className="text-[12px] font-extrabold text-primary hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                              disabled={busyView}
+                              className="text-[12px] font-extrabold text-primary hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
                             >
                               Restore
                             </button>
@@ -259,7 +401,8 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                               <button
                                 type="button"
                                 onClick={() => setCancelLearnerId(r.learnerId)}
-                                className="text-[12px] font-bold text-muted-faint hover:text-muted-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                disabled={busyView}
+                                className="text-[12px] font-bold text-muted-faint hover:text-muted-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
                               >
                                 Cancel
                               </button>

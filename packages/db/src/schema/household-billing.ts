@@ -222,7 +222,7 @@ export const householdDiscountAllocations = pgTable(
      * Why this allocation was (re)computed: checkout | activation | cancel |
      * expire | plan_change | interval_change | sponsorship_start |
      * sponsorship_end | refund | chargeback | household_merge |
-     * household_split | migration | manual.
+     * household_split | migration | verification | manual.
      */
     reason: varchar("reason", { length: 32 }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

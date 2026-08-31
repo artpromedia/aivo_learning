@@ -39,12 +39,14 @@ import { emitBillingAudit } from "../lib/audit.js";
 import { loadLearnerRow } from "../lib/learner-assignments.js";
 import {
   applyLearnerSubscriptionTransition,
+  applyProviderTransition,
   buildCancellationPreview,
   buildHouseholdSummary,
   consumePreviewAndCreateSubscription,
   createPricePreview,
   ensureHouseholdBillingAccount,
   loadHouseholdAccount,
+  verifyHouseholdAccount,
   HouseholdBillingError,
   LIVE_LEARNER_SUBSCRIPTION_STATUSES,
   verifyPricePreviewForCheckout,
@@ -637,6 +639,110 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
         details: { learnerId: scope.learner.id },
       });
       return { status: "restored", learnerSubscriptionId: live.id, cancelAtPeriodEnd: false };
+    },
+  );
+
+  // ── sponsored-access transition (design 07) ───────────────────────────────
+  // ADMIN-ONLY: sponsorship is granted/revoked by the sponsoring
+  // organization's provisioning (district/school/pilot admins), never
+  // self-served by a parent. The learner leaves (or re-enters) the paid
+  // ladder and the response carries the before/after positions and totals so
+  // the transition renders honestly. Tutors, Brain Clone, progress, and
+  // entitlements are untouched — this changes who pays, nothing else.
+  app.post<{ Params: { learnerId: string }; Body: Record<string, unknown> }>(
+    "/api/billing/learners/:learnerId/provider-transition",
+    async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (rejectForgedFields(body, reply)) return;
+      const user = await requireAuth(req, reply);
+      if (!user) return;
+      if (!PRIVILEGED.has(user.role)) {
+        return reply.status(403).send({
+          error: "Provider transitions are managed by the sponsoring organization",
+          code: "ADMIN_ONLY",
+        });
+      }
+      const to = body.to;
+      if (typeof to !== "string" || to.length === 0) {
+        return reply.status(400).send({ error: 'to is required (e.g. "sponsor:district" or "aivo:household")' });
+      }
+      const learner = await loadLearnerRow(db, req.params.learnerId);
+      if (!learner) {
+        return reply.status(404).send({ error: "Learner not found", code: "UNKNOWN_LEARNER" });
+      }
+      if (!learner.parentId) {
+        return reply.status(409).send({ error: "Learner has no billing owner", code: "NO_BILLING_OWNER" });
+      }
+      const household = await ensureHouseholdBillingAccount(db, {
+        accountOwnerId: learner.parentId,
+        tenantId: learner.tenantId,
+      });
+      try {
+        const result = await applyProviderTransition(db, {
+          householdId: household.id,
+          learnerId: learner.id,
+          to,
+        });
+        await emitBillingAudit(db, log, {
+          eventType: "billing.household.provider_transition",
+          tenantId: learner.tenantId,
+          userId: user.sub,
+          resourceId: result.learnerSubscriptionId,
+          details: {
+            learnerId: learner.id,
+            householdId: household.id,
+            from: result.fromProviderOwnership,
+            to: result.toProviderOwnership,
+            householdTotalBeforeCents: result.householdTotalBeforeCents,
+            householdTotalAfterCents: result.householdTotalAfterCents,
+            policyVersion: result.policyVersion,
+          },
+        });
+        return result;
+      } catch (err) {
+        if (sendHouseholdError(err, reply)) return;
+        throw err;
+      }
+    },
+  );
+
+  // ── household verification (E3) ───────────────────────────────────────────
+  // ADMIN-ONLY: flips pending_verification → active and applies the
+  // graduated ladder. Hold-period allocations remain in the ledger under the
+  // hold policy version, so the retroactive credit is auditable.
+  app.post<{ Params: { householdId: string }; Body: Record<string, unknown> }>(
+    "/api/billing/households/:householdId/verify",
+    async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (rejectForgedFields(body, reply)) return;
+      const user = await requireAuth(req, reply);
+      if (!user) return;
+      if (!PRIVILEGED.has(user.role)) {
+        return reply
+          .status(403)
+          .send({ error: "Household verification is an administrative action", code: "ADMIN_ONLY" });
+      }
+      try {
+        const result = await verifyHouseholdAccount(db, { householdId: req.params.householdId });
+        await emitBillingAudit(db, log, {
+          eventType: "billing.household.verified",
+          userId: user.sub,
+          resourceId: req.params.householdId,
+          details: {
+            appliedMonthlySavingsCents: result.appliedMonthlySavingsCents,
+            policyVersion: result.rebalance.policyVersion,
+          },
+        });
+        return {
+          householdId: result.householdId,
+          status: "active",
+          appliedMonthlySavingsCents: result.appliedMonthlySavingsCents,
+          policyVersion: result.rebalance.policyVersion,
+        };
+      } catch (err) {
+        if (sendHouseholdError(err, reply)) return;
+        throw err;
+      }
     },
   );
 }

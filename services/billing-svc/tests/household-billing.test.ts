@@ -1021,6 +1021,197 @@ test("cancel schedules at period end via the provider and restore undoes it; pen
   await app.close();
 });
 
+/* ─────────── screen 07: sponsored-access provider transitions ───────────── */
+
+test("provider-transition is admin-only and returns the before/after ladder (Sam → district, Ivy 5th → 4th)", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  db.seed(learners, [
+    ...db.rows(learners),
+    { id: L.sam, tenantId: TENANT, parentId: OWNER, userId: null, name: "Sam" },
+  ]);
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const app = await householdApp(db);
+
+  // A parent cannot self-serve a sponsorship.
+  const asParent = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.sam}/provider-transition`,
+    headers: auth(),
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(asParent.statusCode, 403);
+  assert.equal(asParent.json().code, "ADMIN_ONLY");
+
+  const adminToken = await signJWT({
+    sub: "99999999-0000-4000-8000-000000000001",
+    role: "PLATFORM_ADMIN",
+    tenantId: TENANT,
+    availableRoles: ["PLATFORM_ADMIN"],
+  } as any);
+  const res = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.sam}/provider-transition`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { to: "sponsor:district" },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  const body = res.json();
+  assert.equal(body.fromProviderOwnership, "aivo:household");
+  assert.equal(body.toProviderOwnership, "sponsor:district");
+  assert.equal(body.householdTotalBeforeCents, 18395);
+  // Without Sam: Maya 3999 + Leo 5099 + Zoe 2999 + Ivy (4th, 35%) 2599.
+  assert.equal(body.householdTotalAfterCents, 14696);
+  const sam = body.rebalanced.find((r: any) => r.learnerId === L.sam);
+  assert.deepEqual(
+    { from: sam.fromPosition, to: sam.toPosition, toNet: sam.toNetAmountCents },
+    { from: 4, to: null, toNet: null },
+    "Sam leaves the paid ladder",
+  );
+  const ivy = body.rebalanced.find((r: any) => r.learnerId === L.ivy);
+  assert.deepEqual({ from: ivy.fromPosition, to: ivy.toPosition }, { from: 5, to: 4 });
+
+  // The subscription row is sponsored, $0 to the household, access intact.
+  const samRow = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.sam)!;
+  assert.equal(samRow.fundingSource, "district");
+  assert.equal(samRow.netAmountCents, 0);
+  assert.equal(samRow.status, "active");
+
+  // E2: a sponsored learner cannot be double-purchased.
+  await assert.rejects(
+    createPricePreview(db, {
+      householdId: HOUSEHOLD,
+      learnerId: L.sam,
+      planId: "premium",
+      billingInterval: "monthly",
+    }),
+    (err: any) => err instanceof HouseholdBillingError && err.code === "LEARNER_SPONSORED",
+  );
+
+  // Sponsorship ends → household resumes payment; Sam re-enters ranked by
+  // his ORIGINAL paid activation (4th), Ivy returns to 5th.
+  const back = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.sam}/provider-transition`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { to: "aivo:household" },
+  });
+  assert.equal(back.statusCode, 200, back.body);
+  assert.equal(back.json().householdTotalAfterCents, 18395);
+  assert.deepEqual(positions(db).map((p) => [p.learnerId, p.position]), [
+    [L.maya, 1],
+    [L.leo, 2],
+    [L.zoe, 3],
+    [L.sam, 4],
+    [L.ivy, 5],
+  ]);
+  await app.close();
+});
+
+/* ───────────── E3: household verification hold + E5 price state ─────────── */
+
+test("an unverified household charges LIST, reports the held ladder, and verification applies it", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  db.rows(householdBillingAccounts)[0].status = "pending_verification";
+
+  // Rebalance under the hold: every position prices at list.
+  const held = await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  assert.equal(held.policyVersion, "household-verification-hold.v1");
+  assert.ok(positions(db).every((p) => p.pct === 0));
+  assert.equal(held.householdTotalCents, 3999 + 5999 + 3999 + 5999 + 3999);
+
+  // Preview charges list but reports exactly what verification unlocks.
+  const preview = await createPricePreview(db, {
+    householdId: HOUSEHOLD,
+    learnerId: L.newbie,
+    planId: "pro",
+    billingInterval: "monthly",
+  });
+  assert.equal(preview.discountState, "held_pending_verification");
+  assert.equal(preview.discountPercent, 0);
+  assert.equal(preview.netAmountCents, 3999);
+  assert.equal(preview.heldDiscountPercent, 40); // 6th paid learner
+  assert.equal(preview.heldDiscountAmountCents, 1600);
+
+  // Summary: price state + the held monthly savings for the banner.
+  const summary = (await buildHouseholdSummary(db, HOUSEHOLD))!;
+  assert.equal(summary.priceState, "held_pending_verification");
+  assert.equal(summary.heldMonthlySavingsCents, 5600);
+
+  // Admin verification flips the account and applies the ladder.
+  const app = await householdApp(db);
+  const adminToken = await signJWT({
+    sub: "99999999-0000-4000-8000-000000000002",
+    role: "PLATFORM_ADMIN",
+    tenantId: TENANT,
+    availableRoles: ["PLATFORM_ADMIN"],
+  } as any);
+  const asParent = await app.inject({
+    method: "POST",
+    url: `/api/billing/households/${HOUSEHOLD}/verify`,
+    headers: auth(),
+    payload: {},
+  });
+  assert.equal(asParent.statusCode, 403);
+  const verified = await app.inject({
+    method: "POST",
+    url: `/api/billing/households/${HOUSEHOLD}/verify`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: {},
+  });
+  assert.equal(verified.statusCode, 200, verified.body);
+  assert.equal(verified.json().appliedMonthlySavingsCents, 5600);
+  assert.equal(verified.json().policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+  assert.deepEqual(
+    positions(db).map((p) => [p.learnerId, p.pct]),
+    [
+      [L.maya, 0],
+      [L.leo, 15],
+      [L.zoe, 25],
+      [L.sam, 35],
+      [L.ivy, 40],
+    ],
+  );
+  // The hold-period ledger rows survive, expired, under the hold version —
+  // the retroactive credit is auditable.
+  const heldHistory = db
+    .rows(householdDiscountAllocations)
+    .filter((r: any) => r.expiresAt != null && r.policyVersion === "household-verification-hold.v1");
+  assert.equal(heldHistory.length, 5);
+  await app.close();
+});
+
+test("summary priceState: pending provider confirmation → provider_reconciling; store rows carry ownership", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  db.rows(learnerSubscriptions).push(
+    sub(L.newbie, {
+      status: "pending_provider",
+      provider: "stripe",
+      providerSubscriptionId: null,
+      providerSubscriptionItemId: null,
+      paidActivatedAt: null,
+    }),
+  );
+  const appleRow = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.leo)!;
+  appleRow.provider = "apple";
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+
+  const summary = (await buildHouseholdSummary(db, HOUSEHOLD))!;
+  assert.equal(summary.priceState, "provider_reconciling");
+  const pending = summary.subscriptions.find((r) => r.learnerId === L.newbie)!;
+  // Awaiting confirmation: no position, excluded from the household total.
+  assert.equal(pending.paidLearnerPosition, null);
+  assert.equal(
+    summary.householdTotalCents,
+    summary.subscriptions
+      .filter((r) => r.paidLearnerPosition != null)
+      .reduce((s, r) => s + r.netAmountCents, 0),
+  );
+  assert.equal(summary.subscriptions.find((r) => r.learnerId === L.maya)!.providerOwnership, "aivo:household");
+  assert.equal(summary.subscriptions.find((r) => r.learnerId === L.leo)!.providerOwnership, "apple");
+});
+
 /* ───────────────── P0: learnerCount can never be a quantity ─────────────── */
 
 test("consumer plan checkout rejects learnerCount greater than 1 (P0)", async () => {

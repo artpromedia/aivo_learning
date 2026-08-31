@@ -1738,6 +1738,8 @@ export interface HouseholdSummaryRow {
   planId: string;
   planVersion: string;
   provider: string;
+  /** "aivo:household" | "apple" | "google" | "sponsor:<source>". */
+  providerOwnership: string;
   billingInterval: string;
   listAmountCents: number;
   paidLearnerPosition: number | null;
@@ -1755,7 +1757,11 @@ export interface HouseholdSummary {
   currency: string;
   status: string;
   discountPolicyVersion: string;
+  /** fresh | provider_reconciling | held_pending_verification (E3/E5). */
+  priceState: "fresh" | "provider_reconciling" | "held_pending_verification";
   householdTotalCents: number;
+  /** E3: monthly savings held until the household is verified (else null). */
+  heldMonthlySavingsCents: number | null;
   calculatedAt: string;
   subscriptions: HouseholdSummaryRow[];
 }
@@ -1776,7 +1782,9 @@ export const getHouseholdSummary = (): Promise<Result<HouseholdSummary>> =>
         currency: "USD",
         status: "active",
         discountPolicyVersion: "",
+        priceState: "fresh",
         householdTotalCents: 0,
+        heldMonthlySavingsCents: null,
         calculatedAt: new Date().toISOString(),
         subscriptions: [],
       }));
@@ -1797,6 +1805,10 @@ export interface LearnerPricePreview {
   projectedHouseholdTotalCents: number;
   policyVersion: string;
   expiresAt: string;
+  /** E3: "applied", or "held_pending_verification" (charged at list). */
+  discountState: "applied" | "held_pending_verification";
+  heldDiscountPercent: number | null;
+  heldDiscountAmountCents: number | null;
 }
 
 /**

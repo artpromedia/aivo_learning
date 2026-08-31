@@ -43,7 +43,18 @@ interface RosterEntry {
   name: string;
   age: number | null;
   subscribedPlanId: string | null;
+  /** E2 — non-consumer funding: the sponsor covers this learner's access. */
+  sponsoredBy: string | null;
 }
+
+const SPONSOR_LABELS: Record<string, string> = {
+  district: "school district",
+  school: "school",
+  enterprise: "organization",
+  pilot: "pilot program",
+  scholarship: "scholarship",
+  ngo: "sponsoring organization",
+};
 
 export function AddLearnerJourney({
   parentId,
@@ -92,12 +103,16 @@ export function AddLearnerJourney({
       .filter((r) => ["pending_provider", "trialing", "active", "past_due"].includes(r.status))
       .map((r) => [r.learnerId, r]),
   );
-  const entries: RosterEntry[] = (roster.data ?? []).map((l) => ({
-    id: l.id,
-    name: [l.firstName, l.lastName].filter(Boolean).join(" ") || "Learner",
-    age: l.age ?? null,
-    subscribedPlanId: liveByLearner.get(l.id)?.planId ?? null,
-  }));
+  const entries: RosterEntry[] = (roster.data ?? []).map((l) => {
+    const live = liveByLearner.get(l.id);
+    return {
+      id: l.id,
+      name: [l.firstName, l.lastName].filter(Boolean).join(" ") || "Learner",
+      age: l.age ?? null,
+      subscribedPlanId: live?.planId ?? null,
+      sponsoredBy: live && live.fundingSource !== "consumer" ? live.fundingSource : null,
+    };
+  });
   // The next paid position: current eligible paid learners + this one.
   const paidCount = s.subscriptions.filter((r) => r.paidLearnerPosition != null).length;
   const nextPosition = paidCount + 1;
@@ -154,6 +169,7 @@ function StepLearner({
       <div className="flex flex-col gap-2" role="radiogroup" aria-label="Choose the learner">
         {entries.map((e, i) => {
           const subscribed = e.subscribedPlanId != null;
+          const sponsored = e.sponsoredBy != null;
           const active = selectedId === e.id;
           return (
             <button
@@ -185,11 +201,20 @@ function StepLearner({
                   {e.age != null ? ` · ${e.age}` : ""}
                 </span>
                 <span className="block text-[11.5px] text-muted-faint">
-                  {subscribed
-                    ? `Already subscribed — ${PLAN_LABELS[e.subscribedPlanId!] ?? e.subscribedPlanId}`
-                    : "No subscription yet"}
+                  {sponsored
+                    ? // E2 — the sponsor covers full entitlements; a household
+                      // subscription would double-purchase this learner.
+                      `${e.name} doesn't need a household subscription — their ${SPONSOR_LABELS[e.sponsoredBy!] ?? "sponsor"} covers full access. You'll be notified if that changes.`
+                    : subscribed
+                      ? `Already subscribed — ${PLAN_LABELS[e.subscribedPlanId!] ?? e.subscribedPlanId}`
+                      : "No subscription yet"}
                 </span>
               </span>
+              {sponsored && (
+                <span className="shrink-0 rounded-pill border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[10.5px] font-bold text-indigo-700">
+                  Sponsored
+                </span>
+              )}
               {active && !subscribed && (
                 <span aria-hidden className="font-extrabold text-primary">
                   ✓
@@ -350,6 +375,12 @@ function StepQuote({
       setError(`${learner.name} already has a live subscription — nothing was charged.`);
       return;
     }
+    if (code === "LEARNER_SPONSORED") {
+      setError(
+        `${learner.name}'s access is sponsored — they don't need a household subscription, and nothing was charged.`,
+      );
+      return;
+    }
     if (code === "PROVIDER_CANNOT_REPRESENT_DISCOUNT") {
       setError(
         "Our payment provider can't apply this household discount automatically yet. Your account has been routed to our billing team — no incorrect amount was charged.",
@@ -390,6 +421,21 @@ function StepQuote({
 
       {q && (
         <>
+          {/* E3 — the household is unverified: this quote charges list; the
+              held ladder value is shown, never silently dropped. */}
+          {q.discountState === "held_pending_verification" && q.heldDiscountPercent != null && (
+            <div className="mb-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
+              <p className="text-[12.5px] leading-relaxed text-amber-800">
+                {learner.name} qualifies for the {q.heldDiscountPercent}% additional learner
+                discount
+                {q.heldDiscountAmountCents != null && (
+                  <> (−{formatCents(q.heldDiscountAmountCents)}{per})</>
+                )}
+                . It applies — retroactively, as a credit — once your household is verified.
+                Until then this quote is at list price.
+              </p>
+            </div>
+          )}
           <dl
             className="flex flex-col gap-2 text-[13.5px] text-muted-strong"
             aria-label={`${learner.name}, ${PLAN_LABELS[q.planId]} individual learner subscription. ${ordinal(q.paidLearnerPosition)} paid learner. List ${formatCents(q.listAmountCents)}${per}. Additional learner discount ${q.discountPercent} percent, minus ${formatCents(q.discountAmountCents)}. Net ${formatCents(q.netAmountCents)}${per}.`}

@@ -116,6 +116,22 @@ Other endpoints:
   `{ version, tiers }` and per-plan `annualAmountCents` so no frontend,
   email, or mobile client embeds the percentages or the annual pricing rule
   (clients use them for PREVIEW rendering only).
+- `POST /api/billing/learners/:learnerId/provider-transition` (ADMIN) —
+  screen 07: move a learner between `aivo:household` and `sponsor:<source>`
+  ownership. Sponsorship starting removes the learner from the paid ladder
+  ($0 to the household; tutors/Brain Clone/progress untouched); sponsorship
+  ending re-enters them ranked by ORIGINAL paid activation. The response
+  carries the before/after positions, per-learner deltas, and both totals.
+- `POST /api/billing/households/:householdId/verify` (ADMIN) — E3: flips
+  `pending_verification → active` and applies the ladder. While unverified,
+  every recalculation and preview prices at LIST under the hold policy
+  version (`household-verification-hold.v1`, kept in the ledger so the
+  retroactive credit is auditable) and previews report the HELD ladder
+  values (`discountState`, `heldDiscountPercent`, `heldDiscountAmountCents`).
+- The household summary carries `priceState`
+  (`fresh | provider_reconciling | held_pending_verification`),
+  `heldMonthlySavingsCents`, and per-row `providerOwnership`
+  (`aivo:household` / `apple` / `google` / `sponsor:<source>`).
 
 ## Web surfaces (design handoff, screens 01–05)
 
@@ -147,6 +163,18 @@ Other endpoints:
   preview before any confirm — remaining learners' position shifts and
   price deltas, both totals, equal-weight actions, restore window stated,
   no dark patterns.
+- **Edge states** (design screen 08, rendered from server state): E2
+  sponsored learners are disabled in the add-learner picker ("their sponsor
+  covers full access") and `LEARNER_SPONSORED` is handled at checkout; E3
+  shows the verify banner with the real held monthly savings, and quotes
+  carry the held ladder note; E4 recalculations keep the LAST server table
+  on screen dimmed with a spinner and `aria-busy` (a stale number is never
+  shown unflagged); E5 provider-reconciling shows the banner plus per-row
+  "waiting for confirmation" with the row excluded from totals; E11
+  Apple/Google rows deep-link to the owning store ("Manage in App Store /
+  Google Play"), mark the price store-set, and expose no local
+  cancel/change. Sponsored rows (screen 07) render the indigo "Sponsored"
+  chip, $0.00 to the household, "not a paid position", sponsor-managed.
 
 ## Provider integration
 
