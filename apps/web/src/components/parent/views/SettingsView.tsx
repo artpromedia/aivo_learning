@@ -592,6 +592,22 @@ function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: str
       {view === "overview" && (
         <>
           <BillingOverview b={b} planInfo={planInfo} planLabel={planLabel} name={name} go={setView} tenantId={tenantId} reloadBilling={billing.reload} />
+          {/* Household billing center — the per-learner subscription table
+              (one row per learner, positions + the additional learner
+              discount). Lives on its own page; this card is the way in. */}
+          <Link
+            href="/parent/billing"
+            className="flex items-center justify-between rounded-card border border-subtle bg-card p-[22px] shadow-card transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none"
+          >
+            <span>
+              <span className="block font-heading text-base font-bold text-ink">Household billing center</span>
+              <span className="mt-0.5 block text-[13px] text-muted">
+                One row per learner subscription — each learner keeps their own plan, and additional
+                learners earn an automatic discount.
+              </span>
+            </span>
+            <ArrowRight className="size-[18px] shrink-0 text-primary" aria-hidden />
+          </Link>
           {/* AIVO Focus add-on — per-learner, separate from the plan card
               above; purchase/cancel never touches the base plan. */}
           {learnerId && <FocusAddonCard learnerId={learnerId} tenantId={tenantId} />}

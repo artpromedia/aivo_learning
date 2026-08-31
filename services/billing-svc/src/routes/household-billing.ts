@@ -38,6 +38,7 @@ import { createLogger } from "@aivo/observability";
 import { emitBillingAudit } from "../lib/audit.js";
 import { loadLearnerRow } from "../lib/learner-assignments.js";
 import {
+  applyLearnerSubscriptionTransition,
   buildCancellationPreview,
   buildHouseholdSummary,
   consumePreviewAndCreateSubscription,
@@ -49,10 +50,12 @@ import {
   verifyPricePreviewForCheckout,
 } from "../lib/household-billing.js";
 import {
+  cancelStripeSubscriptionAtPeriodEnd,
   createHouseholdLearnerCheckoutSession,
   HouseholdDiscountNotRepresentableError,
   StripeNotConfiguredError,
   stripeConfigured,
+  stripeUnixToDate,
 } from "../lib/stripe.js";
 
 const log = createLogger("billing-svc.household-billing");
@@ -183,19 +186,32 @@ function sendHouseholdError(err: unknown, reply: FastifyReply): boolean {
 
 export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): void {
   // ── household summary ─────────────────────────────────────────────────────
+  // `:householdId` is a household billing account id, or the literal "mine"
+  // to resolve (and lazily create) the authenticated parent's own household —
+  // the parent app never needs to know the id up front.
   app.get<{ Params: { householdId: string } }>(
     "/api/billing/households/:householdId/summary",
     async (req, reply) => {
       const user = await requireAuth(req, reply);
       if (!user) return;
-      const account = await loadHouseholdAccount(db, req.params.householdId);
-      if (!account) return reply.status(404).send({ error: "Household not found" });
-      if (!PRIVILEGED.has(user.role) && user.sub !== account.accountOwnerId) {
-        return reply
-          .status(403)
-          .send({ error: "Household billing is only visible to the billing owner" });
+      let householdId = req.params.householdId;
+      if (householdId === "mine") {
+        if (!user.sub) return reply.status(403).send({ error: "No billing owner identity" });
+        const own = await ensureHouseholdBillingAccount(db, {
+          accountOwnerId: user.sub,
+          tenantId: user.tenantId ?? null,
+        });
+        householdId = own.id;
+      } else {
+        const account = await loadHouseholdAccount(db, householdId);
+        if (!account) return reply.status(404).send({ error: "Household not found" });
+        if (!PRIVILEGED.has(user.role) && user.sub !== account.accountOwnerId) {
+          return reply
+            .status(403)
+            .send({ error: "Household billing is only visible to the billing owner" });
+        }
       }
-      const summary = await buildHouseholdSummary(db, req.params.householdId);
+      const summary = await buildHouseholdSummary(db, householdId);
       return summary;
     },
   );
@@ -472,6 +488,155 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
         if (sendHouseholdError(err, reply)) return;
         throw err;
       }
+    },
+  );
+
+  // ── cancel at period end / restore ────────────────────────────────────────
+  // The learner keeps full access until the period ends; the ACTUAL position
+  // release + household rebalance happens when the provider confirms the end
+  // (webhook), or immediately for a pending row that never reached the
+  // provider. Restore undoes a scheduled cancel while the period is live.
+  const findLiveSubscription = async (learnerId: string, householdId: string) => {
+    const rows = await db
+      .select()
+      .from(learnerSubscriptions)
+      .where(eq(learnerSubscriptions.learnerId, learnerId));
+    return (
+      rows.find(
+        (r: any) =>
+          r.householdBillingAccountId === householdId &&
+          LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status),
+      ) ?? null
+    );
+  };
+
+  app.post<{ Params: { learnerId: string }; Body: Record<string, unknown> }>(
+    "/api/billing/learners/:learnerId/cancel",
+    async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (rejectForgedFields(body, reply)) return;
+      const scope = await scopeHouseholdLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const live = await findLiveSubscription(scope.learner.id, scope.household.id);
+      if (!live) {
+        return reply.status(404).send({ error: "This learner has no live subscription to cancel" });
+      }
+
+      // Never reached the provider: end it now and release the slot.
+      if (!live.providerSubscriptionId) {
+        const rebalance = await applyLearnerSubscriptionTransition(db, {
+          learnerSubscriptionId: live.id,
+          status: "canceled",
+          reason: "cancel",
+        });
+        await emitBillingAudit(db, log, {
+          eventType: "billing.household.cancel_scheduled",
+          tenantId: scope.learner.tenantId,
+          userId: scope.user.sub,
+          resourceId: live.id,
+          details: { learnerId: scope.learner.id, immediate: true },
+        });
+        return {
+          status: "canceled",
+          learnerSubscriptionId: live.id,
+          cancelAtPeriodEnd: false,
+          effectiveAt: new Date().toISOString(),
+          projectedHouseholdTotalCents: rebalance.householdTotalCents,
+        };
+      }
+
+      // Provider-managed: schedule the end at the provider FIRST (fail closed
+      // if the rail is unreachable — a local flag alone would not stop the
+      // charge), then mirror locally. The learner keeps access + position
+      // until the provider confirms the actual end.
+      let effectiveAt: Date | null = live.currentPeriodEnd ?? null;
+      if (live.provider === "stripe") {
+        if (!stripeConfigured()) {
+          return reply
+            .status(503)
+            .send({ error: "Billing provider is unavailable; try again shortly", code: "PROVIDER_UNCONFIGURED" });
+        }
+        try {
+          const sub = await cancelStripeSubscriptionAtPeriodEnd(live.providerSubscriptionId, true);
+          effectiveAt = stripeUnixToDate(sub.current_period_end) ?? effectiveAt;
+        } catch (err) {
+          if (err instanceof StripeNotConfiguredError) {
+            return reply.status(503).send({ error: err.message, code: "PROVIDER_UNCONFIGURED" });
+          }
+          throw err;
+        }
+      } else {
+        // Apple/Google-owned subscriptions are canceled in the store that
+        // owns them — never silently from here.
+        return reply.status(409).send({
+          error: `This subscription is managed by ${live.provider}; cancel it there.`,
+          code: "PROVIDER_MANAGED",
+        });
+      }
+      await db
+        .update(learnerSubscriptions)
+        .set({ cancelAtPeriodEnd: true, updatedAt: new Date() })
+        .where(eq(learnerSubscriptions.id, live.id));
+      await emitBillingAudit(db, log, {
+        eventType: "billing.household.cancel_scheduled",
+        tenantId: scope.learner.tenantId,
+        userId: scope.user.sub,
+        resourceId: live.id,
+        details: {
+          learnerId: scope.learner.id,
+          effectiveAt: effectiveAt?.toISOString() ?? null,
+        },
+      });
+      return {
+        status: "cancel_scheduled",
+        learnerSubscriptionId: live.id,
+        cancelAtPeriodEnd: true,
+        effectiveAt: effectiveAt?.toISOString() ?? null,
+      };
+    },
+  );
+
+  app.post<{ Params: { learnerId: string }; Body: Record<string, unknown> }>(
+    "/api/billing/learners/:learnerId/restore",
+    async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (rejectForgedFields(body, reply)) return;
+      const scope = await scopeHouseholdLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const live = await findLiveSubscription(scope.learner.id, scope.household.id);
+      if (!live) {
+        return reply.status(404).send({ error: "This learner has no live subscription to restore" });
+      }
+      if (!live.cancelAtPeriodEnd) {
+        return { status: "active", learnerSubscriptionId: live.id, cancelAtPeriodEnd: false };
+      }
+      if (live.providerSubscriptionId && live.provider === "stripe") {
+        if (!stripeConfigured()) {
+          return reply
+            .status(503)
+            .send({ error: "Billing provider is unavailable; try again shortly", code: "PROVIDER_UNCONFIGURED" });
+        }
+        try {
+          await cancelStripeSubscriptionAtPeriodEnd(live.providerSubscriptionId, false);
+        } catch (err) {
+          if (err instanceof StripeNotConfiguredError) {
+            return reply.status(503).send({ error: err.message, code: "PROVIDER_UNCONFIGURED" });
+          }
+          throw err;
+        }
+      }
+      await db
+        .update(learnerSubscriptions)
+        .set({ cancelAtPeriodEnd: false, updatedAt: new Date() })
+        .where(eq(learnerSubscriptions.id, live.id));
+      await emitBillingAudit(db, log, {
+        eventType: "billing.household.cancel_restored",
+        tenantId: scope.learner.tenantId,
+        userId: scope.user.sub,
+        resourceId: live.id,
+        details: { learnerId: scope.learner.id },
+      });
+      return { status: "restored", learnerSubscriptionId: live.id, cancelAtPeriodEnd: false };
     },
   );
 }

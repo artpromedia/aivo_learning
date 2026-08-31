@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/primitives/Button";
 import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { PlanCard, formatMonthlyPrice } from "@/components/onboarding/PlanCard";
+import { FirstPurchaseOrderSummary } from "@/components/onboarding/FirstPurchaseOrderSummary";
 import {
   activateFreePlan,
   clearSignupPlan,
@@ -321,6 +322,19 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         {tp("trialCancel")}
                       </li>
                     </ul>
+
+                    {/* Order summary with the additional-learner discount row
+                        (rendered even at position 1 / 0%, never hidden) and
+                        the served household ladder — no quantity stepper
+                        exists: this checkout is for ONE named learner. */}
+                    {(selectedPlan.id === "pro" || selectedPlan.id === "premium") && (
+                      <FirstPurchaseOrderSummary
+                        learnerId={learnerId}
+                        learnerName={learnerName}
+                        planId={selectedPlan.id}
+                        planName={selectedPlan.name}
+                      />
+                    )}
 
                     <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-default bg-white px-4 py-3">
                       <input

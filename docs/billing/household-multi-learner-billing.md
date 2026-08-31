@@ -100,8 +100,53 @@ Other endpoints:
   household state (per-learner rows with list/position/percent/net, status,
   renewal, provider; household total = Σ learner nets; policy version).
   Web and mobile render exactly this — no client recomputes positions.
+  `:householdId` accepts the literal `mine` to resolve (and lazily create)
+  the authenticated parent's own household.
 - `POST /api/billing/learners/:learnerId/cancellation-preview` — projected
   remaining positions/prices and both totals before any cancel confirm.
+- `POST /api/billing/learners/:learnerId/cancel` — schedules the end at the
+  provider first (fail closed if the rail is unreachable), then mirrors
+  `cancelAtPeriodEnd` locally; the position releases when the provider
+  confirms the actual end. Rows that never reached a provider end
+  immediately and rebalance. Apple/Google-owned rows answer
+  `409 PROVIDER_MANAGED` (cancel in the owning store).
+- `POST /api/billing/learners/:learnerId/restore` — undoes a scheduled
+  cancel while the period is live.
+- `GET /api/billing/plans` additionally serves `householdDiscountPolicy`
+  `{ version, tiers }` and per-plan `annualAmountCents` so no frontend,
+  email, or mobile client embeds the percentages or the annual pricing rule
+  (clients use them for PREVIEW rendering only).
+
+## Web surfaces (design handoff, screens 01–05)
+
+- **Public pricing page** (`apps/web/src/app/(marketing)/pricing`): the
+  "Household savings" ladder explainer + interactive household estimator
+  (`HouseholdSavingsSection`). Percentages, list prices, and the annual rule
+  render from the served catalog/policy; estimator math
+  (`src/lib/billing/householdEstimator.ts`) mirrors the server's half-up
+  rounding and is preview-only. Totals announce via a polite live region.
+  The section renders nothing when billing is unreachable — never invented
+  numbers. No flat Family plan appears anywhere.
+- **First purchase** (`FirstPurchaseOrderSummary` in the onboarding
+  `PlanStep`): the order summary always renders the "Additional learner
+  discount" row — "— 1st paid learner" at position 1, the real server
+  amounts at later positions — plus the served ladder chips. There is no
+  learner-quantity stepper; checkout is for one named learner.
+- **Add-another-learner journey** (`/parent/billing/add-learner`): pick the
+  specific learner → pick their plan/interval (position-discounted preview)
+  → review the signed server quote and give explicit price consent (the pay
+  button stays disabled until the checkbox is checked; consent resets on any
+  plan/interval/quote change). A stale quote at submit shows the E6
+  re-quote notice (old vs new price, fresh consent) — never a silent
+  re-price.
+- **Parent billing center** (`/parent/billing`): one row per learner
+  subscription (plan, interval, list, position pill, discount, net, renewal,
+  status, actions) with the server household total, policy version and
+  `calculated_at`; linked from Settings → Billing.
+- **Cancellation impact preview** (modal in the billing center): the server
+  preview before any confirm — remaining learners' position shifts and
+  price deltas, both totals, equal-weight actions, restore window stated,
+  no dark patterns.
 
 ## Provider integration
 

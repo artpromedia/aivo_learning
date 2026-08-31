@@ -32,6 +32,28 @@ export const listPlansSchema = {
       required: ["plans", "addons"],
       additionalProperties: true,
       properties: {
+        // Household additional-learner discount ladder, served as
+        // configuration (never embedded in clients). Preview-only: real
+        // positions and prices are computed server-side.
+        householdDiscountPolicy: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            version: { type: "string" },
+            tiers: {
+              type: "array",
+              items: {
+                type: "object",
+                additionalProperties: true,
+                properties: {
+                  paidLearnerPositionFrom: { type: "integer" },
+                  paidLearnerPositionTo: { type: ["integer", "null"] },
+                  percentageOff: { type: "integer" },
+                },
+              },
+            },
+          },
+        },
         plans: {
           type: "array",
           items: {

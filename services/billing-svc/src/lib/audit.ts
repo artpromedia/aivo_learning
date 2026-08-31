@@ -90,7 +90,9 @@ export type BillingAuditEventType =
   | "billing.household.preview_issued"
   | "billing.household.checkout_created"
   | "billing.household.checkout_failed_closed"
-  | "billing.household.rebalanced";
+  | "billing.household.rebalanced"
+  | "billing.household.cancel_scheduled"
+  | "billing.household.cancel_restored";
 
 export interface EmitArgs {
   eventType: BillingAuditEventType;

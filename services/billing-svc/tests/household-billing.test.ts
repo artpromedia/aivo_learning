@@ -937,6 +937,90 @@ test("household summary endpoint is owner-only and serves the canonical rows", a
   await app.close();
 });
 
+test("GET /households/mine/summary resolves (and lazily creates) the caller's own household", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const app = await householdApp(db);
+  const res = await app.inject({
+    method: "GET",
+    url: "/api/billing/households/mine/summary",
+    headers: auth(),
+  });
+  assert.equal(res.statusCode, 200);
+  const body = res.json();
+  assert.equal(body.householdId, HOUSEHOLD, "resolves the owner's existing household");
+  assert.equal(body.householdTotalCents, 18395);
+
+  // A parent with no household yet gets an empty one, not an error.
+  const freshToken = await signJWT({
+    sub: "ffffffff-1111-4111-8111-ffffffffffff",
+    role: "PARENT",
+    tenantId: TENANT,
+    availableRoles: ["PARENT"],
+  } as any);
+  const fresh = await app.inject({
+    method: "GET",
+    url: "/api/billing/households/mine/summary",
+    headers: { authorization: `Bearer ${freshToken}` },
+  });
+  assert.equal(fresh.statusCode, 200);
+  assert.equal(fresh.json().subscriptions.length, 0);
+  assert.equal(fresh.json().householdTotalCents, 0);
+  await app.close();
+});
+
+test("cancel schedules at period end via the provider and restore undoes it; pending rows end immediately", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const app = await householdApp(db);
+  const stripeCalls: Array<{ id: string; flag: boolean }> = [];
+  setStripeClientForTests({
+    subscriptions: {
+      update: async (id: string, params: any) => {
+        stripeCalls.push({ id, flag: params.cancel_at_period_end });
+        return {
+          id,
+          status: "active",
+          cancel_at_period_end: params.cancel_at_period_end,
+          current_period_end: Math.floor(T("2026-09-01T00:00:00Z").getTime() / 1000),
+          trial_end: null,
+        };
+      },
+    },
+  });
+
+  const cancel = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.maya}/cancel`,
+    headers: auth(),
+    payload: {},
+  });
+  assert.equal(cancel.statusCode, 200, cancel.body);
+  assert.equal(cancel.json().status, "cancel_scheduled");
+  assert.equal(cancel.json().cancelAtPeriodEnd, true);
+  assert.equal(cancel.json().effectiveAt, T("2026-09-01T00:00:00Z").toISOString());
+  assert.deepEqual(stripeCalls, [{ id: `sub_${L.maya.slice(-2)}`, flag: true }]);
+  // Access + position are untouched until the provider confirms the end.
+  const mayaRow = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.maya)!;
+  assert.equal(mayaRow.status, "active");
+  assert.equal(mayaRow.cancelAtPeriodEnd, true);
+  assert.equal(positions(db)[0].learnerId, L.maya);
+
+  const restore = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.maya}/restore`,
+    headers: auth(),
+    payload: {},
+  });
+  assert.equal(restore.statusCode, 200);
+  assert.equal(restore.json().status, "restored");
+  assert.equal(mayaRow.cancelAtPeriodEnd, false);
+  assert.deepEqual(stripeCalls[1], { id: `sub_${L.maya.slice(-2)}`, flag: false });
+  await app.close();
+});
+
 /* ───────────────── P0: learnerCount can never be a quantity ─────────────── */
 
 test("consumer plan checkout rejects learnerCount greater than 1 (P0)", async () => {

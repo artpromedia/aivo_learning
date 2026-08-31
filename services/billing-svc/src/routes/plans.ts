@@ -22,6 +22,7 @@ import {
   ALL_TUTOR_SKUS,
   computeEffectiveTutorSkus,
   deriveLifecycleStatus,
+  getActiveHouseholdDiscountPolicy,
   getAddOnDisplayPrice,
   getIncludedTutorSkusForPlan,
   isAddOnId,
@@ -241,6 +242,12 @@ const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
     version: def.version,
     price: def.amountCents == null ? 0 : def.amountCents / 100,
     amountCents: def.amountCents,
+    // Annual per-learner list (monthly × 10, two months free) served as
+    // catalog data so no client embeds the annual pricing rule.
+    annualAmountCents:
+      def.pricingModel === "per_learner" && def.amountCents != null && def.amountCents > 0
+        ? def.amountCents * 10
+        : null,
     currency: def.currency,
     interval: def.billingInterval ?? "none",
     priceLabel: getDisplayPrice(id),
@@ -310,7 +317,23 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
   // are defined here in code; the Stripe Price IDs they map to live in
   // env vars (see lib/stripe.ts).
   app.get("/api/billing/plans", { schema: listPlansSchema }, async () => {
-    return { plans: PLAN_CATALOG, addons: ADDON_CATALOG };
+    // The household additional-learner discount ladder ships as SERVED
+    // configuration so no frontend, email, or mobile client ever embeds the
+    // percentages. Preview-only for clients: real positions/prices are
+    // always computed server-side (price-preview + household summary).
+    const householdPolicy = getActiveHouseholdDiscountPolicy();
+    return {
+      plans: PLAN_CATALOG,
+      addons: ADDON_CATALOG,
+      householdDiscountPolicy: {
+        version: householdPolicy.version,
+        tiers: householdPolicy.tiers.map((t) => ({
+          paidLearnerPositionFrom: t.paidLearnerPositionFrom,
+          paidLearnerPositionTo: t.paidLearnerPositionTo,
+          percentageOff: t.percentageOff,
+        })),
+      },
+    };
   });
 
   app.get(
