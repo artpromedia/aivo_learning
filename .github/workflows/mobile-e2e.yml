@@ -2366,6 +2366,11 @@ jobs:
             --device-info-out "$RUNNER_TEMP/device-info.json" \
             --log-out "$RUNNER_TEMP/sim-provision.log" \
             --lane-result-out "$RUNNER_TEMP/lane-result.json"
+          # GITHUB_ENV lands in LATER steps only — within THIS step read the
+          # udid from the device-info the script just wrote (set -u made the
+          # bare $SIM_UDID an unbound-variable abort on every shard, run
+          # 33386506732: 0 iOS flows executed).
+          SIM_UDID=$(node -p "JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP + '/device-info.json','utf8')).udid")
           unzip -q "$RUNNER_TEMP/app/ios-simulator-app.zip" -d "$RUNNER_TEMP/app-unpacked"
           APP=$(find "$RUNNER_TEMP/app-unpacked" -maxdepth 1 -name '*.app' | head -1)
           xcrun simctl install "$SIM_UDID" "$APP" 2>&1 | tee "$RUNNER_TEMP/app-install.log"

@@ -27,6 +27,14 @@ tags:
     timeout: 20000
 # First unlocked tutor card (verb "Meet {name}" / "Jump back in") opens its
 # preview; locked cards read "See why" and never match this pattern.
+# SCROLL first: the tutor grid sits below the fold at "All tutors"
+# (run 33386506732; the run-185 offscreen class).
+- scrollUntilVisible:
+    element:
+      text: "(Jump back in|Meet .*)"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 - tapOn:
     text: "(Jump back in|Meet .*)"
     index: 0

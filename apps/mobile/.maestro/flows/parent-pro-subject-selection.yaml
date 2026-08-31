@@ -31,10 +31,15 @@ tags:
 # sheet for the role.
 - tapOn: "More"
 - tapOn: "Settings"
+# CENTER the row, not merely reveal it: a bottom-edge "visible" leaves the
+# half-clipped row's tap point under the tab bar and the swallowed tap left
+# run 33386506732 sitting on Settings with billing-root honestly absent
+# (run-236 class; screenshot shows "Manage billing" split by the fold).
 - scrollUntilVisible:
     element:
       text: "Manage billing"
     direction: DOWN
+    centerElement: true
 - tapOn: "Manage billing"
 # The billing surface, by its billing-root anchor — the shell keeps the
 # ScrollView offset across setScreen, so arriving from a scrolled Settings
