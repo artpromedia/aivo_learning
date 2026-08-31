@@ -186,6 +186,14 @@ export interface CanonicalContract {
     resetBefore: string[];
   };
   roleMemberships: Record<string, string>;
+  /**
+   * parent.primary's stored interface language (`canonical.accountLanguage`),
+   * or null when the contract omits it. The app re-applies the SERVER-stored
+   * uiLocale on every sign-in and no UI/API deletes the row, so residue from
+   * an interrupted language flow re-poisons every later English copy assert
+   * until something heals it — that something is converge.
+   */
+  accountLanguage: { uiLocale: string } | null;
   /** Records the contract intentionally allows to vary — never counted, never removed. */
   allowedToVary: string[];
 }
@@ -358,6 +366,11 @@ function parseCanonical(node: { [k: string]: YamlNode } | undefined): CanonicalC
       resetBefore: list(subNode.resetBefore),
     },
     roleMemberships,
+    accountLanguage: (() => {
+      const lang = map(node.accountLanguage);
+      const uiLocale = str(lang.uiLocale);
+      return uiLocale ? { uiLocale } : null;
+    })(),
     allowedToVary: list(node.allowedToVary),
   };
 }
@@ -840,6 +853,20 @@ export interface ControllerApi {
   audit?: {
     /** Best-effort POST /api/audit — staging audit ingestion (session-scoped). */
     post(session: Session, event: { action: string; resource: string; subjectId: string }): Promise<boolean>;
+  };
+  /**
+   * The account's own language preferences — the SAME self-scoped product
+   * route the app reads on sign-in (`/api/account/language-preferences`), so
+   * healing goes through the identical store that reconciles the device.
+   * Optional like every capability group: absent while the contract declares
+   * `canonical.accountLanguage`, the run emits an honest failing
+   * postcondition instead of a silent pass.
+   */
+  language?: {
+    /** GET — the STORED uiLocale ("" when nothing is stored yet). */
+    read(session: Session): Promise<{ uiLocale: string; stored: boolean }>;
+    /** PATCH {uiLocale} — explicit self-source write, exactly like the settings sheet. */
+    set(session: Session, uiLocale: string): Promise<void>;
   };
   // ── Staging fixture-control routes (/api/__test__/* via the BFF) ──────────
   /**
@@ -1509,6 +1536,60 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
    * state honestly, but nothing is written.
    */
   const mayMutateLeased = leaseBlocked === null;
+
+  // ── parent.primary interface language (canonical.accountLanguage) ─────────
+  // The app re-applies the SERVER-stored uiLocale on every sign-in and the row
+  // survives every clearState, so a language flow that died between committing
+  // العربية and restoring English poisons every later English copy assert on
+  // this account — across runs, forever (run 33321090261: 30 flows on all five
+  // shards failed on «مرحبًا بعودتك» while the ids kept passing). Converge and
+  // preflight heal it; verify-only verbs report the drift without writing.
+  if (session && canonical.accountLanguage && sel("parent.primary")) {
+    const want = canonical.accountLanguage.uiLocale;
+    if (!api.language) {
+      postcondition(
+        "parent.uiLocale",
+        false,
+        `capability-absent: contract requires uiLocale=${want} but this entrypoint wired no ControllerApi.language — the stored locale can be neither read nor healed`,
+      );
+    } else {
+      try {
+        const before = await api.language.read(session);
+        const drifted = before.stored && before.uiLocale !== want;
+        if (!drifted) {
+          postcondition(
+            "parent.uiLocale",
+            true,
+            before.stored
+              ? `uiLocale=${want} as required`
+              : `no stored row — the resolver falls back to ${want}; nothing to heal`,
+          );
+        } else if (convergesMutable) {
+          await api.language.set(session, want);
+          const after = await api.language.read(session);
+          postcondition(
+            "parent.uiLocale",
+            after.uiLocale === want,
+            after.uiLocale === want
+              ? `healed: stored uiLocale ${before.uiLocale} → ${want} (re-read confirms)`
+              : `HEAL FAILED: PATCH accepted but the re-read answers ${after.uiLocale || "(none)"}, want ${want}`,
+          );
+        } else {
+          postcondition(
+            "parent.uiLocale",
+            false,
+            `drifted: stored uiLocale=${before.uiLocale}, contract requires ${want} — verb=${verb} never writes; run converge (or a lane preflight) to heal`,
+          );
+        }
+      } catch (err) {
+        postcondition(
+          "parent.uiLocale",
+          false,
+          `language-preferences read/heal failed: ${err instanceof Error ? err.message : String(err)}`,
+        );
+      }
+    }
+  }
 
   let setupIncompleteId = "";
   if (session) {

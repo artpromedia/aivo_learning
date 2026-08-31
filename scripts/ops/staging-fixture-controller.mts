@@ -586,6 +586,26 @@ function buildLiveApi(base: string, env: Record<string, string | undefined>): Co
         throw new Error(`PIN config read failed: HTTP ${r.status} ${env?.error?.code ?? ""}`.trim());
       },
     },
+    language: {
+      // Self-scoped product route (web BFF edge of the canonical store) — the
+      // SAME endpoint useAccountLocale reconciles from on every sign-in, so a
+      // heal here is exactly what the device will read next launch.
+      async read(session) {
+        const r = await req("GET", "/api/account/language-preferences", undefined, session);
+        const j = r.json as { status?: string; data?: { stored?: boolean; preferences?: { uiLocale?: string } } } | null;
+        if (r.status !== 200 || j?.status !== "ok" || !j.data) {
+          throw new Error(`language-preferences read failed: HTTP ${r.status} ${(j as { code?: string } | null)?.code ?? ""}`.trim());
+        }
+        return { uiLocale: String(j.data.preferences?.uiLocale ?? ""), stored: j.data.stored === true };
+      },
+      async set(session, uiLocale) {
+        const r = await req("PATCH", "/api/account/language-preferences", { uiLocale }, session);
+        const j = r.json as { status?: string; code?: string } | null;
+        if (r.status !== 200 || j?.status !== "ok") {
+          throw new Error(`language-preferences write failed: HTTP ${r.status} ${j?.code ?? ""}`.trim());
+        }
+      },
+    },
     invites: {
       async list(session, learnerId) {
         const r = await req("GET", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invitations`, undefined, session);

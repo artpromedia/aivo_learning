@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-08-28.1
+revision: r2026-08-30.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -126,6 +126,18 @@ canonical:
     teacher.primary: TEACHER
     therapist.primary: THERAPIST
 
+  # parent.primary's stored interface language. Every copy assertion in the
+  # device suites is English, and the app re-applies the SERVER-stored
+  # uiLocale on every sign-in (language-signin-reconciliation) — the row
+  # cannot be deleted through any UI or API by design. A language flow that
+  # dies between committing العربية and restoring English therefore poisons
+  # every later English assert on this account, across runs, forever (run
+  # 33321090261: 30 flows across all five shards failed on «مرحبًا بعودتك»).
+  # Converge/preflight heal the row back to this locale; the language flows
+  # stay free to switch and restore within a run.
+  accountLanguage:
+    uiLocale: en
+
   # Records the contract INTENTIONALLY allows to vary. The controller never
   # counts, repairs, or removes any of these — they are the safety boundary
   # around the E2E namespace.
@@ -168,6 +180,8 @@ aliases:
       - authenticated parent exists (register 409 tolerated → verified sign-in)
       - guards exactly the two learners below through the canonical family service
       - no unexpected MFA arming (an MFA-armed seed hangs every password flow)
+      - stored interface language equals canonical.accountLanguage.uiLocale
+        (self-scoped product route; heals residue from an interrupted language flow)
     verify:
       - POST /api/auth/token succeeds with the stored credentials (native transport)
       - GET users/me resolves the session

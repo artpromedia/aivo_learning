@@ -118,6 +118,10 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     readiness: new Map(), // learnerId -> true (assessed+baselined)
     therapistLinks: [], // { learnerId, email, userId, status: 'ACCEPTED' } (learner_therapists)
     resourceSlugs: ["building-reading-stamina-at-home", "talking-about-feelings"],
+    // PRODUCTION-LIKE account language: null = no stored row yet; a language
+    // flow that died mid-switch leaves e.g. "ar" here and NOTHING else ever
+    // clears it — the poison the accountLanguage heal exists for.
+    uiLocale: null,
     ...seed.state,
   };
   const calls = {
@@ -132,6 +136,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     putSubjects: [],
     acceptInvite: [],
     teamInvite: [],
+    languageSet: [],
     // fixtures capability group (staging /api/__test__ routes)
     mintInvite: [],
     previewInvite: [],
@@ -306,6 +311,15 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
       async configured(session, learnerId) {
         return state.pinConfigured.has(learnerId);
+      },
+    },
+    language: {
+      async read() {
+        return { uiLocale: state.uiLocale ?? "", stored: state.uiLocale !== null };
+      },
+      async set(session, uiLocale) {
+        calls.languageSet.push(uiLocale);
+        state.uiLocale = uiLocale;
       },
     },
     invites: {
@@ -1381,6 +1395,53 @@ async function convergedFixture(extra = {}) {
 
 const parentLearners = (state) => state.accounts.get(PARENT_EMAIL).learners;
 const pcOf = (result, name) => result.postconditions.find((pc) => pc.name === name);
+
+test("Arabic uiLocale residue on parent.primary is HEALED by converge (run 33321090261's poison)", async () => {
+  // A language flow died between committing العربية and restoring English —
+  // the stored row survives clearState and every later sign-in re-applies it,
+  // so 30 flows across five shards failed English copy asserts on «مرحبًا بعودتك».
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { uiLocale: "ar" } } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.deepEqual(calls.languageSet, ["en"], "exactly one PATCH, to the contract locale");
+  assert.equal(state.uiLocale, "en", "the stored row now carries the contract locale");
+  const pc = pcOf(result, "parent.uiLocale");
+  assert.equal(pc.status, "pass");
+  assert.match(pc.detail, /healed: stored uiLocale ar → en/);
+
+  // Idempotence: a clean row is read, never re-written.
+  const second = await runController(...opts("converge", api, { env }));
+  assert.deepEqual(calls.languageSet, ["en"], "no second write for an already-clean row");
+  assert.equal(pcOf(second, "parent.uiLocale").status, "pass");
+  assert.match(pcOf(second, "parent.uiLocale").detail, /as required/);
+});
+
+test("no stored language row is CLEAN, not drift — nothing is written", async () => {
+  const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.deepEqual(calls.languageSet, [], "an unstored preference is never seeded by the controller");
+  const pc = pcOf(result, "parent.uiLocale");
+  assert.equal(pc.status, "pass");
+  assert.match(pc.detail, /no stored row/);
+});
+
+test("a drifted uiLocale with NO language capability wired fails honestly, never silently", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { uiLocale: "ar" } } });
+  delete api.language;
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  const pc = pcOf(result, "parent.uiLocale");
+  assert.equal(pc.status, "fail");
+  assert.match(pc.detail, /capability-absent/);
+  assert.ok(result.blockingFailures.length > 0, "an unhealable contract requirement BLOCKS the run");
+});
 
 test("an EXTRA E2E-managed learner is converged away (exactly, and only inside the namespace)", async () => {
   const { api, calls, state, env } = await convergedFixture();
