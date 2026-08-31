@@ -260,28 +260,35 @@ export function buildSetupChecklist(
   // parent_assessment and official_record are represented by their requirement
   // rows whenever a requirement exists; the stage row is the fallback so the
   // family still sees the task when the policy carries no requirement for it.
-  const requirementEvidence = new Set(
-    [...projection.requiredInputs, ...projection.optionalInputs].map((e) => e.evidenceType),
-  );
+  const allInputs = [...projection.requiredInputs, ...projection.optionalInputs];
+  const requirementEvidence = new Set(allInputs.map((e) => e.evidenceType));
+  // A contributor is any requirement anchored to somebody other than the
+  // primary parent. When there are none, the care-team stage row is what keeps
+  // "invite someone" reachable from the setup home — without it a family who
+  // has invited nobody sees an empty Optional group and no way in.
+  const hasContributorRows = allInputs.some((e) => e.member != null || e.scope !== "primary_parent");
   for (const stageId of CHECKLIST_STAGES) {
     const stage = projection.stages.find((s) => s.id === stageId);
     if (!stage) continue;
     if (stageId === "parent_assessment" && requirementEvidence.has("parent_report")) continue;
     if (stageId === "official_record" && requirementEvidence.has("iep_document")) continue;
-    if (stageId === "contributors") continue; // the contributor rows ARE the requirement rows
+    if (stageId === "contributors" && hasContributorRows) continue;
     const status = statusForStage(stage);
     const done = status === "complete";
+    // The care team is never required: "just you is enough" is a product
+    // promise, not a default the server happens to carry today.
+    const optionalStage = stage.status === "optional" || stageId === "contributors";
     items.push({
       id: `stage:${stageId}`,
       kind: "stage",
-      group: done ? "complete" : stage.status === "optional" ? "optional" : "required",
+      group: done ? "complete" : optionalStage ? "optional" : "required",
       status,
       rowIcon: done ? "complete" : status === "progress" ? "progress" : "not_started",
       labelKey: STAGE_LABEL_KEY[stageId] ?? "generic",
       statusKey: done ? "done" : status === "progress" ? "inProgress" : "notStarted",
       role: stageId === "parent_assessment" ? "parent" : null,
       memberName: null,
-      required: stage.status !== "optional",
+      required: !optionalStage,
       dueAt: null,
       requirementId: null,
       evidenceType: null,

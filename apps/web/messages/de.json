@@ -1538,7 +1538,10 @@
       "onFileGeneric": "Geprüfte Einträge aus dem offiziellen Dokument sind als Nachweis hinterlegt.",
       "onFileNote": "Dieser Nachweis fließt in das Lernprofil von {name} ein. Er ändert die Einstufung niemals von selbst — die Einstufung bleibt messbasiert.",
       "addAnother": "Ein weiteres Dokument hinzufügen",
-      "inReviewNote": "Ein zuvor hochgeladenes Dokument wartet noch auf die Prüfung der Aussagen. Wählen Sie es erneut aus, um die Details jetzt zu prüfen, oder überspringen Sie und schließen Sie es später ab."
+      "inReviewNote": "Ein früher hochgeladenes Dokument wartet noch auf Ihre Entscheidungen zu seinen Einträgen. Dieser Schritt kann diese Prüfung noch nicht wieder öffnen — laden Sie das Dokument erneut hoch, um die Einträge hier zu entscheiden, oder überspringen Sie und kommen Sie später zurück.",
+      "receiptEvidence": "{inserted} als neuer Beleg erfasst · {superseded} aktualisiert · {replayed} bereits vorhanden · {rejected} abgelehnt.",
+      "importedBadge": "Importierte Förderunterlage",
+      "notLegalIep": "Diese importierte Unterlage ist kein von AIVO erstellter rechtsgültiger IEP. Das Dokument der Schule bleibt der einzige rechtsgültige Plan; AIVO nutzt die von Ihnen freigegebenen Einträge als Lernbelege."
     }
   },
   "learner": {
@@ -6129,7 +6132,13 @@
         "check_wording": "Formulierung prüfen"
       },
       "stepper": {
-        "label": "Einrichtungsschritte"
+        "label": "Einrichtungsschritte",
+        "states": {
+          "done": "Erledigt",
+          "active": "In Arbeit",
+          "visited": "Noch nicht bestätigt",
+          "todo": "Nicht begonnen"
+        }
       },
       "stages": {
         "addLearner": "Kind hinzugefügt",
@@ -6311,7 +6320,8 @@
         "retry": "Erneut versuchen"
       },
       "setupTitle": "Einrichtung für {name}",
-      "genericLearner": "Ihr Kind"
+      "genericLearner": "Ihr Kind",
+      "openFullList": "Vollständige Liste öffnen"
     }
   },
   "teacher": {
@@ -20238,10 +20248,13 @@
         "accepted": "{count} angenommen",
         "create": "IEP-Entwurf erstellen",
         "pending": "{count} zu prüfen",
-        "rejected": "{count} abgelehnt"
+        "rejected": "{count} abgelehnt",
+        "finishBlocked": "{count, plural, one {# Eintrag braucht noch eine Entscheidung} other {# Einträge brauchen noch eine Entscheidung}}",
+        "finishNoAccepted": "Nehmen Sie mindestens einen Eintrag an, bevor Sie diese Unterlage hinzufügen."
       },
       "source": {
-        "title": "Quelldokument"
+        "title": "Quelldokument",
+        "unavailable": "Der extrahierte Text wird auf diesem Bildschirm nicht angezeigt. Jeder Eintrag unten zitiert, was AIVO im Dokument gefunden hat."
       },
       "step": {
         "created": "Entwurf erstellt",

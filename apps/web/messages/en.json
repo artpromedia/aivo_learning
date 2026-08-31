@@ -1572,7 +1572,10 @@
       "onFileGeneric": "Reviewed items from the official record are on file as evidence.",
       "onFileNote": "This evidence informs {name}'s learning profile. It never changes placement by itself — placement stays measured.",
       "addAnother": "Add another document",
-      "inReviewNote": "A document you uploaded earlier is still awaiting claim review. Choose it again to review its details now, or skip and finish later."
+      "inReviewNote": "A document you uploaded earlier is still waiting for your claim decisions. This step can't reopen that review yet — upload the document again to decide its claims here, or skip and come back later.",
+      "receiptEvidence": "{inserted} recorded as new evidence · {superseded} updated · {replayed} already on file · {rejected} rejected.",
+      "importedBadge": "Imported support record",
+      "notLegalIep": "This imported record is not an AIVO-authored legal IEP. The school's document remains the only legal plan; AIVO uses your approved items as teaching evidence."
     }
   },
   "parent": {
@@ -4213,7 +4216,13 @@
         "check_wording": "Check the wording"
       },
       "stepper": {
-        "label": "Setup stages"
+        "label": "Setup stages",
+        "states": {
+          "done": "Complete",
+          "active": "In progress",
+          "visited": "Not confirmed yet",
+          "todo": "Not started"
+        }
       },
       "stages": {
         "addLearner": "Learner added",
@@ -4395,7 +4404,8 @@
         "retry": "Try again"
       },
       "setupTitle": "{name}'s setup",
-      "genericLearner": "your learner"
+      "genericLearner": "your learner",
+      "openFullList": "Open the full setup list"
     }
   },
   "learner": {
@@ -20202,7 +20212,9 @@
         "accepted": "{count} accepted",
         "pending": "{count} to review",
         "rejected": "{count} rejected",
-        "create": "Create draft IEP"
+        "create": "Create draft IEP",
+        "finishBlocked": "{count, plural, one {# item still needs a decision} other {# items still need a decision}}",
+        "finishNoAccepted": "Accept at least one item before adding this record."
       },
       "item": {
         "accept": "Accept",
@@ -20229,7 +20241,8 @@
         "rejected": "Rejected"
       },
       "source": {
-        "title": "Source document"
+        "title": "Source document",
+        "unavailable": "The extracted text isn't shown on this screen. Every item below quotes what AIVO found in the document."
       },
       "done": {
         "title": "Draft IEP created",

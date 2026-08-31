@@ -68,6 +68,7 @@ const { ChecklistGroup, ChecklistRow } = await import("./Checklist");
 const { GateCard } = await import("./GateCard");
 const { PrivacyCard, CoachNote } = await import("./PrivacyCard");
 const { SavedToast, SyncBanner, ReceiptCard } = await import("./Feedback");
+const { SetupHomeSkeleton } = await import("./SetupHomeStation");
 const { InviteStateChip, InviteRecoveryActions } = await import("./InviteStateChip");
 
 let root: Root | null = null;
@@ -432,5 +433,59 @@ describe("InviteStateChip (#25) — the fifteen-state matrix", () => {
   it("renders nothing only for the two genuinely in-flight states", () => {
     const silent = INVITE_STATES.filter((s) => INVITE_RECOVERY[s].length === 0);
     expect(silent).toEqual(["sending", "submitted_confirming"]);
+  });
+});
+
+describe("global acceptance criteria (04-ACCEPTANCE.md)", () => {
+  it("gives every interactive control a 44px web target, and primary CTAs 48px", () => {
+    const el = render(
+      <>
+        <ul>{<ChecklistRow item={item()} />}</ul>
+        <GateCard locked waitingOn={1} blockers={[]} learnerName="Jordan" onSeeWhatsLeft={() => {}} />
+        <GateCard locked={false} waitingOn={0} blockers={[]} learnerName="Jordan" onProceed={() => {}} />
+        <InviteRecoveryActions state="declined" onAction={() => {}} />
+        <StageStepper
+          stages={[{ id: "add_learner" as const, status: "complete" as const, blockers: [] }]}
+          currentStageId="add_learner"
+        />
+      </>,
+    );
+    for (const button of [...el.querySelectorAll("button")]) {
+      const cls = button.className;
+      // Icon-only overflow buttons are the design's explicit 36px desktop
+      // exception ("Desktop icon buttons 36px + 8px halo"); everything else
+      // must carry a 44px floor, and the two primary CTAs 48px.
+      const iconOnly = button.getAttribute("aria-haspopup") === "menu";
+      const floor = iconOnly ? "min-h-[36px]" : /min-h-\[48px\]/.test(cls) ? "min-h-[48px]" : "min-h-[44px]";
+      expect(cls, `${button.textContent || "icon button"} → ${floor}`).toContain(floor);
+    }
+    // The hand-off and the locked gate's escape hatch are the two CTAs.
+    const cta = [...el.querySelectorAll("button")].filter((b) => b.className.includes("min-h-[48px]"));
+    expect(cta.length).toBeGreaterThan(0);
+  });
+
+  it("collapses motion under prefers-reduced-motion", () => {
+    const bar = render(<JourneyProgressBar complete={1} total={4} />);
+    expect(bar.querySelector("[role='progressbar'] > div")!.className).toContain("motion-reduce:transition-none");
+    act(() => root!.unmount());
+    host!.remove();
+    root = null;
+    const skeleton = render(<SetupHomeSkeleton learnerName="Jordan" />);
+    for (const block of [...skeleton.querySelectorAll("div.animate-shimmer")]) {
+      expect(block.className).toContain("motion-reduce:animate-none");
+    }
+  });
+
+  it("puts a visible focus ring on every focusable control", () => {
+    const el = render(
+      <>
+        <ul>{<ChecklistRow item={item()} />}</ul>
+        <GateCard locked waitingOn={1} blockers={[]} learnerName="Jordan" onSeeWhatsLeft={() => {}} />
+      </>,
+    );
+    for (const button of [...el.querySelectorAll("button")]) {
+      expect(button.className, button.textContent ?? "").toContain("focus-visible:ring-2");
+      expect(button.className, button.textContent ?? "").toContain("focus-visible:ring-primary");
+    }
   });
 });

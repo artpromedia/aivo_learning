@@ -1538,7 +1538,10 @@
       "onFileGeneric": "Los elementos revisados del registro oficial están en el archivo como evidencia.",
       "onFileNote": "Esta evidencia enriquece el perfil de aprendizaje de {name}. Nunca cambia la ubicación por sí sola: la ubicación sigue siendo medida.",
       "addAnother": "Agregar otro documento",
-      "inReviewNote": "Un documento que subiste antes aún está a la espera de revisión de afirmaciones. Vuelve a seleccionarlo para revisar sus detalles ahora, u omítelo y termina más tarde."
+      "inReviewNote": "Un documento que subiste antes sigue esperando tus decisiones sobre sus elementos. Este paso todavía no puede reabrir esa revisión: vuelve a subir el documento para decidir aquí sus elementos, o sáltalo y vuelve más tarde.",
+      "receiptEvidence": "{inserted} registrados como evidencia nueva · {superseded} actualizados · {replayed} ya en el archivo · {rejected} rechazados.",
+      "importedBadge": "Documento de apoyo importado",
+      "notLegalIep": "Este documento importado no es un IEP legal redactado por AIVO. El documento del centro sigue siendo el único plan legal; AIVO usa los elementos que apruebas como evidencia para la enseñanza."
     }
   },
   "learner": {
@@ -6129,7 +6132,13 @@
         "check_wording": "Revisa la redacción"
       },
       "stepper": {
-        "label": "Etapas de configuración"
+        "label": "Etapas de configuración",
+        "states": {
+          "done": "Completado",
+          "active": "En curso",
+          "visited": "Aún sin confirmar",
+          "todo": "Sin empezar"
+        }
       },
       "stages": {
         "addLearner": "Estudiante añadido",
@@ -6311,7 +6320,8 @@
         "retry": "Volver a intentarlo"
       },
       "setupTitle": "Configuración de {name}",
-      "genericLearner": "tu estudiante"
+      "genericLearner": "tu estudiante",
+      "openFullList": "Abrir la lista completa"
     }
   },
   "teacher": {
@@ -20238,10 +20248,13 @@
         "accepted": "{count} aceptados",
         "create": "Crear borrador del IEP",
         "pending": "{count} por revisar",
-        "rejected": "{count} rechazados"
+        "rejected": "{count} rechazados",
+        "finishBlocked": "{count, plural, one {Falta decidir # elemento} other {Faltan decidir # elementos}}",
+        "finishNoAccepted": "Acepta al menos un elemento antes de añadir este documento."
       },
       "source": {
-        "title": "Documento de origen"
+        "title": "Documento de origen",
+        "unavailable": "El texto extraído no se muestra en esta pantalla. Cada elemento de abajo cita lo que AIVO encontró en el documento."
       },
       "step": {
         "created": "Borrador creado",

@@ -263,7 +263,34 @@ describe("setup checklist — one server-derived truth", () => {
     expect(checklist.stages.find((s) => s.id === "baseline")!.status).toBe("blocked");
   });
 
-  it("does not double-count a stage that its requirement row already represents", () => {
+it("keeps a way into the care team when nobody has been invited yet", () => {
+    // No contributor requirements at all: without the care-team stage row the
+    // Optional group is empty, ChecklistGroup renders nothing, and the family
+    // has no route to /onboarding/contributors from the setup home.
+    const checklist = buildSetupChecklist(projection());
+    const careTeam = checklist.optional.find((i) => i.id === "stage:contributors");
+    expect(careTeam).toBeDefined();
+    expect(careTeam!.required).toBe(false);
+    expect(careTeam!.group).toBe("optional");
+  });
+
+  it("drops the care-team stage row once real contributor rows exist", () => {
+    const checklist = buildSetupChecklist(
+      projection({ optionalInputs: [readinessEntry({ requirementId: "teacher", evidenceType: "teacher_report" })] }),
+    );
+    const rows = [...checklist.required, ...checklist.optional, ...checklist.complete];
+    expect(rows.filter((r) => r.id === "stage:contributors")).toHaveLength(0);
+    expect(checklist.optional.map((i) => i.requirementId)).toContain("teacher");
+  });
+
+  it("never marks the care team required — just you is enough", () => {
+    const checklist = buildSetupChecklist(projection({ stages: stages({ contributors: "blocked" }) }));
+    const careTeam = [...checklist.required, ...checklist.optional].find((i) => i.id === "stage:contributors");
+    expect(careTeam).toBeDefined();
+    expect(checklist.required.map((i) => i.id)).not.toContain("stage:contributors");
+  });
+
+    it("does not double-count a stage that its requirement row already represents", () => {
     const withRequirement = buildSetupChecklist(
       projection({
         requiredInputs: [readinessEntry({ evidenceType: "parent_report", scope: "primary_parent", member: null })],

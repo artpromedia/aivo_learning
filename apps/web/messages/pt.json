@@ -1538,7 +1538,10 @@
       "onFileGeneric": "Itens revisados do registro oficial estão arquivados como evidências.",
       "onFileNote": "Estas evidências informam o perfil de aprendizagem de {name}. Elas nunca alteram o posicionamento por si só — o posicionamento continua sendo medido.",
       "addAnother": "Adicionar outro documento",
-      "inReviewNote": "Um documento que você enviou anteriormente ainda aguarda a revisão das afirmações. Escolha-o novamente para revisar seus detalhes agora, ou pule e conclua mais tarde."
+      "inReviewNote": "Um documento que você enviou antes ainda está esperando suas decisões sobre os itens. Esta etapa ainda não consegue reabrir essa revisão — envie o documento de novo para decidir os itens aqui, ou pule e volte depois.",
+      "receiptEvidence": "{inserted} registrados como nova evidência · {superseded} atualizados · {replayed} já no arquivo · {rejected} recusados.",
+      "importedBadge": "Documento de apoio importado",
+      "notLegalIep": "Este documento importado não é um IEP legal redigido pela AIVO. O documento da escola continua sendo o único plano legal; a AIVO usa os itens que você aprova como evidência para o ensino."
     }
   },
   "learner": {
@@ -6129,7 +6132,13 @@
         "check_wording": "Confira a redação"
       },
       "stepper": {
-        "label": "Etapas da configuração"
+        "label": "Etapas da configuração",
+        "states": {
+          "done": "Concluído",
+          "active": "Em andamento",
+          "visited": "Ainda não confirmado",
+          "todo": "Não iniciado"
+        }
       },
       "stages": {
         "addLearner": "Estudante adicionado",
@@ -6311,7 +6320,8 @@
         "retry": "Tentar de novo"
       },
       "setupTitle": "Configuração de {name}",
-      "genericLearner": "seu estudante"
+      "genericLearner": "seu estudante",
+      "openFullList": "Abrir a lista completa"
     }
   },
   "teacher": {
@@ -20238,10 +20248,13 @@
         "accepted": "{count} aceitos",
         "create": "Criar rascunho de IEP",
         "pending": "{count} para revisar",
-        "rejected": "{count} rejeitados"
+        "rejected": "{count} rejeitados",
+        "finishBlocked": "{count, plural, one {# item ainda precisa de decisão} other {# itens ainda precisam de decisão}}",
+        "finishNoAccepted": "Aceite pelo menos um item antes de adicionar este documento."
       },
       "source": {
-        "title": "Documento de origem"
+        "title": "Documento de origem",
+        "unavailable": "O texto extraído não é mostrado nesta tela. Cada item abaixo cita o que a AIVO encontrou no documento."
       },
       "step": {
         "created": "Rascunho criado",

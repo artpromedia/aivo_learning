@@ -20,9 +20,11 @@
  * Not shipped from §6.2 (recorded):
  *   - Bulk-accept ("Accept N items") — the real flow has no bulk decision
  *     call; every decision is per-item.
- *   - The page-image source pane with thumbnails — the real pipeline
- *     returns extracted TEXT (`sourceText`), which the review step renders
- *     verbatim; there is no page-image viewer endpoint.
+ *   - Any source pane at all. The upload RESPONSE carries `sourceText`, but
+ *     the GET ingestion route deliberately returns it empty (iep-documents.ts:
+ *     "the stored bytes never re-enter read paths here"), and this screen
+ *     loads an ingestion by id — so the pane it composes has nothing to show
+ *     and says so. A page-image viewer endpoint does not exist either.
  */
 import * as React from "react";
 import Link from "next/link";

@@ -90,6 +90,42 @@ eleventh chip state, so the chip grammar stays at ten.
 - **Contributor role cards** (web + native) now render the canonical
   `RoleBadge`, so "other parent or guardian" is visibly a guardian on both
   platforms.
+- **Station 3 (records import)** kept its pipeline but lost three dishonest
+  seams the acceptance criteria forbid:
+  - the finalize **receipt** was built from the *pre-finalize* local ingestion,
+    so it reported the last review state rather than what the append-only
+    ledger recorded. `onFinalized` now carries assessment-svc's own
+    `officialEvidence { inserted, replayed, superseded, rejected }` and the
+    receipt renders that, falling back through review counts → projection
+    count → a generic sentence, so a number is only ever shown when something
+    produced it. The receipt also now carries the **"Imported support record"**
+    badge and the not-a-legal-IEP statement the handoff requires at finalize.
+  - the **disabled Finalize** had no reason beside it. Station 3 pin 4 permits
+    exactly one disabled control in the whole journey, and only because the
+    blocker is named in text — so the outstanding-decision count (or the
+    "accept at least one item" rule) now renders next to it and is wired to
+    the button through `aria-describedby`.
+  - the composed **source pane** rendered an empty `<pre>` on the staff import
+    screen, because the GET ingestion route deliberately does not re-serve the
+    stored text. It now says so, and the component's docstring — which claimed
+    the pane "renders verbatim" — was corrected.
+  - `inReviewNote` told a returning guardian to "choose it again to review its
+    details now"; the station cannot reopen an in-review ingestion, so the copy
+    now states what the family actually can do.
+- **The onboarding Brain steppers** hard-coded `done` for every step behind the
+  current page, so a guardian who deep-linked into `/onboarding/brain-review`
+  with an unfinished parent assessment saw a ✓ beside "Assessment". `StepState`
+  gained a fourth member, `visited` ("you passed here, nobody confirmed it"),
+  and `brainStepStates()` now marks a step `done` only from the canonical
+  projection's stage list — never for the four steps the projection does not
+  model (review, consent, build, ready), and never at all when the projection
+  has not answered. Every stepper dot also gained its state as an `sr-only`
+  word, so the ladder is legible without colour.
+  The plan step's "Add learner ✓" was audited in the same pass and made
+  conditional: that page is reachable by URL without a learner, so a missing
+  `learnerId` now reads `visited`. The remaining hard-coded ✓ — "About you" on
+  the add-learner and plan pages — is left alone because the onboarding layout
+  admits only an authenticated parent, so it is provable at the point of render.
 
 ## 6. Files
 
@@ -102,6 +138,7 @@ apps/web/src/lib/journey/status-grammar.ts      10 states, row tiles, effort, co
 apps/web/src/lib/journey/invite-states.ts       15 invite states + recovery actions
 apps/web/src/lib/journey/setup-checklist.ts     THE checklist projection
 apps/web/src/lib/journey/routes.ts              action → existing surface
+apps/web/src/lib/journey/onboarding-stepper.ts   Brain-ladder states from the projection
 apps/web/src/components/journey/*               13 primitives + Station 1A
 apps/web/src/app/onboarding/setup/page.tsx      Station 1A route
 apps/mobile/src/components/journey/JourneyChips.tsx
@@ -115,12 +152,38 @@ apps/web/messages/*.json                        parent.journey — 168 keys × 1
 |---|---|
 | `packages/design-tokens/src/journey-tokens.test.ts` | 6 roles × 4 slots, 10 statuses × 3 slots, AA contrast on every chip, role wash ≠ status wash |
 | `apps/web/src/lib/journey/journey-grammar.test.ts` | guardian aliasing, red only for real failure, the 15 invite states, seat/resend rules |
-| `apps/web/src/lib/journey/setup-checklist.test.ts` | gate copied verbatim, one progress number, no invented rows, blocker anchoring, action routing |
+| `apps/web/src/lib/journey/setup-checklist.test.ts` | gate copied verbatim, one progress number, no invented rows, blocker anchoring, action routing, the care team stays reachable and never required |
 | `apps/web/src/components/journey/journey-ds.test.tsx` | icon+word in all states, no dead-end failure state, no disabled Continue, catalog keys resolve |
 | `apps/web/src/components/journey/SetupHomeStation.test.tsx` | exactly one progressbar, guardian in the required group, loading ≠ empty ≠ unavailable |
 | `apps/mobile/src/__tests__/journey-parity.test.ts` | native imports the SAME grammar modules; station dots claim complete only from server truth |
+| `apps/web/src/components/iep/ReviewPhase.test.tsx` | the one allowed disabled control names its reason in text; the source pane never renders an empty box |
+| `apps/web/src/lib/journey/onboarding-stepper.test.ts` | a ✓ on the Brain ladder is a server claim only; nothing is complete without the projection |
 
-## 8. Not in this change
+## 8. Inventory coverage
+
+15 of the handoff's 33 inventory entries ship here as reusable, tested
+components, plus the Station 1A composition and its four honest states:
+
+> RoleBadge · StatusChip · RequirementChip · TaskSizeChip · ConfidenceChip ·
+> StageStepper · ProgressBar · ChecklistGroup/Row · GateCard · PrivacyCard ·
+> CoachNote · SavedToast · SyncBanner · ReceiptCard · InviteStateChip
+> (+ `SetupHomeStation`, `SetupHomeSkeleton`, `SetupHomeEmpty`,
+> `SetupHomeUnavailable`)
+
+The other 18 belong to Station 2's assessment runtime and care team (GradePicker,
+ChoiceCards, PrefChips, SectionNav, QuestionCard, NotObservedOption,
+ReviewAccordionRow, AttestationCheck, ContributorCard, InviteDrawer,
+InviteLanding, InstrumentIntro) and to Station 3's records pipeline (UploadDoor,
+PipelineStateCard, DocViewer, ClaimCard, BulkReviewCard, FinalizeReceipt). Those
+two stations already ship working implementations — `RoleAssessmentRunner` (884
+lines) and `IepIngestionFlow` (404 lines) — whose equivalents of these pieces
+exist as *private inner functions*. Extraction, not invention, is what remains,
+which is why those surfaces were improved in place here rather than rewritten.
+The finalize receipt is the one partial: its required content (service counts,
+imported badge, not-a-legal-IEP statement) landed on the existing `OnFileCard`
+rather than as a new inventory entry.
+
+## 9. Not in this change
 
 Stations 4–7 (readiness/handoff, baseline runtime, profile review + Brain,
 lesson + recommendations) ship against the same grammar when their canvases

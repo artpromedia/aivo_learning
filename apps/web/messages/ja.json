@@ -1538,7 +1538,10 @@
       "onFileGeneric": "公式記録から確認済みの項目が根拠として登録されています。",
       "onFileNote": "この根拠は{name}さんの学習プロファイルに反映されます。それだけで配置が変わることはありません——配置は測定に基づいたままです。",
       "addAnother": "別の書類を追加する",
-      "inReviewNote": "以前アップロードした書類がまだ情報の確認待ちです。もう一度選択して今すぐ詳細を確認するか、スキップして後で完了してください。"
+      "inReviewNote": "以前アップロードした書類が、まだ項目の判断をお待ちしています。この手順ではその確認をまだ再開できません。書類をもう一度アップロードしてここで判断するか、スキップして後で戻ってください。",
+      "receiptEvidence": "{inserted} 件を新しい根拠として記録 · {superseded} 件を更新 · {replayed} 件は登録済み · {rejected} 件は却下。",
+      "importedBadge": "取り込んだ支援書類",
+      "notLegalIep": "この取り込んだ書類は、AIVO が作成した法的な IEP ではありません。法的な計画は学校の書類のみです。AIVO は承認された項目を学習の根拠として使います。"
     }
   },
   "learner": {
@@ -6129,7 +6132,13 @@
         "check_wording": "表現をご確認ください"
       },
       "stepper": {
-        "label": "セットアップの段階"
+        "label": "セットアップの段階",
+        "states": {
+          "done": "完了",
+          "active": "進行中",
+          "visited": "未確認",
+          "todo": "未着手"
+        }
       },
       "stages": {
         "addLearner": "お子さんを追加",
@@ -6311,7 +6320,8 @@
         "retry": "もう一度試す"
       },
       "setupTitle": "{name} さんのセットアップ",
-      "genericLearner": "お子さん"
+      "genericLearner": "お子さん",
+      "openFullList": "一覧をすべて開く"
     }
   },
   "teacher": {
@@ -20238,10 +20248,13 @@
         "accepted": "{count}件承認済み",
         "create": "ドラフトIEPを作成",
         "pending": "{count}件をレビュー",
-        "rejected": "{count}件却下済み"
+        "rejected": "{count}件却下済み",
+        "finishBlocked": "{count, plural, other {あと # 件、判断が必要です}}",
+        "finishNoAccepted": "この書類を追加する前に、少なくとも 1 件を承認してください。"
       },
       "source": {
-        "title": "元の文書"
+        "title": "元の文書",
+        "unavailable": "抽出したテキストはこの画面には表示されません。下の各項目が、AIVO が書類の中で見つけた内容を引用しています。"
       },
       "step": {
         "created": "ドラフト作成済み",

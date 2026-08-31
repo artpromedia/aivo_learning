@@ -1538,7 +1538,10 @@
       "onFileGeneric": "正式记录中已审核的项目作为依据存档。",
       "onFileNote": "此依据将为{name}的学习档案提供参考。它绝不会自行更改安置——安置始终以实测为准。",
       "addAnother": "添加另一份文档",
-      "inReviewNote": "您之前上传的一份文档仍在等待信息审核。再次选择它可立即查看其详情，或跳过稍后完成。"
+      "inReviewNote": "你之前上传的一份文件仍在等待你对条目的决定。这一步暂时无法重新打开那次复核——请重新上传该文件以在这里决定条目，或先跳过、稍后再回来。",
+      "receiptEvidence": "{inserted} 条记录为新依据 · {superseded} 条已更新 · {replayed} 条已在档 · {rejected} 条已拒绝。",
+      "importedBadge": "导入的支持材料",
+      "notLegalIep": "这份导入的材料不是 AIVO 撰写的具法律效力的 IEP。学校的文件仍是唯一具法律效力的计划；AIVO 只把你批准的条目用作教学依据。"
     }
   },
   "learner": {
@@ -6129,7 +6132,13 @@
         "check_wording": "请核对措辞"
       },
       "stepper": {
-        "label": "设置阶段"
+        "label": "设置阶段",
+        "states": {
+          "done": "已完成",
+          "active": "进行中",
+          "visited": "尚未确认",
+          "todo": "尚未开始"
+        }
       },
       "stages": {
         "addLearner": "已添加孩子",
@@ -6311,7 +6320,8 @@
         "retry": "重试"
       },
       "setupTitle": "{name} 的设置",
-      "genericLearner": "你的孩子"
+      "genericLearner": "你的孩子",
+      "openFullList": "打开完整清单"
     }
   },
   "teacher": {
@@ -20238,10 +20248,13 @@
         "accepted": "已接受 {count} 个",
         "create": "创建 IEP 草稿",
         "pending": "待审核 {count} 个",
-        "rejected": "已拒绝 {count} 个"
+        "rejected": "已拒绝 {count} 个",
+        "finishBlocked": "{count, plural, other {还有 # 个条目等待你的决定}}",
+        "finishNoAccepted": "请至少接受一个条目，然后再添加这份材料。"
       },
       "source": {
-        "title": "源文档"
+        "title": "源文档",
+        "unavailable": "此页面不显示提取的原文。下面每个条目都会引用 AIVO 在文件中找到的内容。"
       },
       "step": {
         "created": "已创建草稿",

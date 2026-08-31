@@ -20,6 +20,7 @@ import {
   ChevronLeft, Upload, FileText, Check, Pencil, X, ArrowRight, AlertTriangle, Lock,
 } from "lucide-react";
 import * as api from "@/lib/api";
+import type { IepOfficialEvidenceResult } from "@/lib/api";
 import type { IepIngestion, IepIngestionItem } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
@@ -66,7 +67,15 @@ export function IepIngestionFlow({
   finalizeVia?: "draft" | "officialRecord";
   /** When provided, a successful finalize hands the final review state to the
    *  host instead of rendering the built-in done phase. */
-  onFinalized?: (ing: IepIngestion) => void;
+  /**
+   * Finalize callback. The SECOND argument is assessment-svc's own finalize
+   * result — the canonical materialization counts — and is null for the
+   * draft-IEP rail, which has no evidence result. A host that renders a
+   * receipt must render it from THIS, not from the pre-finalize ingestion it
+   * happens to be holding: the local `counts` are the last review state, not
+   * what the ledger actually recorded (inserted vs replayed vs superseded).
+   */
+  onFinalized?: (ing: IepIngestion, evidence: IepOfficialEvidenceResult | null) => void;
 }) {
   const t = useTranslations("iep.ingestion");
   const { toast } = useToast();
@@ -115,7 +124,11 @@ export function IepIngestionFlow({
         : await api.finalizeIepIngestion(ing.id);
     setBusy(false);
     if (r.status === "success") {
-      if (onFinalized) onFinalized(ing);
+      const evidence =
+        finalizeVia === "officialRecord" && r.data && "officialEvidence" in r.data
+          ? (r.data as { officialEvidence: IepOfficialEvidenceResult }).officialEvidence
+          : null;
+      if (onFinalized) onFinalized(ing, evidence);
       else setPhase("done");
       return;
     }
@@ -307,6 +320,15 @@ export function ReviewPhase({
 }) {
   const t = useTranslations("iep.ingestion");
   const canFinish = ing.counts.accepted > 0 && ing.counts.pending === 0;
+  // Station 3 pin 4 allows EXACTLY one disabled control in the journey — this
+  // Finalize — and only "with the reason in text beside it". Without the
+  // sentence below it is just a dead button, which is the pattern the whole
+  // design system removes, so the reason is rendered, not hidden in a title.
+  const blockedReason = canFinish
+    ? null
+    : ing.counts.pending > 0
+      ? t("review.finishBlocked", { count: ing.counts.pending })
+      : t("review.finishNoAccepted");
   return (
     <>
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -315,16 +337,33 @@ export function ReviewPhase({
           <span className="rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">{t("review.pending", { count: ing.counts.pending })}</span>
           <span className="rounded-pill bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-slate-500">{t("review.rejected", { count: ing.counts.rejected })}</span>
         </div>
-        <button type="button" onClick={onFinish} disabled={!canFinish || busy} aria-disabled={!canFinish || busy}
-          className={cn("inline-flex items-center gap-1.5 rounded-[11px] px-5 py-2.5 font-heading text-sm font-bold", canFinish && !busy ? "bg-gradient-primary text-white shadow-purple" : "cursor-not-allowed bg-default text-muted-faint")}>
-          {t("review.create")} <ArrowRight className="size-4" aria-hidden />
-        </button>
+        <div className="flex flex-wrap items-center justify-end gap-2.5">
+          {blockedReason ? (
+            <p id="iep-finish-reason" className="text-[12.5px] font-bold text-journey-status-decision-fg">
+              {blockedReason}
+            </p>
+          ) : null}
+          <button type="button" onClick={onFinish} disabled={!canFinish || busy} aria-disabled={!canFinish || busy}
+            aria-describedby={blockedReason ? "iep-finish-reason" : undefined}
+            className={cn("inline-flex items-center gap-1.5 rounded-[11px] px-5 py-2.5 font-heading text-sm font-bold", canFinish && !busy ? "bg-gradient-primary text-white shadow-purple" : "cursor-not-allowed bg-default text-muted-faint")}>
+            {t("review.create")} <ArrowRight className="size-4" aria-hidden />
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <section aria-label={t("source.title")} className="sticky top-[140px] overflow-hidden rounded-2xl border border-default bg-card shadow-sm">
           <div className="flex items-center gap-2 border-b border-default px-4 py-3 text-[13px] font-extrabold text-muted"><FileText className="size-4 text-muted-faint" aria-hidden /> {ing.fileName}</div>
-          <pre className="max-h-[520px] overflow-y-auto whitespace-pre-wrap p-5 text-[12.5px] leading-relaxed text-slate-700">{sourceText}</pre>
+          {/* The GET ingestion route deliberately does NOT re-serve the stored
+              text (iep-documents.ts: "the stored bytes never re-enter read
+              paths here"), so a composed review — the staff import screen —
+              has no source text to show. Say so rather than rendering an
+              empty pane that reads as a failed load. */}
+          {sourceText.trim().length > 0 ? (
+            <pre className="max-h-[520px] overflow-y-auto whitespace-pre-wrap p-5 text-[12.5px] leading-relaxed text-slate-700">{sourceText}</pre>
+          ) : (
+            <p className="p-5 text-[12.5px] leading-relaxed text-muted">{t("source.unavailable")}</p>
+          )}
         </section>
 
         <div className="flex flex-col gap-3">

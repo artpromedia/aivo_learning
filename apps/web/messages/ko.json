@@ -1538,7 +1538,10 @@
       "onFileGeneric": "공식 기록에서 검토된 항목이 근거로 등록되어 있습니다.",
       "onFileNote": "이 근거는 {name} 학생의 학습 프로필에 반영됩니다. 이것만으로 배치가 바뀌는 일은 절대 없으며, 배치는 측정된 결과로 유지됩니다.",
       "addAnother": "다른 문서 추가하기",
-      "inReviewNote": "이전에 업로드하신 문서가 아직 항목 검토를 기다리고 있습니다. 지금 세부 내용을 검토하려면 다시 선택하시거나, 건너뛰고 나중에 완료하실 수 있습니다."
+      "inReviewNote": "이전에 올린 문서가 아직 항목 결정을 기다리고 있습니다. 이 단계에서는 그 검토를 다시 열 수 없어요 — 문서를 다시 올려 여기서 항목을 결정하거나, 건너뛰고 나중에 돌아오세요.",
+      "receiptEvidence": "{inserted}건을 새 근거로 기록 · {superseded}건 갱신 · {replayed}건은 이미 보관 · {rejected}건 거절.",
+      "importedBadge": "가져온 지원 서류",
+      "notLegalIep": "가져온 이 서류는 AIVO가 작성한 법적 IEP가 아닙니다. 학교의 문서가 유일한 법적 계획이며, AIVO는 보호자가 승인한 항목만 학습 근거로 사용합니다."
     }
   },
   "learner": {
@@ -6129,7 +6132,13 @@
         "check_wording": "표현을 확인해 주세요"
       },
       "stepper": {
-        "label": "설정 단계"
+        "label": "설정 단계",
+        "states": {
+          "done": "완료",
+          "active": "진행 중",
+          "visited": "아직 확인되지 않음",
+          "todo": "시작 전"
+        }
       },
       "stages": {
         "addLearner": "아이 추가 완료",
@@ -6311,7 +6320,8 @@
         "retry": "다시 시도"
       },
       "setupTitle": "{name}의 설정",
-      "genericLearner": "아이"
+      "genericLearner": "아이",
+      "openFullList": "전체 목록 열기"
     }
   },
   "teacher": {
@@ -20238,10 +20248,13 @@
         "accepted": "{count}개 승인됨",
         "create": "초안 IEP 생성",
         "pending": "검토할 항목 {count}개",
-        "rejected": "{count}개 거부됨"
+        "rejected": "{count}개 거부됨",
+        "finishBlocked": "{count, plural, other {아직 #개 항목의 결정이 필요합니다}}",
+        "finishNoAccepted": "이 서류를 추가하기 전에 항목을 하나 이상 수락해 주세요."
       },
       "source": {
-        "title": "원본 문서"
+        "title": "원본 문서",
+        "unavailable": "추출된 원문은 이 화면에 표시되지 않습니다. 아래 각 항목이 AIVO가 문서에서 찾은 내용을 인용합니다."
       },
       "step": {
         "created": "초안 생성됨",

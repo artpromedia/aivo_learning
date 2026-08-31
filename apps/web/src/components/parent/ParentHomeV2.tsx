@@ -1159,14 +1159,28 @@ function FirstRunChecklist({
   baselineDone: boolean;
 }) {
   const t = useTranslations("parent.home");
+  const tJourney = useTranslations("parent.journey");
   const router = useRouter();
   const name = learner.firstName;
 
   if (projection) {
     return (
       <section className="rounded-[22px] border-2 border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card">
-        <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-primary">{t("firstRun.eyebrow")}</p>
-        <h2 className="mt-1 font-heading text-[20px] font-bold text-ink">{t("firstRun.title", { name })}</h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-primary">{t("firstRun.eyebrow")}</p>
+            <h2 className="mt-1 font-heading text-[20px] font-bold text-ink">{t("firstRun.title", { name })}</h2>
+          </div>
+          {/* The same station, full-page: the destination a phone deep link or a
+              cross-device resume lands on. Same component, same checklist, so
+              the two surfaces cannot disagree. */}
+          <Link
+            href={`/onboarding/setup?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
+            className="rounded-pill border border-default bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {tJourney("openFullList")}
+          </Link>
+        </div>
         <SetupHomeStation
           className="mt-4"
           projection={projection}

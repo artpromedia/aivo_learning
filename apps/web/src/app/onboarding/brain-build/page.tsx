@@ -17,6 +17,9 @@ import * as React from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
+import { useResult } from "@/lib/api/useResult";
+import { brainStepStates } from "@/lib/journey/onboarding-stepper";
 import { ArrowRight, Lock } from "lucide-react";
 import { StepperLine, type Step } from "@/components/onboarding/Stepper";
 import { BrainCloneWatch } from "@/components/brain-clone/BrainCloneWatch";
@@ -31,13 +34,25 @@ export default function OnboardingBrainBuildPage() {
 
   // Truthful order: review + consent happen BEFORE a Brain may exist (COPPA),
   // so the build stage sits after them — matching what actually occurred.
+  // Canonical stage truth for the two steps the projection actually models.
+  // review/consent read `visited` here: the family did just complete them on
+  // the previous screen, but no server field records the pair, so the stepper
+  // says "you passed here" rather than claiming a confirmation it lacks.
+  const onboarding = useResult(
+    () =>
+      learnerId
+        ? getAdaptiveOnboardingProjection(learnerId)
+        : Promise.resolve({ status: "success" as const, data: null }),
+    [learnerId],
+  );
+  const stepStates = brainStepStates("build", onboarding.status === "success" ? (onboarding.data ?? null) : null);
   const steps: Step[] = [
-    { label: t("stepper.assessment"), state: "done" },
-    { label: t("stepper.baseline"), state: "done" },
-    { label: t("stepper.review"), state: "done" },
-    { label: t("stepper.consent"), state: "done" },
-    { label: t("stepper.build"), state: "active" },
-    { label: t("stepper.ready"), state: "todo" },
+    { label: t("stepper.assessment"), state: stepStates.assessment },
+    { label: t("stepper.baseline"), state: stepStates.baseline },
+    { label: t("stepper.review"), state: stepStates.review },
+    { label: t("stepper.consent"), state: stepStates.consent },
+    { label: t("stepper.build"), state: stepStates.build },
+    { label: t("stepper.ready"), state: stepStates.ready },
   ];
 
   return (
