@@ -173,9 +173,24 @@ test.describe("language picker — unified system journeys", () => {
 
     // Teacher (guards nobody) → same panel-less surface has zero family cards anywhere,
     // and a language change from the topbar draws NO family prompt.
+    //
+    // DEDICATED minted identity, never the shared seeded teacher: the language
+    // change below persists SERVER-SIDE per account, and the PGlite data dir
+    // outlives every later step of the CI job — switching ppl-alvarez to
+    // Spanish here left teacher-parity (same seeded teacher, later shard)
+    // asserting English surfaces against es-rendered pages, failing all ten
+    // of its journeys (run 33395082487; the failure only surfaced once the
+    // heavy-spec isolation let the tail shards actually execute). The
+    // assertions in this half are chrome + absence only, so they need no
+    // seeded teacher data — the minted-not-seeded pattern school-e2e /
+    // sped-e2e already use.
     const teacherCtx = await browser.newContext({ baseURL: "http://127.0.0.1:3000" });
     await teacherCtx.addCookies([
-      { name: "aivo_session", value: mintCookie("teacher").split("=")[1], url: "http://127.0.0.1:3000" },
+      {
+        name: "aivo_session",
+        value: mintCookie("teacher", "teacher-lang-e2e").split("=")[1],
+        url: "http://127.0.0.1:3000",
+      },
     ]);
     const teacherPage = await teacherCtx.newPage();
     await teacherPage.goto("/teacher");
