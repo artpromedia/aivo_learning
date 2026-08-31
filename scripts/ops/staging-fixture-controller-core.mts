@@ -897,6 +897,8 @@ export interface ControllerApi {
     lessonSession(input: { learnerId: string; subject?: string; tutorSku?: string; tenantId?: string }): Promise<{ sessionId: string; status: "CONTENT_READY" }>;
     /** learning-svc POST /api/__test__/brain-state → 200 reused / 201 appended APPROVED brain_states row (lesson-shell gate). */
     brainState(input: { learnerId: string; tenantId?: string }): Promise<{ brainStateId: string; approvalStatus: string; reused: boolean }>;
+    /** learning-svc POST /api/__test__/baseline-profile → 200 reused / 201 minimal learner_profiles row (lesson-shell baseline gate — the canonical store, NOT the web mirror). */
+    baselineProfile(input: { learnerId: string; tenantId?: string }): Promise<{ profileId: string; baselineCompletedAt: string | null; reused: boolean }>;
     /**
      * web POST /api/__test__/learner-readiness — establishes (direction
      * "ready") or removes (direction "setup_needed") the GENUINE
@@ -2260,6 +2262,38 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
     } catch (err) {
       put("brain.approved", "reused", failedV(darkOr(err, "brain-state fixture convergence errored")));
+    }
+  }
+
+  // baseline.completed — learning-svc POST /api/__test__/baseline-profile for
+  // BOTH ready learners: the lesson-shell prepare gate refuses
+  // baseline_required without a learner_profiles row — the canonical
+  // assessment-svc artifact — and the web learner-readiness evidence only
+  // covers the WEB mirror's learner_baselines (android shard-3 run
+  // 33412259339: the stage rendered the warm-up gate instead of Step 1).
+  if (!api.fixtures) {
+    fixturesDark("baseline.completed");
+  } else if (!sel("baseline.completed")) {
+    /* excluded by --only */
+  } else if (!session || !alphaId || !betaId) {
+    put("baseline.completed", "reused", failedV("blocked: learner.alpha/learner.beta unresolved"));
+  } else if (!contentConvergeVerb) {
+    put("baseline.completed", "reused", failedV(`fixture route POST /api/__test__/baseline-profile is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else {
+    try {
+      const results = [] as Array<{ learnerId: string; baselineCompletedAt: string | null; reused: boolean }>;
+      for (const learnerId of [alphaId, betaId]) {
+        const r = await api.fixtures.baselineProfile({ learnerId, ...(session.tenantId ? { tenantId: session.tenantId } : {}) });
+        results.push({ learnerId, baselineCompletedAt: r.baselineCompletedAt, reused: r.reused });
+      }
+      const bad = results.filter((r) => !r.baselineCompletedAt);
+      if (bad.length === 0) {
+        put("baseline.completed", contentAction, verified(`learner_profiles baseline rows for alpha+beta (${results.map((r) => (r.reused ? "reused" : "created")).join("/")})`), { alphaLearnerId: alphaId, betaLearnerId: betaId }, { baselined: true });
+      } else {
+        put("baseline.completed", "reused", failedV(`baseline-profile fixture answered but did not converge (${bad.map((b) => `${b.learnerId.slice(0, 8)}=null`).join(", ")})`));
+      }
+    } catch (err) {
+      put("baseline.completed", "reused", failedV(darkOr(err, "baseline-profile fixture convergence errored")));
     }
   }
 

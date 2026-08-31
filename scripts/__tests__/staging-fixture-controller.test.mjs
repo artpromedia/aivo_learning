@@ -148,6 +148,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     homeworkAssignment: [],
     lessonSession: [],
     brainState: [],
+    baselineProfile: [],
     learnerReadiness: [],
     proEntitlement: [],
     proEntitlementLocal: [],
@@ -470,6 +471,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         (state.brains ??= new Set()).add(input.learnerId);
         return { brainStateId: id("brain"), approvalStatus: "approved", reused: had };
       },
+      async baselineProfile(input) {
+        calls.baselineProfile.push({ ...input });
+        // Idempotent like the live route: first call creates, repeats reuse.
+        const had = state.baselineProfiles?.has(input.learnerId) === true;
+        (state.baselineProfiles ??= new Set()).add(input.learnerId);
+        return { profileId: id("profile"), baselineCompletedAt: new Date().toISOString(), reused: had };
+      },
       // web learner-readiness — writes/removes the evidence rows and reports
       // the DERIVED state, exactly like the real route re-derives via
       // resolveSetupState.
@@ -503,6 +511,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       homeworkAssignment: async () => { throw new FixtureRouteDarkError("tutor-svc"); },
       lessonSession: async () => { throw new FixtureRouteDarkError("learning-svc"); },
       brainState: async () => { throw new FixtureRouteDarkError("learning-svc"); },
+      baselineProfile: async () => { throw new FixtureRouteDarkError("learning-svc"); },
       learnerReadiness: async () => { throw new FixtureRouteDarkError("web"); },
       proEntitlement: async () => { throw new FixtureRouteDarkError("family-svc"); },
       proEntitlementLocal: async () => { throw new FixtureRouteDarkError("web"); },

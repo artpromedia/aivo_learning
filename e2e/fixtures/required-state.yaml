@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-08-30.1
+revision: r2026-08-31.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -287,6 +287,21 @@ aliases:
       - idempotent - an already-approved latest row is reused, never duplicated
     verify:
       - the latest brain_states row per learner reports approved/amended
+
+  baseline.completed:
+    kind: content
+    subject: learner.alpha
+    converge:
+      - a learner_profiles row exists for learner.alpha AND learner.beta — the
+        CANONICAL adaptive-baseline artifact the lesson-shell prepare gate
+        reads (baseline_required without it — android shard-3 run
+        33412259339); the web learner-readiness evidence only satisfies the
+        web mirror's fallback store, never this gate
+      - idempotent - an existing profile row is reused, never duplicated
+        (never for learner.setup_incomplete, whose pre-baseline state is the
+        fixture)
+    verify:
+      - baseline_completed_at reads non-null per ready learner
 
   invite.identity_new_account:
     kind: token

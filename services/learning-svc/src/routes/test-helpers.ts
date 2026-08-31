@@ -23,7 +23,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import crypto from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
-import { brainStates, createDb, learners, lessonSessions } from "@aivo/db";
+import { brainStates, createDb, learnerProfiles, learners, lessonSessions } from "@aivo/db";
 import { buildStagePlan } from "../services/stageplan-builder.js";
 
 type Db = ReturnType<typeof createDb>;
@@ -268,6 +268,73 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
           });
         }
         app.log.error({ err: err instanceof Error ? err.message : String(err) }, "brain-state fixture failed");
+        return reply.status(500).send({ error: "fixture seed failed" });
+      }
+    },
+  );
+
+  // Converge to "this learner's lesson-shell baseline gate is open": the
+  // shell's prepare route (lesson-shell.ts) answers baseline_required when
+  // the learner has NO learner_profiles row (the canonical adaptive-baseline
+  // artifact assessment-svc's finalizer writes) — the web learner-readiness
+  // fixture only writes the WEB mirror's learner_baselines, which the
+  // learning-svc gate never reads (android shard-3 run 33412259339: "Let's
+  // find your starting point first" instead of Step 1). Idempotent: an
+  // existing profile row is reused (200) — the gate keys on row presence
+  // (baseline_completed_at is NOT NULL with default) — otherwise ONE minimal
+  // neutral-placement row is inserted (201; θ=0, defaults elsewhere).
+  app.post<{ Body: { learnerId?: string; tenantId?: string } }>(
+    "/api/__test__/baseline-profile",
+    async (request, reply) => {
+      if (!fixtureGuard(request, reply)) return;
+
+      const body = request.body ?? {};
+      const learnerId = body.learnerId;
+      if (!learnerId || typeof learnerId !== "string") {
+        return reply.status(400).send({ error: "learnerId required" });
+      }
+
+      const [learnerRow] = await db
+        .select({ id: learners.id, tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!learnerRow) {
+        return reply.status(422).send({ error: "unknown learner", detail: "learnerId must reference an existing learners row." });
+      }
+      const tenantId = body.tenantId || learnerRow.tenantId;
+
+      try {
+        const [existing] = await db
+          .select({ id: learnerProfiles.id, baselineCompletedAt: learnerProfiles.baselineCompletedAt })
+          .from(learnerProfiles)
+          .where(eq(learnerProfiles.learnerId, learnerId))
+          .limit(1);
+        if (existing) {
+          return reply.status(200).send({
+            profileId: existing.id,
+            baselineCompletedAt: existing.baselineCompletedAt?.toISOString() ?? null,
+            reused: true,
+          });
+        }
+        const [row] = await db
+          .insert(learnerProfiles)
+          .values({ tenantId, learnerId })
+          .returning({ id: learnerProfiles.id, baselineCompletedAt: learnerProfiles.baselineCompletedAt });
+        return reply.status(201).send({
+          profileId: row.id,
+          baselineCompletedAt: row.baselineCompletedAt?.toISOString() ?? null,
+          reused: false,
+        });
+      } catch (err) {
+        const code = (err as { code?: string }).code;
+        if (code === "23503") {
+          return reply.status(422).send({
+            error: "invalid reference",
+            detail: "learnerId and tenantId must reference existing learners/tenants rows.",
+          });
+        }
+        app.log.error({ err: err instanceof Error ? err.message : String(err) }, "baseline-profile fixture failed");
         return reply.status(500).send({ error: "fixture seed failed" });
       }
     },
