@@ -1,0 +1,5 @@
+/* =========================================================================
+   AIVO Learning — root stylesheet
+   Consumers link this single file; it pulls in the token + type layer.
+   ========================================================================= */
+@import url('colors_and_type.css');

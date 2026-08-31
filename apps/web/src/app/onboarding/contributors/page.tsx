@@ -33,6 +33,8 @@ import {
   type ContributorSuggestion,
 } from "@/lib/onboarding/contributor-step";
 import { officialRecordStationUrl } from "@/lib/onboarding/official-record-station";
+import { journeyRoleFor } from "@/lib/journey/roles";
+import { RoleBadge } from "@/components/journey";
 
 const ROLE_ICONS: Record<string, LucideIcon> = { parent: Users, teacher: GraduationCap, caregiver: HeartHandshake, therapist: Brain };
 
@@ -169,11 +171,13 @@ export default function ContributorsStepPage() {
                         <Icon className="size-[18px]" aria-hidden />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="text-[14px] font-extrabold text-ink">{s.name}</div>
-                        <div className="text-[12px] text-muted-faint">
-                          {tr(s.role)}
-                          {s.email ? ` · ${s.email}` : ""}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[14px] font-extrabold text-ink">{s.name}</span>
+                          {/* Canonical role identity — a guardian is ⬤ Guardian
+                              here exactly as on the setup home and on native. */}
+                          {journeyRoleFor(s.role) ? <RoleBadge role={journeyRoleFor(s.role)!} /> : null}
                         </div>
+                        {s.email ? <div className="text-[12px] text-muted-faint">{s.email}</div> : null}
                       </div>
                       <button
                         type="button"
@@ -254,6 +258,9 @@ export default function ContributorsStepPage() {
                 >
                   <Icon className="size-[18px] shrink-0 text-primary" aria-hidden />
                   <span className="text-[13.5px] font-extrabold text-ink">{r === "parent" ? t("roleParent") : tr(r)}</span>
+                  {/* The role chip is the identity system, not decoration: it is
+                      what keeps "other parent or guardian" visibly a guardian. */}
+                  {journeyRoleFor(r) ? <RoleBadge role={journeyRoleFor(r)!} compact className="ms-auto" /> : null}
                 </button>
               );
             })}

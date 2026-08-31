@@ -222,6 +222,52 @@ const PROJECTION_STAGE_FOR_STEP: Partial<Record<OnboardingStep, string>> = {
 };
 
 /**
+ * Station-dot state for the on-screen progress bar.
+ *
+ * The journey design system forbids a client claiming COMPLETION (handoff
+ * 04-ACCEPTANCE "Station 1": the stepper and the bar read one server
+ * checklist). The old bar painted every dot before the current index as done,
+ * which is index arithmetic, not truth — a family who skipped forward after a
+ * resume saw ✓ on stations the server had never seen.
+ *
+ * So:
+ *   • `complete` is claimed ONLY when the canonical projection says that
+ *     station's stage is complete;
+ *   • `visited` is the honest device fact for a station this device has moved
+ *     past but the server has not confirmed (and for the two stations the
+ *     projection does not model at all — plan and pin);
+ *   • `current` is where the family is now;
+ *   • `todo` is everything else.
+ *
+ * `stages === null` (projection unavailable) therefore degrades to
+ * current/visited/todo and never to a ✓.
+ */
+export type StationDotState = "complete" | "current" | "visited" | "todo";
+
+export function stationDotStates(
+  phase: OnboardingStep,
+  stages: NonNullable<OnboardingProjectionLike["stages"]> | null,
+): Record<OnboardingStep, StationDotState> {
+  const current = stepIndex(phase);
+  const out = {} as Record<OnboardingStep, StationDotState>;
+  for (const station of ONBOARDING_STEPS) {
+    const index = stepIndex(station);
+    if (index === current) {
+      out[station] = "current";
+      continue;
+    }
+    const stageId = PROJECTION_STAGE_FOR_STEP[station];
+    const stage = stageId && stages ? stages.find((s) => s?.id === stageId) : undefined;
+    if (stage?.status === "complete") {
+      out[station] = "complete";
+      continue;
+    }
+    out[station] = index < current ? "visited" : "todo";
+  }
+  return out;
+}
+
+/**
  * Revalidate a stored cursor against server truth and return the step the
  * flow should actually re-open at: the stored step when every gated station
  * before it is confirmed server-side, otherwise the FIRST station whose truth

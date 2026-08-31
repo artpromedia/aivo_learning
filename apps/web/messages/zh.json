@@ -3727,7 +3727,7 @@
         "body": "还有两步，课程就能适应 {name} 的节奏。目前还没有成长故事——它将从基线评估开始。",
         "stepAccount": "创建你的家庭账户",
         "stepLearner": "添加 {name}",
-        "stepBaseline": "一起完成 15 分钟基线评估",
+        "stepBaseline": "一起完成基线评估",
         "stepBaselineWhy": "用轻松的小活动找到起点——随时可以暂停",
         "startBaseline": "开始基线评估",
         "stepAssessment": "完成您的家长问卷",
@@ -6088,6 +6088,230 @@
           "restDays": "休息日"
         }
       }
+    },
+    "journey": {
+      "roles": {
+        "parent": "家长 / 监护人",
+        "teacher": "教师",
+        "caregiver": "照护者",
+        "therapist": "治疗师",
+        "learner": "学习者",
+        "school": "学校决策人",
+        "disciplines": {
+          "speech": "言语语言",
+          "occupational": "职业治疗",
+          "physical": "物理治疗",
+          "behavioral": "行为干预",
+          "counseling": "心理辅导",
+          "other": "其他"
+        }
+      },
+      "status": {
+        "complete": "已完成",
+        "progress": "进行中",
+        "waiting": "等待他人",
+        "decision": "需要你来决定",
+        "blocked": "已阻止",
+        "required": "必需",
+        "optional": "可选",
+        "failure": "没有成功",
+        "waived": "已豁免",
+        "expired": "已过期"
+      },
+      "effort": {
+        "short": "短任务",
+        "longer": "较长任务"
+      },
+      "confidence": {
+        "high": "把握较大",
+        "early_signal": "初步信号",
+        "needs_more_evidence": "需要更多依据",
+        "check_wording": "请核对措辞"
+      },
+      "stepper": {
+        "label": "设置阶段"
+      },
+      "stages": {
+        "addLearner": "已添加孩子",
+        "parentAssessment": "你的问卷",
+        "contributors": "支持团队",
+        "officialRecord": "材料",
+        "baseline": "基线测评",
+        "profileReview": "档案复核",
+        "brainApproval": "查看并批准",
+        "generic": "设置步骤"
+      },
+      "progress": {
+        "aria": "设置任务已完成 {complete} 项，共 {total} 项",
+        "label": "已完成 {complete} 项，共 {total} 项任务"
+      },
+      "gate": {
+        "lockedTitle": "{name} 的基线测评——还差 {count, plural, other {# 项必需内容}}",
+        "unlockRule": "必需清单清空的那一刻，基线测评就会解锁。你可以发送提醒或去掉某项要求——哪些是必需的由你决定。",
+        "seeWhatsLeft": "查看还差什么",
+        "readyTitle": "{name} 可以开始基线测评了",
+        "readyBody": "可选内容依然欢迎——你现在就可以开始，它们稍后到达也没关系。",
+        "handOff": "把设备交给 {name}"
+      },
+      "privacy": {
+        "title": "AIVO 为什么问这些",
+        "commitments": {
+          "supports": "你的回答决定支持方式和呈现方式——朗读、节奏、分段、示例。",
+          "placement": "决定学业水平的是 {name} 自己在基线测评中的作答。成人的回答从不决定孩子的能力。",
+          "audience": "只有 {name} 的支持团队能看到这些。{name} 永远看不到成人的回答。"
+        },
+        "readMore": "阅读我们的数据承诺"
+      },
+      "saved": {
+        "message": "已保存。随时可以从设置主页继续——我们会把你带回到这道题。",
+        "view": "查看"
+      },
+      "sync": {
+        "title": "有些更新还没有送达 AIVO",
+        "body": "你的回答已保存在这台设备上——什么都没丢。我们会在后台继续尝试。",
+        "retry": "立即重试"
+      },
+      "receipt": {
+        "line": "回执编号 {receiptId} · {submittedAt}",
+        "canonical": "这是存档副本——它会按你复核后的原样进入档案。"
+      },
+      "checklist": {
+        "collapse": "收起",
+        "expand": "展开",
+        "moreActions": "{task} 的更多操作",
+        "groups": {
+          "required": {
+            "title": "{name} 基线测评前的必需项",
+            "definition": "必需意味着 {name} 的基线测评会等待这些。哪些是必需的由你决定——下面的内容都可以更改。"
+          },
+          "optional": {
+            "title": "可选——视角越多，起步越好",
+            "definition": "只有你也足够了。必需清单完成后 {name} 就能开始；这些内容随时都能补充，基线测评之后也可以。"
+          },
+          "complete": {
+            "title": "已完成",
+            "definition": "已完成并已计入。这里不再等待任何人。"
+          }
+        },
+        "items": {
+          "learnerDetails": "孩子的信息",
+          "yourAssessment": "你的问卷",
+          "yourParentAssessment": "你的家长问卷",
+          "careTeam": "支持团队",
+          "supportRecord": "支持材料",
+          "reviewSupportRecord": "复核支持材料",
+          "baseline": "基线测评",
+          "profileReview": "档案复核",
+          "brainApproval": "查看并批准",
+          "parentAssessment": "家长问卷",
+          "teacherAssessment": "教师问卷",
+          "caregiverAssessment": "照护者问卷",
+          "therapistAssessment": "治疗师问卷",
+          "contributorAssessment": "协作者问卷",
+          "generic": "设置任务"
+        },
+        "itemsOwned": {
+          "learnerDetails": "{name} 的信息",
+          "yourAssessment": "你的问卷",
+          "yourParentAssessment": "你的家长问卷",
+          "careTeam": "支持团队",
+          "supportRecord": "{name} 的支持材料",
+          "reviewSupportRecord": "复核 {name} 的支持材料",
+          "baseline": "{name} 的基线测评",
+          "profileReview": "{name} 的档案复核",
+          "brainApproval": "查看并批准",
+          "parentAssessment": "{name} 的家长问卷",
+          "teacherAssessment": "{name} 的教师问卷",
+          "caregiverAssessment": "{name} 的照护者问卷",
+          "therapistAssessment": "{name} 的治疗师问卷",
+          "contributorAssessment": "关于 {name} 的问卷",
+          "generic": "{name} 的设置任务"
+        },
+        "statusLines": {
+          "submitted": "已提交并计入",
+          "waived": "已豁免——基线测评不再等待这一项",
+          "syncFailed": "没有发送成功。你的回答安全地存在这台设备上——请再试一次。",
+          "inviteExpired": "邀请已过期。请重新发送，或去掉这项要求。",
+          "inProgress": "进行中",
+          "policyBlocked": "由学校或学区设定——这项要求归他们所有。",
+          "accessPaused": "访问已暂停。请询问账户管理员谁可以恢复。",
+          "accessRevoked": "访问已撤销。请邀请其他人，或去掉这项要求。",
+          "declined": "已婉拒。请去掉这项要求，或改问其他人。",
+          "notRequirementGrade": "已收到，但还不满足这项要求。",
+          "needsDecision": "需要你来决定",
+          "confirming": "已提交 · 正在确认收讫",
+          "notInvited": "尚未邀请",
+          "acceptedNotStarted": "已接受 · 尚未开始",
+          "waitingOnPerson": "等待中——邀请已发出",
+          "claimsAwaitingReview": "有条目等待你接受、修改或拒绝",
+          "done": "已完成",
+          "notStarted": "尚未开始"
+        },
+        "actions": {
+          "resume": "继续",
+          "start": "开始",
+          "invite": "邀请",
+          "remind": "发送提醒",
+          "resend": "重新发送",
+          "review": "复核",
+          "make_required": "设为必需",
+          "remove_requirement": "去掉这项要求",
+          "waive": "去掉这项要求",
+          "replace": "更换人选",
+          "revoke": "撤回邀请",
+          "view": "查看",
+          "edit": "编辑"
+        }
+      },
+      "invite": {
+        "states": {
+          "not_invited": "未邀请",
+          "sending": "发送中…",
+          "sent": "已发送",
+          "delivery_failed": "邮件没有送达",
+          "accepted": "已接受",
+          "accepted_not_started": "已接受 · 尚未开始",
+          "in_progress": "进行中",
+          "submitted_confirming": "已提交 · 确认中",
+          "complete": "已完成",
+          "declined": "已婉拒",
+          "expired": "已过期",
+          "revoked": "已撤回",
+          "suspended": "访问已暂停",
+          "seat_limit": "没有可用名额",
+          "duplicate": "已在团队中"
+        },
+        "actions": {
+          "invite": "邀请",
+          "resend": "重新发送",
+          "remind": "发送提醒",
+          "edit_email": "修改邮箱",
+          "copy_link": "复制邀请链接",
+          "fresh_invite": "发送新的邀请",
+          "replace": "更换人选",
+          "revoke": "撤回邀请",
+          "waive": "去掉这项要求",
+          "make_required": "设为必需",
+          "remove_requirement": "去掉这项要求",
+          "free_seat": "腾出一个名额",
+          "add_seats": "增加名额",
+          "change_role": "改为更换角色",
+          "use_another_email": "换一个邮箱",
+          "contact_admin": "谁可以恢复",
+          "view_summary": "查看摘要"
+        }
+      },
+      "states": {
+        "loading": "正在加载 {name} 的设置清单",
+        "emptyTitle": "先来认识你的孩子",
+        "emptyBody": "关于孩子的几个问题就能开启这一切——大约一杯咖啡的时间，随时可以停下。",
+        "emptyCta": "添加你的孩子",
+        "unavailableTitle": "现在无法加载设置清单",
+        "unavailableBody": "什么都没丢——你的进度在 AIVO 这里很安全。问题在我们这边，不是你。",
+        "retry": "重试"
+      },
+      "setupTitle": "{name} 的设置",
+      "genericLearner": "你的孩子"
     }
   },
   "teacher": {

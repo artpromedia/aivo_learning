@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 312,
+    "routes": 313,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
@@ -10,7 +10,7 @@
       "internal": 1,
       "learner": 21,
       "org_admin": 6,
-      "parent": 67,
+      "parent": 68,
       "public": 91,
       "school_admin": 15,
       "staff": 30,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 312,
+        "routes": 313,
         "apis": 243,
         "controls": 667
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 379,
+      "routes": 380,
       "apis": 267,
       "screens": 82,
       "controls": 1497
@@ -3717,6 +3717,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/onboarding/setup",
+      "file": "apps/web/src/app/onboarding/setup/page.tsx",
+      "persona": "parent",
+      "controls": []
     },
     {
       "route": "/parent",

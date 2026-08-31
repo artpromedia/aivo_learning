@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 312 | 243 | 667 |
+| apps/web | 313 | 243 | 667 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 82 (82 registered) | — | 305 |
-| **Repo** | **379 + 82 screens** | **267** | **1497** |
+| **Repo** | **380 + 82 screens** | **267** | **1497** |
 
 ## apps/web
 
@@ -197,6 +197,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/onboarding/official-record` | parent | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff) |
 | `/onboarding/pin-gate` | parent | listLearnersForParent (service → services/family-svc)<br>requestPinHelp (service → services/family-svc) |
 | `/onboarding/plan` | parent | getHouseholdBillingCatalog (service → services/billing-svc)<br>getLearnerPricePreview (service → services/billing-svc) |
+| `/onboarding/setup` | parent | — |
 | `/parent` | parent | — |
 | `/parent/billing` | parent | cancelHouseholdLearnerSubscription (service → services/billing-svc)<br>getHouseholdSummary (service → services/billing-svc)<br>getLearnerCancellationPreview (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>restoreHouseholdLearnerSubscription (service → services/billing-svc) |
 | `/parent/billing/add-learner` | parent | getHouseholdBillingCatalog (service → services/billing-svc)<br>getHouseholdSummary (service → services/billing-svc)<br>getLearnerPricePreview (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>startHouseholdLearnerCheckout (service → services/billing-svc) |

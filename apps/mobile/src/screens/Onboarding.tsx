@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, GRADIENT_CTA, JOURNEY, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { PinPad } from "@mobile/components/PinPad";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
@@ -17,11 +17,13 @@ import {
   loadStoredProgress,
   revalidateStoredStep,
   saveStoredProgress,
+  stationDotStates,
   stepIndex,
   type OnboardingStep,
 } from "@mobile/components/onboarding/onboardingProgress";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
+import type { OnboardingStage } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
@@ -79,7 +81,34 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   // True while the stored cursor is being read + revalidated against server
   // truth. Nothing user-visible is claimed during this window.
   const [restoring, setRestoring] = React.useState(true);
+  // The canonical stage list behind the station bar. null = the projection has
+  // not answered, and the bar then claims no completion at all (it shows
+  // visited/current/todo) rather than inventing ticks from the step index.
+  const [stationStages, setStationStages] = React.useState<OnboardingStage[] | null>(null);
   const who = name.trim() || t("yourLearner");
+
+  // ---- station bar truth: one canonical read, refreshed as the flow moves.
+  // A failure leaves `stationStages` null — the bar degrades to honest
+  // visited/current/todo instead of showing a ✓ nobody confirmed.
+  React.useEffect(() => {
+    let alive = true;
+    if (!learnerId) {
+      setStationStages(null);
+      return;
+    }
+    (async () => {
+      try {
+        const res = await getAdaptiveOnboardingProjection(learnerId);
+        if (!alive) return;
+        setStationStages(res.status === "success" && res.data ? res.data.stages : null);
+      } catch {
+        if (alive) setStationStages(null);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [learnerId, phase]);
 
   // ---- resumable progress: load the device cursor, then honor it only as
   // far as the server confirms each completed station (onboardingProgress).
@@ -169,7 +198,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <StationBar phase={phase} />
+          <StationBar phase={phase} stages={stationStages} />
           <View style={s.card}>
             <PlanStep
               learnerId={learnerId}
@@ -185,7 +214,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <StationBar phase={phase} />
+          <StationBar phase={phase} stages={stationStages} />
           <View style={s.card}>
             <ContributorsStep learnerId={learnerId} who={who} onContinue={() => advance("officialRecord", learnerId)} />
           </View>
@@ -198,7 +227,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <StationBar phase={phase} />
+          <StationBar phase={phase} stages={stationStages} />
           <View style={s.card}>
             <OfficialRecordStep learnerId={learnerId} who={who} onContinue={() => advance("baseline", learnerId)} />
           </View>
@@ -215,7 +244,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
-        <StationBar phase={phase} pad />
+        <StationBar phase={phase} stages={stationStages} pad />
         <AssessmentForm
           learnerId={learnerId}
           learnerName={who}
@@ -230,7 +259,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <View style={{ flex: 1, backgroundColor: "#fff" }}>
         <Header onCancel={onCancel} />
-        <StationBar phase={phase} pad />
+        <StationBar phase={phase} stages={stationStages} pad />
         <Baseline learnerId={learnerId} name={who} onComplete={() => advance("review", learnerId)} />
       </View>
     );
@@ -239,6 +268,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <ReviewStep
         learnerId={learnerId}
+        stationStages={stationStages}
         who={who}
         onBack={() => setPhase("assessment")}
         onApproved={() => advance("pin", learnerId)}
@@ -249,6 +279,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     return (
       <PinStep
         learnerId={learnerId}
+        stationStages={stationStages}
         who={who}
         onDone={() => {
           // Onboarding is complete — the durable cursor has served its purpose.
@@ -267,7 +298,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <AivoWordmark />
         <Pressable onPress={onCancel}><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
-      <StationBar phase={phase} />
+      <StationBar phase={phase} stages={stationStages} />
       <View style={s.card}>
         <View style={s.iconChip}><Icon name="learners" size={18} color={C.primary} /></View>
         <Text style={s.eyebrow}>{t("addLearnerEyebrow")}</Text>
@@ -296,7 +327,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
 
 /** Brain review — loads the REAL derived profile, records verifiable COPPA
  *  consent, then flips the Brain-Clone teach gate (web brain-review parity). */
-function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string; who: string; onBack: () => void; onApproved: () => void }) {
+function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { learnerId: string; stationStages: OnboardingStage[] | null; who: string; onBack: () => void; onApproved: () => void }) {
   const t = useTranslations("mobile.pages.onboarding");
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   const [consent, setConsent] = React.useState(false);
@@ -328,7 +359,7 @@ function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string;
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-      <StationBar phase="review" />
+      <StationBar phase="review" stages={stationStages} />
       <View style={s.card}>
         <Image source={CLOUD} style={s.brain} />
         <Text style={[s.title, { textAlign: "center" }]}>{t("meetBrain", { who })}</Text>
@@ -364,7 +395,7 @@ function ReviewStep({ learnerId, who, onBack, onApproved }: { learnerId: string;
 }
 
 /** Create PIN — persists the learner's stage PIN, then completes onboarding. */
-function PinStep({ learnerId, who, onDone, onBack }: { learnerId: string; who: string; onDone: () => void; onBack: () => void }) {
+function PinStep({ learnerId, stationStages, who, onDone, onBack }: { learnerId: string; stationStages: OnboardingStage[] | null; who: string; onDone: () => void; onBack: () => void }) {
   const t = useTranslations("mobile.pages.onboarding");
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
@@ -381,7 +412,7 @@ function PinStep({ learnerId, who, onDone, onBack }: { learnerId: string; who: s
 
   return (
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-      <StationBar phase="pin" />
+      <StationBar phase="pin" stages={stationStages} />
       <View style={s.card}>
         <Image source={CLOUD} style={[s.brain, { width: 86, height: 86 }]} />
         <Text style={[s.title, { textAlign: "center" }]}>{t("createPin", { who })}</Text>
@@ -418,13 +449,29 @@ const STATION_LABEL_KEYS: Record<OnboardingStep, string> = {
   pin: "mobile.pages.onboarding.stepPin",
 };
 
-/** Simple 9-station progress: dots plus the current station's localized label. */
-function StationBar({ phase, pad }: { phase: OnboardingStep; pad?: boolean }) {
+/**
+ * Station progress: dots plus the current station's localized label.
+ *
+ * Dot state comes from `stationDotStates` — the projection's stage list when
+ * it answered, honest visited/todo when it did not. A ✓-coloured dot is a
+ * completion claim, so it is painted ONLY where the server said complete
+ * (journey handoff, Station 1 acceptance: no client-side progress math).
+ */
+function StationBar({
+  phase,
+  stages,
+  pad,
+}: {
+  phase: OnboardingStep;
+  stages: OnboardingStage[] | null;
+  pad?: boolean;
+}) {
   const t = useTranslations("mobile.pages.onboarding");
   const tAll = useTranslations();
   const current = stepIndex(phase);
   const label = tAll(STATION_LABEL_KEYS[phase]);
   const progressText = t("stepProgress", { current: current + 1, total: ONBOARDING_STEPS.length, label });
+  const dots = stationDotStates(phase, stages);
   return (
     <View
       style={[s.stations, pad && { paddingHorizontal: 18 }]}
@@ -432,10 +479,15 @@ function StationBar({ phase, pad }: { phase: OnboardingStep; pad?: boolean }) {
       accessibilityLabel={progressText}
     >
       <View style={s.stationDots}>
-        {ONBOARDING_STEPS.map((step, i) => (
+        {ONBOARDING_STEPS.map((step) => (
           <View
             key={step}
-            style={[s.stationDot, i < current && s.stationDotDone, i === current && s.stationDotActive]}
+            style={[
+              s.stationDot,
+              dots[step] === "complete" && s.stationDotDone,
+              dots[step] === "visited" && s.stationDotVisited,
+              dots[step] === "current" && s.stationDotActive,
+            ]}
           />
         ))}
       </View>
@@ -498,7 +550,10 @@ const s = StyleSheet.create({
   stations: { marginBottom: 14 },
   stationDots: { flexDirection: "row", alignItems: "center", gap: 6 },
   stationDot: { flex: 1, height: 5, borderRadius: 3, backgroundColor: C.slateBorder },
-  stationDotDone: { backgroundColor: C.teal },
+  // ✓ = the server confirmed this stage. `visited` is the honest middle
+  // ground: this device moved past the station, nobody claimed it is done.
+  stationDotDone: { backgroundColor: JOURNEY.statusCompleteFg },
+  stationDotVisited: { backgroundColor: JOURNEY.roleParentBorder },
   stationDotActive: { backgroundColor: C.primary },
   stationLabel: { marginTop: 7, fontSize: 11.5, fontWeight: "800", color: C.slateMuted },
 });

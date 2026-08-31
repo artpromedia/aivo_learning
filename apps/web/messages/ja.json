@@ -3727,7 +3727,7 @@
         "body": "レッスンが{name}さんに合わせて変わるまで、あと2ステップです。記録はまだありません — ベースライン診断から始まります。",
         "stepAccount": "ご家族のアカウントを作成する",
         "stepLearner": "{name}さんを追加する",
-        "stepBaseline": "15分のベースライン診断を一緒に受ける",
+        "stepBaseline": "ベースライン診断を一緒に受ける",
         "stepBaselineWhy": "遊びながら出発点を見つける活動です — いつでも中断できます",
         "startBaseline": "ベースライン診断を始める",
         "stepAssessment": "保護者アンケートを完了しましょう",
@@ -6088,6 +6088,230 @@
           "restDays": "休息日"
         }
       }
+    },
+    "journey": {
+      "roles": {
+        "parent": "保護者",
+        "teacher": "先生",
+        "caregiver": "ケアする方",
+        "therapist": "セラピスト",
+        "learner": "学習者",
+        "school": "学校の決定権者",
+        "disciplines": {
+          "speech": "言語聴覚",
+          "occupational": "作業療法",
+          "physical": "理学療法",
+          "behavioral": "行動支援",
+          "counseling": "カウンセリング",
+          "other": "その他"
+        }
+      },
+      "status": {
+        "complete": "完了",
+        "progress": "進行中",
+        "waiting": "ほかの方を待っています",
+        "decision": "あなたの判断が必要",
+        "blocked": "ブロック中",
+        "required": "必須",
+        "optional": "任意",
+        "failure": "うまくいきませんでした",
+        "waived": "免除済み",
+        "expired": "期限切れ"
+      },
+      "effort": {
+        "short": "短いタスク",
+        "longer": "長めのタスク"
+      },
+      "confidence": {
+        "high": "確度が高い",
+        "early_signal": "初期のサイン",
+        "needs_more_evidence": "根拠がもっと必要",
+        "check_wording": "表現をご確認ください"
+      },
+      "stepper": {
+        "label": "セットアップの段階"
+      },
+      "stages": {
+        "addLearner": "お子さんを追加",
+        "parentAssessment": "あなたのアンケート",
+        "contributors": "サポートチーム",
+        "officialRecord": "書類",
+        "baseline": "ベースライン",
+        "profileReview": "プロフィールの確認",
+        "brainApproval": "確認して承認",
+        "generic": "セットアップの手順"
+      },
+      "progress": {
+        "aria": "セットアップのタスクは {total} 件中 {complete} 件完了",
+        "label": "{total} 件中 {complete} 件完了"
+      },
+      "gate": {
+        "lockedTitle": "{name} さんのベースライン — 必須項目があと {count, plural, other {# 件}}",
+        "unlockRule": "必須リストが片づいた瞬間にベースラインが解除されます。リマインドを送ることも、必須をはずすこともできます。何を必須にするかはあなたが決めます。",
+        "seeWhatsLeft": "残りを見る",
+        "readyTitle": "{name} さんはベースラインを始められます",
+        "readyBody": "任意の情報はいつでも歓迎です。いま始めても、あとから届いて大丈夫です。",
+        "handOff": "{name} さんに渡す"
+      },
+      "privacy": {
+        "title": "AIVO がこれをうかがう理由",
+        "commitments": {
+          "supports": "あなたの回答は、支援と見せ方を決めます（読み上げ、ペース、小分け、例示など）。",
+          "placement": "学習レベルを決めるのは、{name} さん自身のベースラインの回答です。大人の回答が能力を決めることはありません。",
+          "audience": "これを見るのは {name} さんのサポートチームだけです。{name} さんが大人の回答を見ることはありません。"
+        },
+        "readMore": "データに関するお約束を読む"
+      },
+      "saved": {
+        "message": "保存しました。セットアップ画面からいつでも再開できます。この設問にそのまま戻します。",
+        "view": "見る"
+      },
+      "sync": {
+        "title": "一部の更新がまだ AIVO に届いていません",
+        "body": "回答はこの端末に保存されています。失われるものはありません。バックグラウンドで送信を続けます。",
+        "retry": "今すぐ再試行"
+      },
+      "receipt": {
+        "line": "受付番号 {receiptId} · {submittedAt}",
+        "canonical": "これが正式な控えです。確認いただいた内容がそのままプロフィールに反映されます。"
+      },
+      "checklist": {
+        "collapse": "隠す",
+        "expand": "表示",
+        "moreActions": "{task} のその他の操作",
+        "groups": {
+          "required": {
+            "title": "{name} さんのベースライン前に必須のこと",
+            "definition": "必須とは、{name} さんのベースラインがこれを待つという意味です。何を必須にするかはあなたが選べます。以下はすべて変更できます。"
+          },
+          "optional": {
+            "title": "任意 — 視点が増えるほど良いスタートに",
+            "definition": "あなただけでも十分です。必須リストが終われば {name} さんは始められます。これらはベースラインのあとを含め、いつ届いても構いません。"
+          },
+          "complete": {
+            "title": "完了",
+            "definition": "完了して反映済みです。ここで誰かを待つことはありません。"
+          }
+        },
+        "items": {
+          "learnerDetails": "お子さんの情報",
+          "yourAssessment": "あなたのアンケート",
+          "yourParentAssessment": "保護者アンケート（あなた）",
+          "careTeam": "サポートチーム",
+          "supportRecord": "支援に関する書類",
+          "reviewSupportRecord": "支援に関する書類を確認する",
+          "baseline": "ベースライン",
+          "profileReview": "プロフィールの確認",
+          "brainApproval": "確認して承認",
+          "parentAssessment": "保護者アンケート",
+          "teacherAssessment": "先生のアンケート",
+          "caregiverAssessment": "ケアする方のアンケート",
+          "therapistAssessment": "セラピストのアンケート",
+          "contributorAssessment": "協力者のアンケート",
+          "generic": "セットアップのタスク"
+        },
+        "itemsOwned": {
+          "learnerDetails": "{name} さんの情報",
+          "yourAssessment": "あなたのアンケート",
+          "yourParentAssessment": "保護者アンケート（あなた）",
+          "careTeam": "サポートチーム",
+          "supportRecord": "{name} さんの支援に関する書類",
+          "reviewSupportRecord": "{name} さんの支援書類を確認する",
+          "baseline": "{name} さんのベースライン",
+          "profileReview": "{name} さんのプロフィール確認",
+          "brainApproval": "確認して承認",
+          "parentAssessment": "{name} さんについての保護者アンケート",
+          "teacherAssessment": "{name} さんについての先生のアンケート",
+          "caregiverAssessment": "{name} さんについてのケアする方のアンケート",
+          "therapistAssessment": "{name} さんについてのセラピストのアンケート",
+          "contributorAssessment": "{name} さんについてのアンケート",
+          "generic": "{name} さんのセットアップのタスク"
+        },
+        "statusLines": {
+          "submitted": "送信され、反映されました",
+          "waived": "免除済み — ベースラインはこれを待ちません",
+          "syncFailed": "送信できませんでした。回答はこの端末に安全に保存されています。もう一度お試しください。",
+          "inviteExpired": "招待の期限が切れました。新しく送るか、必須からはずしてください。",
+          "inProgress": "進行中",
+          "policyBlocked": "学校または教育委員会が設定した要件です。",
+          "accessPaused": "アクセスが一時停止中です。誰が戻せるか、アカウント管理者にご確認ください。",
+          "accessRevoked": "アクセスが解除されました。ほかの方を招待するか、必須からはずしてください。",
+          "declined": "辞退されました。必須からはずすか、ほかの方にお願いしてください。",
+          "notRequirementGrade": "受け取りましたが、まだこの要件を満たしていません。",
+          "needsDecision": "あなたの判断が必要",
+          "confirming": "送信済み · 受領を確認中",
+          "notInvited": "まだ招待していません",
+          "acceptedNotStarted": "承諾済み · 未着手",
+          "waitingOnPerson": "お待ちしています — 招待は送信済みです",
+          "claimsAwaitingReview": "承認・修正・却下をお待ちしている項目があります",
+          "done": "完了",
+          "notStarted": "未着手"
+        },
+        "actions": {
+          "resume": "再開",
+          "start": "始める",
+          "invite": "招待",
+          "remind": "リマインドを送る",
+          "resend": "再送",
+          "review": "確認",
+          "make_required": "必須にする",
+          "remove_requirement": "必須からはずす",
+          "waive": "必須からはずす",
+          "replace": "別の方に変更",
+          "revoke": "招待を取り消す",
+          "view": "見る",
+          "edit": "編集"
+        }
+      },
+      "invite": {
+        "states": {
+          "not_invited": "未招待",
+          "sending": "送信中…",
+          "sent": "送信済み",
+          "delivery_failed": "メールが届きませんでした",
+          "accepted": "承諾済み",
+          "accepted_not_started": "承諾済み · 未着手",
+          "in_progress": "進行中",
+          "submitted_confirming": "送信済み · 確認中",
+          "complete": "完了",
+          "declined": "辞退",
+          "expired": "期限切れ",
+          "revoked": "取り消し済み",
+          "suspended": "アクセス一時停止",
+          "seat_limit": "空き枠がありません",
+          "duplicate": "すでにチームにいます"
+        },
+        "actions": {
+          "invite": "招待",
+          "resend": "再送",
+          "remind": "リマインドを送る",
+          "edit_email": "メールアドレスを修正",
+          "copy_link": "招待リンクをコピー",
+          "fresh_invite": "新しい招待を送る",
+          "replace": "別の方に変更",
+          "revoke": "招待を取り消す",
+          "waive": "必須からはずす",
+          "make_required": "必須にする",
+          "remove_requirement": "必須からはずす",
+          "free_seat": "枠を空ける",
+          "add_seats": "枠を追加",
+          "change_role": "役割を変更する",
+          "use_another_email": "別のメールアドレスを使う",
+          "contact_admin": "誰が戻せるか",
+          "view_summary": "要約を見る"
+        }
+      },
+      "states": {
+        "loading": "{name} さんのセットアップ一覧を読み込んでいます",
+        "emptyTitle": "お子さんのことを教えてください",
+        "emptyBody": "お子さんについてのいくつかの質問から、すべてが始まります。コーヒー一杯ほどの時間で、いつでも中断できます。",
+        "emptyCta": "お子さんを追加",
+        "unavailableTitle": "いまセットアップ一覧を読み込めません",
+        "unavailableBody": "失われるものはありません。進捗は AIVO で安全に保管されています。原因はこちら側にあります。",
+        "retry": "もう一度試す"
+      },
+      "setupTitle": "{name} さんのセットアップ",
+      "genericLearner": "お子さん"
     }
   },
   "teacher": {
