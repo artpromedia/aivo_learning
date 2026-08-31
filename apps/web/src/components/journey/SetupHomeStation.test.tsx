@@ -1,0 +1,259 @@
+// @vitest-environment jsdom
+/**
+ * Station 1A composition — the acceptance criteria of
+ * design_handoff_family_journey/handoff/04-ACCEPTANCE.md "Station 1":
+ *
+ *   • the stepper, the bar and the groups all read ONE server checklist;
+ *   • required vs optional is unmistakable, with the group definitions;
+ *   • the other guardian appears as a guardian, never grouped as a caregiver;
+ *   • the baseline gate is an explained card naming each blocker — there is no
+ *     disabled Continue anywhere on the screen;
+ *   • loading / empty / unavailable / ready are visually and semantically
+ *     distinct, and a service failure never renders as an empty list.
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type {
+  AdaptiveOnboardingProjectionV1,
+  OnboardingReadinessEntry,
+} from "@/lib/api/onboarding-projection";
+import { ONBOARDING_STAGE_IDS } from "@/lib/api/onboarding-projection";
+
+vi.mock("next-intl", async () => {
+  const nodeFs = await import("node:fs");
+  const nodePath = await import("node:path");
+  const messages = JSON.parse(
+    nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", "en.json"), "utf8"),
+  ) as Record<string, unknown>;
+  const resolve = (parts: string[]): unknown =>
+    parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
+  return {
+    useTranslations: (ns?: string) => {
+      const t = (key: string, vals?: Record<string, unknown>) => {
+        const found = resolve([...(ns ? ns.split(".") : []), ...key.split(".")]);
+        if (typeof found !== "string") throw new Error(`MISSING CATALOG KEY: ${ns}.${key}`);
+        let s = found.replace(
+          /\{(\w+), plural, one \{([^}]*)\} other \{([^}]*)\}\}/g,
+          (_m, name: string, one: string, other: string) => {
+            const n = Number(vals?.[name] ?? 0);
+            return (n === 1 ? one : other).replaceAll("#", String(n));
+          },
+        );
+        if (vals) for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        return s;
+      };
+      t.raw = (key: string) => key;
+      return t;
+    },
+    useFormatter: () => ({ dateTime: (d: Date) => d.toDateString() }),
+  };
+});
+
+const { SetupHomeStation, SetupHomeSkeleton, SetupHomeEmpty, SetupHomeUnavailable } = await import(
+  "./SetupHomeStation"
+);
+
+let root: Root | null = null;
+let host: HTMLDivElement | null = null;
+
+function render(ui: React.ReactElement): HTMLDivElement {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root!.render(ui));
+  return host;
+}
+
+afterEach(() => {
+  if (root) act(() => root!.unmount());
+  host?.remove();
+  root = null;
+  host = null;
+});
+
+function entry(over: Partial<OnboardingReadinessEntry> = {}): OnboardingReadinessEntry {
+  return {
+    requirementId: "req-devon",
+    evidenceType: "parent_report",
+    scope: "member",
+    relationshipId: "rel-1",
+    member: { id: "u-devon", displayName: "Devon Carter", role: "co_parent", discipline: null },
+    relationshipStatus: "active",
+    assessmentStatus: "invited",
+    syncStatus: "none",
+    completionStatus: "pending",
+    dueAt: null,
+    waiverAllowed: true,
+    source: "parent",
+    blockingReason: null,
+    ...over,
+  };
+}
+
+function projection(over: Partial<AdaptiveOnboardingProjectionV1> = {}): AdaptiveOnboardingProjectionV1 {
+  const required = over.requiredInputs ?? [entry()];
+  const optional = over.optionalInputs ?? [];
+  return {
+    projectionVersion: "adaptive-onboarding-1.0",
+    learnerId: "l-jordan",
+    exactEnrolledGrade: "6",
+    normalizedAssessmentBand: "6-8",
+    currentStage: "parent_assessment",
+    nextAction: "complete_parent_assessment",
+    stages: ONBOARDING_STAGE_IDS.map((id) => ({
+      id,
+      status: id === "add_learner" ? "complete" : id === "parent_assessment" ? "active" : "pending",
+      blockers: [],
+    })),
+    primaryParentAssessment: { status: "in_progress", completedAt: null, assessmentId: "pa-1" },
+    contributors: [],
+    importedOfficialRecord: { status: "none", reviewedEvidenceCount: 0 },
+    requiredInputs: required,
+    optionalInputs: optional,
+    blockers: [],
+    canStartBaseline: false,
+    canFinalizeBaseline: false,
+    activeBaselineSession: null,
+    baselineSourceMode: null,
+    baselinePersonalizationProvenance: null,
+    currentProfileRevisionId: null,
+    currentProfileVersion: null,
+    guardianReviewStatus: "pending",
+    professionalReviewStatus: "not_required",
+    brainTeachGateStatus: "no_brain",
+    readiness: {
+      learnerId: "l-jordan",
+      requirementSetId: "rs-1",
+      requirementSetVersion: 3,
+      policyHash: "h",
+      canStart: over.canStartBaseline ?? false,
+      canFinalize: false,
+      status: "waiting_for_required_inputs",
+      required,
+      optional,
+      blockers: [{ code: "required_invite_pending", requirementId: "req-devon", role: "co_parent" }],
+      nextActions: [],
+      evaluatedAt: "2026-06-03T14:00:00.000Z",
+      readinessVersion: "baseline-readiness-2.0",
+    },
+    evaluatedAt: "2026-06-03T14:00:00.000Z",
+    ...over,
+  };
+}
+
+describe("SetupHomeStation", () => {
+  it("renders the stepper, one progress bar and the groups from the same checklist", () => {
+    const el = render(
+      <SetupHomeStation projection={projection()} learnerName="Jordan" onNavigate={() => {}} />,
+    );
+    expect(el.querySelectorAll("nav[aria-label='Setup stages']")).toHaveLength(1);
+    // Exactly ONE progressbar on the screen: a second one is the "three
+    // contradictory meters" bug the station exists to remove.
+    const bars = el.querySelectorAll("[role='progressbar']");
+    expect(bars).toHaveLength(1);
+    const bar = bars[0];
+    const groups = [...el.querySelectorAll("[data-checklist-group]")];
+    expect(groups.length).toBeGreaterThan(0);
+    // The Complete group starts collapsed (artboard), so expand it before
+    // counting: the bar's maximum must equal the rows the groups actually own,
+    // never a separately maintained number.
+    const expand = el.querySelector("[data-checklist-group='complete'] button[aria-expanded='false']");
+    if (expand) act(() => (expand as HTMLButtonElement).click());
+    const rows = [...el.querySelectorAll("[data-checklist-item]")];
+    expect(Number(bar.getAttribute("aria-valuemax"))).toBe(rows.length);
+    const completeRows = el.querySelectorAll("[data-checklist-group='complete'] [data-checklist-item]");
+    expect(Number(bar.getAttribute("aria-valuenow"))).toBe(completeRows.length);
+  });
+
+  it("shows the other guardian as a guardian in the required group", () => {
+    const el = render(
+      <SetupHomeStation projection={projection()} learnerName="Jordan" onNavigate={() => {}} />,
+    );
+    const requiredGroup = el.querySelector("[data-checklist-group='required']")!;
+    expect(requiredGroup.textContent).toContain("Devon Carter's parent assessment");
+    expect(requiredGroup.querySelector("[data-journey-role='parent']")).not.toBeNull();
+    expect(requiredGroup.querySelector("[data-journey-role='caregiver']")).toBeNull();
+  });
+
+  it("renders the baseline gate as an explained card with no disabled control anywhere", () => {
+    const el = render(
+      <SetupHomeStation projection={projection()} learnerName="Jordan" onNavigate={() => {}} />,
+    );
+    expect(el.querySelector("[data-gate='locked']")).not.toBeNull();
+    expect(el.textContent).toContain("The baseline unlocks the moment the required list is clear");
+    const disabled = [...el.querySelectorAll("button")].filter((b) => (b as HTMLButtonElement).disabled);
+    expect(disabled).toHaveLength(0);
+  });
+
+  it("opens the gate only because the server did", () => {
+    const el = render(
+      <SetupHomeStation
+        projection={projection({ canStartBaseline: true })}
+        learnerName="Jordan"
+        onNavigate={() => {}}
+      />,
+    );
+    expect(el.querySelector("[data-gate='open']")).not.toBeNull();
+    expect(el.textContent).toContain("Jordan can start the baseline");
+  });
+
+  it("routes the resume CTA to the same place the row's primary action goes", () => {
+    const seen: string[] = [];
+    const el = render(
+      <SetupHomeStation
+        projection={projection({
+          requiredInputs: [
+            entry({ requirementId: "own", scope: "primary_parent", member: null, assessmentStatus: "in_progress" }),
+          ],
+        })}
+        learnerName="Jordan"
+        onNavigate={(href) => seen.push(href)}
+      />,
+    );
+    const cta = [...el.querySelectorAll("button")].find((b) => b.textContent!.startsWith("Resume"))!;
+    act(() => {
+      (cta as HTMLButtonElement).click();
+    });
+    expect(seen[0]).toBe("/onboarding/assessment?learnerId=l-jordan&name=Jordan");
+  });
+
+  it("shows the sync banner without hiding the list", () => {
+    const el = render(
+      <SetupHomeStation projection={projection()} learnerName="Jordan" syncPending onNavigate={() => {}} />,
+    );
+    expect(el.textContent).toContain("nothing is lost");
+    expect(el.querySelectorAll("[data-checklist-item]").length).toBeGreaterThan(0);
+  });
+});
+
+describe("Station 1A honest states", () => {
+  it("announces loading as busy rather than as an empty list", () => {
+    const el = render(<SetupHomeSkeleton learnerName="Jordan" />);
+    const region = el.querySelector("[data-station-state='loading']")!;
+    expect(region.getAttribute("aria-busy")).toBe("true");
+    expect(region.getAttribute("aria-label")).toBe("Loading Jordan's setup list");
+  });
+
+  it("invites a first-time family instead of showing an error", () => {
+    const el = render(<SetupHomeEmpty onAddLearner={() => {}} />);
+    expect(el.querySelector("[data-station-state='empty']")).not.toBeNull();
+    expect(el.textContent).toContain("Let's meet your learner");
+    expect(el.querySelector("[role='alert']")).toBeNull();
+  });
+
+  it("makes a service failure loudly different from an empty list, and blames itself", () => {
+    const el = render(<SetupHomeUnavailable onRetry={() => {}} />);
+    const region = el.querySelector("[data-station-state='unavailable']")!;
+    expect(region.getAttribute("role")).toBe("alert");
+    expect(region.textContent).toContain("Nothing is lost");
+    expect(region.textContent).toContain("This is on our side, not yours");
+    expect(region.querySelector("[data-checklist-item]")).toBeNull();
+    // and it offers the way out
+    expect([...region.querySelectorAll("button")].map((b) => b.textContent)).toContain("Try again");
+  });
+});

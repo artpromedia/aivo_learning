@@ -153,8 +153,12 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
   };
 
   const steps: Step[] = [
+    // The parent account is provable here: the onboarding layout admits only an
+    // authenticated parent. The learner is NOT — this page is reachable by URL
+    // without one — so a missing learnerId reads `visited`, not a ✓ for work
+    // nothing confirms.
     { label: t("steps.aboutYou"), state: "done" },
-    { label: t("steps.addLearner"), state: "done" },
+    { label: t("steps.addLearner"), state: learnerId ? "done" : "visited" },
     { label: t("steps.plan"), state: phase === "freeDone" ? "done" : "active", num: "3" },
     { label: t("steps.assessment"), state: phase === "freeDone" ? "active" : "todo", num: "4" },
     { label: t("steps.ready"), state: "todo", num: "5" },

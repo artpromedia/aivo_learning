@@ -1538,7 +1538,10 @@
       "onFileGeneric": "Geprüfte Einträge aus dem offiziellen Dokument sind als Nachweis hinterlegt.",
       "onFileNote": "Dieser Nachweis fließt in das Lernprofil von {name} ein. Er ändert die Einstufung niemals von selbst — die Einstufung bleibt messbasiert.",
       "addAnother": "Ein weiteres Dokument hinzufügen",
-      "inReviewNote": "Ein zuvor hochgeladenes Dokument wartet noch auf die Prüfung der Aussagen. Wählen Sie es erneut aus, um die Details jetzt zu prüfen, oder überspringen Sie und schließen Sie es später ab."
+      "inReviewNote": "Ein früher hochgeladenes Dokument wartet noch auf Ihre Entscheidungen zu seinen Einträgen. Dieser Schritt kann diese Prüfung noch nicht wieder öffnen — laden Sie das Dokument erneut hoch, um die Einträge hier zu entscheiden, oder überspringen Sie und kommen Sie später zurück.",
+      "receiptEvidence": "{inserted} als neuer Beleg erfasst · {superseded} aktualisiert · {replayed} bereits vorhanden · {rejected} abgelehnt.",
+      "importedBadge": "Importierte Förderunterlage",
+      "notLegalIep": "Diese importierte Unterlage ist kein von AIVO erstellter rechtsgültiger IEP. Das Dokument der Schule bleibt der einzige rechtsgültige Plan; AIVO nutzt die von Ihnen freigegebenen Einträge als Lernbelege."
     }
   },
   "learner": {
@@ -3684,7 +3687,7 @@
         "body": "Noch zwei Schritte, bis sich die Lektionen an {name} anpassen können. Einen Fortschrittsverlauf gibt es noch nicht — er beginnt mit der Standortbestimmung.",
         "stepAccount": "Familienkonto erstellen",
         "stepLearner": "{name} hinzufügen",
-        "stepBaseline": "Die 15-minütige Standortbestimmung gemeinsam machen",
+        "stepBaseline": "Die Standortbestimmung gemeinsam machen",
         "stepBaselineWhy": "Spielerische Aufgaben, die den Startpunkt finden — jederzeit pausierbar",
         "startBaseline": "Standortbestimmung starten",
         "stepAssessment": "Schließen Sie Ihren Elternfragebogen ab",
@@ -6088,6 +6091,237 @@
           "restDays": "Ruhetage"
         }
       }
+    },
+    "journey": {
+      "roles": {
+        "parent": "Elternteil / Erziehungsberechtigte:r",
+        "teacher": "Lehrkraft",
+        "caregiver": "Betreuungsperson",
+        "therapist": "Therapeut:in",
+        "learner": "Lernende:r",
+        "school": "Entscheidungsträger:in der Schule",
+        "disciplines": {
+          "speech": "Logopädie",
+          "occupational": "Ergotherapie",
+          "physical": "Physiotherapie",
+          "behavioral": "Verhaltenstherapie",
+          "counseling": "Beratung",
+          "other": "Andere"
+        }
+      },
+      "status": {
+        "complete": "Erledigt",
+        "progress": "In Arbeit",
+        "waiting": "Wartet auf jemanden",
+        "decision": "Ihre Entscheidung nötig",
+        "blocked": "Blockiert",
+        "required": "Erforderlich",
+        "optional": "Freiwillig",
+        "failure": "Hat nicht geklappt",
+        "waived": "Erlassen",
+        "expired": "Abgelaufen"
+      },
+      "effort": {
+        "short": "Kurze Aufgabe",
+        "longer": "Längere Aufgabe"
+      },
+      "confidence": {
+        "high": "Hohe Sicherheit",
+        "early_signal": "Erstes Signal",
+        "needs_more_evidence": "Braucht mehr Belege",
+        "check_wording": "Formulierung prüfen"
+      },
+      "stepper": {
+        "label": "Einrichtungsschritte",
+        "states": {
+          "done": "Erledigt",
+          "active": "In Arbeit",
+          "visited": "Noch nicht bestätigt",
+          "todo": "Nicht begonnen"
+        }
+      },
+      "stages": {
+        "addLearner": "Kind hinzugefügt",
+        "parentAssessment": "Ihr Fragebogen",
+        "contributors": "Unterstützungsteam",
+        "officialRecord": "Unterlagen",
+        "baseline": "Einstufung",
+        "profileReview": "Profilprüfung",
+        "brainApproval": "Prüfen und freigeben",
+        "generic": "Einrichtungsschritt"
+      },
+      "progress": {
+        "aria": "{complete} von {total} Einrichtungsaufgaben erledigt",
+        "label": "{complete} von {total} Aufgaben erledigt"
+      },
+      "gate": {
+        "lockedTitle": "Einstufung von {name} — es fehlen noch {count, plural, one {# erforderlicher Punkt} other {# erforderliche Punkte}}",
+        "unlockRule": "Die Einstufung wird freigeschaltet, sobald die Pflichtliste leer ist. Sie können eine Erinnerung senden oder eine Anforderung entfernen — Sie bestimmen, was erforderlich ist.",
+        "seeWhatsLeft": "Offene Punkte ansehen",
+        "readyTitle": "{name} kann mit der Einstufung beginnen",
+        "readyBody": "Optionale Beiträge sind weiterhin willkommen — Sie können jetzt starten, sie können später eintreffen.",
+        "handOff": "An {name} übergeben"
+      },
+      "privacy": {
+        "title": "Warum AIVO danach fragt",
+        "commitments": {
+          "supports": "Ihre Antworten bestimmen Hilfen und Darstellung — Vorlesen, Tempo, Portionierung, Beispiele.",
+          "placement": "Die eigenen Antworten von {name} in der Einstufung bestimmen das Lernniveau. Antworten von Erwachsenen legen nie die Fähigkeiten fest.",
+          "audience": "Nur das Unterstützungsteam von {name} sieht das. {name} sieht nie die Antworten der Erwachsenen."
+        },
+        "readMore": "Unser Datenversprechen lesen"
+      },
+      "saved": {
+        "message": "Gespeichert. Machen Sie jederzeit von der Einrichtungsseite aus weiter — wir bringen Sie genau zu dieser Frage zurück.",
+        "view": "Ansehen"
+      },
+      "sync": {
+        "title": "Einige Aktualisierungen haben AIVO noch nicht erreicht",
+        "body": "Ihre Antworten sind auf diesem Gerät gespeichert — nichts geht verloren. Wir versuchen es im Hintergrund weiter.",
+        "retry": "Jetzt erneut versuchen"
+      },
+      "receipt": {
+        "line": "Beleg Nr. {receiptId} · {submittedAt}",
+        "canonical": "Das ist die maßgebliche Fassung — sie fließt genau so ins Profil ein, wie Sie sie geprüft haben."
+      },
+      "checklist": {
+        "collapse": "Ausblenden",
+        "expand": "Anzeigen",
+        "moreActions": "Weitere Aktionen für {task}",
+        "groups": {
+          "required": {
+            "title": "Erforderlich vor der Einstufung von {name}",
+            "definition": "Erforderlich heißt: die Einstufung von {name} wartet darauf. Sie entscheiden, was erforderlich ist — alles Folgende lässt sich ändern."
+          },
+          "optional": {
+            "title": "Optional — mehr Perspektiven, besserer Start",
+            "definition": "Sie allein genügen. {name} kann starten, sobald die Pflichtliste erledigt ist; diese Beiträge können jederzeit kommen, auch nach der Einstufung."
+          },
+          "complete": {
+            "title": "Erledigt",
+            "definition": "Fertig und gezählt. Hier wartet nichts mehr auf jemanden."
+          }
+        },
+        "items": {
+          "learnerDetails": "Angaben zum Kind",
+          "yourAssessment": "Ihr Fragebogen",
+          "yourParentAssessment": "Ihr Elternfragebogen",
+          "careTeam": "Unterstützungsteam",
+          "supportRecord": "Förderunterlage",
+          "reviewSupportRecord": "Förderunterlage prüfen",
+          "baseline": "Einstufung",
+          "profileReview": "Profilprüfung",
+          "brainApproval": "Prüfen und freigeben",
+          "parentAssessment": "Elternfragebogen",
+          "teacherAssessment": "Fragebogen der Lehrkraft",
+          "caregiverAssessment": "Fragebogen der Betreuungsperson",
+          "therapistAssessment": "Fragebogen der Therapeutin oder des Therapeuten",
+          "contributorAssessment": "Fragebogen einer beitragenden Person",
+          "generic": "Einrichtungsaufgabe"
+        },
+        "itemsOwned": {
+          "learnerDetails": "Angaben zu {name}",
+          "yourAssessment": "Ihr Fragebogen",
+          "yourParentAssessment": "Ihr Elternfragebogen",
+          "careTeam": "Unterstützungsteam",
+          "supportRecord": "Förderunterlage von {name}",
+          "reviewSupportRecord": "Förderunterlage von {name} prüfen",
+          "baseline": "Einstufung von {name}",
+          "profileReview": "Profilprüfung von {name}",
+          "brainApproval": "Prüfen und freigeben",
+          "parentAssessment": "Elternfragebogen zu {name}",
+          "teacherAssessment": "Lehrkraft-Fragebogen zu {name}",
+          "caregiverAssessment": "Betreuungs-Fragebogen zu {name}",
+          "therapistAssessment": "Therapie-Fragebogen zu {name}",
+          "contributorAssessment": "Fragebogen zu {name}",
+          "generic": "Einrichtungsaufgabe für {name}"
+        },
+        "statusLines": {
+          "submitted": "Eingereicht und gezählt",
+          "waived": "Erlassen — die Einstufung wartet nicht mehr darauf",
+          "syncFailed": "Das Senden hat nicht geklappt. Ihre Antworten sind auf diesem Gerät sicher — bitte erneut versuchen.",
+          "inviteExpired": "Die Einladung ist abgelaufen. Senden Sie eine neue oder entfernen Sie die Anforderung.",
+          "inProgress": "In Arbeit",
+          "policyBlocked": "Von der Schule oder dem Schulträger festgelegt — diese Anforderung gehört ihnen.",
+          "accessPaused": "Zugang pausiert. Fragen Sie Ihre Administration, wer ihn wiederherstellen kann.",
+          "accessRevoked": "Zugang entzogen. Laden Sie jemand anderen ein oder entfernen Sie die Anforderung.",
+          "declined": "Abgelehnt. Entfernen Sie die Anforderung oder fragen Sie jemand anderen.",
+          "notRequirementGrade": "Eingegangen, erfüllt diese Anforderung aber noch nicht.",
+          "needsDecision": "Ihre Entscheidung nötig",
+          "confirming": "Eingereicht · Eingang wird bestätigt",
+          "notInvited": "Noch nicht eingeladen",
+          "acceptedNotStarted": "Angenommen · nicht begonnen",
+          "waitingOnPerson": "Wartet — die Einladung ist unterwegs",
+          "claimsAwaitingReview": "Einträge warten darauf, dass Sie sie annehmen, bearbeiten oder ablehnen",
+          "done": "Fertig",
+          "notStarted": "Nicht begonnen"
+        },
+        "actions": {
+          "resume": "Fortsetzen",
+          "start": "Starten",
+          "invite": "Einladen",
+          "remind": "Erinnerung senden",
+          "resend": "Erneut senden",
+          "review": "Prüfen",
+          "make_required": "Als erforderlich festlegen",
+          "remove_requirement": "Anforderung entfernen",
+          "waive": "Anforderung entfernen",
+          "replace": "Person austauschen",
+          "revoke": "Einladung zurückziehen",
+          "view": "Ansehen",
+          "edit": "Bearbeiten"
+        }
+      },
+      "invite": {
+        "states": {
+          "not_invited": "Nicht eingeladen",
+          "sending": "Wird gesendet…",
+          "sent": "Gesendet",
+          "delivery_failed": "Die E-Mail kam nicht an",
+          "accepted": "Angenommen",
+          "accepted_not_started": "Angenommen · nicht begonnen",
+          "in_progress": "In Arbeit",
+          "submitted_confirming": "Eingereicht · wird bestätigt",
+          "complete": "Erledigt",
+          "declined": "Abgelehnt",
+          "expired": "Abgelaufen",
+          "revoked": "Zurückgezogen",
+          "suspended": "Zugang pausiert",
+          "seat_limit": "Keine Plätze frei",
+          "duplicate": "Schon im Team"
+        },
+        "actions": {
+          "invite": "Einladen",
+          "resend": "Erneut senden",
+          "remind": "Erinnerung senden",
+          "edit_email": "E-Mail-Adresse ändern",
+          "copy_link": "Einladungslink kopieren",
+          "fresh_invite": "Neue Einladung senden",
+          "replace": "Person austauschen",
+          "revoke": "Einladung zurückziehen",
+          "waive": "Anforderung entfernen",
+          "make_required": "Als erforderlich festlegen",
+          "remove_requirement": "Anforderung entfernen",
+          "free_seat": "Einen Platz frei machen",
+          "add_seats": "Plätze hinzufügen",
+          "change_role": "Stattdessen die Rolle ändern",
+          "use_another_email": "Andere E-Mail-Adresse verwenden",
+          "contact_admin": "Wer das wiederherstellen kann",
+          "view_summary": "Zusammenfassung ansehen"
+        }
+      },
+      "states": {
+        "loading": "Einrichtungsliste von {name} wird geladen",
+        "emptyTitle": "Lernen wir Ihr Kind kennen",
+        "emptyBody": "Ein paar Fragen zu Ihrem Kind bringen alles ins Rollen — ungefähr eine Kaffeepause lang, und Sie können jederzeit aufhören.",
+        "emptyCta": "Kind hinzufügen",
+        "unavailableTitle": "Die Einrichtungsliste lässt sich gerade nicht laden",
+        "unavailableBody": "Nichts geht verloren — Ihr Fortschritt ist bei AIVO sicher. Das liegt an uns, nicht an Ihnen.",
+        "retry": "Erneut versuchen"
+      },
+      "setupTitle": "Einrichtung für {name}",
+      "genericLearner": "Ihr Kind",
+      "openFullList": "Vollständige Liste öffnen"
     }
   },
   "teacher": {
@@ -20015,10 +20249,13 @@
         "accepted": "{count} angenommen",
         "create": "IEP-Entwurf erstellen",
         "pending": "{count} zu prüfen",
-        "rejected": "{count} abgelehnt"
+        "rejected": "{count} abgelehnt",
+        "finishBlocked": "{count, plural, one {# Eintrag braucht noch eine Entscheidung} other {# Einträge brauchen noch eine Entscheidung}}",
+        "finishNoAccepted": "Nehmen Sie mindestens einen Eintrag an, bevor Sie diese Unterlage hinzufügen."
       },
       "source": {
-        "title": "Quelldokument"
+        "title": "Quelldokument",
+        "unavailable": "Der extrahierte Text wird auf diesem Bildschirm nicht angezeigt. Jeder Eintrag unten zitiert, was AIVO im Dokument gefunden hat."
       },
       "step": {
         "created": "Entwurf erstellt",

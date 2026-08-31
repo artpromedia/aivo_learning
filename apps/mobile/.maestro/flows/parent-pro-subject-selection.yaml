@@ -94,10 +94,17 @@ tags:
     optional: true
 - tapOn: "Save subjects"
 # Server confirmation: the banner appears only after the PUT
-# /api/billing/learners/:id/subjects success envelope came back.
-- extendedWaitUntil:
-    visible: "Subjects saved — your choices are active."
+# /api/billing/learners/:id/subjects success envelope came back. SCROLL to
+# it: the banner renders BELOW the picker card, and the household plan page
+# grew past one viewport (learner chip rows + store cards) — run 33412259339
+# proved the save landed (chip on, no "Unsaved changes") with the banner
+# off-viewport.
+- scrollUntilVisible:
+    element:
+      text: "Subjects saved — your choices are active."
+    direction: DOWN
     timeout: 20000
+    centerElement: true
 - assertNotVisible: "Unsaved changes"
 # Revert the toggle so the flow is re-runnable (second server-confirmed write).
 - scrollUntilVisible:
@@ -116,6 +123,9 @@ tags:
     centerElement: true
     optional: true
 - tapOn: "Save subjects"
-- extendedWaitUntil:
-    visible: "Subjects saved — your choices are active."
+- scrollUntilVisible:
+    element:
+      text: "Subjects saved — your choices are active."
+    direction: DOWN
     timeout: 20000
+    centerElement: true

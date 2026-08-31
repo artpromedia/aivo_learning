@@ -17,6 +17,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { UserPlus, Shield } from "lucide-react";
 import type { IEP, Learner, Recommendation, Session } from "@/lib/contracts/types";
@@ -27,7 +28,8 @@ import {
   listAdaptationExplainability,
   type ProgressToGradeLevel,
 } from "@/lib/api/adaptive-learning";
-import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
+import { getAdaptiveOnboardingProjection, type AdaptiveOnboardingProjectionV1 } from "@/lib/api/onboarding-projection";
+import { SetupHomeStation } from "@/components/journey";
 import type { BrainTask, MainBrainFinding } from "@/lib/api/main-brain";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
@@ -273,6 +275,7 @@ function ParentHomeV2Content({ parentName, learner }: { parentName: string; lear
         primary={
           <FirstRunChecklist
             learner={learner}
+            projection={projection}
             assessmentDone={parentAssessmentDone === true}
             baselineDone={baselineDone === true}
           />
@@ -1138,17 +1141,55 @@ function PlanUsagePanel({ learnerId, learnerName }: { learnerId: string; learner
 
 function FirstRunChecklist({
   learner,
+  projection,
   assessmentDone,
   baselineDone,
 }: {
   learner: Learner;
+  /**
+   * The canonical onboarding projection. When it answers, the family sees the
+   * ONE server-derived setup checklist (Station 1A) and this component adds no
+   * progress claim of its own; the hand-written ladder below is only the
+   * degraded path for a projection read that failed.
+   */
+  projection: AdaptiveOnboardingProjectionV1 | null;
   /** Parent assessment submitted (readiness source `parent_report`). */
   assessmentDone: boolean;
   /** Learner baseline finalized (readiness source `learner_baseline`). */
   baselineDone: boolean;
 }) {
   const t = useTranslations("parent.home");
+  const tJourney = useTranslations("parent.journey");
+  const router = useRouter();
   const name = learner.firstName;
+
+  if (projection) {
+    return (
+      <section className="rounded-[22px] border-2 border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-6 shadow-card">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.1em] text-primary">{t("firstRun.eyebrow")}</p>
+            <h2 className="mt-1 font-heading text-[20px] font-bold text-ink">{t("firstRun.title", { name })}</h2>
+          </div>
+          {/* The same station, full-page: the destination a phone deep link or a
+              cross-device resume lands on. Same component, same checklist, so
+              the two surfaces cannot disagree. */}
+          <Link
+            href={`/onboarding/setup?learnerId=${encodeURIComponent(learner.id)}&name=${encodeURIComponent(name)}`}
+            className="rounded-pill border border-default bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {tJourney("openFullList")}
+          </Link>
+        </div>
+        <SetupHomeStation
+          className="mt-4"
+          projection={projection}
+          learnerName={name}
+          onNavigate={(href) => router.push(href)}
+        />
+      </section>
+    );
+  }
   // Step 3 targets the actually-next input: the parent assessment first (its
   // flow chains into the topology-aware baseline runner on submit), else the
   // adaptive baseline directly. Never the retired legacy quiz route. The

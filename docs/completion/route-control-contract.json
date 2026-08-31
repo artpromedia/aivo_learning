@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 313,
+        "routes": 314,
         "apis": 244,
         "controls": 667
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 380,
+      "routes": 381,
       "apis": 268,
       "screens": 82,
       "controls": 1497
@@ -3705,6 +3705,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/onboarding/setup",
+          "file": "apps/web/src/app/onboarding/setup/page.tsx",
+          "persona": "parent",
+          "controls": []
         },
         {
           "route": "/parent",

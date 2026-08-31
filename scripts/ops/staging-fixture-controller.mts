@@ -363,6 +363,16 @@ export function buildFixturesApi(
       if (!j.brainStateId) throw new Error("learning-svc /api/__test__/brain-state answered without a brainStateId");
       return { brainStateId: j.brainStateId, approvalStatus: j.approvalStatus ?? "", reused: j.reused === true };
     },
+    async baselineProfile(input) {
+      const j = await testRoute<{ profileId?: string; baselineCompletedAt?: string | null; reused?: boolean }>(
+        "learning-svc",
+        "baseline-profile",
+        input,
+        [200, 201],
+      );
+      if (!j.profileId) throw new Error("learning-svc /api/__test__/baseline-profile answered without a profileId");
+      return { profileId: j.profileId, baselineCompletedAt: j.baselineCompletedAt ?? null, reused: j.reused === true };
+    },
     async learnerReadiness(input) {
       const j = await testRoute<{ status?: string; assessed?: boolean; baselined?: boolean }>(
         "web",

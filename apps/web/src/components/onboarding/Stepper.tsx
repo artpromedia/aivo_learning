@@ -1,8 +1,24 @@
+"use client";
+
+/**
+ * Onboarding steppers.
+ *
+ * `visited` exists because the alternative was a lie: these steppers used to
+ * hard-code "done" for the stages behind the current page, so a family that
+ * deep-linked in — or whose assessment had not actually landed — saw ✓ on
+ * work nobody had confirmed. A ✓ is now a claim only the server can make
+ * (the canonical onboarding projection); `visited` is the honest state for a
+ * step this session moved past without confirmation.
+ *
+ * Every dot also carries its state as a WORD for assistive technology — the
+ * journey rule that status is never colour alone.
+ */
 import * as React from "react";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
-export type StepState = "done" | "active" | "todo";
+export type StepState = "done" | "active" | "visited" | "todo";
 export interface Step {
   label: string;
   state: StepState;
@@ -10,16 +26,19 @@ export interface Step {
 }
 
 function Dot({ step }: { step: Step }) {
+  const t = useTranslations("parent.journey.stepper.states");
   return (
     <span
       className={cn(
         "grid size-7 shrink-0 place-items-center rounded-full text-xs font-extrabold",
         step.state === "done" && "bg-teal-600 text-white",
         step.state === "active" && "bg-primary text-white ring-[5px] ring-primary/20",
+        step.state === "visited" && "border-2 border-journey-role-parent-border bg-journey-role-parent-bg text-journey-role-parent-fg",
         step.state === "todo" && "border-2 border-[#E0DAEE] bg-white text-muted-faint",
       )}
     >
       {step.state === "done" ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : step.num}
+      <span className="sr-only">{t(step.state)}</span>
     </span>
   );
 }
@@ -27,6 +46,7 @@ function Dot({ step }: { step: Step }) {
 const labelColor: Record<StepState, string> = {
   done: "text-teal-600",
   active: "text-primary",
+  visited: "text-journey-role-parent-fg",
   todo: "text-muted-faint",
 };
 

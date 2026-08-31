@@ -4,6 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
+import { brainStepStates } from "@/lib/journey/onboarding-stepper";
 import {
   Lock, Sparkles, ShieldCheck, Pencil, Star, Zap, Settings2, Gauge, X, MessageSquare, HelpCircle,
   Check, AlertTriangle, ArrowRight,
@@ -25,6 +27,15 @@ export default function BrainReviewPage() {
   const qs = `learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`;
 
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
+  // Canonical stage truth for the stepper. A failure only costs the two ✓s
+  // this page is entitled to claim; nothing else on the screen depends on it.
+  const onboarding = useResult(
+    () =>
+      learnerId
+        ? getAdaptiveOnboardingProjection(learnerId)
+        : Promise.resolve({ status: "success" as const, data: null }),
+    [learnerId],
+  );
   const [approving, setApproving] = React.useState(false);
   const [denied, setDenied] = React.useState<Set<string>>(new Set());
   const [ctxOpen, setCtxOpen] = React.useState(false);
@@ -111,13 +122,16 @@ export default function BrainReviewPage() {
   // Truthful order: the Brain cannot be BUILT before review+consent (COPPA
   // gate) — the old stepper showed "Build" as already done before the parent
   // had reviewed or consented to anything.
+  // Only the SERVER may mark a stage complete. Everything the projection does
+  // not model stays `visited`/`todo` — never a ✓ this page invented.
+  const stepStates = brainStepStates("review", onboarding.status === "success" ? (onboarding.data ?? null) : null);
   const steps: Step[] = [
-    { label: t("stepper.assessment"), state: "done" },
-    { label: t("stepper.baseline"), state: "done" },
-    { label: t("stepper.review"), state: "active" },
-    { label: t("stepper.consent"), state: "todo" },
-    { label: t("stepper.build"), state: "todo" },
-    { label: t("stepper.ready"), state: "todo" },
+    { label: t("stepper.assessment"), state: stepStates.assessment },
+    { label: t("stepper.baseline"), state: stepStates.baseline },
+    { label: t("stepper.review"), state: stepStates.review },
+    { label: t("stepper.consent"), state: stepStates.consent },
+    { label: t("stepper.build"), state: stepStates.build },
+    { label: t("stepper.ready"), state: stepStates.ready },
   ];
 
   const Shell = ({ children }: { children: React.ReactNode }) => (
