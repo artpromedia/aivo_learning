@@ -1416,7 +1416,15 @@
       "canceledNotice": "El pago se canceló — no se cobró tu tarjeta. Elige un plan cuando quieras.",
       "trialNoCard": "No se requiere tarjeta ahora: tú decides si continuar al final de la prueba.",
       "trialBillingNoCard": "No se factura nada a menos que agregues un método de pago después de que la prueba termine el {date}.",
-      "consentLabelNoCard": "Entiendo que mi prueba gratuita comienza ahora y no se cobra nada a menos que agregue un método de pago para continuar después del {date}."
+      "consentLabelNoCard": "Entiendo que mi prueba gratuita comienza ahora y no se cobra nada a menos que agregue un método de pago para continuar después del {date}.",
+      "summaryTitle": "Resumen del pedido",
+      "summaryPlanLine": "{name} — {plan}, mensual",
+      "summaryYourLearner": "Tu estudiante",
+      "summaryDiscountLabel": "Descuento por estudiante adicional",
+      "summaryFirstPaidNote": "— estudiante de pago {position}",
+      "summaryDiscountAuto": "se aplica automáticamente según la posición en el hogar",
+      "summaryTotalLabel": "Total mensual de tu hogar",
+      "ladderBody": "{name} es un estudiante con su propia suscripción. Añade más estudiantes después y cada uno ahorra más — automáticamente, sobre el precio de su propio plan:"
     },
     "school": {
       "title": "¿A qué escuela va {name}?",
@@ -7503,6 +7511,34 @@
         "primaryHref": "/signup?plan=free",
         "secondary": "Hablar con nuestro equipo",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "Ahorro del hogar",
+        "title": "Cada estudiante adicional cuesta menos",
+        "body": "Cada niño o niña tiene una suscripción individual de estudiante en el plan que tú eliges. Los descuentos por estudiante adicional se aplican automáticamente al precio del plan propio de ese estudiante.",
+        "priceOnlyNote": "El ahorro solo cambia el precio. Cada estudiante conserva su plan, sus tutores y todo el acompañamiento.",
+        "fullPrice": "precio de lista completo",
+        "save": "ahorra {percent}%",
+        "positionRow": "Estudiante {position}",
+        "estimatorTitle": "Calcula el total de tu hogar",
+        "estimatorSub": "Elige un plan por estudiante: los descuentos se aplican automáticamente según la posición.",
+        "monthly": "Mensual",
+        "annual": "Anual · 2 meses gratis",
+        "learnerLabel": "Estudiante {index}",
+        "addLearner": "+ Añadir otro estudiante",
+        "removeLearner": "Quitar al estudiante {index}",
+        "positionPill": "Estudiante de pago {position}",
+        "positionNote": "Posición de estudiante de pago {position}. Las posiciones pueden cambiar cuando estudiantes de pago se suman o se van.",
+        "noDiscount": "precio de lista",
+        "percentOff": "−{percent} %",
+        "totalLabelMonthly": "Total mensual de tu hogar",
+        "totalLabelAnnual": "Total anual de tu hogar",
+        "savingsLabel": "Ahorro del hogar",
+        "perMonth": "/mes",
+        "perYear": "/año",
+        "totalAria": "Total de tu hogar ({interval}): {total}. Ahorro del hogar: {savings}.",
+        "rowAria": "{label}, suscripción individual de estudiante {plan}. Estudiante de pago {position}. Precio de lista {list}. Descuento por estudiante adicional del {percent} por ciento, menos {amount}. Neto {net}.",
+        "previewNote": "Los precios del estimador son una vista previa. El precio exacto de cada estudiante se confirma al pagar."
       }
     },
     "tutorsPage": {

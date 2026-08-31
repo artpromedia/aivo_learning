@@ -1416,7 +1416,15 @@
       "canceledNotice": "Der Bezahlvorgang wurde abgebrochen — Ihre Karte wurde nicht belastet. Wählen Sie einen Tarif, wann immer Sie bereit sind.",
       "trialNoCard": "Jetzt keine Karte erforderlich: Am Ende der Testphase entscheidest du, ob du weitermachst.",
       "trialBillingNoCard": "Es wird nichts abgerechnet, es sei denn, du fügst nach Ende der Testphase am {date} eine Zahlungsmethode hinzu.",
-      "consentLabelNoCard": "Ich verstehe, dass meine kostenlose Testphase jetzt beginnt und nichts berechnet wird, es sei denn, ich füge eine Zahlungsmethode hinzu, um nach dem {date} fortzufahren."
+      "consentLabelNoCard": "Ich verstehe, dass meine kostenlose Testphase jetzt beginnt und nichts berechnet wird, es sei denn, ich füge eine Zahlungsmethode hinzu, um nach dem {date} fortzufahren.",
+      "summaryTitle": "Bestellübersicht",
+      "summaryPlanLine": "{name} — {plan}, monatlich",
+      "summaryYourLearner": "Dein Kind",
+      "summaryDiscountLabel": "Rabatt für weitere Lernende",
+      "summaryFirstPaidNote": "— bezahlte:r Lernende:r {position}",
+      "summaryDiscountAuto": "wird automatisch nach Haushaltsposition angewendet",
+      "summaryTotalLabel": "Monatssumme deines Haushalts",
+      "ladderBody": "{name} ist ein Kind mit einem eigenen Abo. Füge später weitere Lernende hinzu — jede:r spart automatisch mehr, auf den Preis des eigenen Tarifs:"
     },
     "school": {
       "title": "Wo geht {name} zur Schule?",
@@ -7503,6 +7511,34 @@
         "primaryHref": "/signup?plan=free",
         "secondary": "Mit unserem Team sprechen",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "Haushaltsersparnis",
+        "title": "Jede:r weitere Lernende kostet weniger",
+        "body": "Jedes Kind bekommt ein eigenes Lernenden-Abo mit dem Tarif, den du für es wählst. Rabatte für weitere Lernende werden automatisch auf den Tarifpreis des jeweiligen Kindes angewendet.",
+        "priceOnlyNote": "Die Ersparnis ändert nur den Preis. Jede:r Lernende behält den eigenen Tarif, die Tutoren und die volle Unterstützung.",
+        "fullPrice": "voller Listenpreis",
+        "save": "spare {percent} %",
+        "positionRow": "Lernende:r {position}",
+        "estimatorTitle": "Schätze deine Haushaltssumme",
+        "estimatorSub": "Wähle je Lernende:r einen Tarif — Rabatte gelten automatisch nach Position.",
+        "monthly": "Monatlich",
+        "annual": "Jährlich · 2 Monate geschenkt",
+        "learnerLabel": "Lernende:r {index}",
+        "addLearner": "+ Weitere:n Lernende:n hinzufügen",
+        "removeLearner": "Lernende:n {index} entfernen",
+        "positionPill": "Bezahlte:r Lernende:r {position}",
+        "positionNote": "Position {position} der bezahlten Lernenden. Positionen können sich ändern, wenn bezahlte Lernende dazukommen oder gehen.",
+        "noDiscount": "Listenpreis",
+        "percentOff": "−{percent} %",
+        "totalLabelMonthly": "Monatssumme deines Haushalts",
+        "totalLabelAnnual": "Jahressumme deines Haushalts",
+        "savingsLabel": "Haushaltsersparnis",
+        "perMonth": "/Monat",
+        "perYear": "/Jahr",
+        "totalAria": "Summe deines Haushalts ({interval}): {total}. Haushaltsersparnis: {savings}.",
+        "rowAria": "{label}, individuelles Lernenden-Abo {plan}. Bezahlte:r Lernende:r {position}. Listenpreis {list}. Rabatt für weitere Lernende {percent} Prozent, minus {amount}. Netto {net}.",
+        "previewNote": "Die Preise im Rechner sind eine Vorschau. Der genaue Preis jedes Kindes wird beim Bezahlen bestätigt."
       }
     },
     "tutorsPage": {

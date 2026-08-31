@@ -104,6 +104,17 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // district_settings override this package's tenant-flag resolver already
   // serves (Sprint B2), never a global rollout switch.
   iepCanonicalCutover: "AIVO_FEATURE_IEP_CANONICAL_CUTOVER",
+  // Household multi-learner billing: the graduated additional-learner
+  // discount ladder (policy household-graduated.v3, positions 1/2/3/4/5+ →
+  // 0/15/25/35/40%). Enforcement owner: services/billing-svc/src/lib/
+  // household-billing.ts (householdDiscountPolicyEnabled — same truthy/falsy
+  // vocabulary; ABSENT resolves ON outside production and OFF in production,
+  // so dev/test exercise the real ladder while production dark-launches via
+  // the configmap). OFF keeps the per-learner subscription model fully in
+  // force with every paid position priced at list (0% off, ledger version
+  // household-flat-list.v1); entitlements and learner access never read
+  // discount state, so the flag can flip either way without touching access.
+  householdDiscountPolicy: "AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -354,6 +365,14 @@ export function resolveEnterpriseFlags(
       source,
       ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
       false,
+    ),
+    // Mirrors billing-svc's own parser (householdDiscountPolicyEnabled):
+    // absent → ON outside production so dev/test exercise the real ladder,
+    // OFF in production until the rollout flips the configmap value.
+    householdDiscountPolicy: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.householdDiscountPolicy,
+      source.NODE_ENV !== "production",
     ),
   });
 }
@@ -919,6 +938,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
       "Pipeline step 7 of docs/iep-platform/DATA_MIGRATION_PLAN.md. Per-tenant only (set via the district_settings override, not this env default). OFF (default): the tenant's legacy IEP writes (apps/web Living IEP, family-svc's parent-observation contribute route, identity-svc's district IEP writer) behave exactly as before. ON: every one of those legacy write paths answers a typed 410 { error: \"iep-legacy-write-retired\", canonical } naming its services/iep-svc replacement route instead of writing. Reads keep serving from the legacy store during the compatibility window. Flipping OFF reverses cutover immediately (docs/iep-platform/runbooks/rollback.md); it is dual-write prevention, not a rollout gate, so a tenant is either fully legacy or fully retired-write, never both.",
     surface: "enterprise",
     riskBand: "high",
+    defaultValue: false,
+  },
+  householdDiscountPolicy: {
+    key: "householdDiscountPolicy",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.householdDiscountPolicy,
+    label: "Household multi-learner discount ladder",
+    description:
+      "Graduated additional-learner discount for consumer households (versioned policy household-graduated.v3: paid positions 1/2/3/4/5+ → 0/15/25/35/40% off, ranked by original paid activation). Enforcement owner: billing-svc's householdDiscountPolicyEnabled — same value vocabulary; ABSENT resolves ON outside production and OFF in production, so production dark-launches via the aivo-enterprise-flags ConfigMap. OFF is a safe hold, not a teardown: every learner keeps their individually attributable subscription and every paid position prices at list (0% off) under the auditable household-flat-list.v1 ledger version. Entitlements never read discount state, so flipping either way cannot touch learner access.",
+    surface: "enterprise",
+    riskBand: "medium",
     defaultValue: false,
   },
 };

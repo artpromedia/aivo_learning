@@ -163,6 +163,18 @@ data:
   # Keep in LOCKSTEP with infra/k8s/web/base/feature-flags-configmap.yaml
   # (scripts/ci/check-flag-parity.mjs enforces it).
   AIVO_FEATURE_LESSON_EXPLAINER_STORYBOARD_PILOT: "false"
+  # ── Household multi-learner billing (design handoff 01–09) ───────────────
+  # Graduated additional-learner discount ladder (household-graduated.v3:
+  # paid positions 1/2/3/4/5+ → 0/15/25/35/40%), consumed by billing-svc
+  # (householdDiscountPolicyEnabled). Dark launch: OFF until the migration
+  # dry-run report is clean and the rollout flips this value. OFF is a safe
+  # hold, never a teardown — every learner keeps an individually attributable
+  # subscription, every paid position prices at list (0% off) under the
+  # auditable household-flat-list.v1 ledger version, and entitlements never
+  # read discount state. In dev/test an ABSENT value resolves ON so the real
+  # ladder is exercised; in production absent resolves OFF (this entry is the
+  # deliberate deploy-state record either way).
+  AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY: "false"
   # The Role Home Framework wave flags (AIVO_FEATURE_HOME_FRAMEWORK_W2..W5)
   # were removed in the W6 cleanup: the recomposed role homes are the only
   # composition, so the flags no longer exist in @aivo/feature-flags.

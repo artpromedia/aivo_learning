@@ -1416,7 +1416,15 @@
       "canceledNotice": "Le paiement a été annulé — votre carte n’a pas été débitée. Choisissez un forfait quand vous serez prêt.",
       "trialNoCard": "Aucune carte requise maintenant : vous choisissez de continuer à la fin de votre essai.",
       "trialBillingNoCard": "Rien n'est facturé sauf si vous ajoutez un moyen de paiement après la fin de votre essai le {date}.",
-      "consentLabelNoCard": "Je comprends que mon essai gratuit commence maintenant et que rien n'est facturé sauf si j'ajoute un moyen de paiement pour continuer après le {date}."
+      "consentLabelNoCard": "Je comprends que mon essai gratuit commence maintenant et que rien n'est facturé sauf si j'ajoute un moyen de paiement pour continuer après le {date}.",
+      "summaryTitle": "Récapitulatif de commande",
+      "summaryPlanLine": "{name} — {plan}, mensuel",
+      "summaryYourLearner": "Votre apprenant",
+      "summaryDiscountLabel": "Remise apprenant supplémentaire",
+      "summaryFirstPaidNote": "— apprenant payant {position}",
+      "summaryDiscountAuto": "appliquée automatiquement selon la position dans le foyer",
+      "summaryTotalLabel": "Total mensuel de votre foyer",
+      "ladderBody": "{name} : un apprenant, un abonnement. Ajoutez d'autres apprenants plus tard et chacun économise davantage — automatiquement, sur le prix de son propre forfait :"
     },
     "school": {
       "title": "À quelle école va {name} ?",
@@ -7503,6 +7511,34 @@
         "primaryHref": "/signup?plan=free",
         "secondary": "Parler à notre équipe",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "Économies du foyer",
+        "title": "Chaque apprenant supplémentaire coûte moins cher",
+        "body": "Chaque enfant a son propre abonnement apprenant, sur le forfait que vous choisissez pour lui. Les remises « apprenant supplémentaire » s'appliquent automatiquement au prix du forfait de chaque apprenant.",
+        "priceOnlyNote": "Les économies ne changent que le prix. Chaque apprenant conserve son forfait, ses tuteurs et l'accompagnement complet.",
+        "fullPrice": "plein tarif",
+        "save": "économisez {percent} %",
+        "positionRow": "Apprenant {position}",
+        "estimatorTitle": "Estimez le total de votre foyer",
+        "estimatorSub": "Choisissez un forfait par apprenant — les remises s'appliquent automatiquement selon la position.",
+        "monthly": "Mensuel",
+        "annual": "Annuel · 2 mois offerts",
+        "learnerLabel": "Apprenant {index}",
+        "addLearner": "+ Ajouter un autre apprenant",
+        "removeLearner": "Retirer l'apprenant {index}",
+        "positionPill": "Apprenant payant {position}",
+        "positionNote": "Position d'apprenant payant {position}. Les positions peuvent changer quand des apprenants payants arrivent ou partent.",
+        "noDiscount": "prix catalogue",
+        "percentOff": "−{percent} %",
+        "totalLabelMonthly": "Total mensuel de votre foyer",
+        "totalLabelAnnual": "Total annuel de votre foyer",
+        "savingsLabel": "Économies du foyer",
+        "perMonth": "/mois",
+        "perYear": "/an",
+        "totalAria": "Total de votre foyer ({interval}) : {total}. Économies du foyer : {savings}.",
+        "rowAria": "{label}, abonnement apprenant individuel {plan}. Apprenant payant {position}. Prix catalogue {list}. Remise apprenant supplémentaire de {percent} pour cent, soit moins {amount}. Net {net}.",
+        "previewNote": "Les prix de l'estimateur sont un aperçu. Le prix exact de chaque apprenant est confirmé au paiement."
       }
     },
     "tutorsPage": {

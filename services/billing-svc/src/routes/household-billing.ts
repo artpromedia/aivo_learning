@@ -1,6 +1,7 @@
 /**
  * Household multi-learner billing API.
  *
+ *   GET  /api/billing/households/mine/summary
  *   GET  /api/billing/households/:householdId/summary
  *   POST /api/billing/learners/:learnerId/price-preview      { planId, billingInterval }
  *   POST /api/billing/learners/:learnerId/checkout           { previewId, termsAccepted }
@@ -203,43 +204,47 @@ function sendHouseholdError(err: unknown, reply: FastifyReply): boolean {
 
 export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): void {
   // ── household summary ─────────────────────────────────────────────────────
-  // `:householdId` is a household billing account id, or the literal "mine"
-  // to resolve (and lazily create) the authenticated parent's own household —
-  // the parent app never needs to know the id up front.
+  // Two registrations, one contract. The literal `/mine/summary` route
+  // resolves (and lazily creates) the authenticated parent's OWN household —
+  // the parent app never needs to know the account id up front — while the
+  // `:householdId` route serves the owner or a tenant-scoped admin by id.
+  // Fastify always prefers the static path over the param path, so `mine`
+  // can never be shadowed by (or read as) an account id.
+  app.get("/api/billing/households/mine/summary", async (req, reply) => {
+    const user = await requireAuth(req, reply);
+    if (!user) return;
+    // Billing managers only: a learner, caregiver, or teacher token must
+    // never see (or lazily mint) a household billing account. Same
+    // posture as the tenant billing routes' BILLING_MANAGER_ROLES.
+    if (user.role !== "PARENT" && !PRIVILEGED.has(user.role)) {
+      return reply
+        .status(403)
+        .send({ error: "Household billing is only visible to the billing owner" });
+    }
+    if (!user.sub) return reply.status(403).send({ error: "No billing owner identity" });
+    const own = await ensureHouseholdBillingAccount(db, {
+      accountOwnerId: user.sub,
+      tenantId: user.tenantId ?? null,
+    });
+    return buildHouseholdSummary(db, own.id);
+  });
+
   app.get<{ Params: { householdId: string } }>(
     "/api/billing/households/:householdId/summary",
     async (req, reply) => {
       const user = await requireAuth(req, reply);
       if (!user) return;
-      let householdId = req.params.householdId;
-      if (householdId === "mine") {
-        // Billing managers only: a learner, caregiver, or teacher token must
-        // never see (or lazily mint) a household billing account. Same
-        // posture as the tenant billing routes' BILLING_MANAGER_ROLES.
-        if (user.role !== "PARENT" && !PRIVILEGED.has(user.role)) {
-          return reply
-            .status(403)
-            .send({ error: "Household billing is only visible to the billing owner" });
-        }
-        if (!user.sub) return reply.status(403).send({ error: "No billing owner identity" });
-        const own = await ensureHouseholdBillingAccount(db, {
-          accountOwnerId: user.sub,
-          tenantId: user.tenantId ?? null,
-        });
-        householdId = own.id;
-      } else {
-        const account = await loadHouseholdAccount(db, householdId);
-        if (!account) return reply.status(404).send({ error: "Household not found" });
-        const isOwner = user.sub === account.accountOwnerId;
-        const isScopedAdmin = PRIVILEGED.has(user.role) && adminScopeAllows(user, account.tenantId);
-        if (!isOwner && !isScopedAdmin) {
-          return reply
-            .status(403)
-            .send({ error: "Household billing is only visible to the billing owner" });
-        }
+      const householdId = req.params.householdId;
+      const account = await loadHouseholdAccount(db, householdId);
+      if (!account) return reply.status(404).send({ error: "Household not found" });
+      const isOwner = user.sub === account.accountOwnerId;
+      const isScopedAdmin = PRIVILEGED.has(user.role) && adminScopeAllows(user, account.tenantId);
+      if (!isOwner && !isScopedAdmin) {
+        return reply
+          .status(403)
+          .send({ error: "Household billing is only visible to the billing owner" });
       }
-      const summary = await buildHouseholdSummary(db, householdId);
-      return summary;
+      return buildHouseholdSummary(db, householdId);
     },
   );
 

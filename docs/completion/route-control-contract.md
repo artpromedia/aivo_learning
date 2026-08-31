@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 310 | 243 | 654 |
+| apps/web | 312 | 243 | 667 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 82 (82 registered) | — | 305 |
-| **Repo** | **377 + 82 screens** | **267** | **1484** |
+| **Repo** | **379 + 82 screens** | **267** | **1497** |
 
 ## apps/web
 
@@ -196,8 +196,10 @@ this contract — drift means an unreviewed surface shipped.
 | `/onboarding/learner/school` | parent | confirmAffiliation (service → services/identity-svc)<br>resolveAffiliation (service → services/identity-svc) |
 | `/onboarding/official-record` | parent | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff) |
 | `/onboarding/pin-gate` | parent | listLearnersForParent (service → services/family-svc)<br>requestPinHelp (service → services/family-svc) |
-| `/onboarding/plan` | parent | — |
+| `/onboarding/plan` | parent | getHouseholdBillingCatalog (service → services/billing-svc)<br>getLearnerPricePreview (service → services/billing-svc) |
 | `/parent` | parent | — |
+| `/parent/billing` | parent | cancelHouseholdLearnerSubscription (service → services/billing-svc)<br>getHouseholdSummary (service → services/billing-svc)<br>getLearnerCancellationPreview (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>restoreHouseholdLearnerSubscription (service → services/billing-svc) |
+| `/parent/billing/add-learner` | parent | getHouseholdBillingCatalog (service → services/billing-svc)<br>getHouseholdSummary (service → services/billing-svc)<br>getLearnerPricePreview (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>startHouseholdLearnerCheckout (service → services/billing-svc) |
 | `/parent/billing/success` | parent | — |
 | `/parent/billing/upgrade` | parent | getFocusEntitlement (next-local → web-bff)<br>getLearnerPlan (service → services/billing-svc)<br>getLearnerSubjects (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>redeemCoupon (service → services/billing-svc)<br>setLearnerSubjects (service → services/billing-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>startLearnerCheckout (service → services/billing-svc)<br>validateCoupon (service → services/billing-svc) |
 | `/parent/calendar` | parent | createCalendarEvent (service → services/family-svc)<br>listCalendarEvents (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc)<br>listSessions (service → services/family-svc) |
@@ -249,7 +251,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/learner-profile` | public | — |
 | `/platform/teams` | public | — |
 | `/platform/tour` | public | — |
-| `/pricing` | public | — |
+| `/pricing` | public | getHouseholdBillingCatalog (service → services/billing-svc) |
 | `/privacy` | public | — |
 | `/profile-review/[learnerId]` | staff | — |
 | `/providers/me/services` | staff | — |

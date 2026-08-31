@@ -1788,7 +1788,7 @@ export const getHouseholdSummary = (): Promise<Result<HouseholdSummary>> =>
         householdTotalCents: 0,
         annualHouseholdTotalCents: 0,
         heldMonthlySavingsCents: null,
-        calculatedAt: new Date().toISOString(),
+        calculatedAt: "",
         subscriptions: [],
       }));
 

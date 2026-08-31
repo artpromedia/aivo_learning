@@ -1416,7 +1416,15 @@
       "canceledNotice": "结账已取消——您的银行卡没有被扣款。准备好后再选择方案即可。",
       "trialNoCard": "现在无需银行卡：试用结束时由您决定是否继续。",
       "trialBillingNoCard": "除非您在试用于{date}结束后添加付款方式，否则不会产生任何费用。",
-      "consentLabelNoCard": "我了解免费试用现在开始，除非我在{date}之后添加付款方式以继续使用，否则不会被收费。"
+      "consentLabelNoCard": "我了解免费试用现在开始，除非我在{date}之后添加付款方式以继续使用，否则不会被收费。",
+      "summaryTitle": "订单摘要",
+      "summaryPlanLine": "{name} — {plan}，按月",
+      "summaryYourLearner": "您的学习者",
+      "summaryDiscountLabel": "新增学习者折扣",
+      "summaryFirstPaidNote": "— 付费学习者 {position}",
+      "summaryDiscountAuto": "按家庭位置自动应用",
+      "summaryTotalLabel": "您家庭的每月总额",
+      "ladderBody": "{name} 是一位学习者、一份订阅。之后添加更多学习者，每位都会在自己方案的价格上自动省得更多："
     },
     "school": {
       "title": "{name}在哪里上学？",
@@ -7503,6 +7511,34 @@
         "primaryHref": "/signup?plan=free",
         "secondary": "联系我们的团队",
         "secondaryHref": "/contact"
+      },
+      "household": {
+        "eyebrow": "家庭优惠",
+        "title": "每多一位学习者，费用就更低",
+        "body": "每个孩子都拥有独立的学习者订阅，使用您为其选择的方案。新增学习者折扣会自动应用于该学习者自己的方案价格。",
+        "priceOnlyNote": "优惠只改变价格。每位学习者保留自己的方案、辅导老师和完整支持。",
+        "fullPrice": "全额定价",
+        "save": "省 {percent}%",
+        "positionRow": "学习者 {position}",
+        "estimatorTitle": "估算您的家庭总费用",
+        "estimatorSub": "为每位学习者选择方案——折扣按位置自动应用。",
+        "monthly": "按月",
+        "annual": "按年 · 免 2 个月",
+        "learnerLabel": "学习者 {index}",
+        "addLearner": "+ 再添加一位学习者",
+        "removeLearner": "移除学习者 {index}",
+        "positionPill": "付费学习者 {position}",
+        "positionNote": "付费学习者位置 {position}。当付费学习者加入或离开时，位置可能变化。",
+        "noDiscount": "定价",
+        "percentOff": "省{percent}%",
+        "totalLabelMonthly": "您家庭的每月总额",
+        "totalLabelAnnual": "您家庭的每年总额",
+        "savingsLabel": "家庭共省",
+        "perMonth": "/月",
+        "perYear": "/年",
+        "totalAria": "您家庭的总额（{interval}）为 {total}。家庭共省 {savings}。",
+        "rowAria": "{label}，{plan} 独立学习者订阅。付费学习者 {position}。定价 {list}。新增学习者折扣 {percent}%，减 {amount}。实付 {net}。",
+        "previewNote": "估算器价格仅供预览。每位学习者的确切价格在结账时确认。"
       }
     },
     "tutorsPage": {
