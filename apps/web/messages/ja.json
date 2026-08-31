@@ -7537,6 +7537,8 @@
         "perMonth": "/月",
         "perYear": "/年",
         "totalAria": "ご家庭の合計（{interval}）は {total}。ご家庭の割引額は {savings} です。",
+        "intervalMonthly": "月払い",
+        "intervalAnnual": "年払い",
         "rowAria": "{label}、{plan} の個別学習者サブスクリプション。有料学習者 {position}。通常価格 {list}。追加学習者割引 {percent}%、マイナス {amount}。実額 {net}。",
         "previewNote": "見積もりの料金はプレビューです。各学習者の正確な料金はチェックアウト時に確定します。"
       }

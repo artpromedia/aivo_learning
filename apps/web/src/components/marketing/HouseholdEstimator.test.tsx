@@ -34,6 +34,9 @@ vi.mock("next-intl", () => {
       if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
       return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
     },
+    // The estimator localizes position badges via useLocale; this suite pins
+    // the English rendering against the real en.json.
+    useLocale: () => "en",
   };
 });
 

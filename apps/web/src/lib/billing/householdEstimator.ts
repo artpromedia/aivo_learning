@@ -120,18 +120,62 @@ export function formatCents(cents: number): string {
   return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
 }
 
-/** 1 → "1st", 2 → "2nd", 3 → "3rd", 4 → "4th", 11 → "11th", 22 → "22nd". */
-export function ordinal(n: number): string {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  switch (n % 10) {
-    case 1:
-      return `${n}st`;
-    case 2:
-      return `${n}nd`;
-    case 3:
-      return `${n}rd`;
-    default:
-      return `${n}th`;
+// Written-out ordinals where the numeral+suffix pattern doesn't exist.
+// Positions past the table fall back to a numeral form that still reads as
+// an ordinal badge; household positions are single digits in practice.
+const AR_ORDINALS: Record<number, string> = {
+  1: "الأول", 2: "الثاني", 3: "الثالث", 4: "الرابع", 5: "الخامس",
+  6: "السادس", 7: "السابع", 8: "الثامن", 9: "التاسع", 10: "العاشر",
+};
+const HI_ORDINALS: Record<number, string> = {
+  1: "पहला", 2: "दूसरा", 3: "तीसरा", 4: "चौथा", 5: "पाँचवाँ", 6: "छठा",
+};
+
+/**
+ * Paid-learner position badge in the interface language: en 2 → "2nd",
+ * es → "2.º", fr → "2e", de → "2.", pt → "2º", zh → "第2位", ja → "2人目",
+ * ko → "2번째", ar → "الثاني", hi → "दूसरा". The open-ended ladder tier
+ * appends "+" at the call site, so every form must read with a trailing "+"
+ * ("5th+", "5.º+", "5人目+"). The locale defaults to English because the
+ * parent-app billing surfaces render English copy today; the localized
+ * marketing/onboarding templates pass `useLocale()` so a translated
+ * sentence never carries an English ordinal token.
+ */
+export function ordinal(n: number, locale: string = "en"): string {
+  // String() guards point-free call sites (`.map(ordinal)` passes the array
+  // index here) — any non-string collapses to the English default branch.
+  switch (String(locale).toLowerCase().split("-")[0]) {
+    case "es":
+      return `${n}.º`;
+    case "pt":
+      return `${n}º`;
+    case "de":
+      return `${n}.`;
+    case "fr":
+      return n === 1 ? "1er" : `${n}e`;
+    case "zh":
+      return `第${n}位`;
+    case "ja":
+      return `${n}人目`;
+    case "ko":
+      return `${n}번째`;
+    case "ar":
+      return AR_ORDINALS[n] ?? `رقم ${n}`;
+    case "hi":
+      return HI_ORDINALS[n] ?? `${n}वाँ`;
+    default: {
+      const mod100 = n % 100;
+      if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+      switch (n % 10) {
+        case 1:
+          return `${n}st`;
+        case 2:
+          return `${n}nd`;
+        case 3:
+          return `${n}rd`;
+        default:
+          return `${n}th`;
+      }
+    }
   }
 }

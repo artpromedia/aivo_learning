@@ -7537,6 +7537,8 @@
         "perMonth": "/Monat",
         "perYear": "/Jahr",
         "totalAria": "Summe deines Haushalts ({interval}): {total}. Haushaltsersparnis: {savings}.",
+        "intervalMonthly": "monatlich",
+        "intervalAnnual": "jährlich",
         "rowAria": "{label}, individuelles Lernenden-Abo {plan}. Bezahlte:r Lernende:r {position}. Listenpreis {list}. Rabatt für weitere Lernende {percent} Prozent, minus {amount}. Netto {net}.",
         "previewNote": "Die Preise im Rechner sind eine Vorschau. Der genaue Preis jedes Kindes wird beim Bezahlen bestätigt."
       }

@@ -13171,6 +13171,8 @@
         "perMonth": "/mo",
         "perYear": "/yr",
         "totalAria": "Your household {interval} total {total}. Household savings {savings}.",
+        "intervalMonthly": "monthly",
+        "intervalAnnual": "annual",
         "rowAria": "{label}, {plan} individual learner subscription. {position} paid learner. List {list}. Additional learner discount {percent} percent, minus {amount}. Net {net}.",
         "previewNote": "Estimator prices are a preview. Each learner's exact price is confirmed at checkout."
       }

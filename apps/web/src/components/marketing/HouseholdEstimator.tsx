@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import {
@@ -56,18 +56,18 @@ export function HouseholdSavingsSection() {
 type Translate = ReturnType<typeof useTranslations>;
 
 /** Ladder rows from the served tiers: "1st learner · full list price", "2nd learner · save 15%", … */
-function ladderEntries(policy: { tiers: api.HouseholdDiscountTierWire[] }) {
+function ladderEntries(policy: { tiers: api.HouseholdDiscountTierWire[] }, locale: string) {
   const entries: { key: string; label: string; percent: number }[] = [];
   for (const tier of policy.tiers) {
     if (tier.paidLearnerPositionTo == null) {
       entries.push({
         key: `p${tier.paidLearnerPositionFrom}plus`,
-        label: `${ordinal(tier.paidLearnerPositionFrom)}+`,
+        label: `${ordinal(tier.paidLearnerPositionFrom, locale)}+`,
         percent: tier.percentageOff,
       });
     } else {
       for (let p = tier.paidLearnerPositionFrom; p <= tier.paidLearnerPositionTo; p += 1) {
-        entries.push({ key: `p${p}`, label: ordinal(p), percent: tier.percentageOff });
+        entries.push({ key: `p${p}`, label: ordinal(p, locale), percent: tier.percentageOff });
       }
     }
   }
@@ -83,7 +83,8 @@ function LadderExplainer({
   policy: { version: string; tiers: api.HouseholdDiscountTierWire[] };
   examplePlan: EstimatorPlanOption;
 }) {
-  const entries = ladderEntries(policy);
+  const locale = useLocale();
+  const entries = ladderEntries(policy, locale);
   return (
     <div className="rounded-[24px] border border-emerald-100 bg-emerald-50 p-7 sm:p-8">
       <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-emerald-600">{t("eyebrow")}</p>
@@ -130,6 +131,7 @@ function Estimator({
   policy: { version: string; tiers: api.HouseholdDiscountTierWire[] };
   plans: EstimatorPlanOption[];
 }) {
+  const locale = useLocale();
   const [interval, setInterval] = React.useState<EstimatorInterval>("monthly");
   const [rows, setRows] = React.useState<{ key: number; planId: string }[]>([
     { key: 1, planId: plans[0].id },
@@ -186,7 +188,7 @@ function Estimator({
           const rowAria = t("rowAria", {
             label,
             plan: plan.name,
-            position: ordinal(computed.paidLearnerPosition),
+            position: ordinal(computed.paidLearnerPosition, locale),
             list: formatCents(computed.listAmountCents),
             percent: computed.percentOff,
             amount: formatCents(computed.discountAmountCents),
@@ -221,10 +223,10 @@ function Estimator({
                 })}
               </div>
               <span
-                aria-label={t("positionNote", { position: ordinal(computed.paidLearnerPosition) })}
+                aria-label={t("positionNote", { position: ordinal(computed.paidLearnerPosition, locale) })}
                 className="rounded-pill bg-[#F1F5F9] px-3 py-1 text-[11.5px] font-bold text-[#475569]"
               >
-                {t("positionPill", { position: ordinal(computed.paidLearnerPosition) })}
+                {t("positionPill", { position: ordinal(computed.paidLearnerPosition, locale) })}
                 {" · "}
                 {computed.percentOff === 0 ? t("noDiscount") : t("percentOff", { percent: computed.percentOff })}
               </span>
@@ -263,7 +265,9 @@ function Estimator({
           role="status"
           aria-live="polite"
           aria-label={t("totalAria", {
-            interval: interval === "annual" ? "annual" : "monthly",
+            // Localized interval word — the aria sentence is already in the
+            // interface language, so the interpolation must be too.
+            interval: interval === "annual" ? t("intervalAnnual") : t("intervalMonthly"),
             total: formatCents(estimate.totalCents),
             savings: formatCents(estimate.savingsCents),
           })}

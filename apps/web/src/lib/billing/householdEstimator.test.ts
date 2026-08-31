@@ -112,8 +112,34 @@ describe("formatting", () => {
     expect(formatCents(18395)).toBe("$183.95");
   });
   it("ordinals handle teens and the 21st+ endings", () => {
-    expect([1, 2, 3, 4, 5, 11, 12, 13, 21, 22, 23].map(ordinal)).toEqual([
+    expect([1, 2, 3, 4, 5, 11, 12, 13, 21, 22, 23].map((n) => ordinal(n))).toEqual([
       "1st", "2nd", "3rd", "4th", "5th", "11th", "12th", "13th", "21st", "22nd", "23rd",
     ]);
+  });
+  it("a non-string in the locale slot collapses to English instead of crashing", () => {
+    // Untyped callers (`.map(ordinal)` hands the array index to the locale
+    // parameter) must land in the English branch, never throw.
+    expect((ordinal as unknown as (n: number, l: unknown) => string)(2, 1)).toBe("2nd");
+  });
+  it("position badges render in the interface language, composing with the ladder '+'", () => {
+    // The templates place {position} as a badge; every form must also read
+    // with a trailing "+" for the open-ended tier ("5th+", "5.º+", "5人目+").
+    expect(ordinal(2, "es")).toBe("2.º");
+    expect(ordinal(2, "pt")).toBe("2º");
+    expect(ordinal(2, "de")).toBe("2.");
+    expect(ordinal(1, "fr")).toBe("1er");
+    expect(ordinal(2, "fr")).toBe("2e");
+    expect(ordinal(2, "zh")).toBe("第2位");
+    expect(ordinal(2, "ja")).toBe("2人目");
+    expect(ordinal(2, "ko")).toBe("2번째");
+    expect(ordinal(2, "ar")).toBe("الثاني");
+    expect(ordinal(2, "hi")).toBe("दूसरा");
+    // Regional variants resolve by language ("pt-BR" → pt); positions past
+    // the written-out tables fall back to an ordinal-reading numeral form.
+    expect(ordinal(5, "pt-BR")).toBe("5º");
+    expect(ordinal(11, "ar")).toBe("رقم 11");
+    expect(ordinal(7, "hi")).toBe("7वाँ");
+    // An unknown locale keeps the English suffixes rather than crashing.
+    expect(ordinal(3, "xx")).toBe("3rd");
   });
 });

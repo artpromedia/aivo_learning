@@ -7537,6 +7537,8 @@
         "perMonth": "/mês",
         "perYear": "/ano",
         "totalAria": "Total da sua família ({interval}): {total}. Economia da família: {savings}.",
+        "intervalMonthly": "mensal",
+        "intervalAnnual": "anual",
         "rowAria": "{label}, assinatura individual de aluno {plan}. Aluno pagante {position}. Preço de tabela {list}. Desconto por aluno adicional de {percent} por cento, menos {amount}. Líquido {net}.",
         "previewNote": "Os preços do estimador são uma prévia. O preço exato de cada aluno é confirmado no checkout."
       }

@@ -7537,6 +7537,8 @@
         "perMonth": "/شهر",
         "perYear": "/سنة",
         "totalAria": "إجمالي أسرتك ({interval}) هو {total}. توفير الأسرة {savings}.",
+        "intervalMonthly": "شهري",
+        "intervalAnnual": "سنوي",
         "rowAria": "{label}، اشتراك متعلم فردي {plan}. متعلم مدفوع {position}. سعر القائمة {list}. خصم المتعلم الإضافي {percent} بالمئة، ناقص {amount}. الصافي {net}.",
         "previewNote": "أسعار الحاسبة معاينة فقط. يُؤكَّد السعر الدقيق لكل متعلم عند الدفع."
       }
