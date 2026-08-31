@@ -856,11 +856,13 @@ export interface ControllerApi {
   };
   /**
    * The account's own language preferences — the SAME self-scoped product
-   * route the app reads on sign-in (`/api/account/language-preferences`), so
-   * healing goes through the identical store that reconciles the device.
-   * Optional like every capability group: absent while the contract declares
-   * `canonical.accountLanguage`, the run emits an honest failing
-   * postcondition instead of a silent pass.
+   * route the app reads on sign-in (`/api/account/language-preferences`).
+   * The route's store is TRANSPORT-KEYED (web cookie → identity-svc store;
+   * native Bearer, the device's transport → web-local twin), so the heal
+   * calls these once per transport session — the implementation only relays
+   * whatever `session` it is handed. Optional like every capability group:
+   * absent while the contract declares `canonical.accountLanguage`, the run
+   * emits an honest failing postcondition instead of a silent pass.
    */
   language?: {
     /** GET — the STORED uiLocale ("" when nothing is stored yet). */
@@ -1544,6 +1546,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // this account — across runs, forever (run 33321090261: 30 flows on all five
   // shards failed on «مرحبًا بعودتك» while the ids kept passing). Converge and
   // preflight heal it; verify-only verbs report the drift without writing.
+  //
+  // TRANSPORT-KEYED STORES (run 33355540887's onion layer): the product route
+  // picks its repository from the REQUEST — a web cookie session carries an
+  // accessToken and resolves the identity-svc store, while the app's native
+  // Bearer transport (no cookie) resolves the WEB-LOCAL twin keyed by the
+  // identity user id. The Maestro device reconciles through the Bearer path,
+  // so its poison lives ONLY in the web-local store and a cookie-session read
+  // honestly answers "no stored row" while the device keeps rendering Arabic.
+  // Heal under BOTH transports; each store is its own fact in the detail.
   if (session && canonical.accountLanguage && sel("parent.primary")) {
     const want = canonical.accountLanguage.uiLocale;
     if (!api.language) {
@@ -1553,34 +1564,42 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         `capability-absent: contract requires uiLocale=${want} but this entrypoint wired no ControllerApi.language — the stored locale can be neither read nor healed`,
       );
     } else {
-      try {
-        const before = await api.language.read(session);
+      const facts: string[] = [];
+      let langOk = true;
+      const healOne = async (label: string, s: Session): Promise<void> => {
+        const before = await api.language!.read(s);
         const drifted = before.stored && before.uiLocale !== want;
         if (!drifted) {
-          postcondition(
-            "parent.uiLocale",
-            true,
-            before.stored
-              ? `uiLocale=${want} as required`
-              : `no stored row — the resolver falls back to ${want}; nothing to heal`,
-          );
-        } else if (convergesMutable) {
-          await api.language.set(session, want);
-          const after = await api.language.read(session);
-          postcondition(
-            "parent.uiLocale",
-            after.uiLocale === want,
-            after.uiLocale === want
-              ? `healed: stored uiLocale ${before.uiLocale} → ${want} (re-read confirms)`
-              : `HEAL FAILED: PATCH accepted but the re-read answers ${after.uiLocale || "(none)"}, want ${want}`,
-          );
-        } else {
-          postcondition(
-            "parent.uiLocale",
-            false,
-            `drifted: stored uiLocale=${before.uiLocale}, contract requires ${want} — verb=${verb} never writes; run converge (or a lane preflight) to heal`,
-          );
+          facts.push(`${label}: ${before.stored ? `uiLocale=${want} as required` : "no stored row"}`);
+          return;
         }
+        if (!convergesMutable) {
+          langOk = false;
+          facts.push(`${label}: drifted uiLocale=${before.uiLocale}, want ${want} — verb=${verb} never writes; run converge (or a lane preflight) to heal`);
+          return;
+        }
+        await api.language!.set(s, want);
+        const after = await api.language!.read(s);
+        if (after.uiLocale === want) {
+          facts.push(`${label}: healed ${before.uiLocale} → ${want} (re-read confirms)`);
+        } else {
+          langOk = false;
+          facts.push(`${label}: HEAL FAILED — PATCH accepted but the re-read answers ${after.uiLocale || "(none)"}, want ${want}`);
+        }
+      };
+      try {
+        // Native first — it is the transport the device actually reconciles
+        // under, and a mint failure here is a finding (the app signs in this
+        // exact way), never a silent skip.
+        try {
+          const native = await api.family.tokenSession(parentEmail, parentPassword);
+          await healOne("native(bearer→web-local store)", native);
+        } catch (err) {
+          langOk = false;
+          facts.push(`native: token session mint failed — ${err instanceof Error ? err.message : String(err)}`);
+        }
+        await healOne("web(cookie→identity store)", session);
+        postcondition("parent.uiLocale", langOk, facts.join(" · "));
       } catch (err) {
         postcondition(
           "parent.uiLocale",
