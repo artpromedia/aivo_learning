@@ -100,6 +100,17 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // family plan switch). ?learnerId preselects the learner whose plan is
     // managed and ?plan preselects the target plan — both consumed by Billing.
     "billing/upgrade": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId", "plan"] },
+    // Household billing center (web /parent/billing, design 04): one row per
+    // learner subscription with the server-computed positions and the
+    // additional learner discount. The mobile Billing screen renders the SAME
+    // canonical subscription state (the household summary is server-
+    // authoritative for both surfaces); ?learnerId preselects the learner.
+    billing: { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId"] },
+    // Add-another-learner journey (web /parent/billing/add-learner, design
+    // 03). Mobile lands on the Billing screen: paid-plan purchases on mobile
+    // ride the STORE rails (never Stripe checkout), so the web journey's
+    // quote/consent steps have no mobile twin by design.
+    "billing/add-learner": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId"] },
     // Post-checkout Stripe redirect landing — mobile returns to the same billing
     // screen, which reflects the updated plan once the webhook activates it.
     "billing/success": { mobileScreen: "billing", component: "Billing", queryKeys: ["learnerId", "plan"] },
