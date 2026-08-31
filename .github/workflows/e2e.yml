@@ -157,6 +157,33 @@ jobs:
           echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
           npx playwright install chromium
 
+      # The two HEAVIEST single-server loads run ISOLATED first, each on its
+      # own fresh dev server. The 8-way shard split below was still not
+      # enough once the learner-redesign a11y matrix and the PIN sign-in
+      # journey sorted into the SAME tail shard (sharding is file-granular):
+      # that one dev server paid first-compiles for every learner route
+      # family plus /signin/learner (~6k modules), degraded to 45–93s
+      # responses, and the VM was reclaimed mid-run — main run 33381643353
+      # and branch run 33388509234 both died there ("The runner has received
+      # a shutdown signal", exit 143), taking shard 8 and the district
+      # certification step down as skipped with them. Per the standing
+      # remedy ("move the heavy files into their own invocation"): each file
+      # runs here as its own named blocking step — an explicit path, so a
+      # rename fails loudly on "no tests found" instead of silently dropping
+      # a suite — and the sharded steps below exclude exactly these two
+      # files via E2E_UI_ISOLATE_HEAVY (playwright.config.ts), so nothing
+      # runs twice and nothing can fall out of CI. Isolation also restores
+      # the sign-in spec's documented cold-compile model: its 300s budget
+      # was sized for first-hit compiles on a FRESH server, not for landing
+      # on a server already carrying the whole learner route family.
+      - name: Learner redesign a11y matrix — isolated fresh dev server (blocking)
+        working-directory: e2e
+        run: npx playwright test tests/ui/learner-redesign-a11y.ui.spec.ts --project=ui-chromium
+
+      - name: Learner PIN sign-in journey — isolated fresh dev server (blocking)
+        working-directory: e2e
+        run: npx playwright test tests/ui/learner-signin-journey.ui.spec.ts --project=ui-chromium
+
       # SHARDED ×8 (was ×4), for the same measured reason plus the learner
       # redesign's added surface: one `next dev` serving the whole ui-chromium
       # suite accumulates live-referenced compile memory across every page
@@ -170,40 +197,56 @@ jobs:
       # per-action timeouts and job-clock/runner reclaim, every executed test
       # still green. Each shard is a separate invocation booting a FRESH dev
       # server (reuseExistingServer is false under CI), so per-shard RSS and
-      # first-compile load stay bounded to its own slice; doubling the shard
-      # count halves the routes each fresh server must compile, keeping any one
-      # shard well short of the limits. If a shard ever dies this way again,
-      # split further or move the heavy files into their own invocation.
+      # first-compile load stay bounded to its own slice; the two heaviest
+      # files are isolated above and excluded here (E2E_UI_ISOLATE_HEAVY),
+      # keeping any one shard well short of the limits. If a shard ever dies
+      # this way again, split further or isolate the next-heaviest file.
       - name: Real-browser UI-login journeys — shard 1/8 (blocking)
         working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
         run: npx playwright test --project=ui-chromium --shard=1/8
 
       - name: Real-browser UI-login journeys — shard 2/8 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
         run: npx playwright test --project=ui-chromium --shard=2/8
 
       - name: Real-browser UI-login journeys — shard 3/8 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
         run: npx playwright test --project=ui-chromium --shard=3/8
 
       - name: Real-browser UI-login journeys — shard 4/8 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
         run: npx playwright test --project=ui-chromium --shard=4/8
 
       - name: Real-browser UI-login journeys — shard 5/8 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
         run: npx playwright test --project=ui-chromium --shard=5/8
 
       - name: Real-browser UI-login journeys — shard 6/8 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
         run: npx playwright test --project=ui-chromium --shard=6/8
 
       - name: Real-browser UI-login journeys — shard 7/8 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
         run: npx playwright test --project=ui-chromium --shard=7/8
 
       - name: Real-browser UI-login journeys — shard 8/8 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_UI_ISOLATE_HEAVY: "1"
         run: npx playwright test --project=ui-chromium --shard=8/8
 
       # District dashboard RELEASE CERTIFICATION (2026-08 outage class):

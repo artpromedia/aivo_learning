@@ -88,6 +88,23 @@ export default defineConfig({
     {
       name: "ui-chromium",
       testMatch: /tests[\\/]ui[\\/].*\.ui\.spec\.ts/,
+      // The learner-redesign a11y matrix and the PIN sign-in journey are the
+      // suite's two heaviest single-server loads: between them one dev server
+      // pays first-compiles for every learner route family PLUS
+      // /signin/learner (~6k modules). File-granular sharding sorts both into
+      // the same tail shard, and that one server degraded to 45–93s responses
+      // until the VM was reclaimed mid-run — main run 33381643353 and branch
+      // run 33388509234 both died there ("The runner has received a shutdown
+      // signal", exit 143). E2E_UI_ISOLATE_HEAVY=1 (set ONLY by e2e.yml's
+      // sharded UI steps) excludes the two files from the shard split; the
+      // same workflow runs each file as its own named blocking invocation on
+      // a FRESH dev server — exactly the load model the sign-in spec's 300s
+      // cold-compile budget was sized for. Unset (local dev, the district
+      // certification step, staging lanes, e2e:* scripts) nothing changes:
+      // the full suite is collected.
+      testIgnore: process.env.E2E_UI_ISOLATE_HEAVY
+        ? [/learner-redesign-a11y\.ui\.spec\.ts$/, /learner-signin-journey\.ui\.spec\.ts$/]
+        : [],
       use: {
         ...devices["Desktop Chrome"],
         // UI specs drive forms/navigation — the JSON default would corrupt
