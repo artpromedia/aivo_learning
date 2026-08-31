@@ -80,4 +80,31 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
       });
     },
   );
+
+  /**
+   * Household billing migration DRY-RUN (read-only). Maps every live paid
+   * per-learner assignment onto its prospective household LearnerSubscription
+   * with old amount, new amount, learner position, discount, and household
+   * totals, plus the exception report (missing ownership, provider
+   * quantity > 1, shared provider subscriptions). Writes nothing; the
+   * discount policy itself stays behind AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY.
+   */
+  app.get<{ Querystring: { grandfatherOwnerIds?: string } }>(
+    "/api/internal/reports/household-migration-dry-run",
+    { preHandler: requireServiceToken },
+    async (req, reply) => {
+      if (!db) {
+        return reply
+          .status(503)
+          .send({ error: "billing-svc: database is not provisioned — reporting reads are unavailable" });
+      }
+      const { buildHouseholdMigrationDryRun } = await import("../lib/household-migration.js");
+      const grandfatherOwnerIds = (req.query.grandfatherOwnerIds ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const report = await buildHouseholdMigrationDryRun(db, { grandfatherOwnerIds });
+      return reply.send(report);
+    },
+  );
 }

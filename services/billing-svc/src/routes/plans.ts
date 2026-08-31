@@ -509,6 +509,19 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
         });
       }
       const selfServePlan = body.planId;
+      // P0 guard — one checkout, one learner. Subscriptions are strictly per
+      // learner: a quantity greater than one would charge for several
+      // learners while the resulting entitlement reconciles to only the one
+      // learner in `learnerId`. The legacy `learnerCount` field is accepted
+      // solely as the literal 1 (older clients send it); anything else is
+      // rejected, and it is NEVER forwarded to the provider as a quantity.
+      if (body.learnerCount !== undefined && body.learnerCount !== 1) {
+        return reply.code(400).send({
+          error:
+            "learnerCount is not supported: subscriptions are per learner. " +
+            "Start one checkout per learner (each additional learner gets the household discount).",
+        });
+      }
       // Per-learner subscription terms must be explicitly accepted before we
       // start a paid (trialing) subscription — the parent agrees to the
       // per-learner monthly price once the 30-day trial ends.
@@ -533,7 +546,6 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           selectedSubjects: body.selectedSubjects ?? [],
           successUrl: body.successUrl,
           cancelUrl: body.cancelUrl,
-          learnerCount: body.learnerCount,
           // Durable auto-conversion consent: the accepted terms travel on
           // the subscription metadata and the webhook persists them.
           termsAcceptedAt: new Date(),
@@ -556,7 +568,7 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
           resourceId: session.id,
           details: {
             plan: body.planId,
-            learnerCount: body.learnerCount ?? 1,
+            learnerId: body.learnerId ?? null,
             termsAccepted: true,
             couponCode: body.couponCode ?? null,
           },

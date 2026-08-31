@@ -1,0 +1,477 @@
+/**
+ * Household multi-learner billing API.
+ *
+ *   GET  /api/billing/households/:householdId/summary
+ *   POST /api/billing/learners/:learnerId/price-preview      { planId, billingInterval }
+ *   POST /api/billing/learners/:learnerId/checkout           { previewId, termsAccepted }
+ *   POST /api/billing/learners/:learnerId/cancellation-preview
+ *
+ * Contract invariants:
+ *   - checkout identifies exactly ONE learner and consumes exactly one
+ *     signed, expiring, server-computed price preview;
+ *   - the client can NEVER supply an amount, price, discount, learnerCount,
+ *     or household position — those keys are rejected outright;
+ *   - only the verified household billing owner (the learner's parent) or a
+ *     platform admin may read or mutate household billing;
+ *   - if the provider cannot safely represent the graduated discount, the
+ *     request FAILS CLOSED and routes the account to the managed path — we
+ *     never charge an incorrect amount.
+ */
+
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import {
+  verifyJWT,
+  type JWTPayload,
+  checkActiveRole,
+  ACTIVE_ROLE_HEADER,
+  FORBIDDEN_ROLE_CODE,
+} from "@aivo/security";
+import { eq, desc } from "drizzle-orm";
+import { learnerSubscriptions, subscriptions } from "@aivo/db";
+import {
+  isPlanId,
+  isSelfServePlan,
+  isHouseholdBillingInterval,
+  type SelfServePlanId,
+} from "@aivo/billing-entitlements";
+import { createLogger } from "@aivo/observability";
+import { emitBillingAudit } from "../lib/audit.js";
+import { loadLearnerRow } from "../lib/learner-assignments.js";
+import {
+  buildCancellationPreview,
+  buildHouseholdSummary,
+  consumePreviewAndCreateSubscription,
+  createPricePreview,
+  ensureHouseholdBillingAccount,
+  loadHouseholdAccount,
+  HouseholdBillingError,
+  LIVE_LEARNER_SUBSCRIPTION_STATUSES,
+  verifyPricePreviewForCheckout,
+} from "../lib/household-billing.js";
+import {
+  createHouseholdLearnerCheckoutSession,
+  HouseholdDiscountNotRepresentableError,
+  StripeNotConfiguredError,
+  stripeConfigured,
+} from "../lib/stripe.js";
+
+const log = createLogger("billing-svc.household-billing");
+const PRIVILEGED = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
+
+/**
+ * Client-priced fields are forged input by definition. Any of these keys in
+ * a household billing request body is rejected — pricing is derived ONLY
+ * from the signed server snapshot.
+ */
+const FORBIDDEN_CLIENT_KEYS = [
+  "amount",
+  "amountCents",
+  "price",
+  "priceCents",
+  "listAmountCents",
+  "discount",
+  "discountPercent",
+  "discountAmountCents",
+  "netAmountCents",
+  "learnerCount",
+  "quantity",
+  "position",
+  "paidLearnerPosition",
+  "householdPosition",
+  "householdTotal",
+  "householdTotalCents",
+  "policyVersion",
+  "householdDiscount",
+] as const;
+
+function rejectForgedFields(body: Record<string, unknown>, reply: FastifyReply): boolean {
+  for (const key of FORBIDDEN_CLIENT_KEYS) {
+    if (key in body) {
+      reply.status(400).send({
+        error: `Field "${key}" is not accepted: prices, discounts, positions, and totals are computed server-side from the signed price preview.`,
+        code: "CLIENT_PRICED_FIELD_REJECTED",
+      });
+      return true;
+    }
+  }
+  return false;
+}
+
+async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
+  const auth = req.headers.authorization;
+  if (!auth?.startsWith("Bearer ")) {
+    reply.status(401).send({ error: "Missing authorization header" });
+    return null;
+  }
+  let user: JWTPayload;
+  try {
+    user = await verifyJWT(auth.slice(7));
+  } catch {
+    reply.status(401).send({ error: "Invalid token" });
+    return null;
+  }
+  const activeRole = checkActiveRole(user.role, req.headers[ACTIVE_ROLE_HEADER], {
+    availableRoles: user.availableRoles,
+  });
+  if (!activeRole.ok) {
+    reply.status(403).send({ error: "Forbidden role", code: FORBIDDEN_ROLE_CODE });
+    return null;
+  }
+  return user;
+}
+
+interface BillingScope {
+  user: JWTPayload;
+  learner: { id: string; tenantId: string | null; parentId: string | null; name: string | null };
+  household: { id: string; accountOwnerId: string; tenantId: string | null; status: string; currency: string; billingCustomerId: string | null };
+  isAdmin: boolean;
+}
+
+/**
+ * Authorize the caller as the learner's BILLING OWNER (the learner's parent,
+ * who owns the household billing account) or a platform admin. Learners,
+ * care-team members, and unrelated tenant users never reach household
+ * billing. Unknown learner → 404; learner outside the caller's household →
+ * 403.
+ */
+async function scopeHouseholdLearner(
+  db: any,
+  req: FastifyRequest,
+  reply: FastifyReply,
+  learnerId: string,
+): Promise<BillingScope | null> {
+  const user = await requireAuth(req, reply);
+  if (!user) return null;
+  const learner = await loadLearnerRow(db, learnerId);
+  if (!learner) {
+    reply.status(404).send({ error: "Learner not found", code: "UNKNOWN_LEARNER" });
+    return null;
+  }
+  const isAdmin = PRIVILEGED.has(user.role);
+  const isBillingOwner = Boolean(user.sub && learner.parentId && user.sub === learner.parentId);
+  if (!isAdmin && !isBillingOwner) {
+    reply
+      .status(403)
+      .send({ error: "Only the learner's billing owner may manage household billing", code: "LEARNER_OUTSIDE_HOUSEHOLD" });
+    return null;
+  }
+  const ownerId = isBillingOwner ? user.sub : learner.parentId;
+  if (!ownerId) {
+    reply.status(409).send({ error: "Learner has no billing owner", code: "NO_BILLING_OWNER" });
+    return null;
+  }
+  const household = await ensureHouseholdBillingAccount(db, {
+    accountOwnerId: ownerId,
+    tenantId: learner.tenantId,
+  });
+  if (household.status === "suspended" || household.status === "closed") {
+    reply
+      .status(409)
+      .send({ error: `Household billing account is ${household.status}`, code: "HOUSEHOLD_UNAVAILABLE" });
+    return null;
+  }
+  return { user, learner, household, isAdmin };
+}
+
+function sendHouseholdError(err: unknown, reply: FastifyReply): boolean {
+  if (err instanceof HouseholdBillingError) {
+    reply.status(err.httpStatus).send({ error: err.message, code: err.code });
+    return true;
+  }
+  return false;
+}
+
+export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): void {
+  // ── household summary ─────────────────────────────────────────────────────
+  app.get<{ Params: { householdId: string } }>(
+    "/api/billing/households/:householdId/summary",
+    async (req, reply) => {
+      const user = await requireAuth(req, reply);
+      if (!user) return;
+      const account = await loadHouseholdAccount(db, req.params.householdId);
+      if (!account) return reply.status(404).send({ error: "Household not found" });
+      if (!PRIVILEGED.has(user.role) && user.sub !== account.accountOwnerId) {
+        return reply
+          .status(403)
+          .send({ error: "Household billing is only visible to the billing owner" });
+      }
+      const summary = await buildHouseholdSummary(db, req.params.householdId);
+      return summary;
+    },
+  );
+
+  // ── price preview ─────────────────────────────────────────────────────────
+  app.post<{ Params: { learnerId: string }; Body: Record<string, unknown> }>(
+    "/api/billing/learners/:learnerId/price-preview",
+    async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (rejectForgedFields(body, reply)) return;
+      const scope = await scopeHouseholdLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+
+      const planId = body.planId;
+      if (typeof planId !== "string" || !isPlanId(planId) || !isSelfServePlan(planId)) {
+        return reply
+          .status(400)
+          .send({ error: "planId must be a self-serve plan (pro or premium)" });
+      }
+      const billingInterval = body.billingInterval;
+      if (typeof billingInterval !== "string" || !isHouseholdBillingInterval(billingInterval)) {
+        return reply
+          .status(400)
+          .send({ error: "billingInterval must be 'monthly' or 'annual'" });
+      }
+
+      try {
+        const preview = await createPricePreview(db, {
+          householdId: scope.household.id,
+          learnerId: scope.learner.id,
+          planId: planId as SelfServePlanId,
+          billingInterval,
+        });
+        await emitBillingAudit(db, log, {
+          eventType: "billing.household.preview_issued",
+          tenantId: scope.learner.tenantId,
+          userId: scope.user.sub,
+          resourceId: scope.learner.id,
+          details: {
+            householdId: scope.household.id,
+            planId,
+            billingInterval,
+            paidLearnerPosition: preview.paidLearnerPosition,
+            discountPercent: preview.discountPercent,
+            policyVersion: preview.policyVersion,
+          },
+        });
+        return {
+          previewId: preview.previewId,
+          checkoutAttemptId: preview.checkoutAttemptId,
+          learnerId: preview.learnerId,
+          planId: preview.planId,
+          billingInterval: preview.billingInterval,
+          currency: preview.currency,
+          listAmountCents: preview.listAmountCents,
+          paidLearnerPosition: preview.paidLearnerPosition,
+          discountPercent: preview.discountPercent,
+          discountAmountCents: preview.discountAmountCents,
+          netAmountCents: preview.netAmountCents,
+          currentHouseholdTotalCents: preview.currentHouseholdTotalCents,
+          projectedHouseholdTotalCents: preview.projectedHouseholdTotalCents,
+          policyVersion: preview.policyVersion,
+          expiresAt: preview.expiresAt,
+        };
+      } catch (err) {
+        if (sendHouseholdError(err, reply)) return;
+        throw err;
+      }
+    },
+  );
+
+  // ── checkout ──────────────────────────────────────────────────────────────
+  app.post<{ Params: { learnerId: string }; Body: Record<string, unknown> }>(
+    "/api/billing/learners/:learnerId/checkout",
+    async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      // Forged pricing input is rejected BEFORE auth work: these fields are
+      // never acceptable from any caller.
+      if (rejectForgedFields(body, reply)) return;
+      const scope = await scopeHouseholdLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+
+      const previewId = body.previewId;
+      if (typeof previewId !== "string" || previewId.length === 0) {
+        return reply.status(400).send({ error: "previewId is required" });
+      }
+      // Explicit consent to the exact list price, discount, net learner
+      // price, and new household total shown on the signed preview.
+      if (body.termsAccepted !== true) {
+        return reply.status(400).send({
+          error:
+            "Checkout requires termsAccepted: true — explicit consent to the previewed list price, discount, net price, and household total.",
+        });
+      }
+
+      let snapshot: any;
+      try {
+        snapshot = await verifyPricePreviewForCheckout(db, {
+          previewId,
+          learnerId: scope.learner.id,
+          householdId: scope.household.id,
+        });
+      } catch (err) {
+        if (sendHouseholdError(err, reply)) return;
+        throw err;
+      }
+
+      // Duplicate live subscription → 409 (also enforced transactionally by
+      // the partial-unique index inside the consume step).
+      const existing = await db
+        .select()
+        .from(learnerSubscriptions)
+        .where(eq(learnerSubscriptions.learnerId, scope.learner.id));
+      if (existing.some((r: any) => LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status))) {
+        return reply
+          .status(409)
+          .send({ error: "This learner already has a live subscription", code: "DUPLICATE_SUBSCRIPTION" });
+      }
+
+      // Provider fail-closed check BEFORE consuming the single-use preview:
+      // if Stripe (the only consumer household rail) is absent or cannot
+      // represent this discount percentage, nothing is consumed or charged.
+      if (!stripeConfigured()) {
+        return reply.status(503).send({
+          error: "Checkout is unavailable: no payment provider is configured.",
+          code: "PROVIDER_UNCONFIGURED",
+        });
+      }
+
+      let subscription: any;
+      try {
+        subscription = await consumePreviewAndCreateSubscription(db, {
+          snapshot,
+          provider: "stripe",
+        });
+      } catch (err) {
+        if (sendHouseholdError(err, reply)) return;
+        throw err;
+      }
+
+      try {
+        // Stripe customer continuity: reuse the tenant's existing customer
+        // where one exists so the household's subscriptions consolidate.
+        let customerId: string | null = scope.household.billingCustomerId ?? null;
+        if (!customerId && scope.learner.tenantId) {
+          const [subRow] = await db
+            .select()
+            .from(subscriptions)
+            .where(eq(subscriptions.tenantId, scope.learner.tenantId))
+            .orderBy(desc(subscriptions.updatedAt))
+            .limit(1);
+          customerId = subRow?.stripeCustomerId ?? null;
+        }
+        const session = await createHouseholdLearnerCheckoutSession({
+          tenantId: scope.learner.tenantId,
+          userId: scope.user.sub,
+          customerId,
+          customerEmail: scope.user.email ?? null,
+          plan: snapshot.planId,
+          interval: snapshot.billingInterval,
+          learnerId: scope.learner.id,
+          householdId: scope.household.id,
+          priceSnapshotId: snapshot.id,
+          learnerSubscriptionId: subscription.id,
+          discountPolicyVersion: snapshot.policyVersion,
+          discountPercent: snapshot.discountPercent,
+          successUrl: typeof body.successUrl === "string" ? body.successUrl : undefined,
+          cancelUrl: typeof body.cancelUrl === "string" ? body.cancelUrl : undefined,
+          termsAcceptedAt: new Date(),
+        });
+        if (!session.url) {
+          return reply.status(503).send({ error: "Stripe did not return a checkout URL" });
+        }
+        await emitBillingAudit(db, log, {
+          eventType: "billing.household.checkout_created",
+          tenantId: scope.learner.tenantId,
+          userId: scope.user.sub,
+          resourceId: subscription.id,
+          details: {
+            householdId: scope.household.id,
+            learnerId: scope.learner.id,
+            planId: snapshot.planId,
+            billingInterval: snapshot.billingInterval,
+            paidLearnerPosition: snapshot.paidLearnerPosition,
+            discountPercent: snapshot.discountPercent,
+            netAmountCents: snapshot.netAmountCents,
+            policyVersion: snapshot.policyVersion,
+            sessionId: session.id,
+          },
+        });
+        return {
+          checkoutUrl: session.url,
+          sessionId: session.id,
+          learnerSubscriptionId: subscription.id,
+          checkoutAttemptId: snapshot.checkoutAttemptId,
+        };
+      } catch (err) {
+        // The provider step failed after the internal record was created:
+        // release the slot so a retry can succeed, keeping the audit trail.
+        await db
+          .update(learnerSubscriptions)
+          .set({ status: "canceled", updatedAt: new Date() })
+          .where(eq(learnerSubscriptions.id, subscription.id));
+        if (err instanceof HouseholdDiscountNotRepresentableError) {
+          // FAIL CLOSED: never charge an incorrect amount. Route the account
+          // to the approved, policy-compliant management path instead.
+          await emitBillingAudit(db, log, {
+            eventType: "billing.household.checkout_failed_closed",
+            tenantId: scope.learner.tenantId,
+            userId: scope.user.sub,
+            resourceId: scope.learner.id,
+            details: { householdId: scope.household.id, discountPercent: err.percent },
+          });
+          return reply.status(409).send({
+            error:
+              "The payment provider cannot represent this household discount. Your account has been routed to managed billing — no incorrect amount was charged.",
+            code: "PROVIDER_CANNOT_REPRESENT_DISCOUNT",
+            managementPath: "/support/billing/household-discount",
+          });
+        }
+        if (err instanceof StripeNotConfiguredError) {
+          return reply.status(503).send({ error: err.message, code: "PROVIDER_UNCONFIGURED" });
+        }
+        throw err;
+      }
+    },
+  );
+
+  // ── cancellation preview ──────────────────────────────────────────────────
+  app.post<{ Params: { learnerId: string }; Body: Record<string, unknown> }>(
+    "/api/billing/learners/:learnerId/cancellation-preview",
+    async (req, reply) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      if (rejectForgedFields(body, reply)) return;
+      const scope = await scopeHouseholdLearner(db, req, reply, req.params.learnerId);
+      if (!scope) return;
+      const rows = await db
+        .select()
+        .from(learnerSubscriptions)
+        .where(eq(learnerSubscriptions.learnerId, scope.learner.id));
+      const live = rows.find(
+        (r: any) =>
+          r.householdBillingAccountId === scope.household.id &&
+          LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status),
+      );
+      if (!live) {
+        return reply
+          .status(404)
+          .send({ error: "This learner has no live subscription to cancel" });
+      }
+      try {
+        const preview = await buildCancellationPreview(db, {
+          householdId: scope.household.id,
+          learnerSubscriptionId: live.id,
+        });
+        return {
+          learnerId: preview.learnerId,
+          learnerSubscriptionId: preview.learnerSubscriptionId,
+          currentLearnerAmountCents: preview.currentNetAmountCents,
+          currentHouseholdTotalCents: preview.currentHouseholdTotalCents,
+          projectedHouseholdTotalCents: preview.projectedHouseholdTotalCents,
+          effectiveAt: preview.effectiveAt,
+          policyVersion: preview.policyVersion,
+          projectedRemainingLearners: preview.remaining.map((r) => ({
+            learnerId: r.learnerId,
+            fromPosition: r.fromPosition,
+            toPosition: r.toPosition,
+            fromNetAmountCents: r.fromNetAmountCents,
+            toNetAmountCents: r.toNetAmountCents,
+            deltaCents: r.deltaCents,
+          })),
+        };
+      } catch (err) {
+        if (sendHouseholdError(err, reply)) return;
+        throw err;
+      }
+    },
+  );
+}

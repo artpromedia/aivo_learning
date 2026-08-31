@@ -915,7 +915,12 @@ export interface operations {
                     planId: "family";
                     successUrl?: string;
                     cancelUrl?: string;
-                    learnerCount?: number;
+                    /**
+                     * @deprecated Subscriptions are strictly per learner; only the
+                     *     literal 1 is accepted and it is never forwarded as a
+                     *     provider quantity.
+                     */
+                    learnerCount?: 1;
                     termsAccepted?: boolean;
                     couponCode?: string;
                     utmSource?: string;

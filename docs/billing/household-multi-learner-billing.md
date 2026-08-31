@@ -1,0 +1,147 @@
+# Household multi-learner billing
+
+Authoritative model for consumer households with more than one learner.
+**Aivo does not sell a flat Family plan.** Every paid learner has an
+individually attributable subscription (own plan, own provider
+subscription/item, own invoice economics); one billing record never grants
+access to more than one learner. Households earn an automatic graduated
+**additional-learner discount** by paid-learner position.
+
+## Discount policy (versioned configuration)
+
+Policy `household-graduated.v3` lives in
+`packages/billing-entitlements/src/household-discount.ts` — the ONLY place
+the ladder is defined. Frontend components, checkout handlers, email
+templates, and mobile apps must never embed these values; they render
+server-computed amounts that carry the policy version used.
+
+| Paid learner position | Discount |
+| --------------------- | -------- |
+| 1 (primary)           | 0%       |
+| 2                     | 15%      |
+| 3                     | 25%      |
+| 4                     | 35%      |
+| 5 and above           | 40%      |
+
+- `discount = round_half_up(list_cents × pct / 100)`; `net = list − discount`.
+- Each learner's discount applies to **their own plan's list price**
+  (mixed Pro/Premium households discount each list separately).
+- Annual list = monthly list × 10 (two months free), same percentages.
+- The discount changes **price only** — never tutors, subjects, allowances,
+  entitlements, or care-team capabilities. The entitlement resolver
+  (`lib/learner-access.ts` / `lib/learner-assignments.ts`) never reads
+  household discount state (enforced by a source-scan test).
+
+## Positions and eligibility
+
+Positions rank by **original paid activation time** (`paid_activated_at`,
+stamped once at first activation, never moved). The oldest active paid
+learner is the primary full-price learner. Customers cannot reorder
+positions.
+
+Counted toward positions: `active` or `trialing` **consumer-funded** Pro or
+Premium learner subscriptions. Never counted: free learners;
+enterprise-, district- or school-funded learners; pilot grants;
+scholarships; NGO-sponsored learners; revoked, expired, refunded,
+charged-back, or canceled subscriptions.
+
+All discounted subscriptions must belong to one verified
+`household_billing_accounts` row owned by the authorized billing parent.
+
+## Data model (`packages/db/src/schema/household-billing.ts`, migration 0247)
+
+- `household_billing_accounts` — one live account per owner.
+- `learner_subscriptions` — one row per learner subscription. Partial-unique
+  indexes enforce at most one live subscription per learner and one live
+  provider item across learners.
+- `household_discount_policies` / `household_discount_tiers` — persisted
+  policy versions (append-only, joinable from historic ledger rows).
+- `household_discount_allocations` — the append-only discount ledger. The
+  current allocation has `expires_at IS NULL`; rebalances expire superseded
+  rows and insert replacements. **Historic invoice economics (amounts and
+  the policy version used at purchase) are never overwritten.**
+- `billing_price_snapshots` — signed, expiring, single-use price previews.
+
+## Rebalancing
+
+`rebalanceHousehold` (`services/billing-svc/src/lib/household-billing.ts`)
+is transactional (household row locked `FOR UPDATE`) and idempotent (diffed
+against the current ledger; identical recalcs write nothing). Triggered on:
+activation, cancel/expiry, plan change, interval change, sponsorship start
+and end, refund/chargeback, household merge/split — via the Stripe webhook
+(`reconcileHouseholdSubscriptionFromProvider`) and
+`applyLearnerSubscriptionTransition`. Duplicate and out-of-order provider
+events converge without duplicating subscriptions or regressing state.
+
+## Checkout flow
+
+1. `POST /api/billing/learners/:learnerId/price-preview`
+   `{ planId, billingInterval }` → authorizes the parent against the learner
+   and household, locks the catalog+policy, computes position and discount,
+   returns a **signed previewId** pinned for 24 h with list/discount/net and
+   both household totals.
+2. `POST /api/billing/learners/:learnerId/checkout`
+   `{ previewId, termsAccepted: true }` → verifies the signature, expiry,
+   learner/household binding and single-use status, creates exactly one
+   provider-attributable learner subscription (Stripe quantity is the
+   literal 1), and consumes the preview.
+3. The **verified webhook** (never the redirect) activates the subscription,
+   stamps `paid_activated_at` once, and rebalances the household.
+
+Rejected outright: unknown learner (404), learner outside the household
+(403), duplicate live subscription (409), stale/consumed/tampered preview
+(409/400), any client-priced field — `amount`, `price`, `discount`,
+`learnerCount`, `quantity`, `position`, `householdTotal`, … — with
+`400 CLIENT_PRICED_FIELD_REJECTED`.
+
+Other endpoints:
+
+- `GET /api/billing/households/:householdId/summary` — the one canonical
+  household state (per-learner rows with list/position/percent/net, status,
+  renewal, provider; household total = Σ learner nets; policy version).
+  Web and mobile render exactly this — no client recomputes positions.
+- `POST /api/billing/learners/:learnerId/cancellation-preview` — projected
+  remaining positions/prices and both totals before any cancel confirm.
+
+## Provider integration
+
+Canonical economics live in our tables, independent of provider product
+ids. Stripe represents the positional discount as a server-resolved Coupon
+(`STRIPE_COUPON_HOUSEHOLD_<pct>` env per percentage; annual prices via
+`STRIPE_PRICE_{PRO,PREMIUM}_ANNUAL`). If a provider cannot represent the
+approved discount safely (missing coupon, or a mobile-store rail), checkout
+**fails closed** with `409 PROVIDER_CANNOT_REPRESENT_DISCOUNT` and routes
+the account to the managed path — an incorrect amount is never charged.
+Mobile clients never calculate or grant discounts.
+
+## P0 correction (learner quantity)
+
+`POST /api/billing/checkout/session` no longer forwards `learnerCount` as a
+Stripe quantity. The field is deprecated: only the literal `1` is accepted
+(legacy clients), any other value is a 400, and the session line item is
+always quantity 1. Several learners = several subscriptions, each earning
+its own position discount.
+
+## Rollout & migration
+
+- Feature flag `AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY` (default: on outside
+  production, off in production until rollout). Flag off = per-learner model
+  stays fully in force, every position prices at list.
+- Dry-run report:
+  `GET /api/internal/reports/household-migration-dry-run` (service token;
+  optional `grandfatherOwnerIds`) — maps each live paid assignment to one
+  prospective `LearnerSubscription` with old amount, new amount, position,
+  discount, and household totals, and lists exceptions (missing ownership —
+  never inferred; provider quantity > 1; shared provider subscriptions).
+  Read-only; nothing migrates automatically.
+
+## Tests
+
+- `packages/billing-entitlements/tests/household-discount.test.ts` — ladder,
+  round-half-up fixtures (design handoff parity), eligibility, ranking,
+  mixed plans, invoice-total invariant.
+- `services/billing-svc/tests/household-billing.test.ts` — rebalance
+  triggers, append-only history and policy-version retention, signed/stale/
+  tampered previews, forged-field rejection, quantity rejection, one item ↔
+  one learner, duplicate/out-of-order webhooks, refund/chargeback,
+  entitlement isolation, canonical summary, migration dry-run.

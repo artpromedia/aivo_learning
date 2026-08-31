@@ -85,7 +85,12 @@ export type BillingAuditEventType =
   | "learner.upgrade_requested"
   | "parent.upgrade_email_enqueued"
   | "enterprise.lead_created"
-  | "enterprise.entitlement_assigned";
+  | "enterprise.entitlement_assigned"
+  // Household multi-learner billing (graduated additional-learner discount).
+  | "billing.household.preview_issued"
+  | "billing.household.checkout_created"
+  | "billing.household.checkout_failed_closed"
+  | "billing.household.rebalanced";
 
 export interface EmitArgs {
   eventType: BillingAuditEventType;

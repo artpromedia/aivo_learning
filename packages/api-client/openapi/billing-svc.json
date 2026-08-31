@@ -436,7 +436,10 @@
                   },
                   "learnerCount": {
                     "type": "integer",
-                    "minimum": 1
+                    "minimum": 1,
+                    "maximum": 1,
+                    "deprecated": true,
+                    "description": "Deprecated. Subscriptions are strictly per learner; only the literal 1 is accepted and it is never forwarded as a provider quantity."
                   },
                   "termsAccepted": {
                     "type": "boolean"

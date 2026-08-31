@@ -33,6 +33,7 @@ import {
   STRIPE_METADATA_ADDON_KEY,
   STRIPE_METADATA_PURCHASE_KIND_KEY,
   STRIPE_PURCHASE_KIND_ADDON,
+  STRIPE_METADATA_HOUSEHOLD_KEY,
 } from "../lib/stripe.js";
 import {
   addOnStatusFromStripe,
@@ -42,6 +43,7 @@ import {
   loadFocusAddonRowByIdentity,
 } from "../lib/focus-addons.js";
 import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
+import { reconcileHouseholdSubscriptionFromProvider } from "../lib/household-billing.js";
 import {
   webhookEventsReceived,
   webhookEventsDuplicate,
@@ -729,6 +731,91 @@ async function handleSubscriptionUpsert(
       });
     }
   }
+
+  // Household multi-learner billing: a checkout that carried a household id
+  // reconciles this VERIFIED event onto exactly one learner subscription
+  // (item ↔ learner enforced) and rebalances the household's graduated
+  // discount ladder. Idempotent per state; duplicate/out-of-order deliveries
+  // converge (the rebalance diff no-ops when nothing changed).
+  await reconcileHouseholdFromStripeEvent(db, sub, log, eventCreated, false);
+}
+
+/** Stripe subscription status → learner_subscriptions lifecycle status. */
+export function householdStatusFromStripe(
+  stripeStatus: string | null | undefined,
+  deleted: boolean,
+): "trialing" | "active" | "past_due" | "canceled" | "expired" {
+  if (deleted) return "canceled";
+  switch ((stripeStatus ?? "").toLowerCase()) {
+    case "trialing":
+      return "trialing";
+    case "active":
+      return "active";
+    case "past_due":
+    case "unpaid":
+    case "paused":
+      return "past_due";
+    case "incomplete_expired":
+      return "expired";
+    default:
+      return "canceled";
+  }
+}
+
+async function reconcileHouseholdFromStripeEvent(
+  db: any,
+  sub: Stripe.Subscription,
+  log: any,
+  eventCreated: Date,
+  deleted: boolean,
+) {
+  const householdId =
+    (sub.metadata?.[STRIPE_METADATA_HOUSEHOLD_KEY] as string | undefined) ?? null;
+  const householdLearnerId =
+    (sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] as string | undefined) ?? null;
+  if (!householdId || !householdLearnerId) return;
+  try {
+    const result = await reconcileHouseholdSubscriptionFromProvider(db, {
+      householdId,
+      learnerId: householdLearnerId,
+      provider: "stripe",
+      providerSubscriptionId: sub.id,
+      providerSubscriptionItemId: sub.items?.data?.[0]?.id ?? null,
+      status: householdStatusFromStripe(sub.status as string, deleted),
+      currentPeriodStart: unixToDate(sub.current_period_start),
+      currentPeriodEnd: unixToDate(sub.current_period_end),
+      cancelAtPeriodEnd: deleted ? false : Boolean(sub.cancel_at_period_end),
+      eventTime: eventCreated,
+    });
+    if (result?.rebalance.changed) {
+      await emitBillingAudit(db, log, {
+        eventType: "billing.household.rebalanced",
+        tenantId: readTenantFromMetadata(sub.metadata),
+        resourceId: householdId,
+        details: {
+          trigger: deleted ? "cancel" : "activation",
+          policyVersion: result.rebalance.policyVersion,
+          positions: result.rebalance.allocations.map((a) => ({
+            learnerId: a.learnerId,
+            position: a.paidLearnerPosition,
+            discountPercent: a.discountPercent,
+            netAmountCents: a.netAmountCents,
+          })),
+          householdTotalCents: result.rebalance.householdTotalCents,
+        },
+      });
+    }
+  } catch (err: any) {
+    // A cross-learner item attach is a data error — rethrow so the event
+    // dead-letters loudly instead of double-granting one payment.
+    log.error("household subscription reconcile failed", {
+      householdId,
+      learnerId: householdLearnerId,
+      subId: sub.id,
+      err: err?.message ?? String(err),
+    });
+    throw err;
+  }
 }
 
 async function reconcileTutorItems(
@@ -878,6 +965,11 @@ async function handleSubscriptionDeleted(
     from: (existing[0]?.stripeStatus as string) ?? "unknown",
     to: "canceled",
   });
+
+  // Household multi-learner billing: the ended subscription releases its
+  // paid-learner position and the remaining learners shift up (the household
+  // and its discounts survive — including when the PRIMARY learner cancels).
+  await reconcileHouseholdFromStripeEvent(db, sub, log, eventCreated, true);
 
   // Tutor add-ons riding on this subscription enter grace and then
   // expire on the daily expiry job.

@@ -934,8 +934,11 @@ export const createCheckoutSessionSchema = {
       selectedSubjects: { type: "array", items: { type: "string" } },
       successUrl: { type: "string" },
       cancelUrl: { type: "string" },
-      // Number of children to provision seats for; each is billed per-learner.
-      learnerCount: { type: "integer", minimum: 1 },
+      // DEPRECATED — subscriptions are strictly per learner. Only the
+      // literal 1 is accepted (legacy clients still send it); the route
+      // rejects any other value and never forwards it as a provider
+      // quantity. Multi-learner households start one checkout per learner.
+      learnerCount: { type: "integer", minimum: 1, maximum: 1 },
       // Parent must accept per-child subscription terms before checkout.
       termsAccepted: { type: "boolean" },
       couponCode: { type: "string" },

@@ -1,0 +1,986 @@
+/**
+ * Household multi-learner billing — canonical internal economics.
+ *
+ * Implements the authoritative per-learner model on the household tables
+ * (packages/db/src/schema/household-billing.ts):
+ *
+ *   - every paid learner has ONE individually attributable
+ *     `learner_subscriptions` row (one billing record never grants access
+ *     to more than one learner);
+ *   - the graduated additional-learner discount (policy
+ *     `household-graduated.v3` in @aivo/billing-entitlements) applies by
+ *     PAID-LEARNER POSITION, ranked by original paid activation time —
+ *     oldest active paid learner is the primary full-price learner and
+ *     customers can never reorder positions;
+ *   - rebalancing is transactional AND idempotent: allocations are diffed
+ *     against the current ledger and history is append-only (superseded
+ *     rows are expired, never rewritten — historical invoice economics and
+ *     the policy version used at purchase survive every recalculation);
+ *   - checkout consumes a SIGNED, EXPIRING server price snapshot; clients
+ *     can never supply an amount, discount, position, or household total;
+ *   - the discount changes PRICE ONLY. Nothing here is readable by the
+ *     entitlement resolver, and nothing here writes entitlement state.
+ */
+
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import {
+  householdBillingAccounts,
+  learnerSubscriptions,
+  householdDiscountAllocations,
+  billingPriceSnapshots,
+} from "@aivo/db";
+import {
+  computeHouseholdAllocations,
+  computeHouseholdDiscount,
+  countsTowardHouseholdPosition,
+  getActiveHouseholdDiscountPolicy,
+  householdTotalCents,
+  isHouseholdBillingInterval,
+  listAmountCentsForPlan,
+  PLAN_CATALOG,
+  type HouseholdAllocationInput,
+  type HouseholdAllocationRow,
+  type HouseholdBillingInterval,
+  type HouseholdDiscountPolicyDefinition,
+  type SelfServePlanId,
+} from "@aivo/billing-entitlements";
+
+// ── feature flag ────────────────────────────────────────────────────────────
+
+/**
+ * Migration rollout flag for the graduated discount policy. When disabled,
+ * the per-learner subscription model stays fully in force but every position
+ * prices at list (0% off) — existing economics are untouched until the
+ * rollout flips the flag. Enabled by default outside production so dev/test
+ * exercise the real ladder.
+ */
+export const HOUSEHOLD_DISCOUNT_FLAG_ENV = "AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY";
+
+export function householdDiscountPolicyEnabled(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  const raw = (env[HOUSEHOLD_DISCOUNT_FLAG_ENV] ?? "").trim().toLowerCase();
+  if (raw === "1" || raw === "true" || raw === "on" || raw === "yes") return true;
+  if (raw === "0" || raw === "false" || raw === "off" || raw === "no") return false;
+  return env.NODE_ENV !== "production";
+}
+
+/** The zero-discount ladder used while the rollout flag is off. */
+const ZERO_DISCOUNT_POLICY: HouseholdDiscountPolicyDefinition = {
+  id: "household-flat-list",
+  version: "household-flat-list.v1",
+  effectiveAt: "1970-01-01T00:00:00.000Z",
+  expiresAt: null,
+  status: "active",
+  tiers: [{ paidLearnerPositionFrom: 1, paidLearnerPositionTo: null, percentageOff: 0 }],
+};
+
+export function resolveHouseholdPolicy(now: Date = new Date()): HouseholdDiscountPolicyDefinition {
+  return householdDiscountPolicyEnabled() ? getActiveHouseholdDiscountPolicy(now) : ZERO_DISCOUNT_POLICY;
+}
+
+// ── lifecycle vocabulary ────────────────────────────────────────────────────
+
+/** States in which a row occupies its learner/provider-item unique slots. */
+export const LIVE_LEARNER_SUBSCRIPTION_STATUSES: readonly string[] = [
+  "pending_provider",
+  "trialing",
+  "active",
+  "past_due",
+];
+
+export type HouseholdRebalanceReason =
+  | "checkout"
+  | "activation"
+  | "cancel"
+  | "expire"
+  | "plan_change"
+  | "interval_change"
+  | "sponsorship_start"
+  | "sponsorship_end"
+  | "refund"
+  | "chargeback"
+  | "household_merge"
+  | "household_split"
+  | "migration"
+  | "manual";
+
+// ── account resolution ──────────────────────────────────────────────────────
+
+export interface EnsureHouseholdInput {
+  accountOwnerId: string;
+  tenantId?: string | null;
+  billingCustomerId?: string | null;
+  currency?: string;
+}
+
+/**
+ * Load-or-create the owner's single live household billing account. The
+ * partial-unique index (owner, live statuses) makes the create race-safe:
+ * a concurrent insert conflicts and the loser re-reads.
+ */
+export async function ensureHouseholdBillingAccount(
+  db: any,
+  input: EnsureHouseholdInput,
+): Promise<{ id: string; accountOwnerId: string; tenantId: string | null; status: string; currency: string; billingCustomerId: string | null }> {
+  const load = async () => {
+    const rows = await db
+      .select()
+      .from(householdBillingAccounts)
+      .where(eq(householdBillingAccounts.accountOwnerId, input.accountOwnerId))
+      .orderBy(desc(householdBillingAccounts.createdAt))
+      .limit(5);
+    return rows.find((r: any) => r.status !== "closed") ?? null;
+  };
+  const existing = await load();
+  if (existing) return existing;
+  try {
+    const [inserted] = await db
+      .insert(householdBillingAccounts)
+      .values({
+        accountOwnerId: input.accountOwnerId,
+        tenantId: input.tenantId ?? null,
+        billingCustomerId: input.billingCustomerId ?? null,
+        currency: input.currency ?? "USD",
+        status: "active",
+      })
+      .returning();
+    return inserted;
+  } catch {
+    const raced = await load();
+    if (raced) return raced;
+    throw new Error("failed to create household billing account");
+  }
+}
+
+export async function loadHouseholdAccount(db: any, householdId: string) {
+  const [row] = await db
+    .select()
+    .from(householdBillingAccounts)
+    .where(eq(householdBillingAccounts.id, householdId))
+    .limit(1);
+  return row ?? null;
+}
+
+// ── eligibility ─────────────────────────────────────────────────────────────
+
+/**
+ * Whether a learner_subscriptions row occupies a paid-learner position.
+ * Counted: active/trial-converting CONSUMER-funded paid subscriptions.
+ * Excluded: free learners, enterprise/district/school-funded, pilot grants,
+ * scholarships, NGO-sponsored, and revoked/expired/refunded/charged-back/
+ * canceled rows. (`pending_provider` holds the duplicate-purchase slot but
+ * no position — nothing has activated or been paid yet.)
+ */
+export function subscriptionHoldsPosition(row: {
+  planId: string;
+  status: string;
+  fundingSource: string;
+}): boolean {
+  return countsTowardHouseholdPosition({
+    planId: row.planId,
+    status: row.status,
+    fundingSource: row.fundingSource,
+  });
+}
+
+async function loadHouseholdSubscriptions(db: any, householdId: string) {
+  return db
+    .select()
+    .from(learnerSubscriptions)
+    .where(eq(learnerSubscriptions.householdBillingAccountId, householdId));
+}
+
+function toAllocationInput(row: any): HouseholdAllocationInput {
+  return {
+    id: row.id,
+    learnerId: row.learnerId,
+    listAmountCents: row.listAmountCents,
+    // Rows that were never stamped fall back to created_at so ranking stays
+    // total; stamping happens at activation and never changes afterwards.
+    paidActivatedAt: row.paidActivatedAt ?? row.createdAt,
+  };
+}
+
+// ── transactional, idempotent rebalance ─────────────────────────────────────
+
+export interface RebalanceResult {
+  householdId: string;
+  changed: boolean;
+  policyVersion: string;
+  allocations: HouseholdAllocationRow[];
+  householdTotalCents: number;
+}
+
+/**
+ * Recalculate the household ladder. Runs in a transaction with the account
+ * row locked (`FOR UPDATE`) so concurrent triggers — an activation and a
+ * cancellation landing together, or a duplicate webhook delivery — serialize
+ * and converge. Idempotent by construction: when the computed allocations
+ * equal the current ledger rows, nothing is written.
+ *
+ * History is append-only: superseded allocations get `expires_at` set (never
+ * rewritten or deleted), and replacements are inserted with the triggering
+ * `reason` — historic invoice economics keep the policy version and amounts
+ * they were computed under.
+ */
+export async function rebalanceHousehold(
+  db: any,
+  input: { householdId: string; reason: HouseholdRebalanceReason; now?: Date },
+): Promise<RebalanceResult> {
+  const now = input.now ?? new Date();
+  const policy = resolveHouseholdPolicy(now);
+
+  const run = async (tx: any): Promise<RebalanceResult> => {
+    // Serialize concurrent rebalances of the same household. Fake/in-memory
+    // test drivers may not implement execute(); the partial-unique current-
+    // allocation index still backstops correctness there.
+    if (typeof tx.execute === "function") {
+      try {
+        await tx.execute(
+          sql`select id from household_billing_accounts where id = ${input.householdId} for update`,
+        );
+      } catch {
+        /* row-lock unsupported on this driver */
+      }
+    }
+
+    const subs = await loadHouseholdSubscriptions(tx, input.householdId);
+    const eligible = subs.filter(subscriptionHoldsPosition);
+    const target = computeHouseholdAllocations(eligible.map(toAllocationInput), policy);
+
+    const current: any[] = await tx
+      .select()
+      .from(householdDiscountAllocations)
+      .where(
+        and(
+          eq(householdDiscountAllocations.householdId, input.householdId),
+          isNull(householdDiscountAllocations.expiresAt),
+        ),
+      );
+
+    const currentBySub = new Map<string, any>(current.map((r) => [r.learnerSubscriptionId, r]));
+    const unchanged = (t: HouseholdAllocationRow, c: any): boolean =>
+      c &&
+      c.paidLearnerPosition === t.paidLearnerPosition &&
+      c.listAmountCents === t.listAmountCents &&
+      c.discountPercent === t.discountPercent &&
+      c.discountAmountCents === t.discountAmountCents &&
+      c.netAmountCents === t.netAmountCents &&
+      c.policyVersion === t.policyVersion;
+
+    const toInsert = target.filter((t) => !unchanged(t, currentBySub.get(t.learnerSubscriptionId)));
+    const targetIds = new Set(target.map((t) => t.learnerSubscriptionId));
+    const toExpire = current.filter(
+      (c) =>
+        !targetIds.has(c.learnerSubscriptionId) ||
+        toInsert.some((t) => t.learnerSubscriptionId === c.learnerSubscriptionId),
+    );
+
+    if (toInsert.length === 0 && toExpire.length === 0) {
+      return {
+        householdId: input.householdId,
+        changed: false,
+        policyVersion: policy.version,
+        allocations: target,
+        householdTotalCents: householdTotalCents(target),
+      };
+    }
+
+    if (toExpire.length > 0) {
+      await tx
+        .update(householdDiscountAllocations)
+        .set({ expiresAt: now })
+        .where(
+          inArray(
+            householdDiscountAllocations.id,
+            toExpire.map((r) => r.id),
+          ),
+        );
+    }
+    for (const t of toInsert) {
+      await tx.insert(householdDiscountAllocations).values({
+        householdId: input.householdId,
+        learnerSubscriptionId: t.learnerSubscriptionId,
+        learnerId: t.learnerId,
+        policyVersion: t.policyVersion,
+        paidLearnerPosition: t.paidLearnerPosition,
+        listAmountCents: t.listAmountCents,
+        discountPercent: t.discountPercent,
+        discountAmountCents: t.discountAmountCents,
+        netAmountCents: t.netAmountCents,
+        effectiveAt: now,
+        expiresAt: null,
+        reason: input.reason,
+      });
+      // Mirror the CURRENT net onto the subscription row (the ledger keeps
+      // the history). Price only — no entitlement field is touched.
+      await tx
+        .update(learnerSubscriptions)
+        .set({ netAmountCents: t.netAmountCents, updatedAt: now })
+        .where(eq(learnerSubscriptions.id, t.learnerSubscriptionId));
+    }
+
+    return {
+      householdId: input.householdId,
+      changed: true,
+      policyVersion: policy.version,
+      allocations: target,
+      householdTotalCents: householdTotalCents(target),
+    };
+  };
+
+  if (typeof db.transaction === "function") return db.transaction(run);
+  return run(db);
+}
+
+// ── signed, expiring price previews ─────────────────────────────────────────
+
+/** Preview lifetime: the household position is pinned for 24 hours. */
+export const PRICE_PREVIEW_TTL_MS = 24 * 60 * 60 * 1000;
+
+function previewSigningSecret(): string {
+  const v = process.env.BILLING_PREVIEW_SIGNING_SECRET || process.env.INTERNAL_SERVICE_KEY;
+  if (v && v.length >= 16) return v;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "BILLING_PREVIEW_SIGNING_SECRET (or INTERNAL_SERVICE_KEY) must be configured to sign price previews",
+    );
+  }
+  return "aivo-dev-preview-signing-secret";
+}
+
+function snapshotSignaturePayload(s: {
+  id: string;
+  householdId: string;
+  learnerId: string;
+  planId: string;
+  billingInterval: string;
+  listAmountCents: number;
+  paidLearnerPosition: number;
+  discountPercent: number;
+  discountAmountCents: number;
+  netAmountCents: number;
+  householdTotalBeforeCents: number;
+  householdTotalAfterCents: number;
+  policyVersion: string;
+  expiresAt: Date;
+}): string {
+  return [
+    s.id,
+    s.householdId,
+    s.learnerId,
+    s.planId,
+    s.billingInterval,
+    s.listAmountCents,
+    s.paidLearnerPosition,
+    s.discountPercent,
+    s.discountAmountCents,
+    s.netAmountCents,
+    s.householdTotalBeforeCents,
+    s.householdTotalAfterCents,
+    s.policyVersion,
+    s.expiresAt.toISOString(),
+  ].join("|");
+}
+
+export function signSnapshot(payload: string): string {
+  return createHmac("sha256", previewSigningSecret()).update(payload).digest("hex");
+}
+
+export interface PricePreviewResult {
+  /** Signed client token: `<snapshotId>.<signature>`. */
+  previewId: string;
+  checkoutAttemptId: string;
+  learnerId: string;
+  planId: SelfServePlanId;
+  billingInterval: HouseholdBillingInterval;
+  currency: string;
+  listAmountCents: number;
+  paidLearnerPosition: number;
+  discountPercent: number;
+  discountAmountCents: number;
+  netAmountCents: number;
+  currentHouseholdTotalCents: number;
+  projectedHouseholdTotalCents: number;
+  policyVersion: string;
+  expiresAt: string;
+}
+
+export class HouseholdBillingError extends Error {
+  constructor(
+    public readonly code: string,
+    message: string,
+    public readonly httpStatus: number = 409,
+  ) {
+    super(message);
+    this.name = "HouseholdBillingError";
+  }
+}
+
+/**
+ * Compute and persist a signed, expiring price preview for adding ONE
+ * learner. The learner's position, percentage, amounts, and both household
+ * totals are server-calculated from the locked policy/catalog — this row is
+ * the only thing checkout will accept.
+ */
+export async function createPricePreview(
+  db: any,
+  input: {
+    householdId: string;
+    learnerId: string;
+    planId: SelfServePlanId;
+    billingInterval: HouseholdBillingInterval;
+    now?: Date;
+  },
+): Promise<PricePreviewResult> {
+  const now = input.now ?? new Date();
+  const policy = resolveHouseholdPolicy(now);
+  if (!isHouseholdBillingInterval(input.billingInterval)) {
+    throw new HouseholdBillingError("INVALID_INTERVAL", "billingInterval must be monthly or annual", 400);
+  }
+
+  const subs = await loadHouseholdSubscriptions(db, input.householdId);
+
+  // Duplicate active subscription → no preview.
+  const live = subs.find(
+    (r: any) =>
+      r.learnerId === input.learnerId && LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status),
+  );
+  if (live) {
+    throw new HouseholdBillingError(
+      "DUPLICATE_SUBSCRIPTION",
+      "This learner already has a live subscription",
+      409,
+    );
+  }
+
+  const eligible = subs.filter(subscriptionHoldsPosition);
+  const currentAllocations = computeHouseholdAllocations(eligible.map(toAllocationInput), policy);
+  const currentTotal = householdTotalCents(currentAllocations);
+
+  // The new activation is the newest paid learner: existing positions never
+  // shift on an ADD, so its position is eligibleCount + 1.
+  const paidLearnerPosition = eligible.length + 1;
+  const listAmountCents = listAmountCentsForPlan(input.planId, input.billingInterval);
+  const d = computeHouseholdDiscount(listAmountCents, paidLearnerPosition, policy);
+
+  const id = randomUUID();
+  const expiresAt = new Date(now.getTime() + PRICE_PREVIEW_TTL_MS);
+  const householdTotalAfterCents = currentTotal + d.netAmountCents;
+  const signature = signSnapshot(
+    snapshotSignaturePayload({
+      id,
+      householdId: input.householdId,
+      learnerId: input.learnerId,
+      planId: input.planId,
+      billingInterval: input.billingInterval,
+      listAmountCents,
+      paidLearnerPosition,
+      discountPercent: d.discountPercent,
+      discountAmountCents: d.discountAmountCents,
+      netAmountCents: d.netAmountCents,
+      householdTotalBeforeCents: currentTotal,
+      householdTotalAfterCents,
+      policyVersion: policy.version,
+      expiresAt,
+    }),
+  );
+  const checkoutAttemptId = `hca_${id.replaceAll("-", "")}`;
+
+  await db.insert(billingPriceSnapshots).values({
+    id,
+    checkoutAttemptId,
+    householdId: input.householdId,
+    learnerId: input.learnerId,
+    planId: input.planId,
+    billingInterval: input.billingInterval,
+    currency: "USD",
+    listAmountCents,
+    paidLearnerPosition,
+    discountPercent: d.discountPercent,
+    discountAmountCents: d.discountAmountCents,
+    netAmountCents: d.netAmountCents,
+    householdTotalBeforeCents: currentTotal,
+    householdTotalAfterCents,
+    policyVersion: policy.version,
+    signature,
+    status: "issued",
+    expiresAt,
+  });
+
+  return {
+    previewId: `${id}.${signature}`,
+    checkoutAttemptId,
+    learnerId: input.learnerId,
+    planId: input.planId,
+    billingInterval: input.billingInterval,
+    currency: "USD",
+    listAmountCents,
+    paidLearnerPosition,
+    discountPercent: d.discountPercent,
+    discountAmountCents: d.discountAmountCents,
+    netAmountCents: d.netAmountCents,
+    currentHouseholdTotalCents: currentTotal,
+    projectedHouseholdTotalCents: householdTotalAfterCents,
+    policyVersion: policy.version,
+    expiresAt: expiresAt.toISOString(),
+  };
+}
+
+/**
+ * Verify a signed previewId for checkout: intact signature (over the STORED
+ * row — a tampered row or token fails), issued (single-use), unexpired, and
+ * bound to this learner and household. Returns the snapshot row; never
+ * trusts any priced field from the client.
+ */
+export async function verifyPricePreviewForCheckout(
+  db: any,
+  input: { previewId: string; learnerId: string; householdId: string; now?: Date },
+): Promise<any> {
+  const now = input.now ?? new Date();
+  const dot = input.previewId.indexOf(".");
+  if (dot <= 0) {
+    throw new HouseholdBillingError("PREVIEW_INVALID", "previewId is malformed", 400);
+  }
+  const id = input.previewId.slice(0, dot);
+  const sig = input.previewId.slice(dot + 1);
+  const [row] = await db
+    .select()
+    .from(billingPriceSnapshots)
+    .where(eq(billingPriceSnapshots.id, id))
+    .limit(1);
+  if (!row) throw new HouseholdBillingError("PREVIEW_INVALID", "Unknown price preview", 404);
+
+  const expected = signSnapshot(
+    snapshotSignaturePayload({
+      id: row.id,
+      householdId: row.householdId,
+      learnerId: row.learnerId,
+      planId: row.planId,
+      billingInterval: row.billingInterval,
+      listAmountCents: row.listAmountCents,
+      paidLearnerPosition: row.paidLearnerPosition,
+      discountPercent: row.discountPercent,
+      discountAmountCents: row.discountAmountCents,
+      netAmountCents: row.netAmountCents,
+      householdTotalBeforeCents: row.householdTotalBeforeCents,
+      householdTotalAfterCents: row.householdTotalAfterCents,
+      policyVersion: row.policyVersion,
+      expiresAt: new Date(row.expiresAt),
+    }),
+  );
+  const a = Buffer.from(sig, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  const sigOk = a.length === b.length && timingSafeEqual(a, b) && row.signature === expected;
+  if (!sigOk) {
+    throw new HouseholdBillingError("PREVIEW_INVALID", "Price preview signature mismatch", 400);
+  }
+  if (row.learnerId !== input.learnerId) {
+    throw new HouseholdBillingError("PREVIEW_LEARNER_MISMATCH", "Preview was issued for a different learner", 409);
+  }
+  if (row.householdId !== input.householdId) {
+    throw new HouseholdBillingError("PREVIEW_HOUSEHOLD_MISMATCH", "Preview was issued for a different household", 409);
+  }
+  if (row.status !== "issued") {
+    throw new HouseholdBillingError("PREVIEW_CONSUMED", "Price preview was already used", 409);
+  }
+  if (new Date(row.expiresAt).getTime() <= now.getTime()) {
+    throw new HouseholdBillingError(
+      "QUOTE_STALE",
+      "Price preview has expired — request a fresh preview and consent again",
+      409,
+    );
+  }
+  return row;
+}
+
+// ── checkout (internal record) ──────────────────────────────────────────────
+
+/**
+ * Consume a verified snapshot and create the pending learner subscription in
+ * one transaction. The partial-unique live-per-learner index turns a
+ * concurrent duplicate checkout into a clean conflict. Returns the new row;
+ * the provider session is created by the caller AFTER this commits, and the
+ * verified provider webhook activates the row (never the redirect).
+ */
+export async function consumePreviewAndCreateSubscription(
+  db: any,
+  input: {
+    snapshot: any;
+    provider?: "stripe" | "apple" | "google";
+    now?: Date;
+  },
+): Promise<any> {
+  const now = input.now ?? new Date();
+  const s = input.snapshot;
+  const planId = s.planId as SelfServePlanId;
+
+  const run = async (tx: any) => {
+    const consumed = await tx
+      .update(billingPriceSnapshots)
+      .set({ status: "consumed", consumedAt: now })
+      .where(
+        and(eq(billingPriceSnapshots.id, s.id), eq(billingPriceSnapshots.status, "issued")),
+      )
+      .returning({ id: billingPriceSnapshots.id });
+    if (!consumed || consumed.length === 0) {
+      throw new HouseholdBillingError("PREVIEW_CONSUMED", "Price preview was already used", 409);
+    }
+    let inserted: any;
+    try {
+      [inserted] = await tx
+        .insert(learnerSubscriptions)
+        .values({
+          householdBillingAccountId: s.householdId,
+          learnerId: s.learnerId,
+          planId,
+          planVersion: PLAN_CATALOG[planId].version,
+          provider: input.provider ?? "stripe",
+          billingInterval: s.billingInterval,
+          listAmountCents: s.listAmountCents,
+          netAmountCents: s.netAmountCents,
+          status: "pending_provider",
+          fundingSource: "consumer",
+        })
+        .returning();
+    } catch (err: any) {
+      // Partial-unique live-per-learner index: a concurrent checkout for the
+      // same learner surfaces as a conflict, not a second subscription.
+      throw new HouseholdBillingError(
+        "DUPLICATE_SUBSCRIPTION",
+        "This learner already has a live subscription",
+        409,
+      );
+    }
+    return inserted;
+  };
+
+  if (typeof db.transaction === "function") return db.transaction(run);
+  return run(db);
+}
+
+// ── provider reconciliation (webhook-driven) ────────────────────────────────
+
+/**
+ * Reconcile a VERIFIED provider subscription event onto the learner's
+ * subscription row. Idempotent: keyed by provider subscription id with the
+ * pending row matched by (household, learner). Enforces one provider item ↔
+ * one learner (a mismatch throws so the event dead-letters loudly), stamps
+ * `paidActivatedAt` exactly once (the original paid activation — the
+ * immutable ranking key), then rebalances the household.
+ */
+export async function reconcileHouseholdSubscriptionFromProvider(
+  db: any,
+  input: {
+    householdId: string;
+    learnerId: string;
+    provider: "stripe" | "apple" | "google";
+    providerSubscriptionId: string;
+    providerSubscriptionItemId: string | null;
+    status: "trialing" | "active" | "past_due" | "canceled" | "expired";
+    currentPeriodStart: Date | null;
+    currentPeriodEnd: Date | null;
+    cancelAtPeriodEnd: boolean;
+    eventTime: Date;
+  },
+): Promise<{ subscriptionId: string; rebalance: RebalanceResult } | null> {
+  // One provider item ↔ one learner, checked BEFORE any write.
+  if (input.providerSubscriptionItemId) {
+    const holders = await db
+      .select()
+      .from(learnerSubscriptions)
+      .where(
+        eq(learnerSubscriptions.providerSubscriptionItemId, input.providerSubscriptionItemId),
+      );
+    const liveOther = holders.find(
+      (h: any) =>
+        h.learnerId !== input.learnerId && LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(h.status),
+    );
+    if (liveOther) {
+      throw new Error(
+        `provider item ${input.providerSubscriptionItemId} is already live for learner ` +
+          `${liveOther.learnerId}; refusing to attach it to ${input.learnerId} — ` +
+          `one billing record grants access to exactly one learner`,
+      );
+    }
+  }
+
+  const rows = await loadHouseholdSubscriptions(db, input.householdId);
+  const byProviderId = rows.find(
+    (r: any) => r.providerSubscriptionId === input.providerSubscriptionId,
+  );
+  const pending = rows.find(
+    (r: any) =>
+      r.learnerId === input.learnerId &&
+      r.status === "pending_provider" &&
+      r.provider === input.provider,
+  );
+  const target = byProviderId ?? pending;
+  if (!target) return null;
+  if (target.learnerId !== input.learnerId) {
+    throw new Error(
+      `provider subscription ${input.providerSubscriptionId} belongs to learner ` +
+        `${target.learnerId}; event claims ${input.learnerId} — refusing cross-learner attach`,
+    );
+  }
+
+  // Out-of-order delivery guard: a redelivered/older event must never
+  // regress state a newer event already applied (e.g. resurrect a canceled
+  // subscription). Duplicates of the CURRENT state fall through and no-op in
+  // the rebalance diff.
+  if (
+    target.updatedAt &&
+    input.eventTime.getTime() < new Date(target.updatedAt).getTime() &&
+    target.providerSubscriptionId === input.providerSubscriptionId
+  ) {
+    return {
+      subscriptionId: target.id,
+      rebalance: await rebalanceHousehold(db, {
+        householdId: input.householdId,
+        reason: "activation",
+        now: new Date(),
+      }),
+    };
+  }
+
+  const now = input.eventTime;
+  await db
+    .update(learnerSubscriptions)
+    .set({
+      provider: input.provider,
+      providerSubscriptionId: input.providerSubscriptionId,
+      providerSubscriptionItemId:
+        input.providerSubscriptionItemId ?? target.providerSubscriptionItemId ?? null,
+      status: input.status,
+      currentPeriodStart: input.currentPeriodStart,
+      currentPeriodEnd: input.currentPeriodEnd,
+      cancelAtPeriodEnd: input.cancelAtPeriodEnd,
+      // Original paid activation time: stamped once, never moved — position
+      // ranking survives plan and interval changes.
+      ...(target.paidActivatedAt == null &&
+      (input.status === "trialing" || input.status === "active")
+        ? { paidActivatedAt: now }
+        : {}),
+      updatedAt: now,
+    })
+    .where(eq(learnerSubscriptions.id, target.id));
+
+  const rebalance = await rebalanceHousehold(db, {
+    householdId: input.householdId,
+    reason: "activation",
+    now,
+  });
+  return { subscriptionId: target.id, rebalance };
+}
+
+/**
+ * Eligibility-changing lifecycle transitions (cancel, expiry, refund,
+ * chargeback, sponsorship moves, plan/interval changes). Applies the state
+ * change and rebalances with the matching reason. Idempotent: re-applying
+ * the same terminal state is a no-op rebalance.
+ */
+export async function applyLearnerSubscriptionTransition(
+  db: any,
+  input: {
+    learnerSubscriptionId: string;
+    status?: string;
+    fundingSource?: string;
+    planId?: SelfServePlanId;
+    billingInterval?: HouseholdBillingInterval;
+    reason: HouseholdRebalanceReason;
+    now?: Date;
+  },
+): Promise<RebalanceResult> {
+  const now = input.now ?? new Date();
+  const [row] = await db
+    .select()
+    .from(learnerSubscriptions)
+    .where(eq(learnerSubscriptions.id, input.learnerSubscriptionId))
+    .limit(1);
+  if (!row) {
+    throw new HouseholdBillingError("SUBSCRIPTION_NOT_FOUND", "Unknown learner subscription", 404);
+  }
+  const planId = input.planId ?? (row.planId as SelfServePlanId);
+  const interval = input.billingInterval ?? (row.billingInterval as HouseholdBillingInterval);
+  const set: Record<string, unknown> = { updatedAt: now };
+  if (input.status) set.status = input.status;
+  if (input.fundingSource) set.fundingSource = input.fundingSource;
+  if (input.planId || input.billingInterval) {
+    set.planId = planId;
+    set.planVersion = PLAN_CATALOG[planId].version;
+    set.billingInterval = interval;
+    set.listAmountCents = listAmountCentsForPlan(planId, interval);
+  }
+  await db
+    .update(learnerSubscriptions)
+    .set(set)
+    .where(eq(learnerSubscriptions.id, input.learnerSubscriptionId));
+  return rebalanceHousehold(db, {
+    householdId: row.householdBillingAccountId,
+    reason: input.reason,
+    now,
+  });
+}
+
+// ── read models ─────────────────────────────────────────────────────────────
+
+export interface HouseholdSummaryRow {
+  learnerId: string;
+  learnerSubscriptionId: string;
+  planId: string;
+  planVersion: string;
+  provider: string;
+  billingInterval: string;
+  listAmountCents: number;
+  paidLearnerPosition: number | null;
+  discountPercent: number;
+  discountAmountCents: number;
+  netAmountCents: number;
+  status: string;
+  fundingSource: string;
+  renewalDate: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface HouseholdSummary {
+  householdId: string;
+  currency: string;
+  status: string;
+  discountPolicyVersion: string;
+  householdTotalCents: number;
+  calculatedAt: string;
+  subscriptions: HouseholdSummaryRow[];
+}
+
+/**
+ * Canonical household summary — one row per learner subscription with the
+ * server-authoritative position/discount/net from the CURRENT allocation
+ * ledger. Web and mobile render exactly this state; no client recomputes
+ * ladder positions for real billing.
+ */
+export async function buildHouseholdSummary(db: any, householdId: string): Promise<HouseholdSummary | null> {
+  const account = await loadHouseholdAccount(db, householdId);
+  if (!account) return null;
+  const subs = await loadHouseholdSubscriptions(db, householdId);
+  const current: any[] = await db
+    .select()
+    .from(householdDiscountAllocations)
+    .where(
+      and(
+        eq(householdDiscountAllocations.householdId, householdId),
+        isNull(householdDiscountAllocations.expiresAt),
+      ),
+    );
+  const bySub = new Map(current.map((c) => [c.learnerSubscriptionId, c]));
+  const policy = resolveHouseholdPolicy();
+
+  const rows: HouseholdSummaryRow[] = subs
+    .filter((r: any) => LIVE_LEARNER_SUBSCRIPTION_STATUSES.includes(r.status))
+    .map((r: any) => {
+      const alloc = bySub.get(r.id);
+      return {
+        learnerId: r.learnerId,
+        learnerSubscriptionId: r.id,
+        planId: r.planId,
+        planVersion: r.planVersion,
+        provider: r.provider,
+        billingInterval: r.billingInterval,
+        listAmountCents: r.listAmountCents,
+        paidLearnerPosition: alloc?.paidLearnerPosition ?? null,
+        discountPercent: alloc?.discountPercent ?? 0,
+        discountAmountCents: alloc?.discountAmountCents ?? 0,
+        netAmountCents: alloc?.netAmountCents ?? r.listAmountCents,
+        status: r.status,
+        fundingSource: r.fundingSource,
+        renewalDate: r.currentPeriodEnd
+          ? new Date(r.currentPeriodEnd).toISOString()
+          : null,
+        cancelAtPeriodEnd: Boolean(r.cancelAtPeriodEnd),
+      };
+    });
+
+  const total = rows
+    .filter((r) => r.paidLearnerPosition != null)
+    .reduce((sum, r) => sum + r.netAmountCents, 0);
+
+  return {
+    householdId,
+    currency: account.currency ?? "USD",
+    status: account.status,
+    discountPolicyVersion: policy.version,
+    householdTotalCents: total,
+    calculatedAt: new Date().toISOString(),
+    subscriptions: rows,
+  };
+}
+
+export interface CancellationPreview {
+  learnerSubscriptionId: string;
+  learnerId: string;
+  currentNetAmountCents: number;
+  currentHouseholdTotalCents: number;
+  projectedHouseholdTotalCents: number;
+  effectiveAt: string | null;
+  policyVersion: string;
+  remaining: Array<{
+    learnerId: string;
+    learnerSubscriptionId: string;
+    fromPosition: number;
+    toPosition: number;
+    fromNetAmountCents: number;
+    toNetAmountCents: number;
+    deltaCents: number;
+  }>;
+}
+
+/**
+ * Side-effect-free cancellation impact preview: recompute the ladder without
+ * the target subscription. Remaining learners shift UP (prices can rise);
+ * the household and its discounts survive the primary learner's departure.
+ */
+export async function buildCancellationPreview(
+  db: any,
+  input: { householdId: string; learnerSubscriptionId: string; now?: Date },
+): Promise<CancellationPreview> {
+  const now = input.now ?? new Date();
+  const policy = resolveHouseholdPolicy(now);
+  const subs = await loadHouseholdSubscriptions(db, input.householdId);
+  const target = subs.find((r: any) => r.id === input.learnerSubscriptionId);
+  if (!target) {
+    throw new HouseholdBillingError("SUBSCRIPTION_NOT_FOUND", "Unknown learner subscription", 404);
+  }
+  const eligible = subs.filter(subscriptionHoldsPosition);
+  const before = computeHouseholdAllocations(eligible.map(toAllocationInput), policy);
+  const after = computeHouseholdAllocations(
+    eligible.filter((r: any) => r.id !== target.id).map(toAllocationInput),
+    policy,
+  );
+  const beforeBySub = new Map(before.map((a) => [a.learnerSubscriptionId, a]));
+  const targetBefore = beforeBySub.get(target.id);
+
+  return {
+    learnerSubscriptionId: target.id,
+    learnerId: target.learnerId,
+    currentNetAmountCents: targetBefore?.netAmountCents ?? target.netAmountCents,
+    currentHouseholdTotalCents: householdTotalCents(before),
+    projectedHouseholdTotalCents: householdTotalCents(after),
+    effectiveAt: target.currentPeriodEnd
+      ? new Date(target.currentPeriodEnd).toISOString()
+      : null,
+    policyVersion: policy.version,
+    remaining: after.map((a) => {
+      const b = beforeBySub.get(a.learnerSubscriptionId);
+      return {
+        learnerId: a.learnerId,
+        learnerSubscriptionId: a.learnerSubscriptionId,
+        fromPosition: b?.paidLearnerPosition ?? a.paidLearnerPosition,
+        toPosition: a.paidLearnerPosition,
+        fromNetAmountCents: b?.netAmountCents ?? a.netAmountCents,
+        toNetAmountCents: a.netAmountCents,
+        deltaCents: a.netAmountCents - (b?.netAmountCents ?? a.netAmountCents),
+      };
+    }),
+  };
+}

@@ -1,0 +1,1095 @@
+/**
+ * Household multi-learner billing — the merge-blocking invariants, exercised
+ * through the REAL routes and libs against the table-aware fake drizzle db
+ * (no DATABASE_URL, Stripe stubbed via setStripeClientForTests):
+ *
+ *   - graduated ladder by paid position, ranked by original paid activation
+ *     (free/sponsored learners never shift positions);
+ *   - transactional, idempotent rebalancing with an append-only ledger
+ *     (historic allocations keep their policy version and amounts);
+ *   - signed, expiring price previews: stale/tampered/reused previews cannot
+ *     be checked out and the client can never supply an amount, discount,
+ *     position, or household total;
+ *   - one checkout ↔ one learner: learnerCount/quantity > 1 rejected, one
+ *     provider item can never grant two learners, duplicate and out-of-order
+ *     webhooks converge without duplicating subscriptions;
+ *   - refund/chargeback and sponsored-access transitions remove position
+ *     eligibility; entitlements and learner progress are untouched by
+ *     rebalances; the household summary is the one canonical state.
+ */
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import Fastify from "fastify";
+import { signJWT } from "@aivo/security";
+import {
+  learners,
+  learnerPlanAssignments,
+  learnerSubjectSelections,
+  subscriptions,
+  householdBillingAccounts,
+  learnerSubscriptions,
+  householdDiscountAllocations,
+  billingPriceSnapshots,
+} from "@aivo/db";
+import { HOUSEHOLD_DISCOUNT_POLICY_VERSION } from "@aivo/billing-entitlements";
+import { registerHouseholdBillingRoutes } from "../src/routes/household-billing.js";
+import { registerPlanRoutes } from "../src/routes/plans.js";
+import {
+  applyLearnerSubscriptionTransition,
+  buildCancellationPreview,
+  buildHouseholdSummary,
+  createPricePreview,
+  rebalanceHousehold,
+  reconcileHouseholdSubscriptionFromProvider,
+  verifyPricePreviewForCheckout,
+  HOUSEHOLD_DISCOUNT_FLAG_ENV,
+  HouseholdBillingError,
+} from "../src/lib/household-billing.js";
+import { buildHouseholdMigrationDryRun } from "../src/lib/household-migration.js";
+import { loadLearnerEffectivePlan } from "../src/lib/learner-assignments.js";
+import { setStripeClientForTests } from "../src/lib/stripe.js";
+import { makeHouseholdDb, type FakeDb } from "./helpers/household-fake-db.js";
+
+const HOUSEHOLD = "aaaaaaaa-1111-4111-8111-111111111111";
+const OWNER = "bbbbbbbb-2222-4222-8222-222222222222";
+const TENANT = "cccccccc-3333-4333-8333-333333333333";
+const L = {
+  maya: "dddddddd-4444-4444-8444-444444444401",
+  leo: "dddddddd-4444-4444-8444-444444444402",
+  zoe: "dddddddd-4444-4444-8444-444444444403",
+  sam: "dddddddd-4444-4444-8444-444444444404",
+  ivy: "dddddddd-4444-4444-8444-444444444405",
+  newbie: "dddddddd-4444-4444-8444-444444444406",
+};
+
+process.env.BILLING_PREVIEW_SIGNING_SECRET = "household-test-signing-secret";
+process.env[HOUSEHOLD_DISCOUNT_FLAG_ENV] = "true";
+
+const T = (iso: string) => new Date(iso);
+
+function household(over: Record<string, unknown> = {}) {
+  return {
+    id: HOUSEHOLD,
+    accountOwnerId: OWNER,
+    tenantId: TENANT,
+    billingCustomerId: "cus_test_1",
+    currency: "USD",
+    status: "active",
+    createdAt: T("2026-01-01T00:00:00Z"),
+    updatedAt: T("2026-01-01T00:00:00Z"),
+    ...over,
+  };
+}
+
+let subSeq = 0;
+function sub(learnerId: string, over: Record<string, unknown> = {}) {
+  subSeq += 1;
+  return {
+    id: `ls-${learnerId.slice(-2)}-${subSeq}`,
+    householdBillingAccountId: HOUSEHOLD,
+    learnerId,
+    planId: "pro",
+    planVersion: "2026-08-15.1",
+    provider: "stripe",
+    providerSubscriptionId: `sub_${learnerId.slice(-2)}`,
+    providerSubscriptionItemId: `si_${learnerId.slice(-2)}`,
+    billingInterval: "monthly",
+    listAmountCents: 3999,
+    netAmountCents: 3999,
+    status: "active",
+    fundingSource: "consumer",
+    paidActivatedAt: T(`2026-0${Math.min(subSeq, 9)}-01T00:00:00Z`),
+    currentPeriodStart: T("2026-08-01T00:00:00Z"),
+    currentPeriodEnd: T("2026-09-01T00:00:00Z"),
+    cancelAtPeriodEnd: false,
+    createdAt: T("2026-01-01T00:00:00Z"),
+    updatedAt: T("2026-01-02T00:00:00Z"),
+    ...over,
+  };
+}
+
+/** The Rivera fixture: Maya Pro 1st, Leo Premium 2nd, Zoe Pro 3rd, Sam Premium 4th, Ivy Pro 5th. */
+function seedRivera(db: FakeDb) {
+  subSeq = 0;
+  db.seed(householdBillingAccounts, [household()]);
+  db.seed(learnerSubscriptions, [
+    sub(L.maya, { paidActivatedAt: T("2026-01-01T00:00:00Z") }),
+    sub(L.leo, { planId: "premium", listAmountCents: 5999, paidActivatedAt: T("2026-02-01T00:00:00Z") }),
+    sub(L.zoe, { paidActivatedAt: T("2026-03-01T00:00:00Z") }),
+    sub(L.sam, { planId: "premium", listAmountCents: 5999, paidActivatedAt: T("2026-04-01T00:00:00Z") }),
+    sub(L.ivy, { paidActivatedAt: T("2026-05-01T00:00:00Z") }),
+  ]);
+  db.seed(householdDiscountAllocations, []);
+  db.seed(billingPriceSnapshots, []);
+  return db;
+}
+
+function currentAllocations(db: FakeDb) {
+  return db
+    .rows(householdDiscountAllocations)
+    .filter((r: any) => r.expiresAt == null)
+    .sort((a: any, b: any) => a.paidLearnerPosition - b.paidLearnerPosition);
+}
+
+function positions(db: FakeDb) {
+  return currentAllocations(db).map((r: any) => ({
+    learnerId: r.learnerId,
+    position: r.paidLearnerPosition,
+    pct: r.discountPercent,
+    net: r.netAmountCents,
+  }));
+}
+
+beforeEach(() => {
+  process.env[HOUSEHOLD_DISCOUNT_FLAG_ENV] = "true";
+  setStripeClientForTests(null);
+});
+
+/* ───────────────────── ladder + eligibility (rebalance) ─────────────────── */
+
+test("rebalance ranks by original paid activation: 0/15/25/35/40 with each discount on the learner's OWN list", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  const result = await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  assert.equal(result.changed, true);
+  assert.equal(result.policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+  assert.deepEqual(positions(db), [
+    { learnerId: L.maya, position: 1, pct: 0, net: 3999 },
+    { learnerId: L.leo, position: 2, pct: 15, net: 5099 },
+    { learnerId: L.zoe, position: 3, pct: 25, net: 2999 },
+    { learnerId: L.sam, position: 4, pct: 35, net: 3899 },
+    { learnerId: L.ivy, position: 5, pct: 40, net: 2399 },
+  ]);
+  // Invoice-total invariant: household total = Σ learner nets.
+  assert.equal(result.householdTotalCents, 3999 + 5099 + 2999 + 3899 + 2399);
+
+  // Idempotent: an identical recalculation writes nothing.
+  const before = db.rows(householdDiscountAllocations).length;
+  const again = await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  assert.equal(again.changed, false);
+  assert.equal(db.rows(householdDiscountAllocations).length, before);
+});
+
+test("a sixth paid learner lands at position 6 with the open-ended 40% tier", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  db.rows(learnerSubscriptions).push(
+    sub(L.newbie, { paidActivatedAt: T("2026-06-01T00:00:00Z") }),
+  );
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const sixth = positions(db).find((p) => p.learnerId === L.newbie);
+  assert.deepEqual(sixth, { learnerId: L.newbie, position: 6, pct: 40, net: 2399 });
+});
+
+test("free learners do not affect positions", async () => {
+  const db = makeHouseholdDb();
+  subSeq = 0;
+  db.seed(householdBillingAccounts, [household()]);
+  db.seed(learnerSubscriptions, [
+    sub(L.maya, { paidActivatedAt: T("2026-01-01T00:00:00Z") }),
+    // A free learner "between" the two paid activations.
+    sub(L.leo, {
+      planId: "free",
+      listAmountCents: 0,
+      netAmountCents: 0,
+      fundingSource: "free",
+      paidActivatedAt: T("2026-02-01T00:00:00Z"),
+    }),
+    sub(L.zoe, { paidActivatedAt: T("2026-03-01T00:00:00Z") }),
+  ]);
+  db.seed(householdDiscountAllocations, []);
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  assert.deepEqual(positions(db), [
+    { learnerId: L.maya, position: 1, pct: 0, net: 3999 },
+    { learnerId: L.zoe, position: 2, pct: 15, net: 3399 },
+  ]);
+});
+
+test("sponsored learners (district/enterprise/pilot/scholarship/ngo) do not affect positions", async () => {
+  const db = makeHouseholdDb();
+  subSeq = 0;
+  db.seed(householdBillingAccounts, [household()]);
+  db.seed(learnerSubscriptions, [
+    sub(L.maya, { paidActivatedAt: T("2026-01-01T00:00:00Z") }),
+    sub(L.leo, { fundingSource: "district", paidActivatedAt: T("2026-02-01T00:00:00Z") }),
+    sub(L.sam, { fundingSource: "scholarship", paidActivatedAt: T("2026-02-15T00:00:00Z") }),
+    sub(L.zoe, { paidActivatedAt: T("2026-03-01T00:00:00Z") }),
+  ]);
+  db.seed(householdDiscountAllocations, []);
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  assert.deepEqual(positions(db), [
+    { learnerId: L.maya, position: 1, pct: 0, net: 3999 },
+    { learnerId: L.zoe, position: 2, pct: 15, net: 3399 },
+  ]);
+});
+
+/* ─────────────── lifecycle transitions rebalance the household ──────────── */
+
+test("canceling the PRIMARY learner shifts everyone up; history keeps the old economics", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const mayaSub = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.maya)!;
+
+  const result = await applyLearnerSubscriptionTransition(db, {
+    learnerSubscriptionId: mayaSub.id,
+    status: "canceled",
+    reason: "cancel",
+  });
+  assert.equal(result.changed, true);
+  assert.deepEqual(positions(db), [
+    { learnerId: L.leo, position: 1, pct: 0, net: 5999 },
+    { learnerId: L.zoe, position: 2, pct: 15, net: 3399 },
+    { learnerId: L.sam, position: 3, pct: 25, net: 4499 },
+    { learnerId: L.ivy, position: 4, pct: 35, net: 2599 },
+  ]);
+  // Append-only ledger: the superseded rows survive, expired, with the
+  // amounts and policy version they were computed under (historic invoice
+  // economics are never overwritten).
+  const expired = db.rows(householdDiscountAllocations).filter((r: any) => r.expiresAt != null);
+  assert.ok(expired.length >= 5);
+  const leoOld = expired.find((r: any) => r.learnerId === L.leo);
+  assert.equal(leoOld.paidLearnerPosition, 2);
+  assert.equal(leoOld.netAmountCents, 5099);
+  assert.equal(leoOld.policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+});
+
+test("moving a learner to school-sponsored access rebalances the household", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const samSub = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.sam)!;
+
+  await applyLearnerSubscriptionTransition(db, {
+    learnerSubscriptionId: samSub.id,
+    fundingSource: "school",
+    status: "sponsored_transition",
+    reason: "sponsorship_start",
+  });
+  // Sam leaves the paid ladder; Ivy shifts 5th → 4th.
+  assert.deepEqual(positions(db), [
+    { learnerId: L.maya, position: 1, pct: 0, net: 3999 },
+    { learnerId: L.leo, position: 2, pct: 15, net: 5099 },
+    { learnerId: L.zoe, position: 3, pct: 25, net: 2999 },
+    { learnerId: L.ivy, position: 4, pct: 35, net: 2599 },
+  ]);
+
+  // Sponsorship ends → household resumes payment → Sam re-enters. His
+  // ORIGINAL paid activation ranks him (positions are not reorderable).
+  await applyLearnerSubscriptionTransition(db, {
+    learnerSubscriptionId: samSub.id,
+    fundingSource: "consumer",
+    status: "active",
+    reason: "sponsorship_end",
+  });
+  assert.deepEqual(positions(db).map((p) => [p.learnerId, p.position]), [
+    [L.maya, 1],
+    [L.leo, 2],
+    [L.zoe, 3],
+    [L.sam, 4],
+    [L.ivy, 5],
+  ]);
+});
+
+test("refund and chargeback remove discount eligibility and rebalance", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const leoSub = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.leo)!;
+  const zoeSub = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.zoe)!;
+
+  await applyLearnerSubscriptionTransition(db, {
+    learnerSubscriptionId: leoSub.id,
+    status: "refunded",
+    reason: "refund",
+  });
+  assert.deepEqual(positions(db).map((p) => [p.learnerId, p.position]), [
+    [L.maya, 1],
+    [L.zoe, 2],
+    [L.sam, 3],
+    [L.ivy, 4],
+  ]);
+
+  await applyLearnerSubscriptionTransition(db, {
+    learnerSubscriptionId: zoeSub.id,
+    status: "chargeback",
+    reason: "chargeback",
+  });
+  assert.deepEqual(positions(db).map((p) => [p.learnerId, p.position]), [
+    [L.maya, 1],
+    [L.sam, 2],
+    [L.ivy, 3],
+  ]);
+  // Refunded/charged-back rows carry no current allocation.
+  assert.ok(!currentAllocations(db).some((r: any) => [L.leo, L.zoe].includes(r.learnerId)));
+});
+
+test("plan and interval changes recompute the learner's list and rebalance without moving positions", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const zoeSub = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.zoe)!;
+
+  await applyLearnerSubscriptionTransition(db, {
+    learnerSubscriptionId: zoeSub.id,
+    planId: "premium",
+    reason: "plan_change",
+  });
+  const zoe = positions(db).find((p) => p.learnerId === L.zoe)!;
+  // Still 3rd (25%), now on Premium's OWN list: 5999 − 1500 = 4499.
+  assert.deepEqual(zoe, { learnerId: L.zoe, position: 3, pct: 25, net: 4499 });
+
+  await applyLearnerSubscriptionTransition(db, {
+    learnerSubscriptionId: zoeSub.id,
+    billingInterval: "annual",
+    reason: "interval_change",
+  });
+  const zoeAnnual = positions(db).find((p) => p.learnerId === L.zoe)!;
+  // Annual Premium list 59990, 25% off: discount 14997.5 rounds HALF-UP to
+  // 14998 → net 44992.
+  assert.equal(zoeAnnual.net, 44992);
+  assert.equal(zoeAnnual.position, 3);
+});
+
+/* ───────────── historic policy version survives future policies ─────────── */
+
+test("historic allocations retain the policy version used at purchase after a policy change", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+
+  // Policy rollout flips (flag off = the flat-list fallback policy).
+  process.env[HOUSEHOLD_DISCOUNT_FLAG_ENV] = "false";
+  const result = await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "manual" });
+  assert.equal(result.changed, true);
+  assert.equal(result.policyVersion, "household-flat-list.v1");
+
+  const expired = db.rows(householdDiscountAllocations).filter((r: any) => r.expiresAt != null);
+  // Every superseded row still carries household-graduated.v3 economics.
+  assert.ok(expired.length >= 5);
+  for (const row of expired) {
+    assert.equal(row.policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+  }
+  const leoExpired = expired.find((r: any) => r.learnerId === L.leo);
+  assert.equal(leoExpired.netAmountCents, 5099);
+});
+
+/* ──────────────── previews: signed, expiring, single-use ────────────────── */
+
+test("price preview computes the next position server-side and pins it for 24h", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  const now = T("2026-08-15T12:00:00Z");
+  const preview = await createPricePreview(db, {
+    householdId: HOUSEHOLD,
+    learnerId: L.newbie,
+    planId: "pro",
+    billingInterval: "monthly",
+    now,
+  });
+  assert.equal(preview.paidLearnerPosition, 6);
+  assert.equal(preview.discountPercent, 40);
+  assert.equal(preview.listAmountCents, 3999);
+  assert.equal(preview.netAmountCents, 2399);
+  assert.equal(preview.policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+  assert.equal(preview.projectedHouseholdTotalCents, preview.currentHouseholdTotalCents + 2399);
+  assert.equal(preview.expiresAt, T("2026-08-16T12:00:00Z").toISOString());
+  assert.match(preview.previewId, /^[0-9a-f-]{36}\.[0-9a-f]{64}$/);
+});
+
+test("a stale preview cannot be checked out (QUOTE_STALE)", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  const now = T("2026-08-15T12:00:00Z");
+  const preview = await createPricePreview(db, {
+    householdId: HOUSEHOLD,
+    learnerId: L.newbie,
+    planId: "pro",
+    billingInterval: "monthly",
+    now,
+  });
+  await assert.rejects(
+    verifyPricePreviewForCheckout(db, {
+      previewId: preview.previewId,
+      learnerId: L.newbie,
+      householdId: HOUSEHOLD,
+      now: T("2026-08-16T12:00:01Z"), // 24h + 1s later
+    }),
+    (err: any) => err instanceof HouseholdBillingError && err.code === "QUOTE_STALE",
+  );
+});
+
+test("a tampered previewId or a tampered stored row fails signature verification", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  const preview = await createPricePreview(db, {
+    householdId: HOUSEHOLD,
+    learnerId: L.newbie,
+    planId: "pro",
+    billingInterval: "monthly",
+  });
+  const [id] = preview.previewId.split(".");
+  // Forged signature.
+  await assert.rejects(
+    verifyPricePreviewForCheckout(db, {
+      previewId: `${id}.${"0".repeat(64)}`,
+      learnerId: L.newbie,
+      householdId: HOUSEHOLD,
+    }),
+    (err: any) => err instanceof HouseholdBillingError && err.code === "PREVIEW_INVALID",
+  );
+  // Tampered row (someone edits net downward through another path).
+  const row = db.rows(billingPriceSnapshots).find((r: any) => r.id === id)!;
+  row.netAmountCents = 1;
+  await assert.rejects(
+    verifyPricePreviewForCheckout(db, {
+      previewId: preview.previewId,
+      learnerId: L.newbie,
+      householdId: HOUSEHOLD,
+    }),
+    (err: any) => err instanceof HouseholdBillingError && err.code === "PREVIEW_INVALID",
+  );
+});
+
+test("a preview is bound to its learner and household", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  const preview = await createPricePreview(db, {
+    householdId: HOUSEHOLD,
+    learnerId: L.newbie,
+    planId: "pro",
+    billingInterval: "monthly",
+  });
+  await assert.rejects(
+    verifyPricePreviewForCheckout(db, {
+      previewId: preview.previewId,
+      learnerId: L.maya, // different learner
+      householdId: HOUSEHOLD,
+    }),
+    (err: any) => err.code === "PREVIEW_LEARNER_MISMATCH",
+  );
+});
+
+test("a duplicate live subscription blocks a new preview", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await assert.rejects(
+    createPricePreview(db, {
+      householdId: HOUSEHOLD,
+      learnerId: L.maya, // already active
+      planId: "pro",
+      billingInterval: "monthly",
+    }),
+    (err: any) => err.code === "DUPLICATE_SUBSCRIPTION",
+  );
+});
+
+/* ─────────── provider events: one item ↔ one learner, idempotency ───────── */
+
+test("one provider subscription item can never grant two learners", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  // An event claims Maya's live item now belongs to the new learner.
+  await assert.rejects(
+    reconcileHouseholdSubscriptionFromProvider(db, {
+      householdId: HOUSEHOLD,
+      learnerId: L.newbie,
+      provider: "stripe",
+      providerSubscriptionId: `sub_${L.maya.slice(-2)}`,
+      providerSubscriptionItemId: `si_${L.maya.slice(-2)}`,
+      status: "active",
+      currentPeriodStart: T("2026-08-01T00:00:00Z"),
+      currentPeriodEnd: T("2026-09-01T00:00:00Z"),
+      cancelAtPeriodEnd: false,
+      eventTime: new Date(),
+    }),
+    /exactly one learner/,
+  );
+  // The partial-unique index backstops the same invariant on insert: a
+  // second LIVE row claiming Maya's provider item conflicts.
+  assert.throws(
+    () =>
+      db
+        .insert(learnerSubscriptions)
+        .values(sub(L.newbie, { providerSubscriptionItemId: `si_${L.maya.slice(-2)}` })),
+    /unique/,
+  );
+});
+
+test("duplicate and out-of-order webhooks do not duplicate subscriptions or regress state", async () => {
+  const db = makeHouseholdDb();
+  subSeq = 0;
+  db.seed(householdBillingAccounts, [household()]);
+  db.seed(householdDiscountAllocations, []);
+  db.seed(learnerSubscriptions, [
+    sub(L.maya, {
+      status: "pending_provider",
+      providerSubscriptionId: null,
+      providerSubscriptionItemId: null,
+      paidActivatedAt: null,
+      updatedAt: T("2026-08-01T00:00:00Z"),
+    }),
+  ]);
+
+  const event = {
+    householdId: HOUSEHOLD,
+    learnerId: L.maya,
+    provider: "stripe" as const,
+    providerSubscriptionId: "sub_evt_1",
+    providerSubscriptionItemId: "si_evt_1",
+    status: "active" as const,
+    currentPeriodStart: T("2026-08-10T00:00:00Z"),
+    currentPeriodEnd: T("2026-09-10T00:00:00Z"),
+    cancelAtPeriodEnd: false,
+    eventTime: T("2026-08-10T00:00:00Z"),
+  };
+  const first = await reconcileHouseholdSubscriptionFromProvider(db, event);
+  assert.ok(first);
+  assert.equal(db.rows(learnerSubscriptions).length, 1, "no duplicate row");
+  const activated = db.rows(learnerSubscriptions)[0];
+  assert.equal(activated.status, "active");
+  assert.equal(
+    activated.paidActivatedAt.toISOString(),
+    T("2026-08-10T00:00:00Z").toISOString(),
+    "original paid activation stamped once",
+  );
+
+  // Exact duplicate delivery: converges, still one row, ladder unchanged.
+  const dup = await reconcileHouseholdSubscriptionFromProvider(db, event);
+  assert.ok(dup);
+  assert.equal(dup.rebalance.changed, false);
+  assert.equal(db.rows(learnerSubscriptions).length, 1);
+
+  // A newer cancel lands…
+  await reconcileHouseholdSubscriptionFromProvider(db, {
+    ...event,
+    status: "canceled",
+    eventTime: T("2026-08-20T00:00:00Z"),
+  });
+  assert.equal(db.rows(learnerSubscriptions)[0].status, "canceled");
+
+  // …then an OLD activation event is redelivered late: it must not
+  // resurrect the canceled subscription.
+  await reconcileHouseholdSubscriptionFromProvider(db, event);
+  assert.equal(db.rows(learnerSubscriptions)[0].status, "canceled");
+  assert.equal(db.rows(learnerSubscriptions).length, 1);
+  // paidActivatedAt never moved.
+  assert.equal(
+    db.rows(learnerSubscriptions)[0].paidActivatedAt.toISOString(),
+    T("2026-08-10T00:00:00Z").toISOString(),
+  );
+});
+
+/* ───────── entitlements and learner progress survive rebalancing ────────── */
+
+test("price rebalancing touches no entitlement state: effective plan resolves identically before and after", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  db.seed(learners, [
+    { id: L.zoe, tenantId: TENANT, parentId: OWNER, userId: null, name: "Zoe" },
+  ]);
+  db.seed(subscriptions, []);
+  db.seed(learnerPlanAssignments, [
+    {
+      id: "lpa-zoe",
+      learnerId: L.zoe,
+      tenantId: TENANT,
+      accountOwnerId: OWNER,
+      planId: "pro",
+      planVersion: "2026-08-15.1",
+      status: "active",
+      sponsorshipType: "consumer",
+      cancelAtPeriodEnd: false,
+      currentPeriodEnd: T("2026-09-01T00:00:00Z"),
+      createdAt: T("2026-03-01T00:00:00Z"),
+    },
+  ]);
+  db.seed(learnerSubjectSelections, [
+    { id: "sel-1", learnerId: L.zoe, subjectId: "science", status: "active" },
+    { id: "sel-2", learnerId: L.zoe, subjectId: "coding", status: "active" },
+  ]);
+
+  const before = await loadLearnerEffectivePlan(db, L.zoe, TENANT);
+  const assignmentsBefore = JSON.stringify(db.rows(learnerPlanAssignments));
+  const selectionsBefore = JSON.stringify(db.rows(learnerSubjectSelections));
+
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const zoeSub = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.zoe)!;
+  await applyLearnerSubscriptionTransition(db, {
+    learnerSubscriptionId: zoeSub.id,
+    planId: "premium",
+    reason: "plan_change",
+  });
+
+  const after = await loadLearnerEffectivePlan(db, L.zoe, TENANT);
+  assert.deepEqual(after, before, "entitlement resolution must not change on rebalance");
+  assert.equal(JSON.stringify(db.rows(learnerPlanAssignments)), assignmentsBefore);
+  assert.equal(JSON.stringify(db.rows(learnerSubjectSelections)), selectionsBefore);
+});
+
+test("the entitlement resolver source never reads household discount state", () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  for (const rel of ["../src/lib/learner-access.ts", "../src/lib/learner-assignments.ts"]) {
+    const src = readFileSync(path.resolve(here, rel), "utf8");
+    for (const forbidden of [
+      "householdDiscountAllocations",
+      "householdBillingAccounts",
+      "billingPriceSnapshots",
+      "discountPercent",
+      "paidLearnerPosition",
+      "householdTotal",
+      "household-discount",
+      "household-billing",
+    ]) {
+      assert.ok(
+        !src.includes(forbidden),
+        `${rel} must not reference ${forbidden} — entitlements never depend on discount economics`,
+      );
+    }
+  }
+});
+
+/* ───────────────────────── canonical read models ────────────────────────── */
+
+test("household summary is the one canonical state (identical for every client) and totals Σ nets", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const asWeb = await buildHouseholdSummary(db, HOUSEHOLD);
+  const asMobile = await buildHouseholdSummary(db, HOUSEHOLD);
+  assert.ok(asWeb && asMobile);
+  const strip = (s: any) => ({ ...s, calculatedAt: null });
+  assert.deepEqual(strip(asMobile), strip(asWeb), "no client-specific canonical state");
+
+  assert.equal(asWeb.discountPolicyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+  assert.equal(asWeb.subscriptions.length, 5);
+  assert.equal(
+    asWeb.householdTotalCents,
+    asWeb.subscriptions.reduce((s, r) => s + r.netAmountCents, 0),
+  );
+  const leoRow = asWeb.subscriptions.find((r) => r.learnerId === L.leo)!;
+  assert.equal(leoRow.planId, "premium");
+  assert.equal(leoRow.paidLearnerPosition, 2);
+  assert.equal(leoRow.discountPercent, 15);
+  assert.equal(leoRow.netAmountCents, 5099);
+  assert.equal(leoRow.provider, "stripe");
+  assert.ok(leoRow.renewalDate);
+});
+
+test("cancellation preview: projected remaining positions/prices and both totals", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const leoSub = db.rows(learnerSubscriptions).find((r: any) => r.learnerId === L.leo)!;
+  const preview = await buildCancellationPreview(db, {
+    householdId: HOUSEHOLD,
+    learnerSubscriptionId: leoSub.id,
+  });
+  assert.equal(preview.currentNetAmountCents, 5099);
+  assert.equal(preview.currentHouseholdTotalCents, 18395);
+  // Without Leo: Maya 1st 3999 + Zoe 2nd 3399 + Sam 3rd 4499 + Ivy 4th 2599.
+  assert.equal(preview.projectedHouseholdTotalCents, 14496);
+  // Zoe 3rd → 2nd: her price RISES (25% → 15% on her own Pro list).
+  const zoe = preview.remaining.find((r) => r.learnerId === L.zoe)!;
+  assert.deepEqual(
+    { from: zoe.fromPosition, to: zoe.toPosition, fromNet: zoe.fromNetAmountCents, toNet: zoe.toNetAmountCents },
+    { from: 3, to: 2, fromNet: 2999, toNet: 3399 },
+  );
+  assert.equal(zoe.deltaCents, 400);
+  assert.equal(preview.effectiveAt, T("2026-09-01T00:00:00Z").toISOString());
+});
+
+/* ──────────────────────────── HTTP contracts ────────────────────────────── */
+
+async function householdApp(db: FakeDb) {
+  const app = Fastify({ logger: false });
+  registerHouseholdBillingRoutes(app as any, db);
+  await app.ready();
+  return app;
+}
+
+function seedLearnerRows(db: FakeDb) {
+  db.seed(learners, [
+    { id: L.newbie, tenantId: TENANT, parentId: OWNER, userId: null, name: "Nia" },
+    { id: L.maya, tenantId: TENANT, parentId: OWNER, userId: null, name: "Maya" },
+  ]);
+  db.seed(subscriptions, []);
+}
+
+let parentToken: string;
+beforeEach(async () => {
+  parentToken = await signJWT({
+    sub: OWNER,
+    role: "PARENT",
+    tenantId: TENANT,
+    availableRoles: ["PARENT"],
+    email: "parent@household.test.local",
+  } as any);
+});
+const auth = () => ({ authorization: `Bearer ${parentToken}` });
+
+test("checkout rejects every client-priced field outright (forged amount/discount/position/household)", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  const app = await householdApp(db);
+  for (const forged of [
+    { amount: 1 },
+    { price: 100 },
+    { discount: 90 },
+    { discountPercent: 90 },
+    { learnerCount: 3 },
+    { position: 5 },
+    { paidLearnerPosition: 5 },
+    { householdTotal: 1 },
+    { householdDiscount: 40 },
+  ]) {
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/billing/learners/${L.newbie}/checkout`,
+      headers: auth(),
+      payload: { previewId: "x.y", termsAccepted: true, ...forged },
+    });
+    assert.equal(res.statusCode, 400, `forged ${Object.keys(forged)[0]} must be rejected`);
+    assert.equal(res.json().code, "CLIENT_PRICED_FIELD_REJECTED");
+  }
+  await app.close();
+});
+
+test("price-preview endpoint returns the signed server calculation; checkout requires explicit consent", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  const app = await householdApp(db);
+
+  const preview = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.newbie}/price-preview`,
+    headers: auth(),
+    payload: { planId: "pro", billingInterval: "monthly" },
+  });
+  assert.equal(preview.statusCode, 200);
+  const p = preview.json();
+  assert.equal(p.paidLearnerPosition, 6);
+  assert.equal(p.discountPercent, 40);
+  assert.equal(p.netAmountCents, 2399);
+  assert.equal(p.policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+  assert.ok(p.previewId.includes("."));
+  assert.ok(p.expiresAt);
+
+  // No consent → no checkout.
+  const noConsent = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.newbie}/checkout`,
+    headers: auth(),
+    payload: { previewId: p.previewId },
+  });
+  assert.equal(noConsent.statusCode, 400);
+  assert.match(noConsent.json().error, /termsAccepted/);
+  await app.close();
+});
+
+test("checkout consumes the preview once, creates ONE attributable pending subscription (quantity is structural 1)", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  const app = await householdApp(db);
+  process.env.STRIPE_PRICE_PRO = "price_pro_test";
+  process.env.STRIPE_COUPON_HOUSEHOLD_40 = "coupon_household_40";
+  process.env.APP_BILLING_SUCCESS_URL = "https://app.test/billing/success";
+  process.env.APP_BILLING_CANCEL_URL = "https://app.test/billing/cancel";
+  const created: any[] = [];
+  setStripeClientForTests({
+    checkout: {
+      sessions: {
+        create: async (params: any, opts: any) => {
+          created.push({ params, opts });
+          return { id: "cs_house_1", url: "https://checkout.stripe.test/cs_house_1" };
+        },
+      },
+    },
+  });
+
+  const preview = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.newbie}/price-preview`,
+    headers: auth(),
+    payload: { planId: "pro", billingInterval: "monthly" },
+  });
+  const p = preview.json();
+
+  const checkout = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.newbie}/checkout`,
+    headers: auth(),
+    payload: { previewId: p.previewId, termsAccepted: true },
+  });
+  assert.equal(checkout.statusCode, 200, checkout.body);
+  assert.equal(checkout.json().checkoutUrl, "https://checkout.stripe.test/cs_house_1");
+
+  // Provider request: exactly one line item, quantity exactly 1, verified
+  // coupon (server-resolved), learner + household + snapshot attribution.
+  assert.equal(created.length, 1);
+  const params = created[0].params;
+  assert.equal(params.line_items.length, 1);
+  assert.equal(params.line_items[0].quantity, 1);
+  assert.deepEqual(params.discounts, [{ coupon: "coupon_household_40" }]);
+  assert.equal(params.metadata.aivo_learner_id, L.newbie);
+  assert.equal(params.metadata.aivo_household_id, HOUSEHOLD);
+  assert.equal(params.metadata.aivo_discount_policy_version, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+
+  // Internal record: one pending, provider-attributable learner subscription.
+  const rows = db.rows(learnerSubscriptions).filter((r: any) => r.learnerId === L.newbie);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].status, "pending_provider");
+  assert.equal(rows[0].netAmountCents, 2399);
+
+  // The preview is single-use: replaying the same checkout 409s.
+  const replay = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.newbie}/checkout`,
+    headers: auth(),
+    payload: { previewId: p.previewId, termsAccepted: true },
+  });
+  assert.equal(replay.statusCode, 409);
+  await app.close();
+});
+
+test("checkout FAILS CLOSED when the provider cannot represent the discount (no incorrect charge)", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  const app = await householdApp(db);
+  process.env.STRIPE_PRICE_PRO = "price_pro_test";
+  delete process.env.STRIPE_COUPON_HOUSEHOLD_40; // 40% unrepresentable here
+  const created: any[] = [];
+  setStripeClientForTests({
+    checkout: { sessions: { create: async (p: any) => (created.push(p), { id: "cs", url: "u" }) } },
+  });
+
+  const preview = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.newbie}/price-preview`,
+    headers: auth(),
+    payload: { planId: "pro", billingInterval: "monthly" },
+  });
+  const checkout = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.newbie}/checkout`,
+    headers: auth(),
+    payload: { previewId: preview.json().previewId, termsAccepted: true },
+  });
+  assert.equal(checkout.statusCode, 409);
+  assert.equal(checkout.json().code, "PROVIDER_CANNOT_REPRESENT_DISCOUNT");
+  assert.ok(checkout.json().managementPath, "routes to a policy-compliant management path");
+  assert.equal(created.length, 0, "no provider charge was attempted");
+  // The slot was released so a corrected retry can proceed.
+  const live = db
+    .rows(learnerSubscriptions)
+    .filter((r: any) => r.learnerId === L.newbie && r.status === "pending_provider");
+  assert.equal(live.length, 0);
+  await app.close();
+});
+
+test("unknown learner → 404; a parent outside the household → 403; learners never see billing", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  const app = await householdApp(db);
+
+  const unknown = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/eeeeeeee-0000-4000-8000-000000000000/price-preview`,
+    headers: auth(),
+    payload: { planId: "pro", billingInterval: "monthly" },
+  });
+  assert.equal(unknown.statusCode, 404);
+
+  const strangerToken = await signJWT({
+    sub: "ffffffff-9999-4999-8999-999999999999",
+    role: "PARENT",
+    tenantId: TENANT,
+    availableRoles: ["PARENT"],
+  } as any);
+  const outside = await app.inject({
+    method: "POST",
+    url: `/api/billing/learners/${L.newbie}/price-preview`,
+    headers: { authorization: `Bearer ${strangerToken}` },
+    payload: { planId: "pro", billingInterval: "monthly" },
+  });
+  assert.equal(outside.statusCode, 403);
+  assert.equal(outside.json().code, "LEARNER_OUTSIDE_HOUSEHOLD");
+  await app.close();
+});
+
+test("household summary endpoint is owner-only and serves the canonical rows", async () => {
+  const db = seedRivera(makeHouseholdDb());
+  seedLearnerRows(db);
+  await rebalanceHousehold(db, { householdId: HOUSEHOLD, reason: "activation" });
+  const app = await householdApp(db);
+
+  const res = await app.inject({
+    method: "GET",
+    url: `/api/billing/households/${HOUSEHOLD}/summary`,
+    headers: auth(),
+  });
+  assert.equal(res.statusCode, 200);
+  const body = res.json();
+  assert.equal(body.householdTotalCents, 18395);
+  assert.equal(body.discountPolicyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+  assert.equal(body.subscriptions.length, 5);
+
+  const strangerToken = await signJWT({
+    sub: "ffffffff-9999-4999-8999-999999999999",
+    role: "PARENT",
+    tenantId: TENANT,
+    availableRoles: ["PARENT"],
+  } as any);
+  const forbidden = await app.inject({
+    method: "GET",
+    url: `/api/billing/households/${HOUSEHOLD}/summary`,
+    headers: { authorization: `Bearer ${strangerToken}` },
+  });
+  assert.equal(forbidden.statusCode, 403);
+  await app.close();
+});
+
+/* ───────────────── P0: learnerCount can never be a quantity ─────────────── */
+
+test("consumer plan checkout rejects learnerCount greater than 1 (P0)", async () => {
+  const db = makeHouseholdDb();
+  const app = Fastify({ logger: false });
+  registerPlanRoutes(app as any, db);
+  await app.ready();
+  for (const learnerCount of [2, 3, 10]) {
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/billing/checkout/session",
+      headers: auth(),
+      payload: { tenantId: TENANT, planId: "pro", termsAccepted: true, learnerCount },
+    });
+    assert.equal(res.statusCode, 400, `learnerCount ${learnerCount} must be rejected`);
+  }
+  // The literal 1 stays accepted for legacy clients (503 here only because
+  // Stripe is unconfigured — validation passed).
+  setStripeClientForTests(null);
+  delete process.env.STRIPE_PRICE_PRO;
+  const ok = await app.inject({
+    method: "POST",
+    url: "/api/billing/checkout/session",
+    headers: auth(),
+    payload: { tenantId: TENANT, planId: "pro", termsAccepted: true, learnerCount: 1 },
+  });
+  assert.notEqual(ok.statusCode, 400);
+  await app.close();
+});
+
+/* ───────────────────────── migration dry-run report ─────────────────────── */
+
+test("migration dry-run maps each paid assignment to one LearnerSubscription and reports exceptions", async () => {
+  const db = makeHouseholdDb();
+  db.seed(subscriptions, []);
+  db.seed(learnerPlanAssignments, [
+    // A two-learner household: positions 1 and 2 under the policy.
+    {
+      id: "a-1",
+      learnerId: L.maya,
+      accountOwnerId: OWNER,
+      tenantId: TENANT,
+      planId: "pro",
+      status: "active",
+      sponsorshipType: "consumer",
+      subscriptionId: "dbsub-1",
+      subscriptionItemId: "si_1",
+      effectiveAt: T("2026-01-01T00:00:00Z"),
+      createdAt: T("2026-01-01T00:00:00Z"),
+    },
+    {
+      id: "a-2",
+      learnerId: L.leo,
+      accountOwnerId: OWNER,
+      tenantId: TENANT,
+      planId: "premium",
+      status: "active",
+      sponsorshipType: "consumer",
+      subscriptionId: "dbsub-2",
+      subscriptionItemId: "si_2",
+      effectiveAt: T("2026-02-01T00:00:00Z"),
+      createdAt: T("2026-02-01T00:00:00Z"),
+    },
+    // Missing ownership: NEVER inferred — exception.
+    {
+      id: "a-3",
+      learnerId: L.zoe,
+      accountOwnerId: null,
+      tenantId: TENANT,
+      planId: "pro",
+      status: "active",
+      sponsorshipType: "consumer",
+      effectiveAt: T("2026-03-01T00:00:00Z"),
+      createdAt: T("2026-03-01T00:00:00Z"),
+    },
+    // Two learners sharing one provider subscription without distinct
+    // items (the sold-quantity defect): exception, never auto-split.
+    {
+      id: "a-4",
+      learnerId: L.sam,
+      accountOwnerId: "11111111-aaaa-4aaa-8aaa-111111111111",
+      tenantId: TENANT,
+      planId: "pro",
+      status: "active",
+      sponsorshipType: "consumer",
+      subscriptionId: "dbsub-shared",
+      subscriptionItemId: null,
+      effectiveAt: T("2026-04-01T00:00:00Z"),
+      createdAt: T("2026-04-01T00:00:00Z"),
+    },
+    {
+      id: "a-5",
+      learnerId: L.ivy,
+      accountOwnerId: "11111111-aaaa-4aaa-8aaa-111111111111",
+      tenantId: TENANT,
+      planId: "pro",
+      status: "active",
+      sponsorshipType: "consumer",
+      subscriptionId: "dbsub-shared",
+      subscriptionItemId: null,
+      effectiveAt: T("2026-04-02T00:00:00Z"),
+      createdAt: T("2026-04-02T00:00:00Z"),
+    },
+    // Enterprise-sponsored: excluded entirely (not an exception).
+    {
+      id: "a-6",
+      learnerId: L.newbie,
+      accountOwnerId: OWNER,
+      tenantId: TENANT,
+      planId: "enterprise",
+      status: "active",
+      sponsorshipType: "enterprise",
+      effectiveAt: T("2026-05-01T00:00:00Z"),
+      createdAt: T("2026-05-01T00:00:00Z"),
+    },
+  ]);
+
+  const report = await buildHouseholdMigrationDryRun(db);
+  assert.equal(report.policyVersion, HOUSEHOLD_DISCOUNT_POLICY_VERSION);
+
+  // Exceptions: missing owner + the two shared-subscription learners.
+  assert.deepEqual(
+    report.exceptions.map((e) => [e.reason, e.assignmentId]).sort(),
+    [
+      ["missing_owner", "a-3"],
+      ["shared_provider_subscription", "a-4"],
+      ["shared_provider_subscription", "a-5"],
+    ],
+  );
+
+  // The clean household migrates 1:1 — never collapsed into one entitlement.
+  const clean = report.households.find((h) => h.accountOwnerId === OWNER)!;
+  assert.equal(clean.learners.length, 2);
+  assert.deepEqual(
+    clean.learners.map((l) => ({
+      learnerId: l.learnerId,
+      old: l.oldAmountCents,
+      neu: l.newAmountCents,
+      pos: l.paidLearnerPosition,
+      pct: l.discountPercent,
+    })),
+    [
+      { learnerId: L.maya, old: 3999, neu: 3999, pos: 1, pct: 0 },
+      { learnerId: L.leo, old: 5999, neu: 5099, pos: 2, pct: 15 },
+    ],
+  );
+  assert.equal(clean.householdTotalBeforeCents, 9998);
+  assert.equal(clean.householdTotalAfterCents, 9098);
+  assert.equal(report.totals.totalMonthlySavingsCents >= 900, true);
+
+  // Grandfathering keeps contractual prices.
+  const gf = await buildHouseholdMigrationDryRun(db, { grandfatherOwnerIds: [OWNER] });
+  const gfHouse = gf.households.find((h) => h.accountOwnerId === OWNER)!;
+  assert.ok(gfHouse.learners.every((l) => l.newAmountCents === l.oldAmountCents));
+  assert.ok(gfHouse.learners.every((l) => l.grandfathered));
+});

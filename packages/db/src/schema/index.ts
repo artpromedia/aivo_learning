@@ -15,6 +15,7 @@ export * from "./apple-billing.js";
 export * from "./google-billing.js";
 export * from "./focus-billing.js";
 export * from "./learner-billing.js";
+export * from "./household-billing.js";
 export * from "./audit.js";
 export * from "./learning.js";
 export * from "./lesson-runs.js";
