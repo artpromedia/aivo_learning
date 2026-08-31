@@ -484,6 +484,27 @@ export async function createBillingPortalSession(
   );
 }
 
+/**
+ * End a Stripe subscription NOW (sponsored-access transition: the household
+ * must stop being charged the moment a sponsor takes over — leaving the
+ * subscription billing while the UI shows "$0, covered by the sponsor" would
+ * silently double-charge). Idempotent per subscription; Stripe treats
+ * cancelling an already-cancelled subscription as an error, so callers guard
+ * on their own state first.
+ */
+export async function cancelStripeSubscriptionNow(
+  stripeSubscriptionId: string,
+): Promise<Stripe.Subscription> {
+  const stripe = getStripe();
+  return stripe.subscriptions.cancel(
+    stripeSubscriptionId,
+    // Unused time is credited back to the customer balance rather than
+    // silently kept — the design's "ends today with a prorated credit".
+    { prorate: true } as Stripe.SubscriptionCancelParams,
+    { idempotencyKey: `sub:cancelNow:${stripeSubscriptionId}` },
+  );
+}
+
 export async function cancelStripeSubscriptionAtPeriodEnd(
   stripeSubscriptionId: string,
   cancel: boolean,

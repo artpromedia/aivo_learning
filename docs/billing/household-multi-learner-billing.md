@@ -208,6 +208,56 @@ its own position discount.
   never inferred; provider quantity > 1; shared provider subscriptions).
   Read-only; nothing migrates automatically.
 
+## Redteam hardenings (pre-merge review round)
+
+An adversarial review (security + correctness) of this branch produced the
+following fixes, each with a regression test:
+
+- **Tenant scoping for admins**: `DISTRICT_ADMIN` acts only on learners/
+  households in their own tenant on every household endpoint (summary by
+  id, previews/checkout/cancel/restore via learner scope,
+  provider-transition, verify) — `403 ADMIN_TENANT_MISMATCH` otherwise.
+  `PLATFORM_ADMIN` remains global. `households/mine` is billing-manager
+  only (a learner/care-team token can neither read nor lazily mint one).
+- **Sponsorship transitions touch the provider**: starting a sponsorship
+  ends the Stripe subscription NOW (unused time credited); an unreachable
+  rail fails closed (`503 PROVIDER_UNCONFIGURED`), store-owned rows answer
+  `409 PROVIDER_MANAGED`. The provider's own cancellation event never ends
+  sponsored access. Ending a sponsorship NEVER silently reactivates
+  billing: with no live provider subscription the row closes and
+  `resumeRequiresCheckout: true` routes the household through a fresh
+  consented checkout — the learner's original paid activation carries
+  forward, restoring their original position.
+- **One trial per household**: any provider-attached subscription in the
+  household's history (any status) or on the legacy tenant row disqualifies
+  a new trial — cancel-then-re-add mints no fresh no-card trial (the same
+  invariant the legacy checkout enforces per tenant).
+- **Legacy-pipeline awareness**: previews and checkout also consult
+  `learner_plan_assignments`, so a learner already paying through the
+  onboarding rail cannot be double-purchased (`DUPLICATE_SUBSCRIPTION` /
+  `LEARNER_SPONSORED`).
+- **Provider event ordering**: household reconciliation runs at webhook
+  DISPATCH (before any legacy-pipeline early return can starve it) and
+  orders on a dedicated `last_provider_event_at` clock that only provider
+  events write — local flag writes can never mask newer provider state.
+- **Price-change sync**: the billed Stripe Price on each event syncs
+  plan/interval/list onto the canonical row, so portal plan changes never
+  leave discounts compounding a stale list.
+- **Orphan-charge recovery**: a checkout canceled locally but completed at
+  Stripe afterwards attaches to (resurrects) the abandoned row — a
+  verified charge is never dropped without a household record.
+- **Interval-bucketed totals**: household totals are reported per billing
+  interval (`…/mo` and `…/yr` buckets) in the summary, previews, and
+  cancellation previews — monthly and annual recurring charges are never
+  summed into one mislabeled number. The billing center's renewal header no
+  longer client-sums rows.
+- **Estimate-only previews**: order-summary displays request
+  `estimateOnly: true` — same server numbers, nothing persisted or signed.
+- **Flag-consistent catalog**: `GET /api/billing/plans` resolves the ladder
+  through the same rollout flag pricing honors, so no surface advertises a
+  discount checkout won't grant; while a household is unverified the
+  cancellation preview also prices at list.
+
 ## Tests
 
 - `packages/billing-entitlements/tests/household-discount.test.ts` — ladder,

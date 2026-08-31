@@ -54,6 +54,9 @@ CREATE TABLE IF NOT EXISTS "learner_subscriptions" (
   "funding_source" varchar(16) DEFAULT 'consumer' NOT NULL,
   -- Original paid activation time: the immutable position-ranking key.
   "paid_activated_at" timestamp with time zone,
+  -- Newest provider event applied (out-of-order delivery clock). Written
+  -- ONLY by provider reconciliation, never by local wall-clock writes.
+  "last_provider_event_at" timestamp with time zone,
   "current_period_start" timestamp with time zone,
   "current_period_end" timestamp with time zone,
   "cancel_at_period_end" boolean DEFAULT false NOT NULL,

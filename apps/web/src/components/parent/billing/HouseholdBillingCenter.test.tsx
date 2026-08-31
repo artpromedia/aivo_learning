@@ -73,6 +73,7 @@ function summary(over: Record<string, unknown> = {}) {
     discountPolicyVersion: "household-graduated.v3",
     priceState: "fresh",
     householdTotalCents: 9098,
+    annualHouseholdTotalCents: 0,
     heldMonthlySavingsCents: null,
     calculatedAt: "2026-08-31T00:00:00.000Z",
     subscriptions: [] as unknown[],

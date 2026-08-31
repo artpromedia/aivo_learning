@@ -22,7 +22,6 @@ import {
   ALL_TUTOR_SKUS,
   computeEffectiveTutorSkus,
   deriveLifecycleStatus,
-  getActiveHouseholdDiscountPolicy,
   getAddOnDisplayPrice,
   getIncludedTutorSkusForPlan,
   isAddOnId,
@@ -31,6 +30,7 @@ import {
   isPurchaseOrigin,
   isSelfServePlan,
   isTutorSku,
+  listAmountCentsForPlan,
   normalizeStoredPlan,
   getDisplayPrice,
   ADDON_CATALOG as CANONICAL_ADDONS,
@@ -54,6 +54,7 @@ import {
   StripeNotConfiguredError,
 } from "../lib/stripe.js";
 import { enqueueFreeActivated } from "../lib/subscription-emails.js";
+import { resolveHouseholdPolicy } from "../lib/household-billing.js";
 import { checkoutSessionsCreated, portalSessionsCreated } from "../lib/metrics.js";
 import { emitBillingAudit } from "../lib/audit.js";
 import { createLogger } from "@aivo/observability";
@@ -242,11 +243,11 @@ const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
     version: def.version,
     price: def.amountCents == null ? 0 : def.amountCents / 100,
     amountCents: def.amountCents,
-    // Annual per-learner list (monthly × 10, two months free) served as
-    // catalog data so no client embeds the annual pricing rule.
+    // Annual per-learner list served as catalog data so no client embeds
+    // the annual pricing rule — computed by the ONE canonical helper.
     annualAmountCents:
-      def.pricingModel === "per_learner" && def.amountCents != null && def.amountCents > 0
-        ? def.amountCents * 10
+      (def.id === "pro" || def.id === "premium") && def.amountCents != null && def.amountCents > 0
+        ? listAmountCentsForPlan(def.id, "annual")
         : null,
     currency: def.currency,
     interval: def.billingInterval ?? "none",
@@ -321,7 +322,9 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     // configuration so no frontend, email, or mobile client ever embeds the
     // percentages. Preview-only for clients: real positions/prices are
     // always computed server-side (price-preview + household summary).
-    const householdPolicy = getActiveHouseholdDiscountPolicy();
+    // Resolved through the SAME rollout flag actual pricing honors — the
+    // pricing page must never advertise a ladder checkout won't grant.
+    const householdPolicy = resolveHouseholdPolicy();
     return {
       plans: PLAN_CATALOG,
       addons: ADDON_CATALOG,

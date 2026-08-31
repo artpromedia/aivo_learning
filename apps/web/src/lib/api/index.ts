@@ -1759,7 +1759,9 @@ export interface HouseholdSummary {
   discountPolicyVersion: string;
   /** fresh | provider_reconciling | held_pending_verification (E3/E5). */
   priceState: "fresh" | "provider_reconciling" | "held_pending_verification";
+  /** Monthly recurring bucket (…/mo); annual charges are reported apart. */
   householdTotalCents: number;
+  annualHouseholdTotalCents: number;
   /** E3: monthly savings held until the household is verified (else null). */
   heldMonthlySavingsCents: number | null;
   calculatedAt: string;
@@ -1784,6 +1786,7 @@ export const getHouseholdSummary = (): Promise<Result<HouseholdSummary>> =>
         discountPolicyVersion: "",
         priceState: "fresh",
         householdTotalCents: 0,
+        annualHouseholdTotalCents: 0,
         heldMonthlySavingsCents: null,
         calculatedAt: new Date().toISOString(),
         subscriptions: [],
@@ -1801,8 +1804,11 @@ export interface LearnerPricePreview {
   discountPercent: number;
   discountAmountCents: number;
   netAmountCents: number;
+  /** Household totals are per interval: unqualified = monthly (…/mo). */
   currentHouseholdTotalCents: number;
+  currentHouseholdAnnualTotalCents: number;
   projectedHouseholdTotalCents: number;
+  projectedHouseholdAnnualTotalCents: number;
   policyVersion: string;
   expiresAt: string;
   /** E3: "applied", or "held_pending_verification" (charged at list). */
@@ -1818,7 +1824,12 @@ export interface LearnerPricePreview {
  */
 export const getLearnerPricePreview = (
   learnerId: ID,
-  args: { planId: "pro" | "premium"; billingInterval: "monthly" | "annual" },
+  args: {
+    planId: "pro" | "premium";
+    billingInterval: "monthly" | "annual";
+    /** Display-only: same server numbers, nothing persisted or signed. */
+    estimateOnly?: boolean;
+  },
 ): Promise<Result<LearnerPricePreview>> =>
   viaServiceWrite<LearnerPricePreview, LearnerPricePreview>(
     "billing", `/api/billing/learners/${encodeURIComponent(learnerId)}/price-preview`,
@@ -1849,7 +1860,9 @@ export interface LearnerCancellationPreview {
   learnerSubscriptionId: string;
   currentLearnerAmountCents: number;
   currentHouseholdTotalCents: number;
+  currentHouseholdAnnualTotalCents: number;
   projectedHouseholdTotalCents: number;
+  projectedHouseholdAnnualTotalCents: number;
   effectiveAt: string | null;
   policyVersion: string;
   projectedRemainingLearners: {

@@ -27,7 +27,7 @@ import {
   FORBIDDEN_ROLE_CODE,
 } from "@aivo/security";
 import { eq, desc } from "drizzle-orm";
-import { learnerSubscriptions, subscriptions } from "@aivo/db";
+import { learnerSubscriptions, learnerPlanAssignments, subscriptions } from "@aivo/db";
 import {
   isPlanId,
   isSelfServePlan,
@@ -62,6 +62,21 @@ import {
 
 const log = createLogger("billing-svc.household-billing");
 const PRIVILEGED = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
+
+/**
+ * Cross-tenant guard for privileged roles: PLATFORM_ADMIN acts globally;
+ * DISTRICT_ADMIN is a customer-org role and may only act on learners/
+ * households inside their OWN tenant — a district A admin must never read
+ * or mutate an unrelated family's billing (mirror of seats.ts
+ * ensureOwnTenant).
+ */
+function adminScopeAllows(user: JWTPayload, targetTenantId: string | null | undefined): boolean {
+  if (user.role === "PLATFORM_ADMIN") return true;
+  if (user.role === "DISTRICT_ADMIN") {
+    return Boolean(user.tenantId && targetTenantId && user.tenantId === targetTenantId);
+  }
+  return false;
+}
 
 /**
  * Client-priced fields are forged input by definition. Any of these keys in
@@ -152,7 +167,7 @@ async function scopeHouseholdLearner(
     reply.status(404).send({ error: "Learner not found", code: "UNKNOWN_LEARNER" });
     return null;
   }
-  const isAdmin = PRIVILEGED.has(user.role);
+  const isAdmin = PRIVILEGED.has(user.role) && adminScopeAllows(user, learner.tenantId);
   const isBillingOwner = Boolean(user.sub && learner.parentId && user.sub === learner.parentId);
   if (!isAdmin && !isBillingOwner) {
     reply
@@ -198,6 +213,14 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       if (!user) return;
       let householdId = req.params.householdId;
       if (householdId === "mine") {
+        // Billing managers only: a learner, caregiver, or teacher token must
+        // never see (or lazily mint) a household billing account. Same
+        // posture as the tenant billing routes' BILLING_MANAGER_ROLES.
+        if (user.role !== "PARENT" && !PRIVILEGED.has(user.role)) {
+          return reply
+            .status(403)
+            .send({ error: "Household billing is only visible to the billing owner" });
+        }
         if (!user.sub) return reply.status(403).send({ error: "No billing owner identity" });
         const own = await ensureHouseholdBillingAccount(db, {
           accountOwnerId: user.sub,
@@ -207,7 +230,9 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       } else {
         const account = await loadHouseholdAccount(db, householdId);
         if (!account) return reply.status(404).send({ error: "Household not found" });
-        if (!PRIVILEGED.has(user.role) && user.sub !== account.accountOwnerId) {
+        const isOwner = user.sub === account.accountOwnerId;
+        const isScopedAdmin = PRIVILEGED.has(user.role) && adminScopeAllows(user, account.tenantId);
+        if (!isOwner && !isScopedAdmin) {
           return reply
             .status(403)
             .send({ error: "Household billing is only visible to the billing owner" });
@@ -240,27 +265,33 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
           .send({ error: "billingInterval must be 'monthly' or 'annual'" });
       }
 
+      // Display-only estimates (order summaries browsing plans) get the same
+      // server-computed numbers with nothing persisted or signed.
+      const estimateOnly = body.estimateOnly === true;
       try {
         const preview = await createPricePreview(db, {
           householdId: scope.household.id,
           learnerId: scope.learner.id,
           planId: planId as SelfServePlanId,
           billingInterval,
+          estimateOnly,
         });
-        await emitBillingAudit(db, log, {
-          eventType: "billing.household.preview_issued",
-          tenantId: scope.learner.tenantId,
-          userId: scope.user.sub,
-          resourceId: scope.learner.id,
-          details: {
-            householdId: scope.household.id,
-            planId,
-            billingInterval,
-            paidLearnerPosition: preview.paidLearnerPosition,
-            discountPercent: preview.discountPercent,
-            policyVersion: preview.policyVersion,
-          },
-        });
+        if (!estimateOnly) {
+          await emitBillingAudit(db, log, {
+            eventType: "billing.household.preview_issued",
+            tenantId: scope.learner.tenantId,
+            userId: scope.user.sub,
+            resourceId: scope.learner.id,
+            details: {
+              householdId: scope.household.id,
+              planId,
+              billingInterval,
+              paidLearnerPosition: preview.paidLearnerPosition,
+              discountPercent: preview.discountPercent,
+              policyVersion: preview.policyVersion,
+            },
+          });
+        }
         return {
           previewId: preview.previewId,
           checkoutAttemptId: preview.checkoutAttemptId,
@@ -274,9 +305,14 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
           discountAmountCents: preview.discountAmountCents,
           netAmountCents: preview.netAmountCents,
           currentHouseholdTotalCents: preview.currentHouseholdTotalCents,
+          currentHouseholdAnnualTotalCents: preview.currentHouseholdAnnualTotalCents,
           projectedHouseholdTotalCents: preview.projectedHouseholdTotalCents,
+          projectedHouseholdAnnualTotalCents: preview.projectedHouseholdAnnualTotalCents,
           policyVersion: preview.policyVersion,
           expiresAt: preview.expiresAt,
+          discountState: preview.discountState,
+          heldDiscountPercent: preview.heldDiscountPercent,
+          heldDiscountAmountCents: preview.heldDiscountAmountCents,
         };
       } catch (err) {
         if (sendHouseholdError(err, reply)) return;
@@ -322,7 +358,9 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       }
 
       // Duplicate live subscription → 409 (also enforced transactionally by
-      // the partial-unique index inside the consume step).
+      // the partial-unique index inside the consume step). The LEGACY
+      // pipeline's assignments count too: a learner already paying through
+      // the onboarding rail must never be purchased a second time.
       const existing = await db
         .select()
         .from(learnerSubscriptions)
@@ -331,6 +369,20 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
         return reply
           .status(409)
           .send({ error: "This learner already has a live subscription", code: "DUPLICATE_SUBSCRIPTION" });
+      }
+      const legacyRows = await db
+        .select()
+        .from(learnerPlanAssignments)
+        .where(eq(learnerPlanAssignments.learnerId, scope.learner.id));
+      const legacyLive = legacyRows.find((a: any) =>
+        ["active", "trialing", "grace", "past_due"].includes(a.status),
+      );
+      if (legacyLive && (legacyLive.planId === "pro" || legacyLive.planId === "premium" || legacyLive.sponsorshipType === "enterprise")) {
+        return reply.status(409).send(
+          legacyLive.sponsorshipType === "enterprise"
+            ? { error: "This learner's access is sponsored — they don't need a household subscription", code: "LEARNER_SPONSORED" }
+            : { error: "This learner already has a live subscription", code: "DUPLICATE_SUBSCRIPTION" },
+        );
       }
 
       // Provider fail-closed check BEFORE consuming the single-use preview:
@@ -358,16 +410,31 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
         // Stripe customer continuity: reuse the tenant's existing customer
         // where one exists so the household's subscriptions consolidate.
         let customerId: string | null = scope.household.billingCustomerId ?? null;
-        if (!customerId && scope.learner.tenantId) {
+        let tenantHadStripeSubscription = false;
+        if (scope.learner.tenantId) {
           const [subRow] = await db
             .select()
             .from(subscriptions)
             .where(eq(subscriptions.tenantId, scope.learner.tenantId))
             .orderBy(desc(subscriptions.updatedAt))
             .limit(1);
-          customerId = subRow?.stripeCustomerId ?? null;
+          customerId = customerId ?? subRow?.stripeCustomerId ?? null;
+          tenantHadStripeSubscription = Boolean(subRow?.stripeSubscriptionId);
         }
+        // ONE free trial per household — the same invariant the legacy
+        // checkout enforces per tenant. Any provider-attached subscription in
+        // this household's history (any status: canceled, expired, refunded)
+        // or on the legacy tenant row disqualifies; cancel-then-re-add must
+        // never mint another no-card trial.
+        const householdRows = await db
+          .select()
+          .from(learnerSubscriptions)
+          .where(eq(learnerSubscriptions.householdBillingAccountId, scope.household.id));
+        const hadPriorSubscription =
+          tenantHadStripeSubscription ||
+          householdRows.some((r: any) => r.providerSubscriptionId != null);
         const session = await createHouseholdLearnerCheckoutSession({
+          skipTrial: hadPriorSubscription,
           tenantId: scope.learner.tenantId,
           userId: scope.user.sub,
           customerId,
@@ -612,6 +679,15 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       if (!live.cancelAtPeriodEnd) {
         return { status: "active", learnerSubscriptionId: live.id, cancelAtPeriodEnd: false };
       }
+      // Mirror the cancel route's rail guard: a store-owned subscription is
+      // restored in the store that owns it — flipping only our flag would
+      // claim a restore Apple/Google never performed.
+      if (live.providerSubscriptionId && live.provider !== "stripe") {
+        return reply.status(409).send({
+          error: `This subscription is managed by ${live.provider}; restore it there.`,
+          code: "PROVIDER_MANAGED",
+        });
+      }
       if (live.providerSubscriptionId && live.provider === "stripe") {
         if (!stripeConfigured()) {
           return reply
@@ -670,6 +746,14 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       if (!learner) {
         return reply.status(404).send({ error: "Learner not found", code: "UNKNOWN_LEARNER" });
       }
+      // A district admin may only sponsor/unsponsor learners in their own
+      // tenant — never move an unrelated family's billing.
+      if (!adminScopeAllows(user, learner.tenantId)) {
+        return reply.status(403).send({
+          error: "Provider transitions are limited to your own organization's learners",
+          code: "ADMIN_TENANT_MISMATCH",
+        });
+      }
       if (!learner.parentId) {
         return reply.status(409).send({ error: "Learner has no billing owner", code: "NO_BILLING_OWNER" });
       }
@@ -721,6 +805,17 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
         return reply
           .status(403)
           .send({ error: "Household verification is an administrative action", code: "ADMIN_ONLY" });
+      }
+      // Same cross-tenant guard: verifying a household grants real money
+      // (the retroactive discount) — district admins act only on their own
+      // tenant's households.
+      const account = await loadHouseholdAccount(db, req.params.householdId);
+      if (!account) return reply.status(404).send({ error: "Household not found" });
+      if (!adminScopeAllows(user, account.tenantId)) {
+        return reply.status(403).send({
+          error: "Household verification is limited to your own organization",
+          code: "ADMIN_TENANT_MISMATCH",
+        });
       }
       try {
         const result = await verifyHouseholdAccount(db, { householdId: req.params.householdId });

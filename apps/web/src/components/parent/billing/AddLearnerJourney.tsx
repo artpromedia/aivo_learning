@@ -144,7 +144,6 @@ export function AddLearnerJourney({
           learner={selected}
           planId={planId}
           interval={interval}
-          currentTotalCents={s.householdTotalCents}
         />
       )}
     </div>
@@ -326,12 +325,10 @@ function StepQuote({
   learner,
   planId,
   interval,
-  currentTotalCents,
 }: {
   learner: RosterEntry;
   planId: PaidPlanId;
   interval: Interval;
-  currentTotalCents: number;
 }) {
   const quote = useResult(
     () => api.getLearnerPricePreview(learner.id, { planId, billingInterval: interval }),
@@ -474,11 +471,19 @@ function StepQuote({
             </div>
             <div className="flex items-baseline justify-between text-[12.5px] text-muted">
               <dt>Household total today</dt>
-              <dd>{formatCents(currentTotalCents)}/mo</dd>
+              <dd>
+                {formatCents(q.currentHouseholdTotalCents)}/mo
+                {(q.currentHouseholdAnnualTotalCents ?? 0) > 0 &&
+                  ` + ${formatCents(q.currentHouseholdAnnualTotalCents)}/yr`}
+              </dd>
             </div>
             <div className="flex items-baseline justify-between text-[12.5px]">
               <dt className="font-bold">Household total after adding {learner.name}</dt>
-              <dd className="font-extrabold">{formatCents(q.projectedHouseholdTotalCents)}/mo</dd>
+              <dd className="font-extrabold">
+                {formatCents(q.projectedHouseholdTotalCents)}/mo
+                {(q.projectedHouseholdAnnualTotalCents ?? 0) > 0 &&
+                  ` + ${formatCents(q.projectedHouseholdAnnualTotalCents)}/yr`}
+              </dd>
             </div>
           </dl>
 

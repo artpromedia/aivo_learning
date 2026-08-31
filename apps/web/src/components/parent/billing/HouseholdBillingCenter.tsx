@@ -123,9 +123,6 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
         }))
       : [];
   const rows = s.subscriptions;
-  const scheduledCancelTotal = rows
-    .filter((r) => r.paidLearnerPosition != null && !r.cancelAtPeriodEnd)
-    .reduce((sum, r) => sum + r.netAmountCents, 0);
   const hasScheduledCancel = rows.some((r) => r.cancelAtPeriodEnd);
 
   async function refreshAfterChange() {
@@ -221,15 +218,25 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                 {formatCents(s.householdTotalCents)}
                 <span className="text-[13px] text-muted-faint">/mo</span>
               </div>
+              {(s.annualHouseholdTotalCents ?? 0) > 0 && (
+                <div className="text-[12.5px] font-bold text-muted-strong">
+                  + {formatCents(s.annualHouseholdTotalCents)}
+                  <span className="text-muted-faint">/yr billed annually</span>
+                </div>
+              )}
             </div>
             {hasScheduledCancel && (
-              <div className="border-l border-subtle pl-5 text-right">
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted-faint">
-                  Renewal total after scheduled changes
+              <div className="max-w-[220px] border-l border-subtle pl-5 text-right">
+                {/* Renewal amounts after a scheduled cancel depend on the
+                    server rebalance (remaining learners shift to lower
+                    discounts) — the exact numbers live in each learner's
+                    cancel preview, never a client-side sum of rows. */}
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-amber-800">
+                  Scheduled change
                 </div>
-                <div className="font-heading text-[18px] font-bold text-muted-strong">
-                  {formatCents(scheduledCancelTotal)}
-                  <span className="text-[12px] text-muted-faint">/mo</span>
+                <div className="text-[12px] leading-snug text-muted">
+                  A cancellation is scheduled — remaining learners&apos; positions and prices
+                  rebalance at period end (see the cancel preview for exact amounts).
                 </div>
               </div>
             )}
@@ -631,6 +638,11 @@ function CancellationImpactModal({
                 <div className="font-heading text-[19px] font-bold text-ink">
                   {formatCents(p.currentHouseholdTotalCents)}/mo
                 </div>
+                {(p.currentHouseholdAnnualTotalCents ?? 0) > 0 && (
+                  <div className="text-[12px] font-bold text-muted-strong">
+                    + {formatCents(p.currentHouseholdAnnualTotalCents)}/yr
+                  </div>
+                )}
               </div>
               <div className="flex-1 rounded-[14px] border border-primary/25 bg-primary/5 px-4 py-3">
                 <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-primary">
@@ -639,6 +651,11 @@ function CancellationImpactModal({
                 <div className="font-heading text-[19px] font-bold text-ink">
                   {formatCents(p.projectedHouseholdTotalCents)}/mo
                 </div>
+                {(p.projectedHouseholdAnnualTotalCents ?? 0) > 0 && (
+                  <div className="text-[12px] font-bold text-muted-strong">
+                    + {formatCents(p.projectedHouseholdAnnualTotalCents)}/yr
+                  </div>
+                )}
               </div>
             </div>
 

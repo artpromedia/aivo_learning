@@ -117,6 +117,14 @@ export const learnerSubscriptions = pgTable(
     fundingSource: varchar("funding_source", { length: 16 }).notNull().default("consumer"),
     /** Original paid activation time — the immutable position-ranking key. */
     paidActivatedAt: timestamp("paid_activated_at", { withTimezone: true }),
+    /**
+     * Creation time of the NEWEST provider event applied to this row — the
+     * out-of-order delivery clock. Only provider reconciliation writes it;
+     * local wall-clock writes (cancel/restore flags, rebalance net mirrors)
+     * never touch it, so a redelivered older provider event can never be
+     * mistaken for newer than real provider state.
+     */
+    lastProviderEventAt: timestamp("last_provider_event_at", { withTimezone: true }),
     currentPeriodStart: timestamp("current_period_start", { withTimezone: true }),
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
     cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),

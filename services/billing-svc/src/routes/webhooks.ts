@@ -192,6 +192,18 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
     // plain state changes: the same upsert maps them onto the local row.
     case "customer.subscription.paused":
     case "customer.subscription.resumed":
+      // Household reconcile runs FIRST, independently of the legacy
+      // pipeline: the legacy handler's early returns (missing metadata, its
+      // lastStripeEventAt stale-guard — which invoice events also bump)
+      // must never starve household state. The household model has its own
+      // per-row provider-event ordering guard.
+      await reconcileHouseholdFromStripeEvent(
+        db,
+        event.data.object as Stripe.Subscription,
+        log,
+        eventCreated,
+        false,
+      );
       await handleSubscriptionUpsert(
         db,
         event.data.object as Stripe.Subscription,
@@ -201,6 +213,13 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
       );
       return;
     case "customer.subscription.deleted":
+      await reconcileHouseholdFromStripeEvent(
+        db,
+        event.data.object as Stripe.Subscription,
+        log,
+        eventCreated,
+        true,
+      );
       await handleSubscriptionDeleted(
         db,
         event.data.object as Stripe.Subscription,
@@ -732,12 +751,6 @@ async function handleSubscriptionUpsert(
     }
   }
 
-  // Household multi-learner billing: a checkout that carried a household id
-  // reconciles this VERIFIED event onto exactly one learner subscription
-  // (item ↔ learner enforced) and rebalances the household's graduated
-  // discount ladder. Idempotent per state; duplicate/out-of-order deliveries
-  // converge (the rebalance diff no-ops when nothing changed).
-  await reconcileHouseholdFromStripeEvent(db, sub, log, eventCreated, false);
 }
 
 /** Stripe subscription status → learner_subscriptions lifecycle status. */
@@ -775,6 +788,7 @@ async function reconcileHouseholdFromStripeEvent(
     (sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] as string | undefined) ?? null;
   if (!householdId || !householdLearnerId) return;
   try {
+    const primaryPrice = sub.items?.data?.[0]?.price ?? null;
     const result = await reconcileHouseholdSubscriptionFromProvider(db, {
       householdId,
       learnerId: householdLearnerId,
@@ -786,6 +800,16 @@ async function reconcileHouseholdFromStripeEvent(
       currentPeriodEnd: unixToDate(sub.current_period_end),
       cancelAtPeriodEnd: deleted ? false : Boolean(sub.cancel_at_period_end),
       eventTime: eventCreated,
+      // The billed Price is authoritative for plan/interval — a portal or
+      // plan-change price swap must sync onto the canonical row so later
+      // discounts don't compound a stale list.
+      providerPriceId: primaryPrice?.id ?? null,
+      providerPriceInterval:
+        primaryPrice?.recurring?.interval === "year"
+          ? "year"
+          : primaryPrice?.recurring?.interval === "month"
+            ? "month"
+            : null,
     });
     if (result?.rebalance.changed) {
       await emitBillingAudit(db, log, {
@@ -965,11 +989,6 @@ async function handleSubscriptionDeleted(
     from: (existing[0]?.stripeStatus as string) ?? "unknown",
     to: "canceled",
   });
-
-  // Household multi-learner billing: the ended subscription releases its
-  // paid-learner position and the remaining learners shift up (the household
-  // and its discounts survive — including when the PRIMARY learner cancels).
-  await reconcileHouseholdFromStripeEvent(db, sub, log, eventCreated, true);
 
   // Tutor add-ons riding on this subscription enter grace and then
   // expire on the daily expiry job.

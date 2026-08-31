@@ -34,7 +34,9 @@ export function FirstPurchaseOrderSummary({
   const preview = useResult(
     () =>
       learnerId
-        ? api.getLearnerPricePreview(learnerId, { planId, billingInterval: "monthly" })
+        ? // estimateOnly: same server-computed numbers, but browsing plans
+          // never persists snapshot rows or emits preview audit events.
+          api.getLearnerPricePreview(learnerId, { planId, billingInterval: "monthly", estimateOnly: true })
         : Promise.resolve({ status: "error" as const, error: { code: "NO_LEARNER", message: "" } }),
     [learnerId, planId],
   );

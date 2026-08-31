@@ -29,7 +29,14 @@ import {
   learnerSubscriptions,
   householdDiscountAllocations,
   billingPriceSnapshots,
+  learnerPlanAssignments,
 } from "@aivo/db";
+import {
+  cancelStripeSubscriptionNow,
+  getPlanForPriceId,
+  stripeConfigured,
+  StripeNotConfiguredError,
+} from "./stripe.js";
 import {
   computeHouseholdAllocations,
   computeHouseholdDiscount,
@@ -431,7 +438,7 @@ export function signSnapshot(payload: string): string {
 }
 
 export interface PricePreviewResult {
-  /** Signed client token: `<snapshotId>.<signature>`. */
+  /** Signed client token: `<snapshotId>.<signature>` — "" for estimates. */
   previewId: string;
   checkoutAttemptId: string;
   learnerId: string;
@@ -443,8 +450,16 @@ export interface PricePreviewResult {
   discountPercent: number;
   discountAmountCents: number;
   netAmountCents: number;
+  /**
+   * Household totals are PER BILLING INTERVAL — a monthly and an annual
+   * subscription are different recurring charges and are never summed into
+   * one mislabeled number. The unqualified fields are the MONTHLY bucket
+   * (…/mo); the `…Annual…` fields are the annual bucket (…/yr).
+   */
   currentHouseholdTotalCents: number;
+  currentHouseholdAnnualTotalCents: number;
   projectedHouseholdTotalCents: number;
+  projectedHouseholdAnnualTotalCents: number;
   policyVersion: string;
   expiresAt: string;
   /**
@@ -482,6 +497,13 @@ export async function createPricePreview(
     learnerId: string;
     planId: SelfServePlanId;
     billingInterval: HouseholdBillingInterval;
+    /**
+     * Display-only estimate: identical server-computed numbers but NOTHING
+     * is persisted or signed (previewId/checkoutAttemptId come back empty
+     * and cannot be checked out). Used by order-summary renders so browsing
+     * plans never mints snapshot rows or audit events.
+     */
+    estimateOnly?: boolean;
     now?: Date;
   },
 ): Promise<PricePreviewResult> {
@@ -515,10 +537,47 @@ export async function createPricePreview(
       409,
     );
   }
+  // The LEGACY per-learner pipeline (onboarding checkout → Stripe →
+  // learner_plan_assignments) is still live during rollout and its rows
+  // never appear in learner_subscriptions. Without this guard a learner who
+  // already pays through it reads as "no subscription yet" and can be
+  // purchased a SECOND time — two live provider subscriptions for one
+  // learner. Sponsored/enterprise assignments are E2, paid ones E1.
+  const legacyLive: any[] = await db
+    .select()
+    .from(learnerPlanAssignments)
+    .where(eq(learnerPlanAssignments.learnerId, input.learnerId));
+  const legacy = legacyLive.find((a) =>
+    ["active", "trialing", "grace", "past_due"].includes(a.status),
+  );
+  if (legacy && (legacy.planId === "pro" || legacy.planId === "premium" || legacy.sponsorshipType === "enterprise")) {
+    if (legacy.sponsorshipType === "enterprise") {
+      throw new HouseholdBillingError(
+        "LEARNER_SPONSORED",
+        "This learner's access is sponsored — they don't need a household subscription",
+        409,
+      );
+    }
+    throw new HouseholdBillingError(
+      "DUPLICATE_SUBSCRIPTION",
+      "This learner already has a live subscription",
+      409,
+    );
+  }
 
   const eligible = subs.filter(subscriptionHoldsPosition);
   const currentAllocations = computeHouseholdAllocations(eligible.map(toAllocationInput), policy);
-  const currentTotal = householdTotalCents(currentAllocations);
+  // Totals are bucketed PER BILLING INTERVAL — never one number mixing
+  // monthly and annual recurring charges.
+  const intervalBySub = new Map<string, string>(
+    eligible.map((r: any) => [r.id, r.billingInterval]),
+  );
+  const bucket = (interval: string) =>
+    currentAllocations
+      .filter((a) => (intervalBySub.get(a.learnerSubscriptionId) ?? "monthly") === interval)
+      .reduce((s, a) => s + a.netAmountCents, 0);
+  const currentMonthlyTotal = bucket("monthly");
+  const currentAnnualTotal = bucket("annual");
 
   // The new activation is the newest paid learner: existing positions never
   // shift on an ADD, so its position is eligibleCount + 1.
@@ -532,9 +591,44 @@ export async function createPricePreview(
     ? computeHouseholdDiscount(listAmountCents, paidLearnerPosition, resolveHouseholdPolicy(now))
     : null;
 
-  const id = randomUUID();
   const expiresAt = new Date(now.getTime() + PRICE_PREVIEW_TTL_MS);
-  const householdTotalAfterCents = currentTotal + d.netAmountCents;
+  // The new subscription lands in ITS OWN interval bucket; the other bucket
+  // is untouched by this add.
+  const annualAdd = input.billingInterval === "annual";
+  const affectedBefore = annualAdd ? currentAnnualTotal : currentMonthlyTotal;
+  const affectedAfter = affectedBefore + d.netAmountCents;
+  const projectedMonthlyTotal = annualAdd ? currentMonthlyTotal : currentMonthlyTotal + d.netAmountCents;
+  const projectedAnnualTotal = annualAdd ? currentAnnualTotal + d.netAmountCents : currentAnnualTotal;
+
+  const base = {
+    learnerId: input.learnerId,
+    planId: input.planId,
+    billingInterval: input.billingInterval,
+    currency: "USD",
+    listAmountCents,
+    paidLearnerPosition,
+    discountPercent: d.discountPercent,
+    discountAmountCents: d.discountAmountCents,
+    netAmountCents: d.netAmountCents,
+    currentHouseholdTotalCents: currentMonthlyTotal,
+    currentHouseholdAnnualTotalCents: currentAnnualTotal,
+    projectedHouseholdTotalCents: projectedMonthlyTotal,
+    projectedHouseholdAnnualTotalCents: projectedAnnualTotal,
+    policyVersion: policy.version,
+    expiresAt: expiresAt.toISOString(),
+    discountState: (verificationHeld ? "held_pending_verification" : "applied") as
+      | "applied"
+      | "held_pending_verification",
+    heldDiscountPercent: held ? held.discountPercent : null,
+    heldDiscountAmountCents: held ? held.discountAmountCents : null,
+  };
+
+  // Display-only estimate: same numbers, nothing persisted or signed.
+  if (input.estimateOnly) {
+    return { previewId: "", checkoutAttemptId: "", ...base };
+  }
+
+  const id = randomUUID();
   const signature = signSnapshot(
     snapshotSignaturePayload({
       id,
@@ -547,8 +641,8 @@ export async function createPricePreview(
       discountPercent: d.discountPercent,
       discountAmountCents: d.discountAmountCents,
       netAmountCents: d.netAmountCents,
-      householdTotalBeforeCents: currentTotal,
-      householdTotalAfterCents,
+      householdTotalBeforeCents: affectedBefore,
+      householdTotalAfterCents: affectedAfter,
       policyVersion: policy.version,
       expiresAt,
     }),
@@ -568,34 +662,17 @@ export async function createPricePreview(
     discountPercent: d.discountPercent,
     discountAmountCents: d.discountAmountCents,
     netAmountCents: d.netAmountCents,
-    householdTotalBeforeCents: currentTotal,
-    householdTotalAfterCents,
+    // Stored totals are the bucket of THIS subscription's interval — the
+    // exact recurring charge the consent changes.
+    householdTotalBeforeCents: affectedBefore,
+    householdTotalAfterCents: affectedAfter,
     policyVersion: policy.version,
     signature,
     status: "issued",
     expiresAt,
   });
 
-  return {
-    previewId: `${id}.${signature}`,
-    checkoutAttemptId,
-    learnerId: input.learnerId,
-    planId: input.planId,
-    billingInterval: input.billingInterval,
-    currency: "USD",
-    listAmountCents,
-    paidLearnerPosition,
-    discountPercent: d.discountPercent,
-    discountAmountCents: d.discountAmountCents,
-    netAmountCents: d.netAmountCents,
-    currentHouseholdTotalCents: currentTotal,
-    projectedHouseholdTotalCents: householdTotalAfterCents,
-    policyVersion: policy.version,
-    expiresAt: expiresAt.toISOString(),
-    discountState: verificationHeld ? "held_pending_verification" : "applied",
-    heldDiscountPercent: held ? held.discountPercent : null,
-    heldDiscountAmountCents: held ? held.discountAmountCents : null,
-  };
+  return { previewId: `${id}.${signature}`, checkoutAttemptId, ...base };
 }
 
 /**
@@ -715,13 +792,21 @@ export async function consumePreviewAndCreateSubscription(
         })
         .returning();
     } catch (err: any) {
-      // Partial-unique live-per-learner index: a concurrent checkout for the
-      // same learner surfaces as a conflict, not a second subscription.
-      throw new HouseholdBillingError(
-        "DUPLICATE_SUBSCRIPTION",
-        "This learner already has a live subscription",
-        409,
-      );
+      // ONLY a unique-constraint conflict means "duplicate": the partial
+      // live-per-learner index turning a concurrent checkout into a clean
+      // 409. Anything else (connection drop, FK failure, serialization
+      // error) is an infrastructure fault — rethrow so it surfaces as one
+      // instead of sending support after a phantom duplicate.
+      const unique =
+        err?.code === "23505" || /unique/i.test(String(err?.message ?? ""));
+      if (unique) {
+        throw new HouseholdBillingError(
+          "DUPLICATE_SUBSCRIPTION",
+          "This learner already has a live subscription",
+          409,
+        );
+      }
+      throw err;
     }
     return inserted;
   };
@@ -753,6 +838,14 @@ export async function reconcileHouseholdSubscriptionFromProvider(
     currentPeriodEnd: Date | null;
     cancelAtPeriodEnd: boolean;
     eventTime: Date;
+    /**
+     * The billed provider Price on this event, so plan/interval changes made
+     * at the provider (Stripe portal, plan-change API) sync onto the
+     * canonical row — without this, every later discount would keep pricing
+     * from a stale list.
+     */
+    providerPriceId?: string | null;
+    providerPriceInterval?: "month" | "year" | null;
   },
 ): Promise<{ subscriptionId: string; rebalance: RebalanceResult } | null> {
   // One provider item ↔ one learner, checked BEFORE any write.
@@ -786,7 +879,27 @@ export async function reconcileHouseholdSubscriptionFromProvider(
       r.status === "pending_provider" &&
       r.provider === input.provider,
   );
-  const target = byProviderId ?? pending;
+  // Orphan-charge recovery: a checkout the parent "canceled" locally before
+  // the provider confirmed leaves a canceled, never-attached row — but the
+  // Stripe Checkout session stays completable for its lifetime. If payment
+  // then happens, RECORD it (resurrect that row) rather than dropping a
+  // verified charge on the floor with no household record to cancel.
+  const orphan =
+    !byProviderId && !pending && (input.status === "trialing" || input.status === "active")
+      ? rows
+          .filter(
+            (r: any) =>
+              r.learnerId === input.learnerId &&
+              r.provider === input.provider &&
+              r.status === "canceled" &&
+              r.providerSubscriptionId == null,
+          )
+          .sort(
+            (a: any, b: any) =>
+              new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime(),
+          )[0]
+      : undefined;
+  const target = byProviderId ?? pending ?? orphan;
   if (!target) return null;
   if (target.learnerId !== input.learnerId) {
     throw new Error(
@@ -795,13 +908,14 @@ export async function reconcileHouseholdSubscriptionFromProvider(
     );
   }
 
-  // Out-of-order delivery guard: a redelivered/older event must never
-  // regress state a newer event already applied (e.g. resurrect a canceled
-  // subscription). Duplicates of the CURRENT state fall through and no-op in
-  // the rebalance diff.
+  // Out-of-order delivery guard on the PROVIDER event clock only. Local
+  // wall-clock writes (cancel/restore flags, rebalance net mirrors) bump
+  // updatedAt but never this column, so they can never mask genuinely newer
+  // provider state. Duplicates of the current state fall through and no-op
+  // in the rebalance diff.
   if (
-    target.updatedAt &&
-    input.eventTime.getTime() < new Date(target.updatedAt).getTime() &&
+    target.lastProviderEventAt &&
+    input.eventTime.getTime() < new Date(target.lastProviderEventAt).getTime() &&
     target.providerSubscriptionId === input.providerSubscriptionId
   ) {
     return {
@@ -815,6 +929,50 @@ export async function reconcileHouseholdSubscriptionFromProvider(
   }
 
   const now = input.eventTime;
+
+  // A SPONSORED row outliving its provider subscription is expected — the
+  // household rail cancels the provider sub when a sponsor takes over, and
+  // the sponsor (not the provider) now funds access. The provider's
+  // cancellation event must not end sponsored access.
+  const sponsoredRow = target.fundingSource !== "consumer";
+  const applyStatus =
+    sponsoredRow && (input.status === "canceled" || input.status === "expired")
+      ? target.status
+      : input.status;
+
+  // Plan/interval sync from the billed provider Price: a portal or API
+  // price swap must never leave the canonical list stale (every later
+  // discount would compound the error).
+  const priceSync: Record<string, unknown> = {};
+  if (input.providerPriceId) {
+    const plan = getPlanForPriceId(input.providerPriceId);
+    if (plan === "pro" || plan === "premium") {
+      const interval: HouseholdBillingInterval =
+        input.providerPriceInterval === "year" ? "annual" : "monthly";
+      if (plan !== target.planId || interval !== target.billingInterval) {
+        priceSync.planId = plan;
+        priceSync.planVersion = PLAN_CATALOG[plan].version;
+        priceSync.billingInterval = interval;
+        priceSync.listAmountCents = listAmountCentsForPlan(plan, interval);
+      }
+    }
+  }
+
+  // Original paid activation: stamped once per PAID HISTORY, never moved —
+  // and carried forward across a sponsorship gap or an orphan-recovery
+  // re-subscription, so positions always rank by the learner's original
+  // paid activation (never customer-reorderable, never reset by churn).
+  let activationStamp: Record<string, unknown> = {};
+  if (target.paidActivatedAt == null && (applyStatus === "trialing" || applyStatus === "active")) {
+    const earliestPrior = rows
+      .filter((r: any) => r.learnerId === input.learnerId && r.paidActivatedAt != null)
+      .map((r: any) => new Date(r.paidActivatedAt).getTime())
+      .sort((a: number, b: number) => a - b)[0];
+    activationStamp = {
+      paidActivatedAt: earliestPrior != null && earliestPrior < now.getTime() ? new Date(earliestPrior) : now,
+    };
+  }
+
   await db
     .update(learnerSubscriptions)
     .set({
@@ -822,16 +980,13 @@ export async function reconcileHouseholdSubscriptionFromProvider(
       providerSubscriptionId: input.providerSubscriptionId,
       providerSubscriptionItemId:
         input.providerSubscriptionItemId ?? target.providerSubscriptionItemId ?? null,
-      status: input.status,
+      status: applyStatus,
       currentPeriodStart: input.currentPeriodStart,
       currentPeriodEnd: input.currentPeriodEnd,
-      cancelAtPeriodEnd: input.cancelAtPeriodEnd,
-      // Original paid activation time: stamped once, never moved — position
-      // ranking survives plan and interval changes.
-      ...(target.paidActivatedAt == null &&
-      (input.status === "trialing" || input.status === "active")
-        ? { paidActivatedAt: now }
-        : {}),
+      cancelAtPeriodEnd: sponsoredRow ? false : input.cancelAtPeriodEnd,
+      ...priceSync,
+      ...activationStamp,
+      lastProviderEventAt: now,
       updatedAt: now,
     })
     .where(eq(learnerSubscriptions.id, target.id));
@@ -927,7 +1082,13 @@ export interface HouseholdSummary {
   discountPolicyVersion: string;
   /** fresh | provider_reconciling | held_pending_verification (E3/E5). */
   priceState: HouseholdPriceState;
+  /**
+   * Recurring totals are PER BILLING INTERVAL: `householdTotalCents` is the
+   * monthly bucket (…/mo) and `annualHouseholdTotalCents` the annual bucket
+   * (…/yr) — different recurring charges are never summed into one number.
+   */
   householdTotalCents: number;
+  annualHouseholdTotalCents: number;
   /**
    * E3: while the household is unverified, the monthly savings the active
    * ladder would grant the current paid learners — held, then credited
@@ -993,8 +1154,12 @@ export async function buildHouseholdSummary(db: any, householdId: string): Promi
     };
   });
 
-  const total = rows
-    .filter((r) => r.paidLearnerPosition != null)
+  const positioned = rows.filter((r) => r.paidLearnerPosition != null);
+  const total = positioned
+    .filter((r) => r.billingInterval !== "annual")
+    .reduce((sum, r) => sum + r.netAmountCents, 0);
+  const annualTotal = positioned
+    .filter((r) => r.billingInterval === "annual")
     .reduce((sum, r) => sum + r.netAmountCents, 0);
 
   // E3: what the ACTIVE ladder would save the current paid learners while
@@ -1024,6 +1189,7 @@ export async function buildHouseholdSummary(db: any, householdId: string): Promi
     discountPolicyVersion: policy.version,
     priceState,
     householdTotalCents: total,
+    annualHouseholdTotalCents: annualTotal,
     heldMonthlySavingsCents,
     calculatedAt: now.toISOString(),
     subscriptions: rows,
@@ -1034,8 +1200,11 @@ export interface CancellationPreview {
   learnerSubscriptionId: string;
   learnerId: string;
   currentNetAmountCents: number;
+  /** Monthly bucket (…/mo); annual recurring charges are reported apart. */
   currentHouseholdTotalCents: number;
+  currentHouseholdAnnualTotalCents: number;
   projectedHouseholdTotalCents: number;
+  projectedHouseholdAnnualTotalCents: number;
   effectiveAt: string | null;
   policyVersion: string;
   remaining: Array<{
@@ -1059,7 +1228,11 @@ export async function buildCancellationPreview(
   input: { householdId: string; learnerSubscriptionId: string; now?: Date },
 ): Promise<CancellationPreview> {
   const now = input.now ?? new Date();
-  const policy = resolveHouseholdPolicy(now);
+  // Same policy resolution as every priced path — an unverified household's
+  // preview must show the LIST amounts it is actually charged (E3), never a
+  // ladder it isn't getting.
+  const account = await loadHouseholdAccount(db, input.householdId);
+  const policy = policyForAccount(account, now);
   const subs = await loadHouseholdSubscriptions(db, input.householdId);
   const target = subs.find((r: any) => r.id === input.learnerSubscriptionId);
   if (!target) {
@@ -1074,12 +1247,23 @@ export async function buildCancellationPreview(
   const beforeBySub = new Map(before.map((a) => [a.learnerSubscriptionId, a]));
   const targetBefore = beforeBySub.get(target.id);
 
+  const intervalOf = new Map<string, string>(eligible.map((r: any) => [r.id, r.billingInterval]));
+  const bucketTotal = (allocs: readonly HouseholdAllocationRow[], interval: "monthly" | "annual") =>
+    allocs
+      .filter((a) => {
+        const iv = intervalOf.get(a.learnerSubscriptionId) ?? "monthly";
+        return interval === "annual" ? iv === "annual" : iv !== "annual";
+      })
+      .reduce((s, a) => s + a.netAmountCents, 0);
+
   return {
     learnerSubscriptionId: target.id,
     learnerId: target.learnerId,
     currentNetAmountCents: targetBefore?.netAmountCents ?? target.netAmountCents,
-    currentHouseholdTotalCents: householdTotalCents(before),
-    projectedHouseholdTotalCents: householdTotalCents(after),
+    currentHouseholdTotalCents: bucketTotal(before, "monthly"),
+    currentHouseholdAnnualTotalCents: bucketTotal(before, "annual"),
+    projectedHouseholdTotalCents: bucketTotal(after, "monthly"),
+    projectedHouseholdAnnualTotalCents: bucketTotal(after, "annual"),
     effectiveAt: target.currentPeriodEnd
       ? new Date(target.currentPeriodEnd).toISOString()
       : null,
@@ -1126,6 +1310,14 @@ export interface ProviderTransitionResult {
   learnerSubscriptionId: string;
   fromProviderOwnership: string;
   toProviderOwnership: string;
+  /**
+   * True when a sponsorship ended with no live provider subscription to
+   * resume: the household pays again only through a fresh consented
+   * checkout — never by silently reactivating billing. The learner's
+   * ORIGINAL paid activation carries forward, so re-subscribing restores
+   * their original position.
+   */
+  resumeRequiresCheckout: boolean;
   policyVersion: string;
   householdTotalBeforeCents: number;
   householdTotalAfterCents: number;
@@ -1192,17 +1384,73 @@ export async function applyProviderTransition(
   const beforeBySub = new Map(before.map((a) => [a.learnerSubscriptionId, a]));
 
   const startingSponsorship = toFundingSource !== "consumer";
-  await db
-    .update(learnerSubscriptions)
-    .set({
-      fundingSource: toFundingSource,
-      // A sponsored learner is not household-billed: net drops to zero
-      // (the ledger keeps the paid history). Resuming payment re-prices via
-      // the rebalance below.
-      ...(startingSponsorship ? { netAmountCents: 0 } : {}),
-      updatedAt: now,
-    })
-    .where(eq(learnerSubscriptions.id, target.id));
+  let resumeRequiresCheckout = false;
+  if (startingSponsorship) {
+    // The household must stop being charged the moment the sponsor takes
+    // over — leaving the provider subscription billing while the row shows
+    // "$0, covered by the sponsor" would silently double-charge. Stripe
+    // rows are ended NOW (unused time credited); store-owned rows must be
+    // ended in the owning store first (we cannot cancel them), and an
+    // unreachable rail FAILS CLOSED rather than pretending.
+    if (target.providerSubscriptionId) {
+      if (target.provider !== "stripe") {
+        throw new HouseholdBillingError(
+          "PROVIDER_MANAGED",
+          `This subscription is managed by ${target.provider}; end it there before the sponsorship transition.`,
+          409,
+        );
+      }
+      if (!stripeConfigured()) {
+        throw new HouseholdBillingError(
+          "PROVIDER_UNCONFIGURED",
+          "Billing provider is unavailable; the household would keep being charged — try again shortly.",
+          503,
+        );
+      }
+      try {
+        await cancelStripeSubscriptionNow(target.providerSubscriptionId);
+      } catch (err) {
+        if (err instanceof StripeNotConfiguredError) {
+          throw new HouseholdBillingError("PROVIDER_UNCONFIGURED", err.message, 503);
+        }
+        throw err;
+      }
+    }
+    await db
+      .update(learnerSubscriptions)
+      .set({
+        fundingSource: toFundingSource,
+        // Sponsor-funded: nothing billed to the household; the provider ids
+        // are cleared because that subscription is ended (the audit trail
+        // keeps them). A checkout that never completed is simply voided.
+        netAmountCents: 0,
+        providerSubscriptionId: null,
+        providerSubscriptionItemId: null,
+        cancelAtPeriodEnd: false,
+        status: target.status === "pending_provider" ? "canceled" : target.status,
+        updatedAt: now,
+      })
+      .where(eq(learnerSubscriptions.id, target.id));
+  } else if (target.providerSubscriptionId) {
+    // Legacy-shaped row that still has a live provider subscription (the
+    // sponsor never took over billing): resuming is just a funding flip and
+    // the rebalance below re-prices it.
+    await db
+      .update(learnerSubscriptions)
+      .set({ fundingSource: toFundingSource, updatedAt: now })
+      .where(eq(learnerSubscriptions.id, target.id));
+  } else {
+    // Sponsorship ended and there is NO live provider subscription (it was
+    // ended when the sponsor took over). The household resumes payment only
+    // through a fresh consented checkout — billing is never reactivated
+    // silently. The row closes; the learner's original paid activation
+    // carries forward onto the next subscription, restoring their position.
+    resumeRequiresCheckout = true;
+    await db
+      .update(learnerSubscriptions)
+      .set({ fundingSource: toFundingSource, status: "canceled", updatedAt: now })
+      .where(eq(learnerSubscriptions.id, target.id));
+  }
 
   const rebalance = await rebalanceHousehold(db, {
     householdId: input.householdId,
@@ -1234,6 +1482,7 @@ export async function applyProviderTransition(
     learnerSubscriptionId: target.id,
     fromProviderOwnership,
     toProviderOwnership: input.to,
+    resumeRequiresCheckout,
     policyVersion: rebalance.policyVersion,
     householdTotalBeforeCents: householdTotalCents(before),
     householdTotalAfterCents: rebalance.householdTotalCents,

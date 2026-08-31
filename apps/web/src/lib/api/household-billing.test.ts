@@ -72,7 +72,9 @@ describe("getHouseholdSummary", () => {
           currency: "USD",
           status: "active",
           discountPolicyVersion: "household-graduated.v3",
+          priceState: "fresh",
           householdTotalCents: 18395,
+          annualHouseholdTotalCents: 0,
           calculatedAt: "2026-08-31T00:00:00.000Z",
           subscriptions: [],
         });

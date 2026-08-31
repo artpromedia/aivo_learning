@@ -6,10 +6,10 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import {
   computeHouseholdEstimate,
+  discountCentsHalfUp,
   formatCents,
   listCentsForInterval,
   ordinal,
-  percentForPosition,
   type EstimatorInterval,
   type EstimatorPlanOption,
 } from "@/lib/billing/householdEstimator";
@@ -93,9 +93,10 @@ function LadderExplainer({
       <p className="mt-3 max-w-[640px] text-[14.5px] leading-relaxed text-[#3A3553]">{t("body")}</p>
       <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         {entries.map((e) => {
-          // Example net on the first paid plan's monthly list — served data.
+          // Example net on the first paid plan's monthly list — served data,
+          // priced by the ONE shared half-up rule.
           const list = examplePlan.amountCents;
-          const net = list - Math.floor((list * e.percent + 50) / 100);
+          const net = list - discountCentsHalfUp(list, e.percent);
           return (
             <div
               key={e.key}
