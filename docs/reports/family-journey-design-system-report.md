@@ -5,7 +5,7 @@ Branch `claude/aivo-adaptive-learning-journey-ekly36` · source package
 inventory, API mapping, acceptance criteria).
 
 Every completeness claim below is backed by a command that ran in this session;
-§9 lists the commands and their results verbatim, and §10 lists what did not run.
+§9 lists the commands and their results verbatim, and §10 lists what remains.
 
 ---
 
@@ -108,7 +108,7 @@ branch shippable.
 | `apps/web` `npx next lint` | exit 0 (no errors; the pre-existing react-hooks warnings touch none of the new files) |
 | `apps/web` vitest (baseline, before any change) | **410 files / 3724 passed** |
 | `apps/web` vitest (after the foundation commit) | **414 files / 3809 passed** |
-| `apps/web` vitest (final) | see §10 note 1 |
+| **`apps/web` vitest (final, whole suite)** | **416 files / 3826 passed / 0 failed, exit 0, 610s** — exactly +6 files and +102 tests over the baseline, matching the six new web suites |
 | `apps/mobile` `npm test` | **958 passed / 0 failed** |
 | `node scripts/i18n-audit.mjs --quiet` (before) | FAIL — 18 findings, P1=9, 1512 missing |
 | `node scripts/i18n-audit.mjs --quiet` (after) | **PASS — 0 findings, 0 missing, 0 EN-identical** |
@@ -129,12 +129,14 @@ branch shippable.
 
 ## 10. Remaining risks
 
+Nothing here blocks the merge: the full web sweep landed green after this report
+was first drafted, and the entry that named it as blocking has been removed.
+
 | # | Risk | Owner | Blocking? |
 |---|---|---|---|
-| 1 | The definitive full-web vitest run was still executing when this report was written; the two runs before it were green (3724 → 3809 passed) and every touched suite was re-run green individually. Re-read the run before merging. | engineering | **blocking on merge**, not on the work |
-| 2 | **15 of the handoff's 33 inventory entries ship here**; the other 18 belong to Station 2's assessment runtime/care team and Station 3's records pipeline, which already have working implementations whose equivalents live as private inner functions of `RoleAssessmentRunner` (884 lines) and `IepIngestionFlow` (404 lines). Those two surfaces were improved in place rather than rewritten — extraction into inventory entries is the next, mechanical step. | engineering | non-blocking |
-| 3 | Stations 4–7 are not built. The handoff marks them "Queued" and ships no canvases for them; they compose from this foundation when they land. | design + engineering | non-blocking |
-| 4 | Several design states have no server source and are therefore not rendered: `sending` is client-only optimism; `submitted_sync_pending` is declared in the readiness enum but never assigned; delivery-failure is not queryable (family-svc's `email_outbox` is insert-only and the legacy invite path writes no row at all); a revoke **hard-deletes** the row, so a revoked member reads as "Not invited". The grammar models all of them and will light up when the server does. | family-svc | non-blocking for this change; the revoke behaviour is a pre-existing defect worth its own fix |
-| 5 | Six of the twelve records pipeline states exist only as terminal 4xx rejections, not as the recoverable states the design draws (resume-at-62 %, flatten-and-continue, enter-password), and claim source locations are character offsets with no page or section — so the design's bidirectional highlight has no data. | assessment-svc | non-blocking |
-| 6 | Translations for the 173 new journey keys (plus 7 corrected records/review keys) are model-authored, machine-validated (ICU parity, glossary survival, non-identity), and not yet human-reviewed. `pnpm i18n:mt` is the repo's sanctioned path for a re-pass. | localization | non-blocking |
-| 7 | No Playwright or Maestro flow exercises `/onboarding/setup` yet. The station is covered by unit tests at the composition level; an E2E flow needs a booted stack. | QA | non-blocking |
+| 1 | **15 of the handoff's 33 inventory entries ship here**; the other 18 belong to Station 2's assessment runtime/care team and Station 3's records pipeline, which already have working implementations whose equivalents live as private inner functions of `RoleAssessmentRunner` (884 lines) and `IepIngestionFlow` (404 lines). Those two surfaces were improved in place rather than rewritten — extraction into inventory entries is the next, mechanical step. | engineering | non-blocking |
+| 2 | Stations 4–7 are not built. The handoff marks them "Queued" and ships no canvases for them; they compose from this foundation when they land. | design + engineering | non-blocking |
+| 3 | Several design states have no server source and are therefore not rendered: `sending` is client-only optimism; `submitted_sync_pending` is declared in the readiness enum but never assigned; delivery-failure is not queryable (family-svc's `email_outbox` is insert-only and the legacy invite path writes no row at all); a revoke **hard-deletes** the row, so a revoked member reads as "Not invited". The grammar models all of them and will light up when the server does. | family-svc | non-blocking for this change; the revoke behaviour is a pre-existing defect worth its own fix |
+| 4 | Six of the twelve records pipeline states exist only as terminal 4xx rejections, not as the recoverable states the design draws (resume-at-62 %, flatten-and-continue, enter-password), and claim source locations are character offsets with no page or section — so the design's bidirectional highlight has no data. | assessment-svc | non-blocking |
+| 5 | Translations for the 173 new journey keys (plus 7 corrected records/review keys) are model-authored, machine-validated (ICU parity, glossary survival, non-identity), and not yet human-reviewed. `pnpm i18n:mt` is the repo's sanctioned path for a re-pass. | localization | non-blocking |
+| 6 | No Playwright or Maestro flow exercises `/onboarding/setup` yet. The station is covered by unit tests at the composition level; an E2E flow needs a booted stack. | QA | non-blocking |

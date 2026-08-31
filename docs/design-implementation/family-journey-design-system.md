@@ -148,6 +148,12 @@ apps/web/messages/*.json                        parent.journey — 168 keys × 1
 
 ## 7. Tests
 
+The whole `apps/web` suite runs green with these in it: **416 files / 3826
+tests passed, exit 0** — exactly +6 files and +102 tests over the 410/3724
+baseline measured before any of this work, which is the six new web suites and
+nothing else. `apps/mobile` is **958/958**, `packages/design-tokens` **36/36**.
+
+
 | Suite | What it locks |
 |---|---|
 | `packages/design-tokens/src/journey-tokens.test.ts` | 6 roles × 4 slots, 10 statuses × 3 slots, AA contrast on every chip, role wash ≠ status wash |
