@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import * as api from "@/lib/api";
+import { householdBillingErrorCode } from "@/lib/api/householdBillingErrorCode";
 import { useResult } from "@/lib/api/useResult";
 import { Card } from "@/components/primitives/Card";
 import { Loading } from "@/components/states/Loading";
@@ -335,7 +336,7 @@ function StepQuote({
       return; // navigating away — keep the button busy
     }
     setBusy(false);
-    const code = api.householdBillingErrorCode(res);
+    const code = householdBillingErrorCode(res);
     if (code === "QUOTE_STALE" || code === "PREVIEW_CONSUMED" || code === "PREVIEW_INVALID") {
       // E6: the price changed (or the quote expired) before checkout. Fetch a
       // fresh quote, show the change, and require consent again — never a

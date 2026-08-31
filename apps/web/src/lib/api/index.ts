@@ -1881,18 +1881,6 @@ export const restoreHouseholdLearnerSubscription = (
     (w) => w,
     () => unavailable<{ status: string; cancelAtPeriodEnd: boolean }>("BILLING_SERVICE_UNCONFIGURED", "Household billing is unavailable right now. Please try again shortly.", "AIVO-HOUSEHOLD-503"));
 
-/**
- * The billing service's structured error code (e.g. "QUOTE_STALE",
- * "DUPLICATE_SUBSCRIPTION") — the write transport carries the raw error
- * body in `error.details`, with generic transport codes at the top level.
- */
-export function householdBillingErrorCode(r: Result<unknown>): string | undefined {
-  if (r.status !== "error") return undefined;
-  const detail = r.error?.details?.code;
-  if (typeof detail === "string") return detail;
-  return r.error?.code;
-}
-
 
 // ---------- AIVO Focus add-on (per-learner; server truth only) ----------
 

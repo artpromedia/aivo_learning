@@ -5,9 +5,9 @@ import {
   getHouseholdSummary,
   getLearnerCancellationPreview,
   getLearnerPricePreview,
-  householdBillingErrorCode,
   startHouseholdLearnerCheckout,
 } from "./index";
+import { householdBillingErrorCode } from "./householdBillingErrorCode";
 
 /**
  * Household billing wrappers — server-authoritative surfaces with NO local
