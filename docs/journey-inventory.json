@@ -2,14 +2,14 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 312,
+    "routes": 313,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
       "district_admin": 35,
       "internal": 1,
       "learner": 21,
-      "org_admin": 6,
+      "org_admin": 7,
       "parent": 67,
       "public": 91,
       "school_admin": 15,
@@ -24,8 +24,8 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 312,
-        "apis": 243,
+        "routes": 313,
+        "apis": 244,
         "controls": 667
       },
       "platform-admin": {
@@ -45,8 +45,8 @@
       }
     },
     "repo": {
-      "routes": 379,
-      "apis": 267,
+      "routes": 380,
+      "apis": 268,
       "screens": 82,
       "controls": 1497
     }
@@ -855,6 +855,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/evidence",
+      "file": "apps/web/src/app/admin/evidence/page.tsx",
+      "persona": "org_admin",
+      "controls": []
     },
     {
       "route": "/admin/receipts/[operationId]",

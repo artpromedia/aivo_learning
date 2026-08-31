@@ -204,6 +204,9 @@ importers:
       '@aivo/accessibility-contract':
         specifier: workspace:*
         version: link:../../packages/accessibility-contract
+      '@aivo/accessibility-evidence':
+        specifier: workspace:*
+        version: link:../../packages/accessibility-evidence
       '@aivo/admin-contracts':
         specifier: workspace:*
         version: link:../../packages/admin-contracts
@@ -240,6 +243,9 @@ importers:
       '@aivo/learner-ui':
         specifier: workspace:*
         version: link:../../packages/learner-ui
+      '@aivo/learning-analytics':
+        specifier: workspace:*
+        version: link:../../packages/learning-analytics
       '@aivo/lesson-media':
         specifier: workspace:*
         version: link:../../packages/lesson-media
@@ -855,6 +861,19 @@ importers:
       vitest:
         specifier: ^2.1.9
         version: 2.1.9(@types/node@25.9.5)(jsdom@29.1.1(@noble/hashes@2.2.0))(terser@5.48.0)
+
+  packages/learning-analytics:
+    dependencies:
+      '@aivo/i18n-contract':
+        specifier: workspace:*
+        version: link:../i18n-contract
+    devDependencies:
+      typescript:
+        specifier: ^5.7.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.8
+        version: 4.1.9(@types/node@25.9.5)(@vitest/coverage-v8@4.1.9)(jsdom@29.1.1(@noble/hashes@2.2.0))(vite@7.3.5(@types/node@25.9.5)(jiti@1.21.7)(terser@5.48.0)(tsx@4.22.4)(yaml@2.9.0))
 
   packages/lesson-media:
     dependencies:

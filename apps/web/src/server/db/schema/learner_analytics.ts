@@ -49,6 +49,24 @@ export const webLearnerEvents = pgTable(
     props: text("props").notNull().default("{}"),
     /** Client idempotency key, the dedup anchor (unique per learner). */
     idempotencyKey: text("idempotency_key").notNull(),
+    /**
+     * Rotating pseudonymous per-session id, HMAC(learnerId, sessionDate, salt),
+     * attached SERVER-side at intake. The analytics aggregation groups sessions
+     * by this, never by learner id, so the reporting projection carries no
+     * learner subject. Nullable for rows written before the Evidence Program.
+     */
+    sessionKey: text("session_key"),
+    /* Server-attached cohort dimensions (EVIDENCE-EVENT-TAXONOMY §3). All coarse
+     * closed enums; profile/ageBand/context are governed, deviceClass/inputMethod
+     * are session-capability hints, locale is request-resolved. Null = unknown at
+     * intake (never guessed); the aggregation excludes a null dim from cells that
+     * require it rather than fabricating one. */
+    ageBand: text("age_band"),
+    profile: text("profile"),
+    inputMethod: text("input_method"),
+    reportLocale: text("report_locale"),
+    deviceClass: text("device_class"),
+    context: text("context"),
     createdAt: createdAt(),
   },
   (t) => [
@@ -56,7 +74,42 @@ export const webLearnerEvents = pgTable(
     index("web_learner_events_learner_idx").on(t.learnerId, t.occurredAt),
     index("web_learner_events_name_idx").on(t.name, t.occurredAt),
     index("web_learner_events_tenant_idx").on(t.tenantId, t.occurredAt),
+    index("web_learner_events_session_idx").on(t.sessionKey, t.occurredAt),
   ],
 );
 
 export type WebLearnerEvent = typeof webLearnerEvents.$inferSelect;
+
+/**
+ * The retention cohort-key table (EVIDENCE-EVENT-TAXONOMY §1). Maps a learner to
+ * a STABLE pseudonym `cohort_key = HMAC(learnerId, retention_salt)`, readable
+ * only by the aggregation job. Week-over-week retention (M14/M15) is computed by
+ * joining events to this table and grouping by cohort_key; the reporting layer
+ * only ever sees aggregates.
+ *
+ * Deleting a learner deletes their row here SAME-DAY (purgeLearnerAnalytics),
+ * which irreversibly breaks all longitudinal linkage: an existing aggregate
+ * snapshot can no longer be traced to the (now absent) learner. `salt_epoch`
+ * records the salt generation so keys cannot be joined across epochs.
+ */
+export const learningCohortKeys = pgTable(
+  "learning_cohort_keys",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    /** The learner subject. The ONLY place learner id sits beside a cohort key. */
+    learnerId: text("learner_id").notNull(),
+    /** HMAC(learnerId, retention_salt). Never reversible to the learner id. */
+    cohortKey: text("cohort_key").notNull(),
+    /** Rotating-salt generation, so keys never join across epochs. */
+    saltEpoch: text("salt_epoch").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("learning_cohort_keys_learner_idx").on(t.learnerId),
+    index("learning_cohort_keys_cohort_idx").on(t.cohortKey),
+    index("learning_cohort_keys_tenant_idx").on(t.tenantId),
+  ],
+);
+
+export type LearningCohortKey = typeof learningCohortKeys.$inferSelect;

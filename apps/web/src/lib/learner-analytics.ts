@@ -113,6 +113,42 @@ export const LEARNER_EVENT_NAMES = [
   // Session routes (D11)
   "pin_help_requested",
   "tutor_preview_started",
+  // Evidence Program M0 additions (EVIDENCE-EVENT-TAXONOMY): the closed
+  // learning-session vocabulary the analytics models in @aivo/learning-analytics
+  // depend on. Appended, never reordered, so a shipped client keeps validating.
+  // Session frame
+  "learner_session_started",
+  "learner_session_ended",
+  "session_resumed",
+  "resume_failed",
+  // Activity lifecycle
+  "lesson_started",
+  "lesson_resumed",
+  "lesson_completed",
+  "lesson_abandoned",
+  "current_stage",
+  "baseline_started",
+  "baseline_saved",
+  "baseline_finalized",
+  "response_submitted",
+  "first_success",
+  "repeated_error_loop",
+  // Support & regulation
+  "support_shown",
+  "break_started",
+  "break_returned",
+  "regulation_choice",
+  // Adult intervention
+  "adult_rescue",
+  // Accessibility runtime signals
+  "at_active",
+  "at_failure",
+  // Focus safety lifecycle (mirrors FOCUS-STATE-MATRIX analytics column)
+  "focus_capability",
+  "focus_engage",
+  "focus_degrade",
+  "focus_release",
+  "focus_recovery",
 ] as const;
 export type LearnerEventName = (typeof LEARNER_EVENT_NAMES)[number];
 
@@ -214,6 +250,94 @@ export const LEARNER_SURFACE_IDS = [
 /** Interest control actions (D3). */
 export const INTEREST_ACTIONS = ["use", "not_today", "swap", "stop"] as const;
 
+/** How a learning session was entered (EVIDENCE-EVENT-TAXONOMY §2 session frame). */
+export const SESSION_ENTRY_KINDS = ["self", "adult_launched", "schedule", "focus"] as const;
+
+/** Adult-rescue triggers. Closed machine codes, never operator prose. */
+export const ADULT_RESCUE_TRIGGERS = [
+  "learner_stuck",
+  "learner_distress",
+  "technical",
+  "focus_exit",
+  "unknown",
+] as const;
+
+/** How a support affordance was found (M8 findability). */
+export const SUPPORT_FOUND_VIA = ["persistent_button", "search", "adult"] as const;
+
+/** Whether an interest opt-out was honored (M13 zero-tolerance). */
+export const OPT_OUT_HONORED = ["immediate", "delayed", "not_honored"] as const;
+
+/**
+ * Assistive technologies for the runtime accessibility signals (at_active /
+ * at_failure). A capability category, never a device fingerprint.
+ */
+export const ASSISTIVE_TECHNOLOGIES = [
+  "voiceover",
+  "talkback",
+  "nvda",
+  "jaws",
+  "switch",
+  "keyboard",
+  "magnification",
+  "high_contrast",
+  "reduced_motion",
+  "captions",
+  "aac_companion",
+  "eye_gaze",
+] as const;
+
+/**
+ * Coarse device class for cohort segmentation, from the session's platform and
+ * form factor. A capability category, never a device fingerprint. Kept in
+ * lockstep with @aivo/learning-analytics DEVICE_CLASSES by a cross-check test.
+ */
+export const SESSION_DEVICE_CLASSES = [
+  "ios_phone",
+  "ios_tablet",
+  "android_phone",
+  "android_tablet",
+  "chromebook",
+  "desktop_web",
+] as const;
+
+/**
+ * Coarse input method for cohort segmentation, from the session capability
+ * report. Kept in lockstep with @aivo/learning-analytics INPUT_METHODS.
+ */
+export const SESSION_INPUT_METHODS = [
+  "touch",
+  "mouse",
+  "keyboard",
+  "switch",
+  "voice",
+  "aac",
+  "eye_gaze",
+  "head_pointer",
+  "voiceover",
+  "talkback",
+  "nvda",
+  "jaws",
+  "magnification",
+  "high_contrast",
+  "reduced_motion",
+  "captions",
+] as const;
+
+/**
+ * The OPTIONAL session-capability hint an emitter may attach. It carries ONLY
+ * coarse, closed, non-identifying capability categories the server uses for
+ * cohort segmentation (deviceClass, inputMethod). The sensitive cohort
+ * dimensions (profile, ageBand, context) are NEVER accepted from the client;
+ * the server attaches those from governed data. A hint with any other key, or a
+ * value outside its enum, refuses the whole batch.
+ */
+export interface LearnerSessionHint {
+  deviceClass?: (typeof SESSION_DEVICE_CLASSES)[number];
+  inputMethod?: (typeof SESSION_INPUT_METHODS)[number];
+}
+const SESSION_HINT_KEYS: readonly string[] = ["deviceClass", "inputMethod"];
+
 /** Duration buckets. Raw milliseconds never leave the device. */
 export const DURATION_BUCKETS = ["lt_5s", "lt_30s", "lt_2m", "lt_5m", "lt_15m", "gte_15m"] as const;
 
@@ -253,6 +377,8 @@ export const LEARNER_STATE_VALUES = [
   "on",
   "off",
   "quiet",
+  // session-position marker (M10 excludes breaks taken in the final window)
+  "session_end",
 ] as const;
 
 /** Every closed value the `kind` key may carry. */
@@ -405,6 +531,12 @@ export const ALLOWED_EVENT_PROPS: Record<string, (v: unknown) => boolean> = {
   delivery: isMember(LEARNER_DELIVERY_STATES),
   scope: isMember(FOCUS_SCOPES),
   outcome: isMember(LEARNER_OUTCOMES),
+  // Evidence Program M0 closed enums (all coarse, none identity-bearing).
+  entry: isMember(SESSION_ENTRY_KINDS),
+  trigger: isMember(ADULT_RESCUE_TRIGGERS),
+  foundVia: isMember(SUPPORT_FOUND_VIA),
+  honored: isMember(OPT_OUT_HONORED),
+  at: isMember(ASSISTIVE_TECHNOLOGIES),
   // Bounded opaque identifiers. Closed elsewhere in the product (tutor
   // registry, interest slugs, preference keys, why codes); bounded here.
   tutor: (v) => typeof v === "string" && IDENTIFIER_RE.test(v),
@@ -474,6 +606,8 @@ export interface LearnerAnalyticsBatch {
   schemaVersion: number;
   surface: "web" | "mobile";
   events: LearnerAnalyticsEvent[];
+  /** Optional coarse session-capability hint (deviceClass, inputMethod). */
+  session?: LearnerSessionHint;
 }
 
 /** Hard caps. The route enforces the byte cap BEFORE parsing event contents. */
@@ -484,7 +618,7 @@ export const LEARNER_ANALYTICS_LIMITS = {
 } as const;
 
 /** Top-level batch keys. Anything else refuses the batch (strict body). */
-const BATCH_KEYS: readonly string[] = ["schemaVersion", "surface", "events"];
+const BATCH_KEYS: readonly string[] = ["schemaVersion", "surface", "events", "session"];
 /** Per-event keys. Anything else refuses the batch. */
 const EVENT_KEYS: readonly string[] = ["name", "at", "idempotencyKey", "props"];
 
@@ -522,6 +656,33 @@ export function validateLearnerEventBatch(input: unknown): LearnerBatchValidatio
   if (typeof b.surface !== "string" || !SURFACE_RE.test(b.surface)) problems.push("surface");
   if (!Array.isArray(b.events) || b.events.length === 0) problems.push("events_empty");
   else if (b.events.length > LEARNER_ANALYTICS_LIMITS.maxEventsPerBatch) problems.push("events_over_cap");
+
+  // Optional session-capability hint: closed keys, closed enum values only. A
+  // stray key or an out-of-enum value refuses the whole batch, exactly like an
+  // event does, so the hint can never become a free-text or identity channel.
+  if (b.session !== undefined) {
+    const s = b.session as unknown;
+    if (!s || typeof s !== "object" || Array.isArray(s)) {
+      problems.push("session_shape");
+    } else {
+      for (const k of Object.keys(s as Record<string, unknown>)) {
+        // The two known hint keys are exempt from the substring ban: `deviceClass`
+        // legitimately contains "device" yet is a closed, coarse, non-identifying
+        // field. Every OTHER key is checked, so a smuggled identity key still trips.
+        if (SESSION_HINT_KEYS.includes(k)) continue;
+        const lower = k.toLowerCase();
+        const banned = PROHIBITED_KEY_FRAGMENTS.find((frag) => lower.includes(frag));
+        problems.push(banned ? `session_prohibited_key_${banned}` : "session_unknown_key");
+      }
+      const hint = s as Record<string, unknown>;
+      if (hint.deviceClass !== undefined && !(SESSION_DEVICE_CLASSES as readonly string[]).includes(hint.deviceClass as string)) {
+        problems.push("session_invalid_value_deviceClass");
+      }
+      if (hint.inputMethod !== undefined && !(SESSION_INPUT_METHODS as readonly string[]).includes(hint.inputMethod as string)) {
+        problems.push("session_invalid_value_inputMethod");
+      }
+    }
+  }
 
   const events: LearnerAnalyticsEvent[] = [];
   if (Array.isArray(b.events)) {
@@ -623,6 +784,12 @@ export interface LearnerAnalyticsConfig {
   headers?: () => Record<string, string>;
   /** Background flush cadence in ms. Null or 0 disables the timer. */
   autoFlushMs?: number | null;
+  /**
+   * Optional coarse session-capability hint (deviceClass, inputMethod) the
+   * server uses for cohort segmentation. Never identity; the sensitive cohort
+   * dimensions are attached server-side from governed data regardless.
+   */
+  session?: LearnerSessionHint;
 }
 
 interface TransportState {
@@ -898,6 +1065,7 @@ async function send(s: TransportState, events: LearnerAnalyticsEvent[]): Promise
     schemaVersion: LEARNER_ANALYTICS_SCHEMA_VERSION,
     surface: s.cfg.surface,
     events,
+    ...(s.cfg.session ? { session: s.cfg.session } : {}),
   };
   try {
     const res = await doFetch(`${s.cfg.apiBase ?? ""}${LEARNER_ANALYTICS_PATH}`, {

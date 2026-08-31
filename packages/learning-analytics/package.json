@@ -1,0 +1,33 @@
+{
+  "name": "@aivo/learning-analytics",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AIVO Evidence Program analytics models (M1-M6): cohort dimensions, k-anonymised metric aggregation, launch scorecard/gates, data dictionary and privacy inventory. Pure, DB-agnostic and free of any client identity so it can be shared by web, native and backend. The learner-safe wire contract it measures lives in apps/web/src/lib/learner-analytics.ts; server-confirmed outcomes remain authoritative over any client event.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "prepare": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aivo/i18n-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vitest": "^4.1.8"
+  }
+}

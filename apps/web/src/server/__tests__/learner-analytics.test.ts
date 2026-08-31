@@ -162,7 +162,7 @@ describe("ingest service", () => {
     await ingestLearnerBatch(db, batch([ev("recognition_viewed", { band: "g68" })]), MIA);
     // A child-record deletion removes the rows; there is no anonymous
     // aggregate worth keeping when every row names a real child.
-    expect(await purgeLearnerAnalytics(db, LEA.learnerId)).toEqual({ deleted: 1 });
+    expect(await purgeLearnerAnalytics(db, LEA.learnerId)).toEqual({ deleted: 1, cohortKeysDeleted: 0 });
     const left = await db.select().from(webLearnerEvents);
     expect(left).toHaveLength(1);
     expect(left[0].learnerId).toBe(MIA.learnerId);

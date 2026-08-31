@@ -1,0 +1,54 @@
+{
+  "$comment": "AIVO Evidence Program launch ledger — read by scripts/ci/check-evidence-launch.mjs to produce the exact-SHA launch report. FAIL-CLOSED by construction: every block ships with no SHA and a pending/false/null status, so the launch gate fails closed (exit 3) until a human records real evidence WITH a matching release gitSha and a verifiable evidenceRef. The script never writes this file (separation of duties). Do not baseline, waive, or pre-fill. A block whose gitSha does not equal the release SHA under evaluation does not count for that release — evidence is bound to the exact commit it was produced against.",
+  "release": { "gitSha": null },
+  "staging": {
+    "gitSha": null,
+    "status": "pending",
+    "evidenceRef": null,
+    "detail": "Full-matrix staging certification for this exact SHA (the staging-certified-<sha> image marker). status must be 'certified' with a verifiable evidenceRef (CI run URL / registry digest)."
+  },
+  "signedMobile": {
+    "gitSha": null,
+    "status": "pending",
+    "iosBuildId": null,
+    "androidBuildId": null,
+    "submitMode": null,
+    "evidenceRef": null,
+    "detail": "Signed production mobile artifacts submitted by exact id (not --latest). status 'pass', submitMode 'exact-id', both build ids present, evidenceRef to the release-manifest mobileRelease block."
+  },
+  "postImageCertification": {
+    "gitSha": null,
+    "status": "pending",
+    "executionMode": null,
+    "evidenceRef": null,
+    "detail": "Sealed post-image agent certification bound to this SHA (release-manifest agentCertification). status 'certified', executionMode 'post-image-http', evidenceRef to the sealed scorecard hash."
+  },
+  "learnerDefects": {
+    "gitSha": null,
+    "openP0": null,
+    "evidenceRef": null,
+    "detail": "Count of OPEN learner P0 defects (safety/dignity/trust) at this SHA. Must be 0. null = unknown = fail-closed."
+  },
+  "accessibilityMatrix": {
+    "gitSha": null,
+    "requiredCombos": null,
+    "satisfiedCombos": null,
+    "unsatisfied": null,
+    "evidenceRef": null,
+    "detail": "Coverage summary from @aivo/accessibility-evidence matrixCoverageForSha at this SHA. Every required (config x surface) combo must be 'tested'; any partial/stale/untested leaves the release blocked. null = fail-closed."
+  },
+  "focus": {
+    "inclusive": true,
+    "gitSha": null,
+    "externalRequirementsMet": false,
+    "evidenceRef": null,
+    "detail": "If this is a Focus-inclusive release (inclusive=true), the Focus external requirements (docs/release/focus-external-requirements.json) must ALL be granted/passed. If inclusive=false, Focus is excluded and this criterion is N/A."
+  },
+  "analytics": {
+    "gitSha": null,
+    "schemaVersion": null,
+    "ingestionHealthy": null,
+    "evidenceRef": null,
+    "detail": "Learner analytics pipeline health at this SHA: schemaVersion must equal the shipped LEARNER_ANALYTICS_SCHEMA_VERSION (1) and ingestionHealthy must be true (intake reachable, whole-batch rejection verified, dedup verified). null = fail-closed."
+  }
+}

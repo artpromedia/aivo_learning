@@ -49,6 +49,16 @@ export interface A11yResult {
   issueRefs: string[];
   evaluator: string;
   evaluatedAt: string | null;
+  /**
+   * Evidence Program binding (EVIDENCE-A11Y-MATRIX §4). Optional on the legacy
+   * public-ACR rows; REQUIRED on the release-gating matrix rows (see matrix.ts),
+   * where a passes/partial result cannot exist without the full binding. `sha`
+   * above is the Git SHA; these add the rest of the exact-build identity.
+   */
+  appVersion?: string;
+  signedBuildId?: string;
+  device?: string;
+  evidenceRef?: string;
 }
 
 export interface RequiredManualCoverage {
@@ -350,3 +360,6 @@ export function renderAcrDraftMarkdown(): string {
   lines.push("");
   return lines.join("\n");
 }
+
+/* Evidence Program accessibility test matrix (release-gating, full binding). */
+export * from "./matrix.js";
