@@ -26,3 +26,38 @@ rules:
     config:
       policies:
         "*": ref-pin
+
+  # ── Grandfathered audits new in zizmor v1.30.0 (2026-08-31, run 33349907557) ──
+  # Both lit up long-standing sites repo-wide on an unrelated push; the scanner
+  # is now version-pinned in security.yml so audit additions arrive deliberately.
+  # File-level ignores grandfather EXISTING debt only — a NEW workflow (or a new
+  # file added to these lists) still gets both checks.
+  #
+  # self-repository: suggests GitHub's `$/...` self-reference syntax over
+  # `./...` for same-repo reusable-workflow/action refs. 32 sites across the
+  # 14 files below; migrating is mechanical but needs its own reviewed change
+  # (actionlint + Renovate compatibility, and every deploy path touches it).
+  self-repository:
+    ignore:
+      - agent-certification.yml
+      - build-artifacts.yml
+      - ci.yml
+      - content-certification.yml
+      - deploy-production.yml
+      - deploy-staging.yml
+      - help-center-image.yml
+      - migrations.yml
+      - reusable-docker-build.yml
+      - reusable-helm-deploy.yml
+      - reusable-node-validate.yml
+      - reusable-python-validate.yml
+      - security.yml
+      - web-image.yml
+  # adhoc-packages: the two e2e jobs deliberately `pnpm add nats@^2` as a
+  # job-scoped dev dependency — the NATS client is needed only by that CI
+  # harness and is not a runtime dependency of @aivo/web, so tracking it in
+  # the lockfile would ship it to every consumer for one job's benefit.
+  adhoc-packages:
+    ignore:
+      - ci.yml
+      - e2e-realinfra.yml

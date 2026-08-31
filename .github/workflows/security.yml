@@ -309,7 +309,12 @@ jobs:
         run: |
           set -euo pipefail
           # pip first, pipx as fallback; if BOTH fail the step fails (fail closed).
-          python -m pip install --user zizmor || pipx install zizmor
+          # VERSION-PINNED: an unpinned install let zizmor v1.30.0 (which added
+          # the self-repository + adhoc-packages audits) fail main on an
+          # unrelated push with 34 findings on long-standing sites (run
+          # 33349907557). Bump this pin DELIBERATELY and reconcile zizmor.yml's
+          # grandfathered ignores in the same commit.
+          python -m pip install --user 'zizmor==1.30.0' || pipx install 'zizmor==1.30.0'
           export PATH="$HOME/.local/bin:$PATH"
           zizmor --version
           rc=0

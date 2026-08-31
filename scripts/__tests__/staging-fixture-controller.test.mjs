@@ -118,10 +118,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     readiness: new Map(), // learnerId -> true (assessed+baselined)
     therapistLinks: [], // { learnerId, email, userId, status: 'ACCEPTED' } (learner_therapists)
     resourceSlugs: ["building-reading-stamina-at-home", "talking-about-feelings"],
-    // PRODUCTION-LIKE account language: null = no stored row yet; a language
-    // flow that died mid-switch leaves e.g. "ar" here and NOTHING else ever
-    // clears it — the poison the accountLanguage heal exists for.
-    uiLocale: null,
+    // PRODUCTION-LIKE account language: the live route resolves its store
+    // from the TRANSPORT (cookie → identity-svc store, Bearer → web-local
+    // twin), so the fake keeps one value per transport. null = no stored row.
+    // Run 33355540887's miss: the device poison lived ONLY in the native
+    // store while the web store answered "no stored row".
+    uiLocaleNative: null,
+    uiLocaleWeb: null,
     ...seed.state,
   };
   const calls = {
@@ -314,12 +317,18 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
     },
     language: {
-      async read() {
-        return { uiLocale: state.uiLocale ?? "", stored: state.uiLocale !== null };
+      // TRANSPORT-KEYED like production: a cookie session reaches the
+      // identity-svc store, a Bearer (native) session reaches the web-local
+      // twin. The controller must heal BOTH; reading only one is the exact
+      // bug run 33355540887 shipped.
+      async read(session) {
+        const key = session?.cookie ? "uiLocaleWeb" : "uiLocaleNative";
+        return { uiLocale: state[key] ?? "", stored: state[key] !== null };
       },
       async set(session, uiLocale) {
-        calls.languageSet.push(uiLocale);
-        state.uiLocale = uiLocale;
+        const key = session?.cookie ? "uiLocaleWeb" : "uiLocaleNative";
+        calls.languageSet.push({ transport: session?.cookie ? "web" : "native", uiLocale });
+        state[key] = uiLocale;
       },
     },
     invites: {
@@ -1400,22 +1409,45 @@ test("Arabic uiLocale residue on parent.primary is HEALED by converge (run 33321
   // A language flow died between committing العربية and restoring English —
   // the stored row survives clearState and every later sign-in re-applies it,
   // so 30 flows across five shards failed English copy asserts on «مرحبًا بعودتك».
-  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { uiLocale: "ar" } } });
+  // The device reconciles under the NATIVE transport, so that is where the
+  // poison lives.
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { uiLocaleNative: "ar" } } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
 
   const result = await runController(...opts("converge", api, { env }));
 
-  assert.deepEqual(calls.languageSet, ["en"], "exactly one PATCH, to the contract locale");
-  assert.equal(state.uiLocale, "en", "the stored row now carries the contract locale");
+  assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }], "exactly one PATCH, under the native transport, to the contract locale");
+  assert.equal(state.uiLocaleNative, "en", "the native-store row now carries the contract locale");
   const pc = pcOf(result, "parent.uiLocale");
   assert.equal(pc.status, "pass");
-  assert.match(pc.detail, /healed: stored uiLocale ar → en/);
+  assert.match(pc.detail, /native\(bearer→web-local store\): healed ar → en/);
 
   // Idempotence: a clean row is read, never re-written.
   const second = await runController(...opts("converge", api, { env }));
-  assert.deepEqual(calls.languageSet, ["en"], "no second write for an already-clean row");
+  assert.equal(calls.languageSet.length, 1, "no second write for an already-clean row");
   assert.equal(pcOf(second, "parent.uiLocale").status, "pass");
   assert.match(pcOf(second, "parent.uiLocale").detail, /as required/);
+});
+
+test("SPLIT-BRAIN poison: native store Arabic while the web store is clean is still healed (run 33355540887's miss)", async () => {
+  // The cookie-session read answered "no stored row" while the device kept
+  // rendering Arabic — the row lived in the web-local twin keyed by the
+  // Bearer actor. A cookie-only heal MUST NOT pass this fixture.
+  const { api, calls, state } = makeFakeApi({
+    capabilities: { fixtures: true },
+    seed: { state: { uiLocaleNative: "ar", uiLocaleWeb: "en" } },
+  });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+
+  const result = await runController(...opts("converge", api, { env }));
+
+  assert.deepEqual(calls.languageSet, [{ transport: "native", uiLocale: "en" }], "the heal reaches the native store the device reads");
+  assert.equal(state.uiLocaleNative, "en");
+  assert.equal(state.uiLocaleWeb, "en", "the clean web store is untouched");
+  const pc = pcOf(result, "parent.uiLocale");
+  assert.equal(pc.status, "pass");
+  assert.match(pc.detail, /native\(bearer→web-local store\): healed ar → en/);
+  assert.match(pc.detail, /web\(cookie→identity store\): uiLocale=en as required/);
 });
 
 test("no stored language row is CLEAN, not drift — nothing is written", async () => {
@@ -1427,11 +1459,11 @@ test("no stored language row is CLEAN, not drift — nothing is written", async 
   assert.deepEqual(calls.languageSet, [], "an unstored preference is never seeded by the controller");
   const pc = pcOf(result, "parent.uiLocale");
   assert.equal(pc.status, "pass");
-  assert.match(pc.detail, /no stored row/);
+  assert.match(pc.detail, /native\(bearer→web-local store\): no stored row · web\(cookie→identity store\): no stored row/);
 });
 
 test("a drifted uiLocale with NO language capability wired fails honestly, never silently", async () => {
-  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { uiLocale: "ar" } } });
+  const { api } = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { uiLocaleNative: "ar" } } });
   delete api.language;
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
 
