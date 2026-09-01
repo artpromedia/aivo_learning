@@ -13,6 +13,8 @@ import {
   isValidInviteEmail,
   type ContributorInviteForm,
 } from "@/lib/onboarding/contributor-step";
+import { journeyRoleFor } from "@/lib/journey/roles";
+import { RoleBadge } from "@mobile/components/journey/JourneyChips";
 import { parseDueDateInput } from "@mobile/lib/readinessDisplay";
 import { GradientButton } from "@mobile/components/ui";
 
@@ -166,6 +168,9 @@ export function ContributorsStep({
                 <Icon name={ROLE_ICONS[r] ?? "learners"} size={17} color={on ? C.primary : C.slateMuted} />
               </View>
               <Text style={[s.roleLabel, on && { color: C.primary }]}>{r === "parent" ? t("roleParent") : tr(r)}</Text>
+              {/* Same six-role identity system as web: a guardian card is
+                  visibly ⬤ Guardian, never a caregiver wash. */}
+              {journeyRoleFor(r) ? <RoleBadge role={journeyRoleFor(r)!} /> : null}
               {on ? <Icon name="check" size={16} color={C.primary} strokeWidth={2.6} /> : null}
             </Pressable>
           );

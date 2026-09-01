@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-08-31.1
+revision: r2026-09-01.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -119,6 +119,19 @@ canonical:
     targetUnselected: true
     resetBefore: [parent-pro-subject-selection]
 
+  # The EXACT lesson tutor the learner lesson journeys drive. Under the
+  # canonical contract (pro plan, empty subject selection) the core tutors are
+  # the unlocked set on every entitlement surface, so the contract pins the
+  # deterministic first core tutor. The manifest publishes it as
+  # MAESTRO_LESSON_TUTOR_SLUG; the flows tap tutors-card-<slug> (never a broad
+  # "Meet .*" first-match), and the semantic health gate proves the slug is
+  # UNLOCKED through the SAME learner-facing entitlement endpoint the mobile
+  # client renders from (tutor-svc GET /api/tutors/entitlements/:learnerId) —
+  # the read that failed silent-locked on iOS run 33433327407.
+  lessonTutor:
+    slug: nova
+    learner: learner.alpha
+
   # Expected role memberships — the exact role each seeded identity must hold.
   roleMemberships:
     parent.primary: PARENT
@@ -164,10 +177,29 @@ canonical:
 # identity, reconverges it, and releases the lease — acquisition is atomic, so
 # two lanes can never hold the same identity even when they run in parallel.
 mutableLeases:
-  # The leasable resources. `subjects:<learner alias>` is the mutable subject
-  # selection; a lane holding it may write subjects for that learner.
-  resources: [subjects:learner.alpha]
-  ttlMinutes: 20
+  # The leasable resources — the FULL set of staging fixture state device
+  # flows mutate or consume, matching the journey-group `mutates` domains
+  # (apps/mobile/scripts/e2e-journey-groups.mjs) plus the legacy
+  # subjects:learner.alpha resource. Converging verbs CYCLE all of them
+  # (held only across their writes); a lane preflight HOLDS exactly the
+  # subset its shard's flows touch (--lease-resources) for the whole device
+  # window, so a concurrent run — another PR, the nightly, a manual
+  # provision — can neither reset nor consume state a live lane depends on.
+  # This is the interim lease-pool control (option B); the target state is
+  # per-run isolated identities (docs/mobile-app/28-fixture-lease-authority.md).
+  resources:
+    - subjects:learner.alpha
+    - parent.billing
+    - tenant.entitlements
+    - learner.alpha.progress
+    - lesson_run.beta
+    - parent.school-affiliation
+    - parent.roster
+    - parent.language-preferences
+  # Must outlast a full device shard window (per-flow budget 55m + overhead):
+  # a lease that expires mid-shard would invite a stale takeover UNDER a live
+  # flow. An abandoned lease still self-heals through staleTakeover.
+  ttlMinutes: 75
   # A lease older than its expiry is STALE and may be taken over by another
   # lane: an interrupted run must never wedge the plane forever.
   staleTakeover: true

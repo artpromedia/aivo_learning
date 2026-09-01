@@ -21,6 +21,7 @@
   "dependencies": {
     "@aivo/aac-bridge": "workspace:*",
     "@aivo/accessibility-contract": "workspace:*",
+    "@aivo/accessibility-evidence": "workspace:*",
     "@aivo/admin-contracts": "workspace:*",
     "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",
@@ -33,6 +34,7 @@
     "@aivo/identity-display": "workspace:*",
     "@aivo/iep-contracts": "workspace:*",
     "@aivo/learner-ui": "workspace:*",
+    "@aivo/learning-analytics": "workspace:*",
     "@aivo/lesson-media": "workspace:*",
     "@aivo/lesson-shell": "workspace:*",
     "@aivo/mobile-store-contract": "workspace:*",
@@ -45,6 +47,7 @@
     "@aivo/security": "workspace:*",
     "@aivo/stage-engine": "workspace:*",
     "@aivo/state-contract": "workspace:*",
+    "@aivo/ui-state-contracts": "workspace:*",
     "@anthropic-ai/sdk": "^0.39.0",
     "@azure/msal-browser": "^5.17.0",
     "@clerk/nextjs": "7.7.6",

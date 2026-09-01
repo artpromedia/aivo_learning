@@ -4,8 +4,8 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 312,
-        "apis": 243,
+        "routes": 314,
+        "apis": 244,
         "controls": 667
       },
       "platform-admin": {
@@ -25,8 +25,8 @@
       }
     },
     "repo": {
-      "routes": 379,
-      "apis": 267,
+      "routes": 381,
+      "apis": 268,
       "screens": 82,
       "controls": 1497
     }
@@ -837,6 +837,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/admin/evidence",
+          "file": "apps/web/src/app/admin/evidence/page.tsx",
+          "persona": "org_admin",
+          "controls": []
         },
         {
           "route": "/admin/receipts/[operationId]",
@@ -3699,6 +3705,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/onboarding/setup",
+          "file": "apps/web/src/app/onboarding/setup/page.tsx",
+          "persona": "parent",
+          "controls": []
         },
         {
           "route": "/parent",
@@ -7260,6 +7272,12 @@
         },
         {
           "route": "/api/e2e-fixtures/status",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/evidence",
           "methods": [
             "GET"
           ]

@@ -1538,7 +1538,10 @@
       "onFileGeneric": "Des éléments vérifiés issus du document officiel sont enregistrés comme preuves.",
       "onFileNote": "Ces preuves alimentent le profil d'apprentissage de {name}. Elles ne modifient jamais le placement à elles seules — le placement reste mesuré.",
       "addAnother": "Ajouter un autre document",
-      "inReviewNote": "Un document que vous avez téléversé plus tôt est encore en attente d'examen. Sélectionnez-le à nouveau pour en examiner les détails maintenant, ou passez et terminez plus tard."
+      "inReviewNote": "Un document que vous avez envoyé plus tôt attend encore vos décisions sur ses éléments. Cette étape ne peut pas encore rouvrir cette revue : renvoyez le document pour décider ici de ses éléments, ou passez et revenez plus tard.",
+      "receiptEvidence": "{inserted} enregistrés comme nouveaux éléments · {superseded} mis à jour · {replayed} déjà au dossier · {rejected} refusés.",
+      "importedBadge": "Document d'accompagnement importé",
+      "notLegalIep": "Ce document importé n'est pas un IEP légal rédigé par AIVO. Le document de l'établissement reste le seul plan légal ; AIVO utilise les éléments que vous approuvez comme éléments pédagogiques."
     }
   },
   "learner": {
@@ -1768,6 +1771,7 @@
       "metaRecent": "tu as visité {name} {when}",
       "lockedNotInPlan": "{name} n'est pas encore dans ton plan",
       "lockedExpansion": "{subject} avec {name} fait partie du pack d'extension. Un adulte de ton compte peut l'activer. Tu veux lui demander ?",
+      "lockRaceBanner": "Mise à jour : {name} nécessite maintenant un changement de formule.",
       "askGrownupCta": "Demander à mon adulte",
       "backToTutors": "Retour à mes tuteurs",
       "lockSending": "Envoi de ta note…",
@@ -3727,7 +3731,7 @@
         "body": "Deux étapes avant que les leçons puissent s’adapter à {name}. Il n’y a pas encore d’histoire des progrès — elle commence avec l’évaluation de référence.",
         "stepAccount": "Créer votre compte famille",
         "stepLearner": "Ajouter {name}",
-        "stepBaseline": "Faire ensemble l’évaluation de référence de 15 minutes",
+        "stepBaseline": "Faire ensemble l’évaluation de référence",
         "stepBaselineWhy": "Des activités ludiques qui trouvent un point de départ — pause possible à tout moment",
         "startBaseline": "Commencer l’évaluation de référence",
         "stepAssessment": "Terminez votre questionnaire parent",
@@ -6088,9 +6092,245 @@
           "restDays": "Jours de repos"
         }
       }
+    },
+    "journey": {
+      "roles": {
+        "parent": "Parent / tuteur",
+        "teacher": "Enseignant",
+        "caregiver": "Aidant",
+        "therapist": "Thérapeute",
+        "learner": "Élève",
+        "school": "Responsable de l'établissement",
+        "disciplines": {
+          "speech": "Orthophonie",
+          "occupational": "Ergothérapie",
+          "physical": "Kinésithérapie",
+          "behavioral": "Comportement",
+          "counseling": "Accompagnement psychologique",
+          "other": "Autre"
+        }
+      },
+      "status": {
+        "complete": "Terminé",
+        "progress": "En cours",
+        "waiting": "En attente de quelqu'un",
+        "decision": "Votre décision est attendue",
+        "blocked": "Bloqué",
+        "required": "Obligatoire",
+        "optional": "Facultatif",
+        "failure": "Ça n'a pas marché",
+        "waived": "Levé",
+        "expired": "Expiré"
+      },
+      "effort": {
+        "short": "Tâche courte",
+        "longer": "Tâche plus longue"
+      },
+      "confidence": {
+        "high": "Confiance élevée",
+        "early_signal": "Premier signal",
+        "needs_more_evidence": "Besoin de plus d'éléments",
+        "check_wording": "Vérifiez la formulation"
+      },
+      "stepper": {
+        "label": "Étapes de configuration",
+        "states": {
+          "done": "Terminé",
+          "active": "En cours",
+          "visited": "Pas encore confirmé",
+          "todo": "Pas commencé"
+        }
+      },
+      "stages": {
+        "addLearner": "Élève ajouté",
+        "parentAssessment": "Votre questionnaire",
+        "contributors": "Équipe d'accompagnement",
+        "officialRecord": "Documents",
+        "baseline": "Évaluation initiale",
+        "profileReview": "Revue du profil",
+        "brainApproval": "Vérifier et approuver",
+        "generic": "Étape de configuration"
+      },
+      "progress": {
+        "aria": "{complete} tâches de configuration terminées sur {total}",
+        "label": "{complete} tâches terminées sur {total}"
+      },
+      "gate": {
+        "lockedTitle": "Évaluation initiale de {name} : en attente de {count, plural, one {# élément obligatoire} other {# éléments obligatoires}}",
+        "unlockRule": "L'évaluation initiale se débloque dès que la liste des obligatoires est vide. Vous pouvez envoyer un rappel ou retirer une exigence : c'est vous qui décidez de ce qui est obligatoire.",
+        "seeWhatsLeft": "Voir ce qu'il reste",
+        "readyTitle": "{name} peut commencer l'évaluation initiale",
+        "readyBody": "Les contributions facultatives restent les bienvenues : vous pouvez commencer maintenant, elles arriveront plus tard.",
+        "handOff": "Passer l'appareil à {name}"
+      },
+      "privacy": {
+        "title": "Pourquoi AIVO demande cela",
+        "commitments": {
+          "supports": "Vos réponses choisissent les aides et la présentation : lecture à voix haute, rythme, découpage, exemples.",
+          "placement": "Ce sont les réponses de {name} à l'évaluation initiale qui déterminent le niveau scolaire. Les réponses des adultes ne fixent jamais les capacités.",
+          "audience": "Seule l'équipe d'accompagnement de {name} voit ceci. {name} ne voit jamais les réponses des adultes."
+        },
+        "readMore": "Lire notre engagement sur les données"
+      },
+      "saved": {
+        "message": "Enregistré. Reprenez quand vous voulez depuis l'accueil de configuration : nous vous ramènerons à cette question exacte.",
+        "view": "Voir"
+      },
+      "sync": {
+        "title": "Certaines mises à jour ne sont pas encore arrivées chez AIVO",
+        "body": "Vos réponses sont enregistrées sur cet appareil : rien n'est perdu. Nous continuons d'essayer en arrière-plan.",
+        "retry": "Réessayer"
+      },
+      "receipt": {
+        "line": "Reçu n° {receiptId} · {submittedAt}",
+        "canonical": "Ceci est la copie de référence : elle alimente le profil exactement telle que vous l'avez validée."
+      },
+      "checklist": {
+        "collapse": "Masquer",
+        "expand": "Afficher",
+        "moreActions": "Plus d'actions pour {task}",
+        "groups": {
+          "required": {
+            "title": "Obligatoire avant l'évaluation initiale de {name}",
+            "definition": "Obligatoire signifie que l'évaluation initiale de {name} attendra ces éléments. C'est vous qui choisissez ce qui est obligatoire : tout ce qui suit peut être modifié."
+          },
+          "optional": {
+            "title": "Facultatif : plus de points de vue, un meilleur départ",
+            "definition": "Vous seul, c'est déjà suffisant. {name} peut commencer dès que la liste des obligatoires est faite ; ces éléments peuvent arriver à tout moment, même après l'évaluation initiale."
+          },
+          "complete": {
+            "title": "Terminé",
+            "definition": "Fait et comptabilisé. Ici, on n'attend plus personne."
+          }
+        },
+        "items": {
+          "learnerDetails": "Informations sur l'élève",
+          "yourAssessment": "Votre questionnaire",
+          "yourParentAssessment": "Votre questionnaire de parent",
+          "careTeam": "Équipe d'accompagnement",
+          "supportRecord": "Document d'accompagnement",
+          "reviewSupportRecord": "Examiner le document d'accompagnement",
+          "baseline": "Évaluation initiale",
+          "profileReview": "Revue du profil",
+          "brainApproval": "Vérifier et approuver",
+          "parentAssessment": "Questionnaire des parents",
+          "teacherAssessment": "Questionnaire de l'enseignant",
+          "caregiverAssessment": "Questionnaire de l'aidant",
+          "therapistAssessment": "Questionnaire du thérapeute",
+          "contributorAssessment": "Questionnaire du contributeur",
+          "generic": "Tâche de configuration"
+        },
+        "itemsOwned": {
+          "learnerDetails": "Informations de {name}",
+          "yourAssessment": "Votre questionnaire",
+          "yourParentAssessment": "Votre questionnaire de parent",
+          "careTeam": "Équipe d'accompagnement",
+          "supportRecord": "Document d'accompagnement de {name}",
+          "reviewSupportRecord": "Examiner le document d'accompagnement de {name}",
+          "baseline": "Évaluation initiale de {name}",
+          "profileReview": "Revue du profil de {name}",
+          "brainApproval": "Vérifier et approuver",
+          "parentAssessment": "Questionnaire parent de {name}",
+          "teacherAssessment": "Questionnaire enseignant de {name}",
+          "caregiverAssessment": "Questionnaire aidant de {name}",
+          "therapistAssessment": "Questionnaire thérapeute de {name}",
+          "contributorAssessment": "Questionnaire au sujet de {name}",
+          "generic": "Tâche de configuration de {name}"
+        },
+        "statusLines": {
+          "submitted": "Envoyé et comptabilisé",
+          "waived": "Levé : l'évaluation initiale n'attend plus cet élément",
+          "syncFailed": "L'envoi n'a pas abouti. Vos réponses sont en sécurité sur cet appareil : réessayez.",
+          "inviteExpired": "L'invitation a expiré. Envoyez-en une nouvelle ou retirez l'exigence.",
+          "inProgress": "En cours",
+          "policyBlocked": "Défini par l'établissement ou l'académie : cette exigence leur appartient.",
+          "accessPaused": "Accès suspendu. Demandez à votre administrateur qui peut le rétablir.",
+          "accessRevoked": "Accès retiré. Invitez quelqu'un d'autre ou retirez l'exigence.",
+          "declined": "Refusé. Retirez l'exigence ou demandez à quelqu'un d'autre.",
+          "notRequirementGrade": "Reçu, mais ne satisfait pas encore cette exigence.",
+          "needsDecision": "Votre décision est attendue",
+          "confirming": "Envoyé · confirmation en cours",
+          "notInvited": "Pas encore invité",
+          "acceptedNotStarted": "Accepté · pas commencé",
+          "waitingOnPerson": "En attente : l'invitation est partie",
+          "claimsAwaitingReview": "Des éléments attendent que vous les acceptiez, modifiiez ou refusiez",
+          "done": "Fait",
+          "notStarted": "Pas commencé"
+        },
+        "actions": {
+          "resume": "Reprendre",
+          "start": "Commencer",
+          "invite": "Inviter",
+          "remind": "Envoyer un rappel",
+          "resend": "Renvoyer",
+          "review": "Examiner",
+          "make_required": "Rendre obligatoire",
+          "remove_requirement": "Retirer l'exigence",
+          "waive": "Retirer l'exigence",
+          "replace": "Changer de personne",
+          "revoke": "Annuler l'invitation",
+          "view": "Voir",
+          "edit": "Modifier"
+        }
+      },
+      "invite": {
+        "states": {
+          "not_invited": "Pas invité",
+          "sending": "Envoi…",
+          "sent": "Envoyée",
+          "delivery_failed": "L'e-mail n'est pas arrivé",
+          "accepted": "Acceptée",
+          "accepted_not_started": "Acceptée · pas commencée",
+          "in_progress": "En cours",
+          "submitted_confirming": "Envoyé · confirmation",
+          "complete": "Terminé",
+          "declined": "Refusée",
+          "expired": "Expirée",
+          "revoked": "Annulée",
+          "suspended": "Accès suspendu",
+          "seat_limit": "Plus de places",
+          "duplicate": "Déjà dans l'équipe"
+        },
+        "actions": {
+          "invite": "Inviter",
+          "resend": "Renvoyer",
+          "remind": "Envoyer un rappel",
+          "edit_email": "Modifier l'e-mail",
+          "copy_link": "Copier un lien d'invitation",
+          "fresh_invite": "Envoyer une nouvelle invitation",
+          "replace": "Changer de personne",
+          "revoke": "Annuler l'invitation",
+          "waive": "Retirer l'exigence",
+          "make_required": "Rendre obligatoire",
+          "remove_requirement": "Retirer l'exigence",
+          "free_seat": "Libérer une place",
+          "add_seats": "Ajouter des places",
+          "change_role": "Changer plutôt le rôle",
+          "use_another_email": "Utiliser une autre adresse",
+          "contact_admin": "Qui peut le rétablir",
+          "view_summary": "Voir le résumé"
+        }
+      },
+      "states": {
+        "loading": "Chargement de la liste de configuration de {name}",
+        "emptyTitle": "Faisons connaissance avec votre élève",
+        "emptyBody": "Quelques questions sur votre enfant lancent tout le reste : le temps d'un café, et vous pouvez vous arrêter quand vous voulez.",
+        "emptyCta": "Ajouter votre élève",
+        "unavailableTitle": "Impossible de charger la liste de configuration pour le moment",
+        "unavailableBody": "Rien n'est perdu : votre progression est en sécurité chez AIVO. Cela vient de nous, pas de vous.",
+        "retry": "Réessayer"
+      },
+      "setupTitle": "Configuration de {name}",
+      "genericLearner": "votre élève",
+      "openFullList": "Ouvrir la liste complète"
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "Cette zone appartient à un autre rôle",
+      "deniedBody": "Votre compte n'a pas accès à cette zone. Si cela vous semble une erreur, contactez l'administrateur AIVO de votre établissement.",
+      "deniedCta": "Retour à mon accueil"
+    },
     "nav": {
       "home": "Accueil",
       "students": "Élèves",
@@ -13900,6 +14140,7 @@
     "nav": {
       "activity": "Journal d’activité",
       "analytics": "Analytique",
+      "evidence": "Preuves",
       "billing": "Facturation",
       "blog": "Blog",
       "brain": "AIVO Brain",
@@ -17590,7 +17831,9 @@
         "tapToStart": "Touchez votre visage pour commencer à apprendre !",
         "noProfiles": "Demandez d'abord à un adulte de se connecter sur cet appareil — votre profil apparaîtra alors ici.",
         "secureBold": "Connexion sécurisée assurée par AIVO.",
-        "secureRest": " Vos informations sont chiffrées et toujours protégées."
+        "secureRest": " Vos informations sont chiffrées et toujours protégées.",
+        "persistenceCleared": "Nous avons réinitialisé la connexion enregistrée sur cet appareil. Votre compte est en sécurité — reconnectez-vous.",
+        "signingOut": "Déconnexion…"
       },
       "specialNeeds": {
         "saveError": "Impossible d'enregistrer cette tentative de soutien.",
@@ -18012,6 +18255,9 @@
         "pendingInvitation": "Invitation en attente",
         "accepting": "Acceptation…",
         "acceptCta": "Accepter et réaliser l'évaluation",
+        "acceptedTitle": "C'est bon, vous y êtes ! 🎉",
+        "acceptedSub": "Votre accès {role} est configuré. Vous pouvez commencer tout de suite.",
+        "acceptedCta": "Continuer",
         "declining": "Refus…",
         "declineCta": "Refuser l'invitation",
         "note": "La famille qui vous invite contrôle votre accès et peut le modifier ou le retirer à tout moment. Vous ne verrez que ce qu'elle partage.",
@@ -20014,10 +20260,13 @@
         "accepted": "{count} acceptés",
         "create": "Créer un brouillon d'IEP",
         "pending": "{count} à réviser",
-        "rejected": "{count} rejetés"
+        "rejected": "{count} rejetés",
+        "finishBlocked": "{count, plural, one {# élément attend encore une décision} other {# éléments attendent encore une décision}}",
+        "finishNoAccepted": "Acceptez au moins un élément avant d'ajouter ce document."
       },
       "source": {
-        "title": "Document source"
+        "title": "Document source",
+        "unavailable": "Le texte extrait n'est pas affiché sur cet écran. Chaque élément ci-dessous cite ce qu'AIVO a trouvé dans le document."
       },
       "step": {
         "created": "Brouillon créé",

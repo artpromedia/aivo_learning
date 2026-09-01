@@ -1,5 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mintCookie } from "../../utils/session";
+import {
+  LOCALE_MUTATION_TEACHER,
+  TEACHER_PARITY_TEACHER,
+  readAccountLanguage,
+  recordLocaleEvidence,
+} from "../../utils/locale-fixture";
 
 /**
  * Unified language system — real-browser journeys for the switcher contract:
@@ -15,6 +21,13 @@ import { mintCookie } from "../../utils/session";
  *   • the learner shell + settings expose the learner picker; the family cascade offer is
  *     CAPABILITY-gated: a seeded guardian sees the family card, a teacher does not, and a
  *     teacher's own language change never draws the family prompt.
+ *
+ * The teacher row of that last journey WRITES an account language, and an account language is
+ * a durable row the server render outranks the cookie with. It therefore runs as
+ * LOCALE_MUTATION_TEACHER — an identity owned by this file — instead of the seeded roster
+ * teacher `ppl-alvarez`, which `teacher-parity.ui.spec.ts` signs in as while asserting English
+ * chrome. Sharing that identity is what made UI shard 8 fail on a mutation written six shards
+ * earlier (docs/e2e/teacher-locale-contamination-reproduction.md).
  *
  * Dev-server cold compiles are slow; generous per-test budgets keep assertions honest.
  */
@@ -160,7 +173,7 @@ test.describe("language picker — unified system journeys", () => {
     expect(overflow).toBeLessThanOrEqual(2);
   });
 
-  test("guardian capability gates the family card: parent sees it, teacher does not", async ({ browser }) => {
+  test("guardian capability gates the family card: parent sees it, teacher does not", async ({ browser, playwright, baseURL }) => {
     // Parent (seeded guardian of liam/maya/ava/zoe) → card present.
     const parentCtx = await browser.newContext({ baseURL: "http://127.0.0.1:3000" });
     await parentCtx.addCookies([
@@ -173,9 +186,20 @@ test.describe("language picker — unified system journeys", () => {
 
     // Teacher (guards nobody) → same panel-less surface has zero family cards anywhere,
     // and a language change from the topbar draws NO family prompt.
+    //
+    // This actor is LOCALE_MUTATION_TEACHER, not the seeded `ppl-alvarez`: the click below
+    // writes a durable account-language row, and `ppl-alvarez` is the identity
+    // teacher-parity asserts English chrome as. The capability under test is unchanged —
+    // it is computed from guardianship rows (`learners.guardian_ids`), and this actor
+    // guards nobody exactly as the seeded teacher guards nobody, so "a teacher cannot
+    // manage family language" is still proven, against an actor that owns its own state.
     const teacherCtx = await browser.newContext({ baseURL: "http://127.0.0.1:3000" });
     await teacherCtx.addCookies([
-      { name: "aivo_session", value: mintCookie("teacher").split("=")[1], url: "http://127.0.0.1:3000" },
+      {
+        name: "aivo_session",
+        value: mintCookie("teacher", LOCALE_MUTATION_TEACHER.userId).split("=")[1],
+        url: "http://127.0.0.1:3000",
+      },
     ]);
     const teacherPage = await teacherCtx.newPage();
     await teacherPage.goto("/teacher");
@@ -189,6 +213,38 @@ test.describe("language picker — unified system journeys", () => {
     // its dialog role with the family wording.
     await expect(teacherPage.getByRole("dialog", { name: /familia|family/i })).toHaveCount(0);
     await teacherCtx.close();
+
+    // The mutation landed on THIS file's actor and nowhere else. Asserted against the
+    // canonical account-language contract rather than the cookie, because the cookie is a
+    // cache and the row is what the next shard's server render will read.
+    const api = await playwright.request.newContext({ baseURL: baseURL! });
+    try {
+      const mutated = await readAccountLanguage(api, LOCALE_MUTATION_TEACHER);
+      expect(mutated.effectiveUiLocale, "the locale-mutation actor keeps its own Spanish").toBe("es");
+      const parity = await readAccountLanguage(api, TEACHER_PARITY_TEACHER);
+      expect(
+        parity.effectiveUiLocale,
+        "a locale-mutation test must never write the teacher-parity actor",
+      ).toBe("en");
+      recordLocaleEvidence({
+        invocation: "language-picker.ui",
+        actorId: LOCALE_MUTATION_TEACHER.userId,
+        expectedLocale: "es",
+        effectiveLocale: mutated.effectiveUiLocale,
+        localeSource: mutated.effectiveSource,
+        stored: mutated.stored,
+      });
+      recordLocaleEvidence({
+        invocation: "language-picker.ui",
+        actorId: TEACHER_PARITY_TEACHER.userId,
+        expectedLocale: "en",
+        effectiveLocale: parity.effectiveUiLocale,
+        localeSource: parity.effectiveSource,
+        stored: parity.stored,
+      });
+    } finally {
+      await api.dispose();
+    }
   });
 
   test("live region announces a change exactly once, in the new language", async ({ page }) => {

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import type { QuizImpact } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { DestructiveDialog, type ImpactRow } from "@/components/primitives/DestructiveDialog";
+import { TEACHER_IDS, type TeacherDialogState } from "@aivo/ui-state-contracts";
 
 /**
  * Quiz delete flow (design F1, AC-01..AC-05), shared by the quiz list's
@@ -44,6 +45,7 @@ export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshe
   const [pending, setPending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [regated, setRegated] = React.useState(false);
+  const [forbidden, setForbidden] = React.useState(false);
 
   const readImpact = React.useCallback(async () => {
     setLoading(true);
@@ -62,6 +64,7 @@ export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshe
     if (open) {
       setImpact(null);
       setRegated(false);
+      setForbidden(false);
       setError(null);
       void readImpact();
     }
@@ -91,6 +94,8 @@ export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshe
       return;
     }
     if (code === "SVC_403") {
+      // A 403 is not a 412: owner-only, context preserved, distinct state.
+      setForbidden(true);
       setError(t("deleteForbidden"));
       return;
     }
@@ -122,6 +127,17 @@ export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshe
 
   const blocked = impact != null && !impact.canDelete;
   const typeToConfirm = impact != null && (impact.status === "archived" || impact.submissionCount > 0);
+  // Machine-readable dialog state (doc 05/09; `deleting`/`armed` merge inside
+  // the dialog): the suites assert THIS, never the translated copy.
+  const dialogState: TeacherDialogState = loading
+    ? "impact-loading"
+    : blocked
+      ? "blocked"
+      : forbidden
+        ? "forbidden"
+        : regated
+          ? "regated"
+          : "confirmable";
 
   return (
     <DestructiveDialog
@@ -141,9 +157,14 @@ export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshe
       pendingLabel={t("deleting")}
       pending={pending}
       error={error}
+      dataTestId={TEACHER_IDS.deleteDialog}
+      dataState={dialogState}
+      confirmTestId={TEACHER_IDS.deleteConfirm}
+      typeTestId={TEACHER_IDS.deleteType}
+      blockedTestId={TEACHER_IDS.deleteBlocked}
     >
       {regated && (
-        <p role="status" aria-live="polite" className="text-[12.5px] font-bold text-amber-700">
+        <p role="status" aria-live="polite" data-testid={TEACHER_IDS.deleteRegated} className="text-[12.5px] font-bold text-amber-700">
           {t("deleteStateChanged")}
         </p>
       )}

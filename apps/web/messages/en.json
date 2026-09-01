@@ -1572,7 +1572,10 @@
       "onFileGeneric": "Reviewed items from the official record are on file as evidence.",
       "onFileNote": "This evidence informs {name}'s learning profile. It never changes placement by itself — placement stays measured.",
       "addAnother": "Add another document",
-      "inReviewNote": "A document you uploaded earlier is still awaiting claim review. Choose it again to review its details now, or skip and finish later."
+      "inReviewNote": "A document you uploaded earlier is still waiting for your claim decisions. This step can't reopen that review yet — upload the document again to decide its claims here, or skip and come back later.",
+      "receiptEvidence": "{inserted} recorded as new evidence · {superseded} updated · {replayed} already on file · {rejected} rejected.",
+      "importedBadge": "Imported support record",
+      "notLegalIep": "This imported record is not an AIVO-authored legal IEP. The school's document remains the only legal plan; AIVO uses your approved items as teaching evidence."
     }
   },
   "parent": {
@@ -1818,7 +1821,7 @@
         "body": "Two steps left before lessons can adapt to {name}. There's no progress story yet — it starts with the baseline.",
         "stepAccount": "Create your family account",
         "stepLearner": "Add {name}",
-        "stepBaseline": "Take the 15-minute baseline together",
+        "stepBaseline": "Take the baseline together",
         "stepBaselineWhy": "Playful activities that find a starting point — pause anytime",
         "startBaseline": "Start the baseline",
         "stepAssessment": "Finish your parent assessment",
@@ -4172,6 +4175,237 @@
           "restDays": "Rest days"
         }
       }
+    },
+    "journey": {
+      "roles": {
+        "parent": "Parent / guardian",
+        "teacher": "Teacher",
+        "caregiver": "Caregiver",
+        "therapist": "Therapist",
+        "learner": "Learner",
+        "school": "School decision-maker",
+        "disciplines": {
+          "speech": "Speech-language",
+          "occupational": "Occupational",
+          "physical": "Physical",
+          "behavioral": "Behavioral",
+          "counseling": "Counseling",
+          "other": "Other"
+        }
+      },
+      "status": {
+        "complete": "Complete",
+        "progress": "In progress",
+        "waiting": "Waiting on someone",
+        "decision": "Needs your decision",
+        "required": "Required",
+        "optional": "Optional",
+        "blocked": "Blocked",
+        "failure": "Didn't work",
+        "waived": "Waived",
+        "expired": "Expired"
+      },
+      "effort": {
+        "short": "Short task",
+        "longer": "Longer task"
+      },
+      "confidence": {
+        "high": "High confidence",
+        "early_signal": "Early signal",
+        "needs_more_evidence": "Needs more evidence",
+        "check_wording": "Check the wording"
+      },
+      "stepper": {
+        "label": "Setup stages",
+        "states": {
+          "done": "Complete",
+          "active": "In progress",
+          "visited": "Not confirmed yet",
+          "todo": "Not started"
+        }
+      },
+      "stages": {
+        "addLearner": "Learner added",
+        "parentAssessment": "Your assessment",
+        "contributors": "Care team",
+        "officialRecord": "Records",
+        "baseline": "Baseline",
+        "profileReview": "Profile review",
+        "brainApproval": "Review & approve",
+        "generic": "Setup step"
+      },
+      "progress": {
+        "aria": "{complete} of {total} setup tasks complete",
+        "label": "{complete} of {total} tasks complete"
+      },
+      "gate": {
+        "lockedTitle": "{name}'s baseline — waiting on {count, plural, one {# required item} other {# required items}}",
+        "unlockRule": "The baseline unlocks the moment the required list is clear. You can send a reminder or remove a requirement — you choose what's required.",
+        "seeWhatsLeft": "See what's left",
+        "readyTitle": "{name} can start the baseline",
+        "readyBody": "Optional input is still welcome — you may begin now, and it can arrive later.",
+        "handOff": "Hand off to {name}"
+      },
+      "privacy": {
+        "title": "Why AIVO asks for this",
+        "commitments": {
+          "supports": "Your answers choose supports and presentation — read-aloud, pacing, chunking, examples.",
+          "placement": "{name}'s own baseline responses determine academic placement. Adult answers never set ability.",
+          "audience": "Only {name}'s care team sees this. {name} never sees adult answers."
+        },
+        "readMore": "Read the data promise"
+      },
+      "saved": {
+        "message": "Saved. Pick up anytime from the setup home — we'll return you to this exact question.",
+        "view": "View"
+      },
+      "sync": {
+        "title": "Some updates haven't reached AIVO yet",
+        "body": "Your answers are saved on this device — nothing is lost. We'll keep trying in the background.",
+        "retry": "Retry now"
+      },
+      "receipt": {
+        "line": "Receipt #{receiptId} · {submittedAt}",
+        "canonical": "This is the copy of record — it feeds the profile exactly as reviewed."
+      },
+      "checklist": {
+        "collapse": "Hide",
+        "expand": "Show",
+        "moreActions": "More actions for {task}",
+        "groups": {
+          "required": {
+            "title": "Required before {name}'s baseline",
+            "definition": "Required means {name}'s baseline will wait for these. You choose what's required — anything below can be changed."
+          },
+          "optional": {
+            "title": "Optional — more perspectives, better start",
+            "definition": "Just you is enough. {name} can begin once the required list is done — these can arrive any time, even after the baseline."
+          },
+          "complete": {
+            "title": "Complete",
+            "definition": "Finished and counted. Nothing here is waiting on anyone."
+          }
+        },
+        "items": {
+          "learnerDetails": "Learner details",
+          "yourAssessment": "Your assessment",
+          "yourParentAssessment": "Your parent assessment",
+          "careTeam": "Care team",
+          "supportRecord": "Support record",
+          "reviewSupportRecord": "Review the support record",
+          "baseline": "Baseline",
+          "profileReview": "Profile review",
+          "brainApproval": "Review & approve",
+          "parentAssessment": "Parent assessment",
+          "teacherAssessment": "Teacher assessment",
+          "caregiverAssessment": "Caregiver assessment",
+          "therapistAssessment": "Therapist assessment",
+          "contributorAssessment": "Contributor assessment",
+          "generic": "Setup task"
+        },
+        "itemsOwned": {
+          "learnerDetails": "{name}'s details",
+          "yourAssessment": "Your assessment",
+          "yourParentAssessment": "Your parent assessment",
+          "careTeam": "Care team",
+          "supportRecord": "{name}'s support record",
+          "reviewSupportRecord": "Review {name}'s support record",
+          "baseline": "{name}'s baseline",
+          "profileReview": "{name}'s profile review",
+          "brainApproval": "Review & approve",
+          "parentAssessment": "{name}'s parent assessment",
+          "teacherAssessment": "{name}'s teacher assessment",
+          "caregiverAssessment": "{name}'s caregiver assessment",
+          "therapistAssessment": "{name}'s therapist assessment",
+          "contributorAssessment": "{name}'s assessment",
+          "generic": "{name}'s setup task"
+        },
+        "statusLines": {
+          "submitted": "Submitted and counted",
+          "waived": "Waived — the baseline no longer waits for this",
+          "syncFailed": "That didn't send. Your answers are safe on this device — try again.",
+          "inviteExpired": "The invitation expired. Send a fresh one, or remove the requirement.",
+          "inProgress": "In progress",
+          "policyBlocked": "Set by the school or district — they own this requirement.",
+          "accessPaused": "Access paused. Ask your account admin who can restore it.",
+          "accessRevoked": "Access removed. Invite someone else, or remove the requirement.",
+          "declined": "Declined. Remove the requirement, or ask someone else.",
+          "notRequirementGrade": "Received, but it doesn't satisfy this requirement yet.",
+          "needsDecision": "Needs your decision",
+          "confirming": "Submitted · confirming receipt",
+          "notInvited": "Not invited yet",
+          "acceptedNotStarted": "Accepted · not started",
+          "waitingOnPerson": "Waiting — the invitation is out",
+          "claimsAwaitingReview": "Items are waiting for your accept, edit, or reject",
+          "done": "Done",
+          "notStarted": "Not started"
+        },
+        "actions": {
+          "resume": "Resume",
+          "start": "Start",
+          "invite": "Invite",
+          "remind": "Send reminder",
+          "resend": "Resend",
+          "review": "Review",
+          "make_required": "Make required",
+          "remove_requirement": "Remove requirement",
+          "waive": "Remove requirement",
+          "replace": "Replace person",
+          "revoke": "Revoke invite",
+          "view": "View",
+          "edit": "Edit"
+        }
+      },
+      "invite": {
+        "states": {
+          "not_invited": "Not invited",
+          "sending": "Sending…",
+          "sent": "Sent",
+          "delivery_failed": "Email didn't arrive",
+          "accepted": "Accepted",
+          "accepted_not_started": "Accepted · not started",
+          "in_progress": "In progress",
+          "submitted_confirming": "Submitted · confirming",
+          "complete": "Complete",
+          "declined": "Declined",
+          "expired": "Expired",
+          "revoked": "Revoked",
+          "suspended": "Access paused",
+          "seat_limit": "No seats left",
+          "duplicate": "Already on the team"
+        },
+        "actions": {
+          "invite": "Invite",
+          "resend": "Resend",
+          "remind": "Send reminder",
+          "edit_email": "Edit email",
+          "copy_link": "Copy an invite link",
+          "fresh_invite": "Send a fresh invite",
+          "replace": "Replace person",
+          "revoke": "Revoke invite",
+          "waive": "Remove requirement",
+          "make_required": "Make required",
+          "remove_requirement": "Remove requirement",
+          "free_seat": "Free a seat",
+          "add_seats": "Add seats",
+          "change_role": "Change role instead",
+          "use_another_email": "Use another email",
+          "contact_admin": "Who can restore this",
+          "view_summary": "View summary"
+        }
+      },
+      "states": {
+        "loading": "Loading {name}'s setup list",
+        "emptyTitle": "Let's meet your learner",
+        "emptyBody": "A few questions about your child start everything — about the size of a coffee break, and you can stop anytime.",
+        "emptyCta": "Add your learner",
+        "unavailableTitle": "We can't load the setup list right now",
+        "unavailableBody": "Nothing is lost — your progress is safe with AIVO. This is on our side, not yours.",
+        "retry": "Try again"
+      },
+      "setupTitle": "{name}'s setup",
+      "genericLearner": "your learner",
+      "openFullList": "Open the full setup list"
     }
   },
   "learner": {
@@ -4411,6 +4645,7 @@
       "metaRecent": "you visited {name} {when}",
       "lockedNotInPlan": "{name} isn't in your plan yet",
       "lockedExpansion": "{subject} with {name} is part of the expansion pack. A grown-up on your account can turn it on. Want to ask them?",
+      "lockRaceBanner": "Just updated: {name} needs a plan change now.",
       "askGrownupCta": "Ask my grown-up",
       "backToTutors": "Back to my tutors",
       "lockSending": "Sending your note…",
@@ -6433,6 +6668,11 @@
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "This area belongs to another role",
+      "deniedBody": "Your account doesn't have access to this area. If that seems wrong, ask your school's AIVO administrator.",
+      "deniedCta": "Back to my home"
+    },
     "nav": {
       "home": "Home",
       "students": "Students",
@@ -7945,6 +8185,7 @@
       "staff": "Staff & teachers",
       "activity": "Activity log",
       "analytics": "Analytics",
+      "evidence": "Evidence",
       "compliance": "IEP & Compliance",
       "compliancePacks": "Compliance packs",
       "interventions": "Interventions",
@@ -18480,7 +18721,9 @@
         "tapToStart": "Tap your face to start learning!",
         "noProfiles": "Ask a grown-up to sign in on this device first — then your profile will show up here.",
         "secureBold": "Secure sign-in powered by AIVO.",
-        "secureRest": " Your information is encrypted and always protected."
+        "secureRest": " Your information is encrypted and always protected.",
+        "persistenceCleared": "We reset your saved sign-in on this device. Your account is safe — sign in again.",
+        "signingOut": "Signing out…"
       },
       "specialNeeds": {
         "saveError": "Could not save that support attempt.",
@@ -18902,6 +19145,9 @@
         "pendingInvitation": "Pending invitation",
         "accepting": "Accepting…",
         "acceptCta": "Accept & provide assessment",
+        "acceptedTitle": "You're in! 🎉",
+        "acceptedSub": "Your {role} access is set up. You can start right away.",
+        "acceptedCta": "Continue",
         "declining": "Declining…",
         "declineCta": "Decline invitation",
         "note": "The inviting family controls your access and can change or remove it anytime. You'll only ever see what they share.",
@@ -19978,7 +20224,9 @@
         "accepted": "{count} accepted",
         "pending": "{count} to review",
         "rejected": "{count} rejected",
-        "create": "Create draft IEP"
+        "create": "Create draft IEP",
+        "finishBlocked": "{count, plural, one {# item still needs a decision} other {# items still need a decision}}",
+        "finishNoAccepted": "Accept at least one item before adding this record."
       },
       "item": {
         "accept": "Accept",
@@ -20005,7 +20253,8 @@
         "rejected": "Rejected"
       },
       "source": {
-        "title": "Source document"
+        "title": "Source document",
+        "unavailable": "The extracted text isn't shown on this screen. Every item below quotes what AIVO found in the document."
       },
       "done": {
         "title": "Draft IEP created",

@@ -27,9 +27,13 @@ import { checkRateLimitPolicy } from "@/server/core/ratelimit";
 import { newCorrelationId, recordRequest } from "@/server/core/observability";
 import { getDb } from "@/server/db/client";
 import { ingestLearnerBatch } from "@/server/services/analytics/learnerAnalytics";
+import { resolveLearnerCohort } from "@/server/services/analytics/learnerCohort";
 import {
   LEARNER_ANALYTICS_LIMITS,
   LEARNER_ANALYTICS_SCHEMA_VERSION,
+  SESSION_DEVICE_CLASSES,
+  SESSION_INPUT_METHODS,
+  type LearnerAnalyticsBatch,
 } from "@/lib/learner-analytics";
 
 export const runtime = "nodejs";
@@ -55,11 +59,25 @@ const eventSchema = z
   })
   .strict();
 
+/**
+ * Optional session-capability hint. Strict + closed: only deviceClass and
+ * inputMethod, only from their enums. This is the ONLY client-provided cohort
+ * input, and it carries no identity; the sensitive cohort dimensions are
+ * attached server-side from governed data.
+ */
+const sessionHintSchema = z
+  .object({
+    deviceClass: z.enum(SESSION_DEVICE_CLASSES).optional(),
+    inputMethod: z.enum(SESSION_INPUT_METHODS).optional(),
+  })
+  .strict();
+
 const batchSchema = z
   .object({
     schemaVersion: z.literal(LEARNER_ANALYTICS_SCHEMA_VERSION),
     surface: z.enum(["web", "mobile"]),
     events: z.array(eventSchema).min(1).max(LEARNER_ANALYTICS_LIMITS.maxEventsPerBatch),
+    session: sessionHintSchema.optional(),
   })
   .strict();
 
@@ -128,10 +146,22 @@ export async function POST(req: Request) {
     // contract is the vocabulary authority and re-checks strictness itself, so
     // the two layers stay independent rather than one trusting the other.
     const db = await getDb();
-    const result = await ingestLearnerBatch(db, parsed, {
-      learnerId: actor.id,
-      tenantId: actor.tenantId,
+    // Cohort dimensions are attached SERVER-side: the sensitive ones (profile,
+    // age band, context) from governed data, the coarse capability ones from
+    // the validated hint, the locale from the request. The learner cannot
+    // assert any of them.
+    const requestLocale = (req.headers.get("accept-language") ?? "").split(",")[0]?.trim() || null;
+    const sessionHint = (parsed as LearnerAnalyticsBatch).session ?? null;
+    const cohort = await resolveLearnerCohort(db, actor.id, actor.tenantId, {
+      requestLocale,
+      sessionHint,
     });
+    const result = await ingestLearnerBatch(
+      db,
+      parsed,
+      { learnerId: actor.id, tenantId: actor.tenantId },
+      cohort,
+    );
     if (result.rejected) {
       return respond(fail("BAD_BATCH", `rejected: ${result.rejected.slice(0, 10).join(",")}`, 400));
     }

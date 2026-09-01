@@ -8,6 +8,8 @@
   "required": [
     "schemaVersion",
     "fixtureRevision",
+    "releaseSha",
+    "generation",
     "environment",
     "lease",
     "owner",
@@ -17,12 +19,63 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "fixtureRevision": {
       "type": "string",
       "pattern": "^r\\d{4}-\\d{2}-\\d{2}\\.\\d+$",
       "description": "Revision of required-state.yaml this manifest satisfies (e.g. r2026-08-20.1)."
+    },
+    "releaseSha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "The exact release SHA staging served when this manifest was produced. Consumers refuse a manifest for any other release."
+    },
+    "generation": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Fixture generation (epoch ms at generation) — unique with lease.leaseId + owner; lane results record the generation they executed against."
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Tenant + actor + learner IDs this generation converged. IDs only, never addresses or credentials.",
+      "properties": {
+        "tenantId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "parentUserId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "learnerIds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "checksums": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredState",
+        "resolvedEnv"
+      ],
+      "description": "Content checksums binding the manifest to its contract text and env bridge.",
+      "properties": {
+        "requiredState": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{16}$"
+        },
+        "resolvedEnv": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{16}$"
+        }
+      }
     },
     "environment": {
       "enum": [
@@ -46,6 +99,16 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128
+        },
+        "leaseId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F-]{8,64}$",
+          "description": "Unique id of THIS run-lease — no two manifests share one."
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When this lease was issued (same instant as createdAt)."
         },
         "platform": {
           "enum": [

@@ -1,0 +1,118 @@
+/**
+ * adopt-fixture-manifest.test.mjs — the FAIL-CLOSED integrity/ownership gate
+ * (fixture-authority response). Every refusal here fires BEFORE any alias
+ * verification or env export, so a tiny synthetic manifest exercises them.
+ *
+ * Pinned refusals: wrong schema vocabulary, stale required-state revision,
+ * wrong release SHA, another run's owner, an expired run lease, a tampered
+ * resolvedEnv checksum. A refused manifest must export NOTHING.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { FIXTURE_SCHEMA_VERSION, resolvedEnvChecksum, contentChecksum } from "../../../e2e/fixtures/schema.ts";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../../..");
+const ADOPT = path.join(ROOT, "scripts/e2e/adopt-fixture-manifest.mts");
+const LOCAL_REVISION = /^revision:\s*(\S+)\s*$/m.exec(
+  readFileSync(path.join(ROOT, "e2e/fixtures/required-state.yaml"), "utf8"),
+)[1];
+const SHA = "74f74879fb77de2316f9446d614751b0090b1cbd";
+const OWNER = "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/424242/1";
+
+function baseManifest(overrides = {}) {
+  const resolvedEnv = { MAESTRO_LEARNER_ID: "5e4b6fd1-b51d-4462-b2c3-ac5f97964142" };
+  return {
+    schemaVersion: FIXTURE_SCHEMA_VERSION,
+    fixtureRevision: LOCAL_REVISION,
+    releaseSha: SHA,
+    generation: Date.now(),
+    environment: "staging",
+    owner: OWNER,
+    generatedAt: new Date().toISOString(),
+    lease: {
+      namespace: "shared-424242-1",
+      platform: "shared",
+      leaseId: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed",
+      issuedAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+      expiresAt: new Date(Date.now() + 60 * 60_000).toISOString(),
+    },
+    checksums: {
+      requiredState: contentChecksum("irrelevant-for-adoption"),
+      resolvedEnv: resolvedEnvChecksum(resolvedEnv),
+    },
+    entries: [],
+    resolvedEnv,
+    cleanup: { status: "pending" },
+    ...overrides,
+  };
+}
+
+function runAdopt(manifest, extraArgs = []) {
+  const dir = mkdtempSync(path.join(tmpdir(), "adopt-"));
+  const manifestPath = path.join(dir, "journey-fixture-manifest.json");
+  const githubEnv = path.join(dir, "github-env");
+  writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+  writeFileSync(githubEnv, "");
+  const r = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", ADOPT, "--manifest", manifestPath, "--suite", "smoke", "--platform", "android",
+      "--expect-release-sha", SHA, "--expect-owner", OWNER, ...extraArgs],
+    { encoding: "utf8", cwd: ROOT, env: { ...process.env, GITHUB_ENV: githubEnv } },
+  );
+  const exported = readFileSync(githubEnv, "utf8");
+  rmSync(dir, { recursive: true, force: true });
+  return { ...r, exported };
+}
+
+const refusalCases = [
+  ["wrong schema vocabulary", { schemaVersion: 1 }, /different contract vocabulary/],
+  ["stale required-state revision", { fixtureRevision: "r2020-01-01.1" }, /evidence against a stale contract is void/],
+  ["wrong release SHA", { releaseSha: "a".repeat(40) }, /wrong-release manifest is never adopted/],
+  ["another run's owner", { owner: "artpromedia/AIVO-LEARNING-ENTERPRISE-READY/999/1" }, /another run's lease generation is never adopted/],
+  ["missing generation", { generation: undefined }, /generation is absent/],
+];
+
+for (const [name, overrides, pattern] of refusalCases) {
+  test(`fail-closed: ${name} is refused and exports nothing`, () => {
+    const r = runAdopt(baseManifest(overrides));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, pattern);
+    assert.equal(r.exported, "", "a refused manifest must export nothing");
+  });
+}
+
+test("fail-closed: an expired run lease is refused", () => {
+  const m = baseManifest();
+  m.lease.expiresAt = new Date(Date.now() - 60_000).toISOString();
+  const r = runAdopt(m);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /lease expired at/);
+  assert.equal(r.exported, "");
+});
+
+test("fail-closed: a tampered resolvedEnv is refused by its checksum", () => {
+  const m = baseManifest();
+  m.resolvedEnv.MAESTRO_LEARNER_ID = "attacker-chosen-id";
+  const r = runAdopt(m);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /tampered or truncated artifact/);
+  assert.equal(r.exported, "");
+});
+
+test("an integrity-clean manifest proceeds to alias verification (and still refuses unverified aliases)", () => {
+  // No fabricated 'verified' entries: the empty entries list must be refused
+  // at step 2, PROVING the integrity gate passed and the alias gate still
+  // holds behind it.
+  const r = runAdopt(baseManifest());
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /not verified in the canonical manifest/);
+  assert.doesNotMatch(r.stderr, /fail closed\)::/);
+  assert.equal(r.exported, "");
+});

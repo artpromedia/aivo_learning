@@ -29,13 +29,15 @@
  * Nothing here prints or embeds a secret: credentials/PINs/tokens travel only
  * through the injected env record and leave as `sha256:<12 hex>` fingerprints.
  */
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   FIXTURE_ALIASES,
   ALIAS_ENV_BRIDGE,
   FIXTURE_SCHEMA_VERSION,
   isSecretEnvName,
   assertValidManifest,
+  contentChecksum,
+  resolvedEnvChecksum,
   type FixtureAlias,
   type FixtureEntry,
   type FixtureGrantReport,
@@ -186,6 +188,14 @@ export interface CanonicalContract {
     resetBefore: string[];
   };
   roleMemberships: Record<string, string>;
+  /**
+   * The EXACT lesson tutor the learner lesson journeys drive
+   * (`canonical.lessonTutor`), or null when the contract omits it. Published
+   * as MAESTRO_LESSON_TUTOR_SLUG so flows tap tutors-card-<slug> instead of a
+   * broad "Meet .*" first-match, and so the health gate can prove the slug is
+   * UNLOCKED through the learner-facing entitlement endpoint.
+   */
+  lessonTutor: { slug: string; learner: string } | null;
   /**
    * parent.primary's stored interface language (`canonical.accountLanguage`),
    * or null when the contract omits it. The app re-applies the SERVER-stored
@@ -366,6 +376,15 @@ function parseCanonical(node: { [k: string]: YamlNode } | undefined): CanonicalC
       resetBefore: list(subNode.resetBefore),
     },
     roleMemberships,
+    lessonTutor: (() => {
+      const lt = map(node.lessonTutor);
+      const slug = str(lt.slug);
+      if (!slug) return null;
+      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+        throw new Error(`required-state.yaml canonical.lessonTutor.slug "${slug}" must be a lowercase slug`);
+      }
+      return { slug, learner: str(lt.learner, "learner.alpha") };
+    })(),
     accountLanguage: (() => {
       const lang = map(node.accountLanguage);
       const uiLocale = str(lang.uiLocale);
@@ -652,9 +671,52 @@ export function scanForSecretLeaks(serialized: string, env: Record<string, strin
   for (const [name, value] of Object.entries(env)) {
     if (!value || value.length < 4) continue;
     if (!isSecretEnvName(name)) continue;
-    if (serialized.includes(value)) leaked.push(name);
+    if (secretAppearsInSerialization(serialized, value)) leaked.push(name);
   }
   return leaked;
+}
+
+/**
+ * Does a secret value appear in the serialization AS A TOKEN?
+ *
+ * A long or non-numeric secret anywhere in the output is a leak, full stop —
+ * raw substring containment stays authoritative for those. A SHORT ALL-DIGIT
+ * secret (the learner-PIN shape) needs one refinement: manifests are dense
+ * with digit runs — epoch-ms expiries, generations, hex state hashes — and a
+ * 4-digit PIN occurs INSIDE one of them by pure coincidence (≈1 in a few
+ * hundred values), so the self-check failed on unrelated tests whenever the
+ * wall clock cooperated. For that shape the match must stand alone: digits
+ * embedded in a longer alphanumeric run are the surrounding value's content,
+ * not the PIN. A real leak — `"pin":"4321"`, `PIN=4321`, `learner-4321` —
+ * always sits on non-alphanumeric boundaries and is still refused.
+ */
+function secretAppearsInSerialization(serialized: string, value: string): boolean {
+  return secretTokenIndex(serialized, value) !== -1;
+}
+
+/**
+ * UUID-shaped spans are blinded (same length, index-stable) before the
+ * short-digit scan: a v4 uuid's third group always starts with "4", so any
+ * learner PIN beginning with 4 matches a leaseId group about once per 4096
+ * uuids — hyphen-delimited, so boundary checks alone cannot tell it from a
+ * real `pin-4321`. Digits inside a random uuid are the uuid's, not the PIN.
+ * Long/non-digit secrets still scan the raw serialization: a leased token
+ * that IS a uuid appearing verbatim must stay a refusal.
+ */
+const UUID_SHAPE_RE = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g;
+
+/** Index of the occurrence that counts as a leak (see above), or -1. */
+export function secretTokenIndex(serialized: string, value: string): number {
+  const shortDigitSecret = value.length <= 7 && /^[0-9]+$/.test(value);
+  if (!shortDigitSecret) return serialized.indexOf(value);
+  // Blind with an alphanumeric filler: digit matches cannot occur inside the
+  // span, and text flush against a uuid keeps its original boundary reading.
+  const scanSpace = serialized.replace(UUID_SHAPE_RE, (m) => "u".repeat(m.length));
+  const isAlnum = (ch: string | undefined) => ch !== undefined && /[0-9A-Za-z]/.test(ch);
+  for (let idx = scanSpace.indexOf(value); idx !== -1; idx = scanSpace.indexOf(value, idx + 1)) {
+    if (!isAlnum(scanSpace[idx - 1]) && !isAlnum(scanSpace[idx + value.length])) return idx;
+  }
+  return -1;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1042,6 +1104,27 @@ export interface ControllerOptions {
    * derived from it is unique per consumer. Defaults to the platform.
    */
   lane?: string;
+  /**
+   * The EXACT deployed release SHA this run converges against (the plan job's
+   * resolved release). Recorded in the manifest as `releaseSha`; consumers
+   * refuse a manifest for any other release. Absent (local runs), the
+   * manifest carries the all-zeros SHA, which no CI adoption ever matches.
+   */
+  releaseSha?: string;
+  /**
+   * Restrict the exclusive mutable-identity leases this run acquires to a
+   * SUBSET of required-state.yaml's mutableLeases.resources (a lane preflight
+   * holds only what its shard's flows touch). Unknown names throw before any
+   * API call. Absent = the full contract set (the seeding verbs cycle it).
+   */
+  leaseResources?: readonly string[];
+  /**
+   * How long a refused lease acquisition may WAIT for the current holder to
+   * release before failing (bounded serialization between concurrent runs —
+   * a PR lane racing the nightly waits here instead of failing instantly).
+   * 0/absent = fail on first refusal.
+   */
+  leaseWaitSeconds?: number;
   now?: () => Date;
 }
 
@@ -1434,6 +1517,21 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   let leaseManager: FixtureLeaseManager | null = null;
   let leaseBlocked: string | null = null;
   const leaseOwnerId = buildLeaseOwner(lane, env);
+  // The lease scope: a lane preflight holds only what its shard's flows touch
+  // (--lease-resources); the seeding verbs cycle the full contract set.
+  if (opts.leaseResources) {
+    const unknown = opts.leaseResources.filter((r) => !state.mutableLeases.resources.includes(r));
+    if (unknown.length > 0) {
+      throw new Error(
+        `--lease-resources names resource(s) outside required-state.yaml mutableLeases.resources: ${unknown.join(", ")} — ` +
+          `valid resources: ${state.mutableLeases.resources.join(", ")}`,
+      );
+    }
+  }
+  const leaseScope =
+    opts.leaseResources && opts.leaseResources.length > 0
+      ? [...opts.leaseResources]
+      : [...state.mutableLeases.resources];
   if (convergesMutable || verb === "cleanup") {
     if (!deps.leaseStore) {
       if (verb === "preflight") {
@@ -1456,13 +1554,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         tenantId: session.tenantId,
         ttlMinutes: state.mutableLeases.ttlMinutes,
         staleTakeover: state.mutableLeases.staleTakeover,
-        now: () => now,
+        // A LIVE clock in production (a bounded wait below must see real
+        // expiry movement); the tests' injected clock stays deterministic.
+        now: opts.now ?? (() => new Date()),
       });
       if (verb === "cleanup") {
         // IDEMPOTENT release: a lease we never held, or already released, is a
         // no-op success. Another lane's live lease is left strictly alone.
         let contended = 0;
-        for (const resource of state.mutableLeases.resources) {
+        for (const resource of leaseScope) {
           const outcome = await leaseManager.release(resource);
           if (outcome.reason === "contended") contended++;
           leaseEntries.push({
@@ -1484,12 +1584,28 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           "lease.released",
           contended === 0,
           contended === 0
-            ? `release is idempotent; ${state.mutableLeases.resources.length} resource(s) reconciled`
+            ? `release is idempotent; ${leaseScope.length} resource(s) reconciled`
             : `${contended} lease(s) could not be released — they stand until they expire, and the next lane recovers them`,
         );
       } else {
-        for (const resource of state.mutableLeases.resources) {
-          const outcome = await leaseManager.acquire(resource);
+        // Bounded wait for a HELD lease: another live run (a concurrent PR,
+        // the nightly) may legitimately hold a resource for its device
+        // window. Waiting here — instead of failing on first refusal — is
+        // the serialization the lease pool exists to provide; the deadline
+        // keeps a wedged holder from consuming this run's whole budget
+        // (its lease then expires and the next attempt takes over).
+        const waitDeadline = Date.now() + Math.max(0, opts.leaseWaitSeconds ?? 0) * 1000;
+        const acquireWithWait = async (resource: string) => {
+          let outcome = await leaseManager!.acquire(resource);
+          while (!outcome.acquired && outcome.reason === "held" && Date.now() < waitDeadline) {
+            log(`[lease] ${resource} held by ${outcome.heldBy.owner} — waiting (until ${new Date(waitDeadline).toISOString()})`);
+            await new Promise((resolve) => setTimeout(resolve, 15_000));
+            outcome = await leaseManager!.acquire(resource);
+          }
+          return outcome;
+        };
+        for (const resource of leaseScope) {
+          const outcome = await acquireWithWait(resource);
           if (outcome.acquired) {
             leaseEntries.push({
               resource,
@@ -3090,9 +3206,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   });
   putResolvedEnv("quiz.assigned_unsubmitted", { MAESTRO_QUIZ_ID: rid("quiz.assigned_unsubmitted", "quizId") });
   putResolvedEnv("homework.ready", { MAESTRO_ASSIGNMENT_ID: rid("homework.ready", "assignmentId") });
+  // The EXACT not-started lesson run this generation provisioned: the health
+  // gate re-reads THIS session id (never "any ready run"), and a consumed run
+  // therefore fails preflight before a simulator boots.
+  putResolvedEnv("lesson_run.beta_not_started", { MAESTRO_LESSON_RUN_ID: rid("lesson_run.beta_not_started", "sessionId") });
   putResolvedEnv("resource.article", { MAESTRO_RESOURCE_SLUG: rid("resource.article", "slug") ?? resourceSlug });
   putResolvedEnv("caregiver.restricted", { MAESTRO_CAREGIVER_UNGRANTED_SECTION: withheldSection });
-  putResolvedEnv("billing.pro_upgrade_subject", { MAESTRO_PRO_SUBJECT: rid("billing.pro_upgrade_subject", "subject") });
+  putResolvedEnv("billing.pro_upgrade_subject", {
+    MAESTRO_PRO_SUBJECT: rid("billing.pro_upgrade_subject", "subject"),
+    // The contract-selected lesson tutor. Emitted only when the entitlement
+    // alias VERIFIED (putResolvedEnv's own gate), so a flow can never tap a
+    // tutor slug whose entitlement state this run did not converge.
+    MAESTRO_LESSON_TUTOR_SLUG: canonical.lessonTutor?.slug,
+  });
 
   // ── manifest assembly ──────────────────────────────────────────────────────
   const ordered: FixtureEntry[] = [];
@@ -3193,18 +3319,56 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
 
   const failedPostconditions = postconditions.filter((pc) => pc.status === "fail");
 
+  // The release this manifest was converged against. Local runs without a
+  // resolved release carry the all-zeros SHA, which no CI adoption matches —
+  // fail-closed by construction, never a silent pass on the wrong release.
+  const releaseSha = /^[0-9a-f]{40}$/.test((opts.releaseSha ?? "").toLowerCase())
+    ? (opts.releaseSha as string).toLowerCase()
+    : "0".repeat(40);
+  // Identity block: IDs only. The learner ids come from the entries so a
+  // failed alias never contributes a stale id.
+  const learnerIds: Record<string, string> = {};
+  for (const [alias, key] of [
+    ["learner.alpha", "learnerId"],
+    ["learner.beta", "learnerId"],
+    ["learner.setup_incomplete", "learnerId"],
+    ["learner.foreign", "learnerId"],
+  ] as const) {
+    const value = entries.get(alias)?.resolvedIds[key];
+    if (entries.get(alias)?.verification.status === "verified" && value) learnerIds[alias] = value;
+  }
+
   const manifest: JourneyFixtureManifest = {
     schemaVersion: FIXTURE_SCHEMA_VERSION,
     fixtureRevision: revision,
+    releaseSha,
+    // Fixture generation: strictly increasing per producing run; unique with
+    // lease.leaseId + owner. Consumers record it in lane-result.json.
+    generation: now.getTime(),
     environment,
     lease: {
       ...lease,
+      leaseId: randomUUID(),
+      issuedAt: nowIso,
       lane,
       leaseOwner: leaseOwnerId,
       ...(leaseEntries.length > 0 ? { mutable: leaseEntries } : {}),
     },
     owner,
     generatedAt: nowIso,
+    ...(session
+      ? {
+          identity: {
+            ...(session.tenantId ? { tenantId: session.tenantId } : {}),
+            ...(session.userId ? { parentUserId: session.userId } : {}),
+            ...(Object.keys(learnerIds).length > 0 ? { learnerIds } : {}),
+          },
+        }
+      : {}),
+    checksums: {
+      requiredState: contentChecksum(opts.requiredStateText),
+      resolvedEnv: resolvedEnvChecksum(Object.keys(resolvedEnv).length > 0 ? resolvedEnv : undefined),
+    },
     entries: ordered,
     ...(Object.keys(resolvedEnv).length > 0 ? { resolvedEnv } : {}),
     stateHashes,
@@ -3226,8 +3390,24 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     if (value && value.length >= 4 && serializedManifest.includes(value)) leaks.push(`leased:${name}`);
   }
   if (leaks.length > 0) {
+    // Name WHERE each leak sits — with every known secret value masked — so a
+    // refusal is diagnosable instead of an opaque verdict. Nothing secret is
+    // echoed: the snippet passes through the same masking as the scan inputs.
+    const allSecretValues = [...Object.values(env), ...Object.values(leasedSecrets)].filter(
+      (v): v is string => typeof v === "string" && v.length >= 4,
+    );
+    const details = leaks.map((name) => {
+      const raw = name.startsWith("leased:") ? leasedSecrets[name.slice("leased:".length)] : env[name];
+      if (!raw) return `${name}: (value unavailable)`;
+      const tokenAt = secretTokenIndex(serializedManifest, raw);
+      const at = tokenAt !== -1 ? tokenAt : serializedManifest.indexOf(raw);
+      if (at < 0) return `${name}: (occurrence not re-locatable)`;
+      let ctx = serializedManifest.slice(Math.max(0, at - 60), Math.min(serializedManifest.length, at + raw.length + 60));
+      for (const v of allSecretValues) ctx = ctx.split(v).join("∎".repeat(v.length));
+      return `${name} at char ${at}: …${ctx.replace(/\n/g, "\\n")}…`;
+    });
     throw new Error(
-      `SECRET LEAK REFUSAL: serialized manifest contains the value of secret env var(s) [${leaks.join(", ")}] — refusing to emit it`,
+      `SECRET LEAK REFUSAL: serialized manifest contains the value of secret env var(s) [${leaks.join(", ")}] — refusing to emit it\n  ${details.join("\n  ")}`,
     );
   }
 

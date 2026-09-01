@@ -28,6 +28,7 @@ import { ArrowRight, Check, FileText, Loader2, ShieldCheck } from "lucide-react"
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import type { IepIngestion } from "@/lib/contracts/types";
+import type { IepOfficialEvidenceResult } from "@/lib/api";
 import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
 import {
   stationStateFromProjection,
@@ -55,8 +56,12 @@ export default function OfficialRecordStationPage() {
   );
 
   const [navigating, setNavigating] = React.useState(false);
-  // Set by the embedded flow's finalize: the reviewed counts of THIS visit.
+  // Set by the embedded flow's finalize: the reviewed ingestion of THIS visit
+  // AND — the part the receipt is actually built from — assessment-svc's own
+  // materialization result. The local ingestion's counts are the last review
+  // state; only the service knows what the append-only ledger recorded.
   const [finalized, setFinalized] = React.useState<IepIngestion | null>(null);
+  const [finalizedEvidence, setFinalizedEvidence] = React.useState<IepOfficialEvidenceResult | null>(null);
   const [addAnother, setAddAnother] = React.useState(false);
 
   const goToBaseline = React.useCallback(async () => {
@@ -113,10 +118,12 @@ export default function OfficialRecordStationPage() {
             <OnFileCard
               name={name}
               finalized={finalized}
+              evidence={finalizedEvidence}
               projected={projected}
               navigating={navigating}
               onAddAnother={() => {
                 setFinalized(null);
+                setFinalizedEvidence(null);
                 setAddAnother(true);
               }}
               onContinue={() => void goToBaseline()}
@@ -133,9 +140,10 @@ export default function OfficialRecordStationPage() {
                 backHref={`/onboarding/contributors?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`}
                 variant="embedded"
                 finalizeVia="officialRecord"
-                onFinalized={(ing) => {
+                onFinalized={(ing, evidence) => {
                   setAddAnother(false);
                   setFinalized(ing);
+                  setFinalizedEvidence(evidence);
                 }}
               />
             </>
@@ -168,6 +176,7 @@ export default function OfficialRecordStationPage() {
 function OnFileCard({
   name,
   finalized,
+  evidence,
   projected,
   navigating,
   onAddAnother,
@@ -175,6 +184,8 @@ function OnFileCard({
 }: {
   name: string;
   finalized: IepIngestion | null;
+  /** assessment-svc's materialization result for THIS finalize. */
+  evidence: IepOfficialEvidenceResult | null;
   projected: OfficialRecordStationState;
   navigating: boolean;
   onAddAnother: () => void;
@@ -190,13 +201,30 @@ function OnFileCard({
         <div className="min-w-0">
           <div className="font-heading text-[17px] font-bold text-emerald-900">{t("onFileTitle")}</div>
           <p className="mt-1 text-[13.5px] leading-relaxed text-emerald-800">
-            {finalized
-              ? t("onFileCounts", { accepted: finalized.counts.accepted, rejected: finalized.counts.rejected })
-              : projected.kind === "on_file"
-                ? t("onFileEvidence", { count: projected.reviewedEvidenceCount })
-                : t("onFileGeneric")}
+            {/* Receipt line, in strict order of authority: the service's own
+                materialization counts → this visit's review counts → the
+                projection's evidence count → the generic statement. A number
+                is only ever shown when something produced it. */}
+            {evidence
+              ? t("receiptEvidence", {
+                  inserted: evidence.inserted,
+                  superseded: evidence.superseded,
+                  replayed: evidence.replayed,
+                  rejected: evidence.rejected,
+                })
+              : finalized
+                ? t("onFileCounts", { accepted: finalized.counts.accepted, rejected: finalized.counts.rejected })
+                : projected.kind === "on_file"
+                  ? t("onFileEvidence", { count: projected.reviewedEvidenceCount })
+                  : t("onFileGeneric")}
           </p>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-emerald-800">{t("onFileNote", { name })}</p>
+          {/* The badge and the legal statement the handoff requires at entry,
+              at finalize AND on the badge (Station 3 acceptance criteria). */}
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-journey-status-complete-border bg-card px-2.5 py-0.5 text-[12px] font-extrabold text-journey-status-complete-fg">
+            {t("importedBadge")}
+          </p>
+          <p className="mt-2 text-[12.5px] leading-relaxed text-emerald-800">{t("notLegalIep")}</p>
         </div>
       </div>
       <div className="mt-5 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">

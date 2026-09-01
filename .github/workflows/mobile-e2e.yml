@@ -36,12 +36,16 @@ name: Mobile E2E
 #   MAESTRO_CAREGIVER_EMAIL / MAESTRO_CAREGIVER_PASSWORD seeded caregiver (full suite)
 #   MAESTRO_TEACHER_EMAIL / MAESTRO_TEACHER_PASSWORD     seeded teacher (full suite)
 #   MAESTRO_THERAPIST_EMAIL / MAESTRO_THERAPIST_PASSWORD seeded therapist (full suite)
-#   MAESTRO_LEARNER_PIN                                  the seeded learner's 4-digit PIN — ONE secret
-#                                                        (mobile E2E delta gap F: the old one-character
-#                                                        MAESTRO_LEARNER_PIN_D1..D4 secrets made GitHub's
-#                                                        masking suppress unrelated job outputs as "may
-#                                                        contain secret" and are no longer read; jobs
-#                                                        validate + split D1..D4 locally via GITHUB_ENV)
+#   MAESTRO_LEARNER_PIN                                  the seeded learner's 4-digit PIN — ONE secret.
+#                                                        SECURITY RESPONSE (P0, run 33433327407): the PIN
+#                                                        is consumed ONLY as step-level env by
+#                                                        scripts/ci/run-maestro-with-secure-pin.mjs, which
+#                                                        derives D1..D4 in memory for the Maestro child
+#                                                        process. GITHUB_ENV echoes accumulated values
+#                                                        into every later step's env log header — the old
+#                                                        shell split published the unmasked digits there,
+#                                                        so digits must never reach GITHUB_ENV or a log
+#                                                        (check-pin-exposure.mjs pins this).
 #   MAESTRO_INVITE_TOKEN                                 BOOTSTRAP-ONLY fallback: identity-svc caps
 #                                                        every minted invitation at 60 minutes, so a
 #                                                        static token structurally cannot stay valid.
@@ -324,9 +328,17 @@ jobs:
           node --test \
             scripts/ci/__tests__/e2e-certification.test.mjs \
             scripts/ci/__tests__/e2e-lane-result.test.mjs \
+            scripts/ci/__tests__/run-maestro-with-secure-pin.test.mjs \
+            scripts/ci/__tests__/check-pin-exposure.test.mjs \
+            scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/boot-ios-simulator.test.mjs \
             scripts/__tests__/staging-fixture-controller.test.mjs \
             scripts/__tests__/fixture-lease.test.mjs
+          # PIN-exposure regression gate (security response P0 #4): the
+          # derive-and-export class of change is un-mergeable — shell
+          # substring PIN expansion, digit writes toward GITHUB_ENV, and
+          # digit env mappings all fail here, in seconds.
+          node scripts/ci/check-pin-exposure.mjs --source .
 
       # Matrix + tag calculation live in apps/mobile/scripts/e2e-plan.mjs and
       # are UNIT-TESTED (src/__tests__/e2e-plan.test.ts). Planning FAILS on a
@@ -386,33 +398,6 @@ jobs:
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false
 
-      # ONE four-digit MAESTRO_LEARNER_PIN secret (delta gap F), validated
-      # and split into the D1..D4 names the flow YAML reads — inside this
-      # job, via GITHUB_ENV, never printed. The legacy one-character
-      # MAESTRO_LEARNER_PIN_D1..D4 repository secrets are no longer read
-      # anywhere: masking four single characters made GitHub suppress
-      # unrelated outputs ("may contain secret") across the whole workflow.
-      - name: Derive PIN digits from the single MAESTRO_LEARNER_PIN secret
-        env:
-          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
-        run: |
-          if [ -z "$MAESTRO_LEARNER_PIN" ]; then
-            echo "::notice title=MAESTRO_LEARNER_PIN not provisioned::Set the single four-digit MAESTRO_LEARNER_PIN repository secret (Settings → Secrets and variables → Actions). The legacy MAESTRO_LEARNER_PIN_D1..D4 secrets are no longer read. Suites that need the PIN will fail the fixture validation below until it is set."
-            exit 0
-          fi
-          case "$MAESTRO_LEARNER_PIN" in
-            [0-9][0-9][0-9][0-9]) ;;
-            *) echo "::error title=MAESTRO_LEARNER_PIN malformed::the secret must be exactly four digits."; exit 1 ;;
-          esac
-          echo "::add-mask::$MAESTRO_LEARNER_PIN"
-          {
-            echo "MAESTRO_LEARNER_PIN=$MAESTRO_LEARNER_PIN"
-            echo "MAESTRO_LEARNER_PIN_D1=${MAESTRO_LEARNER_PIN:0:1}"
-            echo "MAESTRO_LEARNER_PIN_D2=${MAESTRO_LEARNER_PIN:1:1}"
-            echo "MAESTRO_LEARNER_PIN_D3=${MAESTRO_LEARNER_PIN:2:1}"
-            echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
-          } >> "$GITHUB_ENV"
-          echo "PIN derived and split (values masked, never printed)."
 
       # School-affiliation journey fixtures (onboarding-school-external-only
       # + its selected-district control). ZIP / district / external school are
@@ -505,8 +490,12 @@ jobs:
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
-          # MAESTRO_LEARNER_PIN_D1..D4 are ambient — split from the single
-          # MAESTRO_LEARNER_PIN secret by the derive step above (gap F).
+          # The ONE protected PIN variable (security response, P0). The four
+          # MAESTRO_LEARNER_PIN_D1..D4 names the flows read are satisfied by
+          # THIS secret: digits are derived in process memory by
+          # scripts/ci/run-maestro-with-secure-pin.mjs at the moment Maestro
+          # spawns — never in shell, never via GITHUB_ENV, never in a log.
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           # The static MAESTRO_INVITE_TOKEN satisfies presence ONLY on the
           # PR-lane bootstrap path (FIXTURE_AUTH_TOKEN not yet provisioned);
           # every lane leases fresh tokens per run otherwise — identity-svc
@@ -534,10 +523,31 @@ jobs:
           platforms=""
           [ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"
           [ "$RUN_IOS" = "true" ] && platforms="$platforms ios"
+          # Shape-validate the single PIN secret up front (value never logged).
+          if [ -n "${MAESTRO_LEARNER_PIN:-}" ]; then
+            case "$MAESTRO_LEARNER_PIN" in
+              [0-9][0-9][0-9][0-9]) ;;
+              *) echo "::error title=MAESTRO_LEARNER_PIN malformed::the secret must be exactly four digits (value not logged)."; exit 1 ;;
+            esac
+          fi
           for platform in $platforms; do
             required=$(node scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$platform" --json \
               | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).required.join(' ')))")
             for v in $required; do
+              # The per-digit names are satisfied by the ONE protected
+              # MAESTRO_LEARNER_PIN secret (secure wrapper, P0) — they never
+              # exist as variables outside the wrapper's child process.
+              case "$v" in
+                MAESTRO_LEARNER_PIN_D[1-4])
+                  [ -n "${MAESTRO_LEARNER_PIN:-}" ] || missing="${missing} MAESTRO_LEARNER_PIN(${platform})"
+                  continue ;;
+                MAESTRO_LESSON_TUTOR_SLUG|MAESTRO_LESSON_RUN_ID)
+                  # Controller-resolved from THIS run's leased manifest (the
+                  # converge below this step produces it) — never a repository
+                  # variable. The manifest adoption enforces presence
+                  # fail-closed in every device job.
+                  continue ;;
+              esac
               # Invite tokens are per-run LEASES everywhere FIXTURE_AUTH_TOKEN
               # is available — identity-svc caps minted invitations at 60
               # minutes, so a static repo-secret token STRUCTURALLY cannot
@@ -571,7 +581,22 @@ jobs:
               echo "### ⏭️ Device E2E SKIPPED — fork PR without secrets"
               echo
               echo "The Maestro device flows **did not run** — no E2E evidence exists for this PR."
+              echo
+              echo "Classification: \`no-protected-device-evidence\` (fork event without protected staging credentials;"
+              echo "the hermetic checks selected by repository policy — mobile.yml's static gates — are this PR's signal)."
             } >> "$GITHUB_STEP_SUMMARY"
+            # Machine-readable classification: this run must never be mistaken
+            # for one that produced (or pretended to produce) device evidence.
+            node -e '
+              const fs = require("node:fs");
+              fs.writeFileSync(process.env.RUNNER_TEMP + "/device-evidence-classification.json", JSON.stringify({
+                classification: "no-protected-device-evidence",
+                reason: "fork-pull-request-without-protected-credentials",
+                event: process.env.GITHUB_EVENT_NAME,
+                deviceFlowsExecuted: false,
+                hermeticChecksCarrySignal: true,
+              }, null, 2) + "\n");
+            '
             echo "run_android=false" >> "$GITHUB_OUTPUT"
             echo "run_ios=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -579,55 +604,18 @@ jobs:
           echo "::error title=Fixtures missing::suite=$SUITE needs:${missing}. Same-repo runs FAIL on missing fixtures (never silently skip) — provision them in Settings → Secrets and variables → Actions."
           exit 1
 
-      # ── PR-lane identity-invite lease ─────────────────────────────────────
-      # The PR lane leases its invite too: identity-svc caps every minted
-      # invitation at 60 minutes, so the static MAESTRO_INVITE_TOKEN secret
-      # structurally cannot stay valid between runs. mint-invite is
-      # ADDITIVE-ONLY (a fresh districtAdminInvites row; nothing revoked),
-      # so this can never race the collab rotation the non-PR lanes perform
-      # — the PR lane leases the identity invite alias alone. Fork PRs never
-      # reach the flows (detect skips their device jobs) and carry no
-      # secrets, so this skips there; same-repo PRs without
-      # FIXTURE_AUTH_TOKEN fall back to the static secret (bootstrap).
-      - name: Lease PR-lane identity invite (masked, job-local)
-        if: github.event_name == 'pull_request'
-        env:
-          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
-          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          # MAESTRO_PARENT_* first — the suite's parent identity (split-brain guard, see converge).
-          E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
-          E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
-          MAESTRO_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL }}
-          MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD }}
-        # Values written to GITHUB_ENV come from THIS job's controller lease
-        # file (mode 600), masked first (see the `on:` note).
-        run: | # zizmor: ignore[github-env]
-          set -euo pipefail
-          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
-            echo "::notice title=PR invite lease skipped::FIXTURE_AUTH_TOKEN is not provisioned — this run falls back to the static MAESTRO_INVITE_TOKEN secret. Minted invitations expire within 60 minutes by design, so the static token WILL rot; provision FIXTURE_AUTH_TOKEN to retire it."
-            exit 0
-          fi
-          set +e
-          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew \
-            --base "$FIXTURE_BASE" \
-            --namespace "mobile-pr-${{ github.run_id }}-${{ github.run_attempt }}" \
-            --platform shared \
-            --only invite.identity_new_account \
-            --manifest-out "$RUNNER_TEMP/pr-invite-lease-manifest.json" \
-            --audit-log "$RUNNER_TEMP/pr-invite-lease-audit.jsonl" \
-            --secrets-out "$RUNNER_TEMP/pr-invite-lease-secrets.env"
-          rc=$?
-          set -e
-          SEC="$RUNNER_TEMP/pr-invite-lease-secrets.env"
-          if [ "$rc" -ne 0 ] || [ ! -f "$SEC" ]; then
-            echo "::error title=PR invite lease failed::controller renew exited $rc without a secrets file — the deeplink invite flows would fail with misleading symptoms, so this job stops here."
-            exit 1
-          fi
-          while IFS='=' read -r k v; do
-            { [ -n "$k" ] && [ -n "$v" ]; } || continue
-            echo "::add-mask::$v"
-            echo "LEASED_${k}=${v}" >> "$GITHUB_ENV"
-          done < "$SEC"
+      # The no-protected-device-evidence classification travels as an
+      # artifact so no consumer can mistake a skipped fork lane for one that
+      # executed device flows.
+      - name: Upload device-evidence classification (fork PRs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-evidence-classification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/device-evidence-classification.json
+          retention-days: 30
+          if-no-files-found: ignore
+
 
       # ── Release verification BEFORE any convergence (delta gap A) ─────────
       # Prove the deployed web app + the four fixture services serve the
@@ -637,9 +625,16 @@ jobs:
       # agree, web as reference) on schedule/dispatch, which test CURRENT
       # staging. Converging fixtures on the wrong release is exactly how the
       # old push lane manufactured "identity fixture route answered 404".
+      # Trusted same-repo PRs run this too (fixture-authority response): a PR
+      # lane that converges fixtures must first prove which release it is
+      # converging against, exactly like every other protected lane. Fork PRs
+      # never reach here (detect exits their lane above with the
+      # no-protected-device-evidence classification).
       - name: Verify the deployed staging release (web + identity + family + tutor + learning)
         id: release_verify
-        if: github.event_name != 'pull_request'
+        if: >-
+          github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository
         env:
           BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           EXPECTED_SHA: ${{ needs.plan.outputs.release_sha }}
@@ -653,7 +648,9 @@ jobs:
       # production triple gate is untouched (the probe exists only under
       # TEST_MODE + non-production, and the script refuses production hosts).
       - name: Diagnose fixture-route availability (all four fixture services)
-        if: github.event_name != 'pull_request'
+        if: >-
+          github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository
         env:
           BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
           EXPECTED_SHA: ${{ needs.plan.outputs.release_sha }}
@@ -688,8 +685,20 @@ jobs:
       # cross-parent read, misread as staging breakage. E2E_STAGING_* stays
       # only as the fallback for environments that never provisioned the
       # MAESTRO_* names.
+      # TRUSTED-PR CONVERGENCE (fixture-authority response): a same-repo PR
+      # converges the exact fixtures its suite validates — scoped by --only —
+      # and produces the SAME schema-valid leased runtime manifest as every
+      # other protected lane. The old renew-only PR path validated stale
+      # shared IDs and previously consumed mutable state (401 Invalid PIN, a
+      # missing not-started lesson run); it is retired, with NO repository-
+      # variable fallback behind it. Concurrency with other runs is arbitrated
+      # by the exclusive fixture leases (atomic CAS + TTL in the shared
+      # fixture-lease store), with a bounded wait — a per-ref GitHub
+      # concurrency group can never isolate globally shared fixtures.
       - name: Converge staging fixtures (provision + reset + verify, blocking)
-        if: github.event_name != 'pull_request'
+        if: >-
+          github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository
         env:
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
           E2E_STAGING_PARENT_PASSWORD: ${{ secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
@@ -701,7 +710,9 @@ jobs:
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
-          # MAESTRO_LEARNER_PIN is ambient (derive step, gap F).
+          # The ONE protected PIN variable — the controller writes it through
+          # the guardian PIN route (never via shell-derived digits; P0).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           # Staging fixture-route shared secret (docs/ops/staging-fixture-routes.md);
           # the diagnose gate above has already proven it opens all four services.
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
@@ -709,8 +720,13 @@ jobs:
           SUITE: ${{ needs.plan.outputs.suite }}
           RUN_ANDROID: ${{ needs.plan.outputs.run_android }}
           RUN_IOS: ${{ needs.plan.outputs.run_ios }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
         run: |
           set -euo pipefail
+          if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
+            echo "::error title=FIXTURE_AUTH_TOKEN required::every protected lane — trusted PRs included — converges the fixtures it validates through the staging fixture routes. There is no repository-variable fallback (it validated stale shared IDs and consumed mutable state). Provision the secret (docs/ops/staging-fixture-routes.md)."
+            exit 1
+          fi
           platforms=""
           [ "$RUN_ANDROID" = "true" ] && platforms="$platforms android"
           [ "$RUN_IOS" = "true" ] && platforms="$platforms ios"
@@ -721,6 +737,8 @@ jobs:
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}" \
             --platform shared \
             --only "$ONLY" \
+            --release-sha "$RELEASE_SHA" \
+            --lease-wait-seconds 600 \
             --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
             --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl" \
             --secrets-out "$RUNNER_TEMP/journey-fixture-secrets.env"
@@ -734,7 +752,9 @@ jobs:
       # silently suppress them "as possible secrets".
       - name: Adopt leased fixture state (masked)
         id: adopt
-        if: github.event_name != 'pull_request'
+        if: >-
+          github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository
         # Values written to GITHUB_ENV come from THIS run's controller output
         # (0600 lease file + manifest), never from a fork (see the `on:` note).
         run: | # zizmor: ignore[github-env]
@@ -775,9 +795,13 @@ jobs:
           fi
 
       # The generated fixture manifest travels with the run (Prompt 2 #2):
-      # device jobs and the same-SHA closure aggregator consume it by artifact.
+      # device jobs and the same-SHA closure aggregator consume it by artifact
+      # — on the trusted PR lane too (its android shards adopt this exact
+      # manifest generation; there is no repo-var path any more).
       - name: Upload journey-fixture manifest
-        if: always() && github.event_name != 'pull_request'
+        if: >-
+          always() && (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
         uses: actions/upload-artifact@v4
         with:
           name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
@@ -815,26 +839,31 @@ jobs:
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
-          # MAESTRO_LEARNER_PIN (+ split D1..D4) is ambient from the derive
-          # step (gap F) — declaring the keys here, even empty, would shadow
-          # the GITHUB_ENV values.
-          #
-          # Identifier sources are LANE-EXCLUSIVE (gap D): the PR lane reads
-          # repo vars (binary vs CURRENT staging); every other lane reads ONLY
-          # this run's controller-resolved state — a stale repo var must never
-          # paper over a hole in the converged fixture set.
-          # Leased on EVERY lane now (the PR lane mints its own identity
-          # invite above); the static secret is only the PR bootstrap
-          # fallback while FIXTURE_AUTH_TOKEN is unprovisioned.
+          # The ONE protected PIN variable (P0) — used exactly once, to mint
+          # the learner session the quiz/homework/tutor semantic reads need.
+          # Never split, never written to GITHUB_ENV.
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
+          # Identifier sources (fixture-authority response): EVERY protected
+          # lane — trusted PRs included — reads ONLY this run's
+          # controller-resolved state (RESOLVED_* from the adopt step). The
+          # repository-variable path is retired: a stale repo var validating
+          # previously consumed mutable state is exactly the defect that
+          # shipped 401 Invalid PIN and a missing not-started lesson run.
           MAESTRO_INVITE_TOKEN: ${{ env.LEASED_MAESTRO_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
-          MAESTRO_LEARNER_ID: ${{ github.event_name == 'pull_request' && vars.MAESTRO_LEARNER_ID || env.RESOLVED_MAESTRO_LEARNER_ID }}
-          MAESTRO_LEARNER2_ID: ${{ github.event_name == 'pull_request' && vars.MAESTRO_LEARNER2_ID || env.RESOLVED_MAESTRO_LEARNER2_ID }}
-          MAESTRO_FOREIGN_LEARNER_ID: ${{ github.event_name == 'pull_request' && vars.MAESTRO_FOREIGN_LEARNER_ID || env.RESOLVED_MAESTRO_FOREIGN_LEARNER_ID }}
-          MAESTRO_QUIZ_ID: ${{ github.event_name == 'pull_request' && vars.MAESTRO_QUIZ_ID || env.RESOLVED_MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ github.event_name == 'pull_request' && vars.MAESTRO_ASSIGNMENT_ID || env.RESOLVED_MAESTRO_ASSIGNMENT_ID }}
-          MAESTRO_RESOURCE_SLUG: ${{ github.event_name == 'pull_request' && vars.MAESTRO_RESOURCE_SLUG || env.RESOLVED_MAESTRO_RESOURCE_SLUG }}
-          MAESTRO_PRO_SUBJECT: ${{ github.event_name == 'pull_request' && vars.MAESTRO_PRO_SUBJECT || env.RESOLVED_MAESTRO_PRO_SUBJECT }}
-          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ github.event_name == 'pull_request' && vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION || env.RESOLVED_MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          MAESTRO_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_LEARNER_ID }}
+          MAESTRO_LEARNER2_ID: ${{ env.RESOLVED_MAESTRO_LEARNER2_ID }}
+          MAESTRO_FOREIGN_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_FOREIGN_LEARNER_ID }}
+          MAESTRO_QUIZ_ID: ${{ env.RESOLVED_MAESTRO_QUIZ_ID }}
+          MAESTRO_ASSIGNMENT_ID: ${{ env.RESOLVED_MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_RESOURCE_SLUG: ${{ env.RESOLVED_MAESTRO_RESOURCE_SLUG }}
+          MAESTRO_PRO_SUBJECT: ${{ env.RESOLVED_MAESTRO_PRO_SUBJECT }}
+          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ env.RESOLVED_MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
+          # Leased-manifest semantic contracts: the EXACT not-started lesson
+          # run this generation provisioned, and the contract-selected lesson
+          # tutor proven UNLOCKED through the learner-facing entitlement
+          # endpoint the mobile client renders from (iOS run 33433327407).
+          MAESTRO_LESSON_RUN_ID: ${{ env.RESOLVED_MAESTRO_LESSON_RUN_ID }}
+          MAESTRO_LESSON_TUTOR_SLUG: ${{ env.RESOLVED_MAESTRO_LESSON_TUTOR_SLUG }}
           MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
           MAESTRO_CLERK_OTP: "424242"
         run: node scripts/e2e/staging-fixture-health.mjs
@@ -1129,32 +1158,6 @@ jobs:
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false # no git operations after checkout
 
-      # ONE four-digit MAESTRO_LEARNER_PIN secret, validated and split into
-      # the D1..D4 names the flow YAML reads — locally, via GITHUB_ENV, never
-      # printed (gap F). Same derivation as seed-preflight: the digits exist
-      # only inside each job, never as one-character repository secrets.
-      - name: Derive PIN digits from the single MAESTRO_LEARNER_PIN secret
-        working-directory: ${{ github.workspace }}
-        env:
-          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
-        run: |
-          if [ -z "$MAESTRO_LEARNER_PIN" ]; then
-            echo "::notice title=MAESTRO_LEARNER_PIN not provisioned::Set the single four-digit MAESTRO_LEARNER_PIN repository secret. The legacy MAESTRO_LEARNER_PIN_D1..D4 secrets are no longer read. PIN-dependent flows will fail with an honest missing-fixture symptom until it is set."
-            exit 0
-          fi
-          case "$MAESTRO_LEARNER_PIN" in
-            [0-9][0-9][0-9][0-9]) ;;
-            *) echo "::error title=MAESTRO_LEARNER_PIN malformed::the secret must be exactly four digits."; exit 1 ;;
-          esac
-          echo "::add-mask::$MAESTRO_LEARNER_PIN"
-          {
-            echo "MAESTRO_LEARNER_PIN=$MAESTRO_LEARNER_PIN"
-            echo "MAESTRO_LEARNER_PIN_D1=${MAESTRO_LEARNER_PIN:0:1}"
-            echo "MAESTRO_LEARNER_PIN_D2=${MAESTRO_LEARNER_PIN:1:1}"
-            echo "MAESTRO_LEARNER_PIN_D3=${MAESTRO_LEARNER_PIN:2:1}"
-            echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
-          } >> "$GITHUB_ENV"
-          echo "PIN derived and split (values masked, never printed)."
 
       # School-affiliation journey fixtures — same derivation as
       # seed-preflight (defaults + per-run learner names), ambient job env so
@@ -1181,62 +1184,32 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "School-affiliation journey fixtures derived."
 
-      # ── Canonical fixture authority (gap D) ───────────────────────────────
-      # Non-PR lanes adopt THIS run's controller manifest, downloaded
-      # INDEPENDENTLY from the seed-preflight artifact: every alias the
-      # selected suite reads is re-verified (a failed/unresolved alias blocks
-      # device execution here too), and the manifest's safe resolvedEnv is
-      # exported into the job env. Fails in seconds — before the emulator
-      # boots — and there is NO static-ID fallback on this lane.
+      # ── Canonical fixture authority (gap D + fixture-authority response) ──
+      # EVERY protected lane — trusted PRs included — adopts THIS run's
+      # controller manifest, downloaded INDEPENDENTLY from the seed-preflight
+      # artifact. Adoption is FAIL-CLOSED on integrity AND ownership: wrong
+      # schema vocabulary, stale required-state revision, wrong release SHA,
+      # another run's owner, an expired run lease, or a tampered resolvedEnv
+      # checksum each block device execution in seconds — before the emulator
+      # boots. There is NO static-ID fallback on any lane: the repo-variable
+      # path is retired (it validated stale shared IDs and consumed mutable
+      # state). Fork PRs never reach this job at all.
       - name: Download the journey-fixture manifest (canonical authority)
-        if: github.event_name != 'pull_request'
         uses: actions/download-artifact@v4
         with:
           name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
-      - name: Adopt the manifest (re-verify aliases, export resolved env)
-        if: github.event_name != 'pull_request'
+      - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
         env:
           SUITE: ${{ needs.plan.outputs.suite }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
-            --suite "$SUITE" --platform android
-
-      # PR lane (binary vs CURRENT staging): identifiers come from repo vars,
-      # exported ONCE into the job env so the Maestro step reads one ambient
-      # source on both lanes. The Maestro step deliberately declares NO
-      # identifier keys: a step-level env key — even an empty one — overrides
-      # GITHUB_ENV, which would silently shadow the manifest-adopted values.
-      - name: Export PR-lane fixture identifiers (repo vars)
-        if: github.event_name == 'pull_request'
-        working-directory: ${{ github.workspace }}
-        env:
-          MAESTRO_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_NAME || vars.MAESTRO_LEARNER_NAME }}
-          MAESTRO_LEARNER_A_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_A_NAME || vars.MAESTRO_LEARNER_A_NAME }}
-          MAESTRO_LEARNER_B_NAME: ${{ vars.MAESTRO_ANDROID_LEARNER_B_NAME || vars.MAESTRO_LEARNER_B_NAME }}
-          MAESTRO_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_LEARNER_ID || vars.MAESTRO_LEARNER_ID }}
-          MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_ANDROID_LEARNER2_ID || vars.MAESTRO_LEARNER2_ID }}
-          MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_ANDROID_QUIZ_ID || vars.MAESTRO_QUIZ_ID }}
-          MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ANDROID_ASSIGNMENT_ID || vars.MAESTRO_ASSIGNMENT_ID }}
-          MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_ANDROID_RESOURCE_SLUG || vars.MAESTRO_RESOURCE_SLUG }}
-          MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_ANDROID_PRO_SUBJECT || vars.MAESTRO_PRO_SUBJECT }}
-          MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_ANDROID_CAREGIVER_UNGRANTED_SECTION || vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
-          MAESTRO_FOREIGN_LEARNER_ID: ${{ vars.MAESTRO_ANDROID_FOREIGN_LEARNER_ID || vars.MAESTRO_FOREIGN_LEARNER_ID }}
-          MAESTRO_FOREIGN_LEARNER_NAME: ${{ vars.MAESTRO_ANDROID_FOREIGN_LEARNER_NAME || vars.MAESTRO_FOREIGN_LEARNER_NAME }}
-        # Repo VARIABLES only (operator-set identifiers), PR lane only —
-        # never fork-controlled data (see the `on:` note).
-        run: | # zizmor: ignore[github-env]
-          for k in MAESTRO_LEARNER_NAME MAESTRO_LEARNER_A_NAME MAESTRO_LEARNER_B_NAME \
-                   MAESTRO_LEARNER_ID MAESTRO_LEARNER2_ID MAESTRO_QUIZ_ID \
-                   MAESTRO_ASSIGNMENT_ID MAESTRO_RESOURCE_SLUG MAESTRO_PRO_SUBJECT \
-                   MAESTRO_CAREGIVER_UNGRANTED_SECTION MAESTRO_FOREIGN_LEARNER_ID \
-                   MAESTRO_FOREIGN_LEARNER_NAME; do
-            v=$(printenv "$k" || true)
-            if [ -n "$v" ]; then echo "$k=$v" >> "$GITHUB_ENV"; fi
-          done
-          echo "PR-lane identifiers exported from repository variables."
+            --suite "$SUITE" --platform android \
+            --expect-release-sha "$RELEASE_SHA" \
+            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
 
       # The stock ubuntu runner leaves ~20 GB free; the emulator action
       # downloads the API-36 system image (~2 GB packed, ~3 GB installed)
@@ -1355,27 +1328,28 @@ jobs:
 
       # ── MUTABLE-FIXTURE PREFLIGHT (blocking, runs BEFORE Maestro) ────────
       # Serializing android→ios stopped concurrent WRITES but never reconverged
-      # state between consumers: an Android run that saved a Pro subject (or
-      # died between its save and its revert) handed that selection straight to
-      # iOS, and the pro-subject flow then opened with its target ALREADY
-      # selected. Job ordering also does nothing for parallel shards.
+      # state between consumers, and job ordering does nothing for parallel
+      # shards — or for CONCURRENT RUNS (two PRs, a PR racing the nightly).
       #
-      # This step closes both. For the ONE shard that carries a mutable flow it:
-      #   1. acquires the EXCLUSIVE lease on the mutable identity (atomic — two
-      #      lanes can never hold it, however they are scheduled),
-      #   2. re-arms the subject selection to the exact canonical set, so the
-      #      flow always starts with its target subject UNSELECTED,
-      #   3. re-asserts the EXACT E2E roster (no stale or duplicate learners),
+      # Every shard whose flows mutate or consume staging fixture state now:
+      #   1. derives the EXACT lease resources its flows touch from the
+      #      journey-group mutation domains (one source of truth with the
+      #      shard packer — the lease scope can never drift from the plan),
+      #   2. acquires those resources EXCLUSIVELY (atomic CAS + TTL in the
+      #      shared fixture-lease store; bounded wait while another live run
+      #      holds them) and HOLDS them for the whole device window,
+      #   3. re-arms the mutable state to the exact canonical set,
       #   4. FAILS THIS JOB if any of that cannot be established — before a
       #      single Maestro flow runs, instead of as a mid-flow mystery.
-      # Every other shard inherits the exact canonical fixture from
-      # seed-preflight's converge and needs no lease of its own.
+      # Read-only shards derive an empty resource set and lease nothing.
+      # Runs on the trusted PR lane too: a PR that converges shared fixtures
+      # participates in exactly the same arbitration as every other run.
       - name: Reconverge mutable fixture state (android preflight, blocking)
-        if: github.event_name != 'pull_request'
         working-directory: ${{ github.workspace }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           # The preflight must converge the account the FLOWS sign in as, so it
           # uses this lane's own parent sourcing (the same expression the Maestro
           # step below uses). If a platform-specific parent ever diverges from
@@ -1396,12 +1370,14 @@ jobs:
           SHARD_FLOWS: ${{ matrix.shard.flows }}
         run: |
           set -euo pipefail
-          # Only the shard carrying a mutable flow reconverges (and it is the
-          # only one that needs the exclusive lease).
-          case " $SHARD_FLOWS " in
-            *" parent-pro-subject-selection.yaml "*) ;;
-            *) echo "No mutable flow in this shard — the shared canonical fixture already applies."; exit 0 ;;
-          esac
+          # The shard's exclusive lease scope, derived from the same mutation
+          # domains the packer schedules by. Empty = read-only shard.
+          RESOURCES=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --lease-resources-for-flows "$SHARD_FLOWS")
+          if [ -z "$RESOURCES" ]; then
+            echo "Read-only shard (no mutation domains) — the shared canonical fixture already applies; nothing to lease."
+            exit 0
+          fi
+          echo "Shard lease scope: $RESOURCES"
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::error title=FIXTURE_AUTH_TOKEN required::the mutable-fixture preflight leases and reconverges through the staging fixture routes — there is no fallback that could honestly claim exclusivity."
             exit 1
@@ -1411,6 +1387,9 @@ jobs:
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
             --platform android \
             --lane "android-shard${SHARD_ID}" \
+            --release-sha "$RELEASE_SHA" \
+            --lease-resources "$RESOURCES" \
+            --lease-wait-seconds 900 \
             --only parent.primary,learner.alpha,learner.beta,learner.setup_incomplete,billing.pro_upgrade_subject \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
@@ -1419,13 +1398,18 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
+          # The ONE protected PIN variable. Step-level env from the secret
+          # store (masked in the env header); the secure wrapper derives
+          # D1..D4 in memory for its child process only — never GITHUB_ENV,
+          # never a log (credential-exposure response, P0).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           SHARD_ID: ${{ matrix.shard.id }}
           SHARD_FLOWS: ${{ matrix.shard.flows }}
           # Seed identities — mirrored into the flows' ${MAESTRO_*} placeholders
           # (Maestro injects MAESTRO_-prefixed environment variables).
           # ONLY credentials are declared here. The PIN digits and every
-          # fixture identifier are AMBIENT job env, written by the derive /
-          # manifest-adoption / PR-vars steps above: a step-level env key —
+          # fixture identifier are AMBIENT job env, written by the
+          # manifest-adoption step above: a step-level env key —
           # even an empty one — OVERRIDES GITHUB_ENV, so declaring an
           # identifier here would silently shadow the canonical manifest
           # value with a stale repo var (gap D).
@@ -1516,7 +1500,7 @@ jobs:
             # launching new flows before the job cap can kill mid-flow.
             # The runner, the logcat capture, and the exit share ONE line:
             # each script line runs in its own /usr/bin/sh (see NOTE above).
-            MRC=0; node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --budget-seconds 3300 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --budget-seconds 3300 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
       # Machine-readable results on EVERY run, pass or fail (directive Phase
       # 6.2) — a green run with no evidence is not evidence. The journal +
@@ -1526,7 +1510,7 @@ jobs:
       # Release is idempotent and owner-scoped: it can never drop another lane's
       # lease, and an abandoned one expires on its own.
       - name: Release mutable fixture lease (android)
-        if: always() && github.event_name != 'pull_request'
+        if: always()
         working-directory: ${{ github.workspace }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
@@ -1539,10 +1523,8 @@ jobs:
           SHARD_FLOWS: ${{ matrix.shard.flows }}
         run: |
           set -euo pipefail
-          case " $SHARD_FLOWS " in
-            *" parent-pro-subject-selection.yaml "*) ;;
-            *) exit 0 ;;
-          esac
+          RESOURCES=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --lease-resources-for-flows "$SHARD_FLOWS")
+          [ -n "$RESOURCES" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
           # Never fail the job on cleanup: the flow result is the signal, and an
           # unreleased lease expires by itself.
@@ -1551,6 +1533,7 @@ jobs:
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
             --platform android \
             --lane "android-shard${SHARD_ID}" \
+            --lease-resources "$RESOURCES" \
             --only parent.primary \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
             echo "::notice title=Lease release best-effort::the mutable-fixture lease was not released cleanly; it expires on its own and the next lane recovers it."
@@ -1609,6 +1592,8 @@ jobs:
         # per-flow debug evidence Maestro wrote before the kill.
         if: always()
         env:
+          # For the post-scrub literal check (check-pin-exposure --artifacts).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
             ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
@@ -1624,8 +1609,20 @@ jobs:
             ${{ secrets.MAESTRO_ANDROID_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
           python3 - <<'EOF'
-          import os, pathlib
+          import os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          # KEY-AWARE PIN redaction (security response P0): Maestro embeds the
+          # child env verbatim in commands-*.json, and the one-character digit
+          # VALUES can never be safely text-replaced (they would corrupt
+          # unrelated content — the documented reason add-mask was rejected).
+          # Redacting by KEY is safe: any MAESTRO_LEARNER_PIN* entry keeps its
+          # name and loses its value, in JSON and env-format text alike; the
+          # single-digit "Inputting text" trace lines (PIN pad taps, in order)
+          # are redacted the same way. check-pin-exposure --artifacts verifies
+          # this held before anything uploads.
+          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
+          PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
+          PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
           roots = [pathlib.Path.home() / ".maestro" / "tests",
                    pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
@@ -1642,12 +1639,19 @@ jobs:
                   out = text
                   for v in values:
                       out = out.replace(v, "[scrubbed]")
+                  out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
+                  out = PIN_ENV.sub(r'\1[scrubbed]', out)
+                  out = PIN_INPUT.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
                   files += 1
           print(f"scrubbed {scrubbed} of {files} files")
           EOF
+          # Regression gate (P0 #4): PROVE the scrub held — any surviving PIN
+          # material in the outgoing evidence fails the job before upload.
+          node scripts/ci/check-pin-exposure.mjs --artifacts "$RUNNER_TEMP/maestro-report"
+          node scripts/ci/check-pin-exposure.mjs --artifacts "$HOME/.maestro/tests"
 
       # Maestro writes screenshots + view hierarchies for failed flows — the
       # only way to debug a device failure after the runner is gone.
@@ -1687,7 +1691,7 @@ jobs:
           cat "$RUNNER_TEMP/maestro-report/journal.jsonl" 2>/dev/null || echo "no journal written"
           echo "::endgroup::"
           echo "::group::screen hierarchies at failure (text digest)"
-          find "$ROOT" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
+          find "$HOME/.maestro/tests" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
           import json, sys
           for path in sys.argv[1:]:
               print("=== " + path.split("/.maestro/tests/", 1)[-1])
@@ -1859,28 +1863,6 @@ jobs:
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false
 
-      - name: Derive PIN digits from the single MAESTRO_LEARNER_PIN secret
-        working-directory: ${{ github.workspace }}
-        env:
-          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
-        run: |
-          if [ -z "$MAESTRO_LEARNER_PIN" ]; then
-            echo "::notice title=MAESTRO_LEARNER_PIN not provisioned::PIN-dependent flows will fail with an honest missing-fixture symptom until it is set."
-            exit 0
-          fi
-          case "$MAESTRO_LEARNER_PIN" in
-            [0-9][0-9][0-9][0-9]) ;;
-            *) echo "::error title=MAESTRO_LEARNER_PIN malformed::the secret must be exactly four digits."; exit 1 ;;
-          esac
-          echo "::add-mask::$MAESTRO_LEARNER_PIN"
-          {
-            echo "MAESTRO_LEARNER_PIN=$MAESTRO_LEARNER_PIN"
-            echo "MAESTRO_LEARNER_PIN_D1=${MAESTRO_LEARNER_PIN:0:1}"
-            echo "MAESTRO_LEARNER_PIN_D2=${MAESTRO_LEARNER_PIN:1:1}"
-            echo "MAESTRO_LEARNER_PIN_D3=${MAESTRO_LEARNER_PIN:2:1}"
-            echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
-          } >> "$GITHUB_ENV"
-          echo "PIN derived and split (values masked, never printed)."
 
       # The device lane runs on the scheduled (non-PR) lane only, so the
       # canonical manifest is always the identifier source.
@@ -1889,14 +1871,17 @@ jobs:
         with:
           name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
-      - name: Adopt the manifest (re-verify aliases, export resolved env)
+      - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
         env:
           SUITE: smoke
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
-            --suite "$SUITE" --platform android
+            --suite "$SUITE" --platform android \
+            --expect-release-sha "$RELEASE_SHA" \
+            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
 
       - name: Free runner disk space (emulator system image needs headroom)
         working-directory: ${{ github.workspace }}
@@ -1936,6 +1921,11 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
+          # The ONE protected PIN variable. Step-level env from the secret
+          # store (masked in the env header); the secure wrapper derives
+          # D1..D4 in memory for its child process only — never GITHUB_ENV,
+          # never a log (credential-exposure response, P0).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           DEVICE_LABEL: ${{ matrix.device.label }}
           DEVICE_A11Y: ${{ matrix.device.a11y }}
           DEVICE_PROFILE: ${{ matrix.device.profile }}
@@ -1964,7 +1954,7 @@ jobs:
             adb shell am force-stop "$(node -p "require('./apps/mobile/app.json').expo.android.package")" || true
             adb logcat -G 16M || true
             node -e 'const{execSync:x}=require("node:child_process");const g=c=>{try{return x(c,{encoding:"utf8"}).trim()}catch{return null}};const l=process.env.DEVICE_LABEL||"";require("node:fs").writeFileSync(process.env.RUNNER_TEMP+"/device-info.json",JSON.stringify({platform:"android",lane:"android-device-"+l,formFactor:/tablet/i.test(l)?"tablet":"phone",avdProfile:process.env.DEVICE_PROFILE||null,model:g("adb shell getprop ro.product.model"),apiLevel:g("adb shell getprop ro.build.version.sdk"),osVersion:g("adb shell getprop ro.build.version.release"),locale:g("adb shell getprop persist.sys.locale")||g("adb shell settings get system system_locales"),fontScale:g("adb shell settings get system font_scale"),density:g("adb shell wm density"),serial:g("adb get-serialno"),a11y:process.env.DEVICE_A11Y==="true"},null,2)+"\n")'
-            MRC=0; node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SMOKE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --budget-seconds 2400 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SMOKE_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-device-report.xml" --suite-name "android-device-$DEVICE_LABEL" --per-flow-timeout 480 --budget-seconds 2400 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
       - name: Write the machine-readable lane result
         if: always()
@@ -2028,14 +2018,28 @@ jobs:
         if: always()
         working-directory: ${{ github.workspace }}
         env:
+          # For the post-scrub literal check (check-pin-exposure --artifacts).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_ANDROID_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
             ${{ secrets.MAESTRO_ANDROID_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
             ${{ secrets.MAESTRO_LEARNER_PIN }}
         run: |
           python3 - <<'EOF'
-          import os, pathlib
+          import os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          # KEY-AWARE PIN redaction (security response P0): Maestro embeds the
+          # child env verbatim in commands-*.json, and the one-character digit
+          # VALUES can never be safely text-replaced (they would corrupt
+          # unrelated content — the documented reason add-mask was rejected).
+          # Redacting by KEY is safe: any MAESTRO_LEARNER_PIN* entry keeps its
+          # name and loses its value, in JSON and env-format text alike; the
+          # single-digit "Inputting text" trace lines (PIN pad taps, in order)
+          # are redacted the same way. check-pin-exposure --artifacts verifies
+          # this held before anything uploads.
+          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
+          PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
+          PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
           roots = [pathlib.Path.home() / ".maestro" / "tests",
                    pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
@@ -2052,12 +2056,19 @@ jobs:
                   out = text
                   for v in values:
                       out = out.replace(v, "[scrubbed]")
+                  out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
+                  out = PIN_ENV.sub(r'\1[scrubbed]', out)
+                  out = PIN_INPUT.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
                   files += 1
           print(f"scrubbed {scrubbed} of {files} files")
           EOF
+          # Regression gate (P0 #4): PROVE the scrub held — any surviving PIN
+          # material in the outgoing evidence fails the job before upload.
+          node scripts/ci/check-pin-exposure.mjs --artifacts "$RUNNER_TEMP/maestro-report"
+          node scripts/ci/check-pin-exposure.mjs --artifacts "$HOME/.maestro/tests"
 
       - name: Upload Maestro debug output (screenshots + view hierarchies)
         if: always()
@@ -2242,29 +2253,6 @@ jobs:
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false
 
-      # Same single-secret PIN derivation as the android jobs (gap F).
-      - name: Derive PIN digits from the single MAESTRO_LEARNER_PIN secret
-        working-directory: ${{ github.workspace }}
-        env:
-          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
-        run: |
-          if [ -z "$MAESTRO_LEARNER_PIN" ]; then
-            echo "::notice title=MAESTRO_LEARNER_PIN not provisioned::Set the single four-digit MAESTRO_LEARNER_PIN repository secret. The legacy MAESTRO_LEARNER_PIN_D1..D4 secrets are no longer read. PIN-dependent flows will fail with an honest missing-fixture symptom until it is set."
-            exit 0
-          fi
-          case "$MAESTRO_LEARNER_PIN" in
-            [0-9][0-9][0-9][0-9]) ;;
-            *) echo "::error title=MAESTRO_LEARNER_PIN malformed::the secret must be exactly four digits."; exit 1 ;;
-          esac
-          echo "::add-mask::$MAESTRO_LEARNER_PIN"
-          {
-            echo "MAESTRO_LEARNER_PIN=$MAESTRO_LEARNER_PIN"
-            echo "MAESTRO_LEARNER_PIN_D1=${MAESTRO_LEARNER_PIN:0:1}"
-            echo "MAESTRO_LEARNER_PIN_D2=${MAESTRO_LEARNER_PIN:1:1}"
-            echo "MAESTRO_LEARNER_PIN_D3=${MAESTRO_LEARNER_PIN:2:1}"
-            echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
-          } >> "$GITHUB_ENV"
-          echo "PIN derived and split (values masked, never printed)."
 
       # School-affiliation journey fixtures — same derivation as
       # seed-preflight (defaults + per-run learner names), ambient job env so
@@ -2312,14 +2300,17 @@ jobs:
         with:
           name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
-      - name: Adopt the manifest (re-verify aliases, export resolved env)
+      - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
         env:
           SUITE: ${{ needs.plan.outputs.suite }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
-            --suite "$SUITE" --platform ios
+            --suite "$SUITE" --platform ios \
+            --expect-release-sha "$RELEASE_SHA" \
+            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
 
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
@@ -2494,11 +2485,11 @@ jobs:
       # Every other shard inherits the exact canonical fixture from
       # seed-preflight's converge and needs no lease of its own.
       - name: Reconverge mutable fixture state (ios preflight, blocking)
-        if: github.event_name != 'pull_request'
         working-directory: ${{ github.workspace }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
           # The preflight must converge the account the FLOWS sign in as, so it
           # uses this lane's own parent sourcing (the same expression the Maestro
           # step below uses). If a platform-specific parent ever diverges from
@@ -2519,12 +2510,14 @@ jobs:
           SHARD_FLOWS: ${{ matrix.shard.flows }}
         run: |
           set -euo pipefail
-          # Only the shard carrying a mutable flow reconverges (and it is the
-          # only one that needs the exclusive lease).
-          case " $SHARD_FLOWS " in
-            *" parent-pro-subject-selection.yaml "*) ;;
-            *) echo "No mutable flow in this shard — the shared canonical fixture already applies."; exit 0 ;;
-          esac
+          # The shard's exclusive lease scope, derived from the same mutation
+          # domains the packer schedules by. Empty = read-only shard.
+          RESOURCES=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --lease-resources-for-flows "$SHARD_FLOWS")
+          if [ -z "$RESOURCES" ]; then
+            echo "Read-only shard (no mutation domains) — the shared canonical fixture already applies; nothing to lease."
+            exit 0
+          fi
+          echo "Shard lease scope: $RESOURCES"
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::error title=FIXTURE_AUTH_TOKEN required::the mutable-fixture preflight leases and reconverges through the staging fixture routes — there is no fallback that could honestly claim exclusivity."
             exit 1
@@ -2534,6 +2527,9 @@ jobs:
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
             --platform ios \
             --lane "ios-shard${SHARD_ID}" \
+            --release-sha "$RELEASE_SHA" \
+            --lease-resources "$RESOURCES" \
+            --lease-wait-seconds 900 \
             --only parent.primary,learner.alpha,learner.beta,learner.setup_incomplete,billing.pro_upgrade_subject \
             --manifest-out "$RUNNER_TEMP/preflight-manifest.json" \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl"
@@ -2541,6 +2537,11 @@ jobs:
       - name: Run this shard's flows (per-flow runner, iOS-safe subset)
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
+          # The ONE protected PIN variable. Step-level env from the secret
+          # store (masked in the env header); the secure wrapper derives
+          # D1..D4 in memory for its child process only — never GITHUB_ENV,
+          # never a log (credential-exposure response, P0).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           SHARD_ID: ${{ matrix.shard.id }}
           SHARD_FLOWS: ${{ matrix.shard.flows }}
           # The XCUITest driver install + handshake routinely outruns Maestro's
@@ -2568,7 +2569,8 @@ jobs:
           # never runs on the PR lane, so the manifest is the only source.
         run: |
           MRC=0
-          node scripts/run-maestro-flows.mjs \
+          node "$GITHUB_WORKSPACE/scripts/ci/run-maestro-with-secure-pin.mjs" -- \
+            node scripts/run-maestro-flows.mjs \
             --flows "$SHARD_FLOWS" \
             --flows-dir .maestro/flows \
             --report-dir "$RUNNER_TEMP/maestro-report" \
@@ -2588,7 +2590,7 @@ jobs:
       # Release is idempotent and owner-scoped: it can never drop another lane's
       # lease, and an abandoned one expires on its own.
       - name: Release mutable fixture lease (ios)
-        if: always() && github.event_name != 'pull_request'
+        if: always()
         working-directory: ${{ github.workspace }}
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
@@ -2601,10 +2603,8 @@ jobs:
           SHARD_FLOWS: ${{ matrix.shard.flows }}
         run: |
           set -euo pipefail
-          case " $SHARD_FLOWS " in
-            *" parent-pro-subject-selection.yaml "*) ;;
-            *) exit 0 ;;
-          esac
+          RESOURCES=$(cd apps/mobile && node scripts/e2e-journey-groups.mjs --lease-resources-for-flows "$SHARD_FLOWS")
+          [ -n "$RESOURCES" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
           # Never fail the job on cleanup: the flow result is the signal, and an
           # unreleased lease expires by itself.
@@ -2613,6 +2613,7 @@ jobs:
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
             --platform ios \
             --lane "ios-shard${SHARD_ID}" \
+            --lease-resources "$RESOURCES" \
             --only parent.primary \
             --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
             echo "::notice title=Lease release best-effort::the mutable-fixture lease was not released cleanly; it expires on its own and the next lane recovers it."
@@ -2687,6 +2688,8 @@ jobs:
         # per-flow debug evidence Maestro wrote before the kill.
         if: always()
         env:
+          # For the post-scrub literal check (check-pin-exposure --artifacts).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
             ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
@@ -2702,8 +2705,20 @@ jobs:
             ${{ secrets.MAESTRO_IOS_INVITE_TOKEN || secrets.MAESTRO_INVITE_TOKEN }}
         run: |
           python3 - <<'EOF'
-          import os, pathlib
+          import os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          # KEY-AWARE PIN redaction (security response P0): Maestro embeds the
+          # child env verbatim in commands-*.json, and the one-character digit
+          # VALUES can never be safely text-replaced (they would corrupt
+          # unrelated content — the documented reason add-mask was rejected).
+          # Redacting by KEY is safe: any MAESTRO_LEARNER_PIN* entry keeps its
+          # name and loses its value, in JSON and env-format text alike; the
+          # single-digit "Inputting text" trace lines (PIN pad taps, in order)
+          # are redacted the same way. check-pin-exposure --artifacts verifies
+          # this held before anything uploads.
+          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
+          PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
+          PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
           roots = [pathlib.Path.home() / ".maestro" / "tests",
                    pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
@@ -2720,12 +2735,19 @@ jobs:
                   out = text
                   for v in values:
                       out = out.replace(v, "[scrubbed]")
+                  out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
+                  out = PIN_ENV.sub(r'\1[scrubbed]', out)
+                  out = PIN_INPUT.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
                   files += 1
           print(f"scrubbed {scrubbed} of {files} files")
           EOF
+          # Regression gate (P0 #4): PROVE the scrub held — any surviving PIN
+          # material in the outgoing evidence fails the job before upload.
+          node scripts/ci/check-pin-exposure.mjs --artifacts "$RUNNER_TEMP/maestro-report"
+          node scripts/ci/check-pin-exposure.mjs --artifacts "$HOME/.maestro/tests"
 
       - name: Upload Maestro debug output
         # always(): uploads on success too (incident 2026-08-28 — diagnostics
@@ -2759,7 +2781,7 @@ jobs:
           cat "$RUNNER_TEMP/maestro-report/journal.jsonl" 2>/dev/null || echo "no journal written"
           echo "::endgroup::"
           echo "::group::screen hierarchies at failure (text digest)"
-          find "$ROOT" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
+          find "$HOME/.maestro/tests" -path '*screen-hierarchy*' -name '*.json' -print0 | sort -z | xargs -0 -r python3 -c '
           import json, sys
           for path in sys.argv[1:]:
               print("=== " + path.split("/.maestro/tests/", 1)[-1])
@@ -2940,28 +2962,6 @@ jobs:
           ref: ${{ needs.plan.outputs.release_sha }}
           persist-credentials: false
 
-      - name: Derive PIN digits from the single MAESTRO_LEARNER_PIN secret
-        working-directory: ${{ github.workspace }}
-        env:
-          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
-        run: |
-          if [ -z "$MAESTRO_LEARNER_PIN" ]; then
-            echo "::notice title=MAESTRO_LEARNER_PIN not provisioned::PIN-dependent flows will fail with an honest missing-fixture symptom until it is set."
-            exit 0
-          fi
-          case "$MAESTRO_LEARNER_PIN" in
-            [0-9][0-9][0-9][0-9]) ;;
-            *) echo "::error title=MAESTRO_LEARNER_PIN malformed::the secret must be exactly four digits."; exit 1 ;;
-          esac
-          echo "::add-mask::$MAESTRO_LEARNER_PIN"
-          {
-            echo "MAESTRO_LEARNER_PIN=$MAESTRO_LEARNER_PIN"
-            echo "MAESTRO_LEARNER_PIN_D1=${MAESTRO_LEARNER_PIN:0:1}"
-            echo "MAESTRO_LEARNER_PIN_D2=${MAESTRO_LEARNER_PIN:1:1}"
-            echo "MAESTRO_LEARNER_PIN_D3=${MAESTRO_LEARNER_PIN:2:1}"
-            echo "MAESTRO_LEARNER_PIN_D4=${MAESTRO_LEARNER_PIN:3:1}"
-          } >> "$GITHUB_ENV"
-          echo "PIN derived and split (values masked, never printed)."
 
       - name: Select Xcode 16.x (RN 0.81 toolchain — newer clang breaks Pods/fmt)
         working-directory: ${{ github.workspace }}
@@ -2982,14 +2982,17 @@ jobs:
         with:
           name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/fixture-manifest
-      - name: Adopt the manifest (re-verify aliases, export resolved env)
+      - name: Adopt the manifest (fail-closed integrity + ownership, export resolved env)
         working-directory: ${{ github.workspace }}
         env:
           SUITE: smoke
+          RELEASE_SHA: ${{ needs.plan.outputs.release_sha }}
         run: |
           node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
             --manifest "$RUNNER_TEMP/fixture-manifest/journey-fixture-manifest.json" \
-            --suite "$SUITE" --platform ios
+            --suite "$SUITE" --platform ios \
+            --expect-release-sha "$RELEASE_SHA" \
+            --expect-owner "${{ github.repository }}/${{ github.run_id }}/${{ github.run_attempt }}"
 
       - name: Install Maestro CLI (pinned)
         working-directory: ${{ github.workspace }}
@@ -3074,6 +3077,11 @@ jobs:
       - name: Run the smoke suite (per-flow runner)
         env:
           MAESTRO_CLI_NO_ANALYTICS: "1"
+          # The ONE protected PIN variable. Step-level env from the secret
+          # store (masked in the env header); the secure wrapper derives
+          # D1..D4 in memory for its child process only — never GITHUB_ENV,
+          # never a log (credential-exposure response, P0).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
           DEVICE_LABEL: ${{ matrix.device.label }}
           SMOKE_FLOWS: ${{ needs.plan.outputs.ios_smoke_flows }}
@@ -3081,7 +3089,8 @@ jobs:
           MAESTRO_PARENT_PASSWORD: ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
         run: |
           MRC=0
-          node scripts/run-maestro-flows.mjs \
+          node "$GITHUB_WORKSPACE/scripts/ci/run-maestro-with-secure-pin.mjs" -- \
+            node scripts/run-maestro-flows.mjs \
             --flows "$SMOKE_FLOWS" \
             --flows-dir .maestro/flows \
             --report-dir "$RUNNER_TEMP/maestro-report" \
@@ -3175,14 +3184,28 @@ jobs:
         if: always()
         working-directory: ${{ github.workspace }}
         env:
+          # For the post-scrub literal check (check-pin-exposure --artifacts).
+          MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
           SCRUB_VALUES: |-
             ${{ secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL }}
             ${{ secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD }}
             ${{ secrets.MAESTRO_LEARNER_PIN }}
         run: |
           python3 - <<'EOF'
-          import os, pathlib
+          import os, pathlib, re
           values = [v for v in (os.environ.get("SCRUB_VALUES") or "").splitlines() if len(v) >= 4]
+          # KEY-AWARE PIN redaction (security response P0): Maestro embeds the
+          # child env verbatim in commands-*.json, and the one-character digit
+          # VALUES can never be safely text-replaced (they would corrupt
+          # unrelated content — the documented reason add-mask was rejected).
+          # Redacting by KEY is safe: any MAESTRO_LEARNER_PIN* entry keeps its
+          # name and loses its value, in JSON and env-format text alike; the
+          # single-digit "Inputting text" trace lines (PIN pad taps, in order)
+          # are redacted the same way. check-pin-exposure --artifacts verifies
+          # this held before anything uploads.
+          PIN_JSON = re.compile(r'("MAESTRO_LEARNER_PIN(?:_D[1-4])?"\s*[:=]\s*")[^"]*(")')
+          PIN_ENV = re.compile(r'^(MAESTRO_LEARNER_PIN(?:_D[1-4])?=).*$', re.M)
+          PIN_INPUT = re.compile(r'(Inputting text:?\s*)["\']?\d["\']?\s*$', re.M)
           roots = [pathlib.Path.home() / ".maestro" / "tests",
                    pathlib.Path(os.environ["RUNNER_TEMP"]) / "maestro-report"]
           scrubbed = files = 0
@@ -3199,12 +3222,19 @@ jobs:
                   out = text
                   for v in values:
                       out = out.replace(v, "[scrubbed]")
+                  out = PIN_JSON.sub(r'\1[scrubbed]\2', out)
+                  out = PIN_ENV.sub(r'\1[scrubbed]', out)
+                  out = PIN_INPUT.sub(r'\1[scrubbed]', out)
                   if out != text:
                       f.write_text(out, errors="surrogateescape")
                       scrubbed += 1
                   files += 1
           print(f"scrubbed {scrubbed} of {files} files")
           EOF
+          # Regression gate (P0 #4): PROVE the scrub held — any surviving PIN
+          # material in the outgoing evidence fails the job before upload.
+          node scripts/ci/check-pin-exposure.mjs --artifacts "$RUNNER_TEMP/maestro-report"
+          node scripts/ci/check-pin-exposure.mjs --artifacts "$HOME/.maestro/tests"
 
       - name: Upload Maestro debug output (screenshots + view hierarchies)
         if: always()

@@ -46,6 +46,16 @@ export const HOMEWORK_WASH = T.gradient.homework;
 export const JOURNEY_WASH = T.gradient.journey;
 
 /**
+ * Family adaptive-learning journey design system — the SAME six role
+ * identities and ten status states the web app paints from
+ * --journey-* (design_handoff_family_journey/handoff/01-TOKEN-MAP.md).
+ * Native reads the resolved literals; both platforms move when
+ * tokens.json `journey` moves, so a chip can never mean two things on
+ * two devices.
+ */
+export const JOURNEY = T.journey;
+
+/**
  * Fredoka display + Quicksand learner body, per the type decision record.
  * `adult*` is the Nunito set adult roles (parent/teacher/therapist/caregiver)
  * use for interface copy, tables and forms — the learner keeps Quicksand.

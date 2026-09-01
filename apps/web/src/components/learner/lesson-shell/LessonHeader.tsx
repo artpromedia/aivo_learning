@@ -117,6 +117,7 @@ export function LessonHeader({
               words breaks say-what-you-see voice control). */}
           <button
             type="button"
+            data-testid="lesson-exit"
             onClick={onExit}
             disabled={exiting}
             className={cn(

@@ -83,8 +83,21 @@ jobs:
       # that unauthenticated/wrong-role access is denied. Naming them as their
       # own blocking step means a spec-file rename or config change can never
       # silently drop them from CI — the step fails on "no tests found".
+      # DB-NAMESPACE ISOLATION (teacher-locale contamination class): every independent
+      # Playwright invocation below gets its OWN PGlite namespace via E2E_DB_NAMESPACE
+      # (run id + run attempt + a stable step id — see e2e/utils/db-namespace.ts). Each
+      # invocation boots a fresh dev server that auto-migrates + seeds its own namespace, so
+      # no shard can inherit mutable database state from another shard — previously all
+      # invocations shared ONE fixed directory, and a durable account-language row written by
+      # language-picker (an early UI shard) made teacher-parity (UI shard 8) render Spanish
+      # against English assertions. The failure surfaced five invocations away from its
+      # cause: docs/e2e/teacher-locale-contamination-reproduction.md. run_id + run_attempt in
+      # the namespace also keeps concurrent runs apart on any non-ephemeral runner, and the
+      # scoped cleanup at the end of the job deletes ONLY this run's namespaces.
       - name: Negative RBAC + cross-tenant isolation suites (blocking)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-rbac-isolation
         run: npx playwright test tests/auth-rbac.spec.ts tests/admin-rbac.spec.ts tests/cross-tenant.spec.ts
 
       # SHARDED ×4, deliberately: one `next dev` serving all 161 api tests
@@ -105,18 +118,26 @@ jobs:
       # further or move the heavy files into their own invocation.
       - name: Run API E2E — shard 1/4 (boots next dev + asserts RBAC + shapes)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-1
         run: npx playwright test --project=api --shard=1/4
 
       - name: Run API E2E — shard 2/4 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-2
         run: npx playwright test --project=api --shard=2/4
 
       - name: Run API E2E — shard 3/4 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-3
         run: npx playwright test --project=api --shard=3/4
 
       - name: Run API E2E — shard 4/4 (fresh dev server)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-4
         run: npx playwright test --project=api --shard=4/4
 
       # Canonical IEP legal-record lifecycle — REAL infrastructure (scratch
@@ -178,10 +199,14 @@ jobs:
       # on a server already carrying the whole learner route family.
       - name: Learner redesign a11y matrix — isolated fresh dev server (blocking)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-learner-a11y
         run: npx playwright test tests/ui/learner-redesign-a11y.ui.spec.ts --project=ui-chromium
 
       - name: Learner PIN sign-in journey — isolated fresh dev server (blocking)
         working-directory: e2e
+        env:
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-learner-signin
         run: npx playwright test tests/ui/learner-signin-journey.ui.spec.ts --project=ui-chromium
 
       # SHARDED ×8 (was ×4), for the same measured reason plus the learner
@@ -205,48 +230,56 @@ jobs:
         working-directory: e2e
         env:
           E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-1
         run: npx playwright test --project=ui-chromium --shard=1/8
 
       - name: Real-browser UI-login journeys — shard 2/8 (fresh dev server)
         working-directory: e2e
         env:
           E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-2
         run: npx playwright test --project=ui-chromium --shard=2/8
 
       - name: Real-browser UI-login journeys — shard 3/8 (fresh dev server)
         working-directory: e2e
         env:
           E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-3
         run: npx playwright test --project=ui-chromium --shard=3/8
 
       - name: Real-browser UI-login journeys — shard 4/8 (fresh dev server)
         working-directory: e2e
         env:
           E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-4
         run: npx playwright test --project=ui-chromium --shard=4/8
 
       - name: Real-browser UI-login journeys — shard 5/8 (fresh dev server)
         working-directory: e2e
         env:
           E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-5
         run: npx playwright test --project=ui-chromium --shard=5/8
 
       - name: Real-browser UI-login journeys — shard 6/8 (fresh dev server)
         working-directory: e2e
         env:
           E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-6
         run: npx playwright test --project=ui-chromium --shard=6/8
 
       - name: Real-browser UI-login journeys — shard 7/8 (fresh dev server)
         working-directory: e2e
         env:
           E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-7
         run: npx playwright test --project=ui-chromium --shard=7/8
 
       - name: Real-browser UI-login journeys — shard 8/8 (fresh dev server)
         working-directory: e2e
         env:
           E2E_UI_ISOLATE_HEAVY: "1"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-shard-8
         run: npx playwright test --project=ui-chromium --shard=8/8
 
       # District dashboard RELEASE CERTIFICATION (2026-08 outage class):
@@ -261,6 +294,7 @@ jobs:
         working-directory: e2e
         env:
           E2E_PORT: "3100"
+          E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-district-certification
           ADMIN_SVC_URL: http://127.0.0.1:4610
           IDENTITY_SVC_URL: http://127.0.0.1:4610
           COMMS_SVC_URL: http://127.0.0.1:4610
@@ -292,8 +326,23 @@ jobs:
           path: |
             e2e/playwright-report
             e2e/test-results
+            e2e/state-manifest
           retention-days: 14
           if-no-files-found: ignore
+
+      # Scoped, evidence-preserving cleanup: delete ONLY this run's PGlite namespaces
+      # (the "${{ github.run_id }}-${{ github.run_attempt }}-" prefix is unique per run+attempt). Deliberately NOT
+      # `rm -rf e2e/.aivo-e2e-runs` — on a non-ephemeral runner that glob-less form could
+      # delete a concurrent run's live database mid-write. The stable local default
+      # (e2e/.aivo-e2e-data) is a sibling tree and is never touched. Runs after the evidence
+      # upload so a post-mortem still has the manifests naming each namespace.
+      - name: Delete this run's PGlite namespaces (scoped cleanup)
+        if: always()
+        env:
+          # Env indirection, not inline ${{ }} in the run block: zizmor's template-injection
+          # audit is BLOCKING repo-wide, and the shell only ever sees a quoted variable.
+          NS_PREFIX: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf "e2e/.aivo-e2e-runs/${NS_PREFIX}-"*
 
       # Cancellation is INFRASTRUCTURE, not a product failure: name it so the
       # closure aggregator (scripts/ci/e2e-closure.mjs) classifies the run as

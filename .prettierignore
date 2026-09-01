@@ -1,0 +1,6 @@
+# Generated evidence docs are byte-for-byte pinned to their generator output
+# (@aivo/learning-analytics renderDataDictionary/renderPrivacyInventory) by
+# evidence-docs-drift.test.ts. Prettier's markdown table reflow would break that
+# equality, so these are formatted by the generator, never by prettier.
+docs/privacy/learning-analytics-data-dictionary.md
+docs/privacy/learning-analytics-privacy-inventory.md
