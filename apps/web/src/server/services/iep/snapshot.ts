@@ -22,7 +22,8 @@ export const IEP_PROMPT_VERSION = "iep-draft-v1";
 
 export function iepModelConfig(): Record<string, unknown> {
   return {
-    model: process.env.ANTHROPIC_MODEL ?? "claude-opus-4-8",
+    // Governed path: the configured AIVO family or the central choice — never a vendor model id.
+    model: process.env.AI_SVC_BRAIN_MODEL_FAMILY?.trim() || "ai-svc",
     maxTokens: 4096,
     promptVersion: IEP_PROMPT_VERSION,
   };
