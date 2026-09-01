@@ -24,7 +24,7 @@ import json
 import logging
 import os
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 logger = logging.getLogger("ai-svc.routing_receipts")
 
@@ -57,51 +57,88 @@ def sha256_hex(text: str) -> str:
 #
 # Key derivation (in order): RECEIPT_HASH_KEY (dedicated), else the shared
 # INTERNAL_AI_TOKEN (already required in production by every internal route),
-# else — outside production only — the dev token the routes default to. With
-# no key at all the helper returns None and the caller omits the hash: an
-# unkeyed, reversible digest is never emitted (fail closed).
+# else — ONLY when NODE_ENV is exactly ``development`` or ``test`` — the
+# public dev token the routes default to. A hash keyed under that public
+# token is dictionary-reversible in practice, so it is (a) never used in any
+# other NODE_ENV (a staging namespace that forgot the token gets NO hash, not
+# a fake-keyed one), (b) marked with its own ``hmac-sha256-devkey:`` prefix so
+# an operator reading a trace can see it is not a secret-keyed digest, and
+# (c) warned about once. With no key at all the helper returns None and the
+# caller omits the hash: an unkeyed, reversible digest is never emitted.
 # Non-secret dev default — the same literal every internal route falls back to
 # outside production; never used when INTERNAL_AI_TOKEN / RECEIPT_HASH_KEY is set.
 _DEV_INTERNAL_TOKEN = "dev-tutor-svc-internal"  # noqa: S105
+_DEV_NODE_ENVS = ("development", "test")
 _KEY_CONTEXT = b"aivo-routing-receipt-hash-key-v1"
 KEYED_HASH_PREFIX = "hmac-sha256:"
-_key_warned: dict[str, bool] = {"missing": False}
+DEVKEY_HASH_PREFIX = "hmac-sha256-devkey:"
+KeySource = Literal["dedicated", "internal-token", "dev-token"]
+_key_warned: dict[str, bool] = {"missing": False, "dev": False}
+
+
+def _derive(secret: str) -> bytes:
+    return hashlib.sha256(_KEY_CONTEXT + b"|" + secret.encode("utf-8")).digest()
+
+
+def resolve_receipt_hash_key() -> tuple[bytes, KeySource] | None:
+    """The server-side key for attribution hashes and WHERE it came from, or
+    None when no key is configured (the caller then omits the hash)."""
+    explicit = (os.environ.get("RECEIPT_HASH_KEY") or "").strip()
+    if explicit:
+        return _derive(explicit), "dedicated"
+    token = (os.environ.get("INTERNAL_AI_TOKEN") or "").strip()
+    if token:
+        return _derive(token), "internal-token"
+    if os.environ.get("NODE_ENV", "development") in _DEV_NODE_ENVS:
+        return _derive(_DEV_INTERNAL_TOKEN), "dev-token"
+    return None
 
 
 def receipt_hash_key() -> bytes | None:
     """Server-side key for attribution hashes, or None when none is configured."""
-    explicit = (os.environ.get("RECEIPT_HASH_KEY") or "").strip()
-    if explicit:
-        return hashlib.sha256(_KEY_CONTEXT + b"|" + explicit.encode("utf-8")).digest()
-    token = (os.environ.get("INTERNAL_AI_TOKEN") or "").strip()
-    if not token and os.environ.get("NODE_ENV", "development") != "production":
-        token = _DEV_INTERNAL_TOKEN
-    if not token:
-        return None
-    return hashlib.sha256(_KEY_CONTEXT + b"|" + token.encode("utf-8")).digest()
+    resolved = resolve_receipt_hash_key()
+    return resolved[0] if resolved is not None else None
 
 
 def keyed_hash(material: str) -> str | None:
-    """``hmac-sha256:<hex>`` of ``material`` under the server-side receipt key.
+    """``hmac-sha256:<hex>`` of ``material`` under the server-side receipt key
+    (``hmac-sha256-devkey:<hex>`` when the key is the public dev token).
 
     Returns None (and warns once) when no key is configured — the caller
     then omits the field rather than emitting a dictionary-reversible digest.
     """
-    key = receipt_hash_key()
-    if key is None:
+    resolved = resolve_receipt_hash_key()
+    if resolved is None:
         if not _key_warned["missing"]:
             _key_warned["missing"] = True
             logger.warning(
                 json.dumps(
                     {
                         "event": "routing_receipt_hash_key_missing",
+                        "node_env": os.environ.get("NODE_ENV", "development"),
                         "detail": "set RECEIPT_HASH_KEY or INTERNAL_AI_TOKEN; "
                         "attribution hashes are omitted until then",
                     }
                 )
             )
         return None
-    return KEYED_HASH_PREFIX + hmac.new(key, material.encode("utf-8"), hashlib.sha256).hexdigest()
+    key, source = resolved
+    prefix = KEYED_HASH_PREFIX
+    if source == "dev-token":
+        prefix = DEVKEY_HASH_PREFIX
+        if not _key_warned["dev"]:
+            _key_warned["dev"] = True
+            logger.warning(
+                json.dumps(
+                    {
+                        "event": "routing_receipt_hash_key_is_dev_token",
+                        "node_env": os.environ.get("NODE_ENV", "development"),
+                        "detail": "attribution hashes are keyed under the PUBLIC dev token "
+                        "(reversible by dictionary); set RECEIPT_HASH_KEY or INTERNAL_AI_TOKEN",
+                    }
+                )
+            )
+    return prefix + hmac.new(key, material.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
 def _engine():
@@ -435,3 +472,4 @@ def _reset_engine_for_tests() -> None:
     _state["engine_url"] = None
     _recent.clear()
     _key_warned["missing"] = False
+    _key_warned["dev"] = False

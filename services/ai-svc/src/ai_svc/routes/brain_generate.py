@@ -9,12 +9,29 @@ now goes through.
 
 Contract (schema `aivo.brain-generate.v1`):
 
-  * **Internal auth** — the shared ``INTERNAL_AI_TOKEN`` via ``X-Internal-Auth``
-    (same gate as the sibling routers); nothing here is reachable without it.
-  * **Tenant authorization** — the caller's server-side auth context asserts
-    the tenant in ``X-Tenant-Id`` AND the body carries ``tenant_id``; the two
-    must agree or the request is refused (``tenant-scope-violation``). The
-    tenant is never inferred from a learner id or a client-supplied field.
+  * **Internal auth** — ``ai_svc.auth.require_internal_service``: the ONE
+    implementation of the shared ``INTERNAL_AI_TOKEN`` / ``X-Internal-Auth``
+    check (fail-closed in production — an unset token refuses everything).
+    The ``X-Internal-Service`` caller label it returns is recorded in the
+    audit trail. Nothing here is reachable without the credential.
+  * **Tenant scope** — the calling BFF asserts the tenant under the internal
+    credential: ``X-Tenant-Id`` (its server-side auth context) and the body's
+    ``tenant_id`` must agree. That agreement is a CONSISTENCY check, not an
+    authorization — the same service writes both. The authorization this
+    route enforces is **learner ∈ tenant against the authoritative
+    ``learners`` table** (``auth.resolve_service_learner_scope``, the same
+    fail-closed verification the internal baseline-image route uses): a
+    learner-bound request whose learner does not belong to the asserted
+    tenant is refused (``403 tenant-scope-violation``) BEFORE any gateway
+    call; an unknown learner is refused identically (no existence oracle);
+    a lookup that cannot run is ``503 relationship-lookup-unavailable`` —
+    never "trust the caller"; a non-UUID learner id is ``400 learner-invalid``.
+    The learner-bound purposes (``tutor_turn``, ``iep_draft``,
+    ``iep_notice``) REQUIRE a learner id. A learner-less ``brain_generic``
+    request has nothing to verify: its tenant stays caller-asserted, and
+    the attribution + audit say so (``tenant_authorization:
+    caller-asserted`` vs. ``verified-learner-scope``) — the learner-facing
+    trace never claims more than was enforced.
   * **Minimized governed context** — the learner's profile card (governed
     learner state rendered by the web BFF) rides as ``governed_context`` and
     is placed FIRST in the system prompt so it stays a stable, cacheable
@@ -28,25 +45,41 @@ Contract (schema `aivo.brain-generate.v1`):
     reaches a vendor SDK (``is_aivo_model`` skips the hosted loop).
   * **Budget** — the per-tenant daily cap is enforced centrally; a refusal
     is a ``429 quota-exhausted`` envelope the caller must not retry.
-  * **Timeout** — ``timeout_ms`` bounds the whole gateway call (clamped);
-    expiry is a ``504 dependency-unavailable`` envelope, never a hang.
+  * **Timeout** — ``timeout_ms`` bounds how long the CALLER waits (clamped);
+    on expiry it gets a ``504 dependency-unavailable`` envelope, never a
+    hang. The in-flight gateway call is NOT cancelled (it is shielded): a
+    provider answer that lands after the deadline still records its spend
+    and its routing receipt, and this route links that receipt to the
+    request id with a ``brain_generate_late_result`` log line and an
+    ``AI_BRAIN_GENERATED_LATE`` audit event (``servedToCaller: false``), so
+    a receipt row never exists unlinked to the turn that caused it.
   * **Attribution** — every answer carries a provider-neutral routing
     receipt (receipt id, route, AIVO model family or the opaque ``hosted``
     label, keyed model-version hash for self-hosted answers, fallback class
-    + keyed reason hash). It never exposes a vendor model id, a deployment
-    id, an endpoint, or an error message. A gateway result that carries NO
-    receipt id is refused (``503 dependency-unavailable``) rather than
-    served: "every generation has a central routing receipt" is enforced at
-    this boundary, not assumed of the gateway.
+    + keyed reason hash, tenant-authorization kind). It never exposes a
+    vendor model id, a deployment id, an endpoint, or an error message. A
+    gateway result that carries NO receipt id is refused (``503
+    dependency-unavailable``) rather than served: "every generation has a
+    central routing receipt" is enforced at this boundary, not assumed of
+    the gateway.
+
+KNOWN LIMITATION outside this module (HOLD — evidence/cc-06/verification.md
+§5): ``llm_gateway``'s SELF-HOSTED branch forwards only ``{"prompt":
+user_prompt}`` to the model-serving plane, so the composed system prompt
+(governed context + persona + language directive) reaches a hosted provider
+but NOT a self-hosted deployment. Until ``llm_gateway.generate_completion``
+sends it as a ``system`` message (the runtime adapter already accepts
+``messages``), a ``route: "self-hosted"`` answer must not be promoted to
+learner traffic.
 """
 
 from __future__ import annotations
 
 import asyncio
+import functools
 import hmac
 import json
 import logging
-import os
 import re
 from typing import Any, Literal
 
@@ -54,6 +87,12 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
 from ..audit import emit_ai_audit
+from ..auth import (
+    RelationshipLookup,
+    get_relationship_lookup,
+    require_internal_service,
+    resolve_service_learner_scope,
+)
 from ..error_envelopes import api_error
 from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
 from ..services.gateway_error import gateway_error_reason
@@ -72,7 +111,13 @@ DEFAULT_PROMPT_VERSION = "web-brain/v1"
 # Closed vocabularies. A new purpose/surface is a contract change reviewed
 # here, not a free-text field a caller can invent.
 PURPOSES = ("tutor_turn", "iep_draft", "iep_notice", "brain_generic")
+#: Purposes that generate FOR a learner: a learner id is mandatory and is
+#: verified against the authoritative table before any gateway call.
+LEARNER_BOUND_PURPOSES = ("tutor_turn", "iep_draft", "iep_notice")
 SURFACES = ("web-brain",)
+#: What this route enforced for the answer's tenant scope (closed).
+TENANT_AUTHORIZATIONS = ("verified-learner-scope", "caller-asserted")
+TenantAuthorization = Literal["verified-learner-scope", "caller-asserted"]
 
 DEFAULT_TIMEOUT_MS = 20_000
 MIN_TIMEOUT_MS = 1_000
@@ -84,34 +129,32 @@ MAX_PROMPT_CHARS = 32_000
 
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 
-# Same internal-auth contract as the sibling routers (generate, tutor_agent,
-# curriculum, term_syllabus): the calling service presents the shared
-# INTERNAL_AI_TOKEN via X-Internal-Auth. This route serves learner-facing
-# text and burns LLM budget, so it must not be reachable without a
-# credential even from inside the cluster.
-_INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal" if os.environ.get("NODE_ENV", "development") != "production" else None
-)
-if _INTERNAL_TOKEN is None:
-    raise RuntimeError("INTERNAL_AI_TOKEN must be set in production (shared with the web BFF).")
-
-
-async def _require_internal(
-    x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
-) -> None:
-    if (
-        x_internal_auth is None
-        or _INTERNAL_TOKEN is None
-        or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN)
-    ):
-        raise HTTPException(status_code=401, detail="Invalid internal auth token")
-
-
+# Internal auth is the shared dependency from ai_svc.auth — one credential
+# check for every service-to-service route, so two copies cannot drift. This
+# route serves learner-facing text and burns LLM budget, so it must not be
+# reachable without a credential even from inside the cluster.
 router = APIRouter(
     prefix="/api/ai/brain",
     tags=["brain-generation"],
-    dependencies=[Depends(_require_internal)],
+    dependencies=[Depends(require_internal_service)],
 )
+
+
+def relationship_lookup_or_none() -> RelationshipLookup | None:
+    """The authoritative learner→tenant lookup, or None when this process has
+    none (no ``DATABASE_URL``).
+
+    Resolved lazily so a learner-less request — which has nothing to verify —
+    does not need the database, while a learner-bound request with no lookup
+    is refused (503), never trusted. Tests override THIS dependency with an
+    in-memory fake.
+    """
+    try:
+        return get_relationship_lookup()
+    except HTTPException as exc:
+        if exc.status_code == 503:
+            return None
+        raise
 
 
 class BrainGenerateRequest(BaseModel):
@@ -154,6 +197,8 @@ class BrainAttribution(BaseModel):
     attempts: int
     cache_hit: bool
     serving_stage: str | None
+    # What THIS route enforced for the tenant scope — never more than it did.
+    tenant_authorization: TenantAuthorization
 
     @field_validator("fallback_class")
     @classmethod
@@ -225,11 +270,167 @@ def _unavailable(request_id: str, message: str, reason: str) -> HTTPException:
     )
 
 
+# ai_svc.auth refuses with bare ``{code, message, retryable}`` dicts (the
+# shape the internal baseline-image route speaks). This route's contract is
+# the ApiErrorEnvelope with its CLOSED code vocabulary, so those refusals are
+# normalized here: the closed code that fits carries the envelope, and the
+# auth module's own code survives as ``details.reason`` for operators.
+_AUTH_REFUSAL_TO_ENVELOPE: dict[str, tuple[str, bool]] = {
+    "tenant-scope-violation": ("tenant-scope-violation", False),
+    "learner-access-denied": ("tenant-scope-violation", False),
+    "learner-invalid": ("validation-failed", False),
+    "scope-required": ("validation-failed", False),
+    "relationship-lookup-unavailable": ("dependency-unavailable", True),
+}
+
+
+def _normalize_auth_refusal(exc: HTTPException) -> HTTPException:
+    detail: dict[str, Any] = exc.detail if isinstance(exc.detail, dict) else {}
+    reason = str(detail.get("code") or "")
+    mapped = _AUTH_REFUSAL_TO_ENVELOPE.get(reason)
+    if mapped is None:
+        return exc
+    code, retryable = mapped
+    message = str(detail.get("message") or "learner scope refused")
+    return HTTPException(
+        status_code=exc.status_code,
+        detail=api_error(code, message, retryable=retryable, details={"reason": reason}),
+    )
+
+
+def authorize_tenant_scope(
+    req: BrainGenerateRequest, lookup: RelationshipLookup | None, caller: str
+) -> TenantAuthorization:
+    """Verify the request's learner belongs to its asserted tenant, or say
+    honestly that nothing was verified.
+
+    Refusals are the auth module's own, normalized into the envelope: 400
+    ``validation-failed`` (reason ``learner-invalid``), 403
+    ``tenant-scope-violation`` for an unknown learner or one in another
+    tenant — identical on purpose — and 503 ``dependency-unavailable``
+    (reason ``relationship-lookup-unavailable``).
+    """
+    learner = (req.learner_id or "").strip()
+    if not learner:
+        if req.purpose in LEARNER_BOUND_PURPOSES:
+            raise _refuse(
+                400,
+                "validation-failed",
+                f"purpose {req.purpose} generates for a learner; learner_id is required",
+                purpose=req.purpose,
+            )
+        return "caller-asserted"
+    if lookup is None:
+        raise HTTPException(
+            status_code=503,
+            detail=api_error(
+                "dependency-unavailable",
+                "learner scope cannot be verified: no relationship lookup configured",
+                retryable=True,
+                details={"reason": "relationship-lookup-unavailable"},
+            ),
+        )
+    try:
+        resolve_service_learner_scope(req.tenant_id, learner, lookup, caller)
+    except HTTPException as exc:
+        raise _normalize_auth_refusal(exc) from exc
+    return "verified-learner-scope"
+
+
+# Late-result audit tasks are kept referenced until they finish (a task with
+# no strong reference can be garbage-collected mid-flight).
+_late_audit_tasks: set[asyncio.Task[None]] = set()
+
+
+def _settle_late_result(
+    task: asyncio.Future[dict[str, Any]],
+    *,
+    request_id: str,
+    purpose: str,
+    tenant_id: str,
+    learner_id: str | None,
+    timeout_ms: int,
+) -> None:
+    """Done-callback for a gateway call the caller stopped waiting for.
+
+    The caller already holds its 504 (or hung up). Whatever the shielded
+    call produced — a receipt + spend, a failure, a cancellation — is logged
+    under the request id so the central receipt row is never unlinked from
+    the turn, and a completed answer is audited as NOT served to the caller.
+    """
+    record: dict[str, Any] = {
+        "event": "brain_generate_late_result",
+        "request_id": request_id,
+        "purpose": purpose,
+        "timeout_ms": timeout_ms,
+        "served_to_caller": False,
+    }
+    if task.cancelled():
+        record["outcome"] = "cancelled"
+        logger.warning(json.dumps(record))
+        return
+    exc = task.exception()
+    if exc is not None:
+        record["outcome"] = "failed"
+        record["reason"] = gateway_error_reason(exc)
+        logger.warning(json.dumps(record))
+        return
+    result = task.result()
+    attribution = build_brain_attribution(
+        result=result,
+        request_id=request_id,
+        schema_version=SCHEMA_VERSION,
+        prompt_version=None,
+    )
+    receipt_id = attribution.get("receipt_id")
+    cost_cents = int(result.get("cost_cents") or 0)
+    record.update(
+        {
+            "outcome": "completed",
+            "receipt_id": receipt_id,
+            "route": attribution.get("route"),
+            "model_family": attribution.get("model_family"),
+            "cost_cents": cost_cents,
+        }
+    )
+    logger.warning(json.dumps(record))
+    if not receipt_id:
+        return
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return
+    audit_task = loop.create_task(
+        emit_ai_audit(
+            event_type="AI_BRAIN_GENERATED_LATE",
+            tenant_id=tenant_id,
+            learner_id=learner_id,
+            resource_type="brain_generation",
+            resource_id=receipt_id,
+            details={
+                "purpose": purpose,
+                "requestId": request_id,
+                "schemaVersion": SCHEMA_VERSION,
+                "route": attribution.get("route"),
+                "modelFamily": attribution.get("model_family"),
+                "fallbackClass": attribution.get("fallback_class"),
+                "costCents": cost_cents,
+                "timeoutMs": timeout_ms,
+                "servedToCaller": False,
+            },
+        )
+    )
+    _late_audit_tasks.add(audit_task)
+    audit_task.add_done_callback(_late_audit_tasks.discard)
+
+
 @router.post("/generate", response_model=BrainGenerateResponse)
 async def brain_generate(
     req: BrainGenerateRequest,
     x_tenant_id: str | None = Header(default=None, alias="X-Tenant-Id"),
     x_request_id: str | None = Header(default=None, alias="X-Request-Id"),
+    caller: str = Depends(require_internal_service),
+    lookup: RelationshipLookup | None = Depends(relationship_lookup_or_none),
 ) -> BrainGenerateResponse:
     if req.schema_version != SCHEMA_VERSION:
         raise _refuse(
@@ -239,14 +440,15 @@ async def brain_generate(
             expected=SCHEMA_VERSION,
             received=req.schema_version,
         )
-    # Tenant authorization: the server-side auth context (header) and the
-    # request body must name the SAME tenant. A missing header is a missing
-    # authorization, not a default.
+    # Consistency check (NOT authorization — see the module docstring): the
+    # caller's server-side auth context (header) and the request body must
+    # name the SAME tenant. A missing header is a missing assertion, not a
+    # default.
     if not x_tenant_id or not hmac.compare_digest(x_tenant_id, req.tenant_id):
         raise _refuse(
             403,
             "tenant-scope-violation",
-            "request tenant does not match the caller's authorized tenant",
+            "request tenant does not match the caller's asserted tenant",
         )
     if x_request_id is not None and x_request_id != req.request_id:
         raise _refuse(
@@ -263,29 +465,44 @@ async def brain_generate(
             "model_family must name an AIVO family id; hosted provider selection "
             "is not a caller decision",
         )
+    # Authorization: learner ∈ asserted tenant, against the authoritative
+    # table — BEFORE any budget is spent or any gateway call is made.
+    tenant_authorization = authorize_tenant_scope(req, lookup, caller)
 
     prompt_version = req.prompt_version or DEFAULT_PROMPT_VERSION
     system_prompt = compose_system_prompt(req.governed_context, req.system)
     timeout_ms = clamp_timeout_ms(req.timeout_ms)
     timeout_s = timeout_ms / 1000.0
 
-    try:
-        result = await asyncio.wait_for(
-            _generate_completion(
-                system_prompt=system_prompt,
-                user_prompt=req.prompt,
-                max_tokens=req.max_tokens,
-                preferred_model=req.model_family,
-                tenant_id=req.tenant_id,
-                prompt_version=prompt_version,
-            ),
-            timeout=timeout_s,
+    # Shielded: the deadline bounds the CALLER's wait, not the provider call.
+    # A late answer still settles (spend + receipt) and is linked to this
+    # request id by _settle_late_result instead of vanishing mid-flight.
+    task: asyncio.Task[dict[str, Any]] = asyncio.ensure_future(
+        _generate_completion(
+            system_prompt=system_prompt,
+            user_prompt=req.prompt,
+            max_tokens=req.max_tokens,
+            preferred_model=req.model_family,
+            tenant_id=req.tenant_id,
+            prompt_version=prompt_version,
         )
+    )
+    settle_late = functools.partial(
+        _settle_late_result,
+        request_id=req.request_id,
+        purpose=req.purpose,
+        tenant_id=req.tenant_id,
+        learner_id=req.learner_id,
+        timeout_ms=timeout_ms,
+    )
+    try:
+        result = await asyncio.wait_for(asyncio.shield(task), timeout=timeout_s)
     except BudgetExceeded as exc:
         # Central budget refusal — the caller must NOT retry (retryable=False
         # in the envelope); the web brain surfaces it as its BudgetExceeded.
         raise HTTPException(status_code=429, detail=quota_exhausted_envelope(exc)) from exc
     except TimeoutError as exc:
+        task.add_done_callback(settle_late)
         raise HTTPException(
             status_code=504,
             detail=api_error(
@@ -295,6 +512,10 @@ async def brain_generate(
                 details={"timeout_ms": timeout_ms, "request_id": req.request_id},
             ),
         ) from exc
+    except asyncio.CancelledError:
+        # The caller hung up; the shielded call still settles and is linked.
+        task.add_done_callback(settle_late)
+        raise
     except Exception as exc:
         # The gateway's own reason (provider class + redacted message) stays
         # in THIS service's log; the caller gets a provider-neutral envelope
@@ -339,7 +560,7 @@ async def brain_generate(
             "brain generation produced no central routing receipt; refused",
             "missing_receipt",
         )
-    attribution = BrainAttribution(**attribution_dict)
+    attribution = BrainAttribution(**attribution_dict, tenant_authorization=tenant_authorization)
     usage = BrainUsage(
         prompt_tokens=int(result.get("prompt_tokens") or 0),
         completion_tokens=int(result.get("completion_tokens") or 0),
@@ -347,7 +568,8 @@ async def brain_generate(
     )
 
     # Regulatory trail: WHICH route/family/receipt produced text for WHICH
-    # tenant/learner. Never the text, never the prompt.
+    # tenant/learner, asked by WHICH service, under WHAT tenant authorization.
+    # Never the text, never the prompt.
     await emit_ai_audit(
         event_type="AI_BRAIN_GENERATED",
         tenant_id=req.tenant_id,
@@ -357,6 +579,8 @@ async def brain_generate(
         details={
             "purpose": req.purpose,
             "surface": req.surface,
+            "caller": caller,
+            "tenantAuthorization": tenant_authorization,
             "requestId": req.request_id,
             "schemaVersion": SCHEMA_VERSION,
             "promptVersion": prompt_version,

@@ -13,10 +13,17 @@
  * What every request carries:
  *   - minimized governed context (the learner's profile card, rendered from
  *     governed learner state upstream) + purpose + surface,
- *   - tenant authorization: `X-Tenant-Id` from the SERVER-SIDE auth context
- *     (`ctx.tenantId`, i.e. `actor.tenantId`) — never a client-asserted
- *     header — and the body's `tenant_id` must agree with it; a mismatch is
- *     refused here before any network call and again by ai-svc (403),
+ *   - tenant scope: `X-Tenant-Id` from the SERVER-SIDE auth context
+ *     (`ctx.tenantId`, the verified actor's tenant) — never a client-asserted
+ *     header — and the body's `tenant_id` (the resource scope) must agree
+ *     with it; a mismatch is refused here before any network call. On the
+ *     BFF the two usually coincide by construction, so that agreement is a
+ *     CONSISTENCY guard, not the authorization. The authorization that
+ *     isolates tenants is enforced by ai-svc — learner ∈ tenant verified
+ *     against the authoritative learners table before any gateway call
+ *     (403 `tenant-scope-violation`, thrown here as TenantScopeViolation)
+ *     — on top of the BFF's own actor→learner access check upstream. The
+ *     attribution reports what ai-svc enforced (`tenantAuthorization`),
  *   - a request id, the schema version, an optional AIVO model family,
  *   - a timeout (AbortController) and caller cancellation (AbortSignal).
  *
@@ -62,6 +69,17 @@ export const FALLBACK_CLASSES = [
   "unknown",
 ] as const;
 export type FallbackClass = (typeof FALLBACK_CLASSES)[number];
+/**
+ * What ai-svc enforced for the answer's tenant scope (closed; mirrors
+ * routes/brain_generate.py TENANT_AUTHORIZATIONS):
+ *   - `verified-learner-scope`: learner ∈ tenant verified against the
+ *     authoritative learners table before the gateway call;
+ *   - `caller-asserted`: a learner-less request — nothing to verify; the
+ *     tenant is the BFF's assertion under the internal credential.
+ * An answer never claims more than was enforced.
+ */
+export const TENANT_AUTHORIZATIONS = ["verified-learner-scope", "caller-asserted"] as const;
+export type TenantAuthorization = (typeof TENANT_AUTHORIZATIONS)[number];
 
 /** The central routing receipt, exactly as ai-svc returns it (camelCased). No provider internals. */
 export interface CentralAttribution {
@@ -80,6 +98,8 @@ export interface CentralAttribution {
   attempts: number;
   cacheHit: boolean;
   servingStage: string | null;
+  /** What ai-svc enforced for the tenant scope. Absent/unknown on the wire is floored to `caller-asserted`, never upgraded. */
+  tenantAuthorization: TenantAuthorization;
 }
 
 export interface BrainUsage {
@@ -90,8 +110,9 @@ export interface BrainUsage {
 
 export interface BrainGenerateRequest {
   purpose: BrainPurpose;
-  /** Must equal the auth context's tenant — checked before any network call. */
+  /** Tenant scope of the resource generated for. Must equal the auth context's tenant — checked before any network call. */
   tenantId: string;
+  /** The learner generated for. ai-svc verifies learner ∈ tenant against the authoritative table; learner-bound purposes require it. */
   learnerId?: string;
   /** Persona / task system prompt (volatile per turn). */
   system: string;
@@ -109,7 +130,15 @@ export interface BrainGenerateRequest {
   signal?: AbortSignal;
 }
 
-/** Server-side authorization context. Comes from the verified actor, never from a client header. */
+/**
+ * Server-side authorization context: the VERIFIED ACTOR's tenant (session /
+ * actor), never a client header and never derived from the request itself.
+ * Compared with the request's `tenantId` before any network call. Callers
+ * should source it independently of the request scope (e.g. the actor's
+ * tenant vs. the resource row's tenant) so the comparison can actually
+ * fail; when a caller has only one tenant value the check is a consistency
+ * guard and the real isolation is ai-svc's learner ∈ tenant verification.
+ */
 export interface AuthContext {
   tenantId: string;
 }
@@ -272,6 +301,10 @@ export function parseAttribution(raw: unknown): CentralAttribution | null {
   // A self-hosted answer must carry an AIVO family id; a hosted one must be opaque.
   if (route === "self-hosted" && !raw.model_family.startsWith("aivo-")) return null;
   if (route === "hosted-fallback" && raw.model_family !== "hosted") return null;
+  // Tenant authorization: only the verified kind is ever taken at face value; anything else
+  // (absent, unknown, or the explicit caller-asserted label) is the honest floor.
+  const tenantAuthorization: TenantAuthorization =
+    raw.tenant_authorization === "verified-learner-scope" ? "verified-learner-scope" : "caller-asserted";
   return {
     receiptId,
     requestId: raw.request_id,
@@ -285,6 +318,7 @@ export function parseAttribution(raw: unknown): CentralAttribution | null {
     attempts: typeof raw.attempts === "number" && raw.attempts >= 0 ? Math.floor(raw.attempts) : 0,
     cacheHit: raw.cache_hit === true,
     servingStage: typeof raw.serving_stage === "string" && raw.serving_stage ? raw.serving_stage : null,
+    tenantAuthorization,
   };
 }
 
@@ -294,10 +328,17 @@ function parseUsage(raw: unknown): BrainUsage {
   return { promptTokens: n(r.prompt_tokens), completionTokens: n(r.completion_tokens), costCents: n(r.cost_cents) };
 }
 
-/** ApiErrorEnvelope reader: `{ error: { code, message, retryable, details } }`. */
-function readEnvelope(raw: unknown): { code: string; message: string; details: Record<string, unknown> } | null {
-  if (!isRecord(raw) || !isRecord(raw.error)) return null;
-  const e = raw.error;
+/**
+ * Error reader for BOTH shapes ai-svc emits: the ApiErrorEnvelope
+ * `{ error: { code, message, retryable, details } }` (api_error) and the bare
+ * `{ code, message, retryable }` dict ai_svc.auth's refusals use (the envelope
+ * handler passes dict details through unchanged). A tenant-scope refusal must
+ * be recognised in either shape — it is never allowed to degrade into text.
+ */
+export function readEnvelope(raw: unknown): { code: string; message: string; details: Record<string, unknown> } | null {
+  if (!isRecord(raw)) return null;
+  const e = isRecord(raw.error) ? raw.error : typeof raw.code === "string" ? raw : null;
+  if (!e) return null;
   return {
     code: typeof e.code === "string" ? e.code : "",
     message: typeof e.message === "string" ? e.message : "",
@@ -328,7 +369,8 @@ export async function brainGenerate(
   const now = deps.now ?? Date.now;
   const requestId = req.requestId ?? (deps.newRequestId ?? randomUUID)();
 
-  // Tenant authorization — fail closed BEFORE any network call.
+  // Tenant scope — fail closed BEFORE any network call: no auth context means no request; a
+  // request whose resource tenant is not the actor's tenant is a violation, never served.
   if (!ctx.tenantId) {
     return { kind: "unavailable", requestId, reason: "missing_tenant_context", latencyMs: 0 };
   }

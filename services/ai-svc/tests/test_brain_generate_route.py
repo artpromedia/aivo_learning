@@ -3,14 +3,22 @@
 The web Brain's ONLY generation door. These tests pin the contract the web
 client (apps/web/src/server/brain/aiSvcClient.ts) relies on:
 
-  * internal auth (401), tenant authorization (403 tenant-scope-violation),
+  * internal auth (401) through the SHARED ``require_internal_service``
+    dependency (fail-closed in production), tenant-scope consistency (403
+    when header and body disagree) AND the real authorization — learner ∈
+    tenant verified against the authoritative table via
+    ``resolve_service_learner_scope`` BEFORE any gateway call (403 for a
+    learner from another tenant or an unknown learner, 503 when the lookup
+    cannot run, 400 for a non-UUID learner; learner-bound purposes require a
+    learner; a learner-less request is honestly ``caller-asserted``);
     schema version + request-id agreement (422), AIVO-family-only model
     preference (422);
   * central routing: self-hosted success and hosted fallback are BOTH
     reflected in a provider-neutral attribution (route, model family,
     version hash, fallback class/hash) that never carries a vendor model
     id, deployment id, endpoint, or error message;
-  * budget refusal (429 quota-exhausted, retryable=false), timeout (504),
+  * budget refusal (429 quota-exhausted, retryable=false), timeout (504 —
+    with the shielded late result LINKED to the request id by log + audit),
     total failure (503) — all as ApiErrorEnvelope bodies;
   * a served gateway result WITHOUT a receipt id is refused (503), never
     served — "every generation has a central routing receipt" is enforced
@@ -19,7 +27,8 @@ client (apps/web/src/server/brain/aiSvcClient.ts) relies on:
     vendor model ids / error classes behind them cannot be recovered by
     dictionary from the learner-facing decision trace; a hosted answer
     carries no version hash at all; with no key configured the hashes are
-    omitted, never emitted unkeyed;
+    omitted, never emitted unkeyed; the public dev token keys hashes ONLY
+    under NODE_ENV development/test and marks them ``hmac-sha256-devkey:``;
   * prompt/context text is hashed, never logged or audited;
   * the receipt registry underneath the attribution.
 
@@ -32,17 +41,21 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 import ai_svc.routes.brain_generate as bg
+from ai_svc import log_redaction
+from ai_svc.auth import RelationshipLookupUnavailable, require_internal_service
 from ai_svc.error_envelopes import install_error_envelope_handlers
 from ai_svc.services import routing_receipts
 from ai_svc.services.budget_caps import BudgetExceeded
 from ai_svc.services.gateway_error import gateway_error_reason
 from ai_svc.services.routing_receipts import (
+    DEVKEY_HASH_PREFIX,
     KEYED_HASH_PREFIX,
     build_brain_attribution,
     emit_routing_receipt,
@@ -50,27 +63,78 @@ from ai_svc.services.routing_receipts import (
     lookup_receipt,
     model_family_for,
     receipt_hash_key,
+    resolve_receipt_hash_key,
     route_summary,
     sha256_hex,
 )
 
 DEV_TOKEN = "dev-tutor-svc-internal"
+# The tests run with a configured shared token, as production does: auth is
+# checked against it and the attribution hashes are keyed from it.
+TEST_TOKEN = "test-internal-ai-token"
 TENANT = "tenant-demo"
+OTHER_TENANT = "tenant-other"
+
+
+def _as_logged(receipt_id: str) -> set[str]:
+    """A receipt id as it may appear in a LOG line: raw, or — once the
+    process-wide log redaction hook is installed (log_redaction) — its stable
+    ``uuid:<pseudonym>``. The audit event always carries the raw id; the log
+    is the secondary, pseudonym-stable correlation."""
+    return {receipt_id, "uuid:" + log_redaction._pseudonym(receipt_id, 12)}
+
+
+# Learner ids are UUIDs (learners.id); the lookup is the authoritative table.
+LEARNER = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+OTHER_TENANT_LEARNER = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+UNKNOWN_LEARNER = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
 SECRET_CONTEXT = "LEARNER CONTEXT — accommodations: extended time; IEP goal: decoding"
 PERSONA = "You are Nova, a warm math tutor."
 PROMPT = "The learner just asked: what is a quarter?"
 
 
-def _app() -> FastAPI:
+class FakeLookup:
+    """In-memory stand-in for the authoritative learners table."""
+
+    def __init__(self, tenants: dict[str, str] | None = None, *, outage: bool = False):
+        self.tenants = (
+            tenants
+            if tenants is not None
+            else {
+                LEARNER: TENANT,
+                OTHER_TENANT_LEARNER: OTHER_TENANT,
+            }
+        )
+        self.outage = outage
+        self.asked: list[str] = []
+
+    def learner_tenant(self, learner_id: str) -> str | None:
+        self.asked.append(learner_id)
+        if self.outage:
+            raise RelationshipLookupUnavailable("OperationalError")
+        return self.tenants.get(learner_id)
+
+    def relationship(self, learner_id: str, user_sub: str) -> str | None:  # pragma: no cover
+        return None
+
+
+_DEFAULT_LOOKUP = object()
+
+
+def _app(lookup=_DEFAULT_LOOKUP) -> FastAPI:
     app = FastAPI()
     install_error_envelope_handlers(app)
     app.include_router(bg.router)
+    resolved = FakeLookup() if lookup is _DEFAULT_LOOKUP else lookup
+    app.dependency_overrides[bg.relationship_lookup_or_none] = lambda: resolved
     return app
 
 
-def _client(token: str | None = DEV_TOKEN) -> TestClient:
-    headers = {"X-Internal-Auth": token} if token else {}
-    return TestClient(_app(), headers=headers)
+def _client(token: str | None = TEST_TOKEN, lookup=_DEFAULT_LOOKUP) -> TestClient:
+    headers = {"X-Internal-Service": "web-bff"}
+    if token:
+        headers["X-Internal-Auth"] = token
+    return TestClient(_app(lookup), headers=headers)
 
 
 def _body(**over):
@@ -80,7 +144,7 @@ def _body(**over):
         "purpose": "tutor_turn",
         "surface": "web-brain",
         "tenant_id": TENANT,
-        "learner_id": "liam",
+        "learner_id": LEARNER,
         "system": PERSONA,
         "prompt": PROMPT,
         "governed_context": SECRET_CONTEXT,
@@ -103,6 +167,9 @@ def _headers(tenant: str | None = TENANT, request_id: str | None = None):
 @pytest.fixture(autouse=True)
 def _isolate(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("RECEIPT_HASH_KEY", raising=False)
+    monkeypatch.setenv("INTERNAL_AI_TOKEN", TEST_TOKEN)
+    monkeypatch.delenv("NODE_ENV", raising=False)
     routing_receipts._reset_engine_for_tests()
     audits: list[dict] = []
 
@@ -182,6 +249,30 @@ def test_rejects_missing_internal_token():
 def test_rejects_wrong_internal_token():
     res = _client(token="nope").post("/api/ai/brain/generate", json=_body(), headers=_headers())
     assert res.status_code == 401
+    # The dev default is not accepted once a real token is configured.
+    res = _client(token=DEV_TOKEN).post("/api/ai/brain/generate", json=_body(), headers=_headers())
+    assert res.status_code == 401
+
+
+def test_internal_auth_is_the_one_shared_dependency():
+    """No second copy of the credential check lives in this module: the
+    router is gated by ai_svc.auth.require_internal_service and nothing
+    else, so the two cannot drift."""
+    assert [d.dependency for d in bg.router.dependencies] == [require_internal_service]
+    assert not hasattr(bg, "_require_internal")
+    assert not hasattr(bg, "_INTERNAL_TOKEN")
+
+
+def test_production_without_internal_token_refuses_everything(monkeypatch):
+    monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
+    monkeypatch.setenv("NODE_ENV", "production")
+    calls = _fake_gateway(
+        monkeypatch, _served_result(self_hosted=True, route=[], model="aivo-educore")
+    )
+    for token in (DEV_TOKEN, TEST_TOKEN, None):
+        res = _client(token=token).post("/api/ai/brain/generate", json=_body(), headers=_headers())
+        assert res.status_code == 401, token
+    assert calls == []
 
 
 def test_tenant_header_must_match_body(monkeypatch):
@@ -207,6 +298,166 @@ def test_missing_tenant_header_is_refused_not_defaulted(monkeypatch):
     assert res.status_code == 403
     assert res.json()["error"]["code"] == "tenant-scope-violation"
     assert calls == []
+
+
+# ── tenant AUTHORIZATION: learner ∈ tenant against the authoritative table ─
+
+
+def test_learner_from_another_tenant_is_refused_before_any_gateway_call(monkeypatch):
+    """The path every production caller reaches: header and body AGREE (the
+    BFF wrote both), yet the learner belongs to a different tenant — refused
+    by the authoritative-table check, no budget spent, nothing audited."""
+    calls = _fake_gateway(
+        monkeypatch, _served_result(self_hosted=True, route=[], model="aivo-educore")
+    )
+    lookup = FakeLookup()
+    res = _client(lookup=lookup).post(
+        "/api/ai/brain/generate",
+        json=_body(learner_id=OTHER_TENANT_LEARNER),
+        headers=_headers(),
+    )
+    assert res.status_code == 403
+    err = res.json()["error"]
+    assert err["code"] == "tenant-scope-violation"
+    assert err["retryable"] is False
+    assert err["details"] == {"reason": "tenant-scope-violation"}
+    assert lookup.asked == [OTHER_TENANT_LEARNER]
+    assert calls == []
+
+
+def test_unknown_learner_is_refused_identically(monkeypatch, _isolate):
+    """No existence oracle: an unknown learner and another tenant's learner
+    get the same refusal."""
+    calls = _fake_gateway(
+        monkeypatch, _served_result(self_hosted=True, route=[], model="aivo-educore")
+    )
+    res = _client().post(
+        "/api/ai/brain/generate", json=_body(learner_id=UNKNOWN_LEARNER), headers=_headers()
+    )
+    assert res.status_code == 403
+    assert res.json()["error"]["code"] == "tenant-scope-violation"
+    assert calls == []
+    assert _isolate == []
+
+
+def test_learner_scope_lookup_outage_fails_closed(monkeypatch):
+    calls = _fake_gateway(
+        monkeypatch, _served_result(self_hosted=True, route=[], model="aivo-educore")
+    )
+    res = _client(lookup=FakeLookup(outage=True)).post(
+        "/api/ai/brain/generate", json=_body(), headers=_headers()
+    )
+    assert res.status_code == 503
+    err = res.json()["error"]
+    assert err["code"] == "dependency-unavailable"
+    assert err["retryable"] is True
+    assert err["details"] == {"reason": "relationship-lookup-unavailable"}
+    assert calls == []
+
+
+def test_learner_bound_request_with_no_lookup_configured_is_refused_not_trusted(monkeypatch):
+    """No DATABASE_URL in this process → no lookup → a learner-bound request
+    is 503, never served on the caller's word."""
+    calls = _fake_gateway(
+        monkeypatch, _served_result(self_hosted=True, route=[], model="aivo-educore")
+    )
+    res = _client(lookup=None).post("/api/ai/brain/generate", json=_body(), headers=_headers())
+    assert res.status_code == 503
+    err = res.json()["error"]
+    assert err["code"] == "dependency-unavailable"
+    assert err["details"] == {"reason": "relationship-lookup-unavailable"}
+    assert calls == []
+
+
+def test_relationship_lookup_or_none_maps_only_the_unconfigured_503(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    from ai_svc import auth as auth_mod
+
+    auth_mod.reset_relationship_lookup()
+    assert bg.relationship_lookup_or_none() is None  # no DATABASE_URL → None, not a raise
+
+
+def test_learner_bound_purposes_require_a_learner(monkeypatch):
+    calls = _fake_gateway(
+        monkeypatch, _served_result(self_hosted=True, route=[], model="aivo-educore")
+    )
+    for purpose in bg.LEARNER_BOUND_PURPOSES:
+        res = _client().post(
+            "/api/ai/brain/generate",
+            json=_body(purpose=purpose, learner_id=None),
+            headers=_headers(),
+        )
+        assert res.status_code == 400, purpose
+        assert res.json()["error"]["code"] == "validation-failed"
+    assert calls == []
+
+
+def test_non_uuid_learner_id_is_refused(monkeypatch):
+    calls = _fake_gateway(
+        monkeypatch, _served_result(self_hosted=True, route=[], model="aivo-educore")
+    )
+    res = _client().post(
+        "/api/ai/brain/generate", json=_body(learner_id="liam"), headers=_headers()
+    )
+    assert res.status_code == 400
+    err = res.json()["error"]
+    assert err["code"] == "validation-failed"
+    assert err["details"] == {"reason": "learner-invalid"}
+    assert calls == []
+
+
+def test_auth_refusals_are_normalized_into_the_closed_envelope_vocabulary():
+    """Every bare auth.py refusal this route can see maps to a closed
+    envelope code; an unknown one passes through untouched."""
+    from fastapi import HTTPException
+
+    for reason, (code, retryable, status) in {
+        "tenant-scope-violation": ("tenant-scope-violation", False, 403),
+        "learner-access-denied": ("tenant-scope-violation", False, 403),
+        "learner-invalid": ("validation-failed", False, 400),
+        "scope-required": ("validation-failed", False, 400),
+        "relationship-lookup-unavailable": ("dependency-unavailable", True, 503),
+    }.items():
+        raw = HTTPException(
+            status_code=status,
+            detail={"code": reason, "message": "m", "retryable": retryable},
+        )
+        out = bg._normalize_auth_refusal(raw)
+        assert out.status_code == status
+        assert out.detail == {
+            "error": {
+                "code": code,
+                "message": "m",
+                "retryable": retryable,
+                "details": {"reason": reason},
+            }
+        }
+    other = HTTPException(status_code=418, detail={"code": "teapot"})
+    assert bg._normalize_auth_refusal(other) is other
+
+
+def test_learner_less_generic_request_is_honestly_caller_asserted(monkeypatch, _isolate):
+    """Nothing to verify → the tenant stays the caller's assertion, and the
+    attribution + audit say exactly that (never 'verified')."""
+    calls = _fake_gateway(
+        monkeypatch,
+        _served_result(
+            self_hosted=True,
+            route=[{"model": "aivo-educore", "outcome": "served_self_hosted"}],
+            model="aivo-educore",
+        ),
+    )
+    res = _client(lookup=None).post(
+        "/api/ai/brain/generate",
+        json=_body(purpose="brain_generic", learner_id=None),
+        headers=_headers(),
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["attribution"]["tenant_authorization"] == "caller-asserted"
+    assert len(calls) == 1
+    (audit,) = _isolate
+    assert audit["details"]["tenantAuthorization"] == "caller-asserted"
+    assert audit["details"]["caller"] == "web-bff"
 
 
 def test_schema_version_mismatch_is_refused(monkeypatch):
@@ -294,6 +545,8 @@ def test_self_hosted_success_carries_a_neutral_attribution(monkeypatch, _isolate
     assert att["fallback_reason_hash"] is None
     assert att["serving_stage"] == "canary"
     assert att["prompt_version"] == "web-brain/v1"
+    # What was enforced for the tenant scope — and only that.
+    assert att["tenant_authorization"] == "verified-learner-scope"
     # Provider internals never leave the service.
     dumped = json.dumps(body)
     assert "dep_secret_123" not in dumped
@@ -315,6 +568,9 @@ def test_self_hosted_success_carries_a_neutral_attribution(monkeypatch, _isolate
     assert audit["tenant_id"] == TENANT
     assert audit["details"]["route"] == "self-hosted"
     assert audit["details"]["modelFamily"] == "aivo-educore"
+    assert audit["details"]["tenantAuthorization"] == "verified-learner-scope"
+    assert audit["details"]["caller"] == "web-bff"
+    assert audit["learner_id"] == LEARNER
     assert SECRET_CONTEXT not in json.dumps(audit)
     assert PROMPT not in json.dumps(audit)
 
@@ -435,6 +691,132 @@ def test_timeout_is_a_504_envelope_never_a_hang(monkeypatch):
     assert err["code"] == "dependency-unavailable"
     assert err["retryable"] is True
     assert err["details"]["timeout_ms"] == 50
+
+
+def test_late_result_after_a_timeout_is_linked_to_the_request_not_orphaned(
+    monkeypatch, _isolate, caplog
+):
+    """The caller got its 504; the shielded gateway call still settles with a
+    real receipt (and, for a hosted answer, real spend). That receipt is
+    linked to the request id by a log line and an AI_BRAIN_GENERATED_LATE
+    audit event marked servedToCaller=false — never an unlinked row."""
+    monkeypatch.setattr(bg, "MIN_TIMEOUT_MS", 50)
+    late = _served_result(
+        self_hosted=False,
+        route=[
+            {"model": "aivo-educore", "outcome": "self_hosted_fell_back"},
+            {"model": "anthropic/claude-opus-4-8", "outcome": "served"},
+        ],
+        model="anthropic/claude-opus-4-8",
+        content="late hosted answer",
+        cost_cents=4,
+    )
+    _fake_gateway(monkeypatch, late, delay=0.3)
+    # A lifespan-scoped client keeps ONE event loop alive across the request
+    # so the shielded task can finish after the 504 was returned.
+    with (
+        caplog.at_level(logging.WARNING, logger="ai-svc.brain_generate"),
+        TestClient(_app(), headers={"X-Internal-Auth": TEST_TOKEN}) as client,
+    ):
+        res = client.post(
+            "/api/ai/brain/generate",
+            json=_body(request_id="req-late-1", timeout_ms=50),
+            headers=_headers(),
+        )
+        assert res.status_code == 504
+        assert "late hosted answer" not in res.text
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline and not any(
+            a["event_type"] == "AI_BRAIN_GENERATED_LATE" for a in _isolate
+        ):
+            time.sleep(0.02)
+    assert "brain_generate_late_result" in caplog.text
+    line = next(
+        json.loads(r.getMessage())
+        for r in caplog.records
+        if "brain_generate_late_result" in r.getMessage()
+    )
+    assert line["request_id"] == "req-late-1"
+    assert line["outcome"] == "completed"
+    assert line["receipt_id"] in _as_logged(late["receipt_id"])
+    assert line["route"] == "hosted-fallback"
+    assert line["model_family"] == "hosted"
+    assert line["cost_cents"] == 4
+    assert line["served_to_caller"] is False
+    assert "claude" not in caplog.text.split("brain_generate_late_result", 1)[1].split("\n")[0]
+    (audit,) = [a for a in _isolate if a["event_type"] == "AI_BRAIN_GENERATED_LATE"]
+    assert audit["resource_id"] == late["receipt_id"]
+    assert audit["tenant_id"] == TENANT
+    assert audit["learner_id"] == LEARNER
+    assert audit["details"]["servedToCaller"] is False
+    assert audit["details"]["requestId"] == "req-late-1"
+    assert audit["details"]["costCents"] == 4
+    # Nothing was audited as SERVED for this request.
+    assert not any(a["event_type"] == "AI_BRAIN_GENERATED" for a in _isolate)
+
+
+def test_settle_late_result_handles_every_task_outcome(caplog):
+    """Unit: cancelled → logged only; failed → logged with the redacted
+    reason; completed with a receipt → logged + audited (scheduled on the
+    running loop); completed without a receipt → logged, not audited."""
+    audits: list[dict] = []
+    served_receipts: list[str] = []
+
+    async def fake_audit(**kwargs):
+        audits.append(kwargs)
+
+    async def scenario():
+        loop = asyncio.get_running_loop()
+        common = {
+            "request_id": "req-x",
+            "purpose": "tutor_turn",
+            "tenant_id": TENANT,
+            "learner_id": LEARNER,
+            "timeout_ms": 50,
+        }
+        cancelled: asyncio.Future = loop.create_future()
+        cancelled.cancel()
+        bg._settle_late_result(cancelled, **common)
+        failed: asyncio.Future = loop.create_future()
+        failed.set_exception(RuntimeError("AuthenticationError sk-abcdefghijklmnop"))
+        bg._settle_late_result(failed, **common)
+        no_receipt: asyncio.Future = loop.create_future()
+        no_receipt.set_result({"content": "x", "model": "aivo-educore", "self_hosted": True})
+        bg._settle_late_result(no_receipt, **common)
+        done: asyncio.Future = loop.create_future()
+        served = _served_result(
+            self_hosted=True,
+            route=[{"model": "aivo-educore", "outcome": "served_self_hosted"}],
+            model="aivo-educore",
+        )
+        served_receipts.append(served["receipt_id"])
+        done.set_result(served)
+        bg._settle_late_result(done, **common)
+        await asyncio.sleep(0)  # let the scheduled audit task run
+        await asyncio.sleep(0)
+
+    import ai_svc.routes.brain_generate as module
+
+    original = module.emit_ai_audit
+    module.emit_ai_audit = fake_audit  # type: ignore[assignment]
+    try:
+        with caplog.at_level(logging.WARNING, logger="ai-svc.brain_generate"):
+            asyncio.run(scenario())
+    finally:
+        module.emit_ai_audit = original  # type: ignore[assignment]
+    lines = [
+        json.loads(r.getMessage())
+        for r in caplog.records
+        if "brain_generate_late_result" in r.getMessage()
+    ]
+    assert [ln["outcome"] for ln in lines] == ["cancelled", "failed", "completed", "completed"]
+    assert "sk-abcdefghijklmnop" not in caplog.text  # gateway_error_reason redacts
+    assert lines[2]["receipt_id"] is None
+    (raw_receipt,) = served_receipts
+    assert lines[3]["receipt_id"] in _as_logged(raw_receipt)
+    # The AUDIT event is the durable link and carries the RAW receipt id.
+    assert [a["resource_id"] for a in audits] == [raw_receipt]
+    assert audits[0]["event_type"] == "AI_BRAIN_GENERATED_LATE"
 
 
 def test_total_failure_is_a_503_envelope_without_provider_internals(monkeypatch, caplog):
@@ -608,21 +990,60 @@ def test_hash_key_resolution_order(monkeypatch):
     monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
     monkeypatch.setenv("NODE_ENV", "test")
     dev_key = receipt_hash_key()
-    assert dev_key is not None  # dev token derivation outside production
+    assert dev_key is not None  # dev token derivation under development/test only
+    assert resolve_receipt_hash_key() == (dev_key, "dev-token")
     monkeypatch.setenv("INTERNAL_AI_TOKEN", "shared-internal-token")
     token_key = receipt_hash_key()
     assert token_key is not None and token_key != dev_key
+    assert resolve_receipt_hash_key() == (token_key, "internal-token")
     monkeypatch.setenv("RECEIPT_HASH_KEY", "dedicated")
     dedicated_key = receipt_hash_key()
     assert dedicated_key is not None and dedicated_key not in (dev_key, token_key)
+    assert resolve_receipt_hash_key() == (dedicated_key, "dedicated")
     # The raw secret is never the key itself (derived through a context).
     assert dedicated_key != b"dedicated"
+
+
+def test_dev_token_keys_are_marked_and_only_used_under_development_or_test(monkeypatch, caplog):
+    """A hash keyed under the PUBLIC dev token is reversible in practice, so
+    it is (a) marked with its own prefix, (b) warned about once, and (c)
+    never used outside NODE_ENV development/test: a staging namespace that
+    forgot the token gets NO hash rather than a fake-keyed one."""
+    monkeypatch.delenv("RECEIPT_HASH_KEY", raising=False)
+    monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
+    for env in ("development", "test"):
+        routing_receipts._reset_engine_for_tests()
+        monkeypatch.setenv("NODE_ENV", env)
+        with caplog.at_level(logging.WARNING, logger="ai-svc.routing_receipts"):
+            h = keyed_hash("anthropic/claude-opus-4-8")
+        assert h is not None and h.startswith(DEVKEY_HASH_PREFIX), env
+        assert not h.startswith(KEYED_HASH_PREFIX)
+        assert "routing_receipt_hash_key_is_dev_token" in caplog.text
+        caplog.clear()
+    monkeypatch.delenv("NODE_ENV", raising=False)  # default is development
+    assert (keyed_hash("x") or "").startswith(DEVKEY_HASH_PREFIX)
+    for env in ("staging", "production", "preview", "qa"):
+        routing_receipts._reset_engine_for_tests()
+        monkeypatch.setenv("NODE_ENV", env)
+        with caplog.at_level(logging.WARNING, logger="ai-svc.routing_receipts"):
+            assert keyed_hash("anthropic/claude-opus-4-8") is None, env
+        assert "routing_receipt_hash_key_missing" in caplog.text
+        assert f'"node_env": "{env}"' in caplog.text
+        caplog.clear()
+    # With a real token the marking disappears in every environment.
+    monkeypatch.setenv("INTERNAL_AI_TOKEN", "shared-internal-token")
+    for env in ("staging", "production", "test"):
+        monkeypatch.setenv("NODE_ENV", env)
+        h = keyed_hash("x")
+        assert h is not None and h.startswith(KEYED_HASH_PREFIX) and "devkey" not in h, env
 
 
 def test_no_hash_key_in_production_fails_closed_to_omission(monkeypatch, caplog):
     """Production with neither RECEIPT_HASH_KEY nor INTERNAL_AI_TOKEN: no
     unkeyed digest is ever emitted — the hash fields are omitted (None) and
-    the 503 envelope carries no reason_hash."""
+    a 503 envelope carries no reason_hash. (Such a deployment also cannot
+    authenticate any caller — 401 — so the route-level omission is proven
+    with the key resolver forced to None under a valid credential.)"""
     monkeypatch.delenv("RECEIPT_HASH_KEY", raising=False)
     monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
     monkeypatch.setenv("NODE_ENV", "production")
@@ -649,6 +1070,10 @@ def test_no_hash_key_in_production_fails_closed_to_omission(monkeypatch, caplog)
     assert att["model_version_hash"] is None
     assert "routing_receipt_hash_key_missing" in caplog.text
     _fake_gateway(monkeypatch, raises=RuntimeError("boom"))
+    res = _client().post("/api/ai/brain/generate", json=_body(), headers=_headers())
+    assert res.status_code == 401  # no credential can be valid either
+    monkeypatch.setenv("INTERNAL_AI_TOKEN", TEST_TOKEN)
+    monkeypatch.setattr(routing_receipts, "resolve_receipt_hash_key", lambda: None)
     res = _client().post("/api/ai/brain/generate", json=_body(), headers=_headers())
     assert res.status_code == 503
     assert "reason_hash" not in res.json()["error"]["details"]

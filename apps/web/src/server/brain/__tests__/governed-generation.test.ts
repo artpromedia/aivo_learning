@@ -47,6 +47,7 @@ function attribution(over: Record<string, unknown> = {}) {
     attempts: 1,
     cache_hit: false,
     serving_stage: "canary",
+    tenant_authorization: "verified-learner-scope",
     ...over,
   };
 }
@@ -245,6 +246,30 @@ describe("timeout, cancellation, tenant isolation", () => {
     expect((calls[0].init.headers as Record<string, string>)["x-tenant-id"]).toBe("tenant-demo");
     expect(JSON.parse(String(calls[0].init.body)).tenant_id).toBe("tenant-demo");
     expect(traces).toHaveLength(0);
+  });
+  it("a DISTINCT auth context (the actor's tenant) that disagrees with the resource tenant is refused before any network call — no text, no trace, no spend", async () => {
+    const { fn, calls } = fetchStub(served());
+    await expect(generate({ ...INPUT, auth: { tenantId: "tenant-elsewhere" } }, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(TenantScopeViolation);
+    expect(calls).toHaveLength(0);
+    expect(traces).toHaveLength(0);
+    expect(spentToday("tenant-demo")).toBe(0);
+  });
+  it("with a distinct auth context that agrees, the header carries the ACTOR's tenant and the body the resource tenant (equal), and the served attribution reports ai-svc's verified-learner-scope", async () => {
+    const { fn, calls } = fetchStub(served());
+    const r = await generate({ ...INPUT, auth: { tenantId: "tenant-demo" } }, { fetchImpl: fn, env: ENV });
+    expect((calls[0].init.headers as Record<string, string>)["x-tenant-id"]).toBe("tenant-demo");
+    expect(JSON.parse(String(calls[0].init.body))).toMatchObject({ tenant_id: "tenant-demo", learner_id: "liam" });
+    expect(r.attribution.tenantAuthorization).toBe("verified-learner-scope");
+  });
+  it("tenantAuthorization is what ai-svc enforced: caller-asserted comes back as such, and the deterministic floor carries null (no central check happened)", async () => {
+    const { fn } = fetchStub(served("ok", { tenant_authorization: "caller-asserted" }));
+    const r = await generate({ ...INPUT, learnerId: undefined, purpose: "brain_generic" }, { fetchImpl: fn, env: ENV });
+    expect(r.attribution.tenantAuthorization).toBe("caller-asserted");
+    const { fn: down } = fetchStub(new Error("ECONNREFUSED"));
+    const floor = await generate(INPUT, { fetchImpl: down, env: ENV });
+    expect(floor.attribution).toMatchObject({ route: "deterministic-fallback", tenantAuthorization: null });
+    const unconfigured = await generate(INPUT, { env: { NODE_ENV: "test" } });
+    expect(unconfigured.attribution.tenantAuthorization).toBeNull();
   });
 });
 

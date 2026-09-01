@@ -20,6 +20,7 @@ import {
   buildBrainGenerateBody,
   clampTimeoutMs,
   parseAttribution,
+  readEnvelope,
   resolveAiSvcConfig,
   aiSvcConfigured,
   type BrainGenerateRequest,
@@ -56,6 +57,7 @@ function attributionJson(over: Record<string, unknown> = {}) {
     attempts: 1,
     cache_hit: false,
     serving_stage: "canary",
+    tenant_authorization: "verified-learner-scope",
     ...over,
   };
 }
@@ -219,7 +221,27 @@ describe("brainGenerate — request contract", () => {
   });
 });
 
+describe("parseAttribution — tenant authorization is reported, never upgraded", () => {
+  it("takes the verified kind at face value and floors everything else to caller-asserted", () => {
+    expect(parseAttribution(attributionJson())?.tenantAuthorization).toBe("verified-learner-scope");
+    expect(parseAttribution(attributionJson({ tenant_authorization: "caller-asserted" }))?.tenantAuthorization).toBe("caller-asserted");
+    // Absent (older ai-svc) or an unknown label: the honest floor, not a guess.
+    const { tenant_authorization: _omit, ...withoutField } = attributionJson();
+    expect(parseAttribution(withoutField)?.tenantAuthorization).toBe("caller-asserted");
+    expect(parseAttribution(attributionJson({ tenant_authorization: "fully-verified" }))?.tenantAuthorization).toBe("caller-asserted");
+    expect(parseAttribution(attributionJson({ tenant_authorization: 1 }))?.tenantAuthorization).toBe("caller-asserted");
+  });
+});
+
 describe("brainGenerate — tenant isolation", () => {
+  it("the auth context is a DISTINCT input: a resource tenant that is not the actor's tenant is refused BEFORE any network call", async () => {
+    // The actor (auth context) is tenant-demo; the request names another tenant. Nothing is sent.
+    const { fn, calls } = fetchStub(jsonResponse(200, servedJson()));
+    await expect(brainGenerate(req({ tenantId: "tenant-other" }), { tenantId: "tenant-demo" }, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(TenantScopeViolation);
+    // …and symmetrically: the request is fine, the actor is from elsewhere.
+    await expect(brainGenerate(req({ tenantId: "tenant-demo" }), { tenantId: "tenant-elsewhere" }, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(TenantScopeViolation);
+    expect(calls).toHaveLength(0);
+  });
   it("refuses a request whose tenant differs from the auth context BEFORE any network call", async () => {
     const { fn, calls } = fetchStub(jsonResponse(200, servedJson()));
     await expect(brainGenerate(req({ tenantId: "tenant-other" }), CTX, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(TenantScopeViolation);
@@ -234,6 +256,42 @@ describe("brainGenerate — tenant isolation", () => {
   it("surfaces ai-svc's own tenant-scope refusal as a violation, never as text", async () => {
     const { fn } = fetchStub(jsonResponse(403, { error: { code: "tenant-scope-violation", message: "no", retryable: false } }));
     await expect(brainGenerate(req(), CTX, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(TenantScopeViolation);
+  });
+  it("ai-svc's learner ∈ tenant verdict is the ENFORCED isolation: its 403 for a learner from another tenant is thrown from a fully consistent request (the path every production caller reaches)", async () => {
+    // Header and body agree (as they always do from the BFF) — the refusal comes from ai-svc's
+    // authoritative-table check, exactly the dict-detail envelope auth.py emits.
+    const { fn, calls } = fetchStub(jsonResponse(403, { code: "tenant-scope-violation", message: "learner does not belong to the asserted tenant", retryable: false }));
+    // auth.py's refusals are dict details passed through UNCHANGED (no `error` wrapper) — the client must
+    // still recognise the code. Model both shapes.
+    const { fn: fn2 } = fetchStub(jsonResponse(403, { error: { code: "tenant-scope-violation", message: "learner does not belong to the asserted tenant", retryable: false } }));
+    await expect(brainGenerate(req({ learnerId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }), CTX, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(TenantScopeViolation);
+    await expect(brainGenerate(req({ learnerId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }), CTX, { fetchImpl: fn2, env: ENV })).rejects.toBeInstanceOf(TenantScopeViolation);
+    const headers = calls[0].init.headers as Record<string, string>;
+    expect(headers["x-tenant-id"]).toBe(JSON.parse(String(calls[0].init.body)).tenant_id);
+  });
+  it("a learner-scope refusal that is NOT a tenant violation (unknown learner id shape, lookup outage) is unavailable — the floor answers, nothing is served", async () => {
+    // Bare auth.py shape (robustness) and the route's normalized ApiErrorEnvelope (the contract).
+    const { fn: bad } = fetchStub(jsonResponse(400, { code: "learner-invalid", message: "learner id is not a UUID", retryable: false }));
+    const { fn: outage } = fetchStub(jsonResponse(503, { code: "relationship-lookup-unavailable", message: "learner scope cannot be verified", retryable: true }));
+    const { fn: badNormalized } = fetchStub(jsonResponse(400, { error: { code: "validation-failed", message: "learner id is not a UUID", retryable: false, details: { reason: "learner-invalid" } } }));
+    const { fn: outageNormalized } = fetchStub(jsonResponse(503, { error: { code: "dependency-unavailable", message: "learner scope cannot be verified", retryable: true, details: { reason: "relationship-lookup-unavailable" } } }));
+    expect(await brainGenerate(req(), CTX, { fetchImpl: bad, env: ENV })).toMatchObject({ kind: "unavailable", reason: "http_4xx", status: 400, detail: "learner-invalid" });
+    expect(await brainGenerate(req(), CTX, { fetchImpl: outage, env: ENV })).toMatchObject({ kind: "unavailable", reason: "http_5xx", status: 503, detail: "relationship-lookup-unavailable" });
+    expect(await brainGenerate(req(), CTX, { fetchImpl: badNormalized, env: ENV })).toMatchObject({ kind: "unavailable", reason: "http_4xx", status: 400, detail: "validation-failed" });
+    expect(await brainGenerate(req(), CTX, { fetchImpl: outageNormalized, env: ENV })).toMatchObject({ kind: "unavailable", reason: "http_5xx", status: 503, detail: "dependency-unavailable" });
+  });
+  it("readEnvelope recognises both shapes and a tenant-scope-violation in either is thrown, never floored", async () => {
+    expect(readEnvelope({ error: { code: "x", message: "m", retryable: false, details: { a: 1 } } })).toEqual({ code: "x", message: "m", details: { a: 1 } });
+    expect(readEnvelope({ code: "y", message: "m", retryable: false })).toEqual({ code: "y", message: "m", details: {} });
+    expect(readEnvelope({ detail: "plain string" })).toBeNull();
+    expect(readEnvelope("nope")).toBeNull();
+    for (const body of [
+      { error: { code: "tenant-scope-violation", message: "no", retryable: false } },
+      { code: "tenant-scope-violation", message: "learner does not belong to the asserted tenant", retryable: false },
+    ]) {
+      const { fn } = fetchStub(jsonResponse(403, body));
+      await expect(brainGenerate(req(), CTX, { fetchImpl: fn, env: ENV })).rejects.toBeInstanceOf(TenantScopeViolation);
+    }
   });
 });
 

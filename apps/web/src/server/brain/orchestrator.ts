@@ -51,6 +51,12 @@ export interface TurnDecision {
 }
 
 export interface RunTurnInput {
+  /**
+   * The VERIFIED ACTOR's tenant (turn.ts passes `actor.tenantId` from the
+   * session) — the authorization context for the governed generation. The
+   * learner's Brain Clone row is selected within it, and ITS tenant is what
+   * the generation is scoped to (see the generate() call).
+   */
   tenantId: string;
   learnerId: string;
   learnerName: string;
@@ -94,6 +100,8 @@ export type RoutingStamp =
       fallbackClass: GenerationAttribution["fallbackClass"];
       fallbackReasonHash: string | null;
       fallbackReason?: string;
+      /** What ai-svc enforced for the tenant scope (null on the deterministic floor). */
+      tenantAuthorization: GenerationAttribution["tenantAuthorization"];
     }
   | { route: "not-attempted"; reason: string };
 
@@ -108,6 +116,7 @@ function routingStamp(attribution: GenerationAttribution | null, servingReason: 
     modelVersionHash: attribution.modelVersionHash,
     fallbackClass: attribution.fallbackClass,
     fallbackReasonHash: attribution.fallbackReasonHash,
+    tenantAuthorization: attribution.tenantAuthorization,
     ...(attribution.fallbackReason ? { fallbackReason: attribution.fallbackReason } : {}),
   };
 }
@@ -211,13 +220,20 @@ export async function runTutorTurn(db: Db, input: RunTurnInput): Promise<TurnDec
       // learner context sent as the minimized cacheable prefix — never a per-learner adapter.
       if (hasModelAccess()) {
         const cachedContext = (await getLearnerContext(db, input.tenantId, input.learnerId).catch(() => ({ cachedPrefix: "" }))).cachedPrefix;
+        // Tenant scope vs. authorization: `auth` is the verified actor's tenant (session); `tenantId`
+        // is the tenant of the learner's Brain Clone row that gates this turn (authoritative table).
+        // They coincide by construction here (the row was selected within the actor's tenant), so the
+        // client-side comparison is a guard a future refactor cannot silently widen — the isolation
+        // that is actually enforced is ai-svc's learner ∈ tenant verification, reported back on the
+        // attribution as `tenantAuthorization` and stamped on the decision trace below.
         const g = await generate({
           system: personaSystem,
           prompt: situationPrompt,
           maxTokens: learnerMessage ? 160 : 80,
           fallback: canned,
           cachedContext,
-          tenantId: input.tenantId,
+          auth: { tenantId: input.tenantId },
+          tenantId: state.tenantId,
           learnerId: input.learnerId,
           purpose: "tutor_turn",
           signal: input.signal,

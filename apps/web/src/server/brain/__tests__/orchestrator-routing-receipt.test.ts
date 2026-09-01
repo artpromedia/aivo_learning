@@ -16,7 +16,7 @@ import { DEFAULT_TENANT_ID as T } from "../../core/rbac";
 import { runTutorTurn } from "../orchestrator";
 import { cannedUtterance } from "../canned";
 import type { AgentAction } from "../tutors";
-import { BRAIN_GENERATE_SCHEMA_VERSION } from "../aiSvcClient";
+import { BRAIN_GENERATE_SCHEMA_VERSION, TenantScopeViolation } from "../aiSvcClient";
 import * as personalization from "../../services/brain/personalization";
 
 const AI_SVC_URL = "http://ai-svc.internal:8000";
@@ -40,25 +40,28 @@ function servedBody(requestId: string, over: Record<string, unknown> = {}) {
       attempts: 1,
       cache_hit: false,
       serving_stage: "canary",
+      tenant_authorization: "verified-learner-scope",
       ...over,
     },
     usage: { prompt_tokens: 50, completion_tokens: 14, cost_cents: 0 },
   };
 }
 
-/** Records every URL; answers ai-svc from `answer`; any other host is a hard failure. */
+/** Records every URL (and each request's headers + body); answers ai-svc from `answer`; any other host is a hard failure. */
 function routerFetch(answer: (body: Record<string, unknown>) => Response | Error) {
   const urls: string[] = [];
+  const requests: { headers: Record<string, string>; body: Record<string, unknown> }[] = [];
   const fn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
     const u = String(url);
     urls.push(u);
     if (!u.startsWith(AI_SVC_URL)) throw new Error(`forbidden host contacted: ${u}`);
     const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+    requests.push({ headers: (init?.headers ?? {}) as Record<string, string>, body });
     const res = answer(body);
     if (res instanceof Error) throw res;
     return res;
   });
-  return { fn: fn as unknown as typeof fetch, urls };
+  return { fn: fn as unknown as typeof fetch, urls, requests };
 }
 
 let db: Db;
@@ -162,6 +165,46 @@ describe("runTutorTurn — governed routing receipt on the decision trace", () =
     expect(outcome.servingMode).toBe("deterministic_fallback");
     expect(outcome.servingReason).toBe("model_fallback");
     expect(outcome.routing).toMatchObject({ route: "deterministic-fallback", fallbackReason: "unreachable", modelFamily: "deterministic", receiptId: null });
+  });
+
+  it("tenant scope: the ACTOR's tenant rides as the auth context header, the Brain Clone row's tenant as the body scope (equal for a real turn), and what ai-svc enforced is stamped on outcome.routing", async () => {
+    vi.stubEnv("AI_SVC_URL", AI_SVC_URL);
+    vi.stubEnv("NODE_ENV", "test");
+    const { fn, requests } = routerFetch((body) => new Response(JSON.stringify(servedBody(String(body.request_id))), { status: 200 }));
+    vi.stubGlobal("fetch", fn);
+
+    const d = await runTutorTurn(db, turnInput("what is a quarter?"));
+
+    expect(requests).toHaveLength(1);
+    // Header = actor tenant (auth context); body = the learner row's tenant (resource scope). Same
+    // value by construction on the BFF — the comparison is a guard, the enforced isolation is ai-svc's.
+    expect(requests[0].headers["x-tenant-id"]).toBe(T);
+    expect(requests[0].body).toMatchObject({ tenant_id: T, learner_id: "liam", purpose: "tutor_turn", surface: "web-brain" });
+    const outcome = await outcomeOf(d.traceId);
+    expect(outcome.routing).toMatchObject({ route: "self-hosted", tenantAuthorization: "verified-learner-scope" });
+  });
+
+  it("a learner ai-svc refuses as outside the asserted tenant (403 tenant-scope-violation from the authoritative-table check) aborts the turn — no utterance, no trace row, never canned text", async () => {
+    vi.stubEnv("AI_SVC_URL", AI_SVC_URL);
+    vi.stubEnv("NODE_ENV", "test");
+    const { fn, urls } = routerFetch(
+      () => new Response(JSON.stringify({ code: "tenant-scope-violation", message: "learner does not belong to the asserted tenant", retryable: false }), { status: 403 }),
+    );
+    vi.stubGlobal("fetch", fn);
+    const before = (await db.select().from(s.decisionTraces)).length;
+
+    await expect(runTutorTurn(db, turnInput("what is a quarter?"))).rejects.toBeInstanceOf(TenantScopeViolation);
+    expect(urls).toHaveLength(1);
+    expect((await db.select().from(s.decisionTraces)).length).toBe(before);
+  });
+
+  it("the deterministic floor stamps tenantAuthorization null — no central check happened, and the trace says so", async () => {
+    vi.stubEnv("AI_SVC_URL", AI_SVC_URL);
+    vi.stubEnv("NODE_ENV", "test");
+    const { fn } = routerFetch(() => Object.assign(new Error("ECONNREFUSED"), { name: "TypeError" }));
+    vi.stubGlobal("fetch", fn);
+    const d = await runTutorTurn(db, turnInput("what is a quarter?"));
+    expect((await outcomeOf(d.traceId)).routing).toMatchObject({ route: "deterministic-fallback", tenantAuthorization: null });
   });
 
   it("no AI_SVC_URL → no model attempt at all; routing is an explicit not-attempted stamp", async () => {

@@ -26,13 +26,28 @@
  * tenant-scope violation is thrown, and caller cancellation throws
  * GenerationAborted — none of those are ever answered with canned text.
  *
- * Caller contract: `tenantId` is the tenant authorization context and is
- * REQUIRED for a governed call. A caller that omits it gets the floor AND a
- * structured `llm.governed_path_unavailable` warning (reason
- * `missing_tenant_context`, with the purpose and request id) — the omission
- * is a caller bug and is never silent. A served answer always carries a
- * central receipt id; a receipt-less 200 from ai-svc is refused by the
- * client and lands on the floor as `malformed_response`.
+ * Caller contract — tenant scope and authorization:
+ *   - `tenantId` is the tenant scope of the resource generated for and is
+ *     REQUIRED for a governed call. A caller that omits it gets the floor AND
+ *     a structured `llm.governed_path_unavailable` warning (reason
+ *     `missing_tenant_context`, with the purpose and request id) — the
+ *     omission is a caller bug and is never silent.
+ *   - `auth` is the VERIFIED ACTOR's tenant, sourced independently of
+ *     `tenantId` where the caller can (the orchestrator passes the actor's
+ *     tenant as `auth` and the learner's Brain Clone row's tenant as the
+ *     scope). The two are compared before any network call; a disagreement
+ *     is a TenantScopeViolation, never text. A caller with a single tenant
+ *     value may omit `auth`; the request tenant is then caller-asserted and
+ *     the pre-flight is only a consistency guard.
+ *   - The authorization that actually isolates tenants is enforced centrally:
+ *     ai-svc verifies learner ∈ tenant against the authoritative learners
+ *     table before any gateway call (403 → TenantScopeViolation here). The
+ *     attribution reports what ai-svc enforced as `tenantAuthorization`
+ *     (`verified-learner-scope` | `caller-asserted`; null on the floor) —
+ *     the decision trace never claims more than was enforced.
+ * A served answer always carries a central receipt id; a receipt-less 200
+ * from ai-svc is refused by the client and lands on the floor as
+ * `malformed_response`.
  *
  * Every learner-bound generation is screened by guardrails.ts upstream —
  * this layer only produces candidate text.
@@ -48,10 +63,12 @@ import {
   DEFAULT_PROMPT_VERSION,
   TenantScopeViolation,
   GenerationAborted,
+  type AuthContext,
   type BrainPurpose,
   type CentralAttribution,
   type ClientDeps,
   type FallbackClass,
+  type TenantAuthorization,
   type UnavailableReason,
 } from "./aiSvcClient";
 
@@ -85,6 +102,14 @@ export interface GenerationAttribution {
   fallbackReason?: DeterministicFallbackReason;
   servingStage: string | null;
   cacheHit: boolean;
+  /**
+   * What ai-svc enforced for the tenant scope of THIS answer:
+   * `verified-learner-scope` (learner ∈ tenant verified against the
+   * authoritative table) or `caller-asserted` (learner-less request; the
+   * BFF's assertion under the internal credential). Null on the
+   * deterministic floor — no central check happened.
+   */
+  tenantAuthorization: TenantAuthorization | null;
 }
 
 export interface GenerateInput {
@@ -100,13 +125,23 @@ export interface GenerateInput {
    */
   cachedContext?: string;
   /**
-   * Tenant authorization context (from the verified actor — never a client
-   * header). Required for the governed path: without it no ai-svc call is
-   * made and the deterministic floor answers (`missing_tenant_context`).
-   * Also keys the local budget fast-fail and the trace/ledger.
+   * Tenant scope of the resource generated for (the learner's tenant).
+   * Required for the governed path: without it no ai-svc call is made and
+   * the deterministic floor answers (`missing_tenant_context`). Also keys
+   * the local budget fast-fail and the trace/ledger.
    */
   tenantId?: string;
+  /** The learner generated for — ai-svc verifies learner ∈ tenant; learner-bound purposes require it. */
   learnerId?: string;
+  /**
+   * The VERIFIED ACTOR's tenant (server-side auth context — never a client
+   * header), sourced independently of `tenantId` where possible. Compared
+   * with `tenantId` before any network call; a disagreement throws
+   * TenantScopeViolation. When omitted, `tenantId` is caller-asserted (the
+   * pre-flight is then a consistency guard) and ai-svc's learner ∈ tenant
+   * verification remains the enforced isolation.
+   */
+  auth?: AuthContext;
   /** Closed purpose vocabulary (ai-svc refuses anything else). Defaults to `brain_generic`. */
   purpose?: BrainPurpose;
   /** Caller cancellation — propagated to the ai-svc request; aborts throw GenerationAborted. */
@@ -141,6 +176,7 @@ function centralToAttribution(a: CentralAttribution): GenerationAttribution {
     fallbackReasonHash: a.fallbackReasonHash,
     servingStage: a.servingStage,
     cacheHit: a.cacheHit,
+    tenantAuthorization: a.tenantAuthorization,
   };
 }
 
@@ -164,6 +200,7 @@ function deterministicAttribution(
     fallbackReason: reason,
     servingStage: null,
     cacheHit: false,
+    tenantAuthorization: null,
   };
 }
 
@@ -276,6 +313,10 @@ export async function generate(input: GenerateInput, deps: ClientDeps = {}): Pro
     return deterministic(input, requestId, "missing_tenant_context", null);
   }
 
+  // Auth context: the verified actor's tenant when the caller supplied it separately (the
+  // orchestrator does), else the request tenant itself — caller-asserted, see the module doc.
+  const auth: AuthContext = input.auth ?? { tenantId: input.tenantId };
+
   // TenantScopeViolation / GenerationAborted propagate deliberately: neither may be answered with text.
   const outcome = await brainGenerate(
     {
@@ -291,7 +332,7 @@ export async function generate(input: GenerateInput, deps: ClientDeps = {}): Pro
       promptVersion: DEFAULT_PROMPT_VERSION,
       signal: input.signal,
     },
-    { tenantId: input.tenantId },
+    auth,
     deps,
   );
 
@@ -343,7 +384,7 @@ export async function generate(input: GenerateInput, deps: ClientDeps = {}): Pro
 }
 
 export { BudgetExceeded, estimateCostUsd, TenantScopeViolation, GenerationAborted, BRAIN_GENERATE_SCHEMA_VERSION };
-export type { BrainPurpose, CentralAttribution, FallbackClass };
+export type { AuthContext, BrainPurpose, CentralAttribution, FallbackClass, TenantAuthorization };
 
 /** Human-readable name of what serves the brain: the configured AIVO family, `ai-svc` (central choice), or `deterministic`. */
 export const brainModelName = (): string => {

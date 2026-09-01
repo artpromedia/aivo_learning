@@ -50,6 +50,7 @@ function aiSvcFetch(bodies: Record<string, unknown>[]) {
           attempts: 1,
           cache_hit: false,
           serving_stage: null,
+          tenant_authorization: "verified-learner-scope",
         },
         usage: { prompt_tokens: 30, completion_tokens: 60, cost_cents: 1 },
       }),

@@ -38,6 +38,7 @@ const generateMock = vi.fn(
       fallbackReasonHash: null,
       servingStage: null,
       cacheHit: false,
+      tenantAuthorization: "verified-learner-scope" as const,
     },
   }),
 );
